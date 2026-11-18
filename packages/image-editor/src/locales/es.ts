@@ -199,8 +199,10 @@ export default {
   ok: 'Aceptar',
   history: 'Historial',
   // picture library
-  libraryOpen: 'Abrir desde la biblioteca de imágenes',
+  libraryOpen: 'Nuevo a partir de la biblioteca de imágenes',
   libraryInsert: 'Insertar desde la biblioteca de imágenes',
+  libraryButton: 'Biblioteca de imágenes',
+  menuBar: 'Menús de imagen',
   librarySearch: 'Buscar imágenes',
   libraryKind: 'Tipo',
   libraryOrientation: 'Orientación',

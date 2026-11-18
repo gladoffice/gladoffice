@@ -3,6 +3,8 @@ import type { en } from './en'
 
 export default {
   toolbar: 'כלי אודיו',
+  edit: 'עריכה',
+  more: 'עוד',
   cut: 'גזירה',
   copy: 'העתקה',
   paste: 'הדבקה',

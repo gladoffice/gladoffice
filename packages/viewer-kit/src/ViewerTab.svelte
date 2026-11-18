@@ -1,10 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
+  // the SVG family's toolbar buttons, menu buttons and menus (shell.md, Editor families)
+  import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
 
   /**
    * A viewer's tab (docs/spec/viewers.md, The viewer frame): the File row with Open and
-   * Save As, the viewer's own buttons after File, and its content filling the tab below.
+   * Save As, the viewer's own buttons after File in the shared toolbar, and its content
+   * filling the tab below.
    */
   let {
     kind,
@@ -30,11 +33,12 @@
   class="vk-tab"
   style:--accent="var(--kind-{kind}-accent)"
   style:--accent-dark="var(--kind-{kind}-accent-hover)"
+  {@attach menuBarStyles}
 >
   <div class="gladoffice-file-row vk-file-row">
     <!-- a viewer never edits its file: no New, Save or Rename -->
     <FileMenu {lang} {onOpen} onSave={() => {}} {onSaveAs} canSaveAs={saveAs} viewer />
-    {#if actions}<div class="vk-actions" data-viewer-actions></div>{/if}
+    {#if actions}<div class="gladoffice-toolbar" data-viewer-actions></div>{/if}
   </div>
   <div class="vk-content" data-viewer-content></div>
 </div>
@@ -55,11 +59,6 @@
   .vk-file-row {
     gap: var(--space-2);
     border-bottom-color: var(--border);
-  }
-  .vk-actions {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
   }
   .vk-content {
     position: relative;

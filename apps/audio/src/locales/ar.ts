@@ -3,6 +3,8 @@ import type { en } from './en'
 
 export default {
   toolbar: 'أدوات الصوت',
+  edit: 'تحرير',
+  more: 'المزيد',
   cut: 'قص',
   copy: 'نسخ',
   paste: 'لصق',

@@ -99,3 +99,31 @@ export function boxMask(width: number, height: number, [x0, y0, x1, y1]: number[
   for (let y = y0!; y < y1!; y++) mask.fill(255, y * width + x0!, y * width + x1!)
   return mask
 }
+
+/**
+ * clicks a menu button beside File (`id`: edit, select, image or filter); when the click
+ * opens the menu, waits for its rows, which load on first use (image-editor.md, Budgets)
+ */
+export async function clickMenu(
+  $: (selector: string) => Element | null,
+  id: 'edit' | 'select' | 'image' | 'filter',
+) {
+  const button = $(`[data-pe-${id}-menu]`) as HTMLElement
+  await fireEvent.click(button)
+  if (button.getAttribute('aria-expanded') !== 'true') return
+  await vi.waitFor(() => {
+    if (!$(`[data-pe-menu="${id}"] [data-command]`)) throw new Error(`the ${id} menu has no rows yet`)
+  })
+}
+
+/** the element once it is there: a part that loads on first use (image-editor.md, Budgets) */
+export async function found<T extends Element = HTMLElement>(
+  $: (selector: string) => Element | null,
+  selector: string,
+): Promise<T> {
+  return vi.waitFor(() => {
+    const element = $(selector)
+    if (!element) throw new Error(`no ${selector} yet`)
+    return element as T
+  })
+}

@@ -85,3 +85,57 @@ it('music controls meet the desktop hit-area sizes and grow to 44 px on touch', 
     expect(coarse, selector).toContain(selector)
   expect(coarse).toContain('min-height: 44px')
 })
+
+/** the custom properties of the first rule whose selector starts with `selector` */
+function props(selector: string): Record<string, string> {
+  const start = tokens.indexOf(selector)
+  expect(start, selector).toBeGreaterThanOrEqual(0)
+  const open = tokens.indexOf('{', start)
+  const out: Record<string, string> = {}
+  for (const [, name, value] of tokens
+    .slice(open + 1, tokens.indexOf('}', open))
+    .matchAll(/(--[\w-]+):\s*([^;]+);/g))
+    out[name!] = value!.trim()
+  return out
+}
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+const luminance = (c: number[]) => {
+  const [r, g, b] = c.map((v) => {
+    const x = v / 255
+    return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+}
+const contrast = (a: number[], b: number[]) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  return (hi! + 0.05) / (lo! + 0.05)
+}
+
+// docs/spec/music/editor.md, Top row; docs/spec/shell.md, UI consistency (4.5:1 for chrome text)
+it("a pressed toolbar button's label reaches 4.5:1 on its kind fill in both themes", () => {
+  const toolbar = readFileSync(
+    resolve(dirname(fileURLToPath(import.meta.url)), '../src/MusicToolbar.svelte'),
+    'utf8',
+  )
+  const pressed = rule(".music-toolbar .music-tool[aria-pressed='true']", toolbar)
+  expect(pressed).toContain('background: color-mix(in srgb, var(--accent) 14%, transparent)')
+  expect(pressed).toContain('color: var(--accent-dark)')
+  expect(rule('.gladoffice-music')).toContain('--accent-dark: var(--kind-music-accent-hover)')
+  const light = props(':root {')
+  for (const [name, theme] of [
+    ['light', light],
+    ['dark', { ...light, ...props("[data-theme='dark'] {") }],
+    [
+      'system dark',
+      { ...light, ...props(":root:not([data-theme='light']):not([data-theme='dark']) {") },
+    ],
+  ] as const) {
+    const accent = rgb(theme['--kind-music-accent']!)
+    const panel = rgb(theme['--surface-subtle']!)
+    // the 14 % fill over the toolbar's panel, as the browser mixes it
+    const fill = accent.map((v, i) => v * 0.14 + panel[i]! * 0.86)
+    expect(contrast(rgb(theme['--kind-music-accent-hover']!), fill), name).toBeGreaterThanOrEqual(
+      4.5,
+    )
+  }
+})

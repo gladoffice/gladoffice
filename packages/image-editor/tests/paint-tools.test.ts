@@ -16,7 +16,8 @@ import { burn, dodge, type ToneHandler } from '../src/tools/tone.svelte'
 import { at, boxMask, mountEditor, solid, stubBrowser } from './harness'
 
 function context(doc: PictureDoc, foreground = '#ff0000', background = '#ffffff'): ToolContext {
-  const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number]
+  const hex = (h: string) =>
+    [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number]
   const colors = { foreground, background }
   return {
     doc,
@@ -59,7 +60,12 @@ const p = (x: number, y: number, extra: Partial<ToolPointer> = {}): ToolPointer 
 })
 
 /** a drag from a to b in a few moves */
-function drag(tool: ToolHandler, a: [number, number], b: [number, number], extra: Partial<ToolPointer> = {}) {
+function drag(
+  tool: ToolHandler,
+  a: [number, number],
+  b: [number, number],
+  extra: Partial<ToolPointer> = {},
+) {
   tool.down(p(a[0], a[1], extra))
   for (let s = 1; s <= 4; s++) {
     const x = a[0] + ((b[0] - a[0]) * s) / 4
@@ -83,12 +89,21 @@ describe('paint bucket', () => {
     // white on the left, black on the right, a near-white island inside the black
     const picture = solid(40, 30, [255, 255, 255, 255])
     for (let y = 0; y < 30; y++)
-      for (let x = 20; x < 40; x++) picture.data.set(x >= 30 && x < 35 && y < 5 ? [245, 245, 245, 255] : [0, 0, 0, 255], (y * 40 + x) * 4)
+      for (let x = 20; x < 40; x++)
+        picture.data.set(
+          x >= 30 && x < 35 && y < 5 ? [245, 245, 245, 255] : [0, 0, 0, 255],
+          (y * 40 + x) * 4,
+        )
     picture.data.set([240, 240, 240, 255], (10 * 40 + 10) * 4)
     const doc = new PictureDoc(40, 30, picture)
     doc.selection = boxMask(40, 30, [0, 0, 40, 20])
     const tool = bucket(context(doc)) as BucketHandler
-    expect(tool.state).toMatchObject({ tolerance: 15, contiguous: true, opacity: 100, allLayers: false })
+    expect(tool.state).toMatchObject({
+      tolerance: 15,
+      contiguous: true,
+      opacity: 100,
+      allLayers: false,
+    })
     tool.down(p(5, 5))
     void tool.up(p(5, 5))
     const px = doc.layer.pixels
@@ -182,7 +197,13 @@ describe('gradient', () => {
 
 describe('shapes', () => {
   it('shapes draw rectangle, rounded rectangle, ellipse, polygon, star, line and arrow', () => {
-    const draw = (kind: ShapeKind, a: [number, number], b: [number, number], set: Partial<ShapeHandler['state']> = {}, extra: Partial<ToolPointer> = {}) => {
+    const draw = (
+      kind: ShapeKind,
+      a: [number, number],
+      b: [number, number],
+      set: Partial<ShapeHandler['state']> = {},
+      extra: Partial<ToolPointer> = {},
+    ) => {
       const doc = clear()
       const ctx = context(doc, '#0000ff')
       const tool = shape(kind)(ctx) as ShapeHandler
@@ -191,7 +212,8 @@ describe('shapes', () => {
       expect(labels(doc)).toEqual([kind])
       const alpha = (x: number, y: number) => at(doc.layer.pixels, x, y)[3]!
       let area = 0
-      for (let i = 3; i < doc.layer.pixels.data.length; i += 4) area += doc.layer.pixels.data[i]! / 255
+      for (let i = 3; i < doc.layer.pixels.data.length; i += 4)
+        area += doc.layer.pixels.data[i]! / 255
       return { doc, alpha, area, tool }
     }
     // rectangle: the dragged box, in the foreground colour
@@ -234,7 +256,11 @@ describe('shapes', () => {
     expect(star.alpha(20, 10)).toBe(255)
     expect(star.alpha(20, 1)).toBeGreaterThan(0)
     expect(star.alpha(20, 19)).toBe(0)
-    expect(star.area).toBeCloseTo((400 * 5 * 0.5 * Math.sin(Math.PI / 5)) / (2 * Math.cos(Math.PI / 10) * (1 + Math.sin((3 * Math.PI) / 10))), -1)
+    expect(star.area).toBeCloseTo(
+      (400 * 5 * 0.5 * Math.sin(Math.PI / 5)) /
+        (2 * Math.cos(Math.PI / 10) * (1 + Math.sin((3 * Math.PI) / 10))),
+      -1,
+    )
     // line: the width across, Shift keeps it to 45°
     const line = draw('shapeLine', [2, 10], [38, 13], { width: 4 }, { shift: true })
     expect(line.alpha(20, 9)).toBe(255)
@@ -246,7 +272,7 @@ describe('shapes', () => {
     expect(arrow.alpha(20, 17)).toBe(0)
     expect(arrow.alpha(33, 16)).toBe(255)
     expect(arrow.alpha(28, 16)).toBe(0)
-    expect(arrow.area).toBeCloseTo(30 * 2 + 6 * 6 / 2, -1)
+    expect(arrow.area).toBeCloseTo(30 * 2 + (6 * 6) / 2, -1)
     // the selection limits it, and undo takes it away in one step
     const doc = clear()
     doc.selection = boxMask(40, 30, [0, 0, 10, 30])
@@ -265,7 +291,8 @@ describe('blur, sharpen, dodge and burn', () => {
   it('blur softens and sharpen strengthens an edge under the dab', () => {
     const edge = (left: number, right: number) => {
       const picture = solid(40, 30, [right, right, right, 255])
-      for (let y = 0; y < 30; y++) for (let x = 0; x < 20; x++) picture.data.set([left, left, left, 255], (y * 40 + x) * 4)
+      for (let y = 0; y < 30; y++)
+        for (let x = 0; x < 20; x++) picture.data.set([left, left, left, 255], (y * 40 + x) * 4)
       return new PictureDoc(40, 30, picture)
     }
     const doc = edge(0, 255)
@@ -302,11 +329,13 @@ describe('blur, sharpen, dodge and burn', () => {
     // dark on the top, light at the bottom, mid grey in the middle columns
     const make = () => {
       const picture = solid(40, 30, [215, 215, 215, 255])
-      for (let y = 0; y < 15; y++) for (let x = 0; x < 40; x++) picture.data.set([40, 40, 40, 255], (y * 40 + x) * 4)
+      for (let y = 0; y < 15; y++)
+        for (let x = 0; x < 40; x++) picture.data.set([40, 40, 40, 255], (y * 40 + x) * 4)
       return new PictureDoc(40, 30, picture)
     }
     const red = (d: PictureDoc, x: number, y: number) => at(d.layer.pixels, x, y)[0]!
-    const stroke = (tool: ToolHandler, extra: Partial<ToolPointer> = {}) => drag(tool, [20, 2], [20, 28], extra)
+    const stroke = (tool: ToolHandler, extra: Partial<ToolPointer> = {}) =>
+      drag(tool, [20, 2], [20, 28], extra)
     // dodge, shadows: the dark part lightens more than the light part
     const a = make()
     const ctx = context(a)
@@ -350,17 +379,35 @@ describe('blur, sharpen, dodge and burn', () => {
 
   it('the paint tools register in their groups and their options keep to one row', async () => {
     const { root, $ } = mountEditor({ packs: [paint] })
-    const groups = { fill: ['gradient', 'bucket'], blur: ['blur', 'sharpen', 'smudge'], dodge: ['dodge', 'burn'],
-      shapes: ['shapeRect', 'shapeRounded', 'shapeEllipse', 'shapePolygon', 'shapeStar', 'shapeLine', 'shapeArrow'] }
+    const groups = {
+      fill: ['gradient', 'bucket'],
+      blur: ['blur', 'sharpen', 'smudge'],
+      dodge: ['dodge', 'burn'],
+      shapes: [
+        'shapeRect',
+        'shapeRounded',
+        'shapeEllipse',
+        'shapePolygon',
+        'shapeStar',
+        'shapeLine',
+        'shapeArrow',
+      ],
+    }
     const bar = $('[data-pe-options]')!
     for (const [group, tools] of Object.entries(groups)) {
       await fireEvent.contextMenu($(`[data-pe-group="${group}"]`)!)
-      const rows = [...root.querySelectorAll<HTMLElement>(`[data-pe-flyout="${group}"] [data-pe-flyout-tool]`)]
+      // the flyout's module loads when one first opens (docs/spec/image-editor.md, Budgets)
+      await vi.waitFor(() => expect($(`[data-pe-flyout="${group}"]`)).not.toBeNull())
+      const rows = [
+        ...root.querySelectorAll<HTMLElement>(`[data-pe-flyout="${group}"] [data-pe-flyout-tool]`),
+      ]
       expect(rows.map((r) => r.dataset.peFlyoutTool)).toEqual(tools)
       for (const id of tools) {
         if (id !== tools[0]) await fireEvent.contextMenu($(`[data-pe-group="${group}"]`)!)
         await fireEvent.click($(`[data-pe-flyout-tool="${id}"]`)!)
-        expect(root.querySelector('[data-pe-group][aria-pressed="true"]')?.getAttribute('data-pe-tool')).toBe(id)
+        expect(
+          root.querySelector('[data-pe-group][aria-pressed="true"]')?.getAttribute('data-pe-tool'),
+        ).toBe(id)
         // the tool loads when first chosen
         if (id !== 'smudge') await waitFor(() => expect(bar.querySelector('label')).not.toBeNull())
         expect(bar.querySelector('div, p, ul, ol, section, table, br')).toBeNull()
@@ -373,7 +420,15 @@ describe('touch', () => {
   it('a second finger cancels the stroke under way and pinches to zoom', async () => {
     const { doc, $ } = mountEditor()
     const canvas = $('[data-pe-canvas]')!
-    const touch = (id: number, x: number, y: number) => ({ clientX: x, clientY: y, button: 0, buttons: 1, pointerId: id, pointerType: 'touch', isPrimary: id === 1 })
+    const touch = (id: number, x: number, y: number) => ({
+      clientX: x,
+      clientY: y,
+      button: 0,
+      buttons: 1,
+      pointerId: id,
+      pointerType: 'touch',
+      isPrimary: id === 1,
+    })
     // one finger paints a black stroke on the white picture
     await fireEvent.pointerDown(canvas, touch(1, 190, 145))
     await fireEvent.pointerMove(canvas, touch(1, 200, 145))

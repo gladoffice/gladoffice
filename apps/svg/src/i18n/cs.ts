@@ -29,6 +29,8 @@ export default {
   'menu.view.animateMode': 'Režim animace',
   'menu.view.snap': 'Přichytávání',
   'menu.help.shortcuts': 'Klávesové zkratky',
+  'menu.assets': 'Grafiky',
+  'menu.assetsTip': 'Vložit z SVG grafik',
 
   'mode.switch': 'Režim editoru',
   'mode.design': 'Návrh',
@@ -356,6 +358,7 @@ export default {
   'toast.openFailed': 'Tento soubor se nepodařilo otevřít.',
   'toast.importLottieFailed': 'Tento soubor Lottie se nepodařilo importovat.',
   'toast.placeImageFailed': 'Tento obrázek se nepodařilo vložit.',
+  'toast.insertAssetFailed': 'Tuto grafiku se nepodařilo vložit.',
 
   'io.importedLottieName': 'Importované Lottie',
 

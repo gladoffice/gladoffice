@@ -119,13 +119,14 @@ export function pictureFormatChecks(report) {
  * templates package's picture library module, which only its library browser loads
  */
 const pictureLazyModule =
-  /packages\/image-editor\/src\/(?:agent\/(?!lazy\.ts)|adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
+  /packages\/image-editor\/src\/(?:agent\/(?!lazy\.ts)|adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte|editor\/(?:menu-rows\.ts|FeatherRow\.svelte|ToolOptions\.svelte|PopupMenus\.svelte)|codec\.ts$)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
 
 /**
  * The adjustments, the magnetic lasso, the Keyboard shortcuts list, the library browser
  * with the picture library module, the AI's agent surface (all of `src/agent/` but its small
  * lazy loader; image-editor.md, AI) and the full editor's parts (the layer model, filters,
- * warps, quick selection, the pen and Image size; image-editor.md, Budgets) load on use: none of
+ * warps, quick selection, the pen and Image size; image-editor.md, Budgets), the menus' rows,
+ * the other tools' options, the popups and the codec (2026-11-18) load on use: none of
  * their modules is in the picture editor's first open.
  */
 export function pictureLazyErrors(report) {

@@ -48,9 +48,9 @@ describe('UI consistency', () => {
     expect(rule(style(history), 'button[aria-current] {')).toMatch(
       /background: var\(--bg-selected\);/,
     )
-    expect(rule(style(popups), "button[aria-checked='true'] {")).toMatch(
-      /background: var\(--bg-selected\);/,
-    )
+    // the flyout and the menus mark the current row with the shared menu's check instead
+    // (docs/spec/shell.md, Editor families)
+    expect(popups).toContain('gladoffice-menu-check')
   })
 
   it('the editor and the batch dialog use the shared form controls', () => {
@@ -68,9 +68,7 @@ describe('UI consistency', () => {
     const css = style(editor)
     // the card sits in the shared button lists (desktop and touch), so its buttons are 28 px,
     // radius 6, and in the form controls of the editor root
-    expect(css.match(/\.pe-start,\s*\.pe-notices,\s*\.pe-popup\s*\)\s*button/g)).toHaveLength(
-      2,
-    )
+    expect(css.match(/\.pe-start,\s*\.pe-notices\s*\)\s*button/g)).toHaveLength(2)
     expect(startCard).toContain('class="pe-text-button pe-primary"')
     expect(startCard).toContain('class="pe-start"')
   })
@@ -154,21 +152,26 @@ describe('UI consistency', () => {
     expect(style(batch)).not.toMatch(/\n {2}button \{/)
   })
 
-  it('popup rows are 29 px, 7px 10px, radius 5', () => {
-    const row = rule(style(editor), ':global(.pe-popup :where(button)) {')
-    expect(row).toMatch(/min-height: 29px;/)
-    expect(row).toMatch(/padding: 7px 10px;/)
-    expect(row).toMatch(/border: 0;/)
-    expect(row).toMatch(/border-radius: 5px;/)
+  it("popup rows are the shared menu's rows: 29 px, 7px 10px, radius 5", () => {
+    // the flyout and the New adjustment layer menu are shared menus (menu-bar.css), which
+    // the editor's blanket button rule leaves alone
+    expect(popups.match(/class="gladoffice-menu pe-popup"/g)).toHaveLength(2)
+    expect(style(editor)).not.toMatch(/\.pe-popup[^{]*\{/)
   })
 
   it('no blanket button rule reaches the File trigger or the quick-access buttons', () => {
-    const css = style(editor)
+    // whitespace collapsed, so a selector the formatter wrapped reads as one line
+    const css = style(editor).replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')')
     // the blanket look is scoped to the editor's own containers (the File row is none of them)
-    expect(css.match(/:where\(\s*\.pe-options,\s*\.pe-menubar,/g)).toHaveLength(2)
-    // nor the dialog frame's close button and actions, which the shared dialog frame styles
+    expect(
+      css.match(
+        /:where\(\s*\.pe-options,\s*\.pe-dialog,[^)]*\)\s*button:not\(:where\(\.gladoffice-tool-button[,)]/g,
+      ),
+    ).toHaveLength(2)
+    // nor the toolbar buttons (menu-bar.css), the dialog frame's close button and actions,
+    // which the shared pieces style
     expect(css).toContain(
-      'button:not(:where(.gladoffice-dialog-close, .gladoffice-dialog-actions *))',
+      'button:not(:where(.gladoffice-tool-button, .gladoffice-dialog-close, .gladoffice-dialog-actions *))',
     )
     // hover and disabled reach every button of the editor but those two and a dialog's primary
     expect(css).toMatch(
@@ -188,7 +191,11 @@ describe('UI consistency', () => {
       // gallery's and the SVG assets'; docs/spec/gallery-frame.md, Look)
       const own = path.endsWith('/library/LibraryBrowser.svelte')
         ? style(source).replace(/\.pe-library-item:focus-visible[^{]*\{[^}]*\}/g, '')
-        : style(source)
+        : // Feather's row takes a menu row's fill on hover and focus, as the shared rows do
+          style(source).replace(
+            /\.pe-menu-feather > button:is\(:hover, :focus-visible\)[^{]*\{[^}]*\}/g,
+            '',
+          )
       expect(own.includes(':focus-visible'), path).toBe(false)
     }
   })

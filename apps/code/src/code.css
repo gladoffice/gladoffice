@@ -67,48 +67,46 @@
   font-size: var(--text-md);
 }
 .code-tools {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
-.code-tool {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  height: var(--control-height);
-  padding: 0 var(--space-3);
-  border: 1px solid transparent;
-  border-radius: var(--radius-md);
-  background: none;
-  color: var(--text-secondary);
-  font: inherit;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.code-tool svg {
-  width: 14px;
-  height: 14px;
+/* the shared icon buttons' 16 px glyphs (docs/spec/shell.md, Editor families) */
+.code-tools svg {
+  width: 16px;
+  height: 16px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.code-tool:hover {
-  background: var(--hover);
-  color: var(--text);
-}
-.code-tool[aria-pressed='true'] {
-  border-color: var(--code-selection);
-  background: var(--code-active-line);
-  color: var(--accent-dark);
-}
-/* the shared select (the toolbar has gladoffice-form) */
-.code-syntax {
+/* the syntax menu sits at the row's end; the shared menu bar keeps its menu in the window */
+.code-syntax-bar {
   margin-inline-start: auto;
+}
+/* a long menu (every syntax, a long outline) scrolls inside its panel */
+.code-toolbar .gladoffice-menu.gladoffice-menu {
+  max-height: min(60vh, 480px);
+  overflow-y: auto;
+}
+/* the Outline menu's rows: one line each, cut with an ellipsis */
+.code-outline-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.code-outline-empty {
+  margin: 0;
+  padding: 7px 10px;
+  color: var(--text-secondary);
+}
+@media (pointer: coarse) {
+  .code-tools .gladoffice-tool-button,
+  .code-toolbar .gladoffice-menubar-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 .code-status {
   position: relative;
@@ -253,20 +251,6 @@
   max-width: 100%;
   margin: 16px auto;
 }
-@media (max-width: 560px) {
-  /* icons only; the label stays as the accessible name */
-  .code-tool-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .code-tool {
-    padding: 0 var(--space-2);
-  }
-}
 @media (max-width: 720px) {
   .code-status-end > :first-child {
     display: none;
@@ -287,46 +271,4 @@ iframe.code-print {
   height: 0;
   border: 0;
   visibility: hidden;
-}
-
-/* the Markdown outline: headings, indented by level */
-.code-outline {
-  position: absolute;
-  top: calc(100% + 4px);
-  inset-inline-start: var(--space-3);
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  min-width: 220px;
-  max-width: min(420px, calc(100vw - 32px));
-  max-height: 60vh;
-  overflow: auto;
-  padding: var(--space-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-menu);
-}
-.code-outline [role='menuitem'] {
-  padding-block: var(--space-2);
-  padding-inline-end: var(--space-3);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--text);
-  font: inherit;
-  text-align: start;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  cursor: pointer;
-}
-.code-outline [role='menuitem']:hover,
-.code-outline [role='menuitem']:focus-visible {
-  background: var(--hover);
-}
-.code-outline p {
-  margin: 0;
-  padding: var(--space-3);
-  color: var(--text-secondary);
 }

@@ -3,6 +3,8 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
+  import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
+  import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   import type { Params } from '@gladoffice/i18n'
   import { BPM_RANGE } from '@gladoffice/music-core'
   import { LIBRARY_ICON } from './music-library-icon'
@@ -101,7 +103,7 @@
   } = $props()
 </script>
 
-<div class="music-toolbar gladoffice-file-row">
+<div class="music-toolbar gladoffice-file-row" {@attach menuBarStyles}>
   <div>
     <FileMenu
       {lang}
@@ -161,18 +163,18 @@
     onRedo={() => controller.redo()}
   />
   {#if musicLibrary}
-    <a
-      class="music-tool music-library-button"
+    <LibraryButton
+      label={t('libraryShort')}
+      tooltip={t('libraryTooltip')}
       href={musicLibrary.href}
-      aria-label={t('libraryTooltip')}
-      title={t('libraryTooltip')}
       onclick={openMusicLibrary}
+      data="music-library"
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">{@html trustedHtml(LIBRARY_ICON)}</svg>
-      <span class="music-tool-label">{t('libraryShort')}</span>
-    </a>
+      {#snippet icon()}<g>{@html trustedHtml(LIBRARY_ICON)}</g>{/snippet}
+    </LibraryButton>
   {/if}
   <div class="music-group" role="group" aria-label={t('scoreView')}>
+    <span class="gladoffice-tool-separator" aria-hidden="true"></span>
     <button
       type="button"
       class="music-tool music-accompaniment"
@@ -205,6 +207,7 @@
     </button>
   {/if}
   <div class="music-group music-transport" role="group" aria-label={t('transport')}>
+    <span class="gladoffice-tool-separator" aria-hidden="true"></span>
     <button
       type="button"
       class="music-tool music-play"
@@ -310,6 +313,7 @@
     </label>
   </div>
   <div class="music-group" role="group" aria-label={t('marks')}>
+    <span class="gladoffice-tool-separator" aria-hidden="true"></span>
     <button
       type="button"
       class="music-tool"
@@ -328,6 +332,7 @@
     </button>
   </div>
   <div class="music-group" role="group" aria-label={t('bars')}>
+    <span class="gladoffice-tool-separator" aria-hidden="true"></span>
     <button
       type="button"
       class="music-tool"
@@ -446,7 +451,7 @@
   {/if}
   <button
     type="button"
-    class="music-tool music-shortcuts-button"
+    class="gladoffice-tool-button music-shortcuts-button"
     aria-haspopup="dialog"
     aria-expanded={!!shortcutsAt}
     aria-label={t('shortcutsHelp')}
@@ -464,3 +469,26 @@
     >{player.rendering ? t('rendering') : player.lastRender ? t('ready') : ''}</span
   >
 </div>
+
+<style>
+  /* The top row takes the SVG family's look (docs/spec/music/editor.md, Top row): no border
+     at rest, the kind colour on its 14 % fill when pressed, groups parted by the shared
+     divider; the labelled buttons keep their labels. A pressed button's label is text, so it
+     takes the kind's hover shade, which reaches 4.5:1 on that fill in both themes. */
+  .music-toolbar > .music-group {
+    gap: var(--space-1);
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+  .music-toolbar .music-tool[aria-pressed='true'] {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent-dark);
+  }
+  @media (pointer: coarse) {
+    .music-shortcuts-button {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+</style>

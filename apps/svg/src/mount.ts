@@ -65,6 +65,14 @@ export async function mountEditor(
           }
         : {}),
       documentName: () => tabName,
+      ...(context.pickSvgAsset
+        ? {
+            pickAsset: async () => {
+              const file = await context.pickSvgAsset!()
+              return file && { name: file.name, bytes: file.bytes }
+            },
+          }
+        : {}),
       async pickFile(accept) {
         try {
           const [picked] = await context.platform.files.open({ accept, record: false })

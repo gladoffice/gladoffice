@@ -34,7 +34,11 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (uiShapes.test(path)) return 'shapes'
   // the File menu, the quick-access group beside it with its icons and the icon component
   // they draw with: every editor's opening loads them all, so one request instead of several;
-  // with the small helpers the editors share (config/shared-helpers.ts, editorHelpers)
+  // with the small helpers the editors share (config/shared-helpers.ts, editorHelpers) and the
+  // SVG family's menu bar and library button with their stylesheet as text, which only a
+  // family piece puts into its document (about 3 KB Brotli; Image, Audio, Music, Code & Text,
+  // SVG and the viewers draw them; the Office and Artboard editors load no CSS of theirs;
+  // docs/spec/shell.md, Editor families › Loading)
   if (fileMenuParts.test(path) || editorHelpers.test(path)) return 'FileMenu'
   // the artboard's export fonts and the list markers they read: Design's and Slides' first
   // open loads them, and the SVG editor's SVG export too, from outside the artboard; one
@@ -54,4 +58,4 @@ const offThread =
   /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/timed-worker\.ts$|\/node_modules\/w3c-keyname\//
 const exportFonts = /\/packages\/artboard\/src\/(?:fonts\/embed|text\/list)\.ts$/
 const fileMenuParts =
-  /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|svelte\/Icon\.svelte|strings-file-menu\.ts|file-menu\.css)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/
+  /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|svelte\/(?:Icon|MenuBar|LibraryButton)\.svelte|strings-file-menu\.ts|file-menu\.css|menu-bar-styles\.ts|menu-bar\.css\?inline)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/

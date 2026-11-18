@@ -29,6 +29,8 @@ export default {
   'menu.view.animateMode': 'מצב אנימציה',
   'menu.view.snap': 'הצמדה',
   'menu.help.shortcuts': 'קיצורי מקלדת',
+  'menu.assets': 'משאבים',
+  'menu.assetsTip': 'הוספה ממשאבי SVG',
 
   'mode.switch': 'מצב עורך',
   'mode.design': 'עיצוב',
@@ -349,6 +351,7 @@ export default {
   'toast.openFailed': 'לא ניתן לפתוח את הקובץ הזה.',
   'toast.importLottieFailed': 'לא ניתן לייבא את קובץ ה-Lottie הזה.',
   'toast.placeImageFailed': 'לא ניתן היה להוסיף את התמונה הזו.',
+  'toast.insertAssetFailed': 'לא ניתן היה להוסיף את המשאב הזה.',
 
   'io.importedLottieName': 'Lottie מיובא',
 

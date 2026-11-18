@@ -14,7 +14,7 @@ import unsharpMask from '../src/filters/unsharp-mask'
 import { filters } from '../src/packs/filters'
 import { blank, type Pixels } from '../src/pixels'
 import type { ToolContext } from '../src/tools/context'
-import { at, boxMask, mountEditor, press, solid, stubBrowser } from './harness'
+import { at, boxMask, clickMenu, mountEditor, press, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -142,8 +142,8 @@ describe('filters', () => {
     await press('f', { ctrlKey: true, altKey: true })
     expect(doc.history.steps.length).toBe(0)
 
-    await fireEvent.click($('[data-pe-filter-menu]')!)
-    expect($('[data-pe-command-gaussianBlur]')!.textContent).toBe('Gaussian blur…')
+    await clickMenu($, 'filter')
+    expect($('[data-pe-command-gaussianBlur]')!.textContent!.trim()).toBe('Gaussian blur…')
     for (const id of ['unsharpMask', 'addNoise', 'reduceNoise', 'pixelate']) expect($(`[data-pe-command-${id}]`)).not.toBeNull()
     await fireEvent.click($('[data-pe-command-gaussianBlur]')!)
     await waitFor(() => expect($('[data-pe-dialog] [data-pe-filter-field="radius"]')).not.toBeNull())
@@ -152,7 +152,7 @@ describe('filters', () => {
     expect($('[data-pe-dialog]')).toBeNull()
     expect(doc.history.steps.length).toBe(0)
 
-    await fireEvent.click($('[data-pe-filter-menu]')!)
+    await clickMenu($, 'filter')
     await fireEvent.click($('[data-pe-command-gaussianBlur]')!)
     await waitFor(() => expect($('[data-pe-dialog] [data-pe-filter-field="radius"]')).not.toBeNull())
     await fireEvent.input($('[data-pe-dialog] [data-pe-filter-field="radius"]')!, { target: { value: '2' } })

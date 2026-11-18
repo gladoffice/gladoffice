@@ -9,7 +9,7 @@ import { PictureDoc } from '../src/doc'
 import { adjust } from '../src/packs/adjust'
 import { select } from '../src/packs/select'
 import { transformPixels, type Quad } from '../src/transform'
-import { at, boxMask, mountEditor, press, solid, stubBrowser } from './harness'
+import { at, boxMask, clickMenu, found, mountEditor, press, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -42,7 +42,7 @@ describe('free transform', () => {
     const doc = picture()
     const { $ } = mountEditor({ doc })
     await press('v')
-    await fireEvent.click($('[data-pe-flip-h]')!)
+    await fireEvent.click(await found($, '[data-pe-flip-h]'))
     await fireEvent.click($('.pe-options [aria-label="Flip vertically"]')!)
     expect(at(doc.layer.pixels, 39, 29)).toEqual(RED)
     // the flip back: still pending
@@ -70,7 +70,7 @@ describe('free transform', () => {
     const doc = picture()
     const { $ } = mountEditor({ doc })
     await press('v')
-    await fireEvent.click($('[data-pe-flip-h]')!)
+    await fireEvent.click(await found($, '[data-pe-flip-h]'))
     await fireEvent.click($('.pe-options [aria-label="Flip vertically"]')!)
     await undoKey()
     await undoKey()
@@ -99,7 +99,7 @@ describe('free transform', () => {
     const doc = picture()
     const { $ } = mountEditor({ doc })
     await press('v')
-    await fireEvent.click($('[data-pe-flip-h]')!)
+    await fireEvent.click(await found($, '[data-pe-flip-h]'))
     await fireEvent.click($('.pe-options [aria-label="Flip vertically"]')!)
     await press('Escape')
     expect($('[data-pe-transform-apply]')).toBeNull()
@@ -111,7 +111,7 @@ describe('free transform', () => {
     const doc = picture()
     const { $ } = mountEditor({ doc })
     await press('v')
-    await fireEvent.click($('[data-pe-flip-h]')!)
+    await fireEvent.click(await found($, '[data-pe-flip-h]'))
     await press('n', { ctrlKey: true, shiftKey: true })
     expect(labels(doc)).toEqual(['brush', 'freeTransform', 'newLayer'])
     await waitFor(() => expect($('[data-pe-transform-apply]')).toBeNull())
@@ -130,7 +130,7 @@ describe('free transform', () => {
     const { $ } = mountEditor({ doc })
     const canvas = $('[data-pe-canvas]')!
     await press('v')
-    await fireEvent.click($('[data-pe-flip-h]')!)
+    await fireEvent.click(await found($, '[data-pe-flip-h]'))
     expect(at(doc.layer.pixels, 14, 5)).toEqual(RED)
     // a click inside the frame moves nothing and keeps it pending
     await click(canvas, 10, 10)
@@ -289,7 +289,7 @@ describe('Edit menu and History panel', () => {
     const { $, root } = mountEditor()
     const row = (name: string) => root.querySelector<HTMLButtonElement>(`[data-pe-menu="edit"] [data-pe-${name}]`)!
     const openEdit = async () => {
-      await fireEvent.click($('[data-pe-edit-menu]')!)
+      await clickMenu($, 'edit')
       await waitFor(() => expect(root.querySelector('[data-pe-menu="edit"]')).not.toBeNull())
     }
     await openEdit()
@@ -297,7 +297,7 @@ describe('Edit menu and History panel', () => {
     expect(row('redo').disabled).toBe(true)
     await press('Escape')
     await press('v')
-    await fireEvent.click($('[data-pe-flip-h]')!)
+    await fireEvent.click(await found($, '[data-pe-flip-h]'))
     await openEdit()
     expect(row('undo').disabled).toBe(false)
     expect(row('redo').disabled).toBe(true)
@@ -319,7 +319,7 @@ describe('Edit menu and History panel', () => {
     await waitFor(() => expect(rows().length).toBe(2))
     expect(rows().every((r) => !r.disabled)).toBe(true)
     await press('v')
-    await fireEvent.click($('[data-pe-flip-h]')!)
+    await fireEvent.click(await found($, '[data-pe-flip-h]'))
     await waitFor(() => expect(rows().every((r) => r.disabled)).toBe(true))
     await press('Enter')
     await waitFor(() => expect(rows().length).toBe(3))

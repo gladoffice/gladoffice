@@ -4,6 +4,8 @@
 // such a file opens or saves; HEIC on the page (it needs the browser's video decoder).
 import { MAX_SIDE } from './doc'
 import { blank, fitInto, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
+// the save formats' small facts live with the format list, which the tab loads at once
+export { canvasWrites, QUALITY_START, typeFor } from './save-formats'
 
 export type SaveType =
   | 'image/png'
@@ -239,32 +241,6 @@ async function flatLayers(layers: readonly LayerData[], width: number, height: n
   return composite(list, width, height)
 }
 
-/** the formats with a quality (docs/spec/image-editor.md, Full picture editor → Formats) and the Save As dialog's start */
-export const QUALITY_START: Partial<Record<SaveType, number>> = { 'image/jpeg': 90, 'image/webp': 90, 'image/avif': 60 }
-
-// what the browser's canvas really writes, per canvas class (a test stubs its own): Safari's
-// writes a PNG when asked for WebP, and a file is never labelled as what it is not
-const written = new WeakMap<object, Map<string, Promise<boolean>>>()
-
-/** whether this browser's canvas writes `type` (checked once, on a 1 × 1 canvas with a 2D context) */
-export function canvasWrites(type: 'image/png' | 'image/jpeg' | 'image/webp'): Promise<boolean> {
-  if (typeof OffscreenCanvas === 'undefined') return Promise.resolve(false)
-  let known = written.get(OffscreenCanvas)
-  if (!known) written.set(OffscreenCanvas, (known = new Map()))
-  let answer = known.get(type)
-  if (!answer) {
-    // Chromium refuses to encode a canvas that has no rendering context yet
-    const probe = new OffscreenCanvas(1, 1)
-    probe.getContext('2d')
-    answer = probe.convertToBlob({ type }).then(
-      (blob) => blob.type === type,
-      () => false,
-    )
-    known.set(type, answer)
-  }
-  return answer
-}
-
 /**
  * encodes pixels; JPEG goes on white, as it has no transparency. `quality` is 1–100 for
  * JPEG, WebP and AVIF (92, 92 and 80 when not given). Rejects (WebpUnsupported for WebP)
@@ -350,33 +326,4 @@ export async function icoBytes(p: Pixels): Promise<Uint8Array> {
     pngs.push({ size, png: new Uint8Array(await (await encode(square)).arrayBuffer()) })
   }
   return encodeIco(pngs)
-}
-
-/** the save type for a file name's extension */
-export function typeFor(name: string): SaveType {
-  const ext = name.toLowerCase().split('.').pop()
-  switch (ext) {
-    case 'jpg':
-    case 'jpeg':
-      return 'image/jpeg'
-    case 'webp':
-      return 'image/webp'
-    case 'avif':
-      return 'image/avif'
-    case 'tif':
-    case 'tiff':
-      return 'image/tiff'
-    case 'psd':
-      return 'image/vnd.adobe.photoshop'
-    case 'gif':
-      return 'image/gif'
-    case 'tga':
-      return 'image/x-tga'
-    case 'bmp':
-      return 'image/bmp'
-    case 'ico':
-      return 'image/x-icon'
-    default:
-      return 'image/png'
-  }
 }

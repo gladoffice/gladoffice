@@ -57,7 +57,7 @@ test("Home's image count opens the Image editor with the image library", async (
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="image"]')
   const browser = root.locator('[data-pe-library]')
   await expect(browser).toBeVisible()
-  await expect(browser).toHaveAttribute('aria-label', 'Open from image library')
+  await expect(browser).toHaveAttribute('aria-label', 'New from image library')
   const items = browser.locator('[data-pe-library-item]')
   await expect(items).toHaveCount(60)
   const name = (await items.first().getAttribute('data-pe-library-item'))!

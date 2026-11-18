@@ -73,7 +73,7 @@ export function mountApp(
   const menu = (name: string, item: string | RegExp) => {
     view.getByRole('button', { name }).click()
     flushSync()
-    const items = [...document.querySelectorAll<HTMLElement>('.menu-popover [role^="menuitem"]')]
+    const items = [...document.querySelectorAll<HTMLElement>('.gladoffice-menu [role^="menuitem"]')]
     const entry = items.find((element) =>
       typeof item === 'string'
         ? element.textContent?.replace(/\s+/g, ' ').trim().startsWith(item)

@@ -14,8 +14,12 @@ export interface FileMenuOffer {
   app: boolean
   /** New from template… (the editors with a template library) */
   fromTemplate: boolean
-  /** New from asset… (the SVG Vector editor: its SVG assets; docs/spec/svg-editor.md) */
-  fromAsset?: boolean
+  /**
+   * New from X… directly under New (docs/spec/shell.md, New and Open with): `asset`, New from
+   * asset… (the SVG Vector editor's SVG assets; svg-editor.md); `imageLibrary`, New from
+   * image library… (the Image editor's image library; image-editor.md)
+   */
+  newFrom?: 'asset' | 'imageLibrary'
   /** the editors of the document's format, when more than one opens it */
   openWith: FileMenuChoice[]
 }

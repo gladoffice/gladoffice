@@ -486,7 +486,9 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
 - **File row:** the shared File button and Quick access (Save, Undo, Redo, and the
   editor's own entries) above the editor, exactly as in Image and Code & Text
   (shell.md, Shared editor File menu). The editor draws no title bar, File menu, theme
-  switch or language picker of its own.
+  switch or language picker of its own. Its menu buttons, menus and tool buttons are the
+  reference for the SVG family (shell.md, Editor families) and are drawn by the shared
+  pieces in `packages/ui` (`menu-bar.css`, `MenuBar.svelte`); its look is unchanged.
 - **Canvas focus:** the canvas takes focus on a press so its keys work, and shows no focus
   ring for a pointer focus (as the timeline); a keyboard focus (Tab) shows the ring.
 - **Disabled look:** a control that cannot act now is `disabled` (or `aria-disabled`) and
@@ -729,6 +731,18 @@ format: [svg-asset-library.md](svg-asset-library.md).
   the current tab (`SvgAssetsDialog.svelte`, loaded on use); choosing an asset opens it in
   a new SVG tab, named `<name in the reader's language>.svg`, whose first save asks where.
   The new link `#/new/svg?assets` opens the same dialog over Home.
+- **The SVG Vector editor's Assets button** (owner decision, 2026-11-17; shell.md, Editor
+  families › Library button): right after Quick access, **Assets** (tooltip "Insert from
+  SVG assets", `data-library-button`) opens the same dialog in insert mode (the editor
+  context's `pickSvgAsset`). The chosen asset is read as an opened `.svg` is
+  (`readSvgFile`, rigged assets included) and joins the drawing as **one group** of
+  editable shapes named after the asset: fresh ids, its bones and animation left out,
+  centred on the artboard, scaled down to at most 80 % of it, selected, one undo step
+  (`apps/svg/src/store/insert-asset.ts`). Closing the dialog inserts nothing. Acceptance:
+  `an asset is inserted as one centred, selected group of editable shapes`, `a cancelled
+pick or a host without assets changes nothing` (`apps/svg/src/store/insert-asset.test.ts`);
+  E2E `svg: the library button sits right after quick access`
+  (`e2e/web/quick-access.spec.ts`).
 - **Home:** the SVG Vector card's count reads "{n} assets" (`assetCount`) and is a link to
   `#/new/svg?assets` (handled in-app on a plain click, `plainClick`); the count is every
   asset the picker offers, the samples plus the library (`SVG_ASSET_COUNT`: the manifest's

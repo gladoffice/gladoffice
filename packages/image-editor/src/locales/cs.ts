@@ -198,8 +198,10 @@ export default {
   ok: 'OK',
   history: 'Historie',
   // picture library
-  libraryOpen: 'Otevřít z knihovny obrázků',
+  libraryOpen: 'Nový z knihovny obrázků',
   libraryInsert: 'Vložit z knihovny obrázků',
+  libraryButton: 'Knihovna obrázků',
+  menuBar: 'Nabídky obrázků',
   librarySearch: 'Hledat obrázky',
   libraryKind: 'Druh',
   libraryOrientation: 'Orientace',

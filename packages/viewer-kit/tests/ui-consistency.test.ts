@@ -170,9 +170,9 @@ it('native controls of the media editors and viewers sit in gladoffice-form cont
     ['apps/svg/src/components/PropertiesPanel/NumericProperty.svelte', "'gladoffice-form'"],
   ]
   for (const [file, container] of containers) expect(read(file), file).toContain(container)
-  // no local rule draws those selects again
+  // no local rule draws those selects again; Code's syntax is a shared menu now
   expect(read('apps/code/src/code.css')).toMatch(
-    /\.code-syntax \{\s*margin-inline-start: auto;\s*\}/,
+    /\.code-syntax-bar \{\s*margin-inline-start: auto;\s*\}/,
   )
   expect(read('packages/ebook/src/EbookViewer.svelte')).toMatch(
     /\.eb-row select \{\s*cursor: pointer;\s*\}/,

@@ -12,7 +12,7 @@ import { layers } from '../src/packs/layers'
 import type { ModeDef, Pack, ToolContext, ToolHandler } from '../src/tools/context'
 import { BUILTIN, defineTool, railGroups } from '../src/tools/registry'
 import FakeOptions from './fixtures/FakeOptions.svelte'
-import { at, mountEditor, press, solid, stubBrowser } from './harness'
+import { at, clickMenu, mountEditor, press, solid, stubBrowser } from './harness'
 
 beforeEach(() => {
   stubBrowser()
@@ -54,8 +54,8 @@ describe('frame additions', () => {
     // nothing to repeat yet: the key goes on
     await press('f', { ctrlKey: true, altKey: true })
     expect(log).toEqual([])
-    await fireEvent.click($('[data-pe-filter-menu]')!)
-    expect($('[data-pe-command-blurry]')!.textContent).toBe('Gaussian blur…Ctrl+Shift+B')
+    await clickMenu($, 'filter')
+    expect($('[data-pe-command-blurry]')!.textContent!.trim()).toBe('Gaussian blur… Ctrl+Shift+B')
     await fireEvent.click($('[data-pe-command-blurry]')!)
     await press('f', { ctrlKey: true, altKey: true })
     expect(log).toEqual(['blur', 'again'])
@@ -108,7 +108,7 @@ describe('frame additions', () => {
       commands: [{ id: 'liquify', name: 'liquify', menu: 'filter', run: (ctx) => ((context = ctx), ctx.enterMode!(handler('liquify'))) }],
     }
     const second = mountEditor({ packs: [liquify] })
-    await fireEvent.click(second.$('[data-pe-filter-menu]')!)
+    await clickMenu(second.$, 'filter')
     await fireEvent.click(second.$('[data-pe-command-liquify]')!)
     log.length = 0
     context!.exitMode!()

@@ -29,6 +29,8 @@ export default {
   'menu.view.animateMode': '애니메이션 모드',
   'menu.view.snap': '스냅',
   'menu.help.shortcuts': '키보드 단축키',
+  'menu.assets': '에셋',
+  'menu.assetsTip': 'SVG 에셋에서 삽입',
 
   'mode.switch': '편집기 모드',
   'mode.design': '디자인',
@@ -351,6 +353,7 @@ export default {
   'toast.openFailed': '해당 파일을 열 수 없습니다.',
   'toast.importLottieFailed': '해당 Lottie 파일을 가져올 수 없습니다.',
   'toast.placeImageFailed': '해당 이미지를 배치할 수 없습니다.',
+  'toast.insertAssetFailed': '해당 에셋을 삽입할 수 없습니다.',
 
   'io.importedLottieName': '가져온 Lottie',
 

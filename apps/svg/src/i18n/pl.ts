@@ -29,6 +29,8 @@ export default {
   'menu.view.animateMode': 'Tryb animacji',
   'menu.view.snap': 'Przyciąganie',
   'menu.help.shortcuts': 'Skróty klawiszowe',
+  'menu.assets': 'Zasoby',
+  'menu.assetsTip': 'Wstaw z zasobów SVG',
 
   'mode.switch': 'Tryb edytora',
   'mode.design': 'Projektowanie',
@@ -358,6 +360,7 @@ export default {
   'toast.openFailed': 'Nie udało się otworzyć tego pliku.',
   'toast.importLottieFailed': 'Nie udało się zaimportować tego pliku Lottie.',
   'toast.placeImageFailed': 'Nie udało się umieścić tego obrazu.',
+  'toast.insertAssetFailed': 'Nie udało się wstawić tego zasobu.',
 
   'io.importedLottieName': 'Zaimportowany Lottie',
 

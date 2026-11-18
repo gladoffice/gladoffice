@@ -204,8 +204,10 @@ export function fileMenuState(
   const editors = (opened && editorChoiceFor(opened.name)?.editors) || []
   return {
     fromTemplate: hasTemplates(tileKind(tab.kind, tab.docKind)),
-    // the SVG Vector editor opens an SVG asset as a new document (svg-editor.md, SVG assets)
-    ...(FEATURE_SVG && tab.kind === 'svg' ? { fromAsset: true } : {}),
+    // New from X…: the SVG Vector editor opens an SVG asset as a new document (svg-editor.md,
+    // SVG assets), the Image editor a library picture (image-editor.md, Image library)
+    ...(FEATURE_SVG && tab.kind === 'svg' ? { newFrom: 'asset' as const } : {}),
+    ...(tab.kind === 'image' ? { newFrom: 'imageLibrary' as const } : {}),
     openWith: editors.includes(tab.kind)
       ? editors.map((kind) => ({ kind, label: t(`label_${kind}`), current: kind === tab.kind }))
       : [],

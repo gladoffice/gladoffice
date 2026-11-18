@@ -15,7 +15,7 @@ import { select } from '../src/packs/select'
 import FakeDialog from './fixtures/FakeDialog.svelte'
 import FakeOptions from './fixtures/FakeOptions.svelte'
 import FakePanel from './fixtures/FakePanel.svelte'
-import { at, boxMask, mountEditor, press, solid, stubBrowser } from './harness'
+import { at, boxMask, clickMenu, found, mountEditor, press, solid, stubBrowser } from './harness'
 
 /** the styles of the options bar and the rail (src/editor/) */
 const source = options + rail
@@ -37,22 +37,30 @@ describe('tool rail', () => {
     const buttons = [...root.querySelectorAll<HTMLElement>('[data-pe-group]')]
     expect(buttons.map((b) => b.dataset.peGroup)).toEqual(groups.map((g) => g.group.id))
     // only groups with more than one tool have the corner arrow
-    expect([...root.querySelectorAll<HTMLElement>('[data-pe-more]')].map((b) => b.dataset.peMore)).toEqual(
-      groups.filter((g) => g.tools.length > 1).map((g) => g.group.id),
-    )
+    expect(
+      [...root.querySelectorAll<HTMLElement>('[data-pe-more]')].map((b) => b.dataset.peMore),
+    ).toEqual(groups.filter((g) => g.tools.length > 1).map((g) => g.group.id))
     // a right-click opens the flyout: each tool's name and letter
     const healing = $('[data-pe-group="healing"]')!
     expect(healing.dataset.peTool).toBe('patch')
     await fireEvent.contextMenu(healing)
-    const flyout = $('[data-pe-flyout="healing"]')!
-    expect([...flyout.querySelectorAll<HTMLElement>('[data-pe-flyout-tool]')].map((r) => r.dataset.peFlyoutTool)).toEqual([
-      'patch',
-      'contentAwareFill',
-    ])
+    // the flyout's module loads when one first opens (docs/spec/image-editor.md, Budgets)
+    const flyout = await vi.waitFor(() => {
+      const found = $('[data-pe-flyout="healing"]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    expect(
+      [...flyout.querySelectorAll<HTMLElement>('[data-pe-flyout-tool]')].map(
+        (r) => r.dataset.peFlyoutTool,
+      ),
+    ).toEqual(['patch', 'contentAwareFill'])
     expect(flyout.textContent).toContain('Content-aware fill')
     expect(flyout.querySelector('kbd')?.textContent).toBe('J')
     // the arrow keys move through it, Escape closes it
-    await waitFor(() => expect(document.activeElement?.getAttribute('data-pe-flyout-tool')).toBe('patch'))
+    await waitFor(() =>
+      expect(document.activeElement?.getAttribute('data-pe-flyout-tool')).toBe('patch'),
+    )
     await press('ArrowDown', {}, document.activeElement!)
     expect(document.activeElement?.getAttribute('data-pe-flyout-tool')).toBe('contentAwareFill')
     await press('Escape', {}, document.activeElement!)
@@ -63,7 +71,7 @@ describe('tool rail', () => {
     expect($('[data-pe-flyout]')).toBeNull()
     expect(healing.dataset.peTool).toBe('contentAwareFill')
     expect(pressed(root)).toBe('contentAwareFill')
-    expect($('[data-pe-fill]')).not.toBeNull()
+    await found($, '[data-pe-fill]')
     // a long press (400 ms) opens it as well
     vi.useFakeTimers()
     await fireEvent.pointerDown(healing, { button: 0 })
@@ -77,7 +85,7 @@ describe('tool rail', () => {
     expect($('[data-pe-flyout="healing"]')).not.toBeNull()
   })
 
-  it('a group\'s letter chooses its tool and Shift+letter steps through the group', async () => {
+  it("a group's letter chooses its tool and Shift+letter steps through the group", async () => {
     const { root } = mountEditor({ packs: [] })
     expect(pressed(root)).toBe('brush')
     await press('e')
@@ -119,7 +127,7 @@ describe('tool rail', () => {
     expect($('[data-pe-reset]')!.title).toBe('Default colors (D)')
     expect($('[data-pe-shortcuts]')!.title).toBe('Keyboard shortcuts (?)')
     // the menus show the keys at the end of their rows
-    await fireEvent.click($('[data-pe-select-menu]')!)
+    await clickMenu($, 'select')
     expect(root.querySelector('[data-pe-menu="select"]')!.textContent).toContain('Ctrl+Shift+D')
   })
 
@@ -129,13 +137,22 @@ describe('tool rail', () => {
     for (const g of railGroups(BUILTIN))
       for (const def of g.tools) {
         await fireEvent.contextMenu($(`[data-pe-group="${g.group.id}"]`)!)
-        if (g.tools.length > 1) await fireEvent.click($(`[data-pe-flyout-tool="${def.id}"]`)!)
+        if (g.tools.length > 1)
+          await fireEvent.click(
+            await vi.waitFor(() => {
+              const found = $(`[data-pe-flyout-tool="${def.id}"]`)
+              expect(found).not.toBeNull()
+              return found!
+            }),
+          )
         else await fireEvent.click($(`[data-pe-group="${g.group.id}"]`)!)
         expect(pressed(root)).toBe(def.id)
         expect($('[data-pe-options]')).toBe(bar)
         // only inline controls in it, and no menu (they sit beside File)
         expect(bar.querySelector('div, p, ul, ol, section, table, br')).toBeNull()
-        expect(bar.querySelector('[aria-haspopup="menu"][data-pe-edit-menu], [data-pe-image-menu]')).toBeNull()
+        expect(
+          bar.querySelector('[aria-haspopup="menu"][data-pe-edit-menu], [data-pe-image-menu]'),
+        ).toBeNull()
       }
     // one row of a fixed height that scrolls sideways instead of wrapping
     const rule = /\n {2}\.pe-options \{([^}]*)\}/.exec(source)![1]!
@@ -153,7 +170,7 @@ describe('tool rail', () => {
     expect(rule).toMatch(/inset-inline-end:/)
     expect(rule).toMatch(/background: var\(/)
     await press('v')
-    await fireEvent.click($('[data-pe-flip-h]')!)
+    await fireEvent.click(await found($, '[data-pe-flip-h]'))
     expect($('.pe-pending [data-pe-transform-apply]')).not.toBeNull()
     await press('Enter')
     await press('c')
@@ -178,7 +195,12 @@ describe('history names and size', () => {
     doc.setLayer(0, { visible: false })
     doc.setLayer(0, { name: 'Renamed' })
     doc.removeLayer()
-    doc.resize(20, 10, doc.layers.map(() => blank(20, 10)), 'crop')
+    doc.resize(
+      20,
+      10,
+      doc.layers.map(() => blank(20, 10)),
+      'crop',
+    )
     const steps = doc.history.steps
     expect(steps.length).toBe(13)
     for (const s of steps) expect(Object.keys(en)).toContain(s.label)
@@ -198,7 +220,7 @@ describe('history names and size', () => {
     expect(doc.history.steps.map((s) => s.label).slice(-2)).toEqual(['deleteLayer', 'crop'])
   })
 
-  it('a step that changes the picture\'s size undoes and redoes', async () => {
+  it("a step that changes the picture's size undoes and redoes", async () => {
     const doc = new PictureDoc(4, 2, solid(4, 2, [255, 0, 0, 255]))
     doc.addLayer(solid(4, 2, [0, 0, 255, 128]), 'Top')
     doc.selection = new Uint8Array(8).fill(255)
@@ -228,7 +250,7 @@ describe('history names and size', () => {
 })
 
 describe('packs', () => {
-  it('a pack\'s tool, command and panel reach the editor', async () => {
+  it("a pack's tool, command and panel reach the editor", async () => {
     const log: string[] = []
     const fake: Pack = {
       tools: [
@@ -266,7 +288,13 @@ describe('packs', () => {
     expect(log).toEqual(['activate'])
     expect($('[data-fake-options]')!.textContent).toBe('16')
     const canvas = $('[data-pe-canvas]')!
-    await fireEvent.pointerDown(canvas, { clientX: 190, clientY: 140, button: 0, buttons: 1, pointerId: 1 })
+    await fireEvent.pointerDown(canvas, {
+      clientX: 190,
+      clientY: 140,
+      button: 0,
+      buttons: 1,
+      pointerId: 1,
+    })
     await fireEvent.pointerMove(canvas, { clientX: 192, clientY: 141, buttons: 1, pointerId: 1 })
     await fireEvent.pointerUp(canvas, { clientX: 192, clientY: 141, button: 0, pointerId: 1 })
     expect(log.slice(1, 4)).toEqual(['down 10,5 1', 'move 12,6 1', 'up'])
@@ -280,9 +308,9 @@ describe('packs', () => {
     // Backspace went to the tool, not to Delete
     expect(doc.history.steps.length).toBe(0)
     // the command: in the Image menu with its key, and on that key; its dialog takes Enter
-    await fireEvent.click($('[data-pe-image-menu]')!)
+    await clickMenu($, 'image')
     const row = $('[data-pe-command-fake]')!
-    expect(row.textContent).toBe('CurvesCtrl+M')
+    expect(row.textContent!.trim()).toBe('Curves Ctrl+M')
     await press('Escape')
     await press('m', { ctrlKey: true })
     expect($('[data-fake-dialog]')!.textContent).toBe('7')
@@ -325,13 +353,20 @@ describe('fit the window', () => {
   it('a flyout near the bottom of the window opens inside it', async () => {
     const { $ } = mountEditor()
     vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(600)
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
       if (this.classList.contains('pe-group')) return new DOMRect(0, 540, 36, 36)
-      if (this.classList.contains('pe-popup')) return new DOMRect(40, parseFloat(this.style.top) || 0, 200, 212)
+      if (this.classList.contains('pe-popup'))
+        return new DOMRect(40, parseFloat(this.style.top) || 0, 200, 212)
       return new DOMRect()
     })
     await fireEvent.contextMenu($('[data-pe-group="healing"]')!)
-    const popup = $('[data-pe-flyout]')!
+    const popup = await vi.waitFor(() => {
+      const found = $('[data-pe-flyout]')
+      expect(found).not.toBeNull()
+      return found!
+    })
     // the shared menu placement (docs/spec/shell.md, Menus stay in the window): no room
     // below the group at 540, so the 212 px flyout flips up and ends where the group starts
     await waitFor(() => expect(parseFloat(popup.style.top)).toBe(540 - 212))
@@ -349,7 +384,6 @@ describe('shortcuts list', () => {
     expect(row).toMatch(/align-items: (flex-start|baseline)/)
   })
 })
-
 
 describe('cursors', () => {
   it('the Move tool shows move inside its frame and resize cursors over its handles', async () => {

@@ -1,0 +1,54 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts">
+  import { feather } from './select'
+  import type { EditorState } from './state.svelte'
+
+  /** Select › Feather: a row with its radius field, after the fills (Menus beside File) */
+  let { ed, close }: { ed: EditorState; close: () => void } = $props()
+</script>
+
+<div role="separator"></div>
+<div class="pe-menu-feather">
+  <button
+    type="button"
+    role="menuitem"
+    disabled={!ed.hasSelection}
+    data-command="image.select.feather"
+    onclick={() => {
+      close()
+      feather(ed)
+    }}><span class="gladoffice-menu-label">{ed.t('feather')}</span></button
+  >
+  <input type="number" min="1" max="200" bind:value={ed.featherRadius} class="pe-number" aria-label={ed.t('feather')} />
+</div>
+
+<style>
+  /* the Feather row: the shared row's look for its button, with the radius field at its end */
+  .pe-menu-feather {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+  .pe-menu-feather > button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+  }
+  .pe-menu-feather > button:is(:hover, :focus-visible):not(:disabled) {
+    background: var(--hover);
+    outline: none;
+  }
+  @media (pointer: coarse) {
+    .pe-menu-feather > button {
+      min-height: 44px;
+    }
+  }
+</style>

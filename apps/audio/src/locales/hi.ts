@@ -3,6 +3,8 @@ import type { en } from './en'
 
 export default {
   toolbar: 'ऑडियो टूल',
+  edit: 'संपादन',
+  more: 'और',
   cut: 'काटें',
   copy: 'कॉपी करें',
   paste: 'चिपकाएँ',

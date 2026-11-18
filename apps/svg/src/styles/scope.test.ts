@@ -46,9 +46,16 @@ describe('editor styles', () => {
         [],
       )
       const properties = [...css.matchAll(/(?<![\w-])(--[\w-]+)\s*:/g)].map((match) => match[1])
-      // the exceptions: the shared File row's own hook (packages/ui/src/file-menu.css) and
-      // the suite's accent, which every editor sets to its kind colour (shell.md, UI consistency)
-      const allowed = ['--file-row-gap', '--accent', '--accent-dark', '--on-accent']
+      // the exceptions: the shared pieces' own hooks (the File row's gap in
+      // packages/ui/src/file-menu.css, the menu bar's kind colour in menu-bar.css) and the
+      // suite's accent, which every editor sets to its kind colour (shell.md, UI consistency)
+      const allowed = [
+        '--file-row-gap',
+        '--tool-accent',
+        '--accent',
+        '--accent-dark',
+        '--on-accent',
+      ]
       expect(
         properties.filter((name) => !name!.startsWith('--svg-') && !allowed.includes(name!)),
       ).toEqual([])
@@ -147,11 +154,8 @@ describe('the File row', () => {
     'min-block-size',
     'max-block-size',
   ]
-  const rowButtons = [
-    '.gladoffice-svg .menu-button',
-    '.gladoffice-svg .mode-switch button',
-    '.gladoffice-svg .export-button',
-  ]
+  // the menu buttons are the shared ones (packages/ui/src/menu-bar.css), 28 px too
+  const rowButtons = ['.gladoffice-svg .mode-switch button', '.gladoffice-svg .export-button']
 
   it.each(rowButtons)('sizes %s to the control height', (selector) => {
     expect(declarationsFor(globalCss, selector, sizes)).toEqual([

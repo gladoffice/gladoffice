@@ -115,6 +115,8 @@ test("a viewer's File menu has Open and Save As and no Save", async () => {
   expect(root.querySelector('.gladoffice-quick-access')).toBeNull()
   // the viewer's own buttons come after File, its content fills the tab below the row
   expect(row.lastElementChild!.textContent).toBe('Edit as a document')
+  // in the SVG family's shared toolbar (shell.md, Editor families)
+  expect(row.lastElementChild!.classList.contains('gladoffice-toolbar')).toBe(true)
   expect(row.nextElementSibling!.textContent).toBe('Call me Ishmael.')
   const buttons = [
     ...root.querySelectorAll<HTMLButtonElement>('.gladoffice-file-menu-panel button'),

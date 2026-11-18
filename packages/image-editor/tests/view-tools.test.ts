@@ -7,7 +7,7 @@
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
-import { at, boxMask, mountEditor, press, solid, stubBrowser } from './harness'
+import { at, boxMask, clickMenu, mountEditor, press, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -231,7 +231,7 @@ describe('history and selection keys', () => {
     const { doc, root, $ } = mountEditor()
     doc.selection = boxMask(40, 30, [10, 0, 40, 30])
     doc.onChange?.()
-    await fireEvent.click($('[data-pe-select-menu]')!)
+    await clickMenu($, 'select')
     const radius = root.querySelector<HTMLInputElement>('.pe-menu-feather input')!
     await fireEvent.input(radius, { target: { value: '4' } })
     await fireEvent.click(root.querySelector('.pe-menu-feather button')!)
