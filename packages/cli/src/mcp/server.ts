@@ -227,6 +227,12 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
     description: 'every pdf_apply op for PDF forms and pages with its fields',
   },
   {
+    uri: 'gladoffice://guide/export',
+    name: 'Export routes',
+    argv: ['guide', 'export'],
+    description: 'what each file becomes and the tool that makes it; the batch categories',
+  },
+  {
     uri: 'gladoffice://guide/slides/design',
     name: 'Deck design guide',
     argv: ['guide', 'slides', 'design'],

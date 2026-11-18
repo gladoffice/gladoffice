@@ -286,6 +286,17 @@
       "status": "covered"
     },
     {
+      "id": "cli.export",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/export.ts",
+      "tests": [
+        "packages/cli/tests/export-front.test.ts › export lists a file's formats with the command that makes each",
+        "packages/cli/tests/export-front.test.ts › the listing reflects an export area added later",
+        "packages/cli/tests/export-front.test.ts › export --to runs convert or the dedicated command"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "cli.create",
       "surface": "command",
       "defined": "packages/cli/src/commands/create.ts",
@@ -1165,6 +1176,15 @@
         "packages/cli/tests/mcp.test.ts › the convert tool converts a batch",
         "packages/cli/tests/mcp-workflows-docs.test.ts › creates, reads, edits, tracks, checks and converts a report",
         "packages/cli/tests/office-export.test.ts › the MCP convert tool writes a PDF from a Word file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.export",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/export-front.test.ts › the MCP export tool lists and converts"
       ],
       "status": "covered"
     },

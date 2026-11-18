@@ -1016,8 +1016,9 @@ beside the source (as Markdown → Word does) by handing it to the EPUB writer a
 URL; a picture that cannot be read (missing, remote, outside the allowed roots) is left out
 with its alt text and a `pictures_dropped` warning naming it. A route the CLI refuses names
 the command that makes it in its suggestion: HTML → Word is `create --type docx --from`,
-`.gladmusic` → WAV, MP3, FLAC, PDF, SVG or PNG is `music render`; other PDF targets point to
-the app.
+PDF → PNG pages is `render` (any dedicated command, Export front door below); other PDF
+targets point to the app. `.gladmusic` → WAV, MP3, FLAC, PDF, SVG and PNG are routes since
+2026-11-18 (Export front door).
 
 Acceptance: `every ROUTES pair has a row`, one test per route named `<from>→<to>`, `a
 refused route names the command that makes it`; `convert md→epub embeds a picture beside
@@ -1030,7 +1031,9 @@ run where the app runs them. Each area keeps its routes in
 `packages/cli/src/exports/<area>-routes.ts` (data only) and its producer in
 `exports/<area>.ts` (loaded on first use); `convert` lists them with its in-process routes
 and dispatches to them first. The areas are designs and decks (`design-routes.ts`), Word and
-Excel (`office-routes.ts`), SVG drawings (`svg-routes.ts`) and pictures (`image-routes.ts`):
+Excel (`office-routes.ts`), SVG drawings (`svg-routes.ts`) and pictures (`image-routes.ts`); the sound and score
+routes (`audio-routes.ts`, `music-routes.ts`) run in Node with the dedicated commands' code
+(Export front door below):
 
 | Route                                                                                   | Writes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Options                                                                                                                                          |
 | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -1165,6 +1168,59 @@ globs into an out folder`, `--to per category picks each file's target`, `a file
 route is skipped with its reason and the others convert`, `one input keeps the single-file
 behaviour`; (`packages/cli/tests/mcp.test.ts`) `the convert tool converts a batch` and the
 existing size budget.
+
+### Export front door (agent Alpha pack, 2026-11-18)
+
+One place where an agent asks "what can this file become, and how": `gladoffice export
+<file> [--to <format>] [--out <path>]` and the MCP tool `export`. Everything it says is built
+from tables, never from a second list: the in-process routes (`ROUTES`), every area's headless
+export routes (`EXPORT_AREAS` in `packages/cli/src/exports/routes.ts`, so routes merged later
+show up by themselves) and the table of dedicated commands (`exports/dedicated.ts`: `render`
+for page PNGs, `music render`, `audio render`, `svg export`, each with its sources, targets,
+MCP tool and the options it passes through).
+
+- **Listing.** Without `--to`, `detail.formats` is an array with one entry per target format
+  of that file's extension: `{ format, command, tool, run }` (`command` the CLI command that
+  makes it, `tool` the MCP tool, `run` a command line to copy), plus `also` when a dedicated
+  command makes it too and `note` for a dedicated command's output (render: a folder of PNGs).
+  A `convert` route is listed as `convert`; a dedicated command is listed for the formats no
+  route makes. A file nothing exports answers `unsupported` with `gladoffice guide export`
+  as the next step.
+- **Running.** With `--to`, it runs `convert` when a route makes the format, else the
+  dedicated command with `--out` defaulting to beside the file (render: the folder
+  `<stem>-pages`), with the options passed through. It is a thin dispatcher: the command's
+  own result comes back. A format nothing makes is refused with `detail.supported` (the
+  formats of that file).
+- **Audio and music routes.** `convert` writes sound files and scores with the code of the
+  dedicated commands: `wav`/`flac` → `wav`, `flac`, `mp3` through `audio render`
+  (`exports/audio-routes.ts`, `--bits`, `--bitrate`), `gladmusic` → `wav`, `mp3`, `flac`,
+  `pdf`, `svg`, `png` through `music render` (`exports/music-routes.ts`, `--bits`, `--start`,
+  `--end`, `--no-accompaniment`). An option of the other area is refused, not ignored. The
+  sources the audio area reads are `AUDIO_SOURCES`, the formats the CLI decodes
+  (`formats/audio.ts`); a decoder for MP3 or M4A adds its extension there and the routes
+  follow.
+- **Refusals.** `convert`'s refusal gives `detail.supported` as an array of the targets of that
+  source extension (empty when none), and its suggestion names the dedicated command when
+  one makes the target (`pdf` → `png`: `render`; `svg` → `webp`: `svg export`).
+- **Batch status.** A batch `convert` that skipped some files and converted others answers
+  `status: "partial"` (exit 0), as a best-effort apply does.
+- **Guide.** `gladoffice guide export` (MCP `guide("export")` and the resource
+  `gladoffice://guide/export`) prints the table "source → targets → command" from the same
+  tables, the areas' notes, and the categories `convert --to <category>=<format>` takes with
+  the extensions in each (`@gladoffice/platform/conversions`). `gladoffice guide` names it in
+  its domain list and `convert --help` points to it.
+- **MCP budget.** The `export` tool fits the MCP size budget (`packages/cli/tests/mcp.test.ts`)
+  because the MCP `convert` tool's `to` no longer lists every route: it points to `export`
+  and `guide("export")`, which list them per file and in full, so a route added later costs
+  the tool list nothing (2026-11-18: 78,042 bytes with the 3D switch off, 82,611 on).
+
+Acceptance (`packages/cli/tests/export-front.test.ts`): `export lists a file's formats with
+the command that makes each`, `the listing reflects an export area added later`, `export
+--to runs convert or the dedicated command`, `convert writes MP3 from WAV through audio
+render`, `convert writes a PDF score from gladmusic through music render`, `convert refuses
+an option of the other area`, `a refusal lists the source's targets as an array and names
+the dedicated command`, `a batch with skipped files is partial`, `guide export lists every
+route and the categories`, `the MCP export tool lists and converts`.
 
 ## Budgets
 

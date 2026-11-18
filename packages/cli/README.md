@@ -48,6 +48,11 @@ gladoffice convert site.glad --to html --exact               # pages with auto l
 gladoffice convert clip.glad --to hyperframes                # a HyperFrames video composition (alias --to zip), not a website
 gladoffice convert clip.glad --to mp4 --srt                 # the app's MP4 export in a local Chrome: sound, burned captions, .srt beside
 gladoffice convert clip.glad --to mp4 --fps 60 --resolution 720 --quality very-high --no-sound --no-captions
+gladoffice convert voice.wav --to mp3 --bitrate 128          # and wav/flac→wav/flac/mp3 [--bits 24], as `audio render` writes them
+gladoffice convert song.gladmusic --to pdf --no-accompaniment   # and gladmusic→wav/mp3/flac/pdf/svg/png [--start 0 --end 30], as `music render` writes them
+gladoffice export report.docx                               # every format the file can become, with the command that makes each
+gladoffice export deck.pdf --to png                         # makes it: convert, or render / music render / audio render / svg export
+gladoffice guide export                                     # every route (source → targets → command) and the batch categories
 
 gladoffice guide slides                                     # op groups; `guide slides setText` for one op
 gladoffice guide style ukiyo-e --lang fr                   # a visual style's brief: tone of copy, layout tendency, what to avoid

@@ -33,7 +33,8 @@ import {
 import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
-import { allRoutes, describeRoutes } from './convert'
+import { allRoutes } from './convert'
+import { dedicatedFor } from '../exports/dedicated'
 import { exportArea } from '../exports/routes'
 import type { Produced } from '../exports/types'
 import { escapeHtml } from '../escape-html'
@@ -74,7 +75,8 @@ async function convertFile(
       to === 'pdf'
         ? `cannot convert .${from} to .pdf: the CLI writes PDF from ${pdfSources()}`
         : `cannot convert .${from} to .${to}`,
-      { supported: describeRoutes() },
+      // the targets of this source; `guide export` lists every route
+      { supported: targets ?? [] },
       {
         reason: 'unsupported',
         suggestion: refusalSuggestion(from, to, input),
@@ -106,16 +108,18 @@ function pdfSources(): string {
 function refusalSuggestion(from: string, to: string, input: string): string {
   if ((from === 'html' || from === 'htm') && to === 'docx')
     return `make the Word document with \`gladoffice create --type docx --from ${basename(input)} --out <file.docx>\` (it reads the HTML semantically; a layout conversion needs the GladOffice app)`
-  if (from === 'gladmusic' && MUSIC_RENDER.includes(to))
-    return `render it with \`gladoffice music render ${basename(input)} --out <file.${to}>\``
+  // a dedicated command that makes it (exports/dedicated.ts)
+  const dedicated = dedicatedFor(from, to)[0]
+  if (dedicated)
+    return `make it with \`gladoffice ${dedicated.command} ${basename(input)} ${dedicated.folder ? '--out <folder>' : `--format ${to} --out <file>`}\`, or \`gladoffice export ${basename(input)} --to ${to}\``
   if (to === 'pdf' && (from === 'md' || from === 'markdown'))
     return `convert it to Word first (\`gladoffice convert ${basename(input)} --to docx\`), then the .docx to PDF`
   if (to === 'pdf') return 'export to PDF from the GladOffice app (https://gladoffice.com)'
   if (APP_ONLY[from]?.includes(to))
     return `the GladOffice app writes it: Batch convert at https://gladoffice.com/#/convert?to=${to} (it draws the pages or encodes video in the browser)`
   if (from === 'svg')
-    return 'an SVG is edited in place (`gladoffice svg read`, `gladoffice svg apply`); its exports are `gladoffice svg export` and the routes in detail.supported'
-  return 'pick a route from detail.supported'
+    return 'an SVG is edited in place (`gladoffice svg read`, `gladoffice svg apply`); its other exports are `gladoffice svg export`'
+  return 'pick a target from detail.supported; `gladoffice guide export` lists every route'
 }
 
 /**
@@ -132,9 +136,6 @@ const APP_ONLY: Record<string, readonly string[]> = {
   glad: DRAWN.filter((to) => to !== 'mp4'),
   pdf: ['jpg'],
 }
-
-/** `music render` outputs (commands/music.ts) */
-const MUSIC_RENDER = ['wav', 'mp3', 'flac', 'pdf', 'svg', 'png']
 
 async function produce(
   input: string,

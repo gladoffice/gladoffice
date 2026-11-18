@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { IMAGE_SAVE_OPTIONS } from '../exports/image-routes'
+import { AUDIO_OPTIONS } from '../exports/audio-routes'
+import { MUSIC_OPTIONS } from '../exports/music-routes'
 import { EXPORT_AREAS } from '../exports/routes'
 import type { CommandDef } from '../registry'
 
@@ -56,7 +58,7 @@ export function allRoutes(): Record<string, readonly string[]> {
 }
 
 /** every route, the sources with the same targets together: `csv/xls/xlsb/ods→xlsx, …` */
-export function describeRoutes(): string {
+function describeRoutes(): string {
   // an area with a brief is named by it, not route by route
   const briefed = EXPORT_AREAS.filter((a) => a.brief)
   // sources with the same targets share one entry: `csv/xls/xlsb/ods→xlsx`
@@ -74,9 +76,9 @@ export function describeRoutes(): string {
 export const convertCommand: CommandDef = {
   name: 'convert',
   summary:
-    "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, PowerPoint and website (--to html), a .docx's or .xlsx's PDF and an .svg's PDF, frames and video are the app's own exports, most in a local Chrome (--to hyperframes, alias zip, is a HyperFrames video composition, not a website).",
+    "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, PowerPoint and website (--to html), a .docx's or .xlsx's PDF and an .svg's PDF, frames and video are the app's own exports, most in a local Chrome (--to hyperframes, alias zip, is a HyperFrames video composition, not a website). Every route, with the command for formats convert does not make: `gladoffice guide export`; one file's: `gladoffice export <file>`.",
   usage:
-    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--jpeg-quality <1-100>] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt]',
+    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--jpeg-quality <1-100>] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
   options: [
     {
       name: 'to',
@@ -135,6 +137,8 @@ export const convertCommand: CommandDef = {
     { name: 'srt', description: 'mp4: also write the captions as <name>.srt beside it' },
     // the picture routes' other save options (exports/image-routes.ts)
     ...IMAGE_SAVE_OPTIONS.filter((o) => o.name !== 'quality'),
+    ...AUDIO_OPTIONS,
+    ...MUSIC_OPTIONS,
   ],
   run: (args, ctx) => import('./convert-run').then((m) => m.run(args, ctx)),
 }

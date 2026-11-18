@@ -18,13 +18,18 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert files (routes in `to`; app exports run in local Chrome; hyperframes/zip: a video composition). Several: `files` + an `out` folder; one with no route is skipped.',
+      'Convert files (app exports run in local Chrome; hyperframes/zip: a video composition). Several: `files` + an `out` folder; one with no route is skipped.',
     positionals: [
       { key: 'file', description: 'source path', optional: true },
       { key: 'files', description: 'paths or globs (*, **, ?)', optional: true, list: true },
     ],
     options: [
-      'to',
+      {
+        key: 'to',
+        // every route is in export and guide("export"), not here (the MCP size budget)
+        description:
+          'target format, or <category>=<format> (docs=pdf); a file\'s formats: export; all: guide("export")',
+      },
       'out',
       'force',
       'password',
@@ -46,6 +51,14 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       { key: 'no_captions', option: 'no-captions', kind: 'boolean', description: 'mp4' },
       { key: 'srt', kind: 'boolean', description: 'mp4: also an .srt' },
     ],
+  },
+  {
+    name: 'export',
+    command: 'export',
+    description:
+      'Lists what a file can become and the tool that makes each format; with to, makes it.',
+    positionals: [{ key: 'file', description: 'path of the file' }],
+    options: [{ key: 'to', description: 'format to make; omit to list' }, 'out', 'force'],
   },
   {
     name: 'create_docx',

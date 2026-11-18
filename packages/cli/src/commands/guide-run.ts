@@ -68,14 +68,16 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   const json = flagBool(args, 'json')
   if (domain === 'style') return styleGuide(topic, args, ctx)
   if (domain === 'viewers') return { summary: viewersGuide() }
+  // every export route (conversions.md, Export front door)
+  if (domain === 'export') return { summary: (await import('./export-run')).exportGuide() }
   if (flagBool(args, 'fingerprint') && (domain === undefined || isDomain(domain))) {
     return fingerprints(domain, json)
   }
   if (!isDomain(domain)) {
     throw new CliError(
       EXIT.usage,
-      'guides available for: slides, docs, sheets, design, text, music, 3d, svg, audio, image, pdf, viewers',
-      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image|pdf|viewers' },
+      'guides available for: slides, docs, sheets, design, text, music, 3d, svg, audio, image, pdf, viewers, export (what each file becomes and which command makes it)',
+      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image|pdf|viewers|export' },
       {
         reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
         suggestion:

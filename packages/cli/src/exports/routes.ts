@@ -3,6 +3,7 @@
 import { AUDIO_EXPORTS } from './audio-routes'
 import { DESIGN_EXPORTS } from './design-routes'
 import { IMAGE_EXPORTS } from './image-routes'
+import { MUSIC_EXPORTS } from './music-routes'
 import { OFFICE_EXPORTS } from './office-routes'
 import { SVG_EXPORTS } from './svg-routes'
 import type { ExportArea } from './types'
@@ -13,6 +14,7 @@ export const EXPORT_AREAS: readonly ExportArea[] = [
   SVG_EXPORTS,
   IMAGE_EXPORTS,
   AUDIO_EXPORTS,
+  MUSIC_EXPORTS,
 ]
 
 /** the area that exports `.from` to `to`, if any */
