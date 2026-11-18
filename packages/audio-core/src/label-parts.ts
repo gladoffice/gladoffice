@@ -6,7 +6,7 @@
 import { mix } from './mix'
 import type { AudioDoc, Channels } from './model'
 
-export interface LabelPart {
+interface LabelPart {
   /** "01 Intro": the place, two digits or more, then the text made safe for a file name */
   name: string
   channels: Channels
