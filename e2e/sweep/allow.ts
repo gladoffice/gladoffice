@@ -4,7 +4,7 @@
 // tools/tests/ui-sweep.test.mjs imports it under Node.
 import type { Finding, FindingType } from './report'
 
-export interface Allowed {
+interface Allowed {
   /** the kind it applies to; every kind when left out */
   kind?: string
   type: FindingType
@@ -13,7 +13,7 @@ export interface Allowed {
   reason: string
 }
 
-export const allowed: Allowed[] = [
+const allowed: Allowed[] = [
   {
     kind: 'docs',
     type: 'click-failed',

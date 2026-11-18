@@ -33,7 +33,7 @@ export interface Finding {
   screenshot?: string
 }
 
-export interface Grouped extends Omit<Finding, 'state' | 'screenshot'> {
+interface Grouped extends Omit<Finding, 'state' | 'screenshot'> {
   count: number
   states: string[]
   screenshot?: string
