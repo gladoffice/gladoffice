@@ -56,21 +56,26 @@ global outside `src/worker.ts` and `src/client.ts`.
 - **Segmentation:** maximum-probability path over the DAG of the trimmed jieba dictionary
   (log frequencies), as jieba's default mode without HMM for unknown words.
 - **Pinyin:** a word's reading from the phrase data; otherwise each character's most
-  common reading. Polyphones are decided by the word (银行 háng, 行走 xíng).
-- **Tone sandhi:** third-tone sandhi (3-3 → 2-3, in words and across short word groups as
-  misaki's rule does), 一 (yī before a pause, at the end and in ordinals and numbers
-  such as 十一月 and 第一; yí before a fourth tone; yì before other tones), 不 (bú before a
-  fourth tone), neutral tones of reduplicated and suffix syllables (们, 的, 了, 子 in words,
-  吗, 呢, 吧). 十一月 reads shí yī yuè (the POC's misaki rule wrongly gave yí).
-- **Numbers:** years read digit by digit (2026年 → 二零二六年), cardinals (15 → 十五,
-  10086 → 一万零八十六), decimals (3.14 → 三点一四), percentages (42.5% → 百分之四十二点五),
-  dates (2026年11月18日, 2026-11-18, 11/18), times (14:05 → 十四点零五分), money (¥12.50 →
-  十二元五角, $3 → 三美元), phone-like digit strings digit by digit, 2 as 两 before
-  measure words where usual (两个).
+  common reading. Polyphones are decided by the word (yinhang reads hang, xingzou reads
+  xing).
+- **Tone sandhi:** third-tone sandhi (3-3 becomes 2-3, in words and across short word
+  groups as misaki's rule does); yi "one" keeps tone 1 before a pause, at the end and in
+  numbers, ordinals and dates (shi yi yue, "November", and di yi, "first"), takes tone 2
+  before a fourth tone and tone 4 before other tones; bu "not" takes tone 2 before a
+  fourth tone; neutral tones of reduplicated and suffix syllables (men, de, le, zi in words)
+  and of the question and mood particles (ma, ne, ba). The POC's misaki rule wrongly gave
+  "November" yi tone 2; we keep tone 1. The golden fixture holds the Chinese examples.
+- **Numbers:** years read digit by digit (2026 nian: er ling er liu nian), cardinals with
+  wan, yi and ling (10086: yi wan ling ba shi liu), decimals (3.14: san dian yi si),
+  percentages (42.5%: bai fen zhi si shi er dian wu), dates (year-month-day in Chinese,
+  2026-11-18, 11/18), times (14:05: shi si dian ling wu fen), money (yuan with jiao and
+  fen, dollars as mei yuan), phone-like digit strings digit by digit, and liang for 2
+  before measure words where usual.
 - **Mixed text:** Latin-script words and numbers inside Chinese go to the English G2P
   (4) and are joined as misaki does.
 - **Output:** misaki `ZHG2P(version="1.1")`'s scheme, the zhuyin and tone-digit tokens
-  Kokoro v1.1 was trained on (for example `ㄏ万1应2/ㄕ十3用4`); `/` between words.
+  Kokoro v1.1 was trained on (bopomofo letters, a few Han characters standing for finals,
+  and tone digits 1 to 5; see the fixture); `/` between words.
 - **Data** (in the `tts` pack, 6): the trimmed jieba dictionary, the phrase readings and the
   character readings, built by `tools/tts/zh/` from pinned upstream versions (licence files
   checked and recorded). Loaded once per worker.
@@ -78,7 +83,7 @@ global outside `src/worker.ts` and `src/client.ts`.
   sandhi, numbers, dates, money and mixed text. The expected outputs are generated at
   development time by misaki with the same data (pypinyin default, not `large_pinyin`;
   `tools/tts/zh/golden.py`) and checked by hand; every case where we differ on purpose
-  (十一月 and other misaki rule errors) is listed in the test with its reason.
+  ("November" and other misaki rule errors) is listed in the test with its reason.
 
 ## 4. English G2P (`src/g2p/en/`)
 
