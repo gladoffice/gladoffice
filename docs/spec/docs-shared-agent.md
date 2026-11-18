@@ -341,6 +341,27 @@ Acceptance:
   `` `gladoffice docs read` `` (surface.ts `outsideApp`), which the MCP wording turns
   into `docs_read`. The in-app text is unchanged.
 
+- **Block indexes in a batch are sequential** (decision, 2026-11-18): each op sees the
+  document as the ops before it left it, as the app's `apply_ops` does and as the
+  command line always has (a dry run executes the batch for that reason). A stable
+  pre-batch reference was considered and not taken: it would make the same ops mean
+  different things in the app and on the command line. Instead an op that adds or
+  removes blocks says so in its output: `blocks 8 → 12: 4 added at block 2; later ops
+  see block 2 and after moved by +4` (`insertToc` adds one block per heading). The
+  guide says the same.
+- **No block inside a field.** A field can span blocks (a table of contents: begin in
+  its first line, end in its last). A block placed between them sits in the field's
+  result and Word drops it when it updates the field, so `docs apply` refuses an
+  `afterBlockIndex` (any op) or a `replace_blocks` boundary inside such a field,
+  naming the field and the positions on either side ("Insert after block 1 or after
+  block 5"). `docs check` reports a block already there (a chart, a paragraph) as
+  `content_inside_field` (error).
+
+Acceptance (`packages/cli/tests/docx-field-positions.test.ts`):
+`refuses an insert that would land inside a table of contents field`,
+`reports how an op moved the block indexes the later ops see`,
+`docs check flags a block inside a field`.
+
 Acceptance (`packages/cli/tests/docx-batch-report.test.ts`):
 `an op that changes nothing is a warning with its index, not an applied op`,
 `names the batch index in each output, never "op #0"`,

@@ -17,6 +17,9 @@ import {
   insertImage,
   setPictureWatermark,
   docExtras,
+  blockFieldSpans,
+  fieldAround,
+  fieldSpanName,
 } from './docx-access'
 import { docsCatalog } from './docx-catalog'
 
@@ -145,7 +148,8 @@ export async function applyDocOps(
       return true
     }
     let failed = false
-    const fieldError = unknownFieldError(name, op, fields)
+    const blocksBefore = doc.editor.state.doc
+    const fieldError = unknownFieldError(name, op, fields) ?? insideFieldError(doc, op)
     if (fieldError) {
       failed = rejected(fieldError)
     } else if (name === 'insert_image' || name === 'insert_picture') {
@@ -193,11 +197,58 @@ export async function applyDocOps(
         noops.push({ index, op: name, output: executorError(exec.output, op) })
       else results.push({ index, op: name, output: batchIndexOutput(exec.output, index) })
     }
+    const last = results[results.length - 1]
+    if (!failed && last?.index === index) last.output += blockShift(blocksBefore, doc)
     if (failed && mode === 'stop_on_error') {
       return { results, failures, noops, skipped: ops.length - index - 1 }
     }
   }
   return { results, failures, noops, skipped: 0 }
+}
+
+/**
+ * Indexes in a batch are sequential: each op sees the document as the ops before it left
+ * it (docs/spec/docs-shared-agent.md). An op that adds or removes blocks says so, with
+ * where the later indexes move.
+ */
+function blockShift(before: OpenDocument['editor']['state']['doc'], doc: OpenDocument): string {
+  const after = doc.editor.state.doc
+  const delta = after.childCount - before.childCount
+  if (delta === 0) return ''
+  let at = 0
+  while (
+    at < Math.min(before.childCount, after.childCount) &&
+    before.child(at) === after.child(at)
+  )
+    at++
+  const n = Math.abs(delta)
+  return `\nblocks ${before.childCount} → ${after.childCount}: ${n} ${delta > 0 ? 'added' : 'removed'} at block ${at}; later ops see block ${at} and after moved by ${delta > 0 ? '+' : '-'}${n}`
+}
+
+/**
+ * A block placed inside a field that spans blocks (between a table of contents' begin and
+ * end) would be dropped when Word updates the field: such an insert is refused, with the
+ * positions on either side of the field.
+ */
+function insideFieldError(doc: OpenDocument, op: Record<string, unknown>): string | null {
+  const bounds: Array<[string, number, number]> = []
+  if (typeof op.afterBlockIndex === 'number')
+    bounds.push(['afterBlockIndex', op.afterBlockIndex, op.afterBlockIndex])
+  if (op.op === 'replace_blocks') {
+    if (typeof op.startBlockIndex === 'number')
+      bounds.push(['startBlockIndex', op.startBlockIndex, op.startBlockIndex - 1])
+    if (typeof op.endBlockIndex === 'number')
+      bounds.push(['endBlockIndex', op.endBlockIndex, op.endBlockIndex])
+  }
+  if (!bounds.length) return null
+  const spans = blockFieldSpans(doc)
+  for (const [key, value, after] of bounds) {
+    const span = fieldAround(spans, after)
+    if (!span) continue
+    const before = span.first === 0 ? 'at the start (afterBlockIndex -1)' : `after block ${span.first - 1}`
+    return `${key} ${value} is inside ${fieldSpanName(span)}: a block there would sit in the field's result, which Word replaces when it updates the field. Insert ${before} or after block ${span.last}.`
+  }
+  return null
 }
 
 /**

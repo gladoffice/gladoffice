@@ -233,6 +233,56 @@ function protectedXml(doc: OpenDocument, block: Editor['state']['doc']): string 
   return (typeof docxIndex === 'number' ? doc.parsed.blocks[docxIndex]?.originalXml : null) ?? ''
 }
 
+/** A complex field whose begin and end sit in different top-level blocks (a table of contents). */
+export interface BlockFieldSpan {
+  /** block holding the field's begin */
+  first: number
+  /** block holding its end */
+  last: number
+  /** field keyword: TOC, INDEX … ('' when the instruction is unreadable) */
+  type: string
+}
+
+/**
+ * Fields that span blocks, from the fldChar runs of the protected blocks' XML. A block
+ * between `first` and `last` sits inside the field's result, which Word replaces when it
+ * updates the field.
+ */
+export function blockFieldSpans(doc: OpenDocument): BlockFieldSpan[] {
+  const spans: BlockFieldSpan[] = []
+  let depth = 0
+  let first = -1
+  let instr = ''
+  doc.editor.state.doc.forEach((block, _offset, index) => {
+    if (block.type.name !== 'docProtected') return
+    const re =
+      /<w:fldChar\b[^>]*\bw:fldCharType="(\w+)"|<w:instrText\b[^>]*>([\s\S]*?)<\/w:instrText>/g
+    for (const m of protectedXml(doc, block).matchAll(re)) {
+      if (m[1] === 'begin') {
+        if (depth === 0) {
+          first = index
+          instr = ''
+        }
+        depth++
+      } else if (m[1] === 'end' && depth > 0) {
+        depth--
+        if (depth === 0 && index > first) spans.push({ first, last: index, type: keywordOf(instr) })
+      } else if (m[2] !== undefined && depth === 1) instr += m[2]
+    }
+  })
+  return spans
+}
+
+/** The field a new block placed after block `after` would land inside, if any. */
+export function fieldAround(spans: BlockFieldSpan[], after: number): BlockFieldSpan | undefined {
+  return spans.find((s) => s.first <= after && after < s.last)
+}
+
+/** A span's name in messages: "the TOC field (blocks 2-9)". */
+export function fieldSpanName(span: BlockFieldSpan): string {
+  return `the ${span.type ? `${span.type} ` : ''}field (blocks ${span.first}-${span.last})`
+}
+
 /** Every field with its block: editable inline fields from the editor, the rest from the block XML. */
 export function listFields(doc: OpenDocument): FieldSummary[] {
   const out: FieldSummary[] = []
