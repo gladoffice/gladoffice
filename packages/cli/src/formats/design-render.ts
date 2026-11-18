@@ -18,17 +18,26 @@ import { frameAt } from './design-video'
 import { DiagramBrowser, findBrowser, localFile, type PageFiles } from './diagrams'
 import type { RenderedFile, RenderOptions } from './render'
 
-/** Drawn by the editor's renderer in a local browser. */
-export const DESIGN_RENDERABLE = ['glad', 'pptx']
+/**
+ * Drawn by the editor's renderer in a local browser: a design, and the PowerPoint files the
+ * Slides editor opens through its import (apps/web/src/shell-registry.ts; ppt, odp and key
+ * need the app's office converter).
+ */
+export const DESIGN_RENDERABLE = ['glad', 'pptx', 'pptm', 'ppsx', 'potx']
 
 /** The document a design or presentation file opens as in the editor. */
 export async function openDesign(path: string) {
-  const bytes = readInput(path)
   if (extname(path).toLowerCase() === '.glad')
-    return parseDesign(new TextDecoder().decode(bytes), basename(path))
+    return parseDesign(new TextDecoder().decode(readInput(path)), basename(path))
+  return (await openPresentation(path)).doc
+}
+
+/** A PowerPoint file through the Slides editor's import, named after the file as the app names it. */
+export async function openPresentation(path: string) {
+  const bytes = readInput(path)
   const { importPptx } = await import('@gladoffice/pptx-artboard/import')
   try {
-    return (await importPptx(bytes, { name: basename(path, extname(path)) })).doc
+    return await importPptx(bytes, { name: basename(path, extname(path)) })
   } catch (err) {
     throw new CliError(
       EXIT.file,

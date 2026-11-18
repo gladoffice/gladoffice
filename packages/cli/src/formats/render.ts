@@ -66,8 +66,8 @@ export async function renderToPngs(
   if (!RENDERABLE.includes(ext) && !office) {
     throw new CliError(
       EXIT.usage,
-      `cannot render .${ext || '?'} outside the GladOffice app: render takes a PDF, a Word or Excel file (.docx, .xlsx), a PowerPoint deck (.pptx) or a GladOffice design (.glad)`,
-      { supported: [...RENDERABLE, ...OFFICE_RENDERABLE, 'pptx', 'glad'] },
+      `cannot render .${ext || '?'} outside the GladOffice app: render takes a PDF, a Word or Excel file (.docx, .xlsx), a PowerPoint deck (.pptx, .pptm, .ppsx, .potx) or a GladOffice design (.glad)`,
+      { supported: [...RENDERABLE, ...OFFICE_RENDERABLE, 'pptx', 'pptm', 'ppsx', 'potx', 'glad'] },
       {
         reason: 'unsupported',
         suggestion:

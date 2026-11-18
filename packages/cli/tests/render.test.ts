@@ -8,7 +8,7 @@ import { findBrowser } from '../src/formats/diagrams'
 import { renderCommand } from '../src/commands/render'
 import { imageBlocks } from '../src/mcp/run'
 import { INLINE_BYTES, INLINE_LONG_SIDE } from '../src/formats/png'
-import { run, tempDir, writeMinimalPdf } from './helpers'
+import { deckAs, run, tempDir, writeMinimalPdf } from './helpers'
 
 describe('gladoffice render', () => {
   it('rasterizes a PDF directly, one PNG per page, 1-based names and --page', async () => {
@@ -99,9 +99,18 @@ describe('gladoffice render', () => {
     expect(r.code).toBe(1)
     expect(r.json().error).toBe('unsupported')
     expect(r.json().message).toContain(
-      'render takes a PDF, a Word or Excel file (.docx, .xlsx), a PowerPoint deck (.pptx) or a GladOffice design (.glad)',
+      'render takes a PDF, a Word or Excel file (.docx, .xlsx), a PowerPoint deck (.pptx, .pptm, .ppsx, .potx) or a GladOffice design (.glad)',
     )
-    expect(r.json().detail.supported).toEqual(['pdf', 'docx', 'xlsx', 'pptx', 'glad'])
+    expect(r.json().detail.supported).toEqual([
+      'pdf',
+      'docx',
+      'xlsx',
+      'pptx',
+      'pptm',
+      'ppsx',
+      'potx',
+      'glad',
+    ])
     expect(r.json().suggestion).toContain('export the document to PDF')
     const noOut = await run(['render', writeMinimalPdf(join(dir, 'a.pdf')), '--json'])
     expect(noOut.code).toBe(1)
@@ -112,6 +121,25 @@ describe('gladoffice render', () => {
     const scale = renderCommand.options!.find((o) => o.name === 'scale')!.description
     expect(scale).toContain('1920 px for a 16:9 .pptx slide')
     expect(scale).not.toContain('1280')
+  })
+
+  it('render draws a .pptm, .ppsx and .potx deck as the Slides editor opens it', async () => {
+    const dir = tempDir()
+    for (const ext of ['pptm', 'ppsx', 'potx'] as const) {
+      const deck = deckAs(ext, dir)
+      const r = await run(['render', deck, '--out', join(dir, ext), '--page', '1', '--json'])
+      if (!findBrowser()) {
+        // the deck path, which needs a browser, not the refusal of a format render does not take
+        expect(r.json().error).toBe('unsupported')
+        expect(r.json().message).toMatch(/Chrome, Chromium or Edge/)
+        continue
+      }
+      expect(r.code, r.stdout).toBe(0)
+      expect(r.json().detail.via).toBe('browser')
+      expect(r.json().detail.files).toEqual([
+        expect.objectContaining({ page: 1, width: 1920, height: 1080 }),
+      ])
+    }
   })
 
   it('render draws a deck and a design with the editor renderer in a local browser', async () => {
@@ -143,7 +171,7 @@ describe('gladoffice render', () => {
     expect(r.code, r.stdout).toBe(0)
     const { files, via, rulers, formats } = r.json().detail
     expect(via).toBe('browser')
-    expect(formats).toEqual(['pdf', 'docx', 'xlsx', 'glad', 'pptx'])
+    expect(formats).toEqual(['pdf', 'docx', 'xlsx', 'glad', 'pptx', 'pptm', 'ppsx', 'potx'])
     expect(rulers).toMatchObject({ unit: 'px' })
     expect(files.length).toBeGreaterThan(1)
     // a 16:9 slide (1920 px wide in this deck) plus the ruler bands, with ink on it

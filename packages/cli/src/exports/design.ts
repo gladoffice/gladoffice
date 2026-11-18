@@ -3,19 +3,21 @@
  * The design area's headless exports (exports/types.ts; docs/spec/conversions.md, Headless
  * exports): a .glad design or a .pptx deck through the Export dialog's own exports (PDF,
  * page pictures, PowerPoint, HTML) run on the CLI's design page in a local browser by the
- * shared headless export (formats/headless-export.ts, src/design-page-files.ts), and the
- * HyperFrames video composition. Loaded on first use.
+ * shared headless export (formats/headless-export.ts, src/design-page-files.ts), the
+ * HyperFrames video composition, and a deck as Slides' Project file (in Node). Loaded on
+ * first use.
  */
 import { basename, dirname, extname, join } from 'node:path'
 import { unzipSync } from 'fflate'
 import { exportsToSlides } from '@gladoffice/artboard/export/formats'
+import { serializeDoc } from '@gladoffice/artboard/export/gladoffice-file'
 import { resolveKind } from '@gladoffice/artboard/export/html/kind'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { resolveOutput, writeChecked } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT } from '../result'
 import { missingFontWarning, type FontReport } from '../formats/design-fonts'
-import { designToHyperFrames, openDesign } from '../formats/design-render'
+import { designToHyperFrames, openDesign, openPresentation } from '../formats/design-render'
 import { headlessExport } from '../formats/headless-export'
 import type { ExportCall, Produced } from './types'
 
@@ -45,6 +47,7 @@ export async function produce(call: ExportCall): Promise<Produced> {
   if (to === 'pptx') return pptx(call)
   if (to === 'html') return html(call)
   if (to === 'hyperframes' || to === 'zip') return hyperframes(call)
+  if (to === 'glad') return projectFile(call)
   throw new CliError(EXIT.usage, `cannot export .${call.from} to .${to}`, undefined, {
     reason: 'unsupported',
   })
@@ -196,6 +199,33 @@ async function html({ input, output, args, ctx }: ExportCall): Promise<Produced>
     bytes,
     ...(written !== output ? { output: written } : {}),
     detail: { format: format === 'folder' ? 'website folder (zip)' : 'html', kind, pages, fonts },
+  }
+}
+
+/** the import report's pictures the app turns into PNGs in the browser (pptx-artboard RASTERIZE) */
+const NOT_RASTERIZED = new Set(['picture.metafile', 'fill.picture'])
+
+/**
+ * A deck as Slides' Project file (`exportAs('glad')` of a deck opened from PowerPoint): the
+ * Slides import, the decorations the editor infers on opening (artboard island `fromPptx`),
+ * the app's .glad writer. No browser: WMF, EMF and TIFF pictures stay empty and warn.
+ */
+async function projectFile({ input, ctx }: ExportCall): Promise<Produced> {
+  const { doc, report } = await openPresentation(input)
+  const { fillDeco } = await import('@gladoffice/artboard/utils/deco')
+  fillDeco(doc)
+  const empty = report.items
+    .filter((item) => item.severity === 'lost' && NOT_RASTERIZED.has(item.code))
+    .reduce((n, item) => n + item.count, 0)
+  if (empty)
+    ctx.warn({
+      code: 'pictures_not_converted',
+      message: `${empty} WMF, EMF or TIFF picture(s) stay empty: the app turns them into PNGs in the browser`,
+      suggestion: 'open the deck in the GladOffice app and save it as a project file there',
+    })
+  return {
+    bytes: new TextEncoder().encode(serializeDoc(doc)),
+    detail: { format: 'glad', kind: doc.kind, pages: doc.pages.length },
   }
 }
 
