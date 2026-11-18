@@ -132,11 +132,11 @@ describe('animated images', () => {
     expect([got.width, got.height]).toEqual([4, 3])
     expect(got.frames).toBe(3)
     expect(got.plays).toBe(0)
-    // the three still frames are one of 3/15 s, then 1/15 s and 2/15 s
+    // the three still frames are one of 3/15 s, then 1/15 s and 2/15 s, in whole ms
     expect(got.delays).toEqual([
-      [3, 15],
-      [1, 15],
-      [2, 15],
+      [200, 1000],
+      [67, 1000],
+      [133, 1000],
     ])
     expect(got.sizes).toEqual([
       [4, 3],

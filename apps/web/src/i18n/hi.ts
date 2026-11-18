@@ -651,11 +651,19 @@ export default {
   svgAssetsMoving: 'एनिमेटेड या रिग किए हुए',
   svgAssetsCount: '{count, plural, one {# एसेट} other {# एसेट}}',
   svgAssetsClearSearch: 'खोज साफ़ करें',
-  svgAssetOpenFailed: '{name} नहीं खुल सका।',
+  libraryItemFailed: '{name} नहीं खुल सका।',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n} इमेज',
   openImageLibrary: 'इमेज लाइब्रेरी खोलें',
   // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
   soundEffectCount: '{n} ध्वनि प्रभाव',
   openSoundEffects: 'ध्वनि प्रभाव खोलें',
+  libraryLoadFailed: 'लाइब्रेरी लोड नहीं हो सकी: {error}',
+  libraryPictures: 'इमेज लाइब्रेरी',
+  librarySvgAssets: 'SVG वेक्टर एसेट लाइब्रेरी',
+  librarySounds: 'ध्वनि प्रभाव लाइब्रेरी',
+  libraryUseTitle: '{name} का उपयोग करें?',
+  libraryUseMessage: '{document} में पहले से सामग्री है।',
+  libraryUseOverwrite: 'मौजूदा को ओवरराइट करें',
+  libraryUseNew: 'नया',
 } satisfies ShellStrings

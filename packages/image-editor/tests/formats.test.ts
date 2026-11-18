@@ -115,7 +115,8 @@ describe('formats', () => {
   })
 
   it('animated GIF has one frame per visible layer', async () => {
-    const { encodeGif, FRAME_MS } = await import('../src/formats/gif')
+    const { encodeGif } = await import('../src/formats/gif')
+    const { FRAME_MS } = await import('../src/formats/save-options')
     const layers: LayerData[] = [
       { name: '1', visible: true, opacity: 1, pixels: square(8, 4, 0, [255, 0, 0, 255]) },
       { name: 'hidden', visible: false, opacity: 1, pixels: square(8, 4, 2, [0, 255, 0, 255]) },

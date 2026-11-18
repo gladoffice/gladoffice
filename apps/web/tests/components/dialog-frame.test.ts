@@ -100,7 +100,7 @@ it('shell: About, AI settings, Install, App updates and the palette use the shar
   // the palette and the galleries take the frame's box; a gallery keeps its own size
   for (const file of [
     'components/CommandPalette.svelte',
-    'components/SvgAssetsDialog.svelte',
+    'components/LibraryDialog.svelte',
     'components/TemplateShelf.svelte',
   ])
     expect(src(file), file).toMatch(/<dialog[^>]*class="[^"]*\bgladoffice-dialog\b/)

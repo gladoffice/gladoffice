@@ -42,6 +42,9 @@
   let picked = $state.raw(new Set<string>())
   let busy = $state(false)
 
+  /** Design's dialog is large, the gallery frame's size; Slides and Video keep the small one
+   * (presentation.md, Dialog size in a design) */
+  const large = $derived(resolveKind(editor.doc) === 'design')
   const open = $derived(ui.dialog === 'resize')
   const close = () => (ui.dialog = null)
 
@@ -106,7 +109,13 @@
   }
 </script>
 
-<Modal {open} onClose={close} title={isVideo(editor.doc) ? t('Resize video') : t('Resize design')}>
+<Modal
+  {open}
+  onClose={close}
+  title={isVideo(editor.doc) ? t('Resize video') : t('Resize design')}
+  {large}
+  footer={large ? controls : undefined}
+>
   {#if onCreateDocument}
     <div class="field">
       <Segmented
@@ -147,7 +156,7 @@
     />
   </div>
 
-  <div class="artboard-scroll presets">
+  <div class="artboard-scroll presets" class:large>
     {#each presets as p (p.id)}
       {@const selected = mode === 'this' ? presetId === p.id : picked.has(p.id)}
       {@const size = turned(p, orientation)}
@@ -185,6 +194,10 @@
     {/each}
   </div>
 
+  {#if !large}{@render controls()}{/if}
+</Modal>
+
+{#snippet controls()}
   {#if mode === 'this'}
     <div class="size-row">
       <NumberField
@@ -249,7 +262,7 @@
       </button>
     </div>
   {/if}
-</Modal>
+{/snippet}
 
 <style>
   .field {
@@ -270,6 +283,21 @@
     gap: 0.5rem;
     overflow-y: auto;
     padding-right: 0.25rem;
+  }
+
+  /* the gallery dialog's size (packages/ui/src/gallery-dialog.css; Modal-frame.test.ts),
+     here in the lazy chunk so Modal's first-open CSS stays as it was */
+  :global(.artboard-modal.modal-large) {
+    width: min(1600px, calc(100vw - 32px));
+    height: min(1000px, calc(100vh - 48px));
+  }
+
+  /* the large dialog: as many columns as fit, one at phone width; its body scrolls */
+  .presets.large {
+    max-height: none;
+    grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+    overflow: visible;
+    padding-right: 0;
   }
 
   .preset {

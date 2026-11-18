@@ -210,19 +210,18 @@
       </label>
       {#if kind === 'deck'}
         {#if sizes.length > 1}
-          <div class="sizes">
-            <Segmented
-              options={[
-                { value: 'all', label: t('All sizes'), command: 'panel.templates.All sizes' },
-                ...sizes.map(({ size, count }) => ({
-                  value: size,
-                  label: countedLabel(size, count),
-                  command: 'panel.templates.Size',
-                })),
-              ]}
-              value={deckSize}
-              onChange={(m) => (deckSize = m)}
-            />
+          <div class="filters single gladoffice-form">
+            <select
+              bind:value={deckSize}
+              aria-label={t('Size')}
+              data-command="panel.templates.Size"
+              class="artboard-select"
+            >
+              <option value="all">{t('All sizes')}</option>
+              {#each sizes as s (s.size)}
+                <option value={s.size}>{countedLabel(s.size, s.count)}</option>
+              {/each}
+            </select>
           </div>
         {/if}
       {:else if web}
@@ -335,6 +334,10 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.375rem;
+  }
+
+  .filters.single {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .search-error {

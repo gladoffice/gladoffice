@@ -128,6 +128,12 @@ export class Tab {
   lastAutosaveError?: string
   /** A new PDF made from these files (Home's PDF card took a drop); never recent files. */
   sources?: OfficeFile[]
+  /**
+   * A new blank document (no file, no template) whose editor has not reported a change since
+   * it opened: a library item chosen from its editor takes its place without asking
+   * (docs/spec/libraries.md, 3). Never true again once false, even after Undo.
+   */
+  untouched = false
   /** A new document starts from this template (editors with a template library). */
   template?: string
   /** the language its preview chose (docs/spec/shell.md, Home › Templates › Preview language) */

@@ -18,6 +18,8 @@ interface AddClipOptions {
   onRecordStart?: (at: number) => void
   /** Voice: the recording stopped (or was abandoned) */
   onRecordStop?: () => void
+  /** Sound effects: open the sound effects library to insert (the host's; absent without it) */
+  onLibrary?: () => void
   /** the menu closed */
   onClose?: () => void
 }
@@ -53,6 +55,7 @@ export function openAddClip(lane: AudioLane, options: AddClipOptions): () => voi
       anchor: options.anchor,
       onRecordStart: options.onRecordStart,
       onRecordStop: options.onRecordStop,
+      onlibrary: options.onLibrary,
       onclose: close,
     },
   })

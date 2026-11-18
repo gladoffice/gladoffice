@@ -4,6 +4,7 @@
 import { blobToDataUrl } from '@gladoffice/platform/base64'
 import { t } from '../i18n'
 import type { BackgroundImage } from '../types'
+import { editor } from '../store/editorStore.svelte'
 import { toast } from './overlays.svelte'
 
 /** the picture types a file input offers */
@@ -41,3 +42,20 @@ export const naturalTile = (src: string) =>
     img.onerror = () => resolve(undefined)
     img.src = src
   })
+
+/**
+ * The picture as the page's background picture (Format Background's Insert image): the
+ * current mode (a tile at the picture's own size) and transparency kept; one undo step.
+ */
+export async function setBackgroundPicture(file: File | undefined): Promise<void> {
+  const src = await readPicture(file)
+  if (!src) return
+  const image = editor.page.backgroundImage
+  const mode = image?.mode ?? 'stretch'
+  editor.setPageBackgroundImage({
+    src,
+    mode,
+    ...(mode === 'tile' ? { tile: await naturalTile(src) } : {}),
+    ...(image?.transparency ? { transparency: image.transparency } : {}),
+  })
+}

@@ -23,7 +23,7 @@ export const en = {
   Step: 'Step',
   'Options (one per line)': 'Options (one per line)',
   // ── interactive slides: number inputs and calculated results (docs/spec/editors/presentation.md)
-  'Interactive': 'Interactive',
+  Interactive: 'Interactive',
   'Calculated result': 'Calculated result',
   'Name|number input': 'Name|number input',
   'Min|number input': 'Min|number input',
@@ -32,7 +32,7 @@ export const en = {
     'A name starts with a letter or _ and has only letters, digits and _',
   'Another number input is already named “{name}”':
     'Another number input is already named “{name}”',
-  'Formula': 'Formula',
+  Formula: 'Formula',
   'The formula is empty': 'The formula is empty',
   'The formula is too long': 'The formula is too long',
   'Unknown name “{name}”': 'Unknown name “{name}”',
@@ -43,9 +43,9 @@ export const en = {
   'The formula has a mistake': 'The formula has a mistake',
   'Inputs: {names}': 'Inputs: {names}',
   'No number inputs yet': 'No number inputs yet',
-  'Decimals': 'Decimals',
-  'Prefix': 'Prefix',
-  'Suffix': 'Suffix',
+  Decimals: 'Decimals',
+  Prefix: 'Prefix',
+  Suffix: 'Suffix',
   'Copy prompt': 'Copy prompt',
   // ── animation
   none: 'none',
@@ -2787,25 +2787,6 @@ export const en = {
   'Video length is now {seconds} s': 'Video length is now {seconds} s',
   'Rendering… {percent}': 'Rendering… {percent}',
   // ── SVG assets (docs/spec/svg-editor.md, SVG assets)
-  'SVG assets': 'SVG assets',
-  'Search SVG assets': 'Search SVG assets',
-  'No SVG assets match your search': 'No SVG assets match your search',
-  'Could not load SVG assets': 'Could not load SVG assets',
-  'Loading SVG assets…': 'Loading SVG assets…',
-  'Flat cut-paper': 'Flat cut-paper',
-  'Mono-line': 'Mono-line',
-  'Rounded cartoon': 'Rounded cartoon',
-  'Shaded game': 'Shaded game',
-  People: 'People',
-  Animals: 'Animals',
-  Objects: 'Objects',
-  Vehicles: 'Vehicles',
-  Buildings: 'Buildings',
-  Nature: 'Nature',
-  'Symbols|SVG asset category': 'Symbols|SVG asset category',
-  'Animated or rigged': 'Animated or rigged',
-  '{count, plural, one {# asset} other {# assets}}':
-    '{count, plural, one {# asset} other {# assets}}',
   'Found {count} SVG assets': 'Found {count} SVG assets',
   'Inserted an SVG asset': 'Inserted an SVG asset',
   'For developers': 'For developers',
@@ -2819,6 +2800,13 @@ export const en = {
   'Drop your video here': 'Drop your video here',
   'Drop your screenshot here': 'Drop your screenshot here',
   'Upload video': 'Upload video',
+  // ── libraries (docs/spec/libraries.md, 5)
+  'Open template library': 'Open template library',
+  Libraries: 'Libraries',
+  'Image library': 'Image library',
+  'SVG vector asset library': 'SVG vector asset library',
+  'Sound effects library': 'Sound effects library',
+  'Choose from image library': 'Choose from image library',
 }
 
 export type MessageKey = keyof typeof en

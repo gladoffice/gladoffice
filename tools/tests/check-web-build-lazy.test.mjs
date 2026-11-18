@@ -1118,7 +1118,7 @@ test('a build with SVG off holds no SVG editor module but may hold its shared ar
     'assets/a.js': ['/repo/apps/svg/src/index.ts', '/repo/apps/svg/src/components/Canvas.svelte'],
     'assets/b.js': ['/repo/apps/web/src/svg-assets.ts', '/repo/apps/svg/src/artwork.ts'],
   }
-  assert.equal(featureSvgOffErrors({ featureSvg: false, modules }).length, 3)
+  assert.equal(featureSvgOffErrors({ featureSvg: false, modules }).length, 2)
   assert.deepEqual(featureSvgOffErrors({ featureSvg: true, modules }), [])
   assert.deepEqual(
     featureSvgOffErrors({
@@ -1129,6 +1129,8 @@ test('a build with SVG off holds no SVG editor module but may hold its shared ar
           '/repo/apps/svg/src/artwork.ts',
           '/repo/apps/svg/src/samples.ts',
           '/repo/apps/svg/src/assets/AssetPicker.svelte',
+          // the library dialog's asset file fetch (libraries.md)
+          '/repo/apps/web/src/svg-assets.ts',
         ],
       },
     }),

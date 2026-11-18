@@ -12,9 +12,14 @@ import {
   withFingerprint,
   type JsonSchema,
   type OpCatalog,
+  type OpEntry,
 } from '../op-catalog'
 
 const cached = new Map<boolean, OpCatalog>()
+
+/** why the frames ops do not run here (`gladoffice image apply` refuses them with it) */
+const FRAMES_REFUSED =
+  'the command line opens and saves no animation (GIF, APNG or WebP frames); with the animation open in a GladOffice Image tab, connect it with live_connect and run the op there with live_tab_execute (tool image_apply)'
 
 /**
  * The catalogue; without the picture library (`pictures` false) the ops that take a library
@@ -23,7 +28,12 @@ const cached = new Map<boolean, OpCatalog>()
 function catalogFor(pictures: boolean): OpCatalog {
   let catalog = cached.get(pictures)
   if (!catalog) {
-    const body = imageOpCatalogBody()
+    const all = imageOpCatalogBody()
+    // the frames ops are the app's: the command line opens and saves no animation
+    const body = {
+      ...all,
+      ops: all.ops.map((e): OpEntry => (e.group === 'frames' ? { ...e, available: false, reason: FRAMES_REFUSED } : e)),
+    }
     const library = new Set(
       imageOps()
         .filter((d) => d.needs === 'library')

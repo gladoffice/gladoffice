@@ -21,6 +21,7 @@ export default {
   importAudio: 'Nhập âm thanh',
   soundEffects: 'Hiệu ứng âm thanh',
   playSound: 'Phát {name}',
+  soundLibrary: 'Thư viện hiệu ứng âm thanh…',
   zoomIn: 'Phóng to',
   zoomOut: 'Thu nhỏ',
   play: 'Phát',
