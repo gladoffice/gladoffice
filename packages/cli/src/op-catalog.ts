@@ -70,7 +70,11 @@ function typeText(schema: JsonSchema, inUnion = false, hint?: string): string {
   if (types.length > 1)
     return types
       .map((t) =>
-        t === 'number' || t === 'integer' ? numberLabel(schema, description) : scalarLabel(t, true),
+        t === 'number' || t === 'integer'
+          ? numberLabel(schema, description)
+          : t === 'object' && schema.properties
+            ? `{${fieldList(schema, []).join(', ')}}`
+            : scalarLabel(t, true),
       )
       .join('|')
   const [type] = types

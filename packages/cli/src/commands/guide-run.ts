@@ -18,6 +18,7 @@ import {
   groupExamples,
   opLines,
   renderGroups,
+  signatureFromSchema,
   withFingerprint,
   type GuideDomain,
   type OpCatalog,
@@ -296,10 +297,20 @@ function opIndex(catalog: OpCatalog, group?: string): string {
   return lines.join('\n')
 }
 
+/**
+ * One op: its typed signature, note, the field descriptions and its examples (the JSON schema
+ * is in `--json`); slides ops print their reference section.
+ */
 function opText(entry: OpEntry): string {
-  const lines = opLines(entry)
+  const { schema } = entry
+  const lines = opLines(schema ? { ...entry, signature: signatureFromSchema(schema) } : entry)
   if (entry.doc) lines.push('', entry.doc)
-  else if (entry.schema) lines.push('', JSON.stringify(entry.schema, null, 2))
+  else if (schema) {
+    for (const [key, field] of Object.entries(schema.properties ?? {}))
+      if (key !== 'op' && field.description) lines.push(`      ${key}: ${field.description}`)
+  }
+  if (entry.examples?.length && !entry.doc)
+    lines.push('', 'Examples:', ...entry.examples.map((x) => `  ${x}`))
   return lines.join('\n')
 }
 
