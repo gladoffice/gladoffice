@@ -25,7 +25,7 @@ const anyIn = (masks: Masks, offset: number) => {
   return false
 }
 
-export type LivingTool = 'brush' | 'fill' | 'sun' | null
+type LivingTool = 'brush' | 'fill' | 'sun' | null
 
 class LivingSession {
   /** the picture whose masks are loaded */

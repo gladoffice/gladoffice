@@ -50,7 +50,7 @@ export function livingPicture(id: string | null): ImageElement | undefined {
 }
 
 /** a fresh Living Photo for a picture: the `sea` preset and the picture's own seed */
-export const freshLiving = (id: string): LivingPhoto => ({
+const freshLiving = (id: string): LivingPhoto => ({
   v: 1,
   seed: livingSeed(id),
   layers: presetLayers('sea'),
