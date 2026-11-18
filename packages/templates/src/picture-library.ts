@@ -309,7 +309,10 @@ const CJK = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]/
 
 /**
  * How well a picture matches the query's positions: each position must match something
- * (its subject 3, a keyword 2, a style, colour name or kind 1); 0 when one matches nothing.
+ * (its subject 3, a keyword 2, a colour name or kind 1, a style name 1 only where nothing
+ * else matched); 0 when one matches nothing. A picture that matched a style name ranks just
+ * below the same score without one, so "nature" shows nature photos before the "Nature
+ * print" style's pictures (libraries.md, 6).
  */
 function browseScore(
   entry: LibraryEntry,
@@ -317,6 +320,7 @@ function browseScore(
   slots: { concepts: string[] }[],
 ): number {
   let total = 0
+  let styled = false
   for (const slot of slots) {
     let best = 0
     for (const raw of slot.concepts) {
@@ -326,15 +330,17 @@ function browseScore(
       let score = 0
       if (find.subject.has(term) || (phrase && find.subjectText.includes(term))) score += 3
       if (find.keywords.has(term) || find.keywords.has(single(term))) score += 2
-      if (find.styles.has(term) || (phrase && find.styleText.includes(term))) score += 1
       if (entry.colours.includes(term === 'gray' ? 'grey' : (term as never))) score += 1
       if (entry.kind === term || entry.kind === single(term)) score += 1
+      const style = find.styles.has(term) || (phrase && find.styleText.includes(term))
+      if (style) styled = true
+      if (!score && style) score = 1
       best = Math.max(best, score)
     }
     if (!best) return 0
     total += best
   }
-  return total
+  return total * 2 - Number(styled)
 }
 
 /** a picture's subject group: the part of its subject id before the slash */

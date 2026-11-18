@@ -81,8 +81,11 @@ export type DescribedEntry = PictureEntry & {
 
 /**
  * How well a picture matches the query words: its name exactly, a word of its subject
- * (`business/finance`), a word of one of its styles, a word of its subject sentence, and,
- * for a picture that is not a picture of a subject, its kind (`texture`).
+ * (`business/finance`), a word of its subject sentence, and, for a picture that is not a
+ * picture of a subject, its kind (`texture`). A word of one of its styles counts only where
+ * nothing else matched the word, and a picture that needed a style name ranks just below the
+ * same score without one: "nature" shows nature photos before the "Nature print" style's
+ * pictures (libraries.md, 6).
  */
 function pictureScore(entry: DescribedEntry, query: string): number {
   if (entry.name === query.trim()) return 100
@@ -91,14 +94,18 @@ function pictureScore(entry: DescribedEntry, query: string): number {
   const sentence = new Set(words(entry.sentence ?? ''))
   const kind = entry.kind && entry.kind !== 'picture' ? entry.kind : undefined
   let score = 0
+  let styled = false
   for (const word of words(query)) {
-    if (subject.has(word)) score += 3
-    else if ([...subject].some((s) => s.startsWith(word) && word.length >= 3)) score += 2
-    if (styles.has(word)) score += 1
-    if (sentence.has(word)) score += 1
-    if (kind && (word === kind || word === `${kind}s`)) score += 1
+    let found = 0
+    if (subject.has(word)) found += 3
+    else if ([...subject].some((s) => s.startsWith(word) && word.length >= 3)) found += 2
+    if (sentence.has(word)) found += 1
+    if (kind && (word === kind || word === `${kind}s`)) found += 1
+    if (!found && styles.has(word)) found = 1
+    if (styles.has(word)) styled = true
+    score += found
   }
-  return score
+  return score ? score * 2 - Number(styled) : 0
 }
 
 /**

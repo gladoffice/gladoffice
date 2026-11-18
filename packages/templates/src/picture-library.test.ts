@@ -656,6 +656,42 @@ describe('style sample pictures', () => {
   })
 })
 
+describe('style names rank last', () => {
+  it('subject and tag matches rank above style-name matches, in the browser and picture_search', async () => {
+    const { searchPictures } = await import('./picture-search')
+    const entry = (name: string, subject: string, styles: string[]): PictureEntry => ({
+      name,
+      subject,
+      styles,
+      aspect: 1.5,
+      textSide: 'none' as PictureEntry['textSide'],
+      cutout: false,
+      flags: [],
+      thumb: true,
+    })
+    // "nature" is the subject of all three and the style of the leaf print: the photos first
+    const entries = [
+      entry('a-leaf-print.webp', 'nature/forests', ['nature-print']),
+      entry('b-forest.webp', 'nature/forests', ['photo-real']),
+      entry('c-lake.webp', 'nature/mountains', ['photo-real']),
+      // only its style says "nature": still found, last
+      entry('d-poster.webp', 'business/offices', ['nature-print']),
+    ]
+    expect(searchPictures(entries, 'nature', { n: 8 }).map((h) => h.name)).toEqual([
+      'b-forest.webp',
+      'c-lake.webp',
+      'a-leaf-print.webp',
+      'd-poster.webp',
+    ])
+
+    // the browser on the package's index: no "Nature print" picture before the others
+    const { browsePictures } = await import('./picture-library')
+    const page = await browsePictures({ query: 'nature', lang: 'en', offset: 0, n: 200 })
+    const printed = (p: { styles?: readonly string[] }) => !!p.styles?.includes('nature-print')
+    expect(page.pictures.slice(0, 60).some(printed)).toBe(false)
+  })
+})
+
 describe('every picture of the package index', () => {
   it('search takes kinds and finds textures and decorations', async () => {
     const { pictureLibrary } = await import('./picture-library')

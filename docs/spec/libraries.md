@@ -177,6 +177,13 @@ nature pictures only far down). Now every list of pictures, with or without a qu
 browser and in `picture_search`, puts the **real photos and illustrations first** and the
 **style sample pictures after** them; within each group the order is as before (relevance
 for a query, the library's order without one). Counts do not change.
+Within a group, a match in a picture's subject, keywords, subject sentence, colour or kind
+ranks above a match in its style's name: a style name counts only for a query word nothing
+else matched, and a picture that matched a style name comes right after those of the same
+score that did not ("nature" shows nature photos before the "Nature print" style's
+illustrations; owner follow-up, 2026-11-18). Test: `subject and tag matches rank above
+style-name matches, in the browser and picture_search`
+(`packages/templates/src/picture-library.test.ts`).
 
 ## 7. Protocol and interfaces
 
