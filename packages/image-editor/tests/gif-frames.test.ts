@@ -43,7 +43,8 @@ describe('GIF frames', () => {
     expect(decoded.type).toBe('image/gif')
     const doc = docFrom(decoded, 'Background')
     expect([doc.width, doc.height]).toEqual([8, 4])
-    expect(doc.layers.length).toBe(3)
+    // three frames, then their Frames group (Animation)
+    expect(doc.layers.length).toBe(4)
     // bottom first; each layer is the whole picture at that moment
     const [first, second, third] = doc.layers.map((l) => l.pixels)
     expect(at(first!, 6, 1)).toEqual([255, 0, 0, 255])
@@ -51,11 +52,11 @@ describe('GIF frames', () => {
     expect(at(second!, 6, 1)).toEqual([255, 0, 0, 255])
     expect(at(third!, 6, 1)).toEqual([0, 255, 0, 255])
     // each layer keeps its frame's delay (ms), through a duplicate and its undo
-    expect(doc.layers.map((l) => l.delay)).toEqual([100, 100, 100])
+    expect(doc.layers.map((l) => l.delay)).toEqual([100, 100, 100, undefined])
     doc.duplicateLayer(1)
-    expect(doc.layers.map((l) => l.delay)).toEqual([100, 100, 100, 100])
+    expect(doc.layers.map((l) => l.delay)).toEqual([100, 100, 100, 100, undefined])
     doc.undo()
-    expect(doc.layers.length).toBe(3)
+    expect(doc.layers.length).toBe(4)
 
     // a still GIF is the browser's to open
     const still = GIFEncoder()

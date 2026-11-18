@@ -13,11 +13,12 @@ export type FormatRequest =
   | { op: 'encode-avif'; pixels: Pixels; quality: number }
   | { op: 'encode-psd'; layers: LayerData[]; width: number; height: number; pixels: Pixels }
   | { op: 'encode-gif'; layers: LayerData[]; width: number; height: number }
+  | { op: 'encode-gif-frames'; frames: { pixels: Pixels; delay: number }[]; width: number; height: number; plays: number }
 
 export type FormatReply =
   | { bytes: Uint8Array }
   | { pixels: Pixels }
-  | { width: number; height: number; layers: LayerData[] }
+  | { width: number; height: number; layers: LayerData[]; plays?: number }
   | { still: true }
 
 async function run(request: FormatRequest): Promise<FormatReply> {
@@ -39,6 +40,10 @@ async function run(request: FormatRequest): Promise<FormatReply> {
     case 'encode-gif': {
       const { encodeGif } = await import('./gif')
       return { bytes: encodeGif(request.layers, request.width, request.height) }
+    }
+    case 'encode-gif-frames': {
+      const { encodeGifFrames } = await import('../animation/gif-out')
+      return { bytes: encodeGifFrames(request.frames, request.width, request.height, request.plays) }
     }
   }
 }

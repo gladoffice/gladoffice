@@ -85,6 +85,18 @@ export function sniff(head: Uint8Array): 'tiff' | 'psd' | 'heic' | 'gif' | null 
   return null
 }
 
+/** an animated PNG (an `acTL` chunk before the first `IDAT`) or WebP (`VP8X` with the animation flag) */
+function animated(b: Uint8Array): 'image/png' | 'image/webp' | null {
+  const text = (at: number) => String.fromCharCode(...b.subarray(at, at + 4))
+  if (b[0] === 0x89 && text(1) === 'PNG\r')
+    for (let at = 8; at + 8 <= b.length; at += 12 + (((b[at]! << 24) | (b[at + 1]! << 16) | (b[at + 2]! << 8) | b[at + 3]!) >>> 0)) {
+      const type = text(at + 4)
+      if (type === 'acTL') return 'image/png'
+      if (type === 'IDAT') return null
+    }
+  return text(0) === 'RIFF' && text(8) === 'WEBP' && text(12) === 'VP8X' && b[20]! & 0x02 ? 'image/webp' : null
+}
+
 /** `p` scaled down to at most MAX_SIDE on the longer side */
 function capSize(p: Pixels): Pixels {
   const k = Math.min(1, MAX_SIDE / Math.max(p.width, p.height, 1))
@@ -176,11 +188,21 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   // an animated GIF opens with a layer for each frame; a still one as the browser reads it
   if (kind === 'gif') {
     const { runFormat } = await import('./formats/run')
-    const frames = await runFormat<{ width: number; height: number; layers: LayerData[] } | { still: true }>({
+    const frames = await runFormat<{ width: number; height: number; layers: LayerData[]; plays: number } | { still: true }>({
       op: 'decode-gif',
       bytes: new Uint8Array(await blob.arrayBuffer()),
     })
-    if ('layers' in frames) return layered(frames.width, frames.height, frames.layers, 'image/gif')
+    if ('layers' in frames) {
+      const { asFramesGroup, clampDelay } = await import('./animation/frames')
+      const layers = frames.layers.map((l) => ({ ...l, delay: clampDelay(l.delay ?? 0) }))
+      return layered(frames.width, frames.height, asFramesGroup(layers, Math.min(100, frames.plays)), 'image/gif')
+    }
+  }
+  // an animated PNG or WebP opens as a Frames group (src/animation/, loaded only for one)
+  const moving = animated(all)
+  if (moving) {
+    const frames = await (await import('./animation/decode')).animatedLayers(all, moving)
+    if (frames) return layered(frames.width, frames.height, frames.layers, moving)
   }
   let source: CanvasImageSource & { width: number; height: number }
   try {
@@ -268,8 +290,9 @@ export async function encode(p: Pixels, type: SaveType = 'image/png', quality?: 
 }
 
 /**
- * encodes a layered picture: PSD keeps the layers, an animated GIF makes a frame of each
- * visible layer, the others save the layers flattened (`quality` as for `encode`)
+ * encodes a layered picture: PSD keeps the layers, an animation (a Frames group) saves as
+ * APNG, animated WebP or GIF, a GIF of plain layers makes a frame of each visible layer, the
+ * others save the layers flattened (`quality` as for `encode`)
  */
 export async function encodeLayers(
   layers: readonly LayerData[],
@@ -279,6 +302,9 @@ export async function encodeLayers(
   quality?: number,
 ): Promise<Blob> {
   const flat = () => flatLayers(layers, width, height)
+  // an animation (a Frames group) as APNG, animated WebP or GIF (src/animation/, loaded only for one)
+  if ((type === 'image/png' || type === 'image/webp' || type === 'image/gif') && layers.some((l) => l.kind === 'group' && l.anim))
+    return (await import('./animation/encode')).encodeAnimation(asLayers(layers), width, height, type, quality)
   if (type === 'image/png' || type === 'image/jpeg' || type === 'image/webp') return encode(await flat(), type, quality)
   // TGA, BMP and ICO: our own small writers, on the page
   if (type === 'image/x-tga') return new Blob([(await import('./formats/tga')).encodeTga(await flat()).slice()], { type })
