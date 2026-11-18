@@ -34,7 +34,7 @@ export interface ExportArea {
   name: string
   /** source extension → target formats */
   routes: Readonly<Record<string, readonly string[]>>
-  /** one line per route group for `guide export` and the convert help: `svg → pdf (vector, no browser)` */
+  /** one line per route group for `guide export` and the convert help: `docx,xlsx → pdf (local Chrome)` */
   notes: readonly string[]
   /** the routes as one short phrase in `convert --to`'s route list, instead of each route (`a/b→each other`) */
   brief?: string

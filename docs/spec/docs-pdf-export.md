@@ -307,9 +307,8 @@ takes the same bytes in memory, draws the PNGs and hands one PNG or ZIP to
 
 ## From the command line and MCP
 
-On hold (owner, 2026-11-18; conversions.md, Word and Excel to PDF): `gladoffice convert
-report.docx --to pdf`, the MCP `convert` tool and `gladoffice render report.docx` would run
-this export unchanged: the CLI opens the file in the Docs editor on a page
+`gladoffice convert report.docx --to pdf`, the MCP `convert` tool and `gladoffice render
+report.docx` run this export unchanged: the CLI opens the file in the Docs editor on a page
 of a local Chrome, Chromium or Edge and asks for `exportAs('pdf')`, as the app's hidden
 editor does for Batch convert (conversions.md, Word and Excel to PDF). The preview, its
 sheets, the faces and the PDF writer are the ones above; no CLI copy of them exists.
