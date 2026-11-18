@@ -88,5 +88,10 @@ it('Loop turns looping on and off', async () => {
   loop.checked = false
   await fireEvent.change(loop)
   expect(clip().loop).toBeUndefined()
+  // each change is one undo step
+  editor.undo()
+  expect(clip().loop).toBe(true)
+  editor.undo()
+  expect(clip().loop).toBeUndefined()
   view.unmount()
 })

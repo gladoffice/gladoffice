@@ -100,6 +100,11 @@ it("a keyframe's time field moves it and Delete keyframe removes it", async () =
   await fireEvent.click(view.getByRole('button', { name: 'Delete keyframe' }))
   expect(laneKeyframes(editor.page, 'box').map((k) => k.t)).toEqual([1000, 2000])
   expect(onClose).toHaveBeenCalledWith('deleted')
+  // the delete and the move are one undo step each
+  editor.undo()
+  expect(laneKeyframes(editor.page, 'box').map((k) => k.t)).toEqual([1000, 1800, 2000])
+  editor.undo()
+  expect(laneKeyframes(editor.page, 'box').map((k) => k.t)).toEqual([1000, 1500, 2000])
   view.unmount()
 })
 
@@ -132,5 +137,10 @@ it('each easing of the menu is stored on the keyframe and shapes the motion afte
   expect(quarter.get('')).toBeCloseTo(40)
   for (const id of ids.slice(1)) expect(quarter.get(id), id).not.toBeCloseTo(40, 1)
   expect(new Set([...quarter.values()].map((v) => v.toFixed(3))).size).toBe(ids.length)
+  // each pick was one undo step: one undo puts the easing before the last pick back
+  editor.undo()
+  expect(kf()[1]!.ease).toBe(ids.at(-2) || undefined)
+  editor.redo()
+  expect(kf()[1]!.ease).toBe(ids.at(-1))
   view.unmount()
 })

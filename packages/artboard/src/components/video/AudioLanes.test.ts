@@ -134,5 +134,12 @@ it("the settings popover sets the clip's volume, fades and loop, and Delete remo
   await fireEvent.click(pop.querySelector<HTMLButtonElement>('[data-clip-delete]')!)
   expect(clip()).toBeUndefined()
   expect(timeline.clip).toBeNull()
+  // the delete and the loop changes are one undo step each
+  editor.undo()
+  expect(clip()!.loop).toBeFalsy()
+  editor.undo()
+  expect(clip()!.loop).toBe(true)
+  editor.undo()
+  expect(clip()!.loop).toBeFalsy()
   view.unmount()
 })

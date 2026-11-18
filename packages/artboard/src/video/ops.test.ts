@@ -116,11 +116,16 @@ describe('timeline edits', () => {
   it('a time covering the scene is removed and a step retimes', () => {
     setElementTimes([{ id: 'a', time: { start: 0, end: 5000 } }])
     expect(el('a').time).toBeUndefined()
+    const before = autoSteps(editor.page).map((s) => [s.id, s.start, s.a.duration])
     retimeStep({ id: 'b', index: 0 }, { start: 50, duration: 900 })
     expect(autoSteps(editor.page).map((s) => [s.id, s.start, s.a.duration])).toEqual([
       ['b', 50, 900],
       ['a', 100, 400],
     ])
+    // the retime is one undo step
+    editor.undo()
+    expect(autoSteps(editor.page).map((s) => [s.id, s.start, s.a.duration])).toEqual(before)
+    expect(before).not.toContainEqual(['b', 50, 900])
   })
 
   it('each keyframe edit is one undo step', () => {
