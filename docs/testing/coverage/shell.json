@@ -740,7 +740,9 @@
       "tests": [
         "apps/web/tests/components/convert-page.test.ts › a resize to fit a width and height reaches the run, kept inside its limits",
         "apps/web/tests/components/convert-page.test.ts › removing a listed file leaves it out of the run",
-        "e2e/web/batch-convert.spec.ts › Batch convert turns a DOCX, an XLSX, a PNG and an MP3 into one ZIP"
+        "e2e/web/batch-convert.spec.ts › Batch convert turns a DOCX, an XLSX, a PNG and an MP3 into one ZIP",
+        "e2e/web/batch-convert-map.spec.ts › a target chosen on the map is the format the converted file is written in",
+        "e2e/web/batch-convert.spec.ts › a picture resized by percent and saved as JPEG comes out at that size"
       ],
       "status": "covered"
     },
@@ -751,7 +753,8 @@
       "defined": "apps/web/src/components/ConvertPage.svelte",
       "tests": [
         "apps/web/tests/components/convert-page.test.ts › a format per type offers only each category’s real targets",
-        "e2e/web/batch-convert-dialog-exports.spec.ts › Batch convert writes"
+        "e2e/web/batch-convert-dialog-exports.spec.ts › Batch convert writes",
+        "e2e/web/batch-convert.spec.ts › Batch convert turns a DOCX, an XLSX, a PNG and an MP3 into one ZIP"
       ],
       "status": "covered"
     },
@@ -772,7 +775,8 @@
       "defined": "apps/web/src/components/ConvertPage.svelte",
       "tests": [
         "apps/web/tests/components/convert-page.test.ts › a changed picture quality and a resize by percent reach the run",
-        "apps/web/tests/components/convert-page.test.ts › a resize to fit a width and height reaches the run, kept inside its limits"
+        "apps/web/tests/components/convert-page.test.ts › a resize to fit a width and height reaches the run, kept inside its limits",
+        "e2e/web/batch-convert.spec.ts › a picture resized by percent and saved as JPEG comes out at that size"
       ],
       "status": "covered"
     },
@@ -782,7 +786,8 @@
       "surface": "page",
       "defined": "apps/web/src/components/ConvertPage.svelte",
       "tests": [
-        "apps/web/tests/components/convert-page.test.ts › a changed picture quality and a resize by percent reach the run"
+        "apps/web/tests/components/convert-page.test.ts › a changed picture quality and a resize by percent reach the run",
+        "e2e/web/batch-convert.spec.ts › a picture resized by percent and saved as JPEG comes out at that size"
       ],
       "status": "covered"
     },
@@ -969,6 +974,21 @@
       ],
       "status": "covered",
       "manual": true
+    },
+    {
+      "id": "convert.map-target",
+      "label": "Which formats are supported? (a format on the map)",
+      "surface": "page",
+      "defined": "apps/web/src/components/ConvertFormatsMap.svelte",
+      "tests": [
+        "e2e/web/batch-convert-map.spec.ts › a target click sets the converter's target",
+        "e2e/web/batch-convert-map.spec.ts › a target chosen on the map is the format the converted file is written in",
+        "e2e/web/batch-convert-map.spec.ts › with no files, a highlighted target is chosen by click or Enter",
+        "e2e/web/batch-convert-map.spec.ts › the formats map expands and a format lights its targets"
+      ],
+      "status": "covered",
+      "manual": true,
+      "note": "the map's chips: a source lights its targets; with files listed a target sets the converter's target, which the run writes (td-cli, 2026-11-18)"
     },
     {
       "id": "palette.new",
