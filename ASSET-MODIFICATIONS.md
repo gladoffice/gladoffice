@@ -327,6 +327,20 @@ prompt. Source: the stylepick stimuli manifest (`packages/stylepick/stimuli/mani
 version of commit a1d788958), which gives each picture's bytes and SHA-256; the import
 tool (`tools/images/import-style-pictures.mjs`) checked every file against it.
 
+### Typical pictures (picture library)
+
+The 492 typical pictures of Dot's package PX1 (2026-11-18; `packages/templates/IMAGES.md`,
+Typical pictures) were generated for GladOffice by Dot with its own image tool
+(`image_gen`, model not reported), from text prompts only: no reference picture, stock
+photo or third-party asset. They are copied unchanged, byte for byte, as
+`assets/img/img1-typical-<id>.webp`. Licence CC0-1.0, recorded per picture in
+`assets/manifest.json` with its generator, prompt and `pack: PX1`. Source: the 11 PX1
+delivery zips (B01 to B03 in their r2 version), each checked against the delivery's
+SHA-256 list and every picture against its sidecar's SHA-256 by the import tool
+(`tools/images/import-typical-pictures.mjs`). Of the 497 delivered, 5 were left out after
+the visual review (two hand or arm defects, one reflection that reads as letters, one
+pasted-looking surface, one headset that copies a known product).
+
 ## SVG asset library (apps/svg/library)
 
 The SVG asset library (the `svg-library` release pack, served as `svg/library/` beside the

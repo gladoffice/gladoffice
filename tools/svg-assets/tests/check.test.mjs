@@ -10,6 +10,8 @@ import { applyMatrix, shapePoints } from '../lib/geometry.mjs'
 import { poseMatrices, poseValues, posedSvg } from '../lib/pose.mjs'
 import { RIGS, checkAsset } from '../lib/rules.mjs'
 import { lightness } from '../lib/craft.mjs'
+import { lowest } from '../lib/joints.mjs'
+import { parsePartSpec, partMatrices, partSvg } from '../lib/parts.mjs'
 
 const tempDirs = []
 after(() => {
@@ -829,4 +831,208 @@ test('vehicle-view wants round wheels on one ground line', () => {
   const ring =
     '<path d="M 678 547 A 94 94 0 1 0 866 547 A 94 94 0 1 0 678 547 Z M 702 547 A 70 70 0 1 1 842 547 A 70 70 0 1 1 702 547 Z" fill-rule="evenodd"'
   assert.ok(!view(text.replace('<circle cx="772" cy="547" r="94"', ring)))
+})
+
+test("a vehicle's wheels stay planted when its body bounces or tilts in a part position", () => {
+  const file = 'vehicles-taxi-rounded-cartoon.svg'
+  const text = readFileSync(new URL(`./fixtures/outline/${file}`, import.meta.url), 'utf8')
+  const meta = metaOf(text)
+  const { shapes } = checkAsset(text, file)
+  const hub = meta.bones['wheel-front'].pivot
+  const wheelLow = (m) =>
+    Math.max(...shapes.filter((s) => s.bone === 'wheel-front').map((s) => lowest(s, m)))
+  const setupLow = wheelLow(partMatrices(meta, {})['wheel-front'])
+  // A bounce lifts the body, not the wheels.
+  const bounce = partMatrices(meta, { body: ['translateY', -12] })
+  assert.deepEqual(applyMatrix(bounce.body, 500, 452), [500, 440])
+  assert.deepEqual(applyMatrix(bounce['wheel-front'], ...hub), hub)
+  // A tilt rocks the body over the wheels: they keep the ground line and follow along x.
+  const tilt = partMatrices(meta, { body: ['rotate', 3] })
+  assert.ok(Math.abs(wheelLow(tilt['wheel-front']) - setupLow) < 0.01)
+  const [x, y] = applyMatrix(tilt['wheel-front'], ...hub)
+  assert.equal(y, hub[1])
+  assert.ok(Math.abs(x - applyMatrix(tilt.body, ...hub)[0]) < 0.01)
+  // A drive carries them, and a wheel's own spin turns it about its hub.
+  const drive = partMatrices(meta, { body: ['translateX', 10], 'wheel-front': ['rotate', 90] })
+  assert.deepEqual(applyMatrix(drive['wheel-front'], ...hub).map(Math.round), [hub[0] + 10, hub[1]])
+  assert.ok(Math.abs(wheelLow(drive['wheel-front']) - setupLow) < 0.5)
+  // Outside vehicles the children follow their parent fully.
+  const lamp = partMatrices({ ...meta, category: 'objects' }, { body: ['translateY', -12] })
+  assert.deepEqual(applyMatrix(lamp['wheel-front'], ...hub), [hub[0], hub[1] - 12])
+  // --part writes the position for review, as --pose does.
+  const posed = partSvg(text, meta, { body: ['translateY', -12] })
+  assert.match(posed, /data-gladoffice-bone="body" transform="matrix\(1 0 0 1 0 -12\)"/)
+  assert.doesNotMatch(posed, /data-gladoffice-bone="wheel-front" transform/)
+  assert.deepEqual(parsePartSpec('body=translateY:-12,wheel-front=rotate:90'), {
+    body: ['translateY', -12],
+    'wheel-front': ['rotate', 90],
+  })
+  assert.throws(() => parsePartSpec('body=wobble:3'))
+  assert.throws(() => partMatrices(meta, { hood: ['rotate', 3] }))
+})
+
+const CHECK_MARK = (start, hint = 'draw-on 0..1 along the stroke', extra = '') =>
+  withMeta(
+    (m) => {
+      if (start !== undefined) m.start = start
+    },
+    asset({
+      id: 'symbols-check-mark-mono-line',
+      style: 'mono-line',
+      category: 'symbols',
+      view: 'icon',
+      size: null,
+      rig: 'parts',
+      swatches: [
+        { id: 'outline', color: '#183E37' },
+        { id: 'primary', color: '#2F6B57' },
+      ],
+      bones: { check: { parent: null, pivot: [100, 500], hint } },
+      body:
+        '<g data-gladoffice-bone="check"><circle cx="900" cy="150" r="30" fill="#2F6B57" data-gladoffice-swatch="primary"/>' +
+        '<path d="M 100 500 L 400 820 L 900 150" fill="none" stroke="#183E37" stroke-width="40" stroke-linecap="round" data-gladoffice-swatch="outline"/></g>' +
+        extra,
+    }),
+  )
+const CHECK_FILE = 'symbols-check-mark-mono-line.svg'
+
+test('start: "empty" is accepted only on a parts asset whose every part opens from nothing', () => {
+  const check = (text) => checkAsset(text, CHECK_FILE)
+  assert.deepEqual(check(CHECK_MARK(undefined)).errors, [])
+  assert.deepEqual(check(CHECK_MARK('empty')).errors, [])
+  assert.deepEqual(check(CHECK_MARK('empty')).warnings, [])
+  for (const hint of ['scale 0..1 (pop)', 'opacity 1..0', 'fade in', 'scaleX 0..1 (draw on)'])
+    assert.deepEqual(check(CHECK_MARK('empty', hint)).errors, [], hint)
+  // A part that only moves, or a fill that grows, does not open from nothing.
+  for (const hint of ['rotate -5..5', 'fill 0..1', 'scale 0.2..1', 'still'])
+    assert.ok(rules(check(CHECK_MARK('empty', hint))).includes('start'), hint)
+  // A shape outside the opening bones stays: the start is not blank.
+  const stays =
+    '<path d="M 60 900 L 940 900" fill="none" stroke="#183E37" stroke-width="40" data-gladoffice-swatch="outline"/>'
+  assert.ok(rules(check(CHECK_MARK('empty', 'draw-on 0..1', stays))).includes('start'))
+  assert.ok(rules(check(CHECK_MARK('blank'))).includes('start'))
+  const still = withMeta((m) => {
+    m.rig = 'none'
+    m.bones = {}
+  }, CHECK_MARK('empty')).replace(/<g [^>]*>|<\/g>/g, '')
+  assert.ok(rules(check(still)).includes('start'))
+})
+
+test('a part position may be blank only when the asset declares start: "empty"', () => {
+  const blank = (text) => text.replace(/<g data-gladoffice-bone="check">.*?<\/g>/s, '')
+  const part = (text) => checkAsset(text, CHECK_FILE, { partPosition: true })
+  // Declared: the blank start passes as a part position, with no warning.
+  assert.deepEqual(part(blank(CHECK_MARK('empty'))).errors, [])
+  assert.deepEqual(part(blank(CHECK_MARK('empty'))).warnings, [])
+  // Not declared: the blank position fails as before.
+  assert.deepEqual(rules(part(blank(CHECK_MARK(undefined)))).sort(), ['empty', 'style'])
+  // The file itself (the setup) still has to show the drawing.
+  assert.ok(rules(checkAsset(blank(CHECK_MARK('empty')), CHECK_FILE)).includes('empty'))
+  // Nearly blank (a short first stroke) is accepted as a part position only when declared.
+  const short = (text) => text.replace('M 100 500 L 400 820 L 900 150', 'M 100 500 L 160 564')
+  const shortNoDot = (text) => short(text).replace(/<circle[^>]*\/>/, '')
+  assert.deepEqual(part(shortNoDot(CHECK_MARK('empty'))).errors, [])
+  assert.ok(rules(part(shortNoDot(CHECK_MARK(undefined)))).includes('padding'))
+  // Every other rule still applies in a part position.
+  const offBox = CHECK_MARK('empty').replace('L 900 150', 'L 1100 150')
+  assert.ok(rules(part(offBox)).includes('bounds'))
+})
+
+const PLANE_FILE = 'vehicles-test-plane-flat-cut.svg'
+/** A hand-made aircraft: a fuselage on a strut and wheel (its gear); `gearY` lifts the gear. */
+const PLANE = ({ gearHint = 'scaleY 1..0.1 (retract)', bodyHint = 'rotate -2..2', gearY = 0 } = {}) =>
+  asset({
+    id: 'vehicles-test-plane-flat-cut',
+    category: 'vehicles',
+    rig: 'parts',
+    ground: 600,
+    size: { class: 'car', height: 1450 },
+    w: 1000,
+    h: 650,
+    bones: {
+      body: { parent: null, pivot: [500, 300], hint: bodyHint },
+      'landing-gear': { parent: 'body', pivot: [500, 420], hint: gearHint },
+    },
+    body:
+      '<g data-gladoffice-bone="body"><rect x="40" y="200" width="920" height="220" rx="100" fill="#2F6B57" data-gladoffice-swatch="primary"/>' +
+      '<rect x="300" y="150" width="120" height="60" fill="#E47869" data-gladoffice-swatch="accent"/></g>' +
+      `<g data-gladoffice-bone="landing-gear"><rect x="490" y="${410 - gearY}" width="20" height="130" fill="#ADB7D6" data-gladoffice-swatch="secondary"/>` +
+      `<circle cx="500" cy="${550 - gearY}" r="50" fill="#183E37" data-gladoffice-swatch="outline"/></g>`,
+  })
+
+test('an aircraft may leave the ground only in a part position its hints declare as take-off, flight or retract', () => {
+  const errs = (text, options) => rules(checkAsset(text, PLANE_FILE, options))
+  // At rest the gear stands on the ground line.
+  assert.deepEqual(errs(PLANE()), [])
+  // The gear retracted: a position of the declared bone is exempt from ground contact.
+  const retracted = PLANE({ gearY: 120 })
+  const position = { partPosition: true, moved: ['landing-gear'] }
+  assert.deepEqual(errs(retracted, position), [])
+  for (const hint of ['rotate 0..90 retract into bay', 'translateY -40..0 (take-off)', 'flight', 'lift off'])
+    assert.deepEqual(errs(PLANE({ gearHint: hint, gearY: 120 }), position), [], hint)
+  // Strict everywhere else: the setup, an undeclared bone, a hint without the words.
+  assert.ok(errs(retracted).includes('ground'))
+  assert.ok(errs(retracted, { partPosition: true }).includes('ground'))
+  assert.ok(errs(retracted, { partPosition: true, moved: ['body'] }).includes('ground'))
+  assert.ok(errs(PLANE({ gearHint: 'scaleY 1..0.1 (fold)', gearY: 120 }), position).includes('ground'))
+  const shelf = PLANE({ gearY: 120 }).replace('"category":"vehicles"', '"category":"objects"').replaceAll('vehicles-test-plane', 'objects-test-plane')
+  assert.ok(rules(checkAsset(shelf, 'objects-test-plane-flat-cut.svg', position)).includes('ground'))
+  // Posing: a taxi bounce plants the gear; a take-off carries it.
+  const meta = (bodyHint) => metaOf(PLANE({ bodyHint }))
+  const hub = [500, 420]
+  const taxi = partMatrices(meta('translateY -8..0 (taxi)'), { body: ['translateY', -8] })
+  assert.deepEqual(applyMatrix(taxi['landing-gear'], ...hub), hub)
+  const takeOff = partMatrices(meta('translateY -40..0 (take-off)'), { body: ['translateY', -40] })
+  assert.deepEqual(applyMatrix(takeOff['landing-gear'], ...hub), [500, 380])
+})
+
+const CRATE_FILE = 'objects-test-crate-flat-cut.svg'
+/** A hand-made crate on the ground (900) with a lid; `lift` raises the whole drawing. */
+const CRATE = ({
+  category = 'objects',
+  rootHint = 'translateY -10..0 (settle)',
+  lidHint = 'rotate 0..-30',
+  lift = 0,
+} = {}) =>
+  asset({
+    id: `${category}-test-crate-flat-cut`,
+    category,
+    rig: 'parts',
+    ground: 900,
+    bones: {
+      body: { parent: null, pivot: [500, 900], hint: rootHint },
+      lid: { parent: 'body', pivot: [100, 300], hint: lidHint },
+    },
+    body:
+      `<g data-gladoffice-bone="body"><rect x="100" y="${300 - lift}" width="800" height="600" fill="#2F6B57" data-gladoffice-swatch="primary"/>` +
+      `<rect x="200" y="${600 - lift}" width="600" height="60" fill="#E47869" data-gladoffice-swatch="accent"/></g>` +
+      `<g data-gladoffice-bone="lid"><rect x="90" y="${240 - lift}" width="820" height="60" fill="#ADB7D6" data-gladoffice-swatch="secondary"/>` +
+      `<rect x="450" y="${200 - lift}" width="100" height="40" fill="#183E37" data-gladoffice-swatch="outline"/></g>`,
+  })
+
+test('a grounded root may leave or rock on the ground only in a part position that moves it by its own translateY or rotate hint', () => {
+  const errs = (text, options) => rules(checkAsset(text, CRATE_FILE, options))
+  // At rest the crate stands on the ground line.
+  assert.deepEqual(errs(CRATE()), [])
+  // Lifted by its root's own translateY or rotate hint: exempt from ground contact.
+  const root = { partPosition: true, moved: ['body'] }
+  assert.deepEqual(errs(CRATE({ lift: 10 }), root), [])
+  assert.deepEqual(errs(CRATE({ rootHint: 'rotate -4..4 (shake)', lift: 10 }), root), [])
+  assert.deepEqual(errs(CRATE({ lift: 10 }), { partPosition: true, moved: ['lid', 'body'] }), [])
+  // Strict everywhere else: the setup, no moved bone, a child, a root without such a hint, a vehicle.
+  assert.ok(errs(CRATE({ lift: 10 })).includes('ground'))
+  assert.ok(errs(CRATE({ lift: 10 }), { partPosition: true }).includes('ground'))
+  assert.ok(errs(CRATE({ lift: 10 }), { partPosition: true, moved: ['lid'] }).includes('ground'))
+  assert.ok(
+    errs(CRATE({ lift: 10, lidHint: 'translateY -10..0' }), {
+      partPosition: true,
+      moved: ['lid'],
+    }).includes('ground'),
+  )
+  for (const rootHint of ['translateX 0..10', 'scale 0.9..1', 'rest', 'bob up and down'])
+    assert.ok(errs(CRATE({ rootHint, lift: 10 }), root).includes('ground'), rootHint)
+  const van = CRATE({ category: 'vehicles', lift: 10 })
+  assert.ok(rules(checkAsset(van, 'vehicles-test-crate-flat-cut.svg', root)).includes('ground'))
+  // Every other rule still applies in the exempt position.
+  assert.ok(errs(CRATE({ lift: 400 }), root).includes('bounds'))
 })

@@ -1130,6 +1130,22 @@ initial JS or another kind's first open.
   each shot, never cropping; and the agent's report giving each check (`design check`, the
   rendered frames, the exported MP4) as `passed`, `failed` or `not_run`
   (`video-motion-guide.test.ts`: `holds the research round`).
+  Motion round 2 (owner-approved 2026-11-18), within the same line budget:
+  - **pixel evidence**: the brief's requirements become a must-have list; each must-have is
+    reported with a time and what the frame shows there, and is FAIL when it is not seen;
+    a frame is first read cold (what a stranger sees: the subject, its size, the brightest
+    thing, what can be read) and only then compared with the brief; the rendered frames of
+    the passed/failed/not_run report are this evidence, at the observe column's moments;
+  - **sound design** (section 3): a timbre that matches the material (paper, wood, metal,
+    glass, water); a near-silence before a key moment; sound across a cut (a pre-lap or a
+    tail); an instrument palette that follows the style; no machine-gun repeats. A sound clip
+    has no pitch or rate of its own (`AudioClip`; only a media clip's `rate` resamples), so
+    the per-hit variation is guide text only: a sibling sound or a volume step per repeat,
+    chosen once and the same on every render, never a random pick per render;
+  - **one-sentence requests**: defaults stated in the treatment instead of questions:
+    10-20 s social, 15-45 s promo, 45-120 s explainer; Douyin, Xiaohongshu, TikTok, Reels or
+    Shorts mean vertical 9:16; sound on unless silence is asked for; user media is looked at
+    before it is described (`video-motion-guide.test.ts`: `holds round 2`).
 - **Storyboard first** (c1, owner-approved 2026-11-18). Asked for a new video, the in-app agent
   first answers with the treatment and the shot table (the guide's format, with the observe
   column) and waits for the user to confirm or change it; only then does it call the ops. A
@@ -1142,8 +1158,37 @@ initial JS or another kind's first open.
   the length (`videoLength`) within max(0.1 s, one frame); a full decode without errors; a seek
   to the first, middle and last frame that decodes; the audio policy (required when the
   document has audio clips, else silent; AAC unless `--audio-codec` names another). It prints
-  each check as passed or failed and the file's SHA-256 (`tools/tests/verify-mp4.test.mjs`,
+  each check as passed, warning or failed and the file's SHA-256 (`tools/tests/verify-mp4.test.mjs`,
   skipped where ffmpeg is missing).
+  Signal checks (motion round 2, owner-approved 2026-11-18), all by ffmpeg filters
+  (`ebur128`, `silencedetect`, `blackdetect`, `freezedetect`) and the decoded samples; a
+  warning never makes the run fail:
+  - with an audio stream: integrated loudness in **-16 to -14 LUFS** (warning; the window of
+    the social platforms); true peak at most **-1 dBTP** (failed: it clips after the
+    platforms' own encode); clipping, three or more samples in a row at full scale (failed);
+    silence of the mix longer than **`--max-silence`** seconds (3, at -50 dB) (warning: a
+    breath is shorter); the audio stream's length within max(0.1 s, one frame) of the video
+    stream's (failed);
+  - black stretches of at least 0.5 s (warning: a dark design may be meant) and frozen
+    stretches longer than **`--max-freeze`** seconds (1.5, at -60 dB: an exact repeat, a
+    stalled capture, never a slow drift) (warning).
+  Failed for delivery defects no design wants (peaks, clipping, a short audio track);
+  warning where a design may mean it (loudness, silence, black, a still frame).
+  (`tools/tests/verify-mp4.test.mjs`: `a matching MP4 passes every check and reports its
+  SHA-256`, `a peaking or clipped mix fails`, `a long silence warns, and the limit is an
+  option`, `black and frozen stretches warn`, `an audio track shorter than the video fails`.)
+- **A/V sync** (motion round 2): `node tools/av-sync.mjs <file.glad|template.json>` prints
+  the video's sound events: every sound effect, transition sound and clip of the sfx lane on
+  the video's clock, from the export's own sound plan (`planAudio`), each with the moment its
+  sound starts to be heard (a built-in sound's own onset, measured on its rendered samples);
+  events closer than 60 ms are one, and a built-in sound that swells in with no onset (a
+  whoosh, a riser) is listed but not timed. `verify-mp4 --sync` finds the onset of each event in the
+  MP4's decoded mix (the rise of a 5 ms energy over the 40 ms before it, within 250 ms of the
+  event) and reports the offset per event, passed within **one frame** (`--fps`); an event
+  with no onset fails. Tooling only (`tools/tests/av-sync.test.mjs`: `the event table holds
+  the sound effects, transition sounds and sfx clips on the video's clock`, `onsets found in a
+  mix within a frame of their events`, `an MP4 whose sound is late fails the sync check`).
+
 - **Pointers.** The software demo's pointer is our own drawing in two forms, an arrow and a
   hand (96 × 128, white with a dark outline, transparent ground): the SVG assets
   `svg-cursor-arrow` and `svg-cursor-hand` (svg-editor.md, SVG assets: the Uploads panel's SVG

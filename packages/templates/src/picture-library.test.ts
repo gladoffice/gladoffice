@@ -545,6 +545,45 @@ describe('the browser index', () => {
     const { set } = librarySources().concepts!
     expect(set.has('teapot')).toBe(true)
   })
+
+  it('a typical picture is always in the library, with its description and tags', () => {
+    const concepts = conceptSet(['team', 'meeting', 'office', 'laptop', 'daylight', 'copy space'])
+    const derived = derivedFields(
+      'img1-typical-people-work-001.webp',
+      asset({
+        origin: 'typical',
+        prompt: 'Photorealistic natural photograph, a small team meeting. No text.',
+        description: 'Four colleagues talk around a table in a bright office.',
+        subjects: ['people/work', 'business/desk-office'],
+        tags: ['team meeting', 'laptops', 'copy space', 'natural light'],
+      }),
+      undefined,
+      { concepts },
+    )
+    expect(derived.library).toBeUndefined()
+    expect(derived.reason).toBeUndefined()
+    expect(derived.kind).toBe('picture')
+    expect(derived.styles).toEqual([])
+    expect(derived.subjectSentence).toBe('Four colleagues talk around a table in a bright office')
+    expect(derived.subject).toBe('people/work')
+    // the lexicon concepts first, then the tags that are none
+    expect(derived.keywords).toEqual([
+      'office',
+      'team',
+      'meeting',
+      'laptop',
+      'copy space',
+      'team meeting',
+      'laptops',
+      'natural light',
+    ])
+    // a label named for the picture still wins
+    expect(
+      derivedFields('t.webp', asset({ origin: 'typical', subjects: ['people/work'] }), undefined, {
+        subjects: { 't.webp': 'business/finance' },
+      }).subject,
+    ).toBe('business/finance')
+  })
 })
 
 describe('searching the library', () => {

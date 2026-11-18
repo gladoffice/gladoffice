@@ -26,6 +26,8 @@ fps? }) → { findings, measures }`, the fails and the film-wide warnings;
 - `video/motion-camera.ts`: camera moves, the uniform slow push, seams;
 - `video/motion-steps.ts`: what the compiled steps show (entrances, easing, exits,
   overshoot, loops on text) and the beat (`video/beats.ts` `beatGrid`);
+- `video/motion-frame.ts`: framing at key moments (subject size, text size, safe margin,
+  labels);
 - `video/motion-limits.ts`: the thresholds and the finding shape.
 
 A finding: `{ check, level: 'fail' | 'warn', scene?, at?, time?, ids?, message, fix? }`:
@@ -122,6 +124,30 @@ larger size. The showcase pieces that read as motion design show it 0 % of the t
 | `no-turn`               | Fewer than **40 %** of the shots have something turning **3°** or more: any element, text included, or the camera, by its keyframes (a loop, a page camera, a text effect's letters too).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `end-still`             | The end hold (from the last arrival) stands still for more than **1.2 s** at a stretch: the end card must stay alive (a drift of 1-2 %, a 1-3° turn, a moving field). `end-hold` (at least 2 s) still applies.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `landing-only`          | **Info** (never gates): of at least 3 travel moves (keyframes moving 5 % of the diagonal), over **90 %** are ease-out landings (fastest in their first 30 %) and none crosses **30 %** of the frame (across or down) at an even speed (fastest in the middle, or level).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+
+### Framing at key moments
+
+Video motion round 2 (owner-approved 2026-11-18): what the frame shows once a shot has landed,
+measured on the same film (`video/motion-frame.ts`). A shot's **key moment** is its hold: the
+frame halfway between its last arrival and its end; a line `key <ms>` (the scene's clock) in
+the scene's notes names it instead, one or more, where the shot table puts the moment that
+matters. Sizes are scaled to a 1080p frame by the frame's short side (its height for a
+landscape frame; 1080 for a 1080 x 1920 vertical one, which a phone shows at the same width).
+A text's ink is estimated from its characters (0.5 em, CJK 1 em, plus letter spacing), its
+lines and its alignment inside its box, so a centred phrase in a wide box is not its box.
+
+| Check           | Warns when                                                                                                                                                                                                                                                                                                                       |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `subject-size`  | At a key moment the shot's subject (its largest unit on screen that is not text, ground, texture, a camera layer or a picture covering 85 % of the frame: the world, not a subject) is under **a third** of the frame: its box's height against the frame's height and its width against the frame's width, the larger counting (a train or a bar chart is wide, not tall). The end card and shots of text only are left out. |
+| `text-size`     | A text at a key moment is drawn under its role's size at 1080p: a **title 64 px**, a **caption 36 px**, a **label** (and a stat label and every other text) **28 px**; the caption track's size too (`captions.style.size` x 1080 under 36 px).                                                                                       |
+| `safe-margin`   | A text's ink at a key moment reaches into the outer **5 %** of the frame (of its width at the sides, its height at the top and bottom). Pictures, grounds and shapes may bleed.                                                                                                                                                 |
+| `label-cover`   | A label (role `label` or `stat-label`) covers more than **a quarter** of the element it labels: the nearest element on screen that is not text, ground, texture, a camera layer or a full-frame picture. A shape holding the whole label is the label's plate (a tag, a pill, a bar), not what it labels, so a label set on its subject as a small tag passes.                                                                                                                       |
+| `label-overlap` | Two labels' inks overlap at a key moment.                                                                                                                                                                                                                                                                                      |
+
+All five warn, never fail: the four fails are the owner's and gate templates, and each of these
+has a legitimate exception a document cannot see (a wide shot that wants a small subject, a
+deliberate bleed of a giant word, a dense diagram's micro label). They are what the guide's
+pixel evidence looks for on the rendered frames; the checker finds them before a render.
 
 **Report only** (`measures`, no finding: the study found they do not separate films from
 slideshows): the text-stack share, the shots with an actor and with a turn, the end hold's
@@ -277,6 +303,11 @@ picture moving fast without blur warns, and with blur does not`, `a headline sta
 subline warns and over 40 % of the film fails`, `shots without an actor warn`, `shots without
 a turn warn`, `an end card standing still for over 1.2 s warns`, `landings only and no
 crossing is noted`.
+`packages/artboard/src/video/motion-frame.test.ts`: `a small subject at the hold warns and a
+large or wide one does not`, `key moments come from the scene notes`, `text under its role's
+size at 1080p warns, scaled by the short side`, `small captions warn`, `text inside the 5 %
+margin warns and a centred phrase in a wide box does not`, `a label covering the element it
+labels warns`, `overlapping labels warn`.
 `packages/templates/src/motion-gate.test.ts`: `a new video template with a fail is blocked`,
 `a baselined template unchanged is not checked`, `a changed baselined template may keep its
 listed fails but not add one`, `recording a new check takes in only unchanged templates' fails`, `a real video template is measured as its baseline says`.

@@ -199,7 +199,7 @@ const libraryCount = existsSync(LIBRARY_INDEX)
   ? (JSON.parse(readFileSync(LIBRARY_INDEX, 'utf8')) as { assets: unknown[] }).assets.length
   : 0
 
-test('File › New from asset in the SVG Vector editor opens an asset in a new SVG tab', async ({
+test('File › New from asset in the SVG Vector editor applies an asset in the blank SVG tab', async ({
   page,
 }) => {
   test.skip(!samples.length, 'no assets in apps/svg/samples/samples.json yet')
@@ -210,7 +210,9 @@ test('File › New from asset in the SVG Vector editor opens an asset in a new S
   // the SVG assets are not templates: New from asset…, never the gallery
   await expect(svg.getByRole('menuitem', { name: /^New from template/ })).toHaveCount(0)
   await svg.getByRole('menuitem', { name: /^New from asset/ }).click()
-  const dialog = page.getByRole('dialog', { name: 'SVG assets' })
+  // the shell's shared library dialog at the SVG asset library's address (libraries.md, 1)
+  const dialog = page.getByRole('dialog', { name: 'SVG vector asset library' })
+  await expect(dialog).toHaveAttribute('data-library', 'svg-assets')
   const tiles = dialog.locator('[data-svg-asset]')
   // the grid shows a page at a time; the status line counts them all
   await expect(dialog.locator('[data-svg-assets-status]')).toContainText(
@@ -221,6 +223,8 @@ test('File › New from asset in the SVG Vector editor opens an asset in a new S
   await tiles.first().click()
   await editor(page, 'svg')
   await expect(dialog).toBeHidden()
-  await expect(page.locator('.tab .file-tile.svg')).toHaveCount(2)
+  // the blank SVG tab is empty, so the asset is applied in it: the tab stays where it is, now
+  // the asset's document (libraries.md, 3); from a tab with content it would ask Overwrite / New
+  await expect(page.locator('.tab .file-tile.svg')).toHaveCount(1)
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText(samples[0]!.name)
 })

@@ -141,6 +141,17 @@ export const EyeOff: IconNode = [
   ['path', { d: 'm2 2 20 20' }],
 ]
 
+export const Film: IconNode = [
+  ['rect', { width: '18', height: '18', x: '3', y: '3', rx: '2' }],
+  ['path', { d: 'M7 3v18' }],
+  ['path', { d: 'M3 7.5h4' }],
+  ['path', { d: 'M3 12h18' }],
+  ['path', { d: 'M3 16.5h4' }],
+  ['path', { d: 'M17 3v18' }],
+  ['path', { d: 'M17 7.5h4' }],
+  ['path', { d: 'M17 16.5h4' }],
+]
+
 export const Flame: IconNode = [
   ['path', { d: 'M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4' }],
 ]

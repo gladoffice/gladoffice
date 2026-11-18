@@ -259,8 +259,9 @@ export class PictureDoc {
     const from = this.layers[i]!
     const layer = this.addLayer(clone(from.pixels), from.name, 'duplicateLayer', i + 1)
     layer.opacity = from.opacity
-    // a duplicate of a text layer is a text layer (Text stays editable)
+    // a duplicate of a text layer is a text layer (Text stays editable); a GIF frame keeps its delay
     if (from.text) layer.text = from.text
+    if (from.delay !== undefined) layer.delay = from.delay
     return layer
   }
   removeLayer(i = this.active): void {
@@ -383,10 +384,17 @@ export class PictureDoc {
     if (this.full && this.advanced) return this.full.composite(this, [0, 0, this.width, this.height])
     return flatten(this.layers, this.width, this.height)
   }
+  /**
+   * What the canvas shows instead of the layers as they are: an animation shows the shared
+   * layers and the current frame only (src/animation/frames.ts sets it). Display only.
+   */
+  view: ((layers: readonly Layer[]) => Layer[]) | null = null
   /** the picture inside `box` as the canvas shows it, as a picture the size of the box */
   flattenBox(box: Box4): Pixels {
-    if (this.full && this.advanced) return this.full.composite(this, box, true)
-    return flattenBox(this.layers, this.width, box)
+    const layers = this.view ? this.view(this.layers) : this.layers
+    if (this.full && this.advanced)
+      return this.full.composite(layers === this.layers ? this : Object.assign(Object.create(this) as PictureDoc, { layers }), box, true)
+    return flattenBox(layers, this.width, box)
   }
 }
 
@@ -403,7 +411,7 @@ export function docFrom(decoded: Decoded, background: string): PictureDoc {
         opacity: layer.opacity,
       })
       if (layer.id !== undefined) ids.set(layer.id, made.id)
-      for (const key of ['blend', 'kind', 'parent', 'folded', 'adjustment'] as const)
+      for (const key of ['blend', 'kind', 'parent', 'folded', 'adjustment', 'delay', 'anim'] as const)
         if (layer[key] !== undefined) Object.assign(made, { [key]: layer[key] })
       if (layer.mask) made.mask = { ...makeLayer(layer.mask.pixels, ''), visible: layer.mask.visible }
       return made
