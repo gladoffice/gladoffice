@@ -1465,6 +1465,7 @@
       "tests": [
         "packages/ui/tests/file-menu.test.ts › File lists New, then New from X…, then New from template…",
         "apps/web/tests/workspace-file-menu.test.ts › File New from asset and New from image library open their libraries from the tab (libraries.md, 2)",
+        "packages/image-editor/tests/library.test.ts › New from image library… is the shell's File menu offer, under New",
         "e2e/web/file-menu-actions.spec.ts › every File entry of"
       ],
       "status": "covered"
