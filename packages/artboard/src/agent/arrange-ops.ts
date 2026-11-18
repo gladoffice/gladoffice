@@ -37,14 +37,12 @@ import {
 const shadow = z
   .object({
     preset: z
-      .string()
+      .enum(Object.keys(SHADOW_PRESETS) as [string, ...string[]])
       .optional()
-      .describe(
-        "the Shadow gallery's preset, sized to the page: outer-, inner- + br b bl r c l tr t tl, perspective-ul ur b ll lr (other fields override it)",
-      ),
-    x: z.number().optional(),
-    y: z.number().optional(),
-    blur: z.number().min(0).optional(),
+      .describe("the Shadow gallery's preset, sized to the page (other fields override it)"),
+    x: z.number().optional().describe('px, any'),
+    y: z.number().optional().describe('px, any'),
+    blur: z.number().min(0).optional().describe('px'),
     color: color.optional(),
     inner: z.boolean().optional(),
   })
@@ -93,10 +91,10 @@ export const ARRANGE_OP_SCHEMAS = {
       layout: z.enum(['row', 'column', 'grid']),
       box: z
         .object({
-          x: z.number(),
-          y: z.number(),
-          width: z.number().positive(),
-          height: z.number().positive(),
+          x: z.number().describe('px, any'),
+          y: z.number().describe('px, any'),
+          width: z.number().positive().describe('px'),
+          height: z.number().positive().describe('px'),
         })
         .strict()
         .optional()
@@ -117,7 +115,7 @@ export const ARRANGE_OP_SCHEMAS = {
       id: elementId,
       shadow: shadow.nullable().optional(),
       glow: z
-        .object({ color, size: z.number().positive() })
+        .object({ color, size: z.number().positive().describe('px') })
         .strict()
         .nullable()
         .optional()
@@ -131,8 +129,8 @@ export const ARRANGE_OP_SCHEMAS = {
       reflection: z
         .object({
           size: z.number().min(0).max(1).describe('0–1 of the height'),
-          distance: z.number().min(0),
-          transparency: z.number().min(0).max(1),
+          distance: z.number().min(0).describe('px'),
+          transparency: z.number().min(0).max(1).describe('0-1 fraction'),
         })
         .strict()
         .nullable()
@@ -263,10 +261,6 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
       if (op.shadow === null) delete fx.shadow
       else if (op.shadow) {
         const { preset, color: tint, ...own } = op.shadow
-        if (preset !== undefined && !SHADOW_PRESETS[preset])
-          throw new OpError(`no shadow preset "${preset}"`, 'op_rejected', {
-            available: Object.keys(SHADOW_PRESETS),
-          })
         // a plain #rrggbb takes the preset's transparency, as the Shadow colour picker does
         const exact = tint && !/^#[0-9a-f]{6}$/i.test(tint) ? { color: tint } : {}
         fx.shadow = {

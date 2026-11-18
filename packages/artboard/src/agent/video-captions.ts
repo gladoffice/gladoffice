@@ -29,7 +29,7 @@ import { VIDEO_MAX } from '../video/model'
 import type { OpRecord } from './op-common'
 import { fontFamilies } from './validate'
 
-const ms = (what: string) => z.number().describe(`${what}, ms on the video clock`)
+const ms = (what: string) => z.number().describe(`${what}, ms ≥ 0 on the video clock`)
 const text = z
   .string()
   .max(CUE_TEXT_MAX)
@@ -83,7 +83,7 @@ export const CAPTION_SCHEMAS = {
         .min(CAPTION_SIZE_MIN)
         .max(CAPTION_SIZE_MAX)
         .optional()
-        .describe("a share of the frame's short side (default 0.05)"),
+        .describe("fraction of the frame's short side (default 0.05)"),
       color: z
         .string()
         .regex(/^#[0-9a-fA-F]{6}$/)

@@ -130,7 +130,8 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
   },
 
   async design(dir, cli) {
-    await ok(cli, ['design', 'create', '--blank', '1280x720', '--out', 'd.glad'], dir)
+    // a video, so the video group's examples run too; the other groups take it as any design
+    await ok(cli, ['design', 'create', '--blank', '1280x720', '--kind', 'video', '--out', 'd.glad'], dir)
     await ok(
       cli,
       [

@@ -17,7 +17,16 @@ import {
 } from '../model3d/camera'
 import { glbBounds, glbBytes, glbJson } from '../model3d/glb'
 import { glbLoadsOutside } from '../model3d/glad'
-import { element, elementId, locate, pageIndex, pageRef, type OpRecord } from './op-common'
+import {
+  boxFields,
+  element,
+  elementId,
+  locate,
+  pageIndex,
+  pageRef,
+  stackIndex,
+  type OpRecord,
+} from './op-common'
 
 const VIEWS = Object.keys(MODEL3D_VIEWS) as [
   keyof typeof MODEL3D_VIEWS,
@@ -33,11 +42,8 @@ export const MODEL3D_OP_SCHEMAS = {
       src: z.string().describe('the model as a GLB data URL (data:model/gltf-binary;base64,…)'),
       view: z.enum(VIEWS).optional().describe('the view it is framed from (default threeQuarter)'),
       id: z.string().optional(),
-      x: z.number().optional(),
-      y: z.number().optional(),
-      width: z.number().positive().optional(),
-      height: z.number().positive().optional(),
-      index: z.number().int().min(0).optional().describe('stacking position (default: on top)'),
+      ...boxFields,
+      index: stackIndex,
     })
     .describe(
       'Add a 3D model from its GLB, framed from a view; 40% of the page wide (4:3) and centred unless x/y/width/height are given. The editor draws its picture. Returns the new id',
@@ -50,7 +56,7 @@ export const MODEL3D_OP_SCHEMAS = {
         .enum(['reset', ...VIEWS])
         .optional()
         .describe('frame the whole model from this view first (reset: threeQuarter)'),
-      azimuth: z.number().optional().describe('degrees about the up axis; 0 front, 90 right'),
+      azimuth: z.number().optional().describe('degrees about the up axis, any; 0 front, 90 right'),
       elevation: z.number().min(-89).max(89).optional().describe('degrees above the horizon'),
       distance: z.number().positive().optional().describe('metres from the target'),
       fov: z.number().min(5).max(120).optional().describe('vertical field of view, degrees'),
