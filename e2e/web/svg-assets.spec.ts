@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// SVG assets (docs/spec/svg-editor.md, SVG assets): the Uploads panel's SVG assets source
-// places an asset as an SVG picture in Design and Video; an animated one plays on the canvas,
+// SVG assets (docs/spec/svg-editor.md, SVG assets; libraries.md, 5): the SVG vector asset library
+// in insert mode places an asset as an SVG picture in Design and Video; an animated one plays on the canvas,
 // is a still in a PNG export and moves in a video export. The assets are not templates: the
 // gallery does not list them, and Home's SVG Vector card counts them and opens them.
 import { existsSync, readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { expect, test, type FrameLocator, type Page, type TestInfo } from '@playwright/test'
+import { expect, test, type FrameLocator, type Locator, type Page, type TestInfo } from '@playwright/test'
 import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
 import { createDocument, createImage } from '../../packages/artboard/src/utils/factory'
 import { recolourSwatch } from '../../packages/ui/src/swatches'
@@ -52,11 +52,22 @@ const pickerCount = assets.length + library.length
 const pictures = (frame: FrameLocator) =>
   frame.locator('.artboard-viewport [data-el-type="image"]:not([data-page-thumb] *)')
 
-/** Uploads › SVG assets, search, choose the bouncing ball: its picture on the canvas */
-async function insertBall(frame: FrameLocator) {
-  await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
-  await frame.locator('[data-svg-assets-toggle]').click()
-  const picker = frame.locator('[data-svg-assets]')
+/**
+ * Elements › SVG vector asset library: the shell's library dialog in insert mode for this
+ * design (docs/spec/libraries.md, 5; the Uploads panel no longer holds the assets)
+ */
+async function assetLibrary(page: Page, frame: FrameLocator): Promise<Locator> {
+  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await frame.locator('[data-command="panel.elements.SVG vector asset library"]').click()
+  const dialog = page.locator('#library-dialog')
+  await expect(dialog).toHaveAttribute('data-library', 'svg-assets')
+  await expect(page).toHaveURL(/#\/svg-assets\?insert=/)
+  return dialog.locator('[data-svg-assets]')
+}
+
+/** the SVG asset library, search, choose the bouncing ball: its picture on the canvas */
+async function insertBall(page: Page, frame: FrameLocator) {
+  const picker = await assetLibrary(page, frame)
   await expect(picker.locator('[data-svg-assets-status]')).toContainText(
     `${pickerCount.toLocaleString('en')} `,
   )
@@ -118,7 +129,7 @@ test.describe('the SVG assets source', () => {
     await page.goto('/')
     await page.getByRole('link', { name: 'New Design', exact: true }).click()
     const frame = await editor(page, 'design')
-    await insertBall(frame)
+    await insertBall(page, frame)
     // a still export: the un-animated drawing, the same whenever it is taken
     const one = await exportFile(page, frame, testInfo, 'PNG', ['1x'])
     expect([...one.subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47])
@@ -132,7 +143,7 @@ test.describe('the SVG assets source', () => {
     await page.goto('/new/video')
     const frame = await editor(page, 'design')
     await expect(frame.locator('.gladoffice-artboard[data-kind="video"]').first()).toBeAttached()
-    await insertBall(frame)
+    await insertBall(page, frame)
     const video = await exportFile(page, frame, testInfo, 'Video', ['WebM', '1080p', '30 fps'])
     // two moments of the video differ: the artwork is drawn at its clock, not frozen
     await page.addScriptTag({ content: MEDIABUNNY })
@@ -215,17 +226,15 @@ test.describe('the SVG library in the SVG assets source', () => {
     await page.goto('/')
     await page.getByRole('link', { name: 'New Design', exact: true }).click()
     const frame = await editor(page, 'design')
-    await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
-    await frame.locator('[data-svg-assets-toggle]').click()
-    const picker = frame.locator('[data-svg-assets]')
+    const picker = await assetLibrary(page, frame)
     // the grid shows the first 60; the filters below bring the asset into it
     await expect(picker.locator('[data-svg-asset]').first()).toBeVisible()
-    // its style and category find it; a sample has no style (the panel's categories are chips)
+    // its style and category find it; a sample has no style (the rail's categories are links)
     await picker.locator('[data-svg-assets-style] select').selectOption(asset.style)
     const category = asset.category[0]!.toUpperCase() + asset.category.slice(1)
     await picker
-      .locator('[data-category-chips]')
-      .getByRole('button', { name: new RegExp(`^${category}\\b`) })
+      .locator('aside nav')
+      .getByRole('link', { name: new RegExp(`^${category}\\b`) })
       .click()
     await expect(picker.locator(`[data-svg-asset="${assets[0]!.id}"]`)).toHaveCount(0)
     await picker.locator('[data-svg-assets-search]').fill(asset.name)
@@ -279,9 +288,7 @@ test.describe('provenance of an inserted library asset', () => {
     await page.goto('/')
     await page.getByRole('link', { name: 'New Design', exact: true }).click()
     const frame = await editor(page, 'design')
-    await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
-    await frame.locator('[data-svg-assets-toggle]').click()
-    const picker = frame.locator('[data-svg-assets]')
+    const picker = await assetLibrary(page, frame)
     await expect(picker.locator('[data-svg-asset]').first()).toBeVisible()
     await picker.locator('[data-svg-assets-style] select').selectOption(asset.style)
     await picker.locator('[data-svg-assets-search]').fill(asset.name)
