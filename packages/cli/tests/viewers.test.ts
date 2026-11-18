@@ -566,6 +566,20 @@ describe('viewer conversions', () => {
     expect(Object.keys(zip).some((name) => name.endsWith('.opf'))).toBe(true)
   })
 
+  it('convert md→epub titles the book with the first heading, else the file name', async () => {
+    const opf = (out: string) => {
+      const zip = unzipSync(readFileSync(out))
+      const name = Object.keys(zip).find((n) => n.endsWith('.opf'))!
+      return /<dc:title[^>]*>([^<]*)</.exec(new TextDecoder().decode(zip[name]))?.[1]
+    }
+    const md = file('story.md', 'Intro line.\n\n# The Lighthouse Keeper\n\nText.\n')
+    expect(opf((await ok('convert', { file: md, to: 'epub' })).output_path)).toBe(
+      'The Lighthouse Keeper',
+    )
+    const plain = file('plain.md', 'No heading here.\n')
+    expect(opf((await ok('convert', { file: plain, to: 'epub' })).output_path)).toBe('plain')
+  })
+
   it('convert md→epub embeds a picture beside the Markdown file and warns about one it cannot read', async () => {
     file('dot.png', PNG)
     const md = file('pictures.md', '# Pics\n\nText\n\n![A dot](dot.png)\n\n![Gone](missing.png)\n')

@@ -25,6 +25,15 @@ export interface HtmlEpubOptions {
   identifier?: string
 }
 
+/**
+ * The first heading's text, '' when there is none: a book converted without a dialog takes it
+ * as its title, else the file name (docs/spec/conversions.md, 10.7). Needs a DOM.
+ */
+export function firstHeading(html: string): string {
+  const doc = new DOMParser().parseFromString(trustedHtml(html), 'text/html')
+  return doc.querySelector('h1, h2, h3, h4, h5, h6')?.textContent?.trim() ?? ''
+}
+
 const XHTML = 'http://www.w3.org/1999/xhtml'
 const DROP =
   'script,noscript,iframe,frame,object,embed,form,input,button,select,textarea,video,audio,style,link,meta,base'
