@@ -43,7 +43,9 @@ test('print shows handouts, notes and ranges', async ({ page }) => {
   await expect(dialog.locator('[data-print-count]')).toHaveText('Page 1 of 2')
   await expect(dialog.locator('[data-print-preview] [data-print-slide]')).toHaveCount(6)
 
-  await dialog.locator('[data-print-go]').click()
+  // Print sits in the dialog frame's actions row, outside the dialog's body
+  const go = frame.locator('[data-print-go]')
+  await go.click()
   const root = frame.locator('[data-print-root]')
   await expect(root.locator('[data-print-sheet]')).toHaveCount(2)
   await expect(root.locator('[data-print-slide]')).toHaveCount(7)
@@ -62,7 +64,7 @@ test('print shows handouts, notes and ranges', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Custom', exact: true }).click()
   await dialog.locator('[data-print-range]').fill('1')
   await expect(dialog.locator('[data-print-count]')).toHaveText('Page 1 of 1')
-  await dialog.locator('[data-print-go]').click()
+  await go.click()
   await expect(root.locator('[data-print-sheet]')).toHaveCount(1)
   await expect(root.locator('[data-print-notes]')).toHaveText('Remember the demo')
   await expect.poll(() => frame.locator('body').evaluate(() => (window as Printed).printed)).toBe(2)
