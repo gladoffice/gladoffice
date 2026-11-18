@@ -179,6 +179,8 @@ export interface SvgAsset {
   library?: true
   style?: SvgAssetStyle
   rig?: string
+  /** a library asset's pack, from its bundle (svg-asset-library.md, 13 Provenance) */
+  pack?: string
 }
 
 /** A sample as an asset, its name and tags from `translations` where they have them */
@@ -203,16 +205,30 @@ export function svgAsset(
   }
 }
 
+/**
+ * Each library bundle's pack (`animals--flat-cut` → `svg-library-20261117s-06`), as the build
+ * reads it from packs.json; none in a build or test without it
+ */
+const LIBRARY_PACKS: Readonly<Record<string, string>> = (() => {
+  try {
+    return JSON.parse(import.meta.env.GLADOFFICE_SVG_LIBRARY_PACKS || '{}')
+  } catch {
+    return {}
+  }
+})()
+
 /** A library entry as an asset, its name and tags from `translations` where they have them */
 function libraryAsset(
   entry: SvgLibraryEntry,
   translations: SampleTranslations | null,
   library: string,
+  packs: Readonly<Record<string, string>>,
 ): SvgAsset {
   const { id, category, style, rig } = entry
   const name = own(translations?.names, id) ?? entry.name
   const tags = entry.tags.map((tag) => own(translations?.tags, tag) ?? tag)
   const bundle = new URL(`bundles/${category}--${style}.json`, library).href
+  const pack = own(packs, `${category}--${style}`)
   return {
     id,
     name,
@@ -228,6 +244,7 @@ function libraryAsset(
     style,
     rig,
     library: true,
+    ...(pack ? { pack } : {}),
   }
 }
 
@@ -263,7 +280,8 @@ async function loadLibrary(library: string, fetcher: typeof fetch): Promise<SvgL
 
 /**
  * The assets with their names and tags in `lang` (an interface language code): the samples,
- * then the library's (`library`, its folder; fetched once a session).
+ * then the library's (`library`, its folder; fetched once a session), each with the pack its
+ * bundle came from (`packs`, by bundle).
  */
 export async function loadSvgAssets(
   lang = 'en',
@@ -271,6 +289,7 @@ export async function loadSvgAssets(
   base = sampleFilesBase(),
   library = svgLibraryBase(),
   fetcher: typeof fetch = fetch,
+  packs: Readonly<Record<string, string>> = LIBRARY_PACKS,
 ): Promise<SvgAsset[]> {
   const [translations, entries] = await Promise.all([
     loadSampleTranslations(lang),
@@ -285,7 +304,7 @@ export async function loadSvgAssets(
       : null
   return [
     ...samples.map((sample) => svgAsset(sample, translations, base)),
-    ...entries.map((entry) => libraryAsset(entry, libraryTranslations, library)),
+    ...entries.map((entry) => libraryAsset(entry, libraryTranslations, library, packs)),
   ]
 }
 

@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
+// Where an SVG library asset is used (docs/spec/svg-asset-library.md, 14. Where an asset is
+// used): the templates with an element whose `assetId` is the id (section 13, Provenance),
+// and, with --gen, the template generators that call `asset('<id>'`. Only reads.
+//   node tools/svg-assets/usage.mjs <asset-id> [--json] [--templates <dir>] [--gen <dir>]
+
+import { readFileSync, readdirSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
+const DEFAULT_TEMPLATES = join(REPO_ROOT, 'packages/templates/templates')
+
+/** How many elements of `elements` (groups' children included) carry `assetId` `id`. */
+function countAsset(elements, id) {
+  let n = 0
+  for (const el of elements ?? []) {
+    if (el?.assetId === id) n++
+    if (Array.isArray(el?.children)) n += countAsset(el.children, id)
+  }
+  return n
+}
+
+/** The templates in `dir` that use `id`: `{ id, title, elements }`, sorted by id. */
+function templatesUsing(id, dir = DEFAULT_TEMPLATES) {
+  const out = []
+  for (const name of readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .sort()) {
+    const text = readFileSync(join(dir, name), 'utf8')
+    // most templates never name it: skip parsing those
+    if (!text.includes(id)) continue
+    const template = JSON.parse(text)
+    const elements = (template.pages ?? []).reduce((n, p) => n + countAsset(p.elements, id), 0)
+    if (elements)
+      out.push({ id: template.id ?? name.slice(0, -5), title: template.name ?? '', elements })
+  }
+  return out
+}
+
+/** The generator files (`gen*.mjs`, any depth) under `dir` that call `asset('<id>'`. */
+function generatorsUsing(id, dir) {
+  const call = new RegExp(`\\basset\\(\\s*(['"])${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\1`)
+  const out = []
+  const walk = (folder) => {
+    for (const entry of readdirSync(folder, { withFileTypes: true })) {
+      const path = join(folder, entry.name)
+      if (entry.isDirectory()) {
+        if (entry.name !== 'node_modules' && !entry.name.startsWith('.')) walk(path)
+      } else if (/^gen.*\.mjs$/.test(entry.name) && call.test(readFileSync(path, 'utf8')))
+        out.push(path)
+    }
+  }
+  walk(resolve(dir))
+  return out.sort()
+}
+
+/** The command line: returns the text to print and the exit code. */
+export function run(argv) {
+  const option = (name) => {
+    const i = argv.indexOf(name)
+    return i === -1 ? undefined : argv[i + 1]
+  }
+  const values = new Set(['--templates', '--gen'].map((n) => argv.indexOf(n) + 1).filter(Boolean))
+  const id = argv.find((a, i) => !a.startsWith('--') && !values.has(i))
+  if (!id)
+    return {
+      code: 2,
+      text: 'usage: node tools/svg-assets/usage.mjs <asset-id> [--json] [--templates <dir>] [--gen <dir>]',
+    }
+  const templates = templatesUsing(id, option('--templates') ?? DEFAULT_TEMPLATES)
+  const gen = option('--gen')
+  const generators = gen ? generatorsUsing(id, gen) : []
+  if (argv.includes('--json'))
+    return { code: 0, text: JSON.stringify({ id, templates, generators }, null, 2) }
+  const lines = templates.map((t) => `${t.id}\t${t.title}\t${t.elements}`)
+  lines.push(`${templates.length} template(s) use ${id}`)
+  if (gen) lines.push(...generators, `${generators.length} generator(s) call asset('${id}')`)
+  return { code: 0, text: lines.join('\n') }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const { code, text } = run(process.argv.slice(2))
+  ;(code ? console.error : console.log)(text)
+  process.exitCode = code
+}

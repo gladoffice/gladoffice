@@ -57,6 +57,25 @@ export function writeSvgLibrary(libraryFolder: string, outDir: string): number {
 }
 
 /**
+ * Each SVG library bundle's pack, from packs.json (`animals--flat-cut` →
+ * `svg-library-20261117s-06`): what a library asset records as its `assetPack`
+ * (svg-asset-library.md, 13 Provenance); none without packs.json.
+ */
+export function svgLibraryPacks(repoRoot: string): Record<string, string> {
+  const packs: Record<string, string> = {}
+  try {
+    const lock = JSON.parse(readFileSync(join(repoRoot, 'packs.json'), 'utf8'))
+    for (const [path, pin] of Object.entries<unknown[]>(lock?.files ?? {})) {
+      const bundle = /^apps\/svg\/library\/bundles\/([^/]+)\.json$/.exec(path)?.[1]
+      if (bundle && typeof pin[2] === 'string') packs[bundle] = pin[2].replace(/\.tar$/, '')
+    }
+  } catch {
+    // no packs.json: no packs
+  }
+  return packs
+}
+
+/**
  * How many assets the SVG asset library's index lists (Home's SVG Vector card adds them to
  * the samples, svg-editor.md, SVG assets); 0 without the pack or with a broken index.
  */

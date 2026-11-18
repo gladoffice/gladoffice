@@ -65,6 +65,7 @@ function readXml(source: string): Node {
 }
 
 interface Meta {
+  id?: string
   name?: string
   rig?: string
   swatches?: AssetSwatch[]
@@ -570,6 +571,8 @@ export function assetElements(
   }
   if (!top.length) throw new Error('The asset draws nothing.')
   const group = groupOf(name ?? meta.name ?? 'Asset', top)
+  // provenance (svg-asset-library.md, 13): the library id; the pack is the host's to add
+  if (typeof meta.id === 'string' && meta.id) group.assetId = meta.id
   group.assetSwatches = swatches
   group.assetRig = rigOf(meta, group, scale)
   return { group, frame: { width: r2(vw * scale), height: r2(vh * scale) } }

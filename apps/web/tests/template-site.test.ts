@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import {
   musicLibraryOut,
   svgLibraryCount,
+  svgLibraryPacks,
   writeMusicLibrary,
   writeSvgLibrary,
   writeSvgSamples,
@@ -122,6 +123,26 @@ describe('template site build', () => {
     expect(svgLibraryCount(root)).toBe(0)
     writeFileSync(join(root, 'index.json'), JSON.stringify({ version: 1, assets: [{}, {}, {}] }))
     expect(svgLibraryCount(root)).toBe(3)
+  })
+
+  it('the library packs map each bundle to the pack packs.json pins it to', () => {
+    // svg-asset-library.md, 13 Provenance: GLADOFFICE_SVG_LIBRARY_PACKS
+    const root = mkdtempSync(join(tmpdir(), 'gladoffice-svg-packs-'))
+    expect(svgLibraryPacks(root)).toEqual({})
+    const lock = {
+      packs: {},
+      files: {
+        'apps/svg/library/bundles/animals--flat-cut.json': ['a', 1, 'svg-library-20261117s-06.tar'],
+        'apps/svg/library/bundles/people--mono-line.json': ['b', 2, 'svg-library-20261120a-01.tar'],
+        'apps/svg/library/index.json': ['c', 3, 'svg-library-20261120a-01.tar'],
+        'packages/templates/assets/x.webp': ['d', 4, 'img-20261101a-01.tar'],
+      },
+    }
+    writeFileSync(join(root, 'packs.json'), JSON.stringify(lock))
+    expect(svgLibraryPacks(root)).toEqual({
+      'animals--flat-cut': 'svg-library-20261117s-06',
+      'people--mono-line': 'svg-library-20261120a-01',
+    })
   })
 
   it('writes the music library for its own origin into dist-music, else beside the template files', () => {
