@@ -80,10 +80,21 @@ test('a font shows its info, its glyphs and saves as TTF and WOFF2', async () =>
   glyph.click()
   await settle()
   expect(writeText).toHaveBeenCalledWith(' ')
+  // Info brings the facts back in place of the glyphs
+  expect(container.querySelector('.vf-facts')).toBeNull()
+  tab('Info').click()
+  await settle()
+  expect(tab('Info').getAttribute('aria-selected')).toBe('true')
+  expect(tab('Glyphs').getAttribute('aria-selected')).toBe('false')
+  expect(container.querySelector('.vf-facts')!.textContent).toContain('Roboto Mono')
+  expect(container.querySelector('.vf-glyph')).toBeNull()
   expect(handle.saveFormats!().map((f) => f.id)).toEqual(['ttf', 'woff2'])
   const saved = await handle.save({ format: 'woff2' })
   expect(saved.name).toBe('Mono.woff2')
   expect(new TextDecoder().decode(saved.bytes.subarray(0, 4))).toBe('wOF2')
+  // the saved WOFF2 unpacks to the same font
+  const reopened = readFont(new Uint8Array(await decompress(saved.bytes)))
+  expect(reopened).toMatchObject({ family: 'Roboto Mono', chars: readFont(sfnt).chars })
   handle.dispose()
 })
 

@@ -72,6 +72,14 @@ test('an eml opens with its headers, a sandboxed body and its attachments', asyn
   expect(ctx.openNew).toHaveBeenCalledWith(expect.objectContaining({ name: 'menu.txt' }))
   container.querySelector<HTMLButtonElement>('[aria-label="Save menu.txt"]')!.click()
   expect(ctx.exportFile).toHaveBeenCalledWith(expect.objectContaining({ name: 'menu.txt' }))
+  // the saved and the opened file are the attachment's own bytes and type
+  for (const [given] of [
+    vi.mocked(ctx.exportFile).mock.calls.at(-1)!,
+    vi.mocked(ctx.openNew!).mock.calls.at(-1)!,
+  ]) {
+    expect(new TextDecoder().decode(given.bytes)).toBe('Soup')
+    expect(given.mimeType).toBe('text/plain')
+  }
   expect(handle.saveFormats!().map((f) => f.id)).toEqual(['pdf', 'eml'])
   // an eml saves as itself
   const saved = await handle.save({ format: 'eml' })

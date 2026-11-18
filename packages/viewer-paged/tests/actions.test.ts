@@ -84,6 +84,33 @@ describe('paged viewer controls', () => {
     expect(field.value).toBe('2')
   })
 
+  it('the page field goes to the page typed on Enter or change, and puts back a bad value', async () => {
+    const { field, scroller } = await open()
+    const top = (page: number) =>
+      parseFloat(container.querySelectorAll<HTMLElement>('.pv-page')[page - 1]!.style.top)
+    const type = async (value: string, how: 'Enter' | 'change') => {
+      field.value = value
+      if (how === 'Enter')
+        field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+      else field.dispatchEvent(new Event('change', { bubbles: true }))
+      await tick()
+    }
+    await type('4', 'Enter')
+    expect(field.value).toBe('4')
+    // the view scrolled to page 4: it sits below page 3 at the top
+    expect(scroller.scrollTop).toBeGreaterThan(top(3))
+    expect(scroller.scrollTop).toBeLessThanOrEqual(top(4))
+    await type('2', 'change')
+    expect(field.value).toBe('2')
+    expect(scroller.scrollTop).toBeLessThanOrEqual(top(2))
+    expect(scroller.scrollTop).toBeGreaterThan(top(1))
+    // out of range clamps; not a number puts the current page back
+    await type('99', 'Enter')
+    expect(field.value).toBe('5')
+    await type('abc', 'Enter')
+    expect(field.value).toBe('5')
+  })
+
   it('Page Up goes back a page', async () => {
     const { field, key } = await open()
     await key({ key: 'End' })

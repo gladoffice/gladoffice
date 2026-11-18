@@ -296,7 +296,8 @@
       "surface": "shortcut",
       "defined": "apps/web/src/lib/workspace/save.ts",
       "tests": [
-        "apps/web/tests/workspace-viewers.test.ts › a viewer's Save As keeps the tab on the original file"
+        "apps/web/tests/workspace-viewers.test.ts › a viewer's Save As keeps the tab on the original file",
+        "apps/web/tests/shell-keys.test.ts › Ctrl+S saves the active tab and Ctrl+Shift+S saves it as"
       ],
       "status": "covered",
       "manual": true
@@ -379,7 +380,8 @@
       "surface": "page",
       "defined": "apps/web/src/components/ViewersPage.svelte",
       "tests": [
-        "apps/web/tests/components/viewers-page.test.ts › each viewer button asks for a file of its own kind"
+        "apps/web/tests/components/viewers-page.test.ts › each viewer button asks for a file of its own kind",
+        "apps/web/tests/workspace-viewers.test.ts › choosing DjVu & XPS or Calendar & Contacts asks for their formats and opens the file there"
       ],
       "status": "covered"
     },
@@ -415,7 +417,8 @@
       "surface": "page",
       "defined": "apps/web/src/components/ViewersPage.svelte",
       "tests": [
-        "apps/web/tests/components/viewers-page.test.ts › each viewer button asks for a file of its own kind"
+        "apps/web/tests/components/viewers-page.test.ts › each viewer button asks for a file of its own kind",
+        "apps/web/tests/workspace-viewers.test.ts › choosing DjVu & XPS or Calendar & Contacts asks for their formats and opens the file there"
       ],
       "status": "covered"
     },
@@ -1277,7 +1280,8 @@
       "surface": "file",
       "defined": "packages/viewer-calendar/src/formats.ts",
       "tests": [
-        "packages/viewer-calendar/tests/calendar.test.ts › contacts save as an XLSX that opens with the same rows"
+        "packages/viewer-calendar/tests/calendar.test.ts › contacts save as an XLSX that opens with the same rows",
+        "packages/viewer-calendar/tests/calendar.test.ts › Save As XLSX in the viewer writes the contacts it shows"
       ],
       "status": "covered"
     },
@@ -1424,7 +1428,8 @@
       "surface": "toolbar",
       "defined": "packages/viewer-video/src/VideoView.svelte",
       "tests": [
-        "e2e/web/video.spec.ts › a WebM plays, grabs a frame as a PNG and saves a cut"
+        "e2e/web/video.spec.ts › a WebM plays, grabs a frame as a PNG and saves a cut",
+        "packages/viewer-video/tests/controls.test.ts › Play plays the video and the same button then pauses it"
       ],
       "status": "covered"
     },
@@ -1487,7 +1492,8 @@
       "defined": "packages/viewer-video/src/VideoView.svelte",
       "tests": [
         "e2e/web/video.spec.ts › a WebM plays, grabs a frame as a PNG and saves a cut",
-        "packages/viewer-video/tests/cut.test.ts › the cut range clamps to the video and keeps start before end"
+        "packages/viewer-video/tests/cut.test.ts › the cut range clamps to the video and keeps start before end",
+        "packages/viewer-video/tests/controls.test.ts › Clear part forgets the marked part"
       ],
       "status": "covered"
     },
@@ -1745,7 +1751,8 @@
       "defined": "packages/viewer-paged/src/PagedActions.svelte",
       "tests": [
         "packages/viewer-paged/tests/view.test.ts › the page field goes to that page",
-        "e2e/web/viewer-paged.spec.ts › an XPS file opens, turns pages and saves as PDF"
+        "e2e/web/viewer-paged.spec.ts › an XPS file opens, turns pages and saves as PDF",
+        "packages/viewer-paged/tests/actions.test.ts › the page field goes to the page typed on Enter or change"
       ],
       "status": "covered"
     },
