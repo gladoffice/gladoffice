@@ -33,7 +33,7 @@
     {
       "glyph": "audio-lines",
       "title": "Dạng sóng có thu phóng",
-      "text": "Mỗi rãnh hiển thị dạng sóng dưới thước thời gian. Phóng to, thu nhỏ, cuộn và phát, tạm dừng hoặc lặp vùng chọn từ thanh điều khiển phát."
+      "text": "Mỗi rãnh hiển thị dạng sóng dưới thước thời gian; rãnh trống hiển thị hướng dẫn thêm âm thanh. Phóng to, thu nhỏ, cuộn và phát, tạm dừng hoặc lặp vùng chọn từ thanh điều khiển phát."
     },
     {
       "glyph": "sliders-horizontal",
@@ -64,6 +64,11 @@
       "glyph": "layers",
       "title": "Rãnh và tự động hạ âm lượng",
       "text": "Thêm rãnh, nhập âm thanh vào rãnh, đặt âm lượng, tắt tiếng và phát riêng từng rãnh. Tự động hạ âm lượng giảm các rãnh khác khi rãnh giọng nói phát, với mức giảm, thời gian bắt đầu và thời gian phục hồi."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Hiệu ứng âm thanh tích hợp",
+      "text": "Nút **Hiệu ứng âm thanh** bên cạnh Nhập âm thanh liệt kê 22 âm thanh tích hợp kèm thời lượng. Bạn có thể phát thử một âm thanh hoặc chọn để chèn đoạn âm thanh đó tại con trỏ; có thể hoàn tác việc chèn chỉ trong một bước. Sau khi chèn, bạn có thể chỉnh sửa đoạn này như các đoạn âm thanh khác."
     },
     {
       "glyph": "combine",

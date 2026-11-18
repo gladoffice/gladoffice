@@ -151,7 +151,7 @@
     tabindex="-1"
     dir={htmlDir(lang)}
     data-testid="page-tools-dialog"
-    class="page-tools-dialog gladoffice-dialog"
+    class="page-tools-dialog gladoffice-dialog gladoffice-form"
     onkeydown={keydown}
   >
     <div class="gladoffice-dialog-header">
@@ -308,22 +308,12 @@
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
-  select,
-  input {
-    box-sizing: border-box;
-    min-inline-size: 0;
-    max-inline-size: 100%;
-    min-block-size: var(--control-height);
-    font: inherit;
-    color: inherit;
-  }
+  /* the fields' look is the shared form look (form-controls.css) */
   select,
   input {
     inline-size: 100%;
-    padding: 4px 8px;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
+    min-inline-size: 0;
+    max-inline-size: 100%;
   }
   .checkbox {
     display: flex;

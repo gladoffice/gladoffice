@@ -99,3 +99,8 @@ it('the Sheets dialog primary buttons take the frame, which fills them with the 
   )
   expect(styles).not.toMatch(/gladoffice-dialog-primary|primary-action/)
 })
+
+it('the Sheets status message keeps the status bar text colour, not dimmed with opacity', () => {
+  const rule = styles.match(/\n\.status-msg \{([^}]*)\}/)![1]!
+  expect(rule).not.toMatch(/opacity/)
+})

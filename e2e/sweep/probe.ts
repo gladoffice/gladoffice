@@ -2,7 +2,7 @@
 // The UI sweep's probe (docs/testing/ui-sweep.md, Findings): `probeDocument` runs in a
 // frame and returns what it measured; `probeFindings` turns that into findings under Node.
 import { hex, requiredRatio, textContrast } from './contrast'
-import type { Finding } from './report'
+import { keepsNativeLook, type Finding } from './report'
 
 interface RawText {
   target: string
@@ -29,6 +29,8 @@ interface RawNative {
   /** the text of the first one seen */
   example: string
   area: 'shell' | 'editor'
+  /** `select`, or the input's type */
+  control: string
   appearance: string
 }
 interface RawOff {
@@ -173,7 +175,13 @@ export function probeDocument(editorFrame: boolean): Probe {
     const s = style(el)
     const appearance = s.appearance || s.getPropertyValue('-webkit-appearance')
     if (appearance && appearance !== 'none')
-      out.natives.push({ target: describe(el), example: label(el), area: area(el), appearance })
+      out.natives.push({
+        target: describe(el),
+        example: label(el),
+        area: area(el),
+        control: el instanceof HTMLInputElement ? el.type : 'select',
+        appearance,
+      })
   }
 
   // interactive elements partly outside the viewport, not inside a scroll container
@@ -260,10 +268,11 @@ export function probeFindings(
       note: clip.ellipsis ? 'ellipsis' : undefined,
     })
   for (const native of probe.natives)
-    add(native, {
-      type: 'native-control',
-      detail: `appearance: ${native.appearance}`,
-    })
+    if (keepsNativeLook(native.control, native.appearance))
+      add(native, {
+        type: 'native-control',
+        detail: `appearance: ${native.appearance}`,
+      })
   for (const off of probe.offs)
     add(off, {
       type: 'off-viewport',

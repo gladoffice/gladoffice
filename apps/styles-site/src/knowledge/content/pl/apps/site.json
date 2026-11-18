@@ -48,7 +48,7 @@
     {
       "glyph": "text-cursor-input",
       "title": "Formanty formularza",
-      "text": "Dodawaj pola tekstu, e-maila i liczb, obszary tekstowe, pola wyboru, przyciski opcji, listy rozwijane i przyciski. Są eksportowane jako prawdziwe elementy formularza HTML z etykietami."
+      "text": "Dodawaj pola tekstu, e-maila i liczb, obszary tekstowe, pola wyboru, przyciski opcji, listy rozwijane i przyciski. Są eksportowane jako prawdziwe elementy formularza HTML z etykietami. **Wynik obliczeń** pokazuje wartość formuły korzystającej z pól liczbowych i aktualizuje się w trakcie wpisywania danych."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +84,7 @@
   "faq": [
     {
       "q": "Czy formularze gdzieś wysyłają dane?",
-      "a": "Nie. Formanty są eksportowane jako prawdziwe pola do wypełnienia, lecz GladOffice nie dodaje wysyłania, walidacji ani skryptu formularza. Ty lub programista podłączycie je później."
+      "a": "Nie. Po wyeksportowaniu formularz zawiera pola, które odwiedzający może wypełnić, ale GladOffice nie dodaje funkcji wysyłania ani sprawdzania danych. Jedyny skrypt generowany dla tych pól aktualizuje wyniki obliczeń. Ty lub programista podłączycie je później."
     },
     {
       "q": "Czy mogę projektować ekrany aplikacji mobilnych?",

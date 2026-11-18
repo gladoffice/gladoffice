@@ -1,11 +1,26 @@
-import { mkdtemp, writeFile } from 'node:fs/promises'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { mkdtempSync, rmSync } from 'node:fs'
+import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { crc32 } from 'node:zlib'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, afterAll } from 'vitest'
 import { DOCX_ZIP_LIMITS } from '../src/zip-load'
 import { lazyMediaPlaceholder } from '../src/lazy-media'
 import { bufferSource, openZipFile, readZipEntries, slimDocx, writeZip } from '../src/zip-splice'
+
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 const KB = 1024
 const MB = 1024 * KB
@@ -43,7 +58,7 @@ const docEntry = (name = 'word/document.xml') => entry(name, docXml)
 const pngEntry = (name: string, bytes: number) => entry(name, Buffer.alloc(bytes))
 
 async function tempDocx(bytes: Buffer): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'zip-lazy-limits-'))
+  const dir = tempDir('zip-lazy-limits-')
   const path = join(dir, 'doc.docx')
   await writeFile(path, bytes)
   return path

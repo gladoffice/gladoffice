@@ -48,7 +48,7 @@
     {
       "glyph": "text-cursor-input",
       "title": "Ovládací prvky formuláře",
-      "text": "Přidávejte pole pro text, e-mail a číslo, víceřádková textová pole, zaškrtávací políčka, přepínače, výběrové seznamy a tlačítka. Exportují se jako skutečné formulářové prvky HTML s popisky."
+      "text": "Přidávejte pole pro text, e-mail a číslo, víceřádková textová pole, zaškrtávací políčka, přepínače, výběrové seznamy a tlačítka. Exportují se jako skutečné formulářové prvky HTML s popisky. **Vypočítaný výsledek** zobrazuje hodnotu vzorce, který pracuje s číselnými poli, a přepočítává se, když do nich návštěvník píše."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +84,7 @@
   "faq": [
     {
       "q": "Odesílají formuláře někam data?",
-      "a": "Ne. Formulářové prvky se exportují jako skutečná vstupní pole, která návštěvník může vyplnit, ale GladOffice nepřidává odesílání, validaci ani formulářový skript. Vy nebo vývojář je připojíte později."
+      "a": "Ne. Formulářové prvky se exportují jako skutečná vstupní pole, která návštěvník může vyplnit, ale GladOffice nepřidává odesílání ani kontrolu údajů; jediný skript, který pro pole vytváří, aktualizuje vypočítané výsledky. Vy nebo vývojář je připojíte později."
     },
     {
       "q": "Mohu navrhovat obrazovky mobilních aplikací?",

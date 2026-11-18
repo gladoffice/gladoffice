@@ -37,7 +37,7 @@
         max={CAPTION_SIZE_MAX * 100}
         step="0.5"
         value={percent(style.size)}
-        class="caption-size"
+        class="caption-size artboard-range"
         aria-label={t('Size')}
         data-caption-size
         onchange={(e) => set({ size: Number(e.currentTarget.value) / 100 })}

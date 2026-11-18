@@ -81,7 +81,7 @@
     {
       "glyph": "images",
       "title": "Biblioteka obrazów",
-      "text": "Plik › Otwórz z biblioteki obrazów wyszukuje obrazy GladOffice według tematu, stylu lub koloru i otwiera obraz na nowej karcie. Obraz › Wstaw z biblioteki obrazów dodaje go jako nową warstwę."
+      "text": "Polecenie Plik › Nowy z biblioteki obrazów… pozwala przeszukiwać bibliotekę obrazów GladOffice według tematu, stylu lub koloru albo przeglądać grupy tematyczne. Wybrany obraz otwiera się na nowej karcie. Aby dodać obraz jako nową warstwę, użyj przycisku **Biblioteka obrazów** lub polecenia Obraz › Wstaw z biblioteki obrazów."
     },
     {
       "glyph": "history",

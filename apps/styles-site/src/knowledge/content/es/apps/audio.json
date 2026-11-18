@@ -33,7 +33,7 @@
     {
       "glyph": "audio-lines",
       "title": "Forma de onda con zoom",
-      "text": "Cada pista muestra su forma de onda bajo una regla de tiempo. Acerca o aleja, desplázate y reproduce, pausa o repite la selección desde la barra de transporte."
+      "text": "Cada pista muestra su forma de onda bajo una regla de tiempo; si está vacía, indica cómo añadir sonido. Acerca o aleja, desplázate y reproduce, pausa o repite la selección desde la barra de transporte."
     },
     {
       "glyph": "sliders-horizontal",
@@ -64,6 +64,11 @@
       "glyph": "layers",
       "title": "Pistas y atenuación automática",
       "text": "Añade pistas, importa audio a una pista y ajusta su volumen, silencio y solo. La atenuación automática baja las demás pistas mientras suena una pista de voz, con ajustes de cantidad, ataque y liberación."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Efectos de sonido integrados",
+      "text": "El botón **Efectos de sonido**, junto a Importar audio, muestra 22 sonidos integrados y la duración de cada uno. Reproduce uno para escucharlo o selecciónalo para insertarlo como clip en la posición del cursor; puedes deshacer la inserción en un solo paso. A partir de ahí, puedes editarlo como cualquier otro sonido."
     },
     {
       "glyph": "combine",

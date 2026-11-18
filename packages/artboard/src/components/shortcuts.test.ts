@@ -113,6 +113,18 @@ describe('shortcuts', () => {
     }
   })
 
+  // UI sweep rerun 2026-11-18: Esc pressed on the toolbar's own Format Painter button
+  it('Escape ends Format Painter before it deselects', () => {
+    deck()
+    const button = document.body.firstElementChild!.appendChild(document.createElement('button'))
+    for (const mode of ['once', 'sticky'] as const) {
+      ui.painter = mode
+      keyOn(button, 'Escape')
+      expect(ui.painter).toBe(null)
+      expect(editor.selection).toEqual(['keep'])
+    }
+  })
+
   it('Tab on the page body moves the focus, not the selection', () => {
     deck()
     editor.clearSelection()

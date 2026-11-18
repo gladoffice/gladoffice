@@ -485,6 +485,11 @@
     background: color-mix(in srgb, var(--accent) 14%, transparent);
     color: var(--accent-dark);
   }
+  /* never taller than the row's controls: its Arabic label in Firefox on Linux grew the tempo
+     field to 30 px and moved File's line down (docs/spec/shell.md, The File row) */
+  .music-tempo {
+    max-block-size: var(--control-height);
+  }
   @media (pointer: coarse) {
     .music-shortcuts-button {
       min-width: 44px;

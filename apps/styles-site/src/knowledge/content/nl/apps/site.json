@@ -48,7 +48,7 @@
     {
       "glyph": "text-cursor-input",
       "title": "Formulierbesturingselementen",
-      "text": "Voeg tekst-, e-mail- en getalvelden, tekstgebieden, selectievakjes, keuzerondjes, keuzelijsten en knoppen toe. Ze exporteren als echte HTML-formulierelementen met labels."
+      "text": "Voeg tekst-, e-mail- en getalvelden, tekstgebieden, selectievakjes, keuzerondjes, keuzelijsten en knoppen toe. Ze exporteren als echte HTML-formulierelementen met labels. Een **Berekend resultaat** toont de uitkomst van een formule die de numerieke velden gebruikt en wordt bijgewerkt terwijl de bezoeker typt."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +84,7 @@
   "faq": [
     {
       "q": "Versturen formulieren ergens gegevens naartoe?",
-      "a": "Nee. Besturingselementen exporteren als echte invoervelden die een bezoeker kan invullen, maar GladOffice voegt geen verzending, validatie of formulierscript toe. Jij of een ontwikkelaar koppelt die later."
+      "a": "Nee. De formulierelementen worden geëxporteerd als echte invoervelden die de bezoeker kan invullen, maar GladOffice voegt geen functies toe om de gegevens te verzenden of te valideren. Het enige script dat GladOffice voor deze velden schrijft, werkt de berekende resultaten bij. Jij of een ontwikkelaar koppelt die later."
     },
     {
       "q": "Kan ik mobiele appschermen ontwerpen?",

@@ -48,7 +48,7 @@
     {
       "glyph": "text-cursor-input",
       "title": "Contrôles de formulaire",
-      "text": "Ajoutez champs de texte, d’e-mail et de nombre, zones de texte, cases à cocher, boutons radio, listes déroulantes et boutons. Ils s’exportent comme de vrais éléments de formulaire HTML avec libellés."
+      "text": "Ajoutez champs de texte, d’e-mail et de nombre, zones de texte, cases à cocher, boutons radio, listes déroulantes et boutons. Ils s’exportent comme de vrais éléments de formulaire HTML avec libellés. Un **Résultat calculé** affiche la valeur d’une formule qui utilise les champs numériques et se met à jour à mesure que le visiteur saisit des nombres."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +84,7 @@
   "faq": [
     {
       "q": "Les formulaires envoient-ils des données quelque part ?",
-      "a": "Non. Les contrôles s’exportent comme de vrais champs remplissables, mais GladOffice n’ajoute ni envoi, ni validation, ni script de formulaire. Vous ou un développeur les connecterez ensuite."
+      "a": "Non. Les contrôles sont exportés sous forme de champs que le visiteur peut remplir, mais GladOffice ne prévoit ni envoi ni validation ; le seul script généré pour ces champs met à jour les résultats calculés. Vous ou un développeur les connecterez ensuite."
     },
     {
       "q": "Puis-je concevoir des écrans d’application mobile ?",

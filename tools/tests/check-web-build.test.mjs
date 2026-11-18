@@ -1048,11 +1048,12 @@ test('a style site without its thumbnail and preview sites counts those folders 
   )
 })
 
-test("every family's font.css and face zips are on the font site, with URLs under it", async () => {
-  const { mkdirSync, mkdtempSync, writeFileSync } = await import('node:fs')
+test("every family's font.css and face zips are on the font site, with URLs under it", async (t) => {
+  const { mkdirSync, mkdtempSync, rmSync, writeFileSync } = await import('node:fs')
   const { tmpdir } = await import('node:os')
   const { join } = await import('node:path')
   const root = mkdtempSync(join(tmpdir(), 'gladoffice-font-css-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
   /** a fonts folder with Inter's stylesheet, its files under `base`, and these zips */
   const folder = (name, base, zips = []) => {
     const dir = join(root, name)

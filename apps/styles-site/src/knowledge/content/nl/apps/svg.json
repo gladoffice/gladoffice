@@ -17,7 +17,7 @@
     },
     {
       "label": "Nieuwe tekening",
-      "text": "Een wit tekengebied van 800 × 600, of een van ongeveer 40 voorbeelden in Bestand › Nieuw op basis van sjabloon…"
+      "text": "Een wit tekengebied van 800 × 600 of een asset uit Bestand › Nieuw op basis van asset…"
     },
     {
       "label": "Exporteert",
@@ -49,6 +49,11 @@
       "glyph": "bone",
       "title": "Botten voor figuren",
       "text": "Bouw een skelet met het gereedschap **Bot**, koppel delen van een figuur aan de botten en zet een arm of been in een pose door het IK-doel te slepen."
+    },
+    {
+      "glyph": "library",
+      "title": "Assetbibliotheek",
+      "text": "Bestand › Nieuw op basis van asset… opent een bibliotheek met ongeveer 1.240 tekeningen in vier stijlen (Vlakke papierknipkunst, Eén lijndikte, Ronde cartoonstijl en Gamekunst met schaduw) en zeven categorieën: Mensen, Dieren, Voorwerpen, Voertuigen, Gebouwen, Natuur en Symbolen. Net als in de sjabloongalerij staan de categorieën met hun aantallen aan de zijkant en kun je filteren op Stijl; met de schakelaar **Geanimeerd of met skelet** vind je assets die bewegen of botten hebben. Mensen en dieren hebben al een skelet: via het menu **Beweging** in het paneel Botten kun je ze vanaf de positie van de afspeelkop laten lopen, rennen of zitten. Als je op het tabblad **Kleurstalen** een kleur wijzigt, verandert die overal waar de kleur in de tekening voorkomt."
     },
     {
       "glyph": "repeat",
@@ -87,7 +92,8 @@
     {
       "h2": "Met andere apps",
       "paragraphs": [
-        "Een SVG-tekening kan als afbeelding in een [Ontwerp](apps/design)- of [Video](apps/movie)-document worden geplaatst; de animatie speelt daar af. Klik er met rechts op en kies **Bewerken in de SVG-vectoreditor** om deze in een eigen tabblad te wijzigen."
+        "Een SVG-tekening kan als afbeelding in een [Ontwerp](apps/design)- of [Video](apps/movie)-document worden geplaatst; de animatie speelt daar af. Klik er met rechts op en kies **Bewerken in de SVG-vectoreditor** om deze in een eigen tabblad te wijzigen.",
+        "Je vindt de assetbibliotheek ook onder **SVG-assets** in het paneel Uploads van de apps ‘Ontwerp’, ‘Presentatie’, ‘Website en app’ en ‘Video’. Na het invoegen bestaat de asset uit bewerkbare vormen. De vormen van elk onderdeel zitten in een eigen groep. Via de werkbalk kun je de kleuren van de asset tegelijk wijzigen."
       ]
     },
     {

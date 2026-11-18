@@ -615,7 +615,7 @@
           <input
             type="number"
             min="1"
-            class="number-input"
+            class="number-input artboard-number"
             data-command="toolbar.text.Bullets and numbering"
             data-list-field="start"
             value={tx.numberStart ?? 1}
@@ -643,7 +643,7 @@
             min="25"
             max="400"
             step="5"
-            class="number-input"
+            class="number-input artboard-number"
             data-command="toolbar.text.Bullets and numbering"
             data-list-field="size"
             value={tx.bulletSize ?? 100}
@@ -947,14 +947,7 @@
   }
 
   .number-input {
-    height: 1.75rem;
     width: 4rem;
-    border-radius: 0.25rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.25rem;
     text-align: right;
   }
 

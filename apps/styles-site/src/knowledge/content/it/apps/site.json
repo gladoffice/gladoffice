@@ -48,7 +48,7 @@
     {
       "glyph": "text-cursor-input",
       "title": "Controlli modulo",
-      "text": "Aggiungi campi di testo, email e numeri, aree di testo, caselle di controllo, pulsanti di opzione, elenchi a discesa e pulsanti. Vengono esportati come veri elementi di modulo HTML con etichette."
+      "text": "Aggiungi campi di testo, email e numeri, aree di testo, caselle di controllo, pulsanti di opzione, elenchi a discesa e pulsanti. Vengono esportati come veri elementi di modulo HTML con etichette. Un **Risultato calcolato** mostra il valore di una formula basata sui campi numerici e si aggiorna man mano che il visitatore digita."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +84,7 @@
   "faq": [
     {
       "q": "I moduli inviano dati da qualche parte?",
-      "a": "No. I controlli vengono esportati come veri campi compilabili, ma GladOffice non aggiunge invio, convalida o script per moduli. Tu o uno sviluppatore li collegherete in seguito."
+      "a": "No. I controlli vengono esportati come campi che il visitatore può compilare, ma GladOffice non aggiunge funzioni di invio o convalida; l’unico script che genera per questi campi aggiorna i risultati calcolati. Tu o uno sviluppatore li collegherete in seguito."
     },
     {
       "q": "Posso progettare schermate di app mobili?",

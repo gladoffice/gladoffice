@@ -6,6 +6,7 @@
    * as the SVG family's toolbar buttons (shell.md, Editor families).
    */
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { menuAt } from '@gladoffice/ui/menu-position'
   import { closeOnEscape, installPopoverDismiss } from '@gladoffice/ui/popover-dismiss'
   import { Layers, Maximize, Moon, Sun, ZoomIn, ZoomOut } from 'lucide'
   import { ZOOM_STEP, type CadController } from './controller.svelte'
@@ -18,12 +19,14 @@
   let open = $state(false)
   let trigger: HTMLButtonElement | undefined = $state()
   let panel: HTMLDivElement | undefined = $state()
+  let item: HTMLDivElement | undefined = $state()
 
   $effect(() => {
-    if (!open || !panel) return
+    if (!open || !panel || !item) return
     const close = () => (open = false)
     const stopDismiss = installPopoverDismiss(close, { inside: () => [panel, trigger] })
-    const stopEscape = closeOnEscape(panel, () => {
+    // on the button too: a click leaves the focus there, not in the menu
+    const stopEscape = closeOnEscape(item, () => {
       close()
       trigger?.focus()
     })
@@ -32,6 +35,13 @@
       stopEscape()
     }
   })
+
+  /** 2 px under the button and kept in the window (shell.md, Menus stay in the window) */
+  function belowButton(node: HTMLElement) {
+    const box = trigger!.getBoundingClientRect()
+    const rtl = getComputedStyle(node).direction === 'rtl'
+    return menuAt({ x: rtl ? box.right : box.left, y: box.bottom + 2 }, { rtl })(node)
+  }
 </script>
 
 {#snippet tool(label: string, icon: typeof Maximize, data: string, run: () => void)}
@@ -52,7 +62,7 @@
 {@render tool(t('zoomOut'), ZoomOut, 'zoom-out', () => view.zoomBy(1 / ZOOM_STEP))}
 {@render tool(t('zoomIn'), ZoomIn, 'zoom-in', () => view.zoomBy(ZOOM_STEP))}
 <span class="gladoffice-tool-separator" aria-hidden="true"></span>
-<div class="gladoffice-menubar-item">
+<div class="gladoffice-menubar-item" bind:this={item}>
   <button
     bind:this={trigger}
     type="button"
@@ -74,6 +84,7 @@
       role="menu"
       aria-label={t('layers')}
       data-cad-layer-list
+      {@attach belowButton}
     >
       {#each view.drawing.layers as layer, index (index)}
         <button

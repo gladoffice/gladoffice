@@ -41,6 +41,9 @@
   ],
   "changes": [
     {
+      "text": "Ô nhập số trở thành hộp văn bản hiển thị giá trị mặc định của ô; kết quả tính toán cũng trở thành hộp văn bản hiển thị kết quả tính từ các giá trị mặc định đó."
+    },
+    {
       "text": "Độ đậm phông ngoài thường và đậm chuyển thành một trong hai; phông không được nhúng."
     },
     {
@@ -59,6 +62,9 @@
       "list": [
         {
           "text": "Thiết kế không phải bản trình bày cũng xuất PowerPoint, mỗi trang một trang chiếu. Bản trình bày chỉ có một kích thước nên mọi trang chiếu lấy cỡ trang đầu; trang có chiều cao khác được co giãn vừa."
+        },
+        {
+          "text": "Trang chiếu giữ nguyên kích thước của thiết kế tính bằng inch: thiết kế A4 trở thành trang chiếu A4, còn chữ cỡ 16 px trở thành chữ cỡ 12 pt. Khi mở lại, bạn có một bản trình bày giữ nguyên kích thước tính bằng inch nhưng số điểm ảnh ở mỗi chiều tăng gấp 1,5 lần, nên trang A4 có kích thước 794 × 1123 trở thành 1191 × 1685."
         },
         {
           "text": "Trang web và màn hình ứng dụng không xuất PowerPoint."

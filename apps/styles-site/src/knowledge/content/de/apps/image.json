@@ -81,7 +81,7 @@
     {
       "glyph": "images",
       "title": "Bildbibliothek",
-      "text": "Datei › Aus der Bildbibliothek öffnen durchsucht die GladOffice-Bildbibliothek nach Thema, Stil oder Farbe und öffnet ein Bild in einem neuen Tab. Bild › Aus der Bildbibliothek einfügen fügt eines als neue Ebene hinzu."
+      "text": "Unter Datei › Neu aus der Bildbibliothek… können Sie die GladOffice-Bildbibliothek nach Thema, Stil oder Farbe durchsuchen oder ihre Themengruppen durchsehen. Das gewählte Bild öffnet sich in einem neuen Tab. Mit der Schaltfläche **Bildbibliothek** oder dem Befehl Bild › Aus der Bildbibliothek einfügen legen Sie das Bild als neue Ebene an."
     },
     {
       "glyph": "history",

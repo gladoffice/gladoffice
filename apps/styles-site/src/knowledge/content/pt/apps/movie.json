@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Novo vídeo",
-      "text": "16:9 em 1920 × 1080; também 9:16, 1:1, 4:5, 4:3 e 21:9"
+      "text": "16:9 em 1920 × 1080. Com a primeira cena vazia, você também pode escolher 9:16 ou 1:1. **Mais** abre as opções de redimensionamento: 4:5, 4:3 e 21:9, em retrato ou paisagem"
     },
     {
       "label": "Duração",
@@ -28,7 +28,7 @@
     {
       "glyph": "clapperboard",
       "title": "Cenas na linha do tempo",
-      "text": "As cenas são reproduzidas uma após a outra. Arraste a borda de uma cena para definir sua duração e arraste os blocos para reordená-los. Cada elemento tem uma barra de tempo para aparecer apenas durante parte da cena."
+      "text": "As cenas são reproduzidas uma após a outra. Arraste a borda de uma cena para definir sua duração e arraste os blocos para reordená-los. A barra de tempo de cada elemento define em que trecho da cena ele aparece. O vídeo exportado respeita o mesmo intervalo da prévia, por mais curto que seja."
     },
     {
       "glyph": "sparkles",

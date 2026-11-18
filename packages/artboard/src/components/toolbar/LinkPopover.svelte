@@ -97,7 +97,7 @@
       <label class="field">
         <span class="caption">{t('Go to page')}</span>
         <select
-          class="select"
+          class="select artboard-select"
           data-command="toolbar.link.Link"
           value={target?.kind === 'page' ? pages[target.index].id : ''}
           onchange={(e) => {
@@ -118,7 +118,7 @@
           <span class="caption">{t('Go to section')}</span>
           <select
             data-link-section
-            class="select"
+            class="select artboard-select"
             value={linkedSection}
             onchange={(e) => {
               const element = e.currentTarget.value
@@ -200,13 +200,6 @@
 
   .select {
     width: 100%;
-    border-radius: 0.375rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.5rem;
-    padding-block: 0.375rem;
   }
 
   .deleted {

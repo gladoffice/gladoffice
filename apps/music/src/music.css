@@ -429,9 +429,6 @@
   background: var(--music-select);
   color: var(--music-ink);
 }
-.music-bar-number.looped {
-  color: var(--music-loop);
-}
 /* The loop range: a band of its own along the top of the bar-number strip, above the
    staff, apart from the selection's highlight. */
 .music-loop-band {

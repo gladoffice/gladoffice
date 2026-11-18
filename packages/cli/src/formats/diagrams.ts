@@ -241,10 +241,23 @@ export class DiagramBrowser {
   }
 
   async close(): Promise<void> {
-    if (this.child.exitCode === null && this.child.signalCode === null) {
-      const exited = new Promise((resolve) => this.child.once('exit', resolve))
+    const running = () => this.child.exitCode === null && this.child.signalCode === null
+    const exit = (ms: number) =>
+      Promise.race([
+        new Promise((resolve) => this.child.once('exit', resolve)),
+        new Promise((resolve) => setTimeout(resolve, ms)),
+      ])
+    if (running()) {
+      // asked to quit, Chrome removes its own temp folder (com.google.Chrome.*), which a
+      // killed browser leaves behind in the OS temp dir
+      const exited = exit(2000)
+      void this.send('Browser.close')
+      await exited
+    }
+    if (running()) {
+      const exited = exit(5000)
       this.child.kill()
-      await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 5000))])
+      await exited
     }
     rmSync(this.profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
   }

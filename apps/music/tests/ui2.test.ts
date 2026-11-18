@@ -133,9 +133,7 @@ describe('music top row', () => {
     // the shared library button right after quick access, with Music's icon and label
     const library = row.querySelector<HTMLAnchorElement>('[data-music-library]')!
     expect(library.classList.contains('gladoffice-library-button')).toBe(true)
-    expect(library.previousElementSibling?.classList.contains('gladoffice-quick-access')).toBe(
-      true,
-    )
+    expect(library.previousElementSibling?.classList.contains('gladoffice-quick-access')).toBe(true)
     expect(library.querySelector('.gladoffice-library-button-label')?.textContent).toBe(
       en.libraryShort,
     )
@@ -804,4 +802,16 @@ describe('music banners', () => {
     expect(area.querySelector(':scope > .music-score')).not.toBeNull()
     ui.handle.dispose()
   })
+})
+
+it("the tempo field is never taller than the toolbar's controls", () => {
+  // docs/spec/shell.md, The File row: its Arabic label in Firefox on Linux grew the tempo
+  // field to 30 px, which moved File's line 1 px down
+  const source = readFileSync(
+    resolve(dirname(fileURLToPath(import.meta.url)), '../src/MusicToolbar.svelte'),
+    'utf8',
+  )
+  const rule =
+    /\.music-tempo\s*\{([^}]*)\}/.exec(source.slice(source.indexOf('<style>')))?.[1] ?? ''
+  expect(rule).toContain('max-block-size: var(--control-height)')
 })

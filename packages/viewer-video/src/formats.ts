@@ -45,8 +45,9 @@ export const CONTAINERS: {
     id: 'mp4',
     mimeType: 'video/mp4',
     codecs: ['avc'],
-    // H.264 with AAC, what players expect of an MP4 (a bare video/mp4 may record Opus)
-    recorder: ['video/mp4;codecs=avc1,mp4a.40.2'],
+    // H.264 with AAC, what players expect of an MP4, else with Opus (owner decision,
+    // 2026-11-18); a bare video/mp4 names no codecs, so it is not asked
+    recorder: ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1,opus'],
   },
 ]
 

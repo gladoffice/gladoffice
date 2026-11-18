@@ -2645,12 +2645,23 @@ without a focus ring and Tab shows one` over the viewers, `<file> dropped opens 
 ring and Tab shows one` over the editors and viewers mounted in the page, `PDF keys work right after opening
 without a focus ring` and `PDF Tab back into the page stage shows its ring`.
 
+The editor takes a focus handed over with the selection it holds: a picture selected in Docs
+stays selected with its Picture Format tab, even when the focus was in one of that tab's
+fields before Save As (full E2E pass, 2026-11-18: the page's selection replaced it and the tab
+closed). Acceptance: `Docs focus hand-over keeps the selection the editor holds`
+(`apps/docs/tests/native-web-entry.test.ts`); E2E `Docs Picture Format saves rotation flip
+alignment wrap and exact sizes` (`e2e/web/docs-picture-tab.spec.ts`).
+
 After a Save or Save As the focus goes back to the editor of the tab it saved when the shell
 dialogs and the file picker left it nowhere (on the page's body), as a tab switch hands it
 over: the next keys reach the document. Docs and Sheets lost it there (coverage E2E pass,
 2026-11-18: Ctrl+Z after Save As undid nothing); a focus still in the editor's frame (its File
-button) stays where it is. A cancelled Save As does the same. Acceptance: `a Save As that
-leaves the focus on the page hands it back to the editor`, `a Save As leaves a focus that is
+button) stays where it is. Firefox gives the focus back to the editor's frame with the page
+inside it focused on its body: that is nowhere too, and the editor gets it back (full E2E pass,
+2026-11-18). A cancelled Save As does the same. Acceptance: `a Save As that
+leaves the focus on the page hands it back to the editor`, `a Save As that leaves the focus on
+its frame's own page hands it back to the editor`, `a Save As leaves a focus on a control in
+the editor's frame where it is`, `a Save As leaves a focus that is
 somewhere else where it is` (`apps/web/tests/workspace-save-as.test.ts`); E2E `after Save As
 the focus is back in the document` (`e2e/web/docs-save-as-formats.spec.ts`).
 
@@ -2716,7 +2727,8 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
 - **Secondary text** (`--text-secondary`, `--text-tertiary`, `--text-muted`, `--text-dim` and
   their `--color-text-*` names) reaches 4.5:1 on every chrome surface up to the hover fills in
   both themes (light #606366 and #646970, dark #acacac; the UI sweep of 2026-11-17 measured
-  3.0-3.3:1), and no editor uses a grey of its own for text.
+  3.0-3.3:1), and no editor uses a grey of its own for text or dims secondary text further with
+  `opacity` (the Docs and Sheets status message did; the UI sweep of 2026-11-18 measured 4.2:1).
 - **Selected rows** (active layer, current history step, checked tool) fill with
   `--bg-selected`, a token visibly darker than `--hover` in both themes.
 
@@ -2736,7 +2748,7 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   CSS has a byte budget, states the same values in its own dialog styles: `Modal.svelte` for
   every artboard dialog and OverlayHost's choice dialog, whose close is the editor's 28 px
   icon button so the first-open CSS does not grow (`the artboard modal states the shared
-  dialog frame` and the other tests in `packages/artboard/src/components/ui/Modal-frame.test.ts`;
+dialog frame` and the other tests in `packages/artboard/src/components/ui/Modal-frame.test.ts`;
   `e2e/web/dialog-frame-artboard.spec.ts`). The shell's dialogs (Close, Save,
   confirm, the bridge question, Save as type, About, AI settings, Install, App updates) take
   the whole frame; the command palette, the template gallery, SVG assets and the music
@@ -2754,8 +2766,8 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
 Acceptance:
 
 - `the dialog frame carries zero specificity and the shared values`, `a dialog's close button
-  never takes the dialog's first focus` and `tooltips take one look and one timing` (`packages/ui/tests/ui-consistency.test.ts`); `<editor>: <dialog>
-  uses the shared dialog frame` (`e2e/web/ui-consistency.spec.ts`; the shell's in
+never takes the dialog's first focus` and `tooltips take one look and one timing` (`packages/ui/tests/ui-consistency.test.ts`); `<editor>: <dialog>
+uses the shared dialog frame` (`e2e/web/ui-consistency.spec.ts`; the shell's in
   `e2e/web/dialog-frame-shell.spec.ts`, unit tests `shell: …`, `cutout: …` and
   `music-library: …` in `apps/web/tests/components/dialog-frame.test.ts`,
   `packages/cutout/tests/look.test.ts` and `packages/music-library/tests/dialog-frame.test.ts`).
@@ -2778,8 +2790,13 @@ the type; Save is the kind colour` (`apps/web/tests/components/save-format-label
 - `artboard dark chrome uses the neutral greys` (`packages/artboard/src/theme.test.ts`):
   the artboard theme points at the shared tokens, which the island loads with it (the
   audience window copies the island's styles). The island does not load form-controls.css
-  (it would cost Slides' first-open CSS budget), so `.artboard-select` states the closed
-  select's look itself (`the panels' selects take the suite's closed select`).
+  (it would cost Slides' first-open CSS budget), so `.artboard-select`, `.artboard-number`
+  and `.artboard-range` (`editor.css`) state the closed select's, the number field's and
+  the range's look themselves, and every closed select, number field and range in the
+  artboard package carries its class with no rule of its own for border, padding,
+  background, outline or height; a form element drawn on the page is document content and
+  keeps its own look (`the panels' selects take the suite's closed select`, `every closed
+select, number field and range in the editor takes the shared look`).
 - The Office family (`apps/docs/tests/ui-consistency.test.ts`,
   `apps/sheets/tests/ui-consistency.test.ts`, `apps/pdf/tests/app/ui-consistency.test.ts`):
   `the <editor> chrome uses the shared UI font`, `the <editor> chrome draws no focus ring
@@ -3025,6 +3042,7 @@ it starts with Open and Open with.
    in the editor (Image's Insert from image library, SVG's assets in insert mode, Audio's
    Sound effects). Acceptance: `File lists New, then New from X…, then New from template…`
    (`packages/ui/tests/file-menu.test.ts`).
+
 3. **Open…**, then **Open with**, a submenu, for a document whose format more than one
    editor opens: each of those editors by its kind name (`label_<kind>`), the current one
    checked. Choosing another reopens the document there in the same place (asking about
@@ -3115,6 +3133,11 @@ line in the border token`, `packages/ui/tests/file-menu.test.ts`);
   (`File is never taller than the row's controls`, `packages/ui/tests/file-menu.test.ts`);
 - every other button in the row is 28 px tall. Docs' and Sheets' ribbon tabs are these
   buttons: centred like the others, their active underline under the label.
+- a labelled field in the row is never taller than the 28 px controls either: with its
+  Arabic label in Firefox on Linux, Music's tempo field grew to 30 px, which moved File 1 px
+  down (full E2E pass, 2026-11-18; `the tempo field is never taller than the toolbar's
+  controls`, `apps/music/tests/ui2.test.ts`). Code's syntax control is the shared menu bar's
+  button, which keeps 28 px.
 
 A row that wraps (Music's toolbar on desktop widths) keeps this first line; its later
 lines follow at the toolbar's own gap. Every editor's frame starts at the same place
@@ -3235,8 +3258,8 @@ the editor's own menus and toolbar buttons, all in one row. The pieces are share
   insert mode); SVG: **Assets** (the SVG assets picker in insert mode); Audio: **Sound
   effects** (the built-in sound effects at the playhead; Audio's former Sound effects
   button moves here, Import audio stays). Acceptance: `the library button shows its icon,
-  short label and tooltip` (`packages/ui/tests/library-button.test.ts`) and `<editor>: the
-  library button sits right after quick access` (`e2e/web/quick-access.spec.ts`, Image,
+short label and tooltip` (`packages/ui/tests/library-button.test.ts`) and `<editor>: the
+library button sits right after quick access` (`e2e/web/quick-access.spec.ts`, Image,
   SVG, Audio and Music).
 - **Loading** (2026-11-18, quality.md, Budgets): the pieces' code rides the File menu's chunk,
   so no first open gains a request, but their stylesheet (`menu-bar.css`) is not in that
@@ -3244,7 +3267,7 @@ the editor's own menus and toolbar buttons, all in one row. The pieces are share
   once, before every other stylesheet (`menuBarStyles`, `packages/ui/src/menu-bar-styles.ts`),
   so the Office and Artboard editors, which load the File menu but draw none of these
   pieces, load none of it. Acceptance: `the menu bar's stylesheet goes into the document
-  once, first, when a piece is drawn` (`packages/ui/tests/menu-bar.test.ts`).
+once, first, when a piece is drawn` (`packages/ui/tests/menu-bar.test.ts`).
 - Each editor keeps its kind colour (`--accent`, or `--tool-accent` where the editor uses
   `--accent` for something else); colours come only from the theme tokens, light and dark;
   the row mirrors in right-to-left languages.

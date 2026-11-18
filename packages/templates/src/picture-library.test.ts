@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 // The picture library's records (IMAGES.md §12): measuring, deriving, building, indexing.
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PNG } from 'pngjs'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, afterAll } from 'vitest'
 import {
   MEASURE_VERSION,
   isCutout,
@@ -32,6 +32,18 @@ import {
 import { buildLibrary, librarySources } from '../scripts/build-library.mjs'
 import type { PictureEntry } from './picture-rank'
 import { decode } from './picture-search'
+
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 const fixture = (name: string) => {
   const png = PNG.sync.read(readFileSync(join(__dirname, 'fixtures', 'library', name)))
@@ -167,7 +179,7 @@ describe('deriving a record', () => {
 
 /** a package root with three pictures and two templates */
 function packageRoot() {
-  const root = mkdtempSync(join(tmpdir(), 'picture-library-'))
+  const root = tempDir('picture-library-')
   mkdirSync(join(root, 'assets', 'img'), { recursive: true })
   mkdirSync(join(root, 'templates'))
   mkdirSync(join(root, 'styles'))

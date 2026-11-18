@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Neues Video",
-      "text": "16:9 mit 1920 × 1080; außerdem 9:16, 1:1, 4:5, 4:3 und 21:9"
+      "text": "16:9 bei 1920 × 1080. In der leeren ersten Szene stehen auch 9:16 und 1:1 zur Wahl. **Weitere** öffnet die Größenänderung mit 4:5, 4:3 und 21:9, jeweils im Hoch- oder Querformat"
     },
     {
       "label": "Länge",
@@ -28,7 +28,7 @@
     {
       "glyph": "clapperboard",
       "title": "Szenen auf einer Zeitleiste",
-      "text": "Die Szenen werden nacheinander abgespielt. Ziehen Sie am Rand einer Szene, um ihre Länge festzulegen, und ziehen Sie die Blöcke zum Umordnen. Jedes Element hat einen Zeitbalken und erscheint so nur während eines Teils seiner Szene."
+      "text": "Die Szenen werden nacheinander abgespielt. Ziehen Sie am Rand einer Szene, um ihre Länge festzulegen, und ziehen Sie die Blöcke zum Umordnen. Der Zeitbalken jedes Elements legt fest, in welchem Abschnitt der Szene es zu sehen ist. Im Export ist es im selben Zeitabschnitt zu sehen wie in der Vorschau, selbst wenn dieser sehr kurz ist."
     },
     {
       "glyph": "sparkles",

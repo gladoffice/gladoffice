@@ -81,7 +81,7 @@
     {
       "glyph": "images",
       "title": "Bibliothèque d’images",
-      "text": "Fichier › Ouvrir… depuis la bibliothèque d’images recherche dans la bibliothèque GladOffice par sujet, style ou couleur et ouvre une image dans un nouvel onglet. Image › Insérer depuis la bibliothèque d’images en ajoute une comme nouveau calque."
+      "text": "Avec Fichier › Nouveau à partir de la bibliothèque d’images…, vous pouvez rechercher une image par sujet, style ou couleur dans la bibliothèque de GladOffice, ou en parcourir les rubriques avant d’ouvrir l’image choisie dans un nouvel onglet. Le bouton **Bibliothèque d’images** et la commande Image › Insérer depuis la bibliothèque d’images ajoutent une image sur un nouveau calque."
     },
     {
       "glyph": "history",

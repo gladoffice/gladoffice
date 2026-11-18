@@ -9,14 +9,27 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { test } from 'node:test'
+import { test, after } from 'node:test'
 import { TARGETS } from '../../model-library/translate.mjs'
 import { MAX_LIBRARY_FILES, importAssets, readApproved } from '../import.mjs'
+
+const tempDirs = []
+after(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 const FIXTURES = new URL('./fixtures/', import.meta.url)
 const PERSON = 'people-walker-jacket-flat-cut'
@@ -37,7 +50,7 @@ function withMeta(svg, edit, { escape = false } = {}) {
 }
 
 /** A fresh delivery folder holding the given files `{ id: text }`. */
-function delivery(files, root = mkdtempSync(join(tmpdir(), 'svg-lib-import-'))) {
+function delivery(files, root = tempDir('svg-lib-import-')) {
   mkdirSync(root, { recursive: true })
   for (const [id, text] of Object.entries(files)) writeFileSync(join(root, `${id}.svg`), text)
   return root
@@ -45,7 +58,7 @@ function delivery(files, root = mkdtempSync(join(tmpdir(), 'svg-lib-import-'))) 
 
 const run = (options) => importAssets({ batch: 'P1', log: () => {}, ...options })
 const readIndex = (out) => JSON.parse(readFileSync(join(out, 'index.json'), 'utf8'))
-const newOut = () => join(mkdtempSync(join(tmpdir(), 'svg-lib-out-')), 'library')
+const newOut = () => join(tempDir('svg-lib-out-'), 'library')
 /** A bundle's file: `{ version, assets: { id: text } }` */
 const bundlePath = (out, name) => join(out, 'bundles', `${name}.json`)
 const readBundle = (out, name) => JSON.parse(readFileSync(bundlePath(out, name), 'utf8'))
@@ -163,7 +176,7 @@ test('the library adds at most 50 files, whatever its size', async () => {
 test('a later folder overrides an earlier one', async () => {
   const first = delivery({ [PERSON]: fixture(PERSON), [DOG]: fixture(DOG) })
   const fixed = withMeta(fixture(PERSON), (m) => (m.name = 'Walker, redrawn'))
-  const second = delivery({}, join(mkdtempSync(join(tmpdir(), 'svg-lib-fix-')), 'nested', 'p1'))
+  const second = delivery({}, join(tempDir('svg-lib-fix-'), 'nested', 'p1'))
   writeFileSync(join(second, `${PERSON}.svg`), fixed)
   const out = newOut()
   await run({ approved: [PERSON, DOG], from: [first, join(second, '..', '..')], out })
@@ -321,7 +334,7 @@ test('a re-import replaces the hard links of a fetched library and leaves their 
   const store = newOut()
   await run({ approved: [PERSON], from: [delivery({ [PERSON]: fixture(PERSON) })], out: store })
   // what `assets:fetch` makes: every file a read-only hard link to the store's
-  const library = join(mkdtempSync(join(tmpdir(), 'svg-lib-fetched-')), 'library')
+  const library = join(tempDir('svg-lib-fetched-'), 'library')
   const files = filesOf(store)
   for (const rel of files) {
     mkdirSync(join(library, rel, '..'), { recursive: true })

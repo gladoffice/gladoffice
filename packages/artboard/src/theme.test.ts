@@ -3,7 +3,7 @@
 // Neutral greys (docs/spec/shell.md, UI consistency): the artboard editors' chrome takes
 // the suite's shared tokens (packages/ui/src/tokens.css) in both themes; the island loads
 // tokens.css with the theme (src/mount.ts).
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { contrastRatio } from './utils/color'
@@ -137,11 +137,126 @@ describe('the artboard panels (UI sweep 2026-11-17)', () => {
     expect(css).not.toContain('.artboard-select:focus')
   })
 
+  // UI sweep 2026-11-18: the template dialog's language picker kept the browser's select
+  it("the template dialog's language picker takes the suite's closed select", () => {
+    const host = read('./components/OverlayHost.svelte')
+    expect(host).toMatch(/class="picker-select artboard-select"/)
+    const open = host.indexOf('  .picker-select {')
+    const rule = host.slice(open, host.indexOf('}', open))
+    // the shared look and the shared focus ring are not overridden
+    for (const own of ['border', 'padding', 'background', 'outline'])
+      expect(rule, own).not.toMatch(new RegExp(`\\n\\s*${own}[\\w-]*:`))
+    expect(host).not.toContain('.picker-select:focus')
+  })
+
+  // UI sweep 2026-11-18: the gradient's Position and Angle kept the browser's range
+  it("the colour picker's gradient sliders take the suite's range look", () => {
+    const css = read('./editor.css')
+    const rule = (selector: string) => {
+      const open = css.indexOf(`.gladoffice-artboard .artboard-range${selector} {`)
+      expect(open, selector).toBeGreaterThan(0)
+      return css.slice(open, css.indexOf('}', open))
+    }
+    expect(rule('')).toContain('appearance: none')
+    expect(rule('::-webkit-slider-runnable-track')).toContain('background: var(--border-strong)')
+    expect(rule('::-moz-range-track')).toContain('background: var(--border-strong)')
+    expect(rule('::-webkit-slider-thumb')).toContain('background: var(--accent)')
+    expect(rule('::-moz-range-thumb')).toContain('background: var(--accent)')
+    expect(read('./components/pickers/ColorPicker.svelte')).toContain(
+      'class="slider artboard-range"',
+    )
+  })
+
+  // UI sweep 2026-11-18 (Design): Insert table's counts, the Animate panel's sound and
+  // advance time kept the browser's look
+  it("number fields and the transition sound take the suite's form look", () => {
+    const css = read('./editor.css')
+    const at = css.indexOf('.gladoffice-artboard .artboard-number {')
+    const rule = css.slice(at, css.indexOf('}', at))
+    expect(rule).toContain('appearance: textfield')
+    expect(rule).toContain('min-height: var(--control-height)')
+    expect(rule).toContain('border: 1px solid var(--border-strong)')
+    expect(css).toContain('.gladoffice-artboard .artboard-number::-webkit-inner-spin-button')
+    for (const [file, selector, classes] of [
+      ['./components/panels/InsertTableDialog.svelte', '.size-count', 'size-count artboard-number'],
+      [
+        './components/panels/animate/PageTransition.svelte',
+        '.advance-input',
+        'advance-input artboard-number',
+      ],
+      ['./components/panels/SoundPicker.svelte', '.sound', 'sound artboard-select'],
+    ] as const) {
+      const source = read(file)
+      expect(source, file).toContain(`class="${classes}"`)
+      const open = source.indexOf(`  ${selector} {`)
+      const own = source.slice(open, source.indexOf('}', open))
+      // the shared look and the shared focus ring are not overridden
+      for (const prop of ['border', 'padding', 'background', 'outline', 'height'])
+        expect(own, `${file} ${prop}`).not.toMatch(new RegExp(`\\n\\s*${prop}[\\w-]*:`))
+    }
+  })
+
   it('decorative glyphs carry no text', () => {
     // the status bar's separator dot, and the spacer under the add-scene button
     expect(panel('StatusBar.svelte')).toContain('<span class="dot" aria-hidden="true">·</span>')
     expect(panel('PagesBar.svelte')).toContain(
       '<div class="add-scene-spacer" aria-hidden="true">&nbsp;</div>',
     )
+  })
+  // UI sweep rerun 2026-11-18: the Link popover's select kept the browser's look. The
+  // island does not load form-controls.css, so every closed select, number field and
+  // range in the editor carries the shared class (editor.css) and no rule of its own that
+  // fights it.
+  it('every closed select, number field and range in the editor takes the shared look', () => {
+    // document content, not chrome: a form element drawn on the page keeps its own look
+    const exempt = new Set(['components/canvas/FormBody.svelte'])
+    const files = readdirSync(fileURLToPath(new URL('.', import.meta.url)), { recursive: true })
+      .map(String)
+      .filter((file) => file.endsWith('.svelte') && !exempt.has(file.replaceAll('\\', '/')))
+    /** every `<tag …>` opening tag, read past `>` inside `{…}` expressions */
+    const tags = (source: string, tag: string) => {
+      const found: string[] = []
+      for (let at = source.indexOf(`<${tag}`); at >= 0; at = source.indexOf(`<${tag}`, at + 1)) {
+        if (!/[\s>]/.test(source[at + tag.length + 1] ?? '')) continue
+        let depth = 0
+        let end = at
+        while (++end < source.length && !(source[end] === '>' && depth === 0))
+          depth += source[end] === '{' ? 1 : source[end] === '}' ? -1 : 0
+        found.push(source.slice(at, end + 1))
+      }
+      return found
+    }
+    const fights = ['border', 'padding', 'background', 'outline', 'height', 'accent-color']
+    let checked = 0
+    for (const file of files) {
+      const source = read(`./${file.replaceAll('\\', '/')}`)
+      const controls = [
+        ...tags(source, 'select')
+          .filter((el) => !/\s(multiple|size=)/.test(el))
+          .map((el) => [el, 'artboard-select'] as const),
+        ...tags(source, 'input').flatMap((el) => {
+          const type = /\stype="(number|range)"/.exec(el)?.[1]
+          return type
+            ? [[el, type === 'number' ? 'artboard-number' : 'artboard-range'] as const]
+            : []
+        }),
+      ]
+      for (const [el, shared] of controls) {
+        checked++
+        const classes = /\sclass="([^"]*)"/.exec(el)?.[1]?.split(/\s+/) ?? []
+        expect(classes, `${file}: ${el}`).toContain(shared)
+        for (const own of classes.filter((c) => /^[\w-]+$/.test(c) && !c.startsWith('artboard-')))
+          for (const selector of [`.${own} {`, `.${own}:focus {`, `.${own}:focus-visible {`]) {
+            const open = source.indexOf(`  ${selector}`)
+            if (open < 0) continue
+            const rule = source.slice(open, source.indexOf('}', open))
+            for (const prop of fights)
+              expect(rule, `${file} ${selector} ${prop}`).not.toMatch(
+                new RegExp(`\\n\\s*${prop}[\\w-]*:`),
+              )
+          }
+      }
+    }
+    expect(checked).toBeGreaterThan(40)
   })
 })

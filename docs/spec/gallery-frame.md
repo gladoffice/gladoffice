@@ -31,7 +31,9 @@ exactly as before (its unit tests, E2E and the visual-diff harness are unchanged
   - the host's **filter row** and **active-filter chips** (snippets) under it;
   - under 64rem the rail is hidden and the categories are a row of **chips** that scroll
     sideways (the gallery's phone layout); a host in a narrow place (`compact`) always
-    has the chips;
+    has the chips; a chip's label and count take the full text colour (`--text`), and the
+    current chip's `--on-accent` on the accent, never dimmed with opacity (the UI sweep of
+    2026-11-18 measured 3.1-4.3:1 for the dimmed counts and the grey labels in dark);
   - the **status line** (the result count, or Searching…);
   - the host's results, in **`GalleryGrid`** (`@gladoffice/ui/svelte/GalleryGrid.svelte`):
     the gallery's card grid (2 columns, 3 from 40rem, 4 from 80rem; a host may ask for
@@ -44,7 +46,9 @@ exactly as before (its unit tests, E2E and the visual-diff harness are unchanged
   interface language's number format (32,019), as the status line.
 - **Filter controls:** `@gladoffice/ui/svelte/GalleryFilterSelect.svelte` (a labelled
   select, for short lists) and `GalleryFilterToggle.svelte` (a checkbox chip) carry the look
-  of the template gallery's select and toggle filters. The gallery's filter row uses the
+  of the template gallery's select and toggle filters. The select is the shared closed select
+  (shell.md, Form controls): no browser look, a chevron in its text colour, and the shared
+  focus ring; it states this itself, since not every host loads `form-controls.css`. The gallery's filter row uses the
   toggle; its select filters are long lists (every catalogue language), so they are the
   shared `MenuSelect` with the same chip look (shell.md, UI consistency, Long lists are menus).
 - **Strings:** the frame has no dictionary; every host passes its translated strings
@@ -125,7 +129,7 @@ category with its count`, `a category without an address is a button that choose
 button hides and shows its children`, `the search box clears with its clear button`,
 `the compact frame shows the categories as chips`, `the counts take the language's number
 format in the rail and the chips`; (`packages/ui/tests/GalleryGrid.test.ts`) `the grid
-asks for the next page as its end nears the viewport`.
+asks for the next page as its end nears the viewport`; (`packages/ui/tests/ui-consistency.test.ts`) `a chip's label and count are not dimmed`.
 
 Template gallery (existing, unchanged): `packages/artboard/src/gallery/filters.test.ts`,
 `packages/templates/src/gallery.integration.test.ts`; plus `the template gallery renders in

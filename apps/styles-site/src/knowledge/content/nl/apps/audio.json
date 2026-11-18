@@ -33,7 +33,7 @@
     {
       "glyph": "audio-lines",
       "title": "Golfvorm met zoom",
-      "text": "Elk spoor toont zijn golfvorm onder een tijdliniaal. Zoom in en uit, scrol en speel de selectie af, pauzeer of herhaal deze via de afspeelbalk."
+      "text": "Elk spoor toont de golfvorm onder een tijdliniaal; op een leeg spoor staat hoe je geluid toevoegt. Zoom in en uit, scrol en speel de selectie af, pauzeer of herhaal deze via de afspeelbalk."
     },
     {
       "glyph": "sliders-horizontal",
@@ -64,6 +64,11 @@
       "glyph": "layers",
       "title": "Sporen en ducking",
       "text": "Voeg sporen toe, importeer audio in een spoor en stel voor elk spoor volume, dempen en solo in. Ducking verlaagt andere sporen terwijl een stemspoor klinkt, met instellingen voor hoeveelheid, aanzet en uitklinktijd."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Ingebouwde geluidseffecten",
+      "text": "Met de knop **Geluidseffecten** naast Audio importeren open je een lijst van 22 ingebouwde geluiden met hun speelduur. Speel een geluid af om het te beluisteren, of selecteer het om het als clip op de cursorpositie in te voegen. Je kunt het invoegen in één stap ongedaan maken. Daarna kun je de clip net als elk ander geluid bewerken."
     },
     {
       "glyph": "combine",

@@ -1,4 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
@@ -8,6 +11,18 @@ import type { Browser } from 'playwright-core'
 
 import { convertHtmlToDocx } from '../src'
 import { launchChrome, PlaywrightDriver } from '../src/drivers/playwright'
+
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(path.join(os.tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 const A4 = { width: 794, height: 1123, deviceScaleFactor: 2 }
 let browser: Browser
@@ -55,7 +70,7 @@ const PAGE = `<!doctype html><html><head><style>
 </body></html>`
 
 test('pagebg restore leaves a body child added mid-window untouched', async () => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'html2docx-pagebg-'))
+  const dir = tempDir('html2docx-pagebg-')
   const input = path.join(dir, 'page.html')
   await fs.writeFile(input, PAGE)
   const driver = await PlaywrightDriver.create(browser, A4)
