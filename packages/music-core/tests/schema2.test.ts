@@ -7,6 +7,10 @@ import {
   arrange,
   beatAt,
   checkScore,
+  exportMidi,
+  exportMusicXml,
+  importMidi,
+  importMusicXml,
   newScore,
   parseMusicFile,
   playOrder,
@@ -20,6 +24,7 @@ import {
   type NoteEvent,
 } from '../src'
 import { segmentSpecs } from '../src/synth/render'
+import { undoable } from './helpers'
 
 const n = (pitch: number | null, base: NoteEvent['dur']['base'], extra: Partial<NoteEvent> = {}) =>
   ({ pitch, dur: { base }, ...extra }) as NoteEvent
@@ -64,6 +69,41 @@ const full = (doc: MusicDoc) => {
       }
     })
   }
+}
+/** (tick, key) of every note-on in a format-1 MIDI file with 480 ticks a beat */
+function noteOns(bytes: Uint8Array): [number, number][] {
+  expect((bytes[12]! << 8) | bytes[13]!).toBe(480)
+  const out: [number, number][] = []
+  let at = 14
+  while (at < bytes.length) {
+    const end =
+      at +
+      8 +
+      ((bytes[at + 4]! << 24) | (bytes[at + 5]! << 16) | (bytes[at + 6]! << 8) | bytes[at + 7]!)
+    let i = at + 8
+    let tick = 0
+    let status = 0
+    while (i < end) {
+      let delta = 0
+      do delta = (delta << 7) | (bytes[i]! & 127)
+      while (bytes[i++]! & 128)
+      tick += delta
+      if (bytes[i]! & 128) status = bytes[i++]!
+      if (status === 0xff) {
+        i++
+        let length = 0
+        do length = (length << 7) | (bytes[i]! & 127)
+        while (bytes[i++]! & 128)
+        i += length
+      } else if (status >> 4 === 0xc || status >> 4 === 0xd) i += 1
+      else {
+        if (status >> 4 === 0x9 && bytes[i + 1]! > 0) out.push([tick, bytes[i]!])
+        i += 2
+      }
+    }
+    at = end
+  }
+  return out
 }
 const close = (values: number[], expected: number[]) =>
   values.forEach((v, i) => expect(v).toBeCloseTo(expected[i]!, 6))
@@ -168,8 +208,12 @@ describe('music schema 2 ops', () => {
     expect(two.map((e) => e.pitch)).toEqual([60, 62, null, null])
     expect(voiceEvents(bar(doc, 1), 1)[0]).toMatchObject({ pitch: 60, dur: { base: 32 } })
     expect(checkScore(doc).filter((i) => i.code.startsWith('bar-'))).toEqual([])
-    doc = ok(doc, [{ op: 'delete_voice', section: 'a', bar: 1 }])
+    const voiceOne = voiceEvents(bar(doc, 1), 1)
+    doc = undoable(doc, [{ op: 'delete_voice', section: 'a', bar: 1 }])
     expect(bar(doc, 1).some((e) => e.voice === 2)).toBe(false)
+    // voice 1 is left as it was, and the bar still holds exactly its time
+    expect(bar(doc, 1)).toEqual(voiceOne)
+    full(doc)
   })
 
   it('music ops make and remove a triplet', () => {
@@ -203,6 +247,48 @@ describe('music schema 2 ops', () => {
     ])
     expect(bar(duplet, 1)[0]!.tuplet).toEqual({ n: 2, m: 3, unit: 8 })
     full(duplet)
+  })
+
+  it('a triplet survives the saved file, the MusicXML export and the MIDI export', async () => {
+    const doc = undoable(score([four()]), [
+      { op: 'add_tuplet', section: 'a', bar: 1, note: 2 },
+      { op: 'set_note', section: 'a', bar: 1, note: 3, pitch: 64 },
+      { op: 'set_note', section: 'a', bar: 1, note: 4, pitch: 65 },
+    ])
+    const triplet = { n: 3, m: 2, unit: 8 } as const
+    const written = [
+      n(60, 4),
+      n(62, 8, { tuplet: triplet }),
+      n(64, 8),
+      n(65, 8),
+      n(64, 4),
+      n(65, 4),
+    ]
+    expect(bar(doc, 1)).toEqual(written)
+    expect(bar(parseMusicFile(serializeText(doc)), 1)).toEqual(written)
+    // MusicXML: three eighths with a 3:2 time modification, the bracket from D to F
+    const xml = exportMusicXml(doc).text
+    const notes = xml.match(/<note>[\s\S]*?<\/note>/g)!.slice(0, 4)
+    const modification =
+      '<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes><normal-type>eighth</normal-type></time-modification>'
+    expect(notes.map((x) => x.includes(modification))).toEqual([false, true, true, true])
+    expect(notes[1]).toContain('<tuplet type="start"/>')
+    expect(notes[3]).toContain('<tuplet type="stop"/>')
+    expect(Object.values((await importMusicXml(xml)).doc.sections[0]!.bars[0]!.notes)[0]).toEqual(
+      written,
+    )
+    // MIDI: each triplet eighth is a third of a beat (160 of 480 ticks), on the beat grid
+    const midi = exportMidi(doc).bytes
+    expect(noteOns(midi)).toEqual([
+      [0, 60],
+      [480, 62],
+      [640, 64],
+      [800, 65],
+      [960, 64],
+      [1440, 65],
+    ])
+    const back = Object.values(importMidi(midi).doc.sections[0]!.bars[0]!.notes)[0]!
+    expect(back.map(({ vel: _, ...e }) => e)).toEqual(written)
   })
 
   it('music ops change a duration inside a tuplet within the group', () => {

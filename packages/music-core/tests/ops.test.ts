@@ -2,7 +2,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   applyMusicOps,
+  arrange,
   barTicks,
+  exportMidi,
+  importMidi,
   durationTicks,
   musicOpCatalogBody,
   newScore,
@@ -34,22 +37,29 @@ describe('music ops', () => {
   it('music ops keep every bar exactly full', () => {
     let doc = sample()
     // lengthen the first quarter to a half: it consumes the two eighths
-    doc = ok(doc, [{ op: 'set_note', section: 'a', bar: 1, note: 1, dur: '2' }])
+    doc = undoable(doc, [{ op: 'set_note', section: 'a', bar: 1, note: 1, dur: '2' }])
     expect(melody(doc, 'a', 1).map((e) => [e.pitch, e.dur.base])).toEqual([
       [78, 2],
       [69, 4],
       [74, 4],
     ])
     // lengthen into a partly consumed note: the rest of it becomes a rest
-    doc = ok(doc, [{ op: 'set_note', section: 'a', bar: 2, note: 2, dur: '4' }])
+    doc = undoable(doc, [{ op: 'set_note', section: 'a', bar: 2, note: 2, dur: '4' }])
     expect(melody(doc, 'a', 2).map((e) => [e.pitch, e.dur.base, e.dur.dots ?? 0])).toEqual([
       [73, 4, 1],
       [71, 4, 0],
       [null, 8, 0],
       [76, 4, 0],
     ])
+    // a new pitch keeps the duration and the notes around it, and survives the file
+    doc = undoable(doc, [{ op: 'set_note', section: 'a', bar: 1, note: 2, pitch: 'B4' }])
+    expect(melody(doc, 'a', 1).map((e) => [e.pitch, e.dur.base])).toEqual([
+      [78, 2],
+      [71, 4],
+      [74, 4],
+    ])
     // shorten: rests follow; delete: a rest; insert: the overflow is cut
-    doc = ok(doc, [
+    doc = undoable(doc, [
       { op: 'set_note', section: 'a', bar: 3, note: 2, dur: '16' },
       { op: 'delete_note', section: 'a', bar: 4, note: 1 },
       { op: 'insert_note', section: 'a', bar: 5, note: 1, pitch: 'B4', dur: '2.' },
@@ -66,7 +76,7 @@ describe('music ops', () => {
   })
 
   it('music ops transpose diatonically within the key', () => {
-    const doc = ok(sample(), [
+    const doc = undoable(sample(), [
       { op: 'transpose', section: 'a', bar: 1, toBar: 1, steps: 1 },
       { op: 'transpose', section: 'a', bar: 2, note: 1, toNote: 1, steps: -2 },
       { op: 'transpose', section: 'a', bar: 3, note: 1, toNote: 1, semitones: 1 },
@@ -77,10 +87,50 @@ describe('music ops', () => {
     expect(melody(doc, 'a', 2)[0]!.pitch).toBe(69)
     expect(melody(doc, 'a', 3)[0]!.pitch).toBe(75)
     // a chromatic note keeps its offset from the key: D#5 up a step is E#5 (F5)
-    const chromatic = ok(doc, [
+    const chromatic = undoable(doc, [
       { op: 'transpose', section: 'a', bar: 3, note: 1, toNote: 1, steps: 1 },
     ])
     expect(melody(chromatic, 'a', 3)[0]!.pitch).toBe(77)
+    // a whole section: every melody note moves, the bars outside it and the chords stay
+    const before = sample()
+    const section = undoable(before, [{ op: 'transpose', section: 'b', semitones: 12 }])
+    const pitches = (d: MusicDoc, id: string) =>
+      d.sections.find((s) => s.id === id)!.bars.map((b) => b.notes.melody?.map((e) => e.pitch))
+    expect(pitches(section, 'b')).toEqual(
+      pitches(before, 'b').map((bar) => bar?.map((p) => (p === null ? null : p! + 12))),
+    )
+    expect(pitches(section, 'a')).toEqual(pitches(before, 'a'))
+    const chords = (d: MusicDoc) => d.sections.map((s) => s.bars.map((b) => b.chords))
+    expect(chords(section)).toEqual(chords(before))
+  })
+
+  it('set_form sets the play order, and playback and the MIDI export follow it', () => {
+    const before = sample()
+    const doc = undoable(before, [{ op: 'set_form', form: ['b', 'intro', 'b'] }])
+    expect(doc.form).toEqual(['b', 'intro', 'b'])
+    expect(before.form).toEqual(['intro', 'a', 'b', 'a2'])
+    expect(parseMusicFile(serialize(doc)).form).toEqual(['b', 'intro', 'b'])
+    // playback: the sections in the new order, each bar once per pass
+    const played = arrange(doc)
+    const order: string[] = []
+    for (const bar of played.bars)
+      if (bar.bar === 1 || order.at(-1) !== bar.section.id) order.push(bar.section.id)
+    expect(order).toEqual(['b', 'intro', 'b'])
+    expect(played.bars).toHaveLength(8 + 2 + 8)
+    const first = played.tracks.find((t) => t.track.id === 'melody')!.events[0]!
+    const b1 = doc.sections.find((s) => s.id === 'b')!.bars[0]!.notes.melody![0]!
+    expect(first).toMatchObject({ start: 0, pitches: [b1.pitch] })
+    // the MIDI export writes the form out: the reimported score is those 18 bars, B first
+    const back = importMidi(exportMidi(doc).bytes).doc
+    const bars = back.sections.flatMap((s) => s.bars)
+    expect(bars).toHaveLength(18)
+    const melodyOf = (bar: (typeof bars)[number]) =>
+      Object.values(bar.notes)
+        .flat()
+        .filter((e) => e.pitch !== null)
+        .map((e) => e.pitch)
+    expect(melodyOf(bars[0]!)).toEqual(expect.arrayContaining([b1.pitch]))
+    expect(melodyOf(bars[0]!)).toEqual(melodyOf(bars[10]!))
   })
 
   it('music ops reject an unknown chord symbol with the op index and usage', () => {
@@ -266,6 +316,7 @@ describe('music ops', () => {
       { op: 'set_meta', title: 'New' },
     ])
     expect(doc.sections[0]!.bars).toHaveLength(3)
+    expect(doc.form).toEqual(['intro', 'a', 'bridge', 'a2'])
     const copied = ok(doc, [{ op: 'duplicate_section', section: 'a', name: 'A again' }])
     const copy = copied.sections[copied.sections.findIndex((s) => s.id === 'a') + 1]!
     expect(copy).toMatchObject({ id: 'a-2', name: 'A again' })

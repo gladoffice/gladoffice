@@ -3,6 +3,7 @@
 // Panel): track settings, the master chain, the song's settings, sections and the form.
 import { describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
+import { MusicRenderer, renderScore, type MusicDoc } from '@gladoffice/music-core'
 import { en } from '../src/strings'
 import { open, setup, song } from './harness'
 
@@ -11,6 +12,23 @@ vi.mock('../src/notation', async (original) => ({
   loadNotationFont: async () => {},
 }))
 setup()
+
+/**
+ * The player's renderer (render-worker.ts): one instance that patches its last render
+ * after a mix change. `expected` renders a document afresh, for comparison.
+ */
+const player = () => {
+  const renderer = new MusicRenderer()
+  return (doc: MusicDoc) => renderer.update(doc)
+}
+const expected = (doc: MusicDoc) => renderScore(doc)
+const peak = (samples: Float32Array) => samples.reduce((m, v) => Math.max(m, Math.abs(v)), 0)
+const maxDiff = (a: Float32Array, b: Float32Array) => {
+  let max = Math.abs(a.length - b.length)
+  for (let i = 0; i < Math.min(a.length, b.length); i++)
+    max = Math.max(max, Math.abs(a[i]! - b[i]!))
+  return max
+}
 
 describe('music panel: track settings', () => {
   it('the Instrument choice sets the track’s sound, one undo step', async () => {
@@ -53,6 +71,63 @@ describe('music panel: track settings', () => {
     expect((await ui.saved()).tracks.find((t) => t.id === 'pad')!.pattern).toMatchObject({
       low: 48,
     })
+  })
+
+  it('the reverb send changes the rendered sound and one undo step takes it back', async () => {
+    const ui = await open()
+    const before = await ui.saved()
+    const pad = (doc: MusicDoc) => doc.tracks.find((t) => t.id === 'pad')!.mix.reverbSend
+    expect(pad(before)).toBeGreaterThan(0)
+    ui.change(ui.field(en.reverbSend, ui.row('pad', true)), '0')
+    const dry = await ui.saved()
+    expect(pad(dry)).toBe(0)
+    // the pad's wet signal is gone from the render, the rest is as before
+    const render = player()
+    const wet = render(before)
+    const drier = render(dry)
+    expect(maxDiff(drier.left, wet.left)).toBeGreaterThan(1e-4)
+    const noSend = structuredClone(before)
+    noSend.tracks.find((t) => t.id === 'pad')!.mix.reverbSend = 0
+    expect(maxDiff(drier.left, expected(noSend).left)).toBeLessThan(1e-6)
+    await ui.handle.undo!()
+    const undone = await ui.saved()
+    expect(pad(undone)).toBe(pad(before))
+    expect(maxDiff(render(undone).left, wet.left)).toBeLessThan(1e-6)
+  })
+
+  it('Mute and Solo silence tracks in the rendered sound, one undo step each', async () => {
+    const ui = await open()
+    const before = await ui.saved()
+    const button = (track: string, label: string) =>
+      ui.row(track).querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!
+    const render = player()
+    const full = render(before)
+    expect(peak(full.left)).toBeGreaterThan(1e-3)
+    // Solo on the kick: the render is the song with every other track muted
+    flushSync(() => button('kick', en.solo).click())
+    const soloed = await ui.saved()
+    const kickOnly = structuredClone(before)
+    for (const t of kickOnly.tracks) if (t.id !== 'kick') t.mix.mute = true
+    const soloSound = render(soloed)
+    expect(peak(soloSound.left)).toBeGreaterThan(1e-3)
+    expect(maxDiff(soloSound.left, expected(kickOnly).left)).toBeLessThan(1e-6)
+    expect(maxDiff(soloSound.left, full.left)).toBeGreaterThan(1e-4)
+    await ui.handle.undo!()
+    expect((await ui.saved()).tracks.some((t) => t.mix.solo)).toBe(false)
+    expect(maxDiff(render(await ui.saved()).left, full.left)).toBeLessThan(1e-6)
+    // Mute on every track: silence; one undo brings the last track back alone
+    const ids = before.tracks.map((t) => t.id)
+    for (const id of ids) flushSync(() => button(id, en.mute).click())
+    const muted = await ui.saved()
+    expect(muted.tracks.every((t) => t.mix.mute)).toBe(true)
+    // silence: the patched render keeps only float residue, below -100 dBFS
+    expect(peak(render(muted).left)).toBeLessThan(1e-5)
+    expect(peak(expected(muted).left)).toBe(0)
+    await ui.handle.undo!()
+    const one = await ui.saved()
+    expect(one.tracks.filter((t) => !t.mix.mute).map((t) => t.id)).toEqual([ids.at(-1)])
+    expect(button(ids.at(-1)!, en.mute).getAttribute('aria-pressed')).toBe('false')
+    expect(peak(render(one).left)).toBeGreaterThan(1e-3)
   })
 
   it('a drum step button turns that step on and off', async () => {
