@@ -123,6 +123,38 @@ describe('image command', () => {
     expect(pixel(path, 30, 5)).toEqual([0, 0, 255, 255])
   })
 
+  it('a PSD reopened keeps its masks, blend modes and adjustment layers in the composite', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const ops = join(dir, 'ops.json')
+    // a grey multiply layer, a black layer hidden by its mask on the right, an invert layer
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'addLayer', name: 'Grey', fill: '#808080' },
+        { op: 'setLayer', blend: 'multiply' },
+        { op: 'addLayer', name: 'Shade', fill: '#000000' },
+        { op: 'selectRect', x: 0, y: 0, width: 10, height: 30 },
+        { op: 'addMask' },
+        { op: 'selectNone' },
+        { op: 'invertColors', asLayer: true },
+      ]),
+    )
+    const direct = await cli(['image', 'apply', path, '--ops', ops, '--out', 'direct.png'], dir)
+    expect(direct.code, direct.stdout + direct.stderr).toBe(0)
+    const layered = await cli(['image', 'apply', path, '--ops', ops, '--out', 'layered.psd'], dir)
+    expect(layered.code, layered.stdout + layered.stderr).toBe(0)
+    // reopened and exported with an op that changes nothing
+    writeFileSync(ops, JSON.stringify([{ op: 'selectNone' }]))
+    const back = await cli(['image', 'apply', join(dir, 'layered.psd'), '--ops', ops, '--out', 'back.png'], dir)
+    expect(back.code, back.stdout + back.stderr).toBe(0)
+    for (const [x, y] of [[5, 5], [15, 5], [25, 5], [35, 20]] as const)
+      expect(pixel(join(dir, 'back.png'), x, y), `${x},${y}`).toEqual(pixel(join(dir, 'direct.png'), x, y))
+    // the black shows on the left only (the mask), the grey multiplies the blue, the invert layer turns both
+    expect(pixel(join(dir, 'direct.png'), 5, 5)).toEqual([255, 255, 255, 255])
+    expect(pixel(join(dir, 'direct.png'), 25, 5)).toEqual([255, 255, 127, 255])
+  })
+
   it('a rejected op names its index and usage, and the file is not written', async () => {
     const dir = tempDir()
     const path = png(dir)

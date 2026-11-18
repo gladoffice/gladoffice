@@ -1012,7 +1012,10 @@ CLI/MCP tool is first called.
   JPEG, WebP, TIFF, PSD, TGA, BMP in; the file's own format out, or `--out`), everything
   local; ops that need a browser or a model (select subject, by description, remove
   background, text) are rejected there with that reason unless a live tab is connected
-  (`live_connect`), in which case the same ops run in the tab.
+  (`live_connect`), in which case the same ops run in the tab. A PSD opened there with
+  masks, blend modes, groups or adjustment layers composites, merges and duplicates through
+  the layer model, as in the app, so reading it or saving it to another format shows what
+  the app shows.
 
 Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 
@@ -1032,6 +1035,7 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `the agent surface stays out of the picture editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
 - `the assistant offers the picture tools only for a Picture tab and only with a provider` (`apps/web/tests`)
 - CLI: `image read prints the layers of a PSD`, `image apply crops and adjusts a PNG on disk`,
+  `a PSD reopened keeps its masks, blend modes and adjustment layers in the composite`,
   `image_apply over MCP rejects an op that needs a browser`, `guide image lists the op groups`
 - E2E (`e2e/web/image-editor-agent.spec.ts`, with the test provider the other agent E2E
   use): `the assistant applies levels and a crop to a picture as undoable steps`
