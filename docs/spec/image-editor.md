@@ -999,7 +999,12 @@ CLI/MCP tool is first called.
   mask, after multiplying it into the layer's alpha with `apply` (the panel's Delete mask
   and Apply mask). A layer without a mask rejects both with that reason; the layer's pixels
   never change except by `apply`. The guide says to shape the selection first (select
-  subject, by colour, rectangle, ellipse, feather, invert), then `editMask` or `addMask`.
+  subject, by colour, rectangle, ellipse, feather, invert), then `editMask` or `addMask`,
+  and gives the vignette recipe addLayer black, selectEllipse, feather, selectInvert,
+  addMask, selectNone. An `editMask invert` that a selection limits (one that leaves part
+  of the canvas out) still inverts only there, and its result carries the warning
+  `mask_invert_in_selection` with the selection's share of the canvas and "run selectNone
+  first to invert the whole mask" (capability audit b-6, 2026-11-18).
   The CLI and MCP `image_apply` share these ops (one catalogue). Fill, gradient and shape
   still paint the layer's pixels, never its mask.
 - **Guide** (`guide("image", <group>)`): the fields of each group, generated from the same
@@ -1033,6 +1038,8 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `select by description is rejected without a model that reads pictures`
 - `layer ops add, reorder, group and mask layers`
 - `editMask paints, inverts and turns off a mask inside the selection, deleteMask removes or applies it` (owner decision, 2026-11-14, #28)
+- `editMask invert inside a selection says so in a warning`
+- `the vignette recipe in the guide gives a vignette`
 - `the mask ops reject a layer without a mask`
 - `a library picture is inserted as a layer by its name`
 - `the preview shows transparency over a checkerboard and says its transparent share`

@@ -236,6 +236,49 @@ describe('picture agent ops', () => {
     expect(at(layer.pixels, 5, 5)).toEqual([255, 0, 0, 255])
   })
 
+  it('editMask invert inside a selection says so in a warning', async () => {
+    const doc = picture()
+    await ok(doc, [{ op: 'addMask' }, { op: 'selectRect', x: 0, y: 0, width: 20, height: 30 }])
+    const limited = await applyImageOps(doc, [{ op: 'editMask', invert: true }])
+    expect('warnings' in limited && limited.warnings).toEqual([
+      {
+        code: 'mask_invert_in_selection',
+        message: expect.stringMatching(/only inside the current selection \(about 50 % of the canvas\).*selectNone/),
+      },
+    ])
+    // the pixels' behaviour is as before: inverted inside the selection only
+    expect([at(doc.layers[0]!.mask!.pixels, 5, 5)[0], at(doc.layers[0]!.mask!.pixels, 30, 5)[0]]).toEqual([0, 255])
+    // no selection: the whole mask, no warning
+    const whole = await applyImageOps(doc, [{ op: 'selectNone' }, { op: 'editMask', invert: true }])
+    expect('warnings' in whole && whole.warnings).toBeFalsy()
+    // fill alone in a selection is what the selection is for: no warning
+    const fill = await applyImageOps(doc, [{ op: 'selectRect', x: 0, y: 0, width: 20, height: 30 }, { op: 'editMask', fill: 0 }])
+    expect('warnings' in fill && fill.warnings).toBeFalsy()
+  })
+
+  it('the vignette recipe in the guide gives a vignette', async () => {
+    const layer = readGuide(opGroupTopics(imageOpCatalogBody()), { topic: 'layer' }).output
+    const edit = layer.split('\n').find((l) => l.trimStart().startsWith('editMask:'))!
+    expect(edit).toMatch(/invert inverts it inside the selection only/)
+    expect(edit).toMatch(/A vignette: addLayer \{fill:"#000000"\}, selectEllipse, feather, selectInvert, addMask, selectNone/)
+    // the same ops, in that order
+    const doc = picture()
+    await ok(doc, [
+      { op: 'addLayer', fill: '#000000' },
+      { op: 'selectEllipse', x: 0, y: 0, width: 40, height: 30 },
+      { op: 'feather', radius: 4 },
+      { op: 'selectInvert' },
+      { op: 'addMask' },
+      { op: 'selectNone' },
+    ])
+    const flat = doc.flatten()
+    // (nearly) black in the corners, the picture in the middle
+    for (const [x, y] of [[0, 0], [39, 29]] as const)
+      for (const c of at(flat, x, y).slice(0, 3)) expect(c).toBeLessThanOrEqual(2)
+    expect(at(flat, 10, 15)).toEqual([255, 0, 0, 255])
+    expect(at(flat, 30, 15)).toEqual([0, 0, 255, 255])
+  })
+
   it('the mask ops reject a layer without a mask', async () => {
     const doc = picture()
     for (const op of [{ op: 'editMask', fill: 0 }, { op: 'deleteMask' }]) {

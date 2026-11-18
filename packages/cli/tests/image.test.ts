@@ -120,6 +120,10 @@ describe('image command', () => {
     const r = await cli(['image', 'apply', path, '--ops', ops], dir)
     expect(r.code, r.stdout + r.stderr).toBe(0)
     expect(pixel(path, 5, 5)[3]).toBe(0)
+    // an invert limited by a selection comes back as a warning
+    writeFileSync(ops, JSON.stringify([{ op: 'addMask' }, { op: 'selectRect', x: 0, y: 0, width: 20, height: 30 }, { op: 'editMask', invert: true }]))
+    const limited = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(JSON.parse(limited.stdout).warnings).toEqual([expect.objectContaining({ code: 'mask_invert_in_selection' })])
     expect(pixel(path, 30, 5)).toEqual([0, 0, 255, 255])
   })
 
