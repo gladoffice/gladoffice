@@ -242,7 +242,7 @@ export function mapImportedMarkers(context: ImportContext): void {
   const mapped = new Map<string, number>()
   for (const [nodeId, node] of Object.entries(context.nodes)) {
     if (node.type !== 'line' && node.type !== 'path' && node.type !== 'polygon') continue
-    let next = node
+    let next: SceneNode = node
     for (const [attribute, field] of [
       ['marker-start', 'markerStart'],
       ['marker-end', 'markerEnd'],
