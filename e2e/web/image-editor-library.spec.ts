@@ -46,28 +46,27 @@ test('a library picture is found by a query and a kind and inserted as a layer',
   await expect(layers).toHaveCount(1)
 })
 
-// Home's Image card count (docs/spec/shell.md, Library count buttons; image-editor.md, Image
-// library): a new Image tab with the browser open; the choice becomes that tab's image
-test("Home's image count opens the Image editor with the image library", async ({ page }) => {
+// Home's Image card count (docs/spec/libraries.md, 2): the shell's image library at
+// `#/pictures`; a picture chosen from Home opens as a new Image tab named after it
+test("Home's image count opens the image library", async ({ page }) => {
   await page.goto('/#/home')
   const count = page.locator('.create-slot:has(.create-card.image) a.card-templates')
   await expect(count).toHaveText(/^[\d,]+ images$/)
-  await expect(count).toHaveAttribute('href', '#/new/image?library')
+  await expect(count).toHaveAttribute('href', '#/pictures')
   await count.click()
-  const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="image"]')
-  const browser = root.locator('[data-pe-library]')
-  await expect(browser).toBeVisible()
-  await expect(browser).toHaveAttribute('aria-label', 'New from image library')
+  const browser = page.locator('#library-dialog')
+  await expect(browser).toHaveAttribute('data-library', 'pictures')
+  await expect(browser).toHaveAttribute('aria-label', 'Image library')
   const items = browser.locator('[data-pe-library-item]')
   await expect(items).toHaveCount(60)
   const name = (await items.first().getAttribute('data-pe-library-item'))!
   await items.first().click()
   await expect(browser).toHaveCount(0)
-  // one Image tab, now the chosen picture: named after it, unsaved, without the start card
+  // one Image tab, the chosen picture, named after it
   const tabs = page.locator('.tab.image')
   await expect(tabs).toHaveCount(1)
   await expect(tabs.locator('.tab-title')).toHaveText(name)
-  await expect(tabs).toHaveClass(/is-dirty/)
+  const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="image"]')
   await expect(root.locator('[data-pe-start]')).toHaveCount(0)
   await expect(root.locator('[data-pe-layer]')).toHaveCount(1)
 })

@@ -517,6 +517,10 @@ handle only a plain click` (`apps/music/tests/ui2.test.ts`).
 - Open uses the shell's `createTab('music', file)` with a fresh file id; the tab is
   marked to save as a new file first.
 
+- Opened from the music editor (File › Music library…, the Library control), the address
+  carries `from=<tabId>` and Open follows the libraries' rule (libraries.md, 3): a copy
+  replaces an empty score in its tab, a score with content asks first.
+
 ## Agent tools
 
 Two workspace control tools (agent-rpc.md, Workspace control), so the in-app dock and

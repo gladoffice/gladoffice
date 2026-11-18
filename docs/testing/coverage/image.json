@@ -1909,6 +1909,17 @@
       "manual": true
     },
     {
+      "id": "options.removeBackground",
+      "label": "removeBackground",
+      "surface": "options-bar",
+      "defined": "packages/image-editor/src/editor/ToolOptions.svelte",
+      "tests": [
+        "packages/image-editor/tests/long-actions.test.ts › the Select by colour options open the same Remove background as the Image menu"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
       "id": "options.modeButton",
       "label": "modeButton",
       "surface": "options-bar",
@@ -2347,7 +2358,7 @@
       "id": "dialog.libraryFilters",
       "label": "libraryFilters",
       "surface": "dialog",
-      "defined": "packages/image-editor/src/library/LibraryBrowser.svelte",
+      "defined": "packages/image-editor/src/library/PictureBrowser.svelte",
       "tests": [
         "packages/image-editor/tests/library.test.ts › the library browser filters by kind, orientation, colour and transparent background",
         "packages/image-editor/tests/library.test.ts › choosing a group keeps its pictures",

@@ -68,6 +68,22 @@ describe('Size presets (docs/spec/editors/presentation.md)', () => {
     expect(list.filter((p) => p.width === 794 && p.height === 1123)).toHaveLength(1)
   })
 
+  it('a design lists the slide sizes right after business card', () => {
+    const ids = resizePresets('design').map((p) => p.id)
+    const at = ids.indexOf('business-card')
+    expect(ids.slice(at, at + 4)).toEqual([
+      'business-card',
+      'presentation-16-9',
+      'presentation-4-3',
+      'instagram-post',
+    ])
+    // a deck's order stays 16:9, then 4:3
+    expect(resizePresets('deck').map((p) => p.id)).toEqual([
+      'presentation-16-9',
+      'presentation-4-3',
+    ])
+  })
+
   it('every preset turns to the other orientation and a square one stays', () => {
     for (const kind of KINDS)
       for (const p of resizePresets(kind)) {

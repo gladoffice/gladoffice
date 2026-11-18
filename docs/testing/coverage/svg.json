@@ -2421,55 +2421,7 @@
       "defined": "apps/svg/src/assets/AssetPicker.svelte",
       "tests": [
         "e2e/web/svg-assets.spec.ts › a library asset inserts natively and opens rigged",
-        "e2e/web/svg.spec.ts › File › New from asset in the SVG Vector editor opens an asset in a new SVG tab"
-      ],
-      "status": "covered",
-      "manual": true
-    },
-    {
-      "id": "assetsDialog.open",
-      "label": "File › New from asset… / Home SVG Vector card",
-      "surface": "dialog",
-      "defined": "apps/web/src/components/SvgAssetsDialog.svelte",
-      "tests": [
-        "apps/web/tests/components/svg-assets-dialog.test.ts › the dialog opens modally, and a pick opens the asset in a new SVG tab and closes it",
-        "e2e/web/svg.spec.ts › File › New from asset in the SVG Vector editor opens an asset in a new SVG tab",
-        "e2e/web/svg-assets.spec.ts › Home's SVG Vector card counts assets and opens them"
-      ],
-      "status": "covered",
-      "manual": true
-    },
-    {
-      "id": "assetsDialog.pick",
-      "label": "Pick an asset: open it in a new SVG tab",
-      "surface": "dialog",
-      "defined": "apps/web/src/components/SvgAssetsDialog.svelte",
-      "tests": [
-        "apps/web/tests/components/svg-assets-dialog.test.ts › the dialog opens modally, and a pick opens the asset in a new SVG tab and closes it",
-        "apps/web/tests/svg-assets.test.ts › New from asset opens an asset in a new SVG tab"
-      ],
-      "status": "covered",
-      "manual": true
-    },
-    {
-      "id": "assetsDialog.pickFailed",
-      "label": "A pick that cannot be fetched",
-      "surface": "dialog",
-      "defined": "apps/web/src/components/SvgAssetsDialog.svelte",
-      "tests": [
-        "apps/web/tests/components/svg-assets-dialog.test.ts › a pick that fails says so and keeps the dialog open",
-        "apps/web/tests/svg-assets.test.ts › an asset that cannot be fetched opens nothing"
-      ],
-      "status": "covered",
-      "manual": true
-    },
-    {
-      "id": "assetsDialog.close",
-      "label": "Close / backdrop",
-      "surface": "dialog",
-      "defined": "apps/web/src/components/SvgAssetsDialog.svelte",
-      "tests": [
-        "apps/web/tests/components/svg-assets-dialog.test.ts › Close and a click on the backdrop close the dialog"
+        "e2e/web/svg.spec.ts › File › New from asset in the SVG Vector editor applies an asset in the blank SVG tab"
       ],
       "status": "covered",
       "manual": true

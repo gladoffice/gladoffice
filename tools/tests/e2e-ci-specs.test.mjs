@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { existsSync, globSync, readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
+  LOAD_SENSITIVE,
   NEEDS_BASELINES,
   NEEDS_PICTURES,
   NEEDS_SERVERS,
@@ -20,7 +21,13 @@ const job = (text, name) =>
   text.split(new RegExp(`^ {2}${name}:\\s*$`, 'm'))[1]?.split(/^ {2}\S/m)[0] ?? ''
 
 test('every spec the CI runs leave out exists', () => {
-  for (const spec of [...NEEDS_PICTURES, ...NEEDS_SERVERS, ...NEEDS_BASELINES, ...SLOW])
+  for (const spec of [
+    ...NEEDS_PICTURES,
+    ...NEEDS_SERVERS,
+    ...NEEDS_BASELINES,
+    ...SLOW,
+    ...LOAD_SENSITIVE,
+  ])
     assert.ok(existsSync(new URL(`e2e/web/${spec}`, repo)), spec)
 })
 
@@ -35,12 +42,15 @@ test('every spec that loads the render harness is a server spec', () => {
   for (const spec of harness) assert.ok(NEEDS_SERVERS.includes(spec), spec)
 })
 
-test('a push run leaves out the picture, server, baseline and slow specs, the full run the server and baseline specs', () => {
+test('a push run leaves out the picture, server, baseline and slow specs, the full run the server, baseline and load-sensitive specs', () => {
   assert.deepEqual(ignoredSpecs('push'), [
     ...globs([...NEEDS_PICTURES, ...NEEDS_SERVERS, ...NEEDS_BASELINES, ...SLOW]),
     ...NIGHTLY,
   ])
-  assert.deepEqual(ignoredSpecs('full'), globs([...NEEDS_SERVERS, ...NEEDS_BASELINES]))
+  assert.deepEqual(
+    ignoredSpecs('full'),
+    globs([...NEEDS_SERVERS, ...NEEDS_BASELINES, ...LOAD_SENSITIVE]),
+  )
   // local runs and the full tier's own jobs, which name their spec files
   assert.deepEqual(ignoredSpecs(undefined), [])
   assert.deepEqual(ignoredSpecs(''), [])
@@ -49,7 +59,7 @@ test('a push run leaves out the picture, server, baseline and slow specs, the fu
 })
 
 test('the UI-consistency spec stays in the push set', () => {
-  for (const list of [NEEDS_PICTURES, NEEDS_SERVERS, NEEDS_BASELINES, SLOW])
+  for (const list of [NEEDS_PICTURES, NEEDS_SERVERS, NEEDS_BASELINES, SLOW, LOAD_SENSITIVE])
     assert.ok(!list.includes('ui-consistency.spec.ts'))
   assert.ok(!ignoredSpecs('push').includes('**/ui-consistency.spec.ts'))
 })
@@ -94,13 +104,41 @@ test('the full workflow runs set full in its shards and every server spec in the
   const harness = job(full, 'render-harness')
   assert.match(harness, /GLADOFFICE_RENDER_URL: http:\/\/127\.0\.0\.1:4400\//)
   for (const spec of NEEDS_SERVERS) assert.match(harness, new RegExp(`e2e/web/${spec}`))
-  // the picture and slow specs run in the full shards (not left out by set full)
-  for (const spec of [...NEEDS_PICTURES, ...SLOW])
+  // the picture and slow specs run in the full shards (not left out by set full), but for
+  // the load-sensitive ones, which run alone in their own job
+  for (const spec of [...NEEDS_PICTURES, ...SLOW].filter((spec) => !LOAD_SENSITIVE.includes(spec)))
     assert.ok(!ignoredSpecs('full').includes(`**/${spec}`), spec)
   // the visual-diff harness has its own job, against baselines the full tier keeps
   const visual = job(full, 'visual-diff')
   for (const spec of NEEDS_BASELINES) assert.match(visual, new RegExp(`e2e/web/${spec}`))
   assert.match(visual, /GLADOFFICE_VISUAL_BASELINES:/)
+})
+
+test('the full set leaves out the load-sensitive specs, and a serial job runs each alone after the shards', () => {
+  assert.ok(LOAD_SENSITIVE.length > 0)
+  assert.equal(new Set(LOAD_SENSITIVE).size, LOAD_SENSITIVE.length)
+  assert.ok(LOAD_SENSITIVE.includes('sheets-large-csv.spec.ts'))
+  for (const spec of LOAD_SENSITIVE) {
+    assert.ok(ignoredSpecs('full').includes(`**/${spec}`), spec)
+    // the push tier keeps leaving them out as slow specs, no more and no less
+    assert.ok(SLOW.includes(spec), spec)
+    assert.ok(!NEEDS_SERVERS.includes(spec) && !NEEDS_BASELINES.includes(spec), spec)
+  }
+  assert.equal(new Set(ignoredSpecs('push')).size, ignoredSpecs('push').length)
+  const full = workflow('full.yml')
+  const serial = job(full, 'load-sensitive')
+  // after the parallel shards, even when one failed
+  assert.match(serial, /^ {4}needs: \[linux, other-os\]$/m)
+  assert.match(serial, /^ {4}if: \$\{\{ !cancelled\(\) \}\}$/m)
+  // every system and browser the shards cover, each in its own job
+  for (const os of ['ubuntu-latest', 'macos-latest', 'windows-latest'])
+    for (const browser of ['chromium', 'firefox', 'webkit'])
+      assert.match(serial, new RegExp(`os: ${os}, name: \\w+, browser: ${browser} \\}`))
+  // without a set, one worker, no shard, the named spec files only
+  assert.doesNotMatch(serial, /GLADOFFICE_E2E_SET|--shard/)
+  assert.match(serial, /--project=\$\{\{ matrix\.target\.browser \}\}/)
+  assert.match(serial, /--workers=1/)
+  for (const spec of LOAD_SENSITIVE) assert.match(serial, new RegExp(`e2e/web/${spec}`))
 })
 
 test('the full workflow runs the UI sweep against the served build and keeps its report', () => {

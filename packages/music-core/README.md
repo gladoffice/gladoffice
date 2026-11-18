@@ -14,7 +14,7 @@ runs in the browser, Workers and Node, with no DOM and no Web Audio. The editor 
   `checkScore`, `ACCOMPANIMENT_STYLES`, `renderScore`, `MusicRenderer`, `encodeWav`, and
   `importMusicXml`, `importMidi`, `importAbc` with their `export*` pairs.
 - `./engine`: the synthesizer engine. `./data`: loading its data files on demand.
-- `./sfx`, `./sfx-ids`: sound effects for slides. `./flac`: the FLAC encoder.
+- `./sfx`, `./sfx-ids`: sound effects for slides (`sfx-ids` also has each sound's category and tags, `SFX_CATEGORIES`). `./sfx-search`: `searchSfx(query, names, lang)`, the sound effects library's search. `./flac`: the FLAC encoder.
 
 ## Layout
 

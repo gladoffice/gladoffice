@@ -26,7 +26,9 @@
     "./formats/gif-frames": "./src/formats/gif-frames.ts",
     "./formats/save-options": "./src/formats/save-options.ts",
     "./adjust/registry": "./src/adjust/registry.ts",
-    "./packs/filters": "./src/packs/filters.ts"
+    "./packs/filters": "./src/packs/filters.ts",
+    "./library": "./src/library/PictureBrowser.svelte",
+    "./library-file": "./src/library/file.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

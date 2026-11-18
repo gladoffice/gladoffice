@@ -80,6 +80,10 @@ to run a tier locally, is in [`ci.md`](ci.md).
   jobs run 5 to 10 times slower than in a plain Firefox. The MP3 encoder takes about 2 s
   per second of audio there against 0.25 s in a plain Firefox of the same build (2026-11-16),
   so a spec that encodes minutes of audio skips Firefox; Chromium and WebKit cover it.
+- A spec whose WASM work has a no-progress limit, such as the 40 MB CSV's 60 s save
+  (`sheets-large-csv.spec.ts`), can trip it when the machine is busy. It is load-sensitive:
+  CI runs it alone after the shards, and locally it runs alone too
+  ([`ci.md`](ci.md), Full tier › Load-sensitive specs).
 
 ## This Linux box
 

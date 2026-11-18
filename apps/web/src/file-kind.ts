@@ -425,18 +425,6 @@ export const SCENE_LIST = 'scenes'
 export const SCENE_LIST_ROUTE = '#/new/3d?scenes'
 
 /**
- * The template that opens a new Image tab with the image library browser open (Home's Image
- * card count, `#/new/image?library`; docs/spec/image-editor.md, Image library).
- */
-export const IMAGE_LIBRARY = 'library'
-
-/**
- * The template that opens a new Audio tab with its Sound effects list open (Home's Audio card
- * count, `#/new/audio?sounds`; docs/spec/audio.md, Sound effects).
- */
-export const SOUND_EFFECTS = 'sounds'
-
-/**
  * Whether a Home card's editor has File › New from template…: a gallery, or the 3D editor's
  * sample scenes.
  */

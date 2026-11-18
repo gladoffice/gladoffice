@@ -545,6 +545,45 @@ describe('the browser index', () => {
     const { set } = librarySources().concepts!
     expect(set.has('teapot')).toBe(true)
   })
+
+  it('a typical picture is always in the library, with its description and tags', () => {
+    const concepts = conceptSet(['team', 'meeting', 'office', 'laptop', 'daylight', 'copy space'])
+    const derived = derivedFields(
+      'img1-typical-people-work-001.webp',
+      asset({
+        origin: 'typical',
+        prompt: 'Photorealistic natural photograph, a small team meeting. No text.',
+        description: 'Four colleagues talk around a table in a bright office.',
+        subjects: ['people/work', 'business/desk-office'],
+        tags: ['team meeting', 'laptops', 'copy space', 'natural light'],
+      }),
+      undefined,
+      { concepts },
+    )
+    expect(derived.library).toBeUndefined()
+    expect(derived.reason).toBeUndefined()
+    expect(derived.kind).toBe('picture')
+    expect(derived.styles).toEqual([])
+    expect(derived.subjectSentence).toBe('Four colleagues talk around a table in a bright office')
+    expect(derived.subject).toBe('people/work')
+    // the lexicon concepts first, then the tags that are none
+    expect(derived.keywords).toEqual([
+      'office',
+      'team',
+      'meeting',
+      'laptop',
+      'copy space',
+      'team meeting',
+      'laptops',
+      'natural light',
+    ])
+    // a label named for the picture still wins
+    expect(
+      derivedFields('t.webp', asset({ origin: 'typical', subjects: ['people/work'] }), undefined, {
+        subjects: { 't.webp': 'business/finance' },
+      }).subject,
+    ).toBe('business/finance')
+  })
 })
 
 describe('searching the library', () => {
@@ -597,6 +636,110 @@ describe('searching the library', () => {
     expect(searchPictures(described, 'strawberries', { n: 8 }).map((h) => h.name)).toEqual([
       'cake.jpg',
     ])
+  })
+})
+
+describe('style sample pictures', () => {
+  it('style sample pictures come after real photos and illustrations, each group in its own order', async () => {
+    const { isStyleSample, searchPictures } = await import('./picture-search')
+    expect(isStyleSample('watercolor--still.webp')).toBe(true)
+    expect(isStyleSample('img1-scenecore--still-cut.webp')).toBe(false)
+    expect(isStyleSample('img2-g123-meadow.webp')).toBe(false)
+    const entry = (name: string, styles: string[]): PictureEntry => ({
+      name,
+      subject: 'nature/meadows',
+      styles,
+      aspect: 1.5,
+      textSide: 'none' as PictureEntry['textSide'],
+      cutout: false,
+      flags: [],
+      thumb: true,
+    })
+    // the sample matches better (subject and style) and still comes after the real pictures
+    const entries = [
+      entry('watercolor--scene.webp', ['watercolor']),
+      entry('meadow.jpg', ['flat-illustration']),
+      entry('meadow-2.jpg', ['watercolor']),
+      entry('anime-cel--scene.webp', ['anime-cel']),
+    ]
+    expect(searchPictures(entries, 'meadows watercolor', { n: 8 }).map((h) => h.name)).toEqual([
+      'meadow-2.jpg',
+      'meadow.jpg',
+      'watercolor--scene.webp',
+      'anime-cel--scene.webp',
+    ])
+
+    // the package's index: browsing, with and without a query
+    const { browsePictures } = await import('./picture-library')
+    const records = JSON.parse(
+      readFileSync(join(__dirname, '..', 'assets', 'library.json'), 'utf8'),
+    ).pictures as Record<string, LibraryRecord>
+    const samples = Object.keys(records).filter(isStyleSample).length
+    expect(samples).toBeGreaterThan(0)
+    const total = Object.keys(records).length
+    /** every picture of a browse, page after page */
+    const everything = async (options: { query?: string; lang?: string; group?: string }) => {
+      const out: string[] = []
+      for (let offset = 0; ; offset += 5000) {
+        const page = await browsePictures({ ...options, offset, n: 5000 })
+        out.push(...page.pictures.map((p) => p.name))
+        if (out.length >= page.total) return { names: out, total: page.total }
+      }
+    }
+    const all = await everything({})
+    // counts unchanged: every picture once
+    expect(all.total).toBe(total)
+    const real = all.names.filter((n) => !isStyleSample(n))
+    expect(all.names).toEqual([...real, ...all.names.filter(isStyleSample)])
+    expect(all.names.filter(isStyleSample)).toHaveLength(samples)
+    // each part in name order
+    expect(real).toEqual([...real].sort())
+    const after = all.names.slice(real.length)
+    expect(after).toEqual([...after].sort())
+    // a query: the real nature pictures first, then the samples, each part by relevance
+    const nature = await everything({ query: 'nature', lang: 'en' })
+    const firstSample = nature.names.findIndex(isStyleSample)
+    expect(firstSample).toBeGreaterThan(0)
+    expect(nature.names.slice(firstSample).every(isStyleSample)).toBe(true)
+    const page = await browsePictures({ query: 'nature', lang: 'en', offset: 0, n: 60 })
+    expect(page.pictures.some((p) => isStyleSample(p.name))).toBe(false)
+    expect(page.total).toBe(nature.total)
+  })
+})
+
+describe('style names rank last', () => {
+  it('subject and tag matches rank above style-name matches, in the browser and picture_search', async () => {
+    const { searchPictures } = await import('./picture-search')
+    const entry = (name: string, subject: string, styles: string[]): PictureEntry => ({
+      name,
+      subject,
+      styles,
+      aspect: 1.5,
+      textSide: 'none' as PictureEntry['textSide'],
+      cutout: false,
+      flags: [],
+      thumb: true,
+    })
+    // "nature" is the subject of all three and the style of the leaf print: the photos first
+    const entries = [
+      entry('a-leaf-print.webp', 'nature/forests', ['nature-print']),
+      entry('b-forest.webp', 'nature/forests', ['photo-real']),
+      entry('c-lake.webp', 'nature/mountains', ['photo-real']),
+      // only its style says "nature": still found, last
+      entry('d-poster.webp', 'business/offices', ['nature-print']),
+    ]
+    expect(searchPictures(entries, 'nature', { n: 8 }).map((h) => h.name)).toEqual([
+      'b-forest.webp',
+      'c-lake.webp',
+      'a-leaf-print.webp',
+      'd-poster.webp',
+    ])
+
+    // the browser on the package's index: no "Nature print" picture before the others
+    const { browsePictures } = await import('./picture-library')
+    const page = await browsePictures({ query: 'nature', lang: 'en', offset: 0, n: 200 })
+    const printed = (p: { styles?: readonly string[] }) => !!p.styles?.includes('nature-print')
+    expect(page.pictures.slice(0, 60).some(printed)).toBe(false)
   })
 })
 

@@ -1,16 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { OfficeFile } from '@gladoffice/platform'
-import { ui } from './ui.svelte'
+import { awaitLibraryInsert } from './libraries.svelte'
 
 /**
- * The SVG assets dialog in insert mode (the SVG Vector editor's Assets button,
- * docs/spec/svg-editor.md, SVG assets): resolves with the picked asset's file, or null when
- * the dialog closes without one. A second call ends the first one's wait with null.
+ * The SVG vector asset library in insert mode for a tab (the SVG Vector editor's Assets
+ * button, docs/spec/svg-editor.md, SVG assets; libraries.md, 5): resolves with the chosen
+ * asset's file, or null when the library closes without one. A second call ends the first
+ * one's wait with null.
  */
-export function pickSvgAsset(): Promise<OfficeFile | null> {
-  ui.svgAssetInsert?.(null)
-  return new Promise((resolve) => {
-    ui.svgAssetInsert = resolve
-    ui.svgAssets = true
-  })
+export async function pickSvgAsset(tabId: string): Promise<OfficeFile | null> {
+  const item = await awaitLibraryInsert('svg-assets', tabId)
+  return item?.library === 'svg-assets' ? item.file : null
 }

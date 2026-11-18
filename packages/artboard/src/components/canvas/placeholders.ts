@@ -9,6 +9,8 @@ import { mediaFromFile, mediaTypeOf } from '../../media/import'
 import { becomeVideo, isSlot, type VideoSource } from '../../media/slot'
 import { mediaAccept } from '../../media/media'
 import { libraryAssetText } from '../../media/artwork'
+import { createImage } from '../../utils/factory'
+import { insertElements, pictureWidth } from '../actions'
 
 /** marker type on internal image drags (payload data is unreadable during dragover) */
 export const IMAGE_DRAG_MIME = 'application/x-gladoffice-artboard-image'
@@ -26,6 +28,19 @@ export function selectedPlaceholderId(): string | null {
   if (editor.selection.length !== 1) return null
   const el = findElement(editor.page, editor.selection[0])
   return isImagePlaceholder(el) ? el.id : null
+}
+
+/**
+ * A picture placed as an upload is (docs/spec/editors.md, Uploads): into the selected empty
+ * placeholder, else as a new picture element at a picture's width on the visible page,
+ * selected; one undo step.
+ */
+export function placePicture(src: string, aspect: number): void {
+  const placeholderId = selectedPlaceholderId()
+  if (placeholderId) return editor.setImageSource([placeholderId], src, aspect)
+  const width = pictureWidth()
+  const height = Math.round(width / (aspect || 1))
+  insertElements([createImage({ src, naturalAspect: aspect, width, height })])
 }
 
 /** the empty frame made a video element in place, in one undo step (video.md, 11, Slots) */
@@ -56,7 +71,7 @@ export async function fillImageFromFile(id: string, file: File | Blob): Promise<
  */
 export async function placeAssetFile(
   file: File | Blob,
-  where: { placeholderId?: string | null; at?: { x: number; y: number } },
+  where: { placeholderId?: string | null; at?: { x: number; y: number }; pack?: string },
 ): Promise<boolean> {
   const text = await libraryAssetText(file)
   if (!text) return false

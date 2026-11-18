@@ -45,8 +45,9 @@
   import { notify } from '../lib/notices.svelte'
   import { theme } from '../lib/theme.svelte'
   import { ui } from '../lib/ui.svelte'
-  import { activate, createTab } from '../lib/workspace.svelte'
-  import { galleryEntries, hiddenCategory, shownLibrary } from '../template-counts'
+  import { activate, createTab, findTab } from '../lib/workspace.svelte'
+  import { galleryEntries, hiddenCategory, shownLibrary, templateEditor } from '../template-counts'
+  import { splitOrigin, withOrigin, type LibraryOrigin } from '../libraries'
 
   let { visible = true, sectionTools }: { visible?: boolean; sectionTools?: Snippet } = $props()
 
@@ -96,6 +97,13 @@
   let galleryOpen = $state(false)
   /** the gallery's filters, which its address shows (docs/spec/shell.md, Gallery addresses) */
   let galleryFilters = $state.raw<GalleryFilters>(GALLERY_DEFAULTS)
+  /**
+   * the tab whose editor opened the gallery (`from`, docs/spec/libraries.md, 1), which its
+   * address keeps and a chosen template follows (libraries.md, 3)
+   */
+  let origin = $state.raw<LibraryOrigin>({})
+  /** the gallery's address: its filters, then where it was opened */
+  const galleryAddress = () => withOrigin(galleryHref(galleryFilters), origin)
   let search = $state('')
   /**
    * the template whose preview is open: chosen on a card or named by a link
@@ -125,7 +133,10 @@
     untrack(() => {
       ui.templateLink = undefined
       if (!link.id) {
-        const filters = knownFilters(link.params)
+        // a tab that is not open (a reload, a shared link) is dropped
+        const own = splitOrigin(link.params ?? '', (id) => !!findTab(id))
+        origin = own.origin
+        const filters = knownFilters(own.params)
         // Back from a preview over the gallery: the same filters keep the gallery's place
         if (!galleryOpen) seeAll(filters)
         else if (encodeGalleryFilters(filters) !== encodeGalleryFilters(galleryFilters))
@@ -178,7 +189,7 @@
   // The gallery's address follows its filters, so it can be shared or reloaded.
   $effect(() => {
     if (!galleryOpen) return
-    const address = galleryHref(galleryFilters)
+    const address = galleryAddress()
     untrack(() => {
       if (location.hash === address) return
       if (templateRoute(readHashRoute(location.hash))) history.replaceState(null, '', address)
@@ -217,7 +228,7 @@
     if (previewEntry) {
       previewEntry = false
       history.back()
-    } else if (galleryOpen) history.replaceState(null, '', galleryHref(galleryFilters))
+    } else if (galleryOpen) history.replaceState(null, '', galleryAddress())
     else leaveLink()
   }
   /**
@@ -227,19 +238,41 @@
    * design never reopens the preview, and no Back is a step that changes nothing.
    */
   async function open(meta: TemplateMeta, lang: string): Promise<void> {
-    const named = !!templateRoute(readHashRoute(location.hash))?.id
-    const ownEntry = named && previewEntry
-    if (named && !ownEntry)
-      history.replaceState(null, '', galleryOpen ? galleryHref(galleryFilters) : '#/home')
-    dialog?.close()
-    linked = undefined
-    previewEntry = false
-    // in the language the preview chose (docs/spec/shell.md, Home › Templates › Preview language)
-    const tab = createTab('design', undefined, undefined, !ownEntry, meta.id, undefined, lang)
-    if (ownEntry) {
-      history.replaceState(null, '', `#/${tab.id}`)
-      activate(tab.id)
+    let ownEntry = false
+    const close = () => {
+      const named = !!templateRoute(readHashRoute(location.hash))?.id
+      ownEntry = named && previewEntry
+      if (named && !ownEntry)
+        history.replaceState(null, '', galleryOpen ? galleryAddress() : '#/home')
+      dialog?.close()
+      linked = undefined
+      previewEntry = false
     }
+    const make = () => {
+      // in the language the preview chose (docs/spec/shell.md, Home › Templates › Preview language)
+      const tab = createTab('design', undefined, undefined, !ownEntry, meta.id, undefined, lang)
+      if (ownEntry) {
+        history.replaceState(null, '', `#/${tab.id}`)
+        activate(tab.id)
+      }
+      return tab
+    }
+    if (!origin.from) {
+      close()
+      make()
+      return
+    }
+    // opened from an editor: the libraries' rule (docs/spec/libraries.md, 3)
+    const { chooseLibraryItem } = await import('../lib/library-choose')
+    await chooseLibraryItem(
+      {
+        editor: templateEditor(meta.category),
+        name: meta.i18n?.[currentLang()]?.name ?? meta.name,
+        load: async () => make,
+      },
+      origin,
+      close,
+    )
   }
   function seeAll(filters: Partial<GalleryFilters> = {}): void {
     galleryFilters = { ...GALLERY_DEFAULTS, ...filters }
@@ -332,6 +365,7 @@
     galleryOpen = false
     leaveLink()
     galleryEntry = false
+    origin = {}
   }}
 >
   <!-- the gallery's own heading names it -->

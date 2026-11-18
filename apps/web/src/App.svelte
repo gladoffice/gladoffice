@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { FEATURE_SVG } from '@gladoffice/platform/features'
   import { currentLang, t } from './i18n/runtime.svelte'
   import { theme } from './lib/theme.svelte'
   import {
@@ -14,7 +13,7 @@
     fileMenuState,
   } from './lib/workspace.svelte'
   import { messageForError, readHashRoute, showcaseRoute, templateRoute } from './file-kind'
-  import { newRoute } from './new-links'
+  import { libraryLinkAddress, newRoute } from './new-links'
   import { shellKeydown } from './shell-keys'
   import { kindKey, pageTitle } from './doc-name'
   import Header from './components/Header.svelte'
@@ -31,6 +30,7 @@
   import type { HomePageId } from './shell-registry'
   import { addressWithoutConvertQuery, convertQuery } from './convert-route'
   import { followMusicLibraryRoute, musicLibrary } from './lib/music-library.svelte'
+  import { followLibraryRoute, libraries, libraryClosed } from './lib/libraries.svelte'
   import { pageBridge } from './lib/page-bridge.svelte'
   import type { ShellToEditor } from './protocol'
   import { notify } from './lib/notices.svelte'
@@ -88,15 +88,19 @@
   })
   const HomePage = $derived(ui.page && pages[ui.page])
 
-  // The music library loads the first time it opens (docs/spec/music-library.md, Shell).
-  // the SVG assets dialog (svg-editor.md, SVG assets), loaded when it first opens
-  let SvgAssetsDialog = $state<Component>()
+  // the picture, SVG asset and sound libraries' dialog, loaded when one first opens
+  // (docs/spec/libraries.md, 1)
+  let LibraryDialog = $state<Component>()
   $effect(() => {
-    if (!FEATURE_SVG || !ui.svgAssets || SvgAssetsDialog) return
-    import('./components/SvgAssetsDialog.svelte')
-      .then((module) => (SvgAssetsDialog = module.default))
-      .catch(() => (ui.svgAssets = false))
+    if (!libraries.view || LibraryDialog) return
+    import('./components/LibraryDialog.svelte')
+      .then((module) => (LibraryDialog = module.default))
+      .catch((error) => {
+        libraryClosed()
+        notify(() => t('libraryLoadFailed', { error: messageForError(error) }), true)
+      })
   })
+  // The music library loads the first time it opens (docs/spec/music-library.md, Shell).
   let MusicLibraryHost = $state<Component>()
   $effect(() => {
     if (!musicLibrary.open || MusicLibraryHost) return
@@ -153,6 +157,9 @@
 
   /** Back, Forward or an edited address: a tab, Home, or a template link on Home. */
   function followHash(): void {
+    // an old library new-link is its library's address (docs/spec/libraries.md, 1)
+    const library = libraryLinkAddress(location.hash)
+    if (library) history.replaceState(history.state, '', library)
     const route = readHashRoute(location.hash)
     // the Install dialog shows over Home; any other address closes it (shell.md, Install › Address)
     if (followInstallRoute(location.hash) || followDialogRoute(route)) {
@@ -172,6 +179,8 @@
     ui.page = undefined
     // the music library shows over whatever is in front (docs/spec/music-library.md, Shell)
     if (followMusicLibraryRoute(location.hash, `#/${workspace.active}`)) return
+    // so do the picture, SVG asset and sound libraries (docs/spec/libraries.md, 1)
+    if (followLibraryRoute(location.hash, `#/${workspace.active}`)) return
     // the motion showcase's address opens its documents (docs/spec/motion.md, 9.15)
     const showcase = showcaseRoute(route)
     if (showcase) {
@@ -213,7 +222,7 @@
 <AboutDialog bind:open={ui.aboutOpen} />
 {#if InstallDialog}<InstallDialog />{/if}
 {#if MusicLibraryHost && musicLibrary.open}<MusicLibraryHost />{/if}
-{#if SvgAssetsDialog && ui.svgAssets}<SvgAssetsDialog />{/if}
+{#if LibraryDialog && libraries.view}<LibraryDialog />{/if}
 <CommandPalette bind:open={ui.paletteOpen} onAiSettings={() => (ui.aiOpen = true)} />
 
 <style>
