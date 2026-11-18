@@ -210,7 +210,11 @@ nothing outside its body`. E2E (`e2e/web/living-photo.spec.ts`, switch on, Chrom
    `living-photo` row, `only: ['image']`); choosing it adds the clock step and opens the
    Living Photo panel.
 
-Open owner question (not built until answered): an image context-menu item and a Home card.
+3. The picture's context menu (`components/canvas/contextMenu.ts`): **Living Photo…** below
+   Edit image; it opens the Living Photo panel on that picture (owner decision, 2026-11-18).
+
+**No Home card**, now or later (owner decision, 2026-11-18): Living Photo is an effect on a
+picture in a document, not a document of its own.
 
 ### 4.2 The Living Photo panel
 
@@ -294,13 +298,12 @@ first and last-plus-one frames match`.
 ## 6. Phases
 
 - **Phase 1 (this branch):** sections 1–5: model, runtime and every layer, the panel with
-  brush, fill, freeze, Detect, horizon and sun, the two entry points, live preview and
+  brush, fill, freeze, Detect, horizon and sun, the three entry points, live preview and
   present, video/GIF/APNG/WebP export, stills elsewhere.
 - **Phase 1b:** HTML live runtime (`LIVING_SOURCE` carried only when a page uses it; photo
   and masks as files), PowerPoint looping MP4 (`withLivingVideos`), AI ops
   (`updateElement {living}`, `addAnimation {effect:'living-photo'}`, CLI/MCP parity,
-  agents.md and SKILL.md), the Home card and context-menu item if the owner wants them,
-  translations.
+  agents.md and SKILL.md), translations.
 - **Phase 2:** Depth Anything V2 Small (2.5D parallax, depth fog, better sky), looping
   ambient sounds, Docs/Sheets "insert as GIF", the picture editor's "use selection as
   mask", PowerPoint read-back, an HTML embed snippet, one shared GL context with shader-bg.
