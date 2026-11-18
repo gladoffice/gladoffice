@@ -122,7 +122,8 @@ describe('gladoffice cli', () => {
   it('rejects unsupported routes as a usage error', async () => {
     const r = await run(['convert', DOCX, '--to', 'pptx', '--json'])
     expect(r.code).toBe(1)
-    expect(r.json().detail.supported).toContain('pdf→docx/pptx/xlsx')
+    // the targets of a .docx, as an array (conversions.md, Export front door)
+    expect(r.json().detail.supported).toEqual(expect.arrayContaining(['md', 'html', 'epub']))
   })
 
   it('converts pdf to docx through the local engine', async () => {

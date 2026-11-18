@@ -203,6 +203,8 @@ export async function runBatch(
       message: `${skipped.length} file(s) were skipped (detail.skipped)`,
     })
   return {
+    // some files skipped: partial, as a best-effort apply (conversions.md, Export front door)
+    ...(skipped.length ? { status: 'partial' as const } : {}),
     summary: `converted ${converted.length} file(s) into ${outDir}${skipped.length ? `, skipped ${skipped.length}` : ''}`,
     outputPath: outDir,
     detail,

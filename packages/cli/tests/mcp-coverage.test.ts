@@ -34,6 +34,7 @@ const DOCX = join(REPO, 'apps/docs/tests/pagination-corpus/docx/01-simple-englis
 const COVERED: Record<string, string> = {
   info: 'mcp.test.ts',
   convert: 'mcp-workflows-docs.test.ts',
+  export: 'export-front.test.ts',
   create_docx: 'mcp-workflows-docs.test.ts',
   create_xlsx: 'mcp-workflows-office.test.ts',
   create_pptx: 'mcp-workflows-office.test.ts',
@@ -218,11 +219,16 @@ describe('tools first covered here', () => {
     writeFileSync(join(dir, 'batch-a.md'), '# A\n')
     writeFileSync(join(dir, 'batch-b.txt'), 'no route')
     const out = join(dir, 'batch')
-    const r = await ok('convert', {
+    const batch = await call('convert', {
       files: [join(dir, 'batch-*.md'), join(dir, 'batch-b.txt')],
       to: 'html',
       out,
     })
+    // a skipped file makes the batch partial: its summary first, then the envelope
+    expect(batch.isError, batch.text).toBe(false)
+    expect(batch.text).toMatch(/^partial: converted 1 file/)
+    const r = JSON.parse(batch.content[1]!.text!)
+    expect(r.status).toBe('partial')
     expect(r.detail.converted).toEqual([
       { input: join(dir, 'batch-a.md'), output: join(out, 'batch-a.html') },
     ])

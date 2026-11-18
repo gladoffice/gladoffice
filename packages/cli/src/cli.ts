@@ -8,6 +8,7 @@ import { flagBool, parseArgs, type ParsedArgs } from './args'
 import { appendAudit } from './audit'
 import { convertCommand } from './commands/convert'
 import { docsCommand } from './commands/docs'
+import { exportCommand } from './commands/export'
 import { createCommand } from './commands/create'
 import { designCommand } from './commands/design'
 import { guideCommand } from './commands/guide'
@@ -66,6 +67,7 @@ export function defaultRegistry(with3d = FEATURE_3D, withSvg = FEATURE_SVG): Com
   const registry = new CommandRegistry()
     .register(infoCommand)
     .register(convertCommand)
+    .register(exportCommand)
     .register(createCommand)
     .register(slidesCommand)
     .register(sheetCommand)

@@ -527,10 +527,8 @@ describe('conversion matrix (gladoffice convert)', () => {
     expect(await refused(fx('matrix.html'), 'docx')).toContain(
       'gladoffice create --type docx --from matrix.html',
     )
-    for (const to of ['wav', 'mp3', 'pdf'])
-      expect(await refused(MORNING, to)).toContain(
-        'gladoffice music render morning-light.gladmusic',
-      )
+    // a dedicated command that makes the target (exports/dedicated.ts)
+    expect(await refused(fx('matrix.pdf'), 'png')).toContain('gladoffice render matrix.pdf')
     expect(await refused(fx('matrix.docx'), 'pdf')).toContain('GladOffice app')
     expect(await refused(fx('matrix.docx'), 'odt')).toContain('detail.supported')
   })

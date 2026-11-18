@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { AUDIO_OPTIONS } from '../exports/audio-routes'
+import { MUSIC_OPTIONS } from '../exports/music-routes'
 import { EXPORT_AREAS } from '../exports/routes'
 import type { CommandDef } from '../registry'
 
@@ -52,7 +54,7 @@ export function allRoutes(): Record<string, readonly string[]> {
   return all
 }
 
-export function describeRoutes(): string {
+function describeRoutes(): string {
   return Object.entries(allRoutes())
     .map(([from, tos]) => `${from}→${tos.join('/')}`)
     .join(', ')
@@ -60,9 +62,10 @@ export function describeRoutes(): string {
 
 export const convertCommand: CommandDef = {
   name: 'convert',
-  summary: 'Convert a document to another format using the GladOffice engines.',
+  summary:
+    "Convert a document to another format using the GladOffice engines. Every route, with the command for formats convert does not make: `gladoffice guide export`; one file's: `gladoffice export <file>`.",
   usage:
-    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>]',
+    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
   options: [
     {
       name: 'to',
@@ -82,6 +85,8 @@ export const convertCommand: CommandDef = {
       value: 'name',
       description: 'xlsx→csv: worksheet to export (default: the active one)',
     },
+    ...AUDIO_OPTIONS,
+    ...MUSIC_OPTIONS,
   ],
   run: (args, ctx) => import('./convert-run').then((m) => m.run(args, ctx)),
 }

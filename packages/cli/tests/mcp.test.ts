@@ -510,6 +510,9 @@ describe('mcp server', () => {
     // 76,406 off, 80,887 on (2026-11-17). ops_file and mode on every *_apply, their
     // "atomic" sentences dropped from the tool texts (agent-editors.md, Op batches), and
     // pdf_apply with the form fields in pdf_read's text (2026-11-18; the 3D tools are off in Alpha).
+    // The export tool, with convert's `to` naming export and guide("export") instead of every
+    // route, so new export routes cost no bytes here (conversions.md, Export front door):
+    // 78,042 off, 82,611 on (2026-11-18).
     expect(bytes).toBeLessThanOrEqual(79 * 1024)
     expect(with3d).toBeLessThanOrEqual(81 * 1024)
     expect(bytes).toBeLessThan(with3d)
@@ -741,7 +744,9 @@ describe('mcp server', () => {
       out,
     })
     expect(r.isError, r.text).toBe(false)
-    const { detail } = r.json()
+    // a skipped file makes the batch partial: its summary first, then the envelope
+    expect(r.text).toMatch(/^partial: /)
+    const { detail } = JSON.parse((r.content as { text: string }[])[1]!.text)
     expect(detail.converted).toHaveLength(2)
     expect(detail.skipped).toEqual([
       expect.objectContaining({ reason: 'no --to for its category sheets' }),

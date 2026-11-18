@@ -18,12 +18,31 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert documents with the GladOffice engines (routes in `to`; no PDF output outside the app). One file: output beside it by default. Several: `files` and an `out` folder; a file with no route is skipped with its reason.',
+      'Convert documents with the GladOffice engines. One file: output beside it by default. Several: `files` and an `out` folder; a file with no route is skipped with its reason.',
     positionals: [
       { key: 'file', description: 'path of the source document', optional: true },
       { key: 'files', description: 'paths or globs (*, **, ?)', optional: true, list: true },
     ],
-    options: ['to', 'out', 'force', 'password', 'sheet'],
+    options: [
+      {
+        key: 'to',
+        // every route is in export and guide("export"), not here (the MCP size budget)
+        description:
+          'target format, or <category>=<format> (docs=pdf); a file\'s formats: export; all: guide("export")',
+      },
+      'out',
+      'force',
+      'password',
+      'sheet',
+    ],
+  },
+  {
+    name: 'export',
+    command: 'export',
+    description:
+      'Lists what a file can become and the tool that makes each format; with to, makes it.',
+    positionals: [{ key: 'file', description: 'path of the file' }],
+    options: [{ key: 'to', description: 'format to make; omit to list' }, 'out', 'force'],
   },
   {
     name: 'create_docx',
