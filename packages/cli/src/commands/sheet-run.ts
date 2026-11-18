@@ -12,11 +12,7 @@ import {
   type CellInput,
 } from '../formats/xlsx'
 import { checkWorkbook, SHEET_CHECKS } from '../formats/xlsx-check'
-import {
-  patchToStyleEdit,
-  runWorkbookDsl,
-  type DslOutcome,
-} from '../formats/xlsx-dsl'
+import { patchToStyleEdit, runWorkbookDsl, type DslOutcome } from '../formats/xlsx-dsl'
 import type { CellFormatPatch } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { hasGatewayPayloads, type GatewayPayloads } from '../formats/xlsx-gateway-ops'
 import { readInput, resolveInput, resolveOutput } from '../fs'
@@ -244,11 +240,10 @@ async function applyOps(
 
 /**
  * The DSL plans the whole list against one in-memory workbook and rejects on
- * the first bad op. A non-atomic run drops that op (best effort) or everything
- * from it on (stop on error) and plans the rest again from the file, so an op
- * that only worked because of a rejected one fails too instead of half-applying.
- * Rejections the DSL cannot pin to one op (a forbidden mix of ops) stay fatal. An atomic
- * run drops ops as best effort does, so every rejection is reported at once, and then
+ * the first bad op. A run drops that op and plans the rest again from the file, so
+ * an op that only worked because of a rejected one fails too instead of half-applying.
+ * Rejections the DSL cannot pin to one op (a forbidden mix of ops) stay fatal. A strict
+ * run drops ops as best-effort does, so every rejection is reported at once, and then
  * writes nothing.
  */
 /** the DSL's own hint, then how the batch goes on (docs/spec/agent-editors.md, Op batches) */
@@ -299,7 +294,7 @@ async function runBatch(
     } catch (err) {
       const f = pinnedFailure(err)
       if (!f || !pending[f.index] || !(err instanceof CliError)) {
-        throw mode === 'atomic' && err instanceof CliError ? failedBatch(err, ops.length) : err
+        throw mode === 'strict' && err instanceof CliError ? failedBatch(err, ops.length) : err
       }
       const index = pending[f.index]!.index
       failures.push({ ...f, index })
@@ -311,16 +306,15 @@ async function runBatch(
           { reason: err.reason, suggestion: err.suggestion },
         ),
       )
-      pending =
-        mode === 'stop_on_error'
-          ? pending.slice(0, f.index)
-          : pending.filter((_, i) => i !== f.index)
+      pending = pending.filter((_, i) => i !== f.index)
       if (!pending.length)
-        throw refusal(mode === 'atomic' && failures.length > 1 ? manyRejected() : 'no ops were applied: ')
+        throw refusal(
+          mode === 'strict' && failures.length > 1 ? manyRejected() : 'no ops were applied: ',
+        )
       continue
     }
-    // atomic ran on as best effort so every rejection is found; it writes nothing
-    if (mode === 'atomic' && failures.length)
+    // strict ran on as best-effort so every rejection is found; it writes nothing
+    if (mode === 'strict' && failures.length)
       throw refusal(failures.length > 1 ? manyRejected() : '')
     return { outcome, failures, applied: pending.length }
   }
@@ -413,4 +407,3 @@ function writeWarnings(w: { warning?: string; formulaError?: string; notes?: War
   ]
   return warnings.length ? { warnings } : {}
 }
-

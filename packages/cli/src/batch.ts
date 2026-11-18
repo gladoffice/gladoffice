@@ -1,14 +1,13 @@
-import { flagBool, flagString, type ParsedArgs } from './args'
+import { flagString, type ParsedArgs } from './args'
 import type { OpFailure } from './op-errors'
 import { CliError, EXIT, type CommandResult } from './result'
 
 /**
- * atomic: any rejected op leaves the file untouched (exit 1).
- * best_effort: every op that can apply does; the rest are reported.
- * stop_on_error: ops apply in order up to the first rejection.
- * Both non-atomic modes write the file and answer `status: "partial"` when an op was lost.
+ * strict (the default): any rejected op leaves the file untouched (exit 1).
+ * best-effort: every op that can apply does and the file is written; the rest are reported
+ * and the answer is `status: "partial"`.
  */
-export type BatchMode = 'atomic' | 'best_effort' | 'stop_on_error'
+export type BatchMode = 'strict' | 'best-effort'
 
 export interface BatchCounts {
   total: number
@@ -17,66 +16,32 @@ export interface BatchCounts {
   skipped: number
 }
 
-export const BATCH_MODES: readonly BatchMode[] = ['atomic', 'best_effort', 'stop_on_error']
+export const BATCH_MODES: readonly BatchMode[] = ['strict', 'best-effort']
 
-/** Every `<domain> apply` lists these (docs/spec/agent-editors.md, Op batches). */
+/** Every `<domain> apply` lists it (docs/spec/agent-editors.md, Op batches). */
 export const BATCH_OPTIONS = [
   {
     name: 'mode',
-    value: 'mode',
+    value: 'strict|best-effort',
     description:
-      'apply: atomic (default; a rejected op writes nothing), best_effort or stop_on_error',
-  },
-  {
-    name: 'best-effort',
-    description:
-      'apply: apply every op that can apply and write; rejected ops come back in detail.failures and detail.retry with status "partial"',
-  },
-  {
-    name: 'stop-on-error',
-    description:
-      'apply: apply ops in order up to the first rejection and write what applied (status "partial")',
+      'apply: strict (default; a rejected op writes nothing) or best-effort (the valid ops apply and are written; status "partial")',
   },
 ]
 
 export function batchMode(args: ParsedArgs): BatchMode {
   const named = flagString(args, 'mode')
-  if (named !== undefined && !(BATCH_MODES as readonly string[]).includes(named)) {
-    throw new CliError(EXIT.usage, `--mode must be ${BATCH_MODES.join(', ')}`, undefined, {
-      reason: 'invalid_argument',
-    })
-  }
-  const best = flagBool(args, 'best-effort') || named === 'best_effort'
-  const stop = flagBool(args, 'stop-on-error') || named === 'stop_on_error'
-  if (named === 'atomic' && (best || stop)) {
+  if (named === undefined) return 'strict'
+  if (!(BATCH_MODES as readonly string[]).includes(named))
     throw new CliError(
       EXIT.usage,
-      '--mode atomic cannot be combined with another mode',
+      `--mode must be strict or best-effort, not ${named}`,
       undefined,
       {
         reason: 'invalid_argument',
-        suggestion: 'pick one batch mode',
+        suggestion: 'try --mode best-effort',
       },
     )
-  }
-  // `--isolation per_op` predates --best-effort on `slides apply` and means the same thing
-  const isolation = flagString(args, 'isolation')
-  if (isolation !== undefined && isolation !== 'atomic' && isolation !== 'per_op') {
-    throw new CliError(EXIT.usage, '--isolation must be atomic or per_op', undefined, {
-      reason: 'invalid_argument',
-    })
-  }
-  if (stop && (best || isolation === 'per_op')) {
-    throw new CliError(
-      EXIT.usage,
-      '--stop-on-error cannot be combined with --best-effort',
-      undefined,
-      { reason: 'invalid_argument', suggestion: 'pick one batch mode' },
-    )
-  }
-  if (best || isolation === 'per_op') return 'best_effort'
-  if (stop) return 'stop_on_error'
-  return 'atomic'
+  return named as BatchMode
 }
 
 export function batchCounts(total: number, applied: number, failed: number): BatchCounts {
@@ -90,15 +55,9 @@ export function pinnedFailure(err: unknown): OpFailure | undefined {
   return Array.isArray(failures) && failures.length ? (failures[0] as OpFailure) : undefined
 }
 
-/**
- * The ops a partial batch did not apply, as indexes of the batch sent: the failed ones,
- * and after a stop-on-error everything from the first failure on.
- */
-function retryIndexes(counts: BatchCounts, failures: OpFailure[]): number[] {
-  const failed = failures.map((f) => f.index).sort((a, b) => a - b)
-  if (!counts.skipped || !failed.length) return failed
-  const first = failed[0]!
-  return Array.from({ length: counts.total - first }, (_, i) => first + i)
+/** The ops a partial batch did not apply, as indexes of the batch sent. */
+function retryIndexes(failures: OpFailure[]): number[] {
+  return failures.map((f) => f.index).sort((a, b) => a - b)
 }
 
 const RETRY_NOTE =
@@ -111,7 +70,7 @@ export function batchResult(
   failures: OpFailure[],
 ): CommandResult {
   const lost = failures.length
-    ? { failures, retry: { indexes: retryIndexes(counts, failures), note: RETRY_NOTE } }
+    ? { failures, retry: { indexes: retryIndexes(failures), note: RETRY_NOTE } }
     : {}
   const detail = { ...r.detail, batch: counts, ...lost }
   if (!failures.length) return { ...r, detail }
@@ -152,13 +111,12 @@ interface OpBatchRun<R> {
  * Runs a batch through a domain executor that stops at its first rejected op
  * (docs/spec/agent-editors.md, Op batches). A rejected op is left out and the rest run
  * again from the start, so every later op is still validated in order against the state
- * the ops before it leave, ids created earlier in the batch included. Atomic and best
- * effort collect every rejection that way; stop on error keeps only the ops before the
- * first one. `attempt` must start from the unchanged document each time it is called.
+ * the ops before it leave, ids created earlier in the batch included. Both modes collect
+ * every rejection that way. `attempt` must start from the unchanged document each time it
+ * is called.
  */
 async function runOpBatch<R>(
   ops: readonly unknown[],
-  mode: BatchMode,
   attempt: (ops: unknown[]) => Promise<OpAttempt<R>> | OpAttempt<R>,
 ): Promise<OpBatchRun<R>> {
   let pending = ops.map((_, index) => index)
@@ -175,7 +133,7 @@ async function runOpBatch<R>(
     // a rejection the executor could not pin to one of these ops ends the batch as it is
     if (index === undefined || !Number.isInteger(at)) throw unpinned(r.failure, ops.length)
     failures.push(reindex(r.failure, at, index))
-    pending = mode === 'stop_on_error' ? pending.slice(0, at) : pending.filter((_, i) => i !== at)
+    pending = pending.filter((_, i) => i !== at)
   }
   failures.sort((a, b) => a.index - b.index)
   const applied = outcome === undefined ? [] : pending
@@ -204,7 +162,7 @@ function unpinned(f: OpFailure, total: number): CliError {
 }
 
 /**
- * The answer to a batch that wrote nothing: an atomic batch with any rejected op, or any
+ * The answer to a batch that wrote nothing: a strict batch with any rejected op, or any
  * mode where no op applied. Every rejection is in detail.failures; the message and the
  * hints are the first one's.
  */
@@ -232,15 +190,11 @@ export function rejectedBatch(
 }
 
 /**
- * The end of a batch run: throws when nothing may be written (atomic with a rejection,
+ * The end of a batch run: throws when nothing may be written (strict with a rejection,
  * or no op applied), else hands back the outcome to write and report with batchResult.
  */
-function settleBatch<R>(
-  run: OpBatchRun<R>,
-  mode: BatchMode,
-  suggest: (f: OpFailure) => string,
-): R {
-  if (run.failures.length && (mode === 'atomic' || run.outcome === undefined))
+function settleBatch<R>(run: OpBatchRun<R>, mode: BatchMode, suggest: (f: OpFailure) => string): R {
+  if (run.failures.length && (mode === 'strict' || run.outcome === undefined))
     throw rejectedBatch(run.failures, run.counts.total, suggest)
   return run.outcome as R
 }
@@ -261,7 +215,7 @@ export async function runApplyBatch<R>(
   done: (r: CommandResult) => CommandResult
 }> {
   const mode = batchMode(args)
-  const run = await runOpBatch(ops, mode, attempt)
+  const run = await runOpBatch(ops, attempt)
   const outcome = settleBatch(run, mode, suggest) as NonNullable<R>
   return {
     outcome,

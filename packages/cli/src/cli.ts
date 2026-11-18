@@ -294,7 +294,7 @@ function globalHelp(registry: CommandRegistry): string {
     '',
     'Exit codes: 0 ok, 1 usage, 2 file, 3 conversion failed',
     'Errors (--json): { status, code, error, message, suggestion?, detail? }; error is a stable reason such as unknown_op or target_not_found',
-    'Batches (<domain> apply --ops): atomic by default; --best-effort / --stop-on-error write what applied and answer status "partial" with detail.batch counts',
+    'Batches (<domain> apply --ops): --mode strict by default (a rejected op writes nothing); --mode best-effort writes what applied and answers status "partial" with detail.batch counts',
   ].join('\n')
 }
 

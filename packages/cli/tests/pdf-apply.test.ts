@@ -348,7 +348,7 @@ describe('gladoffice pdf read and apply', () => {
     expect(existsSync(join(dir, 'two-pages.pdf'))).toBe(false)
   })
 
-  it('pdf apply reports every rejected op at once and applies around them with --best-effort', async () => {
+  it('pdf apply reports every rejected op at once and applies around them with --mode best-effort', async () => {
     const dir = tempDir()
     const pdf = writeMinimalPdf(join(dir, 'four.pdf'), ['One', 'Two', 'Three', 'Four'])
     const batch = ops(dir, [
@@ -361,7 +361,7 @@ describe('gladoffice pdf read and apply', () => {
     expect(atomic.code).toBe(1)
     expect(atomic.json().detail.failures.map((f: { index: number }) => f.index)).toEqual([0, 2])
     expect(await texts(pdf)).toEqual(['One', 'Two', 'Three', 'Four'])
-    const best = await cli(['pdf', 'apply', pdf, '--ops', batch, '--best-effort'])
+    const best = await cli(['pdf', 'apply', pdf, '--ops', batch, '--mode', 'best-effort'])
     expect(best.code, JSON.stringify(best.json())).toBe(0)
     expect(best.json()).toMatchObject({
       status: 'partial',

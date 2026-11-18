@@ -154,15 +154,15 @@ async function apply(
   // One transaction per op, as `create` does: the executor validates a batch
   // against the pre-transaction deck, so a slide added by op 0 would not exist
   // for op 1 in a single transaction. Atomic still means nothing is written
-  // unless every op applied; the other modes keep what applied and report the rest.
+  // unless every op applied; best-effort keeps what applied and reports the rest.
   const records: NonNullable<TxnResult['records']> = []
   const failures: NonNullable<TxnResult['failures']> = []
   // dry-run plan lines keep the caller's op index, so they line up with failures
   const plan: string[] = []
   let applied = 0
   for (const [index, op] of ops.entries()) {
-    // the op's own isolation mode, so a per_op failure is not worded as an atomic rollback
-    const r = applyOps(opened, [op], { isolation: mode === 'atomic' ? 'atomic' : 'per_op' })
+    // the executor's own isolation, so a best-effort failure is not worded as a rollback
+    const r = applyOps(opened, [op], { isolation: mode === 'strict' ? 'atomic' : 'per_op' })
     if (r.applied) {
       applied++
       records.push(...(r.records ?? []))
@@ -170,12 +170,11 @@ async function apply(
       plan.push(`${index}: ${op.op}${slide ? ` on ${slide}` : ''}`)
       continue
     }
-    // atomic goes on against the in-memory deck so every rejection is found; it writes nothing
+    // strict goes on against the in-memory deck so every rejection is found; it writes nothing
     failures.push(...(r.failures ?? []).map((f) => ({ ...f, index })))
-    if (mode === 'stop_on_error') break
   }
   const r: TxnResult = { applied: records.length > 0, records, failures }
-  if (mode === 'atomic' && failures.length)
+  if (mode === 'strict' && failures.length)
     throw rejectedBatch(
       failures.map((f) => classifyOpError(f.index, f.op.op, f.error)),
       ops.length,

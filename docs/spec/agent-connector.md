@@ -271,7 +271,7 @@ tab. The rule:
   command line `gladoffice live inspect <tab>` and `live run`), or ask the user to close
   the tab and try again. Exit code 1, as for other refusals.
 - **An op batch writes once.** `*_apply` writes after all its ops ran, in every mode
-  ([agent-editors.md › Op batches](agent-editors.md#op-batches-every-_apply)); an atomic
+  ([agent-editors.md › Op batches](agent-editors.md#op-batches-every-_apply)); a strict
   batch with a rejected op and a dry run write nothing, so they are never refused here.
 - **The tab being saved is exempt.** `live save <tab> <path>` may write the path that
   tab itself has open; another tab with the same path open refuses it.

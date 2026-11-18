@@ -734,7 +734,7 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
         { op: 'set_cell', address: 'E1', value: 'ok' },
         { op: 'set_cell', sheet: 'Nope', address: 'A1', value: 'x' },
       ],
-      ['--best-effort'],
+      ['--mode', 'best-effort'],
     )
     expect(r.code).toBe(0)
     expect(r.json().status).toBe('partial')
@@ -749,7 +749,7 @@ describe('gladoffice sheet apply --ops: pivots, sparklines, print setup', () => 
         { op: 'set_cell', address: 'E2', value: 'still ok' },
         { op: 'convert_to_values', range: 'not-a-range' },
       ],
-      ['--best-effort'],
+      ['--mode', 'best-effort'],
     )
     expect(bad.code).toBe(0)
     expect(bad.json().detail.failures).toEqual([

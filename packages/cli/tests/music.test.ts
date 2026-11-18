@@ -201,7 +201,7 @@ describe('music command', () => {
     expect(err.message).toMatch(/^op 1 \(set_note\) rejected: bar 99 out of range \(1-8\)/)
     expect(err.detail.failures[0]).toMatchObject({ index: 1, op: 'set_note', valid_range: [1, 8] })
     expect(err.detail.batch).toEqual({ total: 2, applied: 0, failed: 1, skipped: 1 })
-    expect(err.suggestion).toContain('--best-effort')
+    expect(err.suggestion).toContain('--mode best-effort')
     const typo = await cli(
       ['music', 'apply', path, '--ops', writeOps(dir, [{ op: 'set_nott' }])],
       dir,

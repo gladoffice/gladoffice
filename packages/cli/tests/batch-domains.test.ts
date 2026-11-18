@@ -267,11 +267,11 @@ describe.each(CASES)('$domain apply batches', (c) => {
     expect(await goods(c, file, dir)).toBe(2)
   })
 
-  it(`${c.domain} apply best effort applies the ops around a bad one and lists it for retry`, async () => {
+  it(`${c.domain} apply best-effort applies the ops around a bad one and lists it for retry`, async () => {
     const dir = tempDir()
     const file = await c.make(dir)
     const r = await cli(
-      [c.domain, 'apply', file, '--ops', opsAt(dir, 'ops', oneBad(c)), '--best-effort'],
+      [c.domain, 'apply', file, '--ops', opsAt(dir, 'ops', oneBad(c)), '--mode', 'best-effort'],
       dir,
     )
     expect(r.code, r.stdout).toBe(0)
@@ -289,7 +289,7 @@ describe.each(CASES)('$domain apply batches', (c) => {
     const viaMcp = await call(c.tool, {
       file: again,
       ops_file: opsAt(dir, 'ops2', oneBad(c)),
-      mode: 'best_effort',
+      mode: 'best-effort',
     })
     expect(viaMcp.isError).toBe(false)
     expect(viaMcp.json().status).toBe('partial')
@@ -309,12 +309,12 @@ describe.each(CASES)('$domain apply batches', (c) => {
     expect(out.detail.failures.map((f: { index: number }) => f.index)).toEqual([1, 3])
     expect(out.detail.batch).toEqual({ total: 5, applied: 0, failed: 2, skipped: 3 })
     expect(out.message).toMatch(/^2 ops rejected, nothing written; /)
-    expect(out.suggestion).toContain('--best-effort')
+    expect(out.suggestion).toContain('--mode best-effort')
     expect(out.suggestion).not.toContain('whole batch')
     expect(readFileSync(file).equals(before)).toBe(true)
   })
 
-  it(`${c.domain} apply atomic reports both bad ops and writes nothing`, async () => {
+  it(`${c.domain} apply strict reports both bad ops and writes nothing`, async () => {
     const dir = tempDir()
     const file = await c.make(dir)
     const before = readFileSync(file)
@@ -323,7 +323,7 @@ describe.each(CASES)('$domain apply batches', (c) => {
     const out = viaMcp.json()
     expect(out.detail.failures.map((f: { index: number }) => f.index)).toEqual([1, 3])
     // MCP words the short flag as the tool's own parameter
-    expect(out.suggestion).toContain('mode: "best_effort"')
+    expect(out.suggestion).toContain('mode: "best-effort"')
     expect(readFileSync(file).equals(before)).toBe(true)
   })
 })
@@ -335,11 +335,7 @@ describe('MCP apply parameters', () => {
     for (const tool of applies) {
       const keys = tool.params.map((p) => p.key)
       expect(keys, tool.name).toEqual(expect.arrayContaining(['ops', 'ops_file', 'mode']))
-      expect(tool.params.find((p) => p.key === 'mode')!.choices).toEqual([
-        'atomic',
-        'best_effort',
-        'stop_on_error',
-      ])
+      expect(tool.params.find((p) => p.key === 'mode')!.choices).toEqual(['strict', 'best-effort'])
       expect(tool.params.find((p) => p.key === 'ops')!.required).toBe(false)
     }
   })
@@ -361,7 +357,7 @@ describe('MCP apply parameters', () => {
     expect(readFileSync(file).equals(before)).toBe(true)
   })
 
-  it('a rejection suggests best effort instead of resending the whole batch', async () => {
+  it('a rejection suggests best-effort instead of resending the whole batch', async () => {
     const dir = tempDir()
     const file = await CASES[4]!.make(dir)
     const r = await cli(
@@ -374,26 +370,7 @@ describe('MCP apply parameters', () => {
       ],
       dir,
     )
-    expect(r.json().suggestion).toContain('--best-effort')
+    expect(r.json().suggestion).toContain('--mode best-effort')
     expect(r.json().suggestion).not.toContain('whole batch')
-    const stop = await cli(
-      [
-        'text',
-        'apply',
-        file,
-        '--ops',
-        opsAt(dir, 'stop', [
-          { op: 'replaceText', find: 'word0', replace: 'mark0' },
-          { op: 'replaceText', find: 'absent', replace: 'x' },
-          { op: 'replaceText', find: 'word2', replace: 'mark2' },
-        ]),
-        '--mode',
-        'stop_on_error',
-      ],
-      dir,
-    )
-    expect(stop.json().status).toBe('partial')
-    expect(stop.json().detail.batch).toEqual({ total: 3, applied: 1, failed: 1, skipped: 1 })
-    expect(stop.json().detail.retry.indexes).toEqual([1, 2])
   })
 })

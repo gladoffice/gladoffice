@@ -298,8 +298,8 @@ describe('slides apply runs ops in order', () => {
       pptx,
       '--ops',
       ops,
-      '--isolation',
-      'per_op',
+      '--mode',
+      'best-effort',
       '--json',
     ])
     expect(perOp.code).toBe(0)
@@ -339,8 +339,8 @@ describe('slides apply runs ops in order', () => {
       '--ops',
       mixed,
       '--dry-run',
-      '--isolation',
-      'per_op',
+      '--mode',
+      'best-effort',
       '--json',
     ])
     expect(perOp.code).toBe(0)
