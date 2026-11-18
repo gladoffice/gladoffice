@@ -649,8 +649,8 @@ export default {
   'props.shadowY': 'Offset Y',
   'props.shadowBlur': 'Shadow blur',
   'props.shadowOpacity': 'Shadow opacity',
-  'menu.edit.makeClip': 'Make clipping mask',
-  'menu.edit.releaseClip': 'Release clipping mask',
+  'menu.edit.makeClip': 'Make Clipping Mask',
+  'menu.edit.releaseClip': 'Release Clipping Mask',
   'io.lottie.clipIgnored':
     'Clipping groups are not supported by the Lottie subset; their layers were written unclipped.',
   'props.blend': 'Blend mode',
@@ -671,4 +671,10 @@ export default {
   'props.blend.color': 'Color',
   'props.blend.luminosity': 'Luminosity',
   'io.lottie.blendIgnored': 'Blend modes are not supported by the Lottie subset and were left out.',
+  'menu.edit.reversePath': 'Reverse Path Direction',
+  'menu.edit.simplifyPath': 'Simplify Path',
+  'nodeEdit.break': 'Break at point',
+  'nodeEdit.breakHint': 'Select one point inside a path, or any point of a closed path',
+  'nodeEdit.join': 'Join end points',
+  'nodeEdit.joinHint': 'Select two end points of open paths in one layer',
 } satisfies Record<EnglishKey, string>

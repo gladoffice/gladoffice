@@ -21,6 +21,11 @@
     ungroupSelection,
   } from '../../store/editor-actions'
   import {
+    canEditSelectedPaths,
+    reverseSelectedPaths,
+    simplifySelectedPaths,
+  } from '../../store/path-ops-actions'
+  import {
     canMakeClip,
     canReleaseClip,
     makeClipSelection,
@@ -187,6 +192,16 @@
             shortcut: t('shortcuts.keys.convertToPath'),
             disabled: !canConvertSelectionToPath(editor),
             run: () => convertSelectionToPath(editor),
+          },
+          {
+            label: t('menu.edit.reversePath'),
+            disabled: !canEditSelectedPaths(editor),
+            run: () => reverseSelectedPaths(editor),
+          },
+          {
+            label: t('menu.edit.simplifyPath'),
+            disabled: !canEditSelectedPaths(editor),
+            run: () => simplifySelectedPaths(editor),
           },
           'separator',
           ...BOOLEAN_MODES.map((mode) => ({

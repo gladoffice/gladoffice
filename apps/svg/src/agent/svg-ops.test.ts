@@ -199,6 +199,33 @@ describe('svg op catalog', () => {
     expect('failure' in rejected).toBe(true)
   })
 
+  it('path operations reverse, simplify, break, join and offset paths', async () => {
+    const project = run(blank(), [
+      { op: 'addPath', id: 'p', d: 'M0 0 L10 0.1 L20 0 L20 20' },
+      { op: 'reversePath', ids: ['p'] },
+    ])
+    expect((project.nodes.p as { d: string }).d).toBe('M20 20 L20 0 L10 0.1 L0 0')
+    const simple = run(project, [{ op: 'simplifyPath', ids: ['p'] }])
+    expect((simple.nodes.p as { d: string }).d).toBe('M20 20 L20 0 L0 0')
+    const broken = run(simple, [{ op: 'breakPath', id: 'p', subpath: 0, index: 1 }])
+    expect((broken.nodes.p as { d: string }).d).toBe('M20 20 L20 0 M20 0 L0 0')
+    const joined = run(broken, [
+      { op: 'joinPath', id: 'p', from: { subpath: 0, index: 0 }, to: { subpath: 1, index: 1 } },
+    ])
+    expect((joined.nodes.p as { d: string }).d).toBe('M20 0 L20 20 L0 0 L20 0')
+    const circle = ok(
+      await applySvgOps(blank(), [
+        { op: 'addEllipse', id: 'c', cx: 50, cy: 50, rx: 20, ry: 20 },
+        { op: 'toPath', ids: ['c'] },
+        { op: 'offsetPath', ids: ['c'], distance: 5 },
+      ]),
+    )
+    const box = getNodeWorldBBox(circle, 'c')
+    expect(box.width).toBeCloseTo(50, 0)
+    const refused = applySvgOpsWith(project, [{ op: 'breakPath', id: 'p', subpath: 0, index: 0 }])
+    expect(JSON.stringify(refused)).toMatch(/inner anchor/)
+  })
+
   it('setStyle sets and removes the blend mode', () => {
     const project = run(blank(), [
       { op: 'addRect', id: 'r', x: 0, y: 0, width: 10, height: 10 },

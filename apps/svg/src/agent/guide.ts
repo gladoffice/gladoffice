@@ -30,6 +30,7 @@ const HOW_TO: Record<string, string[]> = {
   ],
   path: [
     'How to: d is SVG path data in the path’s own coordinates (M, L, H, V, C, S, Q, T, A, Z, absolute or relative).',
+    'reversePath, simplifyPath, breakPath and joinPath keep curves and take path keyframes (pathD) of the same structure along. An anchor is {subpath, index}: subpaths count the M commands from 0, anchors the points of a subpath from 0 (a closing point on the start is not counted). offsetPath flattens curves within 0.1 px and rounds corners; it refuses a path with pathD keys.',
     'boolean flattens curves within 0.1 px and writes one path with the first shape’s style, at its place in the layer order; the shapes it used are removed. Text, images, lines and groups are refused.',
   ],
   animate: [

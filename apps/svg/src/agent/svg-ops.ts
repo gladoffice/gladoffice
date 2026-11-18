@@ -55,9 +55,12 @@ function usage(name: SvgOpName): string {
   return `Usage: ${name} ${signatureOf(opSchema(name))} (fields: guide ${OPS[name].group})`
 }
 
-/** The ops that need `polygon-clipping`, which loads only when a batch has one. */
+/** The ops that need `polygon-clipping` (boolean, offsetPath), which loads only when a batch has one. */
 const needsClipper = (ops: unknown[]) =>
-  ops.some((raw) => (raw as { op?: unknown } | null)?.op === 'boolean')
+  ops.some((raw) => {
+    const name = (raw as { op?: unknown } | null)?.op
+    return name === 'boolean' || name === 'offsetPath'
+  })
 
 /**
  * Applies a batch to a copy of `project`: all of it, or nothing and the first failure.

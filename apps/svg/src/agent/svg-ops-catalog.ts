@@ -160,6 +160,14 @@ const target: Record<string, JsonSchema> = {
 }
 const time: JsonSchema = num('ms from the start', { minimum: 0 })
 
+/** An anchor of a path: its subpath and its place in it, both from 0 (as the d lists them). */
+const anchorRef: Record<string, JsonSchema> = {
+  subpath: int('the subpath, from 0 (each M starts one)', { minimum: 0 }),
+  index: int('the anchor in the subpath, from 0 (a closing point on the start is not counted)', {
+    minimum: 0,
+  }),
+}
+
 /** Fields every add op takes besides its geometry. */
 const placement: Record<string, JsonSchema> = {
   id: newId,
@@ -462,6 +470,57 @@ export const OPS = {
     required: ['ids', 'mode'],
     examples: ['{"op":"boolean","ids":["a","b"],"mode":"union","id":"blob"}'],
   },
+  reversePath: {
+    group: 'path',
+    note: 'Draw paths the other way round (an open path starts at its end)',
+    fields: { ids: refs('path') },
+    required: ['ids'],
+  },
+  simplifyPath: {
+    group: 'path',
+    note: 'Remove anchors of straight runs that lie within tolerance px of the line; curves stay',
+    fields: {
+      ids: refs('path'),
+      tolerance: num('px, default 0.5', { minimum: 0.01, maximum: 100 }),
+    },
+    required: ['ids'],
+  },
+  breakPath: {
+    group: 'path',
+    note: 'Break a path at an anchor: an open subpath splits in two, a closed one opens there',
+    fields: { id: ref('path'), ...anchorRef },
+    required: ['id', 'subpath', 'index'],
+  },
+  joinPath: {
+    group: 'path',
+    note: 'Join two end anchors of open subpaths: one subpath’s two ends close it, else a line joins them',
+    fields: {
+      id: ref('path'),
+      from: {
+        type: 'object',
+        properties: anchorRef,
+        required: ['subpath', 'index'],
+        additionalProperties: false,
+      },
+      to: {
+        type: 'object',
+        properties: anchorRef,
+        required: ['subpath', 'index'],
+        additionalProperties: false,
+      },
+    },
+    required: ['id', 'from', 'to'],
+  },
+  offsetPath: {
+    group: 'path',
+    note: 'Grow paths’ filled area by distance px (negative shrinks), round corners; curves are flattened within 0.1 px',
+    fields: {
+      ids: refs('path'),
+      distance: num('px in the path’s own units', { minimum: -1000, maximum: 1000 }),
+    },
+    required: ['ids', 'distance'],
+    examples: ['{"op":"offsetPath","ids":["logo"],"distance":4}'],
+  },
   // animate
   setTiming: {
     group: 'animate',
@@ -621,7 +680,10 @@ const GROUPS: { name: SvgOpGroup; summary: string }[] = [
   { name: 'shapes', summary: 'add, change, remove, order, group and clip layers' },
   { name: 'style', summary: 'fill, stroke, opacity, blur, drop shadow, blend mode' },
   { name: 'arrange', summary: 'position, rotation, scale, align, distribute' },
-  { name: 'path', summary: 'path data, convert to path, boolean' },
+  {
+    name: 'path',
+    summary: 'path data, convert to path, boolean, reverse, simplify, break, join, offset',
+  },
   { name: 'animate', summary: 'duration, fps, keyframes and easing' },
   { name: 'bones', summary: 'bones, attached parts, IK' },
   { name: 'document', summary: 'artboard size and background' },

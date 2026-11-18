@@ -17,6 +17,7 @@ import {
 import { isBoneDescendant } from '../bones/pose'
 import { arePathDataCompatible } from '../engine/interpolate'
 import { parsePathData } from '../engine/path'
+import type { AnchorRef } from '../engine/path-edit'
 import { isConvertibleToPath } from '../engine/to-path'
 import { alignNodes, distributeNodes, type AlignMode } from '../model/align'
 import {
@@ -69,6 +70,7 @@ import {
   type TrackTarget,
 } from '../store/track-commands'
 import { BOOLEAN_MODES, booleanShapes, type Clipper } from './boolean'
+import { breakPathOp, joinPathOp, offsetPaths, reversePathsOp, simplifyPathsOp } from './path-ops'
 import { BONE_PROPERTIES, type SvgOpName } from './svg-ops-catalog'
 
 export interface Context {
@@ -652,6 +654,16 @@ export const APPLY: Record<SvgOpName, Apply> = {
           .join(', ')}`,
       )
     return ConvertToPathCommand(project, ids(op))!.apply(project)
+  },
+  reversePath: (project, op) => reversePathsOp(project, ids(op)),
+  simplifyPath: (project, op) => simplifyPathsOp(project, ids(op), n(op, 'tolerance')),
+  breakPath: (project, op) =>
+    breakPathOp(project, s(op, 'id')!, op as unknown as { subpath: number; index: number }),
+  joinPath: (project, op) =>
+    joinPathOp(project, s(op, 'id')!, op.from as AnchorRef, op.to as AnchorRef),
+  offsetPath(project, op, context) {
+    if (!context.clip) throw new OpError('offsetPath needs the async batch runner')
+    return offsetPaths(project, ids(op), n(op, 'distance')!, context.clip)
   },
   boolean(project, op, context) {
     nodesOf(project, ids(op))

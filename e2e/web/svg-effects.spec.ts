@@ -73,7 +73,7 @@ test('make clipping mask from the Edit menu cuts the canvas and the saved file',
   await svg.locator('.layer-row', { hasText: 'photo' }).click()
   await svg.locator('.layer-row', { hasText: 'lens' }).click({ modifiers: ['Shift'] })
   await svg.getByRole('button', { name: 'Edit', exact: true }).click()
-  await svg.getByRole('menuitem', { name: 'Make clipping mask' }).click()
+  await svg.getByRole('menuitem', { name: 'Make Clipping Mask' }).click()
 
   // the canvas cuts the photo with the lens and does not draw the lens
   const group = svg.locator('.artboard g[clip-path]')
@@ -104,4 +104,25 @@ test('a blend mode chosen in Effects draws on the canvas and is saved', async ({
   await expect(shape).toHaveCSS('mix-blend-mode', 'multiply')
   const saved = (await saveDownload(page, testInfo, 'blend-saved.svg')).bytes.toString('utf8')
   expect(saved).toContain('style="mix-blend-mode:multiply"')
+})
+
+test("Simplify Path from the Edit menu removes the straight run's extra points", async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  const path = testInfo.outputPath('simplify.svg')
+  await writeFile(
+    path,
+    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">' +
+      '<path id="zig" d="M10 10 L60 10.2 L110 10 L110 100" fill="none" stroke="#171a21"/></svg>',
+  )
+  await openFile(page, path)
+  const svg = await editor(page, 'svg')
+  await svg.locator('.layer-row', { hasText: 'zig' }).click()
+  await svg.getByRole('button', { name: 'Edit', exact: true }).click()
+  await svg.getByRole('menuitem', { name: 'Simplify Path' }).click()
+  await expect(svg.locator('.artboard [data-node-id="zig"] path')).toHaveAttribute(
+    'd',
+    'M10 10 L110 10 L110 100',
+  )
 })

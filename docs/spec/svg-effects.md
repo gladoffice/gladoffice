@@ -98,11 +98,11 @@ Illustrator's clipping mask.
   the group's other children. A clipping group whose top child is missing or no clip shape
   draws as an ordinary group. The project file keeps `clip`.
 - **Commands** (Edit menu, after Ungroup; no shortcuts):
-  - **Make clipping mask**: from two or more selected layers whose top-most (in layer order)
+  - **Make Clipping Mask**: from two or more selected layers whose top-most (in layer order)
     is a clip shape: they become one clipping group (Group's own command, `GroupCommand`, so
     the layers keep where they are drawn), named "Clip group", selected; one undo step.
     Disabled otherwise.
-  - **Release clipping mask**: on a selected clipping group, or a layer inside one: the group
+  - **Release Clipping Mask**: on a selected clipping group, or a layer inside one: the group
     stays an ordinary group and the clipping shape is drawn again; one undo step. Disabled
     when no selected layer is or is inside a clipping group.
   - Ungroup on a clipping group ungroups it as any group (the shape is drawn again).
@@ -173,3 +173,63 @@ Illustrator's clipping mask.
   - `setStyle sets and removes the blend mode`
   - `the Blend mode dropdown sets the selected layers' blend mode as one undo step`
   - `a blend mode chosen in Effects draws on the canvas and is saved` (E2E)
+
+## Path operations
+
+**Beta.** Edits of a path's own anchors, which keep its curves, and Offset path. Structural
+edits go through the Node tool's own command (`ApplyPathStructureCommand`,
+`store/path-commands.ts`): `pathD` keyframes with the same structure follow, the others are
+left and reported, as for Add and Delete node. The anchor edits live in `engine/path-ops.ts`
+(DOM-free), the layer edits in `store/path-ops.ts`, shared by the editor and the ops (which
+check their input in `agent/path-ops.ts`).
+
+- **Reverse path direction:** every subpath is drawn the other way (each anchor's handles swap
+  sides); an open subpath starts at its old end, a closed one keeps its first anchor. Matters
+  for markers, dashes, `dashOffset` line drawing and the non-zero fill of overlapping
+  subpaths.
+- **Simplify path:** within each run of straight segments (between curved segments, and
+  never across a closed subpath's first anchor), Ramer–Douglas–Peucker removes the anchors
+  that lie within the tolerance of the line between the anchors it keeps; the default
+  tolerance is 0.5 px (the path's own units, 0.01 to 100). Curved segments and their anchors
+  stay, so curves are never flattened. It is meant for paths of many straight pieces, such as
+  a boolean result or a trace.
+- **Break at point:** at an inner anchor of an open subpath, the subpath splits in two that
+  both keep a copy of the anchor; at any anchor of a closed subpath, it opens there and starts
+  and ends at the anchor. An end anchor of an open subpath cannot be broken.
+- **Join end points:** two different end anchors of open subpaths of one path: the two ends
+  of one subpath close it; ends of two subpaths become one open subpath with a straight
+  segment between them (the second subpath turned as needed). Ends on the same point (within
+  10⁻⁶) merge into one anchor that keeps both outer handles.
+- **Offset path:** the path's filled region (its fill rule) grows by the distance, or shrinks
+  for a negative one, in its own units (−1,000 to 1,000), with round corners: curves are
+  flattened within 0.1 px, every edge's band and every corner's disc (24 points) are joined
+  with the region or taken from it by `polygon-clipping`, loaded on first use as for the
+  boolean ops. The result replaces the path's data (straight segments; `fill-rule="evenodd"`
+  when it has holes); a path with `pathD` keyframes is refused, and a result with nothing left
+  is refused. The layer keeps its id, style, transform and keys of other properties.
+- **Which layers:** paths only; a rectangle, ellipse or polygon is turned into a path first
+  (Convert to Path, `toPath`).
+- **UI:**
+  - Edit › **Reverse Path Direction** and **Simplify Path** (after Convert to Path), for the
+    selected paths, enabled when a path is selected; one undo step.
+  - The Node tool's Path section gets a second row of actions: **Break at point** (one
+    selected anchor that can break) and **Join end points** (two selected end anchors of one
+    path); disabled otherwise, with a tooltip that says what to select. One undo step each.
+  - Offset path has no control in the editor yet (agent only; it needs a distance field;
+    TODO Beta).
+- **Agent** (group `path`): `reversePath {ids}`, `simplifyPath {ids, tolerance?}`,
+  `breakPath {id, subpath, index}`, `joinPath {id, from: {subpath, index}, to: {subpath,
+index}}`, `offsetPath {ids, distance}`. Anchors count from 0: subpaths by their `M`, anchors
+  by their place in the subpath, a closing point on the start not counted. A batch with
+  `offsetPath` loads the clipper as one with `boolean` does.
+- **Acceptance** (`engine/path-ops.test.ts`, `agent/svg-ops.test.ts`,
+  `store/path-ops-actions.test.ts`, E2E `e2e/web/svg-effects.spec.ts`):
+  - `reverse draws an open path from its end and a closed one the other way round`
+  - `break splits an open path at an inner anchor and opens a closed one there`
+  - `join closes one open subpath or links two with a line, merging ends on one point`
+  - `simplify removes anchors of straight runs within the tolerance and keeps curves`
+  - `offset grows a square by the distance with round corners and shrinks it`
+  - `path operations reverse, simplify, break, join and offset paths`
+  - `Reverse Path Direction and Simplify Path edit the selected paths as undo steps`
+  - `Break at point and Join end points act on the selected anchors`
+  - `Simplify Path from the Edit menu removes the straight run's extra points` (E2E)

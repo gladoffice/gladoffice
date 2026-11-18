@@ -161,16 +161,16 @@ describe('the menu bar', () => {
       )!
     view.getByRole('button', { name: 'Edit' }).click()
     flushSync()
-    expect(item('Release clipping mask').disabled).toBe(true)
-    item('Make clipping mask').click()
+    expect(item('Release Clipping Mask').disabled).toBe(true)
+    item('Make Clipping Mask').click()
     flushSync()
     const [groupId] = editor.selection.selectedIds
     const group = editor.document.project.nodes[groupId!]
     expect(group).toMatchObject({ type: 'group', clip: true, children: ['a', 'b'] })
     view.getByRole('button', { name: 'Edit' }).click()
     flushSync()
-    expect(item('Make clipping mask').disabled).toBe(true)
-    item('Release clipping mask').click()
+    expect(item('Make Clipping Mask').disabled).toBe(true)
+    item('Release Clipping Mask').click()
     flushSync()
     expect(editor.document.project.nodes[groupId!]).not.toHaveProperty('clip')
     editor.document.undo()
