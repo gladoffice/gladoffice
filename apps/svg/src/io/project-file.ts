@@ -286,7 +286,6 @@ function readBaseNode(object: JsonObject, path: string, warnings: WarningList) {
       : { preservedChildren: stringAt(object.preservedChildren, `${path}.preservedChildren`) }),
     // An unusable bone id is dropped later with the other unknown bone references.
     ...(object.boneId === undefined ? {} : { boneId: textOr(object.boneId) }),
-    ...readEffects(object),
   }
 }
 
@@ -299,7 +298,12 @@ function readPoints(value: unknown, path: string, warnings: WarningList): Vec2[]
   return arrayAt(value, path).map((point, index) => readVec2(point, `${path}[${index}]`, warnings))
 }
 
+/** A node with its blur and shadow last, where the importer and the editor add them. */
 function readNode(value: unknown, path: string, warnings: WarningList): SceneNode {
+  return { ...readNodeShape(value, path, warnings), ...readEffects(objectAt(value, path)) }
+}
+
+function readNodeShape(value: unknown, path: string, warnings: WarningList): SceneNode {
   const object = objectAt(value, path)
   const type = stringAt(object.type, `${path}.type`)
   const base = readBaseNode(object, path, warnings)

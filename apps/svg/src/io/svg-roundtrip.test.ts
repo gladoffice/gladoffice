@@ -93,14 +93,16 @@ describe('lossless SVG round-trip', () => {
     expect(path.attrs?.id).toBe('special')
   })
 
-  it('maps the gradient the importer understands and keeps the filter reference', () => {
+  it('maps the gradient and the plain blur the importer understands', () => {
     const circle = node(project, 'blurred')
     expect(circle.fill).toMatchObject({
       kind: 'linear-gradient',
       from: { x: 130, y: 0 },
       to: { x: 170, y: 0 },
     })
-    expect(circle.attrs?.filter).toBe('url(#blurA)')
+    // a plain Gaussian blur is the layer's own (docs/spec/svg-effects.md, Filters)
+    expect(circle.blur).toBe(1.5)
+    expect(circle.attrs).not.toHaveProperty('filter')
     expect(circle.attrs).not.toHaveProperty('fill')
   })
 
@@ -150,7 +152,7 @@ describe('lossless SVG round-trip', () => {
   it('collects definitions, hoisting the ones found outside <defs>', () => {
     const defs = project.preserved?.defs ?? ''
     expect(defs).toContain('id="clipA"')
-    expect(defs).toContain('id="blurA"')
+    expect(defs).not.toContain('id="blurA"')
     expect(defs).toContain('id="strayGrad"')
     expect(defs).not.toContain('id="gradA"')
     expect(defs).not.toContain('<style')

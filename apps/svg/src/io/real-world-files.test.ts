@@ -32,7 +32,8 @@ const FIXTURES: Fixture[] = [
       'inkscape:label="Layer 1"',
       'inkscape:groupmode="layer"',
       'clip-path="url(#clipA)"',
-      'filter="url(#blurA)"',
+      // the plain blur became the layer's own (docs/spec/svg-effects.md, Filters)
+      '<feGaussianBlur stdDeviation="1.5"/>',
       '<rdf:RDF',
     ],
   },
@@ -95,9 +96,10 @@ const FIXTURES: Fixture[] = [
 /**
  * Source ids the saved file does not keep yet: the Inkscape `<defs>` and `<style>`
  * containers (rewritten by the editor) and a gradient the model took over
- * (written under a new id). See the todos below.
+ * (written under a new id), and a filter the model took over (svg-effects.md). See the
+ * todos below.
  */
-const UNKEPT_IDS = new Set(['defs1', 'style1', 'gradA'])
+const UNKEPT_IDS = new Set(['defs1', 'style1', 'gradA', 'blurA'])
 
 /** The saved file without the editor's metadata: what other apps see. */
 function artwork(project: Project): string {
