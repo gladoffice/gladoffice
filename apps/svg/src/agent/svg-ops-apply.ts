@@ -29,10 +29,12 @@ import {
   createRect,
   createText,
 } from '../model/factories'
+import { clampBlur, DEFAULT_SHADOW, normalizeShadow } from '../model/effects'
 import { findParentId } from '../model/geometry'
 import type {
   AnimatableProperty,
   BoneId,
+  DropShadow,
   Easing,
   EasingPresetName,
   KeyframeValue,
@@ -568,8 +570,8 @@ export const APPLY: Record<SvgOpName, Apply> = {
     return next
   },
   setStyle(project, op) {
-    if (op.fill === undefined && op.stroke === undefined && op.opacity === undefined)
-      throw new OpError('give fill, stroke or opacity')
+    if (['fill', 'stroke', 'opacity', 'blur', 'shadow'].every((key) => op[key] === undefined))
+      throw new OpError('give fill, stroke, opacity, blur or shadow')
     let next = project
     for (const node of nodesOf(project, ids(op))) {
       const patch: NodePropsPatch = defined({
@@ -577,6 +579,12 @@ export const APPLY: Record<SvgOpName, Apply> = {
         ...(op.fill !== undefined ? { fill: paintOf(op.fill) } : {}),
         ...(op.stroke !== undefined ? { stroke: strokeOf(op.stroke, node.stroke) } : {}),
       })
+      if (op.blur !== undefined) patch.blur = clampBlur(n(op, 'blur')!) || undefined
+      if (op.shadow !== undefined)
+        patch.shadow =
+          op.shadow === 'none'
+            ? undefined
+            : normalizeShadow(op.shadow as Partial<DropShadow>, node.shadow ?? DEFAULT_SHADOW)
       next = SetNodePropsCommand([node.id], patch).apply(next)
     }
     return next

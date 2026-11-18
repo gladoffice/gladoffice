@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readEffects } from '../model/effects'
 import type {
   AnimTrack,
   AssetInfo,
@@ -44,6 +45,8 @@ const BASE_NODE_FIELDS = [
   'attrs',
   'preservedChildren',
   'boneId',
+  'blur',
+  'shadow',
 ] as const
 const ANIMATABLE_PROPERTIES = new Set([
   'x',
@@ -283,6 +286,7 @@ function readBaseNode(object: JsonObject, path: string, warnings: WarningList) {
       : { preservedChildren: stringAt(object.preservedChildren, `${path}.preservedChildren`) }),
     // An unusable bone id is dropped later with the other unknown bone references.
     ...(object.boneId === undefined ? {} : { boneId: textOr(object.boneId) }),
+    ...readEffects(object),
   }
 }
 

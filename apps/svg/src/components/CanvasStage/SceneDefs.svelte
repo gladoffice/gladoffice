@@ -5,7 +5,8 @@
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { getContext } from 'svelte'
   import type { Paint, Project } from '../../model/types'
-  import { gradientId, RENDER_ID_PREFIX } from './scene'
+  import { filterMarkup, filterRegion, hasEffects } from '../../model/effects'
+  import { filterId, gradientId, RENDER_ID_PREFIX } from './scene'
 
   let { project }: { project: Project } = $props()
 
@@ -23,8 +24,20 @@
       return result
     }),
   )
+  // blur and drop shadow (docs/spec/svg-effects.md), written as every SVG export writes them
+  const filters = $derived(
+    Object.values(project.nodes)
+      .filter(hasEffects)
+      .map((node) =>
+        filterMarkup(filterId(node.id, idPrefix), node, filterRegion(project, node.id)),
+      )
+      .join(''),
+  )
 </script>
 
+{#if filters}
+  <defs>{@html trustedHtml(filters)}</defs>
+{/if}
 {#if project.preserved?.defs}
   <defs>{@html trustedHtml(project.preserved.defs)}</defs>
 {/if}

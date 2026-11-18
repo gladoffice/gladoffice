@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { hasBackground } from '../model/background'
+import { filterMarkup, filterRegion, hasEffects } from '../model/effects'
 import { isIdentityTransform } from '../model/geometry'
 import {
   SWATCH_ATTR,
@@ -72,6 +73,8 @@ export function fallbackLayerName(tag: string): string {
 export interface SvgSerializationContext {
   project: Project
   gradientIds: Map<string, string>
+  /** The `<filter>` id of each layer with a blur or shadow (docs/spec/svg-effects.md). */
+  filterIds: Map<string, string>
   reachable: SceneNode[]
   /** Preserved `attrs.id` values, de-duplicated across the document. */
   elementIds: Map<string, string>
@@ -144,6 +147,7 @@ function paintAttributes(
       ? undefined
       : paintValue(node.fill, node.id, 'fill', context),
     opacity: node.opacity === 1 ? undefined : formatSvgNumber(node.opacity),
+    filter: context.filterIds.has(node.id) ? `url(#${context.filterIds.get(node.id)})` : undefined,
     // `none` is the initial stroke: it is written only where an ancestor may set one.
     stroke: keepsPreservedPaint(node, 'stroke')
       ? undefined
@@ -226,9 +230,22 @@ export function createSvgSerializationContext(
       gradientIds.set(gradientKey(node.id, 'stroke'), nextGradientId())
     }
   }
+  const filterIds = new Map<string, string>()
+  let filterIndex = 0
+  for (const node of reachable) {
+    if (!hasEffects(node)) continue
+    let candidate: string
+    do {
+      filterIndex += 1
+      candidate = `filter-${filterIndex}`
+    } while (usedIds.has(candidate))
+    usedIds.add(candidate)
+    filterIds.set(node.id, candidate)
+  }
   return {
     project,
     gradientIds,
+    filterIds,
     reachable,
     elementIds,
     strokeInherited: strokeInheritedNodes(project),
@@ -313,6 +330,16 @@ export function serializeGradientDefinitions(context: SvgSerializationContext): 
   return definitions.join('')
 }
 
+/** The `<filter>` of every layer with a blur or shadow (docs/spec/svg-effects.md). */
+export function serializeFilterDefinitions(context: SvgSerializationContext): string {
+  return context.reachable
+    .map((node) => {
+      const id = context.filterIds.get(node.id)
+      return id ? filterMarkup(id, node, filterRegion(context.project, node.id)) : ''
+    })
+    .join('')
+}
+
 interface SerializeNodeOptions {
   className?: string
   includeTransform?: boolean
@@ -387,11 +414,13 @@ export function serializeNodeElement(
   const offsetY = fold ? node.transform.y : 0
   if (node.type === 'foreign') {
     const className = classAttribute(node, options)
+    const filterId = context.filterIds.get(node.id)
     if (
       isIdentityTransform(node.transform) &&
       node.opacity === 1 &&
       !className &&
-      !options.hidden
+      !options.hidden &&
+      !filterId
     ) {
       return node.markup
     }
@@ -399,6 +428,7 @@ export function serializeNodeElement(
       class: className,
       transform,
       opacity: node.opacity === 1 ? undefined : formatSvgNumber(node.opacity),
+      filter: filterId ? `url(#${filterId})` : undefined,
       display: options.hidden ? 'none' : undefined,
     })}>${node.markup}</g>`
   }

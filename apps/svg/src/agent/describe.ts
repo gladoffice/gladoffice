@@ -67,6 +67,30 @@ function strokeOut(stroke: Stroke): Json {
   }
 }
 
+/** Kept attributes that change how a layer draws, which the model does not hold. */
+const KEPT_ATTRIBUTES = ['filter', 'clip-path', 'mask']
+
+/** Blur and shadow (docs/spec/svg-effects.md), and the kept filter, clip and mask. */
+function effectsOut(node: SceneNode): Json {
+  const kept = KEPT_ATTRIBUTES.filter((name) => node.attrs?.[name] !== undefined)
+  const shadow = node.shadow
+  return {
+    ...(node.blur ? { blur: r(node.blur) } : {}),
+    ...(shadow
+      ? {
+          shadow: {
+            x: r(shadow.x),
+            y: r(shadow.y),
+            blur: r(shadow.blur),
+            color: shadow.color,
+            opacity: r(shadow.opacity),
+          },
+        }
+      : {}),
+    ...(kept.length ? { kept } : {}),
+  }
+}
+
 /** Long text cut to `limit` characters with its full length stated beside it. */
 function cut(key: string, value: string, limit: number): Json {
   return value.length > limit
@@ -189,6 +213,7 @@ function nodeOut(project: Project, id: NodeId, full: Set<NodeId>, seen: Set<Node
     ...(node.visible ? {} : { hidden: true }),
     ...(node.locked ? { locked: true } : {}),
     ...(node.boneId ? { bone: node.boneId } : {}),
+    ...effectsOut(node),
   }
   if (node.type === 'group') {
     const children = node.children

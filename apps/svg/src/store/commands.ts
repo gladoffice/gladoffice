@@ -3,6 +3,7 @@ import type { BoneLocal, PosePatch } from '../bones/types'
 import { keepSwatchRefs } from '../model/swatches'
 import type {
   BoneId,
+  DropShadow,
   NodeId,
   Paint,
   Project,
@@ -58,6 +59,9 @@ export interface NodePropsPatch {
   preservedChildren?: string
   markup?: string
   bbox?: SvgRect | null
+  /** 0 or undefined removes it (docs/spec/svg-effects.md) */
+  blur?: number
+  shadow?: DropShadow
 }
 
 export type NodePropsPatches = NodePropsPatch | Partial<Record<NodeId, NodePropsPatch>>
@@ -89,6 +93,8 @@ const PATCH_FIELDS = new Set<keyof NodePropsPatch>([
   'preservedChildren',
   'markup',
   'bbox',
+  'blur',
+  'shadow',
 ])
 
 function isSharedPatch(patches: NodePropsPatches): patches is NodePropsPatch {
@@ -97,7 +103,8 @@ function isSharedPatch(patches: NodePropsPatches): patches is NodePropsPatch {
 
 /**
  * A paint the importer could not model is kept verbatim in `attrs` and exported
- * from there; editing that paint takes over, so the preserved value is dropped.
+ * from there; editing that paint takes over, so the preserved value is dropped
+ * (the same for a kept `filter` when a blur or shadow is set).
  */
 function attrsAfterPaintEdit(
   node: SceneNode,
@@ -105,9 +112,12 @@ function attrsAfterPaintEdit(
 ): Record<string, string> | null {
   const attrs = patch.attrs ?? node.attrs
   if (!attrs) return null
-  const stale = (['fill', 'stroke'] as const).filter(
+  const stale: string[] = (['fill', 'stroke'] as const).filter(
     (name) => patch[name] !== undefined && attrs[name] !== undefined,
   )
+  // an element has one filter: a modelled blur or shadow takes over a kept one
+  if (attrs.filter !== undefined && ((patch.blur ?? 0) > 0 || patch.shadow !== undefined))
+    stale.push('filter')
   if (stale.length === 0) return null
   const next = { ...attrs }
   for (const name of stale) delete next[name]

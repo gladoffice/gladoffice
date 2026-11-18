@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Blur and drop shadow of a layer (docs/spec/svg-effects.md, Filters): limits, the
+ * filter markup the canvas and every SVG export write, and its region. DOM-free.
+ */
+import { escapeMarkup } from '@gladoffice/platform/escape'
+import { getNodeOwnBBox, type BBox } from './geometry'
+import type { DropShadow, NodeId, Project, SceneNode } from './types'
+
+export const MAX_BLUR = 100
+export const MAX_SHADOW_OFFSET = 1000
+
+/** What Add shadow gives. */
+export const DEFAULT_SHADOW: DropShadow = {
+  x: 0,
+  y: 4,
+  blur: 4,
+  color: '#000000',
+  opacity: 0.35,
+}
+
+const clamp = (value: number, min: number, max: number) =>
+  Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min
+
+export const clampBlur = (value: number) => clamp(value, 0, MAX_BLUR)
+
+/** A shadow with every value in range; `color` falls back to black when it is no `#rrggbb`. */
+export function normalizeShadow(shadow: Partial<DropShadow>, base = DEFAULT_SHADOW): DropShadow {
+  const color = shadow.color ?? base.color
+  return {
+    x: clamp(shadow.x ?? base.x, -MAX_SHADOW_OFFSET, MAX_SHADOW_OFFSET),
+    y: clamp(shadow.y ?? base.y, -MAX_SHADOW_OFFSET, MAX_SHADOW_OFFSET),
+    blur: clampBlur(shadow.blur ?? base.blur),
+    color: /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : '#000000',
+    opacity: clamp(shadow.opacity ?? base.opacity, 0, 1),
+  }
+}
+
+export function hasEffects(node: SceneNode): boolean {
+  return (node.blur ?? 0) > 0 || node.shadow !== undefined
+}
+
+/** The effect fields of a stored node (the project file), clamped; invalid ones dropped. */
+export function readEffects(object: Record<string, unknown>): Pick<SceneNode, 'blur' | 'shadow'> {
+  const result: Pick<SceneNode, 'blur' | 'shadow'> = {}
+  if (typeof object.blur === 'number' && clampBlur(object.blur) > 0)
+    result.blur = clampBlur(object.blur)
+  const shadow = object.shadow
+  if (shadow && typeof shadow === 'object') {
+    const fields = shadow as Record<string, unknown>
+    const number = (key: string) => (typeof fields[key] === 'number' ? fields[key] : undefined)
+    result.shadow = normalizeShadow({
+      x: number('x'),
+      y: number('y'),
+      blur: number('blur'),
+      opacity: number('opacity'),
+      color: typeof fields.color === 'string' ? fields.color : undefined,
+    })
+  }
+  return result
+}
+
+const format = (value: number) =>
+  Number.isInteger(value) ? String(value) : String(Number(value.toFixed(4)))
+
+/**
+ * The region a layer's filter draws in, in its own coordinates: its box grown by three
+ * times each blur and the shadow's offset, joined with the artboard grown by its own size
+ * on every side (so an animated or moved layer is not cut, and a flat line draws).
+ */
+export function filterRegion(project: Project, id: NodeId): BBox {
+  const node = project.nodes[id]
+  const own = getNodeOwnBBox(project, id)
+  const shadow = node?.shadow
+  const margin =
+    3 * (node?.blur ?? 0) +
+    (shadow ? 3 * shadow.blur + Math.max(Math.abs(shadow.x), Math.abs(shadow.y)) : 0) +
+    (node?.stroke?.width ?? 0)
+  const minX = Math.min(-project.width, own.x - margin)
+  const minY = Math.min(-project.height, own.y - margin)
+  const maxX = Math.max(2 * project.width, own.x + own.width + margin)
+  const maxY = Math.max(2 * project.height, own.y + own.height + margin)
+  return { x: minX, y: minY, width: maxX - minX, height: maxY - minY }
+}
+
+/** The `<filter>` of a layer's blur and shadow; '' for a layer without either. */
+export function filterMarkup(id: string, node: SceneNode, region: BBox): string {
+  if (!hasEffects(node)) return ''
+  const blur = node.blur ?? 0
+  const primitives: string[] = []
+  if (blur > 0) primitives.push(`<feGaussianBlur stdDeviation="${format(blur)}"/>`)
+  if (node.shadow) {
+    const { x, y, blur: spread, color, opacity } = node.shadow
+    primitives.push(
+      `<feDropShadow dx="${format(x)}" dy="${format(y)}" stdDeviation="${format(spread)}" flood-color="${escapeMarkup(color)}" flood-opacity="${format(opacity)}"/>`,
+    )
+  }
+  return `<filter id="${escapeMarkup(id)}" filterUnits="userSpaceOnUse" x="${format(region.x)}" y="${format(region.y)}" width="${format(region.width)}" height="${format(region.height)}">${primitives.join('')}</filter>`
+}

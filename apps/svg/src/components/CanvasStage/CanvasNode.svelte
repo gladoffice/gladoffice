@@ -7,6 +7,7 @@
   import type { NodeId, Project } from '../../model/types'
   import CanvasNode from './CanvasNode.svelte'
   import {
+    effectAttributes,
     polygonPoints,
     preservedAttributes,
     RENDER_ID_PREFIX,
@@ -37,6 +38,7 @@
   {#if node.type === 'group'}
     <g
       {...preservedAttributes(node)}
+      {...effectAttributes(node, idPrefix)}
       data-node-id={node.id}
       data-node-type={node.type}
       {transform}
@@ -49,6 +51,7 @@
     </g>
   {:else if node.type === 'foreign'}
     <g
+      {...effectAttributes(node, idPrefix)}
       data-node-id={node.id}
       data-node-type={node.type}
       {transform}

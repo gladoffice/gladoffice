@@ -45,6 +45,16 @@ export interface Stroke {
   dashOffset: number
 }
 
+/** A drop shadow (docs/spec/svg-effects.md, Filters); in the layer's own units. */
+export interface DropShadow {
+  x: number
+  y: number
+  /** standard deviation of its blur */
+  blur: number
+  color: string
+  opacity: number
+}
+
 export interface BaseNode {
   id: NodeId
   name: string
@@ -60,6 +70,9 @@ export interface BaseNode {
   preservedChildren?: string
   /** The bone this part is attached to (docs/spec/svg-bones.md, Model). */
   boneId?: BoneId
+  /** Gaussian blur, its standard deviation; absent or 0: none (docs/spec/svg-effects.md). */
+  blur?: number
+  shadow?: DropShadow
 }
 export interface GroupNode extends BaseNode {
   type: 'group'

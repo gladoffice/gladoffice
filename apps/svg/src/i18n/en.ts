@@ -92,6 +92,17 @@ export const en = {
   'props.fill': 'Fill',
   'props.stroke': 'Stroke',
   'props.opacity': 'Opacity',
+  'props.effects': 'Effects',
+  'props.blur': 'Blur',
+  'props.shadow': 'Drop shadow',
+  'props.addShadow': 'Add drop shadow',
+  'props.removeShadow': 'Remove drop shadow',
+  'props.shadowColor': 'Shadow color',
+  'props.shadowX': 'Offset X',
+  'props.shadowY': 'Offset Y',
+  'props.shadowBlur': 'Shadow blur',
+  'props.shadowOpacity': 'Shadow opacity',
+  'props.keptFilter': 'Kept filter from the file; a blur or shadow replaces it.',
   'props.anchor': 'Anchor',
   'props.anchorAxis': 'Anchor {axis}',
   'props.artboard': 'Artboard',
@@ -537,6 +548,8 @@ export const en = {
     'Foreign element “{node}” is unsupported by the Lottie subset and was skipped.',
   'io.lottie.attrsIgnored':
     'Clipping, masking and filter attributes are unsupported by the Lottie subset and were ignored.',
+  'io.lottie.effectsIgnored':
+    'Blur and drop shadow are not supported by the Lottie subset and were left out.',
   'io.lottie.expressionIgnored': 'Expression on {path} is unsupported and was ignored.',
   'io.lottie.splitPosition': 'Split-dimension position at {path}.p was combined into x/y tracks.',
   'io.lottie.animatedAnchor':

@@ -4,6 +4,7 @@ import type { Project } from '../model/types'
 import {
   createSvgSerializationContext,
   fontStyle,
+  serializeFilterDefinitions,
   serializeGradientDefinitions,
   serializeNodeElement,
   serializeSvgRoot,
@@ -47,7 +48,7 @@ export function exportStaticSvg(
     includeHidden: true,
     outlines: options.text?.outlines,
   })
-  const definitions = `${fontStyle(options.text)}${serializeGradientDefinitions(context)}`
+  const definitions = `${fontStyle(options.text)}${serializeGradientDefinitions(context)}${serializeFilterDefinitions(context)}`
   const content = sampledProject.rootIds.map((id) => renderNode(id, context, new Set())).join('')
   return serializeSvgRoot(
     sampledProject,

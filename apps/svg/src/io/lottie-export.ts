@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { hasEffects } from '../model/effects'
 import { boneAnimation, unbindMatrix } from '../bones/bake'
 import { orderedBoneIds } from '../bones/pose'
 import { pathDataToCubicPaths, type CubicPath } from '../engine/path'
@@ -355,6 +356,12 @@ function shapeContents(node: SceneNode, context: ExportContext): JsonObject[] {
 const VISUAL_ATTRIBUTES = ['clip-path', 'mask', 'filter']
 
 function noteIgnoredAttributes(node: SceneNode, context: ExportContext): void {
+  if (hasEffects(node))
+    warn(
+      context,
+      'Blur and drop shadow are not supported by the Lottie subset and were left out.',
+      'io.lottie.effectsIgnored',
+    )
   if (!VISUAL_ATTRIBUTES.some((name) => node.attrs?.[name] !== undefined)) return
   warn(
     context,

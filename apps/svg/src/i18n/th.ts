@@ -636,4 +636,17 @@ export default {
   'agent.unchanged': 'ไม่มีอะไรเปลี่ยนแปลงในภาพวาด',
   'agent.read': 'อ่านภาพวาดแล้ว',
   'agent.readGuide': 'อ่านคู่มือแล้ว',
+  'io.lottie.effectsIgnored':
+    'Blur and drop shadow are not supported by the Lottie subset and were left out.',
+  'props.effects': 'Effects',
+  'props.blur': 'Blur',
+  'props.shadow': 'Drop shadow',
+  'props.addShadow': 'Add drop shadow',
+  'props.removeShadow': 'Remove drop shadow',
+  'props.shadowColor': 'Shadow color',
+  'props.keptFilter': 'Kept filter from the file; a blur or shadow replaces it.',
+  'props.shadowX': 'Offset X',
+  'props.shadowY': 'Offset Y',
+  'props.shadowBlur': 'Shadow blur',
+  'props.shadowOpacity': 'Shadow opacity',
 } satisfies Record<EnglishKey, string>

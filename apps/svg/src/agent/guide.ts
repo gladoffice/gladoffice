@@ -21,6 +21,7 @@ const HOW_TO: Record<string, string[]> = {
   ],
   style: [
     'How to: fill is "none", a colour or a linear gradient {from:{x,y}, to:{x,y}, stops:[{offset, color, opacity?}]} in the shape’s own coordinates. A stroke given as fields changes only those fields; "none" removes it.',
+    'blur and shadow are in the layer’s own units (they turn and scale with it); a shadow given as fields changes only those fields, "none" removes it. svg_read lists kept filter, clip-path and mask attributes from an imported file as kept.',
   ],
   arrange: [
     'How to: transform sets the base values. A property with keyframes shows its keys, not the base value: animate it with setKeys instead.',

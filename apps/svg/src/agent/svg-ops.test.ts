@@ -182,6 +182,23 @@ describe('svg op catalog', () => {
     ).toBeNull()
   })
 
+  it('setStyle sets and removes blur and shadow', () => {
+    const project = run(blank(), [
+      { op: 'addRect', id: 'r', x: 0, y: 0, width: 10, height: 10 },
+      { op: 'setStyle', ids: ['r'], blur: 3, shadow: { y: 6, color: '#FF0000' } },
+      { op: 'setStyle', ids: ['r'], shadow: { opacity: 0.5 } },
+    ])
+    expect(project.nodes.r).toMatchObject({
+      blur: 3,
+      shadow: { x: 0, y: 6, blur: 4, color: '#ff0000', opacity: 0.5 },
+    })
+    const cleared = run(project, [{ op: 'setStyle', ids: ['r'], blur: 0, shadow: 'none' }])
+    expect(cleared.nodes.r!.blur).toBeUndefined()
+    expect(cleared.nodes.r!.shadow).toBeUndefined()
+    const rejected = applySvgOpsWith(project, [{ op: 'setStyle', ids: ['r'], blur: 500 }])
+    expect('failure' in rejected).toBe(true)
+  })
+
   it('arrange: moves, turns, aligns and distributes with the editor’s own align', () => {
     const project = run(blank(), [
       { op: 'addRect', id: 'a', x: 0, y: 0, width: 10, height: 10 },

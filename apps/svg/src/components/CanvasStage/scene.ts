@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { Paint, SceneNode, Stroke, Transform } from '../../model/types'
 import { keepsPreservedPaint } from '../../io/svg-serialization'
+import { hasEffects } from '../../model/effects'
 
 type Attributes = Record<string, string | number | undefined>
 
@@ -27,6 +28,16 @@ export const RENDER_ID_PREFIX = Symbol('render-id-prefix')
 /** A gradient's id on the canvas; `prefix` keeps it unique to this tab. */
 export function gradientId(nodeId: string, target: 'fill' | 'stroke', prefix = ''): string {
   return `${prefix}paint-${target}-${nodeId.replace(/[^a-zA-Z0-9_-]/g, '-')}`
+}
+
+/** A layer's blur and shadow filter id on the canvas (docs/spec/svg-effects.md). */
+export function filterId(nodeId: string, prefix = ''): string {
+  return `${prefix}effects-${nodeId.replace(/[^a-zA-Z0-9_-]/g, '-')}`
+}
+
+/** The `filter` reference of a layer with a blur or shadow; it wins over a kept one. */
+export function effectAttributes(node: SceneNode, prefix = ''): Attributes {
+  return hasEffects(node) ? { filter: `url(#${filterId(node.id, prefix)})` } : {}
 }
 
 function paintValue(
@@ -74,6 +85,7 @@ export function shapeAttributes(node: SceneNode, prefix = ''): Attributes {
       : { fill: paintValue(node.fill, node.id, 'fill', prefix) }),
     opacity: node.opacity,
     ...(keepsPreservedPaint(node, 'stroke') ? {} : strokeAttributes(node.stroke, node.id, prefix)),
+    ...effectAttributes(node, prefix),
   }
 }
 

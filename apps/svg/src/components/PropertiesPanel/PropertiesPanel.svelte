@@ -30,6 +30,7 @@
   import { nextMergeKey } from './fields'
   import type { KeyframeControl } from './fields'
   import FontField from './FontField.svelte'
+  import EffectsSection from './EffectsSection.svelte'
   import ForeignSection from './ForeignSection.svelte'
   import KeyframeButton from './KeyframeButton.svelte'
   import NumericProperty from './NumericProperty.svelte'
@@ -578,6 +579,8 @@
         />
       </div>
     </section>
+
+    <EffectsSection {nodes} />
 
     {#if paintable}
       <section class="property-section paint-section" aria-labelledby="fill-properties-heading">

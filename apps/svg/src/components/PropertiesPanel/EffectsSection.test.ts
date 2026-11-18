@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: Apache-2.0
+// Properties › Effects: blur and drop shadow (docs/spec/svg-effects.md, Filters).
+import { fireEvent, render } from '@testing-library/svelte'
+import { flushSync } from 'svelte'
+import { afterEach, describe, expect, it } from 'vitest'
+import { makeProject, rect } from '../../bones/testing'
+import type { BoneNode } from '../../bones/types'
+import { Editor, editorContext } from '../../store/editor.svelte'
+import { enterMode } from '../../store/mode'
+import PropertiesPanel from './PropertiesPanel.svelte'
+
+afterEach(() => {
+  document.body.replaceChildren()
+})
+
+function setup(node: BoneNode = rect('card', { x: 10, y: 20 })) {
+  const editor = new Editor()
+  editor.document.replaceProject(makeProject({ bones: [], nodes: [node] }), true)
+  enterMode(editor, 'design')
+  editor.selection.select([node.id])
+  const view = render(PropertiesPanel, { context: editorContext(editor) })
+  flushSync()
+  const number = (name: string) => view.getByRole('spinbutton', { name }) as HTMLInputElement
+  const type = (input: HTMLInputElement, value: string) => {
+    fireEvent.focus(input)
+    input.value = value
+    fireEvent.input(input)
+    flushSync()
+  }
+  const click = (name: string) => {
+    fireEvent.click(view.getByRole('button', { name }))
+    flushSync()
+  }
+  const undo = () => {
+    editor.document.undo()
+    flushSync()
+  }
+  return {
+    editor,
+    view,
+    number,
+    type,
+    click,
+    undo,
+    node: () => editor.document.project.nodes[node.id]!,
+  }
+}
+
+describe('Effects section', () => {
+  it('the Effects section sets blur and toggles the drop shadow as undo steps', () => {
+    const { number, type, click, undo, node, view } = setup()
+    type(number('Blur'), '6')
+    expect(node().blur).toBe(6)
+    click('Add drop shadow')
+    expect(node().shadow).toEqual({ x: 0, y: 4, blur: 4, color: '#000000', opacity: 0.35 })
+    type(number('Offset X'), '3')
+    type(number('Shadow opacity'), '50')
+    expect(node().shadow).toMatchObject({ x: 3, opacity: 0.5 })
+    click('Remove drop shadow')
+    expect(node().shadow).toBeUndefined()
+    expect(view.queryByRole('spinbutton', { name: 'Offset X' })).toBeNull()
+    undo()
+    expect(node().shadow).toMatchObject({ x: 3, opacity: 0.5 })
+    undo()
+    undo()
+    undo()
+    expect(node().shadow).toBeUndefined()
+    expect(node().blur).toBe(6)
+    undo()
+    expect(node().blur ?? 0).toBe(0)
+  })
+
+  it('a layer with a kept filter says so', () => {
+    const kept = { ...rect('card', {}), attrs: { filter: 'url(#f)' } } as BoneNode
+    const { view } = setup(kept)
+    expect(view.getByText(/Kept filter from the file/)).toBeTruthy()
+  })
+})

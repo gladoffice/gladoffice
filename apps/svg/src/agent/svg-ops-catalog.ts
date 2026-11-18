@@ -91,6 +91,23 @@ const stroke: JsonSchema = {
   anyOf: [{ enum: ['none'] }, strokeFields],
   description: '"none" or {paint, width, cap, join, dash, dashOffset} (fields to change)',
 }
+const shadowFields: JsonSchema = {
+  type: 'object',
+  description:
+    'the shadow fields to change; a new shadow starts {x:0, y:4, blur:4, color:"#000000", opacity:0.35}',
+  properties: {
+    x: num('offset px', { minimum: -1000, maximum: 1000 }),
+    y: num('offset px', { minimum: -1000, maximum: 1000 }),
+    blur: num('standard deviation px', { minimum: 0, maximum: 100 }),
+    color: text('#rrggbb', { pattern: '^#[0-9a-fA-F]{6}$' }),
+    opacity: unit('0 to 1'),
+  },
+  additionalProperties: false,
+}
+const shadow: JsonSchema = {
+  anyOf: [{ enum: ['none'] }, shadowFields],
+  description: '"none" or {x, y, blur, color, opacity} (fields to change)',
+}
 const EASING_PRESETS: EasingPresetName[] = [
   'easeInQuad',
   'easeOutQuad',
@@ -352,8 +369,18 @@ export const OPS = {
   // style
   setStyle: {
     group: 'style',
-    note: 'Set fill, stroke and opacity of layers',
-    fields: { ids: refs('layer'), fill: paint, stroke, opacity: unit('0 to 1') },
+    note: 'Set fill, stroke, opacity, blur and drop shadow of layers',
+    fields: {
+      ids: refs('layer'),
+      fill: paint,
+      stroke,
+      opacity: unit('0 to 1'),
+      blur: num('Gaussian blur, its standard deviation in px; 0 removes it', {
+        minimum: 0,
+        maximum: 100,
+      }),
+      shadow,
+    },
     required: ['ids'],
     examples: [
       '{"op":"setStyle","ids":["sun"],"fill":"#ffcc00","stroke":{"paint":"#aa6600","width":3}}',
@@ -575,7 +602,7 @@ export const SVG_OP_NAMES = Object.keys(OPS) as SvgOpName[]
 
 const GROUPS: { name: SvgOpGroup; summary: string }[] = [
   { name: 'shapes', summary: 'add, change, remove, order and group layers' },
-  { name: 'style', summary: 'fill, stroke, opacity' },
+  { name: 'style', summary: 'fill, stroke, opacity, blur, drop shadow' },
   { name: 'arrange', summary: 'position, rotation, scale, align, distribute' },
   { name: 'path', summary: 'path data, convert to path, boolean' },
   { name: 'animate', summary: 'duration, fps, keyframes and easing' },

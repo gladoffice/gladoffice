@@ -414,6 +414,18 @@ export function getNodeLocalBBox(node: SceneNode): BBox | null {
   return boundsFromPoints(localPoints(node))
 }
 
+/** A layer's box in its own coordinates; a group's spans its contents. */
+export function getNodeOwnBBox(project: Project, id: NodeId): BBox {
+  const node = project.nodes[id]
+  if (!node) return { x: 0, y: 0, width: 0, height: 0 }
+  if (node.type === 'foreign') return node.bbox ?? { x: 0, y: 0, width: 0, height: 0 }
+  if (node.type !== 'group') return getNodeLocalBBox(node)!
+  const boxes = node.children
+    .filter((childId) => project.nodes[childId])
+    .map((childId) => bboxWithParent(project, childId, IDENTITY, new Set([id])))
+  return unionBounds(boxes)
+}
+
 export function getNodeWorldBBox(project: Project, id: NodeId): BBox {
   const node = project.nodes[id]
   if (!node) return { x: 0, y: 0, width: 0, height: 0 }

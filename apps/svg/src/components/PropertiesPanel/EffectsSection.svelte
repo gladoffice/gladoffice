@@ -1,0 +1,134 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Blur and drop shadow of the selected layers (docs/spec/svg-effects.md, Filters). -->
+<script lang="ts">
+  import { clampBlur, DEFAULT_SHADOW, MAX_BLUR, normalizeShadow } from '../../model/effects'
+  import type { DropShadow, SceneNode } from '../../model/types'
+  import { SetNodePropsCommand, type NodePropsPatch } from '../../store/commands'
+  import { getEditor } from '../../store/editor.svelte'
+  import { hexColor, parseColor } from '../ColorPicker/color'
+  import ColorPicker from '../ColorPicker/ColorPicker.svelte'
+  import Icon from '../Icon.svelte'
+  import NumericProperty from './NumericProperty.svelte'
+
+  let { nodes }: { nodes: SceneNode[] } = $props()
+
+  const editor = getEditor()
+  const { t } = editor
+  const uid = $props.id()
+  const first = $derived(nodes[0])
+  const shadow = $derived(first?.shadow)
+  const blurs = $derived(nodes.map((node) => node.blur ?? 0))
+  const blur = $derived(blurs.every((value) => value === blurs[0]) ? (blurs[0] ?? 0) : '')
+  // an imported filter the model cannot hold; a blur or shadow replaces it
+  const keptFilter = $derived(nodes.some((node) => node.attrs?.filter !== undefined))
+
+  function execute(patch: NodePropsPatch, label: string, mergeKey?: string) {
+    const command = SetNodePropsCommand(
+      nodes.map((node) => node.id),
+      patch,
+    )
+    command.label = label
+    command.mergeKey = mergeKey
+    editor.document.execute(command)
+  }
+
+  function changeShadow(fields: Partial<DropShadow>, label: string, mergeKey?: string) {
+    const base = shadow ?? DEFAULT_SHADOW
+    execute({ shadow: normalizeShadow(fields, base) }, label, mergeKey)
+  }
+</script>
+
+<section class="property-section" aria-labelledby="{uid}-effects">
+  <h2 id="{uid}-effects">{t('props.effects')}</h2>
+  {#if keptFilter}
+    <p class="effects-kept">{t('props.keptFilter')}</p>
+  {/if}
+  <div class="property-grid property-grid-single">
+    <NumericProperty
+      fieldKey="blur"
+      label={t('props.blur')}
+      value={blur}
+      min={0}
+      max={MAX_BLUR}
+      step={0.5}
+      onChange={(value, mergeKey) =>
+        execute({ blur: clampBlur(value) || undefined }, 'Set blur', mergeKey)}
+    />
+  </div>
+  <div class="property-section-heading">
+    <h3 id="{uid}-shadow">{t('props.shadow')}</h3>
+    <button
+      class={['section-toggle', shadow && 'is-on']}
+      type="button"
+      aria-label={t(shadow ? 'props.removeShadow' : 'props.addShadow')}
+      title={t(shadow ? 'props.removeShadow' : 'props.addShadow')}
+      onclick={() =>
+        execute(
+          { shadow: shadow ? undefined : DEFAULT_SHADOW },
+          shadow ? 'Remove shadow' : 'Add shadow',
+        )}><Icon name={shadow ? 'minus' : 'plus'} /></button
+    >
+  </div>
+  {#if shadow}
+    <div
+      class="property-grid property-grid-wide-labels"
+      role="group"
+      aria-labelledby="{uid}-shadow"
+    >
+      <NumericProperty
+        fieldKey="shadow-x"
+        label={t('props.shadowX')}
+        value={shadow.x}
+        onChange={(value, mergeKey) => changeShadow({ x: value }, 'Set shadow X', mergeKey)}
+      />
+      <NumericProperty
+        fieldKey="shadow-y"
+        label={t('props.shadowY')}
+        value={shadow.y}
+        onChange={(value, mergeKey) => changeShadow({ y: value }, 'Set shadow Y', mergeKey)}
+      />
+      <NumericProperty
+        fieldKey="shadow-blur"
+        label={t('props.shadowBlur')}
+        value={shadow.blur}
+        min={0}
+        max={MAX_BLUR}
+        step={0.5}
+        onChange={(value, mergeKey) => changeShadow({ blur: value }, 'Set shadow blur', mergeKey)}
+      />
+      <NumericProperty
+        fieldKey="shadow-opacity"
+        label={t('props.shadowOpacity')}
+        value={Math.round(shadow.opacity * 100)}
+        min={0}
+        max={100}
+        suffix="%"
+        onChange={(value, mergeKey) =>
+          changeShadow({ opacity: value / 100 }, 'Set shadow opacity', mergeKey)}
+      />
+    </div>
+    <ColorPicker
+      label={t('props.shadowColor')}
+      kinds={['solid']}
+      paint={{ kind: 'solid', color: shadow.color }}
+      onChange={(paint, mergeKey) => {
+        if (paint.kind === 'solid')
+          changeShadow({ color: hexColor(parseColor(paint.color)) }, 'Set shadow color', mergeKey)
+      }}
+    />
+  {/if}
+</section>
+
+<style>
+  .effects-kept {
+    margin: 0;
+    color: var(--text-tertiary);
+    font-size: var(--text-xs);
+  }
+
+  .property-section-heading h3 {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+</style>
