@@ -38,9 +38,12 @@ export function renderSfx(
 const SOFTWARE = 'GladOffice'
 const MARK = 'gladoffice-sfx:'
 
-/** the sound as the WAV file written into documents: 16-bit mono at SFX_FILE_RATE, marked */
-export function sfxWav(id: SfxId): Uint8Array {
-  return encodeWav([renderSfx(id, SFX_FILE_RATE)], SFX_FILE_RATE, 16, {
+/**
+ * the sound as the WAV file written into documents: 16-bit mono at SFX_FILE_RATE, marked; a
+ * new Audio document from the sound effects library takes it at `rate` (libraries.md, 4)
+ */
+export function sfxWav(id: SfxId, rate: number = SFX_FILE_RATE): Uint8Array {
+  return encodeWav([renderSfx(id, rate)], rate, 16, {
     ISFT: SOFTWARE,
     ICMT: MARK + id,
   })

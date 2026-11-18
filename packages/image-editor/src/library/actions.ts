@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Insert from picture library and Open from picture library (docs/spec/image-editor.md,
-// Picture library): the library browser, then the chosen picture as a new layer or as a new
-// picture document. Loaded on first use with the browser.
-import type { OfficeFile } from '@gladoffice/platform'
+// Insert from picture library (docs/spec/image-editor.md, Picture library): the library
+// browser, then the chosen picture as a new layer. Loaded on first use with the browser.
 import { decode } from '../codec'
 import { fitInto } from '../pixels'
 import type { ToolContext } from '../tools/context'
@@ -33,36 +31,6 @@ export async function insertFromLibrary(ctx: ToolContext): Promise<void> {
         } finally {
           ctx.busy = false
         }
-      },
-    },
-    { modal: true },
-  )
-}
-
-/**
- * Open from picture library: the browser in `open` (the editor's dialog), then the chosen
- * picture's file handed to `openFile` (a new picture document in a new tab, at its own size,
- * or the new tab's own image: `#/new/image?library`).
- */
-export async function openFromLibrary(
-  open: ToolContext['dialog'],
-  openFile: (file: OfficeFile) => void | Promise<void>,
-): Promise<void> {
-  open(
-    await browser(),
-    {
-      command: 'libraryOpen',
-      onChoose: async ({ name, url }: LibraryPick) => {
-        const response = await fetch(url)
-        if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`)
-        const blob = await response.blob()
-        await openFile({
-          id: crypto.randomUUID(),
-          name,
-          bytes: new Uint8Array(await blob.arrayBuffer()),
-          mimeType: blob.type || 'image/webp',
-          lastModified: Date.now(),
-        })
       },
     },
     { modal: true },

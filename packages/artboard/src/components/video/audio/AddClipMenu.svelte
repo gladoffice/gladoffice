@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import { Mic, Play, Square } from 'lucide'
+  import { AudioLines, Mic, Play, Square } from 'lucide'
   import { Upload } from '../../../vendor/lucide/icons'
   import { t } from '../../../i18n'
   import { locale } from '../../../i18n/locale.svelte'
@@ -47,6 +47,7 @@
     anchor,
     onRecordStart,
     onRecordStop,
+    onlibrary,
     onclose,
   }: {
     lane: AudioLane
@@ -58,6 +59,8 @@
     onRecordStart?: (at: number) => void
     /** the recording stopped */
     onRecordStop?: () => void
+    /** Sound effects: open the host's sound effects library to insert (none without it) */
+    onlibrary?: () => void
     onclose: () => void
   } = $props()
 
@@ -374,6 +377,19 @@
           </li>
         {/each}
       </ul>
+      {#if onlibrary}
+        <button
+          type="button"
+          class="menu-row library"
+          data-command="video.audio.Sound effects library"
+          onclick={() => {
+            onlibrary()
+            onclose()
+          }}
+        >
+          <Icon icon={AudioLines} size={15} />{t('Sound effects library')}
+        </button>
+      {/if}
     {:else}
       <div class="voice" data-voice>
         {#if rec.state === 'idle' || rec.state === 'asking'}
@@ -648,7 +664,8 @@
     padding-top: 0.25rem;
   }
 
-  .upload {
+  .upload,
+  .library {
     width: 100%;
     color: var(--color-ink-700);
   }

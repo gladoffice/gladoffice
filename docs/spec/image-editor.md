@@ -343,10 +343,10 @@ Shift+letter steps through the group's tools.
   picture, is left to the shell (each file opens in its own tab, as before). A file that
   does not decode says the editor's cannot-open message. Acceptance (`tests/menus-drop.test.ts`):
   `the Edit, Select, Image and Filter menus sit in the head row after File`, `a picture
-  dropped on the canvas becomes a new layer in one undo step`, `a drop of another file is
-  left to the shell`, `the menus are the shared menu bar: plain buttons, panels under them,
-  separators between groups`, `the rail's tools are the shared toolbar buttons in the kind
-  colour`.
+dropped on the canvas becomes a new layer in one undo step`, `a drop of another file is
+left to the shell`, `the menus are the shared menu bar: plain buttons, panels under them,
+separators between groups`, `the rail's tools are the shared toolbar buttons in the kind
+colour`.
 - Every rail button, flyout row and menu row shows its shortcut in its tooltip or at the
   end of the row.
 
@@ -633,6 +633,10 @@ editors/design-styles.md, Library pictures), all kinds, through a **library brow
   2026-11-17; shell.md, Shared editor File menu): opens a new Image tab on the library
   (`#/new/image?library`, below), whose choice becomes that new image. It replaced the
   former "Open from image library" row next to Open.
+- **Since 2026-11-18** New from image library… and Home's count open the shell's image
+  library at `#/pictures` (libraries.md); a chosen picture follows its rule (3): applied in
+  an empty tab, asked about in one with content. The two items here describe the earlier
+  flow; the editor's own Insert from image library (a layer) keeps the browser.
 - **`#/new/image?library`** (Home's Image card count; shell.md, Library count buttons;
   owner decision, 2026-11-15): a new Image tab whose browser opens at once in the Open mode
   (the shell's tab template `library`, as `#/new/3d?scenes`). The chosen picture becomes

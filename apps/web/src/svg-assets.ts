@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// The SVG Vector editor's way to the SVG assets (docs/spec/svg-editor.md, SVG assets): an
-// asset opened as a new SVG document. Loaded with the assets dialog, never in the initial
-// bundle.
+// An SVG asset as a file (docs/spec/svg-editor.md, SVG assets; libraries.md, 3 and 5): a new
+// SVG document's, or the one a design editor inserts. Loaded with the library dialog, never
+// in the initial bundle.
 import type { OfficeFile } from '@gladoffice/platform'
 import { fetchSvgAsset, type SvgAsset } from '@gladoffice/svg/samples'
 
@@ -21,17 +21,4 @@ export async function svgAssetFile(
     mimeType: 'image/svg+xml',
     lastModified: Date.now(),
   }
-}
-
-/**
- * Open an asset in a new SVG tab (File › New from asset…, Home's SVG Vector card): named
- * after it in the reader's language, its first save asks where, as a template's document.
- */
-export async function openSvgAsset(
-  asset: Pick<SvgAsset, 'id' | 'name' | 'url'>,
-  open: (file: OfficeFile) => { saveAsFirst: boolean },
-  fetcher: typeof fetch = fetch,
-): Promise<void> {
-  const tab = open(await svgAssetFile(asset, fetcher))
-  tab.saveAsFirst = true
 }

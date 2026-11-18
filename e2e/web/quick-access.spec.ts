@@ -261,7 +261,7 @@ test('svg: the library button sits right after quick access', async ({ page }) =
   expect(box.x - (group!.x + group!.width)).toBeLessThan(16)
   // it opens the SVG assets in insert mode: a chosen asset joins this drawing as one group
   await button.click()
-  const dialog = page.locator('#svg-assets-dialog')
+  const dialog = page.locator('#library-dialog')
   await expect(dialog).toBeVisible()
   await dialog.locator('[data-svg-asset]').first().click()
   await expect(dialog).toBeHidden()

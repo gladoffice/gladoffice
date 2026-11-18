@@ -836,6 +836,9 @@ extension after resizing and in right-to-left`,
     and a visible focus ring; reduced motion disables the transition. Before a count
     loads, or if loading fails, the button shows the library name instead of a count.
     Counts load after the first paint and use locale-formatted numbers and labels.
+    Since 2026-11-18 the Image, SVG Vector and Audio counts link to their libraries
+    (`#/pictures`, `#/svg-assets`, `#/sounds`; libraries.md, 2); the old addresses below
+    are rewritten to those.
     The SVG Vector card counts its SVG assets, not templates: "{n} assets" (`assetCount`,
     title "Open the SVG assets"), a link to `#/new/svg?assets` that opens the SVG assets
     dialog (owner decision, 2026-11-14; svg-editor.md, SVG assets; acceptance `the svg card
@@ -1804,6 +1807,9 @@ case-insensitively (`/new/DOCX` is `/new/docx`):
   catalogue does not know, or a piece that cannot load, leaves Home with a notice
   (`musicPieceNotFound`). Test: `a music new link may name a library piece`
   (`apps/web/tests/new-links.test.ts`).
+- **Libraries** (owner, 2026-11-18): `#/new/image?library`, `#/new/svg?assets` and
+  `#/new/audio?sounds` are rewritten to the library addresses `#/pictures`, `#/svg-assets` and
+  `#/sounds` (libraries.md, 1); the two items below describe them before that change.
 - **Sound effects** (owner, 2026-11-17). `#/new/audio?sounds` opens a new Audio tab with its
   Sound effects list open, as the Home Audio card's count does (audio.md, Sound effects); the
   shell's tab template is `sounds`, as `library` is the Image tab's. Only Audio takes it; on

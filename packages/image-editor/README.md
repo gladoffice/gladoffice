@@ -15,6 +15,9 @@ on RGBA buffers, tested without a browser. Remove Background's dialog is `@glado
 - `./shell`: the Picture kind's `mountEditor` (the editor contract of `@gladoffice/platform`).
 - `./codec`: the codecs without the editor (`decode`, `encodeAs`, `resizePixels`, `PICTURE_FORMATS`).
 - `./batch`: `openBatch`, batch convert opened from the Other viewers page.
+- `./library`: `PictureBrowser.svelte`, the image library's view for the shell's library dialog
+  (`lang`, `category?`, `query?`, `href?`, `onView?`, `onpick(pick)`, `busy?`; docs/spec/libraries.md).
+- `./library-file`: `pictureFile(pick)`, a library picture fetched as an `OfficeFile`.
 
 ## Layout
 
@@ -24,7 +27,7 @@ on RGBA buffers, tested without a browser. Remove Background's dialog is `@glado
 - `src/layers/`, `src/adjust/`, `src/filters/`, `src/text/`, `src/size/`: layers, adjustments, filters, text, image size.
 - `src/formats/`: format readers and writers (PSD, TIFF, GIF, AVIF, HEIC, ICO, BMP, TGA, PDF page), loaded on use.
 - `src/patch.ts`, `src/patchmatch.ts`, `src/patch.worker.ts`: content-aware fill in a worker.
-- `src/library/`: library browser. `src/batch/`: batch convert. `src/agent/`: agent surface. `src/locales/`: strings.
+- `src/library/`: the picture browser, its own dictionary and the editor's dialog around it. `src/batch/`: batch convert. `src/agent/`: agent surface. `src/locales/`: strings.
 - `bench/patch-quality.ts`: a by-hand quality bench for the fill. `tests/`: unit tests.
 
 ## Test

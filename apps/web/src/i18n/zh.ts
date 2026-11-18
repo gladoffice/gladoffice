@@ -617,11 +617,19 @@ export default {
   svgAssetsMoving: '带动画或骨骼绑定',
   svgAssetsCount: '{count, plural, other {#个素材}}',
   svgAssetsClearSearch: '清除搜索',
-  svgAssetOpenFailed: '无法打开{name}。',
+  libraryItemFailed: '无法打开{name}。',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n}张图片',
   openImageLibrary: '打开图片库',
   // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
   soundEffectCount: '{n}个音效',
   openSoundEffects: '打开音效',
+  libraryLoadFailed: '无法加载该库：{error}',
+  libraryPictures: '图片库',
+  librarySvgAssets: 'SVG矢量素材库',
+  librarySounds: '音效库',
+  libraryUseTitle: '使用{name}？',
+  libraryUseMessage: '{document}已有内容。',
+  libraryUseOverwrite: '覆盖当前',
+  libraryUseNew: '新建',
 } satisfies ShellStrings

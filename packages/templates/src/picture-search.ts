@@ -10,7 +10,21 @@ import {
   type IndexHead,
   type IndexRow,
 } from '../scripts/picture-records.mjs'
+import { STYLE_PICTURE_NAME_RE } from '../scripts/picture-library.mjs'
 import type { PictureEntry } from './picture-rank'
+
+/**
+ * A style's sample picture (IMAGES.md, Style pictures: `<style>--<theme>.webp`). Every list of
+ * pictures shows the real photos and illustrations first and these after them
+ * (docs/spec/libraries.md, 6).
+ */
+export const isStyleSample = (name: string): boolean => STYLE_PICTURE_NAME_RE.test(name)
+
+/** `list` with the style samples after the other pictures, each part in its own order */
+export const samplesLast = <T extends { name: string }>(list: readonly T[]): T[] => [
+  ...list.filter((entry) => !isStyleSample(entry.name)),
+  ...list.filter((entry) => isStyleSample(entry.name)),
+]
 
 /** What a library picture is (IMAGES.md §12). */
 export type PictureKind = NonNullable<PictureHit['kind']>
@@ -67,8 +81,11 @@ export type DescribedEntry = PictureEntry & {
 
 /**
  * How well a picture matches the query words: its name exactly, a word of its subject
- * (`business/finance`), a word of one of its styles, a word of its subject sentence, and,
- * for a picture that is not a picture of a subject, its kind (`texture`).
+ * (`business/finance`), a word of its subject sentence, and, for a picture that is not a
+ * picture of a subject, its kind (`texture`). A word of one of its styles counts only where
+ * nothing else matched the word, and a picture that needed a style name ranks just below the
+ * same score without one: "nature" shows nature photos before the "Nature print" style's
+ * pictures (libraries.md, 6).
  */
 function pictureScore(entry: DescribedEntry, query: string): number {
   if (entry.name === query.trim()) return 100
@@ -77,14 +94,18 @@ function pictureScore(entry: DescribedEntry, query: string): number {
   const sentence = new Set(words(entry.sentence ?? ''))
   const kind = entry.kind && entry.kind !== 'picture' ? entry.kind : undefined
   let score = 0
+  let styled = false
   for (const word of words(query)) {
-    if (subject.has(word)) score += 3
-    else if ([...subject].some((s) => s.startsWith(word) && word.length >= 3)) score += 2
-    if (styles.has(word)) score += 1
-    if (sentence.has(word)) score += 1
-    if (kind && (word === kind || word === `${kind}s`)) score += 1
+    let found = 0
+    if (subject.has(word)) found += 3
+    else if ([...subject].some((s) => s.startsWith(word) && word.length >= 3)) found += 2
+    if (sentence.has(word)) found += 1
+    if (kind && (word === kind || word === `${kind}s`)) found += 1
+    if (!found && styles.has(word)) found = 1
+    if (styles.has(word)) styled = true
+    score += found
   }
-  return score
+  return score ? score * 2 - Number(styled) : 0
 }
 
 /**
@@ -117,6 +138,8 @@ export function searchPictures(
     .filter((hit) => hit.score > 0)
     .sort(
       (a, b) =>
+        // the style samples after the real photos and illustrations
+        Number(isStyleSample(a.entry.name)) - Number(isStyleSample(b.entry.name)) ||
         b.score - a.score ||
         off(a.entry) - off(b.entry) ||
         a.entry.name.localeCompare(b.entry.name),

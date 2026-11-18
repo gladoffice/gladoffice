@@ -13,6 +13,5 @@ registerArtboardCapabilities({
   pptxChart: () => import('@gladoffice/pptx-artboard/chart'),
   svgSamples: () => import('@gladoffice/svg/samples'),
   svgArtwork: () => import('@gladoffice/svg/artwork'),
-  svgAssetPicker: () => import('@gladoffice/svg/asset-picker'),
   imageEditor: () => import('@gladoffice/image-editor'),
 } satisfies ArtboardCapabilities)

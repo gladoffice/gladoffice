@@ -1,26 +1,28 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import { Clapperboard, Film, ImageUp, Music, Shapes, Trash2 } from 'lucide'
+  import { Clapperboard, Film, ImageUp, Music, Trash2 } from 'lucide'
   import type { MediaElement } from '../../types'
   import { mediaAccept } from '../../media/media'
   import { mediaFromFile, mediaTypeOf } from '../../media/import'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { locale } from '../../i18n/locale.svelte'
-  import { createImage } from '../../utils/factory'
   import { importImageFile, importLottieFile } from '../../export/images'
   import { isJsonFile, isSvgFile, libraryAssetText } from '../../media/artwork'
   import { fromBase64 } from '@gladoffice/platform/base64'
   import { uid } from '../../utils/id'
-  import { designScale, insertElements } from '../actions'
-  import { IMAGE_DRAG_MIME, fillWithVideo, selectedPlaceholderId } from '../canvas/placeholders'
+  import { insertElements } from '../actions'
+  import {
+    IMAGE_DRAG_MIME,
+    fillWithVideo,
+    placePicture,
+    selectedPlaceholderId,
+  } from '../canvas/placeholders'
   import { getEditorConfig } from '../config'
   import { errorToast, toast } from '../overlays.svelte'
   import { isVideo } from '../../video/model'
   import type { ImportNote } from '../../export/hyperframes/read'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { DRAG_MIME } from './dragData'
-  import { svgAssetPicker, type SvgAsset } from '../../host/capabilities'
 
   /**
    * User uploads, kept in the host's storage (this session only without one): pictures,
@@ -152,37 +154,16 @@
     if (imported.length) save([...imported.reverse(), ...items].slice(0, MAX_UPLOADS))
   }
 
-  /**
-   * The SVG assets source (docs/spec/svg-editor.md, SVG assets): the picker and the
-   * manifest load when it first opens.
-   */
-  let assetsOpen = $state(false)
-  let placingAsset = $state<string | null>(null)
-  const loadAssets = () => Promise.all([svgAssetPicker(), import('../../media/svgAssets')])
-  let assetsSource = $state<ReturnType<typeof loadAssets>>()
-  const toggleAssets = () => {
-    assetsOpen = !assetsOpen
-    assetsSource ??= loadAssets()
-  }
-  const placeAsset = async (
-    asset: Pick<SvgAsset, 'id' | 'name' | 'url' | 'pack'>,
-    place: (asset: Pick<SvgAsset, 'id' | 'name' | 'url' | 'pack'>) => Promise<string>,
-  ) => {
-    placingAsset = asset.id
-    try {
-      await place(asset)
-    } catch (error) {
-      errorToast(t('Could not import {name}', { name: asset.name }), error)
-    } finally {
-      placingAsset = null
-    }
-  }
-
   /** an uploaded library asset (its file as a data URL) inserted as native elements */
-  const placeUpload = async (asset: { url: string }) => {
-    const { placeAssetMarkup } = await import('../../media/svgAssets')
-    const svg = new TextDecoder().decode(fromBase64(asset.url.slice(asset.url.indexOf(',') + 1)))
-    return placeAssetMarkup(svg)
+  const placeUpload = async (item: UploadItem) => {
+    try {
+      const { placeAssetMarkup } = await import('../../media/svgAssets')
+      placeAssetMarkup(
+        new TextDecoder().decode(fromBase64(item.src.slice(item.src.indexOf(',') + 1))),
+      )
+    } catch (error) {
+      errorToast(t('Could not import {name}', { name: '' }), error)
+    }
   }
 
   const placeImage = (item: UploadItem) => {
@@ -195,15 +176,8 @@
       insertElements([{ ...structuredClone($state.snapshot(item.media)), id: uid() }])
       return
     }
-    if (item.asset) return void placeAsset({ id: item.id, name: '', url: item.src }, placeUpload)
-    const placeholderId = selectedPlaceholderId()
-    if (placeholderId) {
-      editor.setImageSource([placeholderId], item.src, item.aspect)
-      return
-    }
-    const width = Math.round(Math.min(480 * designScale(), editor.doc.width * 0.6))
-    const height = Math.round(width / (item.aspect || 1))
-    insertElements([createImage({ src: item.src, naturalAspect: item.aspect, width, height })])
+    if (item.asset) return void placeUpload(item)
+    placePicture(item.src, item.aspect)
   }
 </script>
 
@@ -251,59 +225,6 @@
         e.currentTarget.value = ''
       }}
     />
-    <button
-      type="button"
-      aria-expanded={assetsOpen}
-      onclick={toggleAssets}
-      class="svg-assets-toggle"
-      data-svg-assets-toggle
-    >
-      <Icon icon={Shapes} size={14} />
-      {t('SVG assets')}
-    </button>
-    {#if assetsOpen && assetsSource}
-      <div class="assets">
-        {#await assetsSource then [{ default: AssetPicker }, { placeSvgAsset }]}
-          <AssetPicker
-            lang={locale.current}
-            labels={{
-              title: t('SVG assets'),
-              search: t('Search SVG assets'),
-              clear: t('Clear'),
-              empty: t('No SVG assets match your search'),
-              failed: t('Could not load SVG assets'),
-              loading: t('Loading SVG assets…'),
-              categoriesTitle: t('Categories'),
-              all: t('All'),
-              moving: t('Animated or rigged'),
-              count: (count) => t('{count, plural, one {# asset} other {# assets}}', { count }),
-              style: t('Style|design style'),
-              allStyles: t('All styles'),
-              styles: {
-                'flat-cut': t('Flat cut-paper'),
-                'mono-line': t('Mono-line'),
-                'rounded-cartoon': t('Rounded cartoon'),
-                'shaded-game': t('Shaded game'),
-              },
-              categories: {
-                people: t('People'),
-                animals: t('Animals'),
-                objects: t('Objects'),
-                vehicles: t('Vehicles'),
-                buildings: t('Buildings'),
-                nature: t('Nature'),
-                symbols: t('Symbols|SVG asset category'),
-              },
-            }}
-            busy={placingAsset}
-            compact
-            onpick={(asset) => void placeAsset(asset, placeSvgAsset)}
-          />
-        {:catch}
-          <p class="assets-error">{t('Could not load SVG assets')}</p>
-        {/await}
-      </div>
-    {/if}
   </div>
 
   {#if items.length === 0}
@@ -466,47 +387,6 @@
 
   .uploads-input {
     display: none;
-  }
-
-  .svg-assets-toggle {
-    margin-top: 0.5rem;
-    display: flex;
-    width: 100%;
-    cursor: pointer;
-    align-items: center;
-    justify-content: center;
-    gap: 0.375rem;
-    border-radius: 0.75rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    padding-block: 0.5rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    font-weight: 600;
-    color: var(--color-ink-700);
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
-  }
-
-  @media (hover: hover) {
-    .svg-assets-toggle:hover {
-      background-color: var(--color-ink-50);
-    }
-  }
-
-  .assets {
-    margin-top: 0.5rem;
-  }
-
-  .assets-error {
-    padding-block: 0.5rem;
-    text-align: center;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-    color: var(--color-ink-400);
   }
 
   .uploads {
