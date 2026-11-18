@@ -349,6 +349,31 @@ over it (`pieceParts`). Lengths along a path leave out the jumps between pieces
 ellipse, 9.36), so a route's follower and synced nodes keep the same pace. A piece that
 starts with a relative move keeps the whole outline as one.
 
+**Draw range (video gaps, 2026-11-18).** Draw on takes `direction` (`forward` from the
+stroke's start, `reverse` from its end, `center` from the middle of the range outwards)
+and `from`, `to` (0–1, the stretch of the stroke that draws, as fractions of its length;
+0 and 1 by default). A stroke part's frame then carries `drawFrom` beside `draw`: the
+stroke shows from `drawFrom × L` to `draw × L`. With `t` the eased progress of the
+stroke's run and `r = to − from`, forward shows `[from, from + r·t]`, reverse
+`[to − r·t, to]`, center `[m − r·t/2, m + r·t/2]` (`m` the middle of the range). The dash
+is `stroke-dasharray: (draw − drawFrom)·L (3 − draw + drawFrom)·L` with the offset
+`−drawFrom·L`, linear in both, so the browser's interpolation between keyframes is the
+sampler's; a range of no length is the undrawn dash above (9.36: no round cap's dot). A
+ranged stroke's keyframes are sampled per frame (`play` in `timeline-compile.ts`), not
+eased by CSS, because its undrawn first frame is not of that form. Forward over the whole
+stroke keeps the plain `draw` (the dash above), so documents drawn before are unchanged.
+A range short of the whole stroke stays drawn as it ends (the step holds, as motion paths
+do); still pictures of the page at rest (PNG, PDF, PowerPoint, the editor) show the whole
+stroke. An outline of several pieces runs the range over their total length, each piece
+drawing its share (`pieceParts`). The video compositor strokes the same dash
+(`stroke-draw.ts`); PowerPoint keeps its wipe (the range and the direction are lost). The
+parameters are written by the design ops (`addAnimation` params; guide animation); the
+Animate panel keeps its one control, Fill after, and plays them.
+Acceptance: `draw-on at half its run draws half the line's length`, `draw-on from 0.2 to
+0.8 draws only that stretch`, `draw-on reverse and center draw from the end and from the
+middle`, `a ranged draw-on shows nothing before it starts`, `a ranged draw-on holds its
+stretch once drawn`, `the compositor strokes a ranged draw as the player does`.
+
 **Sync.** A step with `sync` starts with the first step of the named element in the same
 group, plus its own delay; on a `route-draw` it starts when the head reaches the point of
 the route nearest the step's element (`glide` inverted). The group is then re-ordered by
