@@ -9,7 +9,7 @@
 import { svgSamples, type SvgAsset } from '../host/capabilities'
 import { importImageFile } from '../export/images'
 import { editor, findElement } from '../store/editorStore.svelte'
-import type { CanvasElement } from '../types'
+import type { CanvasElement, GroupElement } from '../types'
 import { createImage } from '../utils/factory'
 import { designScale, insertElements } from '../components/actions'
 import { selectedPlaceholderId } from '../components/canvas/placeholders'
@@ -42,16 +42,17 @@ export async function svgAssetPicture(
  * The id of the picture or asset group it went into.
  */
 export async function placeSvgAsset(
-  asset: Pick<SvgAsset, 'id' | 'name' | 'url'>,
+  asset: Pick<SvgAsset, 'id' | 'name' | 'url' | 'pack'>,
   fetcher: typeof fetch = fetch,
 ): Promise<string> {
   const file = await assetFile(asset, fetcher)
   const text = await libraryAssetText(file)
-  if (text) return placeAssetMarkup(text, { name: asset.name })
+  if (text) return placeAssetMarkup(text, { name: asset.name, pack: asset.pack })
+  // a sample: its id, no pack (svg-asset-library.md, 13 Provenance)
   const { src, aspect } = await importImageFile(file)
   const placeholderId = selectedPlaceholderId()
   if (placeholderId) {
-    editor.setImageSource([placeholderId], src, aspect)
+    editor.setImageSource([placeholderId], src, aspect, undefined, asset.id)
     return placeholderId
   }
   const width = pictureWidth()
@@ -62,12 +63,19 @@ export async function placeSvgAsset(
     height: Math.round(width / (aspect || 1)),
     name: asset.name,
   })
+  picture.assetId = asset.id
   insertElements([picture])
   return picture.id
 }
 
 /** the width a picture of the source gets: a third of a 1080 px page, at most 60 % of it */
 const pictureWidth = () => Math.round(Math.min(480 * designScale(), editor.doc.width * 0.6))
+
+/** the asset group with the pack it was read from, when known */
+function withPack(group: GroupElement, pack: string | undefined): GroupElement {
+  if (pack) group.assetPack = pack
+  return group
+}
 
 /** put `el` where the element `id` is, in the same list (groups included) */
 function replaceIn(list: CanvasElement[], id: string, el: CanvasElement): boolean {
@@ -80,12 +88,18 @@ function replaceIn(list: CanvasElement[], id: string, el: CanvasElement): boolea
  * A library asset's markup inserted as native elements (svg-asset-library.md, 11), one
  * undo step, the asset group selected: into the empty placeholder `placeholderId` (by
  * default the selected one), fitted and centred in its box, in its place in the stacking
- * order; else centred on `at` (a drop) or on the visible page, at a picture's width. The
+ * order; else centred on `at` (a drop) or on the visible page, at a picture's width. `pack`:
+ * the library pack it was read from, recorded on the group (section 13, Provenance). The
  * asset group's id.
  */
 export function placeAssetMarkup(
   svg: string,
-  where: { name?: string; placeholderId?: string | null; at?: { x: number; y: number } } = {},
+  where: {
+    name?: string
+    pack?: string
+    placeholderId?: string | null
+    at?: { x: number; y: number }
+  } = {},
 ): string {
   const placeholderId =
     where.placeholderId === undefined ? selectedPlaceholderId() : where.placeholderId
@@ -93,7 +107,7 @@ export function placeAssetMarkup(
   if (placeholderId && frame) {
     const box = { width: frame.width, height: frame.height }
     const native = assetElements(svg, { box }, where.name)
-    const group = native.group
+    const group = withPack(native.group, where.pack)
     group.x = Math.round(frame.x + (box.width - native.frame.width) / 2 + group.x)
     group.y = Math.round(frame.y + (box.height - native.frame.height) / 2 + group.y)
     const pageIndex = editor.pageIndex
@@ -101,7 +115,10 @@ export function placeAssetMarkup(
     editor.select([group.id])
     return group.id
   }
-  const { group } = assetElements(svg, { width: pictureWidth() }, where.name)
+  const group = withPack(
+    assetElements(svg, { width: pictureWidth() }, where.name).group,
+    where.pack,
+  )
   if (!where.at) {
     insertElements([group])
     return group.id

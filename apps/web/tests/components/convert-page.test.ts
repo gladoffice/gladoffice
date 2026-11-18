@@ -17,6 +17,7 @@ vi.mock('@gladoffice/platform/yield-to-main', () => ({ nextPaint: async () => {}
 
 import ConvertPage from '../../src/components/ConvertPage.svelte'
 import type { ConvertEngine } from '../../src/convert-engine'
+import { tablePairs } from '../../src/convert-map'
 import { setLanguage } from '../../src/i18n/runtime.svelte'
 import { ui } from '../../src/lib/ui.svelte'
 
@@ -373,6 +374,46 @@ it("clicking a highlighted target sets the converter's target in either mode", a
   fireEvent.click(chip(map, 'webp'))
   flushSync()
   expect(target.querySelector<HTMLElement>('[data-convert-all-target]')!.dataset.value).toBe('webp')
+  vi.unstubAllGlobals()
+})
+
+it('with no files listed, a highlighted target is chosen like any other format', async () => {
+  const target = show()
+  const map = await openMap(target)
+  const status = map.querySelector('[role="status"]')!
+  fireEvent.click(chip(map, 'docx'))
+  flushSync()
+  const pdf = chip(map, 'pdf')
+  expect(pdf.closest('.cmap-node')!.classList.contains('is-to')).toBe(true)
+  expect(pdf.disabled).toBe(false)
+  // a click (or Enter, which clicks a button) chooses it: its own targets light up
+  fireEvent.click(pdf)
+  flushSync()
+  expect(pdf.getAttribute('aria-pressed')).toBe('true')
+  expect(chip(map, 'docx').getAttribute('aria-pressed')).toBe('false')
+  expect(status.textContent).toMatch(/^PDF converts to: /)
+  // a target in the folded categories is chosen too, and stays in view
+  const more = map.querySelector<HTMLDetailsElement>('[data-convert-map-more]')!
+  fireEvent.click(chip(map, 'docx'))
+  flushSync()
+  fireEvent.click(chip(map, 'epub'))
+  flushSync()
+  expect(chip(map, 'epub').getAttribute('aria-pressed')).toBe('true')
+  expect(more.open).toBe(true)
+  // a target that converts to nothing itself stays clickable while chosen, and clicking it
+  // again clears
+  const zipFrom = tablePairs().find((pair) => pair.to === 'zip')!.from
+  fireEvent.click(chip(map, 'docx'))
+  flushSync()
+  fireEvent.click(chip(map, zipFrom))
+  flushSync()
+  fireEvent.click(chip(map, 'zip'))
+  flushSync()
+  expect(chip(map, 'zip').getAttribute('aria-pressed')).toBe('true')
+  expect(chip(map, 'zip').disabled).toBe(false)
+  fireEvent.click(chip(map, 'zip'))
+  flushSync()
+  expect(map.querySelectorAll('.is-src, .is-to')).toHaveLength(0)
   vi.unstubAllGlobals()
 })
 

@@ -905,6 +905,21 @@ document opened from an asset (section 11):
   else the bone's own `tip`), so the motion library (section 6 and section 10) can
   later be applied there as keyframes per part, the chain baked by forward kinematics;
   that step is not part of this branch.
+- **Provenance** (owner, 2026-11-18): the asset group records where it came from, so a
+  fixed or redrawn asset can be traced to the documents and templates that use it.
+  `assetId` is the library id from the file's metadata (`animals-fox-rounded-cartoon`),
+  written by the converter, so an asset dropped or uploaded as a file carries it too.
+  `assetPack` is the library pack the asset was read from (`svg-library-20261117s-06`), set
+  only when it is chosen from the SVG assets source: the build reads `packs.json` (the pack
+  each library bundle is pinned to) into `GLADOFFICE_SVG_LIBRARY_PACKS`, a map from bundle
+  (`animals--rounded-cartoon`) to pack, and the source gives each library asset its
+  bundle's pack (`SvgAsset.pack`); a checkout or test without it records no pack. A sample
+  (the SVG Vector editor's own files, placed as a picture) records `assetId` (its sample id)
+  on the picture and no `assetPack`. Setting a picture's source anew drops both. Both are
+  plain element fields: they survive save and reopen (`.glad`), undo, copy and paste and
+  duplication like any other field, and every export ignores them. A template generator
+  that inserts through the converter gets `assetId` for free; `tools/svg-assets/usage.mjs`
+  lists the templates that use an id (section 14, Where an asset is used).
 - The converter (`packages/artboard/src/media/svg-asset-native.ts`) is pure (no DOM): it
   parses the asset's markup with its own small reader of the format of sections 1–2 (the
   checker's `tools/svg-assets/lib` stays a tool; the standard rigs' parents and `next`
@@ -1018,6 +1033,15 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   the source, and a bundle only when a tile, an insert or New from asset needs one of its
   assets; the first-open budgets of every editor are unchanged
   (`tools/check-web-build.mjs`).
+- **Where an asset is used** (owner, 2026-11-18): `node tools/svg-assets/usage.mjs <id>
+  [--json] [--templates <dir>] [--gen <dir>]` lists every template in
+  `packages/templates/templates` with an element whose `assetId` is `<id>` (section 13),
+  one line each: template id, English title and how many elements carry it. `--gen <dir>`
+  also lists the template generators under `<dir>` (any `gen*.mjs`, at any depth) whose
+  text calls `asset('<id>'` (either quote); generators live outside the repository, so it is an option and
+  never a default. `--json` prints `{ id, templates: [{ id, title, elements }], generators:
+  [path] }`. It only reads; a template made before provenance existed carries no
+  `assetId` and is not listed.
 - **Acceptance** (`tools/svg-assets/tests/import.test.mjs`, `apps/svg/src/samples.test.ts`,
   the picker's component test; E2E `e2e/web/svg-assets.spec.ts`): `import puts approved
 assets into their bundles and rebuilds the index`, `a new batch adds to the existing
@@ -1138,3 +1162,16 @@ bone's parent, pivot and end`, `the converter loads only when an asset is insert
 exports as freeforms in draw order`; E2E
 `e2e/web/svg-assets.spec.ts`: `a library asset inserts as native shapes and recolours by
 swatch`.
+
+Provenance (section 13): (`packages/artboard/src/media/svg-asset-native.test.ts`) `the asset
+group records the library id from the metadata`; (`packages/artboard/src/media/svgAssets.test.ts`)
+`a library asset chosen from the source records its id and pack`, `a dropped asset file
+records its id and no pack`, `a sample records its id and no pack`, `provenance survives
+save and reopen, copy and paste`, `a new picture source drops the provenance`;
+(`apps/svg/src/samples.test.ts`) `a library asset names the pack its bundle came from`;
+(`apps/web/tests/template-site.test.ts`) `the library packs map each bundle to the pack
+packs.json pins it to`; (`tools/svg-assets/tests/usage.test.mjs`, `node --test`) `usage
+lists the templates whose elements carry the id, with title and count`, `usage --json
+prints the same as JSON`, `usage --gen lists the generators that call asset with the id`;
+E2E `e2e/web/svg-assets.spec.ts`: `a natively inserted library asset records its id and
+pack`.
