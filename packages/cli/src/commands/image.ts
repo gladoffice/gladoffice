@@ -3,7 +3,7 @@ import { IMAGE_SAVE_OPTIONS } from '../exports/image-routes'
 import type { CommandDef } from '../registry'
 
 /** The picture formats the command line reads and writes (formats/image-file.ts). */
-export const IMAGE_FORMATS =
+const IMAGE_FORMATS =
   'PNG, JPEG, WebP, GIF, TIFF, PSD, TGA and BMP in and out (AVIF in); JPEG, lossy WebP, BMP and AVIF need a local Chrome, Chromium or Edge'
 
 export const imageCommand: CommandDef = {

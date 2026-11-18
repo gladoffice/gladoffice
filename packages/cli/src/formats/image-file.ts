@@ -23,7 +23,7 @@ import type { PictureDoc } from '@gladoffice/image-editor/doc'
 import type { Pixels } from '@gladoffice/image-editor/pixels'
 import type { PictureBrowser } from './image-browser'
 
-export type PictureFormat = 'png' | 'psd' | 'tiff' | 'tga' | 'gif' | 'jpeg' | 'webp' | 'bmp' | 'avif'
+type PictureFormat = 'png' | 'psd' | 'tiff' | 'tga' | 'gif' | 'jpeg' | 'webp' | 'bmp' | 'avif'
 type Writable = Exclude<PictureFormat, 'avif'>
 
 /** what each output extension is written as */
@@ -60,7 +60,7 @@ export const formatName = (format: PictureFormat): string => NAMES[format]
 const text = (bytes: Uint8Array, from: number, to: number) => String.fromCharCode(...bytes.subarray(from, to))
 
 /** the format of a file's bytes (TGA, which has no signature, by its extension); a name when it is none we read */
-export function sniffPicture(bytes: Uint8Array, path: string): PictureFormat | { unreadable: string } {
+function sniffPicture(bytes: Uint8Array, path: string): PictureFormat | { unreadable: string } {
   if (bytes[0] === 0x89 && text(bytes, 1, 4) === 'PNG') return 'png'
   if (text(bytes, 0, 4) === '8BPS') return 'psd'
   if (text(bytes, 0, 4) === 'II*\0' || text(bytes, 0, 4) === 'MM\0*') return 'tiff'
@@ -73,7 +73,7 @@ export function sniffPicture(bytes: Uint8Array, path: string): PictureFormat | {
   return { unreadable: extension(path).toUpperCase() || 'this file' }
 }
 
-export interface LoadedPicture {
+interface LoadedPicture {
   doc: PictureDoc
   format: PictureFormat
 }
@@ -131,7 +131,7 @@ export async function loadPicture(path: string, browser: PictureBrowser, ctx: Co
 }
 
 /** the app's save options as flags (src/formats/save-options.ts) */
-export interface SaveFlags {
+interface SaveFlags {
   quality?: number
   lossless?: boolean
   colors?: number
@@ -241,7 +241,7 @@ async function psdBytes(doc: PictureDoc, flat: Pixels): Promise<Uint8Array> {
   return encodePsd(await forPsd(layers, doc.width, doc.height), doc.width, doc.height, flat)
 }
 
-export interface Preview {
+interface Preview {
   path: string
   width: number
   height: number

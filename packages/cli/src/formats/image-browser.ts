@@ -17,7 +17,7 @@ import { DiagramBrowser, findBrowser } from './diagrams'
 const CHUNK = 4 * 1024 * 1024
 
 /** what to do when no browser is found */
-export const NO_BROWSER_NEXT =
+const NO_BROWSER_NEXT =
   'install Chrome, Chromium or Edge (or set CHROME_PATH to one), or open the picture in the GladOffice app; without a browser the command line reads PNG, PSD, TIFF, TGA and GIF and writes PNG, lossless WebP (--lossless), GIF, TIFF, PSD, TGA and BMP'
 
 export interface PictureBrowser {
