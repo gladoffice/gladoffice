@@ -233,7 +233,10 @@ volume, a length) is Beta; no op or field is renamed here.
   and extra topics (slides design|spec, design design|video-motion|check, 3d
   recipe|gallery), the field notation and the length rule; the 3D domain is listed and
   served only with the 3D switch on, the SVG domain only with the SVG switch on, as in
-  the MCP guide tool (docs/spec/scene3d.md, Feature switch).
+  the MCP guide tool (docs/spec/scene3d.md, Feature switch). `guide <domain> <op>` prints
+  the op's typed signature, its field descriptions and examples (the JSON schema stays in
+  `--json`); every domain's guide shares one field-notation line and one examples renderer
+  (`FIELD_NOTATION`, `groupExamples` in `packages/cli/src/op-catalog.ts`).
 
 Acceptance (`packages/cli/tests/guide-completeness.test.ts`):
 `every numeric op field documents its unit and range` (the failure lists every offender
