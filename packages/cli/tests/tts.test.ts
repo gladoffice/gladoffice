@@ -137,7 +137,7 @@ describe('tts', () => {
       captions: join(dir, 'mcp.srt'),
     })
     expect(r.isError, r.text).toBe(false)
-    expect(r.json().detail).toMatchObject({ lang: 'zh', voice: 'zf_001' })
+    expect(r.json().detail).toMatchObject({ lang: 'zh', voice: 'zf_044' })
     expect(engine.speakAll).toHaveBeenLastCalledWith({ text: '你好', speed: 1.5 })
     expect(readWav(new Uint8Array(readFileSync(out))).channels[0]).toHaveLength(12000)
     const bad = await call('tts', { text: 'Hi', out: join(dir, 'b.wav'), speed: 9 })

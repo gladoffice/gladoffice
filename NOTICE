@@ -143,7 +143,8 @@ Offline text to speech (packages/tts) runs Kokoro-82M v1.1-zh by hexgrad
 (https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh, Apache License 2.0) in the browser and
 the CLI, from the ONNX export by onnx-community
 (https://huggingface.co/onnx-community/Kokoro-82M-v1.1-zh-ONNX, Apache License 2.0), its
-weights quantised to 4 bits by GladOffice (ASSET-MODIFICATIONS.md). Its model card states
+weights quantised to 4 bits by GladOffice (ASSET-MODIFICATIONS.md), with one English voice
+from Kokoro-82M v1.0 (https://huggingface.co/hexgrad/Kokoro-82M, Apache License 2.0). Its model card states
 that the Chinese speakers' data was licensed to its authors by LongMaoData
 (https://www.longmaosoft.com/). The pronunciation data is built from the CMU
 Pronouncing Dictionary (https://github.com/cmusphinx/cmudict, BSD-style licence,

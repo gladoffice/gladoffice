@@ -329,7 +329,7 @@ export function generateWebNotices({
       'Apache-2.0 (model and voices); see the texts for the G2P data',
       'https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh',
       textsAt(speechFiles, true),
-      "Kokoro-82M v1.1-zh by hexgrad (Apache-2.0), in the onnx-community ONNX export; its model card says the Chinese speakers' data was licensed from LongMaoData. Quantised and packed by GladOffice (ASSET-MODIFICATIONS.md).",
+      "Kokoro-82M v1.1-zh by hexgrad (Apache-2.0), in the onnx-community ONNX export; its model card says the Chinese speakers' data was licensed from LongMaoData. One English voice (am_adam) is from Kokoro-82M v1.0 (Apache-2.0). Quantised and packed by GladOffice (ASSET-MODIFICATIONS.md).",
     )
   }
 

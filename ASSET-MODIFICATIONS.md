@@ -378,7 +378,10 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
   LongMaoData; that statement is all the licence information published for that data, and
   the owner accepted it (2026-11-18).
 - `voices/<id>.bin`: the model's voice style vectors, unmodified (Apache-2.0); the list and
-  each file's SHA-256 are in `tools/tts/model/README.md`.
+  each file's SHA-256 are in `tools/tts/model/install.mjs`. `voices/am_adam.bin` is a
+  Kokoro-82M v1.0 voice (`onnx-community/Kokoro-82M-v1.0-ONNX` at revision
+  `1939ad2a8e416c0acfeecc08a694d14ef25f2231`, upstream `hexgrad/Kokoro-82M`, Apache-2.0),
+  unmodified, used with the v1.1-zh model.
 - `LICENSE-kokoro.txt`: the Apache-2.0 text from hexgrad/kokoro, unmodified.
 - `zh/dict.txt`: the jieba dictionary (v0.42.1, MIT) trimmed to its 100,000 most useful lines;
   `zh/phrases.txt` and `zh/chars.txt`: pypinyin's default phrase readings and the first

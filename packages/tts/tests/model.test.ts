@@ -46,7 +46,7 @@ describe.skipIf(!present)('the real model', () => {
     const engine = nodeSpeech()
     const zh = await engine.speakAll({
       text: '今天天气很好。我们用GladOffice写报告。',
-      voice: 'zf_001',
+      voice: 'zf_044',
     })
     expect(zh.duration).toBeGreaterThan(1.5)
     expect(zh.words.map((w) => w.text).join('')).toContain('GladOffice')

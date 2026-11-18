@@ -42,15 +42,15 @@ the outputs (models, samples, reports) live outside the repository, in `../tmp/t
 
 ## Variants
 
-| Name | What it is |
-|---|---|
-| `fp32` | upstream fp32 graph (reference) |
-| `q8` | onnx-community's `model_quantized.onnx` (dynamic int8: ConvInteger, MatMulInteger, DynamicQuantizeLSTM) |
-| `q4` | int4 weight-only, blocks of 32 (edit 2); computes in fp32 |
-| `q4b64` | as `q4` with blocks of 64 (comparison) |
-| `q8w` | int8 weight-only, blocks of 32 (comparison) |
-| `q8-own` | `onnxruntime.quantization.quantize_dynamic` on fp32 (comparison; same size as `q8`) |
-| `q4-mmnb` | `MatMulNBitsQuantizer` (int4, block 32) + dynamic int8 on the rest (comparison) |
+| Name      | What it is                                                                                              |
+| --------- | ------------------------------------------------------------------------------------------------------- |
+| `fp32`    | upstream fp32 graph (reference)                                                                         |
+| `q8`      | onnx-community's `model_quantized.onnx` (dynamic int8: ConvInteger, MatMulInteger, DynamicQuantizeLSTM) |
+| `q4`      | int4 weight-only, blocks of 32 (edit 2); computes in fp32                                               |
+| `q4b64`   | as `q4` with blocks of 64 (comparison)                                                                  |
+| `q8w`     | int8 weight-only, blocks of 32 (comparison)                                                             |
+| `q8-own`  | `onnxruntime.quantization.quantize_dynamic` on fp32 (comparison; same size as `q8`)                     |
+| `q4-mmnb` | `MatMulNBitsQuantizer` (int4, block 32) + dynamic int8 on the rest (comparison)                         |
 
 Why not MatMulNBits: about 67 % of Kokoro's weights are Conv weights (219 MB of 325 MB fp32),
 13 % LSTM, 8 % Gemm, and only 7 % MatMul, of which most is the ALBERT weights shared through
@@ -73,11 +73,11 @@ Every edit is applied by `build_variants.py`; ASSET-MODIFICATIONS.md lists them 
      for the smallest squared error;
    - a chain of opset-17 nodes that rebuilds the original tensor under its original name:
      `Cast(int32) → Div 16 / Mod 16 → Unsqueeze → Concat → Cast(float) → Sub 8 → Reshape
-     [blocks, 32] → Mul(Cast(scale)) → Reshape [-1] → Slice → Reshape(original shape)`.
-   Every input of that chain is constant, so onnxruntime's constant folding (from the
-   `basic` graph optimisation level up; the default is `all`) computes the fp32 weights once at session creation; the
-   network then runs exactly as fp32 (same kernels, same memory, longer session creation).
-   No contrib ops, no int4 tensor type, no opset change.
+[blocks, 32] → Mul(Cast(scale)) → Reshape [-1] → Slice → Reshape(original shape)`.
+     Every input of that chain is constant, so onnxruntime's constant folding (from the
+     `basic` graph optimisation level up; the default is `all`) computes the fp32 weights once at session creation; the
+     network then runs exactly as fp32 (same kernels, same memory, longer session creation).
+     No contrib ops, no int4 tensor type, no opset change.
 
 `build_variants.py q4` is deterministic: two runs into fresh folders gave the same file
 (47,321,472 bytes, SHA-256 `c21ad4b42ac5636afae1154b8813368c560dcfe73fb7dd4d735f2eaaae7da25b`, with
@@ -103,26 +103,27 @@ tones in plain syllables); the English voices read en 1-3. Criteria, in order:
 5. pitch median in the gender's usual range (female 190-310 Hz, male 100-175 Hz), then picks
    spread over that range so the voices sound different.
 
-| Voice | Gender | f0 median | Tone proxy | Length vs median | Note |
-|---|---|---:|---:|---:|---|
-| zf_044 | female | 231 Hz | 0.911 (best of 55) | 0.95 | Chinese default |
-| zf_040 | female | 211 Hz | 0.889 | 1.04 | lower, lively (pitch IQR 6.5 st) |
-| zf_043 | female | 267 Hz | 0.876 | 1.00 | |
-| zf_072 | female | 296 Hz | 0.887 | 0.98 | high |
-| zm_095 | male | 163 Hz | 0.905 | 0.99 | |
-| zm_096 | male | 171 Hz | 0.805 | 0.96 | lively (pitch IQR 8.4 st) |
-| zm_025 | male | 128 Hz | 0.778 | 0.97 | |
-| zm_033 | male | 110 Hz | 0.800 | 0.98 | deep |
-| af_maple | female (US) | 212 Hz | | | English default |
-| af_sol | female (US) | 177 Hz | | | |
-| bf_vale | female (UK) | 157 Hz | | | |
-| am_adam | male (US) | 119 Hz | | | Kokoro v1.0 voice, owner listens first |
+| Voice    | Gender      | f0 median |         Tone proxy | Length vs median | Note                                   |
+| -------- | ----------- | --------: | -----------------: | ---------------: | -------------------------------------- |
+| zf_044   | female      |    231 Hz | 0.911 (best of 55) |             0.95 | Chinese default                        |
+| zf_040   | female      |    211 Hz |              0.889 |             1.04 | lower, lively (pitch IQR 6.5 st)       |
+| zf_043   | female      |    267 Hz |              0.876 |             1.00 |                                        |
+| zf_072   | female      |    296 Hz |              0.887 |             0.98 | high                                   |
+| zm_095   | male        |    163 Hz |              0.905 |             0.99 |                                        |
+| zm_096   | male        |    171 Hz |              0.805 |             0.96 | lively (pitch IQR 8.4 st)              |
+| zm_025   | male        |    128 Hz |              0.778 |             0.97 |                                        |
+| zm_033   | male        |    110 Hz |              0.800 |             0.98 | deep                                   |
+| af_maple | female (US) |    212 Hz |                    |                  | English default                        |
+| af_sol   | female (US) |    177 Hz |                    |                  |                                        |
+| bf_vale  | female (UK) |    157 Hz |                    |                  |                                        |
+| am_adam  | male (US)   |    119 Hz |                    |                  | Kokoro v1.0 voice, owner listens first |
 
 Not picked: zf_001 (tone 0.78, 12 % fast) and zm_010 (tone 0.65, third lowest of 45), the
 earlier defaults. English male on the v1.1-zh model, en 1-3, against af_maple's timing:
 am_adam 1.00-1.05 × the length, per-token duration correlation 0.97, f0 119 Hz; am_michael
 1.15-1.27 ×, 0.94, 110-125 Hz; bm_george 1.13-1.18 ×, 0.92, 149 Hz. No clipping for any.
-Proxies cannot judge timbre, so am_adam ships only after the owner has listened.
+Proxies cannot judge timbre: am_adam ships (lead, 2026-11-18: every proxy is clean) and is
+dropped if the owner rejects it after listening to `samples/en-male-test/`.
 
 `install.mjs` holds the shipped list with each file's SHA-256 and copies the q4 model, the
 voices and the licence text into `packages/tts/files/`.

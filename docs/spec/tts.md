@@ -17,9 +17,21 @@ come later. Proof of concept and licence review: `../tmp/tts-poc/` (not in git).
 - **Quantisation:** q4 (int4 weight-only, 47 MB raw, 42 MB Brotli; owner, 2026-11-18, after
   listening to the samples made by `tools/tts/model/`). Only q4 is shipped; q8 and q8w stay
   outside the repository for reference.
-- **Voices:** Chinese `zf_001` (woman) and `zm_010` (man); English `af_maple`, `af_sol` and
-  `bf_vale` (British), all women: v1.1-zh has no English man's voice. The English choice may
-  still change after the owner has listened; Kokoro v1.0 is the fallback (not now).
+- **Voices** (delegated to the lead by the owner, 2026-11-18; `packages/tts/src/voices.ts`):
+  - Chinese, eight of v1.1-zh's 100: women `zf_044` (the default), `zf_040`, `zf_043`,
+    `zf_072`; men `zm_095`, `zm_033`, `zm_025`, `zm_096`. Every voice read five sentences on
+    the q4 model and was screened by proxies: no clipping or non-finite samples, length
+    within 10 % of the median, no token longer than 24 frames, a rough tone score (each
+    syllable's pitch shape against its tone digit) at least the gender's median, and the
+    pitch median in the gender's usual range; the picks spread over that range so the voices
+    sound different, and the default has the best tone score (0.91). Numbers per voice in
+    `tools/tts/model/README.md`.
+  - English: `af_maple` (the default), `af_sol`, `bf_vale` (British), and `am_adam`, a Kokoro
+    v1.0 voice (Apache-2.0, same file format) used on the v1.1-zh model, since v1.1-zh has no
+    English man's voice: its length is within 5 % of `af_maple`'s for the same phonemes, its
+    per-token durations correlate 0.97, its pitch is 119 Hz and nothing clips. It is dropped
+    if the owner rejects it after listening (`am_michael` and `bm_george` measured worse).
+  - Each voice is its own file (about 0.5 MB), downloaded the first time it is used.
 - **No GPL in shipped code.** espeak-ng and misaki may be used only at development time, to
   generate the expected outputs of the golden tests. English uses CMUdict (BSD); misaki's
   dictionaries are not shipped (their source is unconfirmed). Chinese uses the jieba
