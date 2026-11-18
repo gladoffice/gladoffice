@@ -137,6 +137,64 @@ describe('the artboard panels (UI sweep 2026-11-17)', () => {
     expect(css).not.toContain('.artboard-select:focus')
   })
 
+  // UI sweep 2026-11-18: the template dialog's language picker kept the browser's select
+  it("the template dialog's language picker takes the suite's closed select", () => {
+    const host = read('./components/OverlayHost.svelte')
+    expect(host).toMatch(/class="picker-select artboard-select"/)
+    const open = host.indexOf('  .picker-select {')
+    const rule = host.slice(open, host.indexOf('}', open))
+    // the shared look and the shared focus ring are not overridden
+    for (const own of ['border', 'padding', 'background', 'outline'])
+      expect(rule, own).not.toMatch(new RegExp(`\\n\\s*${own}[\\w-]*:`))
+    expect(host).not.toContain('.picker-select:focus')
+  })
+
+  // UI sweep 2026-11-18: the gradient's Position and Angle kept the browser's range
+  it("the colour picker's gradient sliders take the suite's range look", () => {
+    const picker = read('./components/pickers/ColorPicker.svelte')
+    const rule = (selector: string) => {
+      const open = picker.indexOf(`  ${selector} {`)
+      expect(open, selector).toBeGreaterThan(0)
+      return picker.slice(open, picker.indexOf('}', open))
+    }
+    expect(rule('.slider')).toContain('appearance: none')
+    expect(rule('.slider::-webkit-slider-runnable-track')).toContain(
+      'background: var(--border-strong)',
+    )
+    expect(rule('.slider::-moz-range-track')).toContain('background: var(--border-strong)')
+    expect(rule('.slider::-webkit-slider-thumb')).toContain('background: var(--accent)')
+    expect(rule('.slider::-moz-range-thumb')).toContain('background: var(--accent)')
+  })
+
+  // UI sweep 2026-11-18 (Design): Insert table's counts, the Animate panel's sound and
+  // advance time kept the browser's look
+  it("number fields and the transition sound take the suite's form look", () => {
+    const css = read('./editor.css')
+    const at = css.indexOf('.gladoffice-artboard .artboard-number {')
+    const rule = css.slice(at, css.indexOf('}', at))
+    expect(rule).toContain('appearance: textfield')
+    expect(rule).toContain('min-height: var(--control-height)')
+    expect(rule).toContain('border: 1px solid var(--border-strong)')
+    expect(css).toContain('.gladoffice-artboard .artboard-number::-webkit-inner-spin-button')
+    for (const [file, selector, classes] of [
+      ['./components/panels/InsertTableDialog.svelte', '.size-count', 'size-count artboard-number'],
+      [
+        './components/panels/animate/PageTransition.svelte',
+        '.advance-input',
+        'advance-input artboard-number',
+      ],
+      ['./components/panels/SoundPicker.svelte', '.sound', 'sound artboard-select'],
+    ] as const) {
+      const source = read(file)
+      expect(source, file).toContain(`class="${classes}"`)
+      const open = source.indexOf(`  ${selector} {`)
+      const own = source.slice(open, source.indexOf('}', open))
+      // the shared look and the shared focus ring are not overridden
+      for (const prop of ['border', 'padding', 'background', 'outline', 'height'])
+        expect(own, `${file} ${prop}`).not.toMatch(new RegExp(`\\n\\s*${prop}[\\w-]*:`))
+    }
+  })
+
   it('decorative glyphs carry no text', () => {
     // the status bar's separator dot, and the spacer under the add-scene button
     expect(panel('StatusBar.svelte')).toContain('<span class="dot" aria-hidden="true">·</span>')

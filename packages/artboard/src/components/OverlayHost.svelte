@@ -159,7 +159,7 @@
                 id={pickerId}
                 value={picker.value}
                 onchange={(e) => pickInDialog(e.currentTarget.value)}
-                class="picker-select"
+                class="picker-select artboard-select"
               >
                 {#each picker.options as option (option.value)}
                   <option value={option.value}>{option.label}</option>
@@ -362,28 +362,12 @@
     color: var(--color-ink-500);
   }
 
+  /* the suite's closed select and focus ring (.artboard-select, editor.css) */
   .picker-select {
     max-width: 60%;
-    min-width: 0;
     cursor: pointer;
-    border-radius: 0.375rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.375rem;
-    padding-block: 0.25rem;
     font-weight: 500;
     color: var(--color-ink-800);
-    outline-style: none;
-  }
-
-  .picker-select:focus {
-    border-color: var(--color-brand-400);
-  }
-
-  .picker-select:focus-visible {
-    box-shadow: 0 0 0 2px var(--color-brand-500);
   }
 
   .picker-value {
