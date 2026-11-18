@@ -137,6 +137,35 @@ describe('the artboard panels (UI sweep 2026-11-17)', () => {
     expect(css).not.toContain('.artboard-select:focus')
   })
 
+  // UI sweep 2026-11-18: the template dialog's language picker kept the browser's select
+  it("the template dialog's language picker takes the suite's closed select", () => {
+    const host = read('./components/OverlayHost.svelte')
+    expect(host).toMatch(/class="picker-select artboard-select"/)
+    const open = host.indexOf('  .picker-select {')
+    const rule = host.slice(open, host.indexOf('}', open))
+    // the shared look and the shared focus ring are not overridden
+    for (const own of ['border', 'padding', 'background', 'outline'])
+      expect(rule, own).not.toMatch(new RegExp(`\\n\\s*${own}[\\w-]*:`))
+    expect(host).not.toContain('.picker-select:focus')
+  })
+
+  // UI sweep 2026-11-18: the gradient's Position and Angle kept the browser's range
+  it("the colour picker's gradient sliders take the suite's range look", () => {
+    const picker = read('./components/pickers/ColorPicker.svelte')
+    const rule = (selector: string) => {
+      const open = picker.indexOf(`  ${selector} {`)
+      expect(open, selector).toBeGreaterThan(0)
+      return picker.slice(open, picker.indexOf('}', open))
+    }
+    expect(rule('.slider')).toContain('appearance: none')
+    expect(rule('.slider::-webkit-slider-runnable-track')).toContain(
+      'background: var(--border-strong)',
+    )
+    expect(rule('.slider::-moz-range-track')).toContain('background: var(--border-strong)')
+    expect(rule('.slider::-webkit-slider-thumb')).toContain('background: var(--accent)')
+    expect(rule('.slider::-moz-range-thumb')).toContain('background: var(--accent)')
+  })
+
   it('decorative glyphs carry no text', () => {
     // the status bar's separator dot, and the spacer under the add-scene button
     expect(panel('StatusBar.svelte')).toContain('<span class="dot" aria-hidden="true">·</span>')
