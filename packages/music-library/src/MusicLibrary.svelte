@@ -562,7 +562,6 @@
      @gladoffice/ui/dialog-frame.css, which the shell loads; the library's own size and
      edge-to-edge body keep the padding inside its parts */
   .music-library {
-    font-size: inherit;
     width: min(1600px, calc(100vw - 32px));
     max-width: none;
     height: min(1000px, calc(100dvh - 48px));
