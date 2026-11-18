@@ -402,11 +402,64 @@ the browser (E2E).
 Encoding reuses WebCodecs + Mediabunny 1.61.6, MediaRecorder fallback, gifenc and our APNG
 and WebP writers; nothing new. Progress shows at once and the export can be cancelled.
 
-Acceptance (`packages/artboard/src/export/video/*.test.ts`, E2E
+**The layer** (`packages/artboard/src/export/video/`):
+
+- `split.ts`: a picture whose `living-photo` step carries a plan (`Step.lp`, so the switch is
+  on and motion is not reduced) is a clip of its own (`LayerMeta.media`, `living: true`),
+  its clock starting when its step starts on the page's clock (`clock`; before it, its still
+  shows). The `living-photo` step is never a sampled step: with the switch off or under
+  reduced motion the picture is a plain layer showing its still or its photo, never the
+  per-frame screenshot path.
+- `layers.ts`: the clip carries `living: LivingClip` (`livingClip(el, plan, scale)`): the
+  step's plan, with the photo and masks handed over as blob URLs (a worker may fetch blob
+  URLs where the content policy refuses data URLs; revoked when the page is let go), the
+  frame's output size (the box × the page's scale, long side ≤ 2048 as the runtime caps it)
+  and the box's look (corners or mask shape, border, filters, flips).
+- `living.ts`: `livingReader(clip)` opens the runtime (`loadLivingRuntime`, so it loads only
+  when a page has a living picture) and draws each frame with `frame(plan, w, h, t)`, where
+  `t = livingClock(plan, seconds)`: ms into the loop, wrapping at the period (a bounded
+  loop holds its end, its still, after `r` periods). The runtime's frame is the box's part
+  of the photo (`livingCrop`, mirrored with the flips); the reader draws it in the box as
+  `ImageBody` shows it: clipped to the mask outline or the corners (circle: an ellipse), the
+  border filled inside the box and the photo inside it, the picture's adjustments as a canvas
+  filter (blur scaled to output px), flipped back about the centre. `draw.ts` places that
+  frame in the element's box with the layer's moves, clips, filters and masks, as any clip.
+- `run.ts`: the reader runs where the frame loop runs (the worker's OffscreenCanvas, or the
+  page); when it cannot (no WebGL there), the page draws the frames (`PageSession.artwork`,
+  the SVG editor pictures' path, its frames kept for reuse); when that fails too, the layer
+  shows its captured still and the export notice says `living-still`: "Living photos are
+  shown still: this browser cannot draw them (no WebGL)."
+- Not drawn in a frame of the live layer (phase 1): the picture's shadow, a recolour
+  effect, and a pan or zoom inside its frame (a picture with picture parts stays a plain
+  layer with its still).
+
+**One picture** (`export/video/living-picture.ts`, `components/dialogs/export-living.ts`):
+
+```ts
+/** opens the Export dialog on picture `el` alone (the panel's button calls this) */
+exportLivingPicture(el: ImageElement, periods = LIVING_EXPORT_PERIODS /* 2 */): void
+/** the pure part: the temporary document */
+livingPictureDocument(source: ArtboardDocument, el: ImageElement, periods?: number): ArtboardDocument
+```
+
+The document is a design `el.width` × `el.height` with one page (white background) holding
+a copy of the picture at 0, 0, unturned, with its crop, flips, filters, corners, mask and
+border; its shadow, `time`, link and every other effect are dropped; its `living-photo` step
+is kept (delay 0), or the default 15 s one added; the page lasts `periods` × the period
+(`advanceAfter`). It takes the source's name, theme, design, template and motion seed; the
+open document is not changed. The Export dialog shows it while it is open
+(`ui.exportDoc`, cleared when the dialog closes) and opens through `ui.exportPreset`: MP4,
+1080p (short side), 30 fps; picking GIF offers 15 fps at 480p, or 360p when 480p would make
+the long side more than 640 px.
+
+Acceptance (`packages/artboard/src/export/video/living.test.ts`,
+`packages/artboard/src/components/dialogs/export-living.test.ts`, E2E
 `e2e/web/living-photo.spec.ts`): `split marks a living picture as a clip that draws its own
-frames`, `a living picture's frames come from the runtime at the output size`, `the export
-of one picture makes a one-page document of its frame`, `a living photo exports to MP4 whose
-first and last-plus-one frames match`.
+frames`, `a living picture's frames come from the runtime at the output size`, `the frame at
+t and at t + period are drawn from the same phase`, `the export of one picture makes a
+one-page document of its frame`, `the export of one picture opens the Export dialog on its
+frame with MP4 chosen`, `a living photo exports to MP4 whose first and last-plus-one frames
+match`.
 
 ## 6. Phases
 

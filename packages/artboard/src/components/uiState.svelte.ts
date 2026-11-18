@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
 import type { Pen } from '../utils/ink'
+import type { ArtboardDocument } from '../types'
 import { NOTES, RAIL, shownSize, SIDE_PANEL } from './panels/paneSize'
 import { provideCanvasHost } from './canvas/host'
 /** Which editor dialogs / modes are open. Separate from the document store:
@@ -29,6 +30,8 @@ export interface ExportPreset {
   resolution?: '360' | '480' | '720' | '1080' | 'page'
   fps?: 10 | 15 | 30 | 60
   sound?: boolean
+  /** the GIF's settings when the user picks GIF (one living picture: living-photo.md, 5) */
+  gif?: { resolution: '360' | '480' | '720'; fps: 10 | 15 }
 }
 
 const PAGES_KEY = 'artboard:pages-collapsed'
@@ -98,6 +101,11 @@ class UiState {
   pen = $state<Pen | 'eraser' | null>(null)
   /** the Export dialog's settings the AI asked for, taken when the dialog opens */
   exportPreset = $state.raw<ExportPreset | null>(null)
+  /**
+   * a document of its own the Export dialog exports while it is open, in place of the open
+   * one (one living picture: docs/spec/living-photo.md, 5); cleared when the dialog closes
+   */
+  exportDoc = $state.raw<ArtboardDocument | null>(null)
   /** the chart whose Edit data dialog is open (its toolbar button, or a double-click) */
   chartData = $state<string | null>(null)
   /** bottom page strip collapsed (persisted per browser) */
@@ -161,6 +169,7 @@ class UiState {
     this.pen = null
     this.chartData = null
     this.exportPreset = null
+    this.exportDoc = null
   }
 
   /** V, Esc or leaving the Draw panel: no pen, eraser or shape armed */

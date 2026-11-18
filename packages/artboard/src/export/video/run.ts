@@ -19,6 +19,7 @@ import type { AudioJob } from './audio-mix'
 import { captionFrames, drawCaption, type CaptionSpan } from './caption-frames'
 import { yieldToMain } from '@gladoffice/platform/yield-to-main'
 import { model3dReader } from './model3d'
+import { livingReader } from './living'
 import { blurScene, type BlurOptions } from './blur'
 import { drawLook, gradedCanvas, grainTile } from './look'
 import { grainCell, type Film } from '../../video/film'
@@ -163,7 +164,8 @@ interface RunHooks {
   signal?: AbortSignal
   /**
    * a note for the export notice (`poster`: a clip showed its poster; `artwork-still`: an
-   * SVG editor picture could not be drawn at its clock and shows still)
+   * SVG editor picture could not be drawn at its clock and shows still; `living-still`: a
+   * living picture shows its still, without WebGL)
    */
   onNote?(note: string): void
   /** on the page: give the browser a moment between frames */
@@ -219,7 +221,18 @@ export async function runFrames(
               ? source.artwork
                 ? artworkReader(c.artwork.duration, c.loop, (ms) => source.artwork!(i, c.id, ms))
                 : null
-              : c.model3d
+              : c.living
+                ? // here (the worker's OffscreenCanvas) when WebGL works, else on the page;
+                  // a bounded loop holds its end, its still (living.ts `livingClock`)
+                  ((await livingReader(c.living)) ??
+                  (source.artwork
+                    ? artworkReader(
+                        c.living.plan.d * (c.living.plan.r || 1),
+                        !c.living.plan.r,
+                        (ms) => source.artwork!(i, c.id, ms),
+                      )
+                    : null))
+                : c.model3d
                 ? await model3dReader(c.blob, c.model3d)
                 : await clipReader(c.blob, c.loop),
           )
@@ -313,7 +326,10 @@ export async function runFrames(
           if (op.clip === undefined || !id) continue
           const reader = page.readers.get(id)
           const frame = reader ? await reader.frame(op.clip) : null
-          if (!frame) hooks.onNote?.(layer.artwork ? 'artwork-still' : 'poster')
+          if (!frame)
+            hooks.onNote?.(
+              layer.living ? 'living-still' : layer.artwork ? 'artwork-still' : 'poster',
+            )
           page.drawn.clips!.set(id, frame)
         }
       }

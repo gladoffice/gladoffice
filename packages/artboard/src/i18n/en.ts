@@ -2144,6 +2144,8 @@ export const en = {
   'An animated {format} has no sound.': 'An animated {format} has no sound.',
   'An animated picture from another app is shown still in the video.':
     'An animated picture from another app is shown still in the video.',
+  'Living photos are shown still: this browser cannot draw them (no WebGL).':
+    'Living photos are shown still: this browser cannot draw them (no WebGL).',
   'Some sounds could not be read and are left out: {names}':
     'Some sounds could not be read and are left out: {names}',
   'Some motion is simplified in video: {effects}': 'Some motion is simplified in video: {effects}',

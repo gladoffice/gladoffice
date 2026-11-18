@@ -58,7 +58,8 @@ interface VideoExportOptions {
  * `no-sound` (the browser could not write the sound), `gif-no-sound` (a GIF of a document
  * with sound), `image-no-sound` (an APNG or animated WebP of a document with sound), `sound-skipped` (sounds that could not be read, listed in `skipped`),
  * `simplified` (effects and transitions turning in 3-D, drawn flat, listed in `simplified`),
- * `artwork-still` (an animated picture from another app is drawn still).
+ * `artwork-still` (an animated picture from another app is drawn still), `living-still` (a
+ * living picture is drawn still: no WebGL in the worker or on the page).
  */
 type VideoNote =
   | 'fallback'
@@ -71,6 +72,7 @@ type VideoNote =
   | 'sound-skipped'
   | 'simplified'
   | 'artwork-still'
+  | 'living-still'
 
 interface VideoExportResult {
   blob: Blob
