@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import {
-  csvToXlsxBuffer,
+  blankXlsxBuffer,
   decodeCsvBuffer,
   parseCsv,
   sniffDelimiter,
 } from '@gladoffice/xlsx-gateway/gateway/csv-import'
+import type { Warning } from '../result'
 
 interface CsvInfo {
   rows: number
@@ -24,9 +25,35 @@ export function csvInfo(bytes: Uint8Array): CsvInfo {
   }
 }
 
-export async function csvToXlsx(bytes: Uint8Array, sheetName: string): Promise<Uint8Array> {
-  const buf = await csvToXlsxBuffer(decodeCsvBuffer(bytes), sheetName)
-  return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)
+/**
+ * A CSV as the one-sheet workbook Sheets opens it as (docs/spec/conversions.md, CSV to a
+ * workbook in the CLI): the text decoded as the app decodes it, then the spreadsheet engine's
+ * `open_csv` on the blank package (apps/sheets/src/web/bridge.ts), in English. Rows and
+ * columns past Excel's limits are not opened and warn `csv_truncated`.
+ */
+export async function csvToXlsx(
+  bytes: Uint8Array,
+  sheetName: string,
+  warn: (warning: Warning) => void,
+): Promise<Uint8Array> {
+  const { XlsxEngineClient } = await import('./xlsx-engine')
+  const client = new XlsxEngineClient()
+  try {
+    const opened = await client.openCsv(
+      new TextEncoder().encode(decodeCsvBuffer(bytes)),
+      new Uint8Array(await blankXlsxBuffer(sheetName)),
+      `${sheetName}.csv`,
+    )
+    if (opened.truncatedRows || opened.truncatedColumns)
+      warn({
+        code: 'csv_truncated',
+        message: `the CSV is larger than a sheet holds: ${opened.truncatedRows ? `${opened.truncatedRows} row(s) past row 1,048,576` : ''}${opened.truncatedRows && opened.truncatedColumns ? ' and ' : ''}${opened.truncatedColumns ? 'columns past XFD' : ''} were left out`,
+        suggestion: 'split the CSV into several files',
+      })
+    return opened.bytes
+  } finally {
+    client.stop()
+  }
 }
 
 /** Excel sheet name from a file stem: forbidden characters become `_`, edge apostrophes go, 31 chars max. */

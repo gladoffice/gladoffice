@@ -127,7 +127,8 @@ describe('gladoffice create --type xlsx / sheet', () => {
     expect(sheet).toMatch(/<c r="A2" s="\d+"><v>45292<\/v><\/c>/)
     expect(sheet).toMatch(/<c r="A3" s="\d+"><v>45293\.39583333/)
     expect(sheet).toContain('<v>1234.5</v>')
-    expect(sheet).toContain('007')
+    // text cells are shared strings, as Sheets' CSV open writes them
+    expect(await part(out, 'xl/sharedStrings.xml')).toContain('>007<')
     expect(sheet).toMatch(/<pane [^>]*ySplit="1"/)
     expect(sheet).toContain('<autoFilter ref="A1:C3"')
     const styles = await part(out, 'xl/styles.xml')

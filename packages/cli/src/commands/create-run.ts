@@ -25,7 +25,6 @@ import {
   cellEditsFromTable,
   csvTable,
   writeWorkbook,
-  type CsvTableOptions,
   type TableInput,
 } from '../formats/xlsx'
 import {
@@ -40,7 +39,7 @@ import { designMdError, designMdSlidesTheme, readDesignMd } from '../formats/des
 import { markdownToDocx } from '../formats/markdown'
 import { runWorkbookDsl } from '../formats/xlsx-dsl'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
-import { sheetNameFromStem } from '../formats/csv'
+import { csvToXlsx, sheetNameFromStem } from '../formats/csv'
 import { readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import type { TxnResult } from '@gladoffice/pptx-ops'
@@ -230,12 +229,21 @@ async function createXlsx(
       reason: 'invalid_argument',
     })
   }
-  const tables = readTables(source, basename(source, extname(source)), { decimal })
+  const sheetName = sheetNameFromStem(basename(source, extname(source)))
+  // a CSV starts as the workbook Sheets opens it as; the table holds what create adds
+  const csv =
+    extname(source).toLowerCase() === '.csv'
+      ? csvTable(readFileSync(source), sheetName, { decimal })
+      : undefined
+  const tables = csv ? [csv] : readTables(source, sheetName)
   const [first, ...rest] = tables
   if (!first)
     throw new CliError(EXIT.usage, `${from}: no sheets`, undefined, { reason: 'invalid_argument' })
   const edits = tables.flatMap((t) => cellEditsFromTable(t.name, t.rows, t.formats))
-  let r = await writeWorkbook(await blankWorkbook(first.name), edits, output, {
+  const base = csv
+    ? Buffer.from(await csvToXlsx(readFileSync(source), sheetName, ctx.warn))
+    : await blankWorkbook(first.name)
+  let r = await writeWorkbook(base, edits, output, {
     plan: additionPlan(
       first.name,
       rest.map((t) => t.name),
@@ -260,7 +268,7 @@ async function createXlsx(
   if (r.formulaError) ctx.warn({ code: 'formula_errors', message: r.formulaError })
   return {
     sheets: tables.length,
-    cells: r.cells,
+    cells: csv?.cells ?? r.cells,
     formulas: r.formulas,
     cached_values: r.cachedValues,
   }
@@ -277,15 +285,8 @@ function headerOps(table: TableInput): Record<string, unknown>[] {
   ]
 }
 
-function readTables(
-  source: string,
-  fallbackName: string,
-  opts: CsvTableOptions = {},
-): TableInput[] {
-  const sheetName = sheetNameFromStem(fallbackName)
-  if (extname(source).toLowerCase() === '.csv') {
-    return [csvTable(readFileSync(source), sheetName, opts)]
-  }
+/** a JSON table: a 2-D array (one sheet named `sheetName`) or `{ sheets: [{ name, rows }] }` */
+function readTables(source: string, sheetName: string): TableInput[] {
   let parsed: unknown
   try {
     parsed = JSON.parse(readFileSync(source, 'utf-8'))
