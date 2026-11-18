@@ -627,6 +627,18 @@ describe('the library in the SVG assets source', () => {
     expect(assets[2]).toMatchObject({ category: 'objects', style: 'mono-line', rig: 'parts' })
   })
 
+  it('a library asset names the pack its bundle came from', async () => {
+    // svg-asset-library.md, 13 Provenance: the build's map from bundle to pack (packs.json)
+    const lib = folder()
+    const { fetcher } = server({ [`${lib}index.json`]: { version: 1, assets: [entry(), lamp] } })
+    const packs = { 'people--flat-cut': 'svg-library-20261117s-06' }
+    const assets = await loadSvgAssets('en', [sample()], base, lib, fetcher, packs)
+    expect(assets[0]).not.toHaveProperty('pack')
+    expect(assets[1]!.pack).toBe('svg-library-20261117s-06')
+    // a bundle the map does not name: no pack
+    expect(assets[2]).not.toHaveProperty('pack')
+  })
+
   it('a missing library index gives the samples alone', async () => {
     const one = sample()
     const missing = server({})

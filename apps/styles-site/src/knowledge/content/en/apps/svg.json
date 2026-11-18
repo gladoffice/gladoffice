@@ -82,10 +82,12 @@
     {
       "glyph": "library",
       "title": "Asset library",
-      "text": "File › New from asset… opens a library of drawings in four styles, Flat cut-paper, Mono-line, Rounded cartoon and Shaded game, and seven categories: people, animals, objects, vehicles, buildings, nature and symbols. People and animals stand on a ready skeleton, so the Bones panel's **Motion** menu makes them walk, run or sit from the playhead. The **Swatches** tab changes a colour everywhere the drawing uses it.",
+      "text": "File › New from asset… opens a library of about 1,240 drawings in four styles, Flat cut-paper, Mono-line, Rounded cartoon and Shaded game, and seven categories: people, animals, objects, vehicles, buildings, nature and symbols. It looks like the template gallery: the categories with their counts down the side, a Style filter and an **Animated or rigged** switch for the assets that move or have bones. People and animals stand on a ready skeleton, so the Bones panel's **Motion** menu makes them walk, run or sit from the playhead. The **Swatches** tab changes a colour everywhere the drawing uses it.",
       "src": [
         "docs/spec/svg-editor.md › SVG assets (The SVG Vector editor: New from asset)",
         "docs/spec/svg-asset-library.md › 4. Styles, 5. Categories, 10. Motion library, 11. Opening an asset (Motion menu), 12. Swatch panel",
+        "apps/svg/library/index.json on assets/svg-library-bundles (1,242 assets, 978 with a rig other than none)",
+        "docs/spec/gallery-frame.md › SVG assets picker (rail, Style, Animated or rigged)",
         "apps/web/src/i18n/en.ts svgAssetsStyle*, svgAssetsCategory*",
         "apps/svg/src/library/motions/humanoid-v1.json, quadruped-v1.json"
       ]

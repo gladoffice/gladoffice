@@ -26,3 +26,12 @@ export interface AssetRig {
   id: string
   bones: Record<string, AssetBone>
 }
+
+/**
+ * where an asset came from (svg-asset-library.md, 13 Provenance): its library or sample id,
+ * and the library pack it was read from (only for a library asset chosen from the source)
+ */
+export interface AssetProvenance {
+  assetId?: string
+  assetPack?: string
+}

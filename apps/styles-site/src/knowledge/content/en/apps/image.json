@@ -156,9 +156,10 @@
     {
       "glyph": "images",
       "title": "Image library",
-      "text": "File › Open from image library searches the GladOffice image library by subject, style or colour and opens an image in a new tab. Image › Insert from image library adds one as a new layer.",
+      "text": "File › New from image library… searches the GladOffice image library by subject, style or colour, or browses its subject groups, and opens the chosen image in a new tab. The **Image library** button and Image › Insert from image library add one as a new layer.",
       "src": [
-        "docs/spec/image-editor.md › Picture library",
+        "docs/spec/image-editor.md › Image library (New from image library…, the library button; on tf/image)",
+        "docs/spec/gallery-frame.md › Image library (subject groups rail; on lp/image)",
         "packages/image-editor/src/shell.svelte.ts openFromLibrary",
         "packages/image-editor/src/packs/library.ts",
         "packages/image-editor/src/locales/en.ts libraryOpen libraryInsert"

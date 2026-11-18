@@ -12,8 +12,8 @@ import type { ElementComposite } from './animation/clip-shape'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { DocMotion, FilmSettings } from './types-motion'
 export type { DocMotion, FilmSettings, MotionPolicy } from './types-motion'
-import type { AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
-export type { AssetBone, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
+import type { AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
+export type { AssetBone, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 import type { AudioClip, Captions } from './types-video'
 import type { FormControlElement, TextCalc } from './types-form'
 export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
@@ -1025,7 +1025,7 @@ export type ImageRecolor =
   | { kind: 'biLevel'; threshold: number }
   | { kind: 'clrChange'; from: string; to: string; useA: boolean }
 
-export interface ImageElement extends ElementBase, Effects {
+export interface ImageElement extends ElementBase, Effects, AssetProvenance {
   type: 'image'
   /** data URL, blob URL or https URL; empty string = placeholder frame */
   src: string
@@ -1225,7 +1225,7 @@ export interface LineElement extends ElementBase {
   endCapSize?: { length: number; width: number }
 }
 
-export interface GroupElement extends ElementBase {
+export interface GroupElement extends ElementBase, AssetProvenance {
   type: 'group'
   children: CanvasElement[]
   /** lays out its children in a row or column (docs/spec/auto-layout.md) */
