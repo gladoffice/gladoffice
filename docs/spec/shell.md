@@ -3126,6 +3126,12 @@ line in the border token`, `packages/ui/tests/file-menu.test.ts`);
   (`File is never taller than the row's controls`, `packages/ui/tests/file-menu.test.ts`);
 - every other button in the row is 28 px tall. Docs' and Sheets' ribbon tabs are these
   buttons: centred like the others, their active underline under the label.
+- a closed select or a labelled field in the row is never taller than the 28 px controls
+  either: with Arabic labels in Firefox on Linux, Code's syntax select grew to 30 px and the
+  row to 42 px, and Music's tempo field to 30 px, which moved File 1 px down (full E2E pass,
+  2026-11-18; `Code's syntax select is never taller than the row's controls`,
+  `apps/code/tests/chrome.test.ts`; `the tempo field is never taller than the toolbar's
+  controls`, `apps/music/tests/ui2.test.ts`).
 
 A row that wraps (Music's toolbar on desktop widths) keeps this first line; its later
 lines follow at the toolbar's own gap. Every editor's frame starts at the same place

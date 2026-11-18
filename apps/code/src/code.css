@@ -83,6 +83,9 @@
 /* the syntax menu sits at the row's end; the shared menu bar keeps its menu in the window */
 .code-syntax-bar {
   margin-inline-start: auto;
+  /* never taller than the row's controls: a tall fallback font (Arabic in Firefox on
+     Linux) grew it to 30 px and the File row to 42 px (docs/spec/shell.md, The File row) */
+  max-block-size: var(--control-height);
 }
 /* a long menu (every syntax, a long outline) scrolls inside its panel */
 .code-toolbar .gladoffice-menu.gladoffice-menu {
