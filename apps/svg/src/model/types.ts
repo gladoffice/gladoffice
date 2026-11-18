@@ -48,6 +48,13 @@ export type Paint =
       stops: GradientStop[]
     }
 
+/** A linear or radial gradient: stops in the shape's own coordinates. */
+export type GradientPaint = Extract<Paint, { kind: 'linear-gradient' | 'radial-gradient' }>
+
+export function isGradient(paint: Paint): paint is GradientPaint {
+  return paint.kind === 'linear-gradient' || paint.kind === 'radial-gradient'
+}
+
 export interface Stroke {
   paint: Paint
   width: number

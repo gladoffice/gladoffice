@@ -241,6 +241,22 @@ function readPaint(value: unknown, path: string, warnings: WarningList): Paint {
       ),
     }
   }
+  if (kind === 'radial-gradient') {
+    warnUnknown(object, ['kind', 'center', 'radius', 'focal', 'stops'], path, warnings)
+    const radius = numberAt(object.radius, `${path}.radius`)
+    if (radius <= 0) fail(`${path}.radius must be more than 0`)
+    return {
+      kind: 'radial-gradient',
+      center: readVec2(object.center, `${path}.center`, warnings),
+      radius,
+      ...(object.focal === undefined
+        ? {}
+        : { focal: readVec2(object.focal, `${path}.focal`, warnings) }),
+      stops: arrayAt(object.stops, `${path}.stops`).map((stop, index) =>
+        readGradientStop(stop, `${path}.stops[${index}]`, warnings),
+      ),
+    }
+  }
   fail(`${path}.kind is not supported`)
 }
 
