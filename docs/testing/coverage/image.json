@@ -802,6 +802,67 @@
       "status": "covered"
     },
     {
+      "id": "command.photoFilter",
+      "label": "photoFilter",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust3.test.ts › photo filter warms the picture and keeps its luma with preserve luminosity",
+        "packages/image-editor/tests/adjust3.test.ts › the slider dialog shows parts, boxes and colours and previews the values",
+        "packages/image-editor/tests/adjust3.test.ts › the new adjustments are Image menu rows and image_apply ops",
+        "e2e/web/image-editor-filters.spec.ts › photo filter from the Image menu previews, applies and undoes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.channelMixer",
+      "label": "channelMixer",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust3.test.ts › channel mixer swaps and mixes channels and makes a monochrome picture",
+        "packages/image-editor/tests/adjust3.test.ts › the slider dialog shows parts, boxes and colours and previews the values",
+        "packages/image-editor/tests/adjust3.test.ts › the new adjustments are Image menu rows and image_apply ops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.selectiveColor",
+      "label": "selectiveColor",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust3.test.ts › selective colour changes only the pixels of the chosen range, relative or absolute",
+        "packages/image-editor/tests/adjust3.test.ts › the slider dialog shows parts, boxes and colours and previews the values",
+        "packages/image-editor/tests/adjust3.test.ts › the new adjustments are Image menu rows and image_apply ops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.temperatureTint",
+      "label": "temperatureTint",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust3.test.ts › temperature warms or cools and tint shifts green and magenta",
+        "packages/image-editor/tests/adjust3.test.ts › the slider dialog shows parts, boxes and colours and previews the values",
+        "packages/image-editor/tests/adjust3.test.ts › the new adjustments are Image menu rows and image_apply ops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.hslRanges",
+      "label": "hslRanges",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust3.test.ts › HSL by colour shifts one hue range and leaves the others and the greys",
+        "packages/image-editor/tests/adjust3.test.ts › the slider dialog shows parts, boxes and colours and previews the values",
+        "packages/image-editor/tests/adjust3.test.ts › the new adjustments are Image menu rows and image_apply ops"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "mode.meshWarp",
       "label": "warp",
       "surface": "tool-mode",
@@ -1509,6 +1570,56 @@
       "defined": "packages/image-editor/src/adjust/registry.ts",
       "tests": [
         "packages/image-editor/tests/layer-actions.test.ts › every row adds its adjustment layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.photoFilter",
+      "label": "photoFilter",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.channelMixer",
+      "label": "channelMixer",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.selectiveColor",
+      "label": "selectiveColor",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.temperatureTint",
+      "label": "temperatureTint",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.hslRanges",
+      "label": "hslRanges",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
       ],
       "status": "covered"
     },
@@ -3150,6 +3261,61 @@
         "packages/image-editor/tests/agent-ops.test.ts › flattenFrames dissolves the Frames group",
         "packages/image-editor/tests/agent-ops.test.ts › frame ops match the strip's actions",
         "packages/image-editor/tests/agent-ops.test.ts › frames ops reject a still picture, missing frames and a bad order without changing it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.photoFilter",
+      "label": "photoFilter",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection as its values say, in one undo step",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.channelMixer",
+      "label": "channelMixer",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection as its values say, in one undo step",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.selectiveColor",
+      "label": "selectiveColor",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection as its values say, in one undo step",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.temperatureTint",
+      "label": "temperatureTint",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection as its values say, in one undo step",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.hslRanges",
+      "label": "hslRanges",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection as its values say, in one undo step",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
       ],
       "status": "covered"
     },

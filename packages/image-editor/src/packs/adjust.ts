@@ -24,6 +24,12 @@ const commands: CommandDef[] = [
   { id: 'blackAndWhite', name: 'blackAndWhite', menu: 'image', dialog: true, run: runAdjustment('blackAndWhite') },
   { id: 'threshold', name: 'threshold', menu: 'image', dialog: true, run: runAdjustment('threshold') },
   { id: 'gradientMap', name: 'gradientMap', menu: 'image', dialog: true, run: runAdjustment('gradientMap') },
+  // Beta adjustments (docs/spec/image-editor.md, More adjustments and filters → Beta adjustments)
+  { id: 'hslRanges', name: 'hslRanges', menu: 'image', dialog: true, run: runAdjustment('hslRanges') },
+  { id: 'photoFilter', name: 'photoFilter', menu: 'image', dialog: true, run: runAdjustment('photoFilter') },
+  { id: 'temperatureTint', name: 'temperatureTint', menu: 'image', dialog: true, run: runAdjustment('temperatureTint') },
+  { id: 'channelMixer', name: 'channelMixer', menu: 'image', dialog: true, run: runAdjustment('channelMixer') },
+  { id: 'selectiveColor', name: 'selectiveColor', menu: 'image', dialog: true, run: runAdjustment('selectiveColor') },
 ]
 
 export const adjust: Pack = {

@@ -95,6 +95,12 @@ const ADJUST_VALUES: Record<string, Record<string, unknown>> = {
   blackAndWhite: { reds: 100, blues: 0 },
   threshold: { level: 100 },
   gradientMap: { colors: 'twoColors', from: '#ff0000', to: '#00ff00' },
+  // Beta adjustments
+  photoFilter: { color: '#0066ff', density: 60 },
+  channelMixer: { red: { red: 0, green: 100, blue: 0, constant: 0 } },
+  selectiveColor: { neutrals: { cyan: 0, magenta: 0, yellow: 0, black: 30 } },
+  temperatureTint: { temperature: 60, tint: -20 },
+  hslRanges: { master: { hue: 40, saturation: 0, lightness: 0 } },
 }
 
 /** the values each filter op is given */

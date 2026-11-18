@@ -153,9 +153,14 @@ function adjustOp(def: AdjustmentDef): OpDef {
   const defaults = def.defaults() as Record<string, unknown>
   const ranges = new Map(def.sliders?.map((s) => [s.key as string, s]) ?? [])
   const fields: Record<string, Field> = {}
+  const parts = new Set<string>(def.parts?.options ?? [])
   for (const [key, value] of Object.entries(defaults)) {
     const slider = ranges.get(key)
-    fields[key] = slider ? num(slider.min, slider.max) : fieldOf(value, `${def.id}.${key}`)
+    fields[key] = slider
+      ? num(slider.min, slider.max)
+      : parts.has(key)
+        ? { type: 'object', fields: Object.fromEntries(def.parts!.sliders.map((s) => [s.key, num(s.min, s.max)])) }
+        : fieldOf(value, `${def.id}.${key}`)
   }
   return {
     op: def.id,
