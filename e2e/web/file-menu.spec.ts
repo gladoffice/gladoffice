@@ -285,13 +285,18 @@ for (const width of [1280, 768, 390])
                 cursor: style.cursor,
               }
             })
-          // the ring is each editor's kind colour; the rest of the effect matches Docs
+          // the ring is each editor's kind colour; the rest of the effect matches Docs. The
+          // shorthand's order differs by engine (WebKit puts the width first): sorted parts
           const focusEffect = await effects().then((effect) => ({
             ...effect,
-            outline: effect.outline.replace(/^rgb\([^)]*\) /, 'kind '),
+            outline: effect.outline
+              .replace(/rgba?\([^)]*\)/, 'kind')
+              .split(' ')
+              .sort()
+              .join(' '),
           }))
           // the suite's one focus ring: 2 px of the kind colour, offset 2 (shell.md, UI consistency)
-          expect(focusEffect.outline).toBe('kind solid 2px')
+          expect(focusEffect.outline).toBe('2px kind solid')
           expect(focusEffect.outlineOffset).toBe('2px')
           expect(focusEffect.filter).toBe('none')
           await page.keyboard.press('ArrowUp')
