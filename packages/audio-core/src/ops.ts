@@ -262,13 +262,17 @@ const GROUPS: { name: string; summary: string }[] = [
     summary:
       'selection, clipboard, delete, trim, split, crossfade, join, built-in sound effects, silence',
   },
-  { name: 'level', summary: 'gain, normalize, fades, loudness, compressor, limiter' },
+  {
+    name: 'level',
+    summary: 'gain, normalize, fades, loudness, compressor, limiter, volume envelope',
+  },
   {
     name: 'repair',
     summary: 'noise reduction, removing silence, EQ, high-pass, low-pass, de-click',
   },
-  { name: 'time', summary: 'tempo, pitch, reverse' },
+  { name: 'time', summary: 'tempo, pitch, reverse, speed' },
   { name: 'space', summary: 'reverb, echo' },
+  { name: 'channels', summary: 'stereo to mono, swapping left and right, balance' },
   { name: 'tracks', summary: 'adding, removing and changing tracks: volume, mute, solo, ducking' },
 ]
 

@@ -81,4 +81,30 @@ describe('audio Effects menu, more effects', () => {
     ;[out] = await saved()
     expect(peak(out!, RATE / 2)).toBeLessThan(0.01)
   })
+
+  it('the channel effects, Change speed and Volume envelope apply from the Effects menu', async () => {
+    const left = new Float32Array(2 * RATE).fill(0.6)
+    await open(soundFile([left, new Float32Array(2 * RATE).fill(0.2)]))
+    await applyEffect('effect.swapChannels')
+    let [l, r] = await saved()
+    expect(l![0]).toBeCloseTo(0.2, 3)
+    expect(r![0]).toBeCloseTo(0.6, 3)
+    // Balance: all the way right leaves the left silent
+    await applyEffect('effect.balance', [100])
+    ;[l, r] = await saved()
+    expect(l![0]).toBeCloseTo(0, 3)
+    click('quick.undo')
+    await applyEffect('effect.toMono')
+    ;[l, r] = await saved()
+    expect(l![100]).toBeCloseTo(0.4, 3)
+    expect(r![100]).toBeCloseTo(0.4, 3)
+    // Start gain, End gain
+    await applyEffect('effect.envelope', [0, -20])
+    ;[l] = await saved()
+    expect(l![2 * RATE - 1]!).toBeCloseTo(0.04, 2)
+    // Speed: twice as fast is half as long
+    await applyEffect('effect.changeSpeed', [200])
+    ;[l] = await saved()
+    expect(l!.length).toBe(RATE)
+  })
 })

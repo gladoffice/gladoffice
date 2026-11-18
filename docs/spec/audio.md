@@ -409,6 +409,40 @@ low-pass and de-click ops run on the range as one undo step`;
 Effects menu`; E2E (`e2e/web/audio-effects-more.spec.ts`): `De-click and the filters from the
 Effects menu apply and undo`.
 
+### Channels, speed and envelope (`beta/audio-channels-speed`)
+
+`packages/audio-core/src/channels.ts`.
+
+- **Stereo to mono**, **Swap left and right** and **Balance** (one op, `channels`, group
+  `channels`, with `mode` `mono`, `swap` or `balance`; three rows of the Effects menu):
+  `mono` makes every channel the mean of all on the range (the document keeps its channel
+  count, so a stereo file stays a stereo file whose two channels are the same: the
+  document's channel count is the opened file's, Document above); `swap` trades the first
+  two channels (a third and later stay); `balance` (`balance`, -100 left only to 100 right
+  only, default 0) lowers the side away from it linearly (at 40 the left is at 0.6) and
+  leaves the other. `swap` and `balance` on a one-channel sound are refused ("needs two
+  channels"). Dialogs: none for the first two (the shared note only), Balance (-100 left,
+  100 right).
+- **Change speed** (op `speed`, group `time`): the range plays at `speed` (50 to 200 %)
+  like a tape: resampled, so its length is divided by speed/100 and its pitch goes with it;
+  Tempo keeps the pitch. Field: Speed (%) (default 110).
+- **Volume envelope** (op `envelope`, group `level`): the gain moves in a straight line in
+  dB through points; before the first point it holds the first's gain, after the last the
+  last's. The op takes `startDb` and `endDb` (-60 to 24 dB, default 0 each) for a line from
+  the range's start to its end, or `points`, a list of `{at, db}` (seconds from the
+  range's start, dB from -60 to 24) in time order, which wins when given; a point out of
+  range or out of order is refused with its index ("points: 1.at: the points must be in
+  time order"). The dialog takes the two-point form: Start gain (dB) (default 0), End gain
+  (dB) (default -12); several shapes are several selections.
+
+Acceptance: `packages/audio-core/tests/channels.test.ts`: `mono makes every channel the
+mean, swap trades left and right, balance lowers the far side`, `speed changes the length
+and the pitch together`, `the envelope moves the gain in a straight line in dB through its
+points`, `channels, speed and envelope ops run on the range as one undo step and name a bad
+point`; `apps/audio/tests/effects-more.test.ts`: `the channel effects, Change speed and
+Volume envelope apply from the Effects menu`; E2E (`e2e/web/audio-effects-more.spec.ts`):
+`Swap, Balance, Change speed and Volume envelope from the Effects menu apply and undo`.
+
 ## AI (owner-delegated decision, 2026-11-12)
 
 The Audio editor integrates with AI like the Music editor ([ai.md](ai.md)): hidden until

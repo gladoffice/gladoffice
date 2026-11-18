@@ -84,3 +84,21 @@ test('De-click and the filters from the Effects menu apply and undo', async ({
   for (let i = 0; i < 3; i++) await undo.click()
   await expect(undo).toBeDisabled()
 })
+
+test('Swap, Balance, Change speed and Volume envelope from the Effects menu apply and undo', async ({
+  page,
+}, testInfo) => {
+  const root = await openTone(page, testInfo, 'speed.wav', 0.5)
+  const undo = root.getByRole('button', { name: 'Undo', exact: true })
+  const playback = root.getByRole('toolbar', { name: 'Playback' })
+  await applyEffect(root, 'Swap left and right', [])
+  await applyEffect(root, 'Balance', [-50])
+  // Start gain, End gain
+  await applyEffect(root, 'Volume envelope', [0, -12])
+  // twice as fast: half the length
+  await applyEffect(root, 'Change speed', [200])
+  await expect(playback).toContainText('Length 0:01.000')
+  for (let i = 0; i < 4; i++) await undo.click()
+  await expect(playback).toContainText('Length 0:02.000')
+  await expect(undo).toBeDisabled()
+})

@@ -5,7 +5,7 @@
  * editor's first open carries only these few lines. `./ops` merges them into the catalogue
  * and runs each like its other effects: on the range, its result in the range's place.
  */
-import type { JsonSchema } from '@gladoffice/platform/op-catalog'
+import { OpError, type JsonSchema } from '@gladoffice/platform/op-catalog'
 import type { Channels } from './model'
 
 const num = (description: string, minimum: number, maximum: number): JsonSchema => ({
@@ -162,7 +162,104 @@ export const LAZY_EFFECTS = {
         })
     },
   },
+  channels: {
+    group: 'channels',
+    note: 'Change the channels of the range: `mode` "mono" makes every channel the mean of all (the file keeps its channel count), "swap" swaps left and right, "balance" moves the sound toward one side by `balance` (-100 left only … 100 right only; the other side goes down, 0 changes nothing).',
+    fields: {
+      mode: { type: 'string', enum: ['mono', 'swap', 'balance'], description: 'what to do' },
+      balance: num('percent, for mode balance', -100, 100),
+    },
+    required: ['mode'],
+    example: '{"op":"channels","mode":"balance","balance":-30}',
+    label: (op) =>
+      op.mode === 'balance' ? `balance ${value(op, 'balance', 0)} % on` : `${String(op.mode)} on`,
+    load: async () => {
+      const { balance, swapChannels, toMono } = await import('./channels')
+      return (c, _rate, op) => {
+        if (op.mode === 'mono') return toMono(c)
+        if (c.length < 2)
+          throw new OpError(
+            `mode: ${String(op.mode)} needs two channels; the sound has one`,
+            'op_rejected',
+          )
+        return op.mode === 'swap' ? swapChannels(c) : balance(c, value(op, 'balance', 0) / 100)
+      }
+    },
+  },
+  speed: {
+    group: 'time',
+    note: 'Play the range at `speed` percent (50 to 200; default 100) like a tape or a record: faster is shorter and higher, slower longer and lower. To keep the pitch use tempo.',
+    fields: { speed: num('percent', 50, 200) },
+    required: ['speed'],
+    example: '{"op":"speed","speed":125}',
+    label: (op) => `speed ${value(op, 'speed', 100)} % on`,
+    load: async () => {
+      const { changeSpeed } = await import('./channels')
+      return (c, _rate, op) => changeSpeed(c, value(op, 'speed', 100) / 100)
+    },
+  },
+  envelope: {
+    group: 'level',
+    note: "Shape the volume of the range: a straight line in dB from `startDb` at its start to `endDb` at its end (default 0 each), or, given `points` ({at, db}: seconds from the range's start, dB from -60 to 24, in time order), through each point, holding the first before it and the last after it.",
+    fields: {
+      startDb: num('dB', -60, 24),
+      endDb: num('dB', -60, 24),
+      points: {
+        type: 'array',
+        description: 'points of the envelope, in time order',
+        items: {
+          type: 'object',
+          properties: {
+            at: num("seconds from the range's start", 0, 86400),
+            db: num('dB', -60, 24),
+          },
+          required: ['at', 'db'],
+        },
+      },
+    },
+    example:
+      '{"op":"envelope","from":10,"to":20,"points":[{"at":0,"db":0},{"at":2,"db":-12},{"at":8,"db":-12},{"at":10,"db":0}]}',
+    label: (op) =>
+      op.points
+        ? `envelope of ${(op.points as unknown[]).length} points on`
+        : `envelope ${value(op, 'startDb', 0)} to ${value(op, 'endDb', 0)} dB on`,
+    load: async () => {
+      const { envelope } = await import('./channels')
+      return (c, rate, op) => {
+        const length = (c[0]?.length ?? 0) / rate
+        const points =
+          op.points === undefined
+            ? [
+                { at: 0, db: value(op, 'startDb', 0) },
+                { at: length, db: value(op, 'endDb', 0) },
+              ]
+            : checkedPoints(op.points)
+        return envelope(c, rate, points)
+      }
+    },
+  },
 } satisfies Record<string, LazyEffectSpec>
+
+/** the envelope's points as given: each {at, db} in range, in time order */
+function checkedPoints(raw: unknown): { at: number; db: number }[] {
+  const fail = (why: string) => {
+    throw new OpError(`points: ${why}`, 'op_rejected')
+  }
+  if (!Array.isArray(raw) || !raw.length) fail('give at least one {at, db}')
+  const points = raw as { at?: unknown; db?: unknown }[]
+  points.forEach((p, i) => {
+    const ok = (v: unknown, lo: number, hi: number) =>
+      typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi
+    if (!p || typeof p !== 'object' || Object.keys(p).some((k) => k !== 'at' && k !== 'db'))
+      fail(`${i}: must be {at, db}`)
+    if (!ok(p.at, 0, 86400))
+      fail(`${i}.at: seconds from the range's start, 0 or more (got ${JSON.stringify(p.at)})`)
+    if (!ok(p.db, -60, 24)) fail(`${i}.db: must be from -60 to 24 (got ${JSON.stringify(p.db)})`)
+    if (i && (p.at as number) < (points[i - 1]!.at as number))
+      fail(`${i}.at: the points must be in time order`)
+  })
+  return points as { at: number; db: number }[]
+}
 
 export type LazyEffectName = keyof typeof LAZY_EFFECTS
 

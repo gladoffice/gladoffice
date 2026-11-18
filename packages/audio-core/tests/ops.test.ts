@@ -49,6 +49,9 @@ const VALID: Record<string, Record<string, unknown>> = {
   highPass: { frequency: 100, slope: 12 },
   lowPass: { frequency: 3000 },
   declick: { threshold: 8 },
+  channels: { mode: 'mono' },
+  speed: { speed: 150 },
+  envelope: { points: [{ at: 0, db: -6 }] },
 }
 
 /** an input each op refuses, and a word the fault names */
@@ -85,6 +88,9 @@ const INVALID: Record<string, [Record<string, unknown>, string]> = {
   highPass: [{ slope: 60 }, 'slope'],
   lowPass: [{ frequency: 5 }, 'frequency'],
   declick: [{ maxLength: 50 }, 'maxLength'],
+  channels: [{ mode: 'stereo' }, 'mode'],
+  speed: [{ speed: 300 }, 'speed'],
+  envelope: [{ startDb: -100 }, 'startDb'],
 }
 
 describe('audio ops', () => {

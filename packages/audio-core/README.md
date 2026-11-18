@@ -18,7 +18,8 @@ is `apps/audio`; decoding compressed formats is the browser's job there.
 - `./noise` (noise reduction), `./stretch` (tempo and pitch): loaded on use.
 - `src/ops-effects.ts`: the catalogue's Beta effects (schemas and notes), each loading its
   module on first use: `src/dynamics.ts` (compressor, limiter), `src/space.ts` (reverb, echo),
-  `src/filters.ts` (high-pass, low-pass, de-click).
+  `src/filters.ts` (high-pass, low-pass, de-click), `src/channels.ts` (mono, swap,
+  balance, speed, volume envelope).
 - `./encoders/*`: browser encoders (MP3 via WebAssembly, Opus, the Ogg muxer).
 
 ## Layout

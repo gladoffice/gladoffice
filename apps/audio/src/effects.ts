@@ -27,6 +27,11 @@ export type EffectId =
   | 'highPass'
   | 'lowPass'
   | 'declick'
+  | 'toMono'
+  | 'swapChannels'
+  | 'balance'
+  | 'changeSpeed'
+  | 'envelope'
 
 export interface Param {
   key: Key
@@ -47,6 +52,8 @@ export interface Effect {
    * noise sample, the cursor where two parts meet (docs/spec/audio.md, Effects)
    */
   modeless?: true
+  /** fields the op always takes from this entry (one op, several menu rows) */
+  fixed?: Record<string, unknown>
 }
 
 const p = (key: Key, field: string, min: number, max: number, step: number, value: number) => ({
@@ -61,6 +68,7 @@ const p = (key: Key, field: string, min: number, max: number, step: number, valu
 /** the effect's op with these settings, on the selection */
 export const effectOp = (effect: Effect, values: number[]) => ({
   op: effect.op,
+  ...effect.fixed,
   ...Object.fromEntries(effect.params.map((param, i) => [param.field, values[i]])),
 })
 
@@ -157,5 +165,19 @@ export const EFFECTS: Effect[] = [
       p('clickThreshold', 'threshold', 3, 50, 1, 10),
       p('maxClickMs', 'maxLength', 0.1, 20, 0.5, 2),
     ],
+  },
+  { id: 'toMono', op: 'channels', fixed: { mode: 'mono' }, params: [] },
+  { id: 'swapChannels', op: 'channels', fixed: { mode: 'swap' }, params: [] },
+  {
+    id: 'balance',
+    op: 'channels',
+    fixed: { mode: 'balance' },
+    params: [p('balancePercent', 'balance', -100, 100, 5, 0)],
+  },
+  { id: 'changeSpeed', op: 'speed', params: [p('speed', 'speed', 50, 200, 1, 110)] },
+  {
+    id: 'envelope',
+    op: 'envelope',
+    params: [p('startDb', 'startDb', -60, 24, 1, 0), p('endDb', 'endDb', -60, 24, 1, -12)],
   },
 ]

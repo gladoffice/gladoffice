@@ -130,4 +130,12 @@ export default {
   slope: 'Slope (dB/octave)',
   clickThreshold: 'Sensitivity (times the level around)',
   maxClickMs: 'Longest click (ms)',
+  toMono: 'Stereo to mono',
+  swapChannels: 'Swap left and right',
+  balance: 'Balance',
+  balancePercent: 'Balance (-100 left, 100 right)',
+  changeSpeed: 'Change speed',
+  envelope: 'Volume envelope',
+  startDb: 'Start gain (dB)',
+  endDb: 'End gain (dB)',
 } satisfies Record<keyof typeof en, string>
