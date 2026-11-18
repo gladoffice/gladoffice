@@ -20,6 +20,9 @@ async function failingPicker(page: Page): Promise<void> {
 
 async function saveAsDownloads(page: Page, format: RegExp): Promise<string> {
   const host = page.locator('.editor-panel:not([hidden])')
+  // a viewer mounts in the page, an editor in a frame: wait for either before choosing, or
+  // a slow mount (a loaded machine) sends the click into a frame that never comes
+  await expect(host.locator('.editor-page, iframe[data-editor-kind]').first()).toBeAttached()
   const root = (await host.locator('.editor-page').count())
     ? host.locator('.editor-page')
     : page.frameLocator('.editor-panel:not([hidden]) iframe[data-editor-kind]').last()

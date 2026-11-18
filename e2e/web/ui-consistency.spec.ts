@@ -78,7 +78,33 @@ const benignErrors: RegExp[] = [
   // the e-book viewer shows a book in a sandboxed frame without scripts on purpose
   // (docs/spec/viewers.md): Chromium reports each script the book carries as blocked
   /^Blocked script execution in '[^']*' because the document's frame is sandboxed/,
+  // WebKit's notice about the Report-Only Trusted Types header (docs/spec/architecture.md,
+  // Trusted Types, step 1), which has no report endpoint on purpose: violations show in
+  // the console, and WebKit says it will ignore the policy
+  /^The Content Security Policy 'require-trusted-types-for 'script'; trusted-types [\w -]+' was delivered in report-only mode, but does not specify a 'report-to'; the policy will have no effect\. /,
 ]
+
+/**
+ * A Report-Only Trusted Types violation, as Firefox and WebKit print it (Chromium does not).
+ * Our own HTML sinks all go through the svelte-html policy, which a source scan enforces
+ * (`packages/platform/tests/trusted-sinks.test.ts`); the libraries' sinks are left until
+ * step 4 (docs/spec/architecture.md, Trusted Types, sink inventory, group c).
+ */
+const trustedTypesReport = [
+  /^\[JavaScript Error: "Content-Security-Policy: \(Report-Only policy\) .* violates the following directive: “require-trusted-types-for ’script’“" \{file: "[^"]*" line: \d+\}\]$/,
+  /^\[Report Only\] This requires a TrustedHTML value else it violates the following Content Security Policy directive: "require-trusted-types-for 'script'"$/,
+]
+
+/**
+ * Console errors of one kind that are a library's, not the page's. Each entry says which.
+ */
+const benignErrorsOf: Record<string, RegExp[]> = {
+  // Univer's text input clears itself with innerHTML (Firefox, WebKit)
+  sheets: trustedTypesReport,
+  // the vendored foliate-js: epub.js parses each chapter with DOMParser, paginator.js
+  // writes its shadow root's style with innerHTML
+  ebook: trustedTypesReport,
+}
 
 /**
  * Chrome text under 4.5:1 that is known and not yet fixed, by tile: each a pattern of the
@@ -193,7 +219,8 @@ for (const target of [...cards, ...viewers]) {
 
     // light, at 1280 px
     test(`${tile}: opens with no console error`, () => {
-      expect(errors.filter((text) => !benignErrors.some((benign) => benign.test(text)))).toEqual([])
+      const benign = [...benignErrors, ...(benignErrorsOf[tile] ?? [])]
+      expect(errors.filter((text) => !benign.some((pattern) => pattern.test(text)))).toEqual([])
     })
 
     test(`${tile}: opens without a focus frame`, async () => {
@@ -228,8 +255,20 @@ for (const target of [...cards, ...viewers]) {
     test(`${tile}: keyboard focus shows a ring in the kind colour`, async () => {
       await view('light')
       const trigger = root.locator('.gladoffice-file-menu-trigger')
-      await trigger.click()
-      await page.keyboard.press('Escape')
+      // reach File by keyboard: Firefox treats focus given back after a click as mouse focus.
+      // From File, step to a neighbour and back: forward first (in Firefox, Tab into an
+      // editor's frame lands on its document before File), else back first (a viewer whose
+      // File is its last control hands Tab to the browser)
+      for (const steps of [
+        ['Tab', 'Shift+Tab'],
+        ['Shift+Tab', 'Tab'],
+      ]) {
+        await trigger.click()
+        await page.keyboard.press('Escape')
+        await expect(trigger).toBeFocused()
+        for (const key of steps) await page.keyboard.press(key)
+        if (await trigger.evaluate((element) => element === document.activeElement)) break
+      }
       await expect(trigger).toBeFocused()
       const focus = await measure(page, 'focus')
       const file = await measure(page, 'file', tile)

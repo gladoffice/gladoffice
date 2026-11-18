@@ -245,7 +245,8 @@ export async function saveDownload(
 
 /**
  * The office converter's manifest when this build carries it (GLADOFFICE_CONVERT_DIR), else
- * null. A static host answers a missing file with the app shell, so non-JSON is missing.
+ * null: a build without it lists no modules (docs/spec/architecture.md, Deploying the
+ * converter), and a static host may answer a missing file with the app shell (non-JSON).
  */
 export async function converterManifest(
   page: Page,
@@ -254,7 +255,10 @@ export async function converterManifest(
     const response = await fetch('convert/manifest.json')
     if (!response.ok) return null
     try {
-      return (await response.json()) as { modules: Record<string, string> }
+      const manifest = (await response.json()) as { modules?: Record<string, string> }
+      return Object.keys(manifest.modules ?? {}).length
+        ? (manifest as { modules: Record<string, string> })
+        : null
     } catch {
       return null
     }

@@ -125,13 +125,11 @@ export function writeLastFiles(): void {
   // last, in packed pieces under the host's file limit (config/convert-files.ts), so
   // it is not precached, not hashed into the build version and not measured (hundreds
   // of MB, loaded only when a legacy file is opened; the worker keeps it once used).
-  const convert = process.env.GLADOFFICE_CONVERT_DIR
-  if (convert) {
-    const modules = writeConverterFiles(
-      convert,
-      resolve(outDir, 'convert'),
-      resolve(repoRoot, 'tools/lo-wasm/runtime'),
-    )
-    console.log(`Converter: ${modules.join(', ')}`)
-  }
+  // Without one, a manifest that lists no modules.
+  const modules = writeConverterFiles(
+    process.env.GLADOFFICE_CONVERT_DIR,
+    resolve(outDir, 'convert'),
+    resolve(repoRoot, 'tools/lo-wasm/runtime'),
+  )
+  console.log(`Converter: ${modules.join(', ') || 'none'}`)
 }
