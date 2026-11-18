@@ -37,21 +37,27 @@ function join(chunks: Uint8Array[]): Uint8Array {
   return out
 }
 
-/** a file's pieces (one or more URLs) joined, reporting bytes as they arrive */
+/**
+ * a file's pieces (one or more URLs) joined, reporting bytes as they arrive; with `gzipped`,
+ * each piece is a gzip stream of its own, unpacked here unless the host already did
+ * (`Content-Encoding: gzip`)
+ */
 export async function download(
   urls: string[],
   onBytes: (count: number) => void,
   { fetcher = fetch, signal }: Fetching = {},
+  gzipped = false,
 ): Promise<Uint8Array> {
   const parts = await Promise.all(
     urls.map(async (url) => {
       const response = await fetcher(url, signal ? { signal } : undefined)
       const type = response.headers.get('content-type') ?? ''
       if (!response.ok || type.startsWith('text/html')) throw new Error(`Cannot load ${url}`)
+      const unpack = gzipped && !/gzip/i.test(response.headers.get('content-encoding') ?? '')
       if (!response.body) {
         const bytes = new Uint8Array(await response.arrayBuffer())
         onBytes(bytes.length)
-        return bytes
+        return unpack ? gunzip(bytes) : bytes
       }
       const chunks: Uint8Array[] = []
       const reader = response.body.getReader()
@@ -61,7 +67,7 @@ export async function download(
         chunks.push(value)
         onBytes(value.length)
       }
-      return join(chunks)
+      return unpack ? gunzip(join(chunks)) : join(chunks)
     }),
   )
   return join(parts)
@@ -88,7 +94,7 @@ export async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
 
-/** a file of the folder, its pieces joined and, when gzipped, decompressed */
+/** a file of the folder, its pieces decompressed when gzipped and joined */
 export async function loadFile(
   folder: string,
   name: string,
@@ -97,8 +103,7 @@ export async function loadFile(
   fetching?: Fetching,
 ): Promise<Uint8Array> {
   const file = served(name, sizes)
-  const bytes = await download(pieceUrls(folder, file, sizes), onBytes, fetching)
-  return file === name ? bytes : gunzip(bytes)
+  return download(pieceUrls(folder, file, sizes), onBytes, fetching, file !== name)
 }
 
 /**

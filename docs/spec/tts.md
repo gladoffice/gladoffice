@@ -172,10 +172,14 @@ tools/check-web-build.mjs` passes with unchanged budgets.
 - The model (q4), the five voices and the G2P data live in a packed folder,
   `packages/tts/files/`, group `tts` (`tools/packs`, optional until its pack is published:
   recorded for push day), fetched by `bun run assets:fetch`.
-- The build copies them into `tts/<hash>/` (named by their content), compressed as gzip
-  pieces of at most 20 MiB (the host serves at most 25 MiB a file and does not compress
-  unknown types), listed in `files.json`, and the worker joins and decompresses them
-  (`DecompressionStream`), counting bytes for its progress bar.
+- The build copies them into `tts/<hash>/` (named by their content), cut into pieces of
+  16 MiB, each packed as a gzip stream of its own (the host serves at most 25 MiB a file and
+  does not compress unknown types), listed in `files.json`. The worker unpacks each piece
+  (`DecompressionStream`) unless the host already did (`Content-Encoding: gzip`, as vite
+  preview sends for `.gz`; the converter's pieces work the same way), joins them, and counts
+  the bytes for its progress bar. Acceptance (`packages/heavy-files/tests/download.test.ts`):
+  `joins gzipped pieces and decompresses them, counting the bytes downloaded`, `takes a piece
+the host already unpacked (Content-Encoding: gzip) as it is`.
 - **One mechanism:** the cut-out's download, piece list and onnxruntime loader are
   generalised into one shared export used by both the cut-out and speech, and the
   onnxruntime-web runtime files are served once for both. `bun run check:duplicates`

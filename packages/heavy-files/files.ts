@@ -18,6 +18,8 @@ import { LIST_FILE, pieceUrls, type FileSizes } from './src/download'
 import { glueOf, RUNTIMES } from './src/ort'
 
 const PIECE_BYTES = 20 * 1024 * 1024
+/** unpacked bytes per gzipped piece: packed, it stays far under 20 MiB */
+const PACKED_PIECE_BYTES = 16 * 1024 * 1024
 
 export interface HeavyFolder {
   /** the URL path the folders are served under (`cutout`, `ort`, `tts`) */
@@ -54,12 +56,17 @@ export function heavyFolder(
       const sizes: FileSizes = {}
       for (const [source, file] of Object.entries(sources())) {
         const raw = readFileSync(file)
-        const bytes = gzip ? gzipSync(raw, { level: 9 }) : raw
         const name = gzip ? `${source}.gz` : source
+        // gzipped files are cut first and each piece packed on its own, so a piece is a whole
+        // gzip stream: a host that sends it as `Content-Encoding: gzip` (vite preview) still
+        // hands over correct bytes, as for the converter's pieces
+        const step = gzip ? PACKED_PIECE_BYTES : PIECE_BYTES
         const pieces: Uint8Array[] = []
-        for (let at = 0; at < bytes.length; at += PIECE_BYTES)
-          pieces.push(bytes.subarray(at, at + PIECE_BYTES))
-        if (!pieces.length) pieces.push(bytes)
+        for (let at = 0; at < raw.length; at += step) {
+          const piece = raw.subarray(at, at + step)
+          pieces.push(gzip ? gzipSync(piece, { level: 9 }) : piece)
+        }
+        if (!pieces.length) pieces.push(gzip ? gzipSync(raw, { level: 9 }) : raw)
         sizes[name] = pieces.map((piece) => piece.length)
         pieceUrls('', name, sizes).forEach((url, i) => files!.set(url, pieces[i]!))
       }

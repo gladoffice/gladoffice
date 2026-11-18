@@ -44,20 +44,33 @@ describe('heavy file download', () => {
 
   it('joins gzipped pieces and decompresses them, counting the bytes downloaded', async () => {
     const raw = new Uint8Array(5000).map((_, i) => i % 7)
-    const packed = gzipSync(raw)
-    const half = Math.ceil(packed.length / 2)
-    const sizes = { 'voices/a.bin.gz': [half, packed.length - half] }
+    // each piece a gzip stream of its own (files.ts)
+    const first = gzipSync(raw.subarray(0, 3000))
+    const second = gzipSync(raw.subarray(3000))
+    const sizes = { 'voices/a.bin.gz': [first.length, second.length] }
     const fetcher = serve({
-      'https://x/voices/a.bin.0.gz': packed.subarray(0, half),
-      'https://x/voices/a.bin.1.gz': packed.subarray(half),
+      'https://x/voices/a.bin.0.gz': first,
+      'https://x/voices/a.bin.1.gz': second,
     })
     let count = 0
     const bytes = await loadFile('https://x/', 'voices/a.bin', sizes, (n) => (count += n), {
       fetcher,
     })
     expect(bytes).toEqual(raw)
-    expect(count).toBe(packed.length)
-    expect(downloadBytes(sizes, ['voices/a.bin'])).toBe(packed.length)
+    expect(count).toBe(first.length + second.length)
+    expect(downloadBytes(sizes, ['voices/a.bin'])).toBe(first.length + second.length)
+  })
+
+  it('takes a piece the host already unpacked (Content-Encoding: gzip) as it is', async () => {
+    const raw = new Uint8Array(3000).map((_, i) => i % 5)
+    const sizes = { 'zh/dict.txt.gz': [gzipSync(raw).length] }
+    // what fetch hands over for such a response: the unpacked body, the header kept
+    const fetcher = (async () =>
+      new Response(raw as Uint8Array<ArrayBuffer>, {
+        headers: { 'content-type': 'text/plain', 'content-encoding': 'gzip' },
+      })) as typeof fetch
+    const bytes = await loadFile('https://x/', 'zh/dict.txt', sizes, () => {}, { fetcher })
+    expect(bytes).toEqual(raw)
   })
 
   it('stops on an aborted signal', async () => {
