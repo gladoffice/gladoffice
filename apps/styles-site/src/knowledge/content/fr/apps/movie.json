@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Nouvelle vidéo",
-      "text": "16:9 à 1920 × 1080 ; aussi 9:16, 1:1, 4:5, 4:3 et 21:9"
+      "text": "16:9 en 1920 × 1080. Tant que la première scène est vide, vous pouvez aussi choisir 9:16 ou 1:1 ; **Plus** ouvre le panneau Redimensionner, qui propose les formats 4:5, 4:3 et 21:9, chacun en portrait ou en paysage"
     },
     {
       "label": "Durée",
@@ -28,7 +28,7 @@
     {
       "glyph": "clapperboard",
       "title": "Scènes sur une chronologie",
-      "text": "Les scènes se suivent. Faites glisser le bord d’une scène pour régler sa durée et les blocs pour les réordonner. Chaque élément a une barre temporelle pour n’apparaître que pendant une partie de sa scène."
+      "text": "Les scènes se suivent. Faites glisser le bord d’une scène pour régler sa durée et les blocs pour les réordonner. La barre temporelle de chaque élément détermine la partie de la scène où il apparaît ; l’export respecte le même intervalle que l’aperçu, même s’il est très court."
     },
     {
       "glyph": "sparkles",

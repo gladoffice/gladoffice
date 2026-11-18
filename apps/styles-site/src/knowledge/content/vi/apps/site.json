@@ -48,7 +48,7 @@
     {
       "glyph": "text-cursor-input",
       "title": "Điều khiển biểu mẫu",
-      "text": "Thêm ô nhập văn bản, email, số, vùng văn bản, hộp kiểm, nút chọn, danh sách chọn và nút bấm. Chúng xuất thành phần tử biểu mẫu HTML thật có nhãn."
+      "text": "Thêm ô nhập văn bản, email, số, vùng văn bản, hộp kiểm, nút chọn, danh sách chọn và nút bấm. Chúng xuất thành phần tử biểu mẫu HTML thật có nhãn. **Kết quả tính toán** hiển thị kết quả của công thức dùng các ô nhập số và tự cập nhật khi khách truy cập nhập số."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +84,7 @@
   "faq": [
     {
       "q": "Biểu mẫu có gửi dữ liệu đi đâu không?",
-      "a": "Không. Điều khiển biểu mẫu xuất thành ô nhập thật mà người xem có thể điền, nhưng GladOffice không thêm gửi biểu mẫu, xác thực hoặc mã lệnh biểu mẫu. Bạn hoặc nhà phát triển kết nối chúng sau."
+      "a": "Không. Khi xuất, các thành phần biểu mẫu trở thành ô nhập mà khách truy cập có thể điền, nhưng GladOffice không thêm chức năng gửi hay kiểm tra dữ liệu. Đoạn mã duy nhất mà ứng dụng tạo cho các ô này dùng để cập nhật kết quả tính toán. Bạn hoặc nhà phát triển kết nối chúng sau."
     },
     {
       "q": "Tôi có thể thiết kế màn hình ứng dụng di động không?",

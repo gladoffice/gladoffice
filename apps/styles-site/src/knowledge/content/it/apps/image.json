@@ -81,7 +81,7 @@
     {
       "glyph": "images",
       "title": "Libreria immagini",
-      "text": "File › Apri dalla libreria di immagini cerca nella libreria GladOffice per soggetto, stile o colore e apre un'immagine in una nuova scheda. Immagine › Inserisci dalla libreria di immagini ne aggiunge una come nuovo livello."
+      "text": "Con File › Nuovo dalla libreria di immagini… puoi cercare per soggetto, stile o colore nella libreria di immagini di GladOffice, oppure sfogliare le categorie tematiche e aprire l’immagine scelta in una nuova scheda. Il pulsante **Libreria immagini** e il comando Immagine › Inserisci dalla libreria di immagini aggiungono un’immagine su un nuovo livello."
     },
     {
       "glyph": "history",

@@ -33,7 +33,7 @@
     {
       "glyph": "scaling",
       "title": "Đổi sang kích thước bất kỳ",
-      "text": "Tệp › Đổi kích thước thiết kế chuyển trang sang kích thước khác, chẳng hạn từ bài đăng vuông sang tin."
+      "text": "Thiết kế mới có khổ A4 dọc; khi trang còn trống, bạn cũng có thể chọn A4 ngang, Vuông hoặc **Thêm**. Chọn Tệp › Đổi kích thước thiết kế để chuyển trang sang khổ khác, chẳng hạn từ tờ rơi A4 sang bài đăng vuông. Mỗi kích thước chỉ xuất hiện một lần trong danh sách; các khổ giấy nằm ở đầu danh sách và bạn có thể chuyển giữa Dọc và Ngang. Thước hiển thị kích thước thực của trang bằng inch: trang A4 rộng 8,27 inch."
     },
     {
       "glyph": "table",
@@ -48,7 +48,7 @@
     {
       "glyph": "images",
       "title": "Thư viện ảnh, biểu tượng và mã QR",
-      "text": "Thay ảnh từ thư viện ảnh tích hợp, thêm biểu tượng hoặc mã QR cho liên kết hay văn bản."
+      "text": "Thay ảnh bằng ảnh trong thư viện tích hợp, thêm biểu tượng và tài nguyên SVG hoặc chèn mã QR cho liên kết hay văn bản."
     },
     {
       "glyph": "chart-column",

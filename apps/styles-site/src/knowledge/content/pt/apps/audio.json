@@ -33,7 +33,7 @@
     {
       "glyph": "audio-lines",
       "title": "Forma de onda com zoom",
-      "text": "Cada faixa mostra sua forma de onda sob uma régua de tempo. Aumente ou diminua o zoom, role e reproduza, pause ou repita a seleção pela barra de reprodução."
+      "text": "Cada faixa mostra a forma de onda abaixo da régua de tempo; quando está vazia, indica como adicionar áudio. Aumente ou diminua o zoom, role e reproduza, pause ou repita a seleção pela barra de reprodução."
     },
     {
       "glyph": "sliders-horizontal",
@@ -64,6 +64,11 @@
       "glyph": "layers",
       "title": "Faixas e redução automática de volume",
       "text": "Adicione faixas, importe áudio para uma faixa e ajuste o volume, o silenciamento e o solo de cada uma. A redução automática abaixa as outras faixas enquanto uma faixa de voz toca, com ajustes de intensidade, ataque e liberação."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Efeitos sonoros integrados",
+      "text": "O botão **Efeitos sonoros**, ao lado de Importar áudio, lista 22 sons integrados e a duração de cada um. Reproduza um som para ouvi-lo ou selecione-o para inserir um clipe na posição do cursor. A inserção pode ser desfeita em uma única etapa. Depois de inserido, o clipe pode ser editado como qualquer outro áudio."
     },
     {
       "glyph": "combine",

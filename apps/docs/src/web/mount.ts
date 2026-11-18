@@ -859,7 +859,12 @@ export async function mountEditor(
         // frame without it. Before the editor exists, the opening document's initial focus
         // request then reaches the editor once it is ready (docs/spec/docs-initial-focus.md).
         window.focus()
-        container.querySelector<HTMLElement>('.tiptap')?.focus()
+        // ProseMirror's own focus writes its selection to the page first: a native focus
+        // let the page's selection (left in a Picture Format field) replace it, and a
+        // selected picture lost its tab after Save As (docs/spec/shell.md, Focus)
+        const editor = controller?.editor
+        if (editor && !editor.isDestroyed) editor.view.focus()
+        else container.querySelector<HTMLElement>('.tiptap')?.focus()
       },
       dispose,
     }

@@ -114,6 +114,14 @@
     {
       "q": "Adakah eksport video mempunyai bunyi?",
       "a": "Belum. Eksport video menulis imej sahaja, dan notis menyatakannya apabila persembahan mempunyai klip."
+    },
+    {
+      "q": "Bolehkah penonton memasukkan nombor pada slaid?",
+      "a": "Ya. Dalam panel Elemen, kumpulan **Interaktif** membolehkan anda menambah **Medan nombor** dan **Hasil pengiraan**. Formula pengiraan menggunakan nama medan, contohnya `price * qty`. Dalam mod Bentang, apabila nombor dimasukkan, semua hasil dikemas kini serta-merta, termasuk pada slaid seterusnya dan dalam Paparan Penyampai. Imej, PDF dan PowerPoint memaparkan hasil berdasarkan nilai lalai; dalam eksport HTML, hasil masih berubah apabila nilai yang dimasukkan berubah."
+    },
+    {
+      "q": "Bagaimanakah saya boleh keluar daripada skrin penuh tanpa menamatkan tayangan slaid?",
+      "a": "Dalam Chrome dan Edge, tekan dan tahan kekunci Escape untuk keluar daripada skrin penuh dan meneruskan tayangan dalam tetingkap. Jika anda menekan Escape sebentar, tayangan tamat, kecuali jika anda sedang menaip nombor: dalam keadaan itu, anda hanya keluar daripada medan tersebut. Dalam Firefox dan Safari, kekunci Escape sentiasa menutup paparan skrin penuh. Tayangan juga tamat kecuali jika medan nombor sedang aktif."
     }
   ],
   "related": [

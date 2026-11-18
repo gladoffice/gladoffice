@@ -17,7 +17,7 @@
     },
     {
       "label": "Neue Zeichnung",
-      "text": "Eine weiße Zeichenfläche mit 800 × 600 oder eine von etwa 40 Beispieldateien unter Datei › Neu aus Vorlage…"
+      "text": "Eine weiße Zeichenfläche mit 800 × 600 oder ein Asset aus Datei › Neu aus Asset…"
     },
     {
       "label": "Exportiert",
@@ -49,6 +49,11 @@
       "glyph": "bone",
       "title": "Knochen für Figuren",
       "text": "Bauen Sie mit dem Werkzeug **Knochen** ein Skelett, befestigen Sie die Teile einer Figur an den Knochen und bringen Sie einen Arm oder ein Bein durch Ziehen seines IK-Ziels in Position."
+    },
+    {
+      "glyph": "library",
+      "title": "Asset-Bibliothek",
+      "text": "Datei › Neu aus Asset… öffnet eine Bibliothek mit rund 1.240 Zeichnungen in vier Stilen: Scherenschnitt, Monoline, Abgerundeter Cartoon und Schattierte Spielgrafik. Es gibt sieben Kategorien: Personen, Tiere, Objekte, Fahrzeuge, Gebäude, Natur und Symbole. Wie in der Vorlagengalerie stehen die Kategorien mit der jeweiligen Anzahl am Rand. Mit dem Filter Stil wählen Sie den gewünschten Zeichenstil. Der Schalter **Animiert oder mit Skelett** zeigt Assets an, die sich bewegen oder Knochen haben. Personen und Tiere haben bereits ein Skelett. Über das Menü **Bewegung** im Bereich Knochen lassen Sie sie ab der Position des Abspielkopfs gehen, rennen oder sitzen. Auf der Registerkarte **Farbfelder** ändern Sie eine Farbe überall dort, wo sie in der Zeichnung vorkommt."
     },
     {
       "glyph": "repeat",
@@ -87,7 +92,8 @@
     {
       "h2": "Mit anderen Apps",
       "paragraphs": [
-        "Eine SVG-Zeichnung lässt sich als Bild in ein [Design](apps/design)- oder [Video](apps/movie)-Dokument einfügen. Ihre Animation läuft dort. Klicken Sie mit der rechten Maustaste darauf und wählen Sie **Im SVG-Vektorgrafik-Editor bearbeiten**, um sie in einem eigenen Tab zu ändern."
+        "Eine SVG-Zeichnung lässt sich als Bild in ein [Design](apps/design)- oder [Video](apps/movie)-Dokument einfügen. Ihre Animation läuft dort. Klicken Sie mit der rechten Maustaste darauf und wählen Sie **Im SVG-Vektorgrafik-Editor bearbeiten**, um sie in einem eigenen Tab zu ändern.",
+        "In Design, Präsentation, Website & App und Video finden Sie die Bibliothek im Bereich Uploads unter **SVG-Assets**. Beim Einfügen besteht das Asset aus bearbeitbaren Formen. Die Formen jedes Teils bilden eine eigene Gruppe. Seine Farben können Sie über die Symbolleiste gemeinsam ändern."
       ]
     },
     {

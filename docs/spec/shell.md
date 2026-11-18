@@ -2645,12 +2645,23 @@ without a focus ring and Tab shows one` over the viewers, `<file> dropped opens 
 ring and Tab shows one` over the editors and viewers mounted in the page, `PDF keys work right after opening
 without a focus ring` and `PDF Tab back into the page stage shows its ring`.
 
+The editor takes a focus handed over with the selection it holds: a picture selected in Docs
+stays selected with its Picture Format tab, even when the focus was in one of that tab's
+fields before Save As (full E2E pass, 2026-11-18: the page's selection replaced it and the tab
+closed). Acceptance: `Docs focus hand-over keeps the selection the editor holds`
+(`apps/docs/tests/native-web-entry.test.ts`); E2E `Docs Picture Format saves rotation flip
+alignment wrap and exact sizes` (`e2e/web/docs-picture-tab.spec.ts`).
+
 After a Save or Save As the focus goes back to the editor of the tab it saved when the shell
 dialogs and the file picker left it nowhere (on the page's body), as a tab switch hands it
 over: the next keys reach the document. Docs and Sheets lost it there (coverage E2E pass,
 2026-11-18: Ctrl+Z after Save As undid nothing); a focus still in the editor's frame (its File
-button) stays where it is. A cancelled Save As does the same. Acceptance: `a Save As that
-leaves the focus on the page hands it back to the editor`, `a Save As leaves a focus that is
+button) stays where it is. Firefox gives the focus back to the editor's frame with the page
+inside it focused on its body: that is nowhere too, and the editor gets it back (full E2E pass,
+2026-11-18). A cancelled Save As does the same. Acceptance: `a Save As that
+leaves the focus on the page hands it back to the editor`, `a Save As that leaves the focus on
+its frame's own page hands it back to the editor`, `a Save As leaves a focus on a control in
+the editor's frame where it is`, `a Save As leaves a focus that is
 somewhere else where it is` (`apps/web/tests/workspace-save-as.test.ts`); E2E `after Save As
 the focus is back in the document` (`e2e/web/docs-save-as-formats.spec.ts`).
 
@@ -3115,6 +3126,11 @@ line in the border token`, `packages/ui/tests/file-menu.test.ts`);
   (`File is never taller than the row's controls`, `packages/ui/tests/file-menu.test.ts`);
 - every other button in the row is 28 px tall. Docs' and Sheets' ribbon tabs are these
   buttons: centred like the others, their active underline under the label.
+- a labelled field in the row is never taller than the 28 px controls either: with its
+  Arabic label in Firefox on Linux, Music's tempo field grew to 30 px, which moved File 1 px
+  down (full E2E pass, 2026-11-18; `the tempo field is never taller than the toolbar's
+  controls`, `apps/music/tests/ui2.test.ts`). Code's syntax control is the shared menu bar's
+  button, which keeps 28 px.
 
 A row that wraps (Music's toolbar on desktop widths) keeps this first line; its later
 lines follow at the toolbar's own gap. Every editor's frame starts at the same place

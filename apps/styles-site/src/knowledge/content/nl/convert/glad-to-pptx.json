@@ -41,6 +41,9 @@
   ],
   "changes": [
     {
+      "text": "Een numeriek veld wordt een tekstvak met de standaardwaarde. Een berekend resultaat wordt een tekstvak met de uitkomst voor de standaardwaarden van de velden."
+    },
+    {
       "text": "Andere letterdiktes dan normaal en vet worden één van die twee. Lettertypen worden niet ingebed."
     },
     {
@@ -59,6 +62,9 @@
       "list": [
         {
           "text": "Ook een ontwerp dat geen presentatie is, exporteert naar PowerPoint, met één dia per pagina. Een presentatie heeft één diaformaat, dus elke dia krijgt de grootte van de eerste pagina. Pagina's met een andere hoogte worden daarin passend gemaakt."
+        },
+        {
+          "text": "De dia’s houden dezelfde afmetingen in inches als het ontwerp: een A4-ontwerp wordt een A4-dia en tekst van 16 px wordt 12 pt. Als je het bestand opnieuw opent, blijven de afmetingen van de presentatie in inches gelijk, maar worden de breedte en de hoogte in pixels met 1,5 vermenigvuldigd. Een A4-pagina van 794 × 1123 wordt dan 1191 × 1685 pixels."
         },
         {
           "text": "Websites en appschermen exporteren niet naar PowerPoint."

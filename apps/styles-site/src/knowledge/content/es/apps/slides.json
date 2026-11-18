@@ -114,6 +114,14 @@
     {
       "q": "¿La exportación de vídeo tiene sonido?",
       "a": "Todavía no. La exportación de vídeo solo escribe la imagen y un aviso lo indica cuando la presentación tiene clips."
+    },
+    {
+      "q": "¿Puede el público introducir números en una diapositiva?",
+      "a": "Sí. El grupo **Interactivo** del panel Elementos permite añadir un **Campo numérico** y un **Resultado calculado** cuya fórmula usa los nombres de los campos, por ejemplo, `price * qty`. Al usar Presentar, si introduces un número en un campo, todos los resultados se actualizan de inmediato, también en las diapositivas posteriores y en la vista del moderador. Las imágenes, el PDF y el archivo de PowerPoint muestran los resultados de los valores predeterminados; en la exportación HTML siguen siendo interactivos."
+    },
+    {
+      "q": "¿Cómo salgo de la pantalla completa sin terminar la presentación?",
+      "a": "En Chrome y Edge, mantén pulsada la tecla Esc para salir de la pantalla completa y continuar la presentación en la ventana. Si pulsas Esc brevemente, la presentación termina, salvo que estés escribiendo en un campo numérico: en ese caso, solo sales del campo. En Firefox y Safari, pulsar Esc siempre cierra la pantalla completa. También termina la presentación, a menos que el foco esté en un campo numérico."
     }
   ],
   "related": [

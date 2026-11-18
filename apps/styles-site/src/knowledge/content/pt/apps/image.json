@@ -81,7 +81,7 @@
     {
       "glyph": "images",
       "title": "Biblioteca de imagens",
-      "text": "Arquivo › Abrir… da biblioteca de imagens pesquisa na biblioteca GladOffice por assunto, estilo ou cor e abre uma imagem em uma nova aba. Imagem › Inserir da biblioteca de imagens adiciona uma como nova camada."
+      "text": "Em Arquivo › Novo a partir da biblioteca de imagens…, você pode pesquisar a biblioteca do GladOffice por assunto, estilo ou cor, ou navegar pelos grupos de assuntos e abrir a imagem escolhida em uma nova aba. Tanto o botão **Biblioteca de imagens** quanto Imagem › Inserir da biblioteca de imagens adicionam a imagem como uma nova camada."
     },
     {
       "glyph": "history",

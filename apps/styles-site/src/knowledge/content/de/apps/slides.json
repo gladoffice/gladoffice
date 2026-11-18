@@ -114,6 +114,14 @@
     {
       "q": "Hat ein Videoexport Ton?",
       "a": "Noch nicht. Der Videoexport schreibt nur das Bild. Enthält die Präsentation Clips, weist eine Meldung darauf hin."
+    },
+    {
+      "q": "Kann das Publikum Zahlen auf einer Folie eingeben?",
+      "a": "Ja. In der Gruppe **Interaktiv** im Bereich Elemente können Sie ein **Zahlenfeld** und ein **Berechnetes Ergebnis** hinzufügen. Die Formel verwendet die Namen der Eingabefelder, zum Beispiel `price * qty`. Im Modus Präsentieren aktualisiert jede eingegebene Zahl sofort alle Ergebnisse, auch auf späteren Folien und in der Referentenansicht. Bilder, PDF und PowerPoint zeigen die Ergebnisse für die Standardwerte. Im HTML-Export bleiben sie interaktiv."
+    },
+    {
+      "q": "Wie verlasse ich den Vollbildmodus, ohne die Präsentation zu beenden?",
+      "a": "Halten Sie in Chrome und Edge die Esc-Taste gedrückt: Der Vollbildmodus endet und die Präsentation läuft im Fenster weiter. Ein kurzer Druck auf Esc beendet die Präsentation. Tippen Sie gerade in ein Zahlenfeld, verlassen Sie damit nur das Feld. In Firefox und Safari beendet Esc immer den Vollbildmodus. Die Präsentation endet ebenfalls, außer wenn ein Zahlenfeld den Fokus hatte."
     }
   ],
   "related": [

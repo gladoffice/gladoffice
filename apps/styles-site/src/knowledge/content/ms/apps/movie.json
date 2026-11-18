@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Video baharu",
-      "text": "16:9 pada 1920 × 1080; juga 9:16, 1:1, 4:5, 4:3 dan 21:9"
+      "text": "16:9 pada 1920 × 1080. Selagi adegan pertama masih kosong, anda juga boleh memilih 9:16 atau 1:1. **Lagi** membuka pilihan ubah saiz untuk nisbah 4:5, 4:3 dan 21:9, setiap satunya dalam orientasi potret atau landskap"
     },
     {
       "label": "Tempoh",
@@ -28,7 +28,7 @@
     {
       "glyph": "clapperboard",
       "title": "Adegan pada garis masa",
-      "text": "Adegan dimainkan berturut-turut. Seret tepi adegan untuk menetapkan tempohnya dan seret blok untuk menyusun semula. Setiap unsur mempunyai bar masa, jadi ia hanya kelihatan sepanjang sebahagian adegannya."
+      "text": "Adegan dimainkan berturut-turut. Seret tepi adegan untuk menetapkan tempohnya dan seret blok untuk menyusun semula. Bar masa setiap unsur menentukan bila unsur itu muncul dan hilang dalam adegan. Walaupun tempohnya sangat singkat, unsur itu tetap dipaparkan pada selang masa yang sama dalam video yang dieksport seperti dalam pratonton."
     },
     {
       "glyph": "sparkles",

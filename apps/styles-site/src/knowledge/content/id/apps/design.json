@@ -33,7 +33,7 @@
     {
       "glyph": "scaling",
       "title": "Ubah ke ukuran apa pun",
-      "text": "File › Ubah ukuran desain mengubah ukuran halaman, misalnya postingan persegi menjadi story."
+      "text": "Desain baru dibuka dalam ukuran A4 potret. Selama halaman masih kosong, Anda juga bisa memilih A4 lanskap, Persegi, atau **Lainnya**. Dengan File › Ubah ukuran desain, Anda dapat mengubah ukuran halaman, misalnya dari selebaran A4 menjadi postingan persegi. Setiap ukuran tercantum satu kali, dengan ukuran kertas di awal daftar dan pilihan orientasi Potret atau Lanskap. Penggaris menunjukkan ukuran sebenarnya dalam inci: lebar halaman A4 adalah 8,27 inci."
     },
     {
       "glyph": "table",
@@ -48,7 +48,7 @@
     {
       "glyph": "images",
       "title": "Pustaka gambar, ikon, dan kode QR",
-      "text": "Ganti gambar dari pustaka gambar bawaan, tambahkan ikon, atau tambahkan kode QR untuk tautan atau teks."
+      "text": "Ganti gambar dengan gambar lain dari pustaka gambar bawaan, tambahkan ikon dan aset SVG, atau tambahkan kode QR untuk tautan atau teks."
     },
     {
       "glyph": "chart-column",

@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Nieuwe video",
-      "text": "16:9 op 1920 × 1080; ook 9:16, 1:1, 4:5, 4:3 en 21:9"
+      "text": "16:9 bij 1920 × 1080. Zolang de eerste scène leeg is, kun je ook 9:16 of 1:1 kiezen. Met **Meer** open je de formaatinstellingen voor 4:5, 4:3 en 21:9, elk staand of liggend"
     },
     {
       "label": "Duur",
@@ -28,7 +28,7 @@
     {
       "glyph": "clapperboard",
       "title": "Scènes op een tijdlijn",
-      "text": "Scènes spelen na elkaar af. Sleep de rand van een scène om de duur in te stellen en versleep de blokken om de volgorde te wijzigen. Elk element heeft een tijdbalk zodat het slechts een deel van de scène zichtbaar is."
+      "text": "Scènes spelen na elkaar af. Sleep de rand van een scène om de duur in te stellen en versleep de blokken om de volgorde te wijzigen. De tijdbalk van een element bepaalt in welk deel van de scène het zichtbaar is. Hoe kort dat ook is, in de geëxporteerde video verschijnt het element precies even lang en op hetzelfde moment als in het voorbeeld."
     },
     {
       "glyph": "sparkles",

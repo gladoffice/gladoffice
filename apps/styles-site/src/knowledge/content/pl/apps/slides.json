@@ -114,6 +114,14 @@
     {
       "q": "Czy eksport wideo ma dźwięk?",
       "a": "Jeszcze nie. Eksport wideo zapisuje tylko obraz; powiadomienie informuje o tym, jeśli prezentacja zawiera klipy."
+    },
+    {
+      "q": "Czy widzowie mogą wpisywać liczby na slajdzie?",
+      "a": "Tak. W grupie **Interaktywne** na panelu Elementy możesz dodać **Pole liczbowe** i **Wynik obliczeń**. Formuła wyniku odwołuje się do nazw pól, na przykład `price * qty`. Gdy uruchomisz pokaz poleceniem Prezentuj, każda liczba wpisana w polu od razu aktualizuje wszystkie wyniki, także na kolejnych slajdach i w widoku prezentera. Obrazy, PDF i PowerPoint pokazują wyniki dla wartości domyślnych, a po eksporcie do HTML wyniki nadal reagują na zmiany danych."
+    },
+    {
+      "q": "Jak wyjść z trybu pełnoekranowego bez kończenia pokazu?",
+      "a": "W przeglądarkach Chrome i Edge przytrzymaj Esc, aby opuścić tryb pełnoekranowy i kontynuować pokaz w oknie. Krótkie naciśnięcie Esc kończy pokaz, chyba że właśnie wpisujesz liczbę w polu. Wtedy opuszczasz tylko to pole. W przeglądarkach Firefox i Safari klawisz Esc zawsze wyłącza tryb pełnoekranowy. Kończy również pokaz, chyba że aktywne było pole liczbowe."
     }
   ],
   "related": [

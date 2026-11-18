@@ -17,7 +17,7 @@
     },
     {
       "label": "Lukisan baharu",
-      "text": "Papan seni putih 800 × 600, atau salah satu daripada kira-kira 40 sampel dalam Fail › Baharu daripada templat…"
+      "text": "Papan seni putih bersaiz 800 × 600 atau aset daripada Fail › Baharu daripada aset…"
     },
     {
       "label": "Mengeksport",
@@ -49,6 +49,11 @@
       "glyph": "bone",
       "title": "Tulang untuk watak",
       "text": "Bina rangka dengan alat **Tulang**, sambungkan bahagian watak pada tulangnya dan posisikan lengan atau kaki dengan menyeret sasaran IKnya."
+    },
+    {
+      "glyph": "library",
+      "title": "Pustaka aset",
+      "text": "Fail › Baharu daripada aset… membuka pustaka yang mengandungi kira-kira 1,240 lukisan dalam empat gaya (Potongan kertas rata, Garisan seragam, Kartun bulat dan Seni permainan berlorek) dan tujuh kategori: Orang, Haiwan, Benda, Kenderaan, Bangunan, Alam dan Simbol. Seperti dalam galeri templat, senarai di tepi menunjukkan bilangan lukisan bagi setiap kategori. Anda boleh menapis lukisan mengikut Gaya. Hidupkan suis **Beranimasi atau mempunyai rig** untuk memaparkan lukisan yang bergerak atau mempunyai tulang. Watak manusia dan haiwan sudah mempunyai rangka. Menu **Gerakan** dalam panel Tulang membolehkan anda membuat watak berjalan, berlari atau duduk bermula pada kedudukan penunjuk main balik. Apabila anda menukar warna dalam tab **Swatch**, warna itu berubah di semua bahagian lukisan yang menggunakannya."
     },
     {
       "glyph": "repeat",
@@ -87,7 +92,8 @@
     {
       "h2": "Dengan aplikasi lain",
       "paragraphs": [
-        "Lukisan SVG boleh diletakkan dalam dokumen [Reka bentuk](apps/design) atau [Video](apps/movie) sebagai gambar, dan animasinya dimainkan di situ. Klik kanan dan pilih **Sunting dalam editor vektor SVG** untuk mengubahnya dalam tab sendiri."
+        "Lukisan SVG boleh diletakkan dalam dokumen [Reka bentuk](apps/design) atau [Video](apps/movie) sebagai gambar, dan animasinya dimainkan di situ. Klik kanan dan pilih **Sunting dalam editor vektor SVG** untuk mengubahnya dalam tab sendiri.",
+        "Pustaka aset juga boleh dibuka melalui **Aset SVG** dalam panel Muat naik pada aplikasi Reka bentuk, Persembahan, Laman Web & Apl dan Video. Aset disisipkan sebagai bentuk yang boleh disunting, dengan satu kumpulan bagi setiap bahagian. Anda boleh menukar warnanya serentak melalui bar alat."
       ]
     },
     {

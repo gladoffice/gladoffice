@@ -2,6 +2,8 @@
 // merge_attached_workbooks on the dock path: run attachments come from the shell
 // host, sheets import through the Data > Merge Workbooks core and undo with the run.
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { IUndoRedoService } from '@univerjs/core'
+import { RemoveSheetMutation } from '@univerjs/sheets'
 import type { AgentAttachmentRequest, AgentAttachmentFile, Reply } from '@gladoffice/platform'
 import type { WorkbookFile } from '../src/shared/desktop-api'
 import { t } from '../src/renderer/i18n/locale'
@@ -107,6 +109,19 @@ describe('Sheets merge_attached_workbooks', () => {
     await ui.f.end()
     expect(await ui.f.undo()).toBe('undone')
     expect(ui.names()).toEqual(['Data', 'Total'])
+  })
+
+  it("a merge's undo removes its sheets only after clearing them all", async () => {
+    const ui = setup()
+    await ui.begin()
+    expect(result(await ui.merge())).toMatchObject({ mutated: true })
+    const history = ui.f.runtime.univer.__getInjector().get(IUndoRedoService)
+    const ids = history.pitchTopUndoElement()!.undoMutations.map((mutation) => mutation.id)
+    // Univer's render listener needs the active sheet's layout for each value change, and
+    // none is ready right after the active sheet goes (docs/spec/sheets-agent.md)
+    const firstRemoval = ids.indexOf(RemoveSheetMutation.id)
+    expect(ids.filter((id) => id === RemoveSheetMutation.id)).toHaveLength(2)
+    expect(ids.slice(firstRemoval).every((id) => id === RemoveSheetMutation.id)).toBe(true)
   })
 
   it('chosen indexes refuse a non-spreadsheet attachment without opening anything', async () => {
