@@ -3,9 +3,8 @@
 // Applying Word ops: the docs-core executor, the HTML and side tools, DESIGN.md import (docx.ts).
 import type { PathContext } from '../fs'
 import type { BatchMode } from '../batch'
-import { classifyOpError, opSuggestion, type OpFailure } from '../op-errors'
+import { classifyOpError, opSuggestion, unknownFieldError, type OpFailure } from '../op-errors'
 import { CliError, EXIT } from '../result'
-import { didYouMean } from '../suggest'
 import { outsideApp } from '../surface'
 import { designMdDocx, designMdError } from './design-md'
 import { pageSetupAccess } from './docx-sections'
@@ -149,7 +148,7 @@ export async function applyDocOps(
     }
     let failed = false
     const blocksBefore = doc.editor.state.doc
-    const fieldError = unknownFieldError(name, op, fields) ?? insideFieldError(doc, op)
+    const fieldError = unknownFieldError(name, op, fields.get(name)) ?? insideFieldError(doc, op)
     if (fieldError) {
       failed = rejected(fieldError)
     } else if (name === 'insert_image' || name === 'insert_picture') {
@@ -293,29 +292,6 @@ function docOpFields(): Promise<Map<string, readonly string[]>> {
       ),
   )
   return opFieldsCache
-}
-
-/**
- * A misspelt field (`colour` for `color`) must not be dropped without a word: the op is
- * rejected with the closest allowed field, as design_apply does. Unknown op names are left
- * to the executor, which lists the supported ops.
- */
-function unknownFieldError(
-  name: string,
-  op: Record<string, unknown>,
-  fields: Map<string, readonly string[]>,
-): string | null {
-  const allowed = fields.get(name)
-  if (!allowed) return null
-  const unknown = Object.keys(op).filter((key) => key !== 'op' && !allowed.includes(key))
-  if (unknown.length === 0) return null
-  const named = unknown
-    .map((key) => {
-      const guess = didYouMean(key, allowed)
-      return guess ? `"${key}" (did you mean "${guess}"?)` : `"${key}"`
-    })
-    .join(', ')
-  return `${name}: unknown field${unknown.length > 1 ? 's' : ''} ${named}; allowed: ${allowed.join(', ') || 'none'}`
 }
 
 /** insert_content / insert_chart without a position append at the end; the in-app default ("after the cursor") has no meaning headless. */

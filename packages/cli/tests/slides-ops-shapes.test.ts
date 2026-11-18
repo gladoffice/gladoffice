@@ -160,11 +160,11 @@ describe('slides ops: arrange', () => {
       const grouped = await applyOk(file, [
         { op: 'groupElements', target: { slide: 4 }, els: ids.slice(0, 2) },
       ])
-      expect(grouped.records[0].created).toHaveLength(1)
-      // created ids are parse-time ids: a later batch reads the durable id again (slides_read)
+      // created ids are the durable ids slides_read lists
       const groupId = (await readDeck(file)).pages[4].elements.find(
         (e: { type: string }) => e.type === 'group',
       ).id
+      expect(grouped.records[0].created).toEqual([groupId])
       let slide = (await model(file)).slides[4]!
       const group = slide.elements.find((e) => e.type === 'group') as GroupElement
       expect(group.children).toHaveLength(2)
@@ -213,7 +213,7 @@ describe('slides ops: arrange', () => {
       ])
       const line = added.records[0].created[0]
       const lineId = (await readDeck(file)).pages[4].elements.at(-1).id
-      expect(line).toBeTruthy()
+      expect(line).toBe(lineId)
       await applyOk(file, [
         {
           op: 'setConnectorEndpoints',

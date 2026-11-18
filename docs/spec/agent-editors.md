@@ -155,6 +155,15 @@ gets only names it can call (2026-10-28, MCP test pass: the MCP guides named
   `replace_image`, `set_slide_background`, `apply_ops`, `web_search`, the comments pane)
   are rewritten for both surfaces to what an outside agent uses (`outsideApp`); the
   pptx-ops markdown stays as the app's assistant reads it.
+- **Names that exist in another domain only** pass the scan above, so they are rewritten
+  by name (capability audit, 2026-11-18): the slides op reference sends a chart edit to
+  the app's `edit_chart` tool, which the CLI has only for Word and Excel; outside the app
+  it reads `setChart`, whose `patch` (the engine's chart edit: kind, barDir, categories,
+  series, title, colorScheme, legendPos, dataLabels, gridlines, axis titles, gapWidthPct,
+  holeSizePct, switchRowCol, pointColors) is documented in the table group
+  (`packages/cli/src/formats/pptx-file-ops.ts`), listed in the slides vocabulary and
+  `--index`, and named by a rejected op's usage line. The design critic's colour advice
+  names the `applyTheme` op instead of the app's `restyle_design` in `design check`.
 - **MCP wording** (`packages/cli/src/mcp/wording.ts`): every result (summary, hints such
   as `next` and `suggestion`, errors) and guide the server returns has each backticked
   `gladoffice …` command turned into its tool call, found from the tool table
@@ -189,7 +198,11 @@ Acceptance (`packages/cli/tests/mcp-wording.test.ts`):
 `every tool, schema and resource text names MCP tools and real ops`,
 `every guide of every domain, group and op over MCP names MCP tools and real ops`,
 `hints in results and errors over MCP name MCP tools and real ops`,
-`every gladoffice command a hint in the sources names becomes a tool call over MCP`.
+`every gladoffice command a hint in the sources names becomes a tool call over MCP`;
+`packages/cli/tests/surface-tool-names.test.ts`:
+`the slides guide documents setChart and its patch fields, never the app edit_chart tool`,
+`a rejected setChart gives its patch usage, not the app edit_chart tool`,
+`design check fixes name design ops, not the app restyle_design tool`.
 
 - **Per domain, on both surfaces** (audit, 2026-11-18): a name a guide, an apply record or a
   check finding points an agent at (after "use" or "call", before "tool", or any app
@@ -218,6 +231,32 @@ fake app of `tests/live-helpers.ts` (each tool `live.ts` handles itself must be 
   `create_pptx` with ops) refuses an
   unknown op and a misspelt field with the op's index, a reason and a did-you-mean or
   usage hint on the failure itself, and writes nothing.
+- **Unknown fields and every rejection at once** (capability audit, 2026-11-18): the slides
+  executor and the design op schemas dropped fields they do not read (`addChart` with
+  `legend`, `dataLabels`, `fontSize`; `setTransition` with `duration`; a design `move` with
+  any extra field). `slides_apply`, `create_pptx` and `design_apply` refuse them with the
+  closest field (`closestField`: a did-you-mean or the field it shortens, `legend` →
+  `legendPos`), as `docs_apply` does, through one helper (`unknownFieldError`,
+  `packages/cli/src/op-errors.ts`). A slides op's fields are its op reference (signature,
+  field table, examples) plus the fields its handler reads that the reference leaves out
+  (`packages/cli/src/formats/pptx-fields.ts`; a test scans the pptx-ops handlers so the
+  list stays complete); an `addChart` chart option points at `setChart`'s patch, whose
+  fields are checked too. A design op's fields are its schema's. A dry run and an atomic
+  batch run every op (a rejected op changes nothing, so the ops after it run on what the
+  ones before made) and report every rejected op with its index in `detail.failures`,
+  the message counting them; `--stop-on-error` still stops at the first outside a dry run
+  (`slides ops refuse unknown fields with a did you mean, and addChart points chart
+options at setChart`, `a setChart patch with an unknown field is refused with the closest
+patch field`, `a dry run and an atomic batch report every rejected op with its index`,
+  `every slides op example passes the field check`, `every field a slides op handler
+reads is a field the check allows`; `packages/cli/tests/design-batch.test.ts`: `design ops
+refuse unknown fields with a did you mean`, `a design dry run reports every rejected op
+with its index`).
+- **Created ids** (capability audit, 2026-11-18): a `slides_apply` (and `create_pptx`)
+  record's `created` is the new element's durable id, computed from its bytes as
+  `slides_read` computes it (`e_95295372`), not the executor's parse-time id (`chart_x`,
+  `spnew_1_…`) that no read lists (`created ids are the durable ids slides read shows,
+and later batches target them`, `packages/cli/tests/slides-apply-batch.test.ts`).
 - **Render outputs**: `render` (PDF; `.pptx` and `.glad` when a local browser is found) and
   `music_render` (WAV, MP3, FLAC, PDF, SVG, PNG) are checked by magic bytes, page or
   image count, pixel size, and audio length from the WAV and FLAC headers.

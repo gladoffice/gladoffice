@@ -95,6 +95,25 @@ const IN_APP: [string, Wording][] = [
   ['read_notes', { cli: '`gladoffice docs read --notes`', mcp: 'docs_read with notes' }],
   // the design critic's guide: measuring needs the browser's fonts, which only the app has
   [' (measure_text first)', ''],
+  // the slides assistant edits a chart through its edit_chart tool; outside the app the op is
+  // setChart (its patch documented in pptx-file-ops.ts), the docs and sheets tools of the same
+  // name aside
+  [
+    'Chart edits (`setChart`) live in the\n`edit_chart` tool.',
+    'Charts are edited with `setChart` (below).',
+  ],
+  [
+    'use the `edit_chart` tool, which keeps position and z-order',
+    {
+      cli: 'use `setChart` (`gladoffice guide slides table`), which keeps position and z-order',
+      mcp: 'use `setChart` (the table group of the slides guide), which keeps position and z-order',
+    },
+  ],
+  // the design critic's colour advice: the app's restyle_design is no tool outside it
+  [
+    'restyle_design maps a design onto a palette',
+    'the applyTheme op maps the theme colours onto a new palette',
+  ],
 ]
 
 /** The slides op reference with the app's own tools replaced by what this surface offers. */
