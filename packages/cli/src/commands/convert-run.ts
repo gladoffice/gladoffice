@@ -33,7 +33,9 @@ import {
 import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
-import { describeRoutes, ROUTES } from './convert'
+import { allRoutes, describeRoutes } from './convert'
+import { exportArea } from '../exports/routes'
+import type { Produced } from '../exports/types'
 import { escapeHtml } from '../escape-html'
 import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 import { isBatch, runBatch } from './convert-batch'
@@ -65,7 +67,7 @@ async function convertFile(
   ctx: CommandContext,
 ): Promise<{ output: string; detail: Record<string, unknown> }> {
   const from = extension(input)
-  const targets = ROUTES[from]
+  const targets = allRoutes()[from]
   if (!targets?.includes(to)) {
     throw new CliError(
       EXIT.usage,
@@ -122,11 +124,6 @@ const APP_ONLY: Record<string, readonly string[]> = {
 /** `music render` outputs (commands/music.ts) */
 const MUSIC_RENDER = ['wav', 'mp3', 'flac', 'pdf', 'svg', 'png']
 
-interface Produced {
-  bytes?: Uint8Array
-  detail: Record<string, unknown>
-}
-
 async function produce(
   input: string,
   from: string,
@@ -135,6 +132,9 @@ async function produce(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<Produced> {
+  // a headless export of finished work (exports/routes.ts) comes before the in-process routes
+  const area = exportArea(from, to)
+  if (area) return (await area.load()).produce({ input, from, to, output, args, ctx })
   const password = flagString(args, 'password')
   if (from === 'gladmusic' || to === 'gladmusic') return convertMusic(input, from, to, ctx)
   if (from === 'glad') {

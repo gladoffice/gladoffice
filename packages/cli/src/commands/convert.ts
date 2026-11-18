@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { EXPORT_AREAS } from '../exports/routes'
 import type { CommandDef } from '../registry'
 
 /**
@@ -42,8 +43,17 @@ export const ROUTES: Record<string, readonly string[]> = {
   dxf: ['svg'],
 }
 
+/** every route: the in-process conversions plus the headless exports (exports/routes.ts) */
+export function allRoutes(): Record<string, readonly string[]> {
+  const all: Record<string, string[]> = {}
+  for (const table of [ROUTES, ...EXPORT_AREAS.map((a) => a.routes)])
+    for (const [from, tos] of Object.entries(table))
+      all[from] = [...new Set([...(all[from] ?? []), ...tos])]
+  return all
+}
+
 export function describeRoutes(): string {
-  return Object.entries(ROUTES)
+  return Object.entries(allRoutes())
     .map(([from, tos]) => `${from}→${tos.join('/')}`)
     .join(', ')
 }
