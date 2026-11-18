@@ -13,6 +13,7 @@ import {
   resolveOutput,
   writeChecked,
 } from '../fs'
+import { runApplyBatch } from '../batch'
 import { opSuggestion } from '../op-errors'
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import { previewChars } from '../preview'
@@ -133,31 +134,34 @@ async function apply(
   // the engine's PDFium is configured before the editor's code opens a document
   await loadPdfium()
   const { applyPdfOps } = await import('@gladoffice/pdf/headless')
-  let result
-  try {
-    result = await applyPdfOps(readInput(path), ops, {
-      ...(password !== undefined ? { password } : {}),
-      readFile: (other) => {
-        const abs = resolveInput(other, ctx)
-        if (extension(abs) !== 'pdf') throw new Error('not a .pdf file')
-        return readInput(abs)
-      },
-    })
-  } catch (err) {
-    throw loadError(engineLoadError(err), password)
+  const bytes = readInput(path)
+  const env = {
+    ...(password !== undefined ? { password } : {}),
+    readFile: (other: string) => {
+      const abs = resolveInput(other, ctx)
+      if (extension(abs) !== 'pdf') throw new Error('not a .pdf file')
+      return readInput(abs)
+    },
   }
-  if (!result.ok) {
-    const f = result.failure
-    throw new CliError(
-      EXIT.usage,
-      `op ${f.index} (${f.op}) rejected: ${f.error}`,
-      {
-        failures: [f],
-        batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
-      },
-      { reason: f.reason, suggestion: opSuggestion(f, 'pdf') },
-    )
-  }
+  // every attempt starts from the unchanged bytes (batch.ts, runApplyBatch)
+  const {
+    outcome: result,
+    applied,
+    done,
+  } = await runApplyBatch(
+    args,
+    ops,
+    async (some) => {
+      let r
+      try {
+        r = await applyPdfOps(bytes, some, env)
+      } catch (err) {
+        throw loadError(engineLoadError(err), password)
+      }
+      return r.ok ? { ok: r } : { failure: r.failure }
+    },
+    (f) => opSuggestion(f, 'pdf'),
+  )
   const dry = flagBool(args, 'dry-run')
   const target = out === undefined ? path : absolutePath(out, ctx)
   const stem = basename(target).replace(/\.pdf$/i, '')
@@ -173,11 +177,11 @@ async function apply(
   }
   const warnings = result.warnings.length ? { warnings: result.warnings } : {}
   if (dry)
-    return {
-      summary: `dry run: ${ops.length} op(s) validated, nothing written`,
+    return done({
+      summary: `dry run: ${applied} op(s) validated, nothing written`,
       detail,
       ...warnings,
-    }
+    })
   // every path is checked before anything is written
   const main = result.bytes
     ? resolveOutput(out, ctx, { fallback: path, force, fresh: out !== undefined })
@@ -186,14 +190,14 @@ async function apply(
   for (const [i, part] of parts.entries()) await writeChecked(written[i]!, part.bytes)
   if (main) await writeChecked(main, result.bytes!)
   const made = parts.length ? ` and ${plural(parts.length, 'file')} beside it` : ''
-  return {
+  return done({
     summary: main
-      ? `applied ${ops.length} op(s) to ${basename(main)} (${plural(result.pageCount, 'page')})${made}`
+      ? `applied ${applied} op(s) to ${basename(main)} (${plural(result.pageCount, 'page')})${made}`
       : `${plural(parts.length, 'file')} written; ${basename(path)} unchanged`,
     ...(main ? { outputPath: main } : {}),
     detail: { ...detail, next: 'run `gladoffice pdf read` to confirm' },
     ...warnings,
-  }
+  })
 }
 
 /** The editor engine's load errors as pdf2docx's, so both read and apply explain them alike. */

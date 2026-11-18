@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { BATCH_OPTIONS } from '../batch'
 import type { CommandDef } from '../registry'
 
 /** Default per-page preview: a dense text page is 3-4k characters, so 20 pages stay under 80k. */
@@ -13,6 +14,7 @@ export const pdfCommand: CommandDef = {
   usage:
     'pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>]',
   options: [
+    ...BATCH_OPTIONS,
     { name: 'page', value: 'n', description: 'read: only this 1-based page' },
     {
       name: 'range',

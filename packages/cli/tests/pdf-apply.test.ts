@@ -347,6 +347,28 @@ describe('gladoffice pdf read and apply', () => {
     expect(readFileSync(pdf).equals(before)).toBe(true)
     expect(existsSync(join(dir, 'two-pages.pdf'))).toBe(false)
   })
+
+  it('pdf apply reports every rejected op at once and applies around them with --best-effort', async () => {
+    const dir = tempDir()
+    const pdf = writeMinimalPdf(join(dir, 'four.pdf'), ['One', 'Two', 'Three', 'Four'])
+    const batch = ops(dir, [
+      { op: 'pdf_pages_delete', pages: [9] },
+      { op: 'pdf_pages_rotate', pages: [1], quarterTurns: 1 },
+      { op: 'pdf_pages_nope' },
+      { op: 'pdf_pages_delete', pages: [4] },
+    ])
+    const atomic = await cli(['pdf', 'apply', pdf, '--ops', batch])
+    expect(atomic.code).toBe(1)
+    expect(atomic.json().detail.failures.map((f: { index: number }) => f.index)).toEqual([0, 2])
+    expect(await texts(pdf)).toEqual(['One', 'Two', 'Three', 'Four'])
+    const best = await cli(['pdf', 'apply', pdf, '--ops', batch, '--best-effort'])
+    expect(best.code, JSON.stringify(best.json())).toBe(0)
+    expect(best.json()).toMatchObject({
+      status: 'partial',
+      detail: { batch: { total: 4, applied: 2, failed: 2 }, retry: { indexes: [0, 2] } },
+    })
+    expect(await texts(pdf)).toEqual(['One', 'Two', 'Three'])
+  })
 })
 
 describe('mcp pdf tools', () => {

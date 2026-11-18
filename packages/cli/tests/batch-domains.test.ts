@@ -11,7 +11,7 @@ import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { resolveTools } from '../src/mcp/tools'
-import { run, tempDir } from './helpers'
+import { run, tempDir, writeMinimalPdf } from './helpers'
 import { injectRecipes } from './scene-helpers'
 
 // every apply domain, the 3D one included (docs/spec/scene3d.md, Feature switch)
@@ -164,6 +164,27 @@ const CASES: Case[] = [
     good: (mark) => ({ op: 'add', id: mark, node: { kind: 'primitive', shape: 'box' } }),
     bad: { op: 'remove', id: 'ghost' },
     seen: readJson('model3d'),
+  },
+  {
+    domain: 'pdf',
+    tool: 'pdf_apply',
+    make: async (dir) =>
+      writeMinimalPdf(join(dir, 'six.pdf'), ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']),
+    // a good op turns the page after its mark's number to landscape
+    good: (mark) => ({
+      op: 'pdf_pages_rotate',
+      pages: [Number(mark.at(-1)) + 1],
+      quarterTurns: 1,
+    }),
+    bad: { op: 'pdf_pages_delete', pages: [99] },
+    seen: readJson('pdf'),
+    goods: async (file, dir) =>
+      (
+        (await cli(['pdf', 'read', file], dir)).json().detail.pages_read as {
+          width_pt: number
+          height_pt: number
+        }[]
+      ).filter((p) => p.width_pt > p.height_pt).length,
   },
 ]
 
