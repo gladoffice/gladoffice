@@ -2642,10 +2642,11 @@ export default {
     'Toegang tot de microfoon is geweigerd. Sta dit toe in de browser om op te nemen.',
   'The microphone could not be used.': 'De microfoon kon niet worden gebruikt.',
   'Nothing was recorded.': 'Er is niets opgenomen.',
-  'Generate narration from text…': 'Generate narration from text…',
-  'Generate narration': 'Generate narration',
-  'Replace the captions under the narration?': 'Replace the captions under the narration?',
-  'Narration could not be generated.': 'Narration could not be generated.',
+  'Generate narration from text…': 'Voice-over genereren op basis van tekst…',
+  'Generate narration': 'Voice-over genereren',
+  'Replace the captions under the narration?':
+    'Ondertitels die overlappen met de voice-over vervangen?',
+  'Narration could not be generated.': 'De voice-over kon niet worden gegenereerd.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Een video bevat maximaal 64 audioclips.',
   'Add scene': 'Scène toevoegen',

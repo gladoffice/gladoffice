@@ -2631,10 +2631,11 @@ export default {
     'Доступ к микрофону запрещён. Разрешите его в браузере, чтобы записывать.',
   'The microphone could not be used.': 'Не удалось использовать микрофон.',
   'Nothing was recorded.': 'Ничего не записано.',
-  'Generate narration from text…': 'Generate narration from text…',
-  'Generate narration': 'Generate narration',
-  'Replace the captions under the narration?': 'Replace the captions under the narration?',
-  'Narration could not be generated.': 'Narration could not be generated.',
+  'Generate narration from text…': 'Создать закадровый голос из текста…',
+  'Generate narration': 'Создать закадровый голос',
+  'Replace the captions under the narration?':
+    'Заменить субтитры, пересекающиеся с закадровым голосом?',
+  'Narration could not be generated.': 'Не удалось создать закадровый голос.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'В видео может быть не более 64 аудиоклипов.',
   'Add scene': 'Добавить сцену',

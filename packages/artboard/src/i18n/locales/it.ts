@@ -2655,10 +2655,11 @@ export default {
     'L’accesso al microfono è stato negato. Consentilo nel browser per registrare.',
   'The microphone could not be used.': 'Impossibile usare il microfono.',
   'Nothing was recorded.': 'Non è stato registrato nulla.',
-  'Generate narration from text…': 'Generate narration from text…',
-  'Generate narration': 'Generate narration',
-  'Replace the captions under the narration?': 'Replace the captions under the narration?',
-  'Narration could not be generated.': 'Narration could not be generated.',
+  'Generate narration from text…': 'Genera voce narrante da testo…',
+  'Generate narration': 'Genera voce narrante',
+  'Replace the captions under the narration?':
+    'Sostituire i sottotitoli che si sovrappongono alla voce narrante?',
+  'Narration could not be generated.': 'Impossibile generare la voce narrante.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Un video contiene al massimo 64 clip audio.',
   'Add scene': 'Aggiungi scena',

@@ -2663,10 +2663,11 @@ export default {
     'L’accès au microphone a été refusé. Autorisez-le dans le navigateur pour enregistrer.',
   'The microphone could not be used.': 'Le microphone n’a pas pu être utilisé.',
   'Nothing was recorded.': 'Rien n’a été enregistré.',
-  'Generate narration from text…': 'Generate narration from text…',
-  'Generate narration': 'Generate narration',
-  'Replace the captions under the narration?': 'Replace the captions under the narration?',
-  'Narration could not be generated.': 'Narration could not be generated.',
+  'Generate narration from text…': 'Générer une voix off à partir du texte…',
+  'Generate narration': 'Générer une voix off',
+  'Replace the captions under the narration?':
+    'Remplacer les sous-titres qui chevauchent la voix off ?',
+  'Narration could not be generated.': 'La voix off n’a pas pu être générée.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Une vidéo contient au maximum 64 clips audio.',
   'Add scene': 'Ajouter une scène',
