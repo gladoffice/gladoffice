@@ -9,6 +9,7 @@
     onClose,
     title,
     width = 460,
+    large = false,
     children,
     footer,
   }: {
@@ -16,6 +17,10 @@
     onClose: () => void
     title: string
     width?: number
+    /** the gallery frame's size (docs/spec/gallery-frame.md, The frame) in place of `width`;
+     * its rule lives in the lazy dialog that asks for it (ResizeDialog), not in this
+     * first-open CSS */
+    large?: boolean
     children: Snippet
     /** the action buttons: with them the title row and the actions stay put and only the
      * content between them scrolls (the shell dialogs' `.shell-dialog-body`) */
@@ -38,7 +43,8 @@
     class="artboard-modal gladoffice-dialog artboard-pop {footer
       ? 'modal-fixed'
       : 'modal-plain artboard-scroll'}"
-    style:width="{width}px"
+    class:modal-large={large}
+    style:width={large ? undefined : `${width}px`}
     onpointerdown={(event) => {
       if (onBackdrop(event.currentTarget, event)) onClose()
     }}

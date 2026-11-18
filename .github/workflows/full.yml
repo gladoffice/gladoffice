@@ -5,6 +5,8 @@
 #   need another server or local baselines (e2e/web/ci-specs.ts, set `full`) on Chromium,
 #   Firefox and WebKit on Linux, macOS and Windows,
 #   eight shards each, all against the Linux build; one merged HTML report per system.
+# - After the shards, the load-sensitive specs (e2e/web/ci-specs.ts, LOAD_SENSITIVE) alone,
+#   one worker, on the same systems and browsers (job `load-sensitive`).
 # - The template-site, picture-site and font-site modes, each with its own build and
 #   servers; flow-export, video-glyphs and video-strokes with the artboard render harness;
 #   the visual diff against the baselines of the last green run; the UI sweep; Lighthouse;
@@ -197,6 +199,68 @@ jobs:
           name: playwright-report-${{ matrix.group }}
           path: playwright-report
           retention-days: 14
+
+  # The load-sensitive specs (e2e/web/ci-specs.ts, LOAD_SENSITIVE; docs/testing/ci.md),
+  # which set `full` leaves out: each system and browser in its own job after the shards,
+  # with one worker and nothing else running in the job (owner decision, 2026-11-18)
+  load-sensitive:
+    needs: [linux, other-os]
+    if: ${{ !cancelled() }}
+    runs-on: ${{ matrix.target.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - { os: ubuntu-latest, name: linux, browser: chromium }
+          - { os: ubuntu-latest, name: linux, browser: firefox }
+          - { os: ubuntu-latest, name: linux, browser: webkit }
+          - { os: macos-latest, name: macos, browser: chromium }
+          - { os: macos-latest, name: macos, browser: firefox }
+          - { os: macos-latest, name: macos, browser: webkit }
+          - { os: windows-latest, name: windows, browser: chromium }
+          - { os: windows-latest, name: windows, browser: firefox }
+          - { os: windows-latest, name: windows, browser: webkit }
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup with ${{ matrix.target.browser }}
+        uses: ./.github/actions/web-setup
+        with:
+          browsers: ${{ matrix.target.browser }}
+      - name: The build
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: web-dist-full
+      - name: Load-sensitive round trips, alone
+        shell: bash
+        env:
+          GLADOFFICE_TEST_URL: http://127.0.0.1:4174
+          PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report
+          PLAYWRIGHT_HTML_OPEN: never
+        run: |
+          bunx vite preview --config apps/web/vite.config.ts --port 4174 --strictPort > preview.log 2>&1 &
+          for _ in {1..90}; do curl -fsS http://127.0.0.1:4174/ > /dev/null && break; sleep 1; done
+          bunx playwright test -c e2e/web/playwright.config.ts --project=${{ matrix.target.browser }} \
+            e2e/web/sheets-large-csv.spec.ts --workers=1 --reporter=list,html
+      - name: Report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-report-load-sensitive-${{ matrix.target.name }}-${{ matrix.target.browser }}
+          path: playwright-report
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: traces-load-sensitive-${{ matrix.target.name }}-${{ matrix.target.browser }}
+          path: |
+            test-results/web
+            preview.log
+          retention-days: 7
+          if-no-files-found: ignore
 
   # each site mode needs its own build and servers (docs/testing/e2e.md)
   site-modes:
@@ -588,6 +652,7 @@ jobs:
         linux,
         other-os,
         report,
+        load-sensitive,
         site-modes,
         render-harness,
         visual-diff,

@@ -190,7 +190,10 @@ duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec
   selection; Shift adds, Alt subtracts, as for Rectangle select.
 - **Select by colour:** a click selects the pixels within the tolerance (0–100 %, as
   Remove Background's By color) of the clicked colour, connected to it (Contiguous, the
-  default) or everywhere; Shift adds to the selection, Alt subtracts.
+  default) or everywhere; Shift adds to the selection, Alt subtracts. Its options end in a
+  **Remove background…** button (owner, 2026-11-18; `data-command="image.options.remove-background"`):
+  the Image menu's Remove background… on the active layer, the same dialog, notices and
+  undo step; the dialog's code still loads only on the click.
 - **Move** (selection or, without one, the whole layer; owner, 2026-11-13): a drag moves
   the pixels and is applied on release as one undo step named Move; a click without a drag
   changes nothing. The arrow keys nudge (Keyboard, Nudges). There is no Apply for Move.

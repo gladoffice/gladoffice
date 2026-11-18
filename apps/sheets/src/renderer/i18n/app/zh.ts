@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 /** app strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
-  appRemoveBackground: '删除背景',
+  appRemoveBackground: '去背景（抠图）',
   appEditPicture: '编辑图片',
   appDelimitedSaveTitle: '保存为{format}？',
   appDelimitedSaveBody:

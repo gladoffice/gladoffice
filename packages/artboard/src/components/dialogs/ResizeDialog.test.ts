@@ -58,3 +58,25 @@ it('the orientation switch turns every size and the chosen one', async () => {
   expect([editor.doc.width, editor.doc.height]).toEqual([1123, 794])
   view.unmount()
 })
+
+it('the Design resize dialog is large, Slides and Video keep the small one', async () => {
+  for (const [kind, large] of [
+    ['design', true],
+    ['deck', false],
+    ['video', false],
+  ] as const) {
+    editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind })
+    ui.dialog = 'resize'
+    const view = render(ResizeDialog)
+    await settled()
+    const dialog = document.querySelector('dialog')!
+    expect(dialog.classList.contains('modal-large'), kind).toBe(large)
+    // the large dialog keeps the size fields and actions out of the scrolling list
+    expect(dialog.querySelector('.modal-footer .gladoffice-dialog-primary') !== null, kind).toBe(
+      large,
+    )
+    view.unmount()
+    ui.dialog = null
+    document.body.replaceChildren()
+  }
+})
