@@ -7,6 +7,9 @@ import { allowClipboard, clipboardTestOptions } from './helpers'
 import { api, newSheet, select } from './sheets-nightly-helpers'
 
 test.use(clipboardTestOptions)
+// each test pastes from the system clipboard, which Playwright's Linux WebKit never lets a
+// page read (NotAllowedError even inside a click handler; Chromium and Firefox read it)
+test.skip(({ browserName }) => browserName === 'webkit', "Linux WebKit's clipboard cannot be read")
 
 const sheet = 'const sheet = api.getActiveWorkbook().getActiveSheet()'
 const cell = (frame: FrameLocator, a1: string) =>
