@@ -21,6 +21,7 @@ export default {
   importAudio: 'Import audio',
   soundEffects: 'Kesan bunyi',
   playSound: 'Mainkan {name}',
+  soundLibrary: 'Sound effects library…',
   zoomIn: 'Zum masuk',
   zoomOut: 'Zum keluar',
   play: 'Main',

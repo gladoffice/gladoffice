@@ -21,6 +21,7 @@ export default {
   importAudio: 'Importer un fichier audio',
   soundEffects: 'Effets sonores',
   playSound: 'Lire {name}',
+  soundLibrary: 'Sound effects library…',
   zoomIn: 'Zoom avant',
   zoomOut: 'Zoom arrière',
   play: 'Lecture',

@@ -21,6 +21,7 @@ export default {
   importAudio: 'ऑडियो आयात करें',
   soundEffects: 'ध्वनि प्रभाव',
   playSound: '{name} चलाएँ',
+  soundLibrary: 'Sound effects library…',
   zoomIn: 'ज़ूम इन',
   zoomOut: 'ज़ूम आउट',
   play: 'चलाएँ',
