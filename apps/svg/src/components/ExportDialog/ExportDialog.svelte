@@ -405,7 +405,7 @@
         <h2 id="export-dialog-title" class="gladoffice-dialog-title">{t('export.title')}</h2>
         <p>{t('export.description')}</p>
       </div>
-      <button
+      <button data-close
         class="gladoffice-dialog-close"
         type="button"
         aria-label={t('export.close')}

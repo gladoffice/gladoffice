@@ -135,7 +135,7 @@
         })}</span
       >
     </div>
-    <button
+    <button data-close
       type="button"
       class="gladoffice-dialog-close"
       aria-label={t('easing.close')}

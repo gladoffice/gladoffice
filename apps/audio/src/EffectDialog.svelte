@@ -95,7 +95,7 @@
     <div class="gladoffice-dialog-header">
       <h2 class="gladoffice-dialog-title" id="au-effect-title">{controller.t(effect.id)}</h2>
       <!-- the ×: Cancel by another name, for the pointer; this editor has no "Close" string, and a name of Cancel would repeat the real Cancel button's, so the keyboard and screen readers use that and Escape -->
-      <button
+      <button data-close
         type="button"
         class="gladoffice-dialog-close"
         aria-hidden="true"

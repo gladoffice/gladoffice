@@ -19,6 +19,6 @@
 
 <div class="gladoffice-dialog-header">
   <h2 class="gladoffice-dialog-title" {id}>{title}</h2>
-  <button type="button" class="gladoffice-dialog-close" aria-label={close} onclick={onclose} data-pe-dialog-close
+  <button data-close type="button" class="gladoffice-dialog-close" aria-label={close} onclick={onclose} data-pe-dialog-close
   ></button>
 </div>

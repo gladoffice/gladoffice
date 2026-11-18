@@ -2715,7 +2715,8 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   Every editor's dialogs share one frame: `--surface` with a 1 px `--border`, `--radius-lg`,
   `--shadow-modal-strong`, 20 px padding, at most the window less 16 px on each side. The
   title bar is one row: the title at the start (15 px, `--text-lg`, weight 600) and a
-  28 px close button (×, drawn in CSS, 16 px glyph) at the end, 16 px above the body. The
+  28 px close button (×, drawn in CSS, 16 px glyph, `data-close`, so the dialog's first focus
+  goes to its first real control) at the end, 16 px above the body. The
   actions sit at the bottom end, 8 px apart, 20 px below the body: secondary actions first
   and the primary (filled with the kind colour, `--accent`) last, so it is at the end edge
   in both directions; each button 32 px tall, radius `--radius-md`. A dialog takes the frame
@@ -2743,8 +2744,8 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
 
 Acceptance:
 
-- `the dialog frame carries zero specificity and the shared values` and `tooltips take one
-  look and one timing` (`packages/ui/tests/ui-consistency.test.ts`); `<editor>: <dialog>
+- `the dialog frame carries zero specificity and the shared values`, `a dialog's close button
+  never takes the dialog's first focus` and `tooltips take one look and one timing` (`packages/ui/tests/ui-consistency.test.ts`); `<editor>: <dialog>
   uses the shared dialog frame` (`e2e/web/ui-consistency.spec.ts`; the shell's in
   `e2e/web/dialog-frame-shell.spec.ts`, unit tests `shell: …`, `cutout: …` and
   `music-library: …` in `apps/web/tests/components/dialog-frame.test.ts`,

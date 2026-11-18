@@ -182,3 +182,25 @@ it('tooltips take one look and one timing', () => {
   expect(read('../src/screentip.ts')).toContain("from './tooltip-timing'")
   expect(read('../src/screentip.ts')).not.toMatch(/const (INITIAL|RESHOW)_DELAY_MS = \d/)
 })
+
+it("a dialog's close button never takes the dialog's first focus", async () => {
+  // the modal contract hands the first focus to the first control that is not [data-close]
+  // (src/modal.ts); the frame's × is that kind of button (docs/spec/shell.md, UI consistency)
+  const { readdirSync, statSync } = await import('node:fs')
+  const { join } = await import('node:path')
+  const root = new URL('../../../', import.meta.url).pathname
+  const missing: string[] = []
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      if (name === 'node_modules' || name === 'dist' || name.startsWith('.')) continue
+      const path = join(dir, name)
+      if (statSync(path).isDirectory()) walk(path)
+      else if (name.endsWith('.svelte'))
+        for (const tag of readFileSync(path, 'utf8').match(/<button\b[^>]*>/gs) ?? [])
+          if (/\bgladoffice-dialog-close\b/.test(tag) && !/\bdata-close\b/.test(tag))
+            missing.push(path.slice(root.length))
+    }
+  }
+  for (const top of ['apps', 'packages']) walk(join(root, top))
+  expect(missing).toEqual([])
+})

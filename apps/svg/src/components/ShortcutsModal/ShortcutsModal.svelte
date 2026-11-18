@@ -123,7 +123,7 @@
         <h2 id="shortcuts-modal-title" class="gladoffice-dialog-title">{t('shortcuts.title')}</h2>
         <p>{t('shortcuts.description')}</p>
       </div>
-      <button
+      <button data-close
         type="button"
         class="gladoffice-dialog-close"
         aria-label={t('shortcuts.close')}

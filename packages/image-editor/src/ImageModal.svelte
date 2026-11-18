@@ -150,7 +150,7 @@
       {#if openInTab}<button type="button" class="pe-secondary" onclick={() => apply(true)} disabled={!doc} data-pe-new-tab>{openInTab}</button>{/if}
       <button type="button" class="pe-secondary" onclick={cancel} data-pe-cancel>{t('cancel')}</button>
       <button type="button" class="pe-primary" onclick={() => apply()} disabled={!doc} data-pe-apply>{t('apply')}</button>
-      <button type="button" class="gladoffice-dialog-close" aria-label={t('close')} onclick={cancel}></button>
+      <button data-close type="button" class="gladoffice-dialog-close" aria-label={t('close')} onclick={cancel}></button>
     </div>
   {/snippet}
   {#if doc}

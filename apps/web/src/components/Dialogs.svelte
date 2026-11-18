@@ -78,7 +78,7 @@
   <form method="dialog">
     <div class="gladoffice-dialog-header">
       <h2 class="gladoffice-dialog-title">{t('closeTitle')}</h2>
-      <button value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
     </div>
     <p id="close-message">{dialogs.close ? t('closeMessage', { name: dialogs.close.name }) : ''}</p>
     <div class="gladoffice-dialog-actions">
@@ -98,7 +98,7 @@
   <form method="dialog">
     <div class="gladoffice-dialog-header">
       <h2 class="gladoffice-dialog-title">{t('saveReadyTitle')}</h2>
-      <button value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
     </div>
     <p id="save-ready-message">
       {dialogs.saveReady ? t('saveReadyPrompt', { name: dialogs.saveReady.name }) : ''}
@@ -132,7 +132,7 @@
   <form method="dialog">
     <div class="gladoffice-dialog-header">
       <h2 id="confirm-title" class="gladoffice-dialog-title">{dialogs.confirm?.title ?? ''}</h2>
-      <button value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
     </div>
     <p id="confirm-message">{dialogs.confirm?.message ?? ''}</p>
     <div class="gladoffice-dialog-actions">
@@ -155,7 +155,7 @@
   <form method="dialog">
     <div class="gladoffice-dialog-header">
       <h2 id="bridge-title" class="gladoffice-dialog-title">{t('bridgeAskTitle')}</h2>
-      <button value="deny" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+      <button data-close value="deny" class="gladoffice-dialog-close" aria-label={t('close')}></button>
     </div>
     <p id="bridge-message">
       {dialogs.bridge ? t('bridgeAskMessage', { name: dialogs.bridge.name }) : ''}
@@ -179,7 +179,7 @@
   <form method="dialog" class="gladoffice-form">
     <div class="gladoffice-dialog-header">
       <h2 id="save-format-title" class="gladoffice-dialog-title">{t('saveFormatTitle')}</h2>
-      <button value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
+      <button data-close value="cancel" class="gladoffice-dialog-close" aria-label={t('close')}></button>
     </div>
     {#if dialogs.saveFormat}
       {@const request = dialogs.saveFormat}

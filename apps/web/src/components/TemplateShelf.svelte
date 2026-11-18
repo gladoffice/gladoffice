@@ -335,7 +335,7 @@
   }}
 >
   <!-- the gallery's own heading names it -->
-  <button
+  <button data-close
     type="button"
     class="gladoffice-dialog-close gallery-dialog-close"
     aria-label={t('close')}

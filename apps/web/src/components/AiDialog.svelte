@@ -76,7 +76,7 @@
 >
   <div class="gladoffice-dialog-header">
     <h2 class="gladoffice-dialog-title">{t('aiDialogTitle')}</h2>
-    <button
+    <button data-close
       id="ai-close"
       type="button"
       class="gladoffice-dialog-close"

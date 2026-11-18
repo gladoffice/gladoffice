@@ -132,7 +132,7 @@
 >
   <div class="gladoffice-dialog-header">
     <h2 id="install-title" class="gladoffice-dialog-title">{t('installTitle')}</h2>
-    <button
+    <button data-close
       type="button"
       class="gladoffice-dialog-close"
       aria-label={t('close')}

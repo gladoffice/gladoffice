@@ -100,7 +100,7 @@
 >
   <div class="gladoffice-dialog-header">
     <h2 id="about-title" class="gladoffice-dialog-title">{text('aboutGladOffice')}</h2>
-    <button
+    <button data-close
       type="button"
       class="gladoffice-dialog-close"
       aria-label={text('close')}

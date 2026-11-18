@@ -180,7 +180,7 @@ it('Docs Svelte preference dialogs preserve focus and state across all 21 langua
 it('Docs Svelte preference dialogs trap focus, respect composition and release listeners', async () => {
   for (const View of [Preferences, Shortcuts, AutoCorrect]) {
     const ui = setup(View)
-    const controls = [...ui.target.querySelectorAll<HTMLElement>('input, select, button')]
+    const controls = [...ui.target.querySelectorAll<HTMLElement>('input, select, button:not([data-close])')]
     expect(document.activeElement).toBe(controls[0])
     const key = (element: HTMLElement, key: string, shiftKey = false, isComposing = false) =>
       element.dispatchEvent(
