@@ -4134,6 +4134,18 @@
       "status": "covered"
     },
     {
+      "id": "toolbar.shape.Fade at end",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/toolbar/ShapeControls.test.ts › Fade at end sets strokeFade and 0 removes it",
+        "e2e/web/slides-text.spec.ts › Fade at end in the Border popover fades the stroke"
+      ],
+      "label": "Fade at end",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/ShapeControls.svelte",
+      "manual": true
+    },
+    {
       "id": "toolbar.table.Insert row above",
       "label": "Insert row above",
       "surface": "toolbar",

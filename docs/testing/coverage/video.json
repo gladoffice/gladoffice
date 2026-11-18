@@ -1052,6 +1052,41 @@
       "manual": true
     },
     {
+      "id": "audio-clip.speed",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/AudioLanes.test.ts › the popover's Speed sets the clip's rate and 1× removes it",
+        "e2e/web/video-audio.spec.ts › an audio clip's Speed and Duck under voice"
+      ],
+      "label": "Speed",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/AudioLanes.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-clip.duck",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/AudioLanes.test.ts › Duck under voice turns ducking on with the defaults",
+        "e2e/web/video-audio.spec.ts › an audio clip's Speed and Duck under voice"
+      ],
+      "label": "Duck under voice",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/AudioLanes.svelte",
+      "manual": true
+    },
+    {
+      "id": "audio-clip.duck-fields",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/AudioLanes.test.ts › Duck under voice turns ducking on with the defaults, edits its numbers"
+      ],
+      "label": "Duck (dB), Attack (ms), Release (ms)",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/AudioLanes.svelte",
+      "manual": true
+    },
+    {
       "id": "audio-clip.delete",
       "status": "covered",
       "tests": [
@@ -1336,6 +1371,30 @@
         "packages/artboard/src/components/video/CaptionRow-menu.test.ts › the Font control sets the captions font"
       ],
       "label": "Font",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/CaptionStyle.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.style-read-color",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/CaptionRow-menu.test.ts › Spoken words and Words to come set readColor and unreadColor",
+        "e2e/web/video-captions.spec.ts › Spoken words and Words to come colour a word-timed cue"
+      ],
+      "label": "Spoken words",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/CaptionStyle.svelte",
+      "manual": true
+    },
+    {
+      "id": "captions.style-unread-color",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/video/CaptionRow-menu.test.ts › Spoken words and Words to come set readColor and unreadColor",
+        "e2e/web/video-captions.spec.ts › Spoken words and Words to come colour a word-timed cue"
+      ],
+      "label": "Words to come",
       "surface": "dialog",
       "defined": "packages/artboard/src/components/video/CaptionStyle.svelte",
       "manual": true

@@ -101,6 +101,46 @@ test('an uploaded file becomes a Music clip', async ({ page }) => {
   await expect(frame.locator('.artboard-viewport [data-el-type="media"]')).toHaveCount(0)
 })
 
+test("an audio clip's Speed and Duck under voice", async ({ page }) => {
+  const frame = await newVideo(page)
+  const music = lane(frame, 'music')
+  await music.locator('[data-add-clip]').click()
+  const dialog = frame.locator('[data-music-dialog]')
+  await dialog
+    .locator('[data-music-file]')
+    .setInputFiles({ name: 'tone.wav', mimeType: 'audio/wav', buffer: toneWav() })
+  await expect(dialog.locator('[data-music-chosen]')).toHaveText('tone')
+  await frame.locator('[data-music-apply]').click()
+  await expect(dialog).toHaveCount(0, { timeout: 60_000 })
+  await music.locator('[data-clip]').click()
+  const pop = music.locator('[data-clip-popover]')
+  await expect(pop).toBeVisible()
+  // Speed: 1× until changed, then the clip plays at 2×
+  const speed = pop.locator('select[data-clip-speed]')
+  await expect(speed).toHaveValue('1')
+  await expect(speed).toHaveCSS('cursor', 'pointer')
+  await speed.selectOption('2')
+  await expect(pop.locator('input[data-clip-rate]')).toHaveValue('2')
+  // Duck under voice: off by default; on shows its numbers with the defaults
+  const duck = pop.locator('input[data-clip-duck]')
+  await expect(duck).not.toBeChecked()
+  await expect(pop.locator('[data-clip-duck-amount]')).toHaveCount(0)
+  await duck.check()
+  await expect(pop.locator('[data-clip-duck-amount]')).toHaveValue('12')
+  await expect(pop.locator('[data-clip-duck-attack]')).toHaveValue('150')
+  await expect(pop.locator('[data-clip-duck-release]')).toHaveValue('400')
+  await pop.locator('[data-clip-duck-amount]').fill('18')
+  await pop.locator('[data-clip-duck-amount]').press('Enter')
+  await expect(pop.locator('[data-clip-duck-amount]')).toHaveValue('18')
+  // each change one undo step: the amount, then ducking, then the speed
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(pop.locator('[data-clip-duck-amount]')).toHaveValue('12')
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(pop.locator('[data-clip-duck-amount]')).toHaveCount(0)
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(speed).toHaveValue('1')
+})
+
 test.describe('Record', () => {
   test('Record asks for the microphone only when pressed', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'a fake microphone is a Chromium flag')

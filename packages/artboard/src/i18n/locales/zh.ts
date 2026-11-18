@@ -2682,4 +2682,14 @@ export default {
   'SVG vector asset library': 'SVG矢量素材库',
   'Sound effects library': '音效库',
   'Choose from image library': '从图片库选择',
+  // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
+  'Duck under voice': 'Duck under voice',
+  'Duck (dB)': 'Duck (dB)',
+  'Attack (ms)': 'Attack (ms)',
+  'Release (ms)': 'Release (ms)',
+  'Spoken words': 'Spoken words',
+  'Words to come': 'Words to come',
+  'From start': 'From start',
+  'From end': 'From end',
+  'Fade at end': 'Fade at end',
 } satisfies Record<MessageKey, string>

@@ -48,6 +48,44 @@ test('search, preview, apply, change a parameter and undo', async ({ page }) => 
   await expect(effects.first()).toContainText('Entrance: Rise')
 })
 
+test("Draw on's Direction, Start and End set the step's params", async ({ page }) => {
+  await page.getByRole('link', { name: 'New Slides', exact: true }).click()
+  const frame = await editor(page, 'slides')
+  await page.keyboard.press('Escape')
+  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+  await insertSlideShape(frame, 'rect')
+  await frame.getByRole('button', { name: 'Animate', exact: true }).first().click()
+  const panel = frame.locator('[data-animate-selection]')
+  await panel.locator('[data-motion-search]').fill('draw on')
+  await panel.locator('[data-pick-effect="draw-on"]').click()
+  await expect(panel.locator('[data-effects] li')).toHaveCount(1)
+  const params = panel.locator('[data-motion-params="draw-on"]')
+  // the defaults: from the start, over the whole stroke
+  const direction = params.locator('[data-param="direction"]')
+  await expect(direction.getByRole('button', { name: 'From start' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(params.locator('[data-param="from"]')).toContainText('0 %')
+  await expect(params.locator('[data-param="to"]')).toContainText('100 %')
+  await direction.getByRole('button', { name: 'From end' }).click()
+  await expect(direction.getByRole('button', { name: 'From end' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await params.locator('[data-param="from"] input[type="range"]').fill('0.2')
+  await expect(params.locator('[data-param="from"]')).toContainText('20 %')
+  // one undo puts Start back, the next the direction
+  await panel.locator('[data-motion-description]').click()
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(params.locator('[data-param="from"]')).toContainText('0 %')
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(direction.getByRole('button', { name: 'From start' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+})
+
 test('the transitions picker previews and applies a transition', async ({ page }) => {
   await page.getByRole('link', { name: 'New Slides', exact: true }).click()
   const frame = await editor(page, 'slides')

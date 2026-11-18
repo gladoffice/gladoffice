@@ -201,3 +201,25 @@ it('the Font control sets the captions font, which the caption is drawn in', asy
   )
   view.unmount()
 })
+
+it('Spoken words and Words to come set readColor and unreadColor', async () => {
+  const view = row()
+  await menu(view, 'Caption style…')
+  await tick()
+  const pop = document.querySelector<HTMLElement>('[data-caption-style]')!
+  const read = pop.querySelector<HTMLInputElement>('[data-caption-read-color]')!
+  const unread = pop.querySelector<HTMLInputElement>('[data-caption-unread-color]')!
+  // absent: both show the text colour, and the style has neither
+  expect([read.value, unread.value]).toEqual(['#ffffff', '#ffffff'])
+  expect(captionStyle(editor.doc).readColor).toBeUndefined()
+  const steps = editor.past.length
+  read.value = '#ffcc00'
+  await fireEvent.change(read)
+  unread.value = '#808080'
+  await fireEvent.change(unread)
+  expect(captionStyle(editor.doc)).toMatchObject({ readColor: '#FFCC00', unreadColor: '#808080' })
+  expect(editor.past.length - steps).toBe(2)
+  editor.undo()
+  expect(captionStyle(editor.doc).unreadColor).toBeUndefined()
+  view.unmount()
+})
