@@ -3548,5 +3548,7 @@
   "packages/viewer-video/src/locales|pause": ["fr", "de"],
   "packages/viewer-video/src/locales|position": ["fr", "de"],
   "packages/viewer-video/src/locales|video": ["de", "it", "nl", "cs", "vi", "id", "ms"],
-  "packages/viewer-video/src/locales|volume": ["fr", "pt", "it", "nl", "id"]
+  "packages/viewer-video/src/locales|volume": ["fr", "pt", "it", "nl", "id"],
+  "packages/tts-ui/src/locales|stopPreview": ["it"],
+  "packages/tts-ui/src/locales|text": ["de", "cs"]
 }
