@@ -8,12 +8,7 @@ import { addClip, audioDataUrl, clipFromAudio, type ClipRefusal } from './clips'
 import { replaceCues } from './captions'
 
 /** a caption made from speech (`wordsToCues` of subtitles.ts): ms on the video's clock */
-export interface NarrationCue {
-  start: number
-  end: number
-  text: string
-  words?: { t0: number; t1: number; text: string }[]
-}
+export type NarrationCue = Omit<CaptionCue, 'id'>
 
 /** what narration needs of the speech (`SpeechResult` of `@gladoffice/tts`) */
 export interface NarrationSpeech {
