@@ -139,8 +139,6 @@ gladoffice guide viewers                                    # the viewer tools
 gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, ics/vcf→csv, ipynb→py/html, 7z/tar/tgz/gz→zip, dxf→svg
 gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages (PDFium)
 gladoffice render deck.pptx --out shots/   # slides or .glad pages, drawn in a local Chrome
-gladoffice convert report.docx --to pdf     # and xlsx→pdf: the editor's Export PDF in a local Chrome
-gladoffice render report.docx --out shots/ # Word or Excel pages, through that PDF
 gladoffice render scan.pdf --out shots/ --rulers [--ruler-grid]   # coordinate rulers in points for an AI
 gladoffice render clip.glad --out shots/ --time 2500   # one frame of a video at 2.5 s, its motion sampled
 
@@ -298,16 +296,6 @@ app's own exports run in a local Chrome, Chromium or Edge (`convert`;
 docs/spec/conversions.md, Headless exports). `render` rasterizes PDF pages with PDFium,
 and draws PowerPoint slides and GladOffice design pages with the editor's own renderer in
 a local Chrome, Chromium or Edge (with the machine's fonts).
-
-### Word and Excel to PDF
-
-`convert report.docx --to pdf` and `convert book.xlsx --to pdf` open the file in the
-GladOffice Docs or Sheets editor in a local Chrome, Chromium or Edge and write that
-editor's Export PDF (the Docs pagination, the Sheets print layout); `render` of a .docx
-or .xlsx rasterizes that PDF's pages. The page fetches nothing from the network: the
-editor's files and the GladOffice fonts come from the package (`office-page.mjs`,
-`src/office-page.ts`, `src/exports/office.ts`; docs/spec/conversions.md, Word and Excel
-to PDF).
 
 ## MCP server
 

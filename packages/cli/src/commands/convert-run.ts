@@ -73,7 +73,7 @@ async function convertFile(
     throw new CliError(
       EXIT.usage,
       to === 'pdf'
-        ? `cannot convert .${from} to .pdf: the CLI writes PDF from ${pdfSources()}`
+        ? `cannot convert .${from} to .pdf: PDF output of a .${from} needs the GladOffice app's page layout; the CLI writes PDF from ${pdfSources()}`
         : `cannot convert .${from} to .${to}`,
       // the targets of this source; `guide export` lists every route
       { supported: targets ?? [] },
@@ -96,7 +96,7 @@ async function convertFile(
   return { output: written, detail: result.detail }
 }
 
-/** the sources `convert` writes PDF from: `.docx and .xlsx` */
+/** the sources `convert` writes PDF from (`.glad, .pptx and .svg`) */
 function pdfSources(): string {
   const from = Object.entries(allRoutes())
     .filter(([, tos]) => tos.includes('pdf'))
@@ -112,8 +112,6 @@ function refusalSuggestion(from: string, to: string, input: string): string {
   const dedicated = dedicatedFor(from, to)[0]
   if (dedicated)
     return `make it with \`gladoffice ${dedicated.command} ${basename(input)} ${dedicated.folder ? '--out <folder>' : `--format ${to} --out <file>`}\`, or \`gladoffice export ${basename(input)} --to ${to}\``
-  if (to === 'pdf' && (from === 'md' || from === 'markdown'))
-    return `convert it to Word first (\`gladoffice convert ${basename(input)} --to docx\`), then the .docx to PDF`
   if (to === 'pdf') return 'export to PDF from the GladOffice app (https://gladoffice.com)'
   if (APP_ONLY[from]?.includes(to))
     return `the GladOffice app writes it: Batch convert at https://gladoffice.com/#/convert?to=${to} (it draws the pages or encodes video in the browser)`

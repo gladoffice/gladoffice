@@ -911,11 +911,9 @@ The page script adds those rules itself (`gladofficeUseFonts`); `render --time` 
 with the same page, so its type is the MP4's (2026-11-15: from 2026-11-14 the rules were
 replaced by the stylesheets by mistake and every render drew a fallback face).
 Without a browser the answer is `unsupported` naming Chrome, Chromium or Edge. Word and
-Excel files (2026-11-18, agent Alpha pack) are laid out by their own editors in the same
-local browser: the Docs pagination or the Sheets print layout writes the PDF the app's
-Export PDF writes (conversions.md, Word and Excel to PDF), and its pages are rasterized
-with PDFium as a PDF's (`detail.via` is `browser`). Other formats answer `unsupported`
-with the formats `render` takes. With `grid`,
+Excel files answer `unsupported` with the formats `render` takes, as other formats do
+(rendering them through their editors' PDF is on hold, conversions.md, Word and Excel to
+PDF). With `grid`,
 the MCP result attaches only the contact sheet; the pages stay on disk (`detail.files`).
 The same page runs the Export dialog's own exports for `convert` (PDF, page pictures,
 PowerPoint, the website, HyperFrames; [conversions.md](conversions.md), Headless exports):
@@ -926,8 +924,7 @@ GladOffice font files and the font subsetter from local files, and still reaches
   `render draws GladOffice fonts from their files and warns of a family the machine lacks`,
   `mcp render attaches only the contact sheet when there is one`,
   `answers unsupported for a format it does not draw with what it renders, and needs --out`
-  (`packages/cli/tests/render.test.ts`), `render draws a Word and an Excel file through
-  their PDF` (`packages/cli/tests/office-export.test.ts`)
+  (`packages/cli/tests/render.test.ts`)
 
 **Rulers.** A picture for an AI carries coordinate rulers it can read (after vex's
 previews "with coordinate rulers that an AI agent can read"): a band along the top and

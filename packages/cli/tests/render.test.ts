@@ -99,9 +99,9 @@ describe('gladoffice render', () => {
     expect(r.code).toBe(1)
     expect(r.json().error).toBe('unsupported')
     expect(r.json().message).toContain(
-      'render takes a PDF, a Word or Excel file (.docx, .xlsx), a PowerPoint deck (.pptx) or a GladOffice design (.glad)',
+      'render takes a PDF, a PowerPoint deck (.pptx) or a GladOffice design (.glad)',
     )
-    expect(r.json().detail.supported).toEqual(['pdf', 'docx', 'xlsx', 'pptx', 'glad'])
+    expect(r.json().detail.supported).toEqual(['pdf', 'pptx', 'glad'])
     expect(r.json().suggestion).toContain('export the document to PDF')
     const noOut = await run(['render', writeMinimalPdf(join(dir, 'a.pdf')), '--json'])
     expect(noOut.code).toBe(1)
@@ -143,7 +143,7 @@ describe('gladoffice render', () => {
     expect(r.code, r.stdout).toBe(0)
     const { files, via, rulers, formats } = r.json().detail
     expect(via).toBe('browser')
-    expect(formats).toEqual(['pdf', 'docx', 'xlsx', 'glad', 'pptx'])
+    expect(formats).toEqual(['pdf', 'glad', 'pptx'])
     expect(rulers).toMatchObject({ unit: 'px' })
     expect(files.length).toBeGreaterThan(1)
     // a 16:9 slide (1920 px wide in this deck) plus the ruler bands, with ink on it
