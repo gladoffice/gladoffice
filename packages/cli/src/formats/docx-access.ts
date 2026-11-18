@@ -234,7 +234,7 @@ function protectedXml(doc: OpenDocument, block: Editor['state']['doc']): string 
 }
 
 /** A complex field whose begin and end sit in different top-level blocks (a table of contents). */
-export interface BlockFieldSpan {
+interface BlockFieldSpan {
   /** block holding the field's begin */
   first: number
   /** block holding its end */
