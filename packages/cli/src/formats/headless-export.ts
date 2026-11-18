@@ -25,7 +25,7 @@ import { findBrowser, type DiagramBrowser } from './diagrams'
 /** bytes per chunk read back (base64 makes a DevTools message of about 5.6 MB) */
 const CHUNK_BYTES = 4 * 1024 * 1024
 
-export interface HeadlessExportOptions {
+interface HeadlessExportOptions {
   /** the page's progress, each time it moves */
   onProgress?: (done: number, total: number) => void
   /** stop an export whose progress has not moved for this long (default 120 s) */
@@ -34,7 +34,7 @@ export interface HeadlessExportOptions {
   find?: () => string | null
 }
 
-export interface HeadlessExport<T> {
+interface HeadlessExport<T> {
   /** what the page's export function answered */
   made: T
   /** the file it kept */
@@ -59,34 +59,50 @@ export async function headlessExport<T extends { bytes: number }>(
   const find = opts.find ?? (() => findBrowser(ctx.env))
   const { browser, fonts } = await openBrowser(doc, path, ctx, find, true)
   try {
-    const running = browser.evaluate(
+    const made = await runPageExport<T>(
+      browser,
       `${fn}(globalThis.gladofficeDoc, ${JSON.stringify(args)}, ${JSON.stringify({ fontCss: fonts.css })})`,
-    ) as Promise<T>
-    // a stopped export leaves the call to fail when the browser quits
-    running.catch(() => undefined)
-    const made = await watch(browser, running, opts).catch((err: unknown) => {
-      if (err instanceof CliError) throw err
-      throw new CliError(
-        EXIT.conversion,
-        `the export failed: ${err instanceof Error ? err.message : String(err)}`,
-        undefined,
-        { reason: 'conversion_failed' },
-      )
-    })
-    const parts: Buffer[] = []
-    for (let at = 0; at < made.bytes; at += CHUNK_BYTES)
-      parts.push(
-        Buffer.from(
-          (await browser.limit(
-            browser.evaluate(`gladofficeExportChunk(${at}, ${CHUNK_BYTES})`),
-          )) as string,
-          'base64',
-        ),
-      )
-    return { made, bytes: new Uint8Array(Buffer.concat(parts)), fonts: fonts.report }
+      opts,
+    )
+    return { ...made, fonts: fonts.report }
   } finally {
     await browser.close()
   }
+}
+
+/**
+ * Runs the page's export `call` (an expression in the page-side contract above) on a page
+ * already open and returns its answer and its file; the caller closes the browser. Shared
+ * by the exports of other page scripts (exports/office.ts).
+ */
+export async function runPageExport<T extends { bytes: number }>(
+  browser: DiagramBrowser,
+  call: string,
+  opts: Pick<HeadlessExportOptions, 'onProgress' | 'stallMs'> = {},
+): Promise<{ made: T; bytes: Uint8Array }> {
+  const running = browser.evaluate(call) as Promise<T>
+  // a stopped export leaves the call to fail when the browser quits
+  running.catch(() => undefined)
+  const made = await watch(browser, running, opts).catch((err: unknown) => {
+    if (err instanceof CliError) throw err
+    throw new CliError(
+      EXIT.conversion,
+      `the export failed: ${err instanceof Error ? err.message : String(err)}`,
+      undefined,
+      { reason: 'conversion_failed' },
+    )
+  })
+  const parts: Buffer[] = []
+  for (let at = 0; at < made.bytes; at += CHUNK_BYTES)
+    parts.push(
+      Buffer.from(
+        (await browser.limit(
+          browser.evaluate(`gladofficeExportChunk(${at}, ${CHUNK_BYTES})`),
+        )) as string,
+        'base64',
+      ),
+    )
+  return { made, bytes: new Uint8Array(Buffer.concat(parts)) }
 }
 
 /** Waits for the page's export, passing on its progress; refuses one that stalls. */

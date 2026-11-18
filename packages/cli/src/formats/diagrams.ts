@@ -21,6 +21,12 @@ const DIAGRAM_TIMEOUT_MS = 30_000
  */
 const SECURE_PAGE = 'https://page.gladoffice.invalid/'
 
+/** a file a secure page asks for by address, answered by this process (`serve`) */
+export interface ServedFile {
+  body: Uint8Array
+  type: string
+}
+
 /** Where Chrome, Chromium and Edge usually live; `CHROME_PATH` comes first. */
 export function browserCandidates(
   env: NodeJS.ProcessEnv = process.env,
@@ -85,6 +91,7 @@ export class DiagramBrowser {
     private readonly profile: string,
     private readonly script: () => Promise<string>,
     private readonly secure = false,
+    private readonly serve?: (path: string) => ServedFile | undefined,
   ) {
     let buffer = ''
     ;(child.stdio[4] as Readable).on('data', (chunk: Buffer) => {
@@ -107,11 +114,21 @@ export class DiagramBrowser {
   /**
    * `secure`: the page opens at an https address this process answers (SECURE_PAGE), not
    * about:blank, so it has a secure context and the APIs that need one (WebCodecs).
+   * `serve`: the files that page may fetch, by path (`/asset/x.wasm`); every other address
+   * is refused. `viewport`: the page's size in CSS px.
    */
   static async launch(
     executable: string,
     script: () => Promise<string> = diagramPageScript,
-    { secure = false }: { secure?: boolean } = {},
+    {
+      secure = false,
+      serve,
+      viewport,
+    }: {
+      secure?: boolean
+      serve?: (path: string) => ServedFile | undefined
+      viewport?: { width: number; height: number }
+    } = {},
   ): Promise<DiagramBrowser> {
     const profile = mkdtempSync(join(tmpdir(), 'gladoffice-diagrams-'))
     const child = spawn(
@@ -135,13 +152,21 @@ export class DiagramBrowser {
       ],
       { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true },
     )
-    const browser = new DiagramBrowser(child, profile, script, secure)
+    const browser = new DiagramBrowser(child, profile, script, secure, serve)
     try {
       await new Promise<void>((resolve, reject) => {
         child.once('error', reject)
         child.once('spawn', resolve)
       })
       await browser.withTimeout(browser.open(), LAUNCH_TIMEOUT_MS)
+      if (viewport) {
+        const sized = await browser.send(
+          'Emulation.setDeviceMetricsOverride',
+          { ...viewport, deviceScaleFactor: 1, mobile: false },
+          true,
+        )
+        if (sized.error) throw new Error(sized.error.message)
+      }
       return browser
     } catch (error) {
       await browser.close()
@@ -202,11 +227,23 @@ export class DiagramBrowser {
     await this.evaluate(`${await this.script()};0`)
   }
 
-  /** a request of a secure page: the empty page itself, every other address refused */
+  /** a request of a secure page: the empty page itself, a served file, every other address refused */
   private answer(params: Record<string, unknown>): void {
     const url = String((params.request as { url?: string } | undefined)?.url ?? '')
     const requestId = params.requestId
-    if (url === SECURE_PAGE)
+    const file = url.startsWith(SECURE_PAGE) ? this.serve?.(new URL(url).pathname) : undefined
+    if (file)
+      void this.send(
+        'Fetch.fulfillRequest',
+        {
+          requestId,
+          responseCode: 200,
+          responseHeaders: [{ name: 'Content-Type', value: file.type }],
+          body: Buffer.from(file.body).toString('base64'),
+        },
+        true,
+      )
+    else if (url === SECURE_PAGE)
       void this.send(
         'Fetch.fulfillRequest',
         {

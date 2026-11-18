@@ -12,7 +12,7 @@ import { compile, compileModule } from 'svelte/compiler'
 const here = dirname(fileURLToPath(import.meta.url))
 
 /** Svelte components and rune modules, compiled for the browser with their styles injected. */
-const svelte = {
+export const svelte = {
   name: 'svelte',
   setup(b) {
     b.onLoad({ filter: /\.svelte$/ }, (args) => ({
@@ -36,7 +36,7 @@ const svelte = {
 }
 
 /** Vite's `?raw` imports: the file's text (a package's file through its exports). */
-const rawText = {
+export const rawText = {
   name: 'raw-text',
   setup(b) {
     b.onResolve({ filter: /\?raw$/ }, async (args) => {
@@ -55,7 +55,7 @@ const rawText = {
 }
 
 /** Node built-ins some shared modules name for their Node paths: never reached in the page. */
-const noNode = {
+export const noNode = {
   name: 'no-node',
   setup(b) {
     b.onResolve({ filter: /^node:/ }, (args) => ({ path: args.path, namespace: 'no-node' }))

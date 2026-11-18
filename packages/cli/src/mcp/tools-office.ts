@@ -18,7 +18,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert documents (routes in `to`; no PDF output). One file: output beside it. Several: `files` and an `out` folder; a file with no route is skipped with its reason.',
+      'Convert documents (routes in `to`). One file: output beside it. Several: `files` and an `out` folder; a file with no route is skipped with its reason.',
     positionals: [
       { key: 'file', description: 'path of the source document', optional: true },
       { key: 'files', description: 'paths or globs (*, **, ?)', optional: true, list: true },
@@ -357,8 +357,8 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      'One PNG per page, in out, returned as images (maybe downscaled): a PDF via PDFium; a .pptx or .glad drawn by the editor in a local Chrome, Chromium or Edge. Not Word or Excel. page: one page; time: one .glad frame; grid: a contact sheet of every page.',
-    positionals: [{ key: 'file', description: 'path of the .pdf, .pptx or .glad' }],
+      'One PNG per page, in out, returned as images (maybe downscaled): a PDF via PDFium; a .pptx, .glad, .docx or .xlsx laid out by its editor in a local Chrome or Edge. page: one page; time: one .glad frame; grid: a contact sheet of every page.',
+    positionals: [{ key: 'file', description: 'path of the file' }],
     options: [
       { key: 'out', description: 'directory for the PNGs (required)', required: true },
       'page',
