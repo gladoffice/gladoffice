@@ -310,6 +310,13 @@ export default {
   reduceNoise: 'Уменьшить шум',
   preserveDetails: 'Сохранить детали',
   pixelate: 'Мозаика',
+  motionBlur: 'Motion blur',
+  highPass: 'High pass',
+  median: 'Median',
+  emboss: 'Emboss',
+  findEdges: 'Find edges',
+  blurDistance: 'Distance',
+  embossHeight: 'Height',
   cellSize: 'Размер ячейки',
   // formats and size
   imageSize: 'Размер изображения',

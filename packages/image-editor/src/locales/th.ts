@@ -307,6 +307,13 @@ export default {
   reduceNoise: 'ลดสัญญาณรบกวน',
   preserveDetails: 'คงรายละเอียด',
   pixelate: 'พิกเซล',
+  motionBlur: 'Motion blur',
+  highPass: 'High pass',
+  median: 'Median',
+  emboss: 'Emboss',
+  findEdges: 'Find edges',
+  blurDistance: 'Distance',
+  embossHeight: 'Height',
   cellSize: 'ขนาดเซลล์',
   // formats and size
   imageSize: 'ขนาดรูปภาพ',

@@ -200,7 +200,12 @@
         "packages/image-editor/src/filters/unsharp-mask.ts",
         "packages/image-editor/src/filters/add-noise.ts",
         "packages/image-editor/src/filters/reduce-noise.ts",
-        "packages/image-editor/src/filters/pixelate.ts"
+        "packages/image-editor/src/filters/pixelate.ts",
+        "packages/image-editor/src/filters/motion-blur.ts",
+        "packages/image-editor/src/filters/high-pass.ts",
+        "packages/image-editor/src/filters/median.ts",
+        "packages/image-editor/src/filters/emboss.ts",
+        "packages/image-editor/src/filters/find-edges.ts"
       ],
       "pattern": "^  name: '(\\w+)'",
       "flags": "m",
@@ -816,6 +821,62 @@
       "defined": "packages/image-editor/src/packs/filters.ts",
       "tests": [
         "packages/image-editor/tests/filters.test.ts › gaussian blur, unsharp mask, noise, reduce noise and pixelate filter the layer inside the selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.motionBlur",
+      "label": "motionBlur",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/filters2.test.ts › motion blur smears along its angle and not across it",
+        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once",
+        "e2e/web/image-editor-filters.spec.ts › motion blur previews, applies and undoes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.highPass",
+      "label": "highPass",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/filters2.test.ts › high pass turns flat areas grey and keeps the edges",
+        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.median",
+      "label": "median",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/filters2.test.ts › median removes a speck and keeps an edge",
+        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.emboss",
+      "label": "emboss",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/filters2.test.ts › emboss lights edges from its angle on grey",
+        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.findEdges",
+      "label": "findEdges",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/filters2.test.ts › find edges makes flat areas white and edges dark",
+        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
       ],
       "status": "covered"
     },
@@ -2865,6 +2926,61 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.motionBlur",
+      "label": "motionBlur",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.highPass",
+      "label": "highPass",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.median",
+      "label": "median",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.emboss",
+      "label": "emboss",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.findEdges",
+      "label": "findEdges",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
       ],
       "status": "covered"
     },

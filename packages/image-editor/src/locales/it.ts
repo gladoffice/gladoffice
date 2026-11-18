@@ -310,6 +310,13 @@ export default {
   reduceNoise: 'Riduci disturbo',
   preserveDetails: 'Mantieni dettagli',
   pixelate: 'Pixella',
+  motionBlur: 'Motion blur',
+  highPass: 'High pass',
+  median: 'Median',
+  emboss: 'Emboss',
+  findEdges: 'Find edges',
+  blurDistance: 'Distance',
+  embossHeight: 'Height',
   cellSize: 'Dimensione cella',
   // formats and size
   imageSize: 'Dimensione immagine',

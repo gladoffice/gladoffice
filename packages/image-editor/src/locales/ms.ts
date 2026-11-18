@@ -309,6 +309,13 @@ export default {
   reduceNoise: 'Kurangkan hingar',
   preserveDetails: 'Kekalkan butiran',
   pixelate: 'Pikselkan',
+  motionBlur: 'Motion blur',
+  highPass: 'High pass',
+  median: 'Median',
+  emboss: 'Emboss',
+  findEdges: 'Find edges',
+  blurDistance: 'Distance',
+  embossHeight: 'Height',
   cellSize: 'Saiz sel',
   // formats and size
   imageSize: 'Saiz gambar',

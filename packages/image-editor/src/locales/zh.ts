@@ -307,6 +307,13 @@ export default {
   reduceNoise: '减少杂色',
   preserveDetails: '保留细节',
   pixelate: '像素化',
+  motionBlur: 'Motion blur',
+  highPass: 'High pass',
+  median: 'Median',
+  emboss: 'Emboss',
+  findEdges: 'Find edges',
+  blurDistance: 'Distance',
+  embossHeight: 'Height',
   cellSize: '单元格大小',
   // formats and size
   imageSize: '图片大小',

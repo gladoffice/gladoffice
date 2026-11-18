@@ -110,6 +110,12 @@ const FILTER_VALUES: Record<string, Record<string, unknown>> = {
   addNoise: { amount: 40 },
   reduceNoise: { strength: 10 },
   pixelate: { cellSize: 4 },
+  // Beta filters
+  motionBlur: { angle: 30, blurDistance: 6 },
+  highPass: { radius: 2 },
+  median: { radius: 2 },
+  emboss: { angle: 45, embossHeight: 2, amount: 150 },
+  findEdges: {},
 }
 
 describe('adjustment and filter ops', () => {

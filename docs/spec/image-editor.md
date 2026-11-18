@@ -893,6 +893,38 @@ Acceptance (`packages/image-editor/tests/adjust3.test.ts`):
 - E2E (`e2e/web/image-editor-filters.spec.ts`): `photo filter from the Image menu previews,
   applies and undoes`
 
+#### Beta filters (audit P10)
+
+No switch: they land on `next` after the Alpha release. Each is an `src/filters/<name>.ts`
+(a pure function on the page, as the other filters; no worker), a row of the Filter menu with
+the shared filter dialog and its zoomed preview (the px fields scale with it), and an
+`image_apply` op of the filter group:
+
+- **Motion blur** `{angle, blurDistance}`: each pixel the average (colours weighted by alpha)
+  of the pixels on a line through it, Distance 1–200 px (10) long at Angle −180° to 180° (0,
+  horizontal; counter-clockwise); the edges repeat the border pixels.
+- **High pass** `{radius}` 0.1–250 px (10): mid grey plus the difference from a Gaussian blur
+  of that radius; flat areas turn grey, detail stands out (for sharpening on a layer set to
+  Overlay).
+- **Median** `{radius}` 1–50 px (2): each channel the median of the square of that radius
+  round the pixel (a sliding histogram); removes specks and keeps edges.
+- **Emboss** `{angle, embossHeight, amount}`: grey relief lit from Angle (135°): mid grey plus
+  the lightness Height 1–10 px (3) towards the light minus that away from it, times Amount
+  1–500 % (100).
+- **Find edges** (no fields; acts at once, one undo step): each channel's Sobel gradient,
+  inverted, so flat areas are white and edges dark lines in their colours.
+- Alpha is kept by all but Motion blur, which blurs it with the colours.
+
+Acceptance (`packages/image-editor/tests/filters2.test.ts`):
+
+- `motion blur smears along its angle and not across it`
+- `high pass turns flat areas grey and keeps the edges`
+- `median removes a speck and keeps an edge`
+- `emboss lights edges from its angle on grey`
+- `find edges makes flat areas white and edges dark`
+- `the Beta filters are Filter menu rows and image_apply ops; find edges acts at once`
+- E2E (`e2e/web/image-editor-filters.spec.ts`): `motion blur previews, applies and undoes`
+
 ### Formats
 
 Owner decision, 2026-11-11. Each is a module of its own under `src/formats/`, loaded when

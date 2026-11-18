@@ -307,6 +307,13 @@ export default {
   reduceNoise: 'Giảm nhiễu',
   preserveDetails: 'Giữ chi tiết',
   pixelate: 'Pixel hóa',
+  motionBlur: 'Motion blur',
+  highPass: 'High pass',
+  median: 'Median',
+  emboss: 'Emboss',
+  findEdges: 'Find edges',
+  blurDistance: 'Distance',
+  embossHeight: 'Height',
   cellSize: 'Kích thước ô',
   // formats and size
   imageSize: 'Kích thước ảnh',
