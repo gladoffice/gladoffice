@@ -21,6 +21,13 @@ export const allowed: Allowed[] = [
     reason:
       'a docked side pane, like the comments pane: its ribbon toggle or its own Close in the pane header closes it, not Escape; the sweep looks for Close only inside its style listbox',
   },
+  {
+    kind: 'sheets',
+    type: 'low-contrast',
+    target: 'div.page-break-watermark',
+    reason:
+      "the faint page number over the grid in Page Break Preview, as in Excel: part of the sheet's view, not chrome text",
+  },
 ]
 
 /** the reason a finding is allowed, if an entry of the list matches it */
