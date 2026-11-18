@@ -1,6 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-/**
- * Offline text to speech (docs/spec/tts.md). The public API is filled in by the G2P, the
- * tokenizer and the synthesis modules.
- */
-export {}
+/** Offline text to speech (docs/spec/tts.md): the pure parts and the public types. */
+export type * from './api'
+export { VOICES } from './voices'

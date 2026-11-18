@@ -169,3 +169,23 @@ global outside `src/worker.ts` and `src/client.ts`.
 - E2E (Chromium): `generate narration adds a voice clip and word-timed captions` (then Save
   As MP4 and `tools/verify-mp4.mjs` finds audio), `insert speech adds speech at the cursor`,
   `the speech download can be cancelled and retried`.
+
+## 11. Public API (lead, 2026-11-18)
+
+Fixed first so the runtime, the editors and the op are built in parallel; changed only
+through the lead.
+
+- `@gladoffice/tts` (pure, Worker and Node): the types in `src/api.ts` (`TtsLang`,
+  `TtsVoice`, `WordTime` in seconds, `SpeakRequest`, `SpeechChunk`, `SpeechResult`,
+  `DownloadProgress`, `SpeakOptions`, `SpeechAvailability`, `SpeechEngine`), `VOICES`, the
+  G2P (`src/g2p/`), tokenizer, chunking, timing and WAV helpers.
+- `@gladoffice/tts/client`: `speech: SpeechEngine` in the browser (a Worker; loaded on use).
+- `@gladoffice/tts/node`: a `SpeechEngine` for the CLI and MCP, reading `packages/tts/files/`.
+- `@gladoffice/tts-ui`: `openSpeechDialog({ mode: 'narration' | 'insert', lang, text?, target?,
+signal? }) → Promise<{ speech, text, voice, speed, speechLang } | null>`; the dialog holds
+  the first-use download (size, progress, Cancel, Retry). Loaded only when opened.
+- Subtitles (`packages/artboard/src/video/subtitles.ts`): `writeSrt`, `writeVtt`, `writeAss`
+  (cues with optional `words`), `wordsToCues(words, lang)` (ms cues with `words` in ms).
+- Video (`packages/artboard`): `addNarration(doc, { speech, at, name }) → doc change`, one
+  undo step: the Voice clip (WAV data URL) plus word-timed captions.
+- Audio (`apps/audio`): Insert speech goes through the existing insert-at-cursor change.
