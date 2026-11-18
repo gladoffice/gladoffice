@@ -18,7 +18,7 @@ import {
 const cached = new Map<boolean, OpCatalog>()
 
 /** why the frames ops do not run here (`gladoffice image apply` refuses them with it) */
-export const FRAMES_REFUSED =
+const FRAMES_REFUSED =
   'the command line opens and saves no animation (GIF, APNG or WebP frames); with the animation open in a GladOffice Image tab, connect it with live_connect and run the op there with live_tab_execute (tool image_apply)'
 
 /**
