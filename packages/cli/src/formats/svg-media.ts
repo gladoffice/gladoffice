@@ -17,8 +17,7 @@ import { DiagramBrowser } from './diagrams'
 import { runPageExport, type PageExportOptions } from './headless-export'
 import { svgFontCss, svgTextOutlines } from './svg-fonts'
 
-export const SVG_MEDIA_FORMATS = ['gif', 'mp4', 'webm', 'frames'] as const
-export type SvgMediaFormat = (typeof SVG_MEDIA_FORMATS)[number]
+type SvgMediaFormat = 'gif' | 'mp4' | 'webm' | 'frames'
 
 /** The drawing at `time` ms as the editor's vector PDF; its notices as `pdf_export` warnings. */
 export async function pdfFile(
@@ -42,7 +41,7 @@ export async function pdfFile(
 }
 
 /** Video, GIF and frames need something that moves, as the Export dialog says. */
-export function assertAnimated(project: Project, format: string): void {
+function assertAnimated(project: Project, format: string): void {
   if (project.tracks.some((track) => track.keyframes.length > 0)) return
   throw new CliError(
     EXIT.usage,
@@ -56,7 +55,7 @@ export function assertAnimated(project: Project, format: string): void {
   )
 }
 
-export interface MediaOptions {
+interface MediaOptions {
   format: SvgMediaFormat
   /** times the artboard's size */
   scale: number
