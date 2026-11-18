@@ -99,8 +99,11 @@ const pictureTargets = (formats: readonly SaveFormat[]): Offer[] => [
   },
 ]
 
-/** a video export needs the browser's encoder, probed when the batch runs (10.7) */
-const VIDEO = { mp4: 'video-encoder', webm: 'video-encoder' } as const
+/**
+ * a video export needs the browser's encoder, an animated WebP its WebP writer, probed when
+ * the batch runs (10.7)
+ */
+const VIDEO = { mp4: 'video-encoder', webm: 'video-encoder', webp: 'webp' } as const
 /**
  * the option group of each former dialog export (conversions.md 10.7), by kind; the groups'
  * choices and start values are `@gladoffice/platform/export-settings`
@@ -108,8 +111,8 @@ const VIDEO = { mp4: 'video-encoder', webm: 'video-encoder' } as const
 const OPTION_GROUPS: Partial<Record<EditorKind, Record<string, ExportOptionGroup>>> = {
   docs: { epub: 'epub' },
   code: { epub: 'epub' },
-  slides: { jpeg: 'images', mp4: 'video', webm: 'video', gif: 'gif' },
-  design: { jpeg: 'images', mp4: 'video', webm: 'video', gif: 'gif' },
+  slides: { jpeg: 'images', mp4: 'video', webm: 'video', gif: 'gif', apng: 'gif', webp: 'gif' },
+  design: { jpeg: 'images', mp4: 'video', webm: 'video', gif: 'gif', apng: 'gif', webp: 'gif' },
   pdf: { jpeg: 'images' },
   svg: { mp4: 'video', webm: 'video', gif: 'gif' },
 }

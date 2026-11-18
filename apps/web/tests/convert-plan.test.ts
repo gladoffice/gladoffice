@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
 import {
   PDF_PICTURE_START,
+  choiceFor,
   firstTarget,
   listFile,
   startMode,
@@ -65,4 +66,33 @@ it('each type starts at its most useful common target', () => {
   expect(start('a.zip')).toBe('zip')
   // never an editor-dialog-only target
   expect(start('a.svg')).toBe('png')
+})
+
+it('a design reaches APNG, animated WebP and HyperFrames, a Video document also Remotion', () => {
+  const reach = (docKind: string) => {
+    const listed = listFile(new File([], 'a.glad'), docKind)
+    return Object.fromEntries(
+      ['apng', 'webp', 'hyperframes', 'remotion', 'png', 'zip'].map((ext) => [
+        ext,
+        choiceFor(listed, ext)?.target.id,
+      ]),
+    )
+  }
+  // the still page and the page pictures keep their own extensions
+  expect(reach('design')).toEqual({
+    apng: 'apng',
+    webp: 'webp',
+    hyperframes: 'hyperframes',
+    remotion: undefined,
+    png: 'png',
+    zip: 'zip',
+  })
+  expect(reach('video')).toMatchObject({ hyperframes: 'hyperframes', remotion: 'remotion' })
+  // a website plays as no video
+  expect(reach('site')).toMatchObject({ apng: undefined, webp: undefined, hyperframes: undefined })
+  // a deck opened from PowerPoint reaches them too; an animated picture takes the GIF settings
+  const deck = listFile(new File([], 'a.pptx'))
+  expect(choiceFor(deck, 'apng')?.target).toMatchObject({ via: 'export', options: 'gif' })
+  expect(choiceFor(deck, 'webp')?.target).toMatchObject({ needs: 'webp', options: 'gif' })
+  expect(choiceFor(deck, 'hyperframes')?.target.via).toBe('export')
 })

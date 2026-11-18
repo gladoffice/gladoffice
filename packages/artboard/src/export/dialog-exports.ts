@@ -154,21 +154,24 @@ export const motionDefaults = (
 const NO_VIDEO_ENCODER = 'This browser cannot write video'
 
 /**
- * the whole document as a video or an animated GIF without the dialog (conversions.md 10.7):
- * `video` and `gif` settings (`exportSettingsFor`), the dialog's own start values for seconds
- * per page, sound and captions; a video's resolution is its height, a GIF's its width, the
+ * the whole document as a video or an animated GIF, APNG or WebP without the dialog
+ * (conversions.md 10.7): `video` and `gif` settings (`exportSettingsFor`), the dialog's own
+ * start values for seconds per page, sound and captions; a video's resolution is its height,
+ * an animated picture's its width, the
  * document's aspect kept. The file is named by what was written (the other container when
  * the browser writes only that one).
  */
 export async function motionExport(
   doc: ArtboardDocument,
   name: string,
-  format: 'mp4' | 'webm' | 'gif',
+  format: 'mp4' | 'webm' | 'gif' | 'apng' | 'webp',
   settings: ExportSettings,
   onProgress: (done: number, total: number) => void,
   signal?: AbortSignal,
 ): Promise<Written> {
-  if (format !== 'gif' && typeof VideoEncoder === 'undefined') throw new Error(NO_VIDEO_ENCODER)
+  // an animated picture (GIF, APNG, WebP) is the dialog's Animated GIF: its size, no sound
+  const picture = format === 'gif' || format === 'apng' || format === 'webp'
+  if (!picture && typeof VideoEncoder === 'undefined') throw new Error(NO_VIDEO_ENCODER)
   const [{ exportVideo }, { planAudio }, { planVideo }] = await Promise.all([
     import('./video'),
     import('./video/audio-plan'),
@@ -180,7 +183,7 @@ export async function motionExport(
   // the export's size is set by the page's short side (plan.ts, outputSize)
   const short = Math.min(doc.width, doc.height)
   const resolution =
-    format === 'gif'
+    picture
       ? Math.round((settings.width! * short) / doc.width)
       : Math.round((settings.resolution! * short) / doc.height)
   const out = await exportVideo(
@@ -191,9 +194,9 @@ export async function motionExport(
       fps: settings.fps!,
       perPage: PER_PAGE_MS,
       pages,
-      sound: format !== 'gif' && defaults.sound,
+      sound: !picture && defaults.sound,
       captions: defaults.captions,
-      ...(format !== 'gif' && settings.videoQuality ? { quality: settings.videoQuality } : {}),
+      ...(!picture && settings.videoQuality ? { quality: settings.videoQuality } : {}),
     },
     { onProgress: (done, total) => onProgress(done, total), ...(signal ? { signal } : {}) },
   )

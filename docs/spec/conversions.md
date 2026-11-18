@@ -808,7 +808,7 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
 | Kind | Export ids (ext) | Headless entry runs | Options |
 | --- | --- | --- | --- |
 | Docs | `epub` | File › Export › EPUB (`exportEpub`): a table of contents from the headings, the first heading as the title | `epub` |
-| Slides, Design (artboard) | `jpeg` (zip), `svg` (zip), `html`, `mp4`, `webm`, `gif`; Slides also `glad` | the Export dialog's JPG (every page, one zip), SVG (every page, one zip), HTML (its single file, or its folder as a zip where the dialog writes a folder), Video (MP4 or WebM), Animated GIF and Project file | `images` (JPG), `video`, `gif` |
+| Slides, Design (artboard) | `jpeg` (zip), `svg` (zip), `html`, `mp4`, `webm`, `gif`, `apng` (`.apng`), `webp`, `hyperframes` (zip), Video documents also `remotion` (zip); Slides also `glad` | the Export dialog's JPG (every page, one zip), SVG (every page, one zip), HTML (its single file, or its folder as a zip where the dialog writes a folder), Video (MP4 or WebM), Animated GIF and its APNG and WebP, HyperFrames (HTML), Remotion project and Project file | `images` (JPG), `video`, `gif` (GIF, APNG, WebP) |
 | PDF | `jpeg` (zip) | Convert › To Images › JPEG: every page, one zip | `images` |
 | Code & Text | `docx` (Markdown, HTML), `epub` (Markdown) | Export to Word and Export to EPUB | `epub` |
 | SVG Vector | `lottie` (`.json`), `dotlottie` (`.lottie`), `mp4`, `webm`, `gif` | the Export dialog's Lottie, dotLottie, Video and Animated GIF | `video`, `gif` |
@@ -834,6 +834,25 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
 - The headless video's Resolution is the output height and the GIF's Width the output width
   (the dialog's size number is the frame's short side); seconds per page (5), sound and
   captions take the dialog's defaults.
+- **Animated pictures and developer bundles of a design** (parity, 2026-11-18). The Export
+  dialog's Animated GIF also writes APNG and animated WebP, and its developer formats are
+  HyperFrames (HTML) and the Remotion project (a Video document's only); the artboard's
+  `exportFormats` lists them where the dialog shows them (`apng`, `webp`, `hyperframes` where
+  the document plays as video, `remotion` for a Video document) and `exportAs` runs the
+  dialog's own functions, loaded on use: `exportVideo` with `format: 'apng' | 'webp'` and the
+  `gif` group's width and frame rate (as Animated GIF, never sound), `exportHyperFrames(doc, {
+  uiLang })` and `exportRemotion(doc)`, with the dialog's file names (`<name>.png` for an
+  APNG, `<name>.webp`, `<name>-hyperframes.zip`, `<name>-remotion.zip`) and its notices (fonts
+  not embedded, motion kept at its end state or left out) as the export's `notices`. In the
+  table an APNG's `ext` is `apng` (`png` names the still page), an animated WebP `needs`
+  `webp`, and a bundle's `ext` is its id, so the batch names it `<stem>-hyperframes.zip` and
+  `<stem>-remotion.zip` as the dialog does; their menu labels are `saveFormat_apng`,
+  `saveFormat_<kind>_webp` (Animated WebP), `saveFormat_hyperframes` and
+  `saveFormat_remotion`. Acceptance (`packages/artboard/src/mount-exports.test.ts`): `lists
+  the dialog exports per kind`, `the artboard exports APNG, animated WebP, HyperFrames and
+  Remotion without its dialog`; (`apps/web/tests/conversions-sync.test.ts`): the existing
+  table and label tests; (`apps/web/tests/convert-plan.test.ts`): `a design reaches APNG,
+  animated WebP and HyperFrames, a Video document also Remotion`.
 - **Several pictures from one file.** A page-image target (`jpeg` of Slides, Design and PDF;
   `svg` of Slides and Design) writes every page or slide as its own picture, all in one zip
   per source file (`deck-1.jpg`, `deck-2.jpg` …), even for one page. An HTML export that the

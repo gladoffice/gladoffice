@@ -296,6 +296,24 @@
           "options": "gif"
         },
         {
+          "id": "apng",
+          "ext": "apng",
+          "via": "export",
+          "options": "gif"
+        },
+        {
+          "id": "webp",
+          "ext": "webp",
+          "via": "export",
+          "needs": "webp",
+          "options": "gif"
+        },
+        {
+          "id": "hyperframes",
+          "ext": "hyperframes",
+          "via": "export"
+        },
+        {
           "id": "glad",
           "ext": "glad",
           "via": "export"
@@ -490,11 +508,52 @@
           "options": "gif"
         },
         {
+          "id": "apng",
+          "ext": "apng",
+          "via": "export",
+          "docKind": [
+            "deck",
+            "design",
+            "video"
+          ],
+          "options": "gif"
+        },
+        {
+          "id": "webp",
+          "ext": "webp",
+          "via": "export",
+          "needs": "webp",
+          "docKind": [
+            "deck",
+            "design",
+            "video"
+          ],
+          "options": "gif"
+        },
+        {
+          "id": "hyperframes",
+          "ext": "hyperframes",
+          "via": "export",
+          "docKind": [
+            "deck",
+            "design",
+            "video"
+          ]
+        },
+        {
           "id": "docx",
           "ext": "docx",
           "via": "export",
           "docKind": [
             "design"
+          ]
+        },
+        {
+          "id": "remotion",
+          "ext": "remotion",
+          "via": "export",
+          "docKind": [
+            "video"
           ]
         }
       ]
