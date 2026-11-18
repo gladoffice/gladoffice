@@ -68,5 +68,12 @@ export function textOpCatalog(): OpCatalog {
 }
 
 export function textGuideText(): string {
-  return [...TEXT_GUIDE_INTRO, '', ...renderGroups(textOpCatalog())].join('\n')
+  const catalog = textOpCatalog()
+  const examples = catalog.ops.flatMap((e) => e.examples ?? [])
+  return [
+    ...TEXT_GUIDE_INTRO,
+    '',
+    ...renderGroups(catalog),
+    ...(examples.length ? ['', 'Examples:', ...examples.map((x) => `  ${x}`)] : []),
+  ].join('\n')
 }
