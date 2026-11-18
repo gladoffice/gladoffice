@@ -3,7 +3,6 @@
 import { z } from 'zod'
 import { ADDABLE_SHAPE_TYPES } from '../shared/shape-types'
 import { CELL_STYLE_PRESETS } from './cell-styles'
-import { cfThresholdProblem, iconCount, type CfThreshold } from './cf-scale-rules'
 import { OOXML_ICON_SET_NAMES } from '../gateway/xlsx-cf'
 import {
   columnIndex,
@@ -2744,4 +2743,43 @@ export function structuralOpLabel(op: StructuralOperation): string {
     case 'subtotal':
       return `Subtotal ${op.range}: ${op.function} of ${op.columns.join(', ')} at each change in ${op.groupBy}`
   }
+}
+
+export type CfValueType = 'min' | 'max' | 'num' | 'percent' | 'percentile' | 'formula'
+
+/// A threshold: `min`/`max` take the data's extremes; `num` a number; `percent` and
+/// `percentile` 0-100; `formula` a formula starting with `=`.
+export interface CfThreshold {
+  readonly type: CfValueType
+  readonly value?: number | string | undefined
+}
+
+/// Icons in a set: the leading digit of its OOXML name (3Arrows, 4Rating, 5Quarters).
+export function iconCount(iconSet: string): number {
+  return Number(/^\d/.exec(iconSet)?.[0] ?? 3)
+}
+
+/// Why a threshold cannot stand in its slot, or null. `slot` is where it sits: min accepts
+/// `min`, max accepts `max`, neither is valid in the middle or in an icon set.
+export function cfThresholdProblem(
+  threshold: CfThreshold,
+  slot: 'min' | 'mid' | 'max' | 'icon',
+): string | null {
+  const { type, value } = threshold
+  if (type === 'min' || type === 'max') {
+    if (slot !== type) return `type "${type}" only fits the ${type} threshold`
+    return value === undefined ? null : `type "${type}" takes no value`
+  }
+  if (type === 'formula') {
+    return typeof value === 'string' && value.startsWith('=')
+      ? null
+      : 'type "formula" needs value: a formula starting with ='
+  }
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return `type "${type}" needs a numeric value`
+  }
+  if ((type === 'percent' || type === 'percentile') && (value < 0 || value > 100)) {
+    return `type "${type}" needs a value from 0 to 100`
+  }
+  return null
 }

@@ -1,0 +1,24 @@
+{
+  "name": "@gladoffice/sheets-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "GladOffice Sheets core: grid-free spreadsheet rules the editor and the CLI share (conditional-format scales and icon sets)",
+  "exports": {
+    "./cf-scale-rules": "./src/cf-scale-rules.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/xlsx-gateway": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  },
+  "gladofficeNotice": "SPDX-License-Identifier: Apache-2.0"
+}

@@ -6,7 +6,7 @@ import { isAbsolute, resolve } from 'node:path'
 import { ResponseTooLargeError, fetchRemoteImage, readBodyCapped } from '../remote-image'
 import { columnLabel, type RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { ChartVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
-import { cfScaleRule } from '@gladoffice/xlsx-gateway/domain/cf-scale-rules'
+import { cfScaleRule } from '@gladoffice/sheets-core/cf-scale-rules'
 import {
   matchableCellText,
   type WorkbookOperation,

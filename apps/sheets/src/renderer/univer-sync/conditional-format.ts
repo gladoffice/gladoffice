@@ -13,7 +13,7 @@ import {
   type ThresholdReader,
   THRESHOLD_RANGE_CELL_CAP,
 } from '../cf-thresholds'
-import { iconSetConfigs, type CfValueConfig } from '@gladoffice/xlsx-gateway/domain/cf-scale-rules'
+import { iconSetConfigs, type CfValueConfig } from '@gladoffice/sheets-core/cf-scale-rules'
 import type {
   WorkbookCfState,
   WorkbookRangeResult,

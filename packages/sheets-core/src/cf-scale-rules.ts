@@ -1,21 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 /// Color scales, data bars and icon sets of `add_conditional_format` as the conditional-format
-/// rule model the editor installs and the gateway saves (docs/spec/sheets-beta.md, Icon sets
+/// rule model the editor installs and the gateway saves (docs/spec/sheets-agent.md, Icon sets
 /// and thresholds). One builder for the CLI's wire rule, the dock's op and the file reader's
 /// icon order, so the three agree with the save path.
-import { WORST_FIRST_ICON_SETS } from '../gateway/xlsx-cf'
-
-export type CfValueType = 'min' | 'max' | 'num' | 'percent' | 'percentile' | 'formula'
-
-/// A threshold: `min`/`max` take the data's extremes; `num` a number; `percent` and
-/// `percentile` 0-100; `formula` a formula starting with `=`.
-export interface CfThreshold {
-  readonly type: CfValueType
-  readonly value?: number | string | undefined
-}
+import { iconCount, type CfThreshold } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { WORST_FIRST_ICON_SETS } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 
 export interface CfValueConfig {
-  type: CfValueType
+  type: CfThreshold['type']
   value?: number | string
 }
 
@@ -57,11 +49,6 @@ export interface CfIconSetInput {
 }
 
 export type CfScaleInput = CfColorScaleInput | CfDataBarInput | CfIconSetInput
-
-/// Icons in a set: the leading digit of its OOXML name (3Arrows, 4Rating, 5Quarters).
-export function iconCount(iconSet: string): number {
-  return Number(/^\d/.exec(iconSet)?.[0] ?? 3)
-}
 
 /// Excel's default icon thresholds: an even percent split (33/67, 25/50/75, 20/40/60/80).
 export function defaultIconThresholds(iconSet: string): CfIconThreshold[] {
@@ -147,29 +134,4 @@ export function cfScaleRule(rule: CfScaleInput): Record<string, unknown> {
     config: iconSetConfigs(rule.icons, ascending, rule.reverse === true),
     isShowValue: rule.showValue !== false,
   }
-}
-
-/// Why a threshold cannot stand in its slot, or null. `slot` is where it sits: min accepts
-/// `min`, max accepts `max`, neither is valid in the middle or in an icon set.
-export function cfThresholdProblem(
-  threshold: CfThreshold,
-  slot: 'min' | 'mid' | 'max' | 'icon',
-): string | null {
-  const { type, value } = threshold
-  if (type === 'min' || type === 'max') {
-    if (slot !== type) return `type "${type}" only fits the ${type} threshold`
-    return value === undefined ? null : `type "${type}" takes no value`
-  }
-  if (type === 'formula') {
-    return typeof value === 'string' && value.startsWith('=')
-      ? null
-      : 'type "formula" needs value: a formula starting with ='
-  }
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    return `type "${type}" needs a numeric value`
-  }
-  if ((type === 'percent' || type === 'percentile') && (value < 0 || value > 100)) {
-    return `type "${type}" needs a value from 0 to 100`
-  }
-  return null
 }

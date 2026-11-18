@@ -211,8 +211,8 @@ operator, type and value; min/mid/max type and value), reads them from files and
   value; only in the min and max slot), `num` (a number), `percent` and `percentile`
   (0-100), `formula` (`"=…"`, kept with its `=` as the editor and the file writer keep it).
   Open question: the file writer stores a formula threshold as `<cfvo type="formula"
-  val="=…"/>` (pinned by `cf-threshold-finite.test.ts › still writes a formula threshold
-  verbatim`), while Excel writes the body without `=`; left as it is until checked in Excel.
+val="=…"/>` (pinned by `cf-threshold-finite.test.ts › still writes a formula threshold
+verbatim`), while Excel writes the body without `=`; left as it is until checked in Excel.
 - **colorScale** `{minColor, midColor?, maxColor, min?, mid?, max?}`: defaults min → `min`,
   mid → 50th percentile, max → `max`; `mid` needs `midColor`.
 - **dataBar** `{color?, min?, max?}`: defaults `min` and `max`.
@@ -222,7 +222,7 @@ operator, type and value; min/mid/max type and value), reads them from files and
   (`gte: false` = strictly greater), default an even percent split (33/67, 25/50/75,
   20/40/60/80, Excel's dialog default); `reverse` flips the icon order; `showValue: false`
   shows icons only.
-- One builder, `packages/xlsx-gateway/src/domain/cf-scale-rules.ts`, turns the op into the
+- One builder, `packages/sheets-core/src/cf-scale-rules.ts` (`@gladoffice/sheets-core`), turns the op into the
   rule model for the CLI (`cfWireRule`) and the dock (`applyAiConditionalFormat`), and turns
   a file's icon set into the same model when the editor reads it, so the three cannot drift.
 - Checks the schema cannot express (slot types, 0-100, icon counts, `mid` without
@@ -233,7 +233,7 @@ operator, type and value; min/mid/max type and value), reads them from files and
 
 Acceptance (test names):
 
-- `packages/xlsx-gateway/tests/cf-scale-rules.test.ts › an icon set saves with Excel default
+- `packages/sheets-core/tests/cf-scale-rules.test.ts › an icon set saves with Excel default
 thresholds`, `an icon set saves its thresholds, gte, reverse and showValue`, `the file
 reader and the op build the same icon chain`, `color scale and data bar thresholds save
 type and value`, `thresholds are checked per slot`, `add_conditional_format refuses

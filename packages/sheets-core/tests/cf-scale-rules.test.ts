@@ -3,13 +3,16 @@
 import { describe, expect, it } from 'vitest'
 import {
   cfScaleRule,
-  cfThresholdProblem,
   defaultIconThresholds,
   iconSetConfigs,
   type CfScaleInput,
-} from '../src/domain/cf-scale-rules'
-import { expandToPrimitiveOps, workbookOperationSchema } from '../src/domain/workbook-dsl'
-import { applyCfRules, type DxfSink } from '../src/gateway/xlsx-cf'
+} from '../src/cf-scale-rules'
+import {
+  cfThresholdProblem,
+  expandToPrimitiveOps,
+  workbookOperationSchema,
+} from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { applyCfRules, type DxfSink } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 
 const SHEET = '<worksheet><sheetData/></worksheet>'
 const dxfs: DxfSink = { internDxf: () => 0 }

@@ -10,7 +10,7 @@ import { parseAddress, parseRange } from '@gladoffice/xlsx-gateway/domain/cell-a
 import { isSheetRemoved, recordHyperlinkEdit } from '../edit-journal'
 import { t } from '../i18n/locale'
 import type { LazyWorkbookState, UniverWorksheet, UniverRuntime } from '../univer-state'
-import { cfScaleRule } from '@gladoffice/xlsx-gateway/domain/cf-scale-rules'
+import { cfScaleRule } from '@gladoffice/sheets-core/cf-scale-rules'
 import type { CfHighlightBuilder } from './conditional-format'
 
 /// Normalizes dialog input into the wire target format: '#Sheet!A1' for
