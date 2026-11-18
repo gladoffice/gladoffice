@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import type { TxnResult } from '@gladoffice/pptx-ops'
+import type { OpenedPptx } from '@gladoffice/pptx-engine'
+import type { Op, TxnResult } from '@gladoffice/pptx-ops'
 import { classifyOpError, opSuggestion } from '../op-errors'
 import { CliError, EXIT } from '../result'
+import { applyOps } from '../formats/pptx'
+import { slidesFieldError, slidesOpFields } from '../formats/pptx-fields'
 import { withFileOpUsage } from '../formats/pptx-file-ops'
 
 /** Guided op errors go back verbatim: the agent fixes the op and retries. `offset` maps single-op batches back to the caller's list. */
@@ -11,9 +14,12 @@ export function txnFailure(r: TxnResult, offset = 0): CliError {
     classifyOpError(f.index + offset, f.op.op, withFileOpUsage(f.error)),
   )
   const first = failures[0]
+  const more = failures.length > 1 ? ` (${failures.length} ops rejected: detail.failures)` : ''
   return new CliError(
     EXIT.usage,
-    first ? `op ${first.index} (${first.op}) rejected: ${first.error}` : 'no ops were applied',
+    first
+      ? `op ${first.index} (${first.op}) rejected${more}: ${first.error}`
+      : 'no ops were applied',
     { failures },
     first ? { reason: first.reason, suggestion: opSuggestion(first, 'slides') } : {},
   )
@@ -38,4 +44,52 @@ export function txnDetail(r: TxnResult): Record<string, unknown> {
         }
       : {}),
   }
+}
+
+let fieldsCache: Promise<Map<string, string[]>> | undefined
+
+/** Each op's refusal for its fields (null when they are all known), checked before any op runs. */
+export async function slidesFieldErrors(ops: Op[]): Promise<(string | null)[]> {
+  fieldsCache ??= import('@gladoffice/pptx-ops/op-docs').then((d) => slidesOpFields(d.OP_DOCS))
+  const fields = await fieldsCache
+  return ops.map((op) => slidesFieldError(op as Record<string, unknown>, fields))
+}
+
+export interface EachRun {
+  records: NonNullable<TxnResult['records']>
+  failures: NonNullable<TxnResult['failures']>
+  /** dry-run plan lines, with the caller's op index */
+  plan: string[]
+  applied: number
+}
+
+/**
+ * One transaction per op: the executor validates a batch against the pre-transaction
+ * deck, so a slide added by op 0 would not exist for op 1 in a single transaction. A
+ * rejected op leaves the deck as it was, so the ops after it still run: an atomic batch
+ * or a dry run reports every rejected op at once (`stop` ends at the first instead).
+ */
+export function runEach(
+  opened: OpenedPptx,
+  ops: Op[],
+  fieldErrors: (string | null)[],
+  opts: { isolation: 'atomic' | 'per_op'; stop: boolean },
+): EachRun {
+  const run: EachRun = { records: [], failures: [], plan: [], applied: 0 }
+  for (const [index, op] of ops.entries()) {
+    const fieldError = fieldErrors[index]
+    const r: TxnResult = fieldError
+      ? { applied: false, failures: [{ index: 0, op, error: fieldError }] }
+      : applyOps(opened, [op], { isolation: opts.isolation })
+    if (r.applied) {
+      run.applied++
+      run.records.push(...(r.records ?? []))
+      const slide = r.records?.[0]?.slideId
+      run.plan.push(`${index}: ${op.op}${slide ? ` on ${slide}` : ''}`)
+      continue
+    }
+    run.failures.push(...(r.failures ?? []).map((f) => ({ ...f, index })))
+    if (opts.stop) break
+  }
+  return run
 }

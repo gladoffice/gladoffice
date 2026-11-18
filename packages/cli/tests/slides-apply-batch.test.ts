@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // What `slides apply` answers about a batch (docs/spec/agent-editors.md, MCP coverage › Op
 // batches): the ids it creates, and every rejected op at once.
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { INCH, applyOk, businessDeck, readDeck } from './slides-ops-helpers'
+import { OP_DOCS } from '@gladoffice/pptx-ops/op-docs'
+import { slidesFieldError, slidesOpFields } from '../src/formats/pptx-fields'
+import { INCH, REPO, applyOk, applyOps, businessDeck, readDeck } from './slides-ops-helpers'
 
 const T = 60_000
 const box = { x: INCH, y: INCH, cx: 2 * INCH, cy: INCH }
@@ -42,4 +46,118 @@ describe('slides apply batches', () => {
     },
     T,
   )
+
+  it(
+    'slides ops refuse unknown fields with a did you mean, and addChart points chart options at setChart',
+    async () => {
+      const { file } = businessDeck()
+      const before = readFileSync(file)
+      const r = await applyOps(file, [
+        {
+          op: 'addChart',
+          target: { slide: 4 },
+          kind: 'bar',
+          categories: ['Q1'],
+          series: [{ name: 'x', values: [1] }],
+          offset: box,
+          legend: 'none',
+          dataLabels: true,
+          fontSize: 18,
+        },
+        { op: 'setTransition', target: { slide: 1 }, kind: 'push', duration: 600 },
+        {
+          op: 'addChart',
+          target: { slide: 4 },
+          kind: 'bar',
+          categories: ['Q1'],
+          series: [{ name: 'x', values: [1] }],
+          offset: box,
+          colorSheme: ['#112233'],
+        },
+      ])
+      expect(r.code).toBe(1)
+      const [chart, transition, misspelt] = r.json.detail.failures
+      expect(chart.index).toBe(0)
+      expect(chart.error).toContain('"legend" (set it after adding with setChart patch.legendPos)')
+      expect(chart.error).toContain(
+        '"dataLabels" (set it after adding with setChart patch.dataLabels)',
+      )
+      expect(chart.error).toContain('"fontSize"')
+      expect(transition).toMatchObject({ index: 1 })
+      expect(transition.error).toMatch(/unknown field "duration"/)
+      expect(misspelt.error).toContain('"colorSheme" (did you mean "colorScheme"?)')
+      expect(readFileSync(file).equals(before)).toBe(true)
+    },
+    T,
+  )
+
+  it(
+    'a setChart patch with an unknown field is refused with the closest patch field',
+    async () => {
+      const { file } = businessDeck()
+      const r = await applyOps(file, [
+        { op: 'setChart', target: { slide: 4, el: 'e_2' }, patch: { legend: 'none' } },
+      ])
+      expect(r.code).toBe(1)
+      expect(r.json.detail.failures[0].error).toContain('"legend" (did you mean "legendPos"?)')
+    },
+    T,
+  )
+
+  it(
+    'a dry run and an atomic batch report every rejected op with its index',
+    async () => {
+      const { file } = businessDeck()
+      const before = readFileSync(file)
+      const ops = [
+        { op: 'addElement', target: { slide: 4 }, kind: 'rect', offset: box },
+        { op: 'setFill', target: { slide: 4, el: 'e_nope' }, fill: '#1A73E8' },
+        { op: 'setNotes', target: { slide: 0 }, text: 'Hello' },
+        { op: 'setTransition', target: { slide: 1 }, kind: 'slide' },
+        { op: 'setNotes', target: { slide: 0 }, txt: 'Hello' },
+      ]
+      for (const extra of [['--dry-run'], []]) {
+        const r = await applyOps(file, ops, extra)
+        expect(r.code, r.stdout).toBe(1)
+        expect(r.json.detail.failures.map((f: { index: number }) => f.index)).toEqual([1, 3, 4])
+        expect(r.json.detail.batch).toMatchObject({ total: 5, applied: 0, failed: 3 })
+        expect(r.json.message).toMatch(/3 ops rejected/)
+      }
+      expect(readFileSync(file).equals(before)).toBe(true)
+    },
+    T,
+  )
+
+  it('every slides op example passes the field check', async () => {
+    const fields = slidesOpFields(OP_DOCS)
+    for (const [name, doc] of Object.entries(OP_DOCS))
+      for (const example of doc.examples) {
+        const op = JSON.parse(example) as Record<string, unknown>
+        expect(slidesFieldError(op, fields), `${name}: ${example}`).toBeNull()
+      }
+  })
+
+  it('every field a slides op handler reads is a field the check allows', () => {
+    const fields = slidesOpFields(OP_DOCS)
+    const dir = join(REPO, 'packages/pptx-ops/src/ops')
+    const missing: string[] = []
+    for (const file of readdirSync(dir).filter((f) => f.endsWith('.ts'))) {
+      const source = readFileSync(join(dir, file), 'utf8')
+      for (const start of source.matchAll(/\bregister\(\{\s*name: '(\w+)'/g)) {
+        // the register call's own text, up to its closing brace
+        let depth = 0
+        let end = start.index + start[0].indexOf('{')
+        for (; end < source.length; end++) {
+          if (source[end] === '{') depth++
+          else if (source[end] === '}' && --depth === 0) break
+        }
+        const body = source.slice(start.index, end)
+        const name = start[1]!
+        const allowed = fields.get(name) ?? []
+        for (const [, field] of body.matchAll(/\bop\.(\w+)\b/g))
+          if (field !== 'op' && !allowed.includes(field!)) missing.push(`${name}.${field}`)
+      }
+    }
+    expect([...new Set(missing)]).toEqual([])
+  })
 })

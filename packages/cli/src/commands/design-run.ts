@@ -4,7 +4,6 @@ import { basename, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
 import {
-  applyDesignOps,
   newErrors,
   blankDesign,
   checkDesign,
@@ -49,6 +48,8 @@ import { KINDS } from './design'
 import { styleText } from './guide-run'
 import { designMdDesign, designMdError, readDesignMd } from '../formats/design-md'
 import { outsideApp } from '../surface'
+import { applyDesignBatch } from '../formats/design-batch'
+import { batchCounts } from '../batch'
 
 const VERBS = ['read', 'apply', 'check', 'create', 'search', 'pictures', 'apply-template', 'write']
 
@@ -213,15 +214,18 @@ async function apply(
       },
     )
   }
-  const result = applyDesignOps(doc, ops, { audio, designMd: designMdDesign })
-  if ('failure' in result) {
-    const f = result.failure
+  // every rejected op comes back at once, a dry run's too
+  const result = applyDesignBatch(doc, ops, { audio, designMd: designMdDesign })
+  if ('failures' in result) {
+    const { failures } = result
+    const f = failures[0]!
+    const more = failures.length > 1 ? ` (${failures.length} ops rejected: detail.failures)` : ''
     throw new CliError(
       EXIT.usage,
-      `op ${f.index} (${f.op}) rejected: ${f.error}`,
+      `op ${f.index} (${f.op}) rejected${more}: ${f.error}`,
       {
-        failures: [f],
-        batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
+        failures,
+        batch: batchCounts(ops.length, 0, failures.length),
       },
       { reason: f.reason, suggestion: opSuggestion(f, 'design') },
     )

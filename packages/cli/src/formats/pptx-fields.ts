@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: Apache-2.0
+// The fields each slides op takes, so a misspelt or unknown one is refused instead of
+// silently dropped (docs/spec/agent-editors.md, MCP coverage › Op batches). The pptx-ops
+// executor ignores fields it does not read; its op reference (signature, field table,
+// examples) is the list, plus the fields its handlers read that the reference leaves out.
+import type { OpDoc } from '@gladoffice/pptx-ops/op-docs'
+import { closestField, unknownFieldError } from '../op-errors'
+import { CHART_PATCH_FIELDS, FILE_OPS } from './pptx-file-ops'
+
+/** Fields a handler reads that its reference does not name (`tests/slides-op-fields.test.ts` keeps this complete). */
+const UNDOCUMENTED: Record<string, readonly string[]> = {
+  addBlankSlide: ['layout', 'layoutPath'],
+  addMedia: ['poster', 'name'],
+  addModel3d: ['poster', 'name'],
+  addPicture: ['name', 'descr'],
+  replacePicture: ['keepSrcRect'],
+  setBackground: ['source', 'tile'],
+  setSlideLayout: ['layoutPath'],
+  setTableStyle: ['rtl'],
+  setImageFill: ['group'],
+  setShapeGeometry: ['group'],
+  addAnimation: ['durationMs', 'delayMs'],
+}
+
+/** The top-level field names of a signature such as `{kind,offset:{x,y},title?} — note`. */
+function signatureFields(sig: string): string[] {
+  const out: string[] = []
+  const shape = sig.split(' — ')[0]!
+  let depth = 0
+  let token = ''
+  const flush = () => {
+    const m = /^\s*([A-Za-z_]\w*)\??\s*(?::|$)/.exec(token)
+    if (m) out.push(m[1]!)
+    token = ''
+  }
+  for (const ch of shape) {
+    if ('{[('.includes(ch)) {
+      if (depth === 1) token += ch
+      depth++
+      if (depth === 1) token = ''
+    } else if ('}])'.includes(ch)) {
+      depth--
+      if (depth === 0) flush()
+      else if (depth === 1) token += ch
+    } else if (depth === 1 && (ch === ',' || ch === '|')) {
+      // `bundle|png` names two fields; `"a"|"b"` after a colon is a value
+      if (ch === '|' && /:/.test(token)) token += ch
+      else flush()
+    } else if (depth >= 1) token += ch
+  }
+  if (/group children/.test(sig)) out.push('group')
+  if (/\babsBox\b/.test(sig)) out.push('absBox')
+  return out
+}
+
+/** Field names from the reference's field tables, "`x` also accepted" notes and examples. */
+function bodyFields(doc: Pick<OpDoc, 'body' | 'examples'>): string[] {
+  const out: string[] = []
+  let inTable = false
+  for (const line of doc.body.split('\n')) {
+    const cell = /^\|\s*([^|]*?)\s*\|/.exec(line)?.[1]
+    if (cell === undefined) inTable = false
+    else if (/^Field$/i.test(cell)) inTable = true
+    else if (inTable && !/^-+$/.test(cell))
+      for (const name of cell.split(','))
+        if (/^`?\w+`?$/.test(name.trim())) out.push(name.trim().replace(/`/g, ''))
+  }
+  for (const m of doc.body.matchAll(/`(\w+)` also accepted/g)) out.push(m[1]!)
+  for (const example of doc.examples) {
+    try {
+      for (const item of [JSON.parse(example) as unknown].flat())
+        if (item && typeof item === 'object') out.push(...Object.keys(item))
+    } catch {
+      // an example that is not one JSON value names no fields
+    }
+  }
+  return out
+}
+
+/** Every op's fields, `op` and `target` included. */
+export function slidesOpFields(docs: Record<string, OpDoc>): Map<string, string[]> {
+  const fields = new Map<string, string[]>()
+  for (const [name, doc] of Object.entries(docs)) {
+    const file = FILE_OPS[name]
+    const names = [
+      'op',
+      'target',
+      ...signatureFields(file?.sig ?? doc.sig),
+      ...bodyFields(doc),
+      ...(file ? bodyFields({ body: file.body, examples: [] }) : []),
+      ...(UNDOCUMENTED[name] ?? []),
+    ]
+    fields.set(
+      name,
+      [...new Set(names)].filter((n) => n !== 'op'),
+    )
+  }
+  fields.set('importDesignMd', ['target', 'markdown'])
+  return fields
+}
+
+/** Why a slides op is refused for its fields, or null: unknown top-level fields, and an unknown setChart patch field. */
+export function slidesFieldError(
+  op: Record<string, unknown>,
+  fields: Map<string, string[]>,
+): string | null {
+  const name = typeof op.op === 'string' ? op.op : ''
+  const own = unknownFieldError(name, op, fields.get(name), (key) => {
+    // a chart's legend, labels and gridlines are set once it exists
+    const patch = name === 'addChart' ? closestField(key, CHART_PATCH_FIELDS) : undefined
+    return patch ? `set it after adding with setChart patch.${patch}` : undefined
+  })
+  if (own) return own
+  if (name === 'setChart' && op.patch && typeof op.patch === 'object') {
+    const patch = unknownFieldError('setChart patch', op.patch as Record<string, unknown>, [
+      ...CHART_PATCH_FIELDS,
+    ])
+    if (patch) return patch
+  }
+  return null
+}

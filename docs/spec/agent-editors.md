@@ -220,6 +220,27 @@ fake app of `tests/live-helpers.ts` (each tool `live.ts` handles itself must be 
   `create_pptx` with ops) refuses an
   unknown op and a misspelt field with the op's index, a reason and a did-you-mean or
   usage hint on the failure itself, and writes nothing.
+- **Unknown fields and every rejection at once** (capability audit, 2026-11-18): the slides
+  executor and the design op schemas dropped fields they do not read (`addChart` with
+  `legend`, `dataLabels`, `fontSize`; `setTransition` with `duration`; a design `move` with
+  any extra field). `slides_apply`, `create_pptx` and `design_apply` refuse them with the
+  closest field (`closestField`: a did-you-mean or the field it shortens, `legend` →
+  `legendPos`), as `docs_apply` does, through one helper (`unknownFieldError`,
+  `packages/cli/src/op-errors.ts`). A slides op's fields are its op reference (signature,
+  field table, examples) plus the fields its handler reads that the reference leaves out
+  (`packages/cli/src/formats/pptx-fields.ts`; a test scans the pptx-ops handlers so the
+  list stays complete); an `addChart` chart option points at `setChart`'s patch, whose
+  fields are checked too. A design op's fields are its schema's. A dry run and an atomic
+  batch run every op (a rejected op changes nothing, so the ops after it run on what the
+  ones before made) and report every rejected op with its index in `detail.failures`,
+  the message counting them; `--stop-on-error` still stops at the first outside a dry run
+  (`slides ops refuse unknown fields with a did you mean, and addChart points chart
+options at setChart`, `a setChart patch with an unknown field is refused with the closest
+patch field`, `a dry run and an atomic batch report every rejected op with its index`,
+  `every slides op example passes the field check`, `every field a slides op handler
+reads is a field the check allows`; `packages/cli/tests/design-batch.test.ts`: `design ops
+refuse unknown fields with a did you mean`, `a design dry run reports every rejected op
+with its index`).
 - **Created ids** (capability audit, 2026-11-18): a `slides_apply` (and `create_pptx`)
   record's `created` is the new element's durable id, computed from its bytes as
   `slides_read` computes it (`e_95295372`), not the executor's parse-time id (`chart_x`,

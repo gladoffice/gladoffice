@@ -6,6 +6,25 @@
 // (editChartElement in packages/pptx-engine). The guide shows these entries instead of the
 // app's.
 
+/** The fields of setChart's patch: the engine's chart edit (editChartElement). */
+export const CHART_PATCH_FIELDS = [
+  'kind',
+  'barDir',
+  'categories',
+  'series',
+  'title',
+  'colorScheme',
+  'legendPos',
+  'dataLabels',
+  'gridlines',
+  'catAxisTitle',
+  'valAxisTitle',
+  'gapWidthPct',
+  'holeSizePct',
+  'switchRowCol',
+  'pointColors',
+] as const
+
 interface FileOpDoc {
   sig: string
   body: string
@@ -30,7 +49,7 @@ export const FILE_OPS: Record<string, FileOpDoc> = {
     body: 'Swaps the bytes of the target picture (`target.el`), keeping its frame, crop and effects. `bytes` as for addPicture.',
   },
   setChart: {
-    sig: '{patch:{kind?,barDir?,categories?,series?:[{name,values}],title?,colorScheme?,legendPos?,dataLabels?,gridlines?,catAxisTitle?,valAxisTitle?,gapWidthPct?,holeSizePct?,switchRowCol?,pointColors?}}',
+    sig: `{patch:{${CHART_PATCH_FIELDS.map((f) => (f === 'series' ? 'series?:[{name,values}]' : `${f}?`)).join(',')}}}`,
     body: [
       "Changes a chart's type, data, colours or elements (`target.el` is the chart's id from",
       '`slides read`); its position, size and z-order stay. Fields left out keep their value.',

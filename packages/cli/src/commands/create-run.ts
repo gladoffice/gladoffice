@@ -43,9 +43,8 @@ import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { sheetNameFromStem } from '../formats/csv'
 import { readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
-import type { TxnResult } from '@gladoffice/pptx-ops'
 import { CliError, EXIT, type CommandResult } from '../result'
-import { txnFailure, txnDetail } from './txn'
+import { runEach, slidesFieldErrors, txnFailure, txnDetail } from './txn'
 import { TYPES } from './create'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
@@ -140,17 +139,17 @@ async function createPptx(
   ctx: CommandContext,
 ): Promise<{ bytes: Uint8Array; slides: number; detail: CommandResult['detail'] }> {
   const { text, source } = readOpsInput(args, ctx)
-  const ops = inlineLocalFiles(parseOps(text, source), ctx)
+  const parsed = parseOps(text, source)
+  const fieldErrors = await slidesFieldErrors(parsed)
+  const ops = inlineLocalFiles(parsed, ctx)
   const opened = await blankDeck()
-  // One transaction per op: the executor validates a batch against the
-  // pre-transaction deck, so slides added earlier in the list would not yet
-  // exist for later ops. Nothing is written unless every op applies.
-  const records: NonNullable<TxnResult['records']> = []
-  for (const [index, op] of ops.entries()) {
-    const r = applyOps(opened, [op], { isolation: 'atomic' })
-    if (!r.applied) throw txnFailure(r, index)
-    records.push(...(r.records ?? []))
-  }
+  // one transaction per op (runEach); nothing is written unless every op applies, and
+  // every rejected op comes back at once
+  const { records, failures } = runEach(opened, ops, fieldErrors, {
+    isolation: 'atomic',
+    stop: false,
+  })
+  if (failures.length) throw txnFailure({ applied: false, failures })
   return {
     bytes: await saveDeck(opened),
     slides: opened.deck.slides.length,
