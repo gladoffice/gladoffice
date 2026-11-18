@@ -373,7 +373,7 @@ export function buildHtmlFiles(
           mode: kind === 'video' ? 'design' : kind,
           width: doc.width,
           height: pageHeight(doc, p),
-          markup: formMarkup(markup, p),
+          markup: formMarkup(markup, p, site?.form),
           timeline: timelines[i],
           ...(arrivals[i]!.size ? { arrivals: [...arrivals[i]!] } : {}),
           ...(kind === 'site' ? { reveal: revealPlan(p, timelines[i], doc.width) } : {}),

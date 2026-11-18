@@ -15,6 +15,15 @@ export interface SiteSettings {
   favicon?: string
   /** the language of the text (a BCP 47 tag such as en or pt-BR); absent: detected */
   lang?: string
+  /** where the site's forms send what a visitor fills in; absent: nothing is sent */
+  form?: SiteForm
+}
+
+/** a form's destination (website-app.md, Form submission): an https/http address or mailto: */
+export interface SiteForm {
+  action: string
+  /** absent: post; a mailto: address always posts (as text) */
+  method?: 'post' | 'get'
 }
 
 /** what keeps them: the document */
@@ -45,7 +54,42 @@ export function cleanSite(raw: unknown): SiteSettings | undefined {
     if (typeof v === 'string' && PICTURE.test(v)) out[key] = v
   }
   if (typeof r.lang === 'string' && LANG.test(r.lang)) out.lang = r.lang
+  const form = cleanForm(r.form)
+  if (form) out.form = form
   return Object.keys(out).length ? out : undefined
+}
+
+/** a form's destination: an absolute http(s) address (no credentials) or a mailto: address */
+export function cleanForm(raw: unknown): SiteForm | undefined {
+  if (!raw || typeof raw !== 'object') return undefined
+  const { action, method } = raw as Record<string, unknown>
+  if (typeof action !== 'string') return undefined
+  const href = formAddress(action)
+  if (!href) return undefined
+  const own = method === 'get' && !href.startsWith('mailto:') ? 'get' : undefined
+  return { action: href, ...(own ? { method: own } : {}) }
+}
+
+/** `text` as a form's address (http, https or mailto, normalized), or null */
+export function formAddress(text: string): string | null {
+  let url: URL
+  try {
+    url = new URL(text.trim())
+  } catch {
+    return null
+  }
+  if (url.protocol === 'mailto:') return url.pathname.includes('@') ? url.href : null
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') return null
+  if (url.username || url.password) return null
+  return url.href
+}
+
+/** the exported pages' CSP `form-action`: the set address only, else none at all */
+export function formActionPolicy(form: SiteForm | undefined): string {
+  if (!form) return "form-action 'none'"
+  if (form.action.startsWith('mailto:')) return 'form-action mailto:'
+  const url = new URL(form.action)
+  return `form-action ${url.origin}${url.pathname}`
 }
 
 /** `doc`'s settings as `cleanSite` keeps them, or none */
@@ -84,7 +128,10 @@ export function siteHeadTags(
   title: string,
   files: { share?: string; favicon?: string },
 ): string {
-  const tags: string[] = []
+  // forms post only to the address the user set (website-app.md, Form submission)
+  const tags: string[] = [
+    `<meta http-equiv="Content-Security-Policy" content="${escapeMarkup(formActionPolicy(site.form))}">`,
+  ]
   const meta = (attr: 'name' | 'property', key: string, value: string) =>
     tags.push(`<meta ${attr}="${key}" content="${escapeMarkup(value)}">`)
   if (site.description) meta('name', 'description', site.description)

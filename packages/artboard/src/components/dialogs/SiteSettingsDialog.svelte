@@ -7,6 +7,7 @@
   import { t } from '../../i18n'
   import { locale } from '../../i18n/locale.svelte'
   import {
+    cleanForm,
     keepSite,
     SITE_DESCRIPTION_MAX,
     SITE_TITLE_MAX,
@@ -17,6 +18,7 @@
 
   /** File › Website settings… (docs/spec/editors/website-app.md, Website settings). */
   const open = $derived(ui.dialog === 'site-settings')
+  const uid = $props.id()
   const close = () => (ui.dialog = null)
 
   let title = $state('')
@@ -24,6 +26,9 @@
   let shareImage = $state<string | undefined>()
   let favicon = $state<string | undefined>()
   let lang = $state('')
+  let formAction = $state('')
+  let formMethod = $state<'post' | 'get'>('post')
+  let formError = $state(false)
 
   // each opening starts from what the document keeps
   $effect.pre(() => {
@@ -35,6 +40,9 @@
       shareImage = site.shareImage
       favicon = site.favicon
       lang = site.lang ?? ''
+      formAction = site.form?.action ?? ''
+      formMethod = site.form?.method ?? 'post'
+      formError = false
     })
   })
 
@@ -55,8 +63,16 @@
     if (file) set(await blobToDataUrl(file))
   }
 
+  /** a mailto: address always posts (as text) */
+  const mail = $derived(formAction.trim().toLowerCase().startsWith('mailto:'))
+
   const save = () => {
-    const next: SiteSettings = { title, description, shareImage, favicon, lang }
+    const form = formAction.trim()
+      ? cleanForm({ action: formAction, method: formMethod })
+      : undefined
+    formError = !!formAction.trim() && !form
+    if (formError) return
+    const next: SiteSettings = { title, description, shareImage, favicon, lang, form }
     editor.mapDocument((d) => {
       d.site = next
       keepSite(d)
@@ -137,6 +153,34 @@
           >{/if}
       </select>
     </label>
+    <div class="field">
+      <label class="label" for="{uid}-form">{t('Send forms to')}</label>
+      <div class="form-row">
+        <input
+          id="{uid}-form"
+          bind:value={formAction}
+          type="url"
+          placeholder="https://… / mailto:…"
+          aria-invalid={formError || undefined}
+          aria-describedby="{uid}-form-note"
+          data-site-form-action
+        />
+        <select
+          bind:value={formMethod}
+          disabled={mail || !formAction.trim()}
+          aria-label={t('Method')}
+          data-site-form-method
+        >
+          <option value="post">POST</option>
+          <option value="get">GET</option>
+        </select>
+      </div>
+      <span id="{uid}-form-note" class="note" class:error={formError}>
+        {formError
+          ? t('Enter an https:// or mailto: address')
+          : t('Without an address the forms send nothing')}
+      </span>
+    </div>
     <div class="gladoffice-dialog-actions">
       <button type="button" onclick={close}>{t('Cancel')}</button>
       <button type="button" class="gladoffice-dialog-primary" data-site-save onclick={save}
@@ -227,6 +271,25 @@
   .button:focus-visible {
     outline: 2px solid var(--color-brand-500);
     outline-offset: 1px;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .form-row input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .note {
+    font-size: 0.75rem;
+    color: var(--color-ink-500);
+  }
+
+  .note.error {
+    color: var(--color-danger);
   }
 
   .file {

@@ -19,8 +19,9 @@ Part of [editors.md](../editors.md).
   its label, field name, initial value, placeholder (text, email, number, textarea),
   checked state (checkbox, radio), step (number, positive, default 1) and options (select,
   one value per line). Radios with the same field name form one native group. A button's
-  label is its caption and it exports as `type="button"`. No submission setup, validation
-  settings, event handlers or form JavaScript are added.
+  label is its caption and it exports as `type="button"`. No validation settings, event
+  handlers or form JavaScript are added; where a website's forms send is its Website
+  settings' form address (Form submission, Beta, below).
   Controls start with a 16 px font on website and app canvases; textarea's initial value
   is edited as multiline text.
   - The existing font picker, font size and colour pickers style the control's text.
@@ -571,3 +572,34 @@ documents, and its dialog and the share picture's renderer load only when used.
 survive a .glad round trip`, `the exported site carries its title, description, share
 picture, favicon and language`; E2E `e2e/web/design-site-settings.spec.ts` (`Website
 settings are saved with the website`).
+
+### Form submission (Beta)
+
+Owner decision (2026-11-18): forms in exported websites send to an address the user sets;
+there is no default service and no built-in endpoint of anyone else. Part of Website settings
+(same model, dialog and op; branch `beta/design-site-forms` on `beta/design-site-seo`).
+
+- **Model:** `site.form` (`SiteForm`): `action`, an absolute `https:` or `http:` address
+  (no user name or password in it) or a `mailto:` address with an `@`, and `method` `post`
+  (default) or `get`; a `mailto:` address always posts, as `text/plain`. Anything else is
+  dropped when the file opens and refused by the op.
+- **Dialog:** Website settings has **Send forms to** (the address) and a POST/GET choice
+  (off for `mailto:` and while the address is empty), with the note "Without an address the
+  forms send nothing"; Save refuses an address that is not one and says so under the field.
+- **Export (websites):** with an address, every page with form controls gets one
+  `<form id="gladoffice-form" action method>` (and `enctype="text/plain"` for `mailto:`),
+  every control joins it through its `form` attribute, and a button control becomes
+  `type="submit"`. Without an address nothing changes: the button stays `type="button"`, so
+  pressing it sends nothing. Every page's head carries a CSP `<meta>` limiting
+  `form-action` to the set address (its origin and path; `mailto:` for a mail address) or
+  `'none'` without one, so nothing else can receive the fields. A service that redirects
+  the visitor to another site after the post is blocked by that policy (the post itself
+  arrives).
+- **In the app nothing is sent:** the canvas draws controls inert, Present shows the export
+  in a frame sandboxed without `allow-forms`, and the app's own CSP has `form-action 'none'`
+  (AGENTS.md, no third-party requests).
+- **Agent:** `setSiteSettings {form: {action, method?} | null}`.
+- **Acceptance** (`packages/artboard/src/site/forms.test.ts`): `a form address is an https,
+  http or mailto: address`, `the exported forms send to the address set in the site
+  settings`, `without an address the exported forms send nothing`; E2E
+  `e2e/web/design-site-forms.spec.ts` (`Website settings set where the forms send`).
