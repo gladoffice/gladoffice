@@ -94,6 +94,8 @@ export default {
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz a Mediabunny (rozvržení, písma a video).',
   builtOn3d: 'three.js (3D modely a scény).',
   builtOnPictures: 'ONNX Runtime a U²-Net (odstraňování pozadí obrázků).',
+  builtOnSpeech:
+    'Kokoro, CMUdict, jieba a pypinyin (offline převod textu na řeč; trénovací data čínských hlasů Kokoro byla licencována od LongMaoData).',
   enginesText:
     'Jejich licence a autorské údaje jsou v dokumentu {notices}; další poděkování jsou v dokumentu {notice}.',
   mtxText:

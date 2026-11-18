@@ -95,6 +95,8 @@ export default {
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz और Mediabunny (लेआउट, फ़ॉन्ट और वीडियो).',
   builtOn3d: 'three.js (3D मॉडल और दृश्य).',
   builtOnPictures: 'ONNX Runtime और U²-Net (इमेज का बैकग्राउंड हटाना).',
+  builtOnSpeech:
+    'Kokoro, CMUdict, jieba और pypinyin (ऑफ़लाइन टेक्स्ट-टू-स्पीच; Kokoro की चीनी आवाज़ों का प्रशिक्षण डेटा LongMaoData से लाइसेंस पर लिया गया है).',
   enginesText:
     'उनके लाइसेंस और श्रेय “{notices}” में हैं; अतिरिक्त आभार {notice} में व्यक्त किए गए हैं।',
   mtxText:

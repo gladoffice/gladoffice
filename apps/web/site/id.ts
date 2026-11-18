@@ -95,6 +95,8 @@ export default {
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz, dan Mediabunny (tata letak, font, dan video).',
   builtOn3d: 'three.js (model dan adegan 3D).',
   builtOnPictures: 'ONNX Runtime dan U²-Net (penghapusan latar belakang gambar).',
+  builtOnSpeech:
+    'Kokoro, CMUdict, jieba, dan pypinyin (teks ke suara luring; data pelatihan suara Mandarin Kokoro dilisensikan dari LongMaoData).',
   enginesText:
     'Lisensi dan atribusinya ada di {notices}; ucapan terima kasih lebih lanjut ada di {notice}.',
   mtxText:

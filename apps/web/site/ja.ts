@@ -95,6 +95,8 @@ export default {
   builtOnLayout: 'Pretext、opentype.js、HarfBuzz、Mediabunny（レイアウト、フォント、動画）；',
   builtOn3d: 'three.js（3Dモデルとシーン）；',
   builtOnPictures: 'ONNX RuntimeとU²-Net（画像の背景削除）；',
+  builtOnSpeech:
+    'Kokoro、CMUdict、jieba、pypinyin（オフラインのテキスト読み上げ。Kokoroの中国語音声の学習データはLongMaoDataからライセンスを受けたもの）；',
   enginesText: '各ライセンスとクレジットは{notices}に、その他の謝辞は{notice}に記載されています。',
   mtxText:
     'MicroType Express（MTX）デコーダーはMPL-2.0で提供されます。ソースコードはリポジトリ内の{mtx}にあります。',
