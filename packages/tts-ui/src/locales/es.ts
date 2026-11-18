@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: 'Generate narration',
+  titleInsert: 'Insert speech',
+  text: 'Text',
+  voice: 'Voice',
+  speed: 'Speed',
+  speedValue: '{speed}×',
+  chinese: 'Chinese',
+  english: 'English',
+  zhFemale: 'Chinese, woman',
+  zhMale: 'Chinese, man',
+  enFemale: 'English, woman',
+  enMale: 'English, man',
+  preview: 'Preview',
+  stopPreview: 'Stop',
+  generate: 'Generate',
+  insert: 'Insert',
+  cancel: 'Cancel',
+  close: 'Close',
+  retry: 'Retry',
+  missing: 'Speech is not available in this build.',
+  download: 'Speech needs a one-time download of {size}.',
+  downloading: 'Downloading… {percent}%',
+  generating: 'Generating speech…',
+  downloadFailed: 'The download failed. Check the connection and try again.',
+  failed: 'Speech could not be made.',
+} satisfies Record<keyof typeof en, string>
