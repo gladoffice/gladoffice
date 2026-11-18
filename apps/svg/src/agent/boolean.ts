@@ -207,10 +207,19 @@ function regionPathData(region: MultiPolygon, toLocal: Matrix): string {
 
 const samePair = (a: Pair, b: Pair) => a[0] === b[0] && a[1] === b[1]
 
-/** A gradient's points moved from the shape's own space into its parent's. */
+/** A gradient's points (and a radial one's radius) moved from the shape's own space into its parent's. */
 function paintInParent(paint: Paint, matrix: Matrix): Paint {
-  if (paint.kind !== 'linear-gradient') return paint
-  return { ...paint, from: applyMatrix(matrix, paint.from), to: applyMatrix(matrix, paint.to) }
+  if (paint.kind === 'linear-gradient')
+    return { ...paint, from: applyMatrix(matrix, paint.from), to: applyMatrix(matrix, paint.to) }
+  if (paint.kind !== 'radial-gradient') return paint
+  // the radius scales with the matrix's area (a non-uniform scale keeps a circle)
+  const scale = Math.sqrt(Math.abs(matrix.a * matrix.d - matrix.b * matrix.c))
+  return {
+    ...paint,
+    center: applyMatrix(matrix, paint.center),
+    radius: paint.radius * scale,
+    ...(paint.focal ? { focal: applyMatrix(matrix, paint.focal) } : {}),
+  }
 }
 
 /**

@@ -133,8 +133,12 @@ function freshId(project: Project, wanted: unknown, prefix: string, taken = used
 // ── values ─────────────────────────────────────────────────────────────
 
 interface GradientInput {
+  type?: 'linear' | 'radial'
   from: Vec2
   to: Vec2
+  center: Vec2
+  radius: number
+  focal?: Vec2
   stops: { offset: number; color: string; opacity?: number }[]
 }
 
@@ -142,17 +146,26 @@ function paintOf(value: unknown): Paint {
   if (value === 'none') return { kind: 'none' }
   if (typeof value === 'string') return { kind: 'solid', color: value.toLowerCase() }
   const g = value as GradientInput
+  const stops = [...g.stops]
+    .sort((a, b) => a.offset - b.offset)
+    .map((stop) => ({
+      offset: stop.offset,
+      color: stop.color.toLowerCase(),
+      opacity: stop.opacity ?? 1,
+    }))
+  if (g.type === 'radial')
+    return {
+      kind: 'radial-gradient',
+      center: { x: g.center.x, y: g.center.y },
+      radius: g.radius,
+      ...(g.focal ? { focal: { x: g.focal.x, y: g.focal.y } } : {}),
+      stops,
+    }
   return {
     kind: 'linear-gradient',
     from: { x: g.from.x, y: g.from.y },
     to: { x: g.to.x, y: g.to.y },
-    stops: [...g.stops]
-      .sort((a, b) => a.offset - b.offset)
-      .map((stop) => ({
-        offset: stop.offset,
-        color: stop.color.toLowerCase(),
-        opacity: stop.opacity ?? 1,
-      })),
+    stops,
   }
 }
 

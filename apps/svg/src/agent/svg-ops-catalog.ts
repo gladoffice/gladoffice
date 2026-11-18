@@ -50,35 +50,58 @@ const point: JsonSchema = {
   required: ['x', 'y'],
   additionalProperties: false,
 }
+const stops: JsonSchema = {
+  type: 'array',
+  minItems: 2,
+  items: {
+    type: 'object',
+    properties: { offset: unit('0 to 1'), color, opacity: unit('0 to 1, default 1') },
+    required: ['offset', 'color'],
+    additionalProperties: false,
+  },
+}
+const ownPoint = (description: string): JsonSchema => ({ ...point, description })
 const gradient: JsonSchema = {
   type: 'object',
   description: "a linear gradient {from, to, stops} in the shape's own coordinates",
   properties: {
-    from: point,
-    to: point,
-    stops: {
-      type: 'array',
-      minItems: 2,
-      items: {
-        type: 'object',
-        properties: { offset: unit('0 to 1'), color, opacity: unit('0 to 1, default 1') },
-        required: ['offset', 'color'],
-        additionalProperties: false,
-      },
-    },
+    type: { enum: ['linear'], description: 'optional' },
+    from: ownPoint("the start, px in the shape's own coordinates"),
+    to: ownPoint("the end, px in the shape's own coordinates"),
+    stops,
   },
   required: ['from', 'to', 'stops'],
   additionalProperties: false,
 }
+const radialGradient: JsonSchema = {
+  type: 'object',
+  description:
+    "a radial gradient {type:'radial', center, radius, focal?, stops} in the shape's own coordinates",
+  properties: {
+    type: { enum: ['radial'] },
+    center: ownPoint("the end circle's centre, px in the shape's own coordinates"),
+    radius: num('px, more than 0', { exclusiveMinimum: 0 }),
+    focal: ownPoint(
+      "where the first stop starts, px in the shape's own coordinates; default the centre",
+    ),
+    stops,
+  },
+  required: ['type', 'center', 'radius', 'stops'],
+  additionalProperties: false,
+}
 const paint: JsonSchema = {
-  anyOf: [{ enum: ['none'] }, color, gradient],
-  description: '"none", a colour #rrggbb(aa) or a linear gradient {from, to, stops}',
+  anyOf: [{ enum: ['none'] }, color, gradient, radialGradient],
+  description:
+    '"none", a colour #rrggbb(aa), a linear gradient {from, to, stops} or a radial one {type:"radial", center, radius, stops}',
 }
 const strokeFields: JsonSchema = {
   type: 'object',
   description: 'the stroke fields to change; a new stroke starts black, 1 px',
   properties: {
-    paint: { anyOf: [color, gradient], description: 'a colour or a linear gradient' },
+    paint: {
+      anyOf: [color, gradient, radialGradient],
+      description: 'a colour, a linear gradient or a radial gradient',
+    },
     width: num('px', { minimum: 0 }),
     cap: { enum: ['butt', 'round', 'square'] },
     join: { enum: ['miter', 'round', 'bevel'] },
@@ -357,6 +380,7 @@ export const OPS = {
     required: ['ids'],
     examples: [
       '{"op":"setStyle","ids":["sun"],"fill":"#ffcc00","stroke":{"paint":"#aa6600","width":3}}',
+      '{"op":"setStyle","ids":["sun"],"fill":{"type":"radial","center":{"x":0,"y":0},"radius":40,"stops":[{"offset":0,"color":"#ffffff"},{"offset":1,"color":"#ff9900"}]}}',
     ],
   },
   // arrange

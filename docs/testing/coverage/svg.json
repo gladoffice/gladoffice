@@ -1795,11 +1795,12 @@
     },
     {
       "id": "color.paintType",
-      "label": "Paint type (solid / gradient / none)",
+      "label": "Paint type (solid / gradient / radial / none)",
       "surface": "dialog",
       "defined": "apps/svg/src/components/ColorPicker/ColorPicker.svelte",
       "tests": [
-        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › the Fill picker sets a colour by hex or swatch, a gradient with stops, or none"
+        "apps/svg/src/components/PropertiesPanel/PropertiesPanel.edits.test.ts › the Fill picker sets a colour by hex or swatch, a gradient with stops, or none",
+        "apps/svg/src/components/ColorPicker/ColorPicker.svelte.test.ts › Radial in the Fill picker centres a gradient in the shape's box"
       ],
       "status": "covered",
       "manual": true
@@ -1823,6 +1824,18 @@
       "tests": [
         "apps/svg/src/components/ColorPicker/ColorPicker.svelte.test.ts › the gradient has an Angle field with presets in place of From and To",
         "apps/svg/src/components/ColorPicker/color.test.ts › a gradient angle preset turns the line"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "color.radialGradient",
+      "label": "Radial gradient centre X, centre Y and radius",
+      "surface": "dialog",
+      "defined": "apps/svg/src/components/ColorPicker/ColorPicker.svelte",
+      "tests": [
+        "apps/svg/src/components/ColorPicker/ColorPicker.svelte.test.ts › the radial centre and radius fields edit the gradient",
+        "apps/svg/src/components/ColorPicker/color.test.ts › Radial in the Fill picker centres a gradient in the shape's box"
       ],
       "status": "covered",
       "manual": true
@@ -2681,7 +2694,8 @@
       "surface": "ai-op",
       "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
       "tests": [
-        "apps/svg/src/agent/svg-ops.test.ts › style: sets fill, gradient, stroke and opacity"
+        "apps/svg/src/agent/svg-ops.test.ts › style: sets fill, gradient, stroke and opacity",
+        "apps/svg/src/agent/svg-ops.test.ts › setStyle takes a radial gradient fill and svg_read shows it"
       ],
       "status": "covered"
     },

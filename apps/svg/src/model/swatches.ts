@@ -4,6 +4,7 @@
 import { swatchColor } from '@gladoffice/ui/swatches'
 import {
   SWATCH_ATTR,
+  isGradient,
   type AnimTrack,
   type Paint,
   type Project,
@@ -50,7 +51,7 @@ function recolourPaint(
     const color = follow(paint.color, candidates)
     return color === paint.color ? paint : { kind: 'solid', color }
   }
-  if (paint.kind !== 'linear-gradient') return paint
+  if (!isGradient(paint)) return paint
   let changed = false
   const stops = paint.stops.map((stop) => {
     const change = stop.swatch ? changes.get(stop.swatch) : undefined
@@ -136,7 +137,7 @@ const solidColor = (paint: Paint | undefined) =>
 
 /** Gradient stops whose colour no longer equals their swatch lose the reference. */
 function checkStops(paint: Paint, swatches: readonly Swatch[]): Paint {
-  if (paint.kind !== 'linear-gradient') return paint
+  if (!isGradient(paint)) return paint
   let changed = false
   const stops = paint.stops.map((stop) => {
     if (!stop.swatch) return stop

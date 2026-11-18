@@ -69,6 +69,42 @@ describe('project files', () => {
     expect('futureNodeSetting' in restored.project.nodes[project.rootIds[0]]).toBe(false)
   })
 
+  it('a radial gradient in a project file reads back', () => {
+    const stops = [
+      { offset: 0, color: '#ffffff', opacity: 1 },
+      { offset: 1, color: '#000000', opacity: 0.5, swatch: 'ink' },
+    ]
+    const project = {
+      ...createDefaultProject(),
+      nodes: {
+        ball: createRect({
+          id: 'ball',
+          fill: { kind: 'radial-gradient', center: { x: 5, y: 6 }, radius: 7, stops },
+          stroke: {
+            paint: {
+              kind: 'radial-gradient',
+              center: { x: 1, y: 2 },
+              radius: 3,
+              focal: { x: 0, y: 1 },
+              stops,
+            },
+            width: 1,
+            cap: 'butt',
+            join: 'miter',
+            dash: [],
+            dashOffset: 0,
+          },
+        }),
+      },
+      rootIds: ['ball'],
+    } satisfies Project
+    const restored = deserializeProject(serializeProject(project))
+    expect(restored.warnings).toEqual([])
+    expect(restored.project.nodes.ball).toEqual(project.nodes.ball)
+    const broken = serializeProject(project).replace('"radius":7', '"radius":0')
+    expect(() => deserializeProject(broken)).toThrow(/radius/)
+  })
+
   it('loads a v1 file that has none of the new fields', () => {
     const legacy = {
       version: 1,

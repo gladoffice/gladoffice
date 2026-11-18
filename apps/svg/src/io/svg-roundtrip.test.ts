@@ -226,3 +226,26 @@ describe('lossless SVG round-trip', () => {
     expect(second.project.preserved).toEqual(project.preserved)
   })
 })
+
+describe('radial gradient round-trip', () => {
+  it('a radial gradient round-trips through export and import', () => {
+    const source = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100">
+        <defs>
+          <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="40" cy="30" r="35.5" fx="30" fy="20">
+            <stop offset="0" stop-color="#fff" />
+            <stop offset=".6" stop-color="#ffcc00" stop-opacity=".8" />
+            <stop offset="1" stop-color="#ff6600" />
+          </radialGradient>
+          <radialGradient id="plain"><stop offset="0" stop-color="#000" /><stop offset="1" stop-color="#fff" /></radialGradient>
+        </defs>
+        <circle id="sun" cx="50" cy="40" r="30" fill="url(#glow)" stroke="url(#plain)" stroke-width="4" />
+      </svg>`
+    const first = importSvg(source).project
+    expect(first.nodes.sun!.fill.kind).toBe('radial-gradient')
+    const second = importSvg(exportStaticSvg(first)).project
+    expect(second.nodes.sun!.fill).toEqual(first.nodes.sun!.fill)
+    expect(second.nodes.sun!.stroke).toEqual(first.nodes.sun!.stroke)
+    expect(second.nodes.sun!.transform).toEqual(first.nodes.sun!.transform)
+  })
+})
