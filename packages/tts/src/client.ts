@@ -9,7 +9,7 @@ import { downloadBytes, pieceUrls, readList } from '@gladoffice/heavy-files'
 import { readOrt, runtimeBytes } from '@gladoffice/heavy-files/ort'
 import type { SpeechAvailability, SpeechChunk, SpeechEngine } from './api'
 import { G2P_FILES } from './g2p/load'
-import { MODEL_FILE } from './model'
+import { MODEL_FILE, voiceFile } from './model'
 import { SPEECH_CACHE, type TtsReply, type TtsRequest } from './protocol'
 import { collect } from './synth'
 import { VOICES } from './voices'
@@ -105,7 +105,11 @@ export const speech: SpeechEngine = {
     if (!at) return { state: 'missing' }
     try {
       const [sizes, runtime] = await Promise.all([readList(at), readOrt(ortFolder())])
-      const bytes = downloadBytes(sizes, [MODEL_FILE, ...G2P_FILES]) + runtimeBytes(runtime, 'wasm')
+      // the first use: the model, the G2P data, the runtime and one voice; any other voice
+      // (about 0.5 MB) downloads when it is first used
+      const bytes =
+        downloadBytes(sizes, [MODEL_FILE, ...G2P_FILES, voiceFile(VOICES[0]!.id)]) +
+        runtimeBytes(runtime, 'wasm')
       const served = sizes[`${MODEL_FILE}.gz`] ? `${MODEL_FILE}.gz` : MODEL_FILE
       const stored = await globalThis.caches?.match(pieceUrls(at, served, sizes)[0]!)
       return { state: stored ? 'ready' : 'download', bytes }

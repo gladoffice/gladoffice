@@ -181,8 +181,9 @@ global outside `src/worker.ts` and `src/client.ts`.
   third-party notices (`tools/gen-web-notices.mjs`, which needs a full licence text there
   when the model is present). The runtime is the shared `ort/<hash>/` (WebAssembly only for
   speech: the POC found WebGPU no faster for this model). First use downloads the model, the
-  G2P data and the runtime (progress counted on the compressed bytes); a voice (0.5 MB) loads
-  when first used. Cancel during the first download aborts every request and deletes what
+  G2P data and the runtime (progress counted on the compressed bytes); each voice is its own
+  file (`voices/<id>.bin.gz`, about 0.5 MB) fetched when that voice is first used and kept
+  like the other speech files; `availability()` counts one voice in the first-use size. Cancel during the first download aborts every request and deletes what
   the service worker stored of the folder (`forgetStored`). Speech files are not in the
   Install dialog's full offline plan.
 - **Worker protocol** (`src/protocol.ts`): `speak { id, request, folder, ort }` →
