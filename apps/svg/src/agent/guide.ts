@@ -23,7 +23,7 @@ const HOW_TO: Record<string, string[]> = {
     'How to: fill is "none", a colour or a linear gradient {from:{x,y}, to:{x,y}, stops:[{offset, color, opacity?}]} in the shape’s own coordinates. A stroke given as fields changes only those fields; "none" removes it.',
   ],
   arrange: [
-    'How to: transform sets the base values. A property with keyframes shows its keys, not the base value: animate it with setKeys instead.',
+    'How to: transform sets the base values. A property with keyframes shows its keys, not the base value, so transform refuses it: change its keys with setKeys (or removeTrack first).',
     'align and distribute move layers by their boxes on the artboard; layers inside a selected group move with it.',
   ],
   path: [
@@ -36,7 +36,7 @@ const HOW_TO: Record<string, string[]> = {
   ],
   bones: [
     'How to rig: add a root bone at the hip, then child bones from each pivot to the next (thigh from the hip to the knee, shin from the knee to the ankle); attach each part to its bone (attach), which moves it rigidly about the pivot. Draw order stays the layers’ order.',
-    'How to animate a limb with IK: addIk on the shin (its parent, the thigh, joins the chain) makes a target bone at the ankle; key the target’s x and y with setKeys {bone: target}, and the two bones follow. Rotation keys of bones in an IK chain are ignored. flipBend turns the knee the other way.',
+    'How to animate a limb with IK: addIk on the shin (its parent, the thigh, joins the chain) makes a target bone at the ankle, {"op":"addIk","bone":"shin","id":"legIk","target":"foot"}: legIk names the constraint (removeIk, flipBend), foot is the target bone; key the target’s x and y with setKeys {bone:"foot"}, and the two bones follow. Rotation keys of bones in an IK chain are ignored while it is on (the result warns, listing them). flipBend turns the knee the other way.',
     'A walk cycle: duration about 1000 ms; key each foot target’s x and y at 0, 250, 500, 750 and 1000 ms (lift the foot by a negative y while it moves forward, the last key equal to the first), the second foot half a cycle later, and the hip’s y down a little at each step.',
   ],
   document: [

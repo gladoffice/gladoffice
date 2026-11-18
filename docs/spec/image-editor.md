@@ -994,8 +994,13 @@ CLI/MCP tool is first called.
   AI edits and deletes masks with the same operations as the Layers panel and the brush on
   a mask: **`editMask`** `{layer?, fill?, invert?, enabled?}` paints the mask inside the
   selection (all of it without one) with a grey, `fill` 0–100 (100 shows the layer there, 0
-  hides it; a soft selection blends), inverts it there (`invert`), or turns it off and on
-  (`enabled`, the panel's Disable/Enable); **`deleteMask`** `{layer?, apply?}` removes the
+  hides it; a soft selection blends), then inverts the whole mask (`invert`), or turns it
+  off and on (`enabled`, the panel's Disable/Enable). `invert` ignores the selection
+  (decision, 2026-11-18, capability audit b-6): it is the mask's own Invert, as in a mask's
+  Properties in other editors, so the natural order selectEllipse → feather → addMask →
+  editMask invert gives a vignette; the guide shows that recipe. Invert colors (Ctrl/⌘+I) in
+  the app stays an adjustment and keeps to the selection on the paint target, the mask
+  included; **`deleteMask`** `{layer?, apply?}` removes the
   mask, after multiplying it into the layer's alpha with `apply` (the panel's Delete mask
   and Apply mask). A layer without a mask rejects both with that reason; the layer's pixels
   never change except by `apply`. The guide says to shape the selection first (select
@@ -1012,7 +1017,16 @@ CLI/MCP tool is first called.
   JPEG, WebP, TIFF, PSD, TGA, BMP in; the file's own format out, or `--out`), everything
   local; ops that need a browser or a model (select subject, by description, remove
   background, text) are rejected there with that reason unless a live tab is connected
-  (`live_connect`), in which case the same ops run in the tab.
+  (`live_connect`), in which case the same ops run in the tab. A PSD opened there with
+  masks, blend modes, groups or adjustment layers composites, merges and duplicates through
+  the layer model, as in the app, so reading it or saving it to another format shows what
+  the app shows.
+- **Active layer in the file** (decision, 2026-11-18, capability audit b-5): a PSD saved by
+  the app or the CLI keeps the active layer as Photoshop's selected layer (image resource
+  1069, layer selection ids, with a layer id on every layer), and opening a PSD makes that
+  layer active (the bottom one when the file names none). So a batch without `layer` on a
+  reopened PSD changes the layer the last batch left active; `image_read` marks it with `*`
+  and the op records name the layer they changed (`#n`). The other formats have one layer.
 
 Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 
@@ -1023,7 +1037,8 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `select by colour and by rectangle set the selection through the agent`
 - `select by description is rejected without a model that reads pictures`
 - `layer ops add, reorder, group and mask layers`
-- `editMask paints, inverts and turns off a mask inside the selection, deleteMask removes or applies it` (owner decision, 2026-11-14, #28)
+- `editMask paints a mask inside the selection, inverts all of it and turns it off, deleteMask removes or applies it` (owner decision, 2026-11-14, #28; invert of the whole mask, 2026-11-18)
+- `a vignette in the natural order: selectEllipse, feather, addMask, editMask invert`
 - `the mask ops reject a layer without a mask`
 - `a library picture is inserted as a layer by its name`
 - `the preview shows transparency over a checkerboard and says its transparent share`
@@ -1032,6 +1047,9 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `the agent surface stays out of the picture editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
 - `the assistant offers the picture tools only for a Picture tab and only with a provider` (`apps/web/tests`)
 - CLI: `image read prints the layers of a PSD`, `image apply crops and adjusts a PNG on disk`,
+  `a PSD reopened keeps its masks, blend modes and adjustment layers in the composite`,
+  `a PSD keeps its active layer, so the next batch changes the same layer`
+  (and `PSD keeps the active layer, inside a group too`, `formats.test.ts`),
   `image_apply over MCP rejects an op that needs a browser`, `guide image lists the op groups`
 - E2E (`e2e/web/image-editor-agent.spec.ts`, with the test provider the other agent E2E
   use): `the assistant applies levels and a crop to a picture as undoable steps`

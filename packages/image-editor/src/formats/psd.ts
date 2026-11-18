@@ -95,6 +95,8 @@ function placeMask(mask: NonNullable<PsdLayer['mask']>, width: number, height: n
 export function decodePsd(file: Uint8Array): { width: number; height: number; layers: LayerData[] } {
   const psd = readPsd(file, { useImageData: true, skipThumbnail: true, skipLinkedFilesData: true })
   const { width, height } = psd
+  // the selected layer (Photoshop's layer selection ids) is the active one
+  const selected = new Set(psd.imageResources?.layerSelectionIds?.slice(0, 1) ?? [])
   const layers: LayerData[] = []
   let ids = 0
   const walk = (list: PsdLayer[], parent: number | undefined) => {
@@ -109,6 +111,7 @@ export function decodePsd(file: Uint8Array): { width: number; height: number; la
       const blend = layer.blendMode && FROM_PSD.get(layer.blendMode)
       if (layer.mask?.imageData || layer.mask?.defaultColor !== undefined)
         data.mask = { visible: !layer.mask.disabled, pixels: placeMask(layer.mask, width, height) }
+      if (layer.id !== undefined && selected.has(layer.id)) data.active = true
       if (layer.children) {
         data.id = ++ids
         data.kind = 'group'
@@ -146,10 +149,12 @@ export function encodePsd(layers: readonly LayerData[], width: number, height: n
     return group
   }
   const known = new Set(layers.filter((l) => l.kind === 'group' && l.id !== undefined).map((l) => l.id))
-  for (const layer of layers) {
+  let selected: number | undefined
+  for (const [i, layer] of layers.entries()) {
     const out: PsdLayer =
       layer.kind === 'group' && layer.id !== undefined ? groupOf(layer.id) : layer.kind === 'group' ? { children: [] } : {}
-    Object.assign(out, { name: layer.name, hidden: !layer.visible, opacity: layer.opacity })
+    Object.assign(out, { name: layer.name, hidden: !layer.visible, opacity: layer.opacity, id: i + 1 })
+    if (layer.active) selected = i + 1
     if (layer.kind === 'group') {
       out.opened = !layer.folded
       out.blendMode = BLENDS[layer.blend ?? 'passThrough']
@@ -172,5 +177,14 @@ export function encodePsd(layers: readonly LayerData[], width: number, height: n
     const into = layer.parent !== undefined && known.has(layer.parent) ? groupOf(layer.parent).children! : root
     into.push(out)
   }
-  return writePsdUint8Array({ width, height, imageData: flat, children: root }, { noBackground: true })
+  return writePsdUint8Array(
+    {
+      width,
+      height,
+      imageData: flat,
+      children: root,
+      ...(selected !== undefined ? { imageResources: { layerSelectionIds: [selected] } } : {}),
+    },
+    { noBackground: true },
+  )
 }

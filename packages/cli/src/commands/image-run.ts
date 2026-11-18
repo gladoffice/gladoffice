@@ -100,7 +100,10 @@ async function load(file: string | undefined, ctx: CommandContext): Promise<{ pa
       reason: 'invalid_argument',
       suggestion: 'scale the picture down first',
     })
-  return { path, doc: docFrom({ pixels, type: format, ...(layers ? { layers } : {}) }, 'Background'), format }
+  const doc = docFrom({ pixels, type: format, ...(layers ? { layers } : {}) }, 'Background')
+  // masks, blend modes, groups and adjustment layers composite (and merge) through the layer model, as in the app
+  if (doc.advanced) (await import('@gladoffice/image-editor/layers/model')).install(doc)
+  return { path, doc, format }
 }
 
 /** the picture's bytes in `format` (PSD keeps the layers; the others are flattened) */
@@ -118,7 +121,7 @@ async function encode(doc: PictureDoc, format: Format): Promise<Uint8Array> {
     import('@gladoffice/image-editor/formats/psd'),
     import('@gladoffice/image-editor/layers/psd'),
   ])
-  const layers: LayerData[] = doc.layers.map((l) => ({
+  const layers: LayerData[] = doc.layers.map((l, i) => ({
     id: l.id,
     name: l.name,
     visible: l.visible,
@@ -130,6 +133,7 @@ async function encode(doc: PictureDoc, format: Format): Promise<Uint8Array> {
     ...(l.folded ? { folded: l.folded } : {}),
     ...(l.adjustment ? { adjustment: l.adjustment } : {}),
     ...(l.mask ? { mask: { visible: l.mask.visible, pixels: l.mask.pixels } } : {}),
+    ...(i === doc.active ? { active: true as const } : {}),
   }))
   return encodePsd(await forPsd(layers, doc.width, doc.height), doc.width, doc.height, flat)
 }

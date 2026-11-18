@@ -18,6 +18,7 @@
     "./formats/tga": "./src/formats/tga.ts",
     "./formats/psd": "./src/formats/psd.ts",
     "./layers/psd": "./src/layers/psd.ts",
+    "./layers/model": "./src/layers/model.ts",
     "./formats/bmp": "./src/formats/bmp.ts",
     "./adjust/registry": "./src/adjust/registry.ts",
     "./packs/filters": "./src/packs/filters.ts"

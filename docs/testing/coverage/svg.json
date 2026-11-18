@@ -2680,7 +2680,8 @@
       "surface": "ai-op",
       "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
       "tests": [
-        "apps/svg/src/agent/svg-ops.test.ts › arrange: moves, turns, aligns and distributes"
+        "apps/svg/src/agent/svg-ops.test.ts › arrange: moves, turns, aligns and distributes",
+        "apps/svg/src/agent/svg-ops.test.ts › transform of a keyed property is rejected, naming setKeys"
       ],
       "status": "covered"
     },
@@ -2852,7 +2853,9 @@
       "surface": "ai-op",
       "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
       "tests": [
-        "apps/svg/src/agent/svg-ops.test.ts › bones: adds, changes, reparents and removes bones, attaches parts and edits IK"
+        "apps/svg/src/agent/svg-ops.test.ts › bones: adds, changes, reparents and removes bones, attaches parts and edits IK",
+        "apps/svg/src/agent/svg-ops.test.ts › addIk warns about the rotation keys its chain ignores",
+        "packages/cli/tests/svg.test.ts › svg apply warns when addIk ignores rotation keys of its chain"
       ],
       "status": "covered"
     },
