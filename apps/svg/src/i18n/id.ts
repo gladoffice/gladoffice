@@ -700,4 +700,14 @@ export default {
   'nodeEdit.breakHint': 'Select one point inside a path, or any point of a closed path',
   'nodeEdit.join': 'Join end points',
   'nodeEdit.joinHint': 'Select two end points of open paths in one layer',
+  'props.markerStart': 'Start marker',
+  'props.markerEnd': 'End marker',
+  'props.marker.none': 'None',
+  'props.marker.arrow': 'Arrow',
+  'props.marker.triangle': 'Triangle',
+  'props.marker.circle': 'Circle',
+  'props.marker.square': 'Square',
+  'props.marker.bar': 'Bar',
+  'io.lottie.markersIgnored':
+    'Line end markers are not supported by the Lottie subset and were left out.',
 } satisfies Record<EnglishKey, string>

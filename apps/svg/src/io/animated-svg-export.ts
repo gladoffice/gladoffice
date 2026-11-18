@@ -25,6 +25,7 @@ import {
   serializeAttributes,
   serializeClipDefinitions,
   serializeFilterDefinitions,
+  serializeMarkerDefinitions,
   serializeGradientDefinitions,
   serializeNodeElement,
   serializeSvgRoot,
@@ -654,7 +655,7 @@ export function exportAnimatedSvg(
   const css = [...styleRules, ...keyframeRules].join('\n')
   const escapedCss = css.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   const style = escapedCss ? `<style>${escapedCss}</style>` : ''
-  const gradients = `${serializeGradientDefinitions(context)}${serializeFilterDefinitions(context)}${serializeClipDefinitions(context)}`
+  const gradients = `${serializeGradientDefinitions(context)}${serializeFilterDefinitions(context)}${serializeClipDefinitions(context)}${serializeMarkerDefinitions(context)}`
   const content = project.rootIds
     .map((id) => renderNode(id, context, animatedNodes, boneGroups, new Set()))
     .join('')

@@ -2,6 +2,7 @@
 import { hasBackground } from '../model/background'
 import { clipShapeOf } from '../model/clip'
 import { blendStyle, filterMarkup, filterRegion, hasEffects } from '../model/effects'
+import { drawnMarkers, markerColor, markerMarkup } from '../model/markers'
 import { isIdentityTransform } from '../model/geometry'
 import {
   SWATCH_ATTR,
@@ -78,6 +79,8 @@ export interface SvgSerializationContext {
   filterIds: Map<string, string>
   /** The `<clipPath>` id of each clipping group (docs/spec/svg-effects.md, Clipping). */
   clipIds: Map<string, string>
+  /** The `<marker>` ids by `nodeId:start` and `nodeId:end` (docs/spec/svg-effects.md, Markers). */
+  markerIds: Map<string, string>
   reachable: SceneNode[]
   /** Preserved `attrs.id` values, de-duplicated across the document. */
   elementIds: Map<string, string>
@@ -152,6 +155,12 @@ function paintAttributes(
     opacity: node.opacity === 1 ? undefined : formatSvgNumber(node.opacity),
     filter: context.filterIds.has(node.id) ? `url(#${context.filterIds.get(node.id)})` : undefined,
     'clip-path': context.clipIds.has(node.id) ? `url(#${context.clipIds.get(node.id)})` : undefined,
+    'marker-start': context.markerIds.has(`${node.id}:start`)
+      ? `url(#${context.markerIds.get(`${node.id}:start`)})`
+      : undefined,
+    'marker-end': context.markerIds.has(`${node.id}:end`)
+      ? `url(#${context.markerIds.get(`${node.id}:end`)})`
+      : undefined,
     // the blend mode joins the kept style (docs/spec/svg-effects.md, Blend modes)
     style: node.blend ? blendStyle(node) : undefined,
     // `none` is the initial stroke: it is written only where an ancestor may set one.
@@ -256,6 +265,13 @@ export function createSvgSerializationContext(
     gradientIds,
     filterIds: definitionIds('filter', hasEffects),
     clipIds: definitionIds('clip', (node) => clipShapeOf(project, node) !== null),
+    markerIds: new Map(
+      (['start', 'end'] as const).flatMap((end) =>
+        [...definitionIds(`marker-${end}`, (node) => drawnMarkers(node)[end] !== undefined)].map(
+          ([nodeId, id]) => [`${nodeId}:${end}`, id] as const,
+        ),
+      ),
+    ),
     reachable,
     elementIds,
     strokeInherited: strokeInheritedNodes(project),
@@ -380,6 +396,20 @@ export function clipShapeMarkup(node: SceneNode, transform: string | undefined):
     default:
       return ''
   }
+}
+
+/** The `<marker>`s of every line, path and polygon with markers (docs/spec/svg-effects.md). */
+export function serializeMarkerDefinitions(context: SvgSerializationContext): string {
+  return context.reachable
+    .flatMap((node) => {
+      const markers = drawnMarkers(node)
+      return (['start', 'end'] as const).flatMap((end) => {
+        const id = context.markerIds.get(`${node.id}:${end}`)
+        const kind = markers[end]
+        return id && kind ? [markerMarkup(id, kind, markerColor(node))] : []
+      })
+    })
+    .join('')
 }
 
 /** The `<clipPath>` of every clipping group (docs/spec/svg-effects.md, Clipping). */

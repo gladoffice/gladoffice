@@ -126,3 +126,25 @@ test("Simplify Path from the Edit menu removes the straight run's extra points",
     'M10 10 L110 10 L110 100',
   )
 })
+
+test('an arrow end chosen in Stroke draws on the canvas and is saved', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  const path = testInfo.outputPath('arrow.svg')
+  await writeFile(
+    path,
+    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">' +
+      '<line id="pointer" x1="20" y1="80" x2="200" y2="80" stroke="#cc0000" stroke-width="3"/></svg>',
+  )
+  await openFile(page, path)
+  const svg = await editor(page, 'svg')
+  await svg.locator('.layer-row', { hasText: 'pointer' }).click()
+  await svg.getByRole('combobox', { name: 'End marker' }).selectOption('arrow')
+  const line = svg.locator('.artboard [data-node-id="pointer"] line')
+  const markerId = /url\(#([^)]+)\)/.exec((await line.getAttribute('marker-end'))!)![1]
+  await expect(svg.locator(`marker[id="${markerId}"] path`)).toHaveAttribute('stroke', '#cc0000')
+  const saved = (await saveDownload(page, testInfo, 'arrow-saved.svg')).bytes.toString('utf8')
+  expect(saved).toContain('marker-end="url(#marker-end-1)"')
+  expect(saved).toContain('data-gladoffice-marker="arrow"')
+})

@@ -73,6 +73,9 @@ export type BlendMode =
   | 'color'
   | 'luminosity'
 
+/** An end marker of a line, path or polygon (docs/spec/svg-effects.md, Markers). */
+export type MarkerKind = 'arrow' | 'triangle' | 'circle' | 'square' | 'bar'
+
 export interface BaseNode {
   id: NodeId
   name: string
@@ -92,6 +95,10 @@ export interface BaseNode {
   blur?: number
   shadow?: DropShadow
   blend?: BlendMode
+  /** drawn at the first point of a line, path or polygon; needs a stroke */
+  markerStart?: MarkerKind
+  /** drawn at the last point */
+  markerEnd?: MarkerKind
 }
 export interface GroupNode extends BaseNode {
   type: 'group'

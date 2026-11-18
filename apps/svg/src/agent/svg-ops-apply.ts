@@ -31,6 +31,7 @@ import {
   createText,
 } from '../model/factories'
 import { clipRefusal } from '../model/clip'
+import { takesMarkers } from '../model/markers'
 import { clampBlur, DEFAULT_SHADOW, normalizeShadow } from '../model/effects'
 import { findParentId } from '../model/geometry'
 import type {
@@ -41,6 +42,7 @@ import type {
   Easing,
   EasingPresetName,
   KeyframeValue,
+  MarkerKind,
   NodeId,
   Paint,
   Project,
@@ -593,9 +595,11 @@ export const APPLY: Record<SvgOpName, Apply> = {
   },
   setStyle(project, op) {
     if (
-      ['fill', 'stroke', 'opacity', 'blur', 'shadow', 'blend'].every((key) => op[key] === undefined)
+      ['fill', 'stroke', 'opacity', 'blur', 'shadow', 'blend', 'markerStart', 'markerEnd'].every(
+        (key) => op[key] === undefined,
+      )
     )
-      throw new OpError('give fill, stroke, opacity, blur, shadow or blend')
+      throw new OpError('give fill, stroke, opacity, blur, shadow, blend or a marker')
     let next = project
     for (const node of nodesOf(project, ids(op))) {
       const patch: NodePropsPatch = defined({
@@ -603,6 +607,14 @@ export const APPLY: Record<SvgOpName, Apply> = {
         ...(op.fill !== undefined ? { fill: paintOf(op.fill) } : {}),
         ...(op.stroke !== undefined ? { stroke: strokeOf(op.stroke, node.stroke) } : {}),
       })
+      for (const key of ['markerStart', 'markerEnd'] as const) {
+        if (op[key] === undefined) continue
+        if (!takesMarkers(node))
+          throw new OpError(
+            `"${node.id}" is a ${node.type}; markers go on lines, paths and polygons`,
+          )
+        patch[key] = op[key] === 'none' ? undefined : (op[key] as MarkerKind)
+      }
       if (op.blend !== undefined)
         patch.blend = op.blend === 'normal' ? undefined : (op.blend as BlendMode)
       if (op.blur !== undefined) patch.blur = clampBlur(n(op, 'blur')!) || undefined

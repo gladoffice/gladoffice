@@ -7,6 +7,7 @@ import {
   fontStyle,
   serializeClipDefinitions,
   serializeFilterDefinitions,
+  serializeMarkerDefinitions,
   serializeGradientDefinitions,
   serializeNodeElement,
   serializeSvgRoot,
@@ -52,7 +53,7 @@ export function exportStaticSvg(
     includeHidden: true,
     outlines: options.text?.outlines,
   })
-  const definitions = `${fontStyle(options.text)}${serializeGradientDefinitions(context)}${serializeFilterDefinitions(context)}${serializeClipDefinitions(context)}`
+  const definitions = `${fontStyle(options.text)}${serializeGradientDefinitions(context)}${serializeFilterDefinitions(context)}${serializeClipDefinitions(context)}${serializeMarkerDefinitions(context)}`
   const content = sampledProject.rootIds.map((id) => renderNode(id, context, new Set())).join('')
   return serializeSvgRoot(
     sampledProject,

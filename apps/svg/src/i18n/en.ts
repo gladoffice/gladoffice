@@ -156,6 +156,14 @@ export const en = {
   'props.join.bevel': 'Bevel',
   'props.dash': 'Dash',
   'props.dashExample': 'e.g. 8 4',
+  'props.markerStart': 'Start marker',
+  'props.markerEnd': 'End marker',
+  'props.marker.none': 'None',
+  'props.marker.arrow': 'Arrow',
+  'props.marker.triangle': 'Triangle',
+  'props.marker.circle': 'Circle',
+  'props.marker.square': 'Square',
+  'props.marker.bar': 'Bar',
   'props.rectangle': 'Rectangle',
   'props.radius': 'Radius',
   'props.ellipse': 'Ellipse',
@@ -578,6 +586,8 @@ export const en = {
   'io.lottie.clipIgnored':
     'Clipping groups are not supported by the Lottie subset; their layers were written unclipped.',
   'io.lottie.blendIgnored': 'Blend modes are not supported by the Lottie subset and were left out.',
+  'io.lottie.markersIgnored':
+    'Line end markers are not supported by the Lottie subset and were left out.',
   'io.lottie.expressionIgnored': 'Expression on {path} is unsupported and was ignored.',
   'io.lottie.splitPosition': 'Split-dimension position at {path}.p was combined into x/y tracks.',
   'io.lottie.animatedAnchor':

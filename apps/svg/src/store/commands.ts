@@ -5,6 +5,7 @@ import type {
   BlendMode,
   BoneId,
   DropShadow,
+  MarkerKind,
   NodeId,
   Paint,
   Project,
@@ -65,6 +66,9 @@ export interface NodePropsPatch {
   shadow?: DropShadow
   /** undefined is normal */
   blend?: BlendMode
+  /** undefined is none (docs/spec/svg-effects.md, Markers) */
+  markerStart?: MarkerKind
+  markerEnd?: MarkerKind
 }
 
 export type NodePropsPatches = NodePropsPatch | Partial<Record<NodeId, NodePropsPatch>>
@@ -99,6 +103,8 @@ const PATCH_FIELDS = new Set<keyof NodePropsPatch>([
   'blur',
   'shadow',
   'blend',
+  'markerStart',
+  'markerEnd',
 ])
 
 function isSharedPatch(patches: NodePropsPatches): patches is NodePropsPatch {

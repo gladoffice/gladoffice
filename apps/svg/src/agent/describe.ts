@@ -88,6 +88,8 @@ function effectsOut(node: SceneNode): Json {
         }
       : {}),
     ...(node.blend ? { blend: node.blend } : {}),
+    ...(node.markerStart ? { markerStart: node.markerStart } : {}),
+    ...(node.markerEnd ? { markerEnd: node.markerEnd } : {}),
     ...(kept.length ? { kept } : {}),
   }
 }

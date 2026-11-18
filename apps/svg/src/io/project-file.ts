@@ -48,6 +48,8 @@ const BASE_NODE_FIELDS = [
   'blur',
   'shadow',
   'blend',
+  'markerStart',
+  'markerEnd',
 ] as const
 const ANIMATABLE_PROPERTIES = new Set([
   'x',

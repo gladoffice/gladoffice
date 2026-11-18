@@ -233,3 +233,40 @@ index}}`, `offsetPath {ids, distance}`. Anchors count from 0: subpaths by their 
   - `Reverse Path Direction and Simplify Path edit the selected paths as undo steps`
   - `Break at point and Join end points act on the selected anchors`
   - `Simplify Path from the Edit menu removes the straight run's extra points` (E2E)
+
+## Markers
+
+**Beta.** Arrowheads and other end marks on lines, paths and polygons.
+
+- **Model:** `BaseNode.markerStart?` and `markerEnd?`: `arrow` (an open chevron), `triangle`
+  (filled), `circle`, `square` or `bar` (`MARKER_KINDS`, `model/markers.ts`); absent is none.
+  They are drawn on lines, paths and polygons (SVG draws markers on `line`, `path`,
+  `polyline` and `polygon`) that have a stroke: a marker is four stroke widths wide
+  (`markerUnits="strokeWidth"`) and takes the stroke's colour (a gradient stroke: its first
+  stop's colour). A layer without a stroke keeps its markers in the model but draws none. The
+  start marker is turned round (`orient="auto-start-reverse"`), so both point outwards along
+  the path; an arrow or triangle's tip reaches a little past the end point so a round cap
+  does not show beyond it. Not animated; an animated stroke colour does not recolour the
+  markers in the animated SVG (they keep the base colour). The project file keeps them.
+- **SVG:** `marker-start="url(#marker-start-N)"` and `marker-end="url(#marker-end-N)"` on the
+  element, one `<marker data-gladoffice-marker="<kind>">` per end in `<defs>`. Raster exports
+  draw them; **Lottie** leaves them out with one warning ("Line end markers are not
+  supported by the Lottie subset and were left out.").
+- **Opening a plain SVG:** a marker reference to a `<marker>` with `data-gladoffice-marker`
+  (written by this editor) becomes the layer's marker and the `<marker>` leaves the kept
+  `<defs>` once every reference was taken over; markers from other tools stay verbatim.
+- **Panel:** Properties › Stroke, while every selected layer is a line, path or polygon:
+  **Start marker** and **End marker** dropdowns (None, Arrow, Triangle, Circle, Square, Bar);
+  one undo step each.
+- **Agent:** `setStyle` takes `markerStart` and `markerEnd` (`none` or a kind) on lines,
+  paths and polygons (another layer is refused); `svg_read` shows them.
+- **Acceptance** (`io/svg-markers.test.ts`, `agent/svg-ops.test.ts`, E2E
+  `e2e/web/svg-effects.spec.ts`):
+  - `an end marker exports a marker element in the stroke colour, four stroke widths wide`
+  - `the start marker turns round and a layer without a stroke draws none`
+  - `markers survive save and reopen, and the plain artwork opens with them`
+  - `a marker from another tool stays verbatim`
+  - `the Lottie export warns once about markers`
+  - `setStyle sets markers on lines and paths and refuses other layers`
+  - `the Start and End marker dropdowns set the line's markers`
+  - `an arrow end chosen in Stroke draws on the canvas and is saved` (E2E)

@@ -226,6 +226,22 @@ describe('svg op catalog', () => {
     expect(JSON.stringify(refused)).toMatch(/inner anchor/)
   })
 
+  it('setStyle sets markers on lines and paths and refuses other layers', () => {
+    const project = run(blank(), [
+      { op: 'addLine', id: 'l', x1: 0, y1: 0, x2: 50, y2: 0 },
+      { op: 'setStyle', ids: ['l'], markerEnd: 'arrow', markerStart: 'bar' },
+    ])
+    expect(project.nodes.l).toMatchObject({ markerEnd: 'arrow', markerStart: 'bar' })
+    expect(
+      run(project, [{ op: 'setStyle', ids: ['l'], markerEnd: 'none' }]).nodes.l!.markerEnd,
+    ).toBeUndefined()
+    const refused = applySvgOpsWith(
+      run(blank(), [{ op: 'addRect', id: 'r', x: 0, y: 0, width: 5, height: 5 }]),
+      [{ op: 'setStyle', ids: ['r'], markerEnd: 'arrow' }],
+    )
+    expect(JSON.stringify(refused)).toMatch(/markers go on lines/)
+  })
+
   it('setStyle sets and removes the blend mode', () => {
     const project = run(blank(), [
       { op: 'addRect', id: 'r', x: 0, y: 0, width: 10, height: 10 },

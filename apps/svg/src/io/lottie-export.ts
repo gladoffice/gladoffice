@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { drawnChildren } from '../model/clip'
 import { hasEffects } from '../model/effects'
+import { drawnMarkers } from '../model/markers'
 import { boneAnimation, unbindMatrix } from '../bones/bake'
 import { orderedBoneIds } from '../bones/pose'
 import { pathDataToCubicPaths, type CubicPath } from '../engine/path'
@@ -362,6 +363,12 @@ function noteIgnoredAttributes(node: SceneNode, context: ExportContext): void {
       context,
       'Blur and drop shadow are not supported by the Lottie subset and were left out.',
       'io.lottie.effectsIgnored',
+    )
+  if (drawnMarkers(node).start || drawnMarkers(node).end)
+    warn(
+      context,
+      'Line end markers are not supported by the Lottie subset and were left out.',
+      'io.lottie.markersIgnored',
     )
   if (node.blend)
     warn(

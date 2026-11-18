@@ -2,6 +2,7 @@
 import type { Paint, SceneNode, Stroke, Transform } from '../../model/types'
 import { keepsPreservedPaint } from '../../io/svg-serialization'
 import { hasEffects } from '../../model/effects'
+import { drawnMarkers } from '../../model/markers'
 
 type Attributes = Record<string, string | number | undefined>
 
@@ -35,16 +36,24 @@ export function filterId(nodeId: string, prefix = ''): string {
   return `${prefix}effects-${nodeId.replace(/[^a-zA-Z0-9_-]/g, '-')}`
 }
 
+/** A layer's start or end `<marker>` id on the canvas (docs/spec/svg-effects.md, Markers). */
+export function markerId(nodeId: string, end: 'start' | 'end', prefix = ''): string {
+  return `${prefix}marker-${end}-${nodeId.replace(/[^a-zA-Z0-9_-]/g, '-')}`
+}
+
 /** A clipping group's `<clipPath>` id on the canvas (docs/spec/svg-effects.md, Clipping). */
 export function clipId(nodeId: string, prefix = ''): string {
   return `${prefix}clip-${nodeId.replace(/[^a-zA-Z0-9_-]/g, '-')}`
 }
 
-/** The `filter` of a layer with a blur or shadow (it wins over a kept one) and its blend mode. */
+/** The `filter` of a layer with a blur or shadow (it wins over a kept one), its blend mode and markers. */
 export function effectAttributes(node: SceneNode, prefix = ''): Attributes {
+  const markers = drawnMarkers(node)
   return {
     ...(hasEffects(node) ? { filter: `url(#${filterId(node.id, prefix)})` } : {}),
     ...(node.blend ? { style: `mix-blend-mode:${node.blend}` } : {}),
+    ...(markers.start ? { 'marker-start': `url(#${markerId(node.id, 'start', prefix)})` } : {}),
+    ...(markers.end ? { 'marker-end': `url(#${markerId(node.id, 'end', prefix)})` } : {}),
   }
 }
 

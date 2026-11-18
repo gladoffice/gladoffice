@@ -9,6 +9,7 @@ import {
 } from '@gladoffice/platform/op-catalog'
 import type { AnimatableProperty, EasingPresetName } from '../model/types'
 import { BLEND_MODES } from '../model/effects'
+import { MARKER_KINDS } from '../model/markers'
 import { BOOLEAN_MODES } from './boolean'
 import { svgGuideTopics } from './guide'
 
@@ -109,6 +110,10 @@ const shadow: JsonSchema = {
   anyOf: [{ enum: ['none'] }, shadowFields],
   description: '"none" or {x, y, blur, color, opacity} (fields to change)',
 }
+const marker = (where: string): JsonSchema => ({
+  enum: ['none', ...MARKER_KINDS],
+  description: `the marker at ${where} of a line, path or polygon with a stroke`,
+})
 const EASING_PRESETS: EasingPresetName[] = [
   'easeInQuad',
   'easeOutQuad',
@@ -390,7 +395,7 @@ export const OPS = {
   // style
   setStyle: {
     group: 'style',
-    note: 'Set fill, stroke, opacity, blur, drop shadow and blend mode of layers',
+    note: 'Set fill, stroke, opacity, blur, drop shadow, blend mode and end markers of layers',
     fields: {
       ids: refs('layer'),
       fill: paint,
@@ -401,6 +406,8 @@ export const OPS = {
         maximum: 100,
       }),
       shadow,
+      markerStart: marker('the first point'),
+      markerEnd: marker('the last point'),
       blend: {
         enum: ['normal', ...BLEND_MODES],
         description: 'how the layer mixes with what is below',
@@ -678,7 +685,7 @@ export const SVG_OP_NAMES = Object.keys(OPS) as SvgOpName[]
 
 const GROUPS: { name: SvgOpGroup; summary: string }[] = [
   { name: 'shapes', summary: 'add, change, remove, order, group and clip layers' },
-  { name: 'style', summary: 'fill, stroke, opacity, blur, drop shadow, blend mode' },
+  { name: 'style', summary: 'fill, stroke, opacity, blur, drop shadow, blend mode, markers' },
   { name: 'arrange', summary: 'position, rotation, scale, align, distribute' },
   {
     name: 'path',

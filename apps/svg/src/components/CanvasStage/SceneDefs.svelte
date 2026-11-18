@@ -8,7 +8,8 @@
   import { filterMarkup, filterRegion, hasEffects } from '../../model/effects'
   import { clipShapeOf } from '../../model/clip'
   import { clipShapeMarkup } from '../../io/svg-serialization'
-  import { clipId, filterId, gradientId, RENDER_ID_PREFIX, transformToSvg } from './scene'
+  import { drawnMarkers, markerColor, markerMarkup } from '../../model/markers'
+  import { clipId, filterId, gradientId, markerId, RENDER_ID_PREFIX, transformToSvg } from './scene'
 
   let { project }: { project: Project } = $props()
 
@@ -46,10 +47,24 @@
       })
       .join(''),
   )
+  // line ends (docs/spec/svg-effects.md, Markers)
+  const markers = $derived(
+    Object.values(project.nodes)
+      .flatMap((node) => {
+        const drawn = drawnMarkers(node)
+        return (['start', 'end'] as const).flatMap((end) => {
+          const kind = drawn[end]
+          return kind
+            ? [markerMarkup(markerId(node.id, end, idPrefix), kind, markerColor(node))]
+            : []
+        })
+      })
+      .join(''),
+  )
 </script>
 
-{#if filters || clips}
-  <defs>{@html trustedHtml(`${filters}${clips}`)}</defs>
+{#if filters || clips || markers}
+  <defs>{@html trustedHtml(`${filters}${clips}${markers}`)}</defs>
 {/if}
 {#if project.preserved?.defs}
   <defs>{@html trustedHtml(project.preserved.defs)}</defs>

@@ -31,6 +31,8 @@
   import type { KeyframeControl } from './fields'
   import FontField from './FontField.svelte'
   import EffectsSection from './EffectsSection.svelte'
+  import MarkerFields from './MarkerFields.svelte'
+  import { takesMarkers } from '../../model/markers'
   import ForeignSection from './ForeignSection.svelte'
   import KeyframeButton from './KeyframeButton.svelte'
   import NumericProperty from './NumericProperty.svelte'
@@ -717,6 +719,9 @@
               }}
             />
           </label>
+          {#if nodes.every(takesMarkers)}
+            <MarkerFields {nodes} />
+          {/if}
         {/if}
       </section>
     {/if}

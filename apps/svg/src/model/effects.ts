@@ -5,6 +5,7 @@
  */
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { getNodeOwnBBox, type BBox } from './geometry'
+import { isMarkerKind } from './markers'
 import type { BlendMode, DropShadow, NodeId, Project, SceneNode } from './types'
 
 export const MAX_BLUR = 100
@@ -69,11 +70,11 @@ export function hasEffects(node: SceneNode): boolean {
   return (node.blur ?? 0) > 0 || node.shadow !== undefined
 }
 
-/** The effect fields of a stored node (the project file), clamped; invalid ones dropped. */
+/** The effect and marker fields of a stored node (the project file), clamped; invalid ones dropped. */
 export function readEffects(
   object: Record<string, unknown>,
-): Pick<SceneNode, 'blur' | 'shadow' | 'blend'> {
-  const result: Pick<SceneNode, 'blur' | 'shadow' | 'blend'> = {}
+): Pick<SceneNode, 'blur' | 'shadow' | 'blend' | 'markerStart' | 'markerEnd'> {
+  const result: Pick<SceneNode, 'blur' | 'shadow' | 'blend' | 'markerStart' | 'markerEnd'> = {}
   if (typeof object.blur === 'number' && clampBlur(object.blur) > 0)
     result.blur = clampBlur(object.blur)
   const shadow = object.shadow
@@ -89,6 +90,8 @@ export function readEffects(
     })
   }
   if (isBlendMode(object.blend)) result.blend = object.blend
+  if (isMarkerKind(object.markerStart)) result.markerStart = object.markerStart
+  if (isMarkerKind(object.markerEnd)) result.markerEnd = object.markerEnd
   return result
 }
 

@@ -4,6 +4,7 @@
  * (docs/spec/svg-effects.md, Filters). Anything else stays verbatim, as before.
  */
 import { clampBlur, isBlendMode, normalizeShadow } from '../model/effects'
+import { isMarkerKind, MARKER_ATTRIBUTE } from '../model/markers'
 import type { DropShadow, SceneNode } from '../model/types'
 import { isSvgElement } from './svg-preserve'
 import { parseColor, URL_REFERENCE, type ImportContext } from './svg-import-style'
@@ -218,4 +219,48 @@ export function mapImportedBlends(context: ImportContext): void {
     else delete next.attrs
     context.nodes[nodeId] = next
   }
+}
+
+/**
+ * A `marker-start` or `marker-end` that names a marker this editor wrote (it carries
+ * `data-gladoffice-marker`) becomes the layer's marker (docs/spec/svg-effects.md, Markers);
+ * the `<marker>` leaves the definitions once every reference was taken over. Markers from
+ * other tools stay verbatim.
+ */
+export function mapImportedMarkers(context: ImportContext): void {
+  const markers = new Map<string, Element>()
+  for (const definition of context.definitions) {
+    const id = definition.getAttribute('id')
+    if (
+      id &&
+      isSvgElement(definition, 'marker') &&
+      isMarkerKind(definition.getAttribute(MARKER_ATTRIBUTE))
+    )
+      markers.set(id, definition)
+  }
+  if (markers.size === 0) return
+  const mapped = new Map<string, number>()
+  for (const [nodeId, node] of Object.entries(context.nodes)) {
+    if (node.type !== 'line' && node.type !== 'path' && node.type !== 'polygon') continue
+    let next = node
+    for (const [attribute, field] of [
+      ['marker-start', 'markerStart'],
+      ['marker-end', 'markerEnd'],
+    ] as const) {
+      const id = next.attrs?.[attribute]?.trim().match(URL_REFERENCE)?.[1]
+      const marker = id ? markers.get(id) : undefined
+      if (!id || !marker) continue
+      const { [attribute]: _kept, ...attrs } = next.attrs!
+      next = { ...next, [field]: marker.getAttribute(MARKER_ATTRIBUTE), attrs } as SceneNode
+      if (Object.keys(attrs).length === 0) delete next.attrs
+      mapped.set(id, (mapped.get(id) ?? 0) + 1)
+    }
+    context.nodes[nodeId] = next
+  }
+  const root = context.preservation.root
+  context.definitions = context.definitions.filter((definition) => {
+    const id = definition.getAttribute('id') ?? ''
+    const count = mapped.get(id)
+    return count === undefined || markers.get(id) !== definition || referenceCount(root, id) > count
+  })
 }
