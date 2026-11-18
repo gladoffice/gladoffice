@@ -190,6 +190,8 @@ export const en = {
   'color.solid': 'Solid',
   'color.gradient': 'Gradient',
   'color.linearGradient': 'Linear gradient',
+  'color.radial': 'Radial',
+  'color.radialGradient': 'Radial gradient',
   'color.edit': 'Edit {target}',
   'color.paintType': '{target} paint type',
   'color.selectStop': 'Select gradient stop {number}',
@@ -198,6 +200,9 @@ export const en = {
   'color.remove': 'Remove',
   'color.angle': 'Angle',
   'color.anglePresets': 'Angle presets',
+  'color.centerX': 'Center X',
+  'color.centerY': 'Center Y',
+  'color.radius': 'Radius',
 
   'layers.rootCount': '{count} root layers',
   'layers.orderHint': 'Layers at the top of the list are in front',

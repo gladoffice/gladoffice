@@ -7,7 +7,7 @@ import { Editor, editorContext } from '../../store/editor.svelte'
 import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts.svelte'
 import { makeProject, rect } from '../../bones/testing'
 import type { Paint } from '../../model/types'
-import { defaultGradient } from './color'
+import { defaultGradient, defaultRadialGradient } from './color'
 import ColorPicker from './ColorPicker.svelte'
 
 afterEach(() => {
@@ -125,5 +125,69 @@ describe('the colour picker', () => {
     angle.value = '180'
     fireEvent.input(angle)
     expect(changes.at(-1)).toMatchObject({ from: { x: 200, y: 50 }, to: { x: 0, y: 50 } })
+  })
+
+  it("Radial in the Fill picker centres a gradient in the shape's box", () => {
+    const changes: Paint[] = []
+    const view = render(ColorPicker, {
+      context: editorContext(new Editor()),
+      props: {
+        label: 'Fill',
+        paint: { kind: 'solid', color: '#336699' },
+        box: { x: 0, y: 0, width: 200, height: 100 },
+        onChange: (paint: Paint) => changes.push(paint),
+      },
+    })
+    view.getByRole('button', { name: 'Edit Fill' }).click()
+    flushSync()
+    const tabs = view.getByRole('group', { name: 'Fill paint type' })
+    expect([...tabs.querySelectorAll('button')].map((button) => button.textContent)).toEqual([
+      'None',
+      'Solid',
+      'Gradient',
+      'Radial',
+    ])
+    view.getByRole('button', { name: 'Radial' }).click()
+    expect(changes.at(-1)).toEqual(
+      defaultRadialGradient('#336699', { x: 0, y: 0, width: 200, height: 100 }),
+    )
+    expect(changes.at(-1)).toMatchObject({ center: { x: 100, y: 50 }, radius: 100 })
+  })
+
+  it('the radial centre and radius fields edit the gradient', () => {
+    const changes: Paint[] = []
+    const paint = defaultRadialGradient('#4f8cff', { x: 0, y: 0, width: 80, height: 40 })
+    const view = render(ColorPicker, {
+      context: editorContext(new Editor()),
+      props: { label: 'Fill', paint, onChange: (next: Paint) => changes.push(next) },
+    })
+    expect(view.getByRole('button', { name: 'Edit Fill' }).textContent).toContain('Radial gradient')
+    view.getByRole('button', { name: 'Edit Fill' }).click()
+    flushSync()
+    expect(view.queryByRole('spinbutton', { name: 'Angle' })).toBeNull()
+    // the stop ramp and stop controls of the linear gradient
+    expect(view.getByRole('button', { name: 'Select gradient stop 2' })).toBeTruthy()
+    expect(view.getByRole('spinbutton', { name: 'Stop' })).toBeTruthy()
+    const field = (name: string) => view.getByRole('spinbutton', { name }) as HTMLInputElement
+    expect([field('Center X').value, field('Center Y').value, field('Radius').value]).toEqual([
+      '40',
+      '20',
+      '40',
+    ])
+    fireEvent.focus(field('Center X'))
+    field('Center X').value = '12.5'
+    fireEvent.input(field('Center X'))
+    expect(changes.at(-1)).toMatchObject({ center: { x: 12.5, y: 20 }, radius: 40 })
+    field('Center Y').value = '7'
+    fireEvent.input(field('Center Y'))
+    expect(changes.at(-1)).toMatchObject({ center: { x: 40, y: 7 } })
+    field('Radius').value = '60'
+    fireEvent.input(field('Radius'))
+    expect(changes.at(-1)).toMatchObject({ radius: 60 })
+    // a radius of 0 or less is not a circle: nothing is sent
+    const count = changes.length
+    field('Radius').value = '0'
+    fireEvent.input(field('Radius'))
+    expect(changes).toHaveLength(count)
   })
 })

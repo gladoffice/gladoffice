@@ -552,7 +552,7 @@
 
 .gladoffice-svg .paint-kind-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(var(--paint-kinds, 3), 1fr);
   gap: 3px;
   margin-bottom: 9px;
 }

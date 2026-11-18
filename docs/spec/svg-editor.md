@@ -286,7 +286,7 @@ Alpha ships it on, with no Preview label. With it off:
   Lottie export draws a radial gradient in its first stop with the linear gradient's
   warning (`io.lottie.gradientApproximation`). The paint picker has a **Radial** button
   beside Gradient; Radial shows the stop ramp and stop controls of the linear gradient and
-  **Centre X**, **Centre Y** and **Radius** (px, the shape's own coordinates) in place of
+  **Center X**, **Center Y** and **Radius** (px, the shape's own coordinates) in place of
   Angle; switching to Radial centres it in the shape's box with half the box's longer side
   as radius, its stops from the current colour. AI ops: `setStyle` fill and stroke paint
   take `{"type":"radial","center":{x,y},"radius":n,"focal"?,"stops":[...]}`; a linear
@@ -1107,8 +1107,8 @@ and focal point`, `a radial gradient without a focal point writes no fx or fy`, 
 radial gradient imports from userSpaceOnUse and objectBoundingBox`, `a radial gradient
 with a gradientTransform or href keeps the original fill`, `a radial gradient
 round-trips through export and import`, `a radial gradient in a project file reads back`,
-`the Lottie export draws a radial gradient in its first stop with a warning`,
-`setStyle takes a radial gradient fill and svg_read shows it`, `a radial gradient with
+  `the Lottie export draws a radial gradient in its first stop with a warning`,
+  `setStyle takes a radial gradient fill and svg_read shows it`, `a radial gradient with
 radius 0 is refused`, `a linear gradient may carry type linear`, `a boolean result keeps
 a radial gradient in place`, `Radial in the Fill picker centres a gradient in the shape's
 box`, `the radial centre and radius fields edit the gradient`
