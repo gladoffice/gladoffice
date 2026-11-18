@@ -129,9 +129,10 @@ test('a sound effects library sound inserts into a slide', async ({ page }) => {
   await library(page).locator('[data-sound="pop"] [data-sound-choose]').click()
   await expect(library(page)).toHaveCount(0)
   await expect(page.locator('.tab')).toHaveCount(1)
-  await expect(elements(frame, 'audio')).toHaveCount(1)
+  // an audio element (a media element)
+  await expect(elements(frame, 'media')).toHaveCount(1)
   await frame.locator('.artboard-root').press('Control+z')
-  await expect(elements(frame, 'audio')).toHaveCount(0)
+  await expect(elements(frame, 'media')).toHaveCount(0)
 })
 
 test('a template chosen for an empty design applies in place', async ({ page }) => {
