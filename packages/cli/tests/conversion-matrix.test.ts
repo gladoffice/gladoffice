@@ -633,7 +633,8 @@ describe('conversion matrix (gladoffice convert)', () => {
     )
     // a dedicated command that makes the target (exports/dedicated.ts)
     expect(await refused(fx('matrix.pdf'), 'png')).toContain('gladoffice render matrix.pdf')
-    expect(await refused(fx('matrix.docx'), 'pdf')).toContain('GladOffice app')
+    // docx and xlsx write PDF headless (exports/office.ts); other sources point to the app
+    expect(await refused(fx('matrix.ods'), 'pdf')).toContain('GladOffice app')
     expect(await refused(fx('matrix.md'), 'pdf')).toContain(
       'gladoffice convert matrix.md --to docx',
     )

@@ -521,7 +521,8 @@ describe('mcp server', () => {
     // The export tool, with convert's `to` naming export and guide("export") instead of every
     // route, so new export routes cost no bytes here (conversions.md, Export front door):
     // 78,042 off, 82,611 on (2026-11-18). Both merged, with the export slices' convert
-    // options: 78,215 off, 82,784 on (2026-11-18).
+    // options: 78,215 off, 82,784 on; with the shorter audio_* texts 78,173 off, 82,742 on
+    // (2026-11-18).
     expect(bytes).toBeLessThanOrEqual(79 * 1024)
     expect(with3d).toBeLessThanOrEqual(81 * 1024)
     expect(bytes).toBeLessThan(with3d)

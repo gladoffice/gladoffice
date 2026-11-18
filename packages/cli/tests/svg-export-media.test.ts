@@ -89,8 +89,9 @@ describe('svg export: PDF and media', () => {
     expect(readFileSync(join(dir, 'ball.pdf')).subarray(0, 5).toString()).toBe('%PDF-')
     const help = await cli(['convert', path, '--to', 'docx'], dir)
     expect(help.code).not.toBe(0)
-    expect(JSON.stringify(help.json?.() ?? help.stderr)).toMatch(
-      /svg→pdf\/png\/gif\/mp4\/webm\/zip/,
+    // a refusal lists the source's targets (docs/spec/conversions.md, Export front door)
+    expect(help.json().detail.supported).toEqual(
+      expect.arrayContaining(['pdf', 'png', 'gif', 'mp4', 'webm', 'zip', 'lottie']),
     )
   })
 
