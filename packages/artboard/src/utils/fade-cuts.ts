@@ -3,12 +3,13 @@
 // fade), for every renderer: pure, no imports (the video worker paints them too).
 
 /** slices the faded stretch is cut into */
-export const FADE_SLICES = 24
+const FADE_SLICES = 24
 
 /**
  * The slices hiding the faded stretch of a stroke `len` px long whose last `share` fades:
- * each from `start` to `end` px along it, hidden by `cut` (0–1); the k-th of n by k/n, the
- * last wholly (its end cap with it: `last`).
+ * each from `start` to the stroke's `end` px, hidden by `cut` (0–1). They stack, so no two
+ * slices meet edge to edge (antialiased edges side by side leave seams): past the k-th of
+ * n starts, k/n is hidden; the last hides the rest wholly (its end cap with it: `last`).
  */
 export function fadeCuts(
   len: number,
@@ -17,11 +18,12 @@ export function fadeCuts(
   if (!(len > 0) || !(share > 0)) return []
   const from = len * (1 - Math.min(1, share))
   const step = (len - from) / FADE_SLICES
-  const r = (n: number) => Math.round(n * 100) / 100
+  const r = (n: number) => Math.round(n * 1e4) / 1e4
   return Array.from({ length: FADE_SLICES }, (_, i) => ({
     start: r(from + step * i),
-    end: r(i === FADE_SLICES - 1 ? len : from + step * (i + 1)),
-    cut: r((i + 1) / FADE_SLICES),
+    end: r(len),
+    // what is left after k − 1 slices times (1 − cut) is what is left after k
+    cut: i === FADE_SLICES - 1 ? 1 : r(1 - (FADE_SLICES - i - 1) / (FADE_SLICES - i)),
     last: i === FADE_SLICES - 1,
   }))
 }

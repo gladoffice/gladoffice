@@ -366,7 +366,9 @@ A range short of the whole stroke stays drawn as it ends (the step holds, as mot
 do); still pictures of the page at rest (PNG, PDF, PowerPoint, the editor) show the whole
 stroke. An outline of several pieces runs the range over their total length, each piece
 drawing its share (`pieceParts`). The video compositor strokes the same dash
-(`stroke-draw.ts`); PowerPoint keeps its wipe (the range and the direction are lost).
+(`stroke-draw.ts`); PowerPoint keeps its wipe (the range and the direction are lost). The
+parameters are written by the design ops (`addAnimation` params; guide animation); the
+Animate panel keeps its one control, Fill after, and plays them.
 Acceptance: `draw-on at half its run draws half the line's length`, `draw-on from 0.2 to
 0.8 draws only that stretch`, `draw-on reverse and center draw from the end and from the
 middle`, `a ranged draw-on shows nothing before it starts`, `a ranged draw-on holds its

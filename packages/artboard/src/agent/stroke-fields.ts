@@ -33,7 +33,7 @@ const ANGLED = ['prst:arc', 'prst:blockArc', 'prst:pie', 'prst:chord']
 export const STROKE_GUIDE = `  line x1, y1, x2, y2: its two ends (page px), e.g. a diagonal ray {type: "line", x1: 100, y1: 100, x2: 500, y2: 400}; instead of x, y, width (any one moves that end, the others stay). startAngle, endAngle (an arc, blockArc, pie or chord: degrees clockwise from 3 o'clock, 270 is 12 o'clock; drawn clockwise from start to end): a rainbow band is {type: "shape", shapeId: "arc", startAngle: 180, endAngle: 0, strokeWidth: 24}. strokeFade (a shape, 0..1): its stroke fades out over that share of its length at its end.`
 
 /** `set` parted into the fields here and the rest */
-export function partStrokeFields(set: Record<string, unknown>): {
+function partStrokeFields(set: Record<string, unknown>): {
   own: Partial<Record<Key, number>>
   rest: Record<string, unknown>
 } {
@@ -63,7 +63,7 @@ const ooxmlAngle = (deg: number) => Math.round((((deg % 360) + 360) % 360) * 600
  * Write the fields of `own` on `el` (after the rest of `set`); a message when they do not
  * fit it: ends on a line given with its box, angles on a shape without them.
  */
-export function writeStrokeFields(
+function writeStrokeFields(
   el: CanvasElement,
   own: Partial<Record<Key, number>>,
   set: Record<string, unknown>,

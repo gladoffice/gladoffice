@@ -119,7 +119,9 @@ describe('strokes drawn on natively', () => {
         id: 'shaded',
         fill: { type: 'linear', angle: 0, stops: [] },
       } as never),
-      createLine({ id: 'line', animation: fx('draw-on') }),
+      createLine({ id: 'arrow', endCap: 'arrow', animation: fx('draw-on') }),
+      createLine({ id: 'dashed', strokeStyle: 'dashed', animation: fx('draw-on') }),
+      createLine({ id: 'elbow', connector: { kind: 'elbow' }, animation: fx('draw-on') }),
     ]
     const { meta, layerOf } = planned(cases)
     for (const el of cases) {
@@ -257,5 +259,117 @@ describe('painting a drawing stroke', () => {
     expect(last.name).toBe('fillRect')
     expect(last.state.globalCompositeOperation).toBe('destination-in')
     expect(last.state.fillStyle).toBe('rgba(0,0,0,0.6)')
+  })
+})
+
+describe('lines, arcs, ranges and fades drawn natively (video gaps, 2026-11-18)', () => {
+  it('a plain line, a straight connector and an arc are stroked by the compositor', () => {
+    const { meta, layerOf } = planned([
+      createLine({ id: 'rule', width: 300, height: 24, animation: fx('draw-on') }),
+      createLine({
+        id: 'ray',
+        x: 100,
+        y: 100,
+        width: 400,
+        height: 300,
+        connector: { kind: 'straight', flipV: true },
+        animation: fx('draw-on'),
+      }),
+      createShape({
+        id: 'bow',
+        shapeId: 'prst:arc',
+        adjust: { adj1: 10800000, adj2: 0 },
+        width: 400,
+        height: 400,
+        strokeWidth: 20,
+        animation: fx('draw-on', { params: { from: 0.2, to: 0.8 } }),
+      }),
+    ])
+    expect(meta.layers.filter((l) => l.sampled?.length)).toHaveLength(0)
+    const rule = meta.layers[layerOf('rule')]!.vector!
+    expect(rule.strokes).toEqual([{ part: 'stroke', d: 'M0 12L300 12', len: 300 }])
+    expect([rule.cap, rule.fill]).toEqual(['butt', undefined])
+    const ray = meta.layers[layerOf('ray')]!.vector!
+    expect(ray.strokes[0]!.d).toBe('M0 300L400 0')
+    expect(ray.strokes[0]!.len).toBeCloseTo(500, 3)
+    // the arc's own line is stroked: half a circle of radius 200
+    const bow = meta.layers[layerOf('bow')]!.vector!
+    expect(bow.strokes[0]!.len).toBeCloseTo(Math.PI * 200, -1)
+  })
+
+  it('the compositor strokes a ranged draw as the player does', () => {
+    const { at, states, layerOf } = planned([
+      createLine({
+        id: 'rule',
+        width: 300,
+        height: 24,
+        animation: fx('draw-on', { params: { fill: 0, from: 0.2, to: 0.8 } }),
+      }),
+    ])
+    const rule = layerOf('rule')
+    const op = at(500).ops.find((o) => o.layer === rule)!
+    const st = states(500).get('rule@stroke')!
+    expect(op.vector!.from).toEqual([st.drawFrom])
+    expect(op.vector!.draw).toEqual([st.draw])
+    // it holds its stretch once drawn
+    expect(at(2500).ops.find((o) => o.layer === rule)!.vector!.draw[0]).toBeCloseTo(0.8, 3)
+  })
+})
+
+describe('painting a ranged and a fading stroke', () => {
+  const real = globalThis.Path2D
+  beforeEach(() => {
+    globalThis.Path2D = class {
+      constructor(readonly d?: string) {}
+    } as unknown as typeof Path2D
+  })
+  afterEach(() => {
+    globalThis.Path2D = real
+  })
+  const line: VectorShape = {
+    id: 'l',
+    w: 400,
+    h: 20,
+    d: 'M0 10L400 10',
+    strokes: [{ part: 'stroke', d: 'M0 10L400 10', len: 400 }],
+    stroke: '#000',
+    width: 8,
+    cap: 'round',
+    join: 'round',
+    alpha: 1,
+  }
+
+  it("a range is the player's dash: (draw − from)·len from from·len", () => {
+    const { ctx, calls } = recorder()
+    paintVector(ctx, line, { draw: [0.8], from: [0.2] })
+    const s = calls.find((c) => c.name === 'stroke')!
+    const [dash, gap] = s.state.dash as number[]
+    expect(dash).toBeCloseTo(240, 6)
+    expect(gap).toBeCloseTo(960, 6)
+    expect(s.state.lineDashOffset).toBeCloseTo(-80, 6)
+    // a range of no length draws nothing (no round cap's dot)
+    const none = recorder()
+    paintVector(none.ctx, line, { draw: [0.5], from: [0.5] })
+    expect(none.calls.filter((c) => c.name === 'stroke')).toHaveLength(0)
+  })
+
+  it('the compositor fades a stroke as the canvas does', () => {
+    const { ctx, calls } = recorder()
+    const faded = { ...line, fill: '#f00', fade: { d: line.d, len: 400, share: 0.3 } }
+    paintVector(ctx, faded, { draw: [null] })
+    const strokes = calls.filter((c) => c.name === 'stroke')
+    // the stroke, then 24 slices cut out of its last 120 px, the last one wholly
+    expect(strokes).toHaveLength(25)
+    const cuts = strokes.slice(1)
+    expect(cuts.every((c) => c.state.globalCompositeOperation === 'destination-out')).toBe(true)
+    expect(cuts[0]!.state.lineDashOffset).toBeCloseTo(-280, 6)
+    expect(cuts[0]!.state.globalAlpha).toBeCloseTo(1 / 24, 2)
+    expect(cuts.at(-1)!.state.globalAlpha).toBe(1)
+    expect(cuts.at(-1)!.state.lineCap).toBe('round')
+    expect(cuts[0]!.state.lineCap).toBe('butt')
+    // the fill drawn under the stroke afterwards
+    const fill = calls.find((c) => c.name === 'fill')!
+    expect(calls.indexOf(fill)).toBeGreaterThan(calls.indexOf(strokes.at(-1)!))
+    expect(fill.state.globalCompositeOperation).toBe('destination-over')
   })
 })

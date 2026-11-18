@@ -336,10 +336,12 @@ its length at its end, as a light beam or a rainbow band thins out (an arc with
   otherwise the field is ignored. Values outside 0–1 or not numbers count as none
   (`strokeFadeOf`, utils/stroke-fade.ts), so a file needs no check on load.
 - **How:** the stroke is masked: everything shows except the faded stretch, cut into 24
-  slices along the path (dashes of the path in page px), the k-th of them hidden by k/24
-  (the last wholly, its cap with it). One module gives the slices (`fadeCuts`) to every
-  renderer: the canvas (ShapeBody: an SVG mask, so the rail, thumbnails, PNG, PDF and the
-  HTML export draw it too), the SVG export (the same mask) and the video compositor (the
+  slices along the path (dashes of the path in page px). Each slice runs from its start to
+  the stroke's end, so they stack and no two meet edge to edge (antialiased edges side by
+  side leave seams): past the k-th start k/24 is hidden, and the last slice hides the rest
+  with the stroke's end cap. One module gives the slices (`fadeCuts`, utils/fade-cuts.ts) to
+  every renderer: the canvas (ShapeBody: an SVG mask, so the rail, thumbnails, PNG, PDF and
+  the HTML export draw it too), the SVG export (the same mask) and the video compositor (the
   slices cut with `destination-out` after the stroke, the fill drawn under it). Draw on
   still draws the stroke along its length under the mask.
 - **No editor control:** the field is set by the design ops (agent-editors.md, Fields)

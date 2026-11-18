@@ -6,6 +6,7 @@ import type { ArtboardDocument, LineElement, ShapeElement } from '../types'
 import { createDocument, createLine, createShape } from '../utils/factory'
 import { connectorEnds } from '../utils/connectors'
 import { applyDesignOps, describeDesign, designGuideTopics } from './design-ops'
+import { checkDesign } from './validate'
 
 function doc(): ArtboardDocument {
   const d = createDocument({ width: 800, height: 600 })
@@ -60,6 +61,23 @@ describe("a line's ends in the design ops", () => {
     // design_read shows the ends as addElement takes them
     const read = describeDesign(d).pages[0]!.elements.find((e) => e.id === 'ray')!
     expect(read.ends).toEqual({ x1: 100, y1: 100, x2: 500, y2: 400 })
+  })
+
+  it('a level line between two points is a valid design (its box 0 high)', () => {
+    const d = run(doc(), [
+      {
+        op: 'addElement',
+        page: 0,
+        element: { type: 'line', id: 'sun', x1: 0, y1: 300, x2: 500, y2: 300 },
+      },
+      {
+        op: 'addElement',
+        page: 0,
+        element: { type: 'shape', id: 'bow', shapeId: 'arc', startAngle: 180, endAngle: 0 },
+      },
+    ])
+    expect(el<LineElement>(d, 'sun').height).toBe(0)
+    expect(checkDesign(d).errors).toEqual([])
   })
 
   it('updateElement moves one end of a line', () => {
