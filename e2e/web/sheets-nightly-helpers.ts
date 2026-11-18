@@ -30,14 +30,6 @@ export function api<T = unknown>(frame: FrameLocator, source: string): Promise<T
   }, source)
 }
 
-/**
- * Resolves once Univer reaches its Steady stage, 3 s after the grid first renders: the
- * Format Painter, the fill handle UI and the clipboard permission checks start only then
- * (sheets-ui's onSteady), so a painter armed earlier paints nothing.
- */
-export const steady = (frame: FrameLocator) =>
-  api(frame, 'return new Promise((resolve) => api.getHooks().onSteady(() => resolve(true)))')
-
 /** The active range, as A1 notation. */
 export const selection = (frame: FrameLocator) =>
   api<string>(frame, 'return api.getActiveWorkbook().getActiveRange().getA1Notation()')
