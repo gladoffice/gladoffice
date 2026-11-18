@@ -4,6 +4,8 @@
    box itself, so a host without .shell-dialog gets the same one. The element selector
    outranks .shell-dialog's padding and width, whichever loads first. */
 dialog.gallery-dialog {
+  /* the frame's box only: the gallery keeps the page's text size */
+  font-size: inherit;
   width: min(1600px, calc(100vw - 32px));
   max-width: none;
   height: min(1000px, calc(100vh - 48px));

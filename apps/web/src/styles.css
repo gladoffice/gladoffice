@@ -185,6 +185,7 @@ input {
   }
 }
 .command-palette {
+  font-size: inherit;
   width: min(560px, calc(100vw - 32px));
   padding: 0;
   margin-top: 12vh;

@@ -39,6 +39,7 @@
 
 :where(.gladoffice-dialog-close) {
   position: relative;
+  font-family: inherit;
   flex: none;
   width: 28px;
   height: 28px;
