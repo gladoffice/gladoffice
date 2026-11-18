@@ -191,6 +191,17 @@ Acceptance (`packages/cli/tests/mcp-wording.test.ts`):
 `hints in results and errors over MCP name MCP tools and real ops`,
 `every gladoffice command a hint in the sources names becomes a tool call over MCP`.
 
+- **Per domain, on both surfaces** (audit, 2026-11-18): a name a guide, an apply record or a
+  check finding points an agent at (after "use" or "call", before "tool", or any app
+  assistant's tool name) must be an MCP tool, a `gladoffice` command, or an op or field of
+  that domain: an op of another domain does not count (the app's `edit_chart` named in the
+  slides guide is a Sheets and Docs op, not a slides one). The CLI surface is checked as
+  well as MCP, with the records of a docs write, a rejected `setChart` and the design
+  critic's colour fix. Acceptance (`packages/cli/tests/guide-names.test.ts`): `finds tool and
+  op names in prose`, `every guide of every domain and group names only tools and ops that
+  exist there`, `hints in apply results and check findings name only tools and ops that
+  exist there`.
+
 ## MCP coverage
 
 Every tool the MCP server registers is called through the server (`tools/call` over an
