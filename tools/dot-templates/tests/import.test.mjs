@@ -1,16 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
 // packages/templates/IMPORT.md, Package T: the import of Dot's T1 and T2 deliveries.
 import assert from 'node:assert/strict'
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { test } from 'node:test'
+import { test, after } from 'node:test'
 import { strToU8, zipSync } from 'fflate'
 import { plan } from '../compare.mjs'
 import { decideRedo, decisionFile, signalsOf, subjectKept } from '../lib/decide.mjs'
 import { readDelivery, readZip, sha256, unpack } from '../lib/delivery.mjs'
 import { blocking } from '../lib/gates.mjs'
 import { choosePicture, mergeQueue, wireSlots, withStandIns } from '../lib/slots.mjs'
+
+const tempDirs = []
+after(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 const ID = 'poster-quiet-harbour-t002'
 const BRIEF =
@@ -181,7 +193,7 @@ test('the package rules: author, created, English-first metadata and a slot for 
 })
 
 test('a split delivery is joined and checked against its SHA256 file', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'dot-t-'))
+  const dir = tempDir('dot-t-')
   const zip = deliveryZip()
   const name = 'gladoffice-templates-T1-B01-20261118-1200.zip'
   const half = Math.ceil(zip.length / 2)

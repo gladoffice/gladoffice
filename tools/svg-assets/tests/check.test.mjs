@@ -1,15 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/svg-asset-library.md, Acceptance.
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { test } from 'node:test'
+import { test, after } from 'node:test'
 import { collectAssets, formatReport, verdict } from '../check.mjs'
 import { applyMatrix, shapePoints } from '../lib/geometry.mjs'
 import { poseMatrices, poseValues, posedSvg } from '../lib/pose.mjs'
 import { RIGS, checkAsset } from '../lib/rules.mjs'
 import { lightness } from '../lib/craft.mjs'
+
+const tempDirs = []
+after(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 const PERSON_FILE = 'people-walker-jacket-flat-cut.svg'
 const PERSON = readFileSync(new URL(`./fixtures/${PERSON_FILE}`, import.meta.url), 'utf8')
@@ -362,7 +374,7 @@ test('a folder report lists every asset with its verdict', () => {
 
 test("a library folder's bundles are checked asset by asset", () => {
   // svg-asset-library.md, 14: the library keeps its assets in bundles, not .svg files
-  const library = mkdtempSync(join(tmpdir(), 'svg-check-bundles-'))
+  const library = tempDir('svg-check-bundles-')
   mkdirSync(join(library, 'bundles'))
   writeFileSync(
     join(library, 'bundles', 'people--flat-cut.json'),
@@ -805,7 +817,14 @@ test('vehicle-view wants round wheels on one ground line', () => {
   const view = (t) => checkAsset(t, file).warnings.some((w) => w.rule === 'vehicle-view')
   assert.ok(!view(text))
   // A front wheel seen in perspective: an upright ellipse standing higher.
-  assert.ok(view(text.replace('<circle cx="772" cy="547" r="94"', '<ellipse cx="772" cy="530" rx="70" ry="90"')))
+  assert.ok(
+    view(
+      text.replace(
+        '<circle cx="772" cy="547" r="94"',
+        '<ellipse cx="772" cy="530" rx="70" ry="90"',
+      ),
+    ),
+  )
   // A tyre drawn as a ring (outer and inner circle in one path, P4 bicycles) is round.
   const ring =
     '<path d="M 678 547 A 94 94 0 1 0 866 547 A 94 94 0 1 0 678 547 Z M 702 547 A 70 70 0 1 1 842 547 A 70 70 0 1 1 702 547 Z" fill-rule="evenodd"'

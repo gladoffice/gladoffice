@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { mkdtemp, writeFile } from 'node:fs/promises'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { crc32, inflateRawSync } from 'node:zlib'
 import JSZip from 'jszip'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, afterAll } from 'vitest'
 import { parseDocx, saveDocx } from '../src/index'
 import {
   LAZY_MEDIA_PLACEHOLDER_BYTES,
@@ -27,11 +28,23 @@ import {
 } from '../src/zip-splice'
 import { IMAGE_PARAGRAPH_XML, TINY_PNG_BASE64, buildDocx } from './helpers/build-docx'
 
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
+
 const HASH = 'a'.repeat(64)
 const PNG = Buffer.from(TINY_PNG_BASE64, 'base64')
 
 async function tempZipFile(bytes: Uint8Array): Promise<{ file: ZipFile; path: string }> {
-  const dir = await mkdtemp(join(tmpdir(), 'lazy-media-'))
+  const dir = tempDir('lazy-media-')
   const path = join(dir, 'doc.docx')
   await writeFile(path, bytes)
   return { file: await openZipFile(path), path }

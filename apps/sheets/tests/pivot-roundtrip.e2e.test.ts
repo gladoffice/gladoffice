@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { execFileSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
-import { mkdtemp, readdir, writeFile } from 'node:fs/promises'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { readdir, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import JSZip from 'jszip'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, afterAll } from 'vitest'
 
 import {
   assembleWithJsZip,
@@ -15,6 +15,18 @@ import {
   planCellEditsToXlsx,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
 import type { SheetPivotAddition } from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 /// Round-trips a pivot-carrying save through LibreOffice: a headless convert
 /// re-parses the whole package, so a malformed pivot part fails the convert
@@ -141,7 +153,7 @@ describe.skipIf(!SOFFICE)('pivot LibreOffice round-trip', () => {
     )
     const mutation = await assembleWithJsZip(sourceBuffer, plan)
 
-    const workDir = await mkdtemp(join(tmpdir(), 'pivot-rt-'))
+    const workDir = tempDir('pivot-rt-')
     const savedPath = join(workDir, 'pivot.xlsx')
     await writeFile(savedPath, mutation.buffer)
     execFileSync(

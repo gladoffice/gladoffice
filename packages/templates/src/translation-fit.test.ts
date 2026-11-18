@@ -1,13 +1,25 @@
 // SPDX-License-Identifier: MIT
 // Real exports: translation fit follows the layout a reader receives.
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, afterAll } from 'vitest'
 import { check, checkTemplate, newCollisions } from '../tools/translations.mjs'
 import { inlineAssetsForRender, withRenderPage } from '../tools/lib/browser.mjs'
 import { readFamilies, readTemplate, readerTranslation } from '../scripts/build-translations.mjs'
 import { detectTemplateLanguage } from '../scripts/detect-lang.mjs'
+
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 const stack = {
   direction: 'column',
@@ -54,7 +66,7 @@ function fixture(category = 'website') {
   }
 }
 function store(template: ReturnType<typeof fixture>, value: string) {
-  const root = mkdtempSync(join(tmpdir(), 'gladoffice-fit-'))
+  const root = tempDir('gladoffice-fit-')
   mkdirSync(join(root, 'templates'))
   mkdirSync(join(root, 'translations', 'fr'), { recursive: true })
   writeFileSync(join(root, 'templates', `${template.id}.json`), JSON.stringify(template))

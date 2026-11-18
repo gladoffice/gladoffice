@@ -1,17 +1,29 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/svg-asset-library.md, 14. Where an asset is used.
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { test } from 'node:test'
+import { test, after } from 'node:test'
 import { run } from '../usage.mjs'
+
+const tempDirs = []
+after(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 const FOX = 'animals-fox-rounded-cartoon'
 
 /** a template folder: one with the fox twice (once in a group), one with another asset, one with none */
 function templates() {
-  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-svg-usage-'))
+  const dir = tempDir('gladoffice-svg-usage-')
   const group = (id, assetId, children = []) => ({ type: 'group', id, assetId, children })
   const write = (id, name, elements) =>
     writeFileSync(join(dir, `${id}.json`), JSON.stringify({ id, name, pages: [{ elements }] }))
@@ -45,7 +57,7 @@ test('usage --json prints the same as JSON', () => {
 })
 
 test('usage --gen lists the generators that call asset with the id', () => {
-  const gen = mkdtempSync(join(tmpdir(), 'gladoffice-svg-gen-'))
+  const gen = tempDir('gladoffice-svg-gen-')
   mkdirSync(join(gen, 'video-forest-walk-g1', 'old'), { recursive: true })
   mkdirSync(join(gen, 'node_modules'))
   writeFileSync(join(gen, 'video-forest-walk-g1', 'gen.mjs'), `asset('${FOX}', 'f', 10, 0, 0)`)

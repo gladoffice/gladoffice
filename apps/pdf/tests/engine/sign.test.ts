@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, afterAll } from 'vitest';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { FIELD, readFields } from '@/engine/pdfium/forms';
 import { renderPage } from '@/engine/pdfium/render';
@@ -17,6 +17,18 @@ import {
   type DigitalId,
 } from '@/engine/sign';
 import { makeFixture } from './helpers/fixtures';
+
+const tempDirs: string[] = [];
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true });
+});
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix));
+  tempDirs.push(dir);
+  return dir;
+}
 
 let cached: DigitalId | null = null;
 async function testId(): Promise<DigitalId> {
@@ -46,7 +58,7 @@ function opensslVerify(bytes: Uint8Array): boolean {
   const [a, b, c, d] = range.slice(1).map(Number) as [number, number, number, number];
   const hexStart = text.indexOf('/Contents <', range.index) + '/Contents <'.length;
   const hex = text.slice(hexStart, text.indexOf('>', hexStart));
-  const dir = mkdtempSync(join(tmpdir(), 'otp-sign-'));
+  const dir = tempDir('otp-sign-');
   writeFileSync(
     join(dir, 'data.bin'),
     Buffer.concat([Buffer.from(bytes.subarray(a, a + b)), Buffer.from(bytes.subarray(c, c + d))]),

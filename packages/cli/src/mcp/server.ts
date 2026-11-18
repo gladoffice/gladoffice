@@ -442,17 +442,27 @@ export interface ServeOptions extends ServerOptions {
   log: (message: string) => void
 }
 
-/** Serves on stdin/stdout until the client closes the transport. */
+/** Serves on stdin/stdout until the client closes the transport or stdin, or a signal. */
 export async function serveStdio(opts: ServeOptions): Promise<void> {
   const ctx = createContext(opts)
   const transport = new StdioServerTransport()
+  let stop = (): void => {}
   try {
     const server = await createMcpServer(ctx, opts)
     await new Promise<void>((resolve, reject) => {
+      stop = resolve
       server.server.onclose = () => resolve()
+      // the transport does not notice the client going away: without these the process
+      // just ends and leaves its scratch folder in the OS temp dir
+      process.stdin.once('end', stop)
+      process.once('SIGINT', stop)
+      process.once('SIGTERM', stop)
       server.connect(transport).catch(reject)
     })
   } finally {
+    process.stdin.off('end', stop)
+    process.off('SIGINT', stop)
+    process.off('SIGTERM', stop)
     disposeContext(ctx)
   }
 }

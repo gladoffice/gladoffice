@@ -1,13 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/architecture.md, Large files outside git: the build needs the packed files.
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { expect, it } from 'vitest'
+import { expect, it, afterAll } from 'vitest'
 import { assertPackedFiles, sparseBuild } from '../config/packed-files'
 
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
+
 it('refuses to build without the packed files fetched', () => {
-  const root = mkdtempSync(join(tmpdir(), 'gladoffice-packed-files-'))
+  const root = tempDir('gladoffice-packed-files-')
   const put = (rel: string, body: string) => {
     mkdirSync(dirname(join(root, rel)), { recursive: true })
     writeFileSync(join(root, rel), body)
@@ -29,14 +41,14 @@ it('refuses to build without the packed files fetched', () => {
 })
 
 it('builds without the files of a pack not published yet', () => {
-  const root = mkdtempSync(join(tmpdir(), 'gladoffice-packed-files-'))
+  const root = tempDir('gladoffice-packed-files-')
   const files = { 'packages/model-library/files/models/kenney-a.glb': ['0', 3, 'models-1-01.tar'] }
   writeFileSync(join(root, 'packs.json'), JSON.stringify({ files }))
   expect(() => assertPackedFiles(root)).not.toThrow()
 })
 
 it('a sparse build skips only the template pictures, never the fonts', () => {
-  const root = mkdtempSync(join(tmpdir(), 'gladoffice-packed-files-'))
+  const root = tempDir('gladoffice-packed-files-')
   const files = {
     'packages/templates/assets/img/sea.webp': ['0', 3, 'img-1-01.tar'],
     'packages/fonts/hosted/manifest.json': ['0', 2, 'fonts-1-01.tar'],

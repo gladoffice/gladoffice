@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, afterAll } from 'vitest'
 import { checkAsset, loadAssets } from '../scripts/assets-core.mjs'
 import {
   alphaBox,
@@ -20,6 +20,18 @@ import {
   visibleRegion,
   visibleWindow,
 } from '../tools/images/cutout-core.mjs'
+
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 const WEBP_1x1 = Buffer.from(
   'UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=',
@@ -41,7 +53,7 @@ const entry = (over: Record<string, unknown> = {}) => ({
 })
 
 function fixture(manifest: Record<string, unknown>) {
-  const root = mkdtempSync(join(tmpdir(), 'gladoffice-cutout-'))
+  const root = tempDir('gladoffice-cutout-')
   mkdirSync(join(root, 'img'))
   for (const name of Object.keys(manifest)) writeFileSync(join(root, 'img', name), WEBP_1x1)
   writeFileSync(join(root, 'manifest.json'), JSON.stringify({ version: 1, assets: manifest }))

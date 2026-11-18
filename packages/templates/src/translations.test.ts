@@ -5,14 +5,15 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
-  readFileSync,
   readdirSync,
+  readFileSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi, afterAll } from 'vitest'
 import {
   FONT_MAP,
   MIN_SCALE,
@@ -59,6 +60,18 @@ import {
 } from '../tools/translations.mjs'
 import { sourceHash } from '../scripts/translation-sources.mjs'
 import { loadTemplate, translationLang } from './index'
+
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = join(here, '..')
@@ -406,7 +419,7 @@ describe('fonts for a translation', () => {
 
 describe('zh-TW', () => {
   it('Japanese originals never generate zh-TW without a zh translation', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-ja-'))
+    const dir = tempDir('gladoffice-tr-ja-')
     const { toTw } = await chineseConverters()
     for (const id of [
       'business-card-coffee-roastery-swiss-international-g553',
@@ -474,7 +487,7 @@ describe('zh-TW', () => {
   })
 
   it('zh-TW sizes of its own apply over the zh sizes', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-tw-'))
+    const dir = tempDir('gladoffice-tr-tw-')
     for (const sub of ['templates', 'translations/zh', 'translations/zh-TW'])
       mkdirSync(join(dir, sub), { recursive: true })
     const write = (path: string, value: unknown) =>
@@ -505,7 +518,7 @@ describe('zh-TW', () => {
   })
 
   it('re-applying a zh job keeps zh-TW sizes only for unchanged texts', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-tw-apply-'))
+    const dir = tempDir('gladoffice-tr-tw-apply-')
     for (const sub of ['templates', 'translations/zh', 'translations/zh-TW', 'jobs'])
       mkdirSync(join(dir, sub), { recursive: true })
     writeFileSync(join(dir, 'templates', 'poster-fixture.json'), JSON.stringify(fixture()))
@@ -592,7 +605,7 @@ describe('zh-TW', () => {
 
 describe('shards', () => {
   it('zh-TW source selection uses templates and zh translations instead of catalogue metadata', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-sources-'))
+    const dir = tempDir('gladoffice-tr-sources-')
     for (const sub of ['templates', 'src', 'translations/zh', 'translations/zh-TW'])
       mkdirSync(join(dir, sub), { recursive: true })
     const write = (path: string, value: unknown) =>
@@ -634,7 +647,7 @@ describe('shards', () => {
   })
 
   it('a Spanish, Japanese or Korean reader gets the translation of their language', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-readers-'))
+    const dir = tempDir('gladoffice-tr-readers-')
     mkdirSync(join(dir, 'templates'))
     const t = fixture()
     writeFileSync(join(dir, 'templates', `${t.id}.json`), JSON.stringify(t))
@@ -677,7 +690,7 @@ describe('shards', () => {
   })
 
   it('packs each language into shards and generates zh-TW', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-'))
+    const dir = tempDir('gladoffice-tr-')
     mkdirSync(join(dir, 'templates'))
     mkdirSync(join(dir, 'translations', 'zh'), { recursive: true })
     mkdirSync(join(dir, 'translations', 'fr'), { recursive: true })
@@ -784,7 +797,7 @@ describe('the translations tool', () => {
   })
 
   it('extracts Japanese sources even when the catalogue says Chinese', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-extract-ja-'))
+    const dir = tempDir('gladoffice-tr-extract-ja-')
     for (const sub of ['templates', 'src', 'translations/en'])
       mkdirSync(join(dir, sub), { recursive: true })
     const t = readTemplate('business-card-kuroba-roast-dial-g13021')
@@ -802,7 +815,7 @@ describe('the translations tool', () => {
   })
 
   it('extracts Spanish, Japanese and Korean jobs, never for a template already in that language', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-esjako-'))
+    const dir = tempDir('gladoffice-tr-esjako-')
     mkdirSync(join(dir, 'templates'))
     const own = {
       es: 'announcement-barrio-caballo-sleeve-g13087',
@@ -937,7 +950,7 @@ describe('the translations tool', () => {
   })
 
   it('extracts, applies (with fonts) and refuses a job with problems', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-tool-'))
+    const dir = tempDir('gladoffice-tr-tool-')
     mkdirSync(join(dir, 'templates'))
     writeFileSync(join(dir, 'templates', 'poster-fixture.json'), JSON.stringify(fixture()))
     const jobs = join(dir, 'jobs')
@@ -970,7 +983,7 @@ describe('the translations tool', () => {
   })
 
   it('reapplying a text job preserves catalogue metadata when opening the template', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-metadata-'))
+    const dir = tempDir('gladoffice-tr-metadata-')
     for (const sub of ['templates', 'translations/es', 'jobs'])
       mkdirSync(join(dir, sub), { recursive: true })
     const base = fixture()
@@ -1008,7 +1021,7 @@ describe('the translations tool', () => {
   })
 
   it('a job whose texts all stay is recorded with empty texts and its name', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-keep-'))
+    const dir = tempDir('gladoffice-tr-keep-')
     mkdirSync(join(dir, 'templates'))
     writeFileSync(join(dir, 'templates', 'poster-fixture.json'), JSON.stringify(fixture()))
     const jobs = join(dir, 'jobs')

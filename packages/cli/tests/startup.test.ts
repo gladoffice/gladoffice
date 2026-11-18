@@ -9,17 +9,19 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const here = resolve(__dirname, '..')
 const bin = join(here, 'bin', 'gladoffice')
 const dist = join(here, 'dist')
 const work = mkdtempSync(join(tmpdir(), 'gladoffice-startup-'))
+afterAll(() => rmSync(work, { recursive: true, force: true }))
 
 /** Inputs that make a chunk an engine chunk: the engines and the CLI's format adapters. */
 const ENGINE_INPUT =
@@ -201,6 +203,21 @@ describe('startup', () => {
     const engines = engineChunksOf(s)
     expect(engines, describeEngines(engines)).toEqual([])
     expect(s.rssMb).toBeLessThan(ENTRY_RSS_MB)
+  })
+
+  it('the stdio MCP server removes its scratch folder when the client closes stdin', async () => {
+    let temp = ''
+    const s = await start(
+      ['mcp'],
+      MCP_SESSION,
+      (out) => /"id":2[,}]/.test(out),
+      (home) => {
+        temp = home
+        return { TMPDIR: home, TEMP: home, TMP: home }
+      },
+    )
+    expect(s.code).toBe(0)
+    expect(readdirSync(temp).filter((name) => name.startsWith('gladoffice-mcp-'))).toEqual([])
   })
 
   it('the stdio MCP server runs a tool call and answers with its result', async () => {

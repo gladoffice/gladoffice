@@ -1,16 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, afterAll } from 'vitest'
 import { flagString, parseArgs } from '../src/args'
 import { resolveOutput } from '../src/fs'
 import { EXIT } from '../src/result'
 
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
+
 describe('resolveOutput', () => {
   it('refuses an empty --out rather than falling back onto the input file', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-out-'))
+    const dir = tempDir('gladoffice-out-')
     const input = join(dir, 'deck.pptx')
     writeFileSync(input, 'source')
     const ctx = { cwd: dir, env: { ...process.env, GLADOFFICE_ALLOWED_ROOTS: '' } }
