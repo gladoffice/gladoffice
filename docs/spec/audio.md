@@ -380,6 +380,35 @@ one undo step`; `apps/audio/tests/effects-more.test.ts`: `Reverb rings into the 
 silence after a sound and Echo repeats it`; E2E (`e2e/web/audio-effects-more.spec.ts`):
 `Reverb and Echo from the Effects menu apply and undo`.
 
+### Filters and de-click (`beta/audio-filters`)
+
+`packages/audio-core/src/filters.ts`, group `repair`.
+
+- **High-pass filter** and **Low-pass filter** (ops `highPass` and `lowPass`): Butterworth
+  filters, a cascade of biquads (the EQ's `biquad`) with the Butterworth Qs of their order,
+  3 dB down at `frequency` (10 to 20,000 Hz, at most just under half the rate; defaults 80
+  for the high-pass, against rumble and hum, and 8000 for the low-pass, against hiss),
+  falling `slope` dB per octave beyond it: 12, 24, 36 or 48 (default 24; another whole
+  number from 12 to 48 rounds to the nearest). Fields: Cutoff (Hz), Slope (dB/octave), the
+  slope's field stepping by 12.
+- **De-click** (op `declick`): repairs short clicks and pops by interpolation. Each frame's
+  jump is the error of predicting it from the two before (`x[n] − 2x[n−1] + x[n−2]`, the
+  largest over the channels); a frame whose jump is more than `threshold` times (3 to 50,
+  default 10) the mean jump over the 10 ms around it is part of a click, and frames of a
+  click less than three frames apart join. A click no longer than `maxLength` (0.1 to 20 ms,
+  default 2) is replaced on every channel, from a frame before it to a frame after it, by a
+  cubic Hermite curve that meets the sound on both sides with its level and slope; a longer
+  burst is sound and stays (the agent's guide says to cut it with `delete`). A clean tone
+  keeps every sample. Fields: Sensitivity (times the level around), Longest click (ms).
+
+Acceptance: `packages/audio-core/tests/filters.test.ts`: `the high-pass cuts the lows and
+keeps the highs, the steeper slope cutting more`, `the low-pass cuts the highs and keeps the
+lows`, `de-click repairs short clicks and leaves the tone and longer bursts`, `high-pass,
+low-pass and de-click ops run on the range as one undo step`;
+`apps/audio/tests/effects-more.test.ts`: `High-pass, Low-pass and De-click apply from the
+Effects menu`; E2E (`e2e/web/audio-effects-more.spec.ts`): `De-click and the filters from the
+Effects menu apply and undo`.
+
 ## AI (owner-delegated decision, 2026-11-12)
 
 The Audio editor integrates with AI like the Music editor ([ai.md](ai.md)): hidden until

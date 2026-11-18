@@ -62,4 +62,23 @@ describe('audio Effects menu, more effects', () => {
     ;[out] = await saved()
     expect(peak(out!, RATE + 100, RATE + RATE / 2 - 100)).toBeCloseTo(0.25, 2)
   })
+
+  it('High-pass, Low-pass and De-click apply from the Effects menu', async () => {
+    const clean = sine(440, 1, 0.3)
+    const left = clean.slice()
+    left[RATE / 2]! += 0.5
+    await withSound(left)
+    // Sensitivity, Longest click
+    await applyEffect('effect.declick', [10, 2])
+    let [out] = await saved()
+    expect(Math.abs(out![RATE / 2]! - clean[RATE / 2]!)).toBeLessThan(0.02)
+    // Cutoff, Slope: a 440 Hz tone two octaves under the cutoff goes through
+    await applyEffect('effect.lowPass', [1760, 24])
+    ;[out] = await saved()
+    expect(peak(out!, RATE / 2)).toBeGreaterThan(0.25)
+    // three octaves above the tone, 48 dB/octave: next to nothing is left
+    await applyEffect('effect.highPass', [3520, 48])
+    ;[out] = await saved()
+    expect(peak(out!, RATE / 2)).toBeLessThan(0.01)
+  })
 })

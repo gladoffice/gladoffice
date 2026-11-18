@@ -24,6 +24,9 @@ export type EffectId =
   | 'limiter'
   | 'reverb'
   | 'echo'
+  | 'highPass'
+  | 'lowPass'
+  | 'declick'
 
 export interface Param {
   key: Key
@@ -136,5 +139,23 @@ export const EFFECTS: Effect[] = [
     id: 'echo',
     op: 'echo',
     params: [p('delay', 'delay', 0.01, 5, 0.05, 0.5), p('decay', 'decay', 0, 95, 5, 50)],
+  },
+  {
+    id: 'highPass',
+    op: 'highPass',
+    params: [p('cutoffHz', 'frequency', 10, 20000, 10, 80), p('slope', 'slope', 12, 48, 12, 24)],
+  },
+  {
+    id: 'lowPass',
+    op: 'lowPass',
+    params: [p('cutoffHz', 'frequency', 10, 20000, 100, 8000), p('slope', 'slope', 12, 48, 12, 24)],
+  },
+  {
+    id: 'declick',
+    op: 'declick',
+    params: [
+      p('clickThreshold', 'threshold', 3, 50, 1, 10),
+      p('maxClickMs', 'maxLength', 0.1, 20, 0.5, 2),
+    ],
   },
 ]

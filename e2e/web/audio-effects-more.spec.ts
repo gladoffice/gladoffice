@@ -68,3 +68,19 @@ test('Reverb and Echo from the Effects menu apply and undo', async ({ page }, te
   await undo.click()
   await expect(undo).toBeDisabled()
 })
+
+test('De-click and the filters from the Effects menu apply and undo', async ({
+  page,
+}, testInfo) => {
+  const root = await openTone(page, testInfo, 'clicks.wav', 0.3)
+  const undo = root.getByRole('button', { name: 'Undo', exact: true })
+  // Sensitivity, Longest click
+  await applyEffect(root, 'De-click', [10, 2])
+  // Cutoff, Slope: the 440 Hz tone sits well inside both
+  await applyEffect(root, 'High-pass filter', [100, 24])
+  await applyEffect(root, 'Low-pass filter', [4000, 24])
+  const { bytes } = await saveDownload(page, testInfo, 'clicks.wav', 'wav')
+  expect(peakOf(bytes)).toBeGreaterThan(0.25)
+  for (let i = 0; i < 3; i++) await undo.click()
+  await expect(undo).toBeDisabled()
+})

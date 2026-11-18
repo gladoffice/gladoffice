@@ -32,6 +32,13 @@ export interface LazyEffectSpec {
   load(): Promise<RangeEffect>
 }
 
+const SLOPE: JsonSchema = {
+  type: 'integer',
+  description: 'dB per octave: 12, 24, 36 or 48 (another rounds to the nearest)',
+  minimum: 12,
+  maximum: 48,
+}
+
 const value = (op: Fields, key: string, fallback: number) =>
   (op[key] as number | undefined) ?? fallback
 
@@ -114,6 +121,45 @@ export const LAZY_EFFECTS = {
       const { echo } = await import('./space')
       return (c, rate, op) =>
         echo(c, rate, { delay: value(op, 'delay', 0.5), decay: value(op, 'decay', 50) / 100 })
+    },
+  },
+  highPass: {
+    group: 'repair',
+    note: 'Cut the lows of the range below `frequency` Hz (default 80; rumble, hum, wind), falling `slope` dB per octave (12, 24, 36 or 48; default 24).',
+    fields: { frequency: num('Hz', 10, 20000), slope: SLOPE },
+    example: '{"op":"highPass","frequency":100}',
+    label: (op) => `high-pass at ${value(op, 'frequency', 80)} Hz on`,
+    load: async () => {
+      const { passFilter } = await import('./filters')
+      return (c, rate, op) =>
+        passFilter(c, rate, 'high', value(op, 'frequency', 80), value(op, 'slope', 24))
+    },
+  },
+  lowPass: {
+    group: 'repair',
+    note: 'Cut the highs of the range above `frequency` Hz (default 8000; hiss, harshness), falling `slope` dB per octave (12, 24, 36 or 48; default 24).',
+    fields: { frequency: num('Hz', 10, 20000), slope: SLOPE },
+    example: '{"op":"lowPass","frequency":5000,"slope":12}',
+    label: (op) => `low-pass at ${value(op, 'frequency', 8000)} Hz on`,
+    load: async () => {
+      const { passFilter } = await import('./filters')
+      return (c, rate, op) =>
+        passFilter(c, rate, 'low', value(op, 'frequency', 8000), value(op, 'slope', 24))
+    },
+  },
+  declick: {
+    group: 'repair',
+    note: 'Repair short clicks and pops in the range: a jump `threshold` times (default 10) above the sound around it, lasting at most `maxLength` ms (default 2), is replaced by a smooth curve joining both sides. For the clicks: true sections of audio_read; a longer burst is left alone (cut it with delete).',
+    fields: { threshold: num('times the surrounding level', 3, 50), maxLength: num('ms', 0.1, 20) },
+    example: '{"op":"declick","from":4.2,"to":6}',
+    label: () => 'removed clicks from',
+    load: async () => {
+      const { declick } = await import('./filters')
+      return (c, rate, op) =>
+        declick(c, rate, {
+          threshold: value(op, 'threshold', 10),
+          maxLengthMs: value(op, 'maxLength', 2),
+        })
     },
   },
 } satisfies Record<string, LazyEffectSpec>

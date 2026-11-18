@@ -78,6 +78,13 @@ export const en = {
   mix: 'Mix (%)',
   delay: 'Delay (s)',
   decay: 'Decay (%)',
+  highPass: 'High-pass filter',
+  lowPass: 'Low-pass filter',
+  declick: 'De-click',
+  cutoffHz: 'Cutoff (Hz)',
+  slope: 'Slope (dB/octave)',
+  clickThreshold: 'Sensitivity (times the level around)',
+  maxClickMs: 'Longest click (ms)',
   tailNote:
     'The effect ends with the selection: select some silence after the sound to hear its tail.',
   gainDb: 'Gain (dB)',

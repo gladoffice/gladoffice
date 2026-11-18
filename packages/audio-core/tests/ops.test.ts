@@ -46,6 +46,9 @@ const VALID: Record<string, Record<string, unknown>> = {
   limiter: { ceilingDb: -1 },
   reverb: { roomSize: 60 },
   echo: { delay: 0.25 },
+  highPass: { frequency: 100, slope: 12 },
+  lowPass: { frequency: 3000 },
+  declick: { threshold: 8 },
 }
 
 /** an input each op refuses, and a word the fault names */
@@ -79,6 +82,9 @@ const INVALID: Record<string, [Record<string, unknown>, string]> = {
   limiter: [{ ceilingDb: 1 }, 'ceilingDb'],
   reverb: [{ mix: 150 }, 'mix'],
   echo: [{ delay: 0 }, 'delay'],
+  highPass: [{ slope: 60 }, 'slope'],
+  lowPass: [{ frequency: 5 }, 'frequency'],
+  declick: [{ maxLength: 50 }, 'maxLength'],
 }
 
 describe('audio ops', () => {

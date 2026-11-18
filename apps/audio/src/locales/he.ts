@@ -122,4 +122,11 @@ export default {
   decay: 'Decay (%)',
   tailNote:
     'The effect ends with the selection: select some silence after the sound to hear its tail.',
+  highPass: 'High-pass filter',
+  lowPass: 'Low-pass filter',
+  declick: 'De-click',
+  cutoffHz: 'Cutoff (Hz)',
+  slope: 'Slope (dB/octave)',
+  clickThreshold: 'Sensitivity (times the level around)',
+  maxClickMs: 'Longest click (ms)',
 } satisfies Record<keyof typeof en, string>
