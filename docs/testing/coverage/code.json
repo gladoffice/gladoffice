@@ -388,6 +388,7 @@
       "surface": "shortcut",
       "defined": "apps/code/src/CodeEditor.svelte (CodeMirror searchKeymap)",
       "tests": [
+        "apps/code/tests/editing-keys.test.ts › Ctrl+F opens Find, and Enter in its field goes to the next match",
         "e2e/web/narrow-code-dialogs.spec.ts › Code phone Find and Replace changes text and returns to editing",
         "e2e/web/narrow-code-dialogs.spec.ts › Code phone Go to Line moves the caret and closes"
       ],
