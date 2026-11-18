@@ -58,7 +58,7 @@ import {
   type OpContext,
   type OpRecord,
 } from './op-common'
-import { ANIMATION_NOTES, SLIDE_OP_SCHEMAS, applySlideOp } from './slide-ops'
+import { ANIMATION_NOTES, KEYFRAMES_TOPIC, SLIDE_OP_SCHEMAS, applySlideOp } from './slide-ops'
 import { MODEL3D_OP_SCHEMAS, applyModel3dOp } from './model3d-ops'
 import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
 import { FEATURE_3D } from '@gladoffice/platform/features'
@@ -904,7 +904,7 @@ let topicsCache: [GuideTopic[]?, GuideTopic[]?] = []
 export function designGuideTopics(with3d = FEATURE_3D): GuideTopic[] {
   const notes = Object.fromEntries(loaded.map((g) => [g.name, g.notes ?? []]))
   const own = { elements: designElementFields(with3d), animation: ANIMATION_NOTES, ...notes }
-  const topics = opGroupTopics(designOpCatalogBody(with3d), own)
+  const topics = [...opGroupTopics(designOpCatalogBody(with3d), own), KEYFRAMES_TOPIC]
   return (topicsCache[+with3d] ??= [...topics, ...loaded.flatMap((g) => g.topics ?? [])])
 }
 
