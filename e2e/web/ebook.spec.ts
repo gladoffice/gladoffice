@@ -4,9 +4,11 @@
 // The books are written in the test with the package's own writer; nothing is downloaded.
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { xhtmlDocument } from '../../packages/ebook/src/book'
 import { writeEpub } from '../../packages/ebook/src/epub-write'
 import { sampleBook } from '../../packages/ebook/tests/fixtures'
 import { closeActive, dropFile, editor, fallbackFileApis, saveDownload } from './helpers'
+import { independentlyReadPdfText } from './pdf-helpers'
 
 test.setTimeout(120_000)
 
@@ -124,6 +126,46 @@ test('Save As AZW3 writes a file that opens again as the same book', async ({ pa
   await expect(root.locator('.eb-panel')).toContainText('Chapter One')
   await expect(root.locator('.eb-panel')).toContainText('Part B')
   await expect(root.locator('.eb-panel')).toContainText('Chapter Two')
+})
+
+// docs/spec/viewers.md, E-book › Save As › PDF: Carlito draws no CJK and no emoji; the
+// GladOffice script fallbacks draw the CJK text, and an emoji stays in the page picture
+// without taking the rest of its paragraph with it
+test('Save As PDF keeps CJK text and the words around an emoji as real text', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  const paragraphs = [
+    '中文段落写得很清楚。',
+    '日本語の文章です。',
+    '한국어 문장입니다.',
+    'Read 📚 with emoji here.',
+  ]
+  const sample = sampleBook()
+  const book = {
+    ...sample,
+    chapters: [
+      {
+        href: 'chapter-1.xhtml',
+        title: 'Chapter One',
+        xhtml: xhtmlDocument(
+          'Chapter One',
+          `<h1>Chapter One</h1>${paragraphs.map((text) => `<p>${text}</p>`).join('')}`,
+          { lang: 'en' },
+        ),
+      },
+    ],
+    files: sample.files.filter((file) => file.href !== 'images/pic.png'),
+    toc: [{ label: 'Chapter One', href: 'chapter-1.xhtml' }],
+  }
+  await dropFile(page, 'cjk-book.epub', Buffer.from(writeEpub(book)), 'application/epub+zip')
+  await viewer(page)
+  const { bytes } = await saveDownload(page, testInfo, 'cjk-book.pdf', 'pdf')
+  const text = (await independentlyReadPdfText(bytes)).replace(/\s+/g, '')
+  for (const paragraph of paragraphs.slice(0, 3))
+    expect(text).toContain(paragraph.replace(/\s+/g, ''))
+  expect(text).toContain('Read')
+  expect(text).toContain('withemojihere.')
 })
 
 test('a Docs document exports to EPUB', async ({ page }) => {

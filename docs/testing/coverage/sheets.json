@@ -3430,10 +3430,11 @@
       "tests": [
         "apps/sheets/tests/format-painter.test.ts › arms the one-shot painter on a single click while off",
         "apps/sheets/tests/ribbon-home-dialogs.test.ts › the Clipboard buttons are found by data-command and run their command",
-        "e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Format Painter paints the copied format once"
+        "e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Format Painter paints the copied format once",
+        "apps/sheets/tests/steady.test.ts › the Steady stage follows the first draw at once",
+        "e2e/web/sheets.spec.ts › Format Painter clicked right after opening paints the next selection"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Format Painter paints the copied format once. The painter service and its paint-on-selection live in Univer's UI plugin."
+      "status": "covered"
     },
     {
       "id": "ribbon.format-painter:dblclick",

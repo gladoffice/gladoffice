@@ -32,6 +32,7 @@ import caladeaBoldItalic from '@gladoffice/ui/fonts/Caladea-BoldItalic.ttf?url'
 import { metricCompatible, sfntBytes, type SfntResult } from '@gladoffice/fonts'
 import {
   faceLoader,
+  fetchFace,
   type FaceChooser,
   type FaceLoader,
   type FaceSource,
@@ -179,9 +180,4 @@ export async function pdfFaces(
     return [...own, ...fallbackFaces(style), ...cjkFaces]
   }
   return { choose, load, substituted }
-}
-
-async function fetchFace(url: string): Promise<Uint8Array | null> {
-  const response = await fetch(new URL(url, document.baseURI))
-  return response.ok ? new Uint8Array(await response.arrayBuffer()) : null
 }

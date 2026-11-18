@@ -70,7 +70,7 @@ export async function exportPdf(
   pdf.registerFontkit(await text.loadFontkit())
   const fonts = await pdfFonts(indexes.map((i) => doc.pages[i]!))
   opts.onMissingFonts?.(fonts.missing)
-  const load = text.faceLoader(async (url) => fonts.bytes.get(url) ?? (await fetchFace(url)))
+  const load = text.faceLoader(async (url) => fonts.bytes.get(url) ?? (await text.fetchFace(url)))
   // the font slices each picture draws, each file fetched once (docs/spec/fonts.md, Exports)
   const pictureFont = pictureFonts()
   const drawn = []
@@ -144,12 +144,6 @@ export async function exportPdf(
   for (const { out, words, ptPerPx } of drawn) await text.drawWords(out, words, ptPerPx, faces)
   const bytes = await pdf.save()
   return new Blob([bytes as BlobPart], { type: 'application/pdf' })
-}
-
-/** A face file of our own origin (the metric-compatible Office faces). */
-async function fetchFace(url: string): Promise<Uint8Array | null> {
-  const response = await fetch(new URL(url, document.baseURI))
-  return response.ok ? new Uint8Array(await response.arrayBuffer()) : null
 }
 
 /** Elements that link to a web address, with their boxes on the rendered page (page px). */

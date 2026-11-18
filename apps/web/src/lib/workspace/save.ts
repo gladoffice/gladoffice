@@ -13,7 +13,7 @@ import {
   isPlatformCancellation,
   platform,
 } from '@gladoffice/platform'
-import { Tab, linkedTabs, requests, scheduleSession } from './state.svelte'
+import { Tab, linkedTabs, requests, scheduleSession, workspace } from './state.svelte'
 import { askGesture, askSaveFormat, askSaveGesture } from '../dialogs.svelte'
 import { currentSaveFormat, needsFreshSaveGesture, needsSaveFormatChoice } from '../../save-intent'
 import { fileNameFor } from '../../doc-name'
@@ -318,7 +318,20 @@ export async function saveTab(
     tab.recovery.resume()
     if (tab.dirty && !tab.closed) void autosave(tab)
     if (reopen) void reopenTab(tab, tab.kind, reopen, true)
+    else returnFocus(tab)
   }
+}
+
+/**
+ * The shell's dialogs and the file picker can leave the focus on the page's body (Docs and
+ * Sheets after Save As): it goes back to the saved tab's editor, as a tab switch hands it
+ * over (docs/spec/shell.md, Focus). A focus anywhere else stays.
+ */
+function returnFocus(tab: Tab): void {
+  const focused = document.activeElement
+  if (tab.closed || workspace.active !== tab.id) return
+  if (focused && focused !== document.body) return
+  tab.send({ type: 'focus' })
 }
 
 /**

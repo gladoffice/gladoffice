@@ -311,16 +311,16 @@ edit`. The styled fixtures
         again. A split save's first phase is never reused. The formula-result pass
         still runs on the reused bytes for a user save. Acceptance
         (`web-bridge.test.ts`): `a Save right after the recovery capture of the same
-        edits writes and repairs once`, `an edit after the recovery capture is written
-        again`.
+edits writes and repairs once`, `an edit after the recovery capture is written
+again`.
       - The repair inflates the large worksheet with the browser's own zlib
         (architecture.md, Office compatibility on save).
       - Removing the saved tab's recovery copy compares its bytes in a plain loop
         (`equalFileContent`, platform): a callback per byte took 0.5 s for the 24 MB
         workbook. Acceptance (`packages/platform/tests/platform.test.ts`): `a recovery
-        copy equals a file of the same bytes, whatever its time`.
-      What remains is the engine's (row read, archive write, open and index) and the
-      grid's layout; the budget is unchanged.
+copy equals a file of the same bytes, whatever its time`.
+        What remains is the engine's (row read, archive write, open and index) and the
+        grid's layout; the budget is unchanged.
 
       Acceptance (Rust):
       `browser_streams_large_parts_but_refuses_large_allocations`,
@@ -420,14 +420,14 @@ passes the strict metadata check`.
       seemed to do nothing (WebKit, whose load is slower, 2026-11-16). With no full load
       running they refuse as before. Acceptance (unit,
       `apps/sheets/tests/after-full-load.test.ts`): `an export during the full load says
-      it waits, then runs once the load ends`, `an export with no full load running runs
-      at once (and refuses with its own message)`, `a workbook replaced during the wait
-      drops the export`.
+it waits, then runs once the load ends`, `an export with no full load running runs
+at once (and refuses with its own message)`, `a workbook replaced during the wait
+drops the export`.
     - An export through the workspace control and an AI's or a batch's Save As CSV, TSV
       or JSON (`agent: true`; conversions.md 10.3) never refuse a partly loaded workbook:
       they start the full load when none runs (Load entire workbook, `fullLoad` in the
       chrome actions), wait for it, then run. Acceptance: `an export through the
-      workspace control waits for the full load` (`apps/sheets/tests/control-hooks.test.ts`),
+workspace control waits for the full load` (`apps/sheets/tests/control-hooks.test.ts`),
       `Save As CSV with agent asks nothing` (`apps/sheets/tests/web-bridge.test.ts`; it
       waits for the full load first).
     - File › Print and Ctrl/⌘P lay the active sheet out with `print-html.ts` (print
@@ -641,7 +641,7 @@ passes the strict metadata check`.
     stored one through the gateway's cached-value patch (`SheetFormulaValues`):
     a number as `<v>`, text as `t="str"`, `TRUE`/`FALSE` as `t="b"` with 1/0, an error
     the engine typed as one as `t="e"`. Shared-formula followers (`<f t="shared"
-    si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts`,
+si="…"/>`) get their own results. Where (`apps/sheets/src/web/formula-cache.ts`,
     called from the bridge's `write` on the last phase of a save). The engine reports
     a boolean result as such (`boolean` on its recalc cells), so `TRUE` text and the
     logical value stay apart (Rust: `reports_boolean_results_apart_from_text`).
@@ -686,7 +686,7 @@ passes the strict metadata check`.
 result of a typed formula; a recovery capture does not`;
     (the Office corpus, `apps/sheets/tests/office-fixtures.test.ts`) `computed formula
 results match Excel's cached values` (except the three listed engine differences, and
-none replaced in an unedited save), and the saved workbook with its results passes the
+    none replaced in an unedited save), and the saved workbook with its results passes the
     schema check (`tools/ooxml-validate`).
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
@@ -768,6 +768,19 @@ note`, `only remote IMAGE() sources are replaced`.
   open a dialog are handled by the chrome; every other string goes to the existing
   dispatcher (`ribbon-actions.ts`), which edits the workbook through Univer's facade
   and command API.
+- **Ready at the first click.** Univer starts some of its controllers only at its
+  Steady stage, which it sets 3 s after the grid first draws (sheets-ui: the Format
+  Painter, the fill handle, the clipboard permission checks; find and replace, the drawing
+  menus, data validation's fill and formula reordering). Sheets sets that stage as soon
+  as the grid has drawn (`steadyAfterFirstDraw`, `apps/sheets/src/renderer/steady.ts`), so
+  a Format Painter click or a fill handle drag right after opening works. Bringing the
+  stage forward only on the first command was not enough: the controllers it starts need
+  a moment, and a painter click followed at once by a click in the grid still painted
+  nothing (2026-11-18). Within a few hundred ms of the first draw a painter click and a
+  click in the grid can still miss (C3:C2 selected, nothing painted); from about 1 s on
+  they work. The work Univer defers is creating those few controllers, no download. Acceptance: `the Steady stage follows the first draw at once`, `a grid that
+  has drawn already is Steady at once`, `Format Painter clicked right after opening
+  paints the next selection` (E2E).
 - **Bridge.** `mountEditor` mounts the Svelte frame first, so `#univer-container`
   exists before Univer starts. The React controller (`App.tsx`) then publishes a state
   snapshot to a `$state` store and renders only what stays React into slots of the

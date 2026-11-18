@@ -57,7 +57,9 @@ export async function gridPoint(
      for (let i = 0; i < 12; i++) { widths.push(sheet.getColumnWidth(i)); heights.push(sheet.getRowHeight(i)) }
      return { widths, heights }`,
   )
-  const box = (await frame.locator('#univer-container canvas').first().boundingBox())!
+  const box = (await frame
+    .locator('#univer-container canvas[id^="univer-sheet-main-canvas"]')
+    .boundingBox())!
   const centre = (sizes: number[], index: number) =>
     sizes.slice(0, index).reduce((sum, size) => sum + size, 0) + sizes[index]! / 2
   const x =

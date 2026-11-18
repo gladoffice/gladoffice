@@ -552,3 +552,36 @@ it('an editor-selected format uses Save As and reopens the saved tab', async () 
     'Report.md',
   )
 })
+
+// docs/spec/shell.md, Focus: the dialogs and the picker left Docs and Sheets without it
+it('a Save As that leaves the focus on the page hands it back to the editor', async () => {
+  const tab = await mounted()
+  workspace.activate(tab.id)
+  const sent: unknown[] = []
+  const send = tab.send.bind(tab)
+  tab.send = (message) => {
+    sent.push(message)
+    send(message)
+  }
+  ;(document.activeElement as HTMLElement | null)?.blur()
+  f.askSaveFormat.mockResolvedValueOnce(formats[0])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(sent).toContainEqual({ type: 'focus' })
+})
+
+it('a Save As leaves a focus that is somewhere else where it is', async () => {
+  const tab = await mounted()
+  workspace.activate(tab.id)
+  const sent: unknown[] = []
+  const send = tab.send.bind(tab)
+  tab.send = (message) => {
+    sent.push(message)
+    send(message)
+  }
+  const field = document.body.appendChild(document.createElement('input'))
+  field.focus()
+  f.askSaveFormat.mockResolvedValueOnce(formats[0])
+  expect(await workspace.saveTab(tab, true)).toBe(true)
+  expect(sent).not.toContainEqual({ type: 'focus' })
+  field.remove()
+})
