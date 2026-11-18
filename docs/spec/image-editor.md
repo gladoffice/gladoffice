@@ -1057,7 +1057,7 @@ never in the output`; (`tests/animation-formats.test.ts`): `GIF delays and loop 
 save and open`, `APNG delays and loop survive open, save and open`, `animated WebP delays and
 loop survive open, save and open`, `the APNG reader composes offsets, blend and dispose`,
 `the WebP reader composes offsets, blend and dispose`, `a still PNG and a still WebP open as
-before`; (`packages/platform/tests/animated-image.test.ts`): `APNG chunks carry each frame's
+before`, `an animation's GIF takes the save options' frame delay and colours`; (`packages/platform/tests/animated-image.test.ts`): `APNG chunks carry each frame's
 delay and the plays`, `animated WebP chunks carry each frame's duration and the loop count`;
 (`tests/agent-ops.test.ts`): `frame ops match the strip's actions`; (`tests/animation-play.test.ts`):
 `playback shows each frame for its delay over the speed and stops at the first edit`,
