@@ -2242,6 +2242,9 @@ export default {
   'Soft plasma': 'Plasma mềm',
   Intensity: 'Độ mạnh',
   'Still frame at': 'Khung hình tĩnh tại',
+  'Living Photo': 'Living Photo',
+  'Water, clouds and light move in a seamless loop; the subject stays still.':
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
   Turntable: 'Bàn xoay',
   'Turns to and fro in 3D with a glint of light.':
     'Xoay qua lại trong 3D kèm một tia sáng lấp lánh.',

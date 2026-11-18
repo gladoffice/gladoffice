@@ -2291,6 +2291,9 @@ export default {
   'Soft plasma': 'Plasma doux',
   Intensity: 'Intensité',
   'Still frame at': 'Image fixe à',
+  'Living Photo': 'Living Photo',
+  'Water, clouds and light move in a seamless loop; the subject stays still.':
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
   Turntable: 'Plateau tournant',
   'Turns to and fro in 3D with a glint of light.':
     'Tourne d’avant en arrière en 3D avec un éclat de lumière.',

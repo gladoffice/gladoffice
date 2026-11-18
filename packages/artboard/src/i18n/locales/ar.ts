@@ -2205,6 +2205,9 @@ export default {
   'Soft plasma': 'بلازما ناعمة',
   Intensity: 'الشدة',
   'Still frame at': 'إطار ثابت عند',
+  'Living Photo': 'Living Photo',
+  'Water, clouds and light move in a seamless loop; the subject stays still.':
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
   Turntable: 'قاعدة دوّارة',
   'Turns to and fro in 3D with a glint of light.': 'يدور ثلاثي الأبعاد ذهابًا وإيابًا مع بريق ضوء.',
   Tilt: 'الإمالة',

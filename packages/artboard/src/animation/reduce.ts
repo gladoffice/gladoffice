@@ -35,6 +35,8 @@ export function reduceTimeline(timeline: Timeline, level: MotionLevel): Timeline
     // a shader background and an axis lens are motion too (9.14)
     delete out.gl
     delete out.lens
+    // a living picture shows its still (docs/spec/living-photo.md, 3.2)
+    delete out.lp
     if (s.kind === 'media') return out
     if (level === 'reduced' && s.rm === 'fade' && (s.kind === 'entrance' || s.kind === 'exit')) {
       out.duration = 200

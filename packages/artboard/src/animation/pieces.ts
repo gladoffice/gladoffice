@@ -9,6 +9,8 @@ import { materialMask } from './material'
 import { anyMask } from './material-sig'
 import { segmentText } from './segment'
 import { artboardShader, type ShaderPlan, type ShaderRuntime } from './shader'
+import type { LivingPlan, LivingRuntime } from '@gladoffice/living-photo'
+import { liveLivingRuntime } from './living-runtime'
 
 /** one segment's own keyframes over the whole effect, and a character strip over it */
 export interface SegmentCell {
@@ -96,6 +98,8 @@ export interface PieceStep {
   // batch 4 (docs/spec/motion.md, 9.14)
   gl?: ShaderPlan
   lens?: LensPlan
+  /** Living Photo (docs/spec/living-photo.md, 3) */
+  lp?: LivingPlan
   kind?: string
   reps?: number
 }
@@ -119,7 +123,7 @@ export interface PiecesHost {
  *
  * Self-contained on purpose: it is serialized with toString() into exported HTML, so it
  * must not reference anything outside its own body (the mask engine, the segmenter and
- * batch 4's shader and lens runtimes come in as arguments).
+ * batch 4's shader and lens runtimes and the Living Photo runtime come in as arguments).
  */
 export function artboardPieces(
   host: PiecesHost,
@@ -127,6 +131,7 @@ export function artboardPieces(
   segment: typeof segmentText,
   gl?: ShaderRuntime | null,
   lens?: LensRuntime | null,
+  lp?: LivingRuntime | null,
 ): Pieces {
   const undo = new Map<HTMLElement, (() => void)[]>()
   const sprites = new Map<string, string | null>()
@@ -393,6 +398,15 @@ export function artboardPieces(
     for (const m of [
       s.gl && gl ? gl.mount(el, s.gl, local, host.paused()) : null,
       s.lens && lens ? lens.mount(el, s.lens, local, host.paused()) : null,
+      // a living picture's live canvas, in its crop box (docs/spec/living-photo.md, 3.2)
+      s.lp && lp
+        ? lp.mount(
+            (el.querySelector('[data-living]') as HTMLElement | null) || el,
+            s.lp,
+            local,
+            host.paused(),
+          )
+        : null,
     ])
       if (m) {
         out.push(...m.a)
@@ -601,7 +615,7 @@ export const PIECES_SOURCE = artboardPieces.toString()
 
 /** the pieces the app's players use (present mode, the Animate panel's preview) */
 export const livePieces = (host: PiecesHost): Pieces =>
-  artboardPieces(host, anyMask, segmentText, liveShader(), liveLens())
+  artboardPieces(host, anyMask, segmentText, liveShader(), liveLens(), liveLivingRuntime())
 
 let shader: ShaderRuntime | null = null
 let lens: LensRuntime | null = null
@@ -620,12 +634,15 @@ export function piecesNeeded(steps: readonly PieceStep[]): {
   masks: string[]
   gl: boolean
   lens: boolean
+  /** a living picture (the HTML export carries no live runtime in phase 1: its still shows) */
+  lp: boolean
 } {
   return {
     pieces: steps.some((s) => s.seg || s.mask || s.ov || s.sty || s.gl || s.lens),
     mask: steps.some((s) => s.mask),
     masks: [...new Set(steps.flatMap((s) => (s.mask ? [s.mask.p] : [])))],
     gl: steps.some((s) => s.gl),
+    lp: steps.some((s) => s.lp),
     // the axis morph's keyframes come from the lens module too
     lens: steps.some((s) => s.lens || s.sty?.p === 'axes'),
   }

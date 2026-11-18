@@ -14,7 +14,6 @@ import {
   effectsFor,
   motionCategory,
   registeredIds,
-  searchRows,
   transitionsFor,
   triggerLabel,
   triggersOf,
@@ -22,6 +21,7 @@ import {
   type MotionCategory,
   type Trigger,
 } from './catalogue'
+import { searchRows } from './catalogue-search'
 import { CATEGORY_MODES } from './choreograph'
 import { EFFECTS } from './effects/index'
 import { KITSCH_TRANSITIONS, TRANSITIONS } from './effects/transitions'

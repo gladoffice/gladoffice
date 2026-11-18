@@ -10,6 +10,7 @@
  * Adding an effect: one row here, its English keys in i18n/en.ts and English placeholders
  * in i18n/locales/*.ts (catalogue.test.ts fails while a registered id has no row).
  */
+import { FEATURE_LIVING } from '@gladoffice/platform/features'
 import type { ElementAnimation, ElementType } from '../types'
 import { EFFECTS } from './effects/index'
 import { KITSCH_TRANSITIONS, TRANSITIONS } from './effects/transitions'
@@ -1116,6 +1117,14 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
       toggle('glint', 'Glint'),
     ],
   }),
+  // Living Photo (docs/spec/living-photo.md, 4.1): listed only with its switch on
+  row(
+    'living-photo',
+    'loop',
+    'Living Photo',
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
+    { only: ['image'], params: [range('still', 'Still frame at', 0, 60000, 500, 'ms')] },
+  ),
 
   // the signature effects (docs/spec/motion.md, 9.17)
   row('stitch', 'material', 'Stitch', 'Stitched in row by row, as cross-stitch or embroidery.', {
@@ -1503,6 +1512,7 @@ export function effectsFor(opts: {
   if (!CATEGORY_TRIGGERS[opts.category].includes(opts.trigger)) return []
   return EFFECT_ROWS.filter(
     (r) =>
+      (FEATURE_LIVING || r.id !== 'living-photo') &&
       categoriesOf(r).includes(opts.category) &&
       triggersOf(r).includes(opts.trigger) &&
       (!r.only || !opts.types?.length || opts.types.every((t) => r.only!.includes(t))),
@@ -1517,34 +1527,3 @@ export const camerasFor = (category: MotionCategory): CatalogueRow[] =>
 
 /** the kitsch transitions are the only ones a website offers (docs/spec/motion.md, 9.5) */
 export const WEBSITE_TRANSITIONS = KITSCH_TRANSITIONS
-
-// ── search
-
-const fold = (s: string) => s.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase()
-
-/**
- * The rows matching a query: every word of it in the label or the description, in the UI
- * language (`translate`) or in English, or in the id; accents and case ignored.
- */
-export function searchRows(
-  rows: readonly CatalogueRow[],
-  query: string,
-  translate: (key: string) => string,
-): CatalogueRow[] {
-  const words = fold(query).split(/\s+/).filter(Boolean)
-  if (!words.length) return [...rows]
-  return rows.filter((r) => {
-    const hay = fold(
-      [
-        r.id,
-        r.label,
-        r.description,
-        translate(r.label),
-        translate(r.description),
-        GROUP_LABEL[r.group],
-        translate(GROUP_LABEL[r.group]),
-      ].join('\n'),
-    )
-    return words.every((w) => hay.includes(w))
-  })
-}

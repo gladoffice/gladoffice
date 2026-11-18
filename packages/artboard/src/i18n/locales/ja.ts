@@ -2240,6 +2240,9 @@ export default {
   'Soft plasma': 'ソフトプラズマ',
   Intensity: '強度',
   'Still frame at': '静止フレームの位置',
+  'Living Photo': 'Living Photo',
+  'Water, clouds and light move in a seamless loop; the subject stays still.':
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
   Turntable: 'ターンテーブル',
   'Turns to and fro in 3D with a glint of light.':
     '光のきらめきとともに、3Dで行き来するように回ります。',

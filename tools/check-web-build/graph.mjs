@@ -208,6 +208,25 @@ export function featureSvgOffErrors(report) {
 }
 
 /**
+ * Living Photo's runtime, analysis, brush and panel: in no chunk of a build with Living Photo
+ * off; its data model, cleaning and plan stay, so documents that hold `living` open and save
+ * unchanged (living-photo.md, 1)
+ */
+const featureLivingOnly =
+  /packages\/living-photo\/src\/(?:runtime|brush|analyse\/)|packages\/artboard\/src\/components\/panels\/living\//
+
+/** A build with Living Photo off (`featureLiving: false`) emits no chunk holding its live parts. */
+export function featureLivingOffErrors(report) {
+  if (report.featureLiving !== false) return []
+  const errors = []
+  for (const [file, ids] of Object.entries(report.modules ?? {}))
+    for (const id of ids)
+      if (featureLivingOnly.test(id.replaceAll('\\', '/')))
+        errors.push(`Living Photo is off but ${file} holds ${id}.`)
+  return errors
+}
+
+/**
  * Each editor's first open within its request budget (quality.md, Budgets): the distinct
  * files of its opening list.
  */

@@ -2268,6 +2268,9 @@ export default {
   'Soft plasma': 'Plasma lembut',
   Intensity: 'Intensitas',
   'Still frame at': 'Bingkai diam pada',
+  'Living Photo': 'Living Photo',
+  'Water, clouds and light move in a seamless loop; the subject stays still.':
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
   Turntable: 'Meja putar',
   'Turns to and fro in 3D with a glint of light.':
     'Berputar bolak-balik dalam 3D dengan kilatan cahaya.',

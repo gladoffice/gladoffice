@@ -2214,6 +2214,9 @@ export default {
   'Soft plasma': 'พลาสมานุ่ม',
   Intensity: 'ความเข้ม',
   'Still frame at': 'ภาพนิ่งที่',
+  'Living Photo': 'Living Photo',
+  'Water, clouds and light move in a seamless loop; the subject stays still.':
+    'Water, clouds and light move in a seamless loop; the subject stays still.',
   Turntable: 'แท่นหมุน',
   'Turns to and fro in 3D with a glint of light.': 'หมุนไปมาแบบ 3 มิติ พร้อมประกายแสง',
   Tilt: 'การเอียง',

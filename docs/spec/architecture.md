@@ -1723,11 +1723,14 @@ default until it is released. Four switches:
   preview (port 4180) builds `next` with every switch on (`GLADOFFICE_FEATURE_3D=on`; SVG
   and Video on by default).
 - **One constant per part.** `@gladoffice/platform/features` exports `FEATURE_3D`,
-  `FEATURE_SVG` and `FEATURE_VIDEO`, each read from a bare identifier
+  `FEATURE_SVG`, `FEATURE_VIDEO` and `FEATURE_LIVING`, each read from a bare identifier
   (`__GLADOFFICE_FEATURE_3D__`, …). The web build (`apps/web/vite.config.ts`) and the CLI
   build (`packages/cli/build.mjs`) define them from the environment variables of the same
-  names. Vitest and the dev servers see no value, so each takes its default: 3D off, SVG
-  and Video on.
+  names. Vitest and the dev servers see no value, so each takes its default: 3D and Living
+  Photo off, SVG and Video on. A unit test that needs a switch on mocks the module
+  (`vi.mock('@gladoffice/platform/features', …)`, as `packages/artboard/src/model3d/controls.test.ts`
+  and `packages/artboard/src/animation/living-on.test.ts` do). Living Photo is no kind or Home
+  card, so it is not a `FeatureSwitch` and the entry lists take no parameter for it.
 - **Off means invisible and unreachable.** Every entry point checks the constant: Home
   cards, File › New, Open with, Insert menus, linked-tab actions, gallery categories,
   routes, the in-app agent's tools and the MCP tool list. A route or link to a hidden part
@@ -1745,8 +1748,10 @@ default until it is released. Four switches:
 - **Off means not referenced.** Each `import()` of the part sits behind `if (FEATURE_…)`,
   which the build folds to `false`, so the part's chunks are not reachable from the first
   open. `node tools/check-web-build.mjs` proves it on the off build: the build report says
-  `feature3d` and `featureSvg`, and the check refuses any chunk that holds the 3D editor or
-  model library (3D off) or the SVG editor's entry, components or samples (SVG off).
+  `feature3d`, `featureSvg` and `featureLiving`, and the check refuses any chunk that holds
+  the 3D editor or model library (3D off), the SVG editor's entry, components or samples
+  (SVG off), or Living Photo's runtime, analysis, brush or panel (Living Photo off; its
+  data model, cleaning and plan stay, so documents that hold it open and save unchanged).
   Shared code that renders existing content (the 3D model viewer, posters, the export
   viewer, the SVG artwork reader `@gladoffice/svg/artwork`) is not behind the switch.
   Video is the design editor on a video document, so its code is shared and nothing is

@@ -107,7 +107,9 @@ Acceptance (`packages/living-photo/tests/clean.test.ts`,
 `unknown layer kinds and duplicates are dropped`, `numbers are clamped to their ranges`, `a
 mask that is not a PNG data URL or too large is dropped`, `living survives save and reopen`,
 `a document with living opens and saves unchanged with the switch off`, `the validator
-accepts living-photo on images only`.
+accepts living-photo on images only` (the `.glad` reader and the validator share the
+effect list `packages/artboard/src/template-rules/animation-effects.mjs`; the validator
+takes `living-photo` as a loop on an image only).
 
 ## 3. Rendering
 
@@ -203,6 +205,59 @@ which the artboard takes from `fnv1a` of the element's id). The types are in
 - The canvas is `aria-hidden`; the picture keeps its own alt text.
 - WCAG 2.3.1: no layer flashes more than 3 times a second over a large area (sparkles are
   small points; glow pulses at k ≤ 2 per period).
+
+**In the artboard** (`packages/artboard/src/animation/`):
+
+- `living.ts`, light and always bundled: `isLiving(el)` (the switch on, a photo, and
+  `living` or a `living-photo` step), `livingCrop(el)` (the part of the photo the box
+  shows, uncropped photo coordinates, mirrored with the picture's flips), `livingStep(el)`,
+  `elementLivingPlan(el, repeat?)` (the plan from the element and its step: what the still,
+  the video export and the panel's preview hand the runtime) and `sanitizeLiving` (the
+  `.glad` reader's call of `cleanLiving`). The effect context of a `living-photo` step on an
+  image carries `image: { src, crop, living? }` (`EffectContext.image`, filled in
+  `timeline-compile.ts`); the effect's `runtime` turns it into the step's `lp` plan, and
+  only with the switch on.
+- `living-runtime.ts`: the runtime **loads on use**. `loadLivingRuntime()` is the one
+  `import('@gladoffice/living-photo/runtime')`, behind `if (FEATURE_LIVING)`, memoised
+  (one runtime, one WebGL context, for the app); a failed load is retried on the next use.
+  Nothing imports the runtime statically, so a page without a living picture never fetches
+  it and an off build does not hold it. The players' pieces (`livePieces` in `pieces.ts`)
+  get `liveLivingRuntime()`: the runtime itself once loaded; before that a stand-in whose
+  `mount` starts the load and returns a stand-in clock (an animation that changes nothing,
+  timed as the step: the player pauses, seeks and cancels it as any other); when the
+  runtime arrives it mounts over the box at the stand-in's time and its own clock follows
+  the stand-in's every frame. So the player never waits, and the first living picture plays
+  live as soon as the chunk is there (until then its still shows). `artboardPieces` takes
+  the runtime as its sixth argument (null in exported HTML in phase 1) and mounts it in the
+  picture's `[data-living]` box; the player mounts the pieces for a step with `lp`.
+- `living-still.ts`: `livingStill(el)` (a promise of the JPEG data URL, null without WebGL
+  or when the picture is not living) and `livingStillNow(el)` (the cached one, undefined
+  while it is drawn), cached by photo, Living Photo, period, still and size; the size is the
+  box at 2×, long side ≤ 2048. `livingStills(page)` draws every still of a page (groups
+  included).
+- `ImageBody.svelte`: a living picture has a `[data-living]` box inside its picture part
+  (so pans and zooms move it), the size of the frame, with the photo's filters and flips;
+  the still is an `<img>` in it once drawn, and the live canvas mounts there.
+- **Captures:** `mountRenderedPage` (`export/rasterize.ts`, used by PNG, JPEG, PDF, print,
+  thumbnails and the AI's render) awaits `livingStills(page)` before it mounts the page, so
+  the page shows the stills at once and the capture waits for them as for any picture.
+- Reduced motion, `doc.motion.policy` and the still policies drop `lp` (`reduce.ts`), so
+  the picture shows its still; bounded loops set the plan's `r` (`bounded.ts`).
+
+Acceptance (`packages/artboard/src/animation/living.test.ts`, switch off;
+`living-on.test.ts`, switch on): `the living-photo effect is a 15 s loop that carries its
+phase, still under reduced motion`, `the catalogue has a row for images only, listed nowhere
+with the switch off`, `off, a living picture is a plain picture: no plan, no still, no
+runtime`, `the crop is the part of the photo the box shows, mirrored with the flips`, `the
+Animate panel lists Living Photo for pictures only`, `the clock step carries the picture's
+plan: period, still, crop and seed`, `reduced motion and a still policy drop the live
+picture; bounded loops bound it`, `the pieces mount the runtime in the picture's crop box`,
+`before the runtime loads, a stand-in clock plays and the runtime mounts when it arrives`,
+`a still is drawn once per photo, Living Photo and size, at twice the box`, `the canvas
+shows the still over the photo in the crop box once it is drawn`, `a DOM capture (PNG, PDF,
+thumbnails) waits for the still and shows it`; `tools/tests/check-web-build-lazy.test.mjs`:
+`a build with Living Photo off holds no living runtime, analysis, brush or panel but keeps
+its model`.
 
 Acceptance (`packages/living-photo/tests/*.test.ts`): `the phase wraps at the period`,
 `frequencies are whole harmonics of the period`, `the displacement is zero in the freeze
