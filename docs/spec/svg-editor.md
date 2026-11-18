@@ -152,7 +152,7 @@ Alpha ships it on, with no Preview label. With it off:
   most `100dvh - 32px` high and centred, its body scrolls and its footer (Download) stays
   in sight.
 - Shapes: rectangle, ellipse, line, polygon, path (pen and node editing), text, image,
-  groups; fill (solid, linear gradient), stroke, opacity, transforms; align; layers with
+  groups; fill (solid, linear or radial gradient), stroke, opacity, transforms; align; layers with
   lock and hide; undo and redo per tab. A disabled Add node (Node tool) says how to add a
   point: "Double-click the path to add a point".
 - **Standard commands** (Edit menu, the shortcuts the other editors use, all listed in Help ›
@@ -272,6 +272,26 @@ Alpha ships it on, with no Preview label. With it off:
 - **Gradient stops:** **+ Stop** adds a stop at 50 % in the current colour and selects it,
   so the Stop field and the colour controls then edit the new stop; **Remove** takes the
   selected stop away while more than two are left.
+- **Radial gradients:** a paint can be a radial gradient: `center` and `radius` (px, more
+  than 0) of the end circle and an optional `focal` point (the start, default the centre),
+  in the shape's own coordinates like a linear gradient's `from` and `to`, with the same
+  stops. Export writes `<radialGradient gradientUnits="userSpaceOnUse" cx cy r>`, with `fx`
+  `fy` only when the focal point differs from the centre; the canvas draws the same. Import
+  maps a plain `<radialGradient>` (userSpaceOnUse or objectBoundingBox; `cx`, `cy`, `r`
+  default 50 %, `fx`, `fy` default to `cx`, `cy`; an objectBoundingBox radius is measured
+  on the box's longer side, so an ellipse in a non-square box becomes a circle); one with
+  `href`, `gradientTransform`, `spreadMethod`, `fr` or another attribute stays in the
+  preserved definitions and the shape keeps its original `fill`, as before. A boolean
+  result moves the centre and focal point like `from` and `to` and scales the radius. The
+  Lottie export draws a radial gradient in its first stop with the linear gradient's
+  warning (`io.lottie.gradientApproximation`). The paint picker has a **Radial** button
+  beside Gradient; Radial shows the stop ramp and stop controls of the linear gradient and
+  **Centre X**, **Centre Y** and **Radius** (px, the shape's own coordinates) in place of
+  Angle; switching to Radial centres it in the shape's box with half the box's longer side
+  as radius, its stops from the current colour. AI ops: `setStyle` fill and stroke paint
+  take `{"type":"radial","center":{x,y},"radius":n,"focal"?,"stops":[...]}`; a linear
+  gradient may say `"type":"linear"` (the old form without `type` stays valid); `svg_read`
+  shows a radial paint as `{type:"radial", center, radius, focal?, stops}`.
 - **Path points:** the Node tool's rail icon is Lucide `spline-pointer` (an arrow on a
   curve), so it is not mistaken for the Pen. In Properties › Path the point type is a
   labelled segmented control: Corner, Smooth, Symmetric.
@@ -421,7 +441,8 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   - `shapes`: add a rectangle, ellipse, line, polygon, path, text, image (data URL) or
     group; update geometry and text; remove, duplicate, rename, hide, lock, reorder,
     group, ungroup, move into a group;
-  - `style`: fill (none, solid, linear gradient), stroke (paint, width, cap, join, dash),
+  - `style`: fill (none, solid, linear or radial gradient), stroke (paint, width, cap, join,
+    dash),
     opacity;
   - `arrange`: transform (position, rotation, scale), align and distribute (the editor's
     own `model/align.ts`);
@@ -1081,6 +1102,16 @@ converts text to outlines or keeps font names`
 - `the gradient angle sets from and to across the shape's box`
 - `a gradient angle preset turns the line`
 - `the Fill picker sets a colour by hex or swatch, a gradient with stops, or none`
+- Radial gradients: `a radial gradient exports as radialGradient with its centre, radius
+and focal point`, `a radial gradient without a focal point writes no fx or fy`, `a
+radial gradient imports from userSpaceOnUse and objectBoundingBox`, `a radial gradient
+with a gradientTransform or href keeps the original fill`, `a radial gradient
+round-trips through export and import`, `a radial gradient in a project file reads back`,
+`the Lottie export draws a radial gradient in its first stop with a warning`,
+`setStyle takes a radial gradient fill and svg_read shows it`, `a radial gradient with
+radius 0 is refused`, `a linear gradient may carry type linear`, `a boolean result keeps
+a radial gradient in place`, `Radial in the Fill picker centres a gradient in the shape's
+box`, `the radial centre and radius fields edit the gradient`
 - `the canvas shows no focus ring after a press`
 - `the Node tool wears the spline pointer and point types are labelled`
 - `distribute shows disabled with two layers`
