@@ -2,6 +2,7 @@
 // Lines between two points, strokes drawn on over a range and arcs with a fading end, as
 // `render` draws them with the editor's own PageRenderer (docs/spec/agent-editors.md,
 // Fields; motion/build-foundation.md, Draw range; editors/design-formatting.md, Stroke fade).
+import { spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -241,4 +242,85 @@ describe('lines and arcs pass the CLI design check', () => {
     const issues = r.json().detail.issues as { level: string; message: string }[]
     expect(issues.filter((i) => i.level === 'error')).toEqual([])
   })
+})
+
+const hasFfmpeg = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0
+
+/** a glowing red diagonal ray, drawn on over 1 s, on a 600 × 500 black scene of 2 s */
+function glowingRay(): string {
+  return scene([
+    { op: 'setBackground', page: 0, fill: '#000000' },
+    { op: 'setSceneLength', page: 0, length: 2000 },
+    {
+      op: 'addElement',
+      page: 0,
+      element: { ...RAY, stroke: '#ff3b3b', strokeWidth: 4 },
+    },
+    { op: 'setEffects', id: 'ray', glow: { color: '#ff3b3b', size: 12 } },
+    { op: 'addAnimation', id: 'ray', effect: 'draw-on', trigger: 'auto', params: { fill: 0 } },
+  ])
+}
+
+/** the red and green of the pixel at page point (x, y) of an RGBA picture `w` px wide */
+const rg = (data: Uint8Array, w: number, scale: number, x: number, y: number) => {
+  const i = (Math.round(y * scale) * w + Math.round(x * scale)) * 4
+  return [data[i]!, data[i + 1]!] as const
+}
+
+/** points beside the ray a quarter along it, `d` px off it on its normal */
+const beside = (d: number) => {
+  const [mx, my] = [200, 175]
+  const n = [-0.6, 0.8] // the unit normal of (400, 300)
+  return [mx + n[0]! * d, my + n[1]! * d] as const
+}
+
+describe.skipIf(!findBrowser())("a diagonal line's glow", () => {
+  it("a diagonal line's glow shows beside it in render", async () => {
+    // mid-draw: the line drawn natively by the compositor, as the player draws it
+    const png = await frame(glowingRay(), 700)
+    // 7 px off the line (outside its 4 px stroke): the glow's red, no green
+    const [r, g] = rg(png.data, png.width, png.width / 600, ...beside(7))
+    expect(r).toBeGreaterThan(40)
+    expect(g).toBeLessThan(r / 2)
+    // far off: the black ground
+    expect(rg(png.data, png.width, png.width / 600, ...beside(60))[0]).toBeLessThan(10)
+  }, 180_000)
+})
+
+describe.skipIf(!findBrowser() || !hasFfmpeg)("a diagonal line's glow in the MP4", () => {
+  it("a diagonal line's glow shows beside it in the MP4 (the compositor's native stroke)", async () => {
+    const file = glowingRay()
+    const dir = tempDir()
+    const out = join(dir, 'ray.mp4')
+    const r = await run(['convert', file, '--to', 'mp4', '--out', out, '--no-sound', '--json'], {
+      cwd: dir,
+    })
+    expect(r.code, r.stdout).toBe(0)
+    const raw = spawnSync(
+      'ffmpeg',
+      [
+        '-v',
+        'error',
+        '-ss',
+        '1.8',
+        '-i',
+        out,
+        '-frames:v',
+        '1',
+        '-f',
+        'rawvideo',
+        '-pix_fmt',
+        'rgba',
+        '-',
+      ],
+      { maxBuffer: 64 * 1024 * 1024 },
+    )
+    const width = r.json().detail.width as number
+    const data = new Uint8Array(raw.stdout)
+    expect(data.length).toBeGreaterThan(0)
+    const [red, green] = rg(data, width, width / 600, ...beside(7))
+    expect(red).toBeGreaterThan(40)
+    expect(green).toBeLessThan(red / 2)
+    expect(rg(data, width, width / 600, ...beside(60))[0]).toBeLessThan(16)
+  }, 300_000)
 })

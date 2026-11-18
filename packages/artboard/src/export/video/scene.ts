@@ -144,6 +144,8 @@ export interface VectorShape {
   alpha: number
   /** a stroke fading out at its end (utils/stroke-fade.ts): its route, length and share */
   fade?: { d: string; len: number; share: number }
+  /** its glow (ElementNode: two drop shadows of half its size round the whole body) */
+  glow?: { color: string; size: number }
 }
 
 /** how far a drawing stroke is drawn: each stroked path's draw (null: whole), the fill's opacity */

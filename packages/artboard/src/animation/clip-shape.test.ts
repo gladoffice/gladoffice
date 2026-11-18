@@ -2,7 +2,7 @@
 // An element's own mask and blend (docs/spec/motion/masks-blend.md, 10.2).
 import { describe, expect, it } from 'vitest'
 import type { CanvasElement } from '../types'
-import { createImage, createShape, createText } from '../utils/factory'
+import { createImage, createLine, createShape, createText } from '../utils/factory'
 import { canvasBlend, cleanClipShape, clipOutset, clipShapeCss, isBlend } from './clip-shape'
 
 describe('clipShape and blend (masks-blend.md 10.2)', () => {
@@ -69,6 +69,9 @@ describe('clipShape and blend (masks-blend.md 10.2)', () => {
     // no stroke colour: nothing drawn
     expect(clipOutset(createShape({ stroke: 'transparent', strokeWidth: 6 }))).toBe(0)
     expect(clipOutset(createShape({ glow: { color: '#f00', size: 12 } }))).toBe(12)
+    // a line: half its stroke, its glow (video gaps, 2026-11-18)
+    expect(clipOutset(createLine({ strokeWidth: 6 }))).toBe(3)
+    expect(clipOutset(createLine({ glow: { color: '#f00', size: 12 } }))).toBe(12)
     expect(
       clipOutset(createShape({ shadow: { x: 4, y: -9, blur: 10, color: '#0008' }, strokeWidth: 0 })),
     ).toBe(19)

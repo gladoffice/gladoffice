@@ -1205,7 +1205,7 @@ export interface Connector {
   end?: ConnectorEnd
 }
 
-export interface LineElement extends ElementBase {
+export interface LineElement extends ElementBase, Pick<Effects, 'glow'> {
   type: 'line'
   /** a line between its box's corners (any two points); else horizontal through the box centre, turned by rotation */
   connector?: Connector

@@ -25,7 +25,8 @@ function path(d: string): Path2D {
  * dash (player.ts: `len 2·len`, offset `1.01·len·(1 − draw)`, a range's `(draw − from)·len`
  * from `from·len`; null: whole), then the
  * element's opacity over all of it as CSS applies it to the element. A fading stroke
- * (utils/stroke-fade.ts) has its slices cut out after it is stroked and the fill drawn under.
+ * (utils/stroke-fade.ts) has its slices cut out after it is stroked and the fill drawn under;
+ * a glow goes under all of it, as ElementNode's two drop shadows.
  */
 export function paintVector(ctx: Ctx2D, v: VectorShape, state: VectorState): void {
   ctx.save()
@@ -83,6 +84,24 @@ export function paintVector(ctx: Ctx2D, v: VectorShape, state: VectorState): voi
     ctx.globalCompositeOperation = 'source-over'
   }
   ctx.restore()
+  if (v.glow && v.glow.size > 0) {
+    // ElementNode's drop-shadow(0 0 size/2 color) twice, under what is drawn: each pass
+    // draws the canvas far off it so that only its shadow lands on it
+    const w = ctx.canvas.width
+    // canvas px per box px, for the blur (shadows ignore the transform)
+    const m = ctx.getTransform()
+    const k = Math.hypot(m.a, m.b) || 1
+    ctx.save()
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.globalAlpha = 1
+    ctx.globalCompositeOperation = 'destination-over'
+    ctx.shadowColor = v.glow.color
+    ctx.shadowBlur = (v.glow.size / 2) * k
+    ctx.shadowOffsetX = 2 * w
+    ctx.shadowOffsetY = 0
+    for (let i = 0; i < 2; i++) ctx.drawImage(ctx.canvas as CanvasImageSource, -2 * w, 0)
+    ctx.restore()
+  }
   if (v.alpha < 1) {
     ctx.save()
     ctx.setTransform(1, 0, 0, 1, 0, 0)

@@ -36,11 +36,15 @@
   const shownText = (t: TextElement): TextElement =>
     live && isResult(t) ? { ...t, text: live.text(t) } : t.field ? withPageNumber(t, number?.()) : t
 
-  // PowerPoint's glow and soft edges on shapes and pictures (docs/spec/editors.md, effects)
+  // PowerPoint's glow and soft edges on shapes and pictures (docs/spec/editors.md, effects);
+  // a line's glow (a light ray) too
   const fx = $derived(el.type === 'shape' || el.type === 'image' ? el : null)
+  const halo = $derived(
+    el.type === 'shape' || el.type === 'image' || el.type === 'line' ? el.glow : undefined,
+  )
   const glow = $derived(
-    fx?.glow
-      ? `drop-shadow(0 0 ${fx.glow.size / 2}px ${fx.glow.color}) drop-shadow(0 0 ${fx.glow.size / 2}px ${fx.glow.color})`
+    halo
+      ? `drop-shadow(0 0 ${halo.size / 2}px ${halo.color}) drop-shadow(0 0 ${halo.size / 2}px ${halo.color})`
       : undefined,
   )
   const feather = (n: number, dir: string) =>
@@ -145,6 +149,11 @@
       <TextBody el={bare(shownText(el))} />
     {:else if el.type === 'image' || el.type === 'shape'}
       <!-- drawn above, with its effects -->
+    {:else if el.type === 'line' && glow}
+      <!-- the glow on a box of its own, as a shape's -->
+      <div data-glow style:position="absolute" style:inset="0" style:filter={glow}>
+        <LineBody {el} />
+      </div>
     {:else if el.type === 'line'}
       <LineBody {el} />
     {:else if el.type === 'table'}

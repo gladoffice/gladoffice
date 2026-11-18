@@ -144,3 +144,15 @@ describe("an arc's angles and a stroke's fade in the design ops", () => {
     expect(text).toContain('strokeFade')
   })
 })
+
+describe("a line's glow", () => {
+  it('setEffects gives a line a glow, null removes it, nothing else', () => {
+    let d = run(doc(), [{ op: 'setEffects', id: 'rule', glow: { color: '#ff3b3b', size: 12 } }])
+    expect(el<LineElement>(d, 'rule').glow).toEqual({ color: '#ff3b3b', size: 12 })
+    d = run(d, [{ op: 'setEffects', id: 'rule', glow: null }])
+    expect(el<LineElement>(d, 'rule').glow).toBeUndefined()
+    expect(
+      fails(doc(), [{ op: 'setEffects', id: 'rule', shadow: { preset: 'outer-br' } }]),
+    ).toMatch(/a line takes a glow only/)
+  })
+})

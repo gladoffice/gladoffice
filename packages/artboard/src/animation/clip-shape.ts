@@ -49,9 +49,15 @@ export const canvasBlend = (mode: BlendMode): GlobalCompositeOperation =>
  */
 export function clipOutset(el: CanvasElement): number {
   let o = 0
-  if (el.type === 'shape' && el.strokeWidth > 0 && el.stroke && el.stroke !== 'transparent')
+  if (
+    (el.type === 'shape' || el.type === 'line') &&
+    el.strokeWidth > 0 &&
+    el.stroke &&
+    el.stroke !== 'transparent'
+  )
     o = el.strokeWidth / 2
-  if ((el.type === 'shape' || el.type === 'image') && el.glow) o = Math.max(o, el.glow.size)
+  if ((el.type === 'shape' || el.type === 'image' || el.type === 'line') && el.glow)
+    o = Math.max(o, el.glow.size)
   if (el.type === 'shape' || el.type === 'image' || el.type === 'text') {
     const sh = el.shadow
     if (sh && !sh.inner) o = Math.max(o, Math.max(Math.abs(sh.x), Math.abs(sh.y)) + sh.blur)

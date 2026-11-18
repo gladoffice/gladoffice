@@ -19,9 +19,9 @@ const NONE = /^(transparent|none)$/i
 /** an element the compositor can stroke */
 export type VectorElement = ShapeElement | LineElement
 
-/** a look around the element the compositor does not draw */
+/** a look around the element the compositor does not draw (a glow it does: stroke-draw.ts) */
 const decorated = (el: Effects & { shadow?: unknown }) =>
-  !!(el.shadow || el.glow || el.softEdge || el.reflection)
+  !!(el.shadow || el.softEdge || el.reflection)
 
 /**
  * A line LineBody draws as one plain segment: a straight connector or a plain line at
@@ -47,7 +47,7 @@ function plainLine(el: LineElement): boolean {
  * colour stroke (or none), nothing else inside or around it: no drawn line kind, compound
  * line, gradient outline, preset line of several pieces of its own (an arc's one-piece
  * line is stroked, its outline filled), shaded parts, bevel, picture, pattern or shader
- * fill, shadow, glow, soft edge or reflection, no effect that draws parts in it (Route
+ * fill, shadow, soft edge or reflection (a glow is drawn), no effect that draws parts in it (Route
  * draw's follower is a layer of its own) and not a button's hover-fill ground; or a
  * plain line (`plainLine`).
  */
@@ -130,5 +130,6 @@ export function vectorOf(el: VectorElement, s: Step): VectorShape {
   }
   const stroke = el.stroke ?? '#000'
   if (el.strokeWidth > 0 && !NONE.test(stroke)) out.stroke = stroke
+  if (el.glow) out.glow = { color: el.glow.color, size: el.glow.size }
   return out
 }

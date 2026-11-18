@@ -455,7 +455,10 @@ keeps the flow order`).
     alone in its batch, one undo step.
   - Format: `setEffects {id, shadow?, glow?, softEdge?, reflection?}` (null removes
     one; shadow presets are the Shadow gallery's, sized to the page; text takes a
-    shadow only), `setImageFill {id, picture}` and `setLink {id, link}` (a URL is
+    shadow only, a line a glow only: a light ray, drawn as a shape's glow on a box of its own
+    in the editor, render, PNG, PDF, HTML and the video compositor, its native line stroke
+    included; the SVG and PowerPoint exports leave it out; video gaps, 2026-11-18, test `a
+diagonal line's glow shows beside it in render and in the MP4`), `setImageFill {id, picture}` and `setLink {id, link}` (a URL is
     normalized as the Link box does; `{page}` links a page by index or id).
   - Pictures (`setImageFill`, `setBackground.picture`) are an embedded `data:image`
     URL or the picture of an image element already in the document; nothing is fetched.

@@ -110,7 +110,7 @@ describe('strokes drawn on natively', () => {
         strokeGradient: { type: 'linear', angle: 0, stops: [] },
       } as never),
       stroke({ id: 'shadow', shadow: { x: 2, y: 2, blur: 4, color: '#000' } } as never),
-      stroke({ id: 'glow', glow: { color: '#f00', size: 4 } } as never),
+      stroke({ id: 'soft', softEdge: 4 } as never),
       stroke({
         id: 'picture',
         fillImage: { src: 'data:image/png;base64,', mode: 'stretch' },
@@ -371,5 +371,45 @@ describe('painting a ranged and a fading stroke', () => {
     const fill = calls.find((c) => c.name === 'fill')!
     expect(calls.indexOf(fill)).toBeGreaterThan(calls.indexOf(strokes.at(-1)!))
     expect(fill.state.globalCompositeOperation).toBe('destination-over')
+  })
+})
+
+describe("a native stroke's glow", () => {
+  it("a glowing line is stroked natively, its glow drawn under it as ElementNode's two drop shadows", () => {
+    const { meta, layerOf } = planned([
+      createLine({
+        id: 'ray',
+        width: 400,
+        height: 300,
+        connector: { kind: 'straight' },
+        glow: { color: '#ff3b3b', size: 12 },
+        animation: fx('draw-on'),
+      }),
+    ])
+    expect(meta.layers.filter((l) => l.sampled?.length)).toHaveLength(0)
+    const v = meta.layers[layerOf('ray')]!.vector!
+    expect(v.glow).toEqual({ color: '#ff3b3b', size: 12 })
+    const real = globalThis.Path2D
+    globalThis.Path2D = class {
+      constructor(readonly d?: string) {}
+    } as unknown as typeof Path2D
+    try {
+      const { ctx, calls } = recorder()
+      Object.assign(ctx, { getTransform: () => ({ a: 2, b: 0 }) })
+      paintVector(ctx, v, { draw: [1] })
+      const shadows = calls.filter((c) => c.name === 'drawImage')
+      expect(shadows).toHaveLength(2)
+      for (const s of shadows) {
+        expect(s.state.globalCompositeOperation).toBe('destination-over')
+        expect(s.state.shadowColor).toBe('#ff3b3b')
+        // CSS drop-shadow(0 0 6px): a 6 px blur at 2 canvas px per page px
+        expect(s.state.shadowBlur).toBe(12)
+      }
+      expect(calls.indexOf(shadows[0]!)).toBeGreaterThan(
+        calls.findIndex((c) => c.name === 'stroke'),
+      )
+    } finally {
+      globalThis.Path2D = real
+    }
   })
 })
