@@ -205,7 +205,7 @@ describe('audio ops through the op layer', () => {
 
   it("the guide marks the noise sample required; the editor's own profile still stands in for it", async () => {
     const op = audioOpCatalogBody().ops.find((o) => o.op === 'noiseReduction')!
-    expect(op.schema.required).toEqual(expect.arrayContaining(['profileFrom', 'profileTo']))
+    expect(op.schema?.required).toEqual(expect.arrayContaining(['profileFrom', 'profileTo']))
     expect(op.signature).not.toMatch(/profileFrom\?|profileTo\?/)
     const hiss = noise(S(2), 0.05)
     const doc = AudioDoc.fromChannels([hiss], RATE, 'Voice')
