@@ -3,16 +3,16 @@
 // small patches of another skin tone on the hands and arms (docs/spec/svg-asset-library.md).
 
 /** How far a skin fill may sit from the base skin: CIE L* and hue angle (degrees). */
-export const SKIN_L = 12
-export const SKIN_HUE = 10
+const SKIN_L = 12
+const SKIN_HUE = 10
 /** A skin patch smaller than this share of the head's box is a blob. */
-export const SKIN_BLOB = 0.02
+const SKIN_BLOB = 0.02
 
 const HEX = /^#[0-9a-f]{6}$/i
 const ARM = /^(hand|forearm|upper-arm)-[lr]$/
 
 /** CIE Lab of a #rrggbb colour (D65). */
-export function lab(hex) {
+function lab(hex) {
   const [r, g, b] = [1, 3, 5].map((i) => {
     const c = parseInt(hex.slice(i, i + 2), 16) / 255
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
