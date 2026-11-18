@@ -928,6 +928,30 @@ loads only when a composition is opened`.
   draw), the HyperFrames writer (`frameCss` writes skew in `transform`, after a 3-D turn,
   as the player does); the Remotion writer lists an element that blurs, skews or clips as
   lost, as it does every motion beyond opacity, position, scale and rotation (13).
+  - **Keyframes reference** (2026-11-18, the rainbow rebuild): `keyframesGuide()`
+    (`agent/keyframes-guide.ts`) is the agent's full reference of `params.kf` and the
+    step's own params, built from the effect's constants (`KEYFRAME_PROPS`, their limits
+    and rests, the clip kinds, the easing ids and the shaped easings' ranges) so it cannot
+    drift: every animatable field with its unit, range and rest, the clip shapes, `ease`
+    (the named ids, CSS keywords, `cubic-bezier`, `steps`, `spring(z,w)`, `back(s)`,
+    `elastic(n)`), `origin`, `add`, `noise`, `noiseTurn`, `noiseHz`, `seed`, and the `path`
+    effect's `orient` and `facing`, one short example each. It states what the element
+    shows before its step starts: inside its element time, the step's first frame (the
+    values at offset 0; a property first named later is at rest there), as
+    `animation-fill-mode: both`, in the player, the preview and the video export alike;
+    outside its element time nothing. And it states that `at` is on the scene's clock, not
+    counted from the element's `time.start`. It reaches the AI as `guide design
+    keyframes` (CLI), `guide("design", "keyframes")` (MCP), the
+    `gladoffice://guide/design/keyframes` resource and the in-app guide topic `keyframes`
+    (every design document); `addAnimation`'s description and the `guide animation` notes
+    point to it, and the motion guide has one pointer to it. Acceptance
+    (`agent/video-guide-gaps.test.ts`, `packages/cli/tests/guide.test.ts`,
+    `packages/cli/tests/mcp.test.ts`): `the keyframes guide names every field the parser
+    keeps`, `the keyframes guide names every param the effect reads`, `the keyframes guide
+    names every easing id and shaped easing`, `a keyframes step shows its first frame
+    before its at, inside its element time`, `at counts from the scene's start, not the
+    element's`, `the player holds a waiting keyframes step at its first frame`, `guide
+    design keyframes returns the keyframes reference`.
   - **Length** (2026-11-14): the `.glad` parser keeps a parameter string up to 200
     characters, except `kf`, which may be up to `KF_MAX_LENGTH` (131 072 since 2026-11-15,
     motion/masks-blend.md 10.3) characters: 64 keyframes with every property at its longest
@@ -1372,7 +1396,12 @@ background?, position? }`: the font family (absent: the document's body font), t
 - **AI and CLI.** `design read` shows the cues (start, end, text) and the style; ops
   `setCaptions` (replace all cues: the natural way for the model to write or translate
   them), `addCaption`, `setCaption`, `removeCaption`, `setCaptionStyle`; the CLI's
-  `design apply` also takes a subtitle file path in `setCaptions`. `design check` warns
+  `design apply` also takes a subtitle file path in `setCaptions`. `setCaptionStyle`'s
+  `size` is a share of the frame's short side, never px (2026-11-18, the rainbow rebuild
+  passed 50): its schema description and the op's usage say so with an example (0.046 is
+  about 50 px on a 1080 px frame), and a size outside 0.02-0.12 is refused with a message
+  naming the unit and that example (`video-guide-gaps.test.ts`: `setCaptionStyle refuses a
+  px size with the unit and an example`). `design check` warns
   about a cue past the video's end and a cue faster than 25 characters a second (hint).
 - **As built** (`video/captions.ts`, `video/subtitles.ts`, `video/ops.ts`;
   `components/video/CaptionRow.svelte`, `CaptionStyle.svelte`, `CaptionLayer.svelte`,
