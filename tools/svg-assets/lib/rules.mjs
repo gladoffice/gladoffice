@@ -14,6 +14,8 @@ import {
   unionBox,
 } from './geometry.mjs'
 import { checkCraft } from './craft.mjs'
+import { checkSkin } from './skin.mjs'
+import { checkVehicle } from './vehicle.mjs'
 import { checkJointsAndPoses } from './joints.mjs'
 import { checkProportions } from './proportions.mjs'
 import { RIGS, boneTree } from './rig.mjs'
@@ -562,7 +564,16 @@ export function checkAsset(text, file = 'asset.svg') {
   // Rig (2, 6).
   if (meta) checkRig({ m, rig, boneBoxes, overall, unbound, error, warn, W, H, style })
   if (meta && rig) checkJointsAndPoses({ m, rig, shapes, error, warn })
-  if (meta) checkCraft({ m, shapes, error, warn, box: [W, H] })
+  if (meta) {
+    checkCraft({ m, shapes, error, warn, box: [W, H] })
+    const colours = new Map()
+    for (const sw of Array.isArray(m.swatches) ? m.swatches : []) {
+      colours.set(sw?.id, sw?.color)
+      for (const [tone, colour] of Object.entries(sw?.tones ?? {})) colours.set(`${sw.id}.${tone}`, colour)
+    }
+    checkSkin({ m, shapes, colours, warn })
+    checkVehicle({ m, shapes, warn })
+  }
   if (meta && rig) checkProportions({ m, shapes, warn })
   result.shapes = shapes
   return result
