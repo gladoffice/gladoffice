@@ -358,6 +358,15 @@ package's folders, licences and convert script and installs the repository's fra
     `pdf corpus round-trips`): `saveDocument` unedited and after a note is added; page
     count, page text, annotations and intact signatures must survive.
     Password-protected files are counted apart.
+  - Designs (`packages/artboard/src/export/glad-corpus.test.ts`, acceptance
+    `every design opens, saves stable, keeps an edit and exports SVG and HTML`, and
+    `glad-corpus-pptx.test.ts`, `every design exports PowerPoint that reimports with its
+    pages and text`): every `.glad`, every `.pptx` as Slides imports it and every `.svg`
+    or picture placed as an upload places it. A `.glad` saves the same twice and keeps a
+    move and a text edit; every page exports SVG and the HTML export (folder or single
+    file) has every page, each text box's first word and no outside request; designs and
+    decks export PowerPoint that reimports with one slide per page and the text. Pictures,
+    PDF and print need a browser (`gladoffice render`, e2e/web).
 
 ### Office compatibility on save
 
