@@ -136,6 +136,43 @@ global outside `src/worker.ts` and `src/client.ts`.
 - **First use:** a dialog says what will be downloaded and its size, with a progress bar
   and Cancel; Cancel stops the download and keeps nothing partial; a failed download says
   so and offers Retry.
+- **The speech dialog** (`@gladoffice/tts-ui`, `openSpeechDialog`, 11; Svelte 5, loaded
+  only when opened, English strings bundled and the other languages fetched on use, as the
+  cut-out's dialog): a native modal `<dialog>` (`@gladoffice/ui/modal`) titled "Generate
+  narration" (mode `narration`) or "Insert speech" (mode `insert`), with
+  - the **text** (a text area, prefilled from `text`);
+  - the **voice**: a native select of `VOICES` grouped by language ("Chinese",
+    "English"), each named by its language and gender ("Chinese, woman"); its default is
+    the first voice of the text's language (any Han character: Chinese, else English;
+    an empty text: the UI language's), and it follows the text until the user picks one;
+  - the **speed**: a range from 0.5 to 2 in steps of 0.1, 1 by default, its value shown
+    beside it ("1.0×");
+  - **Preview** (speaks the text's first sentence, about 200 characters at most, and plays
+    it; pressed again while it plays, it stops), **Cancel**, and the primary **Generate**
+    (narration) or **Insert** (insert), disabled while the text is empty.
+  `speech.availability()` decides the rest: `missing` shows "Speech is not available in this
+  build." and only Cancel works; `download` shows "Speech needs a one-time download of
+  {size}." (the size from `bytes`, in MB). In that state Preview and Generate/Insert download
+  first: the first one pressed shows the progress bar ("Downloading… 42%") under the
+  controls, then generates; there is no separate Download button, so the person decides
+  once and gets what they asked for (decision of the E2 worker; no API change). While it
+  downloads or generates, the dialog shows its step at once (the busy state painted with
+  `nextPaint()` before the work starts: "Downloading… {percent}%", "Generating speech…"),
+  disables the controls but the step's own **Cancel**, and Cancel aborts the signal: the
+  engine stops at once and keeps nothing partial, the dialog stays open as it was. A failure
+  shows "The download failed. Check the connection and try again." (while downloading) or
+  "Speech could not be made." with **Retry**, which runs the same action again. On success
+  the dialog closes and resolves with `{ speech, text, voice, speed, speechLang }`; Cancel,
+  Escape, the close button or the `signal` resolve `null`.
+  Acceptance (`packages/tts-ui/tests/dialog.test.ts`): `a build without speech files says
+  so and offers only Cancel`, `the first use shows the download size`, `generating
+  downloads first with a progress bar, then resolves the speech`, `Cancel during the
+  download stops it and keeps the dialog as it was`, `a failed download says so and Retry
+  tries again`, `the default voice follows the text's language until one is picked`,
+  `Preview speaks and plays the first sentence only`, `generating shows its step at once and
+  Cancel stops it`, `Cancel and Escape resolve null`; (`packages/tts-ui/tests/open.test.ts`)
+  `openSpeechDialog mounts on use and resolves when the dialog closes`, `an aborted signal
+  closes the dialog with null`.
 - **About** includes the speech files in the offline-files line and Remove deletes them.
 
 ## 7. Video editor: Voice lane
@@ -148,15 +185,52 @@ global outside `src/worker.ts` and `src/client.ts`.
 
 ## 8. Audio editor
 
-- **Insert speech…** (Insert menu): the same dialog without captions; the speech is
-  inserted at the cursor, resampled to the document's rate, as one undo step.
+- **Insert speech…** (a new **Insert** menu after Effects, its one row; in More with the
+  menus group): opens the dialog in mode `insert` (the module imported on click; nothing
+  of `@gladoffice/tts-ui` or `@gladoffice/tts/client` in the editor's first-open bundle,
+  `node tools/check-web-build.mjs`), prefilled with nothing. Its result goes in through the
+  `tts` op (9) with the speech already made: resampled to the document's rate, a mono clip
+  heard on every channel, at the cursor (the playhead while playing) on the selected track,
+  what follows moving later, the clip selected; a document without tracks gets a new track
+  named "Speech". One undo step, as `insertSound`. Disabled while a command runs.
+  Acceptance (`apps/audio/tests/speech.test.ts`): `insert speech puts the speech in at the
+  cursor as one undo step`, `insert speech resamples to the document's rate`, `cancelling
+  the dialog changes nothing`, `insert speech loads the dialog on use only`; E2E
+  (`e2e/web/tts-insert-speech.spec.ts`): `insert speech adds speech at the cursor`.
 
 ## 9. Agent op `tts`
 
-- In the app, the CLI and MCP: `tts { text, voice?, speed?, lang? }` → audio (a WAV file in
-  the CLI, a clip in the app) and word times; the CLI also writes `.srt`, `.vtt` or `.ass`
-  on request. In a video document it is the Voice lane action of 7; in an audio document
-  the action of 8. Parity tests as for every op; SKILL and `agents.md` updated.
+- **Audio** (`packages/audio-core/src/ops.ts`, group `edit`): `tts { text, voice?, speed?,
+  lang?, track?, at?, name? }` speaks `text` and inserts it as `insertSound` inserts a
+  sound (at `at`, default the cursor; a document without tracks gets a track named `name`,
+  default "Speech"); `voice` is a voice id (the schema lists them), `speed` 0.5 to 2,
+  `lang` `zh` or `en` (default: from the text). The speech is made before the batch runs by
+  the host's `speak` (`AudioOpEnv.speak`): in the app `@gladoffice/tts/client` (loaded with
+  the first `tts` op), in the CLI and MCP `@gladoffice/tts/node`; a batch is still one undo
+  step or nothing. Its summary line gives the clip's span and the word times on the
+  document's clock. In the app the agent never starts the first-use download: when the
+  files are not stored, the op is refused with "the speech files are not downloaded: Insert
+  speech… downloads them once" (`missing`: "speech is not available in this build"), so the
+  person decides about the download in the dialog (decision of the E2 worker).
+- **Video** (in-app video documents, the video op group): `tts { text, voice?, speed?,
+  lang?, at? }` is the Voice lane action of 7: `addNarration` at `at` seconds (default the
+  playhead), with word-timed captions. The speech is made before the batch runs, as a music
+  piece is for `addAudioClip`.
+- **CLI and MCP**: `gladoffice tts --text <text> --out <file.wav> [--voice id] [--speed n]
+  [--lang zh|en] [--captions <file.srt|vtt|ass>] [--force]` (MCP tool `tts`, the same
+  fields) writes a 16-bit WAV (24 kHz mono) and, with `--captions`, the captions in the
+  format of its extension (`wordsToCues` and the subtitle writers of 5); `detail` gives the
+  length, the voice, the language and the word times `{ t0, t1, text }` in seconds. `audio
+  apply` takes the `tts` op as above. Without the speech files (`packages/tts/files/`
+  absent) both say so (`reason: unsupported`). In tests the engine is stubbed.
+- SKILL.md and `agents.md` list the op and the tool; `metadata.version` is bumped.
+- Acceptance: `packages/audio-core/tests/ops-tts.test.ts`: `tts inserts the speech at the
+  cursor as one undo step`, `tts without a speech engine is refused and changes nothing`,
+  `tts on a document without tracks makes a Speech track`; `apps/audio/tests/agent.test.ts`:
+  `audio_apply speaks text through the editor's undo`, `audio_apply tts is refused before
+  the speech download`; `packages/cli/tests/tts.test.ts`: `tts writes a WAV and returns
+  word times`, `tts writes SRT, VTT and ASS captions`, `tts refuses an unknown voice`,
+  `audio_apply inserts speech`, `the tts tool is called through the MCP server`.
 
 ## 10. Acceptance
 
