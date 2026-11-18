@@ -16,7 +16,7 @@ const CRC = (() => {
 })()
 
 /** CRC-32 (ISO 3309), as PNG chunks carry it */
-export function crc32(bytes: Uint8Array): number {
+function crc32(bytes: Uint8Array): number {
   let c = 0xffffffff
   for (let i = 0; i < bytes.length; i++) c = CRC[(c ^ bytes[i]!) & 255]! ^ (c >>> 8)
   return (c ^ 0xffffffff) >>> 0
