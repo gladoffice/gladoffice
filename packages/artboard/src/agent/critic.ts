@@ -27,6 +27,7 @@ import { leftoverIn } from './design-review'
 import { LEVELS, texturePalette } from '../textures/tile'
 import { absoluteCommands } from '../utils/pathCommands'
 import { rectCenter, rotatePoint } from '../utils/geometry'
+import { clipOutset } from '../animation/clip-shape'
 import { clipOutline, clipPoly, corners, polyArea, polyBox, polyHas, polyHolds, restingClip, sampled, turned, type Pt } from '../utils/polygon'
 
 export type Severity = 'error' | 'warn' | 'info'
@@ -216,8 +217,8 @@ function flatten(page: Page): Item[] {
       const c = chrome || !!el.chrome
       const t = turned || rotated(el)
       const inner = el.rotation ? [{ center: rectCenter(raw), rotation: el.rotation }, ...pivots] : pivots
-      // its own clip in its box grown by half its stroke (what it draws outside the box)
-      const g = el.type === 'shape' || el.type === 'line' ? (el.strokeWidth ?? 0) / 2 : 0
+      // its own clip in its box grown by its outset (what it draws outside the box)
+      const g = clipOutset(el)
       const shape = clipOutline(restingClip(el), el.width + 2 * g, el.height + 2 * g)
       const all = shape ? [...clips, placed(shape.map(([x, y]): Pt => [x + raw.x - g, y + raw.y - g]), inner)] : clips
       out.push({ el, box, parent, auto, order: out.length, opacity: o, chrome: c, turned: t, frame: own, angle, swipe, clips: all })

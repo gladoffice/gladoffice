@@ -1018,7 +1018,8 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
   `overlap` and `crossing` count only what an element's clips leave visible: the clips of its
   groups and its own, each the element's resting clip, which is the clip a `keyframes` step
   ends on (it holds it after it ends; the last such step wins) or else its `clipShape`,
-  measured in the element's box (its own clip in the box grown by half its stroke), turned
+  measured in the element's box grown by its outset (motion/masks-blend.md 10.2; a group's
+  is 0), turned
   with it. A text whose ink is clipped away entirely is not checked for these three, the
   ink of one partly clipped is its visible part, a stroke counts only at its points inside
   every clip, and a filled shape or a cover only by its part inside them. The motion

@@ -9,6 +9,7 @@ import type { Step } from '../animation/timeline'
 import { planVideo, videoAt, type PlannedPage } from '../export/video/plan'
 import { autoplays } from './model'
 import { clipOutline } from '../utils/polygon'
+import { clipOutset } from '../animation/clip-shape'
 import type { MotionFrame } from '../animation/frame'
 import { clipOf } from '../export/video/scene'
 
@@ -398,7 +399,7 @@ function frameOf(
     const { el, parent } = scene.elements.get(id)!
     const up = parent ? clipped(parent) : null
     const st = states.get(id)
-    const g = el.type === 'shape' || el.type === 'line' ? (el.strokeWidth ?? 0) / 2 : 0
+    const g = clipOutset(el)
     const shape = st && clipOf(st, 1, 1) ? st : (el.clipShape as MotionFrame | undefined)
     const pts = clipOutline(shape, el.width + 2 * g, el.height + 2 * g)
     let box = up
