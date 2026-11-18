@@ -53,7 +53,7 @@
     {
       "glyph": "library",
       "title": "Knihovna grafiky",
-      "text": "Příkaz Soubor › Nový z grafiky… otevře knihovnu, která obsahuje kresby ve čtyřech stylech (Papírové výstřižky, Monoline, Oblý kreslený styl a Stínovaná herní grafika) a sedmi kategoriích: Lidé, Zvířata, Předměty, Vozidla, Budovy, Příroda a Symboly. Postavy lidí a zvířat už mají kostru, takže v nabídce **Pohyb** na panelu Kosti můžete nastavit, aby od pozice přehrávací hlavy šly, běžely nebo se posadily. Když na kartě **Vzorníky** změníte barvu, nahradí se všude, kde je v kresbě použita."
+      "text": "Příkaz Soubor › Nový z grafiky… otevře knihovnu, která obsahuje přibližně 1 240 kreseb ve čtyřech stylech (Papírové výstřižky, Monoline, Oblý kreslený styl a Stínovaná herní grafika) a sedmi kategoriích: Lidé, Zvířata, Předměty, Vozidla, Budovy, Příroda a Symboly. Podobně jako v galerii šablon najdete po straně kategorie s počty kreseb, filtr Styl a přepínač **Animované nebo s kostrou** pro grafiky, které se pohybují nebo mají kostru. Postavy lidí a zvířat už mají kostru, takže v nabídce **Pohyb** na panelu Kosti můžete nastavit, aby od pozice přehrávací hlavy šly, běžely nebo se posadily. Když na kartě **Vzorníky** změníte barvu, nahradí se všude, kde je v kresbě použita."
     },
     {
       "glyph": "repeat",

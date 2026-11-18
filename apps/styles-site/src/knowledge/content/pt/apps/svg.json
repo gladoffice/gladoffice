@@ -53,7 +53,7 @@
     {
       "glyph": "library",
       "title": "Biblioteca de recursos",
-      "text": "Arquivo › Novo a partir de recurso… abre uma biblioteca com desenhos em quatro estilos (Recorte plano de papel, Traço uniforme, Cartum arredondado e Arte de jogo sombreada) e sete categorias: Pessoas, Animais, Objetos, Veículos, Edifícios, Natureza e Símbolos. Pessoas e animais já vêm com esqueleto: o menu **Movimento** do painel Ossos permite fazê-los andar, correr ou sentar a partir da posição do cursor de reprodução. Na aba **Amostras**, você pode trocar uma cor em todos os pontos do desenho em que ela aparece."
+      "text": "Arquivo › Novo a partir de recurso… abre uma biblioteca com cerca de 1.240 desenhos em quatro estilos (Recorte plano de papel, Traço uniforme, Cartum arredondado e Arte de jogo sombreada) e sete categorias: Pessoas, Animais, Objetos, Veículos, Edifícios, Natureza e Símbolos. Assim como na galeria de modelos, as categorias aparecem na lateral com a contagem de itens. Você pode usar o filtro Estilo ou ativar **Animados ou com esqueleto** para ver os recursos que se movem ou têm ossos. Pessoas e animais já vêm com esqueleto: o menu **Movimento** do painel Ossos permite fazê-los andar, correr ou sentar a partir da posição do cursor de reprodução. Na aba **Amostras**, você pode trocar uma cor em todos os pontos do desenho em que ela aparece."
     },
     {
       "glyph": "repeat",

@@ -81,7 +81,7 @@
     {
       "glyph": "images",
       "title": "Knihovna obrázků",
-      "text": "Soubor › Otevřít… z knihovny obrázků hledá v knihovně GladOffice podle tématu, stylu nebo barvy a otevře obrázek na nové kartě. Obrázek › Vložit z knihovny obrázků jej přidá jako novou vrstvu."
+      "text": "Příkazem Soubor › Nový z knihovny obrázků… můžete v knihovně GladOffice hledat podle tématu, stylu nebo barvy či procházet tematické skupiny a vybraný obrázek otevřít na nové kartě. Tlačítko **Knihovna obrázků** i příkaz Obrázek › Vložit z knihovny obrázků vloží obrázek jako novou vrstvu."
     },
     {
       "glyph": "history",

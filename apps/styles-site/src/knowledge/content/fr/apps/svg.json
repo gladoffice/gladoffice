@@ -53,7 +53,7 @@
     {
       "glyph": "library",
       "title": "Bibliothèque de ressources",
-      "text": "Fichier › Nouveau à partir d’une ressource… ouvre une bibliothèque de dessins répartis en quatre styles (Papier découpé, Trait uniforme, Cartoon arrondi et Graphisme de jeu ombré) et sept catégories : Personnes, Animaux, Objets, Véhicules, Bâtiments, Nature et Symboles. Les personnages et les animaux disposent déjà d’un squelette : le menu **Mouvement** du panneau Os permet de les faire marcher, courir ou s’asseoir à partir de la position de la tête de lecture. L’onglet **Nuancier** modifie une couleur partout où elle apparaît dans le dessin."
+      "text": "Fichier › Nouveau à partir d’une ressource… ouvre une bibliothèque d’environ 1 240 dessins répartis en quatre styles (Papier découpé, Trait uniforme, Cartoon arrondi et Graphisme de jeu ombré) et sept catégories : Personnes, Animaux, Objets, Véhicules, Bâtiments, Nature et Symboles. Comme dans la galerie de modèles, les catégories et le nombre de dessins figurent sur le côté ; le filtre Style et le sélecteur **Animées ou avec squelette** vous permettent notamment de retrouver les ressources qui bougent ou qui ont des os. Les personnages et les animaux disposent déjà d’un squelette : le menu **Mouvement** du panneau Os permet de les faire marcher, courir ou s’asseoir à partir de la position de la tête de lecture. L’onglet **Nuancier** modifie une couleur partout où elle apparaît dans le dessin."
     },
     {
       "glyph": "repeat",
