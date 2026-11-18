@@ -1,0 +1,1560 @@
+{
+ "generator": "misaki 0.9.4 en.G2P(trf=False, british=False, fallback=EspeakFallback)",
+ "cases": [
+  {
+   "text": "The old lighthouse keeper climbed the stairs one last time, watching the storm roll in from the sea.",
+   "phonemes": "ði ˈOld lˈIthˌWs kˈipəɹ klˈImd ðə stˈɛɹz wˈʌn lˈæst tˈIm, wˈɑʧɪŋ ðə stˈɔɹm ɹˈOl ˈɪn fɹʌm ðə sˈi.",
+   "fallback": []
+  },
+  {
+   "text": "Have you saved the presentation, or would you like me to read it aloud first?",
+   "phonemes": "hˌæv ju sˈAvd ðə pɹˌɛzᵊntˈAʃən, ɔɹ wʊd ju lˈIk mˌi tə ɹˈid ɪt əlˈWd fˈɜɹst?",
+   "fallback": []
+  },
+  {
+   "text": "Please open the door and let the cat out.",
+   "phonemes": "plˈiz ˈOpᵊn ðə dˈɔɹ ænd lˈɛt ðə kˈæt ˈWt.",
+   "fallback": []
+  },
+  {
+   "text": "She sells sea shells by the sea shore.",
+   "phonemes": "ʃˌi sˈɛlz sˈi ʃˈɛlz bI ðə sˈi ʃˈɔɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The quick brown fox jumps over the lazy dog.",
+   "phonemes": "ðə kwˈɪk bɹˈWn fˈɑks ʤˈʌmps ˈOvəɹ ðə lˈAzi dˈɔɡ.",
+   "fallback": []
+  },
+  {
+   "text": "I think we should leave before it starts to rain.",
+   "phonemes": "ˌI θˈɪŋk wi ʃˌʊd lˈiv bəfˈɔɹ ɪt stˈɑɹts tə ɹˈAn.",
+   "fallback": []
+  },
+  {
+   "text": "Could you send me the report by the end of the day?",
+   "phonemes": "kˌʊd ju sˈɛnd mˌi ðə ɹəpˈɔɹt bI ði ˈɛnd ʌv ðə dˈA?",
+   "fallback": []
+  },
+  {
+   "text": "My brother bought a new bicycle last week.",
+   "phonemes": "mˌI bɹˈʌðəɹ bˈɔt ɐ nˈu bˈIsəkəl lˈæst wˈik.",
+   "fallback": []
+  },
+  {
+   "text": "We walked along the river until the sun went down.",
+   "phonemes": "wˌi wˈɔkt əlˈɔŋ ðə ɹˈɪvəɹ ˌʌntˈɪl ðə sˈʌn wˈɛnt dˌWn.",
+   "fallback": []
+  },
+  {
+   "text": "The children were laughing in the garden.",
+   "phonemes": "ðə ʧˈɪldɹᵊn wɜɹ lˈæfɪŋ ɪn ðə ɡˈɑɹdən.",
+   "fallback": []
+  },
+  {
+   "text": "It is important to drink enough water every day.",
+   "phonemes": "ˌɪt ɪz ɪmpˈɔɹtᵊnt tə dɹˈɪŋk ɪnˈʌf wˈɔTəɹ ˈɛvəɹi dˈA.",
+   "fallback": []
+  },
+  {
+   "text": "He turned off the lights and went to bed.",
+   "phonemes": "hˌi tˈɜɹnd ˈɔf ðə lˈIts ænd wˈɛnt tə bˈɛd.",
+   "fallback": []
+  },
+  {
+   "text": "They have lived in this town for many years.",
+   "phonemes": "ðˌA hæv lˈɪvd ɪn ðɪs tˈWn fɔɹ mˈɛni jˈɪɹz.",
+   "fallback": []
+  },
+  {
+   "text": "The meeting has been moved to next Tuesday afternoon.",
+   "phonemes": "ðə mˈiTɪŋ hæz bɪn mˈuvd tə nˈɛkst tˈuzdˌA ˌæftəɹnˈun.",
+   "fallback": []
+  },
+  {
+   "text": "Our team finished the project ahead of schedule.",
+   "phonemes": "ˌWəɹ tˈim fˈɪnəʃt ðə pɹˈɑʤˌɛkt əhˈɛd ʌv skˈɛʤˌul.",
+   "fallback": []
+  },
+  {
+   "text": "What time does the train leave for the city?",
+   "phonemes": "wˌʌt tˈIm dˈʌz ðə tɹˈAn lˈiv fɔɹ ðə sˈɪTi?",
+   "fallback": []
+  },
+  {
+   "text": "The library is closed on Sundays and public holidays.",
+   "phonemes": "ðə lˈIbɹˌɛɹi ɪz klˈOzd ˌɔn sˈʌndˌAz ænd pˈʌblɪk hˈɑlədˌAz.",
+   "fallback": []
+  },
+  {
+   "text": "I would rather stay at home and read a book.",
+   "phonemes": "ˌI wʊd ɹˈæðəɹ stˈA æt hˈOm ænd ɹˈɛd ɐ bˈʊk.",
+   "fallback": []
+  },
+  {
+   "text": "The weather was cold, but the sky was clear and blue.",
+   "phonemes": "ðə wˈɛðəɹ wʌz kˈOld, bˌʌt ðə skˈI wʌz klˈɪɹ ænd blˈu.",
+   "fallback": []
+  },
+  {
+   "text": "Thank you very much for your help yesterday.",
+   "phonemes": "θˈæŋk ju vˈɛɹi mˈʌʧ fɔɹ jʊɹ hˈɛlp jˈɛstəɹdˌA.",
+   "fallback": []
+  },
+  {
+   "text": "Where did you put the keys to the car?",
+   "phonemes": "wˌɛɹ dˈɪd ju pˌʊt ðə kˈiz tə ðə kˈɑɹ?",
+   "fallback": []
+  },
+  {
+   "text": "She is learning to play the piano and the violin.",
+   "phonemes": "ʃˌi ɪz lˈɜɹnɪŋ tə plˈA ðə piˈænO ænd ðə vˌIəlˈɪn.",
+   "fallback": []
+  },
+  {
+   "text": "The museum has a large collection of ancient coins.",
+   "phonemes": "ðə mjuzˈiəm hæz ɐ lˈɑɹʤ kəlˈɛkʃən ʌv ˈAnʧənt kˈYnz.",
+   "fallback": []
+  },
+  {
+   "text": "A small bird landed on the window sill.",
+   "phonemes": "ɐ smˈɔl bˈɜɹd lˈændᵻd ˌɔn ðə wˈɪndO sˈɪl.",
+   "fallback": []
+  },
+  {
+   "text": "The doctor told him to get some rest.",
+   "phonemes": "ðə dˈɑktəɹ tˈOld hˌɪm tə ɡɛt sˌʌm ɹˈɛst.",
+   "fallback": []
+  },
+  {
+   "text": "We need to buy milk, eggs, bread and butter.",
+   "phonemes": "wˌi nˈid tə bˈI mˈɪlk, ˈɛɡz, bɹˈɛd ænd bˈʌTəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "This chapter explains how the engine works.",
+   "phonemes": "ðˌɪs ʧˈæptəɹ ɪksplˈAnz hˌW ði ˈɛnʤən wˈɜɹks.",
+   "fallback": []
+  },
+  {
+   "text": "Nobody knows exactly what happened that night.",
+   "phonemes": "nˈObˌɑdi nˈOz ɪɡzˈæktli wˌʌt hˈæpənd ðˈæt nˈIt.",
+   "fallback": []
+  },
+  {
+   "text": "The garden looks beautiful in the early morning light.",
+   "phonemes": "ðə ɡˈɑɹdən lˈʊks bjˈuTəfəl ɪn ði ˈɜɹli mˈɔɹnɪŋ lˈIt.",
+   "fallback": []
+  },
+  {
+   "text": "Every student must hand in the homework on time.",
+   "phonemes": "ˈɛvəɹi stˈudᵊnt mˈʌst hˈænd ˈɪn ðə hˈOmwˌɜɹk ˌɔn tˈIm.",
+   "fallback": []
+  },
+  {
+   "text": "He was born in a little village near the mountains.",
+   "phonemes": "hˌi wʌz bˈɔɹn ɪn ɐ lˈɪTᵊl vˈɪlɪʤ nˌɪɹ ðə mˈWntᵊnz.",
+   "fallback": []
+  },
+  {
+   "text": "The company announced a new product this morning.",
+   "phonemes": "ðə kˈʌmpᵊni ənˈWnst ɐ nˈu pɹˈɑdˌʌkt ðɪs mˈɔɹnɪŋ.",
+   "fallback": []
+  },
+  {
+   "text": "Can you hear the music coming from upstairs?",
+   "phonemes": "kˌæn ju hˈɪɹ ðə mjˈuzɪk kˈʌmɪŋ fɹʌm ˌʌpstˈɛɹz?",
+   "fallback": []
+  },
+  {
+   "text": "The teacher asked the class to open their books.",
+   "phonemes": "ðə tˈiʧəɹ ˈæskt ðə klˈæs tʊ ˈOpᵊn ðɛɹ bˈʊks.",
+   "fallback": []
+  },
+  {
+   "text": "I forgot to water the plants while you were away.",
+   "phonemes": "ˌI fəɹɡˈɑt tə wˈɔTəɹ ðə plˈænts wˌIl ju wɜɹ əwˈA.",
+   "fallback": []
+  },
+  {
+   "text": "The coffee is too hot to drink right now.",
+   "phonemes": "ðə kˈɔfi ɪz tˈu hˈɑt tə dɹˈɪŋk ɹˈIt nˈW.",
+   "fallback": []
+  },
+  {
+   "text": "Let's meet at the station at half past nine.",
+   "phonemes": "lˈɛts mˈit æt ðə stˈAʃən æt hˈæf pˈæst nˈIn.",
+   "fallback": []
+  },
+  {
+   "text": "The film was longer than I had expected.",
+   "phonemes": "ðə fˈɪlm wʌz lˈɔŋɡəɹ ðən ˌI hæd ɪkspˈɛktᵻd.",
+   "fallback": []
+  },
+  {
+   "text": "Our neighbours are very friendly and helpful.",
+   "phonemes": "ˌWəɹ nˈAbəɹz ɑɹ vˈɛɹi fɹˈɛndli ænd hˈɛlpfᵊl.",
+   "fallback": []
+  },
+  {
+   "text": "He apologised for being late again.",
+   "phonemes": "hˌi əpˈɑləʤˌIzd fɔɹ bˈiɪŋ lˈAt əɡˈɛn.",
+   "fallback": []
+  },
+  {
+   "text": "Would you like another cup of tea?",
+   "phonemes": "wˌʊd ju lˈIk ənˈʌðəɹ kˈʌp ʌv tˈi?",
+   "fallback": []
+  },
+  {
+   "text": "The road was blocked because of the accident.",
+   "phonemes": "ðə ɹˈOd wʌz blˈɑkt bəkˈʌz ʌv ði ˈæksədᵊnt.",
+   "fallback": []
+  },
+  {
+   "text": "She wrote a letter to her grandmother.",
+   "phonemes": "ʃˌi ɹˈOt ɐ lˈɛTəɹ tə hɜɹ ɡɹˈændmˌʌðəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The river flows quietly through the valley.",
+   "phonemes": "ðə ɹˈɪvəɹ flˈOz kwˈIətli θɹu ðə vˈæli.",
+   "fallback": []
+  },
+  {
+   "text": "We are planning a trip to the mountains this summer.",
+   "phonemes": "wˌi ɑɹ plˈænɪŋ ɐ tɹˈɪp tə ðə mˈWntᵊnz ðɪs sˈʌməɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The computer suddenly stopped working.",
+   "phonemes": "ðə kəmpjˈuTəɹ sˈʌdᵊnli stˈɑpt wˈɜɹkɪŋ.",
+   "fallback": []
+  },
+  {
+   "text": "Please turn the volume down a little.",
+   "phonemes": "plˈiz tˈɜɹn ðə vˈɑljˌum dˌWn ɐ lˈɪTᵊl.",
+   "fallback": []
+  },
+  {
+   "text": "The shop around the corner sells fresh fruit.",
+   "phonemes": "ðə ʃˈɑp əɹˈWnd ðə kˈɔɹnəɹ sˈɛlz fɹˈɛʃ fɹˈut.",
+   "fallback": []
+  },
+  {
+   "text": "I can't believe how fast the year has gone.",
+   "phonemes": "ˌI kˈænt bəlˈiv hˌW fˈæst ðə jˈɪɹ hæz ɡˈɔn.",
+   "fallback": []
+  },
+  {
+   "text": "It's a beautiful day, isn't it?",
+   "phonemes": "ˌɪts ɐ bjˈuTəfəl dˈA, ˈɪzᵊnt ɪt?",
+   "fallback": []
+  },
+  {
+   "text": "They didn't know what to say.",
+   "phonemes": "ðˌA dˈɪdᵊnt nˈO wˌʌt tə sˈA.",
+   "fallback": []
+  },
+  {
+   "text": "We'll see you tomorrow morning.",
+   "phonemes": "wˌil sˈi ju təmˈɑɹO mˈɔɹnɪŋ.",
+   "fallback": []
+  },
+  {
+   "text": "You've done a wonderful job.",
+   "phonemes": "jˌuv dˈʌn ɐ wˈʌndəɹfᵊl ʤˈɑb.",
+   "fallback": []
+  },
+  {
+   "text": "He's been waiting for over an hour.",
+   "phonemes": "hˌiz bɪn wˈATɪŋ fɔɹ ˈOvəɹ ɐn ˈWəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The kitten was sleeping under the warm blanket.",
+   "phonemes": "ðə kˈɪtn wʌz slˈipɪŋ ˈʌndəɹ ðə wˈɔɹm blˈæŋkət.",
+   "fallback": []
+  },
+  {
+   "text": "Reading is one of my favourite hobbies.",
+   "phonemes": "ɹˈidɪŋ ɪz wˈʌn ʌv mI fˈAvəɹət hˈɑbiz.",
+   "fallback": []
+  },
+  {
+   "text": "The answer to the question is surprisingly simple.",
+   "phonemes": "ði ˈænsəɹ tə ðə kwˈɛsʧᵊn ɪz səɹpɹˈIzɪŋli sˈɪmpəl.",
+   "fallback": []
+  },
+  {
+   "text": "An apple a day keeps the doctor away.",
+   "phonemes": "ɐn ˈæpᵊl ɐ dˈA kˈips ðə dˈɑktəɹ əwˈA.",
+   "fallback": []
+  },
+  {
+   "text": "The orchestra played a beautiful symphony.",
+   "phonemes": "ði ˈɔɹkəstɹə plˈAd ɐ bjˈuTəfəl sˈɪmfəni.",
+   "fallback": []
+  },
+  {
+   "text": "Our flight was delayed by the heavy fog.",
+   "phonemes": "ˌWəɹ flˈIt wʌz dəlˈAd bI ðə hˈɛvi fˈɔɡ.",
+   "fallback": []
+  },
+  {
+   "text": "The baby smiled at her mother.",
+   "phonemes": "ðə bˈAbi smˈIld æt hɜɹ mˈʌðəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "Turn left at the second traffic light.",
+   "phonemes": "tˈɜɹn lˈɛft æt ðə sˈɛkənd tɹˈæfɪk lˈIt.",
+   "fallback": []
+  },
+  {
+   "text": "The cake needs to bake for forty minutes.",
+   "phonemes": "ðə kˈAk nˈidz tə bˈAk fɔɹ fˈɔɹTi mˈɪnəts.",
+   "fallback": []
+  },
+  {
+   "text": "Everyone enjoyed the party last night.",
+   "phonemes": "ˈɛvɹiwən ɪnʤˈYd ðə pˈɑɹTi lˈæst nˈIt.",
+   "fallback": []
+  },
+  {
+   "text": "The mountain path was steep and narrow.",
+   "phonemes": "ðə mˈWntᵊn pˈæθ wʌz stˈip ænd nˈɛɹO.",
+   "fallback": []
+  },
+  {
+   "text": "I usually walk to work when the weather is nice.",
+   "phonemes": "ˌI jˈuʒəwəli wˈɔk tə wˈɜɹk wˌɛn ðə wˈɛðəɹ ɪz nˈIs.",
+   "fallback": []
+  },
+  {
+   "text": "The printer is out of paper again.",
+   "phonemes": "ðə pɹˈɪntəɹ ɪz ˈWt ʌv pˈApəɹ əɡˈɛn.",
+   "fallback": []
+  },
+  {
+   "text": "He carefully folded the map and put it away.",
+   "phonemes": "hˌi kˈɛɹfᵊli fˈOldᵻd ðə mˈæp ænd pˌʊt ɪt əwˈA.",
+   "fallback": []
+  },
+  {
+   "text": "Write your name at the top of the page.",
+   "phonemes": "ɹˈIt jʊɹ nˈAm æt ðə tˈɑp ʌv ðə pˈAʤ.",
+   "fallback": []
+  },
+  {
+   "text": "The audience applauded loudly at the end of the show.",
+   "phonemes": "ði ˈɔdiəns əplˈɔdᵻd lˈWdli æt ði ˈɛnd ʌv ðə ʃˈO.",
+   "fallback": []
+  },
+  {
+   "text": "Spring is my favourite season of the year.",
+   "phonemes": "spɹˈɪŋ ɪz mI fˈAvəɹət sˈizᵊn ʌv ðə jˈɪɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The new bridge will connect the two villages.",
+   "phonemes": "ðə nˈu bɹˈɪʤ wɪl kənˈɛkt ðə tˈu vˈɪlɪʤᵻz.",
+   "fallback": []
+  },
+  {
+   "text": "She opened the window to let in some fresh air.",
+   "phonemes": "ʃˌi ˈOpᵊnd ðə wˈɪndO tə lˈɛt ɪn sˌʌm fɹˈɛʃ ˈɛɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The soup tastes better with a little salt.",
+   "phonemes": "ðə sˈup tˈAsts bˈɛTəɹ wɪð ɐ lˈɪTᵊl sˈɔlt.",
+   "fallback": []
+  },
+  {
+   "text": "They built a sandcastle on the beach.",
+   "phonemes": "ðˌA bˈɪlt ɐ sˈændkæsᵊl ˌɔn ðə bˈiʧ.",
+   "fallback": []
+  },
+  {
+   "text": "The hotel room had a view of the ocean.",
+   "phonemes": "ðə hOtˈɛl ɹˈum hæd ɐ vjˈu ʌv ði ˈOʃən.",
+   "fallback": []
+  },
+  {
+   "text": "This software makes it easy to edit documents offline.",
+   "phonemes": "ðˌɪs sˈɔftwˌɛɹ mˌAks ɪt ˈizi tʊ ˈɛdət dˈɑkjəmənts ˌɔflˈIn.",
+   "fallback": []
+  },
+  {
+   "text": "Click the button to export the slides as a video.",
+   "phonemes": "klˈɪk ðə bˈʌtn tʊ ˈɛkspˌɔɹt ðə slˈIdz æz ɐ vˈɪdiO.",
+   "fallback": []
+  },
+  {
+   "text": "The spreadsheet calculates the totals automatically.",
+   "phonemes": "ðə spɹˈɛdʃˌit kˈælkjəlˌAts ðə tˈOTᵊlz ˌɔTəmˈæTəkᵊli.",
+   "fallback": []
+  },
+  {
+   "text": "Save your work often to avoid losing changes.",
+   "phonemes": "sˈAv jʊɹ wˈɜɹk ˈɔfᵊn tʊ əvˈYd lˈuzɪŋ ʧˈAnʤᵻz.",
+   "fallback": []
+  },
+  {
+   "text": "The narrator speaks slowly and clearly.",
+   "phonemes": "ðə nˈɛɹˌATəɹ spˈiks slˈOli ænd klˈɪɹli.",
+   "fallback": []
+  },
+  {
+   "text": "Add a caption under each picture.",
+   "phonemes": "ˈæd ɐ kˈæpʃən ˈʌndəɹ ˈiʧ pˈɪkʧəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The table of contents updates when you add a heading.",
+   "phonemes": "ðə tˈAbᵊl ʌv kˈɑntɛnts ˈʌpdˌAts wˌɛn ju ˈæd ɐ hˈɛdɪŋ.",
+   "fallback": []
+  },
+  {
+   "text": "Choose a voice and press generate.",
+   "phonemes": "ʧˈuz ɐ vˈYs ænd pɹˈɛs ʤˈɛnəɹˌAt.",
+   "fallback": []
+  },
+  {
+   "text": "Subtitles help viewers who cannot hear the audio.",
+   "phonemes": "sˈʌbtˌITᵊlz hˈɛlp vjˈuəɹz hˌu kənˈɑt hˈɪɹ ði ˈɔdiO.",
+   "fallback": []
+  },
+  {
+   "text": "The file is too large to send by email.",
+   "phonemes": "ðə fˈIl ɪz tˈu lˈɑɹʤ tə sˈɛnd bI ˈimˌAl.",
+   "fallback": []
+  },
+  {
+   "text": "Our designers chose a calm and simple colour palette.",
+   "phonemes": "ˌWəɹ dəzˈInəɹz ʧˈOz ɐ kˈɑm ænd sˈɪmpəl kˈʌləɹ pˈælət.",
+   "fallback": []
+  },
+  {
+   "text": "The animation starts when the slide appears.",
+   "phonemes": "ði ˌænəmˈAʃən stˈɑɹts wˌɛn ðə slˈId əpˈɪɹz.",
+   "fallback": []
+  },
+  {
+   "text": "Every chapter begins with a short summary.",
+   "phonemes": "ˈɛvəɹi ʧˈæptəɹ bəɡˈɪnz wɪð ɐ ʃˈɔɹt sˈʌməɹi.",
+   "fallback": []
+  },
+  {
+   "text": "The weather forecast predicts thunderstorms tonight.",
+   "phonemes": "ðə wˈɛðəɹ fˈɔɹkˌæst pɹidˈɪkts θˈʌndəɹstˌɔɹmz tənˈIt.",
+   "fallback": []
+  },
+  {
+   "text": "The parade marched through the centre of town.",
+   "phonemes": "ðə pəɹˈAd mˈɑɹʧt θɹu ðə sˈɛntəɹ ʌv tˈWn.",
+   "fallback": []
+  },
+  {
+   "text": "Honesty is the best policy.",
+   "phonemes": "ˈɑnəsti ɪz ðə bˈɛst pˈɑləsi.",
+   "fallback": []
+  },
+  {
+   "text": "Knowledge is power.",
+   "phonemes": "nˈɑləʤ ɪz pˈWəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The early bird catches the worm.",
+   "phonemes": "ði ˈɜɹli bˈɜɹd kˈɛʧᵻz ðə wˈɜɹm.",
+   "fallback": []
+  },
+  {
+   "text": "Actions speak louder than words.",
+   "phonemes": "ˈækʃənz spˈik lˈWdəɹ ðən wˈɜɹdz.",
+   "fallback": []
+  },
+  {
+   "text": "Practice makes perfect.",
+   "phonemes": "pɹˈæktəs mˌAks pˈɜɹfəkt.",
+   "fallback": []
+  },
+  {
+   "text": "The archaeologists discovered an underground tunnel.",
+   "phonemes": "ði ˌɑɹkiˈɑləʤɪsts dəskˈʌvəɹd ɐn ˈʌndəɹɡɹˌWnd tˈʌnᵊl.",
+   "fallback": []
+  },
+  {
+   "text": "Photosynthesis converts sunlight into chemical energy.",
+   "phonemes": "fˌOTəsˈɪnθəsɪs kˈɑnvˌɜɹts sˈʌnlˌIt ˈɪntu kˈɛməkᵊl ˈɛnəɹʤi.",
+   "fallback": []
+  },
+  {
+   "text": "The government introduced a new environmental policy.",
+   "phonemes": "ðə ɡˈʌvəɹnmənt ˌɪntɹədˈust ɐ nˈu ənvˌIɹənmˈɛntᵊl pˈɑləsi.",
+   "fallback": []
+  },
+  {
+   "text": "Unfortunately, the experiment produced unexpected results.",
+   "phonemes": "ˌʌnfˈɔɹʧᵊnətli, ði ɪkspˈɛɹəmənt pɹədˈust ˌʌnəkspˈɛktᵻd ɹəzˈʌlts.",
+   "fallback": []
+  },
+  {
+   "text": "The committee will vote on the proposal tomorrow.",
+   "phonemes": "ðə kəmˈɪTi wɪl vˈOt ˌɔn ðə pɹəpˈOzᵊl təmˈɑɹO.",
+   "fallback": []
+  },
+  {
+   "text": "Psychology is the scientific study of the mind.",
+   "phonemes": "sIkˈɑləʤi ɪz ðə sˌIəntˈɪfɪk stˈʌdi ʌv ðə mˈInd.",
+   "fallback": []
+  },
+  {
+   "text": "On March 3, 2026, sales rose by 42.5% to $1.2 million, up from 980,000 dollars in 2025.",
+   "phonemes": "ˌɔn mˈɑɹʧ θɹˈi, twˈɛnti twˈɛnti sˈɪks, sˈAlz ɹˈOz bI fˈɔɹTi tˈu pYnt fˈIv pəɹsˈɛnt tə wˈʌn pYnt tˈu mˈɪljᵊn dˈɑləɹz, ˌʌp fɹʌm nˈIn hˈʌndɹəd ˈATi θˈWzᵊnd dˈɑləɹz ɪn twˈɛnti twˈɛnti fˈIv.",
+   "fallback": []
+  },
+  {
+   "text": "There are 7 days in a week and 12 months in a year.",
+   "phonemes": "ðˌɛɹ ɑɹ sˈɛvən dˈAz ɪn ɐ wˈik ænd twˈɛlv mˈʌnθs ɪn ɐ jˈɪɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The population reached 8,100,000 last year.",
+   "phonemes": "ðə pˌɑpjəlˈAʃən ɹˈiʧt ˈAt mˈɪljᵊn wˈʌn hˈʌndɹəd θˈWzᵊnd lˈæst jˈɪɹ.",
+   "fallback": []
+  },
+  {
+   "text": "He scored 99 points in the final game.",
+   "phonemes": "hˌi skˈɔɹd nˈIndi nˈIn pˈYnts ɪn ðə fˈInᵊl ɡˈAm.",
+   "fallback": []
+  },
+  {
+   "text": "The temperature dropped to -5 degrees overnight.",
+   "phonemes": "ðə tˈɛmpɹəʧəɹ dɹˈɑpt tə mˈInəs fˈIv dəɡɹˈiz ˌOvəɹnˈIt.",
+   "fallback": []
+  },
+  {
+   "text": "Pi is approximately 3.14159.",
+   "phonemes": "pˈI ɪz əpɹˈɑksəmətli θɹˈi pYnt wˈʌn fˈɔɹ wˈʌn fˈIv nˈIn.",
+   "fallback": []
+  },
+  {
+   "text": "The book costs $12.50 at the store.",
+   "phonemes": "ðə bˈʊk kˈɔsts twˈɛlv dˈɑləɹz ænd fˈɪfti sˈɛnts æt ðə stˈɔɹ.",
+   "fallback": []
+  },
+  {
+   "text": "She paid $3 for a coffee.",
+   "phonemes": "ʃˌi pˈAd θɹˈi dˈɑləɹz fɔɹ ɐ kˈɔfi.",
+   "fallback": []
+  },
+  {
+   "text": "The house sold for $450,000.",
+   "phonemes": "ðə hˈWs sˈOld fɔɹ fˈɔɹ hˈʌndɹəd fˈɪfti θˈWzᵊnd dˈɑləɹz.",
+   "fallback": []
+  },
+  {
+   "text": "The company earned $2.5 billion in revenue.",
+   "phonemes": "ðə kˈʌmpᵊni ˈɜɹnd tˈu pYnt fˈIv bˈɪljən dˈɑləɹz ɪn ɹˈɛvənˌu.",
+   "fallback": []
+  },
+  {
+   "text": "Tickets cost £20 each.",
+   "phonemes": "tˈɪkəts kˈɔst twˈɛnti pˈWndz ˈiʧ.",
+   "fallback": []
+  },
+  {
+   "text": "The fine was €150.",
+   "phonemes": "ðə fˈIn wʌz wˈʌn hˈʌndɹəd fˈɪfti jˈʊɹOz.",
+   "fallback": []
+  },
+  {
+   "text": "Prices rose by 3.7% this quarter.",
+   "phonemes": "pɹˈIsᵻz ɹˈOz bI θɹˈi pYnt sˈɛvən pəɹsˈɛnt ðɪs kwˈɔɹTəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "Only 15% of the votes were counted.",
+   "phonemes": "ˈOnli fˌɪftˈin pəɹsˈɛnt ʌv ðə vˈOts wɜɹ kˈWntᵻd.",
+   "fallback": []
+  },
+  {
+   "text": "Unemployment fell to 4%.",
+   "phonemes": "ˌʌnəmplˈYmənt fˈɛl tə fˈɔɹ pəɹsˈɛnt.",
+   "fallback": []
+  },
+  {
+   "text": "The war ended in 1945.",
+   "phonemes": "ðə wˈɔɹ ˈɛndᵻd ɪn nˌIntˈin fˈɔɹTi fˈIv.",
+   "fallback": []
+  },
+  {
+   "text": "The building was completed in 1999.",
+   "phonemes": "ðə bˈɪldɪŋ wʌz kəmplˈiTᵻd ɪn nˌIntˈin nˈIndi nˈIn.",
+   "fallback": []
+  },
+  {
+   "text": "She was born in 1987.",
+   "phonemes": "ʃˌi wʌz bˈɔɹn ɪn nˌIntˈin ˈATi sˈɛvən.",
+   "fallback": []
+  },
+  {
+   "text": "The company was founded in 2005.",
+   "phonemes": "ðə kˈʌmpᵊni wʌz fˈWndᵻd ɪn tˈu θˈWzᵊnd fˈIv.",
+   "fallback": []
+  },
+  {
+   "text": "The Olympics were held in 2000.",
+   "phonemes": "ði əlˈɪmpɪks wɜɹ hˈɛld ɪn tˈu θˈWzᵊnd.",
+   "fallback": []
+  },
+  {
+   "text": "The bridge opened in 1906.",
+   "phonemes": "ðə bɹˈɪʤ ˈOpᵊnd ɪn nˌIntˈin ˈO sˈɪks.",
+   "fallback": []
+  },
+  {
+   "text": "We moved here in 2010.",
+   "phonemes": "wˌi mˈuvd hˈɪɹ ɪn twˈɛnti tˈɛn.",
+   "fallback": []
+  },
+  {
+   "text": "The 21st century began in 2001.",
+   "phonemes": "ðə twˈɛnti fˈɜɹst sˈɛnʧəɹi bəɡˈæn ɪn tˈu θˈWzᵊnd wˈʌn.",
+   "fallback": []
+  },
+  {
+   "text": "He finished 1st in the race and his brother came 2nd.",
+   "phonemes": "hˌi fˈɪnəʃt fˈɜɹst ɪn ðə ɹˈAs ænd hɪz bɹˈʌðəɹ kˈAm sˈɛkənd.",
+   "fallback": []
+  },
+  {
+   "text": "This is the 3rd time I have called.",
+   "phonemes": "ðˌɪs ɪz ðə θˈɜɹd tˈIm ˌI hæv kˈɔld.",
+   "fallback": []
+  },
+  {
+   "text": "Turn right at the 4th street.",
+   "phonemes": "tˈɜɹn ɹˈIt æt ðə fˈɔɹθ stɹˈit.",
+   "fallback": []
+  },
+  {
+   "text": "The 100th anniversary is next year.",
+   "phonemes": "ðə wˈʌn hˈʌndɹədθ ˌænəvˈɜɹsəɹi ɪz nˈɛkst jˈɪɹ.",
+   "fallback": []
+  },
+  {
+   "text": "Her birthday is on May 21.",
+   "phonemes": "hˌɜɹ bˈɜɹθdˌA ɪz ˌɔn mˈA twˈɛnti wˈʌn.",
+   "fallback": []
+  },
+  {
+   "text": "The deadline is June 30, 2027.",
+   "phonemes": "ðə dˈɛdlˌIn ɪz ʤˈun θˈɜɹTi, twˈɛnti twˈɛnti sˈɛvən.",
+   "fallback": []
+  },
+  {
+   "text": "The concert is on Friday, October 13.",
+   "phonemes": "ðə kˈɑnsəɹt ɪz ˌɔn fɹˈIdˌA, ɑktˈObəɹ θˌɜɹtˈin.",
+   "fallback": []
+  },
+  {
+   "text": "Room 214 is on the second floor.",
+   "phonemes": "ɹˈum tˈu hˈʌndɹəd fˌɔɹtˈin ɪz ˌɔn ðə sˈɛkənd flˈɔɹ.",
+   "fallback": []
+  },
+  {
+   "text": "Call me at 555 0123.",
+   "phonemes": "kˈɔl mˌi æt fˈIv hˈʌndɹəd fˈɪfti fˈIv wˈʌn twˈɛnti θɹˈi.",
+   "fallback": []
+  },
+  {
+   "text": "The score was 3 to 2.",
+   "phonemes": "ðə skˈɔɹ wʌz θɹˈi tə tˈu.",
+   "fallback": []
+  },
+  {
+   "text": "Add 2 cups of flour and 1 egg.",
+   "phonemes": "ˈæd tˈu kˈʌps ʌv flˈWəɹ ænd wˈʌn ˈɛɡ.",
+   "fallback": []
+  },
+  {
+   "text": "The car can reach 120 miles per hour.",
+   "phonemes": "ðə kˈɑɹ kæn ɹˈiʧ wˈʌn hˈʌndɹəd twˈɛnti mˈIlz pɜɹ ˈWəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The marathon is 42 kilometres long.",
+   "phonemes": "ðə mˈɛɹəθˌɑn ɪz fˈɔɹTi tˈu kəlˈɑməTəɹz lˈɔŋ.",
+   "fallback": []
+  },
+  {
+   "text": "About 70 percent of the Earth is covered by water.",
+   "phonemes": "əbˈWt sˈɛvənti pəɹsˈɛnt ʌv ði ˈɜɹθ ɪz kˈʌvəɹd bI wˈɔTəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "He has 1,000 followers.",
+   "phonemes": "hˌi hæz wˈʌn θˈWzᵊnd fˈɑlOəɹz.",
+   "fallback": []
+  },
+  {
+   "text": "There were 13 people at the meeting.",
+   "phonemes": "ðˌɛɹ wɜɹ θˌɜɹtˈin pˈipᵊl æt ðə mˈiTɪŋ.",
+   "fallback": []
+  },
+  {
+   "text": "The recipe serves 4 to 6 people.",
+   "phonemes": "ðə ɹˈɛsəpˌi sˈɜɹvz fˈɔɹ tə sˈɪks pˈipᵊl.",
+   "fallback": []
+  },
+  {
+   "text": "The answer is 0.5.",
+   "phonemes": "ði ˈænsəɹ ɪz zˈɪɹO pYnt fˈIv.",
+   "fallback": []
+  },
+  {
+   "text": "The shop opens at 9 o'clock.",
+   "phonemes": "ðə ʃˈɑp ˈOpᵊnz æt nˈIn əklˈɑk.",
+   "fallback": []
+  },
+  {
+   "text": "In the 1990s, the internet changed everything.",
+   "phonemes": "ɪn ðə nˌIntˈin nˈIndiz, ði ˈɪntəɹnˌɛt ʧˈAnʤd ˈɛvəɹiθˌɪŋ.",
+   "fallback": []
+  },
+  {
+   "text": "The jacket is 30% off.",
+   "phonemes": "ðə ʤˈækət ɪz θˈɜɹTi pəɹsˈɛnt ˈɔf.",
+   "fallback": []
+  },
+  {
+   "text": "The gap is 0.25 millimetres.",
+   "phonemes": "ðə ɡˈæp ɪz zˈɪɹO pYnt tˈu fˈIv mˈɪləmˌiTəɹz.",
+   "fallback": []
+  },
+  {
+   "text": "The stadium holds 60,000 fans.",
+   "phonemes": "ðə stˈAdiəm hˈOldz sˈɪksti θˈWzᵊnd fˈænz.",
+   "fallback": []
+  },
+  {
+   "text": "The price fell from $80 to $65.",
+   "phonemes": "ðə pɹˈIs fˈɛl fɹʌm ˈATi dˈɑləɹz tə sˈɪksti fˈIv dˈɑləɹz.",
+   "fallback": []
+  },
+  {
+   "text": "It happened on December 25, 1990.",
+   "phonemes": "ˌɪt hˈæpənd ˌɔn disˈɛmbəɹ twˈɛnti fˈIv, nˌIntˈin nˈIndi.",
+   "fallback": []
+  },
+  {
+   "text": "The 2024 report is ready.",
+   "phonemes": "ðə twˈɛnti twˈɛnti fˈɔɹ ɹəpˈɔɹt ɪz ɹˈɛdi.",
+   "fallback": []
+  },
+  {
+   "text": "She ran 5 kilometres in 25 minutes.",
+   "phonemes": "ʃˌi ɹˈæn fˈIv kəlˈɑməTəɹz ɪn twˈɛnti fˈIv mˈɪnəts.",
+   "fallback": []
+  },
+  {
+   "text": "The team won 3 of their last 4 games.",
+   "phonemes": "ðə tˈim wˈʌn θɹˈi ʌv ðɛɹ lˈæst fˈɔɹ ɡˈAmz.",
+   "fallback": []
+  },
+  {
+   "text": "There are 365 days in a year.",
+   "phonemes": "ðˌɛɹ ɑɹ θɹˈi hˈʌndɹəd sˈɪksti fˈIv dˈAz ɪn ɐ jˈɪɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The flight takes 11 hours.",
+   "phonemes": "ðə flˈIt tˈAks əlˈɛvᵊn ˈWəɹz.",
+   "fallback": []
+  },
+  {
+   "text": "I have told you 100 times.",
+   "phonemes": "ˌI hæv tˈOld ju wˈʌn hˈʌndɹəd tˈImz.",
+   "fallback": []
+  },
+  {
+   "text": "Chapter 12 starts on page 304.",
+   "phonemes": "ʧˈæptəɹ twˈɛlv stˈɑɹts ˌɔn pˈAʤ θɹˈi hˈʌndɹəd fˈɔɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The budget is $1.5 trillion.",
+   "phonemes": "ðə bˈʌʤət ɪz wˈʌn pYnt fˈIv tɹˈɪljən dˈɑləɹz.",
+   "fallback": []
+  },
+  {
+   "text": "His salary is $85,000 a year.",
+   "phonemes": "hˌɪz sˈæləɹi ɪz ˈATi fˈIv θˈWzᵊnd dˈɑləɹz ɐ jˈɪɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The year 1066 is famous in English history.",
+   "phonemes": "ðə jˈɪɹ tˈɛn sˈɪksti sˈɪks ɪz fˈAməs ɪn ˈɪŋɡlɪʃ hˈɪstəɹi.",
+   "fallback": []
+  },
+  {
+   "text": "Water boils at 100 degrees.",
+   "phonemes": "wˈɔTəɹ bˈYlz æt wˈʌn hˈʌndɹəd dəɡɹˈiz.",
+   "fallback": []
+  },
+  {
+   "text": "The project took 18 months.",
+   "phonemes": "ðə pɹˈɑʤˌɛkt tˈʊk ˌAtˈin mˈʌnθs.",
+   "fallback": []
+  },
+  {
+   "text": "The two of them shared 50% of the profits.",
+   "phonemes": "ðə tˈu ʌv ðˌɛm ʃˈɛɹd fˈɪfti pəɹsˈɛnt ʌv ðə pɹˈɑfəts.",
+   "fallback": []
+  },
+  {
+   "text": "The museum has over 2 million visitors a year.",
+   "phonemes": "ðə mjuzˈiəm hæz ˈOvəɹ tˈu mˈɪljᵊn vˈɪzəTəɹz ɐ jˈɪɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The meeting starts at 3 pm.",
+   "phonemes": "ðə mˈiTɪŋ stˈɑɹts æt θɹˈi pˌiˈɛm.",
+   "fallback": []
+  },
+  {
+   "text": "The movie lasted 2 hours and 15 minutes.",
+   "phonemes": "ðə mˈuvi lˈæstᵻd tˈu ˈWəɹz ænd fˌɪftˈin mˈɪnəts.",
+   "fallback": []
+  },
+  {
+   "text": "She is 34 years old.",
+   "phonemes": "ʃˌi ɪz θˈɜɹTi fˈɔɹ jˈɪɹz ˈOld.",
+   "fallback": []
+  },
+  {
+   "text": "Version 2 is faster than version 1.",
+   "phonemes": "vˈɜɹʒən tˈu ɪz fˈæstəɹ ðən vˈɜɹʒən wˈʌn.",
+   "fallback": []
+  },
+  {
+   "text": "The 3 little pigs built 3 houses.",
+   "phonemes": "ðə θɹˈi lˈɪTᵊl pˈɪɡz bˈɪlt θɹˈi hˈWsᵻz.",
+   "fallback": []
+  },
+  {
+   "text": "Mr. Smith met Dr. Jones at the hospital.",
+   "phonemes": "mˈɪstəɹ smˈɪθ mˈɛt dˈɑktəɹ ʤˈOnz æt ðə hˈɑspˌɪTᵊl.",
+   "fallback": []
+  },
+  {
+   "text": "Mrs. Brown lives on Baker St.",
+   "phonemes": "mˈɪsɪz bɹˈWn lˈɪvz ˌɔn bˈAkəɹ sənt.",
+   "fallback": []
+  },
+  {
+   "text": "Bring fruit, e.g. apples or pears.",
+   "phonemes": "bɹˈɪŋ fɹˈut, ˌiʤˈi ˈæpᵊlz ɔɹ pˈɛɹz.",
+   "fallback": []
+  },
+  {
+   "text": "We need paper, pens, etc.",
+   "phonemes": "wˌi nˈid pˈApəɹ, pˈɛnz, ɛtsˈɛTəɹə.",
+   "fallback": []
+  },
+  {
+   "text": "The parcel weighs 5 kg.",
+   "phonemes": "ðə pˈɑɹsᵊl wˈAz fˈIv kˌAʤˈi.",
+   "fallback": []
+  },
+  {
+   "text": "The room is 4 m wide.",
+   "phonemes": "ðə ɹˈum ɪz fˈɔɹ ˈɛm wˈId.",
+   "fallback": []
+  },
+  {
+   "text": "The bottle holds 500 ml of water.",
+   "phonemes": "ðə bˈɑTəl hˈOldz fˈIv hˈʌndɹəd ˌɛmˈɛl ʌv wˈɔTəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The road is 12 km long.",
+   "phonemes": "ðə ɹˈOd ɪz twˈɛlv kˌAˈɛm lˈɔŋ.",
+   "fallback": []
+  },
+  {
+   "text": "Prof. Lee teaches physics.",
+   "phonemes": "pɹˈɑf lˈi tˈiʧᵻz fˈɪzɪks.",
+   "fallback": []
+  },
+  {
+   "text": "The meeting ended at 5 p.m.",
+   "phonemes": "ðə mˈiTɪŋ ˈɛndᵻd æt fˈIv pˌiˈɛm",
+   "fallback": []
+  },
+  {
+   "text": "The office opens at 8 a.m.",
+   "phonemes": "ði ˈɔfəs ˈOpᵊnz æt ˈAt ˌAˈɛm",
+   "fallback": []
+  },
+  {
+   "text": "The ship sailed at 20 knots.",
+   "phonemes": "ðə ʃˈɪp sˈAld æt twˈɛnti nˈɑts.",
+   "fallback": []
+  },
+  {
+   "text": "The file is 25 MB in size.",
+   "phonemes": "ðə fˈIl ɪz twˈɛnti fˈIv ˌɛmbˈi ɪn sˈIz.",
+   "fallback": []
+  },
+  {
+   "text": "Use a 2 GB memory card.",
+   "phonemes": "jˈuz ɐ tˈu ʤˌibˈi mˈɛməɹi kˈɑɹd.",
+   "fallback": []
+  },
+  {
+   "text": "St. Patrick's Day is in March.",
+   "phonemes": "sənt. pˈætɹɪks dˈA ɪz ɪn mˈɑɹʧ.",
+   "fallback": []
+  },
+  {
+   "text": "The answer, i.e. the final one, is correct.",
+   "phonemes": "ði ˈænsəɹ, ˌIˈi ðə fˈInᵊl wˈʌn, ɪz kəɹˈɛkt.",
+   "fallback": []
+  },
+  {
+   "text": "Ms. Taylor is our new manager.",
+   "phonemes": "mˈɪz tˈAləɹ ɪz ˌWəɹ nˈu mˈænɪʤəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "Jr. and Sr. are written after names.",
+   "phonemes": "ʤˌAˈɑɹ. ænd ˌɛsˈɑɹ. ɑɹ ɹˈɪtn ˈæftəɹ nˈAmz.",
+   "fallback": []
+  },
+  {
+   "text": "The box measures 30 cm by 20 cm.",
+   "phonemes": "ðə bˈɑks mˈɛʒəɹz θˈɜɹTi sˌiˈɛm bI twˈɛnti sˌiˈɛm.",
+   "fallback": []
+  },
+  {
+   "text": "The engine produces 300 hp.",
+   "phonemes": "ði ˈɛnʤən pɹədˈusᵻz θɹˈi hˈʌndɹəd ˌAʧpˈi.",
+   "fallback": []
+  },
+  {
+   "text": "The fridge keeps food at 4 °C.",
+   "phonemes": "ðə fɹˈɪʤ kˈips fˈud æt fˈɔɹ dᵻɡɹˈiz sˈi.",
+   "fallback": []
+  },
+  {
+   "text": "Lt. Harris gave the order.",
+   "phonemes": "ˌɛltˈi. hˈæɹɪs ɡˈAv ði ˈɔɹdəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "Gen. Grant led the army.",
+   "phonemes": "ʤˈɛn ɡɹˈænt lˈɛd ði ˈɑɹmi.",
+   "fallback": []
+  },
+  {
+   "text": "The flight leaves from Terminal 2, Gate 15.",
+   "phonemes": "ðə flˈIt lˈivz fɹʌm tˈɜɹmənəl tˈu, ɡˈAt fˌɪftˈin.",
+   "fallback": []
+  },
+  {
+   "text": "Vol. 3 of the series is out.",
+   "phonemes": "vˈɑl. θɹˈi ʌv ðə sˈɪɹiz ɪz ˈWt.",
+   "fallback": []
+  },
+  {
+   "text": "Approx. 50 people came.",
+   "phonemes": "əpɹˈɑks. fˈɪfti pˈipᵊl kˈAm.",
+   "fallback": []
+  },
+  {
+   "text": "The meeting is at 10 a.m. sharp.",
+   "phonemes": "ðə mˈiTɪŋ ɪz æt tˈɛn ˌAˈɛm ʃˈɑɹp.",
+   "fallback": []
+  },
+  {
+   "text": "Fig. 4 shows the results.",
+   "phonemes": "fˈɪɡ. fˈɔɹ ʃˈOz ðə ɹəzˈʌlts.",
+   "fallback": []
+  },
+  {
+   "text": "The FBI and the CIA are American agencies.",
+   "phonemes": "ði ˌɛfbˌiˈI ænd ðə sˌiˌIˈA ɑɹ əmˈɛɹəkᵊn ˈAʤənsiz.",
+   "fallback": []
+  },
+  {
+   "text": "NASA launched a new satellite.",
+   "phonemes": "nˈæsə lˈɔnʧt ɐ nˈu sˈæTᵊlˌIt.",
+   "fallback": []
+  },
+  {
+   "text": "I sent the PDF to the HR department.",
+   "phonemes": "ˌI sˈɛnt ðə pˌidˌiˈɛf tə ði ˌAʧˈɑɹ dəpˈɑɹtmənt.",
+   "fallback": []
+  },
+  {
+   "text": "The USA and the UK signed the agreement.",
+   "phonemes": "ðə jˌuˌɛsˈA ænd ðə jˌukˈA sˈInd ði əɡɹˈimᵊnt.",
+   "fallback": []
+  },
+  {
+   "text": "Please reply ASAP.",
+   "phonemes": "plˈiz ɹəplˈI ˈAsæp.",
+   "fallback": []
+  },
+  {
+   "text": "The CEO spoke at the AI conference.",
+   "phonemes": "ðə sˌiˌiˈO spˈOk æt ði ˈAˌI kˈɑnfəɹəns.",
+   "fallback": []
+  },
+  {
+   "text": "The BBC reported the news.",
+   "phonemes": "ðə bˌibˌisˈi ɹəpˈɔɹTᵻd ðə nˈuz.",
+   "fallback": []
+  },
+  {
+   "text": "Save the file as a PNG or a JPEG.",
+   "phonemes": "sˈAv ðə fˈIl æz ɐ pˌiˌɛnʤˈi ɔɹ ɐ ʤˈApˌɛɡ.",
+   "fallback": []
+  },
+  {
+   "text": "The DNA test confirmed the result.",
+   "phonemes": "ðə dˌiˌɛnˈA tˈɛst kənfˈɜɹmd ðə ɹəzˈʌlt.",
+   "fallback": []
+  },
+  {
+   "text": "The NATO summit was held in Brussels.",
+   "phonemes": "ðə nˈATO sˈʌmət wʌz hˈɛld ɪn bɹˈʌsəlz.",
+   "fallback": []
+  },
+  {
+   "text": "He works for the UN in New York.",
+   "phonemes": "hˌi wˈɜɹks fɔɹ ðə jˌuˈɛn ɪn nˈu jˈɔɹk.",
+   "fallback": []
+  },
+  {
+   "text": "The HTML page loads a CSS file.",
+   "phonemes": "ði ˌAʧtˌiˌɛmˈɛl pˈAʤ lˈOdz ɐ sˌiˌɛsˈɛs fˈIl.",
+   "fallback": []
+  },
+  {
+   "text": "Our VPN uses a secure protocol.",
+   "phonemes": "ˌWəɹ vˌipˌiˈɛn jˈuzᵻz ɐ səkjˈʊɹ pɹˈOTəkˌɔl.",
+   "fallback": []
+  },
+  {
+   "text": "The GPS showed the wrong road.",
+   "phonemes": "ðə ʤˌipˌiˈɛs ʃˈOd ðə ɹˈɔŋ ɹˈOd.",
+   "fallback": []
+  },
+  {
+   "text": "The TV was too loud.",
+   "phonemes": "ðə tˌivˈi wʌz tˈu lˈWd.",
+   "fallback": []
+  },
+  {
+   "text": "Connect the USB cable to the PC.",
+   "phonemes": "kənˈɛkt ðə jˌuˌɛsbˈi kˈAbᵊl tə ðə pˌisˈi.",
+   "fallback": []
+  },
+  {
+   "text": "The URL starts with HTTPS.",
+   "phonemes": "ðə jˌuˌɑɹˈɛl stˈɑɹts wɪð ˌAʧtˌitˌipˌiˈɛs.",
+   "fallback": []
+  },
+  {
+   "text": "The EU passed a new law.",
+   "phonemes": "ði ˌijˈu pˈæst ɐ nˈu lˈɔ.",
+   "fallback": []
+  },
+  {
+   "text": "The ATM was out of cash.",
+   "phonemes": "ði ˌAtˌiˈɛm wʌz ˈWt ʌv kˈæʃ.",
+   "fallback": []
+  },
+  {
+   "text": "The NBA season starts in October.",
+   "phonemes": "ði ˌɛnbˌiˈA sˈizᵊn stˈɑɹts ɪn ɑktˈObəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "Use the API to read the JSON data.",
+   "phonemes": "jˈuz ði ˌApˌiˈI tə ɹˈid ðə ʤˌAˌɛsˌOˈɛn dˈATə.",
+   "fallback": []
+  },
+  {
+   "text": "The SQL query returned no rows.",
+   "phonemes": "ðə sˈikwəl kwˈɪɹi ɹətˈɜɹnd nˈO ɹˈOz.",
+   "fallback": []
+  },
+  {
+   "text": "The IT team fixed the bug.",
+   "phonemes": "ði ˌItˈi tˈim fˈɪkst ðə bˈʌɡ.",
+   "fallback": []
+  },
+  {
+   "text": "The CPU and the GPU share the memory.",
+   "phonemes": "ðə sˌipˌijˈu ænd ðə ʤˌipˌijˈu ʃˈɛɹ ðə mˈɛməɹi.",
+   "fallback": []
+  },
+  {
+   "text": "The FAQ answers most questions.",
+   "phonemes": "ði ˌɛfˌAkjˈu ˈænsəɹz mˈOst kwˈɛsʧᵊnz.",
+   "fallback": []
+  },
+  {
+   "text": "GladOffice works offline on your own computer.",
+   "phonemes": "ɡlˌædˈɔfəs wˈɜɹks ˌɔflˈIn ˌɔn jʊɹ ˈOn kəmpjˈuTəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "Open GladOffice and create a new document.",
+   "phonemes": "ˈOpᵊn ɡlˌædˈɔfəs ænd kɹiˈAt ɐ nˈu dˈɑkjəmənt.",
+   "fallback": []
+  },
+  {
+   "text": "The Kokoro model runs in the browser.",
+   "phonemes": "ðə kəkˈɔɹO mˈɑdᵊl ɹˈʌnz ɪn ðə bɹˈWzəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "Misaki turns text into phonemes.",
+   "phonemes": "mɪsəki tˈɜɹnz tˈɛkst ˈɪntu fˈOnˌimz.",
+   "fallback": []
+  },
+  {
+   "text": "We tested the app on Ubuntu and Windows.",
+   "phonemes": "wˌi tˈɛstᵻd ði ˈæp ˌɔn ubˈuntu ænd wˈɪndOz.",
+   "fallback": []
+  },
+  {
+   "text": "The YouTube video has subtitles.",
+   "phonemes": "ðə jˈutˌub vˈɪdiO hæz sˈʌbtˌITᵊlz.",
+   "fallback": []
+  },
+  {
+   "text": "She bought a new iPhone yesterday.",
+   "phonemes": "ʃˌi bˈɔt ɐ nˈu ˈIfˌOn jˈɛstəɹdˌA.",
+   "fallback": []
+  },
+  {
+   "text": "The PowerPoint deck has ten slides.",
+   "phonemes": "ðə pˈWəɹpˌYnt dˈɛk hæz tˈɛn slˈIdz.",
+   "fallback": []
+  },
+  {
+   "text": "Our JavaScript code runs in a WebWorker.",
+   "phonemes": "ˌWəɹ ʤˈɑvəskɹˌɪpt kˈOd ɹˈʌnz ɪn ɐ wˌɛbwˈɜɹkəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The TypeScript compiler found an error.",
+   "phonemes": "ðə tˌIpskɹˈɪpt kəmpˈIləɹ fˈWnd ɐn ˈɛɹəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The Svelte component renders a toolbar.",
+   "phonemes": "ðə svˈɛlt kəmpˈOnənt ɹˈɛndəɹz ɐ tˈulbˌɑɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The startup was founded by Zhang Wei and Priya Natarajan.",
+   "phonemes": "ðə stˈɑɹTʌp wʌz fˈWndᵻd bI ʒˈæŋ wˈA ænd pɹˈɪjə nˈæTəɹˌæʤən.",
+   "fallback": []
+  },
+  {
+   "text": "Dmitri and Siobhan travelled to Reykjavik.",
+   "phonemes": "dəmˈitɹi ænd ʃɪvˈɔn tɹˈævəld tə ɹˈAkjəvˌɪk.",
+   "fallback": []
+  },
+  {
+   "text": "The Okonkwo family lives in Lagos.",
+   "phonemes": "ði ɑkˈɔŋkwO fˈæmᵊli lˈɪvz ɪn lˈɑɡOs.",
+   "fallback": []
+  },
+  {
+   "text": "Grzegorz moved to Wroclaw last spring.",
+   "phonemes": "ʤˌiˈɑɹzˈɛɡɔɹz mˈuvd tə ɹˈɑklɔ lˈæst spɹˈɪŋ.",
+   "fallback": []
+  },
+  {
+   "text": "The town of Llanfair is in Wales.",
+   "phonemes": "ðə tˈWn ʌv lænfˈɛɹ ɪz ɪn wˈAlz.",
+   "fallback": []
+  },
+  {
+   "text": "Our new mascot is called Blipster.",
+   "phonemes": "ˌWəɹ nˈu mˈæskˌɑt ɪz kˈɔld blˈɪpstəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "The gizmotron prints colourful flibbets.",
+   "phonemes": "ðə ɡˈɪzmətɹˌɑn pɹˈɪnts kˈʌləɹfᵊl flˈɪbɪts.",
+   "fallback": []
+  },
+  {
+   "text": "The unhelpfulness of the reply surprised everyone.",
+   "phonemes": "ði ˌʌnhˈɛlpfəlnəs ʌv ðə ɹəplˈI səɹpɹˈIzd ˈɛvɹiwən.",
+   "fallback": []
+  },
+  {
+   "text": "She was reorganising the bookshelves.",
+   "phonemes": "ʃˌi wʌz ɹɪˈɔɹɡənˌIzɪŋ ðə bˈʊkʃɛlvz.",
+   "fallback": []
+  },
+  {
+   "text": "The preloaded templates are customisable.",
+   "phonemes": "ðə pɹilˈOdᵻd tˈɛmpləts ɑɹ kˈʌstəmˌIzəbᵊl.",
+   "fallback": []
+  },
+  {
+   "text": "The snowboarders raced downhill.",
+   "phonemes": "ðə snˈObˌɔɹdəɹz ɹˈAsd dˌWnhˈɪl.",
+   "fallback": []
+  },
+  {
+   "text": "The rebranding of the website was unremarkable.",
+   "phonemes": "ðə ɹibɹˈændɪŋ ʌv ðə wˈɛbsˌIt wʌz ˌʌnɹəmˈɑɹkəbᵊl.",
+   "fallback": []
+  },
+  {
+   "text": "The superfast downloader finished early.",
+   "phonemes": "ðə sˌupəɹfˈæst dˈWnlOdəɹ fˈɪnəʃt ˈɜɹli.",
+   "fallback": []
+  },
+  {
+   "text": "The playlist includes songs by Beyoncé.",
+   "phonemes": "ðə plˈAlˌɪst ɪnklˈudz sˈɔŋz bI bˌAənsˈA.",
+   "fallback": []
+  },
+  {
+   "text": "The Spotify app was updated.",
+   "phonemes": "ðə spˈɑTᵻfˌI ˈæp wʌz ˈʌpdˌATᵻd.",
+   "fallback": []
+  },
+  {
+   "text": "The chatbot answered in seconds.",
+   "phonemes": "ðə ʧˈætbˌɑt ˈænsəɹd ɪn sˈɛkəndz.",
+   "fallback": []
+  },
+  {
+   "text": "He uploaded the screenshots to the cloud.",
+   "phonemes": "hˌi ˈʌplˌOdᵻd ðə skɹˈinʃˌɑts tə ðə klˈWd.",
+   "fallback": []
+  },
+  {
+   "text": "The firmware update fixed the touchscreen.",
+   "phonemes": "ðə fˈɜɹmwˌɛɹ ˈʌpdˌAt fˈɪkst ðə tˈʌʧskɹin.",
+   "fallback": []
+  },
+  {
+   "text": "The cyberattack disrupted the network.",
+   "phonemes": "ðə sˈIbəɹətˌæk dɪsɹˈʌptᵻd ðə nˈɛtwˌɜɹk.",
+   "fallback": []
+  },
+  {
+   "text": "The smartwatch counts your steps.",
+   "phonemes": "ðə smˈɑɹtwɑʧ kˈWnts jʊɹ stˈɛps.",
+   "fallback": []
+  },
+  {
+   "text": "The microservices communicate over HTTP.",
+   "phonemes": "ðə mˌIkɹOsˈɜɹvɪsᵻz kəmjˈunəkˌAt ˈOvəɹ ˌAʧtˌitˌipˈi.",
+   "fallback": []
+  },
+  {
+   "text": "The livestream started at noon.",
+   "phonemes": "ðə lˈIvstɹim stˈɑɹTᵻd æt nˈun.",
+   "fallback": []
+  },
+  {
+   "text": "The e-book reader has a backlight.",
+   "phonemes": "ði ˈibˌʊk ɹˈidəɹ hæz ɐ bˈæklˌIt.",
+   "fallback": []
+  },
+  {
+   "text": "The Bluetooth headphones are wireless.",
+   "phonemes": "ðə blˈutˌuθ hˈɛdfˌOnz ɑɹ wˈIəɹləs.",
+   "fallback": []
+  },
+  {
+   "text": "Our open-source project welcomes contributors.",
+   "phonemes": "ˌWəɹ ˈOpᵊnsˌɔɹs pɹˈɑʤˌɛkt wˈɛlkəmz kəntɹˈɪbjuTəɹz.",
+   "fallback": []
+  },
+  {
+   "text": "The well-known author signed copies.",
+   "phonemes": "ðə wˌɛlnˈOn ˈɔθəɹ sˈInd kˈɑpiz.",
+   "fallback": []
+  },
+  {
+   "text": "The state-of-the-art lab opened today.",
+   "phonemes": "ðə stˈAtʌvðiˈɑɹt lˈæb ˈOpᵊnd tədˈA.",
+   "fallback": []
+  },
+  {
+   "text": "The anti-inflammatory drug worked well.",
+   "phonemes": "ði ˌæntˌIənflˈæmətˌɔɹi dɹˈʌɡ wˈɜɹkt wˈɛl.",
+   "fallback": []
+  },
+  {
+   "text": "The co-founder resigned last week.",
+   "phonemes": "ðə kˌOfˈWndəɹ ɹəzˈInd lˈæst wˈik.",
+   "fallback": []
+  },
+  {
+   "text": "I read the newspaper every morning.",
+   "phonemes": "ˌI ɹˈɛd ðə nˈuzpˌApəɹ ˈɛvəɹi mˈɔɹnɪŋ.",
+   "fallback": []
+  },
+  {
+   "text": "Yesterday I read the whole book.",
+   "phonemes": "jˈɛstəɹdˌA ˌI ɹˈɛd ðə hˈOl bˈʊk.",
+   "fallback": []
+  },
+  {
+   "text": "I have read that article before.",
+   "phonemes": "ˌI hæv ɹˈɛd ðˈæt ˈɑɹTəkᵊl bəfˈɔɹ.",
+   "fallback": []
+  },
+  {
+   "text": "They live in a small apartment.",
+   "phonemes": "ðˌA lˈɪv ɪn ɐ smˈɔl əpˈɑɹtmənt.",
+   "fallback": []
+  },
+  {
+   "text": "The band played a live concert.",
+   "phonemes": "ðə bˈænd plˈAd ɐ lˈIv kˈɑnsəɹt.",
+   "fallback": []
+  },
+  {
+   "text": "The pipes were made of lead.",
+   "phonemes": "ðə pˈIps wɜɹ mˌAd ʌv lˈid.",
+   "fallback": []
+  },
+  {
+   "text": "She will lead the team to victory.",
+   "phonemes": "ʃˌi wɪl lˈid ðə tˈim tə vˈɪktəɹi.",
+   "fallback": []
+  },
+  {
+   "text": "Please record the meeting.",
+   "phonemes": "plˈiz ɹəkˈɔɹd ðə mˈiTɪŋ.",
+   "fallback": []
+  },
+  {
+   "text": "He broke the world record.",
+   "phonemes": "hˌi bɹˈOk ðə wˈɜɹld ɹˈɛkəɹd.",
+   "fallback": []
+  },
+  {
+   "text": "The wind blew the leaves away.",
+   "phonemes": "ðə wˈɪnd blˈu ðə lˈivz əwˈA.",
+   "fallback": []
+  },
+  {
+   "text": "Remember to wind the clock.",
+   "phonemes": "ɹəmˈɛmbəɹ tə wˈInd ðə klˈɑk.",
+   "fallback": []
+  },
+  {
+   "text": "A tear rolled down her cheek.",
+   "phonemes": "ɐ tˈɪɹ ɹˈOld dˌWn hɜɹ ʧˈik.",
+   "fallback": []
+  },
+  {
+   "text": "Don't tear the paper.",
+   "phonemes": "dˈOnt tˈɛɹ ðə pˈApəɹ.",
+   "fallback": []
+  },
+  {
+   "text": "Close the door, please.",
+   "phonemes": "klˈOz ðə dˈɔɹ, plˈiz.",
+   "fallback": []
+  },
+  {
+   "text": "The shop is close to the station.",
+   "phonemes": "ðə ʃˈɑp ɪz klˈOs tə ðə stˈAʃən.",
+   "fallback": []
+  },
+  {
+   "text": "We use the same tools.",
+   "phonemes": "wˌi jˈuz ðə sˈAm tˈulz.",
+   "fallback": []
+  },
+  {
+   "text": "The use of phones is not allowed.",
+   "phonemes": "ðə jˈus ʌv fˈOnz ɪz nˌɑt əlˈWd.",
+   "fallback": []
+  },
+  {
+   "text": "He refused to present the award.",
+   "phonemes": "hˌi ɹəfjˈuzd tə pɹizˈɛnt ði əwˈɔɹd.",
+   "fallback": []
+  },
+  {
+   "text": "She gave me a present.",
+   "phonemes": "ʃˌi ɡˈAv mˌi ɐ pɹˈɛzᵊnt.",
+   "fallback": []
+  },
+  {
+   "text": "I object to that proposal.",
+   "phonemes": "ˌI əbʤˈɛkt tə ðˈæt pɹəpˈOzᵊl.",
+   "fallback": []
+  },
+  {
+   "text": "The object was found in the garden.",
+   "phonemes": "ði ˈɑbʤəkt wʌz fˈWnd ɪn ðə ɡˈɑɹdən.",
+   "fallback": []
+  },
+  {
+   "text": "The bass guitar was too loud.",
+   "phonemes": "ðə bˈæs ɡətˈɑɹ wʌz tˈu lˈWd.",
+   "fallback": []
+  },
+  {
+   "text": "He caught a large bass in the lake.",
+   "phonemes": "hˌi kˈɔt ɐ lˈɑɹʤ bˈæs ɪn ðə lˈAk.",
+   "fallback": []
+  },
+  {
+   "text": "The dove flew over the field.",
+   "phonemes": "ðə dˈʌv flˈu ˈOvəɹ ðə fˈild.",
+   "fallback": []
+  },
+  {
+   "text": "He dove into the pool.",
+   "phonemes": "hˌi dˈOv ˈɪntu ðə pˈul.",
+   "fallback": []
+  },
+  {
+   "text": "The farm used to produce wheat.",
+   "phonemes": "ðə fˈɑɹm jˈust tə pɹədˈus wˈit.",
+   "fallback": []
+  },
+  {
+   "text": "The produce at the market was fresh.",
+   "phonemes": "ðə pɹˈOdˌus æt ðə mˈɑɹkət wʌz fɹˈɛʃ.",
+   "fallback": []
+  },
+  {
+   "text": "They will desert the town.",
+   "phonemes": "ðˌA wɪl dəzˈɜɹt ðə tˈWn.",
+   "fallback": []
+  },
+  {
+   "text": "The desert is hot and dry.",
+   "phonemes": "ðə dˈɛzəɹt ɪz hˈɑt ænd dɹˈI.",
+   "fallback": []
+  },
+  {
+   "text": "The nurse wound the bandage around the wound.",
+   "phonemes": "ðə nˈɜɹs wˈWnd ðə bˈændɪʤ əɹˈWnd ðə wˈund.",
+   "fallback": []
+  },
+  {
+   "text": "Please read the instructions carefully.",
+   "phonemes": "plˈiz ɹˈid ði ɪnstɹˈʌkʃənz kˈɛɹfᵊli.",
+   "fallback": []
+  },
+  {
+   "text": "They lived in the city.",
+   "phonemes": "ðˌA lˈɪvd ɪn ðə sˈɪTi.",
+   "fallback": []
+  },
+  {
+   "text": "Live and let live.",
+   "phonemes": "lˈɪv ænd lˈɛt lˈɪv.",
+   "fallback": []
+  },
+  {
+   "text": "The articles were read aloud.",
+   "phonemes": "ði ˈɑɹTəkᵊlz wɜɹ ɹˈɛd əlˈWd.",
+   "fallback": []
+  },
+  {
+   "text": "The apple is red, and the orange is round.",
+   "phonemes": "ði ˈæpᵊl ɪz ɹˈɛd, ænd ði ˈɔɹᵊnʤ ɪz ɹˈWnd.",
+   "fallback": []
+  },
+  {
+   "text": "The idea was the best one.",
+   "phonemes": "ði Idˈiə wʌz ðə bˈɛst wˈʌn.",
+   "fallback": []
+  },
+  {
+   "text": "The end of the story was sad.",
+   "phonemes": "ði ˈɛnd ʌv ðə stˈɔɹi wʌz sˈæd.",
+   "fallback": []
+  },
+  {
+   "text": "The hour has come.",
+   "phonemes": "ði ˈWəɹ hæz kˈʌm.",
+   "fallback": []
+  },
+  {
+   "text": "A university and an umbrella.",
+   "phonemes": "ɐ jˌunəvˈɜɹsəTi ænd ɐn ˌʌmbɹˈɛlə.",
+   "fallback": []
+  },
+  {
+   "text": "A one-way street and an honest man.",
+   "phonemes": "ɐ wˌʌnwˈA stɹˈit ænd ɐn ˈɑnəst mˈæn.",
+   "fallback": []
+  },
+  {
+   "text": "I am going to the office to work.",
+   "phonemes": "ˌI ɐm ɡˈOɪŋ tə ði ˈɔfəs tə wˈɜɹk.",
+   "fallback": []
+  },
+  {
+   "text": "He went to Italy in August.",
+   "phonemes": "hˌi wˈɛnt tʊ ˈɪTəli ɪn ˈɔɡəst.",
+   "fallback": []
+  },
+  {
+   "text": "Who is to blame?",
+   "phonemes": "hˌu ɪz tə blˈAm?",
+   "fallback": []
+  },
+  {
+   "text": "What did you come here for?",
+   "phonemes": "wˌʌt dˈɪd ju kˈʌm hˈɪɹ fɔɹ?",
+   "fallback": []
+  },
+  {
+   "text": "The thing that I want is this.",
+   "phonemes": "ðə θˈɪŋ ðæt ˌI wˈɑnt ɪz ðˈɪs.",
+   "fallback": []
+  },
+  {
+   "text": "That's what I said.",
+   "phonemes": "ðˈæts wˌʌt ˌI sˈɛd.",
+   "fallback": []
+  },
+  {
+   "text": "He was there when it happened.",
+   "phonemes": "hˌi wʌz ðɛɹ wˌɛn ɪt hˈæpənd.",
+   "fallback": []
+  },
+  {
+   "text": "We were in the house, not outside.",
+   "phonemes": "wˌi wɜɹ ɪn ðə hˈWs, nˌɑt ˌWtsˈId.",
+   "fallback": []
+  },
+  {
+   "text": "Some of them can swim, but not all.",
+   "phonemes": "sˌʌm ʌv ðˌɛm kæn swˈɪm, bˌʌt nˌɑt ˈɔl.",
+   "fallback": []
+  }
+ ]
+}
