@@ -27,7 +27,9 @@ export const VIDEO_MOTION_GUIDE = `Motion for a video: read this before you make
 
 ### 1. Treatment, before any op
 
-Settle the brief first: who watches, where it plays, how long. Use only the facts and numbers given; never infer a cause or distort a logo; after export, check every number on screen against the source.
+Settle the brief first: who watches, where it plays, how long, and a must-have list (one line per object, move, fact or length it asks for). Use only the facts and numbers given; never infer a cause or distort a logo; after export, check every number on screen against the source.
+
+A request of one sentence: pick the defaults and state them in the treatment instead of asking: social 10-20 s, promo 15-45 s, explainer 45-120 s; Douyin, Xiaohongshu, TikTok, Reels or Shorts mean vertical 9:16; sound on unless the user asks for silence. Never describe media you have not looked at: read the user's pictures and clips first.
 
 Write six lines: the subject; the world it happens in; the carrier (one object or shape the eye follows across the cuts: a pan, a cursor, a drawn drop, a sun disc); the signature shot (the one move people remember); how the ending echoes the opening; what changes for the viewer (what they grasp or feel after it that the words alone would not give).
 
@@ -53,6 +55,7 @@ Order of work: build the riskiest shot first as a sample, then a rough pass of t
 
 With a library piece on the music lane, design read shows video.beats { bpm, beatsPerBar, firstBeat }: beat n is at firstBeat + n × 60000 / bpm ms on the video clock (subtract the scene's start for its own clock). Scene lengths are whole bars; cuts fall on a bar, landings on a beat. A move that must land on a hit starts 40-190 ms before it. Plan one acceleration (shots halving on the beat before the payoff) and one breath (a 0.3-0.75 s hold just before it). Give every step its absolute start with at.
 Sound: put a hit on the moment of contact or settling, not where the move starts; take a move and its sound from one beat or event time, never two separate numbers; keep most actions silent, and check that no earlier accent steals the target hit.
+Sound design: the timbre matches the material (paper, wood, metal, glass, water); a near-silence before a key moment lets it land; sound carries a cut (a pre-lap of the next shot's sound, or a tail across the cut); the instrument palette follows the style; the same sound on every hit reads as a machine gun, so vary each repeat with a sibling sound or a volume step, decided once by the hit's order, never at random per render (a sound clip has no pitch of its own).
 
 ### 4. Easing by role
 
@@ -124,5 +127,5 @@ Name every property a keyframes step animates in its first keyframe: one named l
 - **Chart**: bars grow from one shared zero baseline to their exact values, the numbers shown; reveal a comparison one item at a time; the motion never changes what the proportions say.
 - **Text as an object**: the one phrase rides with the subject or sits beside it; word-swap, text-rise or text-pop on that phrase; a camera rush over one giant word is a keyframed full-frame group.
 
-design check reports motion problems for videos; read its findings before you call the video done. When you report, give each check as passed, failed or not_run: design check, the rendered frames you looked at, the exported MP4 watched and heard. Never call a check you did not run "looks good".
+design check reports motion problems for videos; read its findings before you call the video done. Then look at the frames, one per shot at its observe moment: read each cold first (what a stranger sees: the subject and its size, the brightest thing, what can be read), then compare it with the brief. Report each must-have with a time and what the frame shows there ("4.2 s: the kettle tips, about 40 % of the frame tall"), or FAIL when it is not seen. When you report, give each check as passed, failed or not_run: design check, the rendered frames you looked at, the exported MP4 watched and heard. Never call a check you did not run "looks good".
 `

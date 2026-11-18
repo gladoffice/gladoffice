@@ -7,6 +7,7 @@
  * filter is an op without a change here.
  */
 import { ADJUSTMENTS, type AdjustmentDef } from '../adjust/registry'
+import { MAX_DELAY, MAX_PLAYS, MIN_DELAY } from '../animation/frames'
 import type { FilterDef } from '../filters/def'
 import type { Key } from '../i18n'
 import { BLEND_MODES } from '../pixels'
@@ -31,7 +32,7 @@ type FieldType =
   | { type: 'object'; fields: Record<string, Field> }
 export type Field = FieldType & { required?: boolean; description?: string }
 
-const GROUPS = ['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'picture'] as const
+const GROUPS = ['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'picture', 'frames'] as const
 export type Group = (typeof GROUPS)[number]
 
 /**
@@ -59,6 +60,8 @@ const GROUP_SUMMARY: Record<Group, string> = {
   layer: 'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active',
   paint: "fill, gradient, shape, text; they paint the layer's pixels, never its mask",
   picture: 'remove background, insert a library picture',
+  frames:
+    'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
 }
 
 // ── fields ──────────────────────────────────────────────────────────
@@ -85,6 +88,8 @@ const BOX = {
   height: req(num(1)),
 }
 const POINT: Field = { type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2, description: '[x, y] in picture pixels' }
+const FRAME = int(1, undefined, 'frame number from image_read (1 plays first)')
+const FRAMES: Field = { type: 'array', items: FRAME, minItems: 1, description: 'frame numbers; default every frame' }
 const COLOR = (description?: string): Field => ({ type: 'color', named: true, ...(description ? { description } : {}) })
 
 // ── the adjustments and filters, from their registries ─────────────
@@ -404,6 +409,53 @@ const OTHER: OpDef[] = [
     note: 'a library picture (a name from picture_search) as a new layer, scaled down to fit and centred',
     fields: { name: req({ type: 'string', maxLength: 255 }) },
     needs: 'library',
+  },
+  {
+    op: 'makeAnimation',
+    group: 'frames',
+    name: 'makeAnimation',
+    note: 'the pixel layers at the top level become the frames (bottom first) of a new Frames group; the layers outside it are shared by every frame. Every other frames op needs an animation',
+    fields: {},
+  },
+  {
+    op: 'setFrameDelay',
+    group: 'frames',
+    name: 'stepFrameDelay',
+    note: 'how long each frame shows',
+    fields: { frames: FRAMES, ms: req(int(MIN_DELAY, MAX_DELAY, 'milliseconds')) },
+    examples: ['{"op":"setFrameDelay","frames":[1,3],"ms":250}'],
+  },
+  {
+    op: 'reorderFrames',
+    group: 'frames',
+    name: 'stepReorderFrames',
+    note: 'the frames in a new play order',
+    fields: {
+      order: req({ type: 'array', items: int(1), minItems: 1, description: 'every frame number once, in the new order' }),
+    },
+    examples: ['{"op":"reorderFrames","order":[3,1,2]}'],
+  },
+  {
+    op: 'addFrame',
+    group: 'frames',
+    name: 'addFrame',
+    note: 'a copy of the frame (with its delay) right after it; it becomes the active layer, so paint ops change it next',
+    fields: { after: req(int(1, undefined, 'frame number, duplicated')) },
+  },
+  { op: 'deleteFrame', group: 'frames', name: 'deleteFrame', note: 'the last frame stays', fields: { frame: req(FRAME) } },
+  {
+    op: 'setLoop',
+    group: 'frames',
+    name: 'stepLoop',
+    note: 'how many times the animation plays',
+    fields: { plays: req(int(0, MAX_PLAYS, '0 forever, 1 once')) },
+  },
+  {
+    op: 'flattenFrames',
+    group: 'frames',
+    name: 'flattenFrames',
+    note: 'dissolves the Frames group: the frames stay as plain layers and the picture is no longer an animation',
+    fields: {},
   },
 ]
 

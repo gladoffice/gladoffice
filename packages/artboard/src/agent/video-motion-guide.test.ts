@@ -113,6 +113,31 @@ describe('the video motion guide', () => {
     expect(VIDEO_MOTION_GUIDE).toMatch(/One row per shot:[^\n]*what to observe/)
   })
 
+  it('holds round 2', () => {
+    for (const part of [
+      // pixel evidence: a must-have list, each seen at a time or FAIL; a cold read first
+      'must-have',
+      'FAIL',
+      'cold',
+      'then compare it with the brief',
+      // sound design
+      'paper, wood, metal, glass, water',
+      'near-silence before',
+      'pre-lap',
+      'palette follows the style',
+      'machine gun',
+      // one-sentence requests
+      'one sentence',
+      'social 10-20 s, promo 15-45 s, explainer 45-120 s',
+      'Douyin, Xiaohongshu, TikTok, Reels or Shorts',
+      'sound on unless',
+      'Never describe media you have not looked at',
+    ])
+      expect(VIDEO_MOTION_GUIDE, part).toContain(part)
+    // the evidence goes with the passed/failed/not_run report
+    expect(VIDEO_MOTION_GUIDE).toMatch(/must-have[^\n]*time[^\n]*FAIL/)
+  })
+
   it('names only ops the video catalog has', () => {
     registerVideoOps()
     try {

@@ -22,6 +22,7 @@ import { cornerMove, filmOf, isCutout, onScreen, type Film, type FilmScene } fro
 import { BLURRED_TRANSITIONS, MOTION_LIMITS as L, type MotionFinding } from './motion-limits'
 import { beatFindings, entering, stepFindings } from './motion-steps'
 import { subjectChecks } from './motion-subject'
+import { framingChecks } from './motion-frame'
 
 export type { MotionFinding, MotionCheckId } from './motion-limits'
 export { MOTION_LIMITS } from './motion-limits'
@@ -133,7 +134,7 @@ export function settles(s: { kf?: MotionKeyframe[] }, diagonal: number): number 
 /** Every motion finding of a video document, and the measures. */
 export function motionCheck(
   doc: Pick<ArtboardDocument, 'width' | 'height' | 'pages'> &
-    Partial<Pick<ArtboardDocument, 'id' | 'template' | 'motion' | 'audio'>>,
+    Partial<Pick<ArtboardDocument, 'id' | 'template' | 'motion' | 'audio' | 'captions'>>,
   opts: MotionCheckOptions = {},
 ): MotionReport {
   const film = filmOf(doc, opts.fps ?? L.fps)
@@ -316,6 +317,8 @@ export function motionCheck(
   findings.push(...stepFindings(film), ...beatFindings(film, doc, opts.tempo))
   const subject = subjectChecks(film, arrival)
   findings.push(...subject.findings)
+  const diagonal = Math.hypot(film.width, film.height)
+  findings.push(...framingChecks(film, (scene) => lastArrival(scene, diagonal), doc.captions))
 
   const fails = findings.filter((f) => f.level === 'fail').length
   return {

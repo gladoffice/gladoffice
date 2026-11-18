@@ -62,6 +62,13 @@ export interface Layer {
   adjustment?: { id: string; values: Record<string, unknown> }
   /** a text layer's source, kept while the picture is open (Text stays editable) */
   text?: TextSource
+  /** a frame's delay in ms (an animation's frame, or a GIF opened with its frames), written back by GIF out */
+  delay?: number
+  /**
+   * on a group: it is the animation's Frames group, its direct children the frames
+   * (docs/spec/image-editor.md, Animation); `loop` is how many times it plays, 0 forever
+   */
+  anim?: { loop: number }
 }
 
 /** whether the layers use the layer model (a blend mode, a mask, a group or an adjustment layer) */

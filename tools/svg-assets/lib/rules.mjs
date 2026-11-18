@@ -16,6 +16,7 @@ import {
 import { checkCraft } from './craft.mjs'
 import { checkSkin } from './skin.mjs'
 import { checkVehicle } from './vehicle.mjs'
+import { checkStart, liftsOff, movesItself } from './parts.mjs'
 import { checkJointsAndPoses } from './joints.mjs'
 import { checkProportions } from './proportions.mjs'
 import { RIGS, boneTree } from './rig.mjs'
@@ -61,6 +62,8 @@ const FIELDS = [
   'poses',
   'author',
 ]
+/** Fields an asset may leave out (section 2). */
+const OPTIONAL = ['start']
 const REQUIRED_POSES = {
   'humanoid-v1': {
     side: ['walk-contact', 'walk-passing'],
@@ -133,9 +136,11 @@ function sizeLimit(style, category) {
 
 /**
  * Checks one asset. Returns `{ id, file, bytes, errors, warnings, meta }`; each problem
- * is `{ rule, message, line? }`.
+ * is `{ rule, message, line? }`. `partPosition`: the file is a part position (section 9),
+ * where an asset with `start: "empty"` may be blank, and `moved` (its moved bones) may
+ * declare a vehicle's lift-off.
  */
-export function checkAsset(text, file = 'asset.svg') {
+export function checkAsset(text, file = 'asset.svg', { partPosition = false, moved = [] } = {}) {
   const errors = []
   const warnings = []
   const error = (rule, message, line) => errors.push({ rule, message, line })
@@ -217,6 +222,12 @@ export function checkAsset(text, file = 'asset.svg') {
   result.id = typeof m.id === 'string' ? m.id : null
   const style = STYLES.includes(m.style) ? m.style : null
   const rig = RIGS[m.rig] ?? null
+  // A declared blank start (section 2): its part positions need no drawing.
+  const mayBeBlank = partPosition && m.start === 'empty'
+  // An aircraft's declared take-off, flight or retract (section 6): off the ground.
+  const offGround = partPosition && liftsOff(m, moved)
+  // A grounded root that moves itself by its own hint (section 6): the object leaves or rocks.
+  const selfMoved = partPosition && movesItself(m, moved)
 
   // Swatches (3).
   const swatchColours = new Map()
@@ -471,7 +482,7 @@ export function checkAsset(text, file = 'asset.svg') {
     }
   }
   for (const [id, uses] of swatchUse)
-    if (uses === 0 && meta) warn('swatches', `the swatch ${id} is never used`)
+    if (uses === 0 && meta && !mayBeBlank) warn('swatches', `the swatch ${id} is never used`)
 
   // Style rules (4).
   if (style) {
@@ -492,7 +503,7 @@ export function checkAsset(text, file = 'asset.svg') {
     if (style === 'mono-line') {
       if (strokeWidths.size > 1)
         error('style', `mono-line uses one stroke width (${[...strokeWidths].join(', ')})`)
-      if (strokeWidths.size === 0)
+      if (strokeWidths.size === 0 && !mayBeBlank)
         error('style', 'mono-line draws with lines, but nothing is stroked')
       const lineSwatches = [...strokeSwatches].filter((s) => s !== 'outline')
       if (lineSwatches.length)
@@ -549,17 +560,22 @@ export function checkAsset(text, file = 'asset.svg') {
       overall.maxY > H + 0.5
     )
       error('bounds', `the drawing goes outside the viewBox (${fmtBox(overall)})`)
-    if (typeof m.ground === 'number' && Math.abs(overall.maxY - m.ground) > 3)
+    if (typeof m.ground === 'number' && !offGround && !selfMoved && Math.abs(overall.maxY - m.ground) > 3)
       error(
         'ground',
         `the lowest painted point is at y ${overall.maxY.toFixed(1)}, not on the ground line ${m.ground}`,
       )
-    if (!rig && overall.maxX - overall.minX < FILL * W && overall.maxY - overall.minY < FILL * H)
+    if (
+      !rig &&
+      !mayBeBlank &&
+      overall.maxX - overall.minX < FILL * W &&
+      overall.maxY - overall.minY < FILL * H
+    )
       error(
         'padding',
         `the drawing spans ${(overall.maxX - overall.minX).toFixed(0)} × ${(overall.maxY - overall.minY).toFixed(0)} of ${W} × ${H}; on at least one axis it spans ${FILL * 100} % or more (fit the box to the subject)`,
       )
-  } else error('empty', 'nothing is drawn')
+  } else if (!mayBeBlank) error('empty', 'nothing is drawn')
 
   // Rig (2, 6).
   if (meta) checkRig({ m, rig, boneBoxes, overall, unbound, error, warn, W, H, style })
@@ -572,7 +588,8 @@ export function checkAsset(text, file = 'asset.svg') {
       for (const [tone, colour] of Object.entries(sw?.tones ?? {})) colours.set(`${sw.id}.${tone}`, colour)
     }
     checkSkin({ m, shapes, colours, warn })
-    checkVehicle({ m, shapes, warn })
+    checkVehicle({ m, shapes, warn, groundLine: !offGround })
+    checkStart({ m, shapes, error })
   }
   if (meta && rig) checkProportions({ m, shapes, warn })
   result.shapes = shapes
@@ -585,7 +602,7 @@ function fmtBox(b) {
 
 function checkFields(m, file, error, warn) {
   for (const key of Object.keys(m))
-    if (!FIELDS.includes(key)) error('metadata', `unknown field ${key}`)
+    if (!FIELDS.includes(key) && !OPTIONAL.includes(key)) error('metadata', `unknown field ${key}`)
   for (const key of FIELDS) if (!(key in m)) error('metadata', `missing field ${key}`)
   if (m.format !== 1) error('metadata', 'format must be 1')
   if (typeof m.id !== 'string' || !KEBAB.test(m.id) || m.id.length > 64)

@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { ArrowDown, ArrowUp, Contrast, Copy, Eye, EyeOff, ImagePlus, Merge, Plus, RectangleCircle, Trash2 } from '../vendor/lucide/icons'
+  import { ArrowDown, ArrowUp, Contrast, Copy, Eye, EyeOff, Film, ImagePlus, Merge, Plus, RectangleCircle, Trash2 } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
   import LayerName from '../LayerName.svelte'
   import type { Key } from '../i18n'
@@ -13,6 +13,12 @@
 
   /** the Layers column and the packs' panels (docs/spec/image-editor.md, Layers) */
   let { ed, id, hasOpenPicture }: { ed: EditorState; id: string; hasOpenPicture: boolean } = $props()
+
+  /** Animation: Make animation on a picture that is not one (src/animation/, loaded now), else shows or hides the frame strip */
+  async function animation() {
+    if (ed.animated) ed.framesClosed = !ed.framesClosed
+    else (await ed.loadAnimation()).make()
+  }
 </script>
 
 <aside class="pe-layers" class:pe-sheet-open={ed.layersOpen} aria-label={ed.t('layers')} {id}>
@@ -78,6 +84,7 @@
     <button type="button" aria-label={ed.t('mergeDown')} title={`${ed.t('mergeDown')} (${ed.keyHint('mergeDown')})`} onclick={() => ed.doc.mergeDown()} disabled={ed.active < 1}><Icon icon={Merge} size={14} /></button>
     <button type="button" aria-label={ed.t('addMask')} title={ed.t('addMask')} onclick={async () => (await layersModel(ed)).addMask(ed.doc)} disabled={ed.activeLayer.mask} data-pe-add-mask><Icon icon={RectangleCircle} size={14} /></button>
     <button type="button" aria-label={ed.t('newAdjustmentLayer')} title={ed.t('newAdjustmentLayer')} aria-haspopup="menu" aria-expanded={ed.menu?.id === 'adjustment'} onclick={(e) => void adjustmentMenu(ed, e.currentTarget)} data-pe-new-adjustment><Icon icon={Contrast} size={14} /></button>
+    <button type="button" aria-label={ed.t('animation')} title={ed.animated ? ed.t('animation') : ed.t('makeAnimation')} aria-pressed={ed.animated ? !ed.framesClosed : undefined} onclick={() => void animation()} data-command="image.layers.animation"><Icon icon={Film} size={14} /></button>
     <button type="button" aria-label={ed.t('deleteLayer')} title={ed.t('deleteLayer')} onclick={() => ed.doc.removeLayer()} disabled={ed.layersTopFirst.length < 2}><Icon icon={Trash2} size={14} /></button>
   </div>
   {#each ed.panels as panel (panel.id)}
@@ -141,6 +148,9 @@
     display: flex;
     flex-wrap: wrap;
     gap: 2px;
+  }
+  .pe-layer-actions button[aria-pressed='true'] {
+    background: var(--bg-selected);
   }
   .pe-layer-opacity input {
     flex: 1;

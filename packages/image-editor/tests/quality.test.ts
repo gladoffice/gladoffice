@@ -28,13 +28,21 @@ describe('quality', () => {
       readFileSync(resolve(__dirname, '../../../node_modules/@jsquash/avif/codec/enc/avif_enc.wasm')),
     )
     const measure = async (q: number) => (await avifBytes(p, q, wasm)).length
+    const measureOptions = (o: { quality?: number }) => measure(o.quality!)
     const ctx = {
       t: (key: keyof typeof en, params?: Record<string, string>) =>
         en[key].replace(/\{(\w+)\}/g, (_, k: string) => params?.[k] ?? ''),
     } as unknown as ToolContext
-    const chosen: (number | null)[] = []
+    const chosen: ({ quality?: number } | null)[] = []
     const { container } = render(Quality, {
-      props: { ctx, close: () => {}, start: QUALITY_START['image/avif']!, measure, done: (q: number | null) => chosen.push(q) },
+      props: {
+        ctx,
+        close: () => {},
+        type: 'image/avif',
+        start: { quality: QUALITY_START['image/avif']! },
+        measure: measureOptions,
+        done: (o: { quality?: number } | null) => chosen.push(o),
+      },
     })
     const $ = (s: string) => container.querySelector<HTMLElement>(s)!
     const sizeAt = async () => {
@@ -56,6 +64,6 @@ describe('quality', () => {
     expect(await measure(10)).toBeLessThan(await measure(60))
 
     await fireEvent.click($('[data-pe-quality-ok]'))
-    expect(chosen).toEqual([100])
+    expect(chosen).toEqual([{ quality: 100 }])
   })
 })

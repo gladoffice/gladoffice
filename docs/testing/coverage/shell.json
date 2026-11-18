@@ -1453,7 +1453,7 @@
       "defined": "packages/ui/src/FileMenu.svelte",
       "tests": [
         "apps/web/tests/workspace-file-menu.test.ts › File New from asset and New from image library open their libraries from the tab (libraries.md, 2)",
-        "e2e/web/svg.spec.ts › File › New from asset in the SVG Vector editor opens an asset in a new SVG tab"
+        "e2e/web/svg.spec.ts › File › New from asset in the SVG Vector editor applies an asset in the blank SVG tab"
       ],
       "status": "covered"
     },

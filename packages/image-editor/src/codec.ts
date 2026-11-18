@@ -3,6 +3,7 @@
 // codecs; TIFF, PSD, animated GIF in and out and AVIF out in a worker started the first time
 // such a file opens or saves; HEIC on the page (it needs the browser's video decoder).
 import { MAX_SIDE } from './doc'
+import type { SaveOptions } from './formats/save-options'
 import { blank, fitInto, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
 // the save formats' small facts live with the format list, which the tab loads at once
 export { canvasWrites, QUALITY_START, typeFor } from './save-formats'
@@ -25,7 +26,7 @@ export type SaveType =
  * ag-psd has it, turned into `adjustment` (and back) on the page by `src/adjust/registry.ts`.
  */
 export type LayerData = Pick<Layer, 'name' | 'visible' | 'opacity' | 'pixels'> &
-  Partial<Pick<Layer, 'id' | 'blend' | 'kind' | 'parent' | 'folded' | 'adjustment'>> & {
+  Partial<Pick<Layer, 'id' | 'blend' | 'kind' | 'parent' | 'folded' | 'adjustment' | 'delay' | 'anim'>> & {
     mask?: Pick<Layer, 'visible' | 'pixels'>
     psd?: { type: string }
   }
@@ -83,6 +84,18 @@ export function sniff(head: Uint8Array): 'tiff' | 'psd' | 'heic' | 'gif' | null 
     if (brands.some((b) => /^(?:heic|heix|heim|heis|hevc|hevx|mif1|msf1)$/.test(b))) return 'heic'
   }
   return null
+}
+
+/** an animated PNG (an `acTL` chunk before the first `IDAT`) or WebP (`VP8X` with the animation flag) */
+function animated(b: Uint8Array): 'image/png' | 'image/webp' | null {
+  const text = (at: number) => String.fromCharCode(...b.subarray(at, at + 4))
+  if (b[0] === 0x89 && text(1) === 'PNG\r')
+    for (let at = 8; at + 8 <= b.length; at += 12 + (((b[at]! << 24) | (b[at + 1]! << 16) | (b[at + 2]! << 8) | b[at + 3]!) >>> 0)) {
+      const type = text(at + 4)
+      if (type === 'acTL') return 'image/png'
+      if (type === 'IDAT') return null
+    }
+  return text(0) === 'RIFF' && text(8) === 'WEBP' && text(12) === 'VP8X' && b[20]! & 0x02 ? 'image/webp' : null
 }
 
 /** `p` scaled down to at most MAX_SIDE on the longer side */
@@ -176,11 +189,21 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   // an animated GIF opens with a layer for each frame; a still one as the browser reads it
   if (kind === 'gif') {
     const { runFormat } = await import('./formats/run')
-    const frames = await runFormat<{ width: number; height: number; layers: LayerData[] } | { still: true }>({
+    const frames = await runFormat<{ width: number; height: number; layers: LayerData[]; plays: number } | { still: true }>({
       op: 'decode-gif',
       bytes: new Uint8Array(await blob.arrayBuffer()),
     })
-    if ('layers' in frames) return layered(frames.width, frames.height, frames.layers, 'image/gif')
+    if ('layers' in frames) {
+      const { asFramesGroup, clampDelay } = await import('./animation/frames')
+      const layers = frames.layers.map((l) => ({ ...l, delay: clampDelay(l.delay ?? 0) }))
+      return layered(frames.width, frames.height, asFramesGroup(layers, Math.min(100, frames.plays)), 'image/gif')
+    }
+  }
+  // an animated PNG or WebP opens as a Frames group (src/animation/, loaded only for one)
+  const moving = animated(all)
+  if (moving) {
+    const frames = await (await import('./animation/decode')).animatedLayers(all, moving)
+    if (frames) return layered(frames.width, frames.height, frames.layers, moving)
   }
   let source: CanvasImageSource & { width: number; height: number }
   try {
@@ -241,14 +264,24 @@ async function flatLayers(layers: readonly LayerData[], width: number, height: n
   return composite(list, width, height)
 }
 
+/** a quality (1–100) as save options, or the options themselves */
+const optionsOf = (options: SaveOptions | number | undefined): SaveOptions =>
+  typeof options === 'number' ? { quality: options } : (options ?? {})
+
+/** whether the browser's canvas writes `type` with these options (a palette PNG and lossless WebP are ours) */
+const byCanvas = (type: SaveType, o: SaveOptions) =>
+  type === 'image/jpeg' || (type === 'image/png' && !o.colors) || (type === 'image/webp' && !o.lossless)
+
 /**
- * encodes pixels; JPEG goes on white, as it has no transparency. `quality` is 1–100 for
- * JPEG, WebP and AVIF (92, 92 and 80 when not given). Rejects (WebpUnsupported for WebP)
- * when the browser writes another type than the one asked for.
+ * encodes pixels; JPEG goes on white, as it has no transparency. `options` are the save
+ * options (docs/spec/image-editor.md, Save options), or a quality 1–100 for JPEG, WebP and
+ * AVIF (92, 92 and 80 when not given). Rejects (WebpUnsupported for WebP) when the browser
+ * writes another type than the one asked for.
  */
-export async function encode(p: Pixels, type: SaveType = 'image/png', quality?: number): Promise<Blob> {
-  if (type !== 'image/png' && type !== 'image/jpeg' && type !== 'image/webp')
-    return encodeLayers([{ name: '', visible: true, opacity: 1, pixels: p }], p.width, p.height, type, quality)
+export async function encode(p: Pixels, type: SaveType = 'image/png', options?: SaveOptions | number): Promise<Blob> {
+  const o = optionsOf(options)
+  if (!byCanvas(type, o)) return encodeLayers([{ name: '', visible: true, opacity: 1, pixels: p }], p.width, p.height, type, o)
+  const quality = o.quality
   const canvas = new OffscreenCanvas(p.width, p.height)
   const ctx = canvas.getContext('2d')!
   const image = new ImageData(new Uint8ClampedArray(p.data), p.width, p.height)
@@ -268,18 +301,23 @@ export async function encode(p: Pixels, type: SaveType = 'image/png', quality?: 
 }
 
 /**
- * encodes a layered picture: PSD keeps the layers, an animated GIF makes a frame of each
- * visible layer, the others save the layers flattened (`quality` as for `encode`)
+ * encodes a layered picture: PSD keeps the layers, an animation (a Frames group) saves as
+ * APNG, animated WebP or GIF, a GIF of plain layers makes a frame of each visible layer, the
+ * others save the layers flattened (`options` as for `encode`)
  */
 export async function encodeLayers(
   layers: readonly LayerData[],
   width: number,
   height: number,
   type: SaveType,
-  quality?: number,
+  options?: SaveOptions | number,
 ): Promise<Blob> {
+  const o = optionsOf(options)
   const flat = () => flatLayers(layers, width, height)
-  if (type === 'image/png' || type === 'image/jpeg' || type === 'image/webp') return encode(await flat(), type, quality)
+  // an animation (a Frames group) as APNG, animated WebP or GIF (src/animation/, loaded only for one)
+  if ((type === 'image/png' || type === 'image/webp' || type === 'image/gif') && layers.some((l) => l.kind === 'group' && l.anim))
+    return (await import('./animation/encode')).encodeAnimation(asLayers(layers), width, height, type, o)
+  if (byCanvas(type, o)) return encode(await flat(), type, o)
   // TGA, BMP and ICO: our own small writers, on the page
   if (type === 'image/x-tga') return new Blob([(await import('./formats/tga')).encodeTga(await flat()).slice()], { type })
   if (type === 'image/bmp') return new Blob([(await import('./formats/bmp')).encodeBmp(await flat()).slice()], { type })
@@ -296,13 +334,17 @@ export async function encodeLayers(
       return layer
     })
   const { bytes } = await runFormat<{ bytes: Uint8Array }>(
-    type === 'image/tiff'
-      ? { op: 'encode-tiff', pixels: await flat() }
-      : type === 'image/avif'
-        ? { op: 'encode-avif', pixels: await flat(), quality: quality ?? 80 }
-        : type === 'image/gif'
-          ? { op: 'encode-gif', layers: plain(layers.filter((l) => !l.kind)), width, height }
-          : { op: 'encode-psd', layers: plain(await (await import('./layers/psd')).forPsd(layers, width, height)), width, height, pixels: await flat() },
+    type === 'image/png'
+      ? { op: 'encode-png', pixels: await flat(), colors: o.colors!, dither: !!o.dither }
+      : type === 'image/webp'
+        ? { op: 'encode-webp-lossless', pixels: await flat() }
+        : type === 'image/tiff'
+          ? { op: 'encode-tiff', pixels: await flat(), compression: o.compression ?? 'none' }
+          : type === 'image/avif'
+            ? { op: 'encode-avif', pixels: await flat(), quality: o.quality ?? 80 }
+            : type === 'image/gif'
+              ? { op: 'encode-gif', layers: plain(layers.filter((l) => !l.kind)), width, height, options: o }
+              : { op: 'encode-psd', layers: plain(await (await import('./layers/psd')).forPsd(layers, width, height)), width, height, pixels: await flat() },
   )
   return new Blob([bytes.slice()], { type })
 }
