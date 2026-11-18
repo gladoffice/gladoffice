@@ -517,8 +517,8 @@ describe('ExportDialog layout', () => {
     const dialog = declarations('.gladoffice-svg .export-dialog')
     expect(dialog['max-height']).toContain('calc(100dvh - 32px)')
     expect(dialog['min-height']).toBeUndefined()
-    // header, tabs, the body takes what is left and scrolls, the footer keeps its height
-    expect(dialog['grid-template-rows']).toBe('auto 38px minmax(0, 1fr) auto')
+    // header, tabs (one row or more), the body takes what is left and scrolls, the footer keeps its height
+    expect(dialog['grid-template-rows']).toBe('auto auto minmax(0, 1fr) auto')
     expect(declarations('.gladoffice-svg .export-dialog-body').overflow).toBe('auto')
   })
 })
