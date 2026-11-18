@@ -135,10 +135,11 @@ export function derivedFields(name, asset, use, sources = {}) {
   // a typical picture adds the concepts of its tags and, for English searches until the
   // lexicon has them, the tags themselves (IMAGES.md §11a)
   const tags = typical ? (asset.tags ?? []) : []
-  const keywords = sources.concepts
+  const concepts = sources.concepts
+  const keywords = concepts
     ? [
         ...new Set([
-          ...[sentence, ...tags].flatMap((text) => keywordsOf(text, sources.concepts)),
+          ...[sentence, ...tags].flatMap((text) => keywordsOf(text, concepts)),
           ...tags,
         ]),
       ]

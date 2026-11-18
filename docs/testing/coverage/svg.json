@@ -2397,7 +2397,7 @@
       "defined": "apps/svg/src/assets/AssetPicker.svelte",
       "tests": [
         "e2e/web/svg-assets.spec.ts › a library asset inserts natively and opens rigged",
-        "e2e/web/svg.spec.ts › File › New from asset in the SVG Vector editor opens an asset in a new SVG tab"
+        "e2e/web/svg.spec.ts › File › New from asset in the SVG Vector editor applies an asset in the blank SVG tab"
       ],
       "status": "covered",
       "manual": true

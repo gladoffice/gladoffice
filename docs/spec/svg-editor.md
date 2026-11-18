@@ -916,7 +916,7 @@ the export warnings`, `svg export draws a frame at a time as PNG and WebP` (skip
   `svg export steps the WebP quality down to fit --max-bytes, then lossless, else fails`;
   (`apps/web/tests/template-site.test.ts`) `writes the svg samples beside the template
 files`; E2E (`e2e/web/svg.spec.ts`) `File › New from asset in the SVG Vector editor
-opens an asset in a new SVG tab`.
+applies an asset in the blank SVG tab`.
 
 ## Owner decisions from the usability review (2026-11-12)
 
