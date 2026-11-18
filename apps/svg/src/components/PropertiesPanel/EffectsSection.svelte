@@ -1,8 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Blur and drop shadow of the selected layers (docs/spec/svg-effects.md, Filters). -->
+<!-- Blend mode, blur and drop shadow of the selected layers (docs/spec/svg-effects.md). -->
 <script lang="ts">
-  import { clampBlur, DEFAULT_SHADOW, MAX_BLUR, normalizeShadow } from '../../model/effects'
-  import type { DropShadow, SceneNode } from '../../model/types'
+  import {
+    BLEND_MODES,
+    clampBlur,
+    DEFAULT_SHADOW,
+    MAX_BLUR,
+    normalizeShadow,
+  } from '../../model/effects'
+  import type { BlendMode, DropShadow, SceneNode } from '../../model/types'
   import { SetNodePropsCommand, type NodePropsPatch } from '../../store/commands'
   import { getEditor } from '../../store/editor.svelte'
   import { hexColor, parseColor } from '../ColorPicker/color'
@@ -21,6 +27,8 @@
   const blur = $derived(blurs.every((value) => value === blurs[0]) ? (blurs[0] ?? 0) : '')
   // an imported filter the model cannot hold; a blur or shadow replaces it
   const keptFilter = $derived(nodes.some((node) => node.attrs?.filter !== undefined))
+
+  const blendKey = (mode: BlendMode) => `props.blend.${mode}` as const
 
   function execute(patch: NodePropsPatch, label: string, mergeKey?: string) {
     const command = SetNodePropsCommand(
@@ -43,6 +51,21 @@
   {#if keptFilter}
     <p class="effects-kept">{t('props.keptFilter')}</p>
   {/if}
+  <label class="wide-property-field">
+    <span>{t('props.blend')}</span>
+    <select
+      value={first?.blend ?? 'normal'}
+      onchange={(event) => {
+        const value = event.currentTarget.value
+        execute({ blend: value === 'normal' ? undefined : (value as BlendMode) }, 'Set blend mode')
+      }}
+    >
+      <option value="normal">{t('props.blend.normal')}</option>
+      {#each BLEND_MODES as mode (mode)}
+        <option value={mode}>{t(blendKey(mode))}</option>
+      {/each}
+    </select>
+  </label>
   <div class="property-grid property-grid-single">
     <NumericProperty
       fieldKey="blur"

@@ -75,4 +75,16 @@ describe('Effects section', () => {
     const { view } = setup(kept)
     expect(view.getByText(/Kept filter from the file/)).toBeTruthy()
   })
+
+  it("the Blend mode dropdown sets the selected layers' blend mode as one undo step", () => {
+    const { view, node, undo } = setup()
+    const select = view.getByRole('combobox', { name: 'Blend mode' }) as HTMLSelectElement
+    expect(select.value).toBe('normal')
+    select.value = 'overlay'
+    fireEvent.change(select)
+    flushSync()
+    expect(node().blend).toBe('overlay')
+    undo()
+    expect(node().blend).toBeUndefined()
+  })
 })

@@ -3,7 +3,7 @@
  * Opening a plain SVG: filters the model can hold become a layer's `blur` and `shadow`
  * (docs/spec/svg-effects.md, Filters). Anything else stays verbatim, as before.
  */
-import { clampBlur, normalizeShadow } from '../model/effects'
+import { clampBlur, isBlendMode, normalizeShadow } from '../model/effects'
 import type { DropShadow, SceneNode } from '../model/types'
 import { isSvgElement } from './svg-preserve'
 import { parseColor, URL_REFERENCE, type ImportContext } from './svg-import-style'
@@ -202,4 +202,20 @@ export function mapImportedClips(
     taken.add(clipPath)
   }
   context.definitions = context.definitions.filter((definition) => !taken.has(definition))
+}
+
+/**
+ * A layer's `mix-blend-mode` (attribute or style) becomes its blend mode
+ * (docs/spec/svg-effects.md, Blend modes); `normal` is dropped, an unknown value stays kept.
+ */
+export function mapImportedBlends(context: ImportContext): void {
+  for (const [nodeId, node] of Object.entries(context.nodes)) {
+    const value = node.attrs?.['mix-blend-mode']?.trim().toLowerCase()
+    if (value === undefined || (value !== 'normal' && !isBlendMode(value))) continue
+    const { 'mix-blend-mode': _blend, ...attrs } = node.attrs!
+    const next = { ...node, ...(value === 'normal' ? {} : { blend: value }) } as SceneNode
+    if (Object.keys(attrs).length > 0) next.attrs = attrs
+    else delete next.attrs
+    context.nodes[nodeId] = next
+  }
 }

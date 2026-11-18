@@ -87,3 +87,21 @@ test('make clipping mask from the Edit menu cuts the canvas and the saved file',
   expect(saved).toMatch(/<clipPath id="clip-1"><ellipse /)
   expect(saved).toContain('clip-path="url(#clip-1)"')
 })
+
+test('a blend mode chosen in Effects draws on the canvas and is saved', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  const path = testInfo.outputPath('blend.svg')
+  await writeFile(path, drawing)
+  await openFile(page, path)
+  const svg = await editor(page, 'svg')
+  await svg.locator('.layer-row', { hasText: 'dot' }).click()
+  await svg.getByRole('combobox', { name: 'Blend mode' }).selectOption('multiply')
+  const shape = svg.locator(
+    '.artboard [data-node-id="dot"] ellipse, .artboard [data-node-id="dot"] circle',
+  )
+  await expect(shape).toHaveCSS('mix-blend-mode', 'multiply')
+  const saved = (await saveDownload(page, testInfo, 'blend-saved.svg')).bytes.toString('utf8')
+  expect(saved).toContain('style="mix-blend-mode:multiply"')
+})

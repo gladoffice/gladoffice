@@ -47,6 +47,7 @@ const BASE_NODE_FIELDS = [
   'boneId',
   'blur',
   'shadow',
+  'blend',
 ] as const
 const ANIMATABLE_PROPERTIES = new Set([
   'x',

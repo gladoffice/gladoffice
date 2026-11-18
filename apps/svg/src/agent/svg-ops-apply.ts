@@ -34,6 +34,7 @@ import { clampBlur, DEFAULT_SHADOW, normalizeShadow } from '../model/effects'
 import { findParentId } from '../model/geometry'
 import type {
   AnimatableProperty,
+  BlendMode,
   BoneId,
   DropShadow,
   Easing,
@@ -589,8 +590,10 @@ export const APPLY: Record<SvgOpName, Apply> = {
     return next
   },
   setStyle(project, op) {
-    if (['fill', 'stroke', 'opacity', 'blur', 'shadow'].every((key) => op[key] === undefined))
-      throw new OpError('give fill, stroke, opacity, blur or shadow')
+    if (
+      ['fill', 'stroke', 'opacity', 'blur', 'shadow', 'blend'].every((key) => op[key] === undefined)
+    )
+      throw new OpError('give fill, stroke, opacity, blur, shadow or blend')
     let next = project
     for (const node of nodesOf(project, ids(op))) {
       const patch: NodePropsPatch = defined({
@@ -598,6 +601,8 @@ export const APPLY: Record<SvgOpName, Apply> = {
         ...(op.fill !== undefined ? { fill: paintOf(op.fill) } : {}),
         ...(op.stroke !== undefined ? { stroke: strokeOf(op.stroke, node.stroke) } : {}),
       })
+      if (op.blend !== undefined)
+        patch.blend = op.blend === 'normal' ? undefined : (op.blend as BlendMode)
       if (op.blur !== undefined) patch.blur = clampBlur(n(op, 'blur')!) || undefined
       if (op.shadow !== undefined)
         patch.shadow =

@@ -142,3 +142,34 @@ Illustrator's clipping mask.
   - `clip and releaseClip make and release a clipping group`
   - `the Edit menu makes and releases a clipping mask`
   - `make clipping mask from the Edit menu cuts the canvas and the saved file` (E2E)
+
+## Blend modes
+
+**Beta.** Each layer can mix with what is drawn below it, as CSS `mix-blend-mode`.
+
+- **Model:** `BaseNode.blend?`: `multiply`, `screen`, `overlay`, `darken`, `lighten`,
+  `color-dodge`, `color-burn`, `hard-light`, `soft-light`, `difference`, `exclusion`, `hue`,
+  `saturation`, `color` or `luminosity` (`BLEND_MODES`, `model/effects.ts`); absent is
+  normal. Not animated. The project file keeps it (an unknown value is dropped on reading).
+- **SVG:** `style="mix-blend-mode:<mode>"` on the layer's element, after any kept `style`
+  declarations (a style property, so every browser reads it; kept markup gets it on its
+  wrapping `<g>`). A layer blends with what is below it inside its nearest isolated group (a
+  group with opacity below 1 or a filter), else with the whole artboard and its background,
+  as browsers do; the canvas draws the same. Raster exports draw it; **Lottie** leaves it out
+  with one warning ("Blend modes are not supported by the Lottie subset and were left out.").
+- **Opening a plain SVG:** a `mix-blend-mode` attribute or style declaration with one of
+  these values becomes the layer's blend mode; `normal` is dropped; another value stays kept.
+- **Panel:** Properties › Effects starts with **Blend mode**, a dropdown (Normal, then the
+  modes above in that order, named "Multiply", "Screen", "Overlay", "Darken", "Lighten",
+  "Color dodge", "Color burn", "Hard light", "Soft light", "Difference", "Exclusion", "Hue",
+  "Saturation", "Color", "Luminosity"); a change is one undo step for every selected layer.
+- **Agent:** `setStyle` takes `blend` (`normal` or a mode); `svg_read` shows `blend`.
+- **Acceptance** (`io/svg-effects.test.ts`, `agent/svg-ops.test.ts`,
+  `components/PropertiesPanel/EffectsSection.test.ts`, E2E `e2e/web/svg-effects.spec.ts`):
+  - `a blend mode exports as mix-blend-mode after the kept style`
+  - `a blend mode survives save and reopen`
+  - `a plain SVG mix-blend-mode opens as the layer's blend mode`
+  - `the Lottie export warns once about blend modes`
+  - `setStyle sets and removes the blend mode`
+  - `the Blend mode dropdown sets the selected layers' blend mode as one undo step`
+  - `a blend mode chosen in Effects draws on the canvas and is saved` (E2E)

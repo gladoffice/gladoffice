@@ -5,7 +5,7 @@
  */
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { getNodeOwnBBox, type BBox } from './geometry'
-import type { DropShadow, NodeId, Project, SceneNode } from './types'
+import type { BlendMode, DropShadow, NodeId, Project, SceneNode } from './types'
 
 export const MAX_BLUR = 100
 export const MAX_SHADOW_OFFSET = 1000
@@ -36,13 +36,44 @@ export function normalizeShadow(shadow: Partial<DropShadow>, base = DEFAULT_SHAD
   }
 }
 
+/** Every blend mode but normal, in the order the panel lists them. */
+export const BLEND_MODES: readonly BlendMode[] = [
+  'multiply',
+  'screen',
+  'overlay',
+  'darken',
+  'lighten',
+  'color-dodge',
+  'color-burn',
+  'hard-light',
+  'soft-light',
+  'difference',
+  'exclusion',
+  'hue',
+  'saturation',
+  'color',
+  'luminosity',
+]
+
+export function isBlendMode(value: unknown): value is BlendMode {
+  return BLEND_MODES.includes(value as BlendMode)
+}
+
+/** A layer's `mix-blend-mode` declaration joined to its kept `style`; undefined for none. */
+export function blendStyle(node: SceneNode, kept = node.attrs?.style): string | undefined {
+  if (!node.blend) return kept
+  return [kept?.trim().replace(/;$/, ''), `mix-blend-mode:${node.blend}`].filter(Boolean).join(';')
+}
+
 export function hasEffects(node: SceneNode): boolean {
   return (node.blur ?? 0) > 0 || node.shadow !== undefined
 }
 
 /** The effect fields of a stored node (the project file), clamped; invalid ones dropped. */
-export function readEffects(object: Record<string, unknown>): Pick<SceneNode, 'blur' | 'shadow'> {
-  const result: Pick<SceneNode, 'blur' | 'shadow'> = {}
+export function readEffects(
+  object: Record<string, unknown>,
+): Pick<SceneNode, 'blur' | 'shadow' | 'blend'> {
+  const result: Pick<SceneNode, 'blur' | 'shadow' | 'blend'> = {}
   if (typeof object.blur === 'number' && clampBlur(object.blur) > 0)
     result.blur = clampBlur(object.blur)
   const shadow = object.shadow
@@ -57,6 +88,7 @@ export function readEffects(object: Record<string, unknown>): Pick<SceneNode, 'b
       color: typeof fields.color === 'string' ? fields.color : undefined,
     })
   }
+  if (isBlendMode(object.blend)) result.blend = object.blend
   return result
 }
 

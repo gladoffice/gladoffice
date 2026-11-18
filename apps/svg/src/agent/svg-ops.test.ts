@@ -199,6 +199,17 @@ describe('svg op catalog', () => {
     expect('failure' in rejected).toBe(true)
   })
 
+  it('setStyle sets and removes the blend mode', () => {
+    const project = run(blank(), [
+      { op: 'addRect', id: 'r', x: 0, y: 0, width: 10, height: 10 },
+      { op: 'setStyle', ids: ['r'], blend: 'multiply' },
+    ])
+    expect(project.nodes.r!.blend).toBe('multiply')
+    expect(
+      run(project, [{ op: 'setStyle', ids: ['r'], blend: 'normal' }]).nodes.r!.blend,
+    ).toBeUndefined()
+  })
+
   it('clip and releaseClip make and release a clipping group', () => {
     const project = run(blank(), [
       { op: 'addRect', id: 'photo', x: 0, y: 0, width: 100, height: 80 },

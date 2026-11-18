@@ -55,6 +55,24 @@ export interface DropShadow {
   opacity: number
 }
 
+/** A layer's `mix-blend-mode` (docs/spec/svg-effects.md, Blend modes); absent is normal. */
+export type BlendMode =
+  | 'multiply'
+  | 'screen'
+  | 'overlay'
+  | 'darken'
+  | 'lighten'
+  | 'color-dodge'
+  | 'color-burn'
+  | 'hard-light'
+  | 'soft-light'
+  | 'difference'
+  | 'exclusion'
+  | 'hue'
+  | 'saturation'
+  | 'color'
+  | 'luminosity'
+
 export interface BaseNode {
   id: NodeId
   name: string
@@ -73,6 +91,7 @@ export interface BaseNode {
   /** Gaussian blur, its standard deviation; absent or 0: none (docs/spec/svg-effects.md). */
   blur?: number
   shadow?: DropShadow
+  blend?: BlendMode
 }
 export interface GroupNode extends BaseNode {
   type: 'group'

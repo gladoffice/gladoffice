@@ -8,6 +8,7 @@ import {
   type OpCatalogBody,
 } from '@gladoffice/platform/op-catalog'
 import type { AnimatableProperty, EasingPresetName } from '../model/types'
+import { BLEND_MODES } from '../model/effects'
 import { BOOLEAN_MODES } from './boolean'
 import { svgGuideTopics } from './guide'
 
@@ -381,7 +382,7 @@ export const OPS = {
   // style
   setStyle: {
     group: 'style',
-    note: 'Set fill, stroke, opacity, blur and drop shadow of layers',
+    note: 'Set fill, stroke, opacity, blur, drop shadow and blend mode of layers',
     fields: {
       ids: refs('layer'),
       fill: paint,
@@ -392,6 +393,10 @@ export const OPS = {
         maximum: 100,
       }),
       shadow,
+      blend: {
+        enum: ['normal', ...BLEND_MODES],
+        description: 'how the layer mixes with what is below',
+      },
     },
     required: ['ids'],
     examples: [
@@ -614,7 +619,7 @@ export const SVG_OP_NAMES = Object.keys(OPS) as SvgOpName[]
 
 const GROUPS: { name: SvgOpGroup; summary: string }[] = [
   { name: 'shapes', summary: 'add, change, remove, order, group and clip layers' },
-  { name: 'style', summary: 'fill, stroke, opacity, blur, drop shadow' },
+  { name: 'style', summary: 'fill, stroke, opacity, blur, drop shadow, blend mode' },
   { name: 'arrange', summary: 'position, rotation, scale, align, distribute' },
   { name: 'path', summary: 'path data, convert to path, boolean' },
   { name: 'animate', summary: 'duration, fps, keyframes and easing' },

@@ -363,6 +363,12 @@ function noteIgnoredAttributes(node: SceneNode, context: ExportContext): void {
       'Blur and drop shadow are not supported by the Lottie subset and were left out.',
       'io.lottie.effectsIgnored',
     )
+  if (node.blend)
+    warn(
+      context,
+      'Blend modes are not supported by the Lottie subset and were left out.',
+      'io.lottie.blendIgnored',
+    )
   if (!VISUAL_ATTRIBUTES.some((name) => node.attrs?.[name] !== undefined)) return
   warn(
     context,

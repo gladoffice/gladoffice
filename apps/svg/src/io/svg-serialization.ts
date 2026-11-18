@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { hasBackground } from '../model/background'
 import { clipShapeOf } from '../model/clip'
-import { filterMarkup, filterRegion, hasEffects } from '../model/effects'
+import { blendStyle, filterMarkup, filterRegion, hasEffects } from '../model/effects'
 import { isIdentityTransform } from '../model/geometry'
 import {
   SWATCH_ATTR,
@@ -152,6 +152,8 @@ function paintAttributes(
     opacity: node.opacity === 1 ? undefined : formatSvgNumber(node.opacity),
     filter: context.filterIds.has(node.id) ? `url(#${context.filterIds.get(node.id)})` : undefined,
     'clip-path': context.clipIds.has(node.id) ? `url(#${context.clipIds.get(node.id)})` : undefined,
+    // the blend mode joins the kept style (docs/spec/svg-effects.md, Blend modes)
+    style: node.blend ? blendStyle(node) : undefined,
     // `none` is the initial stroke: it is written only where an ancestor may set one.
     stroke: keepsPreservedPaint(node, 'stroke')
       ? undefined
@@ -473,7 +475,8 @@ export function serializeNodeElement(
       node.opacity === 1 &&
       !className &&
       !options.hidden &&
-      !filterId
+      !filterId &&
+      !node.blend
     ) {
       return node.markup
     }
@@ -482,6 +485,7 @@ export function serializeNodeElement(
       transform,
       opacity: node.opacity === 1 ? undefined : formatSvgNumber(node.opacity),
       filter: filterId ? `url(#${filterId})` : undefined,
+      style: node.blend ? blendStyle(node, undefined) : undefined,
       display: options.hidden ? 'none' : undefined,
     })}>${node.markup}</g>`
   }

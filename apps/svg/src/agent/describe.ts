@@ -87,6 +87,7 @@ function effectsOut(node: SceneNode): Json {
           },
         }
       : {}),
+    ...(node.blend ? { blend: node.blend } : {}),
     ...(kept.length ? { kept } : {}),
   }
 }

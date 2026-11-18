@@ -155,3 +155,34 @@ describe('blur and drop shadow in SVG', () => {
     ).toHaveLength(1)
   })
 })
+
+describe('blend modes', () => {
+  it('a blend mode exports as mix-blend-mode after the kept style', () => {
+    const svg = exportStaticSvg(drawing(box({ blend: 'multiply', attrs: { style: '-x-kept:1' } })))
+    expect(svg).toContain('style="-x-kept:1;mix-blend-mode:multiply"')
+  })
+
+  it('a blend mode survives save and reopen', () => {
+    const saved = serializeSvgFile(drawing(box({ blend: 'screen' })))
+    expect(readSvgFile(saved, 'a.svg').project.nodes.box!.blend).toBe('screen')
+  })
+
+  it("a plain SVG mix-blend-mode opens as the layer's blend mode", () => {
+    const { project } = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect id="a" width="5" height="5" style="mix-blend-mode:difference"/><rect id="b" width="5" height="5" mix-blend-mode="normal"/><rect id="c" width="5" height="5" style="mix-blend-mode:plus-lighter"/></svg>',
+    )
+    expect(project.nodes.a!.blend).toBe('difference')
+    expect(project.nodes.a!.attrs).not.toHaveProperty('mix-blend-mode')
+    expect(project.nodes.b!.blend).toBeUndefined()
+    expect(project.nodes.b!.attrs).not.toHaveProperty('mix-blend-mode')
+    expect(project.nodes.c!.attrs?.['mix-blend-mode']).toBe('plus-lighter')
+  })
+
+  it('the Lottie export warns once about blend modes', () => {
+    const second = { ...box({ blend: 'hue' }), id: 'second' } as SceneNode
+    const { warningMessages } = exportLottie(drawing(box({ blend: 'multiply' }), second))
+    expect(
+      warningMessages.filter((message) => message.key === 'io.lottie.blendIgnored'),
+    ).toHaveLength(1)
+  })
+})

@@ -2,6 +2,7 @@
 import type { BoneLocal, PosePatch } from '../bones/types'
 import { keepSwatchRefs } from '../model/swatches'
 import type {
+  BlendMode,
   BoneId,
   DropShadow,
   NodeId,
@@ -62,6 +63,8 @@ export interface NodePropsPatch {
   /** 0 or undefined removes it (docs/spec/svg-effects.md) */
   blur?: number
   shadow?: DropShadow
+  /** undefined is normal */
+  blend?: BlendMode
 }
 
 export type NodePropsPatches = NodePropsPatch | Partial<Record<NodeId, NodePropsPatch>>
@@ -95,6 +98,7 @@ const PATCH_FIELDS = new Set<keyof NodePropsPatch>([
   'bbox',
   'blur',
   'shadow',
+  'blend',
 ])
 
 function isSharedPatch(patches: NodePropsPatches): patches is NodePropsPatch {
