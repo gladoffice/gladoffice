@@ -198,6 +198,51 @@ answer "not available headless … use the GladOffice app".
   and frame size. Local paths and URLs are refused. Headless, `path` stays a local file or an
   https URL.
 
+### Icon sets and thresholds (Beta)
+
+Beta (lands after the Alpha release; no feature switch, it extends an existing op).
+`add_conditional_format` (CLI, MCP and the dock) gains icon sets and thresholds for color
+scales and data bars. The editor already shows and edits both through its conditional
+formatting panel (Home › Conditional Formatting, Univer's panel: icon style, per-icon
+operator, type and value; min/mid/max type and value), reads them from files and saves them
+(`xlsx-cf.ts`); this adds the agent surface and pins the round trip.
+
+- **Thresholds** `{type, value?}`: `min` and `max` (the data's lowest and highest value, no
+  value; only in the min and max slot), `num` (a number), `percent` and `percentile`
+  (0-100), `formula` (`"=…"`, kept with its `=` as the editor and the file writer keep it).
+- **colorScale** `{minColor, midColor?, maxColor, min?, mid?, max?}`: defaults min → `min`,
+  mid → 50th percentile, max → `max`; `mid` needs `midColor`.
+- **dataBar** `{color?, min?, max?}`: defaults `min` and `max`.
+- **iconSet** `{icons, thresholds?, reverse?, showValue?}`: `icons` is one of the 17 sets the
+  base file format stores (3Arrows … 5Rating; the x14-only sets such as 3Stars are refused);
+  `thresholds` has one entry per icon above the lowest, ascending, each `{type, value, gte?}`
+  (`gte: false` = strictly greater), default an even percent split (33/67, 25/50/75,
+  20/40/60/80, Excel's dialog default); `reverse` flips the icon order; `showValue: false`
+  shows icons only.
+- One builder, `packages/xlsx-gateway/src/domain/cf-scale-rules.ts`, turns the op into the
+  rule model for the CLI (`cfWireRule`) and the dock (`applyAiConditionalFormat`), and turns
+  a file's icon set into the same model when the editor reads it, so the three cannot drift.
+- Checks the schema cannot express (slot types, 0-100, icon counts, `mid` without
+  `midColor`) run headless too: the CLI now expands `add_conditional_format` before it
+  applies a batch, which also enforces `value2` for between rules.
+- File: `<iconSet iconSet reverse? showValue?>` with `<cfvo type val gte?>`, the first cfvo
+  the catch-all `percent 0`; `<colorScale>` and `<dataBar>` cfvos carry type and value.
+
+Acceptance (test names):
+
+- `packages/xlsx-gateway/tests/cf-scale-rules.test.ts › an icon set saves with Excel default
+thresholds`, `an icon set saves its thresholds, gte, reverse and showValue`, `the file
+reader and the op build the same icon chain`, `color scale and data bar thresholds save
+type and value`, `thresholds are checked per slot`, `add_conditional_format refuses
+thresholds that do not fit`.
+- `apps/sheets/tests/editor-ops-data.test.ts › add_conditional_format installs a iconSet rule
+for grid and save and undo removes it` (and the dataBar-with-thresholds case).
+- `packages/cli/tests/xlsx-cf-icons.test.ts › sheet apply writes icon sets and scale
+thresholds that survive a later batch`, `sheet apply refuses an icon set with the wrong
+number of thresholds`.
+- E2E `e2e/web/sheets-cf-icons.spec.ts › an icon set from the dock shows in the rules panel
+and survives Save As`.
+
 ## CSV output
 
 `create_document {type: 'csv', sheetId?, title?}` copies one worksheet's displayed

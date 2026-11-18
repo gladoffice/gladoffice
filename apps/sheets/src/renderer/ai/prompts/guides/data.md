@@ -27,8 +27,11 @@ All operations below are **layout-class**: they can share a batch with content/f
 - `{kind:"duplicate", unique?, format}` — highlights duplicate values by default; unique:true highlights unique values instead
 - `{kind:"top10", rank:10, percent?, bottom?, format}`
 - `{kind:"formula", formula:"=B2>100", format}` — formula starts with =, written with relative references anchored at the range's top-left cell
-- `{kind:"colorScale", minColor:"#63BE7B", midColor?, maxColor:"#F8696B"}` — color scale (no format field)
-- `{kind:"dataBar", color?}` — data bar (no format field)
+- `{kind:"colorScale", minColor:"#63BE7B", midColor?, maxColor:"#F8696B", min?, mid?, max?}` — color scale (no format field)
+- `{kind:"dataBar", color?, min?, max?}` — data bar (no format field)
+- `{kind:"iconSet", icons:"3TrafficLights1", thresholds?, reverse?, showValue?}` — icon set (no format field); icons is one of 3Arrows, 3ArrowsGray, 3Flags, 3TrafficLights1, 3TrafficLights2, 3Signs, 3Symbols, 3Symbols2, 4Arrows, 4ArrowsGray, 4RedToBlack, 4Rating, 4TrafficLights, 5Arrows, 5ArrowsGray, 5Quarters, 5Rating; thresholds has one entry per icon above the lowest, ascending (default an even percent split), each `{type, value, gte?}`; reverse flips the icon order; showValue:false shows icons only
+
+Thresholds (min/mid/max and icon thresholds): `{type:"min"|"max"|"num"|"percent"|"percentile"|"formula", value?}` — num a number, percent and percentile 0-100, formula "=…"; min only as min, max only as max, neither in an icon set. Defaults: min → lowest value, mid → 50th percentile, max → highest value.
 
 format: `{fillColor?, fontColor?, bold?, italic?}` with at least one property. Highlight colors follow the low-saturation principle (light background, dark text), e.g. red #FFC7CE/#9C0006, green #C6EFCE/#006100, yellow #FFEB9C/#9C6500.
 

@@ -6,6 +6,7 @@ import { isAbsolute, resolve } from 'node:path'
 import { ResponseTooLargeError, fetchRemoteImage, readBodyCapped } from '../remote-image'
 import { columnLabel, type RangeBounds } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { ChartVisualState } from '@gladoffice/xlsx-gateway/domain/chart-visual'
+import { cfScaleRule } from '@gladoffice/xlsx-gateway/domain/cf-scale-rules'
 import {
   matchableCellText,
   type WorkbookOperation,
@@ -111,43 +112,8 @@ type CfRule = Extract<WorkbookOperation, { op: 'add_conditional_format' }>['rule
 /** DSL rule → the Univer rule model the gateway serializes (what the editor would have built). */
 export function cfWireRule(rule: CfRule, bounds: RangeBounds): CfWireRule {
   const base = { ranges: [bounds], stopIfTrue: false }
-  if (rule.kind === 'colorScale') {
-    const stops = [
-      rule.minColor,
-      ...(rule.midColor === undefined ? [] : [rule.midColor]),
-      rule.maxColor,
-    ]
-    return {
-      ...base,
-      rule: {
-        type: 'colorScale',
-        config: stops.map((color, index) => ({
-          index,
-          color,
-          value:
-            index === 0
-              ? { type: 'min' }
-              : index === stops.length - 1
-                ? { type: 'max' }
-                : { type: 'percentile', value: 50 },
-        })),
-      },
-    }
-  }
-  if (rule.kind === 'dataBar') {
-    return {
-      ...base,
-      rule: {
-        type: 'dataBar',
-        config: {
-          min: { type: 'min' },
-          max: { type: 'max' },
-          positiveColor: rule.color ?? '#638EC6',
-          nativeColor: '#FF555A',
-        },
-        isShowValue: true,
-      },
-    }
+  if (rule.kind === 'colorScale' || rule.kind === 'dataBar' || rule.kind === 'iconSet') {
+    return { ...base, rule: cfScaleRule(rule) }
   }
   const style: Record<string, unknown> = {}
   if (rule.format.fillColor !== undefined) style.bg = { rgb: rule.format.fillColor }

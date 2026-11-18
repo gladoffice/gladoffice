@@ -3,6 +3,8 @@
 import { z } from 'zod'
 import { ADDABLE_SHAPE_TYPES } from '../shared/shape-types'
 import { CELL_STYLE_PRESETS } from './cell-styles'
+import { cfThresholdProblem, iconCount, type CfThreshold } from './cf-scale-rules'
+import { OOXML_ICON_SET_NAMES } from '../gateway/xlsx-cf'
 import {
   columnIndex,
   columnLabel,
@@ -654,7 +656,19 @@ const cfFormatSchema = z
     message: 'The rule format must set at least one property.',
   })
 
-export const cfRuleSchema = z.discriminatedUnion('kind', [
+export /** A color-scale, data-bar or icon threshold (docs/spec/sheets-beta.md, Icon sets and thresholds). */
+const cfThresholdSchema = z.object({
+  type: z.enum(['min', 'max', 'num', 'percent', 'percentile', 'formula']),
+  /** num: a number; percent and percentile: 0-100; formula: "=…"; none for min and max */
+  value: z.union([z.number().finite(), z.string().max(8192)]).optional(),
+})
+
+const cfIconThresholdSchema = cfThresholdSchema.extend({
+  /** false: the icon starts above the value instead of at it */
+  gte: z.boolean().optional(),
+})
+
+const cfRuleSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('number'),
     operator: z.enum([
@@ -707,10 +721,28 @@ export const cfRuleSchema = z.discriminatedUnion('kind', [
     minColor: hexColorSchema,
     midColor: hexColorSchema.optional(),
     maxColor: hexColorSchema,
+    /** default {type: "min"} */
+    min: cfThresholdSchema.optional(),
+    /** with midColor; default {type: "percentile", value: 50} */
+    mid: cfThresholdSchema.optional(),
+    /** default {type: "max"} */
+    max: cfThresholdSchema.optional(),
   }),
   z.object({
     kind: z.literal('dataBar'),
     color: hexColorSchema.optional(),
+    min: cfThresholdSchema.optional(),
+    max: cfThresholdSchema.optional(),
+  }),
+  z.object({
+    kind: z.literal('iconSet'),
+    icons: z.enum(OOXML_ICON_SET_NAMES),
+    /** one per icon above the lowest, ascending; default an even percent split */
+    thresholds: z.array(cfIconThresholdSchema).max(4).optional(),
+    /** reverses the icon order */
+    reverse: z.boolean().optional(),
+    /** false shows the icons only */
+    showValue: z.boolean().optional(),
   }),
 ])
 
@@ -2292,6 +2324,8 @@ export function expandToPrimitiveOps(
       ) {
         throw new Error(`add_conditional_format with operator "${rule.operator}" needs value2.`)
       }
+      const problem = cfScaleProblem(rule)
+      if (problem) throw new Error(`add_conditional_format ${rule.kind}: ${problem}.`)
       expanded.push(operation)
     } else if (operation.op === 'set_data_validation') {
       const rule = operation.validation
@@ -2629,7 +2663,33 @@ function cfRuleLabel(rule: CfRule): string {
       return `color scale ${rule.minColor} → ${rule.maxColor}`
     case 'dataBar':
       return `data bar${rule.color ? ` ${rule.color}` : ''}`
+    case 'iconSet':
+      return `icon set ${rule.icons}`
   }
+}
+
+/// Threshold checks the schema cannot express: types per slot, value ranges, icon counts.
+function cfScaleProblem(rule: CfRule): string | null {
+  const slots: [CfThreshold | undefined, 'min' | 'mid' | 'max' | 'icon', string][] = []
+  if (rule.kind === 'colorScale') {
+    if (rule.mid !== undefined && rule.midColor === undefined) return 'mid needs midColor'
+    slots.push([rule.min, 'min', 'min'], [rule.mid, 'mid', 'mid'], [rule.max, 'max', 'max'])
+  } else if (rule.kind === 'dataBar') {
+    slots.push([rule.min, 'min', 'min'], [rule.max, 'max', 'max'])
+  } else if (rule.kind === 'iconSet') {
+    const expected = iconCount(rule.icons) - 1
+    if (rule.thresholds !== undefined && rule.thresholds.length !== expected) {
+      return `${rule.icons} needs ${expected} thresholds (one per icon above the lowest)`
+    }
+    rule.thresholds?.forEach((threshold, index) => {
+      slots.push([threshold, 'icon', `thresholds[${index}]`])
+    })
+  }
+  for (const [threshold, slot, label] of slots) {
+    const problem = threshold === undefined ? null : cfThresholdProblem(threshold, slot)
+    if (problem) return `${label}: ${problem}`
+  }
+  return null
 }
 
 function dvRuleLabel(rule: DvRule): string {

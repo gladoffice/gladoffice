@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Declarative conditional-formatting save: the renderer snapshots the full
 /// Univer rule set of a dirty sheet and this module rewrites every
 /// `<conditionalFormatting>` section from it (mirroring the filter recipe).
@@ -26,7 +28,7 @@ export interface DxfSink {
 
 /// OOXML-representable icon sets; Univer's extras (3Triangles, 3Stars,
 /// 5Boxes, …) are x14-only and fail closed.
-export const OOXML_ICON_SETS = new Set([
+export const OOXML_ICON_SET_NAMES = [
   '3Arrows',
   '3ArrowsGray',
   '3Flags',
@@ -44,7 +46,9 @@ export const OOXML_ICON_SETS = new Set([
   '5ArrowsGray',
   '5Quarters',
   '5Rating',
-])
+] as const
+
+export const OOXML_ICON_SETS = new Set<string>(OOXML_ICON_SET_NAMES)
 
 /// Univer's iconMap lists most sets best-icon-first, but the rating sets run
 /// worst-first, so their iconId sequence flips relative to the file order.

@@ -91,7 +91,7 @@ const NOTES: Record<string, string> = {
     'null clears a property; colors are #RRGGBB or theme slots ("accent1", "accent1+40%", "dk2-25%", {theme, tint}) that follow the workbook theme; fill = {pattern, fg, bg?} or {gradient: {angle?, stops}}; border type none removes all borders',
   apply_cell_style: 'a Cell Styles gallery style, as format_range patches',
   add_conditional_format:
-    'adds to the rules the sheet already has (clear_conditional_formats first to start over); format = {fillColor?, fontColor?, bold?, italic?}',
+    'adds to the rules the sheet already has (clear_conditional_formats first to start over); format = {fillColor?, fontColor?, bold?, italic?}; thresholds (colorScale min/mid/max, dataBar min/max, iconSet thresholds) = {type, value?}: min and max take no value, percent and percentile 0-100, formula "=…"; iconSet thresholds: one per icon above the lowest, ascending, default an even percent split',
   clear_conditional_formats:
     'removes every rule of the sheet; later add_conditional_format ops in the batch rebuild from scratch',
   set_data_validation:
