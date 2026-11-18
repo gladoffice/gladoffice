@@ -90,6 +90,7 @@ function hasNeed(env: ApplyEnv, need: Need): boolean {
 
 /** the history step's name of an op */
 function labelOf(def: OpDef, raw: Raw): Key {
+  if (def.op === 'tone' || def.op === 'focusBrush') return raw.mode as Key
   if (def.op === 'flip') return raw.direction === 'vertical' ? 'flipV' : 'flipH'
   if (def.op === 'rotate') return raw.direction === 'left' ? 'rotateLeft' : 'rotateRight'
   if (def.op === 'editMask' && raw.fill === undefined && !raw.invert && raw.enabled !== undefined)

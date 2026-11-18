@@ -1184,7 +1184,7 @@ CLI/MCP tool is first called.
   - **frames:** make an animation, a frame's delay, the frames' order, add and delete a
     frame, the loop, flatten frames to layers (Full picture editor → Animation); in the app
     only, since the CLI opens and saves no animation;
-  - **retouch** (Beta): spot healing, healing brush, clone stamp, dodge, burn, blur brush and
+  - **retouch** (Beta): spot healing, healing brush, clone stamp, dodge or burn, blur or
     sharpen brush as strokes along a list of points (Retouch ops, below).
 - **Retouch ops** (Beta, audit P3; no switch: they land on `next` after the Alpha release
   and reach the agent through the existing `image_apply`). Each op is one stroke of the
@@ -1210,11 +1210,14 @@ CLI/MCP tool is first called.
   - `healingBrush {source, points, size?, hardness?, sampleAll?}`: the clone stamp's stroke,
     then the painted area keeps the source's texture blended into its surroundings (the
     membrane of `src/clone.ts`), as on release of the tool.
-  - `dodge` and `burn {points, size?, hardness?, range?, exposure?}`: `range` `shadows`,
+  - `tone {mode, points, size?, hardness?, range?, exposure?}`: `mode` `dodge` (lighten) or
+    `burn` (darken), required; `range` `shadows`,
     `midtones` (default) or `highlights`; `exposure` 1–100 %, default 50.
-  - `blurBrush` and `sharpenBrush {points, size?, hardness?, strength?}`: `strength` 1–100 %,
+  - `focusBrush {mode, points, size?, hardness?, strength?}`: `mode` `blur` or `sharpen`,
+    required; `strength` 1–100 %,
     default 50.
-  - Each op is a history step named after its tool (Spot healing brush, Clone stamp…), inside
+  - Each op is a history step named after its tool (Spot healing brush, Clone stamp; `tone` and
+    `focusBrush` after their mode: Dodge, Burn, Blur, Sharpen), inside
     the batch's one undo step. The guide's `retouch` group lists the fields; the summary line
     names the op, the layer and the painted box. They run in the CLI and over MCP as in the
     app (nothing of them needs a browser or a model). `contentAwareFill` (Alpha) is a
