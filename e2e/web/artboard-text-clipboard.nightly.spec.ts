@@ -6,6 +6,11 @@
 import { expect, test } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
+// skipped before its context is made: Firefox and WebKit refuse these permission names
+test.skip(
+  ({ browserName }) => browserName !== 'chromium',
+  'clipboard permissions are Chromium only',
+)
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] })
 
 test.beforeEach(async ({ page }) => {
@@ -18,9 +23,7 @@ const canvas = '[data-artboard-page]:not([data-page-thumb] *)'
 
 test('the text menu selects all, cuts, copies and pastes the text being edited', async ({
   page,
-  browserName,
 }) => {
-  test.skip(browserName !== 'chromium', 'clipboard permissions are Chromium only')
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Text', exact: true }).first().click()
   await frame.getByRole('button', { name: 'Add a heading' }).first().click()
