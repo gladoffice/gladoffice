@@ -204,3 +204,19 @@ it("a dialog's close button never takes the dialog's first focus", async () => {
   for (const top of ['apps', 'packages']) walk(join(root, top))
   expect(missing).toEqual([])
 })
+
+it("a chip's label and count are not dimmed", () => {
+  const css = read('../src/svelte/GalleryFrame.svelte')
+  const rule = (selector: string) =>
+    css.match(new RegExp(`\\n  ${selector.replace(/\./g, '\\.')} \\{([^}]*)\\}`))![1]!
+  expect(rule('.category-chip .category-count')).not.toMatch(/opacity/)
+  expect(rule('.category-chip')).toMatch(/color: var\(--gallery-ink-700\)/)
+})
+
+it('the gallery filter select is the shared closed select, with the shared focus ring', () => {
+  const svelte = read('../src/svelte/GalleryFilterSelect.svelte')
+  const rule = svelte.match(/\n  \.filter-select \{([^}]*)\}/)![1]!
+  expect(rule).toMatch(/appearance: none;/)
+  expect(rule).toMatch(/linear-gradient\(45deg, transparent 50%, currentColor 50%\)/)
+  expect(svelte).not.toMatch(/outline-style: none/)
+})
