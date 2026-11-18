@@ -41,9 +41,10 @@ offers design sizes in a design, slide sizes in a deck and nothing on a website 
     menu, certificate"). Pixels are what a document stores, so renaming or merging a
     preset changes no saved file.
   - **Order in a design:** paper first (A3, A4, A5, A6, US Letter, US Legal, Tabloid),
-    then print (18 × 24 in poster, 5 × 7 in card, business card), social (Instagram, 4:5
-    Instagram post, Facebook, X / Twitter, LinkedIn, YouTube, Pinterest), screen (16:9 and
-    4:3 presentation) and web (web banner, logo, infographic).
+    then print (18 × 24 in poster, 5 × 7 in card, business card), the slide sizes (16:9 and
+    4:3 presentation, right after business card; owner decision, 2026-11-18), social
+    (Instagram, 4:5 Instagram post, Facebook, X / Twitter, LinkedIn, YouTube, Pinterest) and
+    web (web banner, logo, infographic). A deck's order (16:9, 4:3) is unchanged.
   - **Sizes** are CSS px; paper at 96 px to the inch (A4 794 × 1123, A3 1123 × 1587, A5
     559 × 794, A6 397 × 559, US Letter 816 × 1056, US Legal 816 × 1344, Tabloid
     1056 × 1632); slides at PowerPoint's 144 px to the inch (16:9 1920 × 1080, 4:3
@@ -56,11 +57,20 @@ offers design sizes in a design, slide sizes in a deck and nothing on a website 
     the list (the editor's `Segmented`); it starts on the document's own orientation
     (portrait for a square one), shows every size in that orientation, and flipping it
     turns the chosen size too. Created copies take the switch's orientation.
+  - **Dialog size in a design** (owner decision, 2026-11-18). Design's Resize dialog is
+    large, the gallery frame's size (`min(1600px, 100vw − 32px)` by
+    `min(1000px, 100vh − 48px)`, [gallery-frame.md](../gallery-frame.md), The frame), so
+    most sizes show at once: the sizes fill its columns (as many 13rem columns as fit, one
+    at phone width) and scroll between the title bar and the size fields and actions, which
+    stay put. Slides (two sizes) and Video (five) keep the small dialog (`Modal`'s `large`).
     Acceptance (`data/presets.test.ts`): `no two presets of a kind share a size in either
 orientation`, `a design lists paper sizes first`, `every preset turns to the other
 orientation and a square one stays`, `a named size turns its size or ratio with the
-orientation`; (`components/dialogs/ResizeDialog.test.ts`) `the orientation switch turns
-every size and the chosen one`.
+orientation`, `a design lists the slide sizes right after business card`;
+    (`components/dialogs/ResizeDialog.test.ts`) `the orientation switch turns every size and
+the chosen one`, `the Design resize dialog is large, Slides and Video keep the small one`;
+    (`components/ui/Modal-frame.test.ts`) `the large artboard modal is the gallery frame's
+size`.
 - **New-document sizes** (owner decision, 2026-11-17). While a new design or video has one
   page and it is empty, the empty page shows a small size chooser under its hints
   (`components/canvas/SizeChooser.svelte`, loaded only then): a design offers A4 portrait

@@ -22,7 +22,7 @@ export type SizePreset = {
 /**
  * The size catalogue (docs/spec/editors/presentation.md, Size presets): each size once, in
  * its usual orientation, in the order a design lists them: paper first (CSS px at 96 px to
- * the inch), then print, social, screen and web; the video sizes only a video offers.
+ * the inch), then print, the slide sizes, social and web; the video sizes only a video offers.
  */
 const SIZE_PRESETS: SizePreset[] = [
   // paper, 96 px to the inch
@@ -73,6 +73,24 @@ const SIZE_PRESETS: SizePreset[] = [
     hint: 'Invitation, greeting card',
   },
   { id: 'business-card', name: 'Business Card', width: 525, height: 300, category: 'print' },
+  // screen: slides at PowerPoint's 144 px to the inch, right after business card
+  {
+    id: 'presentation-16-9',
+    name: '{size} presentation',
+    width: 1920,
+    height: 1080,
+    category: 'presentation',
+    size: [16, 9, ':'],
+    hint: 'Screen, wallpaper, video call background',
+  },
+  {
+    id: 'presentation-4-3',
+    name: '{size} presentation',
+    width: 1440,
+    height: 1080,
+    category: 'presentation',
+    size: [4, 3, ':'],
+  },
   // social
   { id: 'instagram-post', name: 'Instagram Post', width: 1080, height: 1080, category: 'social' },
   {
@@ -96,24 +114,6 @@ const SIZE_PRESETS: SizePreset[] = [
     category: 'social',
   },
   { id: 'pinterest-pin', name: 'Pinterest Pin', width: 1000, height: 1500, category: 'social' },
-  // screen: slides at PowerPoint's 144 px to the inch
-  {
-    id: 'presentation-16-9',
-    name: '{size} presentation',
-    width: 1920,
-    height: 1080,
-    category: 'presentation',
-    size: [16, 9, ':'],
-    hint: 'Screen, wallpaper, video call background',
-  },
-  {
-    id: 'presentation-4-3',
-    name: '{size} presentation',
-    width: 1440,
-    height: 1080,
-    category: 'presentation',
-    size: [4, 3, ':'],
-  },
   // web
   {
     id: 'web-banner',

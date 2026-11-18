@@ -191,3 +191,11 @@ it('the choice dialog states the shared frame and title', () => {
   expect(choice['border-radius']).toBe('var(--radius-md)')
   expect(overlay.get('.choice.primary')!.background).toBe('var(--accent)')
 })
+
+it("the large artboard modal is the gallery frame's size", () => {
+  const gallery = rules(read('../../../../ui/src/gallery-dialog.css')).get('dialog.gallery-dialog')!
+  const large = modal.get('.modal-large')
+  expect(large).toBeTruthy()
+  expect(large!.width).toBe(gallery.width)
+  expect(large!.height).toBe(gallery.height)
+})
