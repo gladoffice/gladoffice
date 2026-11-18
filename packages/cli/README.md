@@ -41,6 +41,11 @@ gladoffice convert book.xlsx --to csv --sheet Data          # one sheet, cell te
 gladoffice convert notes.md --to docx|html                  # Mermaid/WaveDrom drawn in a local Chrome (below)
 gladoffice convert report.docx --to md                      # GFM; images are dropped and counted
 gladoffice convert clip.glad --to zip                       # a HyperFrames composition, drawn in a local Chrome
+gladoffice convert voice.wav --to mp3 --bitrate 128          # and wav/flac→wav/flac/mp3 [--bits 24], as `audio render` writes them
+gladoffice convert song.gladmusic --to pdf --no-accompaniment   # and gladmusic→wav/mp3/flac/pdf/svg/png [--start 0 --end 30], as `music render` writes them
+gladoffice export report.docx                               # every format the file can become, with the command that makes each
+gladoffice export deck.pdf --to png                         # makes it: convert, or render / music render / audio render / svg export
+gladoffice guide export                                     # every route (source → targets → command) and the batch categories
 
 gladoffice guide slides                                     # op groups; `guide slides setText` for one op
 gladoffice guide style ukiyo-e --lang fr                   # a visual style's brief: tone of copy, layout tendency, what to avoid
