@@ -31,6 +31,7 @@ import {
   feature3d,
   featureSvg,
   featureVideo,
+  featureLiving,
   fontsUrl,
   imagesUrls,
   musicUrl,
@@ -117,6 +118,7 @@ export default defineConfig(({ command }) => ({
     __GLADOFFICE_FEATURE_3D__: JSON.stringify(feature3d ? 'on' : 'off'),
     __GLADOFFICE_FEATURE_SVG__: JSON.stringify(featureSvg ? 'on' : 'off'),
     __GLADOFFICE_FEATURE_VIDEO__: JSON.stringify(featureVideo ? 'on' : 'off'),
+    __GLADOFFICE_FEATURE_LIVING__: JSON.stringify(featureLiving ? 'on' : 'off'),
     'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion(repoRoot)),
     // the OCR language files' content-named folder (apps/pdf/vite.gladoffice.ts)
     'import.meta.env.GLADOFFICE_TESSDATA': JSON.stringify(tessdataFolder()),

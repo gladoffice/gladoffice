@@ -230,6 +230,10 @@ export function esbuildOptions() {
       __GLADOFFICE_FEATURE_VIDEO__: JSON.stringify(
         process.env.GLADOFFICE_FEATURE_VIDEO === 'off' ? 'off' : 'on',
       ),
+      // Living Photo: off unless set to on
+      __GLADOFFICE_FEATURE_LIVING__: JSON.stringify(
+        process.env.GLADOFFICE_FEATURE_LIVING === 'on' ? 'on' : 'off',
+      ),
       'import.meta.env': '__cliImportMetaEnv',
       __GLADOFFICE_VERSION__: JSON.stringify(version),
     },
