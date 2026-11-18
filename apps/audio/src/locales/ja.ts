@@ -69,6 +69,7 @@ export default {
   preview: 'プレビュー',
   apply: '適用',
   cancel: 'キャンセル',
+  close: '閉じる',
   working: '処理中…',
   cannotDecode: 'このブラウザーでは{name}をデコードできません。',
   cannotWrite: '{codec}は書き込めないため、ファイルは{format}として保存されます。',

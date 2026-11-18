@@ -42,7 +42,7 @@
             {t('dialogs.password.wrong')}
           </p>
         {/if}
-        <div class="pdf-actions">
+        <div class="gladoffice-dialog-actions">
           <Button onclick={cancel}>{t('common.cancel')}</Button>
           <Button type="submit" variant="primary" testId="password-submit">
             {t('dialogs.password.open')}

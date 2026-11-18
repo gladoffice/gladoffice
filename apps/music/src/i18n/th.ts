@@ -142,6 +142,7 @@ export default {
   diatonicChords: 'คอร์ดในคีย์',
   removeChord: 'ลบ',
   cancel: 'ยกเลิก',
+  close: 'ปิด',
   apply: 'นำไปใช้',
   // panel
   panel: 'การตั้งค่าเพลง',

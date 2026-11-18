@@ -47,7 +47,7 @@
       {t('dialogs.extract.remove')}
     </label>
   </div>
-  <div class="pdf-actions">
+  <div class="gladoffice-dialog-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!pages?.length} onclick={submit}>
       {t('dialogs.extract.submit')}

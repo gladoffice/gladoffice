@@ -69,6 +69,7 @@ export default {
   preview: 'Aperçu',
   apply: 'Appliquer',
   cancel: 'Annuler',
+  close: 'Fermer',
   working: 'Traitement en cours…',
   cannotDecode: 'Ce navigateur ne peut pas décoder {name}.',
   cannotWrite: '{codec} ne peut pas être écrit ; le fichier est enregistré au format {format}.',

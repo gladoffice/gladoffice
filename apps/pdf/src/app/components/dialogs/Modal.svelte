@@ -1,8 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { X } from 'lucide';
-  import Icon from '@gladoffice/ui/svelte/Icon.svelte';
   import { t } from '@/web-svelte/reactive';
 
   let {
@@ -38,7 +36,13 @@
   data-testid={testId}
   aria-labelledby={`${id}-title`}
   aria-describedby={`${id}-description`}
-  class={['modal', width === 'sm' && 'sm', width === 'md' && 'md', width === 'lg' && 'lg']}
+  class={[
+    'modal',
+    'gladoffice-dialog',
+    width === 'sm' && 'sm',
+    width === 'md' && 'md',
+    width === 'lg' && 'lg',
+  ]}
   oncancel={(event) => {
     event.preventDefault();
     onClose();
@@ -56,42 +60,34 @@
       onClose();
   }}
 >
-  <div class="header">
+  <div class="gladoffice-dialog-header">
     <div class="titles">
-      <h2 id={`${id}-title`} class="title">{title}</h2>
+      <h2 id={`${id}-title`} class="gladoffice-dialog-title">{title}</h2>
       <p id={`${id}-description`} class={description ? 'description' : 'sr-only'}>
         {description || title}
       </p>
     </div>
-    <button type="button" aria-label={t('common.close')} onclick={onClose} class="close">
-      <Icon icon={X} size={16} />
-    </button>
+    <button
+      type="button"
+      class="gladoffice-dialog-close"
+      data-close
+      aria-label={t('common.close')}
+      onclick={onClose}
+    ></button>
   </div>
   {@render children()}
 </dialog>
 
 <style>
+  /* the frame is dialog-frame.css; this keeps the window's room, the sizes and the stacking */
   .modal {
     position: fixed;
     inset: 0;
     z-index: 50;
     margin: auto;
     max-height: calc(100dvh - 2rem);
-    max-width: calc(100vw - 2rem);
     overflow-y: auto;
-    border-radius: var(--radius-lg);
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--border);
-    background-color: var(--surface);
-    padding: 1.25rem;
-    color: inherit;
-    box-shadow: 0 25px 50px -12px var(--pdf-black-25);
     outline-style: none;
-  }
-
-  .modal::backdrop {
-    background-color: var(--color-bg-overlay);
   }
 
   .sm {
@@ -106,23 +102,10 @@
     width: 720px;
   }
 
-  .header {
-    margin-bottom: 0.75rem;
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
   .titles {
+    flex: 1;
     min-width: 0;
     overflow-wrap: break-word;
-  }
-
-  .title {
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--text-primary);
   }
 
   .description {
@@ -141,18 +124,5 @@
     clip-path: inset(50%);
     white-space: nowrap;
     border-width: 0;
-  }
-
-  .close {
-    flex-shrink: 0;
-    border-radius: 0.25rem;
-    padding: 0.25rem;
-    color: var(--text-muted);
-  }
-
-  @media (hover: hover) {
-    .close:hover {
-      background-color: var(--bg-hover-subtle);
-    }
   }
 </style>

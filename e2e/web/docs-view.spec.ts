@@ -165,7 +165,7 @@ test('Docs status bar opens statistics and Go To and records tracked edits', asy
       .getByRole('cell')
       .last(),
   ).toHaveText('18')
-  await stats.getByRole('button', { name: 'Close', exact: true }).click()
+  await stats.getByRole('button', { name: 'Close', exact: true }).last().click()
   await expect(frame.locator('.status-wordcount')).toBeFocused()
   await frame.locator('.status-page').click()
   await expect(

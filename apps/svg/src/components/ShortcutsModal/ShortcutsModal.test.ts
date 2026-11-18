@@ -13,7 +13,7 @@ describe('the shortcuts dialog', () => {
       context: editorContext(new Editor()),
       props: { onClose: () => {} },
     })
-    const groups = view.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
+    const groups = view.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
     expect(groups).toEqual(['Tools', 'Edit', 'View', 'Timeline', 'Path'])
     const table = (name: string) => view.getByRole('table', { name })
     expect(table('Tools').textContent).toContain('Rectangle')

@@ -169,11 +169,14 @@
 
 <style>
   .pe-curves {
-    width: 256px;
-    height: 256px;
+    /* the 256 px graph and its border, narrower where the card is (a phone) */
+    width: 258px;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 1;
     border: 1px solid var(--border);
     background: var(--surface);
-    box-sizing: content-box;
+    box-sizing: border-box;
     cursor: crosshair;
     touch-action: none;
   }

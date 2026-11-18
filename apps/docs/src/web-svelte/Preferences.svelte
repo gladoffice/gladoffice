@@ -26,7 +26,7 @@
   onMount(() => subscribeMeasurementUnit(() => (unit = measurementUnit())))
 </script>
 
-<Dialog label={t('appPrefsTitle')} class="protect-dialog" {onClose}>
+<Dialog {lang} label={t('appPrefsTitle')} class="protect-dialog" {onClose}>
   <label class="fld prefs-field"
     ><span>{t('appPrefsUnitsLabel')}</span>
     <select
@@ -40,7 +40,9 @@
       {#each MEASUREMENT_UNITS as value (value)}<option {value}>{t(names[value])}</option>{/each}
     </select>
   </label>
-  <div class="modal-actions">
-    <button type="button" class="btn-primary" onclick={onClose}>{t('appClose')}</button>
+  <div class="gladoffice-dialog-actions">
+    <button type="button" class="gladoffice-dialog-primary" onclick={onClose}
+      >{t('appClose')}</button
+    >
   </div>
 </Dialog>

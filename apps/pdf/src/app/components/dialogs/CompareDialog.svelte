@@ -164,7 +164,7 @@
       {/if}
     {/if}
   </div>
-  <div class="pdf-actions">
+  <div class="gladoffice-dialog-actions">
     <Button onclick={onClose}>{t('common.close')}</Button>
   </div>
 </Modal>

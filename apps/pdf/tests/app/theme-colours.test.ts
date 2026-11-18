@@ -38,7 +38,8 @@ it('PDF chrome defines its semantic colours for light, dark and system themes', 
   expect(readFileSync('src/app/components/stage/PageView.svelte', 'utf8')).toContain(
     'box-shadow: var(--pdf-page-shadow)',
   );
-  expect(readFileSync('src/app/components/dialogs/Modal.svelte', 'utf8')).toMatch(
-    /\.modal::backdrop \{\s*background-color: var\(--color-bg-overlay\);/,
+  // the dialogs' backdrop is the shared frame's, on the same token
+  expect(readFileSync('../../packages/ui/src/dialog-frame.css', 'utf8')).toMatch(
+    /::backdrop \{\s*background: var\(--color-bg-overlay\);/,
   );
 });

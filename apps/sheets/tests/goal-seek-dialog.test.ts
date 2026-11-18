@@ -36,10 +36,12 @@ it('Goal Seek accepts a formatted Arabic target and saves the solved cells', asy
     fields[2]!.value = 'A1'
     fields[2]!.dispatchEvent(new Event('input', { bubbles: true }))
     flushSync()
-    click(mounted.target.querySelector('.primary-action')!)
+    click(mounted.target.querySelector('.gladoffice-dialog-primary')!)
     await vi.waitFor(() => expect(book.sheet.getRange('B1').getValue()).toBeCloseTo(1.5))
     await vi.waitFor(() => {
-      expect(mounted.target.querySelector('.primary-action')!.hasAttribute('disabled')).toBe(false)
+      expect(
+        mounted.target.querySelector('.gladoffice-dialog-primary')!.hasAttribute('disabled'),
+      ).toBe(false)
       expect(mounted.target.querySelector('[role="alert"]')).toBeNull()
     })
     expect(mounted.target.textContent).toContain(formatNumber(0.5, 'ar', { useGrouping: false }))

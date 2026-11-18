@@ -11,6 +11,7 @@ function mountModal() {
   const onClose = vi.fn()
   const view = render(Dialog, {
     label: 'Test modal',
+    lang: 'en',
     onClose,
     children: createRawSnippet(() => ({ render: () => '<button>ok</button>' })),
   })
@@ -24,6 +25,22 @@ const press = (target: Element, clientX: number, clientY: number) =>
   })
 
 describe('Docs dialog shell', () => {
+  it('a Docs dialog is the shared frame: a title and a close button that closes it', () => {
+    const { onClose, dialog, cleanup } = mountModal()
+    expect(dialog.classList.contains('gladoffice-dialog')).toBe(true)
+    expect(
+      dialog.querySelector('.gladoffice-dialog-header h2.gladoffice-dialog-title')!.textContent,
+    ).toBe('Test modal')
+    const close = dialog.querySelector<HTMLButtonElement>('.gladoffice-dialog-close')!
+    expect(close.getAttribute('aria-label')).toBe('Close')
+    // the title bar's close button is not a first-focus target
+    expect(close.hasAttribute('data-close')).toBe(true)
+    expect(document.activeElement!.textContent).toBe('ok')
+    act(() => close.click())
+    expect(onClose).toHaveBeenCalledOnce()
+    cleanup()
+  })
+
   it('a Docs dialog is a native modal dialog that closes on cancel and a backdrop press, not on its padding', async () => {
     const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal')
     const opener = document.body.appendChild(document.createElement('button'))
@@ -64,6 +81,7 @@ describe('Docs dialog shell', () => {
     const onClose = vi.fn()
     const view = render(Dialog, {
       label: 'Test modal',
+      lang: 'en',
       onClose,
       children: createRawSnippet(() => ({ render: () => '<input type="search" value="Print">' })),
     })
@@ -116,6 +134,7 @@ describe('Docs dialog shell', () => {
     })
     const view = render(Dialog, {
       label: 'Test modal',
+      lang: 'en',
       onClose: vi.fn(),
       returnFocus: opener,
       children: createRawSnippet(() => ({ render: () => '<button>ok</button>' })),

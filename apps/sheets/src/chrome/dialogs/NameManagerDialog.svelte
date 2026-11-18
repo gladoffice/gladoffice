@@ -35,8 +35,12 @@
   }
 </script>
 
-<Dialog label={t('dlgNmTitle')} className="name-manager-dialog" onClose={chrome.closeDialog}>
-  <header>{t('dlgNmTitle')}</header>
+<Dialog
+  label={t('dlgNmTitle')}
+  className="name-manager-dialog"
+  onClose={chrome.closeDialog}
+  title={t('dlgNmTitle')}
+>
   <section class="dialog-body">
     <table class="name-manager-table">
       <thead>
@@ -103,11 +107,10 @@
     </div>
     {#if error}<p class="dialog-note dialog-error">{error}</p>{/if}
   </section>
-  <footer class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgClose')}</button>
+  <footer class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('dlgClose')}</button>
     {#if selected !== null}
       <button
-        class="secondary"
         onclick={() => {
           reset()
           error = null
@@ -115,7 +118,7 @@
       >
     {/if}
     <button
-      class="primary-action"
+      class="gladoffice-dialog-primary"
       disabled={name.trim() === '' || ref.trim() === ''}
       onclick={() =>
         run(

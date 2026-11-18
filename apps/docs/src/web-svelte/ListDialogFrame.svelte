@@ -77,6 +77,7 @@
 </script>
 
 <Dialog
+  {lang}
   label={title}
   class={`list-dialog ${className}`}
   onClose={close}
@@ -90,10 +91,13 @@
     }}
   >
     {@render children(allowed, valid, submit)}
-    <div class="modal-actions">
+    <div class="gladoffice-dialog-actions">
       <button type="button" onclick={close}>{translate(lang, 'ribbonCancel')}</button>
-      <button type="submit" class="primary" data-command={command} disabled={!allowed || okDisabled}
-        >{translate(lang, 'ribbonOk')}</button
+      <button
+        type="submit"
+        class="gladoffice-dialog-primary"
+        data-command={command}
+        disabled={!allowed || okDisabled}>{translate(lang, 'ribbonOk')}</button
       >
     </div>
   </form>

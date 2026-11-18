@@ -124,7 +124,8 @@ test('Docs picture dialogs cancel without editing and fit a narrow viewport', as
   expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(390)
   await dialog.getByRole('button', { name: 'Apply', exact: true }).focus()
   await page.keyboard.press('Tab')
-  await expect(dialog.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused()
+  // Tab at the last control wraps to the first: the title bar's close button
+  await expect(dialog.getByRole('button', { name: 'Close', exact: true })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(dialog).toHaveCount(0)
   await expect.poll(() => size(picture)).toEqual([120, 80])

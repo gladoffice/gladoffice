@@ -292,7 +292,6 @@ export default {
   'export.title': 'Exporter',
   'export.description': 'Créez un fichier autonome à partir du projet actuel.',
   'export.close': 'Fermer la boîte de dialogue d’exportation',
-  'export.closeButton': 'Fermer',
   'export.format': 'Format d’exportation',
   'export.animatedSvg': 'SVG animé',
   'export.staticSvg': 'SVG statique',

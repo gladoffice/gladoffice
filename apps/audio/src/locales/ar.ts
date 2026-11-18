@@ -69,6 +69,7 @@ export default {
   preview: 'معاينة',
   apply: 'تطبيق',
   cancel: 'إلغاء',
+  close: 'إغلاق',
   working: 'جارٍ التنفيذ…',
   cannotDecode: 'لا يستطيع هذا المتصفح فك ترميز {name}.',
   cannotWrite: 'لا يمكن كتابة {codec}؛ سيتم حفظ الملف بتنسيق {format}.',

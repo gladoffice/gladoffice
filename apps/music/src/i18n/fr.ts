@@ -152,6 +152,7 @@ export default {
   diatonicChords: 'Accords de la tonalité',
   removeChord: 'Supprimer',
   cancel: 'Annuler',
+  close: 'Fermer',
   apply: 'Appliquer',
   // panel
   panel: 'Réglages du morceau',

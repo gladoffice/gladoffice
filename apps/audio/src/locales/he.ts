@@ -69,6 +69,7 @@ export default {
   preview: 'תצוגה מקדימה',
   apply: 'החלה',
   cancel: 'ביטול',
+  close: 'סגור',
   working: 'מעבד…',
   cannotDecode: 'דפדפן זה אינו יכול לפענח את {name}.',
   cannotWrite: 'לא ניתן לכתוב את {codec}; הקובץ נשמר בפורמט {format}.',

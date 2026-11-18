@@ -61,7 +61,7 @@ it('a value filter stays on its value when an earlier value is removed', () => {
   // removing the first value moves Cost, and its filter, to index 0
   click(valueRows(target)[0]!.querySelector<HTMLElement>('.pivot-mini')!)
   expect(valueRows(target)).toHaveLength(1)
-  click(target.querySelector<HTMLElement>('.primary-action')!)
+  click(target.querySelector<HTMLElement>('.gladoffice-dialog-primary')!)
   expect(created()?.values).toEqual([{ fieldIndex: 2, agg: 'sum' }])
   expect(created()?.valueFilters).toEqual([{ valueIndex: 0, rule: { op: 'top', count: 10 } }])
 })
@@ -71,7 +71,7 @@ it('removing a filtered value drops its filter', () => {
   addValue(target)
   pick(dropdowns(valueRows(target)[0]!).at(-1)!, 'greaterThan')
   click(valueRows(target)[0]!.querySelector<HTMLElement>('.pivot-mini')!)
-  click(target.querySelector<HTMLElement>('.primary-action')!)
+  click(target.querySelector<HTMLElement>('.gladoffice-dialog-primary')!)
   expect(created()?.values).toEqual([{ fieldIndex: 0, agg: 'sum' }])
   expect(created()?.valueFilters).toEqual([])
 })

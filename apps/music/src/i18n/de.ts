@@ -153,6 +153,7 @@ export default {
   diatonicChords: 'Akkorde der Tonart',
   removeChord: 'Entfernen',
   cancel: 'Abbrechen',
+  close: 'Schließen',
   apply: 'Übernehmen',
   // panel
   panel: 'Song-Einstellungen',

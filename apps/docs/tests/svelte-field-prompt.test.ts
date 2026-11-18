@@ -70,7 +70,7 @@ function input(target: HTMLElement) {
   return target.querySelector<HTMLInputElement | HTMLTextAreaElement>('input, textarea')!
 }
 function ok(target: HTMLElement) {
-  return target.querySelector<HTMLButtonElement>('.btn-primary')!
+  return target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!
 }
 function click(element: HTMLElement) {
   flushSync(() => element.click())
@@ -313,7 +313,7 @@ it.each(['permission', 'document'] as const)(
     key(input(view.target), 'Enter')
     click(ok(view.target))
     expect(view.submit).not.toHaveBeenCalled()
-    click(view.target.querySelector('.btn-ghost')!)
+    click(view.target.querySelector('.gladoffice-dialog-actions button:first-child')!)
     expect(view.close).toHaveBeenCalledOnce()
   },
 )
@@ -356,7 +356,7 @@ it.each(['button', 'escape', 'outside', 'backdrop', 'dispose'] as const)(
     const confirm = ok(view.target)
     // a native modal dialog keeps Tab inside (browser E2E covers it)
     expect(view.target.querySelector('dialog')!.open).toBe(true)
-    if (mode === 'button') click(view.target.querySelector('.btn-ghost')!)
+    if (mode === 'button') click(view.target.querySelector('.gladoffice-dialog-actions button:first-child')!)
     if (mode === 'escape') key(text, 'Escape')
     if (mode === 'outside') {
       text.blur()
@@ -367,7 +367,9 @@ it.each(['button', 'escape', 'outside', 'backdrop', 'dispose'] as const)(
       const dialog = view.target.querySelector('dialog')!
       dialog.getBoundingClientRect = () => new DOMRect(100, 100, 400, 200)
       flushSync(() =>
-        dialog.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: 5, clientY: 5 })),
+        dialog.dispatchEvent(
+          new MouseEvent('mousedown', { bubbles: true, clientX: 5, clientY: 5 }),
+        ),
       )
     }
     if (mode === 'dispose') await view.dispose()

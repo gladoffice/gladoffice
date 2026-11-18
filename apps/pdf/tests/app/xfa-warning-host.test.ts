@@ -150,7 +150,10 @@ it('mounted XFA open notice closes without authorizing a later user save', async
   flushSync(() => session.sync());
   expect(screen.getByRole('dialog', { name: i18next.t('forms.xfa.title') })).toBeVisible();
   expect(screen.queryByRole('button', { name: i18next.t('forms.xfa.continueSave') })).toBeNull();
-  fireEvent.click(button('common.close'));
+  // the title bar's close button and the footer's Close both dismiss the notice
+  const closers = screen.getAllByRole('button', { name: i18next.t('common.close') });
+  expect(closers).toHaveLength(2);
+  fireEvent.click(closers.at(-1)!);
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   const result = beginSave(session);
   expect(screen.getByRole('dialog', { name: i18next.t('forms.xfa.saveTitle') })).toBeVisible();

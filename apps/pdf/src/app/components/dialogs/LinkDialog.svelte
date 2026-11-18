@@ -87,7 +87,7 @@
       </label>
     {/if}
   </div>
-  <div class="pdf-actions">
+  <div class="gladoffice-dialog-actions">
     <Button onclick={onClose}>{t('common.cancel')}</Button>
     <Button variant="primary" disabled={!ready} onclick={submit} testId="link-submit" command="dialog.link">
       {t('dialogs.link.submit')}

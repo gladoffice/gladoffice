@@ -405,7 +405,7 @@
   {#if failed}
     <p role="alert">{t('imageTools.unavailable')}</p>
   {/if}
-  <div class="pdf-actions">
+  <div class="gladoffice-dialog-actions">
     <Button onclick={close}>{t('common.cancel')}</Button>
     <Button
       variant="primary"

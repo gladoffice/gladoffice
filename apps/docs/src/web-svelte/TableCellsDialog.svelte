@@ -131,6 +131,7 @@
 </script>
 
 <Dialog
+  {lang}
   label={t(titles[kind])}
   class={`gs-form table-small-dialog ${classes[kind]}`}
   onClose={close}
@@ -230,9 +231,9 @@
         {/each}
       </div>
     {/if}
-    <div class="modal-actions">
+    <div class="gladoffice-dialog-actions">
       <button type="button" onclick={close}>{t('ribbonCancel')}</button>
-      <button type="submit" class="primary" {disabled}>{t('ribbonOk')}</button>
+      <button type="submit" class="gladoffice-dialog-primary" {disabled}>{t('ribbonOk')}</button>
     </div>
   </form>
 </Dialog>

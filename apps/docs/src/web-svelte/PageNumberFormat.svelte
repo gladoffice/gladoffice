@@ -50,7 +50,7 @@
   }
 </script>
 
-<Dialog label={t('appPageNumFormatTitle')} {onClose} {returnFocus}>
+<Dialog {lang} label={t('appPageNumFormatTitle')} {onClose} {returnFocus}>
   <label class="pgnum-row"
     >{t('appNumberFormat')}
     <DialogDropdown
@@ -85,9 +85,9 @@
   <p class="pgnum-hint">
     {t('appPgNumHintBlank')}{sectionCount > 1 ? t('appPgNumAppliesTo', { n: section + 1 }) : ''}
   </p>
-  <div class="modal-actions">
+  <div class="gladoffice-dialog-actions">
     <button onclick={onClose}>{t('appCancel')}</button>
-    <button class="btn-primary" disabled={!writable || !validStart} onclick={apply}
+    <button class="gladoffice-dialog-primary" disabled={!writable || !validStart} onclick={apply}
       >{t('appOk')}</button
     >
   </div>

@@ -161,7 +161,8 @@ async function ui(markdown: boolean | null = true, text = 'First\n\nSecond\n') {
     )
     await settle()
   }
-  const primary = () => target.querySelector<HTMLButtonElement>('[role="dialog"] .btn-primary')!
+  const primary = () =>
+    target.querySelector<HTMLButtonElement>('[role="dialog"] .gladoffice-dialog-primary')!
   return { props, controller, target, session, save, open, slash, pickImage, primary, dispose }
 }
 

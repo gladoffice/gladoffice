@@ -1,8 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { untrack } from 'svelte'
-  import { icon } from '../icons'
   import { messageForError } from '../file-kind'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { activeTab } from '../lib/workspace.svelte'
@@ -72,18 +70,19 @@
 
 <dialog
   id="ai-dialog"
-  class="shell-dialog ai-dialog"
+  class="shell-dialog gladoffice-dialog ai-dialog"
   bind:this={dialog}
   onclose={() => (open = false)}
 >
-  <div class="ai-dialog-heading">
-    <h2>{t('aiDialogTitle')}</h2>
-    <button
+  <div class="gladoffice-dialog-header">
+    <h2 class="gladoffice-dialog-title">{t('aiDialogTitle')}</h2>
+    <button data-close
       id="ai-close"
-      class="icon-button"
+      type="button"
+      class="gladoffice-dialog-close"
       aria-label={t('closeAiSettings')}
-      onclick={() => dialog?.close()}>{@html trustedHtml(icon('close'))}</button
-    >
+      onclick={() => dialog?.close()}
+    ></button>
   </div>
   {#if status}<p class="ai-status">{status}</p>{/if}
   <div id="ai-panel" bind:this={panel}></div>

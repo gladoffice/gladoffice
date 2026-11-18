@@ -169,8 +169,7 @@
   }
 </script>
 
-<Dialog label={t('dlgFcTitle')} onClose={chrome.closeDialog}>
-  <header>{t('dlgFcTitle')}</header>
+<Dialog label={t('dlgFcTitle')} onClose={chrome.closeDialog} title={t('dlgFcTitle')}>
   <div class="dialog-tabs" role="tablist">
     {#each TABS as candidate (candidate)}
       <button
@@ -508,8 +507,10 @@
       </div>
     {/if}
   </section>
-  <footer class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
-    <button class="primary-action" disabled={applying} onclick={apply}>{t('dlgOk')}</button>
+  <footer class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
+    <button class="gladoffice-dialog-primary" disabled={applying} onclick={apply}
+      >{t('dlgOk')}</button
+    >
   </footer>
 </Dialog>

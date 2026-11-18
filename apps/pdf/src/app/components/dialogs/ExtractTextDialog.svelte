@@ -34,7 +34,7 @@
       <textarea readonly value={text} data-testid="extract-text-output" class="output"></textarea>
     {/if}
   </div>
-  <div class="pdf-actions">
+  <div class="gladoffice-dialog-actions">
     <Button onclick={onClose}>{t('common.close')}</Button>
     {#if text === null}
       <Button

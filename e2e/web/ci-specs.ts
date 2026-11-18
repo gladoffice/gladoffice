@@ -45,7 +45,9 @@ export const NEEDS_BASELINES = [
  * 26), the only complete timing of today's push set; editor-performance.spec.ts from the
  * Chromium run of 2026-11-10, as it skips Firefox. Longest first, with its minutes.
  * Re-measure from a push run's merged JSON report (docs/testing/ci.md) and move files in
- * or out; a file that is split below a minute may come back.
+ * or out; a file that is split below a minute may come back. Measured in the push tier on
+ * purpose (Chromium, one worker, 2026-11-18): the dialog frame's dialog-frame-shell (9 s),
+ * -office (26 s), -artboard (7 s) and -page (16 s) specs.
  */
 export const SLOW = [
   'docs-layout.spec.ts', // 17.6
