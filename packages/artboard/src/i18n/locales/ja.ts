@@ -2774,10 +2774,10 @@ export default {
   Prefix: '接頭辞',
   Suffix: '接尾辞',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Open template library',
-  Libraries: 'Libraries',
-  'Image library': 'Image library',
-  'SVG vector asset library': 'SVG vector asset library',
-  'Sound effects library': 'Sound effects library',
-  'Choose from image library': 'Choose from image library',
+  'Open template library': 'テンプレートライブラリを開く',
+  Libraries: 'ライブラリ',
+  'Image library': '画像ライブラリ',
+  'SVG vector asset library': 'SVGベクター素材ライブラリ',
+  'Sound effects library': '効果音ライブラリ',
+  'Choose from image library': '画像ライブラリから選択',
 } satisfies Record<MessageKey, string>

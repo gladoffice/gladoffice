@@ -2,20 +2,20 @@
 import type { en } from './en'
 
 export default {
-  title: 'Sound effects library',
+  title: 'Thư viện hiệu ứng âm thanh',
   categories: 'Danh mục',
   all: 'Tất cả',
-  search: 'Search sounds',
+  search: 'Tìm âm thanh',
   clear: 'Xóa',
-  count: '{count, plural, one {# sound} other {# sounds}}',
-  empty: 'No sounds match',
+  count: '{count, plural, other {# âm thanh}}',
+  empty: 'Không có âm thanh nào khớp',
   play: 'Phát {name}',
   stop: 'Dừng {name}',
-  category_interface: 'Interface',
-  category_transitions: 'Transitions',
+  category_interface: 'Giao diện',
+  category_transitions: 'Chuyển cảnh',
   category_nature: 'Thiên nhiên',
   category_objects: 'Đồ vật',
   category_people: 'Người',
   category_music: 'Âm nhạc',
-  category_cartoon: 'Cartoon',
+  category_cartoon: 'Hoạt hình',
 } satisfies Record<keyof typeof en, string>

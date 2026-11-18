@@ -2,20 +2,20 @@
 import type { en } from './en'
 
 export default {
-  title: 'Sound effects library',
+  title: 'ספריית אפקטים קוליים',
   categories: 'קטגוריות',
   all: 'הכול',
-  search: 'Search sounds',
+  search: 'חיפוש צלילים',
   clear: 'ניקוי',
-  count: '{count, plural, one {# sound} other {# sounds}}',
-  empty: 'No sounds match',
+  count: '{count, plural, one {צליל אחד} two {שני צלילים} other {# צלילים}}',
+  empty: 'אין צלילים תואמים',
   play: 'השמעת {name}',
   stop: 'עצירת {name}',
-  category_interface: 'Interface',
-  category_transitions: 'Transitions',
+  category_interface: 'ממשק',
+  category_transitions: 'מעברים',
   category_nature: 'טבע',
   category_objects: 'חפצים',
   category_people: 'אנשים',
   category_music: 'מוזיקה',
-  category_cartoon: 'Cartoon',
+  category_cartoon: 'קריקטורה',
 } satisfies Record<keyof typeof en, string>

@@ -21,7 +21,7 @@ export default {
   importAudio: 'Impor audio',
   soundEffects: 'Efek suara',
   playSound: 'Putar {name}',
-  soundLibrary: 'Sound effects library…',
+  soundLibrary: 'Pustaka efek suara…',
   zoomIn: 'Perbesar',
   zoomOut: 'Perkecil',
   play: 'Putar',

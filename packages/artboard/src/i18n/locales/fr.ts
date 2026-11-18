@@ -2833,10 +2833,10 @@ export default {
   Prefix: 'Préfixe',
   Suffix: 'Suffixe',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Open template library',
-  Libraries: 'Libraries',
-  'Image library': 'Image library',
-  'SVG vector asset library': 'SVG vector asset library',
-  'Sound effects library': 'Sound effects library',
-  'Choose from image library': 'Choose from image library',
+  'Open template library': 'Ouvrir la bibliothèque de modèles',
+  Libraries: 'Bibliothèques',
+  'Image library': 'Bibliothèque d’images',
+  'SVG vector asset library': 'Bibliothèque de ressources vectorielles SVG',
+  'Sound effects library': 'Bibliothèque d’effets sonores',
+  'Choose from image library': 'Choisir dans la bibliothèque d’images',
 } satisfies Record<MessageKey, string>

@@ -2781,10 +2781,10 @@ export default {
   Prefix: 'उपसर्ग',
   Suffix: 'प्रत्यय',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Open template library',
-  Libraries: 'Libraries',
-  'Image library': 'Image library',
-  'SVG vector asset library': 'SVG vector asset library',
-  'Sound effects library': 'Sound effects library',
-  'Choose from image library': 'Choose from image library',
+  'Open template library': 'टेम्पलेट लाइब्रेरी खोलें',
+  Libraries: 'लाइब्रेरी',
+  'Image library': 'इमेज लाइब्रेरी',
+  'SVG vector asset library': 'SVG वेक्टर एसेट लाइब्रेरी',
+  'Sound effects library': 'ध्वनि प्रभाव लाइब्रेरी',
+  'Choose from image library': 'इमेज लाइब्रेरी से चुनें',
 } satisfies Record<MessageKey, string>

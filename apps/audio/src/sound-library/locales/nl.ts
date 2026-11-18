@@ -2,20 +2,20 @@
 import type { en } from './en'
 
 export default {
-  title: 'Sound effects library',
+  title: 'Geluidseffectenbibliotheek',
   categories: 'Categorieën',
   all: 'Alles',
-  search: 'Search sounds',
+  search: 'Geluiden zoeken',
   clear: 'Wissen',
-  count: '{count, plural, one {# sound} other {# sounds}}',
-  empty: 'No sounds match',
+  count: '{count, plural, one {# geluid} other {# geluiden}}',
+  empty: 'Geen geluiden gevonden',
   play: '{name} afspelen',
   stop: '{name} stoppen',
   category_interface: 'Interface',
-  category_transitions: 'Transitions',
+  category_transitions: 'Overgangen',
   category_nature: 'Natuur',
   category_objects: 'Voorwerpen',
   category_people: 'Mensen',
   category_music: 'Muziek',
-  category_cartoon: 'Cartoon',
+  category_cartoon: 'Tekenfilm',
 } satisfies Record<keyof typeof en, string>

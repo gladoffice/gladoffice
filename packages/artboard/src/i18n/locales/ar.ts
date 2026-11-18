@@ -2730,10 +2730,10 @@ export default {
   Prefix: 'بادئة',
   Suffix: 'لاحقة',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Open template library',
-  Libraries: 'Libraries',
-  'Image library': 'Image library',
-  'SVG vector asset library': 'SVG vector asset library',
-  'Sound effects library': 'Sound effects library',
-  'Choose from image library': 'Choose from image library',
+  'Open template library': 'فتح مكتبة القوالب',
+  Libraries: 'المكتبات',
+  'Image library': 'مكتبة الصور',
+  'SVG vector asset library': 'مكتبة موارد SVG المتجهة',
+  'Sound effects library': 'مكتبة المؤثرات الصوتية',
+  'Choose from image library': 'اختيار من مكتبة الصور',
 } satisfies Record<MessageKey, string>

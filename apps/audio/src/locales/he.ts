@@ -21,7 +21,7 @@ export default {
   importAudio: 'ייבוא אודיו',
   soundEffects: 'אפקטים קוליים',
   playSound: 'השמעת {name}',
-  soundLibrary: 'Sound effects library…',
+  soundLibrary: 'ספריית אפקטים קוליים…',
   zoomIn: 'הגדלה',
   zoomOut: 'הקטנה',
   play: 'הפעלה',

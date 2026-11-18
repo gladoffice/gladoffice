@@ -2815,10 +2815,10 @@ export default {
   Prefix: 'Awalan',
   Suffix: 'Akhiran',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Open template library',
-  Libraries: 'Libraries',
-  'Image library': 'Image library',
-  'SVG vector asset library': 'SVG vector asset library',
-  'Sound effects library': 'Sound effects library',
-  'Choose from image library': 'Choose from image library',
+  'Open template library': 'Buka pustaka templat',
+  Libraries: 'Pustaka',
+  'Image library': 'Pustaka imej',
+  'SVG vector asset library': 'Pustaka aset vektor SVG',
+  'Sound effects library': 'Pustaka kesan bunyi',
+  'Choose from image library': 'Pilih daripada pustaka imej',
 } satisfies Record<MessageKey, string>

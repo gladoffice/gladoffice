@@ -2738,10 +2738,10 @@ export default {
   Prefix: 'คำนำหน้า',
   Suffix: 'คำต่อท้าย',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Open template library',
-  Libraries: 'Libraries',
-  'Image library': 'Image library',
-  'SVG vector asset library': 'SVG vector asset library',
-  'Sound effects library': 'Sound effects library',
-  'Choose from image library': 'Choose from image library',
+  'Open template library': 'เปิดคลังเทมเพลต',
+  Libraries: 'คลัง',
+  'Image library': 'คลังรูปภาพ',
+  'SVG vector asset library': 'คลังแอสเซ็ตเวกเตอร์ SVG',
+  'Sound effects library': 'คลังเอฟเฟกต์เสียง',
+  'Choose from image library': 'เลือกจากคลังรูปภาพ',
 } satisfies Record<MessageKey, string>

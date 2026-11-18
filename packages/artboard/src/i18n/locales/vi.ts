@@ -2773,10 +2773,10 @@ export default {
   Prefix: 'Tiền tố',
   Suffix: 'Hậu tố',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Open template library',
-  Libraries: 'Libraries',
-  'Image library': 'Image library',
-  'SVG vector asset library': 'SVG vector asset library',
-  'Sound effects library': 'Sound effects library',
-  'Choose from image library': 'Choose from image library',
+  'Open template library': 'Mở thư viện mẫu',
+  Libraries: 'Thư viện',
+  'Image library': 'Thư viện ảnh',
+  'SVG vector asset library': 'Thư viện tài nguyên vector SVG',
+  'Sound effects library': 'Thư viện hiệu ứng âm thanh',
+  'Choose from image library': 'Chọn từ thư viện ảnh',
 } satisfies Record<MessageKey, string>

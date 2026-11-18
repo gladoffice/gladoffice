@@ -2773,10 +2773,10 @@ export default {
   Prefix: '접두사',
   Suffix: '접미사',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Open template library',
-  Libraries: 'Libraries',
-  'Image library': 'Image library',
-  'SVG vector asset library': 'SVG vector asset library',
-  'Sound effects library': 'Sound effects library',
-  'Choose from image library': 'Choose from image library',
+  'Open template library': '템플릿 라이브러리 열기',
+  Libraries: '라이브러리',
+  'Image library': '이미지 라이브러리',
+  'SVG vector asset library': 'SVG 벡터 에셋 라이브러리',
+  'Sound effects library': '효과음 라이브러리',
+  'Choose from image library': '이미지 라이브러리에서 선택',
 } satisfies Record<MessageKey, string>

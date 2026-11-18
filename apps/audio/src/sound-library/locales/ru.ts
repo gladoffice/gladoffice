@@ -2,20 +2,20 @@
 import type { en } from './en'
 
 export default {
-  title: 'Sound effects library',
+  title: 'Библиотека звуковых эффектов',
   categories: 'Категории',
   all: 'Все',
-  search: 'Search sounds',
+  search: 'Поиск звуков',
   clear: 'Очистить',
-  count: '{count, plural, one {# sound} other {# sounds}}',
-  empty: 'No sounds match',
+  count: '{count, plural, one {# звук} few {# звука} many {# звуков} other {# звука}}',
+  empty: 'Подходящих звуков не найдено',
   play: 'Воспроизвести {name}',
   stop: 'Остановить «{name}»',
-  category_interface: 'Interface',
-  category_transitions: 'Transitions',
+  category_interface: 'Интерфейс',
+  category_transitions: 'Переходы',
   category_nature: 'Природа',
   category_objects: 'Предметы',
   category_people: 'Люди',
   category_music: 'Музыка',
-  category_cartoon: 'Cartoon',
+  category_cartoon: 'Мультфильм',
 } satisfies Record<keyof typeof en, string>

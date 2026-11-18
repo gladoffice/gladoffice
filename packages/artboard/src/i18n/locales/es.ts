@@ -2826,10 +2826,10 @@ export default {
   Prefix: 'Prefijo',
   Suffix: 'Sufijo',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Open template library',
-  Libraries: 'Libraries',
-  'Image library': 'Image library',
-  'SVG vector asset library': 'SVG vector asset library',
-  'Sound effects library': 'Sound effects library',
-  'Choose from image library': 'Choose from image library',
+  'Open template library': 'Abrir la biblioteca de plantillas',
+  Libraries: 'Bibliotecas',
+  'Image library': 'Biblioteca de imágenes',
+  'SVG vector asset library': 'Biblioteca de recursos vectoriales SVG',
+  'Sound effects library': 'Biblioteca de efectos de sonido',
+  'Choose from image library': 'Elegir de la biblioteca de imágenes',
 } satisfies Record<MessageKey, string>

@@ -2825,10 +2825,10 @@ export default {
   Prefix: 'Prefisso',
   Suffix: 'Suffisso',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Open template library',
-  Libraries: 'Libraries',
-  'Image library': 'Image library',
-  'SVG vector asset library': 'SVG vector asset library',
-  'Sound effects library': 'Sound effects library',
-  'Choose from image library': 'Choose from image library',
+  'Open template library': 'Apri la libreria di modelli',
+  Libraries: 'Librerie',
+  'Image library': 'Libreria di immagini',
+  'SVG vector asset library': 'Libreria di risorse vettoriali SVG',
+  'Sound effects library': 'Libreria di effetti sonori',
+  'Choose from image library': 'Scegli dalla libreria di immagini',
 } satisfies Record<MessageKey, string>

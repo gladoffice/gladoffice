@@ -656,7 +656,8 @@ export default {
   svgAssetsCategories: 'Kategorie',
   svgAssetsAll: 'Vše',
   svgAssetsMoving: 'Animované nebo s kostrou',
-  svgAssetsCount: '{count, plural, one {# grafika} few {# grafiky} many {# grafiky} other {# grafik}}',
+  svgAssetsCount:
+    '{count, plural, one {# grafika} few {# grafiky} many {# grafiky} other {# grafik}}',
   svgAssetsClearSearch: 'Vymazat hledání',
   libraryItemFailed: 'Nelze otevřít {name}.',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
@@ -665,12 +666,12 @@ export default {
   // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
   soundEffectCount: 'Zvukové efekty: {n}',
   openSoundEffects: 'Otevřít zvukové efekty',
-  libraryLoadFailed: 'The library could not load: {error}',
-  libraryPictures: 'Image library',
-  librarySvgAssets: 'SVG vector asset library',
-  librarySounds: 'Sound effects library',
-  libraryUseTitle: 'Use {name}?',
-  libraryUseMessage: '{document} already has content.',
-  libraryUseOverwrite: 'Overwrite current',
-  libraryUseNew: 'New',
+  libraryLoadFailed: 'Knihovnu se nepodařilo načíst: {error}',
+  libraryPictures: 'Knihovna obrázků',
+  librarySvgAssets: 'Knihovna vektorových SVG grafik',
+  librarySounds: 'Knihovna zvukových efektů',
+  libraryUseTitle: 'Použít {name}?',
+  libraryUseMessage: 'Dokument {document} již není prázdný.',
+  libraryUseOverwrite: 'Přepsat aktuální',
+  libraryUseNew: 'Nový',
 } satisfies ShellStrings

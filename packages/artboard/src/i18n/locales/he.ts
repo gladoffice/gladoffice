@@ -2713,10 +2713,10 @@ export default {
   Prefix: 'קידומת',
   Suffix: 'סיומת',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Open template library',
-  Libraries: 'Libraries',
-  'Image library': 'Image library',
-  'SVG vector asset library': 'SVG vector asset library',
-  'Sound effects library': 'Sound effects library',
-  'Choose from image library': 'Choose from image library',
+  'Open template library': 'פתיחת ספריית התבניות',
+  Libraries: 'ספריות',
+  'Image library': 'ספריית תמונות',
+  'SVG vector asset library': 'ספריית משאבי SVG וקטוריים',
+  'Sound effects library': 'ספריית אפקטים קוליים',
+  'Choose from image library': 'בחירה מספריית התמונות',
 } satisfies Record<MessageKey, string>

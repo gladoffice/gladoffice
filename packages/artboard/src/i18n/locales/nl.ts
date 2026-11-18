@@ -2810,10 +2810,10 @@ export default {
   Prefix: 'Voorvoegsel',
   Suffix: 'Achtervoegsel',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Open template library',
-  Libraries: 'Libraries',
-  'Image library': 'Image library',
-  'SVG vector asset library': 'SVG vector asset library',
-  'Sound effects library': 'Sound effects library',
-  'Choose from image library': 'Choose from image library',
+  'Open template library': 'Sjablonenbibliotheek openen',
+  Libraries: 'Bibliotheken',
+  'Image library': 'Afbeeldingenbibliotheek',
+  'SVG vector asset library': 'SVG-vectorassetbibliotheek',
+  'Sound effects library': 'Geluidseffectenbibliotheek',
+  'Choose from image library': 'Kiezen uit afbeeldingenbibliotheek',
 } satisfies Record<MessageKey, string>

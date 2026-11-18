@@ -2,20 +2,21 @@
 import type { en } from './en'
 
 export default {
-  title: 'Sound effects library',
+  title: 'مكتبة المؤثرات الصوتية',
   categories: 'الفئات',
   all: 'الكل',
-  search: 'Search sounds',
+  search: 'بحث في الأصوات',
   clear: 'مسح',
-  count: '{count, plural, one {# sound} other {# sounds}}',
-  empty: 'No sounds match',
+  count:
+    '{count, plural, zero {لا أصوات} one {صوت واحد} two {صوتان} few {# أصوات} many {# صوتًا} other {# صوت}}',
+  empty: 'لا توجد أصوات مطابقة',
   play: 'تشغيل {name}',
   stop: 'إيقاف {name}',
-  category_interface: 'Interface',
-  category_transitions: 'Transitions',
+  category_interface: 'الواجهة',
+  category_transitions: 'الانتقالات',
   category_nature: 'طبيعة',
   category_objects: 'أشياء',
   category_people: 'أشخاص',
   category_music: 'موسيقى',
-  category_cartoon: 'Cartoon',
+  category_cartoon: 'كرتون',
 } satisfies Record<keyof typeof en, string>

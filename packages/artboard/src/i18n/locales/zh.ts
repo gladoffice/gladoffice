@@ -2676,10 +2676,10 @@ export default {
   Prefix: '前缀',
   Suffix: '后缀',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Open template library',
-  Libraries: 'Libraries',
-  'Image library': 'Image library',
-  'SVG vector asset library': 'SVG vector asset library',
-  'Sound effects library': 'Sound effects library',
-  'Choose from image library': 'Choose from image library',
+  'Open template library': '打开模版库',
+  Libraries: '库',
+  'Image library': '图片库',
+  'SVG vector asset library': 'SVG矢量素材库',
+  'Sound effects library': '音效库',
+  'Choose from image library': '从图片库选择',
 } satisfies Record<MessageKey, string>

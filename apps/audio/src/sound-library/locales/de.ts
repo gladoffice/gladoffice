@@ -2,17 +2,17 @@
 import type { en } from './en'
 
 export default {
-  title: 'Sound effects library',
+  title: 'Soundeffekt-Bibliothek',
   categories: 'Kategorien',
   all: 'Alle',
-  search: 'Search sounds',
+  search: 'Sounds suchen',
   clear: 'Zurücksetzen',
-  count: '{count, plural, one {# sound} other {# sounds}}',
-  empty: 'No sounds match',
+  count: '{count, plural, one {# Sound} other {# Sounds}}',
+  empty: 'Keine passenden Sounds',
   play: '{name} abspielen',
   stop: '{name} stoppen',
-  category_interface: 'Interface',
-  category_transitions: 'Transitions',
+  category_interface: 'Benutzeroberfläche',
+  category_transitions: 'Übergänge',
   category_nature: 'Natur',
   category_objects: 'Objekte',
   category_people: 'Personen',

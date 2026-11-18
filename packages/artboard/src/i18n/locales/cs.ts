@@ -2785,10 +2785,10 @@ export default {
   Prefix: 'Předpona',
   Suffix: 'Přípona',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Open template library',
-  Libraries: 'Libraries',
-  'Image library': 'Image library',
-  'SVG vector asset library': 'SVG vector asset library',
-  'Sound effects library': 'Sound effects library',
-  'Choose from image library': 'Choose from image library',
+  'Open template library': 'Otevřít knihovnu šablon',
+  Libraries: 'Knihovny',
+  'Image library': 'Knihovna obrázků',
+  'SVG vector asset library': 'Knihovna vektorových SVG grafik',
+  'Sound effects library': 'Knihovna zvukových efektů',
+  'Choose from image library': 'Vybrat z knihovny obrázků',
 } satisfies Record<MessageKey, string>

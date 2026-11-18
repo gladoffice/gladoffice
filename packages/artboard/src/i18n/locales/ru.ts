@@ -2800,10 +2800,10 @@ export default {
   Prefix: 'Префикс',
   Suffix: 'Суффикс',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Open template library',
-  Libraries: 'Libraries',
-  'Image library': 'Image library',
-  'SVG vector asset library': 'SVG vector asset library',
-  'Sound effects library': 'Sound effects library',
-  'Choose from image library': 'Choose from image library',
+  'Open template library': 'Открыть библиотеку шаблонов',
+  Libraries: 'Библиотеки',
+  'Image library': 'Библиотека изображений',
+  'SVG vector asset library': 'Библиотека векторных ресурсов SVG',
+  'Sound effects library': 'Библиотека звуковых эффектов',
+  'Choose from image library': 'Выбрать из библиотеки изображений',
 } satisfies Record<MessageKey, string>

@@ -21,7 +21,7 @@ export default {
   importAudio: 'นำเข้าเสียง',
   soundEffects: 'เอฟเฟกต์เสียง',
   playSound: 'เล่น {name}',
-  soundLibrary: 'Sound effects library…',
+  soundLibrary: 'คลังเอฟเฟกต์เสียง…',
   zoomIn: 'ซูมเข้า',
   zoomOut: 'ซูมออก',
   play: 'เล่น',

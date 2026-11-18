@@ -2813,10 +2813,10 @@ export default {
   Prefix: 'Prefiks',
   Suffix: 'Sufiks',
   // ── libraries (docs/spec/libraries.md, 5)
-  'Open template library': 'Open template library',
-  Libraries: 'Libraries',
-  'Image library': 'Image library',
-  'SVG vector asset library': 'SVG vector asset library',
-  'Sound effects library': 'Sound effects library',
-  'Choose from image library': 'Choose from image library',
+  'Open template library': 'Otwórz bibliotekę szablonów',
+  Libraries: 'Biblioteki',
+  'Image library': 'Biblioteka obrazów',
+  'SVG vector asset library': 'Biblioteka wektorowych zasobów SVG',
+  'Sound effects library': 'Biblioteka efektów dźwiękowych',
+  'Choose from image library': 'Wybierz z biblioteki obrazów',
 } satisfies Record<MessageKey, string>
