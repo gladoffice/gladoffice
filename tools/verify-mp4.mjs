@@ -4,38 +4,29 @@
  * check): production tooling only, never part of the app. It needs ffprobe and ffmpeg on PATH.
  *
  *   node tools/verify-mp4.mjs <file.mp4> --glad <file.glad|template.json> [--fps 30]
- *     [--size <w>x<h>] [--audio auto|required|silent|any] [--audio-codec aac] [--json]
+ *     [--size <w>x<h>] [--audio auto|required|silent|any] [--audio-codec aac]
+ *     [--max-silence 3] [--max-freeze 1.5] [--sync] [--json]
  *
  * The expected values come from the document (its size, its length by the editor's own
  * `videoLength`, sound required when it has audio clips) or from the flags, never from the MP4.
  * Checks: one H.264 yuv420p video stream; width, height and frame rate; the length within
  * max(0.1 s, one frame); a full decode without errors; a seek to the first, middle and last frame
- * that decodes; the audio policy (AAC when present, or the codec `--audio-codec` names). Prints each check as passed or failed and
- * the file's SHA-256; exits 1 when a check fails, 2 on a usage error.
+ * that decodes; the audio policy (AAC when present, or the codec `--audio-codec` names); the
+ * signal checks of mp4-signal.mjs (loudness, true peak, clipping, silences, the audio's length,
+ * black and frozen stretches); with `--sync`, each sound event's onset within one frame
+ * (av-sync.mjs). Prints each check as passed, warning or failed and the file's SHA-256; exits 1
+ * when a check fails (a warning does not), 2 on a usage error.
  */
 import '../packages/templates/tools/lib/ts-imports.mjs'
-import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { createReadStream, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import { SYNC_RATE, soundEvents, syncOffsets } from './av-sync.mjs'
+import { decodeAudio, hasFfmpeg, run, signalChecks } from './mp4-signal.mjs'
+
+export { hasFfmpeg }
 
 const { videoLength } = await import('@gladoffice/artboard/video/model')
-
-/** a tool's output, or its error */
-function run(cmd, args) {
-  const r = spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
-  if (r.error) throw r.error
-  return { code: r.status ?? 1, out: r.stdout ?? '', err: (r.stderr ?? '').trim() }
-}
-
-/** whether ffprobe and ffmpeg are on PATH */
-export function hasFfmpeg() {
-  try {
-    return run('ffprobe', ['-version']).code === 0 && run('ffmpeg', ['-version']).code === 0
-  } catch {
-    return false
-  }
-}
 
 /** "30000/1001" or "30" as a number */
 const rate = (s) => {
@@ -83,9 +74,14 @@ function decodesAt(file, seconds) {
 
 /**
  * Verifies `file` against `expected` (expectedFromDocument). Returns { file, sha256, expected,
- * checks: [{ name, status: 'passed' | 'failed', detail }], ok }.
+ * checks: [{ name, status: 'passed' | 'warning' | 'failed', detail }], sync?, ok }; `sync` is
+ * the offset of each sound event (soundEvents) when `options.events` is given.
+ * @param {string} file
+ * @param {ReturnType<typeof expectedFromDocument>} expected
+ * @param {{ maxSilence?: number, maxFreeze?: number, events?: ReturnType<typeof soundEvents> }} [options]
  */
-export async function verifyMp4(file, expected) {
+export async function verifyMp4(file, expected, { maxSilence = 3, maxFreeze = 1.5, events } = {}) {
+  /** @type {{ name: string, status: 'passed' | 'warning' | 'failed', detail: string }[]} */
   const checks = []
   const check = (name, pass, detail) => checks.push({ name, status: pass ? 'passed' : 'failed', detail })
   const probe = run('ffprobe', ['-v', 'error', '-show_streams', '-show_format', '-of', 'json', file])
@@ -114,14 +110,35 @@ export async function verifyMp4(file, expected) {
   const policy =
     expected.audio === 'required' ? audios.length > 0 && codec : expected.audio === 'silent' ? audios.length === 0 : codec
   check(`audio (${expected.audio}, ${expected.audioCodec})`, policy, audios.length ? audios.map((s) => s.codec_name).join(', ') : 'no audio stream')
-  return { file, sha256: await sha256(file), expected, checks, ok: checks.every((c) => c.status === 'passed') }
+  const a = audios[0]
+  checks.push(
+    ...signalChecks(file, {
+      audio: a ? { channels: Number(a.channels) || 1, seconds: Number(a.duration ?? 0) } : null,
+      videoSeconds: Number(v.duration ?? seconds),
+      fps: expected.fps,
+      maxSilence,
+      maxFreeze,
+    }),
+  )
+  let sync
+  if (events) {
+    sync = a ? syncOffsets(events, decodeAudio(file, { rate: SYNC_RATE, mono: true }), SYNC_RATE, expected.fps) : []
+    const late = sync.filter((e) => !e.ok)
+    check(
+      `A/V sync within one frame (${events.length} event(s))`,
+      !late.length && (a || !events.length),
+      !events.length ? 'no sound events' : !a ? 'no audio stream' : late.length ? late.map((e) => `${(e.time / 1000).toFixed(3)} s ${e.name}: ${e.offset === undefined ? 'no onset' : `${e.offset > 0 ? '+' : ''}${e.offset} ms`}`).join(', ') : `worst ${Math.max(...sync.map((e) => Math.abs(e.offset ?? 0)))} ms`,
+    )
+  }
+  return { file, sha256: await sha256(file), expected, checks, ...(sync ? { sync } : {}), ok: checks.every((c) => c.status !== 'failed') }
 }
 
 /** a report as text */
 export function formatVerify(report) {
   return [
     report.file,
-    ...report.checks.map((c) => `  ${c.status === 'passed' ? 'passed' : 'FAILED'}  ${c.name}: ${c.detail}`),
+    ...report.checks.map((c) => `  ${c.status === 'failed' ? 'FAILED ' : c.status === 'warning' ? 'warning' : 'passed '}  ${c.name}: ${c.detail}`),
+    ...(report.sync ?? []).map((e) => `    ${(e.time / 1000).toFixed(3)} s  ${e.name}: ${e.timed === false ? 'not timed' : e.offset === undefined ? 'no onset' : `${e.offset > 0 ? '+' : ''}${e.offset} ms`}`),
     `  sha256 ${report.sha256}`,
   ].join('\n')
 }
@@ -137,18 +154,22 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const size = opt('--size')
   const audio = opt('--audio') ?? 'auto'
   const audioCodec = opt('--audio-codec') ?? 'aac'
+  const maxSilence = Number(opt('--max-silence') ?? 3)
+  const maxFreeze = Number(opt('--max-freeze') ?? 1.5)
   const json = args.includes('--json')
+  const sync = args.includes('--sync')
   const [file] = args.filter((a) => !a.startsWith('--'))
-  if (!file || !glad || !['auto', 'required', 'silent', 'any'].includes(audio) || (size && !/^\d+x\d+$/.test(size))) {
-    console.error('usage: node tools/verify-mp4.mjs <file.mp4> --glad <file.glad|template.json> [--fps 30] [--size <w>x<h>] [--audio auto|required|silent|any] [--audio-codec aac] [--json]')
+  if (!file || !glad || !['auto', 'required', 'silent', 'any'].includes(audio) || (size && !/^\d+x\d+$/.test(size)) || !(maxSilence > 0) || !(maxFreeze > 0)) {
+    console.error('usage: node tools/verify-mp4.mjs <file.mp4> --glad <file.glad|template.json> [--fps 30] [--size <w>x<h>] [--audio auto|required|silent|any] [--audio-codec aac] [--max-silence 3] [--max-freeze 1.5] [--sync] [--json]')
     process.exit(2)
   }
   if (!hasFfmpeg()) {
     console.error('verify-mp4: ffprobe and ffmpeg are needed on PATH')
     process.exit(2)
   }
-  const expected = expectedFromDocument(JSON.parse(readFileSync(glad, 'utf8')), { fps, size, audio, audioCodec })
-  const report = await verifyMp4(file, expected)
+  const data = JSON.parse(readFileSync(glad, 'utf8'))
+  const expected = expectedFromDocument(data, { fps, size, audio, audioCodec })
+  const report = await verifyMp4(file, expected, { maxSilence, maxFreeze, ...(sync ? { events: soundEvents(data) } : {}) })
   console.log(json ? JSON.stringify(report, null, 2) : formatVerify(report))
   process.exit(report.ok ? 0 : 1)
 }
