@@ -159,6 +159,18 @@ describe('Chart Design › Legend', () => {
     run(book, 'chart-legend:none')
     expect(await save()).not.toContain('<c:legend>')
   })
+
+  it('Undo after chart-legend restores the saved legend and Redo places it again', async () => {
+    const { book, save } = boot(chartXml({ legend: 'bottom' }))
+    run(book, 'chart-legend:top')
+    expect(await save()).toContain('<c:legendPos val="t"/>')
+    await book.univerAPI.undo()
+    const undone = await save()
+    expect(undone).toContain('<c:legendPos val="b"/>')
+    expect(undone).not.toContain('<c:legendPos val="t"/>')
+    await book.univerAPI.redo()
+    expect(await save()).toContain('<c:legendPos val="t"/>')
+  })
 })
 
 describe('Chart Design › Data Labels', () => {

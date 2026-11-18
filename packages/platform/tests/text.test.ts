@@ -65,6 +65,15 @@ describe('text files', () => {
     }
   })
 
+  // Known bug (test-depth findings, Latin-1 read as GBK): an accented letter followed by an
+  // ASCII letter is a valid GBK pair, an ideograph scores above a Latin letter, so
+  // Western text with accents inside words decodes as Chinese mojibake.
+  it.fails('Western (Windows-1252) text with accents inside words is not read as GBK', () => {
+    const text = 'Stadt;Einwohner;Fläche\nMünchen;1512491;310,7\nKöln;1084831;405,0\n'
+    const encoded = encodeText(text, 'windows-1252', false)!
+    expect(decodeText(encoded)).toEqual({ text, encoding: 'windows-1252', bom: false })
+  })
+
   it('Shift-JIS and EUC-KR text is told from GBK by its kana and hangul, without a hint', () => {
     const samples = [
       ['shift_jis', '東京の人口は約千四百万人です。\r\n二行目です。\r\n'],

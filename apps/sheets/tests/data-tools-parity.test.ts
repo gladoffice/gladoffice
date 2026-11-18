@@ -6,6 +6,7 @@ import { beginUndoBatch } from '../src/renderer/undo-batch'
 import { setManualCalculation } from '../src/renderer/calc-options'
 import { handleCreateSubtotal, handleOutline } from '../src/renderer/data-tools-actions'
 import { sheetOutline } from '../src/renderer/univer-sync'
+import { handleRibbonCommand } from '../src/renderer/ribbon-actions'
 import { parityWorkbook } from './parity-workbook'
 
 const books: ReturnType<typeof parityWorkbook>[] = []
@@ -202,12 +203,12 @@ describe('Outline workbook parity', () => {
   )
 
   it.each(['rows', 'cols'] as const)(
-    'hides and shows %s with summary metadata in the same undo step',
+    'outline-hide-detail and outline-show-detail on %s run from the ribbon with summary metadata in the same undo step',
     async (axis) => {
       const b = boot()
       b.select('B2:C3')
       const entries = sheetOutline(b.state, 'sheet-1')[axis]
-      handleOutline(b.data, 'hide-detail', axis)
+      handleRibbonCommand(b.ribbon, `outline-hide-detail:${axis}`)
       expect(entries.get(3)?.collapsed).toBe(true)
       const saved = await b.save()
       expect(saved.sheetXml).toContain('hidden="1"')
@@ -218,7 +219,7 @@ describe('Outline workbook parity', () => {
       await b.univerAPI.redo()
       expect(entries.get(3)?.collapsed).toBe(true)
       b.select('B2:C3')
-      handleOutline(b.data, 'show-detail', axis)
+      handleRibbonCommand(b.ribbon, `outline-show-detail:${axis}`)
       expect((await b.save()).sheetXml).not.toMatch(/(?:hidden|collapsed)="1"/)
       await b.univerAPI.undo()
       expect((await b.save()).sheetXml).toContain('collapsed="1"')

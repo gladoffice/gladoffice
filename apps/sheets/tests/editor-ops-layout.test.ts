@@ -7,7 +7,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { toSaveStructuralOps } from '../src/renderer/edit-journal-structure'
-import { toSavePageSetupStates } from '../src/renderer/edit-journal'
+import { toSavePageSetupStates, toSaveSheetOps } from '../src/renderer/edit-journal'
+import { collectDefinedNamesState } from '../src/renderer/univer-sync'
 import { ribbonOpsFixture, settle } from './ribbon-ops-harness'
 
 const fixtures: ReturnType<typeof ribbonOpsFixture>[] = []
@@ -136,8 +137,12 @@ describe('sheets', () => {
     expect(await apply(f, { op: 'delete_sheet', sheetId: 'total' })).toMatchObject({ ok: true })
     expect(names(f)).toEqual(['Data'])
     expect(f.state.editJournal.sheets.removed.has('total')).toBe(true)
+    expect(toSaveSheetOps(f.state.editJournal)).toEqual([
+      { kind: 'remove-sheet', sheetId: 'total' },
+    ])
     await undo(f)
     expect(names(f)).toEqual(['Data', 'Total'])
+    expect(toSaveSheetOps(f.state.editJournal)).toEqual([])
   })
 
   it('duplicate_sheet copies cells under the given name and journals a duplicate', async () => {
@@ -149,6 +154,23 @@ describe('sheets', () => {
     expect(copy.getRange('B2').getValue()).toBe('kept')
     const added = [...f.state.editJournal.sheets.added.entries()]
     expect(added).toEqual([[copy.getSheetId(), { name: 'Data copy', sourceSheetId: 'data' }]])
+    expect(toSaveSheetOps(f.state.editJournal)).toEqual([
+      {
+        kind: 'duplicate-sheet',
+        sheetId: copy.getSheetId(),
+        name: 'Data copy',
+        sourceSheetId: 'data',
+      },
+    ])
+  })
+
+  it('Undo after duplicate_sheet removes the copy from the grid and the save', async () => {
+    const f = fixture()
+    await apply(f, { op: 'duplicate_sheet', sheetId: 'data', name: 'Data copy' })
+    expect(names(f)).toEqual(['Data', 'Data copy', 'Total'])
+    await undo(f)
+    expect(names(f)).toEqual(['Data', 'Total'])
+    expect(toSaveSheetOps(f.state.editJournal)).toEqual([])
   })
 
   it('move_sheet reorders the tabs for the grid and the save, and undo puts it back', async () => {
@@ -179,8 +201,20 @@ describe('defined names and page setup', () => {
     ).toMatchObject({ ok: true })
     expect(f.workbook.getDefinedName('TaxRate')?.getFormulaOrRefString()).toBe('Data!$A$1')
     expect(f.state.editJournal.definedNames.dirty).toBe(true)
+    expect(collectDefinedNamesState(f.runtime, f.state)?.names).toEqual([
+      { name: 'TaxRate', formula: 'Data!$A$1' },
+    ])
     await apply(f, { op: 'delete_defined_name', name: 'TaxRate' })
     expect(f.workbook.getDefinedName('TaxRate')).toBeNull()
+    expect(collectDefinedNamesState(f.runtime, f.state)?.names).toEqual([])
+  })
+
+  it('Undo after add_defined_name removes the name from the workbook and the save', async () => {
+    const f = fixture()
+    await apply(f, { op: 'add_defined_name', name: 'TaxRate', ref: 'Data!$A$1' })
+    await undo(f)
+    expect(f.workbook.getDefinedName('TaxRate')).toBeNull()
+    expect(collectDefinedNamesState(f.runtime, f.state)?.names ?? []).toEqual([])
   })
 
   it('add_defined_name refuses a name that is a function name and changes nothing', async () => {

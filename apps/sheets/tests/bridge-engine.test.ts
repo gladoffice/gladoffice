@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Worker as NodeWorker } from 'node:worker_threads'
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
-import { unzipSync } from 'fflate'
+import { strToU8, unzipSync, zipSync } from 'fflate'
 import { createPlatform } from '@gladoffice/platform'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { createSheetsBridge, workbookMetadata } from '../src/web/bridge'
@@ -196,6 +196,63 @@ it('an imported ods recalculates formulas after editing a precedent and saves th
   ])
   await client.close(metadata.sessionId)
   await client.close(reopened.sessionId)
+})
+
+/** A one-sheet ODS (A1 = 2, B1 = of:=[.A1]*3, B2 = of:=SUM([.A1:.B1])) built in the test. */
+function odsWithFormulas(): Uint8Array {
+  const content =
+    '<?xml version="1.0" encoding="UTF-8"?>' +
+    '<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"' +
+    ' xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"' +
+    ' xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0"' +
+    ' xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2" office:version="1.2">' +
+    '<office:body><office:spreadsheet><table:table table:name="Sheet1">' +
+    '<table:table-row>' +
+    '<table:table-cell office:value-type="float" office:value="2"><text:p>2</text:p></table:table-cell>' +
+    '<table:table-cell table:formula="of:=[.A1]*3" office:value-type="float" office:value="6"><text:p>6</text:p></table:table-cell>' +
+    '</table:table-row><table:table-row>' +
+    '<table:table-cell/>' +
+    '<table:table-cell table:formula="of:=SUM([.A1:.B1])" office:value-type="float" office:value="8"><text:p>8</text:p></table:table-cell>' +
+    '</table:table-row></table:table></office:spreadsheet></office:body></office:document-content>'
+  return zipSync({
+    mimetype: [strToU8('application/vnd.oasis.opendocument.spreadsheet'), { level: 0 }],
+    'content.xml': strToU8(content),
+    'META-INF/manifest.xml': strToU8(
+      '<?xml version="1.0" encoding="UTF-8"?><manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">' +
+        '<manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.spreadsheet"/>' +
+        '<manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/></manifest:manifest>',
+    ),
+  })
+}
+
+// Known bug (test-depth findings, ODS formulas in OpenFormula syntax): the converter
+// writes the ODS formula text as it is, "of:=[.A1]*3", into the xlsx <f>, which neither
+// Excel nor the formula engine reads, so the formula breaks on the first recalculation.
+it.fails('an imported ods keeps its formulas in Excel syntax, and they recalculate', async () => {
+  const bytes = await client.convertWorkbook(odsWithFormulas())
+  const metadata = await open(bytes, 'converted.xlsx')
+  const sheet = metadata.sheets[0]!
+  try {
+    const cells = await client.readRange<{ cells: { value: unknown; formula?: string }[] }>({
+      sessionId: metadata.sessionId,
+      sheetId: sheet.id,
+      range: { startRow: 0, endRow: 1, startColumn: 1, endColumn: 1 },
+    })
+    expect(cells.cells.map((cell) => [cell.value, cell.formula])).toEqual([
+      [6, '=A1*3'],
+      [8, '=SUM(A1:B1)'],
+    ])
+    const result = await client.recalcCells<{ cells: { number: number }[] }>({
+      sessionId: metadata.sessionId,
+      edits: [{ sheet: sheet.name, row: 0, column: 0, input: '5' }],
+      reads: [
+        { sheet: sheet.name, range: { startRow: 0, endRow: 1, startColumn: 1, endColumn: 1 } },
+      ],
+    })
+    expect(result.cells.map((cell) => cell.number)).toEqual([15, 20])
+  } finally {
+    await client.close(metadata.sessionId)
+  }
 })
 
 it('a save through the bridge writes the result of a typed formula; a recovery capture does not', async () => {

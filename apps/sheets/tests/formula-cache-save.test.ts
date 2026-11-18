@@ -7,7 +7,12 @@ import path from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { workbookMetadata } from '../src/web/bridge'
-import { arrayFormulasAsValues, cacheFormulaResults } from '../src/web/formula-cache'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import {
+  arrayFormulasAsValues,
+  cacheFormulaResults,
+  computeFormulaResults,
+} from '../src/web/formula-cache'
 import type { WorkbookFile } from '../src/shared/desktop-api'
 import { parts, save, saveRequest } from './helpers/browser-save'
 import { nodeWorker } from './helpers/node-worker'
@@ -210,6 +215,30 @@ describe('formula results in the saved file', () => {
     const garbage = new Uint8Array([1, 2, 3])
     expect(await cacheFormulaResults(client, garbage, { name: 'x.xlsx' })).toBe(garbage)
   }, 60_000)
+
+  // Known bug (findings: IronCalc import and whitespace in worksheet relationships): the
+  // engine reads every child of <Relationships>, whitespace text included, and refuses a
+  // LibreOffice workbook with a table, comments or a drawing ("Missing Type"), so its
+  // formula results are not written and a streamed workbook's recalculation is off.
+  it.fails(
+    'a worksheet relationships part with whitespace between its elements, as LibreOffice writes it, still evaluates',
+    async () => {
+      const name = '17-tables.xlsx'
+      const original = fixture(name)
+      const files = unzipSync(original)
+      const rels = 'xl/worksheets/_rels/sheet1.xml.rels'
+      files[rels] = strToU8(
+        strFromU8(files[rels]!)
+          .replace(/></g, '>\n<')
+          .replace('</Relationships>', '\n</Relationships>'),
+      )
+      const spaced = zipSync(files)
+      expect(await computeFormulaResults(client, spaced, { name })).toEqual(
+        await computeFormulaResults(client, original, { name }),
+      )
+    },
+    60_000,
+  )
 })
 
 describe('arrayFormulasAsValues', () => {

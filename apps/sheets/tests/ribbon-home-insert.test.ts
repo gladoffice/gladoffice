@@ -10,6 +10,11 @@ import '@univerjs/sheets-filter/facade'
 import { UniverSheetsTablePlugin } from '@univerjs/sheets-table'
 import '@univerjs/sheets-table/facade'
 import { parsePivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
+import {
+  createBufferEntrySource,
+  planCellEditsToXlsx,
+} from '@gladoffice/xlsx-gateway/gateway/xlsx-gateway'
+import { buildEditFixture } from './fixture-builder'
 import { toSaveVisualAdds } from '../src/renderer/edit-journal-visuals'
 import { runCellsChoice } from '../src/renderer/insert-delete-cells'
 import type { VisualActionContext } from '../src/renderer/visual-actions'
@@ -299,6 +304,64 @@ describe('Insert › PivotChart', () => {
       expect(toSaveVisualAdds(f.state.editJournal)).toHaveLength(1)
     },
   )
+
+  it.each([
+    ['column', '<c:barDir val="col"/>'],
+    ['bar', '<c:barDir val="bar"/>'],
+    ['line', '<c:lineChart>'],
+    ['pie', '<c:pieChart>'],
+    ['doughnut', '<c:doughnutChart>'],
+    ['radar', '<c:radarChart>'],
+  ] as const)(
+    'insert-pivot-chart:%s saves a chart part of that type over the pivot output',
+    async (kind, marker) => {
+      const f = fixture()
+      withPivot(f)
+      f.select('F3')
+      await f.run(`insert-pivot-chart:${kind}`)
+      await vi.waitFor(() => expect(f.state.editJournal.visualAdds).toHaveLength(1))
+      // the save maps each journal addition to its sheet name (web/save-plan.ts)
+      const additions = toSaveVisualAdds(f.state.editJournal).map((addition) => ({
+        sheetName: 'Data',
+        anchor: addition.anchor,
+        chart: addition.chart,
+        shape: addition.shape,
+        image: addition.image,
+      }))
+      const source = await createBufferEntrySource(await buildEditFixture())
+      const plan = await planCellEditsToXlsx(
+        source,
+        [],
+        [],
+        [],
+        undefined,
+        [],
+        [],
+        [],
+        [],
+        [],
+        null,
+        additions,
+      )
+      // the edit fixture already ships chart1.xml
+      const chartXml = plan.added.get('xl/charts/chart2.xml')!
+      expect(chartXml).toContain(marker)
+      expect(chartXml).toMatch(/<c:f>'?Data'?!\$F\$2:\$F\$4<\/c:f>/)
+      expect(chartXml).toContain('<c:v>East</c:v>')
+      expect(chartXml).not.toContain('<c:v>90</c:v>')
+    },
+  )
+
+  it.each(['column', 'radar'] as const)('an inserted %s PivotChart undoes', async (kind) => {
+    const f = fixture()
+    withPivot(f)
+    f.select('E1')
+    await f.run(`insert-pivot-chart:${kind}`)
+    await vi.waitFor(() => expect(f.state.editJournal.visualAdds).toHaveLength(1))
+    await undo(f)
+    expect(f.state.editJournal.visualAdds).toHaveLength(0)
+    expect(toSaveVisualAdds(f.state.editJournal)).toEqual([])
+  })
 
   it('insert-pivot-chart outside a pivot says so and inserts nothing', async () => {
     const f = fixture()

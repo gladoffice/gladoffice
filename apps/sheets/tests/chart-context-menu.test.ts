@@ -8,6 +8,8 @@ import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ChartVisual, type ChartMetadata } from '../src/renderer/workbook-visuals/chart-visual'
+import { EditableShapeVisual } from '../src/renderer/workbook-visuals/editable-frame'
+import type { WorkbookVisualObject } from '../src/shared/desktop-api'
 import { setChartDialogListener } from '../src/renderer/visual-state'
 import { setModuleLang } from '../src/renderer/i18n/locale'
 import { translateSheets, type StringKey } from '../src/renderer/i18n/strings'
@@ -21,6 +23,7 @@ afterEach(() => {
   root = null
   setChartDialogListener(null)
   document.body.innerHTML = ''
+  vi.unstubAllGlobals()
 })
 
 const bar = (dataLabels?: ChartMetadata['dataLabels']): ChartMetadata =>
@@ -115,5 +118,58 @@ describe('chart context menu', () => {
     menu.pick(en('appDeleteChart'))
     expect(menu.onRemove).toHaveBeenCalledTimes(1)
     expect(menu.onEdit).not.toHaveBeenCalled()
+  })
+
+  it('Delete Chart in the editable frame sends the remove edit for that chart', () => {
+    setModuleLang('en')
+    // the frame sizes the chart to its box; jsdom has no layout
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+    const onEdit = vi.fn(() => true)
+    const visual = {
+      id: 'chart-1',
+      sheetId: 'sheet-1',
+      kind: 'chart',
+      chartPath: 'xl/charts/chart1.xml',
+      chart: bar(),
+    } as unknown as WorkbookVisualObject
+    const host = document.body.appendChild(document.createElement('div'))
+    root = createRoot(host)
+    act(() =>
+      root!.render(
+        createElement(EditableShapeVisual, {
+          file: {} as never,
+          visual,
+          worksheet: {} as never,
+          allowText: false,
+          chartEditing: { edits: new Map(), onEdit: vi.fn() },
+          onEdit,
+        }),
+      ),
+    )
+    act(() => {
+      host
+        .querySelector('figure.xlsx-chart')!
+        .dispatchEvent(
+          new MouseEvent('contextmenu', {
+            bubbles: true,
+            cancelable: true,
+            clientX: 40,
+            clientY: 30,
+          }),
+        )
+    })
+    const item = [...document.querySelectorAll<HTMLButtonElement>('.chart-menu button')].find(
+      (button) => button.textContent === en('appDeleteChart'),
+    )!
+    act(() => item.click())
+    expect(onEdit).toHaveBeenCalledTimes(1)
+    expect(onEdit).toHaveBeenCalledWith('chart-1', { remove: true })
   })
 })

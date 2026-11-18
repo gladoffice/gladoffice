@@ -128,6 +128,18 @@ describe('Formulas › Calculation', () => {
     expect(book.messages).toHaveLength(1)
   })
 
+  it('calculate-sheet recomputes the active sheet in manual mode and stays manual', async () => {
+    const book = await stale()
+    dispatch(book).handleRibbonCommand('calculate-sheet')
+    await vi.waitFor(() => expect(book.sheet.getRange('B1').getValue()).toBe(15))
+    expect(isManualCalculation(book.runtime)).toBe(true)
+    expect(book.messages).toHaveLength(1)
+    // still manual: the next edit leaves B1 stale again
+    book.sheet.getRange('A1').setValue(7)
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(book.sheet.getRange('B1').getValue()).toBe(15)
+  })
+
   it('calc-mode:auto switches back to automatic and recalculates what manual mode left stale', async () => {
     const book = await stale()
     dispatch(book).handleRibbonCommand('calc-mode:auto')
