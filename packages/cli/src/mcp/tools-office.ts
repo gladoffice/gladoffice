@@ -18,12 +18,25 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert documents with the GladOffice engines (routes in `to`; no PDF output outside the app). One file: output beside it by default. Several: `files` and an `out` folder; a file with no route is skipped with its reason.',
+      'Convert documents (routes in `to`; no PDF output). One file: output beside it. Several: `files` and an `out` folder; a file with no route is skipped with its reason.',
     positionals: [
       { key: 'file', description: 'path of the source document', optional: true },
       { key: 'files', description: 'paths or globs (*, **, ?)', optional: true, list: true },
     ],
-    options: ['to', 'out', 'force', 'password', 'sheet'],
+    options: [
+      'to',
+      'out',
+      'force',
+      'password',
+      'sheet',
+      // glad→mp4 (docs/spec/video.md, 6)
+      { key: 'fps', kind: 'integer', description: 'mp4 (default 30)' },
+      { key: 'resolution', description: 'mp4: short side (1080) or page' },
+      { key: 'quality', choices: ['medium', 'high', 'very-high'], description: 'mp4' },
+      { key: 'no_sound', option: 'no-sound', kind: 'boolean', description: 'mp4' },
+      { key: 'no_captions', option: 'no-captions', kind: 'boolean', description: 'mp4' },
+      { key: 'srt', kind: 'boolean', description: 'mp4: also the captions as .srt' },
+    ],
   },
   {
     name: 'create_docx',
@@ -344,7 +357,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      "One PNG per page, written to a directory and returned as images: a PDF via PDFium, a PowerPoint deck (.pptx) or a GladOffice design (.glad) drawn by its renderer in a local Chrome, Chromium or Edge (the machine's fonts). Returned images may be downscaled. Word and Excel files cannot be rendered outside the GladOffice app. page renders one page, time one .glad frame; grid adds a contact sheet of every page.",
+      'One PNG per page, in out, returned as images (maybe downscaled): a PDF via PDFium; a .pptx or .glad drawn by the editor in a local Chrome, Chromium or Edge. Not Word or Excel. page: one page; time: one .glad frame; grid: a contact sheet of every page.',
     positionals: [{ key: 'file', description: 'path of the .pdf, .pptx or .glad' }],
     options: [
       { key: 'out', description: 'directory for the PNGs (required)', required: true },
@@ -352,14 +365,13 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       {
         key: 'time',
         kind: 'number',
-        description: ".glad: the frame at this ms (a video's clock, or with page that page's)",
+        description: ".glad frame at ms (the video's clock, or with page the page's)",
       },
-      'scale',
+      { key: 'scale', description: 'px per PDF point or page px, up to 4 (default 1)' },
       {
         key: 'rulers',
         kind: 'boolean',
-        description:
-          'coordinate rulers along the top and left: PDF points, or page px for a .pptx or .glad (default false)',
+        description: 'rulers in PDF points or page px (default false)',
       },
       {
         key: 'ruler_grid',
