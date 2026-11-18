@@ -10,7 +10,7 @@ import type { ZhData } from './data'
 import { UNK, zhFrontend } from './frontend'
 import { normalize } from './normalize'
 
-export { loadZhData, type ZhData, type ZhFiles } from './data'
+export { loadZhData } from './data'
 
 /** misaki's split of the text into English runs and the rest */
 const RUNS = /([A-Za-z '-]*[A-Za-z][A-Za-z '-]*)|([^A-Za-z]+)/g

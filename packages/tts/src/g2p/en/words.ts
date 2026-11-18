@@ -235,9 +235,9 @@ export const CURRENCIES: Record<string, [string, string, string, string]> = {
 }
 
 /** determiners and possessives: after them a heteronym is read as the noun */
-export const DETERMINERS = new Set(['the', 'a', 'an', 'this', 'that', 'these', 'those', 'my', 'your', 'his', 'her', 'its', 'our', 'their', 'no', 'any', 'some', 'every', 'each', 'of', 'world', 'new', 'live'])
+const DETERMINERS = new Set(['the', 'a', 'an', 'this', 'that', 'these', 'those', 'my', 'your', 'his', 'her', 'its', 'our', 'their', 'no', 'any', 'some', 'every', 'each', 'of', 'world', 'new', 'live'])
 /** words after which a heteronym is read as the verb */
-export const VERB_CUES = new Set(['to', 'will', 'would', 'can', 'could', 'should', 'must', 'may', 'might', 'shall', 'i', 'we', 'you', 'they', "don't", "didn't", "won't", "can't", 'not', 'please', 'and', 'let'])
+const VERB_CUES = new Set(['to', 'will', 'would', 'can', 'could', 'should', 'must', 'may', 'might', 'shall', 'i', 'we', 'you', 'they', "don't", "didn't", "won't", "can't", 'not', 'please', 'and', 'let'])
 
 /**
  * Heteronyms: [noun or default form, verb or other form, when the other form applies]. The

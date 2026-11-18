@@ -42,7 +42,7 @@ function* phraseCut(text: string, data: ZhData): Generator<string> {
   }
 }
 
-export interface Pinyin {
+interface Pinyin {
   initials: string[]
   finals: string[]
 }

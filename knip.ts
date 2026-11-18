@@ -66,6 +66,8 @@ const config: KnipConfig = {
         // Run by hand, by CI or by package.json scripts of other workspaces.
         'tools/*.mjs',
         'tools/*/*.mjs',
+        // the speech G2P data builders (tools/tts/zh, tools/tts/en)
+        'tools/tts/*/build.mjs',
         'tools/**/tests/*.test.mjs',
         'e2e/web/**/*.spec.ts',
         'e2e/styles-site/*.{spec,config}.ts',

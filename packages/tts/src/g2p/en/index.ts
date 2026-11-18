@@ -11,10 +11,9 @@ import { applyStress, spelled, suffixS, VOWELS } from './stress'
 import { type Piece, pieces } from './text'
 import { LETTERS } from './words'
 
-export type { EnData } from './lexicon'
 
 /** the files of packages/tts/files/en/ by name, as text or bytes */
-export type EnFiles = Readonly<Record<string, string | Uint8Array>>
+type EnFiles = Readonly<Record<string, string | Uint8Array>>
 
 /** the G2P data from its files (lexicon.txt: "word code" lines) */
 export function loadEnData(files: EnFiles): EnData {

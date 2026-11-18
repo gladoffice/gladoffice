@@ -83,7 +83,7 @@ const isReduplication = (word: string): boolean => word.length === 2 && word[0] 
 const inNeutral = (word: string): boolean => MUST_NEUTRAL.has(word) || MUST_NEUTRAL.has(word.slice(-2))
 
 /** finals with yi fixed to n2 for the interjection en (pypinyin >= 0.44 gives none) */
-export function wordFinals(word: string, data: ZhData): string[] {
+function wordFinals(word: string, data: ZhData): string[] {
   const finals = lazyPinyin(word, data).finals
   ;[...word].forEach((c, i) => {
     if (c === '嗯') finals[i] = 'n2'

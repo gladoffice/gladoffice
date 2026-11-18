@@ -11,7 +11,7 @@ const VOWELS = ['AA', 'AE', 'AH', 'AO', 'AW', 'AY', 'EH', 'ER', 'EY', 'IH', 'IY'
 const CONSONANTS = ['B', 'CH', 'D', 'DH', 'F', 'G', 'HH', 'JH', 'K', 'L', 'M', 'N', 'NG', 'P', 'R', 'S', 'SH', 'T', 'TH', 'V', 'W', 'Y', 'Z', 'ZH']
 
 /** every phone with its stress digit for vowels, in code order */
-export const PHONES: readonly string[] = [
+const PHONES: readonly string[] = [
   ...CONSONANTS,
   ...VOWELS.flatMap((v) => [v + '0', v + '1', v + '2']),
 ]
@@ -37,7 +37,7 @@ export const decodePhones = (code: string): string[] => {
 export const isVowel = (phone: string): boolean => /\d$/.test(phone)
 
 /** a pronunciation lookup: phones, or undefined when the word is unknown */
-export type Lookup = (word: string) => string[] | undefined
+type Lookup = (word: string) => string[] | undefined
 
 const VOICELESS = new Set(['P', 'T', 'K', 'F', 'TH'])
 const SIBILANTS = new Set(['S', 'Z', 'SH', 'ZH', 'CH', 'JH'])

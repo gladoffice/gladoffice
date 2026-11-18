@@ -18,10 +18,10 @@ export interface OpenedSpeech {
 }
 
 /** any Han character: Chinese */
-export const speechLang = (text: string): TtsLang => (/\p{Script=Han}/u.test(text) ? 'zh' : 'en')
+const speechLang = (text: string): TtsLang => (/\p{Script=Han}/u.test(text) ? 'zh' : 'en')
 
 /** the request's language, voice (known, else the language's first) and speed (0.5 to 2) */
-export function settle(request: SpeakRequest): { lang: TtsLang; voice: TtsVoice; speed: number } {
+function settle(request: SpeakRequest): { lang: TtsLang; voice: TtsVoice; speed: number } {
   const lang = request.lang ?? speechLang(request.text)
   const voice =
     VOICES.find((v) => v.id === request.voice) ?? VOICES.find((v) => v.lang === lang) ?? VOICES[0]!

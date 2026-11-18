@@ -6,7 +6,7 @@
  */
 import type { ZhData } from './data'
 
-export interface Tagged {
+interface Tagged {
   word: string
   tag: string
 }

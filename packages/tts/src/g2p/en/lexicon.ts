@@ -25,7 +25,7 @@ export interface WordContext {
 }
 
 /** CMUdict phones of a lowercase word, or of its regular inflection */
-export function lexiconPhones(word: string, data: EnData, depth = 0): string[] | undefined {
+function lexiconPhones(word: string, data: EnData, depth = 0): string[] | undefined {
   const code = data.lexicon.get(word)
   if (code !== undefined) return decodePhones(code)
   if (depth > 2) return undefined

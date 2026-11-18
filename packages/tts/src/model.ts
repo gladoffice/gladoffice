@@ -12,7 +12,7 @@ export const MODEL_FILE = 'model.onnx'
 export const voiceFile = (id: string) => `voices/${id}.bin`
 
 /** the graph's inputs and outputs */
-export const MODEL_IO = {
+const MODEL_IO = {
   ids: 'input_ids',
   style: 'style',
   speed: 'speed',

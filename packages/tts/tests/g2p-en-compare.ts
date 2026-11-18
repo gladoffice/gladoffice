@@ -8,11 +8,11 @@
 
 const MARKS = /([;:,.!?—…“”()])/g
 
-export const phonemeWords = (ps: string): string[] => ps.replace(MARKS, ' $1 ').split(/\s+/).filter(Boolean)
+const phonemeWords = (ps: string): string[] => ps.replace(MARKS, ' $1 ').split(/\s+/).filter(Boolean)
 
 const isMark = (w: string): boolean => /^[;:,.!?—…“”()]$/.test(w)
 
-export function editDistance(a: string, b: string): number {
+function editDistance(a: string, b: string): number {
   const x = [...a]
   const y = [...b]
   let row = y.map((_, j) => j + 1)
@@ -28,7 +28,7 @@ export function editDistance(a: string, b: string): number {
 }
 
 const unstressed = (w: string): string => w.replace(/[ˈˌ]/g, '')
-export const tolerated = (expected: string, got: string): boolean => editDistance(unstressed(expected), unstressed(got)) <= 1
+const tolerated = (expected: string, got: string): boolean => editDistance(unstressed(expected), unstressed(got)) <= 1
 
 export interface WordResult {
   expected: string

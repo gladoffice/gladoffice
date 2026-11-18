@@ -8,7 +8,7 @@
  */
 
 /** normalised text; out[i] came from input[from[i], to[i]) */
-export interface Mapped {
+interface Mapped {
   text: string
   from: number[]
   to: number[]

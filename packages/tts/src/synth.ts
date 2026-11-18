@@ -24,7 +24,7 @@ export interface SpeechModel {
 }
 
 /** the size of a voice's style vector */
-export const STYLE_SIZE = 256
+const STYLE_SIZE = 256
 
 /** a voice file: little-endian float32 rows of 256, one per input length (510 rows) */
 export function readVoice(bytes: Uint8Array): Float32Array {

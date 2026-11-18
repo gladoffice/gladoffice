@@ -40,7 +40,7 @@ const NOT_ERHUA = new Set(
   ).trim().split(" "),
 )
 
-export interface ZhToken {
+interface ZhToken {
   /** offsets into the text given to zhFrontend */
   start: number
   end: number

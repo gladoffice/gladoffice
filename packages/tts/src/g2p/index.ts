@@ -6,9 +6,8 @@
  * year written in digits) goes to the Chinese G2P. The G2Ps come with their data already bound:
  * `zh: (text, en) => zhG2P(text, zhData, en)`, `en: (text) => enG2P(text, enData)`.
  */
+import type { TtsLang } from '../api'
 import type { EnglishG2P, PhonemeWord } from './types'
-
-export type SpeechLang = 'zh' | 'en'
 
 export interface G2P {
   zh(text: string, en: EnglishG2P): PhonemeWord[]
@@ -22,7 +21,7 @@ const CHINESE_RUN = /\d*[\p{Script=Han}　-〿！-｠](?:[\p{Script=Han}　-〿�
 const shifted = (words: PhonemeWord[], at: number): PhonemeWord[] =>
   words.map((w) => ({ ...w, start: w.start + at, end: w.end + at }))
 
-export function phonemize(text: string, lang: SpeechLang, g2p: G2P): PhonemeWord[] {
+export function phonemize(text: string, lang: TtsLang, g2p: G2P): PhonemeWord[] {
   if (lang === 'zh') return g2p.zh(text, g2p.en)
   const out: PhonemeWord[] = []
   const add = (words: PhonemeWord[]) => {

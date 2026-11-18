@@ -24,7 +24,7 @@ export interface ZhData {
   chars: Map<string, Syllable>
 }
 
-export interface ZhFiles {
+interface ZhFiles {
   dict: string | Uint8Array
   phrases: string | Uint8Array
   chars: string | Uint8Array
