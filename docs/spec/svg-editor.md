@@ -319,7 +319,8 @@ Alpha ships it on, with no Preview label. With it off:
   frames have even pixel sizes and a white ground when no background is chosen; the frame
   sequence keeps the exact size and transparency. Lottie JSON opens as a new SVG document.
   The tabs run Static SVG, PNG, PDF, then the animated ones (Animated SVG, Lottie, dotLottie,
-  Video, GIF, Frame sequence). Without animation the Video, GIF and Frame sequence tabs are disabled
+  Video, GIF, Frame sequence); the strip wraps to a second row where they do not fit in one,
+  so every tab stays visible. Without animation the Video, GIF and Frame sequence tabs are disabled
   and say why ("Add animation to export video or GIF."). Options that do not apply to a
   tab are hidden, not disabled (Loop only for Animated SVG, starting as the document's
   Loop; Copy not for PNG, PDF, video, GIF and frames). The file name starts as the tab's name ("Untitled SVG" for a new drawing);
@@ -346,13 +347,15 @@ Alpha ships it on, with no Preview label. With it off:
   `export.pdf.pictures` (pictures other than PNG and JPEG are left out),
   `export.pdf.stopOpacity` (gradient stop transparency is drawn opaque). The PDF tab has
   the file name only (no scale or background: the page is the artboard and its ground);
-  its preview is the static SVG at the playhead.
+  its preview is the static SVG at the playhead. Its File size is the real PDF's: the tab
+  writes the PDF once when it opens (Preparing… until then) and Download saves those bytes.
+  The notices are toasts above the open dialog, so they can be read and dismissed there.
   - Acceptance (`io/pdf-export.test.ts`): `the page is the artboard in points`, `shapes
 are vector paths with their fill and stroke`, `a linear and a radial gradient become
 shadings`, `opacity and colour alpha become graphics states`, `the drawing is posed at
 the playhead`, `text without a carried font is Helvetica with a notice`, `kept markup and
 other pictures are left out with a notice`; (`ExportDialog.test.ts`) `the PDF tab saves a
-PDF through the shell`.
+PDF through the shell`, `the PDF tab shows the size of the PDF it saves`.
 - **dotLottie** (owner decision, 2026-11-12; the SVG line owns Lottie): the `.lottie`
   container of the public dotLottie format, **version 1** layout, which both the current
   player (dotlottie-web and its runtime) and the older Lottie web players read (version 2
