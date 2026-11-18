@@ -1,20 +1,124 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The browser client (docs/spec/tts.md, 11): a Worker running the model. STUB until the
- * runtime lands (worker D replaces this file); editors code against `SpeechEngine`.
+ * The browser client (docs/spec/tts.md, 6 and 11): one speech worker for the page, started on
+ * first use and kept (the model stays open). The files live in the build's speech folder
+ * (`tts/<hash>/`) and runtime folder (`ort/<hash>/`); the service worker keeps them once used
+ * (`gladoffice-tts`). A build without speech files reports `missing`.
  */
-import type { SpeechEngine } from './api'
+import { downloadBytes, pieceUrls, readList } from '@gladoffice/heavy-files'
+import { readOrt, runtimeBytes } from '@gladoffice/heavy-files/ort'
+import type { SpeechAvailability, SpeechChunk, SpeechEngine } from './api'
+import { MODEL_FILE } from './model'
+import { SPEECH_CACHE, type TtsReply, type TtsRequest } from './protocol'
+import { collect } from './synth'
 import { VOICES } from './voices'
 
-const notYet = (): never => {
-  throw new Error('Speech is not available yet')
+const url = (path: string) => new URL(path, document.baseURI).href
+/** the speech folder's absolute URL, '' when this build ships none */
+const folder = (): string => {
+  const path = import.meta.env.GLADOFFICE_TTS ?? ''
+  return path && url(path)
+}
+const ortFolder = () => url(import.meta.env.GLADOFFICE_ORT || 'ort/dev/')
+
+let worker: Worker | null = null
+let next = 0
+const listeners = new Map<number, (reply: TtsReply) => void>()
+
+function start(): Worker {
+  if (worker) return worker
+  worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module', name: 'speech' })
+  worker.onmessage = (event: MessageEvent<TtsReply>) => listeners.get(event.data.id)?.(event.data)
+  worker.onerror = (event) => {
+    for (const [id, listen] of listeners)
+      listen({ type: 'error', id, message: event.message || 'The speech worker failed' })
+    worker?.terminate()
+    worker = null
+  }
+  return worker
+}
+
+const abortError = () => new DOMException('Cancelled', 'AbortError')
+
+async function* speak(
+  request: Parameters<SpeechEngine['speak']>[0],
+  options: Parameters<SpeechEngine['speak']>[1] = {},
+): AsyncGenerator<SpeechChunk> {
+  const { signal, onDownload } = options
+  if (signal?.aborted) throw abortError()
+  if (!folder()) throw new Error('Speech is not available in this build')
+  const id = ++next
+  const replies: TtsReply[] = []
+  let wake: (() => void) | null = null
+  const push = (reply: TtsReply) => {
+    replies.push(reply)
+    wake?.()
+  }
+  listeners.set(id, push)
+  const onAbort = () => {
+    worker?.postMessage({ type: 'cancel', id } satisfies TtsRequest)
+    push({ type: 'error', id, message: 'AbortError' })
+  }
+  signal?.addEventListener('abort', onAbort, { once: true })
+  try {
+    const message: TtsRequest = { type: 'speak', id, request, folder: folder(), ort: ortFolder() }
+    start().postMessage(message)
+    for (;;) {
+      if (!replies.length) await new Promise<void>((resolve) => (wake = resolve))
+      wake = null
+      const reply = replies.shift()!
+      if (reply.type === 'progress') onDownload?.({ loaded: reply.loaded, total: reply.total })
+      else if (reply.type === 'chunk') yield reply.chunk
+      else if (reply.type === 'done') return
+      else throw reply.message === 'AbortError' ? abortError() : new Error(reply.message)
+    }
+  } finally {
+    signal?.removeEventListener('abort', onAbort)
+    listeners.delete(id)
+  }
+}
+
+async function cache(): Promise<Cache | undefined> {
+  try {
+    return await globalThis.caches?.open(SPEECH_CACHE)
+  } catch {
+    return undefined
+  }
+}
+
+async function storedBytes(): Promise<number> {
+  const store = await cache()
+  let total = 0
+  for (const request of (await store?.keys()) ?? []) {
+    const response = await store!.match(request)
+    const length = Number(response?.headers.get('content-length'))
+    total += length > 0 ? length : ((await response?.blob())?.size ?? 0)
+  }
+  return total
 }
 
 export const speech: SpeechEngine = {
   voices: VOICES,
-  availability: async () => ({ state: 'missing' }),
-  speak: () => notYet(),
-  speakAll: async () => notYet(),
-  storedBytes: async () => 0,
-  removeStored: async () => {},
+  async availability(): Promise<SpeechAvailability> {
+    const at = folder()
+    if (!at) return { state: 'missing' }
+    try {
+      const [sizes, runtime] = await Promise.all([readList(at), readOrt(ortFolder())])
+      const data = Object.keys(sizes)
+        .map((name) => name.replace(/\.gz$/, ''))
+        .filter((name) => name !== 'files.json' && !name.startsWith('voices/'))
+      const bytes = downloadBytes(sizes, data) + runtimeBytes(runtime, 'wasm')
+      const served = sizes[`${MODEL_FILE}.gz`] ? `${MODEL_FILE}.gz` : MODEL_FILE
+      const stored = await globalThis.caches?.match(pieceUrls(at, served, sizes)[0]!)
+      return { state: stored ? 'ready' : 'download', bytes }
+    } catch {
+      return { state: 'missing' }
+    }
+  },
+  speak,
+  speakAll: (request, options) => collect(speak(request, options)),
+  storedBytes,
+  async removeStored() {
+    await globalThis.caches?.delete(SPEECH_CACHE)
+  },
 }

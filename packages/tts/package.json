@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@gladoffice/audio-core": "*",
+    "@gladoffice/heavy-files": "*",
     "onnxruntime-web": "1.31.1"
   },
   "devDependencies": {
