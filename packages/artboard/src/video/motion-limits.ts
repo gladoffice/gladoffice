@@ -31,6 +31,11 @@ export type MotionCheckId =
   | 'no-turn'
   | 'end-still'
   | 'landing-only'
+  | 'subject-size'
+  | 'text-size'
+  | 'safe-margin'
+  | 'label-cover'
+  | 'label-overlap'
 
 export interface MotionFinding {
   check: MotionCheckId
@@ -144,6 +149,20 @@ export const MOTION_LIMITS = {
   travelMin: 0.05,
   crossShare: 0.3,
   landingShare: 0.9,
+  /** framing at key moments: an element counts as shown at this opacity */
+  keyVisible: 0.6,
+  /** … and as the world, not a subject, when its box covers this share of the frame */
+  worldCover: 0.85,
+  /** the subject's height (or width) against the frame's: warn under */
+  subjectMin: 1 / 3,
+  /** text sizes at 1080p (scaled by the frame's short side): warn under */
+  textTitle: 64,
+  textCaption: 36,
+  textLabel: 28,
+  /** the safe margin, a share of the frame's width (sides) and height (top and bottom) */
+  safeMargin: 0.05,
+  /** a label covering more than this share of the element it labels: warn */
+  labelCover: 0.25,
 } as const
 
 /** transitions that cross-fade one scene into the next (the video export plays morph as a fade) */

@@ -15,8 +15,9 @@ Both need one local program, the **agent connector**: the MCP server, the `live`
 commands, the file tools and the `bridge-host` native-messaging relay. Today it is the
 code in `packages/cli`. The `gladoffice` command line as a product of its own is
 optional; the connector is what users must be able to install. Target: ready for the
-Alpha release; the desktop app is not in the Alpha release, but its connector part is
-prepared with it ([Alpha scope](#alpha-scope)).
+Alpha release. The desktop app ships in the Alpha release for Linux and Windows (macOS in
+the Beta release; [desktop.md](desktop.md)), so its connector part ships with it
+([Alpha scope](#alpha-scope)).
 
 ## Why a local program
 

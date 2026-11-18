@@ -4,6 +4,8 @@
 //   node tools/svg-assets/check.mjs <file.svg | bundle.json | folder>... [--json] [--report <file.md>]
 // A library folder's bundles (bundles/<category>--<style>.json) are checked asset by asset.
 //   node tools/svg-assets/check.mjs <file.svg> --pose <pose id> --out <posed.svg>
+//   node tools/svg-assets/check.mjs <file.svg> --part <bone>=<kind>:<value>[,…] --out <posed.svg>
+//   node tools/svg-assets/check.mjs <posed.svg>... --part-position [--moved <bone>[,…]]
 // Node 20 or later, no dependencies, no network. Exit code 1 when any asset fails.
 
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
@@ -11,6 +13,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { posedSvg } from './lib/pose.mjs'
 import { checkAsset } from './lib/rules.mjs'
+import { parsePartSpec, partSvg } from './lib/parts.mjs'
 
 /** Every .svg file under the given paths, sorted. */
 export function collectFiles(paths) {
@@ -83,19 +86,33 @@ function main(argv) {
     if (!value) throw new Error(`${flag} needs a value`)
     return value
   }
-  const json = args.includes('--json')
-  if (json) args.splice(args.indexOf('--json'), 1)
+  const flag = (name) => {
+    const i = args.indexOf(name)
+    if (i !== -1) args.splice(i, 1)
+    return i !== -1
+  }
+  const json = flag('--json')
+  const partPosition = flag('--part-position')
   const report = take('--report')
   const pose = take('--pose')
+  const part = take('--part')
+  const moved = take('--moved')?.split(',').map((id) => id.trim()) ?? []
   const out = take('--out')
   if (!args.length) {
     console.error(
-      'usage: check.mjs <file.svg | bundle.json | folder>... [--json] [--report file.md] [--pose id --out file.svg]',
+      'usage: check.mjs <file.svg | bundle.json | folder>... [--json] [--report file.md] [--part-position [--moved bone,...]] [--pose id --out file.svg] [--part bone=kind:value,... --out file.svg]',
     )
     return 2
   }
   const assets = collectAssets(args)
-  const results = assets.map(({ file, text }) => checkAsset(text, file))
+  const results = assets.map(({ file, text }) => checkAsset(text, file, { partPosition, moved }))
+  if (part) {
+    if (assets.length !== 1 || !out) throw new Error('--part needs one asset and --out')
+    const meta = results[0].meta
+    if (!meta) throw new Error('the asset has no readable metadata')
+    writeFileSync(out, partSvg(assets[0].text, meta, parsePartSpec(part)))
+    console.log(`wrote ${out} (${part})`)
+  }
   if (pose) {
     if (assets.length !== 1 || !out) throw new Error('--pose needs one asset and --out')
     const meta = results[0].meta
