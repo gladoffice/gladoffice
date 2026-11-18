@@ -93,7 +93,7 @@ async function main() {
   const lexicon = Buffer.from(lines.join('\n') + '\n')
   mkdirSync(OUT, { recursive: true })
   writeFileSync(join(OUT, 'lexicon.txt'), lexicon)
-  writeFileSync(join(OUT, 'CMUDICT-LICENSE.txt'), files.LICENSE)
+  writeFileSync(join(OUT, 'LICENSE-cmudict.txt'), files.LICENSE)
   const kb = (n) => `${(n / 1024).toFixed(0)} KiB`
   console.log(
     `${words.size} words, ${kept.size} kept; lexicon.txt ${kb(lexicon.length)}, gzip ${kb(gzipSync(lexicon, { level: 9 }).length)}`,

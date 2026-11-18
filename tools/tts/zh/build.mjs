@@ -189,6 +189,9 @@ async function main() {
     gzip += packed
     console.log(`${name}: ${data.length} bytes, gzip ${packed}, sha256 ${sha256(data)}`)
   }
+  // the licences travel with the data (the notices generator reads files named LICENSE*)
+  writeFileUnshared(join(OUT, 'LICENSE-jieba.txt'), Buffer.from(text.jiebaLicence))
+  writeFileUnshared(join(OUT, 'LICENSE-pypinyin.txt'), Buffer.from(text.pypinyinLicence))
   console.log(`total: ${raw} bytes, gzip ${gzip}`)
 }
 

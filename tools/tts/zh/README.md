@@ -7,7 +7,8 @@ Spec: [docs/spec/tts.md](../../../docs/spec/tts.md), section 3. Code: `packages/
 ## Data (`build.mjs`)
 
 `node tools/tts/zh/build.mjs` downloads the pinned files below, checks each SHA-256 and writes
-`packages/tts/files/zh/` (git-ignored; the `tts` pack). The output is deterministic.
+`packages/tts/files/zh/` (git-ignored; the `tts` pack), with the two licence files
+(`LICENSE-jieba.txt`, `LICENSE-pypinyin.txt`). The output is deterministic.
 
 | Source | Version | File | SHA-256 | Licence |
 |---|---|---|---|---|

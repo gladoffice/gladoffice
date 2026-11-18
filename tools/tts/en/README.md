@@ -15,7 +15,7 @@ Spec: [docs/spec/tts.md](../../../docs/spec/tts.md), section 4. Runtime code:
   word is kept (a few words take CMUdict's second one, `PREFER` in the script), and every
   word that a regular inflection of a shorter entry already reads the same is dropped
   (`derive`, the same code the runtime uses).
-- `CMUDICT-LICENSE.txt`: CMUdict's licence, kept with the data.
+- `LICENSE-cmudict.txt`: CMUdict's licence, kept with the data.
 
 Source (BSD-2-Clause style licence, Carnegie Mellon University):
 
