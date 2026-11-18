@@ -162,6 +162,13 @@ export function formatHumanError(err: CliError): string {
 }
 
 function batchLine(value: unknown): string {
-  const b = value as { total: number; applied: number; failed: number; skipped: number }
-  return `  batch: ${b.applied} of ${b.total} ops applied, ${b.failed} failed, ${b.skipped} skipped`
+  const b = value as {
+    total: number
+    applied: number
+    failed: number
+    skipped: number
+    noop?: number
+  }
+  const noop = b.noop ? `, ${b.noop} changed nothing` : ''
+  return `  batch: ${b.applied} of ${b.total} ops applied${noop}, ${b.failed} failed, ${b.skipped} skipped`
 }

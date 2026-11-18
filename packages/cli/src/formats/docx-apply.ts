@@ -6,6 +6,7 @@ import type { BatchMode } from '../batch'
 import { classifyOpError, opSuggestion, type OpFailure } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
+import { outsideApp } from '../surface'
 import { designMdDocx, designMdError } from './design-md'
 import { pageSetupAccess } from './docx-sections'
 import type { OpenDocument } from './docx'
@@ -16,6 +17,9 @@ import {
   insertImage,
   setPictureWatermark,
   docExtras,
+  blockFieldSpans,
+  fieldAround,
+  fieldSpanName,
 } from './docx-access'
 import { docsCatalog } from './docx-catalog'
 
@@ -28,6 +32,8 @@ export interface DocOpResult {
 export interface DocOpsOutcome {
   results: DocOpResult[]
   failures: OpFailure[]
+  /** ops that ran but changed nothing (a target with nothing editable): warnings, not applied */
+  noops: DocOpResult[]
   /** ops after the first rejection under stop_on_error, never attempted */
   skipped: number
 }
@@ -116,6 +122,7 @@ export async function applyDocOps(
   const mode = opts.mode ?? 'atomic'
   const results: DocOpResult[] = []
   const failures: OpFailure[] = []
+  const noops: DocOpResult[] = []
   // reply_comment's author (CLI field; the in-app reply is always the assistant's)
   const reply: { author?: string } = {}
   const comments = commentsAccess(doc, reply)
@@ -141,7 +148,8 @@ export async function applyDocOps(
       return true
     }
     let failed = false
-    const fieldError = unknownFieldError(name, op, fields)
+    const blocksBefore = doc.editor.state.doc
+    const fieldError = unknownFieldError(name, op, fields) ?? insideFieldError(doc, op)
     if (fieldError) {
       failed = rejected(fieldError)
     } else if (name === 'insert_image' || name === 'insert_picture') {
@@ -166,6 +174,7 @@ export async function applyDocOps(
         : SIDE_TOOLS.has(name)
           ? { id: `gladoffice-${index}`, name, input: sideToolInput(doc, name, op) }
           : { id: `gladoffice-${index}`, name: 'apply_ops', input: { ops: [op] } }
+      const before = doc.editor.state.doc
       const exec = await doc.mods.tools.executeTool(
         doc.editor,
         call,
@@ -184,13 +193,70 @@ export async function applyDocOps(
       // scripted batch that is a wrong index, so the op counts as rejected
       if (exec.isError || /^No matching (blocks|paragraphs)/i.test(exec.output))
         failed = rejected(executorError(exec.output, op))
-      else results.push({ index, op: name, output: exec.output })
+      else if (call.name === 'apply_ops' && !exec.mutated && doc.editor.state.doc === before)
+        noops.push({ index, op: name, output: executorError(exec.output, op) })
+      else results.push({ index, op: name, output: batchIndexOutput(exec.output, index) })
     }
+    const last = results[results.length - 1]
+    if (!failed && last?.index === index) last.output += blockShift(blocksBefore, doc)
     if (failed && mode === 'stop_on_error') {
-      return { results, failures, skipped: ops.length - index - 1 }
+      return { results, failures, noops, skipped: ops.length - index - 1 }
     }
   }
-  return { results, failures, skipped: 0 }
+  return { results, failures, noops, skipped: 0 }
+}
+
+/**
+ * Indexes in a batch are sequential: each op sees the document as the ops before it left
+ * it (docs/spec/docs-shared-agent.md). An op that adds or removes blocks says so, with
+ * where the later indexes move.
+ */
+function blockShift(before: OpenDocument['editor']['state']['doc'], doc: OpenDocument): string {
+  const after = doc.editor.state.doc
+  const delta = after.childCount - before.childCount
+  if (delta === 0) return ''
+  let at = 0
+  while (
+    at < Math.min(before.childCount, after.childCount) &&
+    before.child(at) === after.child(at)
+  )
+    at++
+  const n = Math.abs(delta)
+  return `\nblocks ${before.childCount} → ${after.childCount}: ${n} ${delta > 0 ? 'added' : 'removed'} at block ${at}; later ops see block ${at} and after moved by ${delta > 0 ? '+' : '-'}${n}`
+}
+
+/**
+ * A block placed inside a field that spans blocks (between a table of contents' begin and
+ * end) would be dropped when Word updates the field: such an insert is refused, with the
+ * positions on either side of the field.
+ */
+function insideFieldError(doc: OpenDocument, op: Record<string, unknown>): string | null {
+  const bounds: Array<[string, number, number]> = []
+  if (typeof op.afterBlockIndex === 'number')
+    bounds.push(['afterBlockIndex', op.afterBlockIndex, op.afterBlockIndex])
+  if (op.op === 'replace_blocks') {
+    if (typeof op.startBlockIndex === 'number')
+      bounds.push(['startBlockIndex', op.startBlockIndex, op.startBlockIndex - 1])
+    if (typeof op.endBlockIndex === 'number')
+      bounds.push(['endBlockIndex', op.endBlockIndex, op.endBlockIndex])
+  }
+  if (!bounds.length) return null
+  const spans = blockFieldSpans(doc)
+  for (const [key, value, after] of bounds) {
+    const span = fieldAround(spans, after)
+    if (!span) continue
+    const before = span.first === 0 ? 'at the start (afterBlockIndex -1)' : `after block ${span.first - 1}`
+    return `${key} ${value} is inside ${fieldSpanName(span)}: a block there would sit in the field's result, which Word replaces when it updates the field. Insert ${before} or after block ${span.last}.`
+  }
+  return null
+}
+
+/**
+ * A successful executor output as the CLI tells it: the op's own batch index where the
+ * one-op in-app batch says "op #0", and the app-only tools named as the CLI command.
+ */
+function batchIndexOutput(output: string, index: number): string {
+  return outsideApp(output.replace(/\bop #0 /g, `op #${index} `), 'cli')
 }
 
 /**
@@ -204,10 +270,11 @@ function executorError(output: string, op: Record<string, unknown>): string {
     op.op === 'findReplace' ? op.find : op.op === 'setMatchedFont' ? op.text : undefined
   if (typeof searched === 'string' && /^No matching (blocks|paragraphs)/i.test(output))
     return `No matching text: ${JSON.stringify(searched)} does not occur in the ${op.target ? 'target blocks' : 'document text'} (tracked deletions and protected blocks are not searched).`
-  return output
+  return outsideApp(output, 'cli')
     .replace(/^op #0 /, '')
     .replace(/\nNothing was applied \(atomic\)[^\n]*$/, '')
     .replace(/; the document was not changed\./, '.')
+    .replace(/; the document was not changed/, '')
 }
 
 let opFieldsCache: Promise<Map<string, readonly string[]>> | undefined

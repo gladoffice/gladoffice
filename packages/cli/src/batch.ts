@@ -15,6 +15,8 @@ export interface BatchCounts {
   applied: number
   failed: number
   skipped: number
+  /** ops that ran but changed nothing (a target with nothing editable); counted apart from applied */
+  noop?: number
 }
 
 export const BATCH_OPTIONS = [
@@ -53,8 +55,19 @@ export function batchMode(args: ParsedArgs): BatchMode {
   return 'atomic'
 }
 
-export function batchCounts(total: number, applied: number, failed: number): BatchCounts {
-  return { total, applied, failed, skipped: Math.max(0, total - applied - failed) }
+export function batchCounts(
+  total: number,
+  applied: number,
+  failed: number,
+  noop = 0,
+): BatchCounts {
+  return {
+    total,
+    applied,
+    failed,
+    skipped: Math.max(0, total - applied - failed - noop),
+    ...(noop ? { noop } : {}),
+  }
 }
 
 /** The op a rejection is pinned to, when the executor reported one. */
@@ -71,12 +84,13 @@ export function batchResult(
   failures: OpFailure[],
 ): CommandResult {
   const detail = { ...r.detail, batch: counts, ...(failures.length ? { failures } : {}) }
-  if (!failures.length) return { ...r, detail }
+  const noop = counts.noop ? `; ${counts.noop} changed nothing` : ''
+  if (!failures.length) return { ...r, summary: `${r.summary}${noop}`, detail }
   const skipped = counts.skipped ? `, ${counts.skipped} skipped` : ''
   return {
     ...r,
     status: 'partial',
-    summary: `${r.summary}; ${counts.failed} failed${skipped}`,
+    summary: `${r.summary}${noop}; ${counts.failed} failed${skipped}`,
     detail,
   }
 }

@@ -168,9 +168,12 @@ async function apply(
     } catch (err) {
       throw err instanceof CliError ? failedBatch(err, ops.length) : err
     }
-    const { results, failures } = outcome
-    const counts = batchCounts(ops.length, results.length, failures.length)
-    if (!results.length) {
+    const { results, failures, noops } = outcome
+    const counts = batchCounts(ops.length, results.length, failures.length, noops.length)
+    // an op that ran and changed nothing is a warning carrying its batch index, never an applied op
+    for (const n of noops)
+      ctx.warn({ code: 'op_no_change', message: `op ${n.index} (${n.op}): ${n.output}` })
+    if (!results.length && failures.length) {
       const first = failures[0]!
       throw new CliError(
         EXIT.usage,

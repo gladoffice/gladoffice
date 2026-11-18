@@ -152,6 +152,20 @@ function isQuoteParagraph(node: PmNode): boolean {
   return node.attrs?.borders === QUOTE_BLOCK_PRESET.borders && Number(node.attrs?.indentLeft) > 0
 }
 
+/**
+ * The node with del-marked text dropped: a pending tracked deletion is not current
+ * content, in table cells as in paragraphs (the accepted view, docs/spec/conversions.md).
+ */
+function withoutDeletions(node: PmNode): PmNode {
+  if (!node.content) return node
+  return {
+    ...node,
+    content: node.content
+      .filter((child) => !(child.marks ?? []).some((m: PmMark) => m.type === 'del'))
+      .map(withoutDeletions),
+  }
+}
+
 /** table block -> restricted <table> HTML so the model can read and rewrite it */
 function tableToHtml(table: TableModel): string {
   const headerRow =
@@ -271,7 +285,7 @@ function serializeRange(
       }
     } else if (node.type === 'docTable') {
       flushList()
-      parts.push(tableToHtml(pmTableToModel(node)))
+      parts.push(tableToHtml(pmTableToModel(withoutDeletions(node))))
     } else {
       flushList()
       const formula = node.attrs?.formulaDisplay as { tokens?: string[]; latex?: string } | null
