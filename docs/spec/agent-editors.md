@@ -191,6 +191,59 @@ Acceptance (`packages/cli/tests/mcp-wording.test.ts`):
 `hints in results and errors over MCP name MCP tools and real ops`,
 `every gladoffice command a hint in the sources names becomes a tool call over MCP`.
 
+## Guide completeness
+
+Every op catalogue the CLI and MCP guide serves (slides, docs, sheets, design, text, music,
+3d, svg, audio, image, pdf) documents what an agent needs to write a valid op without
+probing it by trial and error (agent Alpha pack, 2026-11-18; audits media-cli U3/U10,
+image-svg b-12/b-14, office U-D6). Full naming unification (one name for a gain, a
+volume, a length) is Beta; no op or field is renamed here.
+
+- **Units and ranges.** Every numeric field (type number or integer, or a union with one;
+  nested objects, array items and union variants included) states its unit and its
+  range. Unit: a unit word in its description (px, pt, EMU, twips, %, dB, LUFS, Hz, s,
+  ms, degrees, semitones, MIDI, BPM, 0-1 fraction, multiple, count, 0-based or 1-based
+  index, …) or a unit suffix in its name (`widthPx`, `gainDb`, `durationMs`). Range:
+  real `minimum`/`maximum` in the schema (zod `.min()/.max()`; zod's safe-integer bounds
+  do not count) where the code enforces them, else the description says it ("0 to 1",
+  "-60..12", "≥ 0", "any"). Descriptions stay short (`'dB, -60 to 12, default 0'`): the
+  in-app AI reads the same schemas. Signature-only catalogues follow the same rule in
+  their text: the docs block ops annotate each numeric field (`spaceAfter?:
+  twips(≥0)|"12pt"|null`; a run of bare names shares the next annotation, as in
+  `row, col: n(0-based)`), the slides op reference states unit and range in each table
+  row. A field where a unit does not apply (a cell value, chart data: the user's own
+  numbers; a text or boolean field of a docs block op) is listed with its reason in
+  `packages/cli/tests/guide-completeness-allowlist.json`.
+- **The compact signature shows them.** `signatureFromSchema` prints a number as
+  `n(<range> <unit>)`: `gainDb?: n(-60..12 dB)`, `from?: n(≥0 seconds)`, `pan?: n(-1..1
+  fraction)` (the range from the schema's bounds or the description's "a to b", the unit
+  as the description names it).
+- **Examples.** Every op group with an op that runs headless shows at least one example
+  (the catalogue entry's `examples`, printed under `Examples:` in the group guide), and
+  every example passes a dry run of its domain's apply on a fixture made with the CLI's
+  own create commands (`packages/cli/tests/guide-fixtures.ts`; the slides examples' ids
+  `e_TEXT`, `e_SHAPE`, … and `SECTION_ID` are mapped to a real deck's ids).
+- **Lengths.** Where a domain takes lengths as numbers in one unit, it also takes a string
+  with a unit, converted to the field's unit by the domain's one length parser: docs
+  paragraph lengths (`setParagraphFormat` indents and spacing, twips), table widths and
+  margins, page setup, pictures and text boxes (`docs-core` `lengths.ts`); slides
+  offsets and sizes (`pptx-ops` units). `"12pt"`, `"2.54cm"`, `"0.5in"`, `"80px"`. The
+  guide index states the rule once. Design and SVG lengths stay page px numbers.
+- **Navigation.** `gladoffice guide` without a domain lists every domain with its groups
+  and extra topics (slides design|spec, design design|video-motion|check, 3d
+  recipe|gallery), the field notation and the length rule; the 3D domain is listed and
+  served only with the 3D switch on, the SVG domain only with the SVG switch on, as in
+  the MCP guide tool (docs/spec/scene3d.md, Feature switch).
+
+Acceptance (`packages/cli/tests/guide-completeness.test.ts`):
+`every numeric op field documents its unit and range` (the failure lists every offender
+grouped by domain with the field to fix),
+`every group shows an example and every example passes a dry run of its domain apply`;
+`packages/cli/tests/guide.test.ts`: `guide without a domain lists every domain with its
+groups`, `the 3D guide is hidden with the 3D switch off`, `renders signatures from a
+schema` (with ranges and units); `packages/cli/tests/docx.test.ts`: `paragraph lengths
+take a unit`.
+
 ## MCP coverage
 
 Every tool the MCP server registers is called through the server (`tools/call` over an

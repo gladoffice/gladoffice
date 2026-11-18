@@ -104,19 +104,29 @@ function numberLabel(schema: JsonSchema, description: string | undefined): strin
     : bound(schema.exclusiveMaximum)
       ? schema.exclusiveMaximum
       : undefined
+  const text = description ?? ''
+  const said = DESCRIBED_RANGE.exec(text)
   const range =
     min !== undefined && max !== undefined
       ? `${min}..${max}`
-      : min !== undefined
-        ? `≥${min}`
-        : max !== undefined
-          ? `≤${max}`
-          : ''
-  const phrase = description?.split(/[,;:(]/, 1)[0]!.trim() ?? ''
-  const unit = phrase.length > 0 && phrase.length <= 16 ? phrase : ''
-  const note = /\d/.test(unit) ? unit : [range, unit].filter(Boolean).join(' ')
+      : said
+        ? `${said[1]}..${said[2]}`
+        : min !== undefined
+          ? `≥${min}`
+          : max !== undefined
+            ? `≤${max}`
+            : ''
+  const unit = UNIT.exec(text)?.[1] ?? ''
+  const note = [range, unit].filter(Boolean).join(' ')
   return note ? `n(${note})` : 'n'
 }
+
+/** the unit a description names, as the compact signature shows it */
+const UNIT =
+  /(?<![\w'’-])(px|pt|EMU|twips|%|dBFS|dB|LUFS|kHz|Hz|seconds|ms|s|degrees|°|semitones|cents|MIDI|BPM|beats|bars|em|cm|mm|in|metres|fraction|multiple|[01]-based)(?![\w'’])/
+
+/** a range a description states: "-60 to 12", "0-1", "1..16" */
+const DESCRIBED_RANGE = /(-?\d+(?:\.\d+)?)\s*(?:to|–|\.\.|-)\s*(-?\d+(?:\.\d+)?)(?![\w-])/
 
 function scalarLabel(type: string, inUnion: boolean): string {
   switch (type) {

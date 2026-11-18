@@ -36,7 +36,6 @@ describe('structured errors', () => {
     expect((await run(['convert', DOCX, '--to', 'pptx', '--json'])).json()).toMatchObject({
       error: 'unsupported',
     })
-    expect((await run(['guide', '--json'])).json().error).toBe('missing_argument')
     expect((await run(['guide', 'foo', '--json'])).json().error).toBe('invalid_argument')
     expect((await run(['docs', 'reed', DOCX, '--json'])).json().error).toBe('invalid_argument')
     expect((await run(['docs', '--json'])).json().error).toBe('missing_argument')

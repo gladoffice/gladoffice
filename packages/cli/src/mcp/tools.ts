@@ -54,7 +54,8 @@ export const TOOLS: ToolSpec[] = [
     positionals: [
       {
         key: 'domain',
-        description: `slides | docs | sheets | design | text | music${GUIDE_DOMAIN_3D}${GUIDE_DOMAIN_SVG} | audio | image | pdf | viewers`,
+        description: `slides | docs | sheets | design | text | music${GUIDE_DOMAIN_3D}${GUIDE_DOMAIN_SVG} | audio | image | pdf | viewers; omitted: every domain with its groups`,
+        optional: true,
       },
       {
         key: 'topic',

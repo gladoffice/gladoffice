@@ -240,7 +240,7 @@ export const OPS = {
       y: px(),
       fontSize: num('px', { minimum: 1 }),
       fontFamily: text('a CSS font family'),
-      fontWeight: int('100 to 900', { minimum: 1, maximum: 1000 }),
+      fontWeight: int('CSS weight units, 100 to 900', { minimum: 1, maximum: 1000 }),
       align: { enum: ['start', 'middle', 'end'], description: 'where x is on the line' },
     },
     required: ['text', 'x', 'y'],
@@ -283,7 +283,7 @@ export const OPS = {
       text: text('text'),
       fontSize: num('text, px', { minimum: 1 }),
       fontFamily: text('text'),
-      fontWeight: int('text, 100 to 900', { minimum: 1, maximum: 1000 }),
+      fontWeight: int('text, CSS weight units, 100 to 900', { minimum: 1, maximum: 1000 }),
       align: { enum: ['start', 'middle', 'end'], description: 'text' },
       href: text('image: a data:image URL', {
         pattern: '^data:image/(png|jpeg|gif|webp|svg\\+xml)[;,]',

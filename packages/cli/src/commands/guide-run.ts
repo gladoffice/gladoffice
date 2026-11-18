@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import type { CommandContext, CommandDef } from '../registry'
 import { designGuideText, designOpCatalog } from '../formats/design'
@@ -32,7 +33,7 @@ import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
 import { closestStyles, styleIds } from '../formats/style-ids'
 import { DESIGN_MD_NOTE } from '../formats/design-md'
 
-const DOMAINS: readonly GuideDomain[] = [
+const ALL_DOMAINS: readonly GuideDomain[] = [
   'slides',
   'docs',
   'sheets',
@@ -45,6 +46,20 @@ const DOMAINS: readonly GuideDomain[] = [
   'image',
   'pdf',
 ]
+
+/**
+ * The domains of this build: 3D only with the 3D switch on, SVG only with the SVG switch on,
+ * as the MCP guide tool lists them (docs/spec/scene3d.md, Feature switch).
+ */
+const domains = (): GuideDomain[] =>
+  ALL_DOMAINS.filter((d) => (d !== '3d' || FEATURE_3D) && (d !== 'svg' || FEATURE_SVG))
+
+/** topics beyond the op groups, per domain */
+const EXTRA_TOPICS: Partial<Record<GuideDomain, string[]>> = {
+  slides: ['design', 'spec'],
+  design: ['design', 'video-motion', 'check'],
+  '3d': ['recipe', 'gallery'],
+}
 
 /**
  * Every op reference is generated from the definition the executor validates against (the pptx-ops
@@ -72,15 +87,16 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   if (flagBool(args, 'fingerprint') && (domain === undefined || isDomain(domain))) {
     return fingerprints(domain, json)
   }
+  if (domain === undefined) return guideIndex(json)
   if (!isDomain(domain)) {
+    const names = [...domains(), 'viewers'].join('|')
     throw new CliError(
       EXIT.usage,
-      'guides available for: slides, docs, sheets, design, text, music, 3d, svg, audio, image, pdf, viewers',
-      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image|pdf|viewers' },
+      `guides available for: ${[...domains(), 'viewers'].join(', ')}`,
+      { usage: `gladoffice guide ${names}` },
       {
-        reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
-        suggestion:
-          'run `gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image|pdf`',
+        reason: 'invalid_argument',
+        suggestion: 'run `gladoffice guide` for every domain with its groups',
       },
     )
   }
@@ -135,8 +151,34 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
 }
 
 function isDomain(value: string | undefined): value is GuideDomain {
-  return (DOMAINS as readonly string[]).includes(value ?? '')
+  return (domains() as string[]).includes(value ?? '')
 }
+
+/** `guide` alone: every domain with its groups and extra topics, the notation and the length rule */
+async function guideIndex(json: boolean): Promise<CommandResult> {
+  const lines = [
+    "Guides: `gladoffice guide <domain>` lists a domain's groups and ops; `gladoffice guide <domain> <group>` prints the group's fields and examples; `gladoffice guide <domain> <op>` one op.",
+  ]
+  const groups: Record<string, string[]> = {}
+  for (const d of domains()) {
+    groups[d] = (await load(d, undefined, false)).catalog.groups.map((g) => g.name)
+    const extra = EXTRA_TOPICS[d]
+    lines.push(`  ${d}: ${groups[d]!.join(', ')}${extra ? `; also ${extra.join(', ')}` : ''}`)
+  }
+  lines.push(
+    '  viewers: the read commands for e-books, email, notebooks, calendars and contacts, archives, fonts, paged documents and CAD drawings',
+    "  style <style-id>: a visual style's brief (--prompt: its AI prompt)",
+    '',
+    ...GUIDE_CONVENTIONS,
+  )
+  return { summary: lines.join('\n'), ...(json ? { detail: { domains: groups } } : {}) }
+}
+
+/** said once, in the guide index (docs/spec/agent-editors.md, Guide completeness) */
+const GUIDE_CONVENTIONS = [
+  'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of; a number shows its range and unit where it has them: n(-60..12 dB), n(≥0 seconds), n(0..1 fraction).',
+  'Lengths: docs lengths (paragraph indents and spacing, table widths and margins, page setup, pictures, text boxes) and slides positions and sizes take a number in the field\'s unit (twips, points, EMU) or a string with a unit: "12pt", "2.54cm", "0.5in", "80px". Design and SVG lengths are page px numbers.',
+]
 
 interface Loaded {
   catalog: OpCatalog
@@ -264,9 +306,9 @@ async function fingerprints(
   domain: GuideDomain | undefined,
   json: boolean,
 ): Promise<CommandResult> {
-  const domains = domain ? [domain] : DOMAINS
   const out: Record<string, string> = {}
-  for (const d of domains) out[d] = (await load(d, undefined, false)).catalog.fingerprint
+  for (const d of domain ? [domain] : domains())
+    out[d] = (await load(d, undefined, false)).catalog.fingerprint
   return {
     summary: Object.entries(out)
       .map(([d, fp]) => `${d} ${fp}`)

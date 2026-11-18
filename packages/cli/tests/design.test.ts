@@ -665,7 +665,7 @@ describe('gladoffice design', () => {
     )
     expect(guide.fingerprint).toMatch(/^[0-9a-f]{12}$/)
     expect((await run(['guide', 'design'])).stdout).toContain(
-      'fillFields {values: {"<key>": string}, page?: n|string}',
+      'fillFields {values: {"<key>": string}, page?: n(≥0)|string}',
     )
     const names = TOOLS.map((t) => t.name)
     expect(names).toEqual(

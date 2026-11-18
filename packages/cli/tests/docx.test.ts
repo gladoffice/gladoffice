@@ -171,6 +171,55 @@ describe('gladoffice docx (docs editor under jsdom)', () => {
     expect(await documentXml(docx)).toBe(xml)
   })
 
+  it('paragraph lengths take a unit', async () => {
+    const dir = tempDir()
+    writeFileSync(join(dir, 'a.md'), '# Title\n\nBody text.\n')
+    const docx = join(dir, 'a.docx')
+    expect(
+      (await run(['create', '--type', 'docx', '--from', join(dir, 'a.md'), '--out', docx])).code,
+    ).toBe(0)
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        {
+          op: 'setParagraphFormat',
+          target: { blockIndexes: [1] },
+          spaceAfter: '12pt',
+          spaceBefore: 120,
+          indentLeft: '1cm',
+          indentFirstLine: '-0.25in',
+        },
+      ]),
+    )
+    const r = await run(['docs', 'apply', docx, '--ops', ops, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    const xml = await documentXml(docx)
+    // 12pt = 240 twips, 1cm = 567 twips, 0.25in = 360 twips (hanging)
+    expect(xml).toMatch(/<w:spacing [^>]*w:before="120"/)
+    expect(xml).toMatch(/<w:spacing [^>]*w:after="240"/)
+    expect(xml).toMatch(/<w:ind [^>]*w:left="567"/)
+    expect(xml).toMatch(/<w:ind [^>]*w:hanging="360"/)
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'setParagraphFormat', target: { blockIndexes: [1] }, spaceAfter: '12 furlongs' },
+      ]),
+    )
+    const bad = await run(['docs', 'apply', docx, '--ops', ops, '--json'])
+    expect(bad.code).toBe(1)
+    expect(bad.json().message).toContain('"12pt"')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'setParagraphFormat', target: { blockIndexes: [1] }, spaceAfter: '-6pt' },
+      ]),
+    )
+    expect((await run(['docs', 'apply', docx, '--ops', ops, '--json'])).json().message).toContain(
+      '0 or more',
+    )
+  })
+
   it('read --full returns whole block text instead of the 200-character preview', async () => {
     const dir = tempDir()
     const long = 'lorem '.repeat(80).trim()
