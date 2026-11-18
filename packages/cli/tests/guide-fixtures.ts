@@ -2,8 +2,9 @@
 // One fixture file per guide domain for guide-completeness.test.ts: made with the CLI's own create
 // commands (or the smallest valid file where a domain has none), holding the ids the guide
 // examples name. Test-only. Each domain's builder is its own function: change only yours.
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { strFromU8, unzipSync } from 'fflate'
 import { PDFDocument, StandardFonts } from 'pdf-lib'
 import { PNG } from 'pngjs'
 import { expect } from 'vitest'
@@ -18,6 +19,8 @@ export interface Fixture {
   command: string
   /** the file to apply to, relative to the fixture folder */
   file: string
+  /** placeholder ids the examples use (e_TEXT) → the fixture's real ids */
+  ids?: Record<string, string>
 }
 
 type Cli = (argv: string[], cwd: string) => ReturnType<typeof run>
@@ -64,6 +67,10 @@ async function pdfFile(dir: string, name: string, pages: number, form = false): 
 
 export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fixture>> = {
   async slides(dir, cli) {
+    // the pptx-ops examples name placeholder ids (e_TEXT, e_SHAPE, …): a deck with one element
+    // of each kind on slide 0 and a blank slide 1, the placeholders mapped to the ids read back
+    png(dir, 'photo.png', 32, 24)
+    const box = (x: number, y: number, cx = 1828800, cy = 914400) => ({ x, y, cx, cy })
     await ok(
       cli,
       [
@@ -76,16 +83,76 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
             op: 'addElement',
             target: { slide: 0 },
             kind: 'textbox',
-            offset: { x: 914400, y: 685800, cx: 7315200, cy: 914400 },
-            paragraphs: [{ runs: [{ text: 'Hello' }] }],
+            offset: box(914400, 685800, 7315200),
+            paragraphs: [{ runs: [{ text: 'Acme Corp 2023' }] }],
           },
+          { op: 'addElement', target: { slide: 0 }, kind: 'rect', offset: box(914400, 2286000) },
+          { op: 'addPicture', target: { slide: 0 }, bytes: 'photo.png', offset: box(4572000, 2286000) },
+          { op: 'addElement', target: { slide: 0 }, kind: 'line', offset: box(914400, 4572000, 1828800, 0) },
+          { op: 'addTable', target: { slide: 0 }, rows: 3, cols: 3, offset: box(914400, 5029200, 3657600) },
+          { op: 'addElement', target: { slide: 0 }, kind: 'ellipse', offset: box(7000000, 2286000, 914400) },
+          { op: 'addElement', target: { slide: 0 }, kind: 'ellipse', offset: box(7000000, 3500000, 914400) },
+          { op: 'addBlankSlide', target: { slide: 0 } },
         ]),
         '--out',
         'deck.pptx',
       ],
       dir,
     )
-    return { command: 'slides', file: 'deck.pptx' }
+    type El = { id: string; type: string; name?: string; children?: El[] }
+    const read = async () =>
+      (await cli(['slides', 'read', 'deck.pptx', '--json'], dir)).json().detail.pages[0]
+        .elements as El[]
+    const ellipses = (await read()).filter((e) => e.name?.startsWith('Shape') && e.name !== 'Shape 3')
+    await ok(
+      cli,
+      [
+        'slides',
+        'apply',
+        'deck.pptx',
+        '--ops',
+        ops(dir, [{ op: 'groupElements', target: { slide: 0 }, els: ellipses.map((e) => e.id) }]),
+      ],
+      dir,
+    )
+    const els = await read()
+    const text = els.find((e) => e.type === 'text')!.id
+    const anim = { op: 'addAnimation', target: { slide: 0, el: text }, effect: 'fade' }
+    await ok(
+      cli,
+      [
+        'slides',
+        'apply',
+        'deck.pptx',
+        '--ops',
+        ops(dir, [
+          anim,
+          anim,
+          anim,
+          { op: 'addComment', target: { slide: 0 }, text: 'A note.', author: 'Reviewer' },
+          { op: 'setSlideSize', cx: 9144000, cy: 6858000 },
+          { op: 'addSection', atSlideIndex: 0, name: 'Intro' },
+          { op: 'addSection', atSlideIndex: 1, name: 'Body' },
+        ]),
+      ],
+      dir,
+    )
+    // `slides read` does not list sections: the id from the file
+    const presentation = strFromU8(unzipSync(readFileSync(join(dir, 'deck.pptx')))['ppt/presentation.xml']!)
+    const sectionId = /<p14:section [^>]*id="([^"]+)"/.exec(presentation)![1]!
+    const by = (test: (e: El) => boolean) => els.find(test)!.id
+    const group = els.find((e) => e.type === 'group')!
+    const ids = {
+      e_TEXT: by((e) => e.type === 'text'),
+      e_SHAPE: by((e) => e.name === 'Shape 3'),
+      e_PICTURE: by((e) => e.type === 'picture'),
+      e_LINE: by((e) => e.name?.includes('Connector') === true),
+      e_TABLE: by((e) => e.type === 'table'),
+      e_GROUP: group.id,
+      e_CHILD: group.children![0]!.id,
+      SECTION_ID: sectionId,
+    }
+    return { command: 'slides', file: 'deck.pptx', ids }
   },
 
   async docs(dir, cli) {

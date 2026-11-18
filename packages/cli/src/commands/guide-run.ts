@@ -13,6 +13,7 @@ import { audioGuideText, audioOpCatalog } from '../formats/audio'
 import { textGuideText, textOpCatalog } from '../formats/text'
 import { sheetCatalog, sheetGuideText } from '../formats/xlsx-catalog'
 import {
+  groupExamples,
   opLines,
   renderGroups,
   withFingerprint,
@@ -232,6 +233,7 @@ function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): s
     "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (theme colours and fonts, heading sizes), or `create --type docx --design-md <file>`.",
     '',
     ...renderGroups(catalog, group),
+    ...groupExamples(catalog, group),
   ]
   if (!group || group === 'content') lines.push('', htmlRules)
   return lines.join('\n')

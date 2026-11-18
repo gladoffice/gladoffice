@@ -67,6 +67,7 @@ const UNIT_WORDS = [
   'voices?',
   'notes?',
   'seed',
+  'level',
   'channels?',
 ]
 const UNIT_RE = new RegExp(
@@ -135,6 +136,10 @@ function checkNumeric(
     out.push({ ...where, missing, ...(description ? { description } : {}) })
 }
 
+/** array items without a description of their own are described by the array's */
+const withParentDescription = (items: JsonSchema, parent: JsonSchema): JsonSchema =>
+  items.description || !parent.description ? items : { ...items, description: parent.description }
+
 /** Every numeric field of a schema, nested objects, array items and union variants included. */
 export function walkSchema(
   schema: JsonSchema,
@@ -151,12 +156,12 @@ export function walkSchema(
   function visit(value: JsonSchema, key: string, p: string): void {
     checkNumeric(value, key, { ...where, path: p }, out, allow)
     if (value.properties) walkSchema(value, where, allow, out, p)
-    if (value.items) visit(value.items, key, `${p}[]`)
+    if (value.items) visit(withParentDescription(value.items, value), key, `${p}[]`)
     const add = value.additionalProperties
     if (add && typeof add === 'object') visit(add as JsonSchema, key, `${p}.*`)
     for (const v of variantsOf(value)) {
       if (v.properties) walkSchema(v, where, allow, out, p)
-      if (v.items) visit(v.items, key, `${p}[]`)
+      if (v.items) visit(withParentDescription(v.items, value), key, `${p}[]`)
     }
   }
 }
@@ -172,11 +177,11 @@ export function walkSignature(entry: OpEntry, domain: string, allow: Allowlist, 
     if (name === 'target') continue
     if (allow[`${domain}/${entry.op}/${name}`]) continue
     if (annotation === undefined) {
-      if (!allow[`${domain}/untyped/${name}`])
+      if (!allow[`${domain}/untyped/${name.split(".").at(-1)}`])
         out.push({ domain, op: entry.op, path: name, missing: ['unit', 'range'] })
       continue
     }
-    if (!/\bn\b|number|integer|twips|\bpt\b|\bpx\b|\d/.test(annotation)) continue
+    if (!/\bn\b|number|integer|twips|\bpt\b|\bpx\b|\d/.test(annotation.replace(/"[^"]*"/g, ''))) continue
     const missing: Offender['missing'] = []
     if (!UNIT_RE.test(annotation) && !NAME_UNIT_RE.test(name)) missing.push('unit')
     if (!RANGE_RE.test(annotation)) missing.push('range')
@@ -184,34 +189,47 @@ export function walkSignature(entry: OpEntry, domain: string, allow: Allowlist, 
   }
 }
 
-/** `{ a, b?: x|y, c?: { d, e } }` → the top-level and nested names with their annotation */
+/**
+ * `{ a, b?: x|y, c?: { d, e } }` → the top-level and nested names with their annotation. As the
+ * engine signatures write it, a run of bare names right before an annotated one shares its
+ * annotation (`row, col: n(0-based)`); a bare name at the end of a run has none.
+ */
 export function signatureFields(signature: string): { name: string; annotation?: string }[] {
   const body = signature.trim().replace(/^\{/, '').replace(/\}\s*$/, '')
   const out: { name: string; annotation?: string }[] = []
-  // split on top-level commas
   let depth = 0
+  let quoted = false
   let part = ''
   const parts: string[] = []
   for (const ch of body) {
-    if ('{[('.includes(ch)) depth++
-    if ('}])'.includes(ch)) depth--
-    if (ch === ',' && depth === 0) {
+    if (ch === '"') quoted = !quoted
+    if (!quoted && '{[('.includes(ch)) depth++
+    if (!quoted && '}])'.includes(ch)) depth--
+    if (ch === ',' && depth === 0 && !quoted) {
       parts.push(part)
       part = ''
     } else part += ch
   }
   if (part.trim()) parts.push(part)
+  let run: string[] = []
   for (const raw of parts) {
     const m = /^\s*([A-Za-z_][\w]*)\??\s*(?::\s*([\s\S]*))?$/.exec(raw)
     if (!m) continue
     const [, name, annotation] = m
-    const nested = annotation?.trim().match(/^\{([\s\S]*)\}(\|null)?$/)
-    if (nested) {
-      for (const f of signatureFields(`{${nested[1]}}`)) out.push({ ...f, name: `${name}.${f.name}` })
+    if (annotation === undefined) {
+      run.push(name!)
       continue
     }
-    out.push(annotation === undefined ? { name: name! } : { name: name!, annotation: annotation.trim() })
+    const names = [...run, name!]
+    run = []
+    const nested = annotation.trim().match(/^\{([\s\S]*)\}(\|null)?$/)
+    for (const n of names) {
+      if (nested) {
+        for (const f of signatureFields(`{${nested[1]}}`)) out.push({ ...f, name: `${n}.${f.name}` })
+      } else out.push({ name: n, annotation: annotation.trim() })
+    }
   }
+  for (const n of run) out.push({ name: n })
   return out
 }
 

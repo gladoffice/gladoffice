@@ -70,7 +70,12 @@ describe('guide completeness', () => {
         for (const [i, example] of (entry.examples ?? []).entries()) {
           let parsed: unknown
           try {
-            parsed = JSON.parse(example)
+            parsed = JSON.parse(
+              Object.entries(fixture.ids ?? {}).reduce(
+                (text, [from, to]) => text.split(`"${from}"`).join(`"${to}"`),
+                example,
+              ),
+            )
           } catch {
             problems.push(`${domain} ${entry.op} example ${i + 1}: not JSON: ${example.slice(0, 80)}`)
             continue

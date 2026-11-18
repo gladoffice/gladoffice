@@ -1,4 +1,15 @@
 {
-  "about": "Fields where a unit does not apply (guide-completeness.test.ts). Keys: <domain>/<op>/<field path> with the reason; <domain>/untyped/<name> lets a signature-only field (docs block ops) go without a type because it is text or a boolean.",
-  "fields": {}
+  "about": "Fields where a unit does not apply (guide-completeness.test.ts). Keys: <domain>/<op>/<field path> with the reason; <domain>/untyped/<name> lets a signature-only field (the docs block ops) go without a type because it is text or a boolean.",
+  "fields": {
+    "docs/untyped/url": "text: a link address",
+    "docs/untyped/linkedTo": "text: the address of the links to change",
+    "docs/untyped/tooltip": "text",
+    "docs/untyped/find": "text",
+    "docs/untyped/replace": "text",
+    "docs/untyped/matchCase": "boolean",
+    "docs/untyped/name": "text: a bookmark name",
+    "docs/untyped/styleId": "text: a style id",
+    "docs/insert_chart/series[].values[]": "chart data: the user's own numbers, any unit",
+    "docs/edit_chart/series[].values[]": "chart data: the user's own numbers, any unit"
+  }
 }

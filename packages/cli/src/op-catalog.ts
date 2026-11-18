@@ -34,8 +34,9 @@ const WIDTH = 110
 
 /**
  * `{sheet?, range, format: {bold?: bool|null, …}}` from an object schema: strings stay bare,
- * numbers are `n`, enums list their values, unions join with `|`. Long signatures break one
- * field per line, and a union of objects one variant per line.
+ * numbers are `n` with their range and unit when the schema gives them (`gainDb?: n(-60..12 dB)`,
+ * from minimum/maximum and the description's first phrase), enums list their values, unions join
+ * with `|`. Long signatures break one field per line, and a union of objects one variant per line.
  */
 export function signatureFromSchema(schema: JsonSchema, skip: readonly string[] = ['op']): string {
   const fields = fieldList(schema, skip)
@@ -49,21 +50,29 @@ function fieldList(schema: JsonSchema, skip: readonly string[]): string[] {
   return Object.entries(schema.properties ?? {})
     .filter(([key]) => !skip.includes(key))
     .map(([key, value]) => {
-      const type = typeText(value)
+      const type = typeText(value, false, value.description)
       return `${key}${required.has(key) ? '' : '?'}${type ? `: ${type}` : ''}`
     })
 }
 
-function typeText(schema: JsonSchema, inUnion = false): string {
+function typeText(schema: JsonSchema, inUnion = false, hint?: string): string {
   if (schema.const !== undefined) return JSON.stringify(schema.const)
   if (schema.enum) return schema.enum.map(String).join('|')
   const variants = schema.anyOf ?? schema.oneOf
-  if (variants) return variants.map((v) => typeText(v, true)).join('|')
+  const description = schema.description ?? hint
+  if (variants) return variants.map((v) => typeText(v, true, description)).join('|')
   const types = Array.isArray(schema.type) ? schema.type : schema.type ? [schema.type] : []
   if (types.length === 0) return 'any'
-  if (types.length > 1) return types.map((t) => scalarLabel(t, true)).join('|')
+  if (types.length > 1)
+    return types
+      .map((t) =>
+        t === 'number' || t === 'integer' ? numberLabel(schema, description) : scalarLabel(t, true),
+      )
+      .join('|')
   const [type] = types
-  if (type === 'array') return `[${schema.items ? typeText(schema.items, true) : 'any'}]`
+  if (type === 'number' || type === 'integer') return numberLabel(schema, description)
+  if (type === 'array')
+    return `[${schema.items ? typeText(schema.items, true, schema.items.description ?? description) : 'any'}]`
   if (type === 'object') {
     if (
       !schema.properties &&
@@ -75,6 +84,38 @@ function typeText(schema: JsonSchema, inUnion = false): string {
     return `{${fieldList(schema, []).join(', ')}}`
   }
   return scalarLabel(type!, inUnion)
+}
+
+const SAFE = Number.MAX_SAFE_INTEGER
+const bound = (v: unknown): v is number => typeof v === 'number' && Math.abs(v) < SAFE
+
+/**
+ * `n(-60..12 dB)`: the schema's bounds and the description's first phrase when it is short
+ * (`'dB, -60 to 12, default 0'` gives `dB`); a phrase that states its own range is used alone.
+ */
+function numberLabel(schema: JsonSchema, description: string | undefined): string {
+  const min = bound(schema.minimum)
+    ? schema.minimum
+    : bound(schema.exclusiveMinimum)
+      ? schema.exclusiveMinimum
+      : undefined
+  const max = bound(schema.maximum)
+    ? schema.maximum
+    : bound(schema.exclusiveMaximum)
+      ? schema.exclusiveMaximum
+      : undefined
+  const range =
+    min !== undefined && max !== undefined
+      ? `${min}..${max}`
+      : min !== undefined
+        ? `≥${min}`
+        : max !== undefined
+          ? `≤${max}`
+          : ''
+  const phrase = description?.split(/[,;:(]/, 1)[0]!.trim() ?? ''
+  const unit = phrase.length > 0 && phrase.length <= 16 ? phrase : ''
+  const note = /\d/.test(unit) ? unit : [range, unit].filter(Boolean).join(' ')
+  return note ? `n(${note})` : 'n'
 }
 
 function scalarLabel(type: string, inUnion: boolean): string {
@@ -102,6 +143,14 @@ export function renderGroups(catalog: OpCatalog, group?: string): string[] {
     for (const op of g.ops) lines.push(...opLines(catalog.ops.find((e) => e.op === op)!))
   }
   return lines
+}
+
+/** `Examples:` and one line per example of the group's ops (of every op without a group). */
+export function groupExamples(catalog: OpCatalog, group?: string): string[] {
+  const examples = catalog.ops
+    .filter((e) => (!group || e.group === group) && e.examples?.length)
+    .flatMap((e) => e.examples!)
+  return examples.length ? ['', 'Examples:', ...examples.map((x) => `  ${x}`)] : []
 }
 
 export function opLines(entry: OpEntry): string[] {
