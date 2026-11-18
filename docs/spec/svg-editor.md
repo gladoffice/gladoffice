@@ -731,6 +731,9 @@ format: [svg-asset-library.md](svg-asset-library.md).
   the current tab (`SvgAssetsDialog.svelte`, loaded on use); choosing an asset opens it in
   a new SVG tab, named `<name in the reader's language>.svg`, whose first save asks where.
   The new link `#/new/svg?assets` opens the same dialog over Home.
+- **Since 2026-11-18** the dialog is the shell's SVG vector asset library at `#/svg-assets`
+  (libraries.md); File › New from asset… opens it `from` this tab and a chosen asset follows
+  its rule (3). The Assets button keeps inserting through `pickSvgAsset`.
 - **The SVG Vector editor's Assets button** (owner decision, 2026-11-17; shell.md, Editor
   families › Library button): right after Quick access, **Assets** (tooltip "Insert from
   SVG assets", `data-library-button`) opens the same dialog in insert mode (the editor

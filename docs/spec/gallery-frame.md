@@ -9,6 +9,10 @@ categories, search and filters along the top, the same card grid and the same lo
 three share one frame; none of them copies it. The template gallery looks and behaves
 exactly as before (its unit tests, E2E and the visual-diff harness are unchanged).
 
+Since 2026-11-18 the image library, the SVG assets and the new sound effects library are
+shell libraries with addresses of their own, held by one dialog (libraries.md); the frame
+below is unchanged.
+
 ## The frame (`@gladoffice/ui`)
 
 - **`@gladoffice/ui/gallery-dialog.css`**: the dialog the frame sits in. `.gallery-dialog`

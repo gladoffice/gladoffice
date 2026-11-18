@@ -836,6 +836,9 @@ extension after resizing and in right-to-left`,
     and a visible focus ring; reduced motion disables the transition. Before a count
     loads, or if loading fails, the button shows the library name instead of a count.
     Counts load after the first paint and use locale-formatted numbers and labels.
+    Since 2026-11-18 the Image, SVG Vector and Audio counts link to their libraries
+    (`#/pictures`, `#/svg-assets`, `#/sounds`; libraries.md, 2); the old addresses below
+    are rewritten to those.
     The SVG Vector card counts its SVG assets, not templates: "{n} assets" (`assetCount`,
     title "Open the SVG assets"), a link to `#/new/svg?assets` that opens the SVG assets
     dialog (owner decision, 2026-11-14; svg-editor.md, SVG assets; acceptance `the svg card
@@ -1804,6 +1807,9 @@ case-insensitively (`/new/DOCX` is `/new/docx`):
   catalogue does not know, or a piece that cannot load, leaves Home with a notice
   (`musicPieceNotFound`). Test: `a music new link may name a library piece`
   (`apps/web/tests/new-links.test.ts`).
+- **Libraries** (owner, 2026-11-18): `#/new/image?library`, `#/new/svg?assets` and
+  `#/new/audio?sounds` are rewritten to the library addresses `#/pictures`, `#/svg-assets` and
+  `#/sounds` (libraries.md, 1); the two items below describe them before that change.
 - **Sound effects** (owner, 2026-11-17). `#/new/audio?sounds` opens a new Audio tab with its
   Sound effects list open, as the Home Audio card's count does (audio.md, Sound effects); the
   shell's tab template is `sounds`, as `library` is the Image tab's. Only Audio takes it; on
@@ -2736,7 +2742,7 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   CSS has a byte budget, states the same values in its own dialog styles: `Modal.svelte` for
   every artboard dialog and OverlayHost's choice dialog, whose close is the editor's 28 px
   icon button so the first-open CSS does not grow (`the artboard modal states the shared
-  dialog frame` and the other tests in `packages/artboard/src/components/ui/Modal-frame.test.ts`;
+dialog frame` and the other tests in `packages/artboard/src/components/ui/Modal-frame.test.ts`;
   `e2e/web/dialog-frame-artboard.spec.ts`). The shell's dialogs (Close, Save,
   confirm, the bridge question, Save as type, About, AI settings, Install, App updates) take
   the whole frame; the command palette, the template gallery, SVG assets and the music
@@ -2754,8 +2760,8 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
 Acceptance:
 
 - `the dialog frame carries zero specificity and the shared values`, `a dialog's close button
-  never takes the dialog's first focus` and `tooltips take one look and one timing` (`packages/ui/tests/ui-consistency.test.ts`); `<editor>: <dialog>
-  uses the shared dialog frame` (`e2e/web/ui-consistency.spec.ts`; the shell's in
+never takes the dialog's first focus` and `tooltips take one look and one timing` (`packages/ui/tests/ui-consistency.test.ts`); `<editor>: <dialog>
+uses the shared dialog frame` (`e2e/web/ui-consistency.spec.ts`; the shell's in
   `e2e/web/dialog-frame-shell.spec.ts`, unit tests `shell: …`, `cutout: …` and
   `music-library: …` in `apps/web/tests/components/dialog-frame.test.ts`,
   `packages/cutout/tests/look.test.ts` and `packages/music-library/tests/dialog-frame.test.ts`).
@@ -3025,6 +3031,7 @@ it starts with Open and Open with.
    in the editor (Image's Insert from image library, SVG's assets in insert mode, Audio's
    Sound effects). Acceptance: `File lists New, then New from X…, then New from template…`
    (`packages/ui/tests/file-menu.test.ts`).
+
 3. **Open…**, then **Open with**, a submenu, for a document whose format more than one
    editor opens: each of those editors by its kind name (`label_<kind>`), the current one
    checked. Choosing another reopens the document there in the same place (asking about
@@ -3235,8 +3242,8 @@ the editor's own menus and toolbar buttons, all in one row. The pieces are share
   insert mode); SVG: **Assets** (the SVG assets picker in insert mode); Audio: **Sound
   effects** (the built-in sound effects at the playhead; Audio's former Sound effects
   button moves here, Import audio stays). Acceptance: `the library button shows its icon,
-  short label and tooltip` (`packages/ui/tests/library-button.test.ts`) and `<editor>: the
-  library button sits right after quick access` (`e2e/web/quick-access.spec.ts`, Image,
+short label and tooltip` (`packages/ui/tests/library-button.test.ts`) and `<editor>: the
+library button sits right after quick access` (`e2e/web/quick-access.spec.ts`, Image,
   SVG, Audio and Music).
 - **Loading** (2026-11-18, quality.md, Budgets): the pieces' code rides the File menu's chunk,
   so no first open gains a request, but their stylesheet (`menu-bar.css`) is not in that
@@ -3244,7 +3251,7 @@ the editor's own menus and toolbar buttons, all in one row. The pieces are share
   once, before every other stylesheet (`menuBarStyles`, `packages/ui/src/menu-bar-styles.ts`),
   so the Office and Artboard editors, which load the File menu but draw none of these
   pieces, load none of it. Acceptance: `the menu bar's stylesheet goes into the document
-  once, first, when a piece is drawn` (`packages/ui/tests/menu-bar.test.ts`).
+once, first, when a piece is drawn` (`packages/ui/tests/menu-bar.test.ts`).
 - Each editor keeps its kind colour (`--accent`, or `--tool-accent` where the editor uses
   `--accent` for something else); colours come only from the theme tokens, light and dark;
   the row mirrors in right-to-left languages.
