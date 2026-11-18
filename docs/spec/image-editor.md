@@ -847,6 +847,52 @@ Acceptance (`packages/image-editor/tests/layer-style.test.ts`):
   is drawn back at the layer's size, so a 4000 × 3000 photo follows the slider; OK sets the
   busy state, waits for it to paint, then runs the filter on the full layer.
 
+#### Beta adjustments (audit P10)
+
+No switch: they land on `next` after the Alpha release. Each is an `src/adjust/<name>.adjustment.ts`
+(a pure function of the pixels or a lookup table), a row of the Image menu, a New adjustment
+layer entry and an `image_apply` op of the adjust group (its fields from the definition), with
+the shared slider dialog (`Sliders.svelte`), which also takes on/off boxes, colour pickers and
+a choice of part (an output channel or a colour range, each part with the same sliders):
+
+- **Photo filter** `{color, density, preserveLuminosity}`: each channel multiplied by the
+  filter colour's (default `#ec8a00`, a warming filter), mixed in by Density 0–100 % (25);
+  Preserve luminosity (on) adds back the luma the filter took. PSD: a photo filter layer.
+- **Channel mixer** `{red, green, blue, monochrome}`: each output channel
+  `{red, green, blue, constant}` (−200 to 200 %; the identity by default) is that mix of the
+  source's channels plus the constant's share of white; Monochrome gives every channel the red
+  output's mix. PSD: a channel mixer layer.
+- **Selective colour** `{reds, yellows, greens, cyans, blues, magentas, whites, neutrals,
+  blacks, absolute}`: each range `{cyan, magenta, yellow, black}` (−100 to 100 %) changes the
+  inks (1 − red, 1 − green, 1 − blue; black on all three) of the pixels in that range, by how
+  much of the range each pixel is (reds: red the largest channel, by its lead over the middle
+  one; yellows: blue the smallest, by the middle one's lead over it; and so on round the
+  wheel; whites: by how far the smallest channel is above half; blacks: by how far the largest
+  is below half; neutrals: what is neither saturated nor at the ends). Relative (default)
+  changes an ink by that share of what is there, Absolute adds it. PSD: a selective colour
+  layer.
+- **Temperature and tint** `{temperature, tint}` (−100 to 100): Temperature raises red and
+  lowers blue (warmer) or the reverse, by up to 30 %; Tint lowers green (towards magenta) or
+  raises it. A lookup table a channel. PSD has no such layer: its result is written as pixels.
+- **HSL by colour** `{master, reds, yellows, greens, cyans, blues, magentas}`: each part
+  `{hue (−180° to 180°), saturation, lightness (−100 to 100)}`; a pixel takes Master plus the
+  share of each range its hue is in (full within 15° of the range's hue, 0°, 60° … 300°,
+  fading out over the next 30°); greys take Master only. The shift is the Hue/Saturation
+  dialog's. PSD: written as its result on pixels.
+
+Acceptance (`packages/image-editor/tests/adjust3.test.ts`):
+
+- `photo filter warms the picture and keeps its luma with preserve luminosity`
+- `channel mixer swaps and mixes channels and makes a monochrome picture`
+- `selective colour changes only the pixels of the chosen range, relative or absolute`
+- `temperature warms or cools and tint shifts green and magenta`
+- `HSL by colour shifts one hue range and leaves the others and the greys`
+- `the slider dialog shows parts, boxes and colours and previews the values`
+- `PSD keeps photo filter, channel mixer and selective colour layers`
+- `the new adjustments are Image menu rows and image_apply ops`
+- E2E (`e2e/web/image-editor-filters.spec.ts`): `photo filter from the Image menu previews,
+  applies and undoes`
+
 ### Formats
 
 Owner decision, 2026-11-11. Each is a module of its own under `src/formats/`, loaded when

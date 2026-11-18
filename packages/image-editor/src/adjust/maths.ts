@@ -101,11 +101,28 @@ const hslPart = (n: number, h: number, l: number, a: number) => {
 
 /** hue −180° to 180°, saturation and lightness −100 to 100 (HSL, as the familiar dialog has it) */
 export function hueSaturation(src: Pixels, dst: Pixels, hue: number, saturation: number, lightness: number): void {
+  hslShift(src, dst, (_, out) => {
+    out.hue = hue
+    out.saturation = saturation
+    out.lightness = lightness
+  })
+}
+
+/** the shift a pixel gets: hue −180° to 180°, saturation and lightness −100 to 100 */
+interface HslShift {
+  hue: number
+  saturation: number
+  lightness: number
+}
+
+/**
+ * The Hue/Saturation change, each pixel by the shift `shiftOf` sets from its hue (degrees,
+ * 0–360; NaN for a grey)
+ */
+export function hslShift(src: Pixels, dst: Pixels, shiftOf: (hue: number, out: HslShift) => void): void {
   const s = src.data
   const o = dst.data
-  const sat = 1 + saturation / 100
-  const light = lightness / 100
-  const shift = (((hue % 360) + 360) % 360) / 60
+  const at: HslShift = { hue: 0, saturation: 0, lightness: 0 }
   for (let i = 0; i < s.length; i += 4) {
     const r = s[i]! / 255
     const g = s[i + 1]! / 255
@@ -116,7 +133,10 @@ export function hueSaturation(src: Pixels, dst: Pixels, hue: number, saturation:
     const c0 = max - min
     let h = 0
     if (c0 > 0) h = max === r ? ((g - b) / c0 + 6) % 6 : max === g ? (b - r) / c0 + 2 : (r - g) / c0 + 4
-    h = (h + shift) % 6
+    shiftOf(c0 > 0 ? h * 60 : NaN, at)
+    const sat = 1 + at.saturation / 100
+    const light = at.lightness / 100
+    h = (h + (((at.hue % 360) + 360) % 360) / 60) % 6
     // the chroma scaled by the saturation, within what the lightness allows
     const c = Math.min(c0 * sat, 1 - Math.abs(2 * l - 1))
     // HSL back to RGB: f(n) = l − c/2 · clamp(min(k − 3, 9 − k), −1, 1), k = (n + 2h) mod 12
