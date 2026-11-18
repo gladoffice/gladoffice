@@ -164,11 +164,10 @@ for (const kind of ['design', 'slides'] as const) {
     const text = (await frame.locator(`${canvas} [data-el-type="text"]`).last().boundingBox())!
     await page.mouse.move(text.x + text.width / 2, text.y + text.height / 2)
     await page.keyboard.down('Control')
-    // the square design fits the width the closed panel left (a page taller than the
-    // window's shape fits its width): two steps keep its wide text inside the window; a
-    // slide takes three, so its empty title prompt leaves the window
-    const steps = kind === 'design' ? 2 : 3
-    for (let i = 0; i < steps; i++) await page.mouse.wheel(0, -100)
+    // three steps: a new design is an A4 page (docs/spec/shell.md, Design card), fitted to the window's
+    // height, so its body text is still under 14 px tall after two; a slide's empty title
+    // prompt leaves the window
+    for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -100)
     await page.keyboard.up('Control')
     await scrollDown(page, frame, 200)
     await editsKeepTheScroll(page, frame)
