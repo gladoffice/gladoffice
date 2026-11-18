@@ -5,7 +5,8 @@
  * one track; each op checks its input against its JSON schema and the document and names
  * what was wrong. A batch runs on a copy of the track list and commits as one undo step,
  * or not at all. Noise reduction, tempo and pitch load their code when a batch needs it, as
- * does the synthesizer for a built-in sound effect (`insertSound`).
+ * does the synthesizer for a built-in sound effect (`insertSound`). Speech (`tts`) is made
+ * before the batch runs by the host's `speak` (docs/spec/tts.md, 9).
  */
 import {
   didYouMean,
@@ -31,7 +32,7 @@ import {
 // types only: the list of sounds loads with the synthesizer (docs/spec/audio.md, AI)
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import { AudioDoc, type Channels, type Clipboard, type Ducking } from './model'
-import { remap } from './resample'
+import { remap, resample } from './resample'
 
 // ── schemas ───────────────────────────────────────────────────────────
 
@@ -132,6 +133,21 @@ const OPS = {
     },
     required: ['sound'],
     example: '{"op":"insertSound","sound":"whoosh","at":3.5}',
+  },
+  tts: {
+    group: 'edit',
+    note: 'Speak `text` offline (Chinese and English) and insert it as a clip at `at` seconds (default: the cursor) on the track (default: the selected one); what follows moves later, and the clip is selected. `voice` is a voice id (default: the first of the text\'s language), `speed` 0.5 to 2 (default 1), `lang` zh or en (default: from the text). In a document without tracks it goes on a new track named `name` (default "Speech"). The summary gives the word times on the document\'s clock.',
+    fields: {
+      text: { type: 'string', description: 'what to say' },
+      voice: { type: 'string', description: 'a voice id' },
+      speed: num('1 is normal', 0.5, 2),
+      lang: { type: 'string', enum: ['zh', 'en'], description: "the text's language" },
+      track,
+      at: num('where, seconds', 0),
+      name: { type: 'string', description: "the new track's name, when there is no track" },
+    },
+    required: ['text'],
+    example: '{"op":"tts","text":"Welcome back.","at":2}',
   },
   silence: {
     group: 'edit',
@@ -240,7 +256,7 @@ const GROUPS: { name: string; summary: string }[] = [
   {
     name: 'edit',
     summary:
-      'selection, clipboard, delete, trim, split, crossfade, join, built-in sound effects, silence',
+      'selection, clipboard, delete, trim, split, crossfade, join, built-in sound effects, speech, silence',
   },
   { name: 'level', summary: 'gain, normalize, fades, loudness' },
   { name: 'repair', summary: 'noise reduction, removing silence, EQ' },
@@ -259,21 +275,27 @@ function schemaOf(name: AudioOpName): JsonSchema {
   }
 }
 
-let cached: { ids: readonly string[]; body: OpCatalogBody } | undefined
+let cached: { ids: readonly string[]; voices: readonly string[]; body: OpCatalogBody } | undefined
 
 /**
  * The catalogue: one entry per op with its JSON schema (the agent's tools, the guide).
- * `sfxIds`, the built-in sounds' ids, become insertSound's enum: the agent surface and the
- * CLI pass them; this module imports no list, so the editor's first open carries none.
+ * `sfxIds`, the built-in sounds' ids, become insertSound's enum and `voiceIds` tts's: the
+ * agent surface and the CLI pass them; this module imports no list, so the editor's first
+ * open carries none.
  */
-export function audioOpCatalogBody(sfxIds: readonly string[] = []): OpCatalogBody {
-  if (cached?.ids === sfxIds) return cached.body
-  const withIds = (schema: JsonSchema): JsonSchema => {
-    const sound = schema.properties?.sound
-    return sound && sfxIds.length
-      ? { ...schema, properties: { ...schema.properties, sound: { ...sound, enum: [...sfxIds] } } }
+export function audioOpCatalogBody(
+  sfxIds: readonly string[] = [],
+  voiceIds: readonly string[] = [],
+): OpCatalogBody {
+  if (cached?.ids === sfxIds && cached.voices === voiceIds) return cached.body
+  const withEnum = (schema: JsonSchema, field: string, ids: readonly string[]): JsonSchema => {
+    const prop = schema.properties?.[field]
+    return prop && ids.length
+      ? { ...schema, properties: { ...schema.properties, [field]: { ...prop, enum: [...ids] } } }
       : schema
   }
+  const withIds = (schema: JsonSchema) =>
+    withEnum(withEnum(schema, 'sound', sfxIds), 'voice', voiceIds)
   const body: OpCatalogBody = {
     domain: 'audio',
     groups: GROUPS.map((g) => ({
@@ -295,7 +317,7 @@ export function audioOpCatalogBody(sfxIds: readonly string[] = []): OpCatalogBod
       }),
     ),
   }
-  cached = { ids: sfxIds, body }
+  cached = { ids: sfxIds, voices: voiceIds, body }
   return body
 }
 
@@ -404,7 +426,32 @@ export interface AudioOpEnv {
   load?(file: string): Promise<Channels>
   /** hears the share done, 0–1, of the effects that count their frames (noise reduction, tempo, pitch) */
   progress?(share: number): void
+  /** makes the speech a `tts` op asks for (docs/spec/tts.md, 9); its error refuses the op */
+  speak?(request: SpeechRequest): Promise<Spoken>
 }
+
+/** what a `tts` op asks the host to say */
+export interface SpeechRequest {
+  text: string
+  voice?: string
+  speed?: number
+  lang?: 'zh' | 'en'
+}
+
+/** speech made for a `tts` op: mono samples at their own rate, word times in seconds */
+export interface Spoken {
+  audio: Float32Array
+  sampleRate: number
+  words: readonly { t0: number; t1: number; text: string }[]
+}
+
+/** the request of a `tts` op */
+export const speechRequest = (op: Record<string, unknown>): SpeechRequest => ({
+  text: op.text as string,
+  ...(op.voice !== undefined ? { voice: op.voice as string } : {}),
+  ...(op.speed !== undefined ? { speed: op.speed as number } : {}),
+  ...(op.lang !== undefined ? { lang: op.lang as 'zh' | 'en' } : {}),
+})
 
 /** The code and files a batch needs, loaded before it runs. */
 export interface AudioOpModules {
@@ -414,6 +461,8 @@ export interface AudioOpModules {
   /** the synthesizer and its list of sounds, for insertSound */
   sfx?: Pick<typeof import('@gladoffice/music-core/sfx'), 'renderSfx' | 'SFX_IDS' | 'sfxInfo'>
   files?: Map<string, Channels>
+  /** the speech made for a `tts` op */
+  speech?: (op: AudioOp) => Spoken | undefined
 }
 
 export interface AudioOpsApplied {
@@ -642,30 +691,18 @@ function applyOne(state: State, op: AudioOp): string {
         )
       }
       // a copy: the synthesizer keeps its render, and the document owns its samples
-      const sound = remap([sfx.renderSfx(id, rate).slice()], doc.channelCount)
-      const length = sound[0]?.length ?? 0
-      const at = (track: string) =>
-        op.at === undefined
-          ? state.selection.track === track
-            ? state.selection.start
-            : 0
-          : Math.round((op.at as number) * rate)
-      let target: string
-      if (!doc.tracks.length) {
-        const start = at('')
-        const name = (op.name as string | undefined) ?? sfx.sfxInfo(id).label
-        target = doc.addTrack(
-          name,
-          length ? [{ source: sound, offset: 0, length, at: start }] : [],
-        ).id
-        state.selection = { track: target, start, end: start + length }
-      } else {
-        target = trackOf(state, op)
-        const start = at(target)
-        doc.insert(target, start, sound)
-        state.selection = { track: target, start, end: start + length }
-      }
-      return `inserted ${id} (${seconds(length, rate)} s) at ${seconds(state.selection.start, rate)} s of ${nameOf(doc, target)}`
+      const target = insertMono(state, op, sfx.renderSfx(id, rate).slice(), sfx.sfxInfo(id).label)
+      return `inserted ${id} (${seconds(state.selection.end - state.selection.start, rate)} s) at ${seconds(state.selection.start, rate)} s of ${nameOf(doc, target)}`
+    }
+    case 'tts': {
+      const spoken = state.modules.speech?.(op)
+      if (!spoken) throw new OpError('tts: speech is not available here')
+      const mono = resample([spoken.audio], spoken.sampleRate, rate)[0] ?? new Float32Array(0)
+      const target = insertMono(state, op, mono.slice(), 'Speech')
+      const start = state.selection.start / rate
+      const ms = (t: number) => Math.round((start + t) * 1000) / 1000
+      const words = spoken.words.map((w) => ({ t0: ms(w.t0), t1: ms(w.t1), text: w.text }))
+      return `spoke ${seconds(state.selection.end - state.selection.start, rate)} s at ${seconds(state.selection.start, rate)} s of ${nameOf(doc, target)}; words ${JSON.stringify(words)}`
     }
     case 'gain':
       return effect(state, op, `gain ${op.db as number} dB on`, (c) => gain(c, op.db as number))
@@ -779,6 +816,36 @@ function applyOne(state: State, op: AudioOp): string {
   }
 }
 
+/**
+ * A mono sound as a clip at `at` (default: the cursor) on the op's track, what follows
+ * moving later, the clip selected; with no track, on a new one named `name` or `fallback`.
+ */
+function insertMono(state: State, op: AudioOp, mono: Float32Array, fallback: string): string {
+  const { doc } = state
+  const rate = doc.sampleRate
+  const sound = remap([mono], doc.channelCount)
+  const length = sound[0]?.length ?? 0
+  const at = (track: string) =>
+    op.at === undefined
+      ? state.selection.track === track
+        ? state.selection.start
+        : 0
+      : Math.round((op.at as number) * rate)
+  let target: string
+  if (!doc.tracks.length) {
+    const start = at('')
+    const name = (op.name as string | undefined) ?? fallback
+    target = doc.addTrack(name, length ? [{ source: sound, offset: 0, length, at: start }] : []).id
+    state.selection = { track: target, start, end: start + length }
+  } else {
+    target = trackOf(state, op)
+    const start = at(target)
+    doc.insert(target, start, sound)
+    state.selection = { track: target, start, end: start + length }
+  }
+  return target
+}
+
 function failure(index: number, raw: unknown, err: OpError): { failure: OpFailure } {
   const name = String((raw as { op?: unknown } | null)?.op ?? '?')
   return { failure: { index, op: name, error: err.message, reason: err.reason, ...err.extra } }
@@ -846,6 +913,21 @@ export async function applyAudioOps(
     modules.tempo = stretch.tempo
     modules.pitch = stretch.pitch
   }
+  const spoken = new Map<AudioOp, Spoken>()
+  for (const [index, op] of ops.entries()) {
+    if (op.op !== 'tts') continue
+    if (!env.speak) return failure(index, op, new OpError('tts: speech is not available here'))
+    try {
+      spoken.set(op, await env.speak(speechRequest(op)))
+    } catch (err) {
+      return failure(
+        index,
+        op,
+        new OpError(`tts: ${err instanceof Error ? err.message : String(err)}`),
+      )
+    }
+  }
+  if (spoken.size) modules.speech = (op) => spoken.get(op)
   for (const [index, op] of ops.entries()) {
     if (typeof op.file !== 'string' || modules.files!.has(op.file)) continue
     if (!env.load)

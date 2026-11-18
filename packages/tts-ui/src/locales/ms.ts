@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: 'Jana narasi',
+  titleInsert: 'Sisipkan pertuturan',
+  text: 'Teks',
+  voice: 'Suara',
+  speed: 'Kelajuan',
+  speedValue: '{speed}×',
+  chinese: 'Cina',
+  english: 'Inggeris',
+  zhFemale: 'Cina, suara wanita',
+  zhMale: 'Cina, suara lelaki',
+  enFemale: 'Inggeris, suara wanita',
+  enMale: 'Inggeris, suara lelaki',
+  preview: 'Pratonton',
+  stopPreview: 'Henti',
+  generate: 'Jana',
+  insert: 'Sisipkan',
+  cancel: 'Batal',
+  close: 'Tutup',
+  retry: 'Cuba lagi',
+  missing: 'Pertuturan tidak tersedia dalam versi ini.',
+  download: 'Pertuturan memerlukan muat turun sekali sahaja sebanyak {size}.',
+  downloading: 'Memuat turun… {percent}%',
+  generating: 'Menjana pertuturan…',
+  downloadFailed: 'Muat turun gagal. Semak sambungan dan cuba lagi.',
+  failed: 'Pertuturan tidak dapat dijana.',
+} satisfies Record<keyof typeof en, string>

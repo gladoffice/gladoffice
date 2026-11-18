@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: 'Tạo lời thuyết minh',
+  titleInsert: 'Chèn giọng nói',
+  text: 'Văn bản',
+  voice: 'Giọng đọc',
+  speed: 'Tốc độ',
+  speedValue: '{speed}×',
+  chinese: 'Tiếng Trung',
+  english: 'Tiếng Anh',
+  zhFemale: 'Tiếng Trung, giọng nữ',
+  zhMale: 'Tiếng Trung, giọng nam',
+  enFemale: 'Tiếng Anh, giọng nữ',
+  enMale: 'Tiếng Anh, giọng nam',
+  preview: 'Xem trước',
+  stopPreview: 'Dừng',
+  generate: 'Tạo',
+  insert: 'Chèn',
+  cancel: 'Hủy',
+  close: 'Đóng',
+  retry: 'Thử lại',
+  missing: 'Giọng nói không khả dụng trong phiên bản này.',
+  download: 'Giọng nói cần tải xuống một lần với dung lượng {size}.',
+  downloading: 'Đang tải xuống… {percent}%',
+  generating: 'Đang tạo giọng nói…',
+  downloadFailed: 'Tải xuống không thành công. Hãy kiểm tra kết nối rồi thử lại.',
+  failed: 'Không thể tạo giọng nói.',
+} satisfies Record<keyof typeof en, string>

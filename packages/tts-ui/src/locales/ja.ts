@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: 'ナレーションを生成',
+  titleInsert: '合成音声を挿入',
+  text: 'テキスト',
+  voice: '音声',
+  speed: '速度',
+  speedValue: '{speed}×',
+  chinese: '中国語',
+  english: '英語',
+  zhFemale: '中国語（女性）',
+  zhMale: '中国語（男性）',
+  enFemale: '英語（女性）',
+  enMale: '英語（男性）',
+  preview: 'プレビュー',
+  stopPreview: '停止',
+  generate: '生成',
+  insert: '挿入',
+  cancel: 'キャンセル',
+  close: '閉じる',
+  retry: '再試行',
+  missing: 'このバージョンでは合成音声を利用できません。',
+  download: '合成音声には、初回のみ{size}のダウンロードが必要です。',
+  downloading: 'ダウンロード中…{percent}%',
+  generating: '合成音声を生成中…',
+  downloadFailed: 'ダウンロードに失敗しました。接続を確認して、もう一度お試しください。',
+  failed: '合成音声を生成できませんでした。',
+} satisfies Record<keyof typeof en, string>

@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: 'Générer une voix off',
+  titleInsert: 'Insérer une synthèse vocale',
+  text: 'Texte',
+  voice: 'Voix',
+  speed: 'Vitesse',
+  speedValue: '{speed}×',
+  chinese: 'Chinois',
+  english: 'Anglais',
+  zhFemale: 'Chinois, voix féminine',
+  zhMale: 'Chinois, voix masculine',
+  enFemale: 'Anglais, voix féminine',
+  enMale: 'Anglais, voix masculine',
+  preview: 'Aperçu',
+  stopPreview: 'Arrêter',
+  generate: 'Générer',
+  insert: 'Insérer',
+  cancel: 'Annuler',
+  close: 'Fermer',
+  retry: 'Réessayer',
+  missing: 'La synthèse vocale n’est pas disponible dans cette version.',
+  download: 'La synthèse vocale nécessite un téléchargement unique de {size}.',
+  downloading: 'Téléchargement… {percent} %',
+  generating: 'Génération de la synthèse vocale…',
+  downloadFailed: 'Le téléchargement a échoué. Vérifiez la connexion et réessayez.',
+  failed: 'Impossible de générer la synthèse vocale.',
+} satisfies Record<keyof typeof en, string>

@@ -57,7 +57,7 @@ import { DESIGN_RULES } from './design-rules'
 import { buildDesign, restyle } from './generate'
 import { measureText } from './measure-text'
 import { fitScriptFonts } from './script-fonts'
-import { locate, type ResolvedAudio } from './op-common'
+import { locate, type OpContext, type ResolvedAudio } from './op-common'
 import { designCheck, templatePictures } from './design-check'
 import { pageTexts } from './design-review'
 import { critiqueDesign, estimateLayouter } from './critic'
@@ -1068,49 +1068,30 @@ export function createArtboardAgentSurface(
               'Imported a DESIGN.md',
             )
           }
-          // a video's music pieces, rendered before the batch runs (docs/spec/video.md, 6)
-          const audio = new Map<string, ResolvedAudio>()
+          // a video's music pieces and speech, made before the batch runs (video-host.ts)
+          let context: OpContext = {}
           if (video()) {
-            const { audioRequests } = await import('./video-ops')
-            for (const request of audioRequests(input.ops as unknown[])) {
-              const failure = (error: string) =>
-                rejected(
-                  {
-                    applied: false,
-                    failure: {
-                      index: request.index,
-                      op: 'addAudioClip',
-                      error,
-                      reason: 'target_not_found',
-                    },
-                  },
-                  'Design edit rejected',
-                )
-              if (request.file !== undefined)
-                return failure(
-                  'a file path is read by the CLI only: in the app give sound or piece',
-                )
-              if (audio.has(request.key)) continue
-              try {
-                audio.set(request.key, await piece(request.piece!))
-              } catch (error) {
-                return failure(error instanceof Error ? error.message : String(error))
-              }
-              if (run.signal.aborted)
-                return rejected(
-                  { applied: false, error: 'the run was stopped: nothing changed' },
-                  'Stopped',
-                )
-            }
+            const { videoContext } = await import('./video-host')
+            const read = await videoContext(input.ops as unknown[], run.signal, piece)
+            if (read === 'stopped')
+              return rejected(
+                { applied: false, error: 'the run was stopped: nothing changed' },
+                'Stopped',
+              )
+            if ('failure' in read)
+              return rejected({ applied: false, failure: read.failure }, 'Design edit rejected')
+            context = read
           }
           let outcome: ReturnType<typeof applyDesignOpsInPlace> = { records: [] }
           let sectioned: Sectioned[] = []
           let next: ArtboardDocument
           try {
             next = produce(store.doc, (draft) => {
-              outcome = applyDesignOpsInPlace(draft as ArtboardDocument, input.ops as unknown[], {
-                audio,
-              })
+              outcome = applyDesignOpsInPlace(
+                draft as ArtboardDocument,
+                input.ops as unknown[],
+                context,
+              )
               // a rejected batch discards the draft: the document stays as it was
               if ('failure' in outcome) throw REJECTED
               sectioned = sectionAdded(draft as ArtboardDocument, outcome.records)

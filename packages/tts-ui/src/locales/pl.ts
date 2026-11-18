@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: 'Wygeneruj narrację',
+  titleInsert: 'Wstaw mowę',
+  text: 'Tekst',
+  voice: 'Głos',
+  speed: 'Szybkość',
+  speedValue: '{speed}×',
+  chinese: 'Chiński',
+  english: 'Angielski',
+  zhFemale: 'Chiński, głos kobiecy',
+  zhMale: 'Chiński, głos męski',
+  enFemale: 'Angielski, głos kobiecy',
+  enMale: 'Angielski, głos męski',
+  preview: 'Podgląd',
+  stopPreview: 'Zatrzymaj',
+  generate: 'Wygeneruj',
+  insert: 'Wstaw',
+  cancel: 'Anuluj',
+  close: 'Zamknij',
+  retry: 'Spróbuj ponownie',
+  missing: 'Mowa nie jest dostępna w tej wersji.',
+  download: 'Mowa wymaga jednorazowego pobrania {size}.',
+  downloading: 'Pobieranie… {percent}%',
+  generating: 'Generowanie mowy…',
+  downloadFailed: 'Pobieranie nie powiodło się. Sprawdź połączenie i spróbuj ponownie.',
+  failed: 'Nie udało się wygenerować mowy.',
+} satisfies Record<keyof typeof en, string>

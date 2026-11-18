@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: 'Sprachausgabe erzeugen',
+  titleInsert: 'Sprachausgabe einfügen',
+  text: 'Text',
+  voice: 'Stimme',
+  speed: 'Geschwindigkeit',
+  speedValue: '{speed}×',
+  chinese: 'Chinesisch',
+  english: 'Englisch',
+  zhFemale: 'Chinesisch, weibliche Stimme',
+  zhMale: 'Chinesisch, männliche Stimme',
+  enFemale: 'Englisch, weibliche Stimme',
+  enMale: 'Englisch, männliche Stimme',
+  preview: 'Vorschau',
+  stopPreview: 'Stopp',
+  generate: 'Erzeugen',
+  insert: 'Einfügen',
+  cancel: 'Abbrechen',
+  close: 'Schließen',
+  retry: 'Erneut versuchen',
+  missing: 'Die Sprachausgabe ist in dieser Version nicht verfügbar.',
+  download: 'Für die Sprachausgabe ist einmalig ein Download von {size} nötig.',
+  downloading: 'Wird heruntergeladen… {percent}%',
+  generating: 'Sprachausgabe wird erzeugt…',
+  downloadFailed: 'Der Download ist fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.',
+  failed: 'Die Sprachausgabe konnte nicht erzeugt werden.',
+} satisfies Record<keyof typeof en, string>

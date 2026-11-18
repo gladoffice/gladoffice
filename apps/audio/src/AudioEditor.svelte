@@ -309,6 +309,15 @@
       command: `effect.${entry.id}`,
       run: () => openEffect(entry),
     }))
+  /** Insert: speech from text (docs/spec/tts.md, 8); the dialog loads on click */
+  const insertEntries = (): MenuBarEntry[] => [
+    {
+      label: t('insertSpeech'),
+      disabled: c.busy,
+      command: 'insert.speech',
+      run: () => void c.insertSpeech(root),
+    },
+  ]
   const record = () => ({
     label: c.recording ? t('stopRecording') : t('record'),
     command: 'toolbar.record',
@@ -325,7 +334,13 @@
     {
       id: 'menus',
       content: menus,
-      items: () => [...editEntries(), 'separator', ...effectEntries()],
+      items: () => [
+        ...editEntries(),
+        'separator',
+        ...effectEntries(),
+        'separator',
+        ...insertEntries(),
+      ],
     },
     {
       id: 'edit',
@@ -393,6 +408,13 @@
           entries: effectEntries,
           data: 'au-effects',
           command: 'menu.effects',
+        },
+        {
+          id: 'insert',
+          label: t('insert'),
+          entries: insertEntries,
+          data: 'au-insert',
+          command: 'menu.insert',
         },
       ]}
     />

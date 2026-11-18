@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: 'Создать закадровый голос',
+  titleInsert: 'Вставить речь',
+  text: 'Текст',
+  voice: 'Голос',
+  speed: 'Скорость',
+  speedValue: '{speed}×',
+  chinese: 'Китайский',
+  english: 'Английский',
+  zhFemale: 'Китайский, женский голос',
+  zhMale: 'Китайский, мужской голос',
+  enFemale: 'Английский, женский голос',
+  enMale: 'Английский, мужской голос',
+  preview: 'Просмотр',
+  stopPreview: 'Остановить',
+  generate: 'Создать',
+  insert: 'Вставить',
+  cancel: 'Отмена',
+  close: 'Закрыть',
+  retry: 'Повторить',
+  missing: 'Синтез речи недоступен в этой сборке.',
+  download: 'Для синтеза речи нужно один раз загрузить {size}.',
+  downloading: 'Загрузка… {percent}%',
+  generating: 'Синтез речи…',
+  downloadFailed: 'Не удалось загрузить. Проверьте подключение и повторите попытку.',
+  failed: 'Не удалось синтезировать речь.',
+} satisfies Record<keyof typeof en, string>

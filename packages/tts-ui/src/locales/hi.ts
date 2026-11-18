@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: 'नैरेशन बनाएँ',
+  titleInsert: 'स्पीच डालें',
+  text: 'टेक्स्ट',
+  voice: 'आवाज़',
+  speed: 'गति',
+  speedValue: '{speed}×',
+  chinese: 'चीनी',
+  english: 'अंग्रेज़ी',
+  zhFemale: 'चीनी, महिला आवाज़',
+  zhMale: 'चीनी, पुरुष आवाज़',
+  enFemale: 'अंग्रेज़ी, महिला आवाज़',
+  enMale: 'अंग्रेज़ी, पुरुष आवाज़',
+  preview: 'पूर्वावलोकन',
+  stopPreview: 'रोकें',
+  generate: 'बनाएँ',
+  insert: 'डालें',
+  cancel: 'रद्द करें',
+  close: 'बंद करें',
+  retry: 'फिर कोशिश करें',
+  missing: 'इस बिल्ड में स्पीच उपलब्ध नहीं है।',
+  download: 'स्पीच के लिए एक बार {size} डाउनलोड करना होगा।',
+  downloading: 'डाउनलोड हो रहा है… {percent}%',
+  generating: 'स्पीच बनाई जा रही है…',
+  downloadFailed: 'डाउनलोड विफल रहा। कनेक्शन जाँचें और फिर कोशिश करें।',
+  failed: 'स्पीच नहीं बनाई जा सकी।',
+} satisfies Record<keyof typeof en, string>

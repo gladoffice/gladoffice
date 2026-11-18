@@ -109,7 +109,7 @@ export const controls = <T extends HTMLElement = HTMLButtonElement>(command: str
 ]
 
 /** the buttons that open the menus a command may live in, in the row's order */
-const MENUS = ['menu.edit', 'menu.effects']
+const MENUS = ['menu.edit', 'menu.effects', 'menu.insert']
 
 /**
  * The control for a command, by its data-command (docs/testing/coverage.md). A command that

@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: '生成旁白',
+  titleInsert: '插入语音',
+  text: '文本',
+  voice: '声音',
+  speed: '速度',
+  speedValue: '{speed}×',
+  chinese: '中文',
+  english: '英文',
+  zhFemale: '中文(女声)',
+  zhMale: '中文(男声)',
+  enFemale: '英文(女声)',
+  enMale: '英文(男声)',
+  preview: '预览',
+  stopPreview: '停止',
+  generate: '生成',
+  insert: '插入',
+  cancel: '取消',
+  close: '关闭',
+  retry: '重试',
+  missing: '此版本不支持语音。',
+  download: '语音功能需要一次性下载{size}。',
+  downloading: '正在下载…{percent}%',
+  generating: '正在生成语音…',
+  downloadFailed: '下载失败。请检查网络连接后重试。',
+  failed: '无法生成语音。',
+} satisfies Record<keyof typeof en, string>

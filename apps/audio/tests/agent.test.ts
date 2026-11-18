@@ -20,6 +20,20 @@ vi.mock('../src/agent/surface', async (original) => {
   }
 })
 
+// the speech client stubbed: the real model is absent in tests
+const speech = vi.hoisted(() => ({
+  availability: vi.fn(
+    async () => ({ state: 'ready', bytes: 1 }) as { state: string; bytes?: number },
+  ),
+  speakAll: vi.fn(async () => ({
+    audio: new Float32Array(12000).fill(0.25),
+    sampleRate: 24000,
+    duration: 0.5,
+    words: [{ t0: 0, t1: 0.4, text: 'Hello' }],
+  })),
+}))
+vi.mock('@gladoffice/tts/client', () => ({ speech }))
+
 const RATE = 8000
 
 function wavFile(seconds = 2): OfficeFile {
@@ -200,6 +214,41 @@ describe('audio agent', () => {
     await agent.endRun({ runId: 'r1' })
     expect(h.undo!()).toBe(true)
     expect(await savedSeconds(h)).toBe(2)
+  })
+
+  it("audio_apply speaks text through the editor's undo", async () => {
+    const h = await open()
+    const agent = h.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const result = await call(agent, 'audio_apply', {
+      ops: [{ op: 'tts', text: 'Hello.', voice: 'af_maple', at: 1 }],
+    })
+    expect(result.isError, result.output).toBeFalsy()
+    expect(JSON.parse(result.output).summary[0]).toContain('"t0":1,')
+    expect(speech.speakAll).toHaveBeenCalledWith(
+      { text: 'Hello.', voice: 'af_maple' },
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    )
+    expect(await savedSeconds(h)).toBeCloseTo(2.5, 3)
+    // the guide lists the voices
+    expect((await call(agent, 'guide', { topic: 'edit' })).output).toContain('af_maple')
+    await agent.endRun({ runId: 'r1' })
+    expect(h.undo!()).toBe(true)
+    expect(await savedSeconds(h)).toBe(2)
+  })
+
+  it('audio_apply tts is refused before the speech download', async () => {
+    speech.availability.mockResolvedValueOnce({ state: 'download', bytes: 1e8 })
+    speech.speakAll.mockClear()
+    const h = await open()
+    const agent = h.agent!
+    await agent.beginRun({ runId: 'r1', attachmentIds: [] })
+    const result = await call(agent, 'audio_apply', { ops: [{ op: 'tts', text: 'Hello.' }] })
+    expect(result.isError).toBe(true)
+    expect(result.output).toContain('not downloaded')
+    expect(speech.speakAll).not.toHaveBeenCalled()
+    expect(await savedSeconds(h)).toBe(2)
+    await agent.endRun({ runId: 'r1' })
   })
 
   it('deleting most of a track asks first', async () => {

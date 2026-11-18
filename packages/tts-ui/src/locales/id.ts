@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: 'Buat narasi',
+  titleInsert: 'Sisipkan ucapan',
+  text: 'Teks',
+  voice: 'Suara',
+  speed: 'Kecepatan',
+  speedValue: '{speed}×',
+  chinese: 'Mandarin',
+  english: 'Inggris',
+  zhFemale: 'Mandarin, suara wanita',
+  zhMale: 'Mandarin, suara pria',
+  enFemale: 'Inggris, suara wanita',
+  enMale: 'Inggris, suara pria',
+  preview: 'Pratinjau',
+  stopPreview: 'Berhenti',
+  generate: 'Buat',
+  insert: 'Sisipkan',
+  cancel: 'Batal',
+  close: 'Tutup',
+  retry: 'Coba lagi',
+  missing: 'Ucapan tidak tersedia di versi ini.',
+  download: 'Ucapan memerlukan unduhan satu kali sebesar {size}.',
+  downloading: 'Mengunduh… {percent}%',
+  generating: 'Membuat ucapan…',
+  downloadFailed: 'Unduhan gagal. Periksa koneksi, lalu coba lagi.',
+  failed: 'Ucapan tidak dapat dibuat.',
+} satisfies Record<keyof typeof en, string>

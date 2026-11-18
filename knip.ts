@@ -182,6 +182,10 @@ const config: KnipConfig = {
       // started with new Worker(new URL(…)) by src/client.ts
       entry: ['src/worker.ts'],
     },
+    'packages/tts-ui': {
+      // Loaded with import.meta.glob (src/i18n.ts).
+      entry: ['src/locales/*.ts'],
+    },
     'packages/cli': {
       entry: [
         // The bundle's entry: bin/gladoffice calls its main, build.mjs its computeTypedSchemas.
