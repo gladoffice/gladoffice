@@ -174,6 +174,7 @@ export const EXTRA_WORDS: Record<string, string> = {
   missus: 'mˈɪsɪz',
   miz: 'mˈɪz',
   jpeg: 'ʤˈApˌɛɡ',
+  covid: 'kˈOvɪd',
   // number words as misaki reads them (CMUdict gives some two primary stresses)
   thirteen: 'θˌɜɹtˈin',
   fourteen: 'fˌɔɹtˈin',

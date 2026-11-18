@@ -83,6 +83,7 @@ describe.skipIf(!existsSync(LEXICON))('enG2P (needs packages/tts/files/en/)', ()
   it('marks punctuation and reads it as misaki does', () => {
     const words = enG2P('Wait - what?', data)
     expect(words.filter((w) => w.punct).map((w) => w.phonemes)).toEqual(['—', '?'])
+    expect(phonemeString(enG2P('pages 3-5', data))).toBe('pˈAʤᵻz θɹˈi fˈIv')
   })
   it('reads times, dates and the article before a vowel', () => {
     expect(phonemeString(enG2P('at 7:45', data))).toBe('æt sˈɛvən fˈɔɹTi fˈIv')

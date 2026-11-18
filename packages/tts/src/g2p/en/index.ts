@@ -85,7 +85,8 @@ export function enG2P(text: string, data: EnData): PhonemeWord[] {
     if (!out.phonemes && i > 0) {
       // a silent piece (a stray symbol) passes its space to the piece before it
       const before = words[i - 1]
-      if (before && !before.join) before.join = out.join
+      const after = words[i + 1]
+      if (before && !before.join) before.join = out.join || (list[i - 1]?.kind !== 'punct' && after?.phonemes && !after.punct ? ' ' : '')
       out.join = ''
     }
     if (piece.kind !== 'punct' || piece.mark) next = piece.kind === 'word' ? piece.word.toLowerCase() : piece.kind === 'say' ? (piece.words[0] ?? '') : ''
