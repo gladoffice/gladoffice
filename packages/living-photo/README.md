@@ -12,8 +12,8 @@ npm dependencies. Beta, behind `FEATURE_LIVING`.
 - `.`: the data model (`LivingPhoto`, `LivingLayer`, `LivingPlan`, `LivingRuntime`),
   `DEFAULT_LAYERS`, `RANGES`, `PERIOD`, `PRESETS`, `PRESET_WATER`, `MAX_LIVE`…;
   `cleanLiving(x)` (the one gate for `.glad` reading, templates and AI ops; `undefined`
-  when nothing living is left); `livingPlan(living, { src, crop, period, still, seed,
-repeat })` (the compact plan the runtime draws; no `living` plays the `sea` preset);
+  when nothing living is left); `livingPlan(living, input)` (the compact plan the
+  runtime draws; no `living` plays the `sea` preset);
   `presetLayers(id)` (a preset's layers at their defaults).
 - `./runtime`: `livingRuntime()` with `prepare`, `mount`, `frame`, `still`, `dispose`, and
   `LIVING_SOURCE` (its source, for exported HTML in phase 1b).
