@@ -108,15 +108,24 @@ describe('fails', () => {
     expect(of(doc([scene('breath 400-2400'), endCard()]), 'still')).toEqual([])
   })
 
-  it('an end hold under 2 s after the last arrival fails', () => {
-    const late: Scene = {
-      advanceAfter: 3000,
-      elements: [text('a', 'Book now', [step({ at: 1500, duration: 500 })])],
-    }
-    const hold = of(doc([late]), 'end-hold')
+  it('an end hold under a tenth of the film, at least 1 s and at most 2 s, after the last arrival fails', () => {
+    // a 3 s film asks for 1 s: the phrase landing at 2.5 s holds 0.5 s
+    const late = (land: number, length: number): Scene => ({
+      advanceAfter: length,
+      elements: [text('a', 'Book now', [step({ at: land - 500, duration: 500 })])],
+    })
+    const hold = of(doc([late(2500, 3000)]), 'end-hold')
     expect(hold).toHaveLength(1)
-    expect(hold[0]).toMatchObject({ level: 'fail', scene: 0, at: 2000 })
-    expect(run(doc([late])).measures.endHold).toBe(1000)
+    expect(hold[0]).toMatchObject({ level: 'fail', scene: 0, at: 2500 })
+    expect(hold[0]!.message).toContain('at least 1.00 s')
+    expect(run(doc([late(2500, 3000)])).measures.endHold).toBe(500)
+    expect(of(doc([late(2000, 3000)]), 'end-hold')).toEqual([])
+    // 15 s: 1.5 s
+    expect(of(doc([late(13400, 15000)]), 'end-hold')).toEqual([])
+    expect(of(doc([late(13600, 15000)]), 'end-hold')[0]!.message).toContain('at least 1.50 s')
+    // 40 s: never more than 2 s
+    expect(of(doc([late(38000, 40000)]), 'end-hold')).toEqual([])
+    expect(of(doc([late(38100, 40000)]), 'end-hold')).toHaveLength(1)
     expect(of(doc([endCard()]), 'end-hold')).toEqual([])
   })
 
@@ -213,12 +222,16 @@ describe('warnings', () => {
     expect(found[0]!.message).toContain('needs 2.00 s')
   })
 
-  it('a scene over 6 s warns', () => {
+  it('a scene over 6 s warns, and not a declared single-shot explainer', () => {
     const found = of(
       doc([{ advanceAfter: 7000, elements: [mover('a', 0, 7000)] }, endCard()]),
       'shot-length',
     )
     expect(found).toMatchObject([{ level: 'warn', scene: 0 }])
+    const explainer = (notes: string) =>
+      of(doc([{ advanceAfter: 9000, notes, elements: [mover('a', 0, 9000)] }]), 'shot-length')
+    expect(explainer('key 4000\nexplainer')).toEqual([])
+    expect(explainer('an explainer of light')).toHaveLength(1)
   })
 
   it('many elements moving at once warn', () => {

@@ -938,12 +938,11 @@ function checkElement(errors, el, W, H, path, cat) {
   if (!el.id) errors.push(`element missing id at ${where}`)
   checkRole(errors, el, where)
   checkStyleFields(errors, el, where, cat)
-  for (const k of ['x', 'y', 'width', 'height', 'rotation', 'opacity']) {
-    if (typeof el[k] !== 'number' || Number.isNaN(el[k]))
-      errors.push(`${where}: ${k} must be a number`)
-  }
+  for (const k of ['x', 'y', 'width', 'height', 'rotation', 'opacity'])
+    if (typeof el[k] !== 'number' || Number.isNaN(el[k])) errors.push(`${where}: ${k} must be a number`)
   if (el.opacity < 0 || el.opacity > 1) errors.push(`${where}: opacity out of [0,1]`)
-  if (el.width <= 0 || el.height <= 0) errors.push(`${where}: non-positive size`)
+  const side = el.type === 'line' && el.connector ? el.width + el.height : Math.min(el.width, el.height)
+  if (side <= 0 || el.width < 0 || el.height < 0) errors.push(`${where}: non-positive size (a connector: one side may be 0)`)
   // layout sanity: allow bleed of 60% page size for decorative shapes
   if (el.x + el.width < -0.6 * W || el.x > 1.6 * W || el.y + el.height < -0.6 * H || el.y > 1.6 * H)
     cat.warnings.push({

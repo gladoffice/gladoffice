@@ -198,8 +198,8 @@ export interface MotionEffect {
   fps?: 8 | 12
   /** a text box's effect plays on each of its paragraphs as its own step (danmaku) */
   paragraphs?: true
-  /** the end state stays once the effect has played (motion paths) */
-  holds?: true
+  /** the end state stays once the effect has played (motion paths; a ranged Draw on, by its params) */
+  holds?: true | ((ctx: EffectContext) => boolean)
   /**
    * Under reduced motion (docs/spec/motion.md, 1.5): `fade` becomes a 200 ms fade in (an
    * exit: out), `final` jumps to its end state, `none` does not play.
