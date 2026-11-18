@@ -5,11 +5,6 @@ import { join, relative } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { AGENT_TOOLS as DOCS_APP_TOOLS } from '@gladoffice/docs-core/ai/tools'
-import { textTools } from '@gladoffice/code/agent/tools'
-import { musicTools } from '@gladoffice/music/agent/surface'
-import { audioTools } from '@gladoffice/audio/agent/surface'
-import { artboardTools } from '@gladoffice/artboard/agent/tools'
 import { defaultRegistry } from '../src/cli'
 import { loadCatalog } from '../src/commands/guide-run'
 import type { GuideDomain } from '../src/op-catalog'
@@ -18,6 +13,7 @@ import { createMcpServer } from '../src/mcp/server'
 import { resolveTools } from '../src/mcp/tools'
 import { commandToCall, mcpEnvelope, mcpWording } from '../src/mcp/wording'
 import { IN_APP_TOOLS, outsideApp, surfaceVariant } from '../src/surface'
+import { appToolNames } from './app-tool-names'
 import { tempDir } from './helpers'
 import { FAKE_TOOLS } from './live-helpers'
 
@@ -82,34 +78,11 @@ interface Vocabulary {
   inAppOnly: string[]
 }
 
-/** The Sheets assistant's tool names, read from its source (its module needs the app's window types). */
-function sheetsAppTools(): string[] {
-  const source = readFileSync(
-    join(__dirname, '../../../apps/sheets/src/renderer/ai/tools/definitions.ts'),
-    'utf8',
-  )
-  const list = source.slice(source.indexOf('export const WORKBOOK_TOOLS'))
-  const names = [...list.matchAll(/^ {4}name: '([a-z_]+)'/gm)].map((m) => m[1]!)
-  expect(names).toContain('get_workbook_context')
-  return names
-}
-
 async function vocabulary(mcpTools: string[]): Promise<Vocabulary> {
   const tools = new Set([...mcpTools, ...FAKE_TOOLS.map((t) => `live_${t.name}`)])
   const ops = new Set<string>()
   for (const domain of DOMAINS) for (const e of (await loadCatalog(domain)).ops) ops.add(e.op)
-  const app = [
-    ...IN_APP_TOOLS,
-    ...DOCS_APP_TOOLS.map((t) => t.name),
-    ...sheetsAppTools(),
-    ...textTools().map((t) => t.tool.name),
-    ...musicTools().map((t) => t.tool.name),
-    ...audioTools().map((t) => t.tool.name),
-    ...Object.values(artboardTools())
-      .flat()
-      .map((t) => t.tool.name),
-  ]
-  const inAppOnly = [...new Set(app)].filter((n) => !tools.has(n) && !ops.has(n))
+  const inAppOnly = appToolNames().filter((n) => !tools.has(n) && !ops.has(n))
   return { tools, ops, inAppOnly }
 }
 

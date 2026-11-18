@@ -177,8 +177,9 @@ async function toEpub(
       suggestion: 'put the pictures next to the source file, or embed them as data: URLs',
     })
   await ensureDom()
-  const { htmlToBook } = await import('@gladoffice/ebook/html-epub')
+  const { firstHeading, htmlToBook } = await import('@gladoffice/ebook/html-epub')
   const { writeEpub } = await import('@gladoffice/ebook/epub-write')
-  const book = await htmlToBook(html, { title, language: 'en' })
+  // as the app's conversion without a dialog: the first heading, else the file name
+  const book = await htmlToBook(html, { title: firstHeading(html) || title, language: 'en' })
   return { bytes: writeEpub(book), detail: { chapters: book.chapters.length } }
 }

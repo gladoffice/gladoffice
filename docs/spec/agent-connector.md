@@ -137,10 +137,21 @@ first use. An engine constant the entry needs (the package size limits) is copie
 the CLI, with a test that keeps it equal to the engine's.
 
 A rebuild (`bin/gladoffice` in a checkout, an npm update) replaces the chunks under a
-running MCP server; its next first use of an engine then finds its old chunk gone. That
-call answers `restart_required` with "gladoffice was updated while running; restart the
-MCP server" instead of a `conversion_failed` naming a missing file
-(`a chunk deleted by a rebuild answers restart_required, not conversion_failed`).
+running MCP server. So that the server keeps working (audit, 2026-11-18): every module the
+entry loads with `import()` (each command's `-run` module, the MCP server's) is an esbuild
+entry with a fixed name, `dist/lazy-commands-audio-run.mjs`, which a rebuild overwrites, so
+the server's next first use of a command loads the new code; shared and engine chunks keep
+their hashed names, and a checkout's rebuild keeps the previous build's chunks beside the new
+ones (deleting only older ones), so modules the server has already loaded still find the
+chunks they import lazily (`packages/cli/tests/rebuild-under-server.test.ts`: `every module
+the entry loads lazily is an entry with a fixed name`, `a rebuild keeps the previous build's
+chunks and removes older ones`). A server older than two rebuilds can still miss a chunk:
+that call answers `restart_required` with "gladoffice was updated while running; restart the
+MCP server" instead of a `conversion_failed` naming a missing file, and its suggestion says
+how to restart and that the same commands run from a shell meanwhile (`gladoffice <command>`,
+in a checkout `packages/cli/bin/gladoffice <command>`)
+(`a chunk deleted by a rebuild answers restart_required, not conversion_failed`, `a missing
+lazy command module answers restart_required and names the CLI meanwhile`).
 
 Measured on the development machine before the split (one 29 MB CommonJS bundle):
 `gladoffice --version` took 0.9–1.5 s (up to 6 s under load) and about 210 MB; an MCP
@@ -379,6 +390,7 @@ Startup (`packages/cli/tests/startup.test.ts`, against the built `dist/`):
 - `bridge-host loads no engine chunk`
 - `an MCP initialize and tools/list round trip loads no engine chunk`
 - `an engine command loads its engine chunk on first use`
+- `the build imports every command module by its fixed name`
 - `the entry starts in a fraction of the time the engines take to load`
 - `setup loads no engine chunk` (with `setup`)
 

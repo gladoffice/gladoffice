@@ -28,7 +28,6 @@ import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { exportSettingsFor, type ExportSettings } from '@gladoffice/platform/export-settings'
 import { loadStrings, translate } from './strings'
 import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
-import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import './code.css'
 
 const newFileName = 'Untitled.txt'
@@ -201,7 +200,7 @@ export async function mountEditor(
     text: string,
     options: { toc?: boolean; headingTitle?: boolean } = {},
   ): Promise<OfficeFile> {
-    const [{ markdownToHtml }, { htmlToBook }, { writeEpub }] = await Promise.all([
+    const [{ markdownToHtml }, { firstHeading, htmlToBook }, { writeEpub }] = await Promise.all([
       import('@gladoffice/markdown-docx'),
       import('@gladoffice/ebook/html-epub'),
       import('@gladoffice/ebook/epub-write'),
@@ -209,12 +208,7 @@ export async function mountEditor(
     const stem = name.replace(/\.(md|markdown)$/i, '')
     const page = await markdownToHtml(text, stem)
     const body = /<body>([\s\S]*)<\/body>/.exec(page)?.[1] ?? ''
-    const heading = options.headingTitle
-      ? new DOMParser()
-          .parseFromString(trustedHtml(page), 'text/html')
-          .querySelector('h1, h2, h3, h4, h5, h6')
-          ?.textContent?.trim()
-      : ''
+    const heading = options.headingTitle ? firstHeading(body) : ''
     const book = await htmlToBook(body, { title: heading || stem, language: props.lang })
     // without the headings' contents the book's navigation lists its chapters
     if (options.toc === false) book.toc = []

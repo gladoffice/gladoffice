@@ -147,7 +147,7 @@ describe('op catalogs', () => {
       'design',
       'text',
       'music',
-      '3d',
+      // 3d only with the 3D switch on (guide-features.test.ts; model3d.test.ts turns it on)
       'svg',
       'audio',
       'image',
