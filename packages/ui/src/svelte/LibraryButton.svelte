@@ -3,7 +3,7 @@
      Library button): Music's library button is the reference. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import '../menu-bar.css'
+  import { menuBarStyles } from '../menu-bar-styles'
 
   let {
     label,
@@ -50,6 +50,7 @@
 {#if href}
   <a
     class="gladoffice-library-button"
+    {@attach menuBarStyles}
     {href}
     aria-label={tooltip}
     title={tooltip}
@@ -60,6 +61,7 @@
   <button
     type="button"
     class="gladoffice-library-button"
+    {@attach menuBarStyles}
     aria-label={tooltip}
     title={tooltip}
     aria-haspopup={popup}

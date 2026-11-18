@@ -2,7 +2,7 @@
 <script lang="ts">
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   // the SVG family's toolbar buttons, menu buttons and menus (shell.md, Editor families)
-  import '@gladoffice/ui/menu-bar.css'
+  import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
 
   /**
    * A viewer's tab (docs/spec/viewers.md, The viewer frame): the File row with Open and
@@ -33,6 +33,7 @@
   class="vk-tab"
   style:--accent="var(--kind-{kind}-accent)"
   style:--accent-dark="var(--kind-{kind}-accent-hover)"
+  {@attach menuBarStyles}
 >
   <div class="gladoffice-file-row vk-file-row">
     <!-- a viewer never edits its file: no New, Save or Rename -->

@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import '@gladoffice/ui/menu-bar.css'
   import { menuAt } from '@gladoffice/ui/menu-position'
   import Icon from '../Icon.svelte'
   import { choose, newAdjustmentLayer } from './commands'

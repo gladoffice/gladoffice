@@ -4,7 +4,7 @@
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
-  import '@gladoffice/ui/menu-bar.css'
+  import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   import type { Params } from '@gladoffice/i18n'
   import { BPM_RANGE } from '@gladoffice/music-core'
   import { LIBRARY_ICON } from './music-library-icon'
@@ -103,7 +103,7 @@
   } = $props()
 </script>
 
-<div class="music-toolbar gladoffice-file-row">
+<div class="music-toolbar gladoffice-file-row" {@attach menuBarStyles}>
   <div>
     <FileMenu
       {lang}

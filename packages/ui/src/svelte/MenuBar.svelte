@@ -45,7 +45,7 @@
 <script lang="ts">
   import { on } from 'svelte/events'
   import { menuAt } from '../menu-position'
-  import '../menu-bar.css'
+  import { menuBarStyles } from '../menu-bar-styles'
 
   let {
     menus,
@@ -135,7 +135,7 @@
   }
 </script>
 
-<nav class="gladoffice-menubar" aria-label={label} bind:this={bar}>
+<nav class="gladoffice-menubar" aria-label={label} bind:this={bar} {@attach menuBarStyles}>
   {#each menus as menu (menu.id)}
     <div class="gladoffice-menubar-item">
       <button

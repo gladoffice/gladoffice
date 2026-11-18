@@ -143,3 +143,17 @@ it('a menu stays in a phone-wide window', () => {
     HTMLElement.prototype.getBoundingClientRect = box
   }
 })
+
+it("the menu bar's stylesheet goes into the document once, first, when a piece is drawn", () => {
+  document.head.replaceChildren()
+  const other = document.head.appendChild(document.createElement('style'))
+  expect(document.querySelector('style[data-gladoffice-menu-bar]')).toBeNull()
+  render([{ id: 'edit', label: 'Edit', entries: () => [] }])
+  render([{ id: 'view', label: 'View', entries: () => [] }])
+  const sheets = document.head.querySelectorAll('style[data-gladoffice-menu-bar]')
+  expect(sheets).toHaveLength(1)
+  // first, so an editor's own rule of the same weight still wins, as with a stylesheet file
+  expect(document.head.firstElementChild).toBe(sheets[0])
+  expect(other.previousElementSibling).toBe(sheets[0])
+  expect(sheets[0]!.textContent).toContain('.gladoffice-menubar-button')
+})

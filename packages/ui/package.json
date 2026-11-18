@@ -72,7 +72,8 @@
     "./menu-bar.css": "./src/menu-bar.css",
     "./svelte/MenuBar.svelte": "./src/svelte/MenuBar.svelte",
     "./svelte/ToolbarOverflow.svelte": "./src/svelte/ToolbarOverflow.svelte",
-    "./svelte/LibraryButton.svelte": "./src/svelte/LibraryButton.svelte"
+    "./svelte/LibraryButton.svelte": "./src/svelte/LibraryButton.svelte",
+    "./menu-bar-styles": "./src/menu-bar-styles.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

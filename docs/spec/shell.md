@@ -3238,6 +3238,13 @@ the editor's own menus and toolbar buttons, all in one row. The pieces are share
   short label and tooltip` (`packages/ui/tests/library-button.test.ts`) and `<editor>: the
   library button sits right after quick access` (`e2e/web/quick-access.spec.ts`, Image,
   SVG, Audio and Music).
+- **Loading** (2026-11-18, quality.md, Budgets): the pieces' code rides the File menu's chunk,
+  so no first open gains a request, but their stylesheet (`menu-bar.css`) is not in that
+  chunk's CSS: the first family piece drawn in a document puts it in that document's head,
+  once, before every other stylesheet (`menuBarStyles`, `packages/ui/src/menu-bar-styles.ts`),
+  so the Office and Artboard editors, which load the File menu but draw none of these
+  pieces, load none of it. Acceptance: `the menu bar's stylesheet goes into the document
+  once, first, when a piece is drawn` (`packages/ui/tests/menu-bar.test.ts`).
 - Each editor keeps its kind colour (`--accent`, or `--tool-accent` where the editor uses
   `--accent` for something else); colours come only from the theme tokens, light and dark;
   the row mirrors in right-to-left languages.

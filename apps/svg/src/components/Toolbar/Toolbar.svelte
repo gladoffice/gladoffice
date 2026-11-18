@@ -3,7 +3,7 @@
   import { getEditor } from '../../store/editor.svelte'
   import type { ToolName } from '../../store/editor.svelte'
   import Icon from '../Icon.svelte'
-  import '@gladoffice/ui/menu-bar.css'
+  import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   import type { IconName } from '../Icon.svelte'
   const editor = getEditor()
   const { t } = editor
@@ -46,7 +46,7 @@
   const animate = $derived(editor.mode.mode !== 'design')
 </script>
 
-<aside class="toolbar" aria-label={t('toolbar.label')}>
+<aside class="toolbar" aria-label={t('toolbar.label')} {@attach menuBarStyles}>
   {#each tools as tool, index (tool.name)}
     <div class={index === tools.length - 1 ? 'tool-separator-wrap' : undefined}>
       <button

@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import '@gladoffice/ui/menu-bar.css'
+  import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   import { ArrowLeftRight, RotateCcw } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
   import { resetColors, swapColors } from './commands'
@@ -11,7 +11,13 @@
   let { ed }: { ed: EditorState } = $props()
 </script>
 
-<div class="pe-rail" role="toolbar" aria-orientation="vertical" aria-label={ed.t('tools')}>
+<div
+  class="pe-rail"
+  role="toolbar"
+  aria-orientation="vertical"
+  aria-label={ed.t('tools')}
+  {@attach menuBarStyles}
+>
   {#each ed.rail as group (group.group.id)}
     {@const shown = ed.shownTool(group)}
     <div class="pe-group">
@@ -40,24 +46,51 @@
           title={ed.t('moreTools')}
           aria-haspopup="menu"
           aria-expanded={ed.flyout?.group === group}
-          onclick={(e) => (ed.flyout?.group === group ? closePopups(ed) : openFlyout(ed, group, e.currentTarget))}
+          onclick={(e) =>
+            ed.flyout?.group === group ? closePopups(ed) : openFlyout(ed, group, e.currentTarget)}
           data-pe-more={group.group.id}
         ></button>
       {/if}
     </div>
   {/each}
   <div class="pe-colors">
-    <span class="pe-swatch pe-swatch-bg" style:background={ed.colors.background} title={ed.t('backgroundColor')}
-      ><input type="color" bind:value={ed.colors.background} aria-label={ed.t('backgroundColor')} data-pe-background /></span
+    <span
+      class="pe-swatch pe-swatch-bg"
+      style:background={ed.colors.background}
+      title={ed.t('backgroundColor')}
+      ><input
+        type="color"
+        bind:value={ed.colors.background}
+        aria-label={ed.t('backgroundColor')}
+        data-pe-background
+      /></span
     >
-    <span class="pe-swatch pe-swatch-fg" style:background={ed.colors.foreground} title={ed.t('foreground')}
-      ><input type="color" bind:value={ed.colors.foreground} aria-label={ed.t('foreground')} data-pe-foreground /></span
+    <span
+      class="pe-swatch pe-swatch-fg"
+      style:background={ed.colors.foreground}
+      title={ed.t('foreground')}
+      ><input
+        type="color"
+        bind:value={ed.colors.foreground}
+        aria-label={ed.t('foreground')}
+        data-pe-foreground
+      /></span
     >
-    <button type="button" class="pe-swap" aria-label={ed.t('swapColors')} title={`${ed.t('swapColors')} (${ed.keyHint('swapColors')})`} onclick={() => swapColors(ed)} data-pe-swap
-      ><Icon icon={ArrowLeftRight} size={11} /></button
+    <button
+      type="button"
+      class="pe-swap"
+      aria-label={ed.t('swapColors')}
+      title={`${ed.t('swapColors')} (${ed.keyHint('swapColors')})`}
+      onclick={() => swapColors(ed)}
+      data-pe-swap><Icon icon={ArrowLeftRight} size={11} /></button
     >
-    <button type="button" class="pe-reset" aria-label={ed.t('resetColors')} title={`${ed.t('resetColors')} (${ed.keyHint('resetColors')})`} onclick={() => resetColors(ed)} data-pe-reset
-      ><Icon icon={RotateCcw} size={11} /></button
+    <button
+      type="button"
+      class="pe-reset"
+      aria-label={ed.t('resetColors')}
+      title={`${ed.t('resetColors')} (${ed.keyHint('resetColors')})`}
+      onclick={() => resetColors(ed)}
+      data-pe-reset><Icon icon={RotateCcw} size={11} /></button
     >
   </div>
 </div>

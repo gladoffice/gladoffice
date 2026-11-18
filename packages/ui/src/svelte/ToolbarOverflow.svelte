@@ -36,7 +36,7 @@
   import { on } from 'svelte/events'
   import { Ellipsis } from 'lucide'
   import Icon from './Icon.svelte'
-  import '../menu-bar.css'
+  import { menuBarStyles } from '../menu-bar-styles'
 
   let {
     groups,
@@ -128,6 +128,7 @@
   role="toolbar"
   aria-label={label}
   bind:this={row}
+  {@attach menuBarStyles}
 >
   {#each groups as group, index (group.id)}
     <div class="gladoffice-toolbar-group" data-toolbar-group={group.id} hidden={index >= shown}>
