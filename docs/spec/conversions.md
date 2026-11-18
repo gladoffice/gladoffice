@@ -1012,14 +1012,20 @@ and XML parse, EPUB layout, MOBI header, CSV rows, archive entries, the music fi
 `.gladmusic` with all its bars). Markdown and Word → EPUB embed a picture that is a file
 beside the source (as Markdown → Word does) by handing it to the EPUB writer as a `data:`
 URL; a picture that cannot be read (missing, remote, outside the allowed roots) is left out
-with its alt text and a `pictures_dropped` warning naming it. A route the CLI refuses names
+with its alt text and a `pictures_dropped` warning naming it. Word → HTML and EPUB keep a
+picture that shares its paragraph with text (a picture and its caption, as LibreOffice and
+Word write them) in its place, with its Alt Text; Word → Markdown, which has no picture form,
+counts it in `skipped.images` and warns `images_dropped`, as for a picture of its own (td-cli,
+2026-11-18). A route the CLI refuses names
 the command that makes it in its suggestion: HTML → Word is `create --type docx --from`,
 `.gladmusic` → WAV, MP3, FLAC, PDF, SVG or PNG is `music render`; other PDF targets point to
 the app.
 
 Acceptance: `every ROUTES pair has a row`, one test per route named `<from>→<to>`, `a
 refused route names the command that makes it`; `convert md→epub embeds a picture beside
-the Markdown file and warns about one it cannot read` (`packages/cli/tests/viewers.test.ts`).
+the Markdown file and warns about one it cannot read` (`packages/cli/tests/viewers.test.ts`);
+`keeps a picture that shares its paragraph with text in HTML and EPUB, and says Markdown drops
+it` (`packages/cli/tests/docx.test.ts`).
 
 ### Batch convert in the CLI and MCP (owner, 2026-11-16)
 

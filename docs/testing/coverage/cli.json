@@ -278,7 +278,8 @@
       "tests": [
         "packages/cli/tests/cli.test.ts › converts csv to xlsx and refuses to overwrite without --force",
         "packages/cli/tests/convert-batch.test.ts › convert takes several paths and globs into an out folder",
-        "packages/cli/tests/conversion-matrix.test.ts"
+        "packages/cli/tests/conversion-matrix.test.ts",
+        "packages/cli/tests/docx.test.ts › keeps a picture that shares its paragraph with text in HTML and EPUB"
       ],
       "status": "covered"
     },
@@ -1571,7 +1572,8 @@
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-office.ts",
       "tests": [
-        "packages/cli/tests/mcp-workflows-office.test.ts › creates a workbook, edits values, formulas and formats, checks it and round-trips CSV"
+        "packages/cli/tests/mcp-workflows-office.test.ts › creates a workbook, edits values, formulas and formats, checks it and round-trips CSV",
+        "packages/cli/tests/mcp-workflows-office.test.ts › sheet_check over MCP names a broken formula and a missing sheet with their cells"
       ],
       "status": "covered"
     },

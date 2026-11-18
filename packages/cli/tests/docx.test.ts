@@ -509,6 +509,66 @@ describe('gladoffice convert docx → md', () => {
     expect(out.endsWith('|\n')).toBe(true)
   })
 
+  it('keeps a picture that shares its paragraph with text in HTML and EPUB, and says Markdown drops it', async () => {
+    const dir = tempDir()
+    const html = join(dir, 'in.html')
+    writeFileSync(html, '<p>Before the picture.</p><p>PICTURE_HERE</p><p>After.</p>')
+    const docx = join(dir, 'in.docx')
+    expect((await run(['create', '--type', 'docx', '--from', html, '--out', docx])).code).toBe(0)
+    // a picture followed by its caption in one paragraph, as LibreOffice and Word write it
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDK+mmyAAAAABJRU5ErkJggg==',
+      'base64',
+    )
+    const zip = await JSZip.loadAsync(readFileSync(docx))
+    zip.file('word/media/inline1.png', png)
+    const rels = await zip.file('word/_rels/document.xml.rels')!.async('string')
+    zip.file(
+      'word/_rels/document.xml.rels',
+      rels.replace(
+        '</Relationships>',
+        '<Relationship Id="rIdInline1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/inline1.png"/></Relationships>',
+      ),
+    )
+    const types = await zip.file('[Content_Types].xml')!.async('string')
+    if (!types.includes('Extension="png"'))
+      zip.file(
+        '[Content_Types].xml',
+        types.replace('<Default ', '<Default Extension="png" ContentType="image/png"/><Default '),
+      )
+    const drawing =
+      '<w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="914400" cy="914400"/><wp:docPr id="7" name="Picture 7" descr="Harbour chart"/>' +
+      '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">' +
+      '<pic:nvPicPr><pic:cNvPr id="7" name="Picture 7"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rIdInline1"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>' +
+      '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>' +
+      '<w:r><w:t xml:space="preserve"> Harbour chart caption</w:t></w:r>'
+    const xml = await documentXml(docx)
+    zip.file('word/document.xml', xml.replace(/<w:r>(?:(?!<w:r>).)*?PICTURE_HERE.*?<\/w:r>/s, drawing))
+    writeFileSync(docx, await zip.generateAsync({ type: 'nodebuffer' }))
+    expect(await documentXml(docx)).toContain('rIdInline1')
+
+    const toHtml = await run(['convert', docx, '--to', 'html', '--out', join(dir, 'out.html'), '--json'])
+    expect(toHtml.code, toHtml.stdout).toBe(0)
+    const out = readFileSync(join(dir, 'out.html'), 'utf-8')
+    // the picture stays where it was, before its caption, as a data: picture
+    expect(out).toMatch(
+      /<p><img src="data:image\/png;base64,[^"]+" alt="Harbour chart"[^>]*> Harbour chart caption<\/p>/,
+    )
+    expect(toHtml.json().detail.skipped.images).toBe(0)
+
+    const toEpub = await run(['convert', docx, '--to', 'epub', '--out', join(dir, 'out.epub'), '--json'])
+    expect(toEpub.code, toEpub.stdout).toBe(0)
+    const epub = await JSZip.loadAsync(readFileSync(join(dir, 'out.epub')))
+    expect(Object.keys(epub.files).some((name) => /\.png$/.test(name))).toBe(true)
+
+    // Markdown has no picture form: the export says so instead of dropping it silently
+    const toMd = await run(['convert', docx, '--to', 'md', '--out', join(dir, 'out.md'), '--json'])
+    expect(toMd.code).toBe(0)
+    expect(readFileSync(join(dir, 'out.md'), 'utf-8')).toContain('Harbour chart caption')
+    expect(toMd.json().detail.skipped.images).toBe(1)
+    expect(toMd.json().warnings.map((w: { code: string }) => w.code)).toContain('images_dropped')
+  })
+
   it('turns Word equations into markdown math instead of protocol placeholders', async () => {
     const dir = tempDir()
     const html = join(dir, 'in.html')

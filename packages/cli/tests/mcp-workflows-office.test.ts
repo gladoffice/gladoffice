@@ -56,6 +56,27 @@ async function ok(name: string, args: Record<string, unknown>) {
 }
 
 describe('Sheets over MCP', () => {
+  it('sheet_check over MCP names a broken formula and a missing sheet with their cells', async () => {
+    const xlsx = join(dir, 'broken.xlsx')
+    await ok('create_xlsx', {
+      data: [
+        ['item', 'value'],
+        ['ratio', '=1/0'],
+        ['linked', '=Missing!A1+1'],
+      ],
+      out: xlsx,
+    })
+    const check = (await ok('sheet_check', { file: xlsx })).detail
+    const issues = check.issues as { code: string; level: string; path: string }[]
+    expect(check.counts.error).toBeGreaterThan(0)
+    expect(issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: 'missing_sheet_ref', path: expect.stringMatching(/B3$/) }),
+        expect.objectContaining({ level: 'error', path: expect.stringMatching(/B2$/) }),
+      ]),
+    )
+  })
+
   it('creates a workbook, edits values, formulas and formats, checks it and round-trips CSV', async () => {
     const xlsx = join(dir, 'sales.xlsx')
     const created = await ok('create_xlsx', {

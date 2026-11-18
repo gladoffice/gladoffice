@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
 // The shell's dialogs take the one dialog frame (docs/spec/shell.md, UI consistency).
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
@@ -81,6 +81,35 @@ it('shell: the Close, Save, confirm, bridge and Save as type dialogs use the sha
   dialogs.close?.answer('cancel')
   dialogs.confirm?.answer(false)
   dialogs.bridge?.answer(false)
+})
+
+it('shell: the save dialog names the file, Save file runs the save and closing it cancels', async () => {
+  const target = document.body.appendChild(document.createElement('div'))
+  component = mount(Dialogs, { target })
+  const run = vi.fn(async () => 'written')
+  const saved = askGesture('Plan.docx', run, undefined, 'docs')
+  flushSync()
+  const dialog = target.querySelector<HTMLDialogElement>('#save-dialog')!
+  expect(dialog.open).toBe(true)
+  expect(dialog.querySelector('#save-ready-message')!.textContent).toContain('Plan.docx')
+  expect(run).not.toHaveBeenCalled()
+  // the click the user gives is the one that starts the save
+  dialog.querySelector<HTMLButtonElement>('#continue-save')!.click()
+  await expect(saved).resolves.toBe('written')
+  expect(run).toHaveBeenCalledOnce()
+  flushSync()
+  expect(dialog.open).toBe(false)
+  expect(dialogs.saveReady).toBeUndefined()
+  // a dialog closed without Save file (Escape, Cancel, ×) cancels and never saves
+  const other = vi.fn(async () => 'never')
+  const canceled = askGesture('Notes.txt', other)
+  flushSync()
+  expect(dialog.open).toBe(true)
+  dialog.close()
+  dialog.dispatchEvent(new Event('close'))
+  await expect(canceled).rejects.toMatchObject({ name: 'AbortError' })
+  expect(other).not.toHaveBeenCalled()
+  expect(dialogs.saveReady).toBeUndefined()
 })
 
 it('shell: About, AI settings, Install, App updates and the palette use the shared dialog frame', () => {

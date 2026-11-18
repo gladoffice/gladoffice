@@ -2333,7 +2333,8 @@
       "surface": "dialog",
       "defined": "apps/web/src/components/Dialogs.svelte",
       "tests": [
-        "apps/web/tests/save-gesture.test.ts › a second save gesture request cancels the first instead of leaving it pending"
+        "apps/web/tests/save-gesture.test.ts › a second save gesture request cancels the first instead of leaving it pending",
+        "apps/web/tests/components/dialog-frame.test.ts › shell: the save dialog names the file, Save file runs the save and closing it cancels"
       ],
       "status": "covered",
       "manual": true

@@ -83,12 +83,32 @@ export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): E
       ? noteMarker(label)
       : `<sup id="ref-${label}"><a href="#note-${label}">${label}</a></sup>`
   }
+  // a picture inside a paragraph (with its text, or a rule): a data: picture in an HTML
+  // file, otherwise counted as dropped, as a picture of its own is
+  const inlineImage = (attrs: Record<string, unknown>): string => {
+    const picture = typeof attrs.dataUrl === 'string' ? attrs.dataUrl : ''
+    if (attrs.rule) return ''
+    if (!opts.images || !picture.startsWith('data:image/')) {
+      skipped.images++
+      return ''
+    }
+    const width = Number(attrs.widthPx) || 0
+    const height = Number(attrs.heightPx) || 0
+    // the picture's description (wp:docPr descr), as Word's Alt Text
+    const alt = /<wp:docPr\b[^>]*\bdescr="([^"]*)"/.exec(String(attrs.xml ?? ''))?.[1] ?? ''
+    return (
+      `<img src="${escapeHtml(picture)}" alt="${alt}"` +
+      (width && height ? ` width="${Math.round(width)}" height="${Math.round(height)}"` : '') +
+      '>'
+    )
+  }
   let runStart = -1
   const flush = (end: number) => {
     if (runStart >= 0)
       parts.push(
         doc.mods.protocol.serializeRangeToHtml(doc.editor, runStart, end, null, {
           noteRef: opts.notes ? noteRef : undefined,
+          inlineImage,
         }),
       )
     runStart = -1
