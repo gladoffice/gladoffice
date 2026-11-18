@@ -81,6 +81,7 @@ export type TypedKey =
   | 'svg-ops'
   | 'audio-ops'
   | 'image-ops'
+  | 'pdf-ops'
   | 'cells'
   | 'xlsx-data'
   | 'content-pages'
@@ -105,7 +106,7 @@ export async function computeTypedSchemas(): Promise<TypedSchemas> {
     import('../commands/guide-run'),
     import('@gladoffice/artboard/agent/content'),
   ])
-  const [docs, sheets, slides, design, text, music, scene, svg, audio, image] = await Promise.all(
+  const [docs, sheets, slides, design, text, music, scene, svg, audio, image, pdf] = await Promise.all(
     (
       [
         'docs',
@@ -118,6 +119,7 @@ export async function computeTypedSchemas(): Promise<TypedSchemas> {
         'svg',
         'audio',
         'image',
+        'pdf',
       ] as const
     ).map(loadCatalog),
   )
@@ -132,6 +134,7 @@ export async function computeTypedSchemas(): Promise<TypedSchemas> {
     'svg-ops': opNamesArray(svg!),
     'audio-ops': opNamesArray(audio!),
     'image-ops': opNamesArray(image!),
+    'pdf-ops': opNamesArray(pdf!),
     cells: cellsSchema(),
     'xlsx-data': xlsxDataSchema(),
     'content-pages': WRITE_CONTENT_INPUT.properties.pages as unknown as JsonSchema,

@@ -826,10 +826,12 @@
       "defined": "packages/cli/src/commands/pdf.ts",
       "tests": [
         "packages/cli/tests/pdf-read.test.ts › returns page count, metadata and per-page text with page sizes",
-        "packages/cli/tests/pdf-read.test.ts › narrows to one page or a range and refuses both together"
+        "packages/cli/tests/pdf-read.test.ts › narrows to one page or a range and refuses both together",
+        "packages/cli/tests/pdf-apply.test.ts › pdf read lists form fields with page, index, type, value, options and rect",
+        "packages/cli/tests/pdf-apply.test.ts › pdf apply fills text, checkbox, radio and choice fields and flattens them"
       ],
       "status": "covered",
-      "note": "one verb (pdf read)"
+      "note": "two verbs (pdf read, pdf apply)"
     },
     {
       "id": "cli.render",
@@ -1521,9 +1523,20 @@
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-office.ts",
       "tests": [
-        "packages/cli/tests/mcp.test.ts › reads one PDF page headless through pdf_read"
+        "packages/cli/tests/mcp.test.ts › reads one PDF page headless through pdf_read",
+        "packages/cli/tests/pdf-apply.test.ts › pdf_apply over MCP edits a PDF with the same ops"
       ],
       "status": "covered"
+    },
+    {
+      "id": "mcp.pdf_apply",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/pdf-apply.test.ts › pdf_apply over MCP edits a PDF with the same ops"
+      ],
+      "status": "covered",
+      "note": "a form fill and a page delete over MCP, read back with pdf_read"
     },
     {
       "id": "mcp.picture_search",

@@ -1,0 +1,403 @@
+// SPDX-License-Identifier: Apache-2.0
+// PDF forms and pages on the command line and over MCP (docs/spec/pdf-agent.md, Command line
+// and MCP): pdf read lists form fields, pdf apply runs the in-app PDF agent's ops on a file.
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { PDFDocument, StandardFonts } from 'pdf-lib'
+import { PNG } from 'pngjs'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { defaultRegistry } from '../src/cli'
+import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
+import { createMcpServer } from '../src/mcp/server'
+import { run, tempDir, writeMinimalPdf } from './helpers'
+
+const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
+const FORM_SCRIPTS = resolve(__dirname, '../../../e2e/web/fixtures/pdf/form-scripts.pdf')
+const cli = (argv: string[]) => run([...argv, '--json'], { env })
+
+interface Field {
+  page: number
+  fieldIndex: number
+  name: string
+  type: string
+  value?: string
+  checked?: boolean
+  exportValue?: string
+  options?: { label: string; selected: boolean }[]
+  rect: { left: number; bottom: number; right: number; top: number }
+}
+
+/**
+ * Four pages: 1 a form with no text (a text field, a checkbox, a radio group, a dropdown and
+ * a list), 2 a picture only (a scan), 3 blank, 4 text.
+ */
+async function formPdf(dir: string, name = 'form.pdf'): Promise<string> {
+  const pdf = await PDFDocument.create()
+  const page = pdf.addPage([612, 792])
+  const form = pdf.getForm()
+  form.createTextField('FullName').addToPage(page, { x: 72, y: 700, width: 200, height: 20 })
+  form.createCheckBox('Agree').addToPage(page, { x: 72, y: 660, width: 14, height: 14 })
+  const size = form.createRadioGroup('Size')
+  size.addOptionToPage('S', page, { x: 72, y: 620, width: 14, height: 14 })
+  size.addOptionToPage('L', page, { x: 100, y: 620, width: 14, height: 14 })
+  const country = form.createDropdown('Country')
+  country.addOptions(['France', 'Japan'])
+  country.addToPage(page, { x: 72, y: 580, width: 120, height: 20 })
+  const colours = form.createOptionList('Colours')
+  colours.addOptions(['Red', 'Green', 'Blue'])
+  colours.addToPage(page, { x: 72, y: 500, width: 120, height: 60 })
+  const scan = pdf.addPage([612, 792])
+  const png = new PNG({ width: 4, height: 4 })
+  png.data.fill(128)
+  scan.drawImage(await pdf.embedPng(PNG.sync.write(png)), { x: 0, y: 0, width: 612, height: 792 })
+  pdf.addPage([612, 792])
+  const text = pdf.addPage([612, 792])
+  text.drawText('Notes', { x: 72, y: 700, font: await pdf.embedFont(StandardFonts.Helvetica) })
+  const path = join(dir, name)
+  writeFileSync(path, await pdf.save())
+  return path
+}
+
+const ops = (dir: string, list: unknown[], name = 'ops.json') => {
+  const path = join(dir, name)
+  writeFileSync(path, JSON.stringify(list))
+  return path
+}
+
+const fields = async (pdf: string): Promise<Field[]> =>
+  (await cli(['pdf', 'read', pdf])).json().detail.fields ?? []
+
+const texts = async (pdf: string): Promise<string[]> =>
+  (await cli(['pdf', 'read', pdf])).json().detail.pages_read.map((p: { text: string }) => p.text)
+
+const byName = (list: Field[], name: string, exportValue?: string) =>
+  list.find((f) => f.name === name && (exportValue === undefined || f.exportValue === exportValue))!
+
+describe('gladoffice pdf read and apply', () => {
+  it('pdf read lists form fields with page, index, type, value, options and rect', async () => {
+    const pdf = await formPdf(tempDir())
+    const r = await cli(['pdf', 'read', pdf])
+    expect(r.code).toBe(0)
+    const list: Field[] = r.json().detail.fields
+    expect(list.map((f) => [f.page, f.name, f.type])).toEqual([
+      [1, 'FullName', 'text'],
+      [1, 'Agree', 'checkbox'],
+      [1, 'Size', 'radio'],
+      [1, 'Size', 'radio'],
+      [1, 'Country', 'dropdown'],
+      [1, 'Colours', 'list'],
+    ])
+    expect(new Set(list.map((f) => f.fieldIndex)).size).toBe(6)
+    expect(byName(list, 'FullName')).toMatchObject({
+      value: '',
+      readOnly: false,
+      required: false,
+    })
+    // pdf-lib draws a 1 pt border around the 200 × 20 pt box
+    expect(byName(list, 'FullName').rect).toEqual({
+      left: 71.5,
+      bottom: 699.5,
+      right: 272.5,
+      top: 720.5,
+    })
+    expect(byName(list, 'Agree')).toMatchObject({ checked: false })
+    // pdf-lib names a radio button's states by their place in the group
+    expect(list.filter((f) => f.name === 'Size').map((f) => f.exportValue)).toEqual(['0', '1'])
+    expect(byName(list, 'Country').options?.map((o) => o.label)).toEqual(['France', 'Japan'])
+    // a PDF without a form has no fields entry
+    const plain = writeMinimalPdf(join(tempDir(), 'plain.pdf'), ['One'])
+    expect((await cli(['pdf', 'read', plain])).json().detail.fields).toBeUndefined()
+  })
+
+  it('pdf read says why a page has no text: a form or a scan', async () => {
+    const pdf = await formPdf(tempDir())
+    const { detail, summary } = (await cli(['pdf', 'read', pdf])).json()
+    expect(detail.pages_read.map((p: { empty_reason?: string }) => p.empty_reason)).toEqual([
+      'form',
+      'scan',
+      'blank',
+      undefined,
+    ])
+    expect(summary).toContain('1 form page')
+    expect(summary).toContain('1 scanned page')
+  })
+
+  it('pdf apply fills text, checkbox, radio and choice fields and flattens them', async () => {
+    const dir = tempDir()
+    const pdf = await formPdf(dir)
+    const list = await fields(pdf)
+    const set = (f: Field, value: unknown) => ({
+      op: 'pdf_fields_set',
+      page: f.page,
+      fieldIndex: f.fieldIndex,
+      name: f.name,
+      value,
+    })
+    const filled = join(dir, 'filled.pdf')
+    const r = await cli([
+      'pdf',
+      'apply',
+      pdf,
+      '--ops',
+      ops(dir, [
+        set(byName(list, 'FullName'), 'Ada Lovelace'),
+        set(byName(list, 'Agree'), true),
+        set(byName(list, 'Size', '1'), true),
+        set(byName(list, 'Country'), 'Japan'),
+        set(byName(list, 'Colours'), ['Green']),
+      ]),
+      '--out',
+      filled,
+    ])
+    expect(r.code, JSON.stringify(r.json())).toBe(0)
+    expect(r.json().output_path).toBe(filled)
+    const after = await fields(filled)
+    expect(byName(after, 'FullName').value).toBe('Ada Lovelace')
+    expect(byName(after, 'Agree').checked).toBe(true)
+    expect(byName(after, 'Size', '1').checked).toBe(true)
+    expect(byName(after, 'Size', '0').checked).toBe(false)
+    expect(byName(after, 'Country').value).toBe('Japan')
+    expect(byName(after, 'Colours').options?.find((o) => o.selected)?.label).toBe('Green')
+    // flattened: no fields left
+    const flat = await cli([
+      'pdf',
+      'apply',
+      filled,
+      '--ops',
+      ops(dir, [{ op: 'pdf_fields_flatten' }], 'flat.json'),
+    ])
+    expect(flat.code).toBe(0)
+    expect(await fields(filled)).toEqual([])
+    // a filled value becomes page content (a form written by hand, as other tools write them)
+    const scripts = join(dir, 'scripts.pdf')
+    writeFileSync(scripts, readFileSync(FORM_SCRIPTS))
+    const age = byName(await fields(scripts), 'age')
+    // reset clears a filled value again
+    const reset = join(dir, 'reset.pdf')
+    const cleared = await cli([
+      'pdf',
+      'apply',
+      scripts,
+      '--ops',
+      ops(dir, [set(age, '42'), { op: 'pdf_fields_reset' }], 'reset.json'),
+      '--out',
+      reset,
+    ])
+    expect(cleared.code, JSON.stringify(cleared.json())).toBe(0)
+    expect(byName(await fields(reset), 'age').value).toBe('')
+    const baked = await cli([
+      'pdf',
+      'apply',
+      scripts,
+      '--ops',
+      ops(dir, [set(age, 'Ada Lovelace'), { op: 'pdf_fields_flatten' }], 'baked.json'),
+    ])
+    expect(baked.code).toBe(0)
+    expect(await fields(scripts)).toEqual([])
+    expect((await texts(scripts))[0]).toContain('Ada Lovelace')
+  })
+
+  it('pdf apply refuses a field that is not at that page, index and name, writing nothing', async () => {
+    const dir = tempDir()
+    const pdf = await formPdf(dir)
+    const before = readFileSync(pdf)
+    const f = byName(await fields(pdf), 'FullName')
+    const wrong = await cli([
+      'pdf',
+      'apply',
+      pdf,
+      '--ops',
+      ops(dir, [
+        { op: 'pdf_pages_rotate', pages: [1], quarterTurns: 1 },
+        { op: 'pdf_fields_set', page: 1, fieldIndex: f.fieldIndex, name: 'Nobody', value: 'x' },
+      ]),
+    ])
+    expect(wrong.code).toBe(1)
+    expect(wrong.json()).toMatchObject({
+      error: 'target_not_found',
+      detail: { failures: [{ index: 1, op: 'pdf_fields_set', reason: 'target_not_found' }] },
+    })
+    expect(readFileSync(pdf).equals(before)).toBe(true)
+    // a value of the wrong kind names the op's usage
+    const kind = await cli([
+      'pdf',
+      'apply',
+      pdf,
+      '--ops',
+      ops(
+        dir,
+        [{ op: 'pdf_fields_set', page: 1, fieldIndex: f.fieldIndex, name: f.name, value: true }],
+        'kind.json',
+      ),
+    ])
+    expect(kind.code).toBe(1)
+    expect(kind.json().detail.failures[0]).toMatchObject({ reason: 'op_rejected' })
+    expect(kind.json().detail.failures[0].usage).toContain(
+      'pdf_fields_set {page, fieldIndex, name, value}',
+    )
+    // a page past the end
+    const past = await cli([
+      'pdf',
+      'apply',
+      pdf,
+      '--ops',
+      ops(dir, [{ op: 'pdf_pages_delete', pages: [9] }], 'past.json'),
+    ])
+    expect(past.json()).toMatchObject({
+      error: 'out_of_range',
+      detail: { failures: [{ valid_range: [1, 4] }] },
+    })
+    // a typo
+    const typo = await cli([
+      'pdf',
+      'apply',
+      pdf,
+      '--ops',
+      ops(dir, [{ op: 'pdf_fields_flaten' }], 'typo.json'),
+    ])
+    expect(typo.json().detail.failures[0]).toMatchObject({
+      reason: 'unknown_op',
+      did_you_mean: 'pdf_fields_flatten',
+    })
+    expect(readFileSync(pdf).equals(before)).toBe(true)
+  })
+
+  it('pdf apply merges pages of another PDF at a position and deletes, rotates and reorders pages', async () => {
+    const dir = tempDir()
+    const pdf = writeMinimalPdf(join(dir, 'main.pdf'), ['One', 'Two', 'Three'])
+    const other = writeMinimalPdf(join(dir, 'other.pdf'), ['Ex', 'Why'])
+    const r = await cli([
+      'pdf',
+      'apply',
+      pdf,
+      '--ops',
+      ops(dir, [
+        { op: 'pdf_pages_insert_file', file: other, after: 1 },
+        { op: 'pdf_pages_delete', pages: [5] },
+        { op: 'pdf_pages_rotate', pages: [1], quarterTurns: 1 },
+        { op: 'pdf_pages_reorder', order: [4, 1, 2, 3] },
+      ]),
+    ])
+    expect(r.code, JSON.stringify(r.json())).toBe(0)
+    expect(r.json().detail).toMatchObject({ pages: 4 })
+    expect(await texts(pdf)).toEqual(['Two', 'One', 'Ex', 'Why'])
+    const pages = (await cli(['pdf', 'read', pdf])).json().detail.pages_read
+    expect(pages[1]).toMatchObject({ width_pt: 792, height_pt: 612 })
+    // pages of the other PDF, picked and placed first
+    const picked = await cli([
+      'pdf',
+      'apply',
+      pdf,
+      '--ops',
+      ops(dir, [{ op: 'pdf_pages_insert_file', file: other, after: 0, pages: [2] }], 'pick.json'),
+    ])
+    expect(picked.code).toBe(0)
+    expect((await texts(pdf))[0]).toBe('Why')
+  })
+
+  it('pdf apply splits by ranges into files next to the output and leaves the source alone', async () => {
+    const dir = tempDir()
+    const pdf = writeMinimalPdf(join(dir, 'three.pdf'), ['One', 'Two', 'Three'])
+    const before = statSync(pdf).mtimeMs
+    const split = ops(dir, [
+      {
+        op: 'pdf_pages_split',
+        ranges: [
+          { first: 1, last: 1 },
+          { first: 2, last: 3 },
+        ],
+      },
+    ])
+    const r = await cli(['pdf', 'apply', pdf, '--ops', split])
+    expect(r.code, JSON.stringify(r.json())).toBe(0)
+    const outputs = r.json().detail.outputs
+    expect(outputs).toEqual([
+      { path: join(dir, 'three-1-1.pdf'), pages: [1] },
+      { path: join(dir, 'three-2-3.pdf'), pages: [2, 3] },
+    ])
+    expect(await texts(join(dir, 'three-2-3.pdf'))).toEqual(['Two', 'Three'])
+    expect(statSync(pdf).mtimeMs).toBe(before)
+    expect(r.json().output_path).toBeUndefined()
+    // an existing part needs --force
+    const again = await cli(['pdf', 'apply', pdf, '--ops', split])
+    expect(again.code).toBe(2)
+    expect(again.json().error).toBe('output_exists')
+    expect((await cli(['pdf', 'apply', pdf, '--ops', split, '--force'])).code).toBe(0)
+  })
+
+  it('pdf apply --dry-run validates the whole batch and writes nothing', async () => {
+    const dir = tempDir()
+    const pdf = writeMinimalPdf(join(dir, 'two.pdf'), ['One', 'Two'])
+    const before = readFileSync(pdf)
+    const r = await cli([
+      'pdf',
+      'apply',
+      pdf,
+      '--ops',
+      ops(dir, [
+        { op: 'pdf_pages_delete', pages: [1] },
+        { op: 'pdf_pages_extract', pages: [1] },
+      ]),
+      '--dry-run',
+    ])
+    expect(r.code).toBe(0)
+    expect(r.json().summary).toContain('dry run')
+    expect(readFileSync(pdf).equals(before)).toBe(true)
+    expect(existsSync(join(dir, 'two-pages.pdf'))).toBe(false)
+  })
+})
+
+describe('mcp pdf tools', () => {
+  let ctx: McpContext
+  let client: Client
+  let dir: string
+
+  beforeAll(async () => {
+    dir = tempDir()
+    ctx = createContext({ cwd: dir, env, log: () => {} })
+    const server = await createMcpServer(ctx, { registry: defaultRegistry() })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await server.connect(a)
+    client = new Client({ name: 'test', version: '0' })
+    await client.connect(b)
+  })
+
+  afterAll(async () => {
+    await client.close()
+    disposeContext(ctx)
+  })
+
+  const call = async (name: string, args: Record<string, unknown>) => {
+    const r = await client.callTool({ name, arguments: args })
+    const content = r.content as { type: string; text?: string }[]
+    return { isError: r.isError === true, text: content.find((c) => c.type === 'text')?.text ?? '' }
+  }
+
+  it('pdf_apply over MCP edits a PDF with the same ops', async () => {
+    const pdf = await formPdf(dir, 'mcp.pdf')
+    const read = await call('pdf_read', { file: pdf })
+    expect(read.isError, read.text).toBe(false)
+    const f = (JSON.parse(read.text).detail.fields as Field[]).find((x) => x.name === 'FullName')!
+    const applied = await call('pdf_apply', {
+      file: pdf,
+      ops: [
+        {
+          op: 'pdf_fields_set',
+          page: 1,
+          fieldIndex: f.fieldIndex,
+          name: 'FullName',
+          value: 'Grace',
+        },
+        { op: 'pdf_pages_delete', pages: [3] },
+      ],
+    })
+    expect(applied.isError, applied.text).toBe(false)
+    const again = JSON.parse((await call('pdf_read', { file: pdf })).text).detail
+    expect(again.pages).toBe(3)
+    expect(again.fields.find((x: Field) => x.name === 'FullName').value).toBe('Grace')
+    const guide = await call('guide', { domain: 'pdf', topic: 'forms' })
+    expect(guide.text).toContain('pdf_fields_set')
+  })
+})

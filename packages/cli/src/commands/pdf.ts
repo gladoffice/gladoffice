@@ -8,8 +8,10 @@ export const PDF_DEFAULT_PAGES = 20
 
 export const pdfCommand: CommandDef = {
   name: 'pdf',
-  summary: 'Read the text layer of a PDF page by page, without any app process.',
-  usage: 'pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n]',
+  summary:
+    "Read the text layer and form fields of a PDF page by page, or edit it with the PDF editor's ops: fill and flatten form fields, insert pages of another PDF, rotate, delete and reorder pages, extract and split into files.",
+  usage:
+    'pdf read <file.pdf> [--page n | --range a-b] [--password <pw>] [--full | --max-chars n] | pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force] [--password <pw>]',
   options: [
     { name: 'page', value: 'n', description: 'read: only this 1-based page' },
     {
@@ -26,6 +28,18 @@ export const pdfCommand: CommandDef = {
       name: 'max-chars',
       value: 'n',
       description: `read: preview length per page (default ${PDF_PAGE_PREVIEW_CHARS}); clipped text ends in …(+n chars)`,
+    },
+    { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
+    { name: 'dry-run', description: 'apply: run the ops without writing anything' },
+    {
+      name: 'out',
+      value: 'path',
+      description:
+        'apply: write the edited PDF here instead of in place (extract and split parts go beside it)',
+    },
+    {
+      name: 'force',
+      description: 'apply: overwrite an existing --out file or extract and split parts',
     },
   ],
   run: (args, ctx) => import('./pdf-run').then((m) => m.run(args, ctx)),
