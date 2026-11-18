@@ -472,6 +472,20 @@
       "manual": true
     },
     {
+      "id": "cli.apply.batches",
+      "surface": "command",
+      "defined": "packages/cli/src/batch.ts",
+      "tests": [
+        "packages/cli/tests/batch-domains.test.ts › every MCP apply tool takes ops_file and mode",
+        "packages/cli/tests/batch-domains.test.ts › ops and ops_file together are refused before anything runs",
+        "packages/cli/tests/batch-domains.test.ts › a rejection suggests best effort instead of resending the whole batch",
+        "packages/cli/tests/batch-domains.test.ts"
+      ],
+      "status": "covered",
+      "note": "ops files, batch modes and all-errors dry runs on every apply domain, CLI and MCP (agent-editors.md, Op batches)",
+      "manual": true
+    },
+    {
       "id": "cli.help",
       "surface": "command",
       "defined": "packages/cli/src/cli.ts",

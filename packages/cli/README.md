@@ -104,6 +104,7 @@ gladoffice svg export walk.svg --format png|webp|lottie|dotlottie --out walk.web
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
+gladoffice svg apply walk.svg --ops ops.json --mode best_effort   # any apply: the valid ops apply, the rejected ones come back in detail.failures and detail.retry
 
 gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--strict]
 gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
@@ -141,9 +142,12 @@ stable reason (`unknown_op`, `target_not_found`, `out_of_range`,
 `sheet_not_found`, `unsupported`, …), `suggestion` the next step (with
 `did you mean …?` for one-typo mistakes), and the facts needed to retry
 (valid ranges, available ids, usage lines) are fields in `detail`. Exit codes:
-`0` ok, `1` usage or rejected ops, `2` file, `3` conversion failed. Batches are
-atomic by default; `--best-effort` / `--stop-on-error` (docs, sheet, slides)
-write what applied and answer `status: "partial"`.
+`0` ok, `1` usage or rejected ops, `2` file, `3` conversion failed. Every `apply`
+batch is atomic by default and then reports every rejected op at once (as
+`--dry-run` does); `--best-effort` / `--stop-on-error` (or `--mode
+best_effort|stop_on_error`) write what applied and answer `status: "partial"`
+with `detail.retry.indexes`, the ops to fix and resend. MCP `*_apply` tools take
+the same as `mode`, and the ops inline (`ops`) or from a file (`ops_file`).
 
 ### Music (`.gladmusic`)
 
