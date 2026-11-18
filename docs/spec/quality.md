@@ -567,9 +567,11 @@ commands that run each tier locally.
 - `retries` is 1 on CI (`CI` set) and 0 locally, so a test that passes on its retry shows as
   flaky in the report. Actions are pinned by full commit SHA with a version comment.
 - Acceptance: `a push run leaves out the picture, server, baseline and slow specs, the full
-run the server and baseline specs`, `the UI-consistency spec stays in the push set`,
+run the server, baseline and load-sensitive specs`, `the UI-consistency spec stays in the push set`,
   `the push workflow runs set push on Chromium in as many shards as its matrix lists`,
   `the full workflow runs set full in its shards and every server spec in the harness job`,
+  `the full set leaves out the load-sensitive specs, and a serial job runs each alone after
+the shards`,
   `a failed full run opens or updates one issue, and only that job may write issues`,
   `no work runs twice across the push tier, and nothing slow is left in it`
   (`tools/tests/e2e-ci-specs.test.mjs`), `a release passes the release gate first and is
