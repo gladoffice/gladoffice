@@ -22,7 +22,7 @@ import type { RenderedFile, RenderOptions } from './render'
 export const DESIGN_RENDERABLE = ['glad', 'pptx']
 
 /** The document a design or presentation file opens as in the editor. */
-async function openDesign(path: string) {
+export async function openDesign(path: string) {
   const bytes = readInput(path)
   if (extname(path).toLowerCase() === '.glad')
     return parseDesign(new TextDecoder().decode(bytes), basename(path))
@@ -128,12 +128,16 @@ export async function designToHyperFrames(
   }
 }
 
-/** a local browser with the page script and the document loaded, its fonts declared */
-async function openBrowser(
+/**
+ * a local browser with the page script and the document loaded, its fonts declared;
+ * `secure`: a page with a secure context (WebCodecs, for the MP4 export)
+ */
+export async function openBrowser(
   doc: Awaited<ReturnType<typeof openDesign>>,
   path: string,
   ctx: PathContext,
   find: () => string | null,
+  secure = false,
 ) {
   const executable = find()
   if (!executable)
@@ -147,7 +151,7 @@ async function openBrowser(
           'install Chrome or Chromium (or set CHROME_PATH), or export a PDF in the GladOffice app and render that',
       },
     )
-  const browser = await DiagramBrowser.launch(executable, designPageScript).catch((err) => {
+  const browser = await DiagramBrowser.launch(executable, designPageScript, { secure }).catch((err) => {
     throw new CliError(
       EXIT.conversion,
       `the browser did not start (${err instanceof Error ? err.message : String(err)})`,

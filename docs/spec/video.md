@@ -760,6 +760,17 @@ sounds.ts`), a video element's own sound staying on its clip.
   ignored; the progress row's Cancel is the one way to stop it, and a toast then says
   "Export cancelled".
 - A sound that cannot be decoded is skipped and named in the notice.
+- **Colour of the MP4** (video gaps, 2026-11-18): the encoder gets each frame as
+  limited-range BT.709 I420 (luma 16-235, chroma 16-240; tagged primaries, transfer and
+  matrix BT.709, `fullRange: false`), converted from the canvas's pixels in the worker or on
+  the page where the frames are drawn (`export/video/i420.ts`, `rgbaToI420`), not as the
+  canvas itself: Chrome writes a canvas's frames as full-range sRGB (`yuvj420p`), which some
+  players and platforms show with the wrong contrast and the MP4 delivery check refuses.
+  Every MP4 and WebM is `yuv420p`, the app's Save As MP4 and the CLI's alike
+  (`export/video/i420.test.ts`: `maps known colours to limited-range BT.709 (white 235, black
+  16)`, `averages each 2 × 2 block for the chroma and keeps every pixel in the luma`, `takes an
+  odd size, its edge chroma from the pixels it has`; `packages/cli/tests/video-export.test.ts`
+  with verify-mp4's `one H.264 yuv420p video stream`).
 
 Export dialog (`components/dialogs/ExportDialog.test.ts`): `a video document opens Export on
 Video with all its scenes`, `a design still opens Export on PNG`, `Seconds per page is
@@ -1060,8 +1071,9 @@ initial JS or another kind's first open.
   - export: in the app, `exportVideo` (format MP4, WebM, GIF or HyperFrames; resolution,
     frame rate, sound) starts the same export the dialog runs and saves through the usual
     save prompt; it is not undoable and counts as an action the user confirms (the
-    surface's rule for exports). The CLI and MCP have no encoder: `render` writes a frame
-    at `--time` (PNG) and `convert` writes a HyperFrames composition from a `.glad` video.
+    surface's rule for exports). The CLI and MCP write a frame at `--time` (`render`, PNG), a
+    HyperFrames composition (`convert --to zip`) and the MP4 itself (`convert --to mp4`,
+    below).
   - An op with an unknown sound id or piece id is rejected with the list; times outside
     the scene or the limits of section 1 are rejected with the allowed range.
 - **Create.** `design_create` and the editor's AI take kind `video` (a size preset of
@@ -1232,6 +1244,38 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     picture: text segments mid-rise, a count up's number, strokes drawn so far, pieces
     (2026-11-14; before, segments and count ups showed at rest). Transitions show at rest;
     clicks of a page that is not a video's are not played.
+  - **MP4 from the CLI and MCP** (video gaps, 2026-11-18; an outside agent rebuilt a video
+    through the MCP and had no way to deliver the film). `convert clip.glad --to mp4` (the MCP
+    `convert` with `to: "mp4"`) runs the app's own export (`exportVideo`,
+    `export/video/index.ts`: its frame capture, its WebCodecs encoder and MP4 writer, its sound
+    mix and its caption burn-in) in the local Chrome the CLI renders with; there is no second
+    encoder and no ffmpeg. A route of `convert`, not a tool of its own: it writes a file from a
+    file as the other routes do, and its options stay within the MCP budget. The page opens at
+    an `https` address the CLI answers itself (`DiagramBrowser` with `secure`), because
+    WebCodecs needs a secure context and `about:blank` is not one; every other request is
+    refused, so the page still fetches nothing. The sound is the document's own: the clips'
+    audio is in the `.glad` as data URLs (`addAudioClip file` reads the file when the op
+    runs), the built-in sounds are synthesized in the page. The bytes come back to Node in
+    chunks of 4 MB (base64), under any DevTools message limit. A frame counter keeps the run
+    alive; an export that draws no new frame for 120 s is stopped (`conversion_failed`).
+    Options, with the Export dialog's start values: `--fps` (30; 1-60), `--resolution` (the
+    short side in px, 1080; or `page`), `--quality` (`medium`, `high`, `very-high`; high),
+    `--no-sound`, `--no-captions` (the sound and the burned captions are on when the document
+    has them, as in the dialog), `--srt` (the captions also as `<name>.srt` beside the MP4, the
+    app's SRT writer `captionsFile`; a warning when there are none). A design or deck that is
+    not a video plays each page 5 s, as the dialog starts. `detail` gives `width`, `height`,
+    `fps`, `frames`, `duration_ms`, `video_codec`, `audio_codec` (null without sound), `notes`
+    (the export's own: `fallback`, `no-sound`, `sound-skipped`, `simplified`, ...), with
+    `skipped` and `simplified` when set, `srt` and `fonts`. Where the browser has no AAC
+    encoder (Chrome on Linux: H.264 yes, AAC no, 2026-11-18) the sound is Opus in the MP4, as
+    in the app, and a warning `audio_opus` says so; where it writes no MP4 at all the export's
+    fallback writes WebM beside it (`<name>.webm`, `fallback` in `notes`, a warning).
+    Without a browser the answer is `unsupported` as for `render`. Acceptance
+    (`packages/cli/tests/video-export.test.ts`, skipped without Chrome or ffmpeg): `convert
+    --to mp4 writes the video with its sound and captions, and verify-mp4 passes it`, `--srt
+    writes the captions beside the MP4`, `--no-sound writes a silent MP4`;
+    (`packages/cli/tests/mcp-workflows-office.test.ts`) `the convert tool writes an MP4 from a
+    video`.
   - Template search: `design search --kind video` finds the video categories only, and
     `--kind design` finds none of them.
 

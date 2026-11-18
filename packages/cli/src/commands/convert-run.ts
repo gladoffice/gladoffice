@@ -86,8 +86,10 @@ async function convertFile(
     fresh: true,
   })
   const result = await produce(input, from, to, output, args, ctx)
-  if (result.bytes) await writeChecked(output, result.bytes)
-  return { output, detail: result.detail }
+  // a video export that fell back to WebM is written beside it as .webm
+  const written = result.output ?? output
+  if (result.bytes) await writeChecked(written, result.bytes)
+  return { output: written, detail: result.detail }
 }
 
 /** What to do instead of a route `convert` does not make: another command when one makes it. */
@@ -114,7 +116,8 @@ const APP_ONLY: Record<string, readonly string[]> = {
   pptm: [...DRAWN, 'glad'],
   ppsx: [...DRAWN, 'glad'],
   odp: [...DRAWN, 'glad'],
-  glad: DRAWN,
+  // the CLI writes a .glad's MP4 itself (glad→mp4)
+  glad: DRAWN.filter((to) => to !== 'mp4'),
   pdf: ['jpg'],
   svg: ['json', 'lottie', 'mp4', 'webm', 'gif'],
 }
@@ -125,6 +128,8 @@ const MUSIC_RENDER = ['wav', 'mp3', 'flac', 'pdf', 'svg', 'png']
 interface Produced {
   bytes?: Uint8Array
   detail: Record<string, unknown>
+  /** where the bytes go when not the asked output */
+  output?: string
 }
 
 async function produce(
@@ -137,6 +142,10 @@ async function produce(
 ): Promise<Produced> {
   const password = flagString(args, 'password')
   if (from === 'gladmusic' || to === 'gladmusic') return convertMusic(input, from, to, ctx)
+  if (from === 'glad' && to === 'mp4') {
+    const { convertGladToMp4 } = await import('../formats/design-export')
+    return convertGladToMp4(input, output, args, ctx)
+  }
   if (from === 'glad') {
     const { designToHyperFrames } = await import('../formats/design-render')
     const made = await designToHyperFrames(input, ctx)
