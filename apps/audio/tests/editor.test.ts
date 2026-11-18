@@ -149,6 +149,16 @@ const button = (name: string) =>
     (b) => b.getAttribute('aria-label') === name || b.textContent?.trim() === name,
   )!
 
+/** a row of the Edit menu, the menu opened (docs/spec/audio.md, Editor) */
+function editRow(name: string) {
+  if (!host.querySelector('[data-au-edit][aria-expanded="true"]'))
+    host.querySelector<HTMLButtonElement>('[data-au-edit]')!.click()
+  flushSync()
+  return [...host.querySelectorAll<HTMLButtonElement>('.gladoffice-menu [role="menuitem"]')].find(
+    (row) => row.querySelector('.gladoffice-menu-label')?.textContent?.trim() === name,
+  )!
+}
+
 beforeEach(() => {
   sources.length = 0
   buffers.length = 0
@@ -175,6 +185,48 @@ afterEach(() => {
 })
 
 describe('audio editor', () => {
+  it('the File row holds the whole toolbar: Sound effects, Edit and Effects, then the icon groups', async () => {
+    await open(wavFile())
+    const row = host.querySelector<HTMLElement>('.gladoffice-file-row')!
+    expect(host.querySelectorAll('.gladoffice-file-row')).toHaveLength(1)
+    expect(host.querySelector('.au-toolbar')).toBeNull()
+    expect(row.querySelector('.gladoffice-quick-access-separator')).not.toBeNull()
+    // Sound effects right after Quick access
+    const quick = row.querySelector('.gladoffice-quick-access')!
+    expect(quick.nextElementSibling?.querySelector('[data-au-sounds]')).not.toBeNull()
+    expect(
+      [...row.querySelectorAll('.gladoffice-menubar-button')].map((b) => b.textContent?.trim()),
+    ).toEqual(['Edit', 'Effects'])
+    expect(
+      [...row.querySelectorAll<HTMLElement>('[data-toolbar-group]')].map(
+        (group) => group.dataset.toolbarGroup,
+      ),
+    ).toEqual(['menus', 'edit', 'record', 'tracks', 'zoom'])
+    const tools = [...row.querySelectorAll<HTMLButtonElement>('.gladoffice-tool-button')].filter(
+      (b) => !b.hidden,
+    )
+    expect(tools.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Cut',
+      'Copy',
+      'Paste',
+      'Delete',
+      'Split',
+      'Record',
+      'Add track',
+      'Import audio',
+      'Zoom out',
+      'Zoom in',
+      'Zoom to fit',
+    ])
+    for (const tool of tools) expect(tool.title).toMatch(tool.getAttribute('aria-label')!)
+    expect(button('Cut').title).toMatch(/^Cut \((Ctrl\+X|⌘X)\)$/)
+    expect(button('Record').getAttribute('aria-pressed')).toBe('false')
+    // the commands keep their enabled state: no selection, no range commands
+    expect(button('Cut').disabled).toBe(true)
+    expect(editRow('Trim').disabled).toBe(true)
+    expect(editRow('Join').disabled).toBe(false)
+  })
+
   it('the File row has File and Quick access', async () => {
     const ctx = await open()
     expect(host.querySelector('.gladoffice-file-row .gladoffice-file-menu-trigger')).not.toBeNull()
@@ -734,9 +786,9 @@ describe('audio editor usability', () => {
   it('Space presses a focused button and Play/Pause keeps the focus', async () => {
     const ctx = await open(wavFile())
     press('a', { ctrlKey: true })
-    const silence = button('Silence')
-    silence.focus()
-    const event = press(' ', {}, silence)
+    const cut = button('Cut')
+    cut.focus()
+    const event = press(' ', {}, cut)
     expect(event.defaultPrevented).toBe(false)
     expect(ctx.onPlaying).not.toHaveBeenCalled()
     const play = button('Play')
@@ -917,7 +969,7 @@ describe('audio editor usability', () => {
     effects.focus()
     effects.click()
     flushSync()
-    const focused = () => document.activeElement?.textContent
+    const focused = () => document.activeElement?.textContent?.trim()
     expect(focused()).toBe('Gain')
     const menu = host.querySelector<HTMLElement>('[role="menu"]')!
     press('ArrowDown', {}, menu)
@@ -1414,13 +1466,15 @@ describe('audio long actions', () => {
     const resolve = stubSlowDecoder([new Float32Array(RATE).fill(0.25)])
     const ctx = await open(wavFile())
     pickNext(mp3())
-    button('Join').click()
+    editRow('Join').click()
     await vi.waitFor(() => {
       flushSync()
       expect(status()).toBe('Decoding…')
     })
     // the edits wait while it decodes
-    expect(button('Join').disabled).toBe(true)
+    expect(editRow('Join').disabled).toBe(true)
+    host.querySelector<HTMLButtonElement>('[data-au-edit]')!.click()
+    flushSync()
     button('Cancel').click()
     resolve()
     await new Promise((done) => setTimeout(done, 150))
@@ -1428,7 +1482,7 @@ describe('audio long actions', () => {
     expect(host.querySelector('.au-live .au-status')).toBeNull()
     expect(ctx.onDirty).not.toHaveBeenCalled()
     expect(button('Undo').disabled).toBe(true)
-    expect(button('Join').disabled).toBe(false)
+    expect(editRow('Join').disabled).toBe(false)
   })
 
   it('opening a file the browser decodes shows Decoding… with Cancel in front of the loading screen', async () => {

@@ -117,6 +117,11 @@ export interface EditorContext {
    */
   canOpen?(name: string, mimeType?: string): boolean
   /**
+   * The shell's SVG assets picker in insert mode (the SVG Vector editor's Assets button,
+   * docs/spec/svg-editor.md, SVG assets): the picked asset's file, or null when it closed.
+   */
+  pickSvgAsset?(): Promise<OfficeFile | null>
+  /**
    * Open a part of this document (a picture, a page's music) in a new tab of its kind
    * whose Save writes back here (docs/spec/shell.md, Linked tabs).
    */

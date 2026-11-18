@@ -3,6 +3,7 @@
   import type { Snippet } from 'svelte'
   import FileMenu, { type FileMenuItem } from '@gladoffice/ui/FileMenu.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
+  import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
   import type { PictureDoc } from './doc'
   import type { Pixels } from './pixels'
   import ImageEditor from './ImageEditor.svelte'
@@ -22,6 +23,7 @@
     onHistory,
     openPicture,
     fileItems = [],
+    library,
     start,
     editor = $bindable(),
   }: {
@@ -39,6 +41,8 @@
     openPicture: () => Promise<Pixels | null>
     /** the File menu's own rows (Open from picture library) */
     fileItems?: FileMenuItem[]
+    /** the library button's label and tooltip (Insert from image library) */
+    library?: { label: string; tooltip: string }
     /** a new, blank image: the start card (docs/spec/image-editor.md, Start card) */
     start?: { open(): void }
     editor?: {
@@ -46,6 +50,7 @@
       redo(): void
       finishPending(): void
       editing(): boolean
+      command(id: string): void
       openDialog: ToolContext['dialog']
     } | undefined
   } = $props()
@@ -54,8 +59,6 @@
 {#snippet head(menus: Snippet)}
   <div class="gladoffice-file-row pe-file-row">
     <FileMenu {lang} {onOpen} {onSave} {onSaveAs} extraItems={fileItems} />
-    <!-- Edit, Select, Image and Filter beside File (docs/spec/image-editor.md, Menus beside File) -->
-    {@render menus()}
     <QuickAccess
       {lang}
       canSave={unsaved}
@@ -66,6 +69,24 @@
       onRedo={() => editor?.redo()}
       separator={false}
     />
+    <!-- the library button after Quick access (docs/spec/shell.md, Editor families › Library button) -->
+    {#if library}
+      <LibraryButton
+        label={library.label}
+        tooltip={library.tooltip}
+        data="pe-library-button"
+        command="image.library"
+        onclick={() => editor?.command('libraryInsert')}
+      >
+        {#snippet icon()}<path d="M18 22H4a2 2 0 0 1-2-2V6" /><path d="m22 13-1.3-1.3a2.4 2.4 0 0 0-3.4 0L11 18" /><circle
+            cx="12"
+            cy="8"
+            r="2"
+          /><rect width="16" height="16" x="6" y="2" rx="2" />{/snippet}
+      </LibraryButton>
+    {/if}
+    <!-- Edit, Select, Image and Filter after File and Quick access (docs/spec/image-editor.md, Menus beside File) -->
+    {@render menus()}
   </div>
 {/snippet}
 
@@ -83,7 +104,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
+    /* the SVG family's row gap; quick access keeps its place after File (shell.md, Quick access) */
+    gap: var(--space-3);
+    --file-row-gap: var(--space-3);
     border-bottom-color: transparent;
   }
 </style>

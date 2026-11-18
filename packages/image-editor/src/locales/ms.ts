@@ -199,8 +199,10 @@ export default {
   ok: 'OK',
   history: 'Sejarah',
   // picture library
-  libraryOpen: 'Buka daripada pustaka imej',
+  libraryOpen: 'Baharu daripada pustaka imej',
   libraryInsert: 'Sisip daripada pustaka imej',
+  libraryButton: 'Pustaka imej',
+  menuBar: 'Menu imej',
   librarySearch: 'Cari imej',
   libraryKind: 'Jenis',
   libraryOrientation: 'Orientasi',

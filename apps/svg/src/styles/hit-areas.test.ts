@@ -41,12 +41,11 @@ describe('hit areas', () => {
     expect(css.trimEnd().endsWith(`${coarse[0]!.body.trimEnd()}\n}`)).toBe(true)
     const body = coarse[0]!.body
     for (const selector of [
-      '.tool-button',
+      '.toolbar .tool-button',
       '.transport-buttons > button',
       '.layer-toggle',
       '.keyframe-toggle',
       '.section-toggle',
-      '.menu-popover button',
       '.layer-row',
       '.bones-ik-row',
       '.timeline-row',

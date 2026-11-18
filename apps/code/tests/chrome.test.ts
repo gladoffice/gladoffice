@@ -41,11 +41,14 @@ async function open(original?: OfficeFile) {
   const handle = await mountEditor(host, context(original))
   const view = EditorView.findFromDOM(host.querySelector<HTMLElement>('.cm-editor')!)!
   const status = () => host.querySelector('.code-status')!.textContent!.replace(/\s+/g, ' ')
+  // an icon button is named by its aria-label, a menu button by its text
   const button = (name: string) =>
     [...host.querySelectorAll<HTMLButtonElement>('.code-toolbar button')].find(
-      (b) => b.textContent?.trim() === name,
+      (b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === name,
     )!
-  return { host, handle, view, status, button }
+  // the syntax menu's button, named after the current syntax
+  const syntaxButton = () => host.querySelector<HTMLButtonElement>('[data-code-syntax]')!
+  return { host, handle, view, status, button, syntaxButton }
 }
 
 afterEach(() => document.body.replaceChildren())
@@ -145,18 +148,43 @@ describe('Code & Text chrome', () => {
     txt.handle.dispose()
   })
 
-  it('the syntax follows the file name and can be changed', async () => {
-    const { host, status, handle } = await open(file('notes', 'x'))
-    const select = host.querySelector<HTMLSelectElement>('.code-syntax')!
-    expect(select.value).toBe('plain')
+  it('the toolbar buttons are the shared icon buttons', async () => {
+    const { host, button, handle } = await open(file('a.md', '# A'))
+    for (const name of ['Find', 'Wrap lines', 'Check spelling', 'Preview']) {
+      const tool = button(name)
+      expect(tool.classList.contains('gladoffice-tool-button')).toBe(true)
+      expect(tool.title.startsWith(name)).toBe(true)
+      expect(tool.querySelector('svg')).not.toBeNull()
+      expect(tool.textContent?.trim()).toBe('')
+    }
+    // the Outline and syntax menus are the shared menu bar's buttons
+    expect(button('Outline').classList.contains('gladoffice-menubar-button')).toBe(true)
+    expect(
+      host.querySelector('[data-code-syntax]')!.classList.contains('gladoffice-menubar-button'),
+    ).toBe(true)
+    handle.dispose()
+  })
+
+  it('the syntax menu picks the syntax', async () => {
+    const { host, status, syntaxButton, handle } = await open(file('notes', 'x'))
+    expect(syntaxButton().textContent?.trim()).toBe('Plain text')
     expect(status()).toContain('Plain text')
-    select.value = 'json'
-    select.dispatchEvent(new Event('change'))
+    syntaxButton().click()
     flushSync()
+    const menu = host.querySelector<HTMLElement>('.gladoffice-menu')!
+    const rows = [...menu.querySelectorAll<HTMLButtonElement>('[role="menuitemradio"]')]
+    // the check mark is its own span; the row's name is the text after it
+    const name = (row: HTMLElement) => row.textContent!.replace('✓', '').trim()
+    expect(name(rows[0]!)).toBe('Plain text')
+    expect(rows[0]!.getAttribute('aria-checked')).toBe('true')
+    rows.find((row) => name(row) === 'JSON')!.click()
+    flushSync()
+    expect(host.querySelector('.gladoffice-menu')).toBeNull()
     expect(status()).toContain('JSON')
+    expect(syntaxButton().textContent?.trim()).toBe('JSON')
     handle.dispose()
     const md = await open(file('a.md', '# A'))
-    expect(md.host.querySelector<HTMLSelectElement>('.code-syntax')!.value).toBe('markdown')
+    expect(md.syntaxButton().textContent?.trim()).toBe('Markdown')
     md.handle.dispose()
   })
 
@@ -317,7 +345,7 @@ describe('Code & Text chrome', () => {
     handle.saved?.({ ...file('notes.md', '# Notes'), id: 'n1' })
     flushSync()
     await vi.waitFor(() => expect(host.querySelector('.code-preview')).not.toBeNull())
-    expect(host.querySelector<HTMLSelectElement>('.code-syntax')!.value).toBe('markdown')
+    expect(host.querySelector('[data-code-syntax]')!.textContent?.trim()).toBe('Markdown')
     expect((await handle.save()).name).toBe('notes.md')
     handle.dispose()
   })
@@ -341,12 +369,16 @@ describe('Code & Text chrome', () => {
     )
     button('Outline').click()
     flushSync()
-    const entries = [...host.querySelectorAll<HTMLButtonElement>('.code-outline [role="menuitem"]')]
+    const entries = [
+      ...host.querySelectorAll<HTMLButtonElement>('.gladoffice-menu [role="menuitem"]'),
+    ]
     expect(entries.map((e) => e.textContent?.trim())).toEqual(['Title', 'Part two'])
+    // indented by level
+    expect(entries[1]!.style.paddingInlineStart).toBe('22px')
     entries[1]!.click()
     flushSync()
     expect(status()).toContain('Ln 5, Col 1')
-    expect(host.querySelector('.code-outline')).toBeNull()
+    expect(host.querySelector('.gladoffice-menu')).toBeNull()
     handle.dispose()
     const txt = await open(file('a.txt', 'x'))
     expect(txt.button('Outline')).toBeUndefined()

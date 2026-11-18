@@ -29,6 +29,8 @@ export default {
   'menu.view.animateMode': 'アニメーションモード',
   'menu.view.snap': 'スナップ',
   'menu.help.shortcuts': 'キーボードショートカット',
+  'menu.assets': '素材',
+  'menu.assetsTip': 'SVG素材から挿入',
 
   'mode.switch': 'エディターモード',
   'mode.design': 'デザイン',
@@ -355,6 +357,7 @@ export default {
   'toast.openFailed': 'そのファイルを開けませんでした。',
   'toast.importLottieFailed': 'そのLottieファイルをインポートできませんでした。',
   'toast.placeImageFailed': 'その画像を配置できませんでした。',
+  'toast.insertAssetFailed': 'その素材を挿入できませんでした。',
 
   'io.importedLottieName': 'インポートしたLottie',
 

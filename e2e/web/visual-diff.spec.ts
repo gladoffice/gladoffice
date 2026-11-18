@@ -44,7 +44,7 @@ import {
   type TestInfo,
 } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { dropFile, editor, featureVideo } from './helpers'
+import { dropFile, editor, featureSvg, featureSvgOff, featureVideo } from './helpers'
 import { samplePdf } from './pdf-helpers'
 import {
   capture,
@@ -498,3 +498,86 @@ for (const kind of kinds)
           ] satisfies [string, Step][])),
     ])
   })
+
+// ---------------------------------------------------------------- SVG Vector (apps/svg)
+
+/** a new drawing with a rectangle drawn and selected, so every Edit row is enabled */
+async function svgDrawing(page: Page, lang = 'en'): Promise<Locator> {
+  if (lang !== 'en')
+    await page.addInitScript((lang) => {
+      try {
+        localStorage.setItem('gladoffice-lang', lang)
+      } catch {
+        // an opaque frame has no storage
+      }
+    }, lang)
+  await page.goto('/#/new/svg')
+  const frame = await editor(page, 'svg')
+  await frame.locator('.toolbar button').nth(2).click()
+  const box = (await frame.locator('.canvas-viewport').boundingBox())!
+  await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.4)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.6, { steps: 8 })
+  await page.mouse.up()
+  await page.mouse.move(0, 0)
+  return frame
+}
+
+/** the editor's menus beside File, by position: Edit, View, Help */
+const svgMenuButton = (frame: Locator, index: number) =>
+  frame.locator('nav [aria-haspopup="menu"]').nth(index)
+
+async function svgMenu(frame: Locator, index: number) {
+  await svgMenuButton(frame, index).click()
+  await expect(frame.getByRole('menu')).toBeVisible()
+}
+
+test.describe('svg', () => {
+  test.skip(!featureSvg, featureSvgOff)
+  states('svg', [
+    ['new', async (page) => void (await svgDrawing(page))],
+    ['menu edit', async (page) => svgMenu(await svgDrawing(page), 0)],
+    ['menu view', async (page) => svgMenu(await svgDrawing(page), 1)],
+    [
+      'menu row hover',
+      async (page) => {
+        const frame = await svgDrawing(page)
+        await svgMenu(frame, 0)
+        await frame.getByRole('menuitem').nth(2).hover()
+      },
+    ],
+    [
+      'menu danger hover',
+      async (page) => {
+        const frame = await svgDrawing(page)
+        await svgMenu(frame, 0)
+        await frame.locator('[role="menu"] .is-danger').hover()
+      },
+    ],
+    [
+      'menu row focus',
+      async (page) => {
+        const frame = await svgDrawing(page)
+        await svgMenu(frame, 0)
+        await frame.getByRole('menuitem').nth(2).focus()
+      },
+    ],
+    ['hover menu button', async (page) => svgMenuButton(await svgDrawing(page), 1).hover()],
+    [
+      'hover tool button',
+      async (page) => (await svgDrawing(page)).locator('.toolbar button').nth(4).hover(),
+    ],
+    [
+      'layer context menu',
+      async (page, at) => {
+        test.skip(at.phone, 'the layers panel is folded on a phone')
+        const frame = await svgDrawing(page)
+        await frame.getByRole('tab', { name: 'Layers', exact: true }).click()
+        await frame.locator('.layer-row').first().click({ button: 'right' })
+        await expect(frame.getByRole('menu')).toBeVisible()
+      },
+    ],
+    ['rtl new', async (page) => void (await svgDrawing(page, 'ar'))],
+    ['rtl menu edit', async (page) => svgMenu(await svgDrawing(page, 'ar'), 0)],
+  ])
+})

@@ -75,6 +75,8 @@ export function newFromTemplateLike(tab: Tab): void {
   if (categoryOf(tab).id === 'scene3d') return openSceneList()
   // File › New from asset… in the SVG Vector editor (svg-editor.md, SVG assets)
   if (categoryOf(tab).id === 'svg') return void (ui.svgAssets = true)
+  // File › New from image library… in the Image editor (image-editor.md, Image library)
+  if (categoryOf(tab).id === 'image') return openImageLibrary()
   const route = categoryGalleryRoute(categoryOf(tab).id)
   if (!route) return
   activate('home')

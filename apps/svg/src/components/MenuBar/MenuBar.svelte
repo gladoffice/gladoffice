@@ -2,6 +2,8 @@
 <script lang="ts">
   import { on } from 'svelte/events'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
+  import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
+  import MenuBar, { type MenuBarEntry } from '@gladoffice/ui/svelte/MenuBar.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { getEditor } from '../../store/editor.svelte'
   import {
@@ -20,9 +22,9 @@
   } from '../../store/editor-actions'
   import { BOOLEAN_MODES, booleanSelection, canBooleanSelection } from '../../store/boolean-actions'
   import { enterMode } from '../../store/mode'
+  import { insertAssetFromPicker } from '../../store/insert-asset'
   import { placeImageFromPicker } from '../../store/place-image'
   import { isEditableTarget } from '@gladoffice/ui/editable-target'
-  import { menuAt } from '@gladoffice/ui/menu-position'
   import { platformKeys } from '../../utils/platform-keys'
 
   let { onImportLottie }: { onImportLottie(): void } = $props()
@@ -30,37 +32,11 @@
   const editor = getEditor()
   const { t } = editor
 
-  interface MenuAction {
-    label: string
-    shortcut?: string
-    disabled?: boolean
-    danger?: boolean
-    /** Present on radio and checkbox items only; the checked one carries the mark. */
-    checked?: boolean
-    /** A checkbox item (View › Show bones) rather than one of a radio group. */
-    checkbox?: boolean
-    run(): void
-  }
-
-  type MenuEntry = MenuAction | 'separator'
   type MenuName = 'edit' | 'view' | 'help'
 
-  let openMenu = $state<MenuName | null>(null)
-
-  /**
-   * A menu opens under its button and stays in the window, moved in from the edge on a
-   * phone (docs/spec/shell.md, Menus stay in the window).
-   */
-  function belowButton(menu: MenuName) {
-    return (node: HTMLElement) => {
-      const box = menuButtons[menu]!.getBoundingClientRect()
-      const rtl = getComputedStyle(node).direction === 'rtl'
-      return menuAt({ x: rtl ? box.right : box.left, y: box.bottom + 2 }, { rtl })(node)
-    }
-  }
+  let openMenu = $state<string | null>(null)
   let exportOpen = $state(false)
   let shortcutsOpen = $state(false)
-  let menuElement = $state<HTMLElement>()
   const project = $derived(editor.document.project)
   const selectedIds = $derived(editor.selection.selectedIds)
   const mode = $derived(editor.mode.mode)
@@ -69,33 +45,6 @@
   const canRedo = $derived(editor.document.canRedo())
   const unsaved = $derived(editor.document.isDirty())
   const save = () => editor.host.request('save')
-
-  $effect(() => {
-    if (!openMenu) return
-    return on(window, 'pointerdown', (event) => {
-      if (!menuElement?.contains(event.target as Node)) openMenu = null
-    })
-  })
-
-  // Escape closes the open menu and nothing else: the editor's Escape (clear the
-  // selection) never sees it; focus goes back to the menu's button.
-  const menuButtons: Partial<Record<MenuName, HTMLButtonElement>> = {}
-  $effect(() => {
-    const menu = openMenu
-    if (!menu) return
-    return on(
-      window,
-      'keydown',
-      (event) => {
-        if (event.key !== 'Escape') return
-        event.preventDefault()
-        event.stopPropagation()
-        openMenu = null
-        menuButtons[menu]?.focus()
-      },
-      { capture: true },
-    )
-  })
 
   $effect(() =>
     on(editor.keyTarget, 'keydown', (event) => {
@@ -107,11 +56,23 @@
     }),
   )
 
-  const MENUS: MenuName[] = ['edit', 'view', 'help']
+  // the menus beside File, drawn by the shared menu bar (docs/spec/shell.md, Editor families)
+  const menus = $derived(
+    (['edit', 'view', 'help'] as const).map((id) => ({
+      id,
+      label: t(`menu.${id}`),
+      entries: () =>
+        actionsFor(id).map((entry) =>
+          entry === 'separator' || !entry.shortcut
+            ? entry
+            : { ...entry, shortcut: platformKeys(entry.shortcut) },
+        ),
+    })),
+  )
 
   // Called from the open popover only; undo, redo and paste read the stores
   // directly and change together with the project it depends on.
-  function actionsFor(menu: MenuName): MenuEntry[] {
+  function actionsFor(menu: MenuName): MenuBarEntry[] {
     const hasSelection = selectedIds.length > 0
     switch (menu) {
       case 'edit':
@@ -295,59 +256,24 @@
     onUndo={() => editor.document.undo()}
     onRedo={() => editor.document.redo()}
   />
-  <nav class="menu-items" aria-label={t('app.applicationMenu')} bind:this={menuElement}>
-    {#each MENUS as menu (menu)}
-      <div class="menu-wrap">
-        <button
-          class={['menu-button', openMenu === menu && 'is-open']}
-          type="button"
-          aria-haspopup="menu"
-          aria-expanded={openMenu === menu}
-          bind:this={menuButtons[menu]}
-          onclick={() => {
-            openMenu = openMenu === menu ? null : menu
-          }}
-          onpointerenter={() => {
-            // while a menu is open, pointing at another opens that one
-            if (openMenu && openMenu !== menu) openMenu = menu
-          }}>{t(`menu.${menu}`)}</button
-        >
-        {#if openMenu === menu}
-          <div class="menu-popover" role="menu" {@attach belowButton(menu)}>
-            {#each actionsFor(menu) as action, index (action === 'separator' ? `separator-${index}` : action.label)}
-              {#if action === 'separator'}
-                <div class="menu-separator" role="separator"></div>
-              {:else}
-                <button
-                  type="button"
-                  role={action.checked === undefined
-                    ? 'menuitem'
-                    : action.checkbox
-                      ? 'menuitemcheckbox'
-                      : 'menuitemradio'}
-                  aria-checked={action.checked}
-                  class={action.danger ? 'is-danger' : undefined}
-                  disabled={action.disabled}
-                  onclick={() => {
-                    action.run()
-                    openMenu = null
-                  }}
-                >
-                  <span class="menu-item-label"
-                    >{#if action.checked !== undefined}<span
-                        class="menu-radio-mark"
-                        aria-hidden="true">{action.checked ? '✓' : ''}</span
-                      >{/if}{action.label}</span
-                  >
-                  {#if action.shortcut}<kbd>{platformKeys(action.shortcut)}</kbd>{/if}
-                </button>
-              {/if}
-            {/each}
-          </div>
-        {/if}
-      </div>
-    {/each}
-  </nav>
+  {#if editor.host.pickAsset}
+    <!-- the library button: the SVG assets in insert mode (svg-editor.md, SVG assets) -->
+    <LibraryButton
+      label={t('menu.assets')}
+      tooltip={t('menu.assetsTip')}
+      data="library-button"
+      onclick={() => void insertAssetFromPicker(editor)}
+    >
+      {#snippet icon()}
+        <path d="M7 3.5l4 7H3z" /><rect x="13.5" y="3.5" width="7" height="7" rx="1" /><circle
+          cx="7"
+          cy="17"
+          r="3.5"
+        /><path d="M13.5 14h7M13.5 17.5h7M13.5 21h4" />
+      {/snippet}
+    </LibraryButton>
+  {/if}
+  <MenuBar {menus} label={t('app.applicationMenu')} bind:open={openMenu} />
   <div class="topbar-actions">
     <div class="mode-switch" role="radiogroup" aria-label={t('mode.switch')}>
       {#each ['design', 'animate'] as const as option (option)}

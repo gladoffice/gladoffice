@@ -3015,7 +3015,16 @@ it starts with Open and Open with.
    (`categoryGalleryRoute`); in 3D, its sample scene list. The SVG Vector editor has
    **New from asset…** in its place (the file-menu offer's `fromAsset`): the SVG assets
    dialog, whose choice opens in a new SVG tab ([svg-editor.md](svg-editor.md), SVG assets;
-   owner decision, 2026-11-14).
+   owner decision, 2026-11-14). The Image editor has **New from image library…** there
+   (owner decision, 2026-11-17): the image library picker, whose choice opens as a new
+   image in a new tab; it replaces the former "Open from image library" elsewhere in the
+   Image editor. Both ride the same file-menu offer, not a second mechanism.
+
+   The rule (owner decision, 2026-11-17): **New from X…** makes a new document and lives
+   in the File menu, directly under New; **Insert** adds to the current document and lives
+   in the editor (Image's Insert from image library, SVG's assets in insert mode, Audio's
+   Sound effects). Acceptance: `File lists New, then New from X…, then New from template…`
+   (`packages/ui/tests/file-menu.test.ts`).
 3. **Open…**, then **Open with**, a submenu, for a document whose format more than one
    editor opens: each of those editors by its kind name (`label_<kind>`), the current one
    checked. Choosing another reopens the document there in the same place (asking about
@@ -3176,6 +3185,82 @@ Acceptance:
   (`e2e/web/quick-access.spec.ts`), for all eight editors: the group's box follows
   File's at the same place in every editor (LTR and RTL), Undo and Save start disabled
   in a new empty document, an edit enables them, Undo reverts the edit and enables Redo.
+
+### Editor families
+
+Owner decision, 2026-11-17: the editors fall into three families, each consistent within
+itself.
+
+1. **Office:** Docs, Sheets and PDF, the ribbon editors (Ribbon tabs, below).
+2. **Artboard:** Design, Slides, Website & App and Video, on the artboard's top bar.
+3. **SVG family:** Image, Audio, Music, Code & Text, SVG Vector and every Other viewer.
+   Their top row follows the SVG Vector editor's, which is the reference.
+
+The SVG family's row is the File row (above): File, then Quick access right after it, then
+the editor's own menus and toolbar buttons, all in one row. The pieces are shared, from
+`packages/ui`, and no editor restyles them:
+
+- **Menu buttons** (`menu-bar.css`, `.gladoffice-menubar-button`): plain text, 28 px tall,
+  8 px inline padding, 6 px radius (`--radius-md`), 13 px `--font-ui` (1.35 leading,
+  tabular figures) in `--text-secondary`,
+  no border box and no chevron; hovering paints `--hover` with `--text`, the open one
+  `--pressed`. While one menu is open, pointing at another opens that one; a click outside
+  or Escape closes it and Escape gives its button the focus back; the arrow keys move
+  through the rows.
+- **Menus** (`.gladoffice-menu`): the File menu's surface: `--surface`, 1 px `--border`,
+  8 px radius, `--shadow-menu`, 4 px padding, at least 224 px and at most 320 px wide,
+  2 px below the button and kept in the window: on a phone it moves in from the edge with
+  an 8 px margin (Menus stay in the window; `menuAt`, `packages/ui/src/menu-position.ts`);
+  rows 7 px 10 px with a 5 px radius, `--hover` on hover and
+  keyboard focus, the shortcut in 12 px `--text-dim` at the row's end, a check in the kind
+  colour on checkbox and radio rows, a danger row (Delete) in `--danger` with the same
+  `--hover` fill, separators 1 px `--border`; 44 px rows on a touch
+  screen; a 100 ms fade-in unless the user asks for reduced motion.
+- **Toolbar buttons** (`.gladoffice-tool-button`): 28 px square icon buttons with a 16 px
+  lucide glyph in `--text-secondary`, no border box, a 6 px radius, `--hover` on hover;
+  the current or pressed one is in the kind colour on a 14 % fill of it. Each has an
+  accessible name and a tooltip naming it (with its shortcut, if it has one). Groups are
+  parted by a 1 px × 16 px `--border` divider (`.gladoffice-tool-separator`). A command
+  with no obvious icon goes in a menu rather than becoming a text button.
+- `packages/ui/src/svelte/MenuBar.svelte` draws the menus from a list of entries
+  (label, shortcut, disabled, checked, danger, separator) with this behaviour; an editor
+  with a row the list cannot express (Image's Feather field) uses the same classes in its
+  own markup.
+- **Library button** (owner decision, 2026-11-17): right after Quick access, Music, Image,
+  SVG and Audio show one button that opens their library to insert from it, drawn by the
+  shared `packages/ui/src/svelte/LibraryButton.svelte`: a 16 px stroked icon of one family
+  (Music's library icon is the reference), a short label beside it (hidden at 760 px and
+  narrower, where the name stays its accessible name), and a tooltip. Music: **Library**
+  (the music library; unchanged look); Image: **Image library** (the image library picker in
+  insert mode); SVG: **Assets** (the SVG assets picker in insert mode); Audio: **Sound
+  effects** (the built-in sound effects at the playhead; Audio's former Sound effects
+  button moves here, Import audio stays). Acceptance: `the library button shows its icon,
+  short label and tooltip` (`packages/ui/tests/library-button.test.ts`) and `<editor>: the
+  library button sits right after quick access` (`e2e/web/quick-access.spec.ts`, Image,
+  SVG, Audio and Music).
+- **Loading** (2026-11-18, quality.md, Budgets): the pieces' code rides the File menu's chunk,
+  so no first open gains a request, but their stylesheet (`menu-bar.css`) is not in that
+  chunk's CSS: the first family piece drawn in a document puts it in that document's head,
+  once, before every other stylesheet (`menuBarStyles`, `packages/ui/src/menu-bar-styles.ts`),
+  so the Office and Artboard editors, which load the File menu but draw none of these
+  pieces, load none of it. Acceptance: `the menu bar's stylesheet goes into the document
+  once, first, when a piece is drawn` (`packages/ui/tests/menu-bar.test.ts`).
+- Each editor keeps its kind colour (`--accent`, or `--tool-accent` where the editor uses
+  `--accent` for something else); colours come only from the theme tokens, light and dark;
+  the row mirrors in right-to-left languages.
+- Audio's row, which holds its whole toolbar, never wraps into a second line (Music's and
+  Image's rows keep their wrapping for now). Where it is too narrow, its trailing toolbar
+  groups fold into a "More" (…) menu at the row's end
+  (`packages/ui/src/svelte/ToolbarOverflow.svelte`), which lists the folded commands as
+  menu rows; the tab title and the shell's end of the header keep their room at 1280 and
+  390 px.
+
+Acceptance: `the menu bar opens, switches and closes its menus like SVG's` and `menu rows
+show shortcuts, checks and separators` (`packages/ui/tests/menu-bar.test.ts`); `the SVG
+family's menu buttons, menus and toolbar buttons share one style` (`e2e/web/toolbar-family.spec.ts`,
+Chromium, light and dark, at 1440 and 390 px, LTR and RTL: Image, Audio, Music, Code & Text,
+SVG and a viewer match SVG's computed menu button, menu panel, row and toolbar button
+values); the SVG editor's look is unchanged (`e2e/web/visual-diff.spec.ts`).
 
 ### Ribbon tabs
 

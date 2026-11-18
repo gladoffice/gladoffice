@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
 import { readFileSync } from 'node:fs'
+import { flushSync, mount, unmount } from 'svelte'
 import { parse } from 'svelte/compiler'
 import { expect, it } from 'vitest'
+import type {} from '../src/file-menu-host'
+import FileMenu from '../src/FileMenu.svelte'
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8')
 
@@ -98,6 +102,7 @@ it('every editor shows quick access right after File', () => {
     ['../../../apps/music/src/MusicToolbar.svelte', 'FileMenu', 'QuickAccess'],
     ['../../artboard/src/components/toolbar/TopBar.svelte', 'FileMenu', 'QuickAccess'],
     ['../../../apps/svg/src/components/MenuBar/MenuBar.svelte', 'FileMenu', 'QuickAccess'],
+    ['../../image-editor/src/ImageTab.svelte', 'FileMenu', 'QuickAccess'],
   ]
   type Node = { type?: string; attributes?: unknown[]; fragment?: Node; nodes?: Node[] }
   const contains = (node: unknown, name: string): boolean =>
@@ -218,6 +223,39 @@ it("the File menu's focus rings outrank an editor's keyboard focus rule", () => 
     }
   }
   expect(weak).toEqual([])
+})
+
+it('File lists New, then New from X…, then New from template…', () => {
+  // docs/spec/shell.md, Shared editor File menu: New from X… directly under New
+  Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })
+  const labels = (offer: NonNullable<typeof globalThis.gladofficeFileMenu>) => {
+    globalThis.gladofficeFileMenu = offer
+    const target = document.createElement('div')
+    document.body.append(target)
+    const menu = mount(FileMenu, {
+      target,
+      props: { lang: 'en', onOpen() {}, onSave() {}, onSaveAs() {} },
+    })
+    flushSync()
+    const rows = [...target.querySelectorAll('.gladoffice-file-menu-panel')[0]!.children]
+      .filter((row) => row.getAttribute('role') !== 'separator')
+      .map((row) => row.textContent!.replace(/\s*(Ctrl\+|⌘).*$/, '').trim())
+    unmount(menu)
+    target.remove()
+    globalThis.gladofficeFileMenu = undefined
+    return rows.slice(0, 4)
+  }
+  expect(labels({ app: false, fromTemplate: true, newFrom: 'imageLibrary', openWith: [] })).toEqual(
+    ['New', 'New from image library…', 'New from template…', 'Open…'],
+  )
+  expect(
+    labels({ app: false, fromTemplate: false, newFrom: 'asset', openWith: [] }).slice(0, 3),
+  ).toEqual(['New', 'New from asset…', 'Open…'])
+  expect(labels({ app: false, fromTemplate: true, openWith: [] }).slice(0, 3)).toEqual([
+    'New',
+    'New from template…',
+    'Open…',
+  ])
 })
 
 it('a File row without its own colour draws its line in the border token', () => {

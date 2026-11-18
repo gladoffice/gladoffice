@@ -2,7 +2,8 @@
 <script lang="ts">
   /**
    * The CAD viewer's buttons in the File row (docs/spec/viewers.md, CAD drawing › View):
-   * Fit, zoom out, zoom in, Layers (a popover with a checkbox per layer) and the ground.
+   * Fit, zoom out, zoom in, Layers (a menu with a checkbox row per layer) and the ground,
+   * as the SVG family's toolbar buttons (shell.md, Editor families).
    */
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { closeOnEscape, installPopoverDismiss } from '@gladoffice/ui/popover-dismiss'
@@ -33,141 +34,81 @@
   })
 </script>
 
-<button
-  type="button"
-  class="ca-btn"
-  data-cad-fit
-  data-command="cad.toolbar.fit"
-  onclick={() => view.fit()}
->
-  <Icon icon={Maximize} size={16} />{t('fit')}
-</button>
-<button
-  type="button"
-  class="ca-btn"
-  data-cad-zoom-out
-  data-command="cad.toolbar.zoom-out"
-  aria-label={t('zoomOut')}
-  title={t('zoomOut')}
-  onclick={() => view.zoomBy(1 / ZOOM_STEP)}
->
-  <Icon icon={ZoomOut} size={16} />
-</button>
-<button
-  type="button"
-  class="ca-btn"
-  data-cad-zoom-in
-  data-command="cad.toolbar.zoom-in"
-  aria-label={t('zoomIn')}
-  title={t('zoomIn')}
-  onclick={() => view.zoomBy(ZOOM_STEP)}
->
-  <Icon icon={ZoomIn} size={16} />
-</button>
-<span class="ca-wrap">
+{#snippet tool(label: string, icon: typeof Maximize, data: string, run: () => void)}
+  <button
+    type="button"
+    class="gladoffice-tool-button"
+    {...{ [`data-cad-${data}`]: '' }}
+    data-command="cad.toolbar.{data}"
+    aria-label={label}
+    title={label}
+    onclick={run}
+  >
+    <Icon {icon} size={16} />
+  </button>
+{/snippet}
+
+{@render tool(t('fit'), Maximize, 'fit', () => view.fit())}
+{@render tool(t('zoomOut'), ZoomOut, 'zoom-out', () => view.zoomBy(1 / ZOOM_STEP))}
+{@render tool(t('zoomIn'), ZoomIn, 'zoom-in', () => view.zoomBy(ZOOM_STEP))}
+<span class="gladoffice-tool-separator" aria-hidden="true"></span>
+<div class="gladoffice-menubar-item">
   <button
     bind:this={trigger}
     type="button"
-    class="ca-btn"
+    class="gladoffice-tool-button"
     data-cad-layers
     data-command="cad.toolbar.layers"
+    aria-label={t('layers')}
+    title={t('layers')}
     aria-expanded={open}
-    aria-haspopup="true"
+    aria-haspopup="menu"
     onclick={() => (open = !open)}
   >
-    <Icon icon={Layers} size={16} />{t('layers')}
+    <Icon icon={Layers} size={16} />
   </button>
   {#if open}
-    <div bind:this={panel} class="ca-pop" role="group" aria-label={t('layers')} data-cad-layer-list>
+    <div
+      bind:this={panel}
+      class="gladoffice-menu ca-layers"
+      role="menu"
+      aria-label={t('layers')}
+      data-cad-layer-list
+    >
       {#each view.drawing.layers as layer, index (index)}
-        <label class="ca-layer">
-          <input
-            type="checkbox"
-            data-cad-layer={index}
-            data-command="cad.toolbar.layer"
-            checked={view.visible[index]}
-            onchange={(event) => view.setLayer(index, event.currentTarget.checked)}
-          />
-          <span class="ca-name">{layer.name}</span>
-        </label>
+        <button
+          type="button"
+          role="menuitemcheckbox"
+          aria-checked={view.visible[index]}
+          data-cad-layer={index}
+          data-command="cad.toolbar.layer"
+          onclick={() => view.setLayer(index, !view.visible[index])}
+        >
+          <span class="gladoffice-menu-label"
+            ><span class="gladoffice-menu-check" aria-hidden="true"
+              >{view.visible[index] ? '✓' : ''}</span
+            ><span class="ca-name">{layer.name}</span></span
+          >
+        </button>
       {/each}
     </div>
   {/if}
-</span>
-<button
-  type="button"
-  class="ca-btn"
-  data-cad-ground
-  data-command="cad.toolbar.ground"
-  onclick={() => view.toggleGround()}
->
-  <Icon icon={view.ground === 'dark' ? Sun : Moon} size={16} />{t(
-    view.ground === 'dark' ? 'lightGround' : 'darkGround',
-  )}
-</button>
+</div>
+{@render tool(
+  t(view.ground === 'dark' ? 'lightGround' : 'darkGround'),
+  view.ground === 'dark' ? Sun : Moon,
+  'ground',
+  () => view.toggleGround(),
+)}
 
 <style>
-  .ca-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-1);
-    height: var(--control-height);
-    padding: 0 var(--space-2);
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text);
-    font: inherit;
-    font-size: var(--text-sm);
-    cursor: pointer;
-  }
-  .ca-btn:hover {
-    background: var(--bg-hover);
-  }
-  .ca-btn[aria-expanded='true'] {
-    background: var(--active-bg);
-    border-color: var(--border);
-  }
-  .ca-wrap {
-    position: relative;
-    display: inline-flex;
-  }
-  .ca-pop {
-    position: absolute;
-    top: calc(100% + var(--space-1));
-    left: 0;
-    z-index: 20;
-    display: flex;
-    flex-direction: column;
-    min-width: 12rem;
-    max-width: min(24rem, 90vw);
+  /* a drawing may have hundreds of layers: the menu scrolls */
+  .ca-layers {
     max-height: 60vh;
     overflow: auto;
-    padding: var(--space-1);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    box-shadow: var(--shadow-menu);
-  }
-  .ca-layer {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius-sm);
-    font-size: var(--text-sm);
-    color: var(--text);
-    cursor: pointer;
-  }
-  .ca-layer:hover {
-    background: var(--bg-hover);
-  }
-  .ca-layer input {
-    cursor: pointer;
   }
   .ca-name {
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
   }
 </style>

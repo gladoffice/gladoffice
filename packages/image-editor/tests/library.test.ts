@@ -2,14 +2,15 @@
 // @vitest-environment jsdom
 // The picture library in the picture editor (docs/spec/image-editor.md, Picture library): the
 // library browser over a stand-in for the templates package's library module, Insert from
-// picture library (Image menu) and Open from picture library (the Picture tab's File menu).
+// picture library (Image menu) and New from image library (the shell's File menu offer).
 import { fireEvent, render } from '@testing-library/svelte'
+import type {} from '@gladoffice/ui/file-menu-host'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import ImageEditor from '../src/ImageEditor.svelte'
 import { library } from '../src/packs/library'
 import type { BrowseHit, BrowseOptions } from '../src/library/source'
-import { mountEditor, solid, stubBrowser } from './harness'
+import { clickMenu, mountEditor, solid, stubBrowser } from './harness'
 
 const hits: BrowseHit[] = Array.from({ length: 150 }, (_, i) => ({
   name: `p${String(i).padStart(3, '0')}.webp`,
@@ -129,7 +130,7 @@ afterEach(() => {
 
 /** Image menu › Insert from picture library, until the browser shows its first page */
 async function openBrowser($: (selector: string) => HTMLElement | null) {
-  await fireEvent.click($('[data-pe-image-menu]')!)
+  await clickMenu($, 'image')
   await fireEvent.click($('[data-pe-command-libraryInsert]')!)
   // the browser's chunk loads on first use: the first time can take a while
   await vi.waitFor(() => expect($('[data-pe-library-item]')).toBeTruthy(), { timeout: 10_000 })
@@ -398,16 +399,16 @@ describe('insert and open', () => {
     expect(doc.layers).toHaveLength(1)
   })
 
-  it('open from the picture library opens the picture as a new document', async () => {
-    const bytes = new Uint8Array([82, 73, 70, 70, 1, 2, 3, 4])
-    const fetched: string[] = []
-    vi.stubGlobal('fetch', async (url: string) => {
-      fetched.push(url)
-      return { ok: true, blob: async () => new Blob([bytes], { type: 'image/webp' }) }
-    })
+  it("New from image library… is the shell's File menu offer, under New, not a row of its own", async () => {
     for (const name of ['showPopover', 'hidePopover'] as const)
       Object.defineProperty(HTMLElement.prototype, name, { configurable: true, value() {} })
-    const openNew = vi.fn()
+    // the shell offers it for an Image tab (docs/spec/shell.md, Shared editor File menu)
+    globalThis.gladofficeFileMenu = {
+      app: false,
+      fromTemplate: false,
+      newFrom: 'imageLibrary',
+      openWith: [],
+    }
     const { mountEditor: mountTab } = await import('../src/shell.svelte')
     const container = document.createElement('div')
     document.body.append(container)
@@ -417,28 +418,27 @@ describe('insert and open', () => {
       onDirty() {},
       onTitle() {},
       request() {},
-      openNew,
+      openNew: vi.fn(),
       exportFile: async () => false,
     })
-    // File › Open from picture library (beside the shared rows)
-    const row = await vi.waitFor(() => {
+    const rows = await vi.waitFor(() => {
       const found = [
-        ...container.querySelectorAll<HTMLElement>('.gladoffice-file-menu-panel button'),
-      ].find((button) => button.textContent?.trim() === 'Open from image library')
-      expect(found).toBeTruthy()
-      return found!
+        ...container.querySelectorAll<HTMLElement>('.gladoffice-file-menu-panel > button'),
+      ].map((b) => b.textContent!.replace(/\s*(Ctrl\+|⌘).*$/, '').trim())
+      expect(found).toContain('Batch convert…')
+      return found
     })
-    await fireEvent.click(row)
-    const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
-    await vi.waitFor(() => expect($('[data-pe-library-item]')).toBeTruthy())
-    expect($('[data-pe-library] h1')!.textContent).toBe('Open from image library')
-    await fireEvent.click($('[data-pe-library-item="p002.webp"]')!)
-    await vi.waitFor(() => expect(openNew).toHaveBeenCalledOnce())
-    expect(fetched).toEqual(['https://pictures.test/p002.webp'])
-    const [file] = openNew.mock.calls[0]!
-    expect(file).toMatchObject({ name: 'p002.webp', mimeType: 'image/webp' })
-    expect([...file.bytes]).toEqual([...bytes])
-    await vi.waitFor(() => expect($('[data-pe-library]')).toBeNull())
+    expect(rows.slice(0, 2)).toEqual(['New', 'New from image library…'])
+    expect(rows).not.toContain('Open from image library')
+    // it asks the shell, which opens a new image on the library (`#/new/image?library`)
+    const asked = vi.fn()
+    window.addEventListener('gladoffice-new-template-request', asked)
+    await fireEvent.click(
+      [...container.querySelectorAll<HTMLElement>('.gladoffice-file-menu-panel > button')][1]!,
+    )
+    expect(asked).toHaveBeenCalledOnce()
+    window.removeEventListener('gladoffice-new-template-request', asked)
+    globalThis.gladofficeFileMenu = undefined
     handle.dispose()
     container.remove()
   })
@@ -471,7 +471,7 @@ describe('insert and open', () => {
     const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
     // the browser opens by itself, in its Open mode
     await vi.waitFor(() => expect($('[data-pe-library-item]')).toBeTruthy())
-    expect($('[data-pe-library] h1')!.textContent).toBe('Open from image library')
+    expect($('[data-pe-library] h1')!.textContent).toBe('New from image library')
     await fireEvent.click($('[data-pe-library-item="p002.webp"]')!)
     await vi.waitFor(() => expect($('[data-pe-library]')).toBeNull())
     // this tab's image now: at its own size, named after it, unsaved; no new tab, no start card

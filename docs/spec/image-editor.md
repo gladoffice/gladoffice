@@ -293,7 +293,10 @@ Shift+letter steps through the group's tools.
 
 - **Fits the window** (usability review, 2026-11-13): when the window is too short for the
   rail, the tools and the colours wrap into a second column instead of scrolling out of
-  sight; a flyout or menu that would cross the window's edge opens moved back inside it,
+  sight (on a phone, under 640 px, the rail stays one column and scrolls, as SVG
+  Vector's phone rail does); the tool buttons are the SVG family's toolbar buttons
+  (shell.md, Editor families: 28 px, 16 px glyphs, the current tool in the kind colour on
+  its soft fill, no border box; 44 px on a touch screen); a flyout or menu that would cross the window's edge opens moved back inside it,
   placed by the shared menu helper (docs/spec/shell.md, Menus stay in the window): a
   flyout with no room below its group flips up.
 - **Foreground and background colour** sit under the tools: two overlapping swatches
@@ -310,11 +313,25 @@ Shift+letter steps through the group's tools.
   (transform, crop, warp) stay stuck at its end edge until applied; usability review,
   2026-11-13). It holds the tool's fields only.
 - **Menus beside File** (owner decision, 2026-11-14, #40; usability review I-N11): the
-  **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Feather with its
-  radius, Content-aware fill), **Image** (the adjustments below, the size and turn rows,
+  **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Content-aware
+  fill, Feather with its radius), **Image** (the adjustments below, the size and turn rows,
   Remove background) and **Filter** menu buttons sit in the head row, in menu-bar order: in
-  the Image tab right after File, before Quick access; in the Edit image modal after its
-  title. The head row wraps on a narrow window instead of hiding them. Before 2026-11-14 they
+  the Image tab after File and Quick access (Quick access right after File, as in every
+  editor; owner, 2026-11-17); in the Edit image modal after its title. The menu buttons,
+  their menus and the toolbar buttons are the SVG family's (shell.md, Editor families):
+  plain text menu buttons with no border box or chevron, menus with the File menu's
+  surface and rows (each row carries `data-command="image.<menu>.<id>"`, e.g.
+  `image.edit.undo`, `image.select.feather`, `image.image.rotate-left`,
+  `image.filter.<command id>`), each hung under its button (while one is open, pointing at another
+  button opens that one; Escape closes it and gives its button the focus back).
+  They are the shared `MenuBar` (packages/ui/src/svelte/MenuBar.svelte), Feather its
+  `extra` row. Separators part a menu's groups: Edit (Undo, Redo | Cut, Copy, Paste),
+  Select (the selection rows | the fills and Select subject | Feather), Image (the adjustments | the
+  library | the sizes | the turn rows and Fit canvas | Remove background), Filter (each
+  pack's filters). The rail's flyouts and the New adjustment layer menu use the same
+  surface and rows at their anchor. The editor's kind colour (`--kind-image-accent`) is
+  its accent: File, the current tool, the menus' checks and the focus ring are in it.
+  The head row wraps on a narrow window instead of hiding them. Before 2026-11-14 they
   were at the far end of the options bar, off screen on a phone (finding 9.2).
 - **A picture dropped on the canvas** (owner decision, 2026-11-14, #40; I-N10) becomes a new
   layer, as Add picture as layer does: decoded by the editor's own decoder, centred and
@@ -323,8 +340,10 @@ Shift+letter steps through the group's tools.
   picture, is left to the shell (each file opens in its own tab, as before). A file that
   does not decode says the editor's cannot-open message. Acceptance (`tests/menus-drop.test.ts`):
   `the Edit, Select, Image and Filter menus sit in the head row after File`, `a picture
-dropped on the canvas becomes a new layer in one undo step`, `a drop of another file is
-left to the shell`.
+  dropped on the canvas becomes a new layer in one undo step`, `a drop of another file is
+  left to the shell`, `the menus are the shared menu bar: plain buttons, panels under them,
+  separators between groups`, `the rail's tools are the shared toolbar buttons in the kind
+  colour`.
 - Every rail button, flyout row and menu row shows its shortcut in its tooltip or at the
   end of the row.
 
@@ -606,15 +625,21 @@ new layer and undoes in one step`; `a selection copied with Ctrl+C pastes back a
 The editor reaches every picture of the image library (packages/templates/IMAGES.md §12;
 editors/design-styles.md, Library pictures), all kinds, through a **library browser**:
 
-- **Open from image library** (Image tab only: the File menu, next to Open): opens the
-  chosen picture as a new picture document in a new tab, at its own size.
+- **New from image library…** (Image tab only: the shared File menu, directly under New,
+  the shell's `newFrom: 'imageLibrary'` offer, as SVG's New from asset…; owner decision,
+  2026-11-17; shell.md, Shared editor File menu): opens a new Image tab on the library
+  (`#/new/image?library`, below), whose choice becomes that new image. It replaced the
+  former "Open from image library" row next to Open.
 - **`#/new/image?library`** (Home's Image card count; shell.md, Library count buttons;
   owner decision, 2026-11-15): a new Image tab whose browser opens at once in the Open mode
   (the shell's tab template `library`, as `#/new/3d?scenes`). The chosen picture becomes
   this tab's image, at its own size, named after it and unsaved (it exists nowhere yet, so
   the first save asks where); the start card goes. Closing the browser leaves the new
   blank image with its start card. If the image was edited before the choice, the picture
-  opens in a new tab as Open from image library does.
+  opens in a new tab.
+- **The library button** (Image tab only, right after Quick access; shell.md, Editor
+  families › Library button; owner decision, 2026-11-17): **Image library**, a pictures
+  icon, tooltip "Insert from image library"; it runs Insert from image library.
 - **Insert from image library** (the Image menu; Image tab and Edit image modal):
   places the chosen picture as a new layer named after it, centred and scaled down to fit
   as Add picture as layer does, makes it the active layer and chooses the Move tool, so it
@@ -1187,9 +1212,21 @@ loaded only when used (`tools/check-web-build.mjs`, quality.md, Budgets). The 12
 stays with the 2026-11-11 tools and counts every chunk of the editor, loaded at once or
 later. To keep the first open small, four parts are modules of their own, loaded on
 use and absent from the first open: the adjustments (`src/adjust/`), the magnetic lasso
-(`src/tools/magnetic.ts`), the Keyboard shortcuts list (`src/ShortcutsDialog.svelte`) and
+(`src/tools/magnetic.ts`), the Keyboard shortcuts list (`src/ShortcutsDialog.svelte`), a
+rail group's flyout with the New adjustment layer menu (`src/editor/PopupMenus.svelte`,
+loaded when one first opens; 2026-11-17, for the shared menu bar) and
 the library browser (`src/library/`; the templates package's library module stays its own
-chunk, outside the editor's budget).
+chunk, outside the editor's budget). Since 2026-11-18 (the first open's 93 KiB cap after
+the shared menu bar) three more load on use: the rows of the Edit, Select, Image and Filter
+menus (`src/editor/menu-rows.ts` with the Feather row; the four buttons draw at once, the
+rows load when the bar is first pointed at or focused, or a menu opens, and a menu opened
+before they arrive shows them when they do), the options of the editor's own tools other
+than the brush, the eraser and the smudge (`src/editor/ToolOptions.svelte`, when one is
+first chosen; the brush, the first tool, keeps its options in the first paint) and the
+decoders and encoders (`src/codec.ts`: a new image draws without them; an opened file, a
+Save and an export load them, and the idle preload fetches them after the tab mounts,
+`likelyAfterOpen`). The save formats' list, the quality defaults and the canvas's WebP
+check stay with the tab (`src/save-formats.ts`).
 The other new tools are small pixel loops and load with the editor. The spot healing
 brush runs in the patch worker, inside that worker's 20 KB. None of the
 format modules (`src/formats/`, ag-psd, utif2, gifenc, jSquash) is in the editor's first

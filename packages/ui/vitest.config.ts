@@ -16,5 +16,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     environment: 'node',
+    // the menu bar's stylesheet as text (src/menu-bar-styles.ts, `?inline`)
+    css: { include: [/menu-bar\.css/] },
   },
 })

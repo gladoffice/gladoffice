@@ -33,10 +33,17 @@ document editing`, `a CSV opens in Sheets and switches to text with a table prev
   CodeMirror's stock white fields and grey gradients, so they read in both themes.
   Acceptance: `the Find bar's fields and buttons follow the theme in light and dark`
   (`e2e/web/code.spec.ts`).
-- **Toolbar and status bar:** the shared File menu (Open, Save, Save As, Print), toggle
-  buttons for Find, Wrap lines, Check spelling (off by default) and Preview (icons only
-  on phones), an Outline of a Markdown file's headings that jumps to one, and a syntax
-  picker for files whose name does not tell. Saving under a new name (Untitled.txt →
+- **Toolbar and status bar:** the File row's menus, menus and toolbar buttons are the SVG
+  family's (shell.md, Editor families; owner, 2026-11-17). The shared File menu (Open, Save, Save As, Print), then
+  quick access, then for a Markdown file an Outline menu of its headings (indented by
+  level) that jumps to one, then the shared icon buttons (`.gladoffice-tool-button`, each
+  named by its tooltip and accessible name) for Find, Wrap lines, Check spelling (off by
+  default) and Preview, the on ones in the Code colour, and at the row's end a syntax
+  menu named after the current syntax (Plain text and every language, the current one
+  checked) for files whose name does not tell. Both menus are the shared menu bar's
+  (`@gladoffice/ui/svelte/MenuBar.svelte`); a long one scrolls inside its panel, and the
+  syntax menu opens towards the row's start. Tests: `the toolbar buttons are the shared
+  icon buttons`, `the syntax menu picks the syntax` (`apps/code/tests/chrome.test.ts`). Saving under a new name (Untitled.txt →
   notes.md) switches the syntax and preview to the new type. The status bar shows line and column, syntax,
   encoding with its byte-order mark, and LF or CRLF.
 - **Preview:** Markdown, HTML, SVG, CSV and TSV get a split preview, which can be turned off.

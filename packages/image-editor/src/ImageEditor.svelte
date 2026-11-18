@@ -2,8 +2,6 @@
 <script lang="ts">
   import { untrack, type Snippet } from 'svelte'
   import { IS_MAC } from '@gladoffice/i18n'
-  import { ChevronDown } from './vendor/lucide/icons'
-  import Icon from './Icon.svelte'
   import type { PictureDoc } from './doc'
   import { stringsFor } from './i18n'
   import { PACKS } from './packs'
@@ -22,7 +20,7 @@
     startDrawing,
     undo as undoNow,
   } from './editor/commands'
-  import { makeContext } from './editor/context'
+  import { makeContext, runCommand } from './editor/context'
   import { escape as escapeNow, keyHandlers } from './editor/keys'
   import LayersColumn from './editor/LayersColumn.svelte'
   import OptionsBar from './editor/OptionsBar.svelte'
@@ -33,8 +31,8 @@
     onWheel,
     refreshCursor,
   } from './editor/pointer'
-  import { closePopups, openMenu } from './editor/popups'
-  import PopupMenus from './editor/PopupMenus.svelte'
+  import HeadMenus from './editor/HeadMenus.svelte'
+  import { closePopups } from './editor/popups'
   import { EditorState } from './editor/state.svelte'
   import StatusBar from './editor/StatusBar.svelte'
   import { commitText, dropText } from './editor/text.svelte'
@@ -229,6 +227,12 @@
     }
   })
 
+  /** runs a menu command by its id, as its menu row does (the tab's library button: libraryInsert) */
+  export function command(id: string) {
+    const found = ed.commands.find((c) => c.id === id)
+    if (found) runCommand(ed, found)
+  }
+
   /** what the host's Escape should do first: true when the editor used it */
   export function escape(): boolean {
     return escapeNow(ed)
@@ -247,10 +251,18 @@
     if (!ed.flyout && !ed.menu) return
     const outside = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null
-      if (!target?.closest('.pe-popup, [aria-haspopup]')) closePopups(ed)
+      if (!target?.closest('.gladoffice-menu, [aria-haspopup]')) closePopups(ed)
     }
     window.addEventListener('pointerdown', outside, true)
     return () => window.removeEventListener('pointerdown', outside, true)
+  })
+
+  /** a rail group's flyout and the New adjustment layer menu: their module loads when one
+   *  first opens, and stays (docs/spec/image-editor.md, Budgets) */
+  let Popups = $state<typeof import('./editor/PopupMenus.svelte').default>()
+  $effect(() => {
+    if ((ed.flyout || ed.menu) && !Popups)
+      void import('./editor/PopupMenus.svelte').then((module) => (Popups = module.default))
   })
 
   /** the extra options packs add to the active tool, loaded when it is first chosen */
@@ -262,42 +274,7 @@
 </script>
 
 {#snippet menus()}
-  <span class="pe-menubar">
-    <button
-      type="button"
-      class="pe-text-button"
-      aria-haspopup="menu"
-      aria-expanded={ed.menu?.id === 'edit'}
-      onclick={(e) => openMenu(ed, 'edit', e.currentTarget)}
-      data-pe-edit-menu>{ed.t('editMenu')} <Icon icon={ChevronDown} size={12} /></button
-    >
-    <button
-      type="button"
-      class="pe-text-button"
-      aria-haspopup="menu"
-      aria-expanded={ed.menu?.id === 'select'}
-      onclick={(e) => openMenu(ed, 'select', e.currentTarget)}
-      data-pe-select-menu>{ed.t('selectMenu')} <Icon icon={ChevronDown} size={12} /></button
-    >
-    <button
-      type="button"
-      class="pe-text-button"
-      aria-haspopup="menu"
-      aria-expanded={ed.menu?.id === 'image'}
-      onclick={(e) => openMenu(ed, 'image', e.currentTarget)}
-      data-pe-image-menu>{ed.t('imageMenu')} <Icon icon={ChevronDown} size={12} /></button
-    >
-    {#if ed.hasFilters}
-      <button
-        type="button"
-        class="pe-text-button"
-        aria-haspopup="menu"
-        aria-expanded={ed.menu?.id === 'filter'}
-        onclick={(e) => openMenu(ed, 'filter', e.currentTarget)}
-        data-pe-filter-menu>{ed.t('filterMenu')} <Icon icon={ChevronDown} size={12} /></button
-      >
-    {/if}
-  </span>
+  <HeadMenus {ed} {canUndo} {canRedo} />
 {/snippet}
 
 <div
@@ -406,7 +383,9 @@
   </div>
   <StatusBar {ed} {layersId} />
 
-  <PopupMenus {ed} {canUndo} {canRedo} />
+  <!-- a rail group's flyout and the New adjustment layer menu load when one first opens
+       (docs/spec/image-editor.md, Budgets) -->
+  {#if Popups}<Popups {ed} />{/if}
   {#if ed.shortcutsOpen}
     {#await import('./ShortcutsDialog.svelte') then shortcuts}
       <shortcuts.default
@@ -421,7 +400,8 @@
 
 <style>
   .pe-root {
-    /* the kind colour (docs/spec/shell.md, Kind colours and UI consistency) */
+    /* the kind colour is the editor's accent: File, the current tool, the menus' checks, the
+       focus ring (shell.md, Editor families) */
     --accent: var(--kind-image-accent, var(--color-btn-primary));
     --accent-dark: var(--kind-image-accent-hover, var(--color-btn-primary-hover));
     --on-accent: var(--kind-image-on-accent, var(--color-btn-primary-text));
@@ -439,18 +419,11 @@
     flex: none;
     border-bottom: 1px solid var(--border);
   }
-  .pe-head > .pe-menubar {
+  .pe-head > :global(.pe-menubar) {
     padding: 4px 8px;
   }
-  /* the Edit, Select, Image and Filter menus, beside File (Menus beside File) */
-  .pe-menubar {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-  }
   /* the controls of the bar, of the packs' options, dialogs and panels share one look */
-  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup) label) {
+  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers) label) {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -460,13 +433,12 @@
      and number fields as high as the buttons, sliders 24 px */
   .pe-root
     :global(
-      :where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup)
-        label:has(input[type='checkbox'])
+      :where(.pe-options, .pe-dialog, .pe-panel, .pe-layers) label:has(input[type='checkbox'])
     ) {
     min-height: 28px;
     cursor: pointer;
   }
-  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup) select) {
+  .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers) select) {
     box-sizing: border-box;
     height: 28px;
     cursor: pointer;
@@ -492,17 +464,17 @@
     :global(
       :where(
           .pe-options,
-          .pe-menubar,
           .pe-dialog,
           .pe-panel,
           .pe-rail,
           .pe-layers,
           .pe-status,
           .pe-start,
-          .pe-notices,
-          .pe-popup
+          .pe-notices
         )
-        button:not(:where(.gladoffice-dialog-close, .gladoffice-dialog-actions *))
+        button:not(
+          :where(.gladoffice-tool-button, .gladoffice-dialog-close, .gladoffice-dialog-actions *)
+        )
     ) {
     cursor: pointer;
     font: inherit;
@@ -518,21 +490,9 @@
     border-radius: var(--radius-6, 6px);
     background: none;
   }
-  /* a popup's rows (src/editor/PopupMenus.svelte): they outrank the shared button rule above
-     and take the File menu's rows, 29 px (shell.md, UI consistency: Menus) */
-  .pe-root :global(.pe-popup :where(button)) {
-    justify-content: flex-start;
-    gap: 8px;
-    width: 100%;
-    height: auto;
-    min-height: 29px;
-    padding: 7px 10px;
-    border: 0;
-    border-radius: 5px;
-    white-space: nowrap;
-  }
-  /* never the shared File trigger, the quick-access buttons or a dialog's primary: they keep
-     their own colours (shell.md, UI consistency) */
+  /* never the shared menu bar's, menus' and toolbar buttons (menu-bar.css), the shared File
+     trigger, the quick-access buttons or a dialog's primary: they keep their own colours
+     (shell.md, Editor families; UI consistency) */
   .pe-root
     :global(
       button:hover:not(
@@ -540,6 +500,8 @@
           .gladoffice-file-menu-trigger,
           .gladoffice-quick-access-button,
           .gladoffice-dialog-primary
+        ):where(
+          :not(.gladoffice-menubar-button, .gladoffice-tool-button, .gladoffice-menu > button)
         )
     ) {
     background: var(--bg-hover);
@@ -644,22 +606,20 @@
       :global(
         :where(
             .pe-options,
-            .pe-menubar,
             .pe-dialog,
             .pe-panel,
             .pe-rail,
             .pe-layers,
             .pe-status,
             .pe-start,
-            .pe-notices,
-            .pe-popup
+            .pe-notices
           )
-          button
+          button:not(:where(.gladoffice-tool-button))
       ) {
       min-width: 44px;
       height: 44px;
     }
-    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup) select) {
+    .pe-root :global(:where(.pe-options, .pe-dialog, .pe-panel, .pe-layers) select) {
       height: 44px;
     }
     .pe-root :global(.pe-number) {
@@ -670,8 +630,7 @@
     }
     .pe-root
       :global(
-        :where(.pe-options, .pe-dialog, .pe-panel, .pe-layers, .pe-popup)
-          label:has(input[type='checkbox'])
+        :where(.pe-options, .pe-dialog, .pe-panel, .pe-layers) label:has(input[type='checkbox'])
       ) {
       min-height: 44px;
     }

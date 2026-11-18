@@ -8,3 +8,9 @@ declare module 'bidi-js' {
   }
   export default function bidiFactory(): BidiApi
 }
+
+/** a stylesheet's text, for a piece that puts it in its document itself (menu-bar-styles.ts) */
+declare module '*.css?inline' {
+  const css: string
+  export default css
+}

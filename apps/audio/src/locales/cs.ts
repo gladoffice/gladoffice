@@ -3,6 +3,8 @@ import type { en } from './en'
 
 export default {
   toolbar: 'Nástroje pro zvuk',
+  edit: 'Úpravy',
+  more: 'Více',
   cut: 'Vyjmout',
   copy: 'Kopírovat',
   paste: 'Vložit',

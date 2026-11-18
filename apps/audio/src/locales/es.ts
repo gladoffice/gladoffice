@@ -3,6 +3,8 @@ import type { en } from './en'
 
 export default {
   toolbar: 'Herramientas de audio',
+  edit: 'Edición',
+  more: 'Más',
   cut: 'Cortar',
   copy: 'Copiar',
   paste: 'Pegar',

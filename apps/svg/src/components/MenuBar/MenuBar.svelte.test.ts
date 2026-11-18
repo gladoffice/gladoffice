@@ -56,8 +56,8 @@ describe('the menu bar', () => {
     window.innerWidth = 390
     // Edit sits at x 182 under a 40 px bar; its menu is 214 px wide
     HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
-      if (this.classList.contains('menu-popover')) return new DOMRect(0, 0, 214, 300)
-      if (this.classList.contains('menu-button')) return new DOMRect(182, 0, 40, 40)
+      if (this.classList.contains('gladoffice-menu')) return new DOMRect(0, 0, 214, 300)
+      if (this.classList.contains('gladoffice-menubar-button')) return new DOMRect(182, 0, 40, 40)
       return new DOMRect(0, 0, 0, 0)
     }
     try {

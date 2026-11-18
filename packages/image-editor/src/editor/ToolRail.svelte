@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { menuBarStyles } from '@gladoffice/ui/menu-bar-styles'
   import { ArrowLeftRight, RotateCcw } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
   import { resetColors, swapColors } from './commands'
@@ -10,12 +11,19 @@
   let { ed }: { ed: EditorState } = $props()
 </script>
 
-<div class="pe-rail" role="toolbar" aria-orientation="vertical" aria-label={ed.t('tools')}>
+<div
+  class="pe-rail"
+  role="toolbar"
+  aria-orientation="vertical"
+  aria-label={ed.t('tools')}
+  {@attach menuBarStyles}
+>
   {#each ed.rail as group (group.group.id)}
     {@const shown = ed.shownTool(group)}
     <div class="pe-group">
       <button
         type="button"
+        class="gladoffice-tool-button"
         aria-label={ed.t(shown.name)}
         title={`${ed.t(shown.name)} (${group.group.letter})`}
         aria-pressed={ed.activeGroup === group.group.id}
@@ -28,7 +36,7 @@
         oncontextmenu={(e) => {
           e.preventDefault()
           if (group.tools.length > 1) openFlyout(ed, group, e.currentTarget)
-        }}><Icon icon={shown.icon} size={18} /></button
+        }}><Icon icon={shown.icon} size={16} /></button
       >
       {#if group.tools.length > 1}
         <button
@@ -38,24 +46,51 @@
           title={ed.t('moreTools')}
           aria-haspopup="menu"
           aria-expanded={ed.flyout?.group === group}
-          onclick={(e) => (ed.flyout?.group === group ? closePopups(ed) : openFlyout(ed, group, e.currentTarget))}
+          onclick={(e) =>
+            ed.flyout?.group === group ? closePopups(ed) : openFlyout(ed, group, e.currentTarget)}
           data-pe-more={group.group.id}
         ></button>
       {/if}
     </div>
   {/each}
   <div class="pe-colors">
-    <span class="pe-swatch pe-swatch-bg" style:background={ed.colors.background} title={ed.t('backgroundColor')}
-      ><input type="color" bind:value={ed.colors.background} aria-label={ed.t('backgroundColor')} data-pe-background /></span
+    <span
+      class="pe-swatch pe-swatch-bg"
+      style:background={ed.colors.background}
+      title={ed.t('backgroundColor')}
+      ><input
+        type="color"
+        bind:value={ed.colors.background}
+        aria-label={ed.t('backgroundColor')}
+        data-pe-background
+      /></span
     >
-    <span class="pe-swatch pe-swatch-fg" style:background={ed.colors.foreground} title={ed.t('foreground')}
-      ><input type="color" bind:value={ed.colors.foreground} aria-label={ed.t('foreground')} data-pe-foreground /></span
+    <span
+      class="pe-swatch pe-swatch-fg"
+      style:background={ed.colors.foreground}
+      title={ed.t('foreground')}
+      ><input
+        type="color"
+        bind:value={ed.colors.foreground}
+        aria-label={ed.t('foreground')}
+        data-pe-foreground
+      /></span
     >
-    <button type="button" class="pe-swap" aria-label={ed.t('swapColors')} title={`${ed.t('swapColors')} (${ed.keyHint('swapColors')})`} onclick={() => swapColors(ed)} data-pe-swap
-      ><Icon icon={ArrowLeftRight} size={11} /></button
+    <button
+      type="button"
+      class="pe-swap"
+      aria-label={ed.t('swapColors')}
+      title={`${ed.t('swapColors')} (${ed.keyHint('swapColors')})`}
+      onclick={() => swapColors(ed)}
+      data-pe-swap><Icon icon={ArrowLeftRight} size={11} /></button
     >
-    <button type="button" class="pe-reset" aria-label={ed.t('resetColors')} title={`${ed.t('resetColors')} (${ed.keyHint('resetColors')})`} onclick={() => resetColors(ed)} data-pe-reset
-      ><Icon icon={RotateCcw} size={11} /></button
+    <button
+      type="button"
+      class="pe-reset"
+      aria-label={ed.t('resetColors')}
+      title={`${ed.t('resetColors')} (${ed.keyHint('resetColors')})`}
+      onclick={() => resetColors(ed)}
+      data-pe-reset><Icon icon={RotateCcw} size={11} /></button
     >
   </div>
 </div>
@@ -72,11 +107,12 @@
     display: flex;
     flex-wrap: wrap;
     align-content: flex-start;
+    align-items: center;
     writing-mode: vertical-lr;
     /* top to bottom in a right-to-left interface too */
     direction: ltr;
-    gap: 2px;
-    padding: 6px;
+    gap: var(--space-1);
+    padding: var(--space-2) 6px;
     overflow: hidden;
     border-inline-end: 1px solid var(--border);
     background: var(--surface-subtle);
@@ -88,20 +124,14 @@
     position: relative;
     flex: none;
   }
-  .pe-rail .pe-group > button:first-child {
-    width: 36px;
-    height: 36px;
-  }
-  .pe-rail button[aria-pressed='true'] {
-    background: var(--bg-selected, var(--bg-hover));
-    color: var(--accent, var(--color-btn-primary));
-    border-color: var(--border-strong);
-  }
+  /* the tools are the shared toolbar buttons (menu-bar.css, .gladoffice-tool-button) */
   /* the small arrow in the corner of a group with more tools */
+  /* its 16 px target hangs 4 px past the 28 px button's corner, so the button's middle stays the
+     button's own (the gap to the next group is 4 px) */
   .pe-rail .pe-more {
     position: absolute;
-    inset-inline-end: 0;
-    bottom: 0;
+    inset-inline-end: -4px;
+    bottom: -4px;
     min-width: 0;
     width: 16px;
     height: 16px;
@@ -113,8 +143,8 @@
   .pe-rail .pe-more::after {
     content: '';
     position: absolute;
-    inset-inline-end: 2px;
-    bottom: 2px;
+    inset-inline-end: 6px;
+    bottom: 6px;
     width: 5px;
     height: 5px;
     background: currentColor;
@@ -170,6 +200,14 @@
   }
   .pe-rail .pe-reset {
     inset-inline-start: 0;
+  }
+  /* a phone: one column that scrolls, as SVG Vector's phone rail */
+  @media (max-width: 640px) {
+    .pe-rail {
+      flex-wrap: nowrap;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
   }
   /* a touch screen: 44 px (usability review, 2026-11-13) */
   @media (pointer: coarse) {

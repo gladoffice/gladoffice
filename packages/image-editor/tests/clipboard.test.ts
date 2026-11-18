@@ -5,7 +5,7 @@
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { selectedPixels } from '../src/clipboard'
-import { at, boxMask, mountEditor, solid, stubBrowser } from './harness'
+import { at, boxMask, clickMenu, mountEditor, solid, stubBrowser } from './harness'
 
 // the decoder stands in for the browser's: a blob 'W×H' is a red picture of that size
 vi.mock('../src/codec', () => ({
@@ -119,7 +119,7 @@ describe('paste', () => {
       },
     })
     const { doc, root, $ } = mountEditor()
-    await fireEvent.click($('[data-pe-edit-menu]')!)
+    await clickMenu($, 'edit')
     const row = root.querySelector<HTMLButtonElement>('[data-pe-menu="edit"] [data-pe-paste]')!
     expect(row.textContent).toContain('Ctrl+V')
     await fireEvent.click(row)
@@ -133,7 +133,7 @@ describe('paste', () => {
     })
     vi.stubGlobal('navigator', { ...navigator, clipboard: { read } })
     const { doc, root, $ } = mountEditor()
-    await fireEvent.click($('[data-pe-edit-menu]')!)
+    await clickMenu($, 'edit')
     await fireEvent.click(root.querySelector('[data-pe-paste]')!)
     await waitFor(() => expect(root.querySelector('.pe-notice')?.textContent).toContain('Ctrl+V'))
     expect(read).toHaveBeenCalled()
@@ -142,7 +142,7 @@ describe('paste', () => {
     read.mockImplementation(
       async () => [{ types: ['text/plain'], getType: async () => new Blob(['x']) }] as never,
     )
-    await fireEvent.click($('[data-pe-edit-menu]')!)
+    await clickMenu($, 'edit')
     await fireEvent.click(root.querySelector('[data-pe-paste]')!)
     await waitFor(() =>
       expect(root.querySelector('.pe-notice')?.textContent).toBe('No image on the clipboard.'),
@@ -152,16 +152,16 @@ describe('paste', () => {
 
   it('the Edit menu lists Undo, Redo, Cut, Copy and Paste with their keys and disables what cannot run', async () => {
     const { root, $ } = mountEditor()
-    await fireEvent.click($('[data-pe-edit-menu]')!)
+    await clickMenu($, 'edit')
     const rows = [
       ...root.querySelectorAll<HTMLButtonElement>('[data-pe-menu="edit"] [role="menuitem"]'),
     ]
-    expect(rows.map((r) => r.textContent)).toEqual([
-      'UndoCtrl+Z',
-      'RedoCtrl+Y',
-      'CutCtrl+X',
-      'CopyCtrl+C',
-      'PasteCtrl+V',
+    expect(rows.map((r) => r.textContent!.trim())).toEqual([
+      'Undo Ctrl+Z',
+      'Redo Ctrl+Y',
+      'Cut Ctrl+X',
+      'Copy Ctrl+C',
+      'Paste Ctrl+V',
     ])
     expect(rows.map((r) => r.disabled)).toEqual([true, true, false, false, false])
   })
@@ -171,16 +171,16 @@ describe('paste', () => {
     paste(root, [png(4, 4)])
     await waitFor(() => expect(doc.layers).toHaveLength(2))
     const run = async (row: string) => {
-      await fireEvent.click($('[data-pe-edit-menu]')!)
+      await clickMenu($, 'edit')
       const button = root.querySelector<HTMLButtonElement>(`[data-pe-menu="edit"] [${row}]`)!
       expect(button.disabled).toBe(false)
       await fireEvent.click(button)
     }
     await run('data-pe-undo')
     expect(doc.layers).toHaveLength(1)
-    await fireEvent.click($('[data-pe-edit-menu]')!)
+    await clickMenu($, 'edit')
     expect(root.querySelector<HTMLButtonElement>('[data-pe-undo]')!.disabled).toBe(true)
-    await fireEvent.click($('[data-pe-edit-menu]')!)
+    await clickMenu($, 'edit')
     await run('data-pe-redo')
     expect(doc.layers).toHaveLength(2)
   })
@@ -312,13 +312,13 @@ describe('cut and copy', () => {
     const clipboard = stubClipboard()
     const { doc, root, $ } = mountEditor()
     doc.selection = boxMask(40, 30, [2, 3, 6, 8])
-    await fireEvent.click($('[data-pe-edit-menu]')!)
+    await clickMenu($, 'edit')
     await fireEvent.click(root.querySelector('[data-pe-menu="edit"] [data-pe-copy]')!)
     await waitFor(() => expect(clipboard.written).toHaveLength(1))
     expect(await clipboard.written[0]!.text()).toBe('4x5')
     expect(at(clipboard.images[0]!, 0, 0)).toEqual([255, 255, 255, 255])
     expect(doc.history.steps).toHaveLength(0)
-    await fireEvent.click($('[data-pe-edit-menu]')!)
+    await clickMenu($, 'edit')
     await fireEvent.click(root.querySelector('[data-pe-menu="edit"] [data-pe-cut]')!)
     await waitFor(() => expect(doc.history.steps).toHaveLength(1))
     expect(await clipboard.written[1]!.text()).toBe('4x5')
@@ -334,13 +334,13 @@ describe('cut and copy', () => {
       throw new DOMException('denied', 'NotAllowedError')
     })
     const { doc, root, $ } = mountEditor()
-    await fireEvent.click($('[data-pe-edit-menu]')!)
+    await clickMenu($, 'edit')
     await fireEvent.click(root.querySelector('[data-pe-menu="edit"] [data-pe-copy]')!)
     await waitFor(() =>
       expect(root.querySelector('.pe-notice')?.textContent).toContain('Press Ctrl+C'),
     )
     // Edit › Cut likewise, and the pixels stay
-    await fireEvent.click($('[data-pe-edit-menu]')!)
+    await clickMenu($, 'edit')
     await fireEvent.click(root.querySelector('[data-pe-menu="edit"] [data-pe-cut]')!)
     await waitFor(() =>
       expect(root.querySelector('.pe-notice')?.textContent).toContain('Press Ctrl+X'),

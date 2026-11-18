@@ -22,7 +22,8 @@ function specifiers(code: string): string[] {
 
 /** A relative specifier to a file: TS sources are imported without their extension. */
 function resolveLocal(from: string, spec: string): string {
-  const base = resolve(dirname(from), spec)
+  // a stylesheet imported as text (`?inline`) is the stylesheet file
+  const base = resolve(dirname(from), spec.replace(/\?inline$/, ''))
   return /\.(?:svelte|ts|css)$/.test(base) ? base : `${base}.ts`
 }
 

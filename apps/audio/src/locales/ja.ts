@@ -3,6 +3,8 @@ import type { en } from './en'
 
 export default {
   toolbar: 'オーディオツール',
+  edit: '編集',
+  more: 'その他',
   cut: '切り取り',
   copy: 'コピー',
   paste: '貼り付け',

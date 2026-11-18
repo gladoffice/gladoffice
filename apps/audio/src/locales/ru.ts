@@ -3,6 +3,8 @@ import type { en } from './en'
 
 export default {
   toolbar: 'Инструменты аудио',
+  edit: 'Правка',
+  more: 'Ещё',
   cut: 'Вырезать',
   copy: 'Копировать',
   paste: 'Вставить',
