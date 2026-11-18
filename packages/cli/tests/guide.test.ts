@@ -197,6 +197,7 @@ describe('guide navigation', () => {
     expect(r.stdout).toMatch(/^ {2}slides: .*; also design, spec$/m)
     expect(r.stdout).toContain('"12pt"')
     expect(r.stdout).toContain('n(-60..12 dB)')
+    expect(r.stdout).toMatch(/^ {2}export: what each file becomes/m)
   })
 
   it('the 3D guide is hidden with the 3D switch off', async () => {

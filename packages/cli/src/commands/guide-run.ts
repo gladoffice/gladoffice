@@ -175,6 +175,7 @@ async function guideIndex(json: boolean): Promise<CommandResult> {
   }
   lines.push(
     '  viewers: the read commands for e-books, email, notebooks, calendars and contacts, archives, fonts, paged documents and CAD drawings',
+    '  export: what each file becomes (pdf, png, mp4, html, …) and which command makes it',
     "  style <style-id>: a visual style's brief (--prompt: its AI prompt)",
     '',
     ...GUIDE_CONVENTIONS,
