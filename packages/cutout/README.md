@@ -13,6 +13,8 @@ document. The picture editor (`@gladoffice/image-editor`) uses the same dialog o
 - `.`: `openRemoveBackground({ src, lang, signal?, target? })` resolves with
   `{ dataUrl, pixels }` on Apply, or `null` on Cancel or abort.
 - `./colour`: `removeBackground`, `cornerColor` (pure pixel functions).
+- `./mask`: `resample`, `modelInput`, `subjectMask`, `feather` (pure plane work, no model;
+  `@gladoffice/living-photo` resamples with it).
 - `./subject`: `findSubject`, `isStored` (the worker client of the one-click cut-out).
 - `files.ts` (not an export): the Vite plugin that copies the model and runtime into the
   build's `cutout/<hash>/` folder, cut into 20 MiB pieces when needed.

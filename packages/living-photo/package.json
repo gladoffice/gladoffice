@@ -11,6 +11,10 @@
     "./analyse": "./src/analyse/index.ts",
     "./brush": "./src/brush.ts"
   },
+  "dependencies": {
+    "@gladoffice/cutout": "*",
+    "@gladoffice/platform": "*"
+  },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run"
