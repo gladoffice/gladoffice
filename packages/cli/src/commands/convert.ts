@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { IMAGE_SAVE_OPTIONS } from '../exports/image-routes'
 import { EXPORT_AREAS } from '../exports/routes'
 import type { CommandDef } from '../registry'
 
@@ -53,9 +54,15 @@ export function allRoutes(): Record<string, readonly string[]> {
 }
 
 export function describeRoutes(): string {
-  return Object.entries(allRoutes())
-    .map(([from, tos]) => `${from}→${tos.join('/')}`)
-    .join(', ')
+  // an area with a brief is named by it, not route by route
+  const briefed = EXPORT_AREAS.filter((a) => a.brief)
+  // sources with the same targets share one entry: `csv/xls/xlsb/ods→xlsx`
+  const byTargets = new Map<string, string[]>()
+  for (const [from, tos] of Object.entries(allRoutes())) {
+    const rest = tos.filter((to) => !briefed.some((a) => a.routes[from]?.includes(to)))
+    if (rest.length) byTargets.set(rest.join('/'), [...(byTargets.get(rest.join('/')) ?? []), from])
+  }
+  return [...[...byTargets].map(([tos, froms]) => `${froms.join('/')}→${tos}`), ...briefed.map((a) => a.brief!)].join(', ')
 }
 
 export const convertCommand: CommandDef = {
@@ -82,6 +89,7 @@ export const convertCommand: CommandDef = {
       value: 'name',
       description: 'xlsx→csv: worksheet to export (default: the active one)',
     },
+    ...IMAGE_SAVE_OPTIONS,
   ],
   run: (args, ctx) => import('./convert-run').then((m) => m.run(args, ctx)),
 }

@@ -95,11 +95,11 @@ describe('image command', () => {
       ['Background', 100],
       ['Notes', 25],
     ])
-    // a JPEG is refused, naming the formats that work
+    // a broken JPEG is refused: not readable with a browser, unsupported without one
     writeFileSync(join(dir, 'photo.jpg'), Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]))
-    const jpeg = await cli(['image', 'read', join(dir, 'photo.jpg')], dir)
+    const jpeg = await cli(['image', 'read', join(dir, 'photo.jpg'), '--preview', join(dir, 'p.png')], dir)
     expect(jpeg.code).not.toBe(0)
-    expect(jpeg.stdout + jpeg.stderr).toMatch(/cannot read JPEG pictures here.*PNG, PSD, TIFF and TGA/)
+    expect(JSON.parse(jpeg.stdout).error).toMatch(/^(invalid_file|unsupported)$/)
   })
 
   it('image apply edits and applies a layer mask of a PNG on disk', async () => {

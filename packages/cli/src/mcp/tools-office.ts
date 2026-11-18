@@ -18,7 +18,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert documents with the GladOffice engines (routes in `to`; no PDF output outside the app). One file: output beside it by default. Several: `files` and an `out` folder; a file with no route is skipped with its reason.',
+      'Convert files with the GladOffice engines (routes in `to`; no PDF output outside the app). One file: output beside it by default. Several: `files` and an `out` folder; a file without a route is skipped.',
     positionals: [
       { key: 'file', description: 'path of the source document', optional: true },
       { key: 'files', description: 'paths or globs (*, **, ?)', optional: true, list: true },
