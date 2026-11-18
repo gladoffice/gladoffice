@@ -5,7 +5,7 @@
  * of a local Chrome, Chromium or Edge (office-page.mjs, src/office-page.ts) and that
  * editor's Export PDF writes the file, which comes back through the headless export's
  * chunks (formats/headless-export.ts). The page fetches only what this process answers:
- * the input, the editor's own files and the GladOffice fonts.
+ * the input, the editor's modules and files and the GladOffice fonts.
  */
 import { basename, extname } from 'node:path'
 import { readInput, type PathContext } from '../fs'
@@ -16,16 +16,42 @@ import {
   localFile,
   type PageFiles,
 } from '../formats/diagrams'
+import { woff2ToSfntWith } from '@gladoffice/fonts/woff2'
+import { loadFontkit } from '@gladoffice/pdf-text/faces'
 import { runPageExport } from '../formats/headless-export'
-import { hostedFontsDir, officePage } from '../resources'
+import { hostedFontsDir, officePageFiles } from '../resources'
 import { CliError, EXIT, type Warning } from '../result'
 import { OFFICE_PDF_EDITOR } from './office-routes'
 import type { ExportCall, Produced } from './types'
 
 /** the app's hidden editor size (shell.md, Office files to PDF) */
 const VIEWPORT = { width: 1280, height: 900 }
+/** where the page fetches the editor's modules and files (office-page.mjs) */
+const OFFICE_ASSET = '/asset/'
 /** how long the editor may take to open the file before its export starts */
 const OPEN_WAIT_MS = 120_000
+
+/**
+ * The page's files by name, with each TrueType face the PDF writer asks for (`Carlito-Bold.ttf`)
+ * unpacked from the WOFF2 that ships in its place (office-page.mjs), once per process.
+ */
+export async function officeAssets(
+  file: (name: string) => Uint8Array | undefined,
+): Promise<(name: string) => Uint8Array | undefined> {
+  const fontkit = await loadFontkit()
+  const unpacked = new Map<string, Uint8Array | undefined>()
+  return (name) => {
+    const found = file(name)
+    if (found || !name.endsWith('.ttf')) return found
+    if (!unpacked.has(name)) {
+      const woff2 = file(name.replace(/\.ttf$/, '.woff2'))
+      unpacked.set(name, woff2 && woff2ToSfntWith(fontkit, woff2))
+    }
+    return unpacked.get(name)
+  }
+}
+
+let assets: Promise<(name: string) => Uint8Array | undefined> | undefined
 
 export interface OfficePdf {
   bytes: Uint8Array
@@ -59,20 +85,22 @@ export async function officePdf(
       },
     )
   const input = readInput(path)
-  const page = await officePage(kind)
+  assets ??= officePageFiles().then((page) => officeAssets(page.file))
+  assets.catch(() => (assets = undefined))
+  const asset = await assets
   const fonts = hostedFontsDir(ctx.env)
   const files: PageFiles = (at) => {
     if (at === '/input') return { bytes: input, type: 'application/octet-stream' }
-    if (at.startsWith('/asset/')) {
-      const name = at.slice('/asset/'.length)
-      const bytes = page.file(name)
+    if (at.startsWith(OFFICE_ASSET)) {
+      const name = at.slice(OFFICE_ASSET.length)
+      const bytes = asset(name)
       return bytes ? { bytes, type: fileType(name) } : undefined
     }
     // the GladOffice fonts: /fonts/<family slug>/<file>, the editor's font site
     const font = /^\/fonts\/([\w-]+\/[\w.-]+)$/.exec(at)
     return font ? localFile(fonts, font[1]!) : undefined
   }
-  const browser = await DiagramBrowser.launch(executable, async () => page.code, {
+  const browser = await DiagramBrowser.launch(executable, async () => '', {
     secure: true,
     files,
     viewport: VIEWPORT,
@@ -85,6 +113,19 @@ export async function officePdf(
     )
   })
   try {
+    // the editor's page module, with its chunks, from this process
+    await browser
+      .evaluate(
+        `import(new URL(${JSON.stringify(`${OFFICE_ASSET}office-page-${kind}.js`)}, location.href).href).then(() => 0)`,
+      )
+      .catch((err: unknown) => {
+        throw new CliError(
+          EXIT.conversion,
+          `the ${kind === 'docs' ? 'Docs' : 'Sheets'} editor did not load (${err instanceof Error ? err.message : String(err)})`,
+          undefined,
+          { reason: 'conversion_failed' },
+        )
+      })
     const { made, bytes } = await runPageExport<{ bytes: number; notes: string[] }>(
       browser,
       `gladofficeOfficePdf(${JSON.stringify({ name: basename(path), waitMs: OPEN_WAIT_MS })})`,

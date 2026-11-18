@@ -24,12 +24,12 @@ import {
 } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { loadCatalog } from '@gladoffice/templates/validate-core'
 import { bundleDiagramPage } from './diagram-page.mjs'
 import { bundleDesignPage } from './design-page.mjs'
-import { bundleOfficePage, OFFICE_EDITORS } from './office-page.mjs'
+import { bundleOfficePages, FEATURE_DEFINES } from './office-page.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = resolve(here, '..', '..')
@@ -196,6 +196,9 @@ function assets() {
     // its licence
     [join(repo, 'node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm'), 'harfbuzz-subset.wasm'],
     [join(repo, 'node_modules/harfbuzzjs/LICENSE'), 'harfbuzz-subset-LICENSE.txt'],
+    // the metric-compatible faces the Word and Excel PDF pages ship in office-files/: Carlito
+    // GO and Liberation under SIL OFL 1.1 (this text), Caladea under Apache-2.0 (LICENSE-APACHE)
+    [join(repo, 'apps/docs/src/renderer/fonts/LICENSE-OFL.txt'), 'office-fonts-LICENSE.txt'],
     [join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'],
     [join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'],
     [join(repo, 'NOTICE'), 'NOTICE'],
@@ -224,17 +227,8 @@ export function esbuildOptions() {
       __dirname: '__cliDirname',
       // Vite-only: the music library's strings fall back to English, its files to the CLI's reader
       'import.meta.glob': '__cliImportMetaGlob',
-      // the 3D switch (docs/spec/architecture.md, Feature switches): off unless set to on
-      __GLADOFFICE_FEATURE_3D__: JSON.stringify(
-        process.env.GLADOFFICE_FEATURE_3D === 'on' ? 'on' : 'off',
-      ),
-      // the SVG and Video switches: on unless set to off
-      __GLADOFFICE_FEATURE_SVG__: JSON.stringify(
-        process.env.GLADOFFICE_FEATURE_SVG === 'off' ? 'off' : 'on',
-      ),
-      __GLADOFFICE_FEATURE_VIDEO__: JSON.stringify(
-        process.env.GLADOFFICE_FEATURE_VIDEO === 'off' ? 'off' : 'on',
-      ),
+      // the feature switches (docs/spec/architecture.md, Feature switches)
+      ...FEATURE_DEFINES,
       'import.meta.env': '__cliImportMetaEnv',
       __GLADOFFICE_VERSION__: JSON.stringify(version),
     },
@@ -300,28 +294,23 @@ async function bundle() {
   // (src/formats/design-render.ts)
   const designPage = await bundleDesignPage()
   writeFileSync(join(dist, 'design-page.js'), designPage.code)
-  // the Docs and Sheets editors for Word and Excel to PDF (src/exports/office.ts), with the
-  // files they fetch by name in office-files/ (one copy of a file both use; none of a file
-  // dist/ already has, such as pdfium.wasm)
-  const officeInputs = {}
+  // the Docs and Sheets editors for Word and Excel to PDF (src/exports/office.ts): their
+  // page modules, chunks and the files they fetch by name in office-files/ (none of a file
+  // dist/ already has, such as harfbuzz-subset.wasm)
+  const office = await bundleOfficePages()
   const officeFiles = join(dist, 'office-files')
   rmSync(officeFiles, { recursive: true, force: true })
   mkdirSync(officeFiles, { recursive: true })
-  const written = new Map()
-  for (const kind of Object.keys(OFFICE_EDITORS)) {
-    const office = await bundleOfficePage(kind)
-    writeFileSync(join(dist, `office-page-${kind}.js`), office.code)
-    for (const [name, file] of office.files) {
-      const bytes = file.text !== undefined ? Buffer.from(file.text) : readFileSync(file.path)
-      const before = written.get(name)
-      if (before && !before.equals(bytes)) throw new Error(`two office page files named ${name}`)
-      const own = join(dist, name)
-      const shipped = existsSync(own) && readFileSync(own).equals(bytes)
-      if (!before && !shipped) writeFileSync(join(officeFiles, name), bytes)
-      written.set(name, bytes)
-    }
-    Object.assign(officeInputs, office.metafile.inputs)
+  // the single page scripts of the builds before the split
+  for (const old of ['office-page-docs.js', 'office-page-sheets.js'])
+    rmSync(join(dist, old), { force: true })
+  for (const [name, file] of office.files) {
+    const bytes = file.text !== undefined ? Buffer.from(file.text) : readFileSync(file.path)
+    const own = join(dist, name)
+    if (!(existsSync(own) && readFileSync(own).equals(bytes)))
+      writeFileSync(join(officeFiles, name), bytes)
   }
+  const officeInputs = office.metafile.inputs
   writeFileSync(
     join(dist, 'THIRD-PARTY-LICENSES.txt'),
     thirdPartyLicenses({
@@ -330,6 +319,8 @@ async function bundle() {
         ...page.metafile.inputs,
         ...designPage.metafile.inputs,
         ...officeInputs,
+        // harfbuzz-subset.wasm, copied beside the bundle
+        [relative(here, join(repo, 'node_modules/harfbuzzjs/package.json'))]: {},
       },
     }),
   )
@@ -376,11 +367,19 @@ export function thirdPartyLicenses(metafile) {
     const m = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(input)
     if (m) dirs.add(resolve(here, m[1]))
   }
+  // the reviewed licence texts a package does not ship itself, as the web build's notices
+  // add them (tools/web-notices/README.md)
+  const notices = join(repo, 'tools/web-notices')
+  const reviewed = JSON.parse(readFileSync(join(notices, 'provenance.json'), 'utf8')).packages
   const sections = []
   for (const dir of [...dirs].sort()) {
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
     const file = readdirSync(dir).find((f) => /^(licen[cs]e|copying)/i.test(f))
-    const text = file ? readFileSync(join(dir, file), 'utf8').trim() : `License: ${pkg.license}`
+    const texts = (reviewed[`${pkg.name}@${pkg.version}`] ?? []).map((r) =>
+      readFileSync(join(notices, r.file), 'utf8').trim(),
+    )
+    if (file) texts.unshift(readFileSync(join(dir, file), 'utf8').trim())
+    const text = texts.length ? texts.join('\n\n') : `License: ${pkg.license}`
     sections.push(`${pkg.name}@${pkg.version} (${pkg.license ?? 'see text'})\n\n${text}`)
   }
   return (

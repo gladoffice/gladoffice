@@ -1107,12 +1107,29 @@ preview's pages and its PDF writer (docs-pdf-export.md); Sheets: the print layou
 pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
 
 - The routes are `docx → pdf` and `xlsx → pdf` (`packages/cli/src/exports/office-routes.ts`,
-  producer `exports/office.ts`, loaded on first use). The page scripts
-  (`src/office-page.ts` with each editor's mount, bundled per editor by `office-page.mjs`,
-  `dist/office-page-docs.js` and `dist/office-page-sheets.js`, the files they fetch in
-  `dist/office-files/`) are loaded only by these routes and `render`; the CLI's entry
-  chunk does not change. They run in English: the other interface languages'
-  dictionaries are left out of them.
+  producer `exports/office.ts`, loaded on first use). The page modules (`src/office-page.ts`
+  with each editor's mount, bundled by `office-page.mjs` as one ES module per editor,
+  `office-page-docs.js` and `office-page-sheets.js`, split into chunks both editors share
+  and chunks an editor imports only when it needs them, all in `dist/office-files/` with
+  the files they fetch) are loaded only by these routes and `render`; the CLI's entry chunk
+  does not change. The page imports its editor's module from the CLI (`/asset/<name>`);
+  a chunk no file needs is never read.
+- The pages stay small (agent Alpha pack, 2026-11-18: about 20 MB in `dist/office-files/`,
+  against 36 MB as single scripts) while running the editors' own code:
+  - English only: the other interface languages' dictionaries and Univer's hyphenation
+    patterns for other languages (English is built in) are empty modules.
+  - No pdf.js: Docs uses it only for page pictures (Export images); the CLI rasterizes the
+    PDF with PDFium (`render`). An import of it on the page fails.
+  - No Markdown parse worker: Markdown paste and files never run in an export, and
+    `markdown-docx`'s jobs run on the page when the worker cannot load.
+  - One copy of each metric-compatible face (Carlito, Liberation Sans, Serif and Mono,
+    Caladea): the WOFF2 ships, and when the PDF writer asks for the `.ttf` the CLI unpacks
+    the WOFF2 into it (`@gladoffice/fonts/woff2`, once per process).
+  - Files `dist/` already ships beside the bundle (the xlsx engine's WebAssembly, PDFium,
+    the font subsetter) are not copied again.
+  - Lazy parts of the editors (KaTeX for equations, three.js for 3D pictures' posters, the
+    picture editor) stay separate chunks, read only for a document that needs them. The
+    ribbon stays: it is part of the editor's mount the export runs.
 - The CLI answers the page's requests from disk: the input file, the editor's own files
   (workers, WebAssembly, the metric-compatible TrueType faces the PDF embeds, the
   subsetter) and the GladOffice fonts (`/fonts/<family>/<file>` from
@@ -1134,7 +1151,11 @@ browser): `convert docx→pdf writes the Docs editor's PDF with its pages and te
 `convert xlsx→pdf writes the Sheets editor's PDF with its page size and cells`,
 `render draws a Word and an Excel file through their PDF`, `the MCP convert tool writes
 a PDF from a Word file`; without a browser: `docx→pdf without a browser answers
-unsupported naming Chrome`.
+unsupported naming Chrome`. (`packages/cli/tests/office-page.test.ts`, no browser): `office pages are one ES
+module per editor importing shared chunks`, `office pages leave out pdf.js, other languages'
+hyphenation and the Markdown worker`, `office pages ship each metric-compatible face once, as
+WOFF2`, `a TrueType face the PDF asks for is unpacked from its WOFF2`, `office pages stay
+within 21 MB`.
 
 #### SVG drawings (`exports/svg-routes.ts`; agent Alpha pack, 2026-11-18)
 
