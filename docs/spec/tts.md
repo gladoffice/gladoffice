@@ -191,7 +191,8 @@ the host already unpacked (Content-Encoding: gzip) as it is`.
   and Cancel; Cancel stops the download and keeps nothing partial; a failed download says
   so and offers Retry.
 - **The speech dialog** (`@gladoffice/tts-ui`, `openSpeechDialog`, 11; Svelte 5, loaded
-  only when opened, English strings bundled and the other languages fetched on use, as the
+  only when opened, bringing the shared dialog frame and form styles into its document when that
+  document lacks them (`@gladoffice/ui/dialog-frame-styles`: the artboard island loads neither), English strings bundled and the other languages fetched on use, as the
   cut-out's dialog): a native modal `<dialog>` (`@gladoffice/ui/modal`) titled "Generate
   narration" (mode `narration`) or "Insert speech" (mode `insert`), with
   - the **text** (a text area, prefilled from `text`);

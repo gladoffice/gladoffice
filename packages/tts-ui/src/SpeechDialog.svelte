@@ -3,6 +3,7 @@
   import type { SpeechAvailability, SpeechChunk, TtsLang } from '@gladoffice/tts'
   import { speech } from '@gladoffice/tts/client'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
+  import { dialogFrameStyles } from '@gladoffice/ui/dialog-frame-styles'
   import { modal, onBackdrop } from '@gladoffice/ui/modal'
   import { en, stringsFor, text as say, uiLang, type Key, type Strings } from './i18n'
   import { playMono, type Playing } from './play'
@@ -210,6 +211,7 @@
 </script>
 
 <dialog
+  {@attach dialogFrameStyles}
   use:modal={{ onClose: cancel, returnFocus: returnFocus ?? null }}
   aria-modal="true"
   aria-labelledby={headingId}
