@@ -83,7 +83,7 @@ export interface Field {
 }
 
 /** water, sky and freeze weights 0–1 at (x, y) (uncropped photo coordinates) */
-export function weights(f: Field, x: number, y: number): [number, number, number] {
+function weights(f: Field, x: number, y: number): [number, number, number] {
   const hz = f.plan.hz
   const m = f.mask ? f.mask(x, y) : [0, 0, 0]
   const has = f.has ?? [false, false, false]
@@ -135,7 +135,7 @@ export function waterDisplacement(f: Field, x: number, y: number, ph: number): [
 }
 
 /** the flow's offset per cycle (photo coordinates; y scaled by the aspect) */
-export function flowVector(f: Field): [number, number] {
+function flowVector(f: Field): [number, number] {
   const w = f.plan.l.water
   if (!w || w.mode !== 'flow') return [0, 0]
   const r = ((w.angle ?? 0) * Math.PI) / 180
@@ -144,7 +144,7 @@ export function flowVector(f: Field): [number, number] {
 }
 
 /** the clouds' wobble at (x, y) before the mask weights */
-export function cloudDisplacement(f: Field, x: number, y: number, ph: number): [number, number] {
+function cloudDisplacement(f: Field, x: number, y: number, ph: number): [number, number] {
   const c = f.plan.l.clouds
   if (!c) return [0, 0]
   const K = LIVING_K.cloud
@@ -167,7 +167,7 @@ export function displacement(f: Field, x: number, y: number, ph: number): [numbe
 }
 
 /** a seeded generator 0–1 */
-export function mulberry32(seed: number): () => number {
+function mulberry32(seed: number): () => number {
   let a = seed | 0
   return () => {
     a = (a + 0x6d2b79f5) | 0

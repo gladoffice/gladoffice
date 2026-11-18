@@ -155,23 +155,34 @@ which the artboard takes from `fnv1a` of the element's id). The types are in
 - **Water modes.** `waves`: the prototype's perspective waves below the horizon (Z =
   1/(d + 0.035), four sines, amplitude × d). `ripples`: small isotropic sines, weaker with
   distance, for lakes. `flow`: displacement along `angle` with a two-copy flow map
-  (cross-faded half a period apart). Crests (a 10 % warm highlight on wave tops) are part
-  of `waves`.
+  (cross-faded half a period apart) plus ripples at 35 %; the y component is scaled by the
+  photo's aspect so the angle is true on screen. Crests (a 10 % warm highlight on wave
+  tops) are part of `waves`. `scale` divides the spatial frequency and multiplies the
+  amplitude by √scale; `amount` 0.6 draws the prototype's waves.
 - **Clouds:** low-frequency wobble with amplitude `amount` (0.6 by default) where the sky
   mask is; with `drift` > 0, the flow map drifts them sideways (cross-fade, so they soften
-  twice a period).
+  twice a period). Water `flow` and cloud drift share one flow phase (the water's) when
+  both are on.
 - **Seamless loop:** time enters only as the phase φ = ((still + t) / period) mod 1; every
   angular frequency is 2πk/period for a whole k (`speed` picks k, never fractional), push is
-  "in and back" (e = ½ − ½ cos 2πφ), sparkle twinkle k ∈ 5…14, grain a 12-frame bank whose
-  index is a whole function of φ. `frame(t) = frame(t + period)` exactly.
+  "in and back" (e = ½ − ½ cos 2πφ), sparkle twinkle k = round(ω·period/2π) for ω 3.3–8.8
+  rad/s (k 5…14 at 10 s, as the prototype), glow pulse k = 1 and 2, grain a 12-frame bank
+  whose index is ⌊φ·30·period_s⌋ mod 12. `frame(t) = frame(t + period)` exactly.
 - **Masks in the shader:** displacement and sparkles are multiplied by a smoothstep of the
   mask, and frozen pixels (B) sample the photo undisplaced; displaced lookups never pull
   from frozen pixels by more than the feathered edge (the mask is guided-feathered on
   creation, 4.2).
 - **Deterministic:** sparkle positions from mulberry32(seed), weighted by brightness ×
-  warmth in the water mask; no `Math.random`.
+  warmth in the water mask (squared; a picture with no warm water: brightness⁴), never in
+  the freeze mask; without a water layer (`night`) by brightness in the sky (stars, not
+  riding); no `Math.random`. Push zooms by 0.15 × amount at its peak toward a quarter of
+  the way to the sun (staying inside the crop).
 - **CPU reference** (`reference.ts`): the displacement field of water and clouds and the
-  phase function in plain TypeScript, the same formulas as the GLSL, for unit tests.
+  phase function in plain TypeScript, the same formulas as the GLSL, for unit tests. The
+  constants live in `LIVING_K` there and in `K` inside the runtime's body; a test parses `K`
+  out of `LIVING_SOURCE` and compares.
+- `livingPlan(undefined, …)` (a `living-photo` step on an image without `living`) plans the
+  `sea` preset; the seed is `living.seed` when it is a number, else the one passed in.
 
 ### 3.2 Where it plays
 
