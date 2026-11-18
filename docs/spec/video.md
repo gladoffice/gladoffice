@@ -1346,6 +1346,24 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     writes the captions beside the MP4`, `--no-sound writes a silent MP4`;
     (`packages/cli/tests/mcp-workflows-office.test.ts`) `the convert tool writes an MP4 from a
     video`.
+  - **Frames over time** (video gaps, 2026-11-18; an outside agent rendered one `--time` at a
+    time to check motion). `render clip.glad --every <ms>` draws the video every `ms` from 0
+    to its end (`<stem>-t<ms>.png` each) and a contact sheet of them, `<stem>-every.png`, each
+    tile labelled with its time in seconds (the rulers' digits); `--cols` and `--tile` as for
+    `--grid`. `render clip.glad --around <ms> [--step <ms>] [--span <ms>]` draws an action
+    strip: the frames every `step` (default 100) from `around - span/2` to `around + span/2`
+    (`span` default 600; clipped to the video), the PNGs and one row of them,
+    `<stem>-strip.png`, labelled the same. Times are on the video's clock, or with `--page`
+    on that page's (as `--time`); every frame is drawn in the same browser session as
+    `--time` draws one. At most 240 frames a call (refused above, with the count); `--every`,
+    `--around` and `--time` exclude each other. `detail.files` lists each frame with `time`,
+    `detail.grid` the sheet as `--grid` gives it (path, size, tiles). The MCP `render` has
+    `every`, `around`, `step` and `span` and attaches only the sheet. Acceptance
+    (`packages/cli/tests/render-frames.test.ts`, skipped without Chrome): `render --every
+    draws the video at each step and a labelled contact sheet`, `render --around draws an
+    action strip around a moment`, `render --every refuses more than 240 frames and a design
+    that is not a video without --page`, `the MCP render takes every and attaches only the
+    sheet`.
   - Template search: `design search --kind video` finds the video categories only, and
     `--kind design` finds none of them.
 
