@@ -53,28 +53,26 @@ test('a built-in sound effect goes in as a clip and undo takes it out', async ({
   await expect(undo).toBeDisabled()
 })
 
-// Home's Audio card count (docs/spec/shell.md, Library count buttons; audio.md, Sound
-// effects): a new Audio tab with the Sound effects list open, as long as the count says
-test("Home's sound effects count opens the Audio editor with the sound effects list", async ({
-  page,
-}) => {
+// Home's Audio card count (docs/spec/libraries.md, 2 and 4): the sound effects library at
+// `#/sounds`, as many sounds as the count says; a sound chosen from Home is a new Audio tab
+test("Home's sound effects count opens the sound effects library", async ({ page }) => {
   await page.goto('/#/home')
   const count = page.locator('.create-slot:has(.create-card.audio) a.card-templates')
   await expect(count).toHaveText(/^[\d,]+ sound effects$/)
-  await expect(count).toHaveAttribute('href', '#/new/audio?sounds')
+  await expect(count).toHaveAttribute('href', '#/sounds')
   const n = Number((await count.textContent())!.split(' ')[0]!.replace(/,/g, ''))
   await count.click()
+  const sounds = page.locator('#library-dialog')
+  await expect(sounds).toHaveAttribute('data-library', 'sounds')
+  await expect(sounds.locator('[data-sound]')).toHaveCount(n)
+  await sounds.locator('[data-sound="chime"]').click()
+  await expect(sounds).toHaveCount(0)
+  // one new Audio tab with the sound in it
   const root = await audioEditor(page)
-  const pop = root.getByRole('dialog', { name: 'Sound effects' })
-  await expect(pop.locator('[data-sfx]')).toHaveCount(n)
-  // one new Audio tab, its empty track waiting for the chosen sound
   await expect(page.locator('.tab.audio')).toHaveCount(1)
-  await expect(root.locator('.au-track')).toHaveCount(1)
-  const length = root.getByRole('toolbar', { name: 'Playback' })
-  await expect(length).toContainText('Length 0:00.000')
-  await pop.locator('[data-sfx="chime"] [data-sfx-insert]').click()
-  await expect(pop).toHaveCount(0)
-  await expect(length).not.toContainText('Length 0:00.000')
+  await expect(root.getByRole('toolbar', { name: 'Playback' })).not.toContainText(
+    'Length 0:00.000',
+  )
 })
 
 test('a WAV opens, cuts a part, undoes and saves as FLAC', async ({ page }, testInfo) => {

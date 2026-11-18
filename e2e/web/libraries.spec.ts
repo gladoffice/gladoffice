@@ -1,0 +1,173 @@
+// SPDX-License-Identifier: Apache-2.0
+// Libraries everywhere (docs/spec/libraries.md): every library has its own address and opens
+// from Home; the design editors open the libraries from their panels, plainly or to insert;
+// a chosen item follows the new, apply or ask rule.
+import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import { editor, fallbackFileApis, featureSvg } from './helpers'
+
+test.setTimeout(180_000)
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+})
+
+const library = (page: Page) => page.locator('#library-dialog')
+const gallery = (page: Page) => page.locator('#template-gallery')
+/** the canvas's elements, without the page thumbnails' copies */
+const elements = (frame: FrameLocator, type: string) =>
+  frame.locator(`.artboard-viewport [data-el-type="${type}"]:not([data-page-thumb] *)`)
+
+/** a new blank document of a Home card, in the artboard editor */
+async function newDesign(page: Page, card: 'New Design' | 'New Slides'): Promise<FrameLocator> {
+  await page.goto('/')
+  await page.getByRole('link', { name: card, exact: true }).click()
+  return editor(page, 'design')
+}
+
+/** the Elements panel, open */
+async function elementsPanel(frame: FrameLocator) {
+  await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
+}
+
+/** the template library from the editor's Templates panel (Open template library) */
+async function openTemplateLibrary(frame: FrameLocator) {
+  const open = frame.locator('[data-command="panel.templates.Open template library"]')
+  await expect(async () => {
+    if (!(await open.isVisible()))
+      await frame.getByRole('button', { name: 'Templates', exact: true }).first().click()
+    await expect(open).toBeVisible({ timeout: 2000 })
+  }).toPass()
+  await open.click()
+}
+
+/** the gallery's first template, through its preview's Use this template */
+async function useFirstTemplate(page: Page): Promise<string> {
+  const card = gallery(page).getByTestId('template-card').first()
+  await expect(card).toBeVisible({ timeout: 30_000 })
+  await card.click()
+  const preview = page.locator('.template-preview')
+  const name = (await preview.getByRole('heading').first().textContent())!.trim()
+  const use = preview.getByRole('button', { name: 'Use this template' })
+  await expect(use).toBeEnabled({ timeout: 30_000 })
+  await use.click()
+  return name
+}
+
+test('each library opens at its address from Home', async ({ page }) => {
+  await page.goto('/')
+  const cards = [
+    ['image', 'pictures'],
+    ...(featureSvg ? [['svg', 'svg-assets']] : []),
+    ['audio', 'sounds'],
+  ] as const
+  for (const [card, address] of cards) {
+    const count = page.locator(`.create-slot:has(.create-card.${card}) a.card-templates`)
+    await expect(count).toHaveAttribute('href', `#/${address}`)
+    await count.click()
+    await expect(library(page)).toBeVisible()
+    await expect(library(page)).toHaveAttribute('data-library', address)
+    await expect(page).toHaveURL(new RegExp(`#/${address}$`))
+    // the rail's entries are links; a category replaces the address, so Back closes it at once
+    const entry = library(page).locator('[data-gallery-frame] aside nav a.category-link').nth(1)
+    await entry.click()
+    await expect(entry).toHaveAttribute('aria-current', 'page')
+    await expect(page).toHaveURL(new RegExp(`#/${address}\\?category=`))
+    await page.goBack()
+    await expect(library(page)).toHaveCount(0)
+    await expect(page).toHaveURL(/#\/home$/)
+  }
+  // the templates and the music library, as before
+  await expect(page.locator('.create-slot:has(.create-card.design) a.card-templates')).toHaveAttribute(
+    'href',
+    '#/templates?category=designs',
+  )
+  // an address opens its view; the old new-link is rewritten to it
+  await page.goto('/#/sounds?q=pop')
+  await expect(library(page)).toHaveAttribute('data-library', 'sounds')
+  await page.goto('/#/new/image?library')
+  await expect(page).toHaveURL(/#\/pictures$/)
+  await expect(library(page)).toHaveAttribute('data-library', 'pictures')
+})
+
+test("the template library opens from a design editor's Templates panel", async ({ page }) => {
+  const frame = await newDesign(page, 'New Design')
+  const tab = page.locator('.tab[aria-selected="true"]')
+  await openTemplateLibrary(frame)
+  await expect(gallery(page)).toBeVisible()
+  // on the editor's entry, from this tab
+  await expect(page).toHaveURL(/#\/templates\?category=designs&from=/)
+  await page.keyboard.press('Escape')
+  await expect(gallery(page)).toBeHidden()
+  // back to the editor
+  await expect(tab).toHaveAttribute('aria-selected', 'true')
+  await expect(page.locator('.editor-panel:not([hidden]) iframe[data-editor-kind="design"]')).toBeVisible()
+})
+
+test('an image library picture inserts into a design as one undo step', async ({ page }) => {
+  const frame = await newDesign(page, 'New Design')
+  await elementsPanel(frame)
+  await frame.locator('[data-command="panel.elements.Image library"]').click()
+  await expect(library(page)).toHaveAttribute('data-library', 'pictures')
+  await expect(page).toHaveURL(/#\/pictures\?insert=/)
+  await library(page).locator('[data-pe-library-item]').first().click()
+  await expect(library(page)).toHaveCount(0)
+  // back in the design, the picture on its page, one tab
+  await expect(page.locator('.tab')).toHaveCount(1)
+  await expect(elements(frame, 'image')).toHaveCount(1)
+  await frame.locator('.artboard-root').press('Control+z')
+  await expect(elements(frame, 'image')).toHaveCount(0)
+})
+
+test('a sound effects library sound inserts into a slide', async ({ page }) => {
+  const frame = await newDesign(page, 'New Slides')
+  await elementsPanel(frame)
+  await frame.locator('[data-command="panel.elements.Sound effects library"]').click()
+  await expect(library(page)).toHaveAttribute('data-library', 'sounds')
+  await expect(page).toHaveURL(/#\/sounds\?insert=/)
+  await library(page).locator('[data-sound="pop"]').click()
+  await expect(library(page)).toHaveCount(0)
+  await expect(page.locator('.tab')).toHaveCount(1)
+  await expect(elements(frame, 'audio')).toHaveCount(1)
+  await frame.locator('.artboard-root').press('Control+z')
+  await expect(elements(frame, 'audio')).toHaveCount(0)
+})
+
+test('a template chosen for an empty design applies in place', async ({ page }) => {
+  const frame = await newDesign(page, 'New Design')
+  await openTemplateLibrary(frame)
+  const name = await useFirstTemplate(page)
+  // no question: the template takes the empty design's place in its tab
+  await expect(page.locator('#library-use-dialog')).toBeHidden()
+  await expect(page.locator('.tab')).toHaveCount(1)
+  await expect(page.locator('.tab[aria-selected="true"]')).toContainText(name)
+  await editor(page, 'design')
+})
+
+test('a template chosen for a design with content asks first', async ({ page }) => {
+  const frame = await newDesign(page, 'New Design')
+  // content: a picture from the image library
+  await elementsPanel(frame)
+  await frame.locator('[data-command="panel.elements.Image library"]').click()
+  await library(page).locator('[data-pe-library-item]').first().click()
+  await expect(elements(frame, 'image')).toHaveCount(1)
+  const title = (await page.locator('.tab[aria-selected="true"] .tab-title').textContent())!
+
+  await openTemplateLibrary(frame)
+  await useFirstTemplate(page)
+  const ask = page.locator('#library-use-dialog')
+  await expect(ask).toBeVisible()
+  await expect(ask).toContainText(`${title} already has content.`)
+  // Cancel: the design and the library stay
+  await ask.locator('[data-command="dialog.library-use.cancel"]').click()
+  await expect(ask).toBeHidden()
+  await expect(page.locator('.tab')).toHaveCount(1)
+  await expect(page.locator('.template-preview')).toBeVisible()
+  // New (the default): a new tab beside it
+  await page.locator('.template-preview').getByRole('button', { name: 'Use this template' }).click()
+  await expect(ask).toBeVisible()
+  await expect(ask.locator('[data-command="dialog.library-use.new"]')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.tab')).toHaveCount(2)
+  await expect(page.locator('.tab').first()).toContainText(title)
+})

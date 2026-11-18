@@ -338,6 +338,8 @@ export async function mountInPage(
           }
         })()
       } else if (message.type === 'saved') handle?.saved?.(message.file)
+      // an item a library chose for this tab (docs/spec/libraries.md, 5)
+      else if (message.type === 'library-insert') void handle?.insertLibraryItem?.(message.item)
       else if (message.type === 'rename') handle?.rename?.(message.name)
       else if (message.type === 'lang') handle?.setLang?.(message.lang)
       else if (message.type === 'ai') endpoint.setAi(message.available, message.pictures)
