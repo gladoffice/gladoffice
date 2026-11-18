@@ -1287,6 +1287,10 @@ also ships without Node as a standalone installer and inside the desktop app, an
   - `docs`, `sheet` and `slides` (read, apply, check; `slides audit`);
   - `pdf read`, `guide`, `render` for PDF pages (PDFium); `guide style <style-id>`
     prints a style's brief (agent-editors.md, Design items and the AI);
+  - `pdf apply` and MCP `pdf_apply`, with `guide pdf`: the PDF editor AI's form and page
+    ops on a file (fill, reset and flatten fields, insert another PDF's pages, rotate,
+    delete, reorder, extract, split), and `pdf read` lists the form fields
+    ([pdf-agent.md](pdf-agent.md#command-line-and-mcp));
   - `mcp` (stdio and HTTP), `mcp install|list|uninstall`, `skill install|list|path` and
     `setup [--remove]` ([agent-connector.md](agent-connector.md#setup)).
     HTTP without `--token` refuses requests whose `Origin` is not a loopback host

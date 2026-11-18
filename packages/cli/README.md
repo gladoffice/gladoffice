@@ -96,8 +96,11 @@ gladoffice music render song.gladmusic --out score.pdf [--format pdf|svg|png] [-
 gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--voice 1] --json   # chord suggestions, nothing written
 gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--sort popularity] [--limit 5] [--lang fr]
 gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a library piece (repository checkout or GLADOFFICE_MUSIC_LIBRARY)
-gladoffice image read photo.png [--section layers|selection|history|pixels]   # the picture as the picture editor's AI reads it (PNG, PSD, TIFF, TGA)
+gladoffice image read photo.webp [--section layers|selection|history|pixels|preview] [--preview seen.png]   # as the picture editor's AI reads it, with a preview PNG to open
 gladoffice image apply photo.png --ops ops.json [--out edited.psd]   # its ops (`gladoffice guide image`) as one batch
+gladoffice image apply photo.webp --ops resize.json --out web.jpg --quality 85   # PNG JPEG WebP GIF TIFF PSD TGA BMP; JPEG, lossy WebP and BMP via a local Chrome
+gladoffice image apply logo.psd --out logo.png --colors 64 --dither   # no ops: only converts; --lossless for WebP
+gladoffice convert photo.jpg --to webp --quality 80        # png/jpg/webp/gif/psd/tif/tga/bmp→each other, the same save options
 gladoffice convert song.gladmusic --to musicxml|mid|abc      # and score.musicxml|.mxl|.mid|.abc --to gladmusic
 gladoffice audio read voice.wav --json                        # tracks, loudness, quiet stretches, sections (WAV or FLAC)
 gladoffice audio apply voice.wav --ops ops.json [--dry-run] [--out voice.flac] [--bits 24]   # the Audio editor's ops (`gladoffice guide audio`)
@@ -114,9 +117,11 @@ gladoffice convert walk.svg --to pdf|gif|mp4|zip   # the same exporters through 
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
+gladoffice svg apply walk.svg --ops ops.json --mode best_effort   # any apply: the valid ops apply, the rejected ones come back in detail.failures and detail.retry
 
 gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--strict]
 gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
+gladoffice pdf apply form.pdf --ops ops.json [--out filled.pdf] [--dry-run] [--password pw]   # the PDF editor AI's ops (`gladoffice guide pdf`): fill and flatten form fields, insert another PDF's pages, rotate, delete, reorder, extract and split into files
 gladoffice ebook read novel.epub [--part toc | --part chapter:3] [--offset 20000] [--limit 20000]   # also .fb2; read-only viewers, capped, `next` = the offset of the rest
 gladoffice email read message.eml --part body               # .eml or .msg: headers, body, attachments (names, sizes)
 gladoffice notebook read analysis.ipynb [--part cells --offset 10]   # cells with source and text outputs
@@ -153,9 +158,12 @@ stable reason (`unknown_op`, `target_not_found`, `out_of_range`,
 `sheet_not_found`, `unsupported`, …), `suggestion` the next step (with
 `did you mean …?` for one-typo mistakes), and the facts needed to retry
 (valid ranges, available ids, usage lines) are fields in `detail`. Exit codes:
-`0` ok, `1` usage or rejected ops, `2` file, `3` conversion failed. Batches are
-atomic by default; `--best-effort` / `--stop-on-error` (docs, sheet, slides)
-write what applied and answer `status: "partial"`.
+`0` ok, `1` usage or rejected ops, `2` file, `3` conversion failed. Every `apply`
+batch is atomic by default and then reports every rejected op at once (as
+`--dry-run` does); `--best-effort` / `--stop-on-error` (or `--mode
+best_effort|stop_on_error`) write what applied and answer `status: "partial"`
+with `detail.retry.indexes`, the ops to fix and resend. MCP `*_apply` tools take
+the same as `mode`, and the ops inline (`ops`) or from a file (`ops_file`).
 
 ### Music (`.gladmusic`)
 

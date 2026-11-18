@@ -74,7 +74,6 @@ const SKILL_COMMAND_OMISSIONS = new Map<string, string>([
  * updating this set fails.
  */
 const README_FENCE_OPTION_OMISSIONS = new Set([
-  'password',
   'max-chars',
   'best-effort',
   'stop-on-error',

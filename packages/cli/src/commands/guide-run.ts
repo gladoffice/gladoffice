@@ -42,6 +42,7 @@ const DOMAINS: readonly GuideDomain[] = [
   'svg',
   'audio',
   'image',
+  'pdf',
 ]
 
 /**
@@ -73,12 +74,12 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   if (!isDomain(domain)) {
     throw new CliError(
       EXIT.usage,
-      'guides available for: slides, docs, sheets, design, text, music, 3d, svg, audio, image, viewers',
-      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image|viewers' },
+      'guides available for: slides, docs, sheets, design, text, music, 3d, svg, audio, image, pdf, viewers',
+      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image|pdf|viewers' },
       {
         reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
         suggestion:
-          'run `gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image`',
+          'run `gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image|pdf`',
       },
     )
   }
@@ -169,6 +170,10 @@ async function load(
   if (domain === 'image') {
     const { imageOpCatalog, imageGuideText } = await import('../formats/image')
     return { catalog: await imageOpCatalog(), text: imageGuideText }
+  }
+  if (domain === 'pdf') {
+    const { pdfOpCatalog, pdfGuideText } = await import('../formats/pdf-ops')
+    return { catalog: pdfOpCatalog(), text: pdfGuideText }
   }
   if (domain === 'docs') {
     const { catalog, htmlRules } = await docsCatalog()

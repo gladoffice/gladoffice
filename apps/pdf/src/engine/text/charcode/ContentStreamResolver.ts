@@ -5,7 +5,7 @@ import type {
   CharcodeResolver,
   CharcodeResolveResult,
   ResolverContext,
-} from '@/engine/text/charcode/CharcodeStrategy';
+} from './CharcodeStrategy';
 
 // Strategy 2: scrape Unicode→charcode mappings by walking the page's existing
 // text via PDFium's text page API.

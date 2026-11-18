@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { BATCH_OPTIONS } from '../batch'
 import type { CommandDef } from '../registry'
 
 export const DEFAULT_MAX_LINES = 2000
@@ -18,6 +19,7 @@ export const textCommand: CommandDef = {
     },
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
     { name: 'dry-run', description: 'apply: validate the ops without writing' },
+    ...BATCH_OPTIONS,
     { name: 'out', value: 'path', description: 'apply: write here instead of in place' },
     { name: 'force', description: 'overwrite an existing --out file' },
   ],

@@ -22,7 +22,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     description:
       'Edit a .gladmusic score with a batch of ops, listed by name: read guide("music", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'Atomic: a rejected op writes nothing. detail.check counts the checker findings.',
+      'detail.check counts the checker findings.',
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       {
@@ -42,17 +42,18 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'image',
     verb: 'read',
     readOnly: true,
+    images: true,
     description:
-      'A picture (PNG, PSD, TIFF, TGA) as text: size, layers top first with their index from the bottom, the selection and history; section pixels: the main colours.',
+      'A picture as text: size, layers (index from the bottom), selection, history, preview PNG path (section preview attaches it).',
     positionals: [{ key: 'file', description: 'path of the picture' }],
-    options: [{ key: 'section', choices: ['layers', 'selection', 'history', 'pixels'] }],
+    options: [{ key: 'section', choices: ['layers', 'selection', 'history', 'pixels', 'preview'] }],
   },
   {
     name: 'image_apply',
     command: 'image',
     verb: 'apply',
     description:
-      'Edit a picture with a batch of ops, listed by name: read guide("image", <group>) for their fields first. Atomic: a rejected op writes nothing. Ops needing a browser or a model are refused here.',
+      'Edit a picture with a batch of ops, listed by name: read guide("image", <group>) for their fields first. ops [] with out converts.',
     positionals: [{ key: 'file', description: 'path of the picture' }],
     options: [
       {
@@ -63,7 +64,10 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         required: true,
       },
       'dry-run',
-      'out',
+      { key: 'out', description: 'png jpg webp gif tif psd tga bmp' },
+      { key: 'quality', kind: 'number', description: 'jpg webp 1-100' },
+      { key: 'lossless', kind: 'boolean', description: 'webp' },
+      { key: 'colors', kind: 'number', description: 'png 0|2-256, gif' },
       'force',
     ],
   },
@@ -211,7 +215,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     description:
       'Edit a 3D scene (.glb) with a batch of ops, listed by name: read guide("3d", <group>) for their fields first (gallery, recipe: parametric objects; animation: keys and clips). ' +
       READ_THEN_APPLY +
-      'Atomic: a rejected op writes nothing. Writes GLB; detail.check counts checker findings.',
+      'Writes GLB; detail.check counts checker findings.',
     positionals: [{ key: 'file', description: 'path of the .glb' }],
     options: [
       {
@@ -295,7 +299,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     description:
       'Edit an SVG drawing (.svg) with a batch of ops, listed by name: read guide("svg", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      "Atomic: a rejected op writes nothing. Writes an SVG any browser plays, the editor's model inside.",
+      "Writes an SVG any browser plays, the editor's model inside.",
     positionals: [{ key: 'file', description: 'path of the .svg' }],
     options: [
       {
@@ -339,7 +343,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     description:
       'Edit a WAV or FLAC file with a batch of ops (seconds), listed by name: read guide("audio", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'Atomic: a rejected op writes nothing. Saves the mix.',
+      'Saves the mix.',
     positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
     options: [
       {

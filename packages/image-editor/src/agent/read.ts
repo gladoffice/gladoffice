@@ -2,8 +2,10 @@
 /**
  * `image_read` (docs/spec/image-editor.md, AI → Read): the picture as compact text, for the
  * app's assistant and the CLI alike. The pixels section is made by rules (the main colours of
- * the picture and of the selection, the alpha share): no model describes the picture.
+ * the picture and of the selection, the alpha share): no model describes the picture. An
+ * animation's frames and loop are listed after the layers.
  */
+import { delayOf, framesGroup, framesOf } from '../animation/frames'
 import { bounds } from '../selection'
 import type { PictureDoc } from '../doc'
 import { en, type Key } from '../i18n'
@@ -42,6 +44,19 @@ function layersText(doc: PictureDoc): string {
   const lines = doc.layers.map((layer, i) => `  ${layerLine(doc, layer, i)}`).reverse()
   const target = doc.target === 'mask' ? ' (painting on its mask)' : ''
   return [`layers, top first (#0 is the bottom; * the active one${target}):`, ...lines].join('\n')
+}
+
+/** the frames of an animation in play order (number, layer, delay, skipped) and its loop; '' for a still picture */
+function framesText(doc: PictureDoc): string {
+  const group = framesGroup(doc.layers)
+  if (!group) return ''
+  const loop = group.anim!.loop
+  const plays = loop === 0 ? 'plays forever' : loop === 1 ? 'plays once' : `plays ${loop} times`
+  const lines = framesOf(doc.layers).map((f, i) => {
+    const hidden = f.visible ? '' : ', skipped (hidden)'
+    return `  ${i + 1} #${doc.layers.indexOf(f)} ${JSON.stringify(f.name)}, ${delayOf(f)} ms${hidden}`
+  })
+  return [`animation (Frames group #${doc.layers.indexOf(group)}), ${plays}; frames in play order (number, layer, delay):`, ...lines].join('\n')
 }
 
 function selectionText(doc: PictureDoc): string {
@@ -153,11 +168,12 @@ function pixelsText(doc: PictureDoc): string {
 export function readImage(doc: PictureDoc, section?: ReadSection, options: ReadOptions = {}): string {
   const name = options.name ?? ((key: Key) => en[key])
   const head = `picture ${doc.width} × ${doc.height} px, ${doc.layers.length} layer(s)`
-  if (section === 'layers') return `${head}\n${layersText(doc)}`
+  const frames = framesText(doc)
+  if (section === 'layers') return [head, layersText(doc), frames].filter(Boolean).join('\n')
   if (section === 'selection') return selectionText(doc)
   if (section === 'history') return historyText(doc, name)
   if (section === 'pixels') return `${head}\n${pixelsText(doc)}`
-  const lines = [head, layersText(doc), selectionText(doc), historyText(doc, name)]
+  const lines = [head, layersText(doc), ...(frames ? [frames] : []), selectionText(doc), historyText(doc, name)]
   if (options.colors)
     lines.push(`colours: foreground ${options.colors.foreground}, background ${options.colors.background}`)
   return lines.join('\n')

@@ -175,7 +175,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     description:
       'Edit a .docx with a batch of ops, listed by name: read guide("docs", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two. Atomic by default: a rejected op writes nothing. dry_run validates without writing.',
+      'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: [
       {
@@ -189,8 +189,6 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       'track',
       'author',
       'dry-run',
-      'best-effort',
-      'stop-on-error',
       'out',
       'force',
     ],
@@ -229,9 +227,30 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Text layer of a PDF page by page (1-based page, width_pt/height_pt, text cut at 4000 characters with truncated: true) plus page count, encryption and title/author/producer; read locally. Pages 1-20 by default, the result says how to get the rest: page or range narrows, full reads all. Scanned pages come back with empty text (convert to docx runs OCR).',
+      'Text layer of a PDF page by page (1-based page, width_pt/height_pt, text cut at 4000 characters with truncated: true) plus page count, encryption and title/author/producer; read locally. Pages 1-20 by default, the result says how to get the rest: page or range narrows, full reads all. fields: the form fields of the pages read, for pdf_apply; empty_reason: why a page has no text (form, scan, blank).',
     positionals: [{ key: 'file', description: 'path of the .pdf' }],
     options: ['page', 'range', 'password', 'full', 'max-chars'],
+  },
+  {
+    name: 'pdf_apply',
+    command: 'pdf',
+    verb: 'apply',
+    description:
+      'Edit a PDF with a batch of the PDF editor\'s ops, listed by name: read guide("pdf", <group>) for their fields first. Fill and flatten form fields (pdf_read lists them), merge another PDF, rotate, delete, reorder, extract and split pages. Atomic: a rejected op writes nothing.',
+    positionals: [{ key: 'file', description: 'path of the .pdf' }],
+    options: [
+      {
+        key: 'ops',
+        kind: OPS_JSON,
+        typed: 'pdf-ops',
+        description: 'JSON array of pdf ops, every entry with "op"',
+        required: true,
+      },
+      'password',
+      'dry-run',
+      'out',
+      'force',
+    ],
   },
   {
     name: 'sheet_read',
@@ -268,8 +287,6 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'JSON array of workbook DSL ops',
       },
       'dry-run',
-      'best-effort',
-      'stop-on-error',
       'out',
       'force',
     ],
@@ -300,7 +317,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     description:
       'Edit a .pptx with a batch of ops, listed by name: read guide("slides", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      "setText runs inherit the element's first run style unless a field is set. addPicture takes a local image path in bytes. Ops run in order; a later op may target a slide an earlier op added. Atomic by default. After the edit, slides_audit for overflow, then slides_read to confirm.",
+      "setText runs inherit the element's first run style unless a field is set. addPicture takes a local image path in bytes. Ops run in order; a later op may target a slide an earlier op added. After the edit, slides_audit for overflow, then slides_read to confirm.",
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: [
       {
@@ -311,9 +328,6 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         required: true,
       },
       'dry-run',
-      'best-effort',
-      'stop-on-error',
-      'isolation',
       'out',
       'force',
     ],

@@ -23,7 +23,7 @@ import {
   type Outcome,
 } from './run'
 import { musicLibraryDir, pictureLibrary, templatesDir } from '../resources'
-import { buildArgv, resolveTools, toolShape, type ResolvedTool } from './tools'
+import { buildArgv, opsFileRefusal, resolveTools, toolShape, type ResolvedTool } from './tools'
 import { rivalParameters, strictInput, unknownParameters } from './strict'
 import { mcpEnvelope, mcpErrorTerms, mcpWording } from './wording'
 import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
@@ -40,7 +40,7 @@ const WORKFLOW_SVG =
 
 const ABOUT = `GladOffice: create, read, convert and edit documents locally (docx, xlsx, pptx, pdf, md, html, csv, GladOffice designs .glad, GladOffice music .gladmusic,${ABOUT_3D}${ABOUT_SVG} sound files .wav and .flac, plain text), and reads e-books, email, notebooks, calendars and contacts, archives and fonts (guide("viewers")). Everything runs in this process; nothing is sent anywhere.`
 const WORKFLOW = [
-  'Editing: read the file with the *_read tool; the *_apply tools list their ops by name only, so read guide(<domain>, <group>) for the fields of a group before its first op (guide(<domain>) lists the groups; also the gladoffice://guide/* resources); then *_apply. A rejected op names its index, reason and usage; fix that op and resend the whole batch.',
+  'Editing: read the file with the *_read tool; the *_apply tools list their ops by name only, so read guide(<domain>, <group>) for the fields of a group before its first op (guide(<domain>) lists the groups; also the gladoffice://guide/* resources); then *_apply. A rejected op names its index, reason and usage, and every rejection of a batch comes in one answer; fix them and resend, or pass mode best_effort to apply the valid ops and get back only the rejected ones (ops_file reads the ops from a file).',
   'Music (.gladmusic): music_read → guide("music", <group>) → music_apply → music_check → music_render (WAV, MP3 or FLAC; the score as PDF, SVG or PNG). A new song is create_music (a starter with chords and a band, the melody left to write) or music_library_search + music_library_open (a copy of a ready-made piece); music_harmonize suggests chords from a melody; convert turns MusicXML, MIDI and ABC notation into .gladmusic and back; a score from a music model the user runs locally (e.g. YuE2 writes ABC) comes in the same way.',
   WORKFLOW_3D,
   WORKFLOW_SVG,
@@ -221,6 +221,12 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
     description: 'every image_apply op for pictures with its fields',
   },
   {
+    uri: 'gladoffice://guide/pdf',
+    name: 'PDF ops reference',
+    argv: ['guide', 'pdf'],
+    description: 'every pdf_apply op for PDF forms and pages with its fields',
+  },
+  {
     uri: 'gladoffice://guide/slides/design',
     name: 'Deck design guide',
     argv: ['guide', 'slides', 'design'],
@@ -319,7 +325,9 @@ export async function createMcpServer(
       },
       async (args) => {
         const refused =
-          unknownParameters(tool.name, args, Object.keys(shape)) ?? rivalParameters(tool, args)
+          unknownParameters(tool.name, args, Object.keys(shape)) ??
+          rivalParameters(tool, args) ??
+          opsFileRefusal(tool, args)
         if (refused) return toResult({ error: refused }, { ctx, tools })
         const outcome = await runTool(tool, { ...(args as Record<string, unknown>) }, ctx)
         return toResult(outcome, {

@@ -13,7 +13,7 @@
  * copy the result into the WASM heap with a single `HEAPU8.set()`.
  */
 import type { WrappedPdfiumModule } from '@embedpdf/pdfium';
-import type { ExtendedPdfiumRuntime } from '@/engine/text/pdfiumShim';
+import type { ExtendedPdfiumRuntime } from './pdfiumShim';
 
 /**
  * Convert an RGBA pixel buffer to BGRA (PDFium's expected format) **in place

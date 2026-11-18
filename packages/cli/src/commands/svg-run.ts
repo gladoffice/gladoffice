@@ -16,6 +16,7 @@ import {
 import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { findBrowser } from '../formats/diagrams'
 import { opSuggestion } from '../op-errors'
+import { runApplyBatch } from '../batch'
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
@@ -158,7 +159,21 @@ async function apply(
   const { path, drawing } = await load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const ops = parseOpsArray(text, source)
-  const { project, created } = await applyBatch(drawing.project, ops)
+  const {
+    outcome: result,
+    applied,
+    done,
+  } = await runApplyBatch(
+    args,
+    ops,
+    async (some) => {
+      const r = await applySvgOps(drawing.project, some)
+      return 'failure' in r ? { failure: r.failure } : { ok: r }
+    },
+    (f) => opSuggestion(f, 'svg'),
+  )
+  const project = result.project
+  const created = result.records.flatMap((record) => record.created ?? [])
   const detail = {
     ops: ops.length,
     ...(created.length ? { created } : {}),
@@ -166,7 +181,7 @@ async function apply(
     ...(drawing.fromMetadata ? {} : { imported: true }),
   }
   if (flagBool(args, 'dry-run'))
-    return { summary: `dry run: ${ops.length} op(s) validated, nothing written`, detail }
+    return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail })
   const out = flagString(args, 'out')
   const output = resolveOutput(out, ctx, {
     fallback: path,
@@ -175,11 +190,11 @@ async function apply(
   })
   svgPath(output, 'a drawing is saved as .svg')
   await writeChecked(output, await drawingFile(project))
-  return {
-    summary: `applied ${ops.length} op(s) to ${basename(output)}${created.length ? `; created ${created.join(', ')}` : ''}`,
+  return done({
+    summary: `applied ${applied} op(s) to ${basename(output)}${created.length ? `; created ${created.join(', ')}` : ''}`,
     outputPath: output,
     detail: { ...detail, next: 'run `gladoffice svg read` to confirm' },
-  }
+  })
 }
 
 async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {

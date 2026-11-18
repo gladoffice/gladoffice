@@ -8,9 +8,9 @@ import {
   type CharcodeStrategy,
   getActiveCharcodeStrategy,
   type ResolverContext,
-} from '@/engine/text/charcode/CharcodeStrategy';
-import { CmapResolver } from '@/engine/text/charcode/CmapResolver';
-import { ContentStreamResolver } from '@/engine/text/charcode/ContentStreamResolver';
+} from './CharcodeStrategy';
+import { CmapResolver } from './CmapResolver';
+import { ContentStreamResolver } from './ContentStreamResolver';
 
 /** Per-emit telemetry. */
 interface CharcodeEvent {

@@ -183,7 +183,10 @@ export function mcpErrorTerms<T extends { message: string; suggestion?: string }
   tool: ResolvedTool,
   scratchDir: string,
 ): T {
-  const byOption = new Map(tool.params.map((p) => [p.option, p.key]))
+  // the first parameter of an option names it (ops, not its ops_file alternative)
+  const byOption = new Map<string, string>()
+  for (const p of tool.params) if (!byOption.has(p.option)) byOption.set(p.option, p.key)
+  const mode = tool.params.some((p) => p.key === 'mode')
   const scratch = new RegExp(`${escapeRegExp(scratchDir)}[\\\\/][^\\s:"'\`]*`, 'g')
   const words = (text: string) =>
     text
@@ -195,7 +198,11 @@ export function mcpErrorTerms<T extends { message: string; suggestion?: string }
       })
       .replace(/(^|[\s(])--([a-z][a-z-]*)\b/g, (whole, lead: string, option: string) => {
         const key = byOption.get(option)
-        return key ? `${lead}\`${key}\`` : whole
+        if (key) return `${lead}\`${key}\``
+        // the batch modes' short flags are the tool's mode values
+        if (mode && (option === 'best-effort' || option === 'stop-on-error'))
+          return `${lead}\`mode: "${option.replace(/-/g, '_')}"\``
+        return whole
       })
   return {
     ...error,

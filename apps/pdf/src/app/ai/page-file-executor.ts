@@ -10,16 +10,15 @@ import { documentStore } from '@/app/stores/documentStore';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPages } from '@/engine/pdfium/pages';
 import { edited, opTool, pageIndices, schema, type PdfOpDefinition } from './ops';
+import {
+  MAX_OUTPUTS,
+  PDF_PAGES_EXTRACT_TOOL,
+  PDF_PAGES_INSERT_FILE_TOOL,
+  PDF_PAGES_SPLIT_TOOL,
+} from './page-file-tools';
 import { PdfAgentFailure } from './page-executor';
 
-const MAX_OUTPUTS = 20;
 const margin = { type: 'number', minimum: 0, maximum: 14400 };
-const range = {
-  type: 'object',
-  properties: { first: schema.page, last: schema.page },
-  required: ['first', 'last'],
-  additionalProperties: false,
-};
 
 const baseName = () =>
   (documentStore.getState().file?.name ?? 'document.pdf').replace(/\.pdf$/i, '');
@@ -37,16 +36,7 @@ async function readRanges(ranges: number[][]): Promise<Uint8Array[]> {
 
 export const PDF_PAGE_FILE_OPS: readonly PdfOpDefinition[] = [
   {
-    tool: opTool(
-      'pdf_pages_insert_file',
-      'Insert pages of a PDF the user attached to this Send into this PDF, like Insert pages from file. after = 0 inserts before page 1; after = the page count appends (merge). pages picks one-based pages of the attached PDF, in the given order; all pages when omitted.',
-      {
-        attachment: schema.attachment,
-        after: { type: 'integer', minimum: 0, description: 'Insert after this one-based page.' },
-        pages: schema.pages(1000),
-      },
-      ['pages'],
-    ),
+    tool: PDF_PAGES_INSERT_FILE_TOOL,
     needs: ['modify'],
     effect: 'source-edit',
     attachments: true,
@@ -79,11 +69,7 @@ export const PDF_PAGE_FILE_OPS: readonly PdfOpDefinition[] = [
     },
   },
   {
-    tool: opTool(
-      'pdf_pages_extract',
-      'Copy the listed pages, in the given order, into one new PDF opened as an unsaved tab. The source PDF is unchanged; delete pages separately when asked to move them.',
-      { pages: schema.pages(1000) },
-    ),
+    tool: PDF_PAGES_EXTRACT_TOOL,
     needs: ['copy'],
     effect: 'output',
     async execute(input, context) {
@@ -96,15 +82,7 @@ export const PDF_PAGE_FILE_OPS: readonly PdfOpDefinition[] = [
     },
   },
   {
-    tool: opTool(
-      'pdf_pages_split',
-      `Split the PDF into new unsaved tabs (at most ${MAX_OUTPUTS}): either every N pages, or explicit one-based page ranges. The source PDF is unchanged.`,
-      {
-        every: { type: 'integer', minimum: 1, description: 'Pages per part.' },
-        ranges: { type: 'array', items: range, minItems: 1, maxItems: MAX_OUTPUTS },
-      },
-      ['every', 'ranges'],
-    ),
+    tool: PDF_PAGES_SPLIT_TOOL,
     needs: ['copy'],
     effect: 'output',
     async execute(input, context) {

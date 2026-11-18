@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { IMAGE_SAVE_OPTIONS } from '../exports/image-routes'
 import { EXPORT_AREAS } from '../exports/routes'
 import type { CommandDef } from '../registry'
 
@@ -56,12 +57,18 @@ export function allRoutes(): Record<string, readonly string[]> {
 
 /** every route, the sources with the same targets together: `csv/xls/xlsb/ods→xlsx, …` */
 export function describeRoutes(): string {
+  // an area with a brief is named by it, not route by route
+  const briefed = EXPORT_AREAS.filter((a) => a.brief)
+  // sources with the same targets share one entry: `csv/xls/xlsb/ods→xlsx`
   const byTargets = new Map<string, string[]>()
   for (const [from, tos] of Object.entries(allRoutes())) {
-    const key = tos.join('/')
-    byTargets.set(key, [...(byTargets.get(key) ?? []), from])
+    const rest = tos.filter((to) => !briefed.some((a) => a.routes[from]?.includes(to)))
+    if (rest.length) byTargets.set(rest.join('/'), [...(byTargets.get(rest.join('/')) ?? []), from])
   }
-  return [...byTargets].map(([tos, froms]) => `${froms.join('/')}→${tos}`).join(', ')
+  return [
+    ...[...byTargets].map(([tos, froms]) => `${froms.join('/')}→${tos}`),
+    ...briefed.map((a) => a.brief!),
+  ].join(', ')
 }
 
 export const convertCommand: CommandDef = {
@@ -119,12 +126,15 @@ export const convertCommand: CommandDef = {
     { name: 'time', value: 'ms', description: 'svg→pdf/png: the moment drawn (default 0)' },
     {
       name: 'quality',
-      value: 'medium|high|very-high',
-      description: 'mp4: encoder quality (default high)',
+      value: 'n|medium|high|very-high',
+      description:
+        'pictures: JPEG and lossy WebP, 1-100 (default 90); mp4: medium, high or very-high (default high)',
     },
     { name: 'no-sound', description: 'mp4: leave the sound out' },
     { name: 'no-captions', description: 'mp4: do not burn the captions in' },
     { name: 'srt', description: 'mp4: also write the captions as <name>.srt beside it' },
+    // the picture routes' other save options (exports/image-routes.ts)
+    ...IMAGE_SAVE_OPTIONS.filter((o) => o.name !== 'quality'),
   ],
   run: (args, ctx) => import('./convert-run').then((m) => m.run(args, ctx)),
 }
