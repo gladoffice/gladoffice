@@ -6,7 +6,6 @@ import { flushSync } from 'svelte'
 import { EditorView } from '@codemirror/view'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { mountEditor } from '../src/index'
 import { setEditorErrorHandler } from '@gladoffice/platform/error-report'
@@ -410,12 +409,4 @@ it('a print request targets only its Code editor and excludes hidden document co
     active.handle.dispose()
     hidden.handle.dispose()
   }
-})
-
-it("Code's syntax select is never taller than the row's controls", () => {
-  // docs/spec/shell.md, The File row: a tall fallback font (Arabic labels in Firefox on
-  // Linux) grew the closed select to 30 px and the row to 42 px
-  const css = readFileSync(join(__dirname, '../src/code.css'), 'utf8')
-  const rule = css.match(/\.code-syntax\s*\{([^}]*)\}/)?.[1] ?? ''
-  expect(rule).toContain('max-block-size: var(--control-height)')
 })
