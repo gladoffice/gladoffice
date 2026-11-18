@@ -78,8 +78,8 @@ def tone_check(ph, dur, f0, med):
         delta = slope * (t[-1] - t[0])
         mean = st.mean()
         n += 1
-        ok += {1: abs(delta) < 2.5 and mean > -1.5, 2: delta > 1.0, 3: mean < 0 or st.min() < -2, 4: delta < -1.5}[tone]
-    return ok, n
+        ok += bool({1: abs(delta) < 2.5 and mean > -1.5, 2: delta > 1.0, 3: mean < 0 or st.min() < -2, 4: delta < -1.5}[tone])
+    return int(ok), int(n)
 
 
 def main():
