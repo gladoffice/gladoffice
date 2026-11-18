@@ -69,6 +69,8 @@ interface OpSpec {
   note: string
   fields: Record<string, JsonSchema>
   required?: string[]
+  /** required in the catalogue, but parsed without them: the editor may hold them (its noise profile) */
+  editorHolds?: string[]
   example?: string
 }
 
@@ -165,13 +167,15 @@ const OPS = {
   },
   noiseReduction: {
     group: 'repair',
-    note: 'Lower the noise of the range by `reductionDb` (default 24), learned from a stretch of only noise on the same track (profileFrom to profileTo, seconds). It does not remove clicks: a section with clicks: true in audio_read is cut with delete (or made silent).',
+    note: 'Lower the noise of the range by `reductionDb` (default 24), learned from a stretch of only noise on the same track (profileFrom to profileTo, seconds; required). It does not remove clicks: a section with clicks: true in audio_read is cut with delete (or made silent).',
     fields: {
       ...RANGE,
       reductionDb: num('dB', 6, 48),
       profileFrom: num('start of the noise sample, seconds', 0),
       profileTo: num('end of the noise sample, seconds', 0),
     },
+    required: ['profileFrom', 'profileTo'],
+    editorHolds: ['profileFrom', 'profileTo'],
     example: '{"op":"noiseReduction","profileFrom":0,"profileTo":0.8}',
   },
   removeSilence: {
@@ -249,13 +253,15 @@ const GROUPS: { name: string; summary: string }[] = [
   { name: 'tracks', summary: 'adding, removing and changing tracks: volume, mute, solo, ducking' },
 ]
 
-function schemaOf(name: AudioOpName): JsonSchema {
+/** the op's schema; `parsing` leaves out what the editor may hold instead (`editorHolds`) */
+function schemaOf(name: AudioOpName, parsing = false): JsonSchema {
   const spec: OpSpec = OPS[name]
+  const held = parsing ? (spec.editorHolds ?? []) : []
   return {
     type: 'object',
     description: spec.note,
     properties: { op: { const: name }, ...spec.fields },
-    required: ['op', ...(spec.required ?? [])],
+    required: ['op', ...(spec.required ?? []).filter((key) => !held.includes(key))],
     additionalProperties: false,
   }
 }
@@ -381,7 +387,7 @@ export function parseAudioOp(raw: unknown): AudioOp {
     throw new OpError('an op must be an object', 'op_rejected', {
       usage: usageOf(name as AudioOpName),
     })
-  const fault = checkObject('', schemaOf(name as AudioOpName), raw as Record<string, unknown>)
+  const fault = checkObject('', schemaOf(name as AudioOpName, true), raw as Record<string, unknown>)
   if (fault) throw new OpError(fault, 'op_rejected', { usage: usageOf(name as AudioOpName) })
   return raw as AudioOp
 }
