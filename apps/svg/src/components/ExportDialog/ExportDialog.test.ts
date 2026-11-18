@@ -334,7 +334,7 @@ describe('ExportDialog', () => {
       context: editorContext(editor),
     })
 
-    await fireEvent.click(container.querySelector<HTMLButtonElement>('.export-action-primary')!)
+    await fireEvent.click(container.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!)
     await vi.waitFor(() => expect(exportFile).toHaveBeenCalledOnce())
     const [file] = exportFile.mock.calls[0] as unknown as [
       { name: string; mimeType: string; bytes: Uint8Array },
@@ -478,7 +478,7 @@ describe('ExportDialog layout', () => {
     expect(dialog['max-height']).toContain('calc(100dvh - 32px)')
     expect(dialog['min-height']).toBeUndefined()
     // header, tabs, the body takes what is left and scrolls, the footer keeps its height
-    expect(dialog['grid-template-rows']).toBe('auto 38px minmax(0, 1fr) 54px')
+    expect(dialog['grid-template-rows']).toBe('auto 38px minmax(0, 1fr) auto')
     expect(declarations('.gladoffice-svg .export-dialog-body').overflow).toBe('auto')
   })
 })

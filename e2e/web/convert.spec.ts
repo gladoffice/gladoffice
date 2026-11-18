@@ -9,7 +9,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { FILTERS, type WritableFormat } from '@gladoffice/office-convert'
-import { repoRoot } from './helpers'
+import { converterManifest, repoRoot } from './helpers'
 
 test.setTimeout(300_000)
 
@@ -80,16 +80,7 @@ const OLE = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]
 
 test('one LibreOffice converts file after file', async ({ page }) => {
   await page.goto('/')
-  const manifest = await page.evaluate(async () => {
-    const response = await fetch('convert/manifest.json')
-    // a static host answers a missing file with the app shell, like @gladoffice/office-convert expects
-    if (!response.ok) return null
-    try {
-      return (await response.json()) as { modules: Record<string, string> }
-    } catch {
-      return null
-    }
-  })
+  const manifest = await converterManifest(page)
   test.skip(!manifest, 'built without GLADOFFICE_CONVERT_DIR')
   expect(await page.evaluate(() => crossOriginIsolated)).toBe(true)
   const { writer, impress, calc } = manifest!.modules

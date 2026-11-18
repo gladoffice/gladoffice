@@ -48,8 +48,7 @@
   }
 </script>
 
-<Dialog label={t('dlgAdvFilterTitle')} onClose={chrome.closeDialog}>
-  <header>{t('dlgAdvFilterTitle')}</header>
+<Dialog label={t('dlgAdvFilterTitle')} onClose={chrome.closeDialog} title={t('dlgAdvFilterTitle')}>
   {#if columns.length === 0}
     <p class="dialog-note">{t('dlgAdvFilterNoColumns')}</p>
   {:else}
@@ -111,10 +110,10 @@
     </div>
   {/if}
   {#if error}<p class="dialog-note" role="alert">{error}</p>{/if}
-  <div class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
+  <div class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
     {#if columns.length > 0}
-      <button class="primary-action" onclick={ok}>{t('dlgOk')}</button>
+      <button class="gladoffice-dialog-primary" onclick={ok}>{t('dlgOk')}</button>
     {/if}
   </div>
 </Dialog>

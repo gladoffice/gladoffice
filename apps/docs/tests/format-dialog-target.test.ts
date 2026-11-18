@@ -57,7 +57,7 @@ for (const kind of ['font', 'paragraph'] as const) {
       click(container.querySelector('.gs-dd-item[data-value="center"]')!)
     }
     flushSync(() => editor.commands.setTextSelection({ from: 8, to: 14 }))
-    click(container.querySelector('.btn-primary')!)
+    click(container.querySelector('.gladoffice-dialog-primary')!)
     expect(editor.state.doc.toJSON()).toEqual(original)
   })
 }
@@ -75,7 +75,7 @@ it('Paragraph dialog batches alignment, spacing and outline into one isolated un
   editor.on('transaction', ({ transaction }) => {
     if (transaction.docChanged) transactions++
   })
-  click(container.querySelector('.btn-primary')!)
+  click(container.querySelector('.gladoffice-dialog-primary')!)
   expect(editor.state.doc.firstChild!.type.name).toBe('docHeading')
   expect(transactions).toBe(1)
   editor.commands.undo()

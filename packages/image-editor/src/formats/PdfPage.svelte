@@ -2,6 +2,7 @@
 <!-- The page of a PDF to open (docs/spec/image-editor.md, Full picture editor → Formats):
      its number and its thumbnail, asked when the PDF has more than one page. -->
 <script lang="ts">
+  import DialogHeader from '../DialogHeader.svelte'
   import type { DialogProps } from '../tools/context'
   import type { PdfPages } from './pdf-page'
 
@@ -45,10 +46,12 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pe-pdf-page" {onkeydown} data-pe-pdf-page>
+  <DialogHeader title={ctx.t('pdfPage')} close={ctx.t('close')} onclose={() => (cancel(), close())} />
+  <div class="pe-pdf-body">
   <label
-    >{ctx.t('pdfPage')}
-    <input
+    ><input
       type="number"
+      aria-label={ctx.t('pdfPage')}
       class="pe-number"
       min="1"
       max={pages.count}
@@ -62,14 +65,15 @@
     {ctx.t('pageOf', { count: pages.count })}</label
   >
   <canvas bind:this={thumb} class="pe-pdf-thumb"></canvas>
-  <div class="pe-pdf-buttons">
-    <button type="button" class="pe-text-button" onclick={() => (cancel(), close())}>{ctx.t('cancel')}</button>
-    <button type="button" class="pe-text-button pe-primary" onclick={() => (ok(), close())} data-pe-pdf-page-ok>{ctx.t('ok')}</button>
+  </div>
+  <div class="gladoffice-dialog-actions">
+    <button type="button" onclick={() => (cancel(), close())}>{ctx.t('cancel')}</button>
+    <button type="button" class="gladoffice-dialog-primary" onclick={() => (ok(), close())} data-pe-pdf-page-ok>{ctx.t('ok')}</button>
   </div>
 </div>
 
 <style>
-  .pe-pdf-page {
+  .pe-pdf-body {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -79,10 +83,5 @@
     max-width: 160px;
     max-height: 160px;
     border: 1px solid var(--border);
-  }
-  .pe-pdf-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 4px;
   }
 </style>

@@ -289,7 +289,6 @@ export default {
   'export.title': 'निर्यात',
   'export.description': 'वर्तमान प्रोजेक्ट से एक स्वतंत्र फ़ाइल बनाएँ।',
   'export.close': 'निर्यात डायलॉग बंद करें',
-  'export.closeButton': 'बंद करें',
   'export.format': 'निर्यात प्रारूप',
   'export.animatedSvg': 'ऐनिमेटेड SVG',
   'export.staticSvg': 'स्थिर SVG',

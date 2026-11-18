@@ -4,6 +4,7 @@
 .gladoffice-music {
   --accent: var(--kind-music-accent);
   --accent-dark: var(--kind-music-accent-hover);
+  --on-accent: var(--kind-music-on-accent);
   --music-on-accent: var(--kind-music-on-accent);
   --music-selection: color-mix(in srgb, var(--kind-music-accent) 22%, transparent);
   --music-paper: #ffffff;
@@ -976,15 +977,19 @@
 .music-menu {
   position: fixed;
   z-index: 30;
+  box-sizing: border-box;
+  max-width: calc(100dvw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+}
+/* menus and lists are framed like a menu; the Chord and Transpose dialogs take dialog-frame.css */
+.music-menu,
+.music-list-popover {
   padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-menu);
-  box-sizing: border-box;
-  max-width: calc(100dvw - 16px);
-  max-height: calc(100dvh - 16px);
-  overflow-y: auto;
 }
 /* a popover in the top layer, placed by fitOverlay's left/top */
 .music-popover {
@@ -992,6 +997,9 @@
   inset: auto;
   margin: 0;
   color: inherit;
+}
+.music-popover.gladoffice-dialog {
+  width: 320px;
 }
 .music-suggestions {
   display: flex;
@@ -1011,11 +1019,6 @@
 }
 .music-chip-button:hover:not(:disabled) {
   border-color: var(--accent);
-}
-.music-popover-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-2);
 }
 .music-error {
   margin: var(--space-1) 0;
@@ -1081,10 +1084,6 @@
   margin: 0 0 var(--space-2);
   padding: 0;
   border: none;
-}
-.music-transpose legend {
-  margin-bottom: var(--space-2);
-  font-weight: 600;
 }
 /* the on-screen piano: chrome, so it takes the theme */
 .music-piano {
@@ -1196,6 +1195,7 @@
   .music-menu button,
   .music-panel select,
   .music-popover select,
+  .music-popover .gladoffice-dialog-actions button,
   .music-count-in,
   .gladoffice-music input[type='number'],
   .gladoffice-music input[type='text'],

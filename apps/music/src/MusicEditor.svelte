@@ -1584,7 +1584,7 @@
   {#if issuesAt}
     <!-- an auto popover: Escape and a press outside close it -->
     <div
-      class="music-popover music-issue-list"
+      class="music-popover music-list-popover music-issue-list"
       popover="auto"
       role="dialog"
       aria-label={t('issuesList')}
@@ -1607,7 +1607,7 @@
 
   {#if shortcutsAt}
     <div
-      class="music-popover music-shortcuts"
+      class="music-popover music-list-popover music-shortcuts"
       popover="auto"
       role="dialog"
       aria-label={t('shortcutsHelp')}

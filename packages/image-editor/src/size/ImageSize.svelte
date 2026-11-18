@@ -4,6 +4,7 @@
      undo step. Loaded when the command is first chosen. -->
 <script lang="ts">
   import { MAX_SIDE } from '../doc'
+  import DialogHeader from '../DialogHeader.svelte'
   import type { DialogProps } from '../tools/context'
   import { imageSize } from './resize'
 
@@ -55,7 +56,8 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pe-size" {onkeydown} data-pe-image-size>
-  <h3>{ctx.t('imageSize')}</h3>
+  <DialogHeader title={ctx.t('imageSize')} close={ctx.t('close')} onclose={() => (cancel(), close())} />
+  <div class="pe-size-body">
   <label
     ><span>{ctx.t('width')}</span>
     <input type="number" class="pe-number" min="1" max={MAX_SIDE} value={width} oninput={(e) => typed(e, setWidth)} data-pe-size-width /> px</label
@@ -69,14 +71,15 @@
     <input type="number" class="pe-number" min="0.1" step="0.1" value={percent} oninput={(e) => typed(e, setPercent)} data-pe-size-percent /> %</label
   >
   <label><input type="checkbox" bind:checked={keep} data-pe-size-keep /> {ctx.t('keepProportions')}</label>
-  <div class="pe-size-buttons">
-    <button type="button" class="pe-text-button" onclick={() => (cancel(), close())}>{ctx.t('cancel')}</button>
-    <button type="button" class="pe-text-button pe-primary" onclick={() => (ok(), close())} data-pe-size-ok>{ctx.t('ok')}</button>
+  </div>
+  <div class="gladoffice-dialog-actions">
+    <button type="button" onclick={() => (cancel(), close())}>{ctx.t('cancel')}</button>
+    <button type="button" class="gladoffice-dialog-primary" onclick={() => (ok(), close())} data-pe-size-ok>{ctx.t('ok')}</button>
   </div>
 </div>
 
 <style>
-  .pe-size {
+  .pe-size-body {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -84,14 +87,5 @@
   .pe-size label span {
     flex: 1;
     min-width: 72px;
-  }
-  .pe-size-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 4px;
-  }
-  h3 {
-    margin: 0;
-    font-size: 13px;
   }
 </style>

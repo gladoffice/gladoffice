@@ -288,7 +288,6 @@ export default {
   'export.title': 'ייצוא',
   'export.description': 'צור קובץ עצמאי מהפרויקט הנוכחי.',
   'export.close': 'סגור את חלון הייצוא',
-  'export.closeButton': 'סגור',
   'export.format': 'פורמט ייצוא',
   'export.animatedSvg': 'SVG מונפש',
   'export.staticSvg': 'SVG סטטי',

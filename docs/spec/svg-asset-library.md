@@ -586,6 +586,20 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
 - **Far limbs are darker** (C11): in side and three-quarter views the far limbs (`-l`) use
   the `shade` tone, a mean fill lightness at least 8 CIE L* below the near limbs' (`-r`;
   area-weighted, a gradient counted at its stops' mean) (`far-tone`, warning).
+- **One skin** (owner, 2026-11-18, the 6.2 A/B redraws; not shaded-game, which models form
+  through value): skin uses at most two tones, the `skin` base and its `shade`; every fill in
+  the `skin` swatch stays within 12 CIE L* and 10° of hue of the base, so the far side is one
+  modest step darker (8–12 L*, with `far-tone`) and never a second person's skin
+  (`skin-consistency`, warning). No small patch of another skin tone on a hand or an arm:
+  thumbs and knuckles show by the silhouette or one inner line, never a coloured oval; a fill
+  under 2 % of the head's box in another skin tone there warns (`skin-blob`). At a 120 px
+  thumbnail hands and skin read clean (review; also no isolated highlight or shadow blobs on
+  the face).
+- **Vehicles are side profiles** (owner, 2026-11-18): every vehicle is drawn in pure side
+  view, no perspective and no three-quarter view, its wheels separate round parts turning
+  about their own hub, so a video can drive it across the frame. Each `wheel` bone's largest
+  fill is round (a ring-shaped tyre is judged by its outer circle), its pivot sits on the hub, and all wheels stand on one ground line
+  (`vehicle-view`, warning; a three-quarter body on side-view wheels is left to review).
 - **Materials away from joints** (J6): a cuff, hem, boot top, glove edge or colour band
   starts at least 0.2 × the segment's length from either pivot (review).
 - **Range of motion** (P2, J11): every joint survives these extremes with no gap and no
@@ -1077,6 +1091,8 @@ library names get zh-TW once translated, git-ignored`.
 - `a held prop whose grip is outside the hand warns (prop-grip)`
 - `a shade tone lighter than its base warns, in perceived lightness (tone-ramp)`
 - `far limbs no darker than the near ones warn in a side view (far-tone)`
+- `skin-consistency and skin-blob flag a second skin and thumb patches`
+- `vehicle-view wants round wheels on one ground line`
 - `a joint hidden at rest but open at the range extremes warns (rom-sweep)`
 
 The importer (`apps/svg/src/library/asset-import.test.ts`):

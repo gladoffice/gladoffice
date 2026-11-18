@@ -100,6 +100,37 @@ function webType(t, warn) {
   }
 }
 
+/**
+ * The font catalog auditTemplate takes, from the hosted fonts' manifest `families` and
+ * `facesOf(slug)` (a family's faces.json faces): per family its weights, the weight ranges
+ * of its variable faces and its scripts.
+ */
+export function auditFonts(families, facesOf) {
+  return new Map(
+    Object.entries(families).map(([f, m]) => [
+      f,
+      {
+        w: m.weights,
+        r: facesOf(m.slug)
+          .map((face) => face.weight)
+          .filter((w) => Array.isArray(w) && w[0] < w[1]),
+        s: new Set(m.subsets),
+        i: false,
+      },
+    ]),
+  )
+}
+
+/** The name index auditTemplate takes: lower-case name → the ids of the templates that carry it. */
+export function auditNames(templates) {
+  const names = new Map()
+  for (const t of templates) {
+    const k = String(t.name).toLowerCase()
+    names.set(k, [...(names.get(k) ?? []), t.id])
+  }
+  return names
+}
+
 export function auditTemplate(t, { fonts, names }) {
   const out = []
   const warn = (rule, where, detail) => out.push({ slug: t.id, level: 'warn', rule, where, detail })

@@ -291,7 +291,6 @@ export default {
   'export.title': 'エクスポート',
   'export.description': '現在のプロジェクトから単体のファイルを作成します。',
   'export.close': 'エクスポートダイアログを閉じる',
-  'export.closeButton': '閉じる',
   'export.format': 'エクスポート形式',
   'export.animatedSvg': 'アニメーションSVG',
   'export.staticSvg': '静的SVG',

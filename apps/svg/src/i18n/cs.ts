@@ -292,7 +292,6 @@ export default {
   'export.title': 'Export',
   'export.description': 'Vytvoří samostatný soubor z aktuálního projektu.',
   'export.close': 'Zavřít dialog exportu',
-  'export.closeButton': 'Zavřít',
   'export.format': 'Formát exportu',
   'export.animatedSvg': 'Animované SVG',
   'export.staticSvg': 'Statické SVG',

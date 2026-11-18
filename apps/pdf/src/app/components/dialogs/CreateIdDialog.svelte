@@ -93,7 +93,7 @@
       <NumberInput min={1} max={20} bind:value={() => years, (n) => (years = Math.round(n))} />
     </label>
     <p class="hint">{t('dialogs.createId.selfSignedNote')}</p>
-    <div class="pdf-actions">
+    <div class="gladoffice-dialog-actions">
       <Button onclick={onClose}>{t('common.cancel')}</Button>
       <Button type="submit" variant="primary" disabled={!ready} testId="create-id-submit">
         {t('dialogs.createId.submit')}

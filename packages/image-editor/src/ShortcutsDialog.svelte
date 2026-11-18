@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import DialogHeader from './DialogHeader.svelte'
   import type { Key } from './i18n'
   import { SECTIONS, shownKeys, type KeyRow } from './keys'
 
@@ -33,11 +34,8 @@
 </script>
 
 <div class="pe-sc-backdrop" role="presentation" onclick={(e) => e.target === e.currentTarget && onClose()}>
-  <div bind:this={panel} class="pe-sc" role="dialog" aria-modal="true" aria-labelledby={headingId} tabindex="-1" data-pe-shortcuts-list>
-    <div class="pe-sc-head">
-      <h2 id={headingId}>{t('shortcuts')}</h2>
-      <button type="button" onclick={onClose}>{t('close')}</button>
-    </div>
+  <div bind:this={panel} class="pe-sc gladoffice-dialog" role="dialog" aria-modal="true" aria-labelledby={headingId} tabindex="-1" data-pe-shortcuts-list>
+    <DialogHeader id={headingId} title={t('shortcuts')} close={t('close')} onclose={onClose} />
     <div class="pe-sc-grid">
       {#each sections as section (section.id)}
         <section>
@@ -75,42 +73,11 @@
     width: min(720px, 100%);
     max-height: 100%;
     overflow: auto;
-    padding: 16px 20px 20px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    color: var(--color-text-primary);
-    box-shadow: var(--shadow-modal-strong);
     outline: none;
-    font-size: 12px;
-  }
-  .pe-sc-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-  h2 {
-    margin: 0;
-    font-size: 15px;
-    font-weight: 700;
-  }
-  button {
-    cursor: pointer;
-    font: inherit;
-    color: inherit;
-    height: 28px;
-    padding: 0 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-6, 6px);
-    background: none;
-  }
-  button:hover {
-    background: var(--bg-hover);
   }
   .pe-sc-grid {
     display: grid;
+    font-size: 12px;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: 16px 32px;
   }

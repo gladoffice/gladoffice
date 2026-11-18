@@ -630,11 +630,17 @@ async function dialogs(page: Page): Promise<Locator[]> {
   return found
 }
 
+/** a dialog whose accessible name (aria-label) or visible text matches: a gallery-frame
+ *  dialog (gallery-frame.md) starts its text with the category rail, and its heading,
+ *  the command's name, is its aria-label */
 async function dialogMatching(page: Page, text: RegExp): Promise<Locator> {
   const deadline = Date.now() + 60_000
   while (Date.now() < deadline) {
-    for (const d of await dialogs(page))
+    for (const d of await dialogs(page)) {
+      const label = ((await d.getAttribute('aria-label').catch(() => '')) ?? '').trim()
+      if (label && text.test(label)) return d
       if (text.test(((await d.innerText().catch(() => '')) ?? '').trim())) return d
+    }
     await page.waitForTimeout(250)
   }
   throw new Error(`no dialog matching ${text}`)

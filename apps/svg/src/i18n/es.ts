@@ -293,7 +293,6 @@ export default {
   'export.title': 'Exportar',
   'export.description': 'Crea un archivo independiente a partir del proyecto actual.',
   'export.close': 'Cerrar el cuadro de exportación',
-  'export.closeButton': 'Cerrar',
   'export.format': 'Formato de exportación',
   'export.animatedSvg': 'SVG animado',
   'export.staticSvg': 'SVG estático',

@@ -289,7 +289,6 @@ export default {
   'export.title': 'تصدير',
   'export.description': 'إنشاء ملف مستقل من المشروع الحالي.',
   'export.close': 'إغلاق مربع حوار التصدير',
-  'export.closeButton': 'إغلاق',
   'export.format': 'تنسيق التصدير',
   'export.animatedSvg': 'SVG متحرك',
   'export.staticSvg': 'SVG ثابت',

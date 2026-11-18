@@ -291,7 +291,6 @@ export default {
   'export.title': 'Eksport',
   'export.description': 'Cipta fail kendiri daripada projek semasa.',
   'export.close': 'Tutup dialog eksport',
-  'export.closeButton': 'Tutup',
   'export.format': 'Format eksport',
   'export.animatedSvg': 'SVG beranimasi',
   'export.staticSvg': 'SVG statik',

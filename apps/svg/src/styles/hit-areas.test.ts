@@ -29,7 +29,6 @@ describe('hit areas', () => {
     ['.export-loop-option', 'min-height', C],
     ['.paint-kind-tabs button', 'min-height', C],
     ['.zoom-controls button', 'height', C],
-    ['.export-dialog-close', 'min-height', C],
   ])('panel and timeline controls are 24 to 28 px: %s %s', (selector, property, value) => {
     expect(last(plain, `.gladoffice-svg ${selector}`, property)).toBe(value)
   })

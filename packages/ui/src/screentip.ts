@@ -23,10 +23,13 @@
  * focus shows the tip too, Escape or blur hides it, and the visible tip is
  * linked to its anchor through aria-describedby. */
 
-const INITIAL_DELAY_MS = 500
-const RESHOW_DELAY_MS = 100
-const WARM_WINDOW_MS = 500
-const AUTO_HIDE_MS = 5000
+import {
+  TOOLTIP_AUTO_HIDE_MS as AUTO_HIDE_MS,
+  TOOLTIP_DELAY_MS as INITIAL_DELAY_MS,
+  TOOLTIP_RESHOW_MS as RESHOW_DELAY_MS,
+  TOOLTIP_WARM_MS as WARM_WINDOW_MS,
+} from './tooltip-timing'
+
 const OFFSET_PX = 6
 const EDGE_PAD_PX = 4
 

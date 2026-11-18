@@ -71,6 +71,7 @@ export default {
   preview: 'पूर्वावलोकन',
   apply: 'लागू करें',
   cancel: 'रद्द करें',
+  close: 'बंद करें',
   working: 'काम जारी है…',
   cannotDecode: 'यह ब्राउज़र {name} को डिकोड नहीं कर सकता।',
   cannotWrite: '{codec} नहीं लिखा जा सकता; फ़ाइल {format} के रूप में सहेजी जाती है।',

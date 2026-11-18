@@ -276,8 +276,8 @@
   label={editing ? t('dlgPivotEditTitle') : t('dlgPivotCreateTitle')}
   className="pivot-dialog"
   onClose={chrome.closeDialog}
+  title={editing ? t('dlgPivotEditTitle') : t('dlgPivotCreateTitle')}
 >
-  <header>{editing ? t('dlgPivotEditTitle') : t('dlgPivotCreateTitle')}</header>
   {#if fields.length === 0}
     <p class="dialog-note">{t('dlgPivotNoFields')}</p>
   {:else}
@@ -453,10 +453,10 @@
     </div>
   {/if}
   {#if error}<p class="dialog-note dialog-error" role="alert">{error}</p>{/if}
-  <div class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
+  <div class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
     {#if fields.length > 0}
-      <button class="primary-action" onclick={submit}
+      <button class="gladoffice-dialog-primary" onclick={submit}
         >{editing ? t('dlgApply') : t('dlgCreate')}</button
       >
     {/if}

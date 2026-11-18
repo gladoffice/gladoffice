@@ -7,10 +7,8 @@
   // (docs/spec/gallery-frame.md, The SVG assets picker), in the artboard chrome's colours.
   import '@gladoffice/artboard/styles.css'
   import '@gladoffice/ui/gallery-dialog.css'
-  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import AssetPicker from '@gladoffice/svg/asset-picker'
   import type { SvgAsset } from '@gladoffice/svg/samples'
-  import { icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { notify } from '../lib/notices.svelte'
   import { theme } from '../lib/theme.svelte'
@@ -59,7 +57,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
 <dialog
   id="svg-assets-dialog"
-  class="shell-dialog gallery-dialog svg-assets-dialog"
+  class="shell-dialog gladoffice-dialog gallery-dialog svg-assets-dialog"
   aria-label={t('svgAssets')}
   bind:this={dialog}
   onclose={() => {
@@ -73,11 +71,12 @@
   }}
 >
   <!-- the frame's heading names it -->
-  <button
-    class="icon-button gallery-dialog-close"
+  <button data-close
+    type="button"
+    class="gladoffice-dialog-close gallery-dialog-close"
     aria-label={t('close')}
-    onclick={() => dialog?.close()}>{@html trustedHtml(icon('close'))}</button
-  >
+    onclick={() => dialog?.close()}
+  ></button>
   <div class="gladoffice-artboard gallery-dialog-body" data-theme={theme.effective}>
     <AssetPicker
       lang={currentLang()}

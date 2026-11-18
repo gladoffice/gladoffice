@@ -287,7 +287,6 @@ export const en = {
   'export.title': 'Export',
   'export.description': 'Create a standalone file from the current project.',
   'export.close': 'Close export dialog',
-  'export.closeButton': 'Close',
   'export.format': 'Export format',
   'export.animatedSvg': 'Animated SVG',
   'export.staticSvg': 'Static SVG',

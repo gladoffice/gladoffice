@@ -54,7 +54,7 @@ it('the orientation switch turns every size and the chosen one', async () => {
   )
   await fireEvent.click(segment('Landscape'))
   await settled()
-  await fireEvent.click(document.querySelector<HTMLButtonElement>('button.primary')!)
+  await fireEvent.click(document.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!)
   expect([editor.doc.width, editor.doc.height]).toEqual([1123, 794])
   view.unmount()
 })

@@ -144,6 +144,7 @@ export default {
   diatonicChords: '현재 조성의 코드',
   removeChord: '제거',
   cancel: '취소',
+  close: '닫기',
   apply: '적용',
   // panel
   panel: '곡 설정',

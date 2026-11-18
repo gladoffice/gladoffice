@@ -142,6 +142,7 @@ export default {
   diatonicChords: 'אקורדים בסולם',
   removeChord: 'הסרה',
   cancel: 'ביטול',
+  close: 'סגור',
   apply: 'החל',
   // panel
   panel: 'הגדרות השיר',

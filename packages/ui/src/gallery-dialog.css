@@ -4,13 +4,15 @@
    box itself, so a host without .shell-dialog gets the same one. The element selector
    outranks .shell-dialog's padding and width, whichever loads first. */
 dialog.gallery-dialog {
+  /* the frame's box only: the gallery keeps the page's text size */
+  font-size: inherit;
   width: min(1600px, calc(100vw - 32px));
   max-width: none;
   height: min(1000px, calc(100vh - 48px));
   max-height: calc(100dvh - 32px);
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-modal-strong);
   background: var(--surface);
   color: var(--text);
@@ -34,8 +36,12 @@ dialog.gallery-dialog::backdrop {
 /* the close button at the top end corner, above the content */
 .gallery-dialog-close {
   position: absolute;
+  margin: 0;
   top: 12px;
   inset-inline-end: 12px;
   z-index: 1;
   background: var(--surface);
+}
+.gallery-dialog-close:hover {
+  background: var(--hover);
 }

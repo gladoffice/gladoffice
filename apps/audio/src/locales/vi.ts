@@ -71,6 +71,7 @@ export default {
   preview: 'Xem trước',
   apply: 'Áp dụng',
   cancel: 'Hủy',
+  close: 'Đóng',
   working: 'Đang xử lý…',
   cannotDecode: 'Trình duyệt này không thể giải mã {name}.',
   cannotWrite: 'Không thể ghi {codec}; tệp được lưu dưới dạng {format}.',

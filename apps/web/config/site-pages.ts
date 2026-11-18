@@ -73,7 +73,13 @@ const stylesPath = (lang: Lang) => `styles/${lang === 'en' ? '' : `${lang}/`}`
 /** the top bar's link labels */
 type NavLabels = Pick<
   SiteStrings,
-  'navAbout' | 'navPrivacy' | 'navLicenses' | 'navStyles' | 'navKnowledge' | 'openApp' | 'opensInNewTab'
+  | 'navAbout'
+  | 'navPrivacy'
+  | 'navLicenses'
+  | 'navStyles'
+  | 'navKnowledge'
+  | 'openApp'
+  | 'opensInNewTab'
 >
 
 /** every page the build writes */
@@ -109,6 +115,7 @@ const style = () =>
   [
     readFileSync(resolve(appRoot, '../../packages/ui/src/tokens.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'src/topbar.css'), 'utf8'),
+    readFileSync(resolve(appRoot, '../../packages/ui/src/dialog-frame.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'src/dialog.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'src/site-footer.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'site/chrome.css'), 'utf8'),

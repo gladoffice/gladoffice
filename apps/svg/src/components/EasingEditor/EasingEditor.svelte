@@ -5,7 +5,6 @@
 
   import type { Easing, EasingPresetName, Project, Vec2 } from '../../model/types'
   import { SetKeyframeEasingCommand } from '../../store/track-commands'
-  import Icon from '../Icon.svelte'
 
   const PRESET_NAMES = Object.keys(EASING_PRESETS) as EasingPresetName[]
   const GRAPH = { left: 16, top: 12, width: 188, height: 120, minY: -0.6, maxY: 1.6 }
@@ -119,7 +118,7 @@
 </script>
 
 <div
-  class="easing-editor"
+  class="easing-editor gladoffice-dialog"
   bind:this={panel}
   role="dialog"
   aria-label={t('easing.editor')}
@@ -127,18 +126,22 @@
   style:top="{safeTop}px"
   style:max-height="{window.innerHeight - safeTop - 8}px"
 >
-  <header>
-    <div>
-      <strong>{t('easing.custom')}</strong>
+  <header class="gladoffice-dialog-header">
+    <div class="easing-heading">
+      <strong class="gladoffice-dialog-title">{t('easing.custom')}</strong>
       <span
         >{t(keyframeIds.length === 1 ? 'easing.keyframeCount.one' : 'easing.keyframeCount.other', {
           count: keyframeIds.length,
         })}</span
       >
     </div>
-    <button type="button" aria-label={t('easing.close')} title={t('easing.close')} onclick={onClose}
-      ><Icon name="close" /></button
-    >
+    <button data-close
+      type="button"
+      class="gladoffice-dialog-close"
+      aria-label={t('easing.close')}
+      title={t('easing.close')}
+      onclick={onClose}
+    ></button>
   </header>
 
   <!-- svelte-ignore a11y_no_static_element_interactions -->

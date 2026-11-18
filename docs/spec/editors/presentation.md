@@ -183,7 +183,12 @@ kind's size, and keeps the old kind's`, `panels/Splitter.test.ts`).
     before the rail), also when the window shrinks; `aria-valuemax` and End are that
     room, and a kept size larger than the room is shown smaller but not overwritten
     (`the side panel and the rail never take the canvas: each is bounded by the room
-left`, `End stops at the room the window leaves, and the handle says so`).
+left`, `End stops at the room the window leaves, and the handle says so`). The notes'
+    room (and the video timeline's, video.md) comes from the canvas's and the pane's
+    measured heights and takes effect in the next frame, never inside the frame they were
+    measured in: a pane resized there resizes the canvas again before the browser's
+    ResizeObserver loop ends, which WebKit reports as an error (`a pane's room takes
+effect in the next frame`, `panels/paneSize.test.ts`).
   - The side panel's tile grids (templates, uploads, my templates, shapes, icons, design
     options) fill the width with as many columns as fit, so a wider panel shows more
     tiles per row.

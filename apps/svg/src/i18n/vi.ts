@@ -291,7 +291,6 @@ export default {
   'export.title': 'Xuất',
   'export.description': 'Tạo một tệp độc lập từ dự án hiện tại.',
   'export.close': 'Đóng hộp thoại xuất',
-  'export.closeButton': 'Đóng',
   'export.format': 'Định dạng xuất',
   'export.animatedSvg': 'SVG hoạt ảnh',
   'export.staticSvg': 'SVG tĩnh',

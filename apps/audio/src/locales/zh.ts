@@ -71,6 +71,7 @@ export default {
   preview: '预览',
   apply: '应用',
   cancel: '取消',
+  close: '关闭',
   working: '正在处理…',
   cannotDecode: '此浏览器无法解码{name}。',
   cannotWrite: '无法写入{codec}，文件将保存为{format}。',

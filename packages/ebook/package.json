@@ -17,6 +17,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@gladoffice/fonts": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/markdown-docx": "*",
     "@gladoffice/pdf-text": "*",

@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import { Redo2, Undo2, X } from './vendor/lucide/icons'
+  import { Redo2, Undo2 } from './vendor/lucide/icons'
   import DiscardQuestion from './DiscardQuestion.svelte'
   import Icon from './Icon.svelte'
   import { decode, encode } from './codec'
@@ -150,7 +150,7 @@
       {#if openInTab}<button type="button" class="pe-secondary" onclick={() => apply(true)} disabled={!doc} data-pe-new-tab>{openInTab}</button>{/if}
       <button type="button" class="pe-secondary" onclick={cancel} data-pe-cancel>{t('cancel')}</button>
       <button type="button" class="pe-primary" onclick={() => apply()} disabled={!doc} data-pe-apply>{t('apply')}</button>
-      <button type="button" class="pe-icon" aria-label={t('close')} title={t('close')} onclick={cancel}><Icon icon={X} size={16} /></button>
+      <button data-close type="button" class="gladoffice-dialog-close" aria-label={t('close')} onclick={cancel}></button>
     </div>
   {/snippet}
   {#if doc}
@@ -193,15 +193,17 @@
     gap: 6px;
     padding: 6px 12px;
   }
+  /* the dialog frame's title (packages/ui/src/dialog-frame.css), which here shares the bar
+     with the menus, so it does not stretch */
   h2 {
     margin: 0 8px 0 0;
-    font-size: 15px;
-    font-weight: 700;
+    font-size: var(--text-lg);
+    font-weight: 600;
   }
   .pe-gap {
     flex: 1;
   }
-  button {
+  button:not(.gladoffice-dialog-close) {
     cursor: pointer;
     font: inherit;
     font-size: 12px;

@@ -200,11 +200,14 @@ it('PDF page tool dialogs trap Tab and restore focus without stealing external f
   origin.focus();
   const { ui, component } = setup('size');
   await settle();
-  const first = ui.getByTestId('page-tools-paper');
+  // the first field has the focus; the first Tab stop is the title bar's close button
+  const field = ui.getByTestId('page-tools-paper');
+  const first = ui.getByRole('button', { name: 'Close' });
   const last = ui.getByRole('button', { name: 'Apply' });
-  expect(first).toHaveFocus();
+  expect(field).toHaveFocus();
   const leaked = vi.fn();
   document.addEventListener('keydown', leaked);
+  first.focus();
   fireEvent.keyDown(first, { key: 'Tab', shiftKey: true });
   expect(last).toHaveFocus();
   fireEvent.keyDown(last, { key: 'Tab' });
@@ -262,10 +265,12 @@ it('PDF busy page tool dialogs keep Cancel keyboard reachable and ignore IME Esc
   const cancel = ui.getByRole('button', { name: 'Cancel' });
   expect(ui.getByLabelText('Pages per source page')).toBeDisabled();
   expect(cancel).toBeEnabled();
+  // the title bar's close button and Cancel are the only enabled controls: Tab wraps between them
+  const close = ui.getByRole('button', { name: 'Close' });
   cancel.focus();
   fireEvent.keyDown(cancel, { key: 'Tab' });
-  expect(cancel).toHaveFocus();
-  fireEvent.keyDown(cancel, { key: 'Tab', shiftKey: true });
+  expect(close).toHaveFocus();
+  fireEvent.keyDown(close, { key: 'Tab', shiftKey: true });
   expect(cancel).toHaveFocus();
   fireEvent.keyDown(cancel, { key: 'Escape', isComposing: true });
   expect(onApply.mock.calls[0]![1].aborted).toBe(false);

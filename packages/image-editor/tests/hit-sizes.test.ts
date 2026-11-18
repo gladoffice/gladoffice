@@ -58,7 +58,7 @@ describe('hit sizes', () => {
       return source.slice(at, source.indexOf('\n  }\n', at)).replace(/\s+\)/g, ')')
     }
     for (const [source, selector] of [
-      [editor, "button:where(:not(.gladoffice-tool-button)))"],
+      [editor, "button:not(:where(.gladoffice-tool-button)))"],
       [rail, '.pe-rail .pe-group > button:first-child'],
       [editor, 'select)'],
       // the menus' rows are the shared ones (menu-bar.css), Feather's too

@@ -74,13 +74,10 @@ it('the File trigger outranks blanket button rules', () => {
     `${doubled}:is(:hover, .open) {\n  background: var(--file-menu-background-hover);`,
   )
   // Image's blanket hover rule leaves the trigger alone, and Image sets its kind colour.
-  // (whitespace collapsed, so a selector wrapped by the formatter still reads as one)
   const image = read('../../image-editor/src/ImageEditor.svelte')
-    .replace(/\s+/g, ' ')
-    .replace(/\( /g, '(')
-    .replace(/ \)/g, ')')
-  expect(image).toContain(
-    'button:hover:not(:disabled, .gladoffice-file-menu-trigger, .gladoffice-quick-access-button)',
+  // (and a dialog's primary, which takes the shared dialog frame's hover)
+  expect(image).toMatch(
+    /button:hover:not\(\s*:disabled,\s*\.gladoffice-file-menu-trigger,\s*\.gladoffice-quick-access-button,\s*\.gladoffice-dialog-primary\s*\)/,
   )
   expect(image).toContain('--accent: var(--kind-image-accent')
 })
@@ -134,4 +131,76 @@ it('secondary text tokens reach 4.5:1 on every chrome surface in both themes', (
     for (const fg of text)
       for (const bg of surfaces)
         expect(ratio(set[fg]!, set[bg]!), `${theme} ${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5)
+})
+
+it('the dialog frame carries zero specificity and the shared values', () => {
+  const css = read('../src/dialog-frame.css').replace(/\/\*[\s\S]*?\*\//g, '')
+  const selectors = [...css.matchAll(/([^{}]+)\{/g)].map((m) => m[1]!.trim())
+  expect(selectors.length).toBeGreaterThan(8)
+  for (const selector of selectors)
+    for (const part of topLevel(selector))
+      expect(part.trim(), selector).toMatch(/^:where\(\.gladoffice-dialog[\w-]*\)/)
+  const rule = (selector: string) => {
+    const open = css.indexOf(`${selector} {`)
+    expect(open, selector).toBeGreaterThanOrEqual(0)
+    return css.slice(open, css.indexOf('}', open))
+  }
+  const frame = rule(':where(.gladoffice-dialog)')
+  for (const value of [
+    'padding: 20px',
+    'border: 1px solid var(--border)',
+    'border-radius: var(--radius-lg)',
+    'box-shadow: var(--shadow-modal-strong)',
+  ])
+    expect(frame).toContain(value)
+  expect(rule(':where(.gladoffice-dialog-title)')).toContain('font-size: var(--text-lg)')
+  expect(rule(':where(.gladoffice-dialog-close)')).toContain('width: 28px')
+  expect(rule(':where(.gladoffice-dialog-actions)')).toContain('justify-content: flex-end')
+  expect(rule(':where(.gladoffice-dialog-actions) :where(button)')).toContain('min-height: 32px')
+  expect(rule(':where(.gladoffice-dialog-actions) :where(.gladoffice-dialog-primary)')).toContain(
+    'background: var(--accent)',
+  )
+  expect(read('../package.json')).toContain('"./dialog-frame.css": "./src/dialog-frame.css"')
+  expect(read('../../../apps/web/src/main.ts')).toContain(
+    "import '@gladoffice/ui/dialog-frame.css'",
+  )
+})
+
+it('tooltips take one look and one timing', () => {
+  expect(tokens).toContain('--tooltip-font: 12px/1.45 var(--font-ui);')
+  expect(tokens).toContain('--tooltip-radius: var(--radius-md);')
+  expect(tokens).toContain('--tooltip-max-width: 280px;')
+  for (const path of ['../src/screentip.css', '../../../apps/web/src/home.css']) {
+    const css = read(path)
+    expect(css, path).toContain('font: var(--tooltip-font)')
+    expect(css, path).toContain('border-radius: var(--tooltip-radius)')
+    expect(css, path).toContain('var(--tooltip-max-width)')
+  }
+  const timing = read('../src/tooltip-timing.ts')
+  expect(timing).toContain('export const TOOLTIP_DELAY_MS = 500')
+  expect(timing).toContain('export const TOOLTIP_RESHOW_MS = 100')
+  expect(read('../src/screentip.ts')).toContain("from './tooltip-timing'")
+  expect(read('../src/screentip.ts')).not.toMatch(/const (INITIAL|RESHOW)_DELAY_MS = \d/)
+})
+
+it("a dialog's close button never takes the dialog's first focus", async () => {
+  // the modal contract hands the first focus to the first control that is not [data-close]
+  // (src/modal.ts); the frame's × is that kind of button (docs/spec/shell.md, UI consistency)
+  const { readdirSync, statSync } = await import('node:fs')
+  const { join } = await import('node:path')
+  const root = new URL('../../../', import.meta.url).pathname
+  const missing: string[] = []
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      if (name === 'node_modules' || name === 'dist' || name.startsWith('.')) continue
+      const path = join(dir, name)
+      if (statSync(path).isDirectory()) walk(path)
+      else if (name.endsWith('.svelte'))
+        for (const tag of readFileSync(path, 'utf8').match(/<button\b[^>]*>/gs) ?? [])
+          if (/\bgladoffice-dialog-close\b/.test(tag) && !/\bdata-close\b/.test(tag))
+            missing.push(path.slice(root.length))
+    }
+  }
+  for (const top of ['apps', 'packages']) walk(join(root, top))
+  expect(missing).toEqual([])
 })

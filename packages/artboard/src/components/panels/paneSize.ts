@@ -62,6 +62,17 @@ export const ICON_RAIL = 68
 export const CANVAS_MIN_WIDTH = 240
 export const CANVAS_MIN_HEIGHT = 120
 
+/**
+ * Applies a pane's room in the next frame (docs/spec/editors/presentation.md, Resizable
+ * panes): the room comes from sizes a ResizeObserver measured, and a pane resized inside
+ * that frame resizes the canvas again before the observer's loop ends (WebKit reports a
+ * ResizeObserver loop). Returns the cancel for an effect's cleanup.
+ */
+export function roomNextFrame(room: number, apply: (room: number) => void): () => void {
+  const frame = requestAnimationFrame(() => apply(room))
+  return () => cancelAnimationFrame(frame)
+}
+
 /** the size a pane shows: the size chosen, but no more than the room left (and never below its minimum) */
 export function shownSize(pane: PaneSize, size: number, room = Infinity): number {
   return Math.max(pane.min, Math.min(size, room))

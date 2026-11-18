@@ -151,6 +151,7 @@ export default {
   diatonicChords: 'Аккорды тональности',
   removeChord: 'Удалить',
   cancel: 'Отмена',
+  close: 'Закрыть',
   apply: 'Применить',
   // panel
   panel: 'Настройки композиции',

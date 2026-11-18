@@ -40,7 +40,7 @@
   }
 </script>
 
-<Dialog label={t('ribbonCaptionInsertTitle')} {onClose} {returnFocus}>
+<Dialog {lang} label={t('ribbonCaptionInsertTitle')} {onClose} {returnFocus}>
   <label
     >{t('ribbonCaptionLabel')}
     <select aria-label={t('ribbonCaptionLabel')} bind:value={labelKey} {disabled}>
@@ -62,9 +62,9 @@
       }}
     />
   </label>
-  <div class="modal-actions">
-    <button class="btn-ghost" onclick={onClose}>{t('ribbonCancel')}</button><button
-      class="btn-primary"
+  <div class="gladoffice-dialog-actions">
+    <button onclick={onClose}>{t('ribbonCancel')}</button><button
+      class="gladoffice-dialog-primary"
       {disabled}
       onclick={submit}>{t('ribbonInsert')}</button
     >

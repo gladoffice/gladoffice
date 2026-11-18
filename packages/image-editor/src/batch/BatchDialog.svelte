@@ -6,6 +6,7 @@
 <script lang="ts">
   import type { OfficeFile } from '@gladoffice/platform'
   import { canEncode, QUALITY_START, PICTURE_FORMATS } from '../convert'
+  import DialogHeader from '../DialogHeader.svelte'
   import Icon from '../Icon.svelte'
   import type { ToolContext } from '../tools/context'
   import { X } from '../vendor/lucide/icons'
@@ -139,7 +140,12 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="pe-batch gladoffice-form" {onkeydown} data-pe-batch>
-  <h3>{ctx.t('batchConvert')}</h3>
+  <DialogHeader
+    title={ctx.t('batchConvert')}
+    close={ctx.t('close')}
+    onclose={() => (running ? cancel() : close())}
+  />
+  <div class="pe-batch-body">
   <input
     bind:this={input}
     type="file"
@@ -263,19 +269,20 @@
       </ul>
     </div>
   {/if}
-  <div class="pe-batch-buttons">
+  </div>
+  <div class="gladoffice-dialog-actions">
     {#if running}
-      <button type="button" class="pe-text-button" onclick={cancel} data-pe-batch-cancel
+      <button type="button" onclick={cancel} data-pe-batch-cancel
         >{ctx.t('cancel')}</button
       >
     {:else}
-      <button type="button" class="pe-text-button" onclick={close} data-pe-batch-close
+      <button type="button" onclick={close} data-pe-batch-close
         >{ctx.t('close')}</button
       >
     {/if}
     <button
       type="button"
-      class="pe-text-button pe-primary"
+      class="gladoffice-dialog-primary"
       disabled={running || !files.length}
       onclick={() => void run()}
       data-pe-batch-run>{ctx.t('batchRun')}</button
@@ -286,19 +293,17 @@
 <style>
   /* the look of the editor's dialogs (ImageEditor.svelte), also outside it (the Other viewers page) */
   .pe-batch {
+    width: 320px;
+    max-width: 100%;
+  }
+  .pe-batch-body {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    width: min(320px, calc(100vw - 64px));
-    font-size: 13px;
-    color: var(--text);
   }
-  h3,
   h4 {
     margin: 0;
     font-size: 13px;
-  }
-  h4 {
     font-weight: 600;
   }
   label,
@@ -332,7 +337,7 @@
     min-width: 2.5em;
     font-variant-numeric: tabular-nums;
   }
-  button {
+  .pe-batch-body button {
     cursor: pointer;
     font: inherit;
     color: inherit;
@@ -347,7 +352,7 @@
     border-radius: var(--radius-6, 6px);
     background: none;
   }
-  button:hover:not(:disabled) {
+  .pe-batch-body button:hover:not(:disabled) {
     background: var(--bg-hover);
   }
   .pe-text-button {
@@ -355,14 +360,6 @@
   }
   .pe-text-button[data-pe-batch-add] {
     align-self: flex-start;
-  }
-  .pe-primary {
-    border: 0;
-    background: var(--accent);
-    color: var(--on-accent, var(--surface));
-  }
-  .pe-primary:hover:not(:disabled) {
-    background: var(--accent-dark);
   }
   .pe-batch-files {
     margin: 0;
@@ -403,10 +400,5 @@
     margin: 0;
     color: var(--color-text-secondary);
     font-variant-numeric: tabular-nums;
-  }
-  .pe-batch-buttons {
-    display: flex;
-    justify-content: flex-end;
-    gap: 4px;
   }
 </style>

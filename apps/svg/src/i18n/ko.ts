@@ -289,7 +289,6 @@ export default {
   'export.title': '내보내기',
   'export.description': '현재 프로젝트에서 독립 실행형 파일을 만듭니다.',
   'export.close': '내보내기 대화 상자 닫기',
-  'export.closeButton': '닫기',
   'export.format': '내보내기 형식',
   'export.animatedSvg': '애니메이션 SVG',
   'export.staticSvg': '정적 SVG',

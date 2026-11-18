@@ -67,8 +67,8 @@
   label={t('appInsertFunction')}
   className="insert-function-dialog"
   onClose={chrome.closeDialog}
+  title={t('dlgFnTitle', { target: targetLabel })}
 >
-  <header>{t('dlgFnTitle', { target: targetLabel })}</header>
   <div class="fn-filter-row">
     <input data-autofocus placeholder={t('dlgFnSearchPlaceholder')} bind:value={query} />
     <Dropdown
@@ -115,9 +115,9 @@
     />
   </label>
   {#if error}<p class="dialog-note" role="alert">{error}</p>{/if}
-  <div class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
-    <button class="primary-action" disabled={formula.trim() === ''} onclick={apply}
+  <div class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
+    <button class="gladoffice-dialog-primary" disabled={formula.trim() === ''} onclick={apply}
       >{t('dlgFnInsert')}</button
     >
   </div>

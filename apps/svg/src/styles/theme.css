@@ -9,6 +9,7 @@
 .gladoffice-svg {
   --accent: var(--kind-svg-accent);
   --accent-dark: var(--kind-svg-accent-hover);
+  --on-accent: var(--kind-svg-on-accent);
   /* Accent: the SVG kind colour (docs/spec/svg-editor.md, Look), the shell's accent
      until the kind tokens are present. Keyframes and animated values use it too. */
   --svg-accent: var(--kind-svg-accent, var(--accent));

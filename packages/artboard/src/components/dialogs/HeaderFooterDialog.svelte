@@ -91,12 +91,12 @@
         onChange={(v) => (notOnTitle = v)}
       />
     </label>
-    <div class="actions">
-      <button type="button" class="action apply" onclick={() => apply(false)}>{t('Apply')}</button>
+    <div class="gladoffice-dialog-actions">
+      <button type="button" onclick={() => apply(false)}>{t('Apply')}</button>
       <button
         type="button"
         data-footer-apply-all
-        class="action apply-all"
+        class="gladoffice-dialog-primary"
         onclick={() => apply(true)}>{t('Apply to All')}</button
       >
     </div>
@@ -154,36 +154,6 @@
     line-height: calc(1.25 / 0.875);
   }
 
-  .actions {
-    margin-top: 0.5rem;
-    display: flex;
-    gap: 0.5rem;
-  }
-
-  .apply {
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    color: var(--color-ink-700);
-  }
-
-  @media (hover: hover) {
-    .apply:hover {
-      background-color: var(--color-ink-50);
-    }
-  }
-
-  .apply-all {
-    background-color: var(--color-brand-600);
-    color: var(--color-on-brand);
-  }
-
-  @media (hover: hover) {
-    .apply-all:hover {
-      background-color: var(--color-brand-700);
-    }
-  }
-
   .switch-row {
     display: flex;
     align-items: center;
@@ -192,18 +162,5 @@
     font-size: 0.875rem;
     line-height: calc(1.25 / 0.875);
     color: var(--color-ink-800);
-  }
-
-  .action {
-    flex: 1;
-    border-radius: 0.75rem;
-    padding-block: 0.625rem;
-    font-size: 0.875rem;
-    line-height: calc(1.25 / 0.875);
-    font-weight: 600;
-    transition-property:
-      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    transition-duration: 150ms;
   }
 </style>

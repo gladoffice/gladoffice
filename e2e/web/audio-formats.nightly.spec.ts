@@ -57,6 +57,21 @@ for (const [format, ext] of [
     const path = testInfo.outputPath('tone.wav')
     await writeFile(path, writeWav([tone, tone], RATE))
     await page.goto('/')
+    // Save As offers M4A only where the browser has an AAC encoder (formats.ts,
+    // availableFormats): Chromium builds without proprietary codecs have none
+    if (format === 'm4a') {
+      const aac = await page.evaluate(async () => {
+        if (typeof AudioEncoder === 'undefined') return false
+        const config = {
+          codec: 'mp4a.40.2',
+          sampleRate: 48000,
+          numberOfChannels: 2,
+          bitrate: 192000,
+        }
+        return (await AudioEncoder.isConfigSupported(config)).supported === true
+      })
+      test.skip(!aac, 'this browser encodes no AAC')
+    }
     await openFile(page, path)
     const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="audio"]')
     await expect(root.locator('canvas.au-wave')).toBeVisible()

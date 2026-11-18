@@ -71,6 +71,7 @@ export default {
   preview: 'Просмотр',
   apply: 'Применить',
   cancel: 'Отмена',
+  close: 'Закрыть',
   working: 'Обработка…',
   cannotDecode: 'Этот браузер не может декодировать {name}.',
   cannotWrite: 'Запись в формат {codec} невозможна; файл сохраняется как {format}.',

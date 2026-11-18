@@ -18,8 +18,7 @@
   }
 </script>
 
-<Dialog label={t('dlgGoToTitle')} onClose={chrome.closeDialog}>
-  <header>{t('dlgGoToTitle')}</header>
+<Dialog label={t('dlgGoToTitle')} onClose={chrome.closeDialog} title={t('dlgGoToTitle')}>
   <section class="dialog-body">
     <div class="dialog-grid">
       <label class="dialog-span">
@@ -54,10 +53,12 @@
     <p class="dialog-note">{t('dlgGoToNote')}</p>
     {#if error}<p class="dialog-note dialog-error" role="alert">{error}</p>{/if}
   </section>
-  <div class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
-    <button class="primary-action" disabled={reference.trim() === ''} onclick={() => go(reference)}
-      >{t('dlgGoToGo')}</button
+  <div class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('dlgCancel')}</button>
+    <button
+      class="gladoffice-dialog-primary"
+      disabled={reference.trim() === ''}
+      onclick={() => go(reference)}>{t('dlgGoToGo')}</button
     >
   </div>
 </Dialog>

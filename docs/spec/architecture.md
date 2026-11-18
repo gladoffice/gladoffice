@@ -279,6 +279,10 @@ never stall in Converting`.
     `tools/lo-wasm/runtime/runner.html` and `runner.js`, which read that layout. The
     folders keep the package's names (`<module>.<hash>/`, the package version), and
     `convert/manifest.json` lists them as the package does.
+  - **A build without the converter** (no `GLADOFFICE_CONVERT_DIR`, or an empty one)
+    still writes `convert/manifest.json`, listing no modules (`{ "modules": {} }`): Docs,
+    Sheets and Slides ask for it when they open (Save as type), and the answer is
+    "nothing deployed", not a 404 in the console.
   - **Why packed.** Cloudflare compresses `application/wasm` on the fly but not
     `application/octet-stream` (the data file, 22 to 25 MB that gzip makes about 2 MB),
     and the service worker keeps what it is served: packed pieces cost about 35 MB of
@@ -297,7 +301,8 @@ reports download progress as the bytes arrive`, `the converter frame joins its
 unpacked pieces in order, the data before LibreOffice starts`, `a piece that fails to
 download fails the job`, `a piece the browser already unpacked (Content-Encoding: gzip)
 is used as it is`; (`apps/web/tests/convert-files.test.ts`): `splits each module
-into packed pieces under 20 MiB that unpack to the package's wasm and data`, `keeps the
+into packed pieces under 20 MiB that unpack to the package's wasm and data`, `a build
+without the converter writes a manifest that lists no modules`, `keeps the
 package's folders, licences and convert script and installs the repository's frame`.
   - `check-web-build` fails on any file over 25 MiB (Build and hosting, below) and on a
     converter module whose `parts.json` names a missing piece or a piece over 20 MiB

@@ -96,7 +96,7 @@ function loaded(width = 100, height = 80) {
   image.naturalHeight = height
   flushSync(() => image.onload?.())
 }
-function click(host: HTMLElement, selector = '.primary') {
+function click(host: HTMLElement, selector = '.gladoffice-dialog-primary') {
   flushSync(() => host.querySelector<HTMLButtonElement>(selector)!.click())
 }
 function key(target: EventTarget, value: string, extras = {}) {
@@ -173,9 +173,9 @@ it('Svelte Crop scopes Enter, traps focus and restores the opener on cancellatio
   const { host, props, dispose } = render(Crop, { returnFocus: opener })
   loaded()
   key(window, 'Enter')
-  key(host.querySelector('.primary')!, 'Enter', { isComposing: true })
+  key(host.querySelector('.gladoffice-dialog-primary')!, 'Enter', { isComposing: true })
   expect(props.onApply).not.toHaveBeenCalled()
-  const apply = host.querySelector<HTMLButtonElement>('.primary')!
+  const apply = host.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!
   apply.focus()
   // a native modal dialog keeps Tab inside (browser E2E covers it)
   expect(host.querySelector('dialog')!.open).toBe(true)
@@ -194,7 +194,7 @@ it('Svelte Crop applies Enter inside its preview', () => {
 it.each([Crop])('Svelte picture dialogs translate live across all 21 languages', (component) => {
   const { host, props } = render(component)
   loaded()
-  const cancel = host.querySelector<HTMLButtonElement>('.modal-actions button')!
+  const cancel = host.querySelector<HTMLButtonElement>('.gladoffice-dialog-actions button')!
   cancel.focus()
   drag(host, 'nw', 20, 20)
   const focus = document.activeElement
@@ -206,10 +206,12 @@ it.each([Crop])('Svelte picture dialogs translate live across all 21 languages',
     expect(host.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe(
       translate(code, 'ribbonCrop'),
     )
-    expect(host.querySelector('.primary')!.textContent).toBe(translate(code, 'ribbonApply'))
+    expect(host.querySelector('.gladoffice-dialog-primary')!.textContent).toBe(
+      translate(code, 'ribbonApply'),
+    )
     expect(document.activeElement).toBe(focus)
     expect(host.querySelector('[data-crop-handle="move"]')?.getAttribute('style')).toBe(cropStyle)
-    expect(host.querySelector('.modal-actions button')!.textContent).toBe(
+    expect(host.querySelector('.gladoffice-dialog-actions button')!.textContent).toBe(
       translate(code, 'ribbonCancel'),
     )
   }
@@ -265,7 +267,7 @@ it('Svelte picture dialogs ignore late image loads after cancellation and dispos
   for (const component of [Crop]) {
     const { host, props, dispose } = render(component)
     const lateLoad = images.at(-1)!.onload!
-    click(host, '.modal-actions button')
+    click(host, '.gladoffice-dialog-actions button')
     await dispose()
     flushSync(lateLoad)
     expect(props.onApply).not.toHaveBeenCalled()
@@ -289,7 +291,7 @@ it.each([Crop])(
     click(host)
     await vi.advanceTimersByTimeAsync(30)
     expect(onApply).toHaveBeenCalledOnce()
-    click(host, '.modal-actions button')
+    click(host, '.gladoffice-dialog-actions button')
     expect(props.onCancel).toHaveBeenCalledOnce()
     finish()
     await vi.runAllTimersAsync()
@@ -302,7 +304,9 @@ it.each([Crop])(
     const first = render(component)
     loaded(0, 0)
     expect(first.host.textContent).toContain(translate('en', 'ribbonImageLoadFail'))
-    expect(first.host.querySelector<HTMLButtonElement>('.primary')!.disabled).toBe(true)
+    expect(
+      first.host.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.disabled,
+    ).toBe(true)
     await first.dispose()
     const second = render(component)
     loaded()

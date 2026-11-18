@@ -150,6 +150,7 @@ export default {
   diatonicChords: 'Akkoorden van de toonsoort',
   removeChord: 'Verwijderen',
   cancel: 'Annuleren',
+  close: 'Sluiten',
   apply: 'Toepassen',
   // panel
   panel: 'Nummerinstellingen',

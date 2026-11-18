@@ -152,10 +152,11 @@ it('the video player and the Audio dialogs take the shared form controls', () =>
     // the stylesheet itself comes with the shell's tokens (apps/web/src/main.ts)
     expect(source, file).toContain('gladoffice-form')
   }
-  for (const file of ['apps/audio/src/EffectDialog.svelte', 'apps/audio/src/BitrateDialog.svelte'])
-    expect(read(file), file).toMatch(
-      /\.au-dialog \{[^}]*border: 1px solid var\(--border\);\s*border-radius: var\(--radius-lg\);/,
-    )
+  // the frame itself (border, radius, padding, shadow) is the shared dialog frame's
+  for (const file of ['apps/audio/src/EffectDialog.svelte', 'apps/audio/src/BitrateDialog.svelte']) {
+    expect(read(file), file).toContain('class="au-dialog gladoffice-dialog gladoffice-form"')
+    expect(read(file), file).not.toMatch(/\.au-dialog \{[^}]*(border|padding|box-shadow)/)
+  }
 })
 
 it('native controls of the media editors and viewers sit in gladoffice-form containers', () => {

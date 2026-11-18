@@ -739,17 +739,15 @@
     font-size: var(--text-sm);
     cursor: pointer;
   }
-  .au-editor :global(.au-button:hover:not(:disabled):not([aria-pressed='true']):not(.au-primary)) {
+  .au-editor :global(.au-button:hover:not(:disabled):not([aria-pressed='true'])) {
     background: var(--bg-hover);
   }
-  .au-editor :global(.au-button[aria-pressed='true']),
-  .au-editor :global(.au-primary) {
+  .au-editor :global(.au-button[aria-pressed='true']) {
     border-color: var(--accent);
     background: var(--accent);
     color: var(--on-accent);
   }
-  .au-editor :global(.au-button[aria-pressed='true']:hover:not(:disabled)),
-  .au-editor :global(.au-primary:hover:not(:disabled)) {
+  .au-editor :global(.au-button[aria-pressed='true']:hover:not(:disabled)) {
     border-color: var(--accent-dark);
     background: var(--accent-dark);
   }
@@ -780,6 +778,7 @@
   /* touch: every control 44 px (docs/spec/audio.md, Sizes) */
   @media (pointer: coarse) {
     .au-editor :global(.au-button),
+    .au-editor :global(.gladoffice-dialog-actions button),
     .au-editor :global(input[type='number']) {
       min-height: 44px;
     }

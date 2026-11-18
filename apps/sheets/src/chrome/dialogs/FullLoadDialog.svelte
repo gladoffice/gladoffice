@@ -14,21 +14,19 @@
 
 <Dialog
   label={t('appFullLoadFilterTitle')}
+  title={t('appFullLoadFilterTitle')}
   className="recovery-dialog"
   backdropCloses={false}
   onClose={chrome.closeDialog}
 >
   <section class="dialog-body">
-    <div class="recovery-heading">
-      <h2>{t('appFullLoadFilterTitle')}</h2>
-    </div>
     <p class="recovery-body">{t(tooLarge ? 'appFullLoadTooLarge' : 'appFullLoadFilterBody')}</p>
   </section>
-  <div class="dialog-actions">
-    <button class="secondary" onclick={chrome.closeDialog}>{t('appDialogCancel')}</button>
+  <div class="gladoffice-dialog-actions">
+    <button onclick={chrome.closeDialog}>{t('appDialogCancel')}</button>
     {#if !tooLarge}
       <button
-        class="primary-action"
+        class="gladoffice-dialog-primary"
         data-autofocus
         onclick={() => {
           chrome.closeDialog()

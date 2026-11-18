@@ -88,6 +88,7 @@
 </script>
 
 <Dialog
+  {lang}
   label={translate(lang, 'ribbonPasteSpecialTitle')}
   class="protect-dialog paste-special-dialog"
   {onClose}
@@ -119,9 +120,9 @@
         {translate(lang, pasteFlavorLabels[value])}
       </label>
     {/each}
-    <div class="modal-actions">
+    <div class="gladoffice-dialog-actions">
       <button type="button" onclick={onClose}>{translate(lang, 'ribbonCancel')}</button>
-      <button type="submit" class="primary" disabled={!flavor || !editable}
+      <button type="submit" class="gladoffice-dialog-primary" disabled={!flavor || !editable}
         >{translate(lang, 'ribbonOk')}</button
       >
     </div>

@@ -71,6 +71,7 @@ export default {
   preview: 'ตัวอย่าง',
   apply: 'นำไปใช้',
   cancel: 'ยกเลิก',
+  close: 'ปิด',
   working: 'กำลังประมวลผล…',
   cannotDecode: 'เบราว์เซอร์นี้ไม่สามารถถอดรหัส {name} ได้',
   cannotWrite: 'ไม่สามารถเขียน {codec} ได้ ไฟล์จะถูกบันทึกเป็น {format}',

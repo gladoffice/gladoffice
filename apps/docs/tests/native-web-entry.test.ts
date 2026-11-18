@@ -643,6 +643,27 @@ it('Docs browser entry preserves Markdown source and saves semantic edits as Mar
   expect(view.ctx.platform.files.save).not.toHaveBeenCalled()
 })
 
+it('Docs browser entry sends no dirty report while capturing a Markdown save', async () => {
+  // the shell counts every "dirty" report as a new edit: one sent by the save's own
+  // capture kept the saved tab dirty (e2e/web/docs-markdown.nightly.spec.ts)
+  const view = await open({
+    id: 'markdown-quiet-save',
+    name: 'Quiet.md',
+    bytes: new TextEncoder().encode('Original Markdown.\n'),
+    mimeType: 'text/markdown',
+    lastModified: 123,
+  })
+  const editor = await editorReady('Original Markdown.')
+  append(editor, ' Edited.')
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(true))
+  const before = vi.mocked(view.ctx.onDirty).mock.calls.length
+  const saved = await view.handle.save()
+  flushSync()
+  expect(vi.mocked(view.ctx.onDirty).mock.calls.slice(before)).toEqual([])
+  acknowledge(view.handle, saved)
+  await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
+})
+
 it.each(['docx', 'markdown'] as const)(
   'Docs background captures preserve pending user save receipts for %s',
   async (kind) => {
@@ -1644,7 +1665,9 @@ function mountPending(file: OfficeFile) {
   const dialog = async () => {
     await vi.waitFor(() => expect(target.querySelector('input')).not.toBeNull())
     const input = target.querySelector<HTMLInputElement>('input')!
-    const buttons = [...target.querySelectorAll<HTMLButtonElement>('.modal-actions button')]
+    const buttons = [
+      ...target.querySelectorAll<HTMLButtonElement>('.gladoffice-dialog-actions button'),
+    ]
     return {
       text: () => target.textContent ?? '',
       submit(password: string) {

@@ -475,7 +475,7 @@ describe('music transpose, piano and song settings', () => {
     ui.click(en.transpose)
     const dialog = ui.host.querySelector('.music-transpose')!
     ui.choose(dialog.querySelector('select')!, '-3')
-    flushSync(() => dialog.querySelector<HTMLButtonElement>('.music-primary')!.click())
+    flushSync(() => dialog.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.click())
     const doc = await ui.saved()
     expect(doc.global.key).toBe('A major')
     expect(doc.sections[0]!.bars[0]!.notes.melody![0]!.pitch).toBe(57)
@@ -486,11 +486,27 @@ describe('music transpose, piano and song settings', () => {
     ui.click(en.transpose)
     const again = ui.host.querySelector('.music-transpose')!
     expect(again.querySelector<HTMLInputElement>('input[value="selection"]')!.checked).toBe(true)
-    flushSync(() => again.querySelector<HTMLButtonElement>('.music-primary')!.click())
+    flushSync(() => again.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.click())
     const after = await ui.saved()
     expect(after.sections[0]!.bars[0]!.notes.melody![0]!.pitch).toBe(59)
     expect(after.sections[0]!.bars[1]!.notes.melody![0]!.pitch).toBe(66)
     expect(after.global.key).toBe('A major')
+    ui.handle.dispose()
+  })
+
+  it('the Transpose and Chord dialogs take the dialog frame: a title bar with a close button, the primary last', async () => {
+    const ui = await open(twinkle())
+    ui.click(en.transpose)
+    const dialog = ui.host.querySelector<HTMLElement>('.music-transpose')!
+    expect(dialog.classList.contains('gladoffice-dialog')).toBe(true)
+    expect(dialog.querySelector('.gladoffice-dialog-title')!.textContent).toBe(en.transpose)
+    const actions = [...dialog.querySelectorAll('.gladoffice-dialog-actions button')]
+    expect(actions.map((button) => button.textContent)).toEqual([en.cancel, en.apply])
+    expect(actions.at(-1)!.classList.contains('gladoffice-dialog-primary')).toBe(true)
+    // the close button is Cancel by another name: nothing is transposed
+    flushSync(() => dialog.querySelector<HTMLButtonElement>('.gladoffice-dialog-close')!.click())
+    expect(ui.host.querySelector('.music-transpose')).toBeNull()
+    expect((await ui.saved()).global.key).toBe(twinkle().global.key)
     ui.handle.dispose()
   })
 

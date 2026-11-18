@@ -13,10 +13,8 @@
   import GalleryFilterToggle from '@gladoffice/ui/svelte/GalleryFilterToggle.svelte'
   import GalleryFrame, { type GalleryCategory } from '@gladoffice/ui/svelte/GalleryFrame.svelte'
   import GalleryGrid from '@gladoffice/ui/svelte/GalleryGrid.svelte'
-  import Icon from '../Icon.svelte'
   import type { Key } from '../i18n'
   import type { DialogProps } from '../tools/context'
-  import { X } from '../vendor/lucide/icons'
   import {
     COLOURS,
     KINDS,
@@ -218,13 +216,13 @@
 >
   <button
     type="button"
-    class="gallery-dialog-close pe-library-close"
+    class="gallery-dialog-close gladoffice-dialog-close"
     aria-label={ctx.t('close')}
     title={ctx.t('close')}
     onclick={close}
     data-close
-    data-pe-library-close><Icon icon={X} size={18} /></button
-  >
+    data-pe-library-close
+  ></button>
   <div class="gallery-dialog-body">
     <GalleryFrame
       {categories}
@@ -339,21 +337,6 @@
 </dialog>
 
 <style>
-  .pe-library-close {
-    display: inline-grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    color: var(--text-secondary);
-    cursor: pointer;
-  }
-  .pe-library-close:hover {
-    background: var(--hover);
-    color: var(--text);
-  }
   .pe-library-filters {
     margin-top: 0.5rem;
     display: flex;

@@ -71,6 +71,7 @@ export default {
   preview: '미리 듣기',
   apply: '적용',
   cancel: '취소',
+  close: '닫기',
   working: '처리하는 중…',
   cannotDecode: '이 브라우저에서는 {name}을(를) 디코딩할 수 없습니다.',
   cannotWrite: '{codec}은(는) 쓸 수 없습니다. 파일은 {format}(으)로 저장됩니다.',

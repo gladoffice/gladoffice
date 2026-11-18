@@ -288,7 +288,6 @@ export default {
   'export.title': '导出',
   'export.description': '用当前项目生成一个独立文件。',
   'export.close': '关闭导出对话框',
-  'export.closeButton': '关闭',
   'export.format': '导出格式',
   'export.animatedSvg': '动画SVG',
   'export.staticSvg': '静态SVG',

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readImageBytes } from './image-bytes'
-import { flushSync, mount, unmount } from 'svelte'
+import { flushSync, mount, unmount, untrack } from 'svelte'
 import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
 import {
   EditorNotReadyError,
@@ -379,8 +379,12 @@ export async function mountEditor(
       : undefined
     cleanups.push(() => markdown?.dispose())
     let loading = true
+    // Called from the controller's dirty effect: reading the Markdown document here must
+    // not subscribe that effect to the editor, or every transaction (a save's own history
+    // boundary included) re-sends "dirty", which the shell counts as a new edit and so
+    // keeps the tab dirty after the save (e2e/web/docs-markdown.nightly.spec.ts)
     const reportDirty = (dirty: boolean) => {
-      if (!disposed && !loading) context.onDirty(markdown ? markdown.dirty : dirty)
+      if (!disposed && !loading) untrack(() => context.onDirty(markdown ? markdown.dirty : dirty))
     }
     let readyToken: object | undefined
     const ready = signal()

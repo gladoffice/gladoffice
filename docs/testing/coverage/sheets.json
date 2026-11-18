@@ -1490,8 +1490,7 @@
       "tests": [
         "e2e/web/sheets-dialogs.nightly.spec.ts › Sheets Replace changes the current match only"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-dialogs.nightly.spec.ts › Sheets Replace changes the current match only"
+      "status": "covered"
     },
     {
       "id": "find.onReplaceAll",
@@ -1510,10 +1509,9 @@
       "tests": [
         "apps/sheets/tests/sheets-panels.test.ts › Find and Replace steps through matches, lists them and replaces from the Replace tab",
         "apps/sheets/tests/lazy-find.test.ts › visits every same-row match in order and wraps (issue #220)",
-        "e2e/web/sheets-dialogs.nightly.spec.ts › Sheets Find Next and Find Previous step the selection through the matches"
+        "e2e/web/sheets-dialogs.nightly.spec.ts › Sheets Find Next and Find Previous step the current match through the matches"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-dialogs.nightly.spec.ts › Sheets Find Next and Find Previous step the selection through the matches"
+      "status": "covered"
     },
     {
       "id": "find.step-previous",
@@ -1522,10 +1520,9 @@
       "tests": [
         "apps/sheets/tests/sheets-panels.test.ts › Find and Replace steps through matches, lists them and replaces from the Replace tab",
         "apps/sheets/tests/lazy-find.test.ts › walks Previous through every same-row match in reverse (issue #220)",
-        "e2e/web/sheets-dialogs.nightly.spec.ts › Sheets Find Next and Find Previous step the selection through the matches"
+        "e2e/web/sheets-dialogs.nightly.spec.ts › Sheets Find Next and Find Previous step the current match through the matches"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-dialogs.nightly.spec.ts › Sheets Find Next and Find Previous step the selection through the matches"
+      "status": "covered"
     },
     {
       "id": "format-key.Backquote",
@@ -1643,8 +1640,7 @@
         "e2e/web/sheets-focus.spec.ts › Sheets Alt+PgDn and Alt+PgUp switch sheets in a browser tab",
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+PgDn and Ctrl+PgUp step through the sheets"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+PgDn and Ctrl+PgUp step through the sheets"
+      "status": "covered"
     },
     {
       "id": "key.cell-editor-line-edge",
@@ -1675,8 +1671,7 @@
         "apps/sheets/tests/insert-delete-cells.test.ts › acts on whole rows without asking",
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+- deletes and Ctrl+Shift+= inserts whole rows at the selection"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+- deletes and Ctrl+Shift+= inserts whole rows at the selection"
+      "status": "covered"
     },
     {
       "id": "key.expand-selection-excel-jump",
@@ -1686,8 +1681,7 @@
         "apps/sheets/tests/excel-jump-nav.test.ts › expanding DOWN from the anchor reveals the bottom edge, same column",
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
+      "status": "covered"
     },
     {
       "id": "key.hide-selected-cols",
@@ -1696,8 +1690,7 @@
       "tests": [
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+9, Ctrl+0 and their Shift forms hide and show rows and columns"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+9, Ctrl+0 and their Shift forms hide and show rows and columns"
+      "status": "covered"
     },
     {
       "id": "key.hide-selected-rows",
@@ -1706,8 +1699,7 @@
       "tests": [
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+9, Ctrl+0 and their Shift forms hide and show rows and columns"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+9, Ctrl+0 and their Shift forms hide and show rows and columns"
+      "status": "covered"
     },
     {
       "id": "key.insert-cells",
@@ -1718,8 +1710,7 @@
         "apps/sheets/tests/insert-delete-cells.test.ts › passes the selected line count to the insert-before commands",
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+- deletes and Ctrl+Shift+= inserts whole rows at the selection"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+- deletes and Ctrl+Shift+= inserts whole rows at the selection"
+      "status": "covered"
     },
     {
       "id": "key.move-selection-excel-jump",
@@ -1729,8 +1720,7 @@
         "apps/sheets/tests/excel-jump-nav.test.ts › walks block edge → next block start → isolated cell → sheet end",
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
+      "status": "covered"
     },
     {
       "id": "key.select-row-home",
@@ -1739,8 +1729,7 @@
       "tests": [
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
+      "status": "covered"
     },
     {
       "id": "key.select-sheet-end",
@@ -1749,8 +1738,7 @@
       "tests": [
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
+      "status": "covered"
     },
     {
       "id": "key.select-sheet-home",
@@ -1760,8 +1748,7 @@
         "apps/sheets/tests/excel-shortcuts.test.ts › is the first cell below/right of the freeze",
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
+      "status": "covered"
     },
     {
       "id": "key.select-whole-column",
@@ -1770,8 +1757,7 @@
       "tests": [
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
+      "status": "covered"
     },
     {
       "id": "key.select-whole-row",
@@ -1780,8 +1766,7 @@
       "tests": [
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
+      "status": "covered"
     },
     {
       "id": "key.unhide-selected-cols",
@@ -1790,8 +1775,7 @@
       "tests": [
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+9, Ctrl+0 and their Shift forms hide and show rows and columns"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+9, Ctrl+0 and their Shift forms hide and show rows and columns"
+      "status": "covered"
     },
     {
       "id": "key.unhide-selected-rows",
@@ -1800,8 +1784,7 @@
       "tests": [
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+9, Ctrl+0 and their Shift forms hide and show rows and columns"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+9, Ctrl+0 and their Shift forms hide and show rows and columns"
+      "status": "covered"
     },
     {
       "id": "key.univer.BreakLineCommand",
@@ -1810,8 +1793,8 @@
       "tests": [
         "e2e/web/sheets-keys.nightly.spec.ts › Ctrl+Option+Enter and Cmd+Option+Enter break the line in the cell"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Ctrl+Option+Enter and Cmd+Option+Enter break the line in the cell (Mac platform emulated)"
+      "status": "covered",
+      "note": "Mac platform emulated"
     },
     {
       "id": "key.univer.RedoCommand",
@@ -1830,8 +1813,8 @@
       "tests": [
         "e2e/web/sheets-keys.nightly.spec.ts › Cmd+T toggles a reference to absolute while typing a formula"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Cmd+T toggles a reference to absolute while typing a formula (Mac platform emulated)"
+      "status": "covered",
+      "note": "Mac platform emulated"
     },
     {
       "id": "key.univer.SetCellEditVisibleOperation",
@@ -1840,8 +1823,8 @@
       "tests": [
         "e2e/web/sheets-keys.nightly.spec.ts › Ctrl+Enter commits the edit and keeps the active cell"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Ctrl+Enter commits the edit and keeps the active cell (Mac platform emulated by an init script)"
+      "status": "covered",
+      "note": "Mac platform emulated by an init script"
     },
     {
       "id": "op.add_chart",
@@ -2646,8 +2629,7 @@
         "e2e/web/quick-access.spec.ts › quick access sits right after File, undoes an edit and enables Save",
         "e2e/web/sheets-status.nightly.spec.ts › Sheets Quick Access Redo puts back an edit Undo took away"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-status.nightly.spec.ts › Sheets Quick Access Redo puts back an edit Undo took away. It selects data-command=\"quick.redo\", which cov/tf-selectors adds to packages/ui QuickAccess.svelte (not yet on this branch)."
+      "status": "covered"
     },
     {
       "id": "quick-access.Undo",
@@ -2721,8 +2703,8 @@
         "apps/sheets/tests/ribbon-home-edit.test.ts › autofit-col-width sends Univer’s column autofit over the whole selected columns",
         "e2e/web/sheets-clipboard.nightly.spec.ts › Sheets AutoFit Column Width command sizes a full column to its longest text"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-clipboard.nightly.spec.ts › Sheets AutoFit Column Width command sizes a full column to its longest text. The unit test checks the dispatcher sends sheet.command.set-col-auto-width over the full columns; the measuring lives in Univer's UI plugin (AutoWidthController)."
+      "status": "covered",
+      "note": "The unit test checks the dispatcher sends sheet.command.set-col-auto-width over the full columns; the measuring lives in Univer's UI plugin (AutoWidthController)."
     },
     {
       "id": "ribbon.autofit-row-height",
@@ -3168,8 +3150,8 @@
         "e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Copy then Paste copies the values and formats",
         "apps/sheets/tests/ribbon-paste.test.ts › ribbon %s runs %s"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Copy then Paste copies the values and formats. Univer's clipboard lives in its UI plugin, which jsdom cannot load."
+      "status": "covered",
+      "note": "Univer's clipboard lives in its UI plugin, which jsdom cannot load."
     },
     {
       "id": "ribbon.create-names:left",
@@ -3201,8 +3183,8 @@
         "e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Cut then Paste moves the cells",
         "apps/sheets/tests/ribbon-paste.test.ts › ribbon %s runs %s"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Cut then Paste moves the cells. Univer's clipboard lives in its UI plugin, which jsdom cannot load."
+      "status": "covered",
+      "note": "Univer's clipboard lives in its UI plugin, which jsdom cannot load."
     },
     {
       "id": "ribbon.decimal-dec",
@@ -3432,8 +3414,8 @@
         "apps/sheets/tests/ribbon-home-dialogs.test.ts › the Clipboard buttons are found by data-command and run their command",
         "e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Format Painter paints the copied format once"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Format Painter paints the copied format once. The painter service and its paint-on-selection live in Univer's UI plugin."
+      "status": "covered",
+      "note": "The painter service and its paint-on-selection live in Univer's UI plugin."
     },
     {
       "id": "ribbon.format-painter:dblclick",
@@ -3444,8 +3426,7 @@
         "apps/sheets/tests/format-painter.test.ts › escalates the first click of a double-click into the locked mode",
         "e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Format Painter double-click keeps painting until Esc"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-clipboard.nightly.spec.ts › Sheets ribbon Format Painter double-click keeps painting until Esc."
+      "status": "covered"
     },
     {
       "id": "ribbon.freeze-first-col",
@@ -3831,8 +3812,8 @@
         "apps/sheets/tests/ribbon-review-notes.test.ts › note-open asks Univer for the note editor popup at the active cell",
         "e2e/web/sheets-notes.nightly.spec.ts › Sheets ribbon New Note writes a note on the active cell"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-notes.nightly.spec.ts › Sheets ribbon New Note writes a note on the active cell. Unit: the command sends the Univer note command at the active cell."
+      "status": "covered",
+      "note": "Unit: the command sends the Univer note command at the active cell."
     },
     {
       "id": "ribbon.note-prev",
@@ -3854,8 +3835,8 @@
         "apps/sheets/tests/ribbon-review-notes.test.ts › note-show-toggle asks Univer to pin or unpin the note popup",
         "e2e/web/sheets-notes.nightly.spec.ts › Sheets ribbon Show Notes pins the note at the active cell and unpins it again"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-notes.nightly.spec.ts › Sheets ribbon Show Notes pins the note at the active cell and unpins it again. Unit: the command sends the Univer note command at the active cell."
+      "status": "covered",
+      "note": "Unit: the command sends the Univer note command at the active cell."
     },
     {
       "id": "ribbon.outline-group:cols",
@@ -4129,8 +4110,8 @@
       "label": "appPaste",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-paste.nightly.spec.ts › Sheets ribbon Paste after Copy pastes values, formulas and formats. Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
+      "status": "covered",
+      "note": "Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
       "tests": [
         "apps/sheets/tests/ribbon-paste.test.ts › ribbon %s runs %s",
         "e2e/web/sheets-paste.nightly.spec.ts › Sheets ribbon Paste after Copy pastes values, formulas and formats",
@@ -4142,8 +4123,8 @@
       "label": "appPasteExceptBorders",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special all except borders keeps values and bold. Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
+      "status": "covered",
+      "note": "Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
       "tests": [
         "apps/sheets/tests/ribbon-paste.test.ts › ribbon %s runs %s",
         "e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special all except borders keeps values and bold"
@@ -4154,8 +4135,8 @@
       "label": "appPasteColWidths",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special column widths copies the width only. Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
+      "status": "covered",
+      "note": "Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
       "tests": [
         "apps/sheets/tests/ribbon-paste.test.ts › ribbon %s runs %s",
         "e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special column widths copies the width only"
@@ -4166,8 +4147,8 @@
       "label": "appPasteFormattingOnly",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special formats copies the format and no values. Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
+      "status": "covered",
+      "note": "Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
       "tests": [
         "apps/sheets/tests/ribbon-paste.test.ts › ribbon %s runs %s",
         "e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special formats copies the format and no values"
@@ -4178,8 +4159,8 @@
       "label": "appPasteFormulasOnly",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special formulas shifts the formula and leaves formats. Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
+      "status": "covered",
+      "note": "Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
       "tests": [
         "apps/sheets/tests/ribbon-paste.test.ts › ribbon %s runs %s",
         "e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special formulas shifts the formula and leaves formats"
@@ -4190,8 +4171,8 @@
       "label": "appPasteValuesOnly",
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/home-insert.ts",
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special values pastes computed values without formats. Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
+      "status": "covered",
+      "note": "Unit: the ribbon command runs its Univer clipboard command; the pasted result needs sheets-ui and the clipboard.",
       "tests": [
         "apps/sheets/tests/ribbon-paste.test.ts › ribbon %s runs %s",
         "e2e/web/sheets-paste.nightly.spec.ts › Sheets Paste Special values pastes computed values without formats"
@@ -4831,8 +4812,8 @@
         "apps/sheets/tests/formula-bar-toggle.test.ts › still finds the arrow when Univer changes its utility classes",
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+Alt+1 resets the zoom and Ctrl+Shift+U unfolds the formula bar"
       ],
-      "status": "partial",
-      "note": "The arrow is found by its icon component class (univerjs-icon-dropdown-icon), not utility classes (jsdom test). E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+Alt+1 resets the zoom and Ctrl+Shift+U unfolds the formula bar"
+      "status": "covered",
+      "note": "The arrow is found by its icon component class (univerjs-icon-dropdown-icon), not utility classes (jsdom test)."
     },
     {
       "id": "shortcut.insert-function-open",
@@ -4906,8 +4887,7 @@
         "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets Shift+F2 opens the note editor on the active cell"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Shift+F2 opens the note editor on the active cell"
+      "status": "covered"
     },
     {
       "id": "shortcut.outline-group:rows",
@@ -4937,8 +4917,8 @@
         "apps/sheets/tests/global-shortcuts.test.ts › Sheets Alt+PgUp and Alt+PgDn switch sheets in a browser and scroll a screen sideways in the app",
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel (same caveat as page-col:1)"
+      "status": "covered",
+      "note": "Same caveat as page-col:1"
     },
     {
       "id": "shortcut.page-col:1",
@@ -4948,8 +4928,8 @@
         "apps/sheets/tests/global-shortcuts.test.ts › Sheets Alt+PgUp and Alt+PgDn switch sheets in a browser and scroll a screen sideways in the app",
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel (Alt+PageDown checked only when the viewport moves; the browser may take Alt+PgDn for sheet-step)"
+      "status": "covered",
+      "note": "Alt+PageDown checked only when the viewport moves; the browser may take Alt+PgDn for sheet-step"
     },
     {
       "id": "shortcut.page-row:-1",
@@ -4959,8 +4939,7 @@
         "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
+      "status": "covered"
     },
     {
       "id": "shortcut.page-row:1",
@@ -4970,8 +4949,7 @@
         "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
+      "status": "covered"
     },
     {
       "id": "shortcut.paste-special:value",
@@ -4981,8 +4959,8 @@
         "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+Shift+V pastes the copied values only"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+Shift+V pastes the copied values only (real clipboard)"
+      "status": "covered",
+      "note": "Real clipboard"
     },
     {
       "id": "shortcut.print",
@@ -5066,8 +5044,7 @@
         "e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+Alt+1 resets the zoom and Ctrl+Shift+U unfolds the formula bar",
         "e2e/web/sheets-dialogs.nightly.spec.ts › Sheets ribbon Reset Zoom sets the sheet back to 100 %"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-keys.nightly.spec.ts › Sheets Ctrl+Alt+1 resets the zoom and Ctrl+Shift+U unfolds the formula bar"
+      "status": "covered"
     },
     {
       "id": "status.toggleStatusBarFunc",
@@ -5089,8 +5066,8 @@
         "apps/sheets/tests/zoom-controls.test.ts › zoom-in and zoom-out ask Univer for the next Excel zoom step",
         "e2e/web/sheets-status.nightly.spec.ts › Sheets status bar zoom in and out step the grid zoom"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-status.nightly.spec.ts › Sheets status bar zoom in and out step the grid zoom (the grid zoom itself needs sheets-ui). Unit: the button (data-command zoom.in/zoom.out) runs the command, the command asks Univer for the next Excel step."
+      "status": "covered",
+      "note": "The grid zoom itself needs sheets-ui. Unit: the button (data-command zoom.in/zoom.out) runs the command, the command asks Univer for the next Excel step."
     },
     {
       "id": "status.zoom-out",
@@ -5101,8 +5078,8 @@
         "apps/sheets/tests/zoom-controls.test.ts › zoom-in and zoom-out ask Univer for the next Excel zoom step",
         "e2e/web/sheets-status.nightly.spec.ts › Sheets status bar zoom in and out step the grid zoom"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-status.nightly.spec.ts › Sheets status bar zoom in and out step the grid zoom (the grid zoom itself needs sheets-ui). Unit: the button (data-command zoom.in/zoom.out) runs the command, the command asks Univer for the next Excel step."
+      "status": "covered",
+      "note": "The grid zoom itself needs sheets-ui. Unit: the button (data-command zoom.in/zoom.out) runs the command, the command asks Univer for the next Excel step."
     },
     {
       "id": "widget.border-color",
@@ -5187,8 +5164,8 @@
       "tests": [
         "e2e/web/sheets-menus.nightly.spec.ts › Sheets cell menu: Clear contents empties the selection and Insert row shifts it down"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-menus.nightly.spec.ts › Sheets cell menu: Clear contents empties the selection and Insert row shifts it down (two items of the cell menu: Clear contents, Insert row before; with undo)"
+      "status": "covered",
+      "note": "Two items of the cell menu: Clear contents, Insert row before; with undo"
     },
     {
       "id": "univer.header-context-menu",
@@ -5199,8 +5176,7 @@
         "e2e/web/sheets-menus.nightly.spec.ts › Sheets row header menu: typing 3 in the insert box and Enter inserts three rows",
         "e2e/web/sheets-menus.nightly.spec.ts › Sheets row header menu: Hide hides the row and Show brings it back"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-menus.nightly.spec.ts › Sheets row header menu: typing 3 in the insert box and Enter inserts three rows; e2e/web/sheets-menus.nightly.spec.ts › Sheets row header menu: Hide hides the row and Show brings it back"
+      "status": "covered"
     },
     {
       "id": "univer.sheet-tab-menu",
@@ -5212,8 +5188,8 @@
         "apps/sheets/tests/duplicate-sheet-state.test.ts › gives the copy its source's file-side sheet state",
         "e2e/web/sheets-menus.nightly.spec.ts › Sheets sheet tab menu: copy, rename and hide act on the sheet"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-menus.nightly.spec.ts › Sheets sheet tab menu: copy, rename and hide act on the sheet (tab colour and delete not driven: Univer's colour presets and confirm dialog have no stable attribute)"
+      "status": "covered",
+      "note": "Tab colour and delete not driven: Univer's colour presets and confirm dialog have no stable attribute"
     },
     {
       "id": "univer.sheet-tab-add",
@@ -5224,8 +5200,8 @@
         "apps/sheets/tests/ribbon-loaded-structure.test.ts › insert-sheet adds the next free SheetN, journals it and undoes",
         "e2e/web/sheets-menus.nightly.spec.ts › Sheets + button adds a sheet and activates it"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/sheets-menus.nightly.spec.ts › Sheets + button adds a sheet and activates it (the saved file side of insert-sheet is covered by ribbon-loaded-structure.test.ts)"
+      "status": "covered",
+      "note": "The saved file side of insert-sheet is covered by ribbon-loaded-structure.test.ts"
     },
     {
       "id": "panel.closeFindReplace",

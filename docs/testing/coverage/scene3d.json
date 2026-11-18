@@ -1310,8 +1310,7 @@
         "apps/scene3d/tests/render-dialog.test.ts › renders the chosen preset and format and hands the bytes over",
         "e2e/web/scene3d-render.nightly.spec.ts › Render image writes a PNG of the asked size"
       ],
-      "status": "partial",
-      "note": "the dialog hands over what the renderer returns (render-dialog.test, mocked renderer); the picture itself (size, the scene drawn) is checked by the nightly E2E: E2E written, not yet run"
+      "status": "covered"
     },
     {
       "id": "toolbar.exportVideo",

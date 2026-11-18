@@ -16,6 +16,8 @@ test('Save As PDF writes A5 pages with each chapter on its own and a text layer'
   page,
 }, testInfo) => {
   await page.goto('/')
+  // the sample keeps its Japanese, which the text layer carries in a fallback font; its emoji
+  // stay in the page picture, and the check below asks only that every page has text
   const book = sampleBook()
   await dropFile(page, 'test-book.epub', Buffer.from(writeEpub(book)), 'application/epub+zip')
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="ebook"]')

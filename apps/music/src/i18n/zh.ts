@@ -138,6 +138,7 @@ export default {
   diatonicChords: '调内和弦',
   removeChord: '移除',
   cancel: '取消',
+  close: '关闭',
   apply: '应用',
   // panel
   panel: '乐曲设置',

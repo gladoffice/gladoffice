@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { LANGS } from '@gladoffice/i18n'
   import { homeCategories } from '../file-kind'
   import { nativeLanguageNames } from '../language'
@@ -13,7 +12,6 @@
   import { openHomePage, ui } from '../lib/ui.svelte'
   import { homePageCards } from '../shell-registry'
   import { appUpdatesEntry, install, installEntry, openInstall } from '../lib/install.svelte'
-  import { icon } from '../icons'
 
   let { open = $bindable(false), onAiSettings }: { open: boolean; onAiSettings(): void } = $props()
 
@@ -138,7 +136,7 @@
 {#if open}
   <dialog
     id="command-palette"
-    class="shell-dialog command-palette"
+    class="shell-dialog gladoffice-dialog command-palette"
     aria-label={t('commandPalette')}
     bind:this={dialog}
     onclose={() => (open = false)}
@@ -154,9 +152,12 @@
         bind:value={query}
         onkeydown={keydown}
       />
-      <button class="icon-button" aria-label={t('close')} onclick={() => dialog?.close()}
-        >{@html trustedHtml(icon('close'))}</button
-      >
+      <button data-close
+        type="button"
+        class="gladoffice-dialog-close"
+        aria-label={t('close')}
+        onclick={() => dialog?.close()}
+      ></button>
     </div>
     <ul id="command-list" role="listbox" aria-label={t('commandPalette')}>
       {#each matches as command, index (command.id)}

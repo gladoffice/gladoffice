@@ -5,6 +5,7 @@
 // (data-command="ribbon.<command>", RibbonItem.svelte).
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis } from './helpers'
+import { gridPoint } from './sheets-nightly-helpers'
 
 test.use(clipboardTestOptions)
 
@@ -22,22 +23,27 @@ const values = (frame: FrameLocator, a1: string) =>
 const bold = (frame: FrameLocator, a1: string) =>
   facade(frame, `${sheet}; return sheet.getRange('${a1}').getCellStyleData()?.bl ?? 0`)
 
-/** Selects `a1` as a user does: the cell above, then the arrow key (Shift+arrows for a range). */
+/**
+ * Selects `a1` as a user does: a click on the first cell, a Shift+click on the last. The
+ * grid takes clicks a moment after it shows, so the clicks repeat until the selection lands.
+ */
 async function select(page: Page, frame: FrameLocator, a1: string) {
-  const [start, end] = a1.split(':') as [string, string | undefined]
-  const [, column, row] = /^([A-Z]+)(\d+)$/.exec(start)!
-  const above = Number(row) - 1
-  await facade(frame, `${sheet}; sheet.getRange('${column}${above > 0 ? above : 1}').activate()`)
-  if (above > 0) await page.keyboard.press('ArrowDown')
-  if (end) {
-    const [, endColumn, endRow] = /^([A-Z]+)(\d+)$/.exec(end)!
-    for (let c = column!.charCodeAt(0); c < endColumn!.charCodeAt(0); c++)
-      await page.keyboard.press('Shift+ArrowRight')
-    for (let r = Number(row); r < Number(endRow); r++) await page.keyboard.press('Shift+ArrowDown')
+  const point = (ref: string) => {
+    const [, column, row] = /^([A-Z])(\d+)$/.exec(ref)!
+    return gridPoint(frame, { row: Number(row) - 1, column: column!.charCodeAt(0) - 65 })
   }
-  await expect
-    .poll(() => facade(frame, `${sheet}; return sheet.getActiveRange().getA1Notation()`))
-    .toBe(a1)
+  const [start, end] = a1.split(':') as [string, string | undefined]
+  const first = await point(start)
+  const last = end ? await point(end) : null
+  await expect(async () => {
+    await page.mouse.click(first.x, first.y)
+    if (last) {
+      await page.keyboard.down('Shift')
+      await page.mouse.click(last.x, last.y)
+      await page.keyboard.up('Shift')
+    }
+    expect(await facade(frame, `${sheet}; return sheet.getActiveRange().getA1Notation()`)).toBe(a1)
+  }).toPass()
 }
 
 /** A new sheet with A1:B1 = 1, "two" in bold. */
@@ -51,6 +57,8 @@ async function newSheet(page: Page) {
     frame,
     `${sheet}; sheet.getRange('A1:B1').setValues([[1, 'two']]); sheet.getRange('A1:B1').setFontWeight('bold')`,
   )
+  // a first click away from the default A1, so later clicks on A1 are known to land
+  await select(page, frame, 'C5')
   return frame
 }
 

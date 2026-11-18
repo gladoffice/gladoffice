@@ -403,7 +403,13 @@ link and the arrow keys work from inside the page`).
   - **PDF**: the chapters laid out by the browser on A5 pages in a hidden frame without
     scripts (Carlito, black on white; each chapter starts a page; a block splits only when
     it is taller than a page) and written with the repository's PDF export path (pdf-lib and
-    `packages/pdf-text`: a page picture under real text, loaded on use).
+    `packages/pdf-text`: a page picture under real text, loaded on use). Text Carlito
+    lacks (Chinese, Japanese, Korean, Arabic, Thai, …) is real text in the GladOffice
+    script fallbacks (`fallbackRuns` from Noto Sans, subset by `sfntBytes`, as the
+    viewers' text PDFs do; fetched only on Save As PDF). A character no embedded face
+    draws (an emoji: GladOffice hosts no emoji font) stays in the page picture on its own;
+    the rest of its paragraph is still real text (E2E `Save As PDF keeps CJK text and the
+words around an emoji as real text`).
   - **DOCX**: each chapter a Heading 1 with its headings, paragraphs and pictures, through
     the repository's Word writer `@gladoffice/markdown-docx` (the book's HTML as Markdown,
     then Word; `@gladoffice/html2docx` needs a page laid out by the shell's html2docx frame,

@@ -60,8 +60,9 @@
   {#if error}
     <p role="alert" class="alert">{error}</p>
   {/if}
-  <div class="pdf-actions">
+  <div class="gladoffice-dialog-actions">
     <Button onclick={pick}>{t('signatures.importCertificates')}</Button>
+    <Button onclick={onClose}>{t('common.close')}</Button>
     {#if !!pending.length}
       <Button
         variant="primary"
@@ -77,7 +78,6 @@
         {t('signatures.trustSelected')}
       </Button>
     {/if}
-    <Button onclick={onClose}>{t('common.close')}</Button>
   </div>
 </Modal>
 

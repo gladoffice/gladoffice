@@ -252,6 +252,17 @@ test.describe('Excel for Mac editing keys', () => {
     expect(await selection(frame)).toBe('B2')
   })
 
+  /** A cell's text by line: a line break makes the cell rich text, one paragraph per line. */
+  const lines = (frame: Parameters<typeof api>[0], a1: string) =>
+    api<string[] | null>(
+      frame,
+      `const sheet = api.getActiveWorkbook().getActiveSheet()
+       const range = sheet.getRange('${a1}')
+       const cell = sheet.getSheet().getCellRaw(range.getRow(), range.getColumn())
+       const text = cell?.p?.body?.dataStream
+       return typeof text === 'string' ? text.replace(/\\r\\n$/, '').split('\\r') : null`,
+    )
+
   test('Ctrl+Option+Enter and Cmd+Option+Enter break the line in the cell', async ({ page }) => {
     const frame = await newSheet(page)
     for (const [cell, chord] of [
@@ -264,7 +275,7 @@ test.describe('Excel for Mac editing keys', () => {
       await page.keyboard.press(chord)
       await page.keyboard.type('two')
       await page.keyboard.press('Enter')
-      await expect.poll(() => value(frame, cell)).toMatch(/^one\r?\ntwo$/)
+      await expect.poll(() => lines(frame, cell)).toEqual(['one', 'two'])
     }
   })
 

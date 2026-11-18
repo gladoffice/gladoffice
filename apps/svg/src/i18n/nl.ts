@@ -293,7 +293,6 @@ export default {
   'export.title': 'Exporteren',
   'export.description': 'Maak een zelfstandig bestand van het huidige project.',
   'export.close': 'Exportvenster sluiten',
-  'export.closeButton': 'Sluiten',
   'export.format': 'Exportindeling',
   'export.animatedSvg': 'Geanimeerde SVG',
   'export.staticSvg': 'Statische SVG',

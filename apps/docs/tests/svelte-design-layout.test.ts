@@ -333,7 +333,7 @@ it('Svelte Layout retains all page setup presets, captions and section scopes', 
   expect(dialog.querySelector('select')!.value).toBe('section')
   type(input(dialog, 'Width'), '10 in')
   type(input(dialog, 'Height'), '7 in')
-  click(dialog.querySelector('.btn-primary')!)
+  click(dialog.querySelector('.gladoffice-dialog-primary')!)
   expect(view.props.onSection).toHaveBeenLastCalledWith({
     ...view.props.section,
     pageWidth: 14400,
@@ -349,7 +349,7 @@ it('Svelte Layout retains all page setup presets, captions and section scopes', 
   })
   type(input(view.target, 'Width'), '10 in')
   type(input(view.target, 'Height'), '7 in')
-  click(view.target.querySelector('.btn-primary')!)
+  click(view.target.querySelector('.gladoffice-dialog-primary')!)
   expect(view.props.onPaperSizeAll).toHaveBeenCalledExactlyOnceWith(10080, 14400, 'landscape')
 })
 
@@ -359,7 +359,7 @@ it('Svelte Layout validates and persists custom margins and restores both launch
   choose(view.target, translate('en', 'ribbonMarginCustom'))
   const dialog = view.target.querySelector<HTMLElement>('[role="dialog"]')!
   type(input(dialog, 'Left'), '2 in')
-  click(dialog.querySelector('.btn-primary')!)
+  click(dialog.querySelector('.gladoffice-dialog-primary')!)
   expect(JSON.parse(localStorage.getItem(LAST_CUSTOM_MARGINS_KEY)!)).toEqual({
     top: 1440,
     right: 1440,
@@ -378,7 +378,7 @@ it('Svelte Layout validates and persists custom margins and restores both launch
     throw new Error('storage unavailable')
   })
   type(input(view.target.querySelector('[role="dialog"]')!, 'Left'), '1.5 in')
-  click(view.target.querySelector('.btn-primary')!)
+  click(view.target.querySelector('.gladoffice-dialog-primary')!)
   expect(view.props.onSection).toHaveBeenLastCalledWith(
     expect.objectContaining({ marginLeft: 2160 }),
   )
@@ -640,7 +640,9 @@ it('Svelte page setup dialogs reject a draft after editing becomes read-only', (
     expect(view.props.onSection).not.toHaveBeenCalled()
     if ('onWatermark' in view.props) expect(view.props.onWatermark).not.toHaveBeenCalled()
     if ('onPaperSizeAll' in view.props) expect(view.props.onPaperSizeAll).not.toHaveBeenCalled()
-    expect(view.target.querySelector<HTMLButtonElement>('.btn-primary')!.disabled).toBe(true)
+    expect(
+      view.target.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!.disabled,
+    ).toBe(true)
     key(field, 'Escape')
   }
 })

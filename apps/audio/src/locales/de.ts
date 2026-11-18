@@ -71,6 +71,7 @@ export default {
   preview: 'Vorschau',
   apply: 'Anwenden',
   cancel: 'Abbrechen',
+  close: 'Schließen',
   working: 'Wird bearbeitet…',
   cannotDecode: 'Dieser Browser kann {name} nicht dekodieren.',
   cannotWrite: '{codec} kann nicht geschrieben werden; die Datei wird als {format} gespeichert.',

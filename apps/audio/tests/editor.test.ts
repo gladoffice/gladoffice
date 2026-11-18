@@ -862,15 +862,20 @@ describe('audio editor usability', () => {
     expect(press(' ', {}, field).defaultPrevented).toBe(false)
     expect(press('a', { ctrlKey: true }, field).defaultPrevented).toBe(false)
     expect(ctx.onPlaying).not.toHaveBeenCalled()
-    // Tab stays inside: from the last button to the first field and back
-    const cancel = button('Cancel')
-    cancel.focus()
-    expect(press('Tab', {}, cancel).defaultPrevented).toBe(true)
-    expect(document.activeElement).toBe(field)
-    expect(press('Tab', { shiftKey: true }, field).defaultPrevented).toBe(true)
-    expect(document.activeElement).toBe(cancel)
+    // Tab stays inside: from the last button to the first control, the ×, and back
+    const apply = button('Apply')
+    const close = host.querySelector<HTMLButtonElement>('.gladoffice-dialog-close')!
+    // the × is named Close and reachable from the keyboard (docs/spec/shell.md, One dialog frame)
+    expect(close.getAttribute('aria-label')).toBe('Close')
+    expect(close.hasAttribute('aria-hidden')).toBe(false)
+    expect(close.hasAttribute('tabindex')).toBe(false)
+    apply.focus()
+    expect(press('Tab', {}, apply).defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(close)
+    expect(press('Tab', { shiftKey: true }, close).defaultPrevented).toBe(true)
+    expect(document.activeElement).toBe(apply)
     // Escape cancels and gives the focus back to Effects
-    press('Escape', {}, cancel)
+    press('Escape', {}, apply)
     expect(host.querySelector('[role="dialog"]')).toBeNull()
     await new Promise((resolve) => setTimeout(resolve))
     expect(document.activeElement).toBe(button('Effects'))
@@ -1009,14 +1014,15 @@ describe('audio editor usability', () => {
     expect(handle!.undo!()).toBe(true)
   })
 
-  it('pressed and primary buttons keep their accent on hover', async () => {
+  it('pressed buttons keep their accent on hover', async () => {
     const css = (await import('../src/AudioEditor.svelte?raw')).default
-    // the plain hover never paints a pressed or primary button grey under its light text
+    // the plain hover never paints a pressed button grey under its light text; a dialog's
+    // primary is the shared frame's (dialog-frame.css), whose hover is the kind colour's
     expect(css).toMatch(
-      /:global\(\.au-button:hover:not\(:disabled\):not\(\[aria-pressed='true'\]\):not\(\.au-primary\)\)/,
+      /:global\(\.au-button:hover:not\(:disabled\):not\(\[aria-pressed='true'\]\)\)/,
     )
     expect(css).toMatch(
-      /:global\(\.au-button\[aria-pressed='true'\]:hover:not\(:disabled\)\),\s*\.au-editor :global\(\.au-primary:hover:not\(:disabled\)\) \{\s*border-color: var\(--accent-dark\);\s*background: var\(--accent-dark\);/,
+      /:global\(\.au-button\[aria-pressed='true'\]:hover:not\(:disabled\)\) \{\s*border-color: var\(--accent-dark\);\s*background: var\(--accent-dark\);/,
     )
   })
 
@@ -1386,7 +1392,9 @@ describe('audio long actions', () => {
     expect(status()).toBe('Applying Tempo… 40%')
     // the dialog in front says the same on its Apply button
     expect(
-      host.querySelector('[role="dialog"] .au-primary')?.textContent?.replace(/\s+/g, ' '),
+      host
+        .querySelector('[role="dialog"] .gladoffice-dialog-primary')
+        ?.textContent?.replace(/\s+/g, ' '),
     ).toBe('Applying Tempo… 40%')
     expect(ctx.onDirty).not.toHaveBeenCalled()
     const half = new Float32Array(RATE).fill(0.1)

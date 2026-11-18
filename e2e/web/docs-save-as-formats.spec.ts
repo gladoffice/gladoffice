@@ -172,6 +172,16 @@ test('the Save as type chooser cancels cleanly and names what a format loses', a
   await expect(page.locator('.notice-error')).toHaveCount(0)
 })
 
+test('after Save As the focus is back in the document', async ({ page }, info) => {
+  const frame = await typedDocument(page)
+  await saveDownload(page, info, 'Formats.docx', 'docx')
+  const content = frame.locator('.editor-scroll .tiptap').first()
+  await expect(content).toBeFocused()
+  // the next keys go to the document: undo takes back the typed text
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect(content).not.toContainText(PROBE)
+})
+
 for (const [extension, mime] of [
   ['rtf', 'application/rtf'],
   ['odt', 'application/vnd.oasis.opendocument.text'],

@@ -224,6 +224,43 @@ interface FaceRun {
  * the first face that has it, split where the face changes. Null when a character has
  * no face.
  */
+/**
+ * Puts each run of characters no face draws (`drawable` false for a code point; an emoji
+ * where no emoji font is embedded) in a span of its own marked `data-pdf-picture-text`,
+ * so it stays in the page picture while the rest of its text node is read as real text
+ * (a node with one undrawn character would stay in the picture whole). A character is
+ * taken with its whole grapheme (a skin tone, a joiner, a variation selector). The spans
+ * carry no style: the layout does not change.
+ */
+export function keepUndrawnInPicture(root: Node, drawable: (codePoint: number) => boolean): void {
+  const doc = root.ownerDocument ?? (root as Document)
+  const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+  const undrawn = (grapheme: string) =>
+    Array.from(grapheme).some((char) => !/\p{Cf}|\s/u.test(char) && !drawable(char.codePointAt(0)!))
+  const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  const nodes: Text[] = []
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) nodes.push(node as Text)
+  for (const node of nodes) {
+    if (node.parentElement?.closest('svg, math, [data-pdf-picture-text]')) continue
+    const pieces: { text: string; undrawn: boolean }[] = []
+    for (const { segment } of graphemes.segment(node.data)) {
+      const marked = undrawn(segment)
+      const last = pieces.at(-1)
+      if (last && last.undrawn === marked) last.text += segment
+      else pieces.push({ text: segment, undrawn: marked })
+    }
+    if (!pieces.some((piece) => piece.undrawn)) continue
+    const parts = pieces.map(({ text, undrawn }) => {
+      if (!undrawn) return doc.createTextNode(text)
+      const span = doc.createElement('span')
+      span.setAttribute('data-pdf-picture-text', '')
+      span.textContent = text
+      return span
+    })
+    node.replaceWith(...parts)
+  }
+}
+
 async function faceRuns(
   pieces: string[],
   sources: FaceSource[],

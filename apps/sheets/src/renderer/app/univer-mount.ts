@@ -127,6 +127,7 @@ import { getLang, t } from '../i18n/locale'
 import { lastSurvivingScreenLine, netAxisDelta, screenToFile } from '../view-transform'
 import { installPictureTransfer } from '../picture-paste'
 import { installWheelZoomSteps } from '../wheel-zoom'
+import { runtimeLifecycle, steadyAfterFirstDraw } from '../steady'
 import { onCalculationModeChange } from '../calc-options'
 import { clearVisualSelection } from '../visual-state'
 import { installJournalListener, installStructuralListener } from './sheet-listeners'
@@ -253,6 +254,9 @@ export function mountUniverRuntime(deps: UniverMountDeps): () => void {
   installLightCanvas(runtime)
   loadSnapshotIntoUniver(runtime, initialWorkbook, 'new-workbook', 'Untitled')
   univerRef.current = runtime
+  // the Format Painter, the fill handle, find and replace and the drawing menus work from
+  // the first click: Univer's Steady stage follows the first draw (steady.ts)
+  steadyAfterFirstDraw(runtimeLifecycle(runtime))
   // The hidden spare can have a canvas/editor before Univer finishes booting.
   // Expose its lifecycle readiness only to explicitly enabled e2e drivers.
   if ((window as unknown as Record<string, unknown>).__gladofficeDebugHooks === true) {

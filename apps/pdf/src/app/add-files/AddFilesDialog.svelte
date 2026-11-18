@@ -509,7 +509,7 @@
       </fieldset>
     {/if}
   </div>
-  <div class="footer">
+  <div class="footer gladoffice-dialog-actions">
     <span class="add-files-total" data-testid="add-files-total">
       {total !== null && entries.length ? t('addFiles.total', { count: total }) : ''}
     </span>
@@ -855,16 +855,11 @@
   }
 
   .footer {
-    margin-top: 1rem;
-    display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
-    gap: 0.5rem;
   }
 
   .add-files-total {
-    margin-right: auto;
+    margin-inline-end: auto;
     font-size: 12px;
     color: var(--text-muted);
   }

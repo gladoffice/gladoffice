@@ -145,6 +145,7 @@ export default {
   diatonicChords: 'Akor dalam tangga nada',
   removeChord: 'Hapus',
   cancel: 'Batal',
+  close: 'Tutup',
   apply: 'Terapkan',
   // panel
   panel: 'Pengaturan lagu',

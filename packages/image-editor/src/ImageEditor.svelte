@@ -354,7 +354,7 @@
         {@const Dialog = ed.dialog.component}
         <!-- a modal one is its own <dialog> (the library browser): no box beside the canvas -->
         <div
-          class={ed.dialogModal ? undefined : 'pe-dialog'}
+          class={ed.dialogModal ? undefined : 'pe-dialog gladoffice-dialog'}
           class:pe-dialog-centred={ed.dialogCentred}
           data-pe-dialog={ed.dialogModal ? undefined : ''}
         >
@@ -472,7 +472,9 @@
           .pe-start,
           .pe-notices
         )
-        button:where(:not(.gladoffice-tool-button))
+        button:not(
+          :where(.gladoffice-tool-button, .gladoffice-dialog-close, .gladoffice-dialog-actions *)
+        )
     ) {
     cursor: pointer;
     font: inherit;
@@ -488,14 +490,16 @@
     border-radius: var(--radius-6, 6px);
     background: none;
   }
-  /* not the shared menu bar's, menus' and toolbar buttons' (menu-bar.css), nor the shared File
-     trigger or the quick-access buttons: they keep their own colours (shell.md, Editor families) */
+  /* never the shared menu bar's, menus' and toolbar buttons (menu-bar.css), the shared File
+     trigger, the quick-access buttons or a dialog's primary: they keep their own colours
+     (shell.md, Editor families; UI consistency) */
   .pe-root
     :global(
       button:hover:not(
           :disabled,
           .gladoffice-file-menu-trigger,
-          .gladoffice-quick-access-button
+          .gladoffice-quick-access-button,
+          .gladoffice-dialog-primary
         ):where(
           :not(.gladoffice-menubar-button, .gladoffice-tool-button, .gladoffice-menu > button)
         )
@@ -549,18 +553,18 @@
     resize: both;
     outline: none;
   }
+  /* the card dialogs float at the canvas's top right (or centred); the frame is the shared
+     one (packages/ui/src/dialog-frame.css), so this rule states the position only */
   .pe-dialog {
     position: absolute;
     top: 12px;
     inset-inline-end: 12px;
     z-index: 5;
+    /* inside the canvas area, which a phone's tool rail narrows: the frame's window-wide
+       limit would let a card run under the rail */
+    max-width: calc(100% - 24px);
     max-height: calc(100% - 24px);
     overflow: auto;
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--surface);
-    box-shadow: var(--shadow-menu);
   }
   .pe-dialog-centred {
     top: 50%;
@@ -610,7 +614,7 @@
             .pe-start,
             .pe-notices
           )
-          button:where(:not(.gladoffice-tool-button))
+          button:not(:where(.gladoffice-tool-button))
       ) {
       min-width: 44px;
       height: 44px;

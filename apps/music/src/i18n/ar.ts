@@ -143,6 +143,7 @@ export default {
   diatonicChords: 'تآلفات السلم',
   removeChord: 'إزالة',
   cancel: 'إلغاء',
+  close: 'إغلاق',
   apply: 'تطبيق',
   // panel
   panel: 'إعدادات الأغنية',

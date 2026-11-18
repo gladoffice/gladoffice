@@ -71,6 +71,7 @@ export default {
   preview: 'Voorbeeld',
   apply: 'Toepassen',
   cancel: 'Annuleren',
+  close: 'Sluiten',
   working: 'Bezig…',
   cannotDecode: 'Deze browser kan {name} niet decoderen.',
   cannotWrite: '{codec} kan niet worden geschreven; het bestand wordt opgeslagen als {format}.',
