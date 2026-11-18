@@ -43,7 +43,7 @@ import {
   svgLibrary,
   templatesUrl,
 } from './config/build-env'
-import { svgLibraryCount } from './config/music-library'
+import { svgLibraryCount, svgLibraryPacks } from './config/music-library'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own engine resolution and OCR language files.
@@ -125,6 +125,10 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.GLADOFFICE_SITE_LANGS': JSON.stringify(siteLangs()),
     // the SVG asset library's size, for Home's SVG Vector count (svg-editor.md, SVG assets)
     'import.meta.env.GLADOFFICE_SVG_LIBRARY_COUNT': JSON.stringify(svgLibraryCount(svgLibrary)),
+    // each library bundle's pack, recorded on an inserted asset (svg-asset-library.md, 13)
+    'import.meta.env.GLADOFFICE_SVG_LIBRARY_PACKS': JSON.stringify(
+      JSON.stringify(svgLibraryPacks(repoRoot)),
+    ),
   },
   esbuild: { jsx: 'automatic' },
   optimizeDeps: {
