@@ -178,6 +178,33 @@ test('the Contents tab lists the chapters, marks the current one and goes to the
   expect(target.querySelector('.eb-panel')).toBeNull()
 })
 
+test('Escape closes the side panel and the appearance, so a phone gets its page back', async () => {
+  const { named } = await open()
+  const escape = (on: Element) => {
+    const event = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+    on.dispatchEvent(event)
+    flushSync()
+    return event.defaultPrevented
+  }
+  // on a phone the panel lies over the page and its Previous page button
+  named('Contents, bookmarks and notes').click()
+  flushSync()
+  const tab = target.querySelector<HTMLButtonElement>('[role="tab"]')!
+  tab.focus()
+  expect(escape(tab)).toBe(true)
+  expect(target.querySelector('.eb-panel')).toBeNull()
+  expect(named('Contents, bookmarks and notes').getAttribute('aria-pressed')).toBe('false')
+  // the focus stays in the reader, so the page keys still turn pages
+  expect(document.activeElement).toBe(target.querySelector('.eb'))
+  named('Appearance').click()
+  flushSync()
+  expect(escape(named('Appearance'))).toBe(true)
+  expect(target.querySelector('.eb-appearance')).toBeNull()
+  expect(named('Appearance').getAttribute('aria-expanded')).toBe('false')
+  // with nothing open, Escape is left to the app
+  expect(escape(named('Appearance'))).toBe(false)
+})
+
 test('a bookmark marks the page, is listed, goes back to it and can be removed', async () => {
   const { named, button, called, relocate } = await open()
   const place = 'epubcfi(/6/4!/4/2/1:0)'

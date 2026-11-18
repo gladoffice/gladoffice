@@ -118,6 +118,14 @@
 
   function onKey(event: KeyboardEvent) {
     if (!view || event.altKey || event.ctrlKey || event.metaKey) return
+    // Escape closes the side panel and the appearance: on a phone they lie over the page
+    if (event.key === 'Escape' && !event.isComposing && (panel || appearanceOpen)) {
+      event.preventDefault()
+      panel = null
+      appearanceOpen = false
+      shell.focus()
+      return
+    }
     const target = event.target as HTMLElement | null
     if (target?.closest?.('input, textarea, select')) return
     const go = {
