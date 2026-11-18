@@ -29,8 +29,9 @@ come later. Proof of concept and licence review: `../tmp/tts-poc/` (not in git).
   - English: `af_maple` (the default), `af_sol`, `bf_vale` (British), and `am_adam`, a Kokoro
     v1.0 voice (Apache-2.0, same file format) used on the v1.1-zh model, since v1.1-zh has no
     English man's voice: its length is within 5 % of `af_maple`'s for the same phonemes, its
-    per-token durations correlate 0.97, its pitch is 119 Hz and nothing clips. It is dropped
-    if the owner rejects it after listening (`am_michael` and `bm_george` measured worse).
+    per-token durations correlate 0.97, its pitch is 119 Hz and nothing clips. The owner
+    included it in Alpha (2026-11-19); `am_michael` and `bm_george` measured worse. Only its
+    style vector is shipped (`voices/am_adam.bin`, about 0.5 MB, downloaded when first used).
   - Each voice is its own file (about 0.5 MB), downloaded the first time it is used.
 - **No GPL in shipped code.** espeak-ng and misaki may be used only at development time, to
   generate the expected outputs of the golden tests. English uses CMUdict (BSD); misaki's

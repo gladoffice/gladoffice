@@ -3,7 +3,7 @@
  * The shipped voices (docs/spec/tts.md, 1; chosen by screening, 2026-11-18): eight Chinese
  * voices, four women and four men, and four English ones. The first voice of each language is
  * its default. `am_adam` is a Kokoro v1.0 voice used on the v1.1-zh model (v1.1-zh has no
- * English man's voice); it may be dropped after the owner has listened.
+ * English man's voice; owner, 2026-11-19).
  */
 import type { TtsVoice } from './api'
 

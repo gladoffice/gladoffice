@@ -122,8 +122,8 @@ Not picked: zf_001 (tone 0.78, 12 % fast) and zm_010 (tone 0.65, third lowest of
 earlier defaults. English male on the v1.1-zh model, en 1-3, against af_maple's timing:
 am_adam 1.00-1.05 × the length, per-token duration correlation 0.97, f0 119 Hz; am_michael
 1.15-1.27 ×, 0.94, 110-125 Hz; bm_george 1.13-1.18 ×, 0.92, 149 Hz. No clipping for any.
-Proxies cannot judge timbre: am_adam ships (lead, 2026-11-18: every proxy is clean) and is
-dropped if the owner rejects it after listening to `samples/en-male-test/`.
+Proxies cannot judge timbre: am_adam ships: every proxy is clean, and the owner included it in
+Alpha (2026-11-19).
 
 `install.mjs` holds the shipped list with each file's SHA-256 and copies the q4 model, the
 voices and the licence text into `packages/tts/files/`.
