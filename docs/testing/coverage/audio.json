@@ -165,6 +165,7 @@
       "surface": "ai-op",
       "defined": "packages/audio-core/src/ops.ts",
       "tests": [
+        "packages/audio-core/tests/ops-each.test.ts › fadeIn ramps the range up from silence, leaves the rest, and one undo restores it",
         "packages/audio-core/tests/ops.test.ts › a batch applies as one undo step or not at all"
       ],
       "status": "covered"
@@ -273,6 +274,7 @@
       "surface": "toolbar",
       "defined": "apps/audio/src/AudioEditor.svelte",
       "tests": [
+        "apps/audio/tests/editor-commands.test.ts › the Cut button removes the selected part, the rest moves up, and Paste puts it back",
         "e2e/web/audio.spec.ts › a WAV opens, cuts a part, undoes and saves as FLAC",
         "apps/audio/tests/editor.test.ts › Paste is enabled after Cut and after Copy"
       ],
@@ -338,7 +340,7 @@
       "surface": "toolbar",
       "defined": "apps/audio/src/AudioEditor.svelte",
       "tests": [
-        "apps/audio/tests/editor-commands.test.ts › the Silence button zeroes the selected part and keeps the length"
+        "apps/audio/tests/editor-commands.test.ts › the Silence button zeroes the selected part and keeps the length, Undo restores it"
       ],
       "status": "covered"
     },
@@ -356,7 +358,7 @@
       "surface": "menu",
       "defined": "apps/audio/src/effects.ts",
       "tests": [
-        "apps/audio/tests/effects-dialog.test.ts › Normalize brings the whole track to the peak asked"
+        "apps/audio/tests/effects-dialog.test.ts › Normalize brings the whole track to the peak asked, Undo restores the original peak"
       ],
       "status": "covered"
     },
@@ -383,6 +385,7 @@
       "surface": "menu",
       "defined": "apps/audio/src/effects.ts",
       "tests": [
+        "apps/audio/tests/effects-dialog.test.ts › Crossfade: the saved samples across the overlap are the equal-power blend of both sides",
         "apps/audio/tests/editor.test.ts › Crossfade blends the parts at the cursor in one undo step"
       ],
       "status": "covered"
@@ -637,6 +640,7 @@
       "surface": "toolbar",
       "defined": "apps/audio/src/AudioEditor.svelte",
       "tests": [
+        "apps/audio/tests/editor-commands.test.ts › Add track adds an empty \"Track 2\", the mix stays the same, and Undo removes it",
         "apps/audio/tests/editor.test.ts › a save says how many muted tracks were left out of the file"
       ],
       "status": "covered",
@@ -783,6 +787,7 @@
       "surface": "track",
       "defined": "apps/audio/src/Track.svelte",
       "tests": [
+        "apps/audio/tests/editor-commands.test.ts › the Mute button leaves its track out of the saved mix, shows pressed, and Undo unmutes",
         "apps/audio/tests/editor.test.ts › a save says how many muted tracks were left out of the file"
       ],
       "status": "covered",
@@ -824,6 +829,7 @@
       "surface": "track",
       "defined": "apps/audio/src/Track.svelte",
       "tests": [
+        "apps/audio/tests/editor-commands.test.ts › the Remove track button drops the track from the view and the saved mix, Undo brings it back",
         "apps/audio/tests/editor.test.ts › Play mixes several tracks after showing Working…, one plain track at once",
         "packages/audio-core/tests/edit.test.ts › tracks are added, changed and removed as undo steps"
       ],

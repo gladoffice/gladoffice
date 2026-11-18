@@ -37,6 +37,16 @@ async function rampOpen(seconds = 2) {
   return left
 }
 
+/** a 1 s ramp, then Import audio adds a second track "music": 2 s at a constant 0.25 */
+async function withMusic() {
+  const left = await rampOpen(1)
+  stubDecoder([new Float32Array(2 * RATE).fill(0.25), new Float32Array(2 * RATE).fill(0.25)])
+  pickNext(new File([new Uint8Array(8)], 'music.mp3', { type: 'audio/mpeg' }))
+  click('toolbar.importAudio')
+  await vi.waitFor(() => expect(ui.host.querySelectorAll('.au-track')).toHaveLength(2))
+  return left
+}
+
 describe('audio editor commands', () => {
   it('the Delete button removes the selected part and Undo brings it back', async () => {
     const left = await rampOpen()
@@ -68,7 +78,7 @@ describe('audio editor commands', () => {
     expect(out![6000]).toBeCloseTo(left[5000]!, 4)
   })
 
-  it('the Silence button zeroes the selected part and keeps the length', async () => {
+  it('the Silence button zeroes the selected part and keeps the length, Undo restores it', async () => {
     const left = await rampOpen()
     selectFrames(1000, 3000)
     click('toolbar.silence')
@@ -76,6 +86,27 @@ describe('audio editor commands', () => {
     expect(out!.length).toBe(left.length)
     expect(out![2000]).toBe(0)
     expect(out![3000]).toBeCloseTo(left[3000]!, 4)
+    click('quick.undo')
+    near((await saved())[0]!, left)
+    expect((await saved())[0]![2000]).toBeCloseTo(left[2000]!, 4)
+  })
+
+  it('the Cut button removes the selected part, the rest moves up, and Paste puts it back', async () => {
+    const left = await rampOpen()
+    selectFrames(4000, 8000)
+    click('toolbar.cut')
+    const [out] = await saved()
+    // shorter by the selection; what followed it now starts where it began
+    expect(out!.length).toBe(2 * RATE - 4000)
+    expect(out![3999]).toBeCloseTo(left[3999]!, 4)
+    expect(out![4000]).toBeCloseTo(left[8000]!, 4)
+    near(out!.subarray(4000), left.subarray(8000))
+    expect(shownLength()).toContain('Length 0:01.500')
+    // the cut part is on the clipboard: Paste at the same place restores the sound
+    expect(button('toolbar.paste')!.disabled).toBe(false)
+    selectFrames(4000, 4000)
+    click('toolbar.paste')
+    near((await saved())[0]!, left)
   })
 
   it('Delete and Backspace remove the selection', async () => {
@@ -139,6 +170,56 @@ describe('audio editor commands', () => {
     // the mix holds both: the longer import sets the length
     expect(shownLength()).toContain('Length 0:02.000')
     expect((await saved())[0]!.length).toBe(2 * RATE)
+  })
+
+  it('Add track adds an empty "Track 2", the mix stays the same, and Undo removes it', async () => {
+    const left = await rampOpen(1)
+    const tracks = () => ui.host.querySelectorAll('.au-track')
+    expect(tracks()).toHaveLength(1)
+    click('toolbar.addTrack')
+    expect(tracks()).toHaveLength(2)
+    expect(tracks()[1]!.querySelector('.au-name')!.textContent).toBe('Track 2')
+    near((await saved())[0]!, left)
+    click('quick.undo')
+    expect(tracks()).toHaveLength(1)
+    expect(ui.host.textContent).not.toContain('Track 2')
+    near((await saved())[0]!, left)
+  })
+
+  it('the Remove track button drops the track from the view and the saved mix, Undo brings it back', async () => {
+    const left = await withMusic()
+    const tracks = () => ui.host.querySelectorAll('.au-track')
+    controls('track.remove')[1]!.click()
+    flushSync()
+    expect(tracks()).toHaveLength(1)
+    expect(ui.host.textContent).not.toContain('music')
+    // the mix is the first track alone: its own length, no 0.25 added
+    near((await saved())[0]!, left)
+    click('quick.undo')
+    expect(tracks()).toHaveLength(2)
+    expect(ui.host.textContent).toContain('music')
+    const [out] = await saved()
+    expect(out!.length).toBe(2 * RATE)
+    expect(out![500]).toBeCloseTo(left[500]! + 0.25, 3)
+  })
+
+  it('the Mute button leaves its track out of the saved mix, shows pressed, and Undo unmutes', async () => {
+    const left = await withMusic()
+    const mute = () => controls('track.mute')[1]!
+    expect(mute().getAttribute('aria-pressed')).toBe('false')
+    // both tracks heard: the first plus 0.25
+    expect((await saved())[0]![500]).toBeCloseTo(left[500]! + 0.25, 3)
+    mute().click()
+    flushSync()
+    expect(mute().getAttribute('aria-pressed')).toBe('true')
+    expect(controls('track.mute')[0]!.getAttribute('aria-pressed')).toBe('false')
+    // the saved samples are the first track alone, silence where only the muted one played
+    const [out] = await saved()
+    near(out!.subarray(0, RATE), left)
+    for (let i = RATE; i < out!.length; i += 97) expect(out![i]).toBe(0)
+    click('quick.undo')
+    expect(mute().getAttribute('aria-pressed')).toBe('false')
+    expect((await saved())[0]![500]).toBeCloseTo(left[500]! + 0.25, 3)
   })
 
   it("a track's volume slider sets the level it mixes at", async () => {
