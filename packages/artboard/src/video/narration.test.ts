@@ -52,7 +52,7 @@ it('addNarration adds one voice clip at the playhead', () => {
   expect(wav.channels[0]!.length).toBe(36_000)
 })
 
-it('addNarration adds word-timed captions for the clip\'s span', () => {
+it("addNarration adds word-timed captions for the clip's span", () => {
   const { doc } = ok(addNarration(video(), { speech, at: 2000, name: 'n', cues }))
   const got = doc.captions!.cues
   expect(got.map(({ start, end, text }) => ({ start, end, text }))).toEqual([

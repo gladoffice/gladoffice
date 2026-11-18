@@ -2563,6 +2563,10 @@ export default {
     'تم رفض الوصول إلى الميكروفون. اسمح به في المتصفح للتسجيل.',
   'The microphone could not be used.': 'تعذّر استخدام الميكروفون.',
   'Nothing was recorded.': 'لم يتم تسجيل أي شيء.',
+  'Generate narration from text…': 'Generate narration from text…',
+  'Generate narration': 'Generate narration',
+  'Replace the captions under the narration?': 'Replace the captions under the narration?',
+  'Narration could not be generated.': 'Narration could not be generated.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'يتّسع الفيديو لـ 64 مقطعًا صوتيًا كحد أقصى.',
   'Add scene': 'إضافة مشهد',

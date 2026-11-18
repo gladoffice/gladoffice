@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { onDestroy } from 'svelte'
-  import { Mic, Play, Square } from 'lucide'
+  import { Mic, Play, Speech, Square } from 'lucide'
   import { Upload } from '../../../vendor/lucide/icons'
   import { t } from '../../../i18n'
   import { locale } from '../../../i18n/locale.svelte'
@@ -32,11 +32,13 @@
     releaseMicrophone,
     type VoiceTake,
   } from './record'
+  import { generateNarration } from './narrate'
 
   /**
    * What the `+` on a video's audio lane opens (docs/spec/video.md, 3. Audio rows): Music
    * the background music picker in its clip mode, Sound effects the built-in sounds and an
-   * upload, Voice a recording from the microphone and an upload. Each clip starts at the
+   * upload, Voice a recording from the microphone, an upload and narration from text
+   * (./narrate.ts, which adds its clip and captions itself). Each clip starts at the
    * playhead `at` (ms on the video's clock) and goes to `add`, the timeline's one undo step.
    * Mounted by `openAddClip` (./open.ts) on use.
    */
@@ -440,6 +442,20 @@
       >
         <Icon icon={Upload} size={15} />{busy ? t('Working…') : t('Upload audio')}
       </button>
+      {#if lane === 'voice'}
+        <button
+          type="button"
+          class="menu-row narration"
+          disabled={busy || rec.state !== 'idle'}
+          data-voice-narration
+          onclick={() => {
+            onclose()
+            void generateNarration({ at, ...(anchor ? { target: anchor } : {}) })
+          }}
+        >
+          <Icon icon={Speech} size={15} />{t('Generate narration from text…')}
+        </button>
+      {/if}
       <input
         bind:this={fileInput}
         type="file"
@@ -648,7 +664,8 @@
     padding-top: 0.25rem;
   }
 
-  .upload {
+  .upload,
+  .narration {
     width: 100%;
     color: var(--color-ink-700);
   }

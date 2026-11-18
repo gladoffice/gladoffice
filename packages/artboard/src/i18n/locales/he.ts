@@ -2547,6 +2547,10 @@ export default {
     'הגישה למיקרופון נדחתה. יש לאפשר אותה בדפדפן כדי להקליט.',
   'The microphone could not be used.': 'לא ניתן היה להשתמש במיקרופון.',
   'Nothing was recorded.': 'לא הוקלט דבר.',
+  'Generate narration from text…': 'Generate narration from text…',
+  'Generate narration': 'Generate narration',
+  'Replace the captions under the narration?': 'Replace the captions under the narration?',
+  'Narration could not be generated.': 'Narration could not be generated.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'סרטון יכול להכיל עד 64 קליפי אודיו.',
   'Add scene': 'הוספת סצנה',
