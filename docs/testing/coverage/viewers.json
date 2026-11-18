@@ -586,8 +586,7 @@
         "e2e/web/file-menu-actions.spec.ts › every File entry of",
         "e2e/web/viewers-ebook.nightly.spec.ts › Save As PDF writes A5 pages with each chapter on its own and a text layer"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/viewers-ebook.nightly.spec.ts reads the PDF back (A5 pages, a page per chapter, a font on every page); the unit tests check the layout and the PDF magic only"
+      "status": "covered"
     },
     {
       "id": "ebook.saveas.docx",
@@ -1404,8 +1403,7 @@
         "e2e/web/file-menu-actions.spec.ts › every File entry of",
         "e2e/web/viewers-video.nightly.spec.ts › Save As MP4 of a part plays back with that length and the picture"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: e2e/web/viewers-video.nightly.spec.ts plays the MP4 of a marked part back (ftyp, length, picture size); the unit tests check the plan and the magic only"
+      "status": "covered"
     },
     {
       "id": "video.saveas.gif",

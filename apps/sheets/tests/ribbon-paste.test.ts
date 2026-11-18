@@ -43,3 +43,27 @@ describe('Paste and Paste Special run their Univer clipboard command', () => {
     expect(ran).toEqual([univerId])
   })
 })
+
+describe('ribbon Paste passes the paste type', () => {
+  // Univer's permission check reads `params.value` before any paste runs; a paste sent
+  // without params throws there and pastes nothing (the nightly ribbon Paste E2E).
+  it('ribbon paste sends the default paste type', async () => {
+    const b = parityWorkbook()
+    books.push(b)
+    const sent: unknown[] = []
+    b.univer
+      .__getInjector()
+      .get(ICommandService)
+      .registerCommand({
+        id: 'univer.command.paste',
+        type: CommandType.COMMAND,
+        handler: (_, params) => {
+          sent.push(params)
+          return true
+        },
+      })
+    handleRibbonCommand(b.ribbon, 'paste')
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(sent).toEqual([{ value: 'default-paste' }])
+  })
+})

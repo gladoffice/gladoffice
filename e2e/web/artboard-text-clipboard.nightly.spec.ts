@@ -29,8 +29,14 @@ test('the text menu selects all, cuts, copies and pastes the text being edited',
   await page.keyboard.type('Plain words')
   const editing = frame.locator('[contenteditable="true"]')
   await expect(editing).toHaveText('Plain words')
-  const menu = async (name: RegExp) => {
-    await editing.click({ button: 'right' })
+  // a right-click moves the caret to the pointer, unless it lands on the selection: `atEnd`
+  // right-clicks past the end of the text, so a paste goes there
+  const menu = async (name: RegExp, atEnd = false) => {
+    const box = atEnd ? await editing.boundingBox() : null
+    await editing.click({
+      button: 'right',
+      ...(box ? { position: { x: box.width - 2, y: box.height / 2 } } : {}),
+    })
     await frame.getByRole('menuitem', { name }).click()
     await expect(frame.getByRole('menuitem')).toHaveCount(0)
   }
@@ -43,7 +49,7 @@ test('the text menu selects all, cuts, copies and pastes the text being edited',
   await menu(/^Copy/)
   await expect(editing).toHaveText('Plain words')
   await page.keyboard.press('End')
-  await menu(/^Paste/)
+  await menu(/^Paste/, true)
   await expect(editing).toHaveText('Plain wordsPlain words')
   await page.keyboard.press('Escape')
   await expect(frame.locator(`${canvas} [data-el-type="text"]`).last()).toContainText(

@@ -1197,10 +1197,10 @@
       "defined": "apps/web/src/components/Header.svelte",
       "manual": true,
       "tests": [
-        "apps/web/tests/workspace-rename.test.ts › Close other tabs keeps only the tab it was chosen on and stops at a Cancel"
+        "apps/web/tests/workspace-rename.test.ts › Close all tabs closes every tab, stops at a Cancel and then shows Home",
+        "e2e/web/tab-names.spec.ts › Close all tabs closes every tab and shows Home"
       ],
-      "status": "partial",
-      "note": "lands with motion/batch19 (the command is added there): its own tests are apps/web/tests/workspace-rename.test.ts › Close all tabs closes every tab, stops at a Cancel and then shows Home and e2e/web/tab-names.spec.ts › Close all tabs closes every tab and shows Home; until then only the sibling Close other tabs (same close loop) is checked, so the entry is partial and not missing (shell is strict)"
+      "status": "covered"
     },
     {
       "id": "tab.activate",
@@ -1643,9 +1643,8 @@
         "apps/web/tests/editor-runtime-drop-zone.test.ts › the island runtime leaves a drop on a file drop zone to the zone",
         "e2e/web/shell-navigation.nightly.spec.ts › a file dropped on an editor frame opens in its own tab"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "E2E written, not yet run (nightly pass)"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "topbar.theme-button",
@@ -2539,9 +2538,8 @@
       "tests": [
         "e2e/web/shell-install.nightly.spec.ts › a failed full download says so and Try again downloads every feature"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "E2E written, not yet run (nightly pass)"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "install.install-clear-offline",
@@ -2780,9 +2778,8 @@
         "e2e/web/shell-navigation.nightly.spec.ts › Back and Forward move between open tabs and Home",
         "e2e/web/session-recovery.spec.ts › a Home hash navigation during session recovery stays on Home"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "E2E written, not yet run (nightly pass)"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "session.restore",

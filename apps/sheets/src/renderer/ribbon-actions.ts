@@ -210,11 +210,15 @@ export function handleRibbonCommand(ctx: RibbonCommandContext, command: string):
       return
     case 'copy':
     case 'cut':
-    case 'paste':
       // The sheet clipboard implementation registers on the shared UI
-      // command ids; paste falls back to the internal copy cache when the
-      // Clipboard API is unavailable.
+      // command ids.
       void runtime.univerAPI.executeCommand(`univer.command.${command}`)
+      return
+    case 'paste':
+      // Paste falls back to the internal copy cache when the Clipboard API is
+      // unavailable. It needs its paste type: Univer's permission check reads
+      // `params.value` first and throws on a paste sent without params.
+      void runtime.univerAPI.executeCommand('univer.command.paste', { value: 'default-paste' })
       return
     case 'paste-special:value':
       // Excel's Paste Special: Univer ships each variant as its own sheet

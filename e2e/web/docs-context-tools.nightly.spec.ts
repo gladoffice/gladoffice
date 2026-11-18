@@ -169,6 +169,8 @@ test('Docs Replace Image puts the picked picture in place, saves it and undo res
   const saved = await saveDownload(page, testInfo, 'replaced-picture.docx')
   const image = (await parseDocx(saved.bytes)).blocks.find((block) => block.type === 'image')!
   expect(image.imageDataUrl).toBe(`data:image/png;base64,${RED_PNG}`)
+  // the Save As dialog leaves the focus in the shell: back into the document, then undo
+  await picture.click()
   await page.keyboard.press('ControlOrMeta+z')
   await expect(picture).toHaveAttribute('src', before!)
 })

@@ -27,6 +27,8 @@ async function copied(page: Parameters<typeof newSheet>[0]) {
     `${sheet}; sheet.getRange('A1:B1').setValues([[2, '=A1*3']]); sheet.getRange('A1').setFontWeight('bold');
      sheet.getRange('A1').setBorder('bottom', 1); sheet.setColumnWidth(0, 160)`,
   )
+  // copy once B1 is calculated, so its value goes on the clipboard
+  await expect.poll(async () => (await cell(frame, 'B1')).v).toBe(6)
   await select(frame, 'A1:B1')
   await frame.locator('[data-command="ribbon.copy"]').first().click()
   await select(frame, 'D3')
