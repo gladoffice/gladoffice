@@ -98,7 +98,7 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
 const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
   set_bar_notes: [
     '{"op":"set_bar_notes","section":"a","bar":1,"notes":"G4/4 B4/4 D5/4 B4/4 | C5/2. r/4 | E5/8 D5/8 C5+E5/4~ C5+E5/2"}',
-    '{"op":"set_bar_notes","section":"a","bar":3,"track":"low","voice":2,"notes":"C3/2 G2/2"}',
+    '{"op":"set_bar_notes","section":"a","bar":3,"track":"melody","voice":2,"notes":"C4/2 G3/2"}',
   ],
   set_note: ['{"op":"set_note","section":"a","bar":1,"note":2,"pitch":"F#5","dur":"8"}'],
   transpose: ['{"op":"transpose","section":"a","steps":2}'],
