@@ -184,7 +184,9 @@
   {
    "cat": "polyphone",
    "text": "他背着书包上学。",
-   "expected": "ㄊㄚ1/ㄅㄟ4ㄓㄜ5/ㄕㄨ1ㄅㄠ1/ㄕㄤ4ㄒ月2."
+   "expected": "ㄊㄚ1/ㄅㄟ1ㄓㄜ5/ㄕㄨ1ㄅㄠ1/ㄕㄤ4ㄒ月2.",
+   "misaki": "ㄊㄚ1/ㄅㄟ4ㄓㄜ5/ㄕㄨ1ㄅㄠ1/ㄕㄤ4ㄒ月2.",
+   "reason": "our word reading table: bei1 (carry), tan2 (play an instrument), luo4 (fall)"
   },
   {
    "cat": "polyphone",
@@ -444,7 +446,9 @@
   {
    "cat": "polyphone",
    "text": "他弹钢琴弹得很好。",
-   "expected": "ㄊㄚ1/ㄉㄢ4/ㄍㄤ1ㄑ阴2/ㄉㄢ4/ㄉㄜ5/ㄏㄣ2ㄏㄠ3."
+   "expected": "ㄊㄚ1/ㄊㄢ2ㄍㄤ1ㄑ阴2/ㄊㄢ2ㄉㄜ5/ㄏㄣ2ㄏㄠ3.",
+   "misaki": "ㄊㄚ1/ㄉㄢ4/ㄍㄤ1ㄑ阴2/ㄉㄢ4/ㄉㄜ5/ㄏㄣ2ㄏㄠ3.",
+   "reason": "our word reading table: bei1 (carry), tan2 (play an instrument), luo4 (fall)"
   },
   {
    "cat": "polyphone",
@@ -459,7 +463,9 @@
   {
    "cat": "polyphone",
    "text": "树叶落下来了。",
-   "expected": "ㄕㄨ4ㄝ4/ㄌㄚ4ㄒ压4/ㄌㄞ2/ㄌㄜ5."
+   "expected": "ㄕㄨ4ㄝ4/ㄌ我4ㄒ压4ㄌㄞ5/ㄌㄜ5.",
+   "misaki": "ㄕㄨ4ㄝ4/ㄌㄚ4ㄒ压4/ㄌㄞ2/ㄌㄜ5.",
+   "reason": "our word reading table: bei1 (carry), tan2 (play an instrument), luo4 (fall)"
   },
   {
    "cat": "polyphone",
@@ -475,6 +481,20 @@
    "cat": "polyphone",
    "text": "我们放假了。",
    "expected": "我3ㄇㄣ5/ㄈㄤ4ㄐ压4/ㄌㄜ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "她会弹吉他。",
+   "expected": "ㄊㄚ1/ㄏ为4/ㄊㄢ2ㄐㄧ2ㄊㄚ5.",
+   "misaki": "ㄊㄚ1/ㄏ为4/ㄉㄢ4/ㄐㄧ2ㄊㄚ5.",
+   "reason": "our word reading table: bei1 (carry), tan2 (play an instrument), luo4 (fall)"
+  },
+  {
+   "cat": "polyphone",
+   "text": "书包太重，背不动了。",
+   "expected": "ㄕㄨ1ㄅㄠ1/ㄊㄞ4ㄓ中4, ㄅㄟ1ㄅㄨ5ㄉ中4/ㄌㄜ5.",
+   "misaki": "ㄕㄨ1ㄅㄠ1/ㄊㄞ4ㄓ中4, ㄅㄟ4/ㄅㄨ2ㄉ中4/ㄌㄜ5.",
+   "reason": "our word reading table: bei1 (carry), tan2 (play an instrument), luo4 (fall)"
   },
   {
    "cat": "sandhi",
@@ -1172,18 +1192,18 @@
   {
    "cat": "number",
    "text": "我的手机号是13800138000。",
-   "expected": "我3/ㄉㄜ5/ㄕㄡ3ㄐㄧ1ㄏㄠ4/ㄕ十4/ㄧ1ㄙㄢ1ㄅㄚ1/ㄌ应2ㄌ应2/ㄧ1ㄙㄢ1ㄅㄚ1/ㄌ应2ㄌ应2/ㄌ应2.",
+   "expected": "我3/ㄉㄜ5/ㄕㄡ3ㄐㄧ1ㄏㄠ4/ㄕ十4/要1/ㄙㄢ1ㄅㄚ1/ㄌ应2ㄌ应2/要1/ㄙㄢ1ㄅㄚ1/ㄌ应2ㄌ应2/ㄌ应2.",
    "misaki": "我3/ㄉㄜ5/ㄕㄡ3ㄐㄧ1ㄏㄠ4/ㄕ十4/ㄧ4ㄅㄞ3/ㄙㄢ1ㄕ十2ㄅㄚ1/ㄧ4/ㄌ应2/ㄧ1ㄕ十2ㄙㄢ1万4/ㄅㄚ1ㄑ言1.",
-   "reason": "phone numbers read digit by digit",
-   "as": "我的手机号是一三八零零一三八零零零。"
+   "reason": "phone numbers read digit by digit, one as yao1",
+   "as": "我的手机号是幺三八零零幺三八零零零。"
   },
   {
    "cat": "number",
    "text": "请拨打010-12345678。",
-   "expected": "ㄑ应3/ㄅㄛ1ㄉㄚ3/ㄌ应2/ㄧ1ㄌ应2/ㄧ1ㄦ4ㄙㄢ1/ㄙㄭ4/ㄨ3ㄌ又4/ㄑㄧ1ㄅㄚ1.",
+   "expected": "ㄑ应3/ㄅㄛ1ㄉㄚ3/ㄌ应2/要1/ㄌ应2/要1/ㄦ4/ㄙㄢ1ㄙㄭ4/ㄨ3ㄌ又4/ㄑㄧ1ㄅㄚ1.",
    "misaki": "ㄑ应3/ㄅㄛ1ㄉㄚ3/ㄕ十2/ㄈㄨ4/ㄧ1ㄑ言1ㄦ4ㄅㄞ3/ㄙㄢ1ㄕ十2ㄙㄭ4/万4/ㄨ3ㄑ言1/ㄌ又4ㄅㄞ3/ㄑㄧ1/ㄕ十2ㄅㄚ1.",
-   "reason": "phone numbers read digit by digit",
-   "as": "请拨打零一零一二三四五六七八。"
+   "reason": "phone numbers read digit by digit, one as yao1",
+   "as": "请拨打零幺零幺二三四五六七八。"
   },
   {
    "cat": "number",
