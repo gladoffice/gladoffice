@@ -1,0 +1,4 @@
+{
+  "about": "Fields where a unit does not apply (guide-completeness.test.ts). Keys: <domain>/<op>/<field path> with the reason; <domain>/untyped/<name> lets a signature-only field (docs block ops) go without a type because it is text or a boolean.",
+  "fields": {}
+}
