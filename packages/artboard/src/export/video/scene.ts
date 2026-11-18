@@ -75,6 +75,8 @@ export interface TargetGeom {
   /** its own clipShape in its box, px, and its blend (motion/masks-blend.md 10.5) */
   clip?: ClipShape
   blend?: BlendMode
+  /** px it draws past its box: its clips are measured in the box grown by it (10.2) */
+  outset?: number
 }
 
 /** a layer: what it draws (page px) and which targets move it, outermost first */
@@ -319,9 +321,30 @@ export function parseOrigin(origin: string, w: number, h: number): [number, numb
 
 /**
  * a frame's clip in its target's box (CSS: a circle's % radius is of the box's diagonal / √2;
- * `inset(0)` clips to the box, as the editor and the player draw it: a window's photo stays in)
+ * `inset(0)` clips to the box, as the editor and the player draw it: a window's photo stays in),
+ * measured in the box grown by `outset` on every side, as CSS's margin box (masks-blend.md 10.2)
  */
-export function clipOf(f: MotionFrame, w: number, h: number): ClipShape | null {
+export function clipOf(f: MotionFrame, w: number, h: number, outset = 0): ClipShape | null {
+  const shape = boxClip(f, w + 2 * outset, h + 2 * outset)
+  return shape && outset ? moved(shape, -outset) : shape
+}
+
+/** a clip shape moved by `d` along both axes */
+function moved(s: ClipShape, d: number): ClipShape {
+  if ('poly' in s) return { poly: s.poly.map((v) => v + d) }
+  if ('ellipse' in s) {
+    const [cx, cy, rx, ry] = s.ellipse
+    return { ellipse: [cx + d, cy + d, rx, ry] }
+  }
+  if ('circle' in s) {
+    const [cx, cy, r] = s.circle
+    return { circle: [cx + d, cy + d, r] }
+  }
+  const [x, y, w, h] = s.rect
+  return { ...s, rect: [x + d, y + d, w, h] }
+}
+
+function boxClip(f: MotionFrame, w: number, h: number): ClipShape | null {
   if (f.polygon && f.polygon.length >= 6)
     return { poly: f.polygon.map((v, i) => pct(v, i % 2 ? h : w)) }
   if (f.ellipse) {
@@ -465,7 +488,7 @@ export function pageOps(
         matrix = mul(matrix, motionMatrix(st, g))
         const box = mul(matrix, g.box)
         // an animated clip replaces the target's own (CSS: the animation's clip-path wins)
-        const shape = clipOf(st, g.w, g.h) ?? g.clip
+        const shape = clipOf(st, g.w, g.h, g.outset) ?? g.clip
         if (shape) shapes.push({ matrix: box, shape })
         filters.push(...filtersOf(st, g.color))
         if (st.spot) masks.push({ matrix: box, w: g.w, h: g.h, spot: st.spot })

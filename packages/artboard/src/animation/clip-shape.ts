@@ -3,6 +3,7 @@
 // shape in the element's box, and `blend`, a mode CSS and canvas 2D share by name. The rules
 // are template-rules/composite-rules.mjs, which the template validator runs too.
 import { BLEND_MODES, blendProblem, clipShapeProblem } from '../template-rules/composite-rules.mjs'
+import type { CanvasElement } from '../types'
 import type { MotionFrame } from './frame'
 
 /** one shape in % of the element's box (circle's radius: of the diagonal ÷ √2, as CSS) */
@@ -37,11 +38,39 @@ export function cleanClipShape(raw: unknown): ClipShape | undefined {
 export const isBlend = (v: unknown, type: string): v is BlendMode =>
   v !== undefined && !blendProblem(v, type)
 
+/** canvas 2D's name for a blend mode (CSS `plus-lighter` is canvas `lighter`) */
+export const canvasBlend = (mode: BlendMode): GlobalCompositeOperation =>
+  mode === 'plus-lighter' ? 'lighter' : mode
+
+/**
+ * How far an element draws outside its box, in page px (masks-blend.md 10.2): the largest of
+ * half a shape's stroke, its glow and an outer shadow's larger offset plus its blur; a clip
+ * shape is measured in the box grown by it. 0 for a group (a window clips to its box).
+ */
+export function clipOutset(el: CanvasElement): number {
+  let o = 0
+  if (el.type === 'shape' && el.strokeWidth > 0 && el.stroke && el.stroke !== 'transparent')
+    o = el.strokeWidth / 2
+  if ((el.type === 'shape' || el.type === 'image') && el.glow) o = Math.max(o, el.glow.size)
+  if (el.type === 'shape' || el.type === 'image' || el.type === 'text') {
+    const sh = el.shadow
+    if (sh && !sh.inner) o = Math.max(o, Math.max(Math.abs(sh.x), Math.abs(sh.y)) + sh.blur)
+  }
+  return Math.ceil(o)
+}
+
 const r = (n: number) => Math.round(n * 1e4) / 1e4
 const pct = (n: number) => `${r(n)}%`
 
-/** the CSS `clip-path` of a shape (the player and frameCss write the same for a frame) */
-export function clipShapeCss(s: ClipShape): string {
+/**
+ * the CSS `clip-path` of a shape (the player and frameCss write the same for a frame); `boxed`:
+ * in the margin box, where the renderer puts an element's outset (10.2)
+ */
+export function clipShapeCss(s: ClipShape, boxed = false): string {
+  return boxed ? `${clipShapeFn(s)} margin-box` : clipShapeFn(s)
+}
+
+function clipShapeFn(s: ClipShape): string {
   if ('circle' in s) return `circle(${pct(s.circle[0])} at ${pct(s.circle[1])} ${pct(s.circle[2])})`
   if ('ellipse' in s) {
     const [rx, ry, cx, cy] = s.ellipse

@@ -119,12 +119,16 @@ export function artboardPlayer(
         !geometry || !n.closest('mask,defs,clipPath,marker,pattern,filter,[data-motion-part]'),
     )
   }
-  /** a keyframe as CSS: opacity on the target's own, moves, scale, turn, clip and filter */
+  /**
+   * a keyframe as CSS: opacity on the target's own, moves, scale, turn, clip and filter; `boxed`:
+   * the clip in the margin box, for an element with an outset (motion/masks-blend.md 10.2)
+   */
   function css(
     f: NonNullable<Step['kf']>[number],
     s: Step,
     length?: number,
     own?: string,
+    boxed?: boolean,
   ): Keyframe {
     const out: Keyframe = { offset: f.o, easing: s.ease || 'linear' }
     const r = (n: number) => Math.round(n * 1e4) / 1e4
@@ -204,6 +208,7 @@ export function artboardPlayer(
       const n = s.mask.n - 1
       out.maskPosition = (n > 0 ? (Math.round(f.mk * n) / n) * 100 : 0) + '% 0%'
     }
+    if (boxed && out.clipPath) out.clipPath += ' margin-box'
     if (s.origin) out.transformOrigin = s.origin
     // one CSS filter from every field that draws through it
     const filter: string[] = []
@@ -392,7 +397,7 @@ export function artboardPlayer(
     const time = s.effect === 'time'
     const a = el.animate(
       s.kf.map((f) => {
-        const k = css(f, s, len, el.style.transform)
+        const k = css(f, s, len, el.style.transform, el.hasAttribute('data-outset'))
         if (time) {
           if (f.opacity === -1) k.opacity = '0'
           else delete k.opacity
