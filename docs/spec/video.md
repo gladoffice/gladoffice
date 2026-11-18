@@ -1080,6 +1080,36 @@ initial JS or another kind's first open.
   may bring guide topics of its own (`DesignOpGroup.topics`), and the video group brings this
   one; the video system prompt tells the agent to read it before making or reworking motion.
   It names no tool of the app, so the same text serves every channel.
+  Motion research round (owner-approved 2026-11-18; `tmp/research-motion/REPORT-zh.md` a1-a10,
+  c1), within the same line budget: the brief first (audience, where it plays, length; only the
+  facts and numbers given, no inferred cause, logos never distorted; every number checked
+  again after export); a sixth treatment line, what changes for the viewer; an `observe` column
+  in the shot table (what to watch at normal speed to know the shot works), which the cold
+  review and the self-check after `design check` go through shot by shot; three "content right,
+  motion still weak" counter-examples (an in and out of equal size and length, only a thumbnail
+  moving, a slow push filling the time after the main action); the order of work (the riskiest
+  shot first as a sample, a rough pass of the whole film asking what each shot does after its
+  main action, then polish); sound on the moment of contact or settling, a move and its sound
+  from one beat or event time, most actions silent, no earlier accent stealing the target;
+  charts growing from one shared zero baseline to exact values; a film readable with the sound
+  off (narration captioned); a vertical version by resizing (`resizeDocument`) and recomposing
+  each shot, never cropping; and the agent's report giving each check (`design check`, the
+  rendered frames, the exported MP4) as `passed`, `failed` or `not_run`
+  (`video-motion-guide.test.ts`: `holds the research round`).
+- **Storyboard first** (c1, owner-approved 2026-11-18). Asked for a new video, the in-app agent
+  first answers with the treatment and the shot table (the guide's format, with the observe
+  column) and waits for the user to confirm or change it; only then does it call the ops. A
+  rework of an existing video's single detail needs no storyboard. Prompt only, no new UI
+  (`video-ops.test.ts`: `the video prompt asks for a storyboard before a new video`).
+- **MP4 delivery check** (b4, owner-approved 2026-11-18; production tooling, never the app):
+  `node tools/verify-mp4.mjs <file.mp4> --glad <file.glad|template.json>` checks an exported
+  MP4 with ffprobe and ffmpeg against the document, never against the MP4 itself: one H.264
+  yuv420p video stream; the size (the document's, or `--size`) and frame rate (`--fps`, 30);
+  the length (`videoLength`) within max(0.1 s, one frame); a full decode without errors; a seek
+  to the first, middle and last frame that decodes; the audio policy (required when the
+  document has audio clips, else silent; AAC unless `--audio-codec` names another). It prints
+  each check as passed or failed and the file's SHA-256 (`tools/tests/verify-mp4.test.mjs`,
+  skipped where ffmpeg is missing).
 - **Pointers.** The software demo's pointer is our own drawing in two forms, an arrow and a
   hand (96 × 128, white with a dark outline, transparent ground): the SVG assets
   `svg-cursor-arrow` and `svg-cursor-hand` (svg-editor.md, SVG assets: the Uploads panel's SVG

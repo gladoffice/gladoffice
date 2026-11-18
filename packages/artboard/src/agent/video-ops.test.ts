@@ -361,6 +361,16 @@ describe('video ops', () => {
     agent.dispose()
   })
 
+  it('the video prompt asks for a storyboard before a new video', async () => {
+    editor.loadDoc(video())
+    const agent = createArtboardAgentSurface()
+    const prompt = value(await agent.inspect({})).manifest.systemPrompt
+    expect(prompt).toMatch(/new video[^.]*first[^.]*treatment and the shot table/)
+    expect(prompt).toContain('observe column')
+    expect(prompt).toMatch(/wait for the user to confirm[^.]*only then call the ops/)
+    agent.dispose()
+  })
+
   it("write_design writes a video's scenes and design_check accepts its kind", async () => {
     expect(checkDesign(video()).errors).toEqual([])
     editor.loadDoc(video())

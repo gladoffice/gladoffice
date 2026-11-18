@@ -72,6 +72,47 @@ describe('the video motion guide', () => {
     expect(lines).toBeLessThanOrEqual(90)
   })
 
+  it('holds the research round', () => {
+    for (const part of [
+      // a6: the brief, facts only, numbers checked after export
+      'only the facts and numbers given',
+      'check every number on screen against the source',
+      // a1: the sixth treatment line
+      'Write six lines',
+      'what changes for the viewer',
+      // a2: the observe column
+      'observe',
+      // a3: content right, motion still weak
+      'Content right, motion still weak',
+      'equal size and length',
+      'only a thumbnail',
+      'a slow push fills the rest',
+      // a4: the order of work
+      'riskiest shot first',
+      'rough pass',
+      'after its main action ends',
+      // a5: sound
+      'contact or settling',
+      'one beat or event time',
+      'most actions silent',
+      'earlier accent',
+      // a7: charts
+      'shared zero baseline',
+      'exact values',
+      // a8: sound off
+      'with the sound off',
+      // a9: vertical
+      '9:16',
+      'resizeDocument',
+      'never crop',
+      // a10: the report
+      'passed, failed or not_run',
+    ])
+      expect(VIDEO_MOTION_GUIDE, part).toContain(part)
+    // the shot table names the observe column among its columns
+    expect(VIDEO_MOTION_GUIDE).toMatch(/One row per shot:[^\n]*what to observe/)
+  })
+
   it('names only ops the video catalog has', () => {
     registerVideoOps()
     try {
@@ -85,6 +126,7 @@ describe('the video motion guide', () => {
         'splitElement',
         'setCaptions',
         'addCaption',
+        'resizeDocument',
       ]) {
         expect(VIDEO_MOTION_GUIDE).toContain(op)
         expect(ops.has(op), op).toBe(true)
