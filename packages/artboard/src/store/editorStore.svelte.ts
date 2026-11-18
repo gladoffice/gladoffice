@@ -904,14 +904,15 @@ class EditorStore {
 
   /**
    * swap the picture inside image elements (fills placeholders and slots), re-centering the crop;
-   * `picture` names a library picture the user chose (editors.md, Library pictures),
-   * marked as chosen by hand. Without it the picture is the user's own.
+   * `picture` names a library picture the user chose (editors.md, Library pictures), marked as
+   * chosen by hand, else it is the user's own; `asset`: the SVG sample (svg-asset-library.md, 13)
    */
-  setImageSource(ids: string[], src: string, aspect: number, picture?: string) {
+  setImageSource(ids: string[], src: string, aspect: number, picture?: string, asset?: string) {
     this.updateElements(ids, (el) => {
       if (el.type !== 'image') return
-      el.generated = el.slot = undefined
+      el.generated = el.slot = el.assetPack = undefined
       el.src = src
+      el.assetId = asset
       if (picture) {
         el.picture = picture
         if (!el.custom?.includes('picture')) el.custom = [...(el.custom ?? []), 'picture']
@@ -920,8 +921,7 @@ class EditorStore {
         delete el.pictureOrigin
       }
       el.naturalAspect = aspect
-      el.cropX = 0.5
-      el.cropY = 0.5
+      el.cropX = el.cropY = 0.5
       el.cropScale = 1
       delete el.stretch
     })

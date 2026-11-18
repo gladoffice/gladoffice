@@ -20,7 +20,7 @@
   import type { ImportNote } from '../../export/hyperframes/read'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { DRAG_MIME } from './dragData'
-  import { svgAssetPicker } from '../../host/capabilities'
+  import { svgAssetPicker, type SvgAsset } from '../../host/capabilities'
 
   /**
    * User uploads, kept in the host's storage (this session only without one): pictures,
@@ -165,8 +165,8 @@
     assetsSource ??= loadAssets()
   }
   const placeAsset = async (
-    asset: { id: string; name: string; url: string },
-    place: (asset: { id: string; name: string; url: string }) => Promise<string>,
+    asset: Pick<SvgAsset, 'id' | 'name' | 'url' | 'pack'>,
+    place: (asset: Pick<SvgAsset, 'id' | 'name' | 'url' | 'pack'>) => Promise<string>,
   ) => {
     placingAsset = asset.id
     try {

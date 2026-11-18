@@ -92,6 +92,8 @@ export interface SvgAsset {
   animated: boolean
   /** the `.svg` file; a library asset's bundle with `#<id>` (fetchSvgAsset reads it) */
   url: string
+  /** a library asset's pack (svg-asset-library.md, 13 Provenance), when the build knows it */
+  pack?: string
 }
 
 /** `@gladoffice/svg/samples` */
