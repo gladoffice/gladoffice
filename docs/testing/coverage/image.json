@@ -2974,6 +2974,89 @@
         "packages/image-editor/tests/agent.test.ts › a library picture is inserted as a layer by its name"
       ],
       "status": "covered"
+    },
+    {
+      "id": "op.makeAnimation",
+      "label": "makeAnimation",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › makeAnimation puts the top-level layers into a Frames group",
+        "packages/image-editor/tests/agent-ops.test.ts › frame ops match the strip's actions"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setFrameDelay",
+      "label": "setFrameDelay",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › setFrameDelay sets the given frames, or every frame",
+        "packages/image-editor/tests/agent-ops.test.ts › frame ops match the strip's actions",
+        "packages/image-editor/tests/agent-ops.test.ts › frames ops reject a still picture, missing frames and a bad order without changing it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.reorderFrames",
+      "label": "reorderFrames",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › reorderFrames puts the frames in the new order",
+        "packages/image-editor/tests/agent-ops.test.ts › frame ops match the strip's actions",
+        "packages/image-editor/tests/agent-ops.test.ts › frames ops reject a still picture, missing frames and a bad order without changing it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addFrame",
+      "label": "addFrame",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › addFrame duplicates a frame with its delay right after it",
+        "packages/image-editor/tests/agent-ops.test.ts › frame ops match the strip's actions",
+        "packages/image-editor/tests/agent-ops.test.ts › frames ops reject a still picture, missing frames and a bad order without changing it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.deleteFrame",
+      "label": "deleteFrame",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › deleteFrame removes a frame and keeps the last one",
+        "packages/image-editor/tests/agent-ops.test.ts › frame ops match the strip's actions",
+        "packages/image-editor/tests/agent-ops.test.ts › frames ops reject a still picture, missing frames and a bad order without changing it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setLoop",
+      "label": "setLoop",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › setLoop sets how many times it plays",
+        "packages/image-editor/tests/agent-ops.test.ts › frame ops match the strip's actions",
+        "packages/image-editor/tests/agent-ops.test.ts › frames ops reject a still picture, missing frames and a bad order without changing it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.flattenFrames",
+      "label": "flattenFrames",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › flattenFrames dissolves the Frames group",
+        "packages/image-editor/tests/agent-ops.test.ts › frame ops match the strip's actions",
+        "packages/image-editor/tests/agent-ops.test.ts › frames ops reject a still picture, missing frames and a bad order without changing it"
+      ],
+      "status": "covered"
     }
   ]
 }

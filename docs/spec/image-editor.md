@@ -996,9 +996,14 @@ tweening, no per-frame layers of their own; the frame strip is the only new surf
   numbers in their new order), `addFrame` (`after`: a frame number, duplicated),
   `deleteFrame` (`frame`), `setLoop` (`plays`: 0 forever, 1–100) and `flattenFrames`. Each is
   one undo step of the batch, as the strip's actions. `image_read` lists the frames (number,
-  layer name, delay, skipped) and the loop when the picture is an animation. The CLI
-  applies the same ops; it reads and writes GIF frames with delays and loop (its formats
-  are unchanged otherwise).
+  layer name, delay, skipped) and the loop when the picture is an animation. A frames op on a
+  picture that is not an animation (all but `makeAnimation`) is rejected, naming
+  `makeAnimation`. The command line (CLI and MCP) opens and saves no animation (its formats
+  are unchanged: no GIF, APNG or animated WebP), so its catalogue marks the frames ops not
+  available headless and `image apply` rejects them, naming `live_connect` (a live Image tab
+  runs them).
+  (`packages/cli/tests/image.test.ts`: `image apply refuses the frames ops: the command line
+  opens and saves no animation`.)
 
 Acceptance (`packages/image-editor/tests/animation.test.ts`): `Make animation puts the
 top-level layers into a Frames group in one undo step`, `the canvas shows the shared layers
