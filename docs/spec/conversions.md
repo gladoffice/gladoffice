@@ -1021,6 +1021,21 @@ Acceptance: `every ROUTES pair has a row`, one test per route named `<from>→<t
 refused route names the command that makes it`; `convert md→epub embeds a picture beside
 the Markdown file and warns about one it cannot read` (`packages/cli/tests/viewers.test.ts`).
 
+### Tracked changes in Word → Markdown and HTML (2026-11-18)
+
+Markdown and HTML have one view of the text, so a Word document with pending tracked
+changes exports as the current view with every change accepted: inserted text is kept,
+deleted text is dropped, in body paragraphs and in table cells alike (a cell with
+1,450 → 1,470 exports as "1,470", never "1,4701,450"). The command line
+(`packages/cli/src/formats/docx-html.ts` through the shared restricted-HTML serializer
+`packages/docs-core/src/ai/protocol/serialize.ts`) and the app (the Save As Markdown
+writer skips `del`-marked text; the HTML export skips `.doc-del`) give the same view.
+Exporting the markup itself (`<ins>`/`<del>`) is not offered; accept or reject the
+changes first to choose another view.
+
+Acceptance: `exports a tracked change in a table cell as the accepted text, never both
+texts` (`packages/cli/tests/docx-export-revisions.test.ts`).
+
 ### Batch convert in the CLI and MCP (owner, 2026-11-16)
 
 `gladoffice convert` takes several inputs: paths and globs (`*`, `**`, `?`, expanded by the
