@@ -43,7 +43,7 @@ export const changeSpeed = (channels: Channels, factor: number): Channels =>
   resample(channels, factor, 1)
 
 /** a point of the envelope: seconds from the range's start, and the gain there in dB */
-export interface EnvelopePoint {
+interface EnvelopePoint {
   at: number
   db: number
 }
