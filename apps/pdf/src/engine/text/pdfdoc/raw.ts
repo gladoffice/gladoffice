@@ -13,7 +13,7 @@
  * makes every accessor return null, and the calling pass leaves the bytes
  * untouched rather than guessing.
  */
-import { fromLatin1, inflate, toLatin1, undoPngPredictor } from '@/engine/text/pdfdoc/bytes';
+import { fromLatin1, inflate, toLatin1, undoPngPredictor } from './bytes';
 
 /** No legitimate PDF object body runs longer than this. */
 const MAX_OBJECT_BYTES = 32 * 1024 * 1024;

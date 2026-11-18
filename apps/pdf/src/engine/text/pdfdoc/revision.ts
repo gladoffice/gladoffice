@@ -11,8 +11,8 @@
  * revision, and a pass that turns out to be wrong can never destroy content
  * that was already there.
  */
-import { concatBytes, fromLatin1 } from '@/engine/text/pdfdoc/bytes';
-import type { RawPdf } from '@/engine/text/pdfdoc/raw';
+import { concatBytes, fromLatin1 } from './bytes';
+import type { RawPdf } from './raw';
 
 export interface RevisionObject {
   num: number;
