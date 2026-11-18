@@ -60,7 +60,10 @@ global outside `src/worker.ts` and `src/client.ts`.
   at 24 kHz, 25 ms): each word's start and end are the frame edges of its first and last
   token, accurate to one frame. Punctuation and spaces belong to no word.
 - Output: mono 24 kHz float PCM; WAV (16-bit) through the existing WAV writer
-  (`@gladoffice/audio-core`, never a new one); word times `{ t0, t1, text }[]` in
+  (`@gladoffice/audio-core`, never a new one), written where the model runs (the speech
+  worker, or Node) and handed over as `SpeechResult.wav`: the Audio editor opens with that
+  writer, and a second importer on the page would cut it into a request of its own in the
+  Audio editor's first open (`src/whole.ts`); word times `{ t0, t1, text }[]` in
   seconds; subtitle files through the video subtitle module (5).
 - Loudness: each result is peak-normalised to −1 dBFS; leading and trailing silence longer
   than 150 ms is trimmed (the model leaves about 0.75 s); word times move with the trim.

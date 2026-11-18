@@ -130,6 +130,8 @@ export interface ResolvedSpeech {
   sampleRate: number
   duration: number
   words: readonly { t0: number; t1: number; text: string }[]
+  /** the audio as a WAV file */
+  wav: Uint8Array
 }
 
 /** what a host gives a batch beyond the document: audio it read, by `piece:<id>` or `file:<path>` */

@@ -6,8 +6,9 @@
  * queued or running. The model is opened once per worker and kept; a failed open is forgotten
  * so the next request tries again, and a cancelled first download keeps nothing partial.
  */
-import type { SpeakRequest, SpeechChunk } from './api'
+import type { SpeakRequest, SpeechChunk, SpeechResult } from './api'
 import { speakOpened, type OpenedSpeech } from './engine'
+import { speakWhole } from './whole'
 
 /** the service worker's cache of the speech files */
 export const SPEECH_CACHE = 'gladoffice-tts'
@@ -19,12 +20,19 @@ export interface SpeechFolders {
 }
 
 export type TtsRequest =
-  | ({ type: 'speak'; id: number; request: SpeakRequest } & SpeechFolders)
+  | ({
+      type: 'speak'
+      id: number
+      request: SpeakRequest
+      /** answer with the whole result (`result`, with its WAV file) instead of each chunk */
+      whole?: boolean
+    } & SpeechFolders)
   | { type: 'cancel'; id: number }
 
 export type TtsReply =
   | { type: 'progress'; id: number; loaded: number; total: number }
   | { type: 'chunk'; id: number; chunk: SpeechChunk }
+  | { type: 'result'; id: number; result: SpeechResult }
   | { type: 'done'; id: number }
   | { type: 'error'; id: number; message: string }
 
@@ -68,8 +76,15 @@ export function speechHandler(
           })
         }
         const speech = await opened
-        for await (const chunk of speakOpened(speech, request, signal))
-          post({ type: 'chunk', id, chunk }, [chunk.audio.buffer as ArrayBuffer])
+        if (message.whole) {
+          const result = await speakWhole(speakOpened(speech, request, signal))
+          post({ type: 'result', id, result }, [
+            result.audio.buffer as ArrayBuffer,
+            result.wav.buffer as ArrayBuffer,
+          ])
+        } else
+          for await (const chunk of speakOpened(speech, request, signal))
+            post({ type: 'chunk', id, chunk }, [chunk.audio.buffer as ArrayBuffer])
         post({ type: 'done', id })
       } catch (error) {
         post({

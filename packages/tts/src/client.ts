@@ -7,11 +7,10 @@
  */
 import { downloadBytes, pieceUrls, readList } from '@gladoffice/heavy-files'
 import { readOrt, runtimeBytes } from '@gladoffice/heavy-files/ort'
-import type { SpeechAvailability, SpeechChunk, SpeechEngine } from './api'
+import type { SpeechAvailability, SpeechChunk, SpeechEngine, SpeechResult } from './api'
 import { G2P_FILES } from './g2p/load'
 import { MODEL_FILE, voiceFile } from './model'
 import { SPEECH_CACHE, type TtsReply, type TtsRequest } from './protocol'
-import { collect } from './synth'
 import { VOICES } from './voices'
 
 const url = (path: string) => new URL(path, document.baseURI).href
@@ -41,10 +40,14 @@ function start(): Worker {
 
 const abortError = () => new DOMException('Cancelled', 'AbortError')
 
-async function* speak(
+type Answer = { type: 'chunk'; chunk: SpeechChunk } | { type: 'result'; result: SpeechResult }
+
+/** one request's answers from the worker: each chunk, or the whole result when `whole` */
+async function* ask(
   request: Parameters<SpeechEngine['speak']>[0],
   options: Parameters<SpeechEngine['speak']>[1] = {},
-): AsyncGenerator<SpeechChunk> {
+  whole = false,
+): AsyncGenerator<Answer> {
   const { signal, onDownload } = options
   if (signal?.aborted) throw abortError()
   if (!folder()) throw new Error('Speech is not available in this build')
@@ -62,14 +65,22 @@ async function* speak(
   }
   signal?.addEventListener('abort', onAbort, { once: true })
   try {
-    const message: TtsRequest = { type: 'speak', id, request, folder: folder(), ort: ortFolder() }
+    const message: TtsRequest = {
+      type: 'speak',
+      id,
+      request,
+      whole,
+      folder: folder(),
+      ort: ortFolder(),
+    }
     start().postMessage(message)
     for (;;) {
       if (!replies.length) await new Promise<void>((resolve) => (wake = resolve))
       wake = null
       const reply = replies.shift()!
       if (reply.type === 'progress') onDownload?.({ loaded: reply.loaded, total: reply.total })
-      else if (reply.type === 'chunk') yield reply.chunk
+      else if (reply.type === 'chunk') yield { type: 'chunk', chunk: reply.chunk }
+      else if (reply.type === 'result') yield { type: 'result', result: reply.result }
       else if (reply.type === 'done') return
       else throw reply.message === 'AbortError' ? abortError() : new Error(reply.message)
     }
@@ -77,6 +88,23 @@ async function* speak(
     signal?.removeEventListener('abort', onAbort)
     listeners.delete(id)
   }
+}
+
+async function* speak(
+  request: Parameters<SpeechEngine['speak']>[0],
+  options?: Parameters<SpeechEngine['speak']>[1],
+): AsyncGenerator<SpeechChunk> {
+  for await (const answer of ask(request, options)) if (answer.type === 'chunk') yield answer.chunk
+}
+
+/** the whole speech, joined and written as WAV in the worker */
+async function speakAll(
+  request: Parameters<SpeechEngine['speak']>[0],
+  options?: Parameters<SpeechEngine['speak']>[1],
+): Promise<SpeechResult> {
+  for await (const answer of ask(request, options, true))
+    if (answer.type === 'result') return answer.result
+  throw new Error('The speech worker sent no result')
 }
 
 async function cache(): Promise<Cache | undefined> {
@@ -118,7 +146,7 @@ export const speech: SpeechEngine = {
     }
   },
   speak,
-  speakAll: (request, options) => collect(speak(request, options)),
+  speakAll,
   storedBytes,
   async removeStored() {
     await globalThis.caches?.delete(SPEECH_CACHE)

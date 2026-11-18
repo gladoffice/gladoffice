@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import type { SpeechAvailability, SpeechResult, TtsLang } from '@gladoffice/tts'
+  import type { SpeechAvailability, SpeechChunk, TtsLang } from '@gladoffice/tts'
   import { speech } from '@gladoffice/tts/client'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import { modal, onBackdrop } from '@gladoffice/ui/modal'
@@ -143,12 +143,12 @@
       await nextPaint()
       controller.signal.throwIfAborted()
       if (action === 'preview') {
-        let first: SpeechResult | null = null
+        let first: SpeechChunk | null = null
         for await (const chunk of speech.speak(
           { ...request, text: firstSentence(text) },
           options,
         )) {
-          first = { ...chunk, duration: chunk.audio.length / chunk.sampleRate }
+          first = chunk
           break
         }
         controller.signal.throwIfAborted()

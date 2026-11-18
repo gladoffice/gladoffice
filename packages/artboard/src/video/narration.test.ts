@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Narration from text on a video's Voice lane (docs/spec/tts.md, 7).
-import { readWav } from '@gladoffice/audio-core/wav'
+import { readWav, writeWav } from '@gladoffice/audio-core/wav'
 import { fromBase64 } from '@gladoffice/platform/base64'
 import { expect, it } from 'vitest'
 import type { ArtboardDocument, AudioClip, CaptionCue } from '../types'
@@ -14,12 +14,14 @@ const video = (extra: Partial<ArtboardDocument> = {}): ArtboardDocument => ({
   ...extra,
 })
 
-/** 1.5 s of speech at 24 kHz */
+/** 1.5 s of speech at 24 kHz, with the WAV file the speech engine writes */
+const samples = new Float32Array(36_000).fill(0.25)
 const speech = {
-  audio: new Float32Array(36_000).fill(0.25),
+  audio: samples,
   sampleRate: 24_000,
   duration: 1.5,
   words: [],
+  wav: writeWav([samples], 24_000, 16),
 }
 
 /** what `wordsToCues(words, 'en', 2000)` gives for "Hello there. Bye." */

@@ -4,15 +4,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { readWav } from '@gladoffice/audio-core/wav'
 import type { PhonemeWord } from '../src/g2p/types'
 import type { SpeechChunk } from '../src/api'
-import {
-  level,
-  readVoice,
-  synthesize,
-  synthesizeAll,
-  speechWav,
-  styleFor,
-  type SpeechModel,
-} from '../src/synth'
+import { level, readVoice, synthesize, styleFor, type SpeechModel } from '../src/synth'
+import { synthesizeAll } from '../src/whole'
 import { FRAME_SAMPLES, SAMPLE_RATE } from '../src/timing'
 
 function words(text: string): PhonemeWord[] {
@@ -95,9 +88,13 @@ describe('synth', () => {
   })
 
   it('writes 16-bit WAV at 24 kHz through the audio WAV writer, and reads voice files', async () => {
-    const { audio, words: times } = await synthesizeAll(fake(), words('one two. three.'), voice)
+    const {
+      audio,
+      wav: file,
+      words: times,
+    } = await synthesizeAll(fake(), words('one two. three.'), voice)
     expect(times.map((t) => t.text)).toEqual(['one', 'two.', 'three.'])
-    const wav = readWav(speechWav(audio))
+    const wav = readWav(file)
     expect(wav.sampleRate).toBe(SAMPLE_RATE)
     expect(wav.channels[0]).toHaveLength(audio.length)
     const bytes = new Uint8Array(new Float32Array([1, 2, ...new Array(254).fill(0)]).buffer)

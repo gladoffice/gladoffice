@@ -6,7 +6,6 @@
  * signal stops at once. Each chunk is levelled on its own: silence at either end longer than
  * 150 ms is trimmed, then it is peak-normalised to −1 dBFS; its word times move with the trim.
  */
-import { writeWav } from '@gladoffice/audio-core/wav'
 import { chunkWords } from './chunk'
 import type { PhonemeWord } from './g2p/types'
 import type { SpeechChunk, SpeechResult } from './api'
@@ -102,25 +101,17 @@ export async function* synthesize(
   }
 }
 
-/** the whole result: the chunks joined, and every word's time */
-export async function synthesizeAll(
-  model: SpeechModel,
-  words: readonly PhonemeWord[],
-  voice: Float32Array,
-  options?: SynthOptions,
-): Promise<SpeechResult> {
-  return collect(synthesize(model, words, voice, options))
-}
-
 /** a stream of chunks as one result */
-export async function collect(stream: AsyncIterable<SpeechChunk>): Promise<SpeechResult> {
+export async function collect(
+  stream: AsyncIterable<SpeechChunk>,
+): Promise<Omit<SpeechResult, 'wav'>> {
   const chunks: SpeechChunk[] = []
   for await (const chunk of stream) chunks.push(chunk)
   return joinChunks(chunks)
 }
 
 /** chunks as one result */
-export function joinChunks(chunks: readonly SpeechChunk[]): SpeechResult {
+export function joinChunks(chunks: readonly SpeechChunk[]): Omit<SpeechResult, 'wav'> {
   const audio = new Float32Array(chunks.reduce((n, c) => n + c.audio.length, 0))
   let at = 0
   for (const c of chunks) {
@@ -134,6 +125,3 @@ export function joinChunks(chunks: readonly SpeechChunk[]): SpeechResult {
     words: chunks.flatMap((c) => c.words),
   }
 }
-
-/** the result as a 16-bit mono WAV file at 24 kHz */
-export const speechWav = (audio: Float32Array): Uint8Array => writeWav([audio], SAMPLE_RATE, 16)

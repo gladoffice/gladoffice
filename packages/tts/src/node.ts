@@ -11,7 +11,8 @@ import type { SpeechAvailability, SpeechEngine } from './api'
 import { speakOpened, type OpenedSpeech } from './engine'
 import { loadG2P } from './g2p/load'
 import { MODEL_FILE, ortModel, voiceFile } from './model'
-import { collect, readVoice } from './synth'
+import { readVoice } from './synth'
+import { speakWhole } from './whole'
 import { VOICES } from './voices'
 
 /** the package's own files folder */
@@ -59,7 +60,7 @@ export function nodeSpeech(dir = FILES): SpeechEngine {
       })
       yield* speakOpened(await opened, request, options?.signal)
     },
-    speakAll: (request, options) => collect(engine.speak(request, options)),
+    speakAll: (request, options) => speakWhole(engine.speak(request, options)),
     storedBytes: async () => bytesUnder(dir),
     // the CLI's files are part of its install: nothing to remove
     removeStored: async () => {},

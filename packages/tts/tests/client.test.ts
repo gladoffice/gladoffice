@@ -48,26 +48,59 @@ describe('speech client', () => {
     FakeWorker.all = []
     const { speech } = await import('../src/client')
     const progress: number[] = []
-    const result = speech.speakAll(
-      { text: 'hi', lang: 'en' },
-      { onDownload: (p) => progress.push(p.loaded) },
-    )
+    const got: number[] = []
+    const streaming = (async () => {
+      for await (const c of speech.speak(
+        { text: 'hi', lang: 'en' },
+        { onDownload: (p) => progress.push(p.loaded) },
+      ))
+        got.push(c.start)
+    })()
     await vi.waitFor(() => expect(FakeWorker.all[0]?.sent).toHaveLength(1))
     const worker = FakeWorker.all[0]!
     const sent = worker.sent[0]!
     if (sent.type !== 'speak') throw new Error('not a request')
     expect(sent.folder).toMatch(/\/tts\/abc\/$/)
+    expect(sent.whole).toBe(false)
     worker.reply({ type: 'progress', id: sent.id, loaded: 5, total: 10 })
     worker.reply({ type: 'chunk', id: sent.id, chunk: chunk(0) })
     worker.reply({ type: 'chunk', id: sent.id, chunk: chunk(1) })
     worker.reply({ type: 'done', id: sent.id })
-    const speechResult = await result
+    await streaming
     expect(progress).toEqual([5])
-    expect(speechResult.audio).toHaveLength(8)
-    expect(speechResult.words.map((w) => w.t0)).toEqual([0, 1])
+    expect(got).toEqual([0, 1])
     void speech.speakAll({ text: 'again' })
     await vi.waitFor(() => expect(worker.sent).toHaveLength(2))
     expect(FakeWorker.all).toHaveLength(1)
+  })
+
+  it('asks the worker for the whole speech with its WAV file', async () => {
+    vi.stubEnv('GLADOFFICE_TTS', 'tts/abc/')
+    vi.stubGlobal('Worker', FakeWorker)
+    FakeWorker.all = []
+    const { speech } = await import('../src/client')
+    const pending = speech.speakAll({ text: 'hi', lang: 'en' })
+    await vi.waitFor(() => expect(FakeWorker.all[0]?.sent).toHaveLength(1))
+    const worker = FakeWorker.all[0]!
+    const sent = worker.sent[0]!
+    if (sent.type !== 'speak') throw new Error('not a request')
+    expect(sent.whole).toBe(true)
+    const wav = new Uint8Array([82, 73, 70, 70])
+    worker.reply({
+      type: 'result',
+      id: sent.id,
+      result: {
+        audio: new Float32Array(8),
+        sampleRate: 24_000,
+        duration: 8 / 24_000,
+        words: [],
+        wav,
+      },
+    })
+    worker.reply({ type: 'done', id: sent.id })
+    const result = await pending
+    expect(result.audio).toHaveLength(8)
+    expect(result.wav).toBe(wav)
   })
 
   it('Cancel tells the worker and rejects as a cancellation at once', async () => {

@@ -50,6 +50,8 @@ export interface SpeechResult {
   /** seconds */
   duration: number
   words: WordTime[]
+  /** the audio as a 16-bit mono WAV file, written where the model runs (off the main thread) */
+  wav: Uint8Array
 }
 
 /** the first-use download of the model, voices and data */

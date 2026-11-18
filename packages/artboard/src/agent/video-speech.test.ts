@@ -19,6 +19,7 @@ const SPEECH = {
   audio: new Float32Array(24000).fill(0.1),
   sampleRate: 24000,
   duration: 1,
+  wav: new Uint8Array(44),
   words: [
     { t0: 0, t1: 0.4, text: 'Hello' },
     { t0: 0.5, t1: 0.9, text: 'there.' },

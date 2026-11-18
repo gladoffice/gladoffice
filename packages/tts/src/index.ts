@@ -12,10 +12,8 @@ export {
   joinChunks,
   level,
   readVoice,
-  speechWav,
   styleFor,
   synthesize,
-  synthesizeAll,
   type SpeechModel,
   type SynthOptions,
 } from './synth'

@@ -2,7 +2,6 @@
 // Narration from text on a video's Voice lane (docs/spec/tts.md, 7): generated speech as one
 // Voice clip at the playhead and its word-timed captions, replacing the captions that
 // overlap the clip's span. Pure: the caller applies the result as one undo step.
-import { writeWav } from '@gladoffice/audio-core/wav'
 import type { ArtboardDocument, AudioClip, CaptionCue } from '../types'
 import { addClip, audioDataUrl, clipFromAudio, type ClipRefusal } from './clips'
 import { replaceCues } from './captions'
@@ -17,6 +16,8 @@ export interface NarrationSpeech {
   sampleRate: number
   /** seconds */
   duration: number
+  /** the audio as a WAV file, written by the speech engine (off the main thread) */
+  wav: Uint8Array
 }
 
 export interface NarrationInput {
@@ -38,7 +39,7 @@ export function overlappingCues(
 }
 
 /**
- * `doc` with the speech as a Voice clip at `at` (a 16-bit WAV data URL, as long as the
+ * `doc` with the speech as a Voice clip at `at` (its WAV file as a data URL, as long as the
  * speech) and `cues` in place of the captions that overlap the clip; or why the clip
  * cannot be added (then nothing changes).
  */
@@ -46,7 +47,7 @@ export function addNarration<D extends ArtboardDocument>(
   doc: D,
   { speech, at, name, cues }: NarrationInput,
 ): { doc: D; clip: AudioClip } | { refusal: ClipRefusal } {
-  const src = audioDataUrl(writeWav([speech.audio], speech.sampleRate), 'audio/wav')
+  const src = audioDataUrl(speech.wav, 'audio/wav')
   const made = clipFromAudio(doc, { lane: 'voice', name, src, seconds: speech.duration, at })
   if (!made.ok) return { refusal: made.reason }
   const clip = made.clip

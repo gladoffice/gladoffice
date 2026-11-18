@@ -32,8 +32,9 @@ const opened = (m = model()): OpenedSpeech => ({
   g2p,
   voice: async () => new Float32Array(510 * 256),
 })
-const speak = (id: number, text: string): TtsRequest => ({
+const speak = (id: number, text: string, whole = false): TtsRequest => ({
   type: 'speak',
+  whole,
   id,
   request: { text, lang: 'en' },
   folder: 'https://x/tts/a/',
@@ -41,6 +42,21 @@ const speak = (id: number, text: string): TtsRequest => ({
 })
 
 describe('speech worker protocol', () => {
+  it('answers a whole request with one result and its WAV file', async () => {
+    const replies: TtsReply[] = []
+    const handle = speechHandler(
+      async () => opened(),
+      (reply) => replies.push(reply),
+    )
+    await handle(speak(1, 'one two. three.', true))
+    expect(replies.map((r) => r.type)).toEqual(['result', 'done'])
+    const reply = replies[0]!
+    if (reply.type !== 'result') throw new Error('no result')
+    expect(reply.result.words.map((w) => w.text)).toEqual(['one', 'two.', 'three.'])
+    expect(new TextDecoder().decode(reply.result.wav.subarray(0, 4))).toBe('RIFF')
+    expect(reply.result.wav.length).toBe(44 + reply.result.audio.length * 2)
+  })
+
   it('reports the download, streams the chunks and opens the model once', async () => {
     const replies: TtsReply[] = []
     const transfers: unknown[] = []
