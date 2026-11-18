@@ -1166,11 +1166,15 @@ initial JS or another kind's first open.
     stalled capture, never a slow drift) (warning).
   Failed for delivery defects no design wants (peaks, clipping, a short audio track);
   warning where a design may mean it (loudness, silence, black, a still frame).
+  (`tools/tests/verify-mp4.test.mjs`: `a matching MP4 passes every check and reports its
+  SHA-256`, `a peaking or clipped mix fails`, `a long silence warns, and the limit is an
+  option`, `black and frozen stretches warn`, `an audio track shorter than the video fails`.)
 - **A/V sync** (motion round 2): `node tools/av-sync.mjs <file.glad|template.json>` prints
   the video's sound events: every sound effect, transition sound and clip of the sfx lane on
   the video's clock, from the export's own sound plan (`planAudio`), each with the moment its
   sound starts to be heard (a built-in sound's own onset, measured on its rendered samples);
-  events closer than 60 ms are one. `verify-mp4 --sync` finds the onset of each event in the
+  events closer than 60 ms are one, and a built-in sound that swells in with no onset (a
+  whoosh, a riser) is listed but not timed. `verify-mp4 --sync` finds the onset of each event in the
   MP4's decoded mix (the rise of a 5 ms energy over the 40 ms before it, within 250 ms of the
   event) and reports the offset per event, passed within **one frame** (`--fps`); an event
   with no onset fails. Tooling only (`tools/tests/av-sync.test.mjs`: `the event table holds
