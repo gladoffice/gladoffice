@@ -341,6 +341,12 @@ SHA-256 list and every picture against its sidecar's SHA-256 by the import tool
 the visual review (two hand or arm defects, one reflection that reads as letters, one
 pasted-looking surface, one headset that copies a known product).
 
+The 415 typical pictures of Dot's package PX2 (2026-11-18) were made and are recorded the same
+way (`pack: PX2`), from the 10 PX2 delivery zips, each checked against the delivery's SHA-256
+list. Of the 421 delivered, 6 were left out after the visual review (two generator sparkle
+marks in a corner, a shadow falling the wrong way, ghost smudges on an abstract field, a
+"kraft paper" that reads as felt, an injera that reads as perforated mesh).
+
 ## SVG asset library (apps/svg/library)
 
 The SVG asset library (the `svg-library` release pack, served as `svg/library/` beside the
