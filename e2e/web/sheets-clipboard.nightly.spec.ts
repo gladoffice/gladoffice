@@ -65,7 +65,13 @@ async function newSheet(page: Page) {
 const ribbon = (frame: FrameLocator, command: string) =>
   frame.locator(`[data-command="ribbon.${command}"]`).first()
 
-test('Sheets ribbon Copy then Paste copies the values and formats', async ({ page }) => {
+test('Sheets ribbon Copy then Paste copies the values and formats', async ({
+  page,
+  browserName,
+}) => {
+  // Paste reads the system clipboard, which Playwright's Linux WebKit never lets a page
+  // read (NotAllowedError even inside a click handler)
+  test.skip(browserName === 'webkit', "Linux WebKit's clipboard cannot be read")
   const frame = await newSheet(page)
   await select(page, frame, 'A1:B1')
   await ribbon(frame, 'copy').click()
@@ -77,7 +83,10 @@ test('Sheets ribbon Copy then Paste copies the values and formats', async ({ pag
   expect(await values(frame, 'A1:B1')).toEqual([[1, 'two']])
 })
 
-test('Sheets ribbon Cut then Paste moves the cells', async ({ page }) => {
+test('Sheets ribbon Cut then Paste moves the cells', async ({ page, browserName }) => {
+  // Paste reads the system clipboard, which Playwright's Linux WebKit never lets a page
+  // read (NotAllowedError even inside a click handler)
+  test.skip(browserName === 'webkit', "Linux WebKit's clipboard cannot be read")
   const frame = await newSheet(page)
   await select(page, frame, 'A1:B1')
   await ribbon(frame, 'cut').click()
