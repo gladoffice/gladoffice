@@ -122,7 +122,7 @@ describe('scene command', () => {
       reason: 'op_rejected',
       usage: `Usage: ${OP_USAGE.set}`,
     })
-    expect(error.detail.batch).toEqual({ total: 2, applied: 0, failed: 1, skipped: 0 })
+    expect(error.detail.batch).toEqual({ total: 2, applied: 0, failed: 1, skipped: 1 })
     expect(readFileSync(join(dir, 'room.glb')).equals(before)).toBe(true)
     const typo = await cli(
       ['model3d', 'apply', 'room.glb', '--ops', writeOps(dir, [{ op: 'remuve', id: 'sun' }])],

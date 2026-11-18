@@ -17,6 +17,7 @@ import {
 } from '../formats/audio'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion } from '../op-errors'
+import { runApplyBatch } from '../batch'
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
@@ -105,24 +106,25 @@ async function apply(
   const { path, doc, format, bits } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const ops = parseOpsArray(text, source)
-  const result = await applyAudioOps(doc, ops, {
-    load: async (name) => {
-      const input = resolveInput(name, ctx)
-      return loadForDoc(doc, readInput(input), input)
+  // a rejected batch changes nothing (the ops run on a scratch copy), so each run starts clean
+  const {
+    outcome: result,
+    applied,
+    done,
+  } = await runApplyBatch(
+    args,
+    ops,
+    async (some) => {
+      const r = await applyAudioOps(doc, some, {
+        load: async (name) => {
+          const input = resolveInput(name, ctx)
+          return loadForDoc(doc, readInput(input), input)
+        },
+      })
+      return 'failure' in r ? { failure: r.failure } : { ok: r }
     },
-  })
-  if ('failure' in result) {
-    const f = result.failure
-    throw new CliError(
-      EXIT.usage,
-      `op ${f.index} (${f.op}) rejected: ${f.error}`,
-      {
-        failures: [f],
-        batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
-      },
-      { reason: f.reason, suggestion: opSuggestion(f, 'audio') },
-    )
-  }
+    (f) => opSuggestion(f, 'audio'),
+  )
   const issues = audioIssueDrafts(doc)
   const check = {
     errors: issues.filter((i) => i.level === 'error').length,
@@ -131,7 +133,7 @@ async function apply(
   }
   const detail = { ops: ops.length, records: result.summary, check }
   if (flagBool(args, 'dry-run'))
-    return { summary: `dry run: ${ops.length} op(s) applied, nothing written`, detail }
+    return done({ summary: `dry run: ${applied} op(s) applied, nothing written`, detail })
   const out = flagString(args, 'out')
   const output = resolveOutput(out, ctx, {
     fallback: path,
@@ -151,11 +153,11 @@ async function apply(
       },
     )
   await writeChecked(output, await encodeMix(doc, target, bitsFlag(args) ?? bits))
-  return {
-    summary: `applied ${ops.length} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}`,
+  return done({
+    summary: `applied ${applied} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}`,
     outputPath: output,
     detail: { ...detail, next: 'run `gladoffice audio read` to confirm' },
-  }
+  })
 }
 
 function check(file: string | undefined, args: ParsedArgs, ctx: CommandContext): CommandResult {

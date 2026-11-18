@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { BATCH_OPTIONS } from '../batch'
 import type { CommandDef } from '../registry'
 
 /** The picture formats the command line reads and writes without a browser (image-run.ts). */
@@ -13,6 +14,7 @@ export const imageCommand: CommandDef = {
     { name: 'section', value: 'name', description: 'read: one part (pixels: the main colours)' },
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
     { name: 'dry-run', description: 'apply: run the ops without writing' },
+    ...BATCH_OPTIONS,
     { name: 'out', value: 'path', description: 'apply: write here (.png .psd .tif .tga .bmp) instead of in place' },
     { name: 'force', description: 'overwrite an existing output file' },
   ],

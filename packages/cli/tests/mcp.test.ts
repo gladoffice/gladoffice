@@ -158,20 +158,17 @@ describe('mcp tool table', () => {
     const tools = new Map(resolveTools(registry).map((t) => [t.name, t]))
     for (const name of ['docs_apply', 'sheet_apply', 'slides_apply']) {
       const keys = tools.get(name)!.params.map((p) => p.key)
-      expect(keys).toEqual(expect.arrayContaining(['best_effort', 'stop_on_error']))
+      expect(keys).toEqual(expect.arrayContaining(['mode', 'ops_file']))
     }
     const best = buildArgv(tools.get('slides_apply')!, {
       file: 'd.pptx',
       ops: [],
-      best_effort: true,
+      mode: 'best_effort',
     })
-    expect(best.argv).toEqual(['slides', 'apply', 'd.pptx', '--best-effort'])
-    const stop = buildArgv(tools.get('slides_apply')!, {
-      file: 'd.pptx',
-      ops: [],
-      stop_on_error: true,
-    })
-    expect(stop.argv).toEqual(['slides', 'apply', 'd.pptx', '--stop-on-error'])
+    expect(best.argv).toEqual(['slides', 'apply', 'd.pptx', '--mode', 'best_effort'])
+    const fromFile = buildArgv(tools.get('slides_apply')!, { file: 'd.pptx', ops_file: 'ops.json' })
+    expect(fromFile.argv).toEqual(['slides', 'apply', 'd.pptx', '--ops', 'ops.json'])
+    expect(fromFile.inline).toEqual([])
   })
 
   it('registers no tool that needs the desktop app', () => {
@@ -386,14 +383,15 @@ describe('mcp server', () => {
     expect(render.inputSchema.required).toEqual(expect.arrayContaining(['file', 'out']))
     const slides = tools.find((t) => t.name === 'slides_apply')!
     const slidesProps = slides.inputSchema.properties as Record<string, { type?: unknown }>
-    expect(slidesProps.best_effort?.type).toBe('boolean')
-    expect(slidesProps.stop_on_error?.type).toBe('boolean')
+    expect(slidesProps.mode).toMatchObject({ enum: ['atomic', 'best_effort', 'stop_on_error'] })
+    expect(slidesProps.ops_file?.type).toBe('string')
     const apply = tools.find((t) => t.name === 'docs_apply')!
     const props = apply.inputSchema.properties as Record<
       string,
       { type?: unknown; anyOf?: unknown }
     >
-    expect(apply.inputSchema.required).toEqual(expect.arrayContaining(['file', 'ops']))
+    // the ops come inline or as ops_file
+    expect(apply.inputSchema.required).toEqual(['file'])
     expect(props.dry_run?.type).toBe('boolean')
     expect(props.ops?.type).toBe('array')
     expect(apply.annotations?.readOnlyHint).toBe(false)
@@ -508,7 +506,9 @@ describe('mcp server', () => {
     // the guide's 3D domain drop out: 76,284 bytes off, 80,765 on (2026-11-13). convert's batch
     // (`files`, a `to` per category) with pdf_read's and render's texts trimmed: 76,369 off,
     // 80,850 on (2026-11-16). The interactive element ops with design_apply's text trimmed:
-    // 76,406 off, 80,887 on (2026-11-17).
+    // 76,406 off, 80,887 on (2026-11-17). ops_file and mode on every *_apply, their
+    // "atomic" sentences dropped from the tool texts (agent-editors.md, Op batches): 76,226
+    // off, 80,795 on (2026-11-18).
     expect(bytes).toBeLessThanOrEqual(79 * 1024)
     expect(with3d).toBeLessThanOrEqual(79 * 1024)
     expect(bytes).toBeLessThan(with3d)
@@ -694,7 +694,7 @@ describe('mcp server', () => {
     const r = await call('slides_apply', {
       file: pptx,
       ops: [textbox(0, 'one'), textbox(7, 'nope'), textbox(0, 'three')],
-      best_effort: true,
+      mode: 'best_effort',
     })
     expect(r.isError).toBe(false)
     expect(r.content).toHaveLength(2)
@@ -709,7 +709,7 @@ describe('mcp server', () => {
     const stopped = await call('slides_apply', {
       file: pptx,
       ops: [textbox(0, 'four'), textbox(7, 'nope'), textbox(0, 'six')],
-      stop_on_error: true,
+      mode: 'stop_on_error',
     })
     expect(stopped.isError).toBe(false)
     expect((stopped.content[0] as { text: string }).text.split('\n')[0]).toBe(

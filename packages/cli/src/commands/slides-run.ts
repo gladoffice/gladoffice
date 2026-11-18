@@ -30,8 +30,8 @@ import { slideDurableId, type TxnResult } from '@gladoffice/pptx-ops'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { txnDetail, txnFailure } from './txn'
-import { batchCounts, batchMode, batchResult, failedBatch } from '../batch'
-import type { OpFailure } from '../op-errors'
+import { batchCounts, batchMode, batchResult, failedBatch, rejectedBatch } from '../batch'
+import { classifyOpError, opSuggestion, type OpFailure } from '../op-errors'
 import { emuPer, isReadUnit, READ_UNITS, type ReadUnit } from '../length-units'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
@@ -170,11 +170,17 @@ async function apply(
       plan.push(`${index}: ${op.op}${slide ? ` on ${slide}` : ''}`)
       continue
     }
-    if (mode === 'atomic') throw failedBatch(txnFailure(r, index), ops.length)
+    // atomic goes on against the in-memory deck so every rejection is found; it writes nothing
     failures.push(...(r.failures ?? []).map((f) => ({ ...f, index })))
     if (mode === 'stop_on_error') break
   }
   const r: TxnResult = { applied: records.length > 0, records, failures }
+  if (mode === 'atomic' && failures.length)
+    throw rejectedBatch(
+      failures.map((f) => classifyOpError(f.index, f.op.op, f.error)),
+      ops.length,
+      (f) => opSuggestion(f, 'slides'),
+    )
   const counts = batchCounts(ops.length, applied, failures.length)
   const finish = (base: CommandResult): CommandResult => {
     const { failures: classified, ...detail } = txnDetail(r)

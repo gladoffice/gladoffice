@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { BATCH_OPTIONS } from '../batch'
 import type { CommandDef } from '../registry'
 
 export const audioCommand: CommandDef = {
@@ -10,6 +11,7 @@ export const audioCommand: CommandDef = {
   options: [
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
     { name: 'dry-run', description: 'apply: validate and run the ops without writing' },
+    ...BATCH_OPTIONS,
     {
       name: 'out',
       value: 'path',

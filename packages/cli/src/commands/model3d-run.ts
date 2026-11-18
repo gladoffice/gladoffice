@@ -25,7 +25,8 @@ import {
   type SceneRead,
 } from '@gladoffice/scene3d-core/agent'
 import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
-import { opSuggestion } from '../op-errors'
+import { opSuggestion, type OpFailure } from '../op-errors'
+import { rejectedBatch, runApplyBatch } from '../batch'
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
@@ -172,8 +173,8 @@ async function read(
   }
 }
 
-/** applies `ops`, or throws the shared op-batch error; nothing is written on a failure */
-async function applyBatch(doc: SceneDoc, ops: unknown[], ctx: CommandContext) {
+/** one run of the scene ops; a rejected batch leaves `doc` as it was */
+async function attemptScene(doc: SceneDoc, ops: unknown[], ctx: CommandContext) {
   const library = cliLibrary()
   const result: ApplyResult = await applyOps(doc, ops, {
     ...(sceneRecipes.source ? { recipes: sceneRecipes.source } : {}),
@@ -184,19 +185,16 @@ async function applyBatch(doc: SceneDoc, ops: unknown[], ctx: CommandContext) {
       return { bytes: readInput(abs), name: basename(abs) }
     },
   })
-  if (!result.applied) {
-    const f = result.failure
-    throw new CliError(
-      EXIT.usage,
-      `op ${f.index} (${f.op}) rejected: ${f.error}`,
-      {
-        failures: [f],
-        batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
-      },
-      { reason: f.reason, suggestion: opSuggestion(f, '3d') },
-    )
-  }
-  return result
+  return result.applied ? { ok: result } : { failure: result.failure }
+}
+
+const sceneSuggestion = (f: OpFailure) => opSuggestion(f, '3d')
+
+/** applies `ops`, or throws the shared op-batch error; nothing is written on a failure */
+async function applyBatch(doc: SceneDoc, ops: unknown[], ctx: CommandContext) {
+  const r = await attemptScene(doc, ops, ctx)
+  if (r.failure) throw rejectedBatch([r.failure], ops.length, sceneSuggestion)
+  return r.ok
 }
 
 /** `model3d search <query>`: models of the fetched library, for an add of `{ kind: 'model', library: id }` */
@@ -253,7 +251,11 @@ async function apply(
     const { text, source } = readOpsInput(args, ctx)
     const ops = parseOpsArray(text, source)
     const out = flagString(args, 'out')
-    const result = await applyBatch(doc, ops, ctx)
+    const {
+      outcome: result,
+      applied,
+      done,
+    } = await runApplyBatch(args, ops, (some) => attemptScene(doc, some, ctx), sceneSuggestion)
     const detail = {
       ops: ops.length,
       created: result.created,
@@ -261,7 +263,7 @@ async function apply(
       check: checkSummary(doc),
     }
     if (flagBool(args, 'dry-run'))
-      return { summary: `dry run: ${ops.length} op(s) validated, nothing written`, detail }
+      return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail })
     const output = resolveOutput(out, ctx, {
       fallback: path,
       force: flagBool(args, 'force'),
@@ -273,14 +275,14 @@ async function apply(
         suggestion: 'pass --out <file.glb>',
       })
     await writeChecked(output, await doc.save())
-    return {
-      summary: `applied ${ops.length} op(s) to ${basename(output)}${result.created.length ? `; created ${result.created.join(', ')}` : ''}`,
+    return done({
+      summary: `applied ${applied} op(s) to ${basename(output)}${result.created.length ? `; created ${result.created.join(', ')}` : ''}`,
       outputPath: output,
       detail: {
         ...detail,
         next: 'run `gladoffice model3d read` to confirm and `gladoffice model3d check` for what is left',
       },
-    }
+    })
   } finally {
     doc.dispose()
   }

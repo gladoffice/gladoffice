@@ -216,7 +216,7 @@ describe('batch modes on sheet apply', () => {
     expect(r.code).toBe(1)
     expect(r.json().error).toBe('sheet_not_found')
     expect(r.json().message).toMatch(/^no ops were applied: ops\[0\]: sheet not found: Nope/)
-    expect(r.json().suggestion).toBe('use one of the names in detail.sheets')
+    expect(r.json().suggestion).toMatch(/^use one of the names in detail\.sheets, then resend/)
     expect(r.json().detail.sheets).toEqual(['table'])
     expect(r.json().detail.batch).toEqual({ total: 2, applied: 0, failed: 2, skipped: 0 })
     expect(

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { BATCH_OPTIONS } from '../batch'
 import type { CommandDef } from '../registry'
 import { FEATURE_VIDEO } from '@gladoffice/platform/features'
 
@@ -29,6 +30,7 @@ export const designCommand: CommandDef = {
     },
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
     { name: 'dry-run', description: 'apply: validate and list what would change without writing' },
+    ...BATCH_OPTIONS,
     {
       name: 'out',
       value: 'path',

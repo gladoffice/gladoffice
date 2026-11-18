@@ -257,7 +257,7 @@ added later). The shared code is `packages/cli/src/batch.ts`.
   (`--best-effort`) so the valid ops apply and only the rejected ones come back. It never
   says "resend the whole batch".
 - **Wiring a new apply.** The command lists `...BATCH_OPTIONS` among its options and runs
-  its ops through `runOpBatch(ops, mode, attempt)` (one call); the MCP tool gets
+  its ops through `runApplyBatch(args, ops, attempt, suggest)` (one call); the MCP tool gets
   `ops_file` and `mode` from `resolveTool` for any tool with verb `apply`, with no line of
   its own.
 

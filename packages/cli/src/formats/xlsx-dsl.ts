@@ -24,7 +24,7 @@ import {
   type WorkbookOperation,
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import type { PathContext } from '../fs'
-import { classifyOpError } from '../op-errors'
+import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT, type ErrorHints, type ErrorReason } from '../result'
 import { didYouMean, sheetNotFoundHints } from '../suggest'
 import { chartPathsById, computedValues } from './xlsx'
@@ -59,7 +59,7 @@ export { patchToStyleEdit } from './xlsx-dsl-read'
 
 export const OP_REJECTED: ErrorHints = {
   reason: 'op_rejected',
-  suggestion: 'fix the op against `gladoffice guide sheets`, then resend the whole batch',
+  suggestion: `fix the op against \`gladoffice guide sheets\`, ${RESEND}`,
 }
 /**
  * edit_chart takes the chart id sheet read lists (visual-1) as well as the chart's part
@@ -116,8 +116,8 @@ export function withGuess(detail: Record<string, unknown>, guess: string | undef
 export function unknownOpSuggestion(op: string): string {
   const guess = didYouMean(op, SUPPORTED_DSL_OPS)
   return guess
-    ? `did you mean "${guess}"? (\`gladoffice guide sheets\` lists every op), then resend the whole batch`
-    : 'run `gladoffice guide sheets` for the op list, then resend the whole batch'
+    ? `did you mean "${guess}"? (\`gladoffice guide sheets\` lists every op), ${RESEND}`
+    : `run \`gladoffice guide sheets\` for the op list, ${RESEND}`
 }
 const TWO_BATCHES: ErrorHints = {
   reason: 'op_rejected',

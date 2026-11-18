@@ -75,6 +75,10 @@ export function classifyOpError(index: number, op: string, error: string): OpFai
   return f
 }
 
+/** How a rejected batch goes on (docs/spec/agent-editors.md, Op batches); never "resend the whole batch". */
+export const RESEND =
+  'then resend the batch, or resend it with --best-effort so the valid ops apply and only the rejected ones come back'
+
 export function opSuggestion(
   f: OpFailure,
   domain: 'slides' | 'docs' | 'sheets' | 'design' | 'text' | 'music' | '3d' | 'svg' | 'audio',
@@ -84,17 +88,17 @@ export function opSuggestion(
   switch (f.reason) {
     case 'unknown_op':
       return f.did_you_mean
-        ? `did you mean "${f.did_you_mean}"? (\`gladoffice guide ${domain}\` lists every op), then resend the whole batch`
-        : `run \`gladoffice guide ${domain}\` for the op list, then resend the whole batch`
+        ? `did you mean "${f.did_you_mean}"? (\`gladoffice guide ${domain}\` lists every op), ${RESEND}`
+        : `run \`gladoffice guide ${domain}\` for the op list, ${RESEND}`
     case 'out_of_range':
-      return `use an index between ${f.valid_range![0]} and ${f.valid_range![1]} (\`gladoffice ${command} read <file> --json\` lists the current ones), then resend the whole batch`
+      return `use an index between ${f.valid_range![0]} and ${f.valid_range![1]} (\`gladoffice ${command} read <file> --json\` lists the current ones), ${RESEND}`
     case 'target_not_found':
       return f.did_you_mean
-        ? `did you mean "${f.did_you_mean}"? (detail.failures[].available lists the ids on that slide), then resend the whole batch`
-        : `run \`gladoffice ${command} read <file> --json\` for the current ids${f.available ? ' (see detail.failures[].available)' : ''}, then resend the whole batch`
+        ? `did you mean "${f.did_you_mean}"? (detail.failures[].available lists the ids on that slide), ${RESEND}`
+        : `run \`gladoffice ${command} read <file> --json\` for the current ids${f.available ? ' (see detail.failures[].available)' : ''}, ${RESEND}`
     default:
       return f.usage
-        ? `fix op ${f.index} to match its usage line (detail.failures[].usage), then resend the whole batch`
-        : `fix op ${f.index}, then resend the whole batch`
+        ? `fix op ${f.index} to match its usage line (detail.failures[].usage), ${RESEND}`
+        : `fix op ${f.index}, ${RESEND}`
   }
 }

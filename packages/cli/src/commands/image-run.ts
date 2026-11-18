@@ -9,6 +9,8 @@
 import { basename } from 'node:path'
 import { PNG } from 'pngjs'
 import { flagBool, flagString, type ParsedArgs } from '../args'
+import { runApplyBatch } from '../batch'
+import { RESEND, type OpFailure as BatchFailure } from '../op-errors'
 import { readInput, resolveInput, resolveOutput, writeChecked, extension } from '../fs'
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
@@ -157,12 +159,12 @@ function suggestion(f: OpFailure): string {
   switch (f.reason) {
     case 'unknown_op':
       return f.did_you_mean
-        ? `did you mean "${f.did_you_mean}"? (\`gladoffice guide image\` lists every op), then resend the whole batch`
-        : 'run `gladoffice guide image` for the op list, then resend the whole batch'
+        ? `did you mean "${f.did_you_mean}"? (\`gladoffice guide image\` lists every op), ${RESEND}`
+        : `run \`gladoffice guide image\` for the op list, ${RESEND}`
     case 'target_not_found':
-      return 'run `gladoffice image read <file>` for the current layers, then resend the whole batch'
+      return `run \`gladoffice image read <file>\` for the current layers, ${RESEND}`
     default:
-      return `fix op ${f.index} to match its usage line (detail.failures[].usage), then resend the whole batch`
+      return `fix op ${f.index} to match its usage line (detail.failures[].usage), ${RESEND}`
   }
 }
 
@@ -182,26 +184,27 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
     target = wanted
   }
   const { applyImageOps, needText } = await import('@gladoffice/image-editor/agent')
-  const result = await applyImageOps(doc, ops, { unavailable: (need) => elsewhere(need, needText) })
-  if ('failure' in result) {
-    const f = result.failure
-    throw new CliError(
-      EXIT.usage,
-      `op ${f.index} (${f.op}) rejected: ${f.error}`,
-      {
-        failures: [f],
-        batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
-      },
-      { reason: f.reason, suggestion: suggestion(f) },
-    )
-  }
-  const detail = { ops: ops.length, records: result.summary, width: doc.width, height: doc.height, layers: doc.layers.length }
-  if (flagBool(args, 'dry-run')) return { summary: `dry run: ${ops.length} op(s) validated, nothing written`, detail }
+  // the ops change the picture in place: every run after the first starts from the file again
+  let picture = doc
+  let first = true
+  const { outcome: result, applied, done } = await runApplyBatch(
+    args,
+    ops,
+    async (some) => {
+      if (!first) picture = (await load(file, ctx)).doc
+      first = false
+      const r = await applyImageOps(picture, some, { unavailable: (need) => elsewhere(need, needText) })
+      return 'failure' in r ? { failure: r.failure as BatchFailure } : { ok: r }
+    },
+    (f) => suggestion(f as OpFailure),
+  )
+  const detail = { ops: ops.length, records: result.summary, width: picture.width, height: picture.height, layers: picture.layers.length }
+  if (flagBool(args, 'dry-run')) return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail })
   const output = resolveOutput(out, ctx, { fallback: path, force: flagBool(args, 'force'), fresh: out !== undefined })
-  await writeChecked(output, await encode(doc, target))
-  return {
-    summary: `applied ${ops.length} op(s) to ${basename(output)} (${doc.width} × ${doc.height} px${target === 'psd' ? `, ${doc.layers.length} layer(s)` : ''})`,
+  await writeChecked(output, await encode(picture, target))
+  return done({
+    summary: `applied ${applied} op(s) to ${basename(output)} (${picture.width} × ${picture.height} px${target === 'psd' ? `, ${picture.layers.length} layer(s)` : ''})`,
     outputPath: output,
     detail: { ...detail, next: 'run `gladoffice image read` to confirm' },
-  }
+  })
 }
