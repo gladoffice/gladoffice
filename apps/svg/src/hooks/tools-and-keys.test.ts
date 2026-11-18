@@ -100,6 +100,12 @@ describe('drawing tools', { timeout: 30_000 }, () => {
     const node = added(app)
     expect(node.type).toBe('ellipse')
     expect(node.type === 'ellipse' && node.rx).toBe(node.type === 'ellipse' && node.ry)
+    // the canvas draws it, and one Undo takes it away
+    const drawn = app.viewport.querySelector(`[data-node-id="${node.id}"] ellipse`)!
+    expect(drawn.getAttribute('rx')).toBe(drawn.getAttribute('ry'))
+    app.key({ key: 'z', ctrlKey: true })
+    expect(app.project().nodes[node.id]).toBeUndefined()
+    expect(app.project().rootIds).toEqual(['a', 'b'])
   })
 
   it('the Text tool places a text layer with what is typed', () => {
@@ -168,6 +174,12 @@ describe('drawing tools', { timeout: 30_000 }, () => {
     const closed = added(app)
     expect(closed).toMatchObject({ type: 'path', fill: { kind: 'solid' }, stroke: null })
     expect(closed.type === 'path' && closed.d).toMatch(/Z\s*$/i)
+    // each path is one undo step
+    app.key({ key: 'z', ctrlKey: true })
+    expect(app.project().nodes[closed.id]).toBeUndefined()
+    expect(app.project().nodes[open.id]).toBeDefined()
+    app.key({ key: 'y', ctrlKey: true })
+    expect(app.project().nodes[closed.id]).toEqual(closed)
   })
 
   it('the Polygon tool finishes with Enter, a double-click or a click on its first point', () => {
@@ -268,6 +280,30 @@ describe('canvas gestures and keys', { timeout: 30_000 }, () => {
     app.editor.viewport.setViewport(1, 0, 0)
     app.key({ key: '-', ctrlKey: true })
     expect(app.editor.viewport.zoom).toBeCloseTo(0.8, 6)
+    // the zoom readout says so
+    expect(app.view.getByLabelText('Zoom level').textContent).toBe('80%')
+  })
+
+  it('the toolbar Bone button picks the bone tool, a drag makes a bone, and Undo removes it', () => {
+    const app = mountApp()
+    app.view.getByRole('button', { name: /^Bone/ }).click()
+    flushSync()
+    expect(app.editor.tool.active).toBe('bone')
+    const artboard = app.viewport.querySelector('.artboard-background')!
+    app.drag(
+      [
+        [100, 100],
+        [150, 100],
+        [200, 100],
+      ],
+      {},
+      artboard,
+    )
+    const bones = Object.values(app.project().bones ?? {})
+    expect(bones).toEqual([expect.objectContaining({ parentId: null, x: 100, y: 100, length: 100 })])
+    expect(app.viewport.querySelectorAll('.bone-overlay [data-bone-part="joint"]')).toHaveLength(1)
+    app.key({ key: 'z', ctrlKey: true })
+    expect(Object.keys(app.project().bones ?? {})).toEqual([])
   })
 
   it('in Animate, Space plays and pauses, comma and period step a frame, Home and End jump', () => {

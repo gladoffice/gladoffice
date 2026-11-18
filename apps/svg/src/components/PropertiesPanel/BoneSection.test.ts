@@ -53,6 +53,18 @@ describe('bone properties', () => {
     fireEvent.blur(name)
     flushSync()
     expect(editor.document.project.bones!.hand.name).toBe('wrist')
+    // each edit is one undo step, and the fields follow the history
+    editor.document.undo()
+    flushSync()
+    expect(editor.document.project.bones!.hand.name).toBe('hand')
+    expect(view.getByRole('textbox', { name: 'Bone name' })).toHaveProperty('value', 'hand')
+    editor.document.undo()
+    flushSync()
+    expect(editor.document.project.bones!.hand.length).toBe(40)
+    expect(number(view, 'Length').value).toBe('40')
+    editor.document.redo()
+    flushSync()
+    expect(number(view, 'Length').value).toBe('55')
   })
 
   it('the bone properties are labelled Rotation and Length', () => {

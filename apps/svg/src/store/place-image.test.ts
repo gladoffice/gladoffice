@@ -147,6 +147,16 @@ describe('place image in the editor', { timeout: 30_000 }, () => {
     await settle()
     expect(pickFile).toHaveBeenCalledWith(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg'])
     expect([placed(editor).transform.x, placed(editor).transform.y]).toEqual([380, 290])
+    // the picked bytes are the picture the canvas draws, and one Undo removes it
+    const id = placed(editor).id
+    expect(placed(editor).href).toBe('data:image/png;base64,iVBORw0KGgo=')
+    expect(
+      view.container.querySelector(`[data-node-id="${id}"] image`)?.getAttribute('href'),
+    ).toBe(placed(editor).href)
+    editor.document.undo()
+    flushSync()
+    expect(editor.document.project.rootIds).toEqual(['a'])
+    expect(view.container.querySelector(`[data-node-id="${id}"]`)).toBeNull()
   })
 
   it('a picture dropped on the canvas is placed at the drop point', async () => {

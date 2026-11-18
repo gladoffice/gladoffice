@@ -119,6 +119,9 @@ describe('svg op catalog', () => {
       ],
     })
     expect(project.nodes.t).toMatchObject({ textAnchor: 'middle' })
+    // an ellipse is placed by its centre and radii
+    expect(project.nodes.e).toMatchObject({ type: 'ellipse', rx: 30, ry: 30 })
+    expect(getNodeWorldBBox(project, 'e')).toMatchObject({ x: 170, y: 70, width: 60, height: 60 })
 
     project = run(project, [
       { op: 'update', id: 'r', width: 120 },
