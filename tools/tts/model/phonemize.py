@@ -20,14 +20,15 @@ ZH = [
     "欢迎使用 GladOffice，这是一个完全离线的办公套件。",
     "2026年11月18日，气温15度，十一月的天气很舒服。",
     "你今天下午有空吗？我们一起检查一下这份报告好不好？",
+    # 4-5: voice screening only (polyphones, numbers, and all four tones in plain syllables)
+    "银行行长说，这个长头发的人还要重新计算3.5%的利率。",
+    "妈妈骑马去买麦，马慢，妈妈骂马。",
 ]
 EN = [
     "The old lighthouse keeper climbed the stairs one last time, watching the storm roll in from the sea.",
     "On March 3, 2026, sales rose by 42.5% to $1.2 million.",
     "Have you saved the presentation, or would you like me to read it aloud first?",
 ]
-# Voice-picking probe (all zh voices): one neutral sentence.
-PROBE_ZH = "今天的会议改到下午三点，请大家提前准备好材料。"
 
 
 def tokenize(ph, vocab):
@@ -54,9 +55,6 @@ def main():
             ph = fn(t)
             ids, dropped = tokenize(ph, vocab)
             out.append(dict(lang=lang, n=n, text=t, ph=ph, ids=ids, dropped=dropped))
-    ph = zh_ph(PROBE_ZH)
-    ids, dropped = tokenize(ph, vocab)
-    out.append(dict(lang="zh", n=0, text=PROBE_ZH, ph=ph, ids=ids, dropped=dropped))
     os.makedirs(os.path.join(root, "jobs"), exist_ok=True)
     json.dump(out, open(os.path.join(root, "jobs", "sentences.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     for x in out:

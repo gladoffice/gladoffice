@@ -21,6 +21,14 @@ UPSTREAM_REPO = "hexgrad/Kokoro-82M-v1.1-zh"
 # Pinned revisions (resolved from /api/models/<id>/revision/main on 2026-11-18).
 ONNX_REV = "6cc0f0d2ebe369a68b0df87c2b65c1af8c0ac3e3"
 UPSTREAM_REV = None  # filled from the API when None
+# English male voice candidates from Kokoro v1.0 (v1.1-zh has none), tried on the v1.1-zh model.
+V10_REPO = "onnx-community/Kokoro-82M-v1.0-ONNX"
+V10_REV = "1939ad2a8e416c0acfeecc08a694d14ef25f2231"
+V10_UPSTREAM = "hexgrad/Kokoro-82M"
+V10_VOICES = ["voices/am_michael.bin", "voices/am_adam.bin", "voices/bm_george.bin"]
+# The full Apache-2.0 text shipped next to the model (hexgrad/kokoro's LICENSE, pinned).
+LICENCE_URL = "https://raw.githubusercontent.com/hexgrad/kokoro/dfb907a02bba8152ca444717ca5d78747ccb4bec/LICENSE"
+LICENCE_SHA256 = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
 FILES = [
     "config.json",
     "tokenizer.json",
@@ -86,6 +94,19 @@ def main():
     for name in ["README.md", "config.json"]:
         sha, size = download(UPSTREAM_REPO, up_rev, name, up_dl)
         up_rows.append((name, size, sha))
+    v10_dl = os.path.join(out, "dl-v10")
+    v10_meta = api(V10_REPO, "main" if latest else V10_REV)
+    v10_up = api(V10_UPSTREAM, "main")
+    v10_rows = []
+    for name in V10_VOICES:
+        sha, size = download(V10_REPO, v10_meta["sha"], name, v10_dl)
+        v10_rows.append((name, size, sha))
+    lic_dir = os.path.join(out, "dl-licence")
+    os.makedirs(lic_dir, exist_ok=True)
+    lic = get(LICENCE_URL)
+    if hashlib.sha256(lic).hexdigest() != LICENCE_SHA256:
+        raise SystemExit("LICENSE: unexpected SHA-256")
+    open(os.path.join(lic_dir, "LICENSE"), "wb").write(lic)
     card = open(os.path.join(up_dl, "README.md"), encoding="utf-8").read()
     licence_lines = [l for l in card.splitlines() if re.search(r"licen[cs]e", l, re.I)][:6]
     longmao = [l for l in card.splitlines() if "LongMao" in l]
@@ -124,6 +145,17 @@ def main():
         "| File | Bytes | SHA-256 |",
         "|---|---:|---|",
         *[f"| `{n}` | {s} | `{h}` |" for n, s, h in up_rows],
+        "",
+        "## Kokoro v1.0 English male voices (tried on the v1.1-zh model)",
+        "",
+        f"- ONNX repo: `{V10_REPO}` at revision `{v10_meta['sha']}`, licence `{(v10_meta.get('cardData') or {}).get('license')}`",
+        f"- Upstream: `{V10_UPSTREAM}` at revision `{v10_up['sha']}`, licence `{(v10_up.get('cardData') or {}).get('license')}`",
+        "",
+        "| File | Bytes | SHA-256 |",
+        "|---|---:|---|",
+        *[f"| `{n}` | {s} | `{h}` |" for n, s, h in v10_rows],
+        "",
+        f"Licence text: `{LICENCE_URL}` (SHA-256 `{LICENCE_SHA256}`).",
         "",
     ]
     with open(os.path.join(out, "PROVENANCE.md"), "w", encoding="utf-8") as f:

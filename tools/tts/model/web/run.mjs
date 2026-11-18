@@ -2,6 +2,7 @@
 // Synthesize the listening samples and time every variant in onnxruntime-web (WASM) in Chromium.
 //
 // Usage: node run.mjs <build-dir> <port> <run-name> <variants,comma,separated> [--save]
+//          [--plan <file.json: [[lang, n, voice], ...]>] [--out <subfolder of samples/>]
 // Serves <build-dir>/model, the repo's node_modules/onnxruntime-web/dist and page.mjs on
 // 127.0.0.1:<port> with COOP/COEP (threads need cross-origin isolation), drives one headless
 // Chromium through Playwright, writes <build-dir>/wasm-<run-name>.json and, with --save,
@@ -17,6 +18,10 @@ import { chromium } from 'playwright'
 const here = path.dirname(fileURLToPath(import.meta.url))
 const [root, portArg, runName, variantsArg] = process.argv.slice(2)
 const save = process.argv.includes('--save')
+const opt = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null)
+const outDir = path.join(root, 'samples', opt('--out') ?? '')
+fs.mkdirSync(outDir, { recursive: true })
+fs.mkdirSync(path.join(root, 'wasm-raw'), { recursive: true })
 const port = Number(portArg)
 const ORT = path.resolve(here, '../../../../node_modules/onnxruntime-web/dist')
 const SR = 24000
@@ -25,7 +30,7 @@ const SR = 24000
 // voices) and zm_010 (no English male voice exists in v1.1-zh; a Chinese male voice reading English
 // is included only so the owner can judge that option).
 const sentences = JSON.parse(fs.readFileSync(path.join(root, 'jobs/sentences.json'), 'utf8')).filter((s) => s.n > 0)
-const plan = [
+const plan = opt('--plan') ? JSON.parse(fs.readFileSync(opt('--plan'), 'utf8')) : [
   ...['zf_001', 'zm_010'].flatMap((v) => [1, 2, 3].map((n) => ['zh', n, v])),
   ...[1, 2, 3].map((n) => ['en', n, 'af_maple']),
   ['en', 1, 'af_sol'],
@@ -35,7 +40,9 @@ const plan = [
 const voiceCache = new Map()
 function style(v, n) {
   if (!voiceCache.has(v)) {
-    const b = fs.readFileSync(path.join(root, 'dl/voices', v + '.bin'))
+    // v1.1-zh voices, else the Kokoro v1.0 candidates fetched into dl-v10
+    const own = path.join(root, 'dl/voices', v + '.bin')
+    const b = fs.readFileSync(fs.existsSync(own) ? own : path.join(root, 'dl-v10/voices', v + '.bin'))
     voiceCache.set(v, new Float32Array(b.buffer, b.byteOffset, b.byteLength / 4))
   }
   return Array.from(voiceCache.get(v).subarray(n * 256, n * 256 + 256))
@@ -127,7 +134,7 @@ try {
         fs.writeFileSync(path.join(root, 'wasm-raw', `${variant}-${o.key}.f32`), raw)
         const fin = finish(f32)
         const [lang, n, v] = o.key.split('-')
-        writeWav(path.join(root, 'samples', `${variant}-${lang}-${n}-${v}.wav`), fin.pcm)
+        writeWav(path.join(outDir, `${variant}-${lang}-${n}-${v}.wav`), fin.pcm)
         Object.assign(row, { trimmedLeadMs: fin.trimmedLeadMs, trimmedTailMs: fin.trimmedTailMs, rawPeak: fin.rawPeak, gainDb: fin.gainDb })
       }
       return row
