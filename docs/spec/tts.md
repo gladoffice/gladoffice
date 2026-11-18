@@ -152,7 +152,7 @@ enG2P(text, enData) }`); in English text a run of Han characters and CJK marks, 
 ## 6. Files on use
 
 - Nothing is downloaded or bundled for any editor's first open; `node
-  tools/check-web-build.mjs` passes with unchanged budgets.
+tools/check-web-build.mjs` passes with unchanged budgets.
 - The model (q4), the five voices and the G2P data live in a packed folder,
   `packages/tts/files/`, group `tts` (`tools/packs`, optional until its pack is published:
   recorded for push day), fetched by `bun run assets:fetch`.
