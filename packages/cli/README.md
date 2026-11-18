@@ -107,7 +107,7 @@ gladoffice image apply photo.webp --ops resize.json --out web.jpg --quality 85  
 gladoffice image apply logo.psd --out logo.png --colors 64 --dither   # no ops: only converts; --lossless for WebP
 gladoffice convert photo.jpg --to webp --quality 80        # png/jpg/webp/gif/psd/tif/tga/bmp→each other, the same save options
 gladoffice convert song.gladmusic --to musicxml|mid|abc      # and score.musicxml|.mxl|.mid|.abc --to gladmusic
-gladoffice audio read voice.wav --json                        # tracks, loudness, quiet stretches, sections (WAV or FLAC)
+gladoffice audio read voice.wav --json                        # tracks, loudness, quiet stretches, sections (WAV, FLAC; MP3, M4A, Ogg with a local Chrome)
 gladoffice audio apply voice.wav --ops ops.json [--dry-run] [--out voice.flac] [--bits 24]   # the Audio editor's ops (`gladoffice guide audio`)
 gladoffice audio check voice.wav [--target -16] --json
 gladoffice audio render voice.wav --out voice.mp3 [--format wav|flac|mp3] [--bits 24] [--bitrate 128]
@@ -177,7 +177,11 @@ tracks and auto tracks that play patterns from the chord symbols, synthesized
 instruments, a mix and a master. `music read` prints the score as the in-app AI
 reads it; `music apply` runs every op of the editor (notes, expression marks,
 lyrics, clipboard, harmony, structure, tracks, sound, song; `guide music`) as
-one atomic batch; `music render` writes WAV, MP3 or FLAC with the editor's
+one atomic batch. `set_bar_notes` writes whole bars in the same compact text
+`music read` prints (`"G4/4 B4/4 D5/4 B4/4 | C5/2. r/4"`: `|` between bars, `r` a rest,
+`C4+E4` a chord, `~` a tie, `4.` dotted; a short bar is filled with rests, an overfull
+one is refused with the beats left), and `paste` clips take note names and `"4"`-style
+durations; `music render` writes WAV, MP3 or FLAC with the editor's
 synthesizer, or the notation as PDF, SVG or PNG as the editor prints it (the PDF's
 words in the standard Times faces; PNG drawn in a local Chrome, Chromium or Edge).
 Ogg (WebCodecs) is not available in the CLI. `convert` and `music create --abc`
@@ -188,16 +192,18 @@ from a repository checkout or `GLADOFFICE_MUSIC_LIBRARY`. `music search --sort` 
 MCP `music_library_search` accepts the same `sort` values. Classical pieces have
 editorial popularity scores from 0 to 100; generated originals have 0.
 
-### Sound (`.wav`, `.flac`)
+### Sound (`.wav`, `.flac`, `.mp3`, `.m4a`, `.ogg`)
 
-`audio read|apply|check|render` work on WAV and FLAC files with the Audio editor's
+`audio read|apply|check|render` work on sound files with the Audio editor's
 document and ops (`guide audio`: edit, level, repair, time, tracks; times in
 seconds). `audio read` lists the tracks with their loudness, peak and quiet
 stretches, never the samples; `audio apply` runs one atomic batch and writes the
-mix back (`--out` with `.wav` or `.flac`); `audio check` reports clipping,
+mix back (in place as WAV, FLAC or MP3, or `--out` with `.wav`, `.flac` or `.mp3`); `audio check` reports clipping,
 loudness against `--target`, silence at the ends and DC offset; `audio render`
-writes the mix as WAV, FLAC or MP3 (`--bitrate`, kbit/s, default 192). Other formats need the browser's decoders:
-open them in the app. MCP: `audio_read`, `audio_apply`, `audio_check`, `audio_render`.
+writes the mix as WAV, FLAC or MP3 (`--bitrate`, kbit/s, default 192). WAV and FLAC
+open in Node; MP3, M4A/AAC, Ogg and Opus are decoded by the editor's own decoder in a
+local Chrome, Chromium or Edge (without one: `unsupported`, convert to WAV or FLAC
+first). `info` describes these files from their headers. MCP: `audio_read`, `audio_apply`, `audio_check`, `audio_render`.
 
 #### Music with Claude Code or Codex
 
@@ -217,7 +223,7 @@ give me an MP3."_ The agent calls `create_music` (`key: "D major"`,
 ```bash
 gladoffice music create --out waltz.gladmusic --key "D major" --meter 3/4 --style ballad
 gladoffice guide music notes
-echo '[{"op":"paste","section":"a","bar":1,"clip":{"format":"gladmusic-clip","version":1,"kind":"notes","events":[{"pitch":78,"dur":{"base":2}},{"pitch":76,"dur":{"base":4}}]}}]' \
+echo '[{"op":"set_bar_notes","section":"a","bar":1,"notes":"F#5/2 E5/4 | D5/2."}]' \
   | gladoffice music apply waltz.gladmusic --ops - --json
 gladoffice music check waltz.gladmusic --json
 gladoffice music render waltz.gladmusic --out waltz.mp3

@@ -75,11 +75,12 @@ export async function headlessExport<T extends { bytes: number }>(
 
 /**
  * Runs `call`, an expression calling an export function of the page (the contract above),
- * on a page already open, and reads its file back; the browser stays open. The exports of
- * other pages come in here: the SVG editor's media (formats/svg-media.ts) and the Docs and
- * Sheets PDF (exports/office.ts).
+ * on a page already open, and reads its file back (none when the answer has no `bytes`); the
+ * browser stays open. The work of other pages comes in here: the SVG editor's media
+ * (formats/svg-media.ts), the Docs and Sheets PDF (exports/office.ts) and the Audio
+ * editor's decoder (formats/audio-decode.ts).
  */
-export async function runPageExport<T extends { bytes: number }>(
+export async function runPageExport<T extends { bytes?: number }>(
   browser: DiagramBrowser,
   call: string,
   opts: PageExportOptions = {},
@@ -97,7 +98,7 @@ export async function runPageExport<T extends { bytes: number }>(
     )
   })
   const parts: Buffer[] = []
-  for (let at = 0; at < made.bytes; at += CHUNK_BYTES)
+  for (let at = 0; at < (made.bytes ?? 0); at += CHUNK_BYTES)
     parts.push(
       Buffer.from(
         (await browser.limit(

@@ -5,9 +5,9 @@ import type { CommandDef } from '../registry'
 export const audioCommand: CommandDef = {
   name: 'audio',
   summary:
-    "Read, edit, check and render sound files (WAV and FLAC) with the Audio editor's ops: tracks, loudness and quiet stretches, cut, trim, fades, normalize, loudness, noise reduction, tempo, pitch, EQ, tracks and ducking; the mix as WAV, FLAC or MP3.",
+    "Read, edit, check and render sound files (WAV and FLAC; MP3, M4A, Ogg and Opus decoded in a local Chrome, Chromium or Edge) with the Audio editor's ops: tracks, loudness and quiet stretches, cut, trim, fades, normalize, loudness, noise reduction, tempo, pitch, EQ, tracks and ducking; the mix as WAV, FLAC or MP3.",
   usage:
-    'audio read <file.wav|flac> | audio apply <file.wav|flac> --ops <file|-> [--dry-run] [--out <path>] [--force] | audio check <file.wav|flac> [--target lufs] | audio render <file.wav|flac> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--force]',
+    'audio read <file.wav|flac|mp3|m4a|ogg> | audio apply <file> --ops <file|-> [--dry-run] [--out <path>] [--force] | audio check <file> [--target lufs] | audio render <file> --out <path> [--format wav|flac|mp3] [--bits 16|24] [--bitrate kbps] [--force]',
   options: [
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
     { name: 'dry-run', description: 'apply: validate and run the ops without writing' },
@@ -16,7 +16,7 @@ export const audioCommand: CommandDef = {
       name: 'out',
       value: 'path',
       description:
-        'apply: write here (.wav or .flac) instead of in place; render: the sound file (required)',
+        'apply: write here (.wav, .flac or .mp3) instead of in place (needed for M4A, Ogg, Opus); render: the sound file (required)',
     },
     { name: 'force', description: 'overwrite an existing output file' },
     {

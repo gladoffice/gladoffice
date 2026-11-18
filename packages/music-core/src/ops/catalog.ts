@@ -16,6 +16,7 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
     summary:
       'pitches, durations, rests, transposing, moving notes, tuplets, grace notes, voices; bars stay full',
     ops: [
+      'set_bar_notes',
       'set_note',
       'insert_note',
       'delete_note',
@@ -95,6 +96,10 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
 ]
 
 const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
+  set_bar_notes: [
+    '{"op":"set_bar_notes","section":"a","bar":1,"notes":"G4/4 B4/4 D5/4 B4/4 | C5/2. r/4 | E5/8 D5/8 C5+E5/4~ C5+E5/2"}',
+    '{"op":"set_bar_notes","section":"a","bar":3,"track":"low","voice":2,"notes":"C3/2 G2/2"}',
+  ],
   set_note: ['{"op":"set_note","section":"a","bar":1,"note":2,"pitch":"F#5","dur":"8"}'],
   transpose: ['{"op":"transpose","section":"b","steps":2}'],
   add_tuplet: ['{"op":"add_tuplet","section":"a","bar":2,"note":1,"n":3}'],
@@ -122,7 +127,7 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
     '{"op":"move_notes","section":"a","notes":[{"bar":1,"note":2},{"bar":1,"note":3}],"steps":1}',
   ],
   paste: [
-    '{"op":"paste","section":"a","bar":5,"clip":{"format":"gladmusic-clip","version":1,"kind":"notes","events":[{"pitch":74,"dur":{"base":4}},{"pitch":76,"dur":{"base":2}}]}}',
+    '{"op":"paste","section":"a","bar":5,"clip":{"format":"gladmusic-clip","version":1,"kind":"notes","events":[{"pitch":"D5","dur":"4"},{"pitch":"E5","dur":"2"}]}}',
   ],
   set_lyrics: ['{"op":"set_lyrics","section":"a","bar":1,"text":"Twin-kle twin-kle lit-tle star"}'],
   harmonize: ['{"op":"harmonize","section":"a"}'],

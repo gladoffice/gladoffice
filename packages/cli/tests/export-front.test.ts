@@ -6,9 +6,10 @@ import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { writeWav } from '@gladoffice/audio-core/wav'
+import { readWav, writeWav } from '@gladoffice/audio-core/wav'
 import { defaultRegistry } from '../src/cli'
 import { EXPORT_AREAS } from '../src/exports/routes'
+import { findBrowser } from '../src/formats/diagrams'
 import type { ExportArea } from '../src/exports/types'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
@@ -160,6 +161,22 @@ describe('convert: audio and music routes', () => {
     expect(batch.json().status).toBe('ok')
     expect(existsSync(join(dir, 'mp3s', 'two.mp3'))).toBe(true)
   }, 60_000)
+
+  it.skipIf(!findBrowser())(
+    'convert writes WAV from an MP3 the CLI renders, decoded in the browser',
+    async () => {
+      const wav = tone(dir, 'tune.wav')
+      const mp3 = join(dir, 'tune.mp3')
+      expect((await cli(['audio', 'render', wav, '--out', mp3], dir)).code).toBe(0)
+      const listed = await cli(['export', mp3], dir)
+      expect(formatsOf(listed.json().detail)).toMatchObject({ wav: 'convert', flac: 'convert' })
+      const r = await cli(['convert', mp3, '--to', 'wav', '--out', 'tune-back.wav'], dir)
+      expect(r.code, r.stdout).toBe(0)
+      const back = readWav(readFileSync(join(dir, 'tune-back.wav')))
+      expect(Math.abs(back.channels[0]!.length / back.sampleRate - 1)).toBeLessThan(0.05)
+    },
+    120_000,
+  )
 
   it('convert writes a PDF score from gladmusic through music render', async () => {
     const path = await song(dir)

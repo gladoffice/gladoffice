@@ -32,7 +32,7 @@ import {
   TRACK_CLEFS,
   type VoiceNo,
 } from '../model'
-import { clipSchema } from '../clipboard'
+import { pasteClipSchema } from '../clipboard'
 import { DRUM_PARTS, TRACK_ROLES } from '../tracks'
 
 // ── schemas ───────────────────────────────────────────────────────────
@@ -64,6 +64,28 @@ const timeSig = z.tuple([
 const finite = z.number().refine(Number.isFinite, 'must be a finite number')
 
 export const OP_SCHEMAS = {
+  set_bar_notes: z
+    .strictObject({
+      op: z.literal('set_bar_notes'),
+      section: sectionRef,
+      bar: barNo.describe('1-based bar of the section where the text starts (min 1)'),
+      track: trackRef.optional(),
+      voice: voiceNo
+        .optional()
+        .describe(
+          'write only this voice, 1 to 8, the text without v marks (default: every voice of each bar, as the text marks them)',
+        ),
+      notes: z
+        .string()
+        .min(1)
+        .max(20000)
+        .describe(
+          'the bars as music_read prints them, | between bars: "G4/4 B4/4 D5/2 | C5/2. r/4". pitch/duration: F#5, Bb3, r = rest, C4+E4 = chord, (D5) = grace; duration 1 (whole), 2, 4, 8, 16, 32, 64, dots 4. 8..; ~ ties to the next note; marks after a note as read prints them (v2, t3:2 unit=8, dyn=p, art=staccato, lyric="la"-…). A short bar is filled with rests',
+        ),
+    })
+    .describe(
+      'Write whole bars from compact text, as music_read prints them; | starts the next bar',
+    ),
   set_note: z
     .strictObject({
       op: z.literal('set_note'),
@@ -607,8 +629,8 @@ export const OP_SCHEMAS = {
         .describe(
           'overwrite (default) writes over what is there; insert pushes it right (notes) or adds bars',
         ),
-      clip: clipSchema.describe(
-        'the clipboard payload {format: "gladmusic-clip", version: 1, kind, …}',
+      clip: pasteClipSchema.describe(
+        'the clipboard payload {format: "gladmusic-clip", version: 1, kind, …}; pitches may be note names ("F#5") and durations "4", "8." as in set_note',
       ),
     })
     .describe('Paste a clipboard payload: notes into one voice, or whole bars into tracks'),

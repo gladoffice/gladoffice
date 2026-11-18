@@ -227,7 +227,9 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/audio-run.ts",
       "tests": [
-        "packages/cli/tests/audio.test.ts › audio_read describes a WAV"
+        "packages/cli/tests/audio.test.ts › audio_read describes a WAV",
+        "packages/cli/tests/audio.test.ts › audio read decodes the MP3 audio render writes, with the WAV's length and loudness",
+        "packages/cli/tests/audio.test.ts › an MP3 without a browser is refused as unsupported, naming WAV and FLAC and the next step"
       ],
       "status": "covered"
     },
@@ -549,7 +551,8 @@
       "defined": "packages/cli/src/commands/info.ts",
       "tests": [
         "packages/cli/tests/cli.test.ts › info describes docx, pptx, csv and markdown without any app process",
-        "packages/cli/tests/cli.test.ts › info describes a .gladmusic song and a .glad design"
+        "packages/cli/tests/cli.test.ts › info describes a .gladmusic song and a .glad design",
+        "packages/cli/tests/audio.test.ts › info describes sound files from their headers"
       ],
       "status": "covered"
     },
@@ -763,7 +766,8 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/music-run.ts",
       "tests": [
-        "packages/cli/tests/music.test.ts › music apply runs every op group in one atomic batch"
+        "packages/cli/tests/music.test.ts › music apply runs every op group in one atomic batch",
+        "packages/cli/tests/music-notes.test.ts › music_apply set_bar_notes round-trips the library pieces' bars"
       ],
       "status": "covered"
     },
@@ -1135,7 +1139,8 @@
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-media.ts",
       "tests": [
-        "packages/cli/tests/audio.test.ts › audio_read describes a WAV"
+        "packages/cli/tests/audio.test.ts › audio_read describes a WAV",
+        "packages/cli/tests/audio.test.ts › audio read decodes the MP3 audio render writes, with the WAV's length and loudness"
       ],
       "status": "covered"
     },

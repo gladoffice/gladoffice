@@ -1196,9 +1196,10 @@ MCP tool and the options it passes through).
   (`exports/audio-routes.ts`, `--bits`, `--bitrate`), `gladmusic` → `wav`, `mp3`, `flac`,
   `pdf`, `svg`, `png` through `music render` (`exports/music-routes.ts`, `--bits`, `--start`,
   `--end`, `--no-accompaniment`). An option of the other area is refused, not ignored. The
-  sources the audio area reads are `AUDIO_SOURCES`, the formats the CLI decodes
-  (`formats/audio.ts`); a decoder for MP3 or M4A adds its extension there and the routes
-  follow.
+  sources the audio area reads are `AUDIO_SOURCES`, the formats the CLI decodes: WAV and FLAC
+  in Node (`formats/audio.ts`), MP3, M4A, AAC, Ogg and Opus by the Audio editor's decoder in
+  the local browser (`formats/audio-decode.ts`; without one, `unsupported` naming WAV and
+  FLAC); a new decoder adds its extension there and the routes follow.
 - **Refusals.** `convert`'s refusal gives `detail.supported` as an array of the targets of that
   source extension (empty when none), and its suggestion names the dedicated command when
   one makes the target (`pdf` → `png`: `render`; `svg` → `webp`: `svg export`).
@@ -1217,7 +1218,8 @@ MCP tool and the options it passes through).
 Acceptance (`packages/cli/tests/export-front.test.ts`): `export lists a file's formats with
 the command that makes each`, `the listing reflects an export area added later`, `export
 --to runs convert or the dedicated command`, `convert writes MP3 from WAV through audio
-render`, `convert writes a PDF score from gladmusic through music render`, `convert refuses
+render`, `convert writes WAV from an MP3 the CLI renders, decoded in the browser` (skipped
+without a browser), `convert writes a PDF score from gladmusic through music render`, `convert refuses
 an option of the other area`, `a refusal lists the source's targets as an array and names
 the dedicated command`, `a batch with skipped files is partial`, `guide export lists every
 route and the categories`, `the MCP export tool lists and converts`.

@@ -5,11 +5,12 @@
 import type { OptionDef } from '../registry'
 import type { ExportArea } from './types'
 
-/**
- * The sound files the CLI decodes itself (formats/audio.ts, decodeAudioFile). A decoder for
- * another format (MP3, M4A) adds its extension here and its routes follow.
- */
-export const AUDIO_SOURCES: readonly string[] = ['wav', 'flac']
+/** the sound files the CLI decodes in Node (formats/audio.ts, decodeAudioFile) */
+const NODE_DECODED = ['wav', 'flac']
+/** the ones the Audio editor's decoder opens in the local browser (formats/audio-decode.ts) */
+const BROWSER_DECODED = ['mp3', 'm4a', 'aac', 'ogg', 'opus']
+/** every sound file `audio` and convert read; a new decoder adds its extension and its routes follow */
+export const AUDIO_SOURCES: readonly string[] = [...NODE_DECODED, ...BROWSER_DECODED]
 /** what `audio render` writes (formats/audio.ts, RENDER_FORMATS) */
 export const AUDIO_TARGETS: readonly string[] = ['wav', 'flac', 'mp3']
 
@@ -33,7 +34,7 @@ export const AUDIO_EXPORTS: ExportArea = {
     AUDIO_SOURCES.map((from) => [from, AUDIO_TARGETS.filter((to) => to !== from)]),
   ),
   notes: [
-    `${AUDIO_SOURCES.join(',')} → ${AUDIO_TARGETS.join(', ')} (the mix, as \`audio render\` writes it; --bits, --bitrate)`,
+    `${AUDIO_SOURCES.join(',')} → ${AUDIO_TARGETS.join(', ')} (the mix, as \`audio render\` writes it; ${BROWSER_DECODED.join(', ')} decoded in a local Chrome; --bits, --bitrate)`,
   ],
   load: () => import('./audio'),
 }
