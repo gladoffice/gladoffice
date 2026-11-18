@@ -52,7 +52,7 @@ export const PDF_FIELDS_FLATTEN_TOOL = opTool(
 );
 
 /** Why `value` cannot fill `field` (the widget found at the fill's page and index), or null. */
-export interface FillProblem {
+interface FillProblem {
   /** `missing`: no field of that name there; `forbidden`: not fillable; `invalid`: the value */
   code: 'missing' | 'forbidden' | 'invalid';
   message: string;

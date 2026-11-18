@@ -108,7 +108,7 @@ export async function pdfInfo(bytes: Uint8Array, password?: string): Promise<Pdf
 }
 
 /** Why a page has no text: its content is form fields, only pictures (a scan), or nothing. */
-export type EmptyReason = 'form' | 'scan' | 'blank'
+type EmptyReason = 'form' | 'scan' | 'blank'
 
 interface PdfPageText {
   page: number
