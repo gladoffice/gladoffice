@@ -42,6 +42,39 @@ const at = (id: string) => {
 }
 const viewport = () => cmd('canvas.marquee')!
 
+describe('clicking elements', () => {
+  const click = (target: Element, x: number, y: number, init: PointerEventInit = {}) => {
+    pointer(target, 'pointerdown', x, y, init)
+    pointer(window, 'pointerup', x, y, init)
+  }
+  const frames = () =>
+    [...document.querySelectorAll('.artboard-selection-outline, [data-selection-id]')].length
+
+  it('a click selects the element under the pointer and frames it; Shift+click adds another', async () => {
+    await openEditor([box('a', 100, 100), box('b', 300, 100), box('c', 500, 100)])
+    expect(editor.selection).toEqual([])
+    expect(document.querySelector('[data-selection-id]')).toBeNull()
+    click(nodeOf('a'), 150, 150)
+    expect(editor.selection).toEqual(['a'])
+    // the selection frame with its handles is drawn round it
+    const frame = document.querySelector('[data-selection-id="a"]')!
+    expect(frame).not.toBeNull()
+    expect(frame.querySelectorAll('[data-handle]').length).toBeGreaterThan(0)
+    // a click is not a move
+    expect(at('a')).toEqual({ x: 100, y: 100 })
+    click(nodeOf('b'), 350, 150, { shiftKey: true })
+    expect(editor.selection).toEqual(['a', 'b'])
+    // one outline per element and one frame round both
+    expect(document.querySelectorAll('.artboard-selection-outline')).toHaveLength(2)
+    expect(document.querySelector('.artboard-selection-frame.multi')).not.toBeNull()
+    // a plain click on another element selects it alone
+    click(nodeOf('c'), 550, 150)
+    expect(editor.selection).toEqual(['c'])
+    expect(frames()).toBe(1)
+    expect(document.querySelector('[data-selection-id="c"]')).not.toBeNull()
+  })
+})
+
 describe('dragging elements', () => {
   it('a drag moves the element by the distance dragged, one undo step', async () => {
     await openEditor([box('a', 100, 100)])
@@ -233,6 +266,33 @@ describe('the crop bar', () => {
     }
     return { scale, setZoom, click }
   }
+
+  it('the toolbar’s Crop button crops the selected picture; Done keeps it, one undo step', async () => {
+    await openEditor([
+      createImage({ id: 'photo', src: PNG, x: 100, y: 100, width: 200, height: 100 }),
+    ])
+    editor.select(['photo'])
+    flushSync()
+    expect(editor.croppingId).toBeNull()
+    document.querySelector<HTMLButtonElement>('button[title="Crop image"]')!.click()
+    flushSync()
+    expect(editor.croppingId).toBe('photo')
+    // the crop bar shows
+    const zoom = cmd<HTMLInputElement>('canvas.crop.Zoom')!
+    expect(zoom).not.toBeNull()
+    const before = editor.past.length
+    zoom.value = '2'
+    zoom.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync()
+    cmd('canvas.crop.Done')!.click()
+    flushSync()
+    const scale = () => (elements()[0] as { cropScale: number }).cropScale
+    expect(editor.croppingId).toBeNull()
+    expect(scale()).toBe(2)
+    expect(editor.past.length).toBe(before + 1)
+    editor.undo()
+    expect(scale()).toBe(1)
+  })
 
   it('the Zoom slider scales the picture inside its frame', async () => {
     const { scale, setZoom } = await cropping()

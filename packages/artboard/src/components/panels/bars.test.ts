@@ -12,7 +12,7 @@ import { effectiveElement } from '../../layout/breakpoints'
 import { loadLazyParts } from '../lazy-parts'
 import { preview } from '../responsive/preview.svelte'
 import { ui } from '../uiState.svelte'
-import { closeEditor, cmd, elements, openEditor, stubBrowser } from '../test-editor'
+import { closeEditor, cmd, elements, nodeOf, openEditor, stubBrowser } from '../test-editor'
 import type { CanvasElement, ImageElement, ShapeElement, TextElement } from '../../types'
 
 // the panels load when first shown; the app preloads them when idle
@@ -61,8 +61,19 @@ describe('the context toolbar', () => {
     editor.copyStyle()
     editor.select(['to'])
     flushSync()
+    const to = () => find('to') as ShapeElement
+    const before = { fill: to().fill, strokeWidth: to().strokeWidth }
+    const steps = editor.past.length
     click('toolbar.context.Paste style (Ctrl+Alt+V)')
     expect(find('to')).toMatchObject({ fill: '#ff0000', strokeWidth: 6 })
+    // the canvas draws the new look
+    expect(nodeOf('to').innerHTML.toLowerCase()).toContain('#ff0000')
+    // one undo step gives the old look back
+    expect(editor.past.length).toBe(steps + 1)
+    editor.undo()
+    flushSync()
+    expect(find('to')).toMatchObject(before)
+    expect(nodeOf('to').innerHTML.toLowerCase()).not.toContain('#ff0000')
   })
 
   it('the Opacity slider sets the opacity, each step one undo step', async () => {
@@ -157,6 +168,31 @@ describe('the Layers panel', () => {
     expect(find('one').hidden).toBeFalsy()
     click('panel.layers.Unlock')
     expect(find('two').locked).toBeFalsy()
+  })
+})
+
+describe('the Layers rows', () => {
+  it("a row's Hide takes its element off the canvas and Show brings it back, each one undo step", async () => {
+    await openEditor([createText({ id: 'one', text: 'One' })])
+    editor.activePanel = 'layers'
+    await settle()
+    const drawn = () => !!cmd('canvas.marquee')!.querySelector('[data-el-id="one"]')
+    expect(drawn()).toBe(true)
+    click('panel.layers.Hide')
+    expect(find('one').hidden).toBe(true)
+    expect(drawn()).toBe(false)
+    editor.undo()
+    flushSync()
+    expect(find('one').hidden).toBeFalsy()
+    expect(drawn()).toBe(true)
+    click('panel.layers.Hide')
+    click('panel.layers.Show')
+    expect(find('one').hidden).toBeFalsy()
+    expect(drawn()).toBe(true)
+    editor.undo()
+    flushSync()
+    expect(find('one').hidden).toBe(true)
+    expect(drawn()).toBe(false)
   })
 })
 

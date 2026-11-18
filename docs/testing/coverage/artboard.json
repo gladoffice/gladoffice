@@ -1186,10 +1186,10 @@
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
       "tests": [
+        "packages/artboard/src/components/dialogs/palette.test.ts › Resize design… opens the Resize dialog, run from the palette",
         "e2e/web/file-menu-actions.spec.ts › every File entry of"
       ],
-      "status": "covered",
-      "note": "same ui.dialog=resize assignment as File > Resize design"
+      "status": "covered"
     },
     {
       "id": "palette.present",
@@ -1395,6 +1395,7 @@
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
       "tests": [
+        "packages/artboard/src/components/dialogs/palette.test.ts › Lock locks the selection, one undo step",
         "packages/artboard/src/restyle/restyle.test.ts › reset design skips locked elements",
         "packages/artboard/src/components/panels/panels.test.ts › the Layers panel lists elements and hides and locks them"
       ],
@@ -1545,6 +1546,7 @@
       "surface": "palette",
       "defined": "packages/artboard/src/components/dialogs/commands.ts",
       "tests": [
+        "packages/artboard/src/components/dialogs/palette.test.ts › Delete page removes the current page",
         "packages/artboard/src/store/editorStore.test.ts › add/duplicate/delete/move pages",
         "packages/artboard/src/components/video/wording.test.ts › a video says scene where a design says page"
       ],
@@ -2741,6 +2743,7 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
+        "packages/artboard/src/components/canvas/menus.test.ts › Present starts the show",
         "packages/artboard/src/components/panels/StatusBar.test.ts › Present in the status bar starts the show like the top bar",
         "e2e/web/status-zoom.spec.ts › Slides: the fits work with the rail collapsed and in Slide Master view"
       ],
@@ -2753,10 +2756,10 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/canvas/contextMenu.ts",
       "tests": [
+        "packages/artboard/src/components/canvas/menus.test.ts › All commands… opens the command palette",
         "packages/artboard/src/components/panels/panels.test.ts › the command palette finds and runs a command"
       ],
-      "status": "covered",
-      "note": "via ui.dialog = 'commands'"
+      "status": "covered"
     },
     {
       "id": "text-context.Cut",
@@ -3687,10 +3690,10 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/ImageControls.svelte",
       "tests": [
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › the toolbar’s Crop button crops the selected picture",
         "packages/artboard/src/components/panels/panels.test.ts › the canvas menu acts on the element under the pointer, and crops an image"
       ],
-      "status": "covered",
-      "note": "via startCrop (from the canvas menu)"
+      "status": "covered"
     },
     {
       "id": "toolbar.image.Filters",
@@ -4227,10 +4230,10 @@
       "surface": "toolbar",
       "defined": "packages/artboard/src/components/toolbar/TableControls.svelte",
       "tests": [
+        "packages/artboard/src/components/toolbar/element-controls.test.ts › Split cell splits the merged picked cell",
         "packages/artboard/src/utils/table.test.ts › merging keeps the texts and splitting gives the cells back"
       ],
-      "status": "covered",
-      "note": "via splitCell"
+      "status": "covered"
     },
     {
       "id": "toolbar.table.All borders",
@@ -5614,6 +5617,7 @@
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/LayersPanel.svelte",
       "tests": [
+        "packages/artboard/src/components/panels/bars.test.ts › a row's Hide takes its element off the canvas",
         "packages/artboard/src/components/panels/bars.test.ts › a row's Show and Unlock buttons"
       ],
       "status": "covered"
@@ -5624,6 +5628,7 @@
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/LayersPanel.svelte",
       "tests": [
+        "packages/artboard/src/components/panels/bars.test.ts › a row's Hide takes its element off the canvas",
         "packages/artboard/src/components/panels/panels.test.ts › the Layers panel lists elements and hides and locks them"
       ],
       "status": "covered"
@@ -7090,10 +7095,10 @@
       "surface": "annotate",
       "defined": "packages/artboard/src/annotate/AnnotateBar.svelte",
       "tests": [
+        "packages/artboard/src/annotate/AnnotateBar.test.ts › Done leaves annotate mode as Esc does",
         "packages/artboard/src/annotate/AnnotateBar.test.ts › the annotate bar arms tools, places pins with notes"
       ],
-      "status": "covered",
-      "note": "via annotate.close() (Esc on the bar); the Done click itself untested"
+      "status": "covered"
     },
     {
       "id": "annotate.Send",
@@ -7921,6 +7926,7 @@
       "defined": "packages/artboard/src/components/canvas/CanvasViewport.svelte",
       "manual": true,
       "tests": [
+        "packages/artboard/src/components/canvas/canvas-gestures.test.ts › a click selects the element under the pointer and frames it",
         "e2e/web/canvas-keeps-scroll.spec.ts › edits after zooming in and scrolling down leave the canvas where it is",
         "e2e/web/layers-tree.spec.ts › the Layers panel reveals a deeply nested text selected on the page"
       ],

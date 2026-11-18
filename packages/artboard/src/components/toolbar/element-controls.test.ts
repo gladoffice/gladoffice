@@ -130,6 +130,37 @@ describe('table', () => {
     expect(cellTexts(t)).toEqual(['||B'])
   })
 
+  it('Split cell splits the merged picked cell back into its cells; one undo merges it again', async () => {
+    const table = createTable({ rows: 2, cols: 2 })
+    table.rows[0]!.cells[0]!.text = 'A'
+    const id = show(table)
+    editor.tableCell = { tableId: id, row: 0, col: 0 }
+    flushSync()
+    const split = command('table.Split cell')
+    // nothing to split until the cell is merged
+    expect(split.disabled).toBe(true)
+    await press(command('table.Merge with the cell to the right'))
+    let t = get<TableElement>(id)
+    expect(t.rows[0]!.cells[0]!.colSpan).toBe(2)
+    expect(t.rows[0]!.cells[1]!.merged).toBe(true)
+    expect(split.disabled).toBe(false)
+    const merged = JSON.stringify(t)
+    // the covered cell picked: Split acts on the cell that covers it
+    editor.tableCell = { tableId: id, row: 0, col: 1 }
+    flushSync()
+    const steps = editor.past.length
+    await press(split)
+    t = get<TableElement>(id)
+    expect(t.rows[0]!.cells[0]!.colSpan).toBeUndefined()
+    expect(t.rows[0]!.cells[1]!.merged).toBeUndefined()
+    expect(t.rows[0]!.cells[0]!.text).toBe('A')
+    expect(split.disabled).toBe(true)
+    expect(editor.past.length).toBe(steps + 1)
+    editor.undo()
+    flushSync()
+    expect(JSON.stringify(get<TableElement>(id))).toBe(merged)
+  })
+
   it('No borders sets the width to 0 and clears cell borders; All borders brings 1 px back', async () => {
     const table = createTable({ rows: 2, cols: 2 })
     table.rows[0]!.cells[0]!.borders = { top: { width: 3, color: '#ff0000' } } as never
