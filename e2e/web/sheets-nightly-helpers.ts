@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Helpers for the Sheets nightly specs (keys, Univer menus, dialogs): a new sheet, the
 // grid's debug API (on in tests), and grid coordinates for right-clicks on the canvas.
-import { expect, type FrameLocator, type Page } from '@playwright/test'
+import { expect, type FrameLocator, type Locator, type Page } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
 
 /** Univer's row header width and column header height in GladOffice (view-insert-commands.ts). */
@@ -30,6 +30,14 @@ export function api<T = unknown>(frame: FrameLocator, source: string): Promise<T
   }, source)
 }
 
+/**
+ * Resolves once Univer reaches its Steady stage, 3 s after the grid first renders: the
+ * Format Painter, the fill handle UI and the clipboard permission checks start only then
+ * (sheets-ui's onSteady), so a painter armed earlier paints nothing.
+ */
+export const steady = (frame: FrameLocator) =>
+  api(frame, 'return new Promise((resolve) => api.getHooks().onSteady(() => resolve(true)))')
+
 /** The active range, as A1 notation. */
 export const selection = (frame: FrameLocator) =>
   api<string>(frame, 'return api.getActiveWorkbook().getActiveRange().getA1Notation()')
@@ -38,11 +46,17 @@ export const selection = (frame: FrameLocator) =>
 export const select = (frame: FrameLocator, a1: string) =>
   api(frame, `api.getActiveWorkbook().getActiveSheet().getRange('${a1}').activate()`)
 
-/** Writes a block of values starting at `a1`. */
+/**
+ * Writes a block of values starting at `a1`. The range is sized to the block: the facade's
+ * setValues writes only as many cells as its range holds.
+ */
 export const fill = (frame: FrameLocator, a1: string, values: unknown[][]) =>
   api(
     frame,
-    `api.getActiveWorkbook().getActiveSheet().getRange('${a1}').setValues(${JSON.stringify(values)})`,
+    `const sheet = api.getActiveWorkbook().getActiveSheet()
+     const start = sheet.getRange('${a1}')
+     sheet.getRange(start.getRow(), start.getColumn(), ${values.length}, ${values[0]?.length ?? 1})
+       .setValues(${JSON.stringify(values)})`,
   )
 
 /** Page coordinates of a point in the grid: a cell's centre, or a header's. */
@@ -57,7 +71,9 @@ export async function gridPoint(
      for (let i = 0; i < 12; i++) { widths.push(sheet.getColumnWidth(i)); heights.push(sheet.getRowHeight(i)) }
      return { widths, heights }`,
   )
-  const box = (await frame.locator('#univer-container canvas').first().boundingBox())!
+  const box = (await frame
+    .locator('#univer-container canvas[id^="univer-sheet-main-canvas"]')
+    .boundingBox())!
   const centre = (sizes: number[], index: number) =>
     sizes.slice(0, index).reduce((sum, size) => sum + size, 0) + sizes[index]! / 2
   const x =
@@ -71,6 +87,36 @@ export async function gridPoint(
   return { x: box.x + x, y: box.y + y }
 }
 
-/** An item of Univer's own menus, by the command it runs (Univer renders `data-u-command`). */
-export const univerItem = (frame: FrameLocator, command: string) =>
-  frame.locator(`[data-u-command="${command}"]`).first()
+/**
+ * An item of Univer's own context menus (its popup and submenus), by its English label.
+ * Univer renders these items as plain buttons with no id or data attribute, so the label is
+ * the only handle; the menus are Univer's, outside GladOffice's own UI.
+ */
+export const univerItem = (frame: FrameLocator, label: string | RegExp) =>
+  frame
+    .locator('section.univer-popup, [data-u-context-menu-submenu]')
+    .locator('button')
+    .filter({ hasText: typeof label === 'string' ? new RegExp(`^${label}$`) : label })
+    .first()
+
+/**
+ * A ribbon control by its coverage id (`data-command`). At the test window's width the
+ * band folds its right-hand groups into menus (Chrome.svelte); this opens the folded group
+ * that holds the control.
+ */
+export async function ribbonControl(frame: FrameLocator, command: string): Promise<Locator> {
+  const control = frame.locator(`[data-command="${command}"]`).first()
+  const shown = () =>
+    control.waitFor({ state: 'visible', timeout: 1_000 }).then(
+      () => true,
+      () => false,
+    )
+  if (await shown()) return control
+  const folds = frame.locator('.ribbon-group.folded .ribbon-group-fold')
+  for (let index = 0, count = await folds.count(); index < count; index++) {
+    await folds.nth(index).click()
+    if (await shown()) return control
+    await folds.nth(index).click()
+  }
+  throw new Error(`No ribbon control ${command}`)
+}
