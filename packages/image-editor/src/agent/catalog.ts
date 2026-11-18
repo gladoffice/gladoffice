@@ -19,6 +19,7 @@ import {
   type OpCatalogBody,
   type OpEntry,
 } from '@gladoffice/platform/op-catalog'
+import { LAYER_STYLE_OP } from './layer-style'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
 type FieldType =
@@ -57,7 +58,7 @@ const GROUP_SUMMARY: Record<Group, string> = {
   filter: 'the Filter menu: blur, sharpen, noise, pixelate',
   size: 'crop, image size, flip, rotate',
   select: 'the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description',
-  layer: 'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active',
+  layer: 'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active, layer style',
   paint: "fill, gradient, shape, text; they paint the layer's pixels, never its mask",
   picture: 'remove background, insert a library picture',
   frames:
@@ -462,7 +463,7 @@ const OTHER: OpDef[] = [
 let ops: OpDef[] | undefined
 /** every op, in group order */
 export function imageOps(): OpDef[] {
-  ops ??= [...ADJUSTMENTS.map(adjustOp), ...FILTERS.map(filterOp), ...OTHER].sort(
+  ops ??= [...ADJUSTMENTS.map(adjustOp), ...FILTERS.map(filterOp), ...OTHER, LAYER_STYLE_OP].sort(
     (a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group),
   )
   return ops

@@ -130,6 +130,7 @@ async function encode(doc: PictureDoc, format: Format): Promise<Uint8Array> {
     ...(l.parent !== undefined ? { parent: l.parent } : {}),
     ...(l.folded ? { folded: l.folded } : {}),
     ...(l.adjustment ? { adjustment: l.adjustment } : {}),
+    ...(l.style ? { style: l.style } : {}),
     ...(l.mask ? { mask: { visible: l.mask.visible, pixels: l.mask.pixels } } : {}),
   }))
   return encodePsd(await forPsd(layers, doc.width, doc.height), doc.width, doc.height, flat)

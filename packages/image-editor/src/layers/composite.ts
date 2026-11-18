@@ -4,7 +4,8 @@
 // are composited alone first, and adjustment layers over what is under them. One function for
 // the canvas, Apply, export and the thumbnails; it loads when a document first needs it.
 import { adjustmentDef, renderOf } from '../adjust/registry'
-import { blank, clone, type BlendMode, type Layer, type Pixels } from '../pixels'
+import { blank, clone, styled, type BlendMode, type Layer, type Pixels } from '../pixels'
+import { styledBox } from './style'
 
 type Box = [number, number, number, number]
 type Rgb = [number, number, number]
@@ -210,23 +211,24 @@ export function composite(
         adjustInto(acc, adjusted, mode, layer.opacity, mask, frame)
       } else {
         const mode = !layer.blend || layer.blend === 'passThrough' ? 'normal' : layer.blend
-        blendInto(acc, layer.pixels.data, width, x0, y0, mode, layer.opacity, mask, frame)
+        // a styled layer: its effects drawn for the box, its mask already in them
+        if (styled(layer)) blendInto(acc, styledBox(layer, width, height, box), x1 - x0, 0, 0, mode, layer.opacity, null, frame)
+        else blendInto(acc, layer.pixels.data, width, x0, y0, mode, layer.opacity, mask, frame)
       }
     }
   }
   stack(children.get(undefined) ?? [], out)
-  void height
   return out
 }
 
 /**
- * `top` composited onto `below`'s own pixels with its mode, opacity and mask (Merge down);
- * `below` keeps its mode, opacity and mask.
+ * `top` composited onto `below`'s own pixels with its mode, opacity, mask and style (Merge
+ * down); `below` keeps its mode, opacity and mask.
  */
 export function mergeInto(below: Pixels, top: Layer): void {
   const mode = !top.blend || top.blend === 'passThrough' ? 'normal' : top.blend
-  blendInto(below, top.pixels.data, below.width, 0, 0, mode, top.opacity, maskOf(top), {
-    width: below.width,
-    box: [0, 0, below.width, below.height],
-  })
+  const { width, height } = below
+  const frame: Frame = { width, box: [0, 0, width, height] }
+  if (styled(top)) blendInto(below, styledBox(top, width, height, frame.box), width, 0, 0, mode, top.opacity, null, frame)
+  else blendInto(below, top.pixels.data, width, 0, 0, mode, top.opacity, maskOf(top), frame)
 }

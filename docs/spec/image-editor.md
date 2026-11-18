@@ -719,6 +719,71 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   result, as before.
 - The compositing of these loads on use (Budgets, below).
 
+### Layer styles (Beta, audit P8)
+
+Non-destructive effects on a pixel layer (a text layer is one): the layer's pixels never
+change, the effects are drawn from them each time the picture is composited, and they follow
+every later edit of the layer. No switch: the work lands on `next` after the Alpha release,
+in the editor's existing Layers panel; the code (`src/layers/style.ts`, the dialog) loads
+when a layer first gets a style or a file with styles opens.
+
+- **The four effects** (`Layer.style`; any of them, each on while it is present):
+  - **Drop shadow** `{color, opacity, angle, distance, size}`: the layer's shape in `color`
+    (default `#000000`), `opacity` 0–100 % (75), moved `distance` 0–200 px (5) away from
+    the light at `angle` −180° to 180° (120: the light comes from the upper left, the shadow
+    falls to the lower right, as in Photoshop), softened by `size` 0–100 px (5).
+  - **Stroke** `{color, size, position, opacity}`: an outline `size` 1–50 px (3) wide in
+    `color` (`#000000`), `position` `outside` (default), `inside` or `center` of the
+    shape's edge, `opacity` 0–100 % (100). The edge is where the layer's alpha crosses half;
+    the outline follows it at a true distance (round corners outside), antialiased.
+  - **Outer glow** `{color, opacity, size}`: the shape softened by `size` 1–100 px (10)
+    round the layer in `color` (`#ffffbe`), `opacity` 0–100 % (75), drawn under it.
+  - **Colour overlay** `{color, opacity}`: the layer's colours replaced by `color`
+    (`#ff0000`) at `opacity` 0–100 % (100), its alpha kept.
+- **Order** (bottom to top): drop shadow, outer glow, an outside stroke (or the outer half
+  of a centre stroke), the layer with its colour overlay, an inside stroke (or the inner
+  half). The shape is the layer's alpha times its mask; the styled layer is then composited
+  with the layer's blend mode and opacity (the mask is already in it). A hidden layer draws
+  no effects. Groups and adjustment layers have no style.
+- **Layers panel:** a **Layer style…** button (fx) in the actions row, for a pixel layer;
+  a styled layer's row shows a small "fx" button that opens the same dialog. The button opens the **Layer style** dialog
+  beside the canvas: the four effects, each a checkbox with its fields (colour, sliders with
+  numbers, the stroke's Position select), Preview (on), Reset, Cancel and OK, as the
+  adjustment dialogs. With Preview on the canvas follows the values; OK is one undo step
+  named Layer style (nothing when the values did not change); Cancel or Escape leaves the
+  layer as it was.
+- **Other operations:** Duplicate copies the style; Merge down draws the upper layer's
+  effects into the layer below (the result keeps the look); Apply mask keeps the style; the
+  thumbnails show the layer's own pixels.
+- **Files:** PSD keeps the four effects both ways as Photoshop layer effects (ag-psd's
+  `effects`: `dropShadow`, `stroke`, `outerGlow` and `solidFill`, the first of each, with
+  the fields above; other fields as Photoshop's defaults), the layer's pixels unbaked and
+  the flattened picture with the effects drawn. Other effects a PSD has (inner shadow,
+  bevel, satin, gradient and pattern overlays…) are not read: Photoshop draws them, we do
+  not, and they are lost on save (as before). Every other format saves the visible result.
+- **Agent:** `layerStyle {layer?, dropShadow?, stroke?, outerGlow?, colorOverlay?, remove?}`
+  (group `layer`): each effect given is set (fields left out keep the layer's current values
+  or the defaults above; `{}` turns it on with them), `remove` lists effects to take off; one
+  step. `image_read` lists a layer's effects ("style drop shadow, stroke"). The CLI and MCP
+  run it too (PSD keeps it; the other formats save the result).
+- **Cost:** the effects are drawn only for the box being composited, grown by their reach
+  (shadow distance and size, glow size, stroke size), with three box passes for the
+  softening and a linear-time distance transform for the stroke, so a stroke while painting
+  redraws only round the brush.
+
+Acceptance (`packages/image-editor/tests/layer-style.test.ts`):
+
+- `a drop shadow falls away from the light, softened, under the layer`
+- `an outside, inside and centre stroke follow the edge at their width`
+- `an outer glow lies round the shape and a colour overlay recolours it, keeping its alpha`
+- `the style follows a later edit of the layer and composites with the layer's opacity and mask`
+- `the layer style dialog previews, applies as one step and cancels`
+- `duplicate keeps the style and merge down bakes it`
+- `PSD keeps drop shadow, stroke, outer glow and colour overlay`
+- `layerStyle sets and removes effects through the agent, and image_read lists them`
+- E2E (`e2e/web/image-editor-layers.spec.ts`): `a stroke and a drop shadow from the layer
+  style dialog show on the canvas and undo in one step`
+
 ### More selection tools
 
 - **Quick selection** (Select group, W; first in the group): painting with a round brush
