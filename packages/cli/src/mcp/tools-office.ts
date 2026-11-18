@@ -18,7 +18,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert documents (routes in `to`; no PDF output). One file: output beside it. Several: `files` and an `out` folder; a file with no route is skipped with its reason.',
+      'Convert documents (routes in `to`; .glad/.pptx in local Chrome; hyperframes/zip: a video composition). Several: `files` + an `out` folder; one with no route is skipped.',
     positionals: [
       { key: 'file', description: 'path of the source document', optional: true },
       { key: 'files', description: 'paths or globs (*, **, ?)', optional: true, list: true },
@@ -29,13 +29,22 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       'force',
       'password',
       'sheet',
+      // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
+      { key: 'scale', description: '1-3 (2)' },
+      { key: 'jpeg_quality', option: 'jpeg-quality', kind: 'number', description: '1-100 (92)' },
+      {
+        key: 'html_format',
+        option: 'html-format',
+        choices: ['folder', 'single'],
+        description: 'html',
+      },
       // glad→mp4 (docs/spec/video.md, 6)
-      { key: 'fps', kind: 'integer', description: 'mp4 (default 30)' },
-      { key: 'resolution', description: 'mp4: short side (1080) or page' },
+      { key: 'fps', kind: 'number', description: 'mp4 (default 30)' },
+      { key: 'resolution', description: 'mp4: short side or page' },
       { key: 'quality', choices: ['medium', 'high', 'very-high'], description: 'mp4' },
       { key: 'no_sound', option: 'no-sound', kind: 'boolean', description: 'mp4' },
       { key: 'no_captions', option: 'no-captions', kind: 'boolean', description: 'mp4' },
-      { key: 'srt', kind: 'boolean', description: 'mp4: also the captions as .srt' },
+      { key: 'srt', kind: 'boolean', description: 'mp4: also an .srt' },
     ],
   },
   {

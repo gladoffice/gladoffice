@@ -144,18 +144,6 @@ async function produce(
     const { convertGladToMp4 } = await import('../formats/design-export')
     return convertGladToMp4(input, output, args, ctx)
   }
-  if (from === 'glad') {
-    const { designToHyperFrames } = await import('../formats/design-render')
-    const made = await designToHyperFrames(input, ctx)
-    return {
-      bytes: made.bytes,
-      detail: {
-        format: 'HyperFrames composition (index.html and media/ in a zip)',
-        fonts: made.fonts,
-        ...(made.lossy.length ? { lossy: made.lossy } : {}),
-      },
-    }
-  }
   if (isViewerRoute(from, to)) return convertViewer(input, from, to, ctx)
   if (from === 'pdf') {
     try {

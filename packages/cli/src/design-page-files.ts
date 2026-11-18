@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Export dialog's file exports on the CLI's design page (docs/spec/conversions.md,
+// Headless exports): PDF, page pictures, PowerPoint and HTML, each the app's own function
+// (packages/artboard/src/export/), run by exports/design.ts through the headless export
+// (design-page-export.ts, formats/headless-export.ts).
+import type { ArtboardDocument } from '@gladoffice/artboard/types'
+import { exportPdf } from '@gladoffice/artboard/export/pdf'
+import { htmlExport, pagesZip } from '@gladoffice/artboard/export/dialog-exports'
+import { pptxDocument } from '@gladoffice/artboard/export/pptx-pages'
+import { toPptx } from '@gladoffice/artboard/export/pptx-file'
+import { resolveKind } from '@gladoffice/artboard/export/html/kind'
+import { useArtboardCss } from './design-page-css'
+import { exportProgress, keepExport, startExport } from './design-page-export'
+
+/** Starts an export on the page: the editor's stylesheets, no file, no progress. */
+function begin(): void {
+  startExport()
+  useArtboardCss()
+}
+
+/** Keeps `blob` for the CLI; its size in bytes. */
+const keep = async (blob: Blob) => keepExport(new Uint8Array(await blob.arrayBuffer()))
+
+/** The dialog's PDF; the families whose text stays in the page picture. */
+async function exportPdfFile(doc: ArtboardDocument, o: { scale: number }) {
+  begin()
+  let missing: string[] = []
+  const blob = await exportPdf(doc, {
+    scale: o.scale,
+    onProgress: exportProgress,
+    onMissingFonts: (families) => (missing = families),
+  })
+  return { bytes: await keep(blob), pages: doc.pages.length, missingFonts: missing }
+}
+
+/** Every page as a PNG or JPEG, in the dialog's ZIP (`pagesZip`). */
+async function exportPictures(
+  doc: ArtboardDocument,
+  o: { format: 'png' | 'jpeg'; scale: number; quality: number },
+) {
+  begin()
+  const out = await pagesZip(
+    doc,
+    'page',
+    { format: o.format, scale: o.scale, quality: o.quality / 100 },
+    { after: exportProgress },
+  )
+  return { bytes: await keep(out.blob), pages: doc.pages.length }
+}
+
+/** The dialog's PowerPoint: one slide size; `skipped` elements PowerPoint cannot hold. */
+async function exportPptxFile(doc: ArtboardDocument) {
+  begin()
+  exportProgress(0, 1)
+  const { bytes, skipped } = await toPptx(pptxDocument(doc))
+  exportProgress(1, 1)
+  return { bytes: keepExport(bytes), slides: doc.pages.length, skipped }
+}
+
+/** The dialog's HTML: a website folder as a ZIP, or one file; the fonts it does not carry. */
+async function exportHtmlFile(
+  doc: ArtboardDocument,
+  o: { format: 'folder' | 'single'; exact: boolean },
+) {
+  begin()
+  exportProgress(0, 1)
+  let missing: string[] = []
+  const out = await htmlExport(doc, 'page', resolveKind(doc), {
+    format: o.format,
+    exact: o.exact,
+    uiLang: 'en',
+    onMissingFonts: (families) => (missing = families),
+  })
+  exportProgress(1, 1)
+  return { bytes: await keep(out.blob), missingFonts: missing }
+}
+
+Object.assign(globalThis, {
+  gladofficeExportPdf: exportPdfFile,
+  gladofficeExportPictures: exportPictures,
+  gladofficeExportPptx: exportPptxFile,
+  gladofficeExportHtml: exportHtmlFile,
+})

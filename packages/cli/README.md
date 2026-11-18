@@ -40,7 +40,12 @@ gladoffice convert data.csv --to xlsx --out out/data.xlsx --force
 gladoffice convert book.xlsx --to csv --sheet Data          # one sheet, cell text as displayed, UTF-8 BOM, CRLF
 gladoffice convert notes.md --to docx|html                  # Mermaid/WaveDrom drawn in a local Chrome (below)
 gladoffice convert report.docx --to md                      # GFM; images are dropped and counted
-gladoffice convert clip.glad --to zip                       # a HyperFrames composition, drawn in a local Chrome
+gladoffice convert poster.glad --to pdf|png|jpg             # the app's own exports in a local Chrome; also deck.pptx
+gladoffice convert deck.pptx --to png --out shots --scale 1  # a file per page (<stem>-NN.png); --jpeg-quality 1-100 for jpg
+gladoffice convert talk.glad --to pptx                       # a deck or design as PowerPoint, as the Export dialog writes it
+gladoffice convert site.glad --to html                       # a website: its folder as site-html.zip (--html-format single: one file)
+gladoffice convert site.glad --to html --exact               # pages with auto layout export at their fixed size
+gladoffice convert clip.glad --to hyperframes                # a HyperFrames video composition (alias --to zip), not a website
 gladoffice convert clip.glad --to mp4 --srt                 # the app's MP4 export in a local Chrome: sound, burned captions, .srt beside
 gladoffice convert clip.glad --to mp4 --fps 60 --resolution 720 --quality very-high --no-sound --no-captions
 
@@ -262,9 +267,11 @@ binary and UTF-16 files are refused.
 
 ### Not available outside the app
 
-PDF output (`convert --to pdf`), pictures of Word and Excel pages, and HTML→Word
+PDF output of Word and Excel files, pictures of Word and Excel pages, and HTML→Word
 need the GladOffice app's layout engine. They answer `unsupported` with the routes
-that exist. `render` rasterizes PDF pages with PDFium, and draws PowerPoint slides
+that exist. A design's or deck's PDF, pictures, PowerPoint and website are the app's
+own exports run in a local Chrome, Chromium or Edge (`convert`;
+docs/spec/conversions.md, Headless exports). `render` rasterizes PDF pages with PDFium, and draws PowerPoint slides
 and GladOffice design pages with the editor's own renderer in a local Chrome,
 Chromium or Edge (with the machine's fonts).
 

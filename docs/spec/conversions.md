@@ -1007,7 +1007,8 @@ Acceptance:
 ## CLI matrix
 
 `packages/cli/tests/conversion-matrix.test.ts` runs every route of `gladoffice convert`
-(`packages/cli/src/commands/convert.ts`, `ROUTES`, aliases included) on the files in
+(`packages/cli/src/commands/convert.ts`, `ROUTES`, aliases included, and the headless
+exports' tables below) on the files in
 `e2e/fixtures/conversion-matrix/` and checks the output without the CLI's own readers (zip
 and XML parse, EPUB layout, MOBI header, CSV rows, archive entries, the music file back as
 `.gladmusic` with all its bars). Markdown and Word → EPUB embed a picture that is a file
@@ -1021,6 +1022,57 @@ the app.
 Acceptance: `every ROUTES pair has a row`, one test per route named `<from>→<to>`, `a
 refused route names the command that makes it`; `convert md→epub embeds a picture beside
 the Markdown file and warns about one it cannot read` (`packages/cli/tests/viewers.test.ts`).
+
+### Headless exports (owner, 2026-11-18, Alpha)
+
+`convert` (and the MCP `convert`) also writes finished work with the app's own exporters,
+run where the app runs them. Each area keeps its routes in
+`packages/cli/src/exports/<area>-routes.ts` (data only) and its producer in
+`exports/<area>.ts` (loaded on first use); `convert` lists them with its in-process routes
+and dispatches to them first.
+
+#### Designs and decks (`exports/design-routes.ts`)
+
+A `.glad` design and a `.pptx` deck (opened through the Slides import, as `render` opens
+it) are exported by the Export dialog's own functions (`packages/artboard/src/export/`:
+`exportPdf`, `pagesZip`, `htmlExport`, the PowerPoint writer of `export/pptx-file.ts`, the
+HyperFrames writer) on the CLI's design page in a local Chrome, Chromium or Edge, through
+the shared headless export (`packages/cli/src/formats/headless-export.ts`). Nothing is
+re-implemented in the CLI. The page opens at the secure address the CLI answers itself and
+fetches nothing from the network; the CLI answers two kinds of request from local files: the
+GladOffice fonts (`/hosted/<family>/<file>` from `packages/fonts/hosted` or
+`GLADOFFICE_FONTS_DIR`), so the PDF embeds real text and the website carries its fonts as
+the app's do, and the font subsetter (`harfbuzz-subset.wasm`, copied beside the published
+bundle). Without a browser every route answers `unsupported` naming Chrome, Chromium or
+Edge.
+
+| Route                                 | Writes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Options                                                                                                                                          |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.glad`, `.pptx` → `pdf`              | the Export dialog's PDF: one PDF page per page, the page picture with its uncovered text as real, selectable text in the faces it uses; links stay clickable. Text in a family with no bytes stays in the picture and warns `fonts_in_picture` naming the families                                                                                                                                                                                                                                                                                                                                                                                      | `--scale 1\|2\|3` (picture density, × 144 dpi; default 2)                                                                                        |
+| `.glad`, `.pptx` → `png`, `jpg`       | the dialog's page pictures (`pagesZip`): one file per page. One page: the output file itself (default `<stem>.png`). Several: `<stem>-NN.<ext>` (NN 1-based, as the dialog's ZIP numbers them) beside it. An `--out` folder (existing, or ending in `/`) is the batch's: the pictures go into it, like `render`; a new `--out` without a picture extension is made a folder                                                                                                                                                                                                                                                                             | `--scale 1\|2\|3` (default 2); `jpg`: `--jpeg-quality 1-100` (default 92)                                                                        |
+| `.glad` → `pptx`                      | the dialog's PowerPoint export (a deck's or a design's pages, one slide size); `detail.skipped` counts elements PowerPoint cannot hold. A website, app or video refuses with `unsupported` (the app offers PowerPoint only for decks and designs)                                                                                                                                                                                                                                                                                                                                                                                                       |                                                                                                                                                  |
+| `.glad` → `html`                      | the dialog's HTML export (`htmlExport`): a website or app as its **website folder in a zip** (the pages with their `<title>`, `lang` and viewport `<meta>`, `css/` with the `@media` rules of the pages' breakpoints and auto layout, `js/site.js` with the scripts that recompute calculated results and play forms and motion, `fonts/` with the fonts' licences; the app's export writes no description or Open Graph tags, and a page laid out at a fixed size scales by CSS container units, not `@media`), written as `<stem>-html.zip` when the output is the default `<stem>.html`; a deck, design or video as **one self-contained HTML file** | `--html-format folder\|single` (default as the dialog: website and app folder, the rest single); `--exact` (pages with auto layout export fixed) |
+| `.glad` → `hyperframes` (alias `zip`) | the HyperFrames **video composition** (section video.md 5 and 6): `index.html` sized to the page with timed clips and `media/`, for HyperFrames' renderer. It is not a website: no `@media`, no scripts. Written as `<stem>-hyperframes.zip` when the output is the default                                                                                                                                                                                                                                                                                                                                                                             |                                                                                                                                                  |
+
+Decision (2026-11-18): the website is `html`, as in the Export dialog and Batch convert, and
+a site's default is the folder the dialog writes, so the zip it makes is named as the
+dialog names it (`<name>-html.zip`); `zip` keeps meaning the HyperFrames composition it has
+meant since 2026-11-13, now also reachable as `hyperframes` (the dialog's id), and the `--to` help, the route
+table's notes and its result's `detail.format` say it is a video composition. A site's colour
+schemes are the document's own (`colorScheme`); the app's design service, which can derive
+a second scheme when a document records none, is not in the CLI. Every route reports the
+families it drew in `detail.fonts` (as `render`) and warns `font_missing` the same way.
+
+Acceptance (`packages/cli/tests/design-exports.test.ts`, skipped without a local browser):
+`convert glad→pdf writes the app's PDF with a page per page and real text`, `convert
+pptx→pdf writes a page per slide`, `convert glad→png writes one file for one page`,
+`convert pptx→png and glad→jpg write numbered pages into a folder`, `convert glad→jpg takes
+--jpeg-quality`, `convert glad→pptx writes a slide per page`, `convert glad→pptx refuses a
+website`, `convert glad→html writes the website folder with @media, the computed-result
+script, its title and language`, `convert glad→html --html-format single writes one file`,
+`convert glad→hyperframes is the video composition and zip stays its alias`, `the MCP
+convert tool exports a design to PDF and PNG`, `every design export without a browser names
+Chrome`; (`conversion-matrix.test.ts`) a row per route.
 
 ### Batch convert in the CLI and MCP (owner, 2026-11-16)
 

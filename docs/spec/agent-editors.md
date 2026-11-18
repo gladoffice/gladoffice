@@ -717,6 +717,10 @@ Without a browser the answer is `unsupported` naming Chrome, Chromium or Edge. W
 Excel pages need the app's layout engines (pagination, the sheet's print layout): they
 answer `unsupported` with the formats `render` takes and the way to a PDF. With `grid`,
 the MCP result attaches only the contact sheet; the pages stay on disk (`detail.files`).
+The same page runs the Export dialog's own exports for `convert` (PDF, page pictures,
+PowerPoint, the website, HyperFrames; [conversions.md](conversions.md), Headless exports):
+it then opens at the secure address the CLI answers itself, which also serves the
+GladOffice font files and the font subsetter from local files, and still reaches no network.
 
 - `render draws a deck and a design with the editor renderer in a local browser`,
   `render draws GladOffice fonts from their files and warns of a family the machine lacks`,

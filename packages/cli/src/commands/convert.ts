@@ -28,9 +28,9 @@ export const ROUTES: Record<string, readonly string[]> = {
   xml: ['gladmusic'],
   mid: ['gladmusic'],
   midi: ['gladmusic'],
-  // a design or video as a HyperFrames composition, or as an MP4 by the app's video export
-  // (docs/spec/video.md, 6), in a local browser
-  glad: ['zip', 'mp4'],
+  // a design or video as an MP4 by the app's video export (docs/spec/video.md, 6), in a
+  // local browser; its other exports are the design area's (exports/design-routes.ts)
+  glad: ['mp4'],
   // the viewers' Save As (docs/spec/viewers.md, AI › CLI and MCP; formats/viewer-convert.ts)
   epub: ['azw3'],
   msg: ['eml'],
@@ -53,36 +53,55 @@ export function allRoutes(): Record<string, readonly string[]> {
   return all
 }
 
+/** every route, the sources with the same targets together: `csv/xls/xlsb/ods→xlsx, …` */
 export function describeRoutes(): string {
-  return Object.entries(allRoutes())
-    .map(([from, tos]) => `${from}→${tos.join('/')}`)
-    .join(', ')
+  const byTargets = new Map<string, string[]>()
+  for (const [from, tos] of Object.entries(allRoutes())) {
+    const key = tos.join('/')
+    byTargets.set(key, [...(byTargets.get(key) ?? []), from])
+  }
+  return [...byTargets].map(([tos, froms]) => `${froms.join('/')}→${tos}`).join(', ')
 }
 
 export const convertCommand: CommandDef = {
   name: 'convert',
-  summary: 'Convert a document to another format using the GladOffice engines.',
+  summary:
+    "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, PowerPoint and website (--to html) are the app's own exports in a local Chrome (--to hyperframes, alias zip, is a HyperFrames video composition, not a website).",
   usage:
-    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt]',
+    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--jpeg-quality <1-100>] [--html-format folder|single] [--exact] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt]',
   options: [
     {
       name: 'to',
       value: 'format',
-      description:
-        'target, or <category>=<format> per category (docs=pdf,sheets=csv): ' + describeRoutes(),
+      description: 'target or <category>=<format> (docs=pdf,sheets=csv): ' + describeRoutes(),
     },
     {
       name: 'out',
       value: 'path',
-      description: 'output file, or the folder for several (default: beside it, new extension)',
+      description: 'output file or folder (default: beside it)',
     },
     { name: 'force', description: 'overwrite an existing output file' },
     { name: 'password', value: 'pw', description: 'password for an encrypted PDF' },
     {
       name: 'sheet',
       value: 'name',
-      description: 'xlsx→csv: worksheet to export (default: the active one)',
+      description: 'xlsx→csv: the sheet (default: active)',
     },
+    // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
+    {
+      name: 'scale',
+      value: '1|2|3',
+      description:
+        'pdf, png, jpg of a .glad or .pptx: picture density, the Export dialog Quality (default 2)',
+    },
+    { name: 'jpeg-quality', value: '1-100', description: 'jpg: JPEG quality (default 92)' },
+    {
+      name: 'html-format',
+      value: 'folder|single',
+      description:
+        '.glad→html: the website folder as a zip (default for a site or app) or one file (the rest)',
+    },
+    { name: 'exact', description: '.glad→html: pages with auto layout export fixed' },
     // glad→mp4 (docs/spec/video.md, 6, MP4 from the CLI and MCP)
     { name: 'fps', value: 'n', description: 'mp4: frames a second, 1-60 (default 30)' },
     {

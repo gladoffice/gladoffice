@@ -278,7 +278,8 @@
       "tests": [
         "packages/cli/tests/cli.test.ts › converts csv to xlsx and refuses to overwrite without --force",
         "packages/cli/tests/convert-batch.test.ts › convert takes several paths and globs into an out folder",
-        "packages/cli/tests/conversion-matrix.test.ts"
+        "packages/cli/tests/conversion-matrix.test.ts",
+        "packages/cli/tests/design-exports.test.ts"
       ],
       "status": "covered"
     },

@@ -1096,7 +1096,7 @@ initial JS or another kind's first open.
     frame rate, sound) starts the same export the dialog runs and saves through the usual
     save prompt; it is not undoable and counts as an action the user confirms (the
     surface's rule for exports). The CLI and MCP write a frame at `--time` (`render`, PNG), a
-    HyperFrames composition (`convert --to zip`) and the MP4 itself (`convert --to mp4`,
+    HyperFrames composition (`convert --to hyperframes`, or its older alias `--to zip`) and the MP4 itself (`convert --to mp4`,
     below).
   - An op with an unknown sound id or piece id is rejected with the list; times outside
     the scene or the limits of section 1 are rejected with the allowed range.
@@ -1259,7 +1259,8 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     picks where to save. Nothing is written by the AI.
   - CLI: `design create --kind video` is 16:9 unless `--blank` gives 9:16, 1:1, 4:5,
     4:3, 21:9 or WxH. `design check` adds `video-time` and `video-audio` (warnings) and
-    `video-silent` (info). `convert clip.glad --to zip` and `render --time <ms>` run in
+    `video-silent` (info). `convert clip.glad --to hyperframes` (alias `--to zip`; a video composition, not the
+    website, which is `--to html`) and `render --time <ms>` run in
     the local Chrome the CLI renders with: the composition is the editor's writer with
     the HTML export's markup, the GladOffice fonts inline in `index.html` as data URLs
     (not files); a frame at a time is the page played by the player and sought to that
