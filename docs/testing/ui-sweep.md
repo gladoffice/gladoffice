@@ -84,7 +84,8 @@ sweep_ is most likely a panel the sweep opened and could not close: check it bef
 
 A control wholly outside the viewport when the sweep clicks it is hidden on purpose (a
 pre-rendered menu), as for `off-viewport`, and is left alone; a File button scrolled out of
-sight with its toolbar row (a phone's ribbon) is not taken for a cover.
+sight with its toolbar row (a phone's ribbon) is not taken for a cover. A toast (a popover
+with the role `status` or `alert`) closes itself and is not taken for something left open.
 
 A number field drawn as a plain text field (`appearance: textfield`, the shared form look in
 `packages/ui/src/form-controls.css`) is not a `native-control` finding; only one that keeps

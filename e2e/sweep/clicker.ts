@@ -104,6 +104,8 @@ function listOverlays(prefix: string): string[] {
   let n = Number(document.documentElement.getAttribute('data-sweep-overlays') ?? 0)
   for (const el of document.querySelectorAll(selector)) {
     if (el.hasAttribute('popover') && !el.matches(':popover-open')) continue
+    // a toast (a status popover) closes itself; Escape is not its way out
+    if (el.matches('[role="status"], [role="alert"]')) continue
     const check = (el as Element & { checkVisibility?: (o: object) => boolean }).checkVisibility
     if (check && !check.call(el, { visibilityProperty: true })) continue
     const rect = el.getBoundingClientRect()
