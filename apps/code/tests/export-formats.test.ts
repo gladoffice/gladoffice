@@ -54,7 +54,9 @@ describe('Code & Text export formats', () => {
   })
 
   it('Code & Text exports Word and EPUB without a dialog', async () => {
-    const ctx = context(file('notes.md', 'Intro line.\n\n# The river\n\nText.\n\n## Banks\n\nMore.\n'))
+    const ctx = context(
+      file('notes.md', 'Intro line.\n\n# The river\n\nText.\n\n## Banks\n\nMore.\n'),
+    )
     const host = document.body.appendChild(document.createElement('div'))
     const handle = await mountEditor(host, ctx)
     expect(handle.exportFormats!().map((format) => format.id)).toEqual(['docx', 'epub'])

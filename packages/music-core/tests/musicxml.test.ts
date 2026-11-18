@@ -273,6 +273,32 @@ describe('MusicXML', () => {
     )
     await roundTrip(plain.doc)
   })
+  it('musicxml reads a UTF-16 file with its byte order mark, in a plain file and inside an MXL', async () => {
+    const xml = score(`<measure number="1">${attrs}${note()}${note()}${note()}${note()}</measure>`)
+    const plain = await importMusicXml(xml)
+    const utf16 = (text: string, littleEndian: boolean) => {
+      const out = new Uint8Array(2 + text.length * 2)
+      out.set(littleEndian ? [0xff, 0xfe] : [0xfe, 0xff])
+      const view = new DataView(out.buffer)
+      for (let i = 0; i < text.length; i++)
+        view.setUint16(2 + i * 2, text.charCodeAt(i), littleEndian)
+      return out
+    }
+    const declared = xml.replace('<?xml version="1.0"?>', '<?xml version="1.0" encoding="UTF-16"?>')
+    expect((await importMusicXml(utf16(declared, true))).doc).toEqual(plain.doc)
+    expect((await importMusicXml(utf16(declared, false))).doc).toEqual(plain.doc)
+    const mxl = zipSync({
+      'META-INF/container.xml': strToU8(
+        '<container><rootfiles><rootfile full-path="score.xml"/></rootfiles></container>',
+      ),
+      'score.xml': utf16(declared, true),
+    })
+    expect((await importMusicXml(mxl)).doc).toEqual(plain.doc)
+    // a UTF-8 byte order mark is read too
+    expect((await importMusicXml(new Uint8Array([0xef, 0xbb, 0xbf, ...strToU8(xml)]))).doc).toEqual(
+      plain.doc,
+    )
+  })
   it('musicxml refuses malformed XML and forged zip bombs', async () => {
     for (const xml of [
       '<score-partwise><part></score-partwise>',

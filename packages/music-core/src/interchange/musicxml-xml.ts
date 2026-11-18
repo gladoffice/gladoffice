@@ -2,6 +2,7 @@
 /** Strict, ordered XML trees, independent of the DOM. No external resources are resolved. */
 import { XMLParser, XMLValidator } from 'fast-xml-parser'
 import { unzipSync } from 'fflate'
+import { decodeText } from '@gladoffice/platform/text'
 import {
   assertDeclaredSizesWithinLimits,
   assertZipInflatesWithinLimits,
@@ -90,10 +91,13 @@ function tree(items: Ordered[]): Xml[] {
   })
 }
 
+/** An XML file's text: UTF-8, or UTF-8 or UTF-16 by its byte order mark, as XML allows. */
+const xmlFileText = (bytes: Uint8Array): string =>
+  decodeText(bytes)?.text ?? new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+
 export async function musicXmlText(input: Uint8Array | string): Promise<string> {
   if (typeof input === 'string') return input
-  if (input[0] !== 0x50 || input[1] !== 0x4b)
-    return new TextDecoder('utf-8', { fatal: true }).decode(input)
+  if (input[0] !== 0x50 || input[1] !== 0x4b) return xmlFileText(input)
   // an XML part no parser here could hold (docs/spec/quality.md, Malformed files)
   assertXmlPartsWithinLimit(input)
   await assertZipInflatesWithinLimits(input)
@@ -110,5 +114,5 @@ export async function musicXmlText(input: Uint8Array | string): Promise<string> 
     roots[0]
   )?.attrs['full-path']
   if (!path || !files[path]) throw new Error('MusicXML: MXL container rootfile is missing')
-  return new TextDecoder('utf-8', { fatal: true }).decode(files[path])
+  return xmlFileText(files[path])
 }

@@ -84,7 +84,9 @@ describe('wav', () => {
   it('an RF64 WAV opens, its sizes taken from the bytes there are', () => {
     // RF64 (and BW64): the RIFF sizes are 0xFFFFFFFF, the real ones sit in a ds64 chunk
     const pcm = new Uint8Array(8)
-    ;[1000, -2000, 16384, -32768].forEach((v, i) => new DataView(pcm.buffer).setInt16(i * 2, v, true))
+    ;[1000, -2000, 16384, -32768].forEach((v, i) =>
+      new DataView(pcm.buffer).setInt16(i * 2, v, true),
+    )
     const riff = header(1, 2, 44100, 16, pcm)
     const ds64 = new Uint8Array(8 + 28)
     ds64.set([...'ds64'].map((c) => c.charCodeAt(0)))
