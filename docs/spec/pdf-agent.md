@@ -340,6 +340,7 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
 - `pdf apply merges pages of another PDF at a position and deletes, rotates and reorders pages`
 - `pdf apply splits by ranges into files next to the output and leaves the source alone`
 - `pdf apply --dry-run validates the whole batch and writes nothing`
+- `pdf apply reports every rejected op at once and applies around them with --best-effort`
 - `pdf_apply over MCP edits a PDF with the same ops`
 - `the headless PDF ops have the in-app tools' names and fields`
 
