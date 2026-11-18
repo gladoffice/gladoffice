@@ -34,7 +34,8 @@
     "./trusted-types-default": "./src/trusted-types-default.ts",
     "./storage": "./src/storage.ts",
     "./platform": "./src/platform.ts",
-    "./agent-rpc": "./src/agent-rpc.ts"
+    "./agent-rpc": "./src/agent-rpc.ts",
+    "./animated-image": "./src/animated-image.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
