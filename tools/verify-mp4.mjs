@@ -46,6 +46,8 @@ const rate = (s) => {
 /**
  * The expected values of a video document (a .glad, or a template JSON that holds one under
  * `doc`): { width, height, fps, durationMs, audio: 'required' | 'silent' | 'any', audioCodec }.
+ * @param {any} data
+ * @param {{ fps?: number, size?: string, audio?: string, audioCodec?: string }} [options]
  */
 export function expectedFromDocument(data, { fps = 30, size, audio = 'auto', audioCodec = 'aac' } = {}) {
   const doc = data.doc ?? data
@@ -106,7 +108,7 @@ export async function verifyMp4(file, expected) {
   const decode = run('ffmpeg', ['-v', 'error', '-i', file, '-map', '0', '-f', 'null', '-'])
   check('full decode', decode.code === 0 && !decode.err, decode.err.split('\n').slice(0, 3).join('; ') || 'no errors')
   const last = Math.max(0, seconds - 1.5 / (fps || expected.fps))
-  const seeks = [0, seconds / 2, last].map((t) => [t, decodesAt(file, t)])
+  const seeks = [0, seconds / 2, last].map((t) => /** @type {[number, boolean]} */ ([t, decodesAt(file, t)]))
   check('seek first, middle, last frame', seeks.every(([, ok]) => ok), seeks.map(([t, ok]) => `${t.toFixed(2)} s ${ok ? 'ok' : 'no frame'}`).join(', '))
   const codec = audios.every((s) => s.codec_name === expected.audioCodec)
   const policy =
