@@ -122,6 +122,10 @@ export function gladSchema(id?: string): Record<string, unknown> {
           height: finite,
         },
         allOf: [
+          when('image', {
+            description:
+              'a picture; living, optional, makes it a Living Photo (docs/spec/living-photo.md, 2): {v: 1, seed, layers, masks?, horizon?, sun?}; a malformed one is cleaned or dropped, and it is kept as it is where Living Photo is off',
+          }),
           when('group', {
             required: ['children'],
             properties: { children: { type: 'array', items: element } },
