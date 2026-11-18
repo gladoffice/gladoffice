@@ -4,7 +4,7 @@
 // the message shows and paints before the heavy work, and stays until it is done.
 import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { boxMask, mountEditor, press, stubBrowser } from './harness'
+import { boxMask, clickMenu, mountEditor, press, stubBrowser } from './harness'
 
 const seen: Record<string, string> = {}
 let notice = () => ''
@@ -85,7 +85,7 @@ describe('long actions', () => {
       seen.encode = notice()
       done(new Blob([new Uint8Array([1])], { type: 'image/png' }))
     })
-    await fireEvent.click($('[data-pe-image-menu]')!)
+    await clickMenu($, 'image')
     // it opens a dialog, so its row ends in an ellipsis
     expect($('[data-pe-remove-background]')!.textContent).toContain('Remove background…')
     await fireEvent.click($('[data-pe-remove-background]')!)
@@ -106,7 +106,7 @@ describe('long actions', () => {
   it('content-aware fill shows its share done', async () => {
     const { doc, $ } = mountEditor()
     doc.selection = boxMask(40, 30, [5, 5, 15, 15])
-    await fireEvent.click($('[data-pe-select-menu]')!)
+    await clickMenu($, 'select')
     await fireEvent.click($('[data-pe-menu-fill]')!)
     await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
     expect($('.pe-notice')!.hidden).toBe(false)
@@ -120,7 +120,7 @@ describe('long actions', () => {
     doc.edit('brush', (p) => p.data.fill(9, 0, 4))
     const before = new Uint8ClampedArray(doc.layer.pixels.data)
     doc.selection = boxMask(40, 30, [5, 5, 15, 15])
-    await fireEvent.click($('[data-pe-select-menu]')!)
+    await clickMenu($, 'select')
     await fireEvent.click($('[data-pe-menu-fill]')!)
     await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
     const cancel = $('[data-pe-long-cancel]')!
@@ -139,7 +139,7 @@ describe('long actions', () => {
   it('Escape stops a content-aware fill and records no step', async () => {
     const { doc, $ } = mountEditor()
     doc.selection = boxMask(40, 30, [5, 5, 15, 15])
-    await fireEvent.click($('[data-pe-select-menu]')!)
+    await clickMenu($, 'select')
     await fireEvent.click($('[data-pe-menu-fill]')!)
     await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
     await fireEvent.keyDown(document.body, { key: 'Escape', bubbles: true })
@@ -226,7 +226,7 @@ describe('long actions', () => {
       encoded = () => done(new Blob([new Uint8Array([1])], { type: 'image/png' }))
     })
     dialogs.opened = 0
-    await fireEvent.click($('[data-pe-image-menu]')!)
+    await clickMenu($, 'image')
     await fireEvent.click($('[data-pe-remove-background]')!)
     await waitFor(() => expect($('[data-pe-long-cancel]')).not.toBeNull())
     expect($('.pe-notice')!.textContent).toBe('Removing the background…')
@@ -239,7 +239,7 @@ describe('long actions', () => {
     expect(doc.history.steps).toEqual([])
     expect(doc.layer.pixels.data).toEqual(before)
     // the editor takes input again
-    await fireEvent.click($('[data-pe-image-menu]')!)
+    await clickMenu($, 'image')
     expect($<HTMLButtonElement>('[data-pe-remove-background]')!.hasAttribute('disabled')).toBe(false)
   })
 
@@ -247,14 +247,14 @@ describe('long actions', () => {
     const { doc, $ } = mountEditor()
     doc.edit('brush', (p) => p.data.fill(9, 0, 4))
     doc.selection = boxMask(40, 30, [5, 5, 15, 15])
-    await fireEvent.click($('[data-pe-select-menu]')!)
+    await clickMenu($, 'select')
     await fireEvent.click($('[data-pe-menu-fill]')!)
     await waitFor(() => expect($('.pe-notice')!.textContent).toBe('Filling… 40%'))
     // neither the keys nor the Edit menu undo the step before the fill
     await fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true, bubbles: true })
     expect(doc.history.steps.map((s) => s.label)).toEqual(['brush'])
     expect(doc.layer.pixels.data[0]).toBe(9)
-    await fireEvent.click($('[data-pe-edit-menu]')!)
+    await clickMenu($, 'edit')
     expect(document.querySelector<HTMLButtonElement>('[data-pe-menu="edit"] [data-pe-undo]')!.disabled).toBe(true)
     release()
     await waitFor(() => expect(doc.history.steps.map((s) => s.label)).toEqual(['brush', 'contentAwareFill']))

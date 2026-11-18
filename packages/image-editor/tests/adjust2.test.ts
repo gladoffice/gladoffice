@@ -13,7 +13,7 @@ import { addAdjustmentLayer, install } from '../src/layers/model'
 import { adjust } from '../src/packs/adjust'
 import { blank } from '../src/pixels'
 import type { ToolContext } from '../src/tools/context'
-import { at, boxMask, mountEditor, press, solid, stubBrowser } from './harness'
+import { at, boxMask, clickMenu, mountEditor, press, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -146,7 +146,7 @@ describe('more adjustments', () => {
 
   it('the Image menu lists them, Ctrl+L opens Levels and Ctrl+B Colour balance', async () => {
     const { $, doc } = mountEditor({ doc: new PictureDoc(40, 30, solid(40, 30, [200, 200, 200, 255])), packs: [adjust] })
-    await fireEvent.click($('[data-pe-image-menu]')!)
+    await clickMenu($, 'image')
     expect($('[data-pe-command-levels]')!.textContent!.trim()).toBe('Levels… Ctrl+L')
     expect($('[data-pe-command-colorBalance]')!.textContent!.trim()).toBe('Color balance… Ctrl+B')
     for (const id of ['blackAndWhite', 'threshold', 'gradientMap']) expect($(`[data-pe-command-${id}]`), id).not.toBeNull()

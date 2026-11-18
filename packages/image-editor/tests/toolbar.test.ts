@@ -15,7 +15,7 @@ import { select } from '../src/packs/select'
 import FakeDialog from './fixtures/FakeDialog.svelte'
 import FakeOptions from './fixtures/FakeOptions.svelte'
 import FakePanel from './fixtures/FakePanel.svelte'
-import { at, boxMask, mountEditor, press, solid, stubBrowser } from './harness'
+import { at, boxMask, clickMenu, found, mountEditor, press, solid, stubBrowser } from './harness'
 
 /** the styles of the options bar and the rail (src/editor/) */
 const source = options + rail
@@ -71,7 +71,7 @@ describe('tool rail', () => {
     expect($('[data-pe-flyout]')).toBeNull()
     expect(healing.dataset.peTool).toBe('contentAwareFill')
     expect(pressed(root)).toBe('contentAwareFill')
-    expect($('[data-pe-fill]')).not.toBeNull()
+    await found($, '[data-pe-fill]')
     // a long press (400 ms) opens it as well
     vi.useFakeTimers()
     await fireEvent.pointerDown(healing, { button: 0 })
@@ -127,7 +127,7 @@ describe('tool rail', () => {
     expect($('[data-pe-reset]')!.title).toBe('Default colors (D)')
     expect($('[data-pe-shortcuts]')!.title).toBe('Keyboard shortcuts (?)')
     // the menus show the keys at the end of their rows
-    await fireEvent.click($('[data-pe-select-menu]')!)
+    await clickMenu($, 'select')
     expect(root.querySelector('[data-pe-menu="select"]')!.textContent).toContain('Ctrl+Shift+D')
   })
 
@@ -170,7 +170,7 @@ describe('tool rail', () => {
     expect(rule).toMatch(/inset-inline-end:/)
     expect(rule).toMatch(/background: var\(/)
     await press('v')
-    await fireEvent.click($('[data-pe-flip-h]')!)
+    await fireEvent.click(await found($, '[data-pe-flip-h]'))
     expect($('.pe-pending [data-pe-transform-apply]')).not.toBeNull()
     await press('Enter')
     await press('c')
@@ -308,7 +308,7 @@ describe('packs', () => {
     // Backspace went to the tool, not to Delete
     expect(doc.history.steps.length).toBe(0)
     // the command: in the Image menu with its key, and on that key; its dialog takes Enter
-    await fireEvent.click($('[data-pe-image-menu]')!)
+    await clickMenu($, 'image')
     const row = $('[data-pe-command-fake]')!
     expect(row.textContent!.trim()).toBe('Curves Ctrl+M')
     await press('Escape')

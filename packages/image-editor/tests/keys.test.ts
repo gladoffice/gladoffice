@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { formatCombo, keyTable, shownKeys } from '../src/keys'
 import { BUILTIN, railGroups } from '../src/tools/registry'
-import { at, boxMask, mountEditor, press, solid, stubBrowser } from './harness'
+import { at, boxMask, found, mountEditor, press, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -176,7 +176,7 @@ describe('keys after the usability review', () => {
     picture.data.set([255, 0, 0, 255], 0)
     const { doc, $ } = mountEditor({ doc: new PictureDoc(40, 30, picture) })
     await press('v')
-    const flip = $('[data-pe-flip-h]')!
+    const flip = await found($, '[data-pe-flip-h]')
     await fireEvent.click(flip)
     expect($('[data-pe-transform-apply]')).not.toBeNull()
     flip.focus()

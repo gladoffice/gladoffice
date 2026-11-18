@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'
 import { PACKS } from '../src/packs'
 import { mountEditor as mountTab } from '../src/shell.svelte'
-import { mountEditor, solid, stubBrowser } from './harness'
+import { clickMenu, mountEditor, solid, stubBrowser } from './harness'
 
 // the decoder stands in for the browser's: a blob 'W×H' is a red picture of that size
 vi.mock('../src/codec', async (original) => ({
@@ -37,6 +37,16 @@ function drop(target: Element, files: File[]) {
 }
 
 describe('menus beside File', () => {
+  it("a menu opened before its rows arrive shows them when they do (image-editor.md, Budgets)", async () => {
+    const { $ } = mountEditor({ packs: PACKS })
+    // the four buttons are in the first paint; their rows load on first use
+    for (const id of ['edit', 'select', 'image', 'filter']) expect($(`[data-pe-${id}-menu]`)).not.toBeNull()
+    await fireEvent.click($('[data-pe-select-menu]')!)
+    expect($('[data-pe-menu="select"]')).not.toBeNull()
+    await waitFor(() => expect($('[data-pe-menu="select"] [data-command="image.select.select-all"]')).not.toBeNull())
+    expect($('[data-pe-menu="select"] [data-command="image.select.feather"]')).not.toBeNull()
+  })
+
   it('the Edit, Select, Image and Filter menus sit in the head row after File', async () => {
     const container = document.createElement('div')
     document.body.append(container)
@@ -76,7 +86,7 @@ describe('menus beside File', () => {
       expect(button.querySelector('svg')).toBeNull()
       expect(button.classList.contains('pe-text-button')).toBe(false)
     }
-    await fireEvent.click($('[data-pe-image-menu]')!)
+    await clickMenu($, 'image')
     const panel = await waitFor(() => {
       const found = $<HTMLElement>('[data-pe-menu="image"]')
       expect(found).not.toBeNull()
@@ -101,7 +111,7 @@ describe('menus beside File', () => {
     await waitFor(() => expect($('[data-pe-menu="edit"]')).toBeNull())
     expect(document.activeElement).toBe($('[data-pe-edit-menu]'))
     // the Select menu's Feather row keeps its field, in a row of the shared menu
-    await fireEvent.click($('[data-pe-select-menu]')!)
+    await clickMenu($, 'select')
     const select = await waitFor(() => {
       const found = $<HTMLElement>('[data-pe-menu="select"]')
       expect(found).not.toBeNull()

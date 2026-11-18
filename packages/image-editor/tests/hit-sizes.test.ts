@@ -7,7 +7,7 @@ import { createRequire } from 'node:module'
 import { describe, expect, it } from 'vitest'
 import editor from '../src/ImageEditor.svelte?raw'
 import rail from '../src/editor/ToolRail.svelte?raw'
-import headMenus from '../src/editor/HeadMenus.svelte?raw'
+import featherRow from '../src/editor/FeatherRow.svelte?raw'
 import library from '../src/library/LibraryBrowser.svelte?raw'
 import batch from '../src/batch/BatchDialog.svelte?raw'
 import markers from '../src/adjust/Markers.svelte?raw'
@@ -63,7 +63,7 @@ describe('hit sizes', () => {
       [editor, 'select)'],
       // the menus' rows are the shared ones (menu-bar.css), Feather's too
       [menus, '.gladoffice-menu.gladoffice-menu > :is(button, a)'],
-      [headMenus, '.pe-menu-feather > button'],
+      [featherRow, '.pe-menu-feather > button'],
     ] as const) {
       const block = coarse(source)
       expect(

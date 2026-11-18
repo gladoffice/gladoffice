@@ -732,6 +732,12 @@ export const kindBuild = {
     source: '/packages/image-editor/src/shell.svelte.ts',
     mount: 'page',
     firstOpenRequests: 20,
+    likelyAfterOpen: [
+      {
+        module: /\/packages\/image-editor\/src\/codec\.ts$/,
+        why: 'the decoders and encoders: an opened file, every Save and export (image-editor.md, Budgets)',
+      },
+    ],
   },
   // the SVG editor (svg-editor.md, Shell): measured 13 on 2026-11-12, plus one
   svg: { source: '/apps/svg/src/index.ts', mount: 'page', firstOpenRequests: 14 },

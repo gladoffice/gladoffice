@@ -1216,7 +1216,17 @@ use and absent from the first open: the adjustments (`src/adjust/`), the magneti
 rail group's flyout with the New adjustment layer menu (`src/editor/PopupMenus.svelte`,
 loaded when one first opens; 2026-11-17, for the shared menu bar) and
 the library browser (`src/library/`; the templates package's library module stays its own
-chunk, outside the editor's budget).
+chunk, outside the editor's budget). Since 2026-11-18 (the first open's 93 KiB cap after
+the shared menu bar) three more load on use: the rows of the Edit, Select, Image and Filter
+menus (`src/editor/menu-rows.ts` with the Feather row; the four buttons draw at once, the
+rows load when the bar is first pointed at or focused, or a menu opens, and a menu opened
+before they arrive shows them when they do), the options of the editor's own tools other
+than the brush, the eraser and the smudge (`src/editor/ToolOptions.svelte`, when one is
+first chosen; the brush, the first tool, keeps its options in the first paint) and the
+decoders and encoders (`src/codec.ts`: a new image draws without them; an opened file, a
+Save and an export load them, and the idle preload fetches them after the tab mounts,
+`likelyAfterOpen`). The save formats' list, the quality defaults and the canvas's WebP
+check stay with the tab (`src/save-formats.ts`).
 The other new tools are small pixel loops and load with the editor. The spot healing
 brush runs in the patch worker, inside that worker's 20 KB. None of the
 format modules (`src/formats/`, ag-psd, utif2, gifenc, jSquash) is in the editor's first

@@ -154,6 +154,37 @@ test("the adjustments, the magnetic lasso and the shortcuts list stay out of the
   }
 })
 
+test("the menus' rows, the other tools' options, the popups and the codec stay out of the picture editor's first open", () => {
+  const report = {
+    modules: {
+      'assets/picture.js': [
+        '/r/packages/image-editor/src/ImageEditor.svelte',
+        '/r/packages/image-editor/src/editor/HeadMenus.svelte',
+        '/r/packages/image-editor/src/editor/OptionsBar.svelte',
+        '/r/packages/image-editor/src/save-formats.ts',
+      ],
+      'assets/menu-rows.js': [
+        '/r/packages/image-editor/src/editor/menu-rows.ts',
+        '/r/packages/image-editor/src/editor/FeatherRow.svelte',
+      ],
+      'assets/tool-options.js': ['/r/packages/image-editor/src/editor/ToolOptions.svelte'],
+      'assets/popups.js': ['/r/packages/image-editor/src/editor/PopupMenus.svelte'],
+      'assets/codec.js': ['/r/packages/image-editor/src/codec.ts'],
+    },
+    firstOpen: { image: ['assets/picture.js'] },
+  }
+  assert.deepEqual(pictureLazyErrors(report), [])
+  for (const [file, module] of [
+    ['assets/menu-rows.js', /menu-rows\.ts.*FeatherRow\.svelte/],
+    ['assets/tool-options.js', /ToolOptions\.svelte/],
+    ['assets/popups.js', /PopupMenus\.svelte/],
+    ['assets/codec.js', /src\/codec\.ts/],
+  ]) {
+    const errors = pictureLazyErrors({ ...report, firstOpen: { image: ['assets/picture.js', file] } })
+    assert.match(errors.join(), module)
+  }
+})
+
 // docs/spec/viewers.md, Budgets
 const viewerReport = () => ({
   modules: {

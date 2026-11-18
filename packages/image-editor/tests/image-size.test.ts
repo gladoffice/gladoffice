@@ -8,7 +8,7 @@ import * as model from '../src/layers/model'
 import { size } from '../src/packs/size'
 import { blank } from '../src/pixels'
 import { resizePixels } from '../src/size/resize'
-import { at, mountEditor, solid, stubBrowser } from './harness'
+import { at, clickMenu, mountEditor, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -32,7 +32,7 @@ describe('Image size', () => {
     const { $ } = mountEditor({ doc, packs: [size] })
     // the full Layers panel loads for the group
     await waitFor(() => expect($('[data-pe-full-layers]')).not.toBeNull(), { timeout: 10_000 })
-    await fireEvent.click($('[data-pe-image-menu]')!)
+    await clickMenu($, 'image')
     expect($('[data-pe-command-imageSize]')!.textContent!.trim()).toBe('Image size… Ctrl+Alt+I')
     await fireEvent.click($('[data-pe-command-imageSize]')!)
     await waitFor(() => expect($('[data-pe-size-width]')).not.toBeNull(), { timeout: 10_000 })
@@ -69,7 +69,7 @@ describe('Image size', () => {
     expect([doc.width, doc.height]).toEqual([10, 5])
 
     // without Keep proportions each side is its own
-    await fireEvent.click($('[data-pe-image-menu]')!)
+    await clickMenu($, 'image')
     await fireEvent.click($('[data-pe-command-imageSize]')!)
     await waitFor(() => expect($('[data-pe-size-keep]')).not.toBeNull())
     await fireEvent.click($('[data-pe-size-keep]')!)
@@ -87,7 +87,7 @@ describe('Image size', () => {
     doc.selection = new Uint8Array(8).fill(255)
     const before = doc.history.steps.length
     const { $ } = mountEditor({ doc, packs: [size] })
-    await fireEvent.click($('[data-pe-image-menu]')!)
+    await clickMenu($, 'image')
     expect($('[data-pe-command-canvasSize]')!.textContent!.trim()).toBe('Canvas size… Ctrl+Alt+C')
     await fireEvent.click($('[data-pe-command-canvasSize]')!)
     await waitFor(() => expect($('[data-pe-canvas-width]')).not.toBeNull(), { timeout: 10_000 })
@@ -111,7 +111,7 @@ describe('Image size', () => {
     expect(doc.history.steps.at(-1)!.label).toBe('canvasSize')
 
     // a smaller canvas about the centre cuts the edges
-    await fireEvent.click($('[data-pe-image-menu]')!)
+    await clickMenu($, 'image')
     await fireEvent.click($('[data-pe-command-canvasSize]')!)
     await waitFor(() => expect($('[data-pe-canvas-width]')).not.toBeNull())
     await fireEvent.input($('[data-pe-canvas-width]')!, { target: { value: '4' } })

@@ -12,21 +12,11 @@ import {
   type OfficeFile,
   type SaveFormat,
 } from '@gladoffice/platform'
-import {
-  canvasWrites,
-  decode,
-  encode,
-  encodeLayers,
-  QUALITY_START,
-  typeFor,
-  type Decoded,
-  type DecodeOptions,
-  type SaveType,
-} from './codec'
+import type { Decoded, DecodeOptions, SaveType } from './codec'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { createLazyPictureAgentSurface } from './agent/lazy'
 import { docFrom, PictureDoc } from './doc'
-import { FORMATS } from './save-formats'
+import { canvasWrites, FORMATS, QUALITY_START, typeFor } from './save-formats'
 import type { Params } from '@gladoffice/i18n'
 import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
 import ImageTab from './ImageTab.svelte'
@@ -46,6 +36,9 @@ export const ACCEPT =
   'image/*,.heic,.heif,.tif,.tiff,.psd,.tga,.jxl,.pdf,.dng,.cr2,.cr3,.nef,.arw,.orf,.rw2,.raf'
 
 /** the dictionary message of a format the browser or the file cannot give */
+/** the decoders and encoders load when a file opens or saves: a new image draws without them (image-editor.md, Budgets) */
+const codec = () => import('./codec')
+
 const MESSAGES = {
   HeicUnsupported: 'heicUnsupported',
   JxlUnsupported: 'jxlUnsupported',
@@ -59,7 +52,7 @@ const MESSAGES = {
  */
 async function open(blob: Blob, lang: string, options?: DecodeOptions): Promise<Decoded> {
   try {
-    return await decode(blob, options)
+    return await (await codec()).decode(blob, options)
   } catch (error) {
     const name = (error as Error)?.name
     // no page chosen in a PDF: the open was cancelled, not failed
@@ -95,7 +88,7 @@ function blankDoc(): PictureDoc {
 }
 
 function pickPicture(options: DecodeOptions) {
-  return new Promise<Awaited<ReturnType<typeof decode>>['pixels'] | null>((resolve) => {
+  return new Promise<Decoded['pixels'] | null>((resolve) => {
     const input = document.createElement('input')
     input.type = 'file'
     input.accept = ACCEPT
@@ -103,7 +96,7 @@ function pickPicture(options: DecodeOptions) {
       const file = input.files?.[0]
       if (!file) return resolve(null)
       try {
-        resolve((await decode(file, options)).pixels)
+        resolve((await (await codec()).decode(file, options)).pixels)
       } catch {
         resolve(null)
       }
@@ -221,7 +214,7 @@ export async function mountEditor(
       const { framesZip } = await import('./formats/frames')
       const bytes = await framesZip(
         doc.layers,
-        async (p) => new Uint8Array(await (await encode(p)).arrayBuffer()),
+        async (p) => new Uint8Array(await (await (await codec()).encode(p)).arrayBuffer()),
       )
       await context.exportFile({
         id: crypto.randomUUID(),
@@ -334,7 +327,7 @@ export async function mountEditor(
           {
             start: qualityFor(type) ?? start,
             measure: async (q: number) =>
-              (await encodeLayers(doc.layers, doc.width, doc.height, type, q)).size,
+              (await (await codec()).encodeLayers(doc.layers, doc.width, doc.height, type, q)).size,
             done,
           },
           { centred: true },
@@ -348,7 +341,7 @@ export async function mountEditor(
   async function capture(type: SaveType, fileName = name, q = quality): Promise<OfficeFile> {
     props.editor?.finishPending()
     await new Promise((resolve) => setTimeout(resolve, 0))
-    const blob = await encodeLayers(
+    const blob = await (await codec()).encodeLayers(
       doc.layers,
       doc.width,
       doc.height,

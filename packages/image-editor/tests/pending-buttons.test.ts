@@ -7,7 +7,7 @@ import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import { select } from '../src/packs/select'
-import { at, mountEditor, press, solid, stubBrowser } from './harness'
+import { at, found, mountEditor, press, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -53,7 +53,7 @@ describe('free transform buttons', () => {
     const doc = picture()
     const { $ } = mountEditor({ doc })
     await press('v')
-    await fireEvent.click($('.pe-options [aria-label="Flip vertically"]')!)
+    await fireEvent.click(await found($, '.pe-options [aria-label="Flip vertically"]'))
     expect($('[data-pe-transform-apply]')).not.toBeNull()
     await fireEvent.click($('[data-pe-transform-apply]')!)
     expect($('[data-pe-transform-apply]')).toBeNull()
@@ -71,7 +71,7 @@ describe('free transform buttons', () => {
     const doc = new PictureDoc(30, 30, pixels)
     const { $ } = mountEditor({ doc })
     await press('v')
-    await fireEvent.click($('.pe-options [aria-label="Rotate 90° right"]')!)
+    await fireEvent.click(await found($, '.pe-options [aria-label="Rotate 90° right"]'))
     await fireEvent.click($('[data-pe-transform-apply]')!)
     // clockwise: the top-left corner goes to the top-right
     expect(at(doc.layer.pixels, 29, 0)).toEqual(RED)

@@ -16,7 +16,7 @@ import { PictureDoc } from '../src/doc'
 import { adjust } from '../src/packs/adjust'
 import { blank, type Pixels } from '../src/pixels'
 import type { ToolContext } from '../src/tools/context'
-import { at, boxMask, mountEditor, press, solid, stubBrowser } from './harness'
+import { at, boxMask, clickMenu, mountEditor, press, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -121,7 +121,7 @@ describe('adjustment dialogs', () => {
     const { $ } = mounted
     const edited = mounted.doc
     edited.selection = boxMask(40, 30, [0, 0, 10, 10])
-    await fireEvent.click($('[data-pe-image-menu]')!)
+    await clickMenu($, 'image')
     expect($('[data-pe-command-curves]')!.textContent!.trim()).toBe('Curves… Ctrl+M')
     await fireEvent.click($('[data-pe-command-brightnessContrast]')!)
     await waitFor(() => expect($('[data-pe-dialog] input[type="range"]')).not.toBeNull())

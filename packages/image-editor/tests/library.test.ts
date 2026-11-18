@@ -10,7 +10,7 @@ import { PictureDoc } from '../src/doc'
 import ImageEditor from '../src/ImageEditor.svelte'
 import { library } from '../src/packs/library'
 import type { BrowseHit, BrowseOptions } from '../src/library/source'
-import { mountEditor, solid, stubBrowser } from './harness'
+import { clickMenu, mountEditor, solid, stubBrowser } from './harness'
 
 const hits: BrowseHit[] = Array.from({ length: 150 }, (_, i) => ({
   name: `p${String(i).padStart(3, '0')}.webp`,
@@ -130,7 +130,7 @@ afterEach(() => {
 
 /** Image menu › Insert from picture library, until the browser shows its first page */
 async function openBrowser($: (selector: string) => HTMLElement | null) {
-  await fireEvent.click($('[data-pe-image-menu]')!)
+  await clickMenu($, 'image')
   await fireEvent.click($('[data-pe-command-libraryInsert]')!)
   // the browser's chunk loads on first use: the first time can take a while
   await vi.waitFor(() => expect($('[data-pe-library-item]')).toBeTruthy(), { timeout: 10_000 })
