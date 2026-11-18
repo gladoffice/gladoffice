@@ -13,7 +13,15 @@ export interface Allowed {
   reason: string
 }
 
-export const allowed: Allowed[] = []
+export const allowed: Allowed[] = [
+  {
+    kind: 'docs',
+    type: 'click-failed',
+    target: 'button "Styles Pane" .rb-big',
+    reason:
+      'a docked side pane, like the comments pane: its ribbon toggle or its own Close in the pane header closes it, not Escape; the sweep looks for Close only inside its style listbox',
+  },
+]
 
 /** the reason a finding is allowed, if an entry of the list matches it */
 export function allowedReason(
