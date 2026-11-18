@@ -4,18 +4,19 @@ import { orderedBoneIds } from '../bones/pose'
 import { pathDataToCubicPaths, type CubicPath } from '../engine/path'
 import type { Matrix } from '../model/geometry'
 import type { TranslationMessage } from '../i18n'
-import type {
-  AnimatableProperty,
-  AnimTrack,
-  BoneId,
-  Easing,
-  GroupNode,
-  Keyframe,
-  Paint,
-  Project,
-  SceneNode,
-  Stroke,
-  Vec2,
+import {
+  isGradient,
+  type AnimatableProperty,
+  type AnimTrack,
+  type BoneId,
+  type Easing,
+  type GroupNode,
+  type Keyframe,
+  type Paint,
+  type Project,
+  type SceneNode,
+  type Stroke,
+  type Vec2,
 } from '../model/types'
 import {
   type JsonObject,
@@ -209,7 +210,7 @@ function solidPaint(
   context: ExportContext,
 ): Rgba | null {
   if (paint.kind === 'none') return null
-  if (paint.kind === 'linear-gradient') {
+  if (isGradient(paint)) {
     warn(
       context,
       `The ${target} gradient on node “${node.name}” was approximated with its first stop.`,

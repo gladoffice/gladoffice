@@ -2,7 +2,7 @@
 /**
  * The few JSON Schema rules the SVG op catalog uses, checked without a schema library:
  * type, enum, properties, required, additionalProperties: false, items, minItems,
- * maxItems, minimum, maximum, minLength, pattern and anyOf. The first problem is
+ * maxItems, minimum, exclusiveMinimum, maximum, minLength, pattern and anyOf. The first problem is
  * reported with its path, and an unknown field with the nearest known one.
  */
 import { didYouMean, type JsonSchema } from '@gladoffice/platform/op-catalog'
@@ -28,10 +28,16 @@ export function schemaError(schema: JsonSchema, value: unknown, path = ''): stri
   if (schema.anyOf) {
     const errors = schema.anyOf.map((variant) => schemaError(variant, value, path))
     if (errors.some((error) => error === null)) return null
-    // the variant of the right type explains best
-    const typed = schema.anyOf.findIndex(
-      (variant) => typeof variant.type === 'string' && typeMatches(variant.type, value),
+    // the variant of the right type explains best; among objects, the one whose `type`
+    // field takes the value's own `type` (a radial gradient, not the linear one)
+    const fits = (variant: JsonSchema) =>
+      typeof variant.type === 'string' && typeMatches(variant.type, value)
+    const kind = typeOf(value) === 'object' ? (value as Record<string, unknown>).type : undefined
+    const tagged = schema.anyOf.findIndex(
+      (variant) =>
+        fits(variant) && kind !== undefined && variant.properties?.type?.enum?.includes(kind),
     )
+    const typed = tagged >= 0 ? tagged : schema.anyOf.findIndex(fits)
     return typed >= 0
       ? errors[typed]!
       : `${at(path)}expected ${schema.description ?? schema.anyOf.map(describeType).join(' or ')}`
@@ -44,6 +50,8 @@ export function schemaError(schema: JsonSchema, value: unknown, path = ''): stri
     if (!Number.isFinite(value)) return `${at(path)}expected a finite number`
     if (typeof schema.minimum === 'number' && value < schema.minimum)
       return `${at(path)}must be at least ${schema.minimum}`
+    if (typeof schema.exclusiveMinimum === 'number' && value <= schema.exclusiveMinimum)
+      return `${at(path)}must be more than ${schema.exclusiveMinimum}`
     if (typeof schema.maximum === 'number' && value > schema.maximum)
       return `${at(path)}must be at most ${schema.maximum}`
   }

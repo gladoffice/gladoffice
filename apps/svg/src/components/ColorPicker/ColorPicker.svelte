@@ -2,10 +2,11 @@
 <script module lang="ts">
   import { on } from 'svelte/events'
 
-  import type { GradientStop, Paint } from '../../model/types'
+  import { isGradient, type GradientStop, type Paint } from '../../model/types'
   import {
     clamp,
     defaultGradient,
+    defaultRadialGradient,
     gradientAngle,
     gradientAtAngle,
     paintPreview,
@@ -17,7 +18,14 @@
 
   let colorEditSequence = 0
 
-  const ALL_KINDS: Paint['kind'][] = ['none', 'solid', 'linear-gradient']
+  const ALL_KINDS: Paint['kind'][] = ['none', 'solid', 'linear-gradient', 'radial-gradient']
+  /** The label of each paint type's button: Gradient stays the linear one. */
+  const KIND_LABEL = {
+    none: 'color.none',
+    solid: 'color.solid',
+    'linear-gradient': 'color.gradient',
+    'radial-gradient': 'color.radial',
+  } as const
   /** The gradient's angle presets, every 45° (docs/spec/svg-editor.md, Gradient direction). */
   const ANGLE_PRESETS = [0, 45, 90, 135, 180, 225, 270, 315]
 </script>
@@ -56,7 +64,7 @@
   let placement = $state<{ above: boolean; maxHeight: number } | null>(null)
   let mergeKey = ''
 
-  const gradient = $derived(paint.kind === 'linear-gradient' ? paint : null)
+  const gradient = $derived(isGradient(paint) ? paint : null)
   const stopIndex = $derived(gradient ? Math.min(selectedStop, gradient.stops.length - 1) : 0)
   const activeColor = $derived(
     paint.kind === 'solid'
@@ -71,7 +79,7 @@
       ? t('color.none')
       : paint.kind === 'solid'
         ? paint.color.replace(/^#/, '').toUpperCase()
-        : t('color.linearGradient'),
+        : t(paint.kind === 'radial-gradient' ? 'color.radialGradient' : 'color.linearGradient'),
   )
 
   $effect(() => {
@@ -131,6 +139,13 @@
     if (kind === 'none') emit({ kind: 'none' })
     if (kind === 'solid') emit({ kind: 'solid', color: colorString })
     if (kind === 'linear-gradient') emit(defaultGradient(colorString))
+    if (kind === 'radial-gradient') emit(defaultRadialGradient(colorString, box))
+  }
+
+  /** A radial field's number, or null while it is empty or not a number. */
+  function fieldNumber(input: HTMLInputElement): number | null {
+    const value = Number(input.value)
+    return input.value !== '' && Number.isFinite(value) ? value : null
   }
 </script>
 
@@ -166,6 +181,7 @@
       {#if kinds.length > 1}
         <div
           class="paint-kind-tabs"
+          style:--paint-kinds={Math.max(3, kinds.length)}
           role="group"
           aria-label={t('color.paintType', { target: label })}
         >
@@ -173,8 +189,7 @@
             <button
               type="button"
               class={paint.kind === kind ? 'is-active' : ''}
-              onclick={() => chooseKind(kind)}
-              >{t(kind === 'linear-gradient' ? 'color.gradient' : `color.${kind}`)}</button
+              onclick={() => chooseKind(kind)}>{t(KIND_LABEL[kind])}</button
             >
           {/each}
         </div>
@@ -240,36 +255,84 @@
               }}>{t('color.remove')}</button
             >
           </div>
-          <div class="gradient-vector-grid gradient-angle">
-            <label>
-              <span>{t('color.angle')}</span>
-              <input
-                type="number"
-                min="0"
-                max="359"
-                step="1"
-                value={gradientAngle(gradient)}
-                onfocus={beginEdit}
-                oninput={(event) => {
-                  const angle = Number(event.currentTarget.value)
-                  if (event.currentTarget.value !== '' && Number.isFinite(angle))
-                    emit(gradientAtAngle(gradient, angle, box))
-                }}
-              />
-            </label>
-            <div class="gradient-angle-presets" role="group" aria-label={t('color.anglePresets')}>
-              {#each ANGLE_PRESETS as angle (angle)}
-                <button
-                  type="button"
-                  aria-pressed={gradientAngle(gradient) === angle}
-                  onclick={() => {
-                    beginEdit()
-                    emit(gradientAtAngle(gradient, angle, box))
-                  }}>{angle}°</button
-                >
-              {/each}
+          {#if gradient.kind === 'radial-gradient'}
+            <div
+              class="gradient-vector-grid gradient-radial"
+              style:grid-template-columns="repeat(3, 1fr)"
+            >
+              <label>
+                <span>{t('color.centerX')}</span>
+                <input
+                  type="number"
+                  step="1"
+                  value={gradient.center.x}
+                  onfocus={beginEdit}
+                  oninput={(event) => {
+                    const x = fieldNumber(event.currentTarget)
+                    if (x !== null) emit({ ...gradient, center: { ...gradient.center, x } })
+                  }}
+                />
+              </label>
+              <label>
+                <span>{t('color.centerY')}</span>
+                <input
+                  type="number"
+                  step="1"
+                  value={gradient.center.y}
+                  onfocus={beginEdit}
+                  oninput={(event) => {
+                    const y = fieldNumber(event.currentTarget)
+                    if (y !== null) emit({ ...gradient, center: { ...gradient.center, y } })
+                  }}
+                />
+              </label>
+              <label>
+                <span>{t('color.radius')}</span>
+                <input
+                  type="number"
+                  min="0.1"
+                  step="1"
+                  value={gradient.radius}
+                  onfocus={beginEdit}
+                  oninput={(event) => {
+                    const radius = fieldNumber(event.currentTarget)
+                    if (radius !== null && radius > 0) emit({ ...gradient, radius })
+                  }}
+                />
+              </label>
             </div>
-          </div>
+          {:else}
+            <div class="gradient-vector-grid gradient-angle">
+              <label>
+                <span>{t('color.angle')}</span>
+                <input
+                  type="number"
+                  min="0"
+                  max="359"
+                  step="1"
+                  value={gradientAngle(gradient)}
+                  onfocus={beginEdit}
+                  oninput={(event) => {
+                    const angle = Number(event.currentTarget.value)
+                    if (event.currentTarget.value !== '' && Number.isFinite(angle))
+                      emit(gradientAtAngle(gradient, angle, box))
+                  }}
+                />
+              </label>
+              <div class="gradient-angle-presets" role="group" aria-label={t('color.anglePresets')}>
+                {#each ANGLE_PRESETS as angle (angle)}
+                  <button
+                    type="button"
+                    aria-pressed={gradientAngle(gradient) === angle}
+                    onclick={() => {
+                      beginEdit()
+                      emit(gradientAtAngle(gradient, angle, box))
+                    }}>{angle}°</button
+                  >
+                {/each}
+              </div>
+            </div>
+          {/if}
         </div>
       {/if}
 

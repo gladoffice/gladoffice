@@ -14,6 +14,7 @@ import {
   svgOpCatalogBody,
   type SvgOpsResult,
 } from './svg-ops'
+import { describeSvgObject } from './describe'
 
 const blank = (): Project => createBlankProject()
 
@@ -180,6 +181,116 @@ describe('svg op catalog', () => {
     expect(
       run(project, [{ op: 'setStyle', ids: ['r'], stroke: 'none' }]).nodes.r!.stroke,
     ).toBeNull()
+  })
+
+  it('setStyle takes a radial gradient fill and svg_read shows it', () => {
+    const stops = [
+      { offset: 1, color: '#FF6600' },
+      { offset: 0, color: '#ffffff', opacity: 0.5 },
+    ]
+    const project = run(blank(), [
+      { op: 'addEllipse', id: 'sun', cx: 100, cy: 100, rx: 40, ry: 40 },
+      {
+        op: 'setStyle',
+        ids: ['sun'],
+        fill: { type: 'radial', center: { x: 0, y: 0 }, radius: 40, stops },
+        stroke: {
+          paint: {
+            type: 'radial',
+            center: { x: 0, y: 0 },
+            radius: 44,
+            focal: { x: -10, y: -10 },
+            stops,
+          },
+          width: 4,
+        },
+      },
+    ])
+    const sortedStops = [
+      { offset: 0, color: '#ffffff', opacity: 0.5 },
+      { offset: 1, color: '#ff6600', opacity: 1 },
+    ]
+    expect(project.nodes.sun!.fill).toEqual({
+      kind: 'radial-gradient',
+      center: { x: 0, y: 0 },
+      radius: 40,
+      stops: sortedStops,
+    })
+    expect(project.nodes.sun!.stroke?.paint).toEqual({
+      kind: 'radial-gradient',
+      center: { x: 0, y: 0 },
+      radius: 44,
+      focal: { x: -10, y: -10 },
+      stops: sortedStops,
+    })
+    const read = describeSvgObject(project) as { layers: Array<Record<string, unknown>> }
+    const sun = read.layers.find((layer) => layer.id === 'sun')!
+    expect(sun.fill).toEqual({
+      type: 'radial',
+      center: { x: 0, y: 0 },
+      radius: 40,
+      stops: [
+        { offset: 0, color: '#ffffff', opacity: 0.5 },
+        { offset: 1, color: '#ff6600' },
+      ],
+    })
+    expect((sun.stroke as { paint: unknown }).paint).toMatchObject({
+      type: 'radial',
+      focal: { x: -10, y: -10 },
+    })
+    // the catalog example runs
+    const example = svgOpCatalogBody()
+      .ops.find((entry) => entry.op === 'setStyle')!
+      .examples!.map((line) => JSON.parse(line) as Record<string, unknown>)
+      .find((op) => JSON.stringify(op).includes('radial'))!
+    expect(example).toBeDefined()
+    run(run(blank(), [{ op: 'addEllipse', id: 'sun', cx: 0, cy: 0, rx: 9, ry: 9 }]), [
+      { ...example, ids: ['sun'] },
+    ])
+  })
+
+  it('a radial gradient with radius 0 is refused', () => {
+    const project = run(blank(), [{ op: 'addRect', id: 'r', x: 0, y: 0, width: 10, height: 10 }])
+    const stops = [
+      { offset: 0, color: '#000000' },
+      { offset: 1, color: '#ffffff' },
+    ]
+    const zero = applySvgOpsWith(project, [
+      {
+        op: 'setStyle',
+        ids: ['r'],
+        fill: { type: 'radial', center: { x: 0, y: 0 }, radius: 0, stops },
+      },
+    ])
+    expect('failure' in zero && zero.failure.error).toMatch(/radius/)
+    // a radial field misspelt is named against the radial form, not the linear one
+    const misspelt = applySvgOpsWith(project, [
+      {
+        op: 'setStyle',
+        ids: ['r'],
+        fill: { type: 'radial', centre: { x: 0, y: 0 }, radius: 5, stops },
+      },
+    ])
+    expect('failure' in misspelt && misspelt.failure.error).toMatch(/did you mean "center"/)
+  })
+
+  it('a linear gradient may carry type linear', () => {
+    const stops = [
+      { offset: 0, color: '#000000' },
+      { offset: 1, color: '#ffffff' },
+    ]
+    const project = run(blank(), [
+      { op: 'addRect', id: 'r', x: 0, y: 0, width: 10, height: 10 },
+      {
+        op: 'setStyle',
+        ids: ['r'],
+        fill: { type: 'linear', from: { x: 0, y: 0 }, to: { x: 10, y: 0 }, stops },
+      },
+    ])
+    expect(project.nodes.r!.fill).toMatchObject({ kind: 'linear-gradient', to: { x: 10, y: 0 } })
+    // svg_read keeps the linear form as it was, without a type
+    const read = describeSvgObject(project) as { layers: Array<Record<string, unknown>> }
+    expect(read.layers.find((layer) => layer.id === 'r')!.fill).not.toHaveProperty('type')
   })
 
   it('arrange: moves, turns, aligns and distributes with the editor’s own align', () => {

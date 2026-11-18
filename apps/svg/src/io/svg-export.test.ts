@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { createForeign, createGroup, createPath, createRect, createText } from '../model/factories'
+import {
+  createBlankProject,
+  createForeign,
+  createGroup,
+  createPath,
+  createRect,
+  createText,
+} from '../model/factories'
 import type { Project, SceneNode } from '../model/types'
 import { importSvg } from './svg-import'
 import { exportStaticSvg } from './svg-export'
@@ -335,5 +342,63 @@ describe('static export of a rigged project', () => {
       },
     )
     expect(frames).toEqual([frame(turned), frame(setup)])
+  })
+})
+
+describe('radial gradients', () => {
+  const stops = [
+    { offset: 0, color: '#ffffff', opacity: 1 },
+    { offset: 1, color: '#0000ff', opacity: 0.5 },
+  ]
+  const ball = (focal?: { x: number; y: number }) =>
+    createRect({
+      id: 'ball',
+      width: 100,
+      height: 80,
+      transform: { x: 10, y: 20, anchorX: 0, anchorY: 0 },
+      fill: {
+        kind: 'radial-gradient',
+        center: { x: 50, y: 40 },
+        radius: 50,
+        ...(focal ? { focal } : {}),
+        stops,
+      },
+      stroke: {
+        paint: { kind: 'radial-gradient', center: { x: 0, y: 0 }, radius: 4, stops },
+        width: 2,
+        cap: 'butt',
+        join: 'miter',
+        dash: [],
+        dashOffset: 0,
+      },
+    })
+  const projectWith = (node: SceneNode): Project => ({
+    ...createBlankProject(),
+    nodes: { [node.id]: node },
+    rootIds: [node.id],
+  })
+
+  it('a radial gradient exports as radialGradient with its centre, radius and focal point', () => {
+    const svg = exportStaticSvg(projectWith(ball({ x: 30, y: 25 })))
+    expect(svg).toContain(
+      '<radialGradient id="gradient-1" gradientUnits="userSpaceOnUse" cx="50" cy="40" r="50" fx="30" fy="25">' +
+        '<stop offset="0" stop-color="#ffffff" stop-opacity="1"/>' +
+        '<stop offset="1" stop-color="#0000ff" stop-opacity="0.5"/></radialGradient>',
+    )
+    expect(svg).toContain(
+      '<radialGradient id="gradient-2" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="4">',
+    )
+    expect(svg).toMatch(/fill="url\(#gradient-1\)"/)
+    expect(svg).toMatch(/stroke="url\(#gradient-2\)"/)
+    // the gradient lives in the shape's own space, so the translation stays a transform
+    expect(svg).toContain('transform="translate(10 20)"')
+  })
+
+  it('a radial gradient without a focal point writes no fx or fy', () => {
+    const svg = exportStaticSvg(projectWith(ball()))
+    expect(svg).toContain('cx="50" cy="40" r="50">')
+    expect(svg).not.toContain('fx=')
+    // a focal point on the centre writes none either
+    expect(exportStaticSvg(projectWith(ball({ x: 50, y: 40 })))).not.toContain('fx=')
   })
 })

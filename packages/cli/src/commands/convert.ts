@@ -68,7 +68,7 @@ export const convertCommand: CommandDef = {
   summary:
     "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, PowerPoint and website (--to html) are the app's own exports in a local Chrome (--to hyperframes, alias zip, is a HyperFrames video composition, not a website).",
   usage:
-    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--jpeg-quality <1-100>] [--html-format folder|single] [--exact] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt]',
+    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--jpeg-quality <1-100>] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt]',
   options: [
     {
       name: 'to',
@@ -103,12 +103,19 @@ export const convertCommand: CommandDef = {
     },
     { name: 'exact', description: '.glad→html: pages with auto layout export fixed' },
     // glad→mp4 (docs/spec/video.md, 6, MP4 from the CLI and MCP)
-    { name: 'fps', value: 'n', description: 'mp4: frames a second, 1-60 (default 30)' },
+    {
+      name: 'fps',
+      value: 'n',
+      description: "mp4: frames a second, 1-60 (default 30; svg: 1-120, the drawing's)",
+    },
     {
       name: 'resolution',
       value: 'px|page',
-      description: "mp4: the frame's short side in px (default 1080), or page",
+      description:
+        "mp4: the frame's short side in px (default 1080), or page (svg: the height, default page)",
     },
+    // svg → pdf, png (docs/spec/svg-editor.md, Samples, (f))
+    { name: 'time', value: 'ms', description: 'svg→pdf/png: the moment drawn (default 0)' },
     {
       name: 'quality',
       value: 'medium|high|very-high',

@@ -194,6 +194,11 @@ export default {
   'color.none': 'Aucun',
   'color.solid': 'Uni',
   'color.gradient': 'Dégradé',
+  'color.radial': 'Radial',
+  'color.radialGradient': 'Dégradé radial',
+  'color.centerX': 'Centre X',
+  'color.centerY': 'Centre Y',
+  'color.radius': 'Rayon',
   'color.linearGradient': 'Dégradé linéaire',
   'color.edit': 'Modifier {target}',
   'color.paintType': 'Type de couleur : {target}',
@@ -300,6 +305,14 @@ export default {
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
   'export.png': 'PNG',
+  'export.pdf': 'PDF',
+  'export.pdf.keptMarkup':
+    'Les tracés d’écrêtage, les masques, les filtres et le reste du balisage SVG conservé sont omis du PDF.',
+  'export.pdf.textFont':
+    'Le texte en {fonts} est dessiné en Helvetica ; les caractères qu’elle ne contient pas sont omis.',
+  'export.pdf.pictures': 'Les images autres que PNG et JPEG sont omises du PDF.',
+  'export.pdf.stopOpacity':
+    'La transparence des points du dégradé est dessinée opaque dans le PDF.',
   'export.png.outputSize': '{width}×{height} px',
   'export.filename': 'Nom du fichier',
   'export.loop': 'Animation en boucle',

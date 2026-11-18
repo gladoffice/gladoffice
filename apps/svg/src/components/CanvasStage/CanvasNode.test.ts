@@ -94,7 +94,7 @@ describe('CanvasNode', () => {
     const rect = container.querySelector('rect')!
     expect(rect.getAttribute('width')).toBe('10')
     expect(rect.getAttribute('height')).toBe('20')
-    // The model has no radial gradient, so the preserved paint renders instead.
+    // An unmappable paint (here a radial gradient the model cannot hold) renders as kept.
     expect(rect.getAttribute('fill')).toBe('url(#radialGrad)')
     expect(rect.getAttribute('ry')).toBe('3')
     expect(errors).not.toHaveBeenCalled()

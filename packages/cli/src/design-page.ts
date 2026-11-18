@@ -39,6 +39,8 @@ import { useArtboardCss } from './design-page-css'
 // pdf, png, jpg, pptx, html) add their own functions to the page
 import './design-page-video'
 import './design-page-files'
+// so do the SVG editor's video, GIF and frame exports (svg export, convert .svg)
+import './design-page-svg'
 
 // the chart renderer and PowerPoint (convert --to pptx) are the only capabilities these
 // pages reach (docs/spec/architecture.md, Artboard capabilities); the others would put

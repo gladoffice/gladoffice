@@ -192,6 +192,11 @@ export default {
   'color.none': 'Geen',
   'color.solid': 'Effen',
   'color.gradient': 'Verloop',
+  'color.radial': 'Radiaal',
+  'color.radialGradient': 'Radiaal verloop',
+  'color.centerX': 'Midden X',
+  'color.centerY': 'Midden Y',
+  'color.radius': 'Straal',
   'color.linearGradient': 'Lineair verloop',
   'color.edit': '{target} bewerken',
   'color.paintType': 'Vultype van {target}',
@@ -299,6 +304,14 @@ export default {
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
   'export.png': 'PNG',
+  'export.pdf': 'PDF',
+  'export.pdf.keptMarkup':
+    'Uitknippaden, maskers, filters en andere behouden SVG-markup worden niet in de PDF opgenomen.',
+  'export.pdf.textFont':
+    'Tekst in {fonts} wordt in Helvetica getekend; tekens die ontbreken, worden weggelaten.',
+  'export.pdf.pictures': 'Afbeeldingen die geen PNG of JPEG zijn, worden niet in de PDF opgenomen.',
+  'export.pdf.stopOpacity':
+    'De transparantie van stops in een verloop wordt in de PDF ondoorzichtig getekend.',
   'export.png.outputSize': '{width}×{height} px',
   'export.filename': 'Bestandsnaam',
   'export.loop': 'Animatie herhalen',

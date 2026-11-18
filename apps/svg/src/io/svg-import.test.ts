@@ -146,14 +146,79 @@ describe('importSvg', () => {
     const { project } = importSvg(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
         <defs>
-          <radialGradient id="rad"><stop offset="0" stop-color="#fff" /></radialGradient>
+          <radialGradient id="rad" spreadMethod="reflect"><stop offset="0" stop-color="#fff" /></radialGradient>
         </defs>
         <rect id="ball" width="10" height="10" fill="url(#rad)" />
       </svg>
     `)
     expect(project.nodes.ball.fill).toEqual({ kind: 'none' })
     expect(project.nodes.ball.attrs).toEqual({ id: 'ball', fill: 'url(#rad)' })
-    expect(project.preserved?.defs).toContain('<radialGradient id="rad">')
+    expect(project.preserved?.defs).toContain('<radialGradient id="rad" spreadMethod="reflect">')
+  })
+
+  it('a radial gradient imports from userSpaceOnUse and objectBoundingBox', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100">
+        <defs>
+          <radialGradient id="user" gradientUnits="userSpaceOnUse" cx="30" cy="40" r="25" fx="20" fy="35">
+            <stop offset="0" stop-color="#fff" />
+            <stop offset="1" stop-color="#00f" stop-opacity=".5" />
+          </radialGradient>
+          <radialGradient id="box"><stop offset="0" stop-color="#f00" /><stop offset="1" stop-color="#0f0" /></radialGradient>
+          <radialGradient id="corner" cx="0" cy="0" r="1" fx="0.5" fy="0.5"><stop offset="0" stop-color="#f00" /></radialGradient>
+        </defs>
+        <rect id="a" width="60" height="80" fill="url(#user)" />
+        <rect id="b" x="10" y="20" width="80" height="40" fill="url(#box)" stroke="url(#corner)" />
+      </svg>
+    `)
+    expect(project.nodes.a.fill).toEqual({
+      kind: 'radial-gradient',
+      center: { x: 30, y: 40 },
+      radius: 25,
+      focal: { x: 20, y: 35 },
+      stops: [
+        { offset: 0, color: '#ffffff', opacity: 1 },
+        { offset: 1, color: '#0000ff', opacity: 0.5 },
+      ],
+    })
+    // in the shape's own box (the rect's x, y is its position): defaults 50 %, the radius
+    // on the box's longer side, the focal point on the centre
+    expect(project.nodes.b.fill).toEqual({
+      kind: 'radial-gradient',
+      center: { x: 40, y: 20 },
+      radius: 40,
+      stops: [
+        { offset: 0, color: '#ff0000', opacity: 1 },
+        { offset: 1, color: '#00ff00', opacity: 1 },
+      ],
+    })
+    expect(project.nodes.b.stroke?.paint).toMatchObject({
+      kind: 'radial-gradient',
+      center: { x: 0, y: 0 },
+      radius: 80,
+      focal: { x: 40, y: 20 },
+    })
+    expect(project.nodes.b.attrs).toEqual({ id: 'b' })
+    expect(project.preserved?.defs ?? '').not.toContain('radialGradient')
+  })
+
+  it('a radial gradient with a gradientTransform or href keeps the original fill', () => {
+    const { project } = importSvg(`
+      <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">
+        <defs>
+          <radialGradient id="base"><stop offset="0" stop-color="#fff" /></radialGradient>
+          <radialGradient id="turned" gradientTransform="scale(2 1)"><stop offset="0" stop-color="#fff" /></radialGradient>
+          <radialGradient id="linked" xlink:href="#base" cx="10" />
+        </defs>
+        <rect id="one" width="10" height="10" fill="url(#turned)" />
+        <rect id="two" width="10" height="10" fill="url(#linked)" />
+      </svg>
+    `)
+    for (const id of ['one', 'two']) expect(project.nodes[id].fill).toEqual({ kind: 'none' })
+    expect(project.nodes.one.attrs).toEqual({ id: 'one', fill: 'url(#turned)' })
+    expect(project.nodes.two.attrs).toEqual({ id: 'two', fill: 'url(#linked)' })
+    expect(project.preserved?.defs).toContain('gradientTransform="scale(2 1)"')
+    expect(project.preserved?.defs).toContain('id="linked"')
   })
 
   it('strips scripts and event handlers from everything it renders', () => {

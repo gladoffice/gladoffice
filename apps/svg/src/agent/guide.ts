@@ -20,7 +20,7 @@ const HOW_TO: Record<string, string[]> = {
     'Rotation and scale turn about the anchor: a rectangle’s or image’s centre, else the layer’s origin (an ellipse’s centre); svg_read shows any other anchor as ax, ay (a polygon added here turns about the centre of its box).',
   ],
   style: [
-    'How to: fill is "none", a colour or a linear gradient {from:{x,y}, to:{x,y}, stops:[{offset, color, opacity?}]} in the shape’s own coordinates. A stroke given as fields changes only those fields; "none" removes it.',
+    'How to: fill is "none", a colour, a linear gradient {from:{x,y}, to:{x,y}, stops:[{offset, color, opacity?}]} or a radial one {type:"radial", center:{x,y}, radius, focal?:{x,y}, stops} in the shape’s own coordinates (px). A stroke given as fields changes only those fields; "none" removes it.',
   ],
   arrange: [
     'How to: transform sets the base values. A property with keyframes shows its keys, not the base value: animate it with setKeys instead.',
