@@ -212,7 +212,15 @@ async function apply(
       },
     )
   }
-  const result = applyDesignOps(doc, ops, { audio, designMd: designMdDesign })
+  // a video's narration, spoken before the batch runs (docs/spec/tts.md, 9)
+  const speech = ops.some((op) => (op as { op?: unknown } | null)?.op === 'tts')
+    ? await (await import('../formats/speech')).readSpeech(ops, ctx.env)
+    : undefined
+  const result = applyDesignOps(doc, ops, {
+    audio,
+    designMd: designMdDesign,
+    ...(speech ? { speech } : {}),
+  })
   if ('failure' in result) {
     const f = result.failure
     throw new CliError(

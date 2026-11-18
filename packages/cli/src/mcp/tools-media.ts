@@ -384,4 +384,23 @@ export const MEDIA_TOOLS: ToolSpec[] = [
       'force',
     ],
   },
+  {
+    name: 'tts',
+    command: 'tts',
+    description:
+      'Speak text offline (Chinese and English) into a WAV file (24 kHz mono), with captions on request (.srt, .vtt or .ass with word timing). Returns the length and the word times in seconds. To put speech into a sound file, use audio_apply with the tts op instead.',
+    options: [
+      { key: 'text', description: 'what to say', required: true },
+      { key: 'out', description: 'the .wav path to write (required)', required: true },
+      { key: 'voice', description: 'a voice id (default: the first of the language)' },
+      { key: 'speed', kind: 'number', description: '0.5 to 2 (default 1)' },
+      {
+        key: 'lang',
+        choices: ['zh', 'en'],
+        description: "the text's language (default: from the text)",
+      },
+      { key: 'captions', description: 'also write captions: a .srt, .vtt or .ass path' },
+      'force',
+    ],
+  },
 ]
