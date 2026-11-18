@@ -810,7 +810,8 @@ its tab as they were`. **BMP out:** 32-bit BGRA
   or ICO file now saves in its own format.
 - **GIF in as frames:** an animated GIF opens with each frame as a layer (the frames
   composed, so each layer is the full picture at that moment), bottom first, through
-  `gifuct-js` (MIT, about 6 KB) in the format worker. A still GIF opens as before.
+  `gifuct-js` (MIT, about 6 KB) in the format worker; each layer keeps its frame's delay
+  for GIF out (Save options, below). A still GIF opens as before.
 - **Export frames…** (File menu, Image tab; the row reads **Export layers as images…** since
   the usability review, 2026-11-13): the layers as `frame-001.png` … in one ZIP
   (`fflate`, already in the repository), handed to the shell's export.
@@ -819,14 +820,48 @@ its tab as they were`. **BMP out:** 32-bit BGRA
   a painted frame (`nextPaint`) comes before the ZIP is made, and both clear once the ZIP
   is handed over or the export fails. Acceptance: `Export frames paints its notice before
 the ZIP is made and clears it after` (`tests/frames-export.test.ts`).
-- **Quality** on Save As JPEG, WebP and AVIF: a slider 1–100 (default 90, AVIF 60) in a
-  small dialog before the file is written, with the resulting file size shown, in the middle
-  of the canvas where the Save As dialog was (usability review, 2026-11-13). Save keeps
-  the quality chosen last for that file. An AI's save or export (agent-rpc.md, No editor
-  dialog on an AI save; owner decision, 2026-11-14, #20) never opens the dialog: it takes
-  the quality the dialog would start at (the one chosen last for that file and type, else
-  the default). Acceptance (`tests/save-dialogs.test.ts`): `an AI Save As JPEG takes the
-last quality without the dialog`.
+- **Save options** on Save As (owner decision, 2026-11-18; Quality since the usability
+  review, 2026-11-13): one small card in the middle of the canvas, where the Save As dialog
+  was, shows the options of the chosen format and the size of the file they make, kept up to
+  date as they change, before the file is written. It loads on the first such Save As, and
+  every encoder it uses loads only when that option is used (Budgets); nothing of it is in
+  the first open.
+  - **JPEG, WebP and AVIF:** Quality, a slider 1–100 (default 90, AVIF 60).
+  - **WebP: Lossless** (off). The browser's canvas writes lossy WebP only (it has no
+    lossless mode), and jSquash's WebP encoder is a new dependency with a WebAssembly
+    file of about 300 KB; so lossless WebP is our own small VP8L writer (the WebP lossless
+    bitstream: subtract-green and predictor transforms, LZ77 back references, one set of
+    prefix codes; `src/formats/webp-lossless.ts`) in the format worker. On Lossless the
+    quality slider is disabled.
+  - **PNG: Colors**, Full color (the default: lossless, as before), 256, 128, 64, 32 or 16,
+    and **Dithering** (off; Floyd–Steinberg). A palette is gifenc's quantizer (already used
+    for GIF), written by our own indexed PNG writer (`src/formats/png-indexed.ts`: PLTE, tRNS
+    for the palette's alpha, 1-, 2-, 4- or 8-bit indices, deflate through fflate).
+  - **GIF: Colors** 256 (default), 128, 64, 32 or 16 a frame, **Dithering** (off), and for
+    an animation the **Frame delay** in ms (default 100). A GIF opened with its frames keeps
+    each frame's delay on its layer (`Layer.delay`, which survives edits and undo like the
+    layer's name); for such a picture **Use original timing** is on by default and writes
+    those delays back (a frame without one takes the Frame delay). A plain Save of such a
+    GIF keeps the timing too.
+  - **TIFF: Compression**, None (default, as before), LZW or Deflate, both with the
+    horizontal predictor. UTIF.js writes uncompressed TIFF only, so the strips are
+    compressed by our own code (LZW in `src/formats/lzw.ts`, Deflate through fflate) with
+    the matching Compression (5 or 8) and Predictor (2) tags.
+  - Save keeps the options chosen last for that file and type. An AI's save or export
+    (agent-rpc.md, No editor dialog on an AI save; owner decision, 2026-11-14, #20) never
+    opens the card: it takes the options the card would start at (the ones chosen last for
+    that file and type, else the defaults). No AI op takes a save option (`image_apply` and
+    the CLI write PNG, PSD, TIFF, TGA and BMP at their defaults), so none is added.
+  Acceptance (`tests/save-dialogs.test.ts`): `an AI Save As JPEG takes the last quality
+without the dialog`, `the save options are remembered per type and an AI save takes them`;
+  (`tests/save-options.test.ts`): `an indexed PNG reads back with at most the chosen number
+of colors`, `fewer colors make a smaller PNG and GIF`, `dithering mixes palette colors`,
+  `GIF frame delays survive open, save and open`, `a GIF without original timing takes the
+frame delay`, `a compressed TIFF reads back identical and is smaller`, `lossless WebP is a
+VP8L stream of the picture's size`, `the save options card shows each format's options`;
+  E2E (`e2e/web/image-save-options.spec.ts`, Chromium): `Save As PNG with 64 colors writes
+an indexed PNG`, `an animated GIF keeps its frame timing through Save As`, `lossless WebP
+decodes to the same pixels and a Deflate TIFF opens again`.
 - **Flat formats** (usability review, 2026-11-13): after a layered image is saved to any
   format but PSD, the notice says once a tab: "Saved as one flat image: only a PSD file keeps
   the layers."
@@ -1099,7 +1134,9 @@ Acceptance (`apps/web/tests/linked-tabs.test.ts`, hosts' tests, E2E
   SVG (drawn at its size); and, from modules loaded on use, TIFF (the largest page), PSD
   (its layers, below) and HEIC. The first bytes decide, not the name.
 - **Out:** PNG, JPEG (quality 0.92, on white), WebP (quality 0.92); and, loaded on use,
-  AVIF (quality 80), TIFF (uncompressed RGBA), PSD (below) and GIF (below). Apply in the
+  AVIF (quality 80), TIFF (RGBA, uncompressed, LZW or Deflate), PSD (below) and GIF
+  (below); a PNG with a palette and lossless WebP come from our own writers (Full picture
+  editor → Formats, Save options). Apply in the
   modal hands back PNG, or JPEG when the picture came in as JPEG and has no transparency (so
   a photo does not grow tenfold in the document).
 - **Never a wrong label** (2026-11-12): a format is offered for saving only where it can
@@ -1123,7 +1160,9 @@ mirrored as its irot and imir say, once`.
   layer the same way, with the flattened picture for programs that read only that.
 - **GIF out** (gifenc, MIT): one visible layer makes a still picture; more make an
   animation, a frame for each visible layer from the bottom, each drawn over the frames
-  before it, 100 ms apart, looping; 256 colours a frame, 1-bit transparency.
+  before it, looping, each frame shown for its layer's own delay (a GIF opened with its
+  frames) or 100 ms; 256 colours a frame unless the save options say fewer, 1-bit
+  transparency (Full picture editor → Formats, Save options).
 - **TIFF** with UTIF.js (utif2, MIT, already used by Docs for embedded TIFFs). UTIF.js
   trusts a file's directories (it loops on a directory chain that points back, reads as
   many values as a tag claims, follows sub-IFDs without end), so a file reaches it only

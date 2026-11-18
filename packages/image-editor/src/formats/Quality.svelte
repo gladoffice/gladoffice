@@ -1,36 +1,74 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Quality on Save As JPEG, WebP and AVIF (docs/spec/image-editor.md, Full picture
-     editor → Formats): a slider 1–100 with the file size it makes, shown before the file is
-     written. Loaded on the first such Save As. -->
+<!-- The save options of a Save As (docs/spec/image-editor.md, Full picture editor → Formats,
+     Save options): the chosen format's options with the file size they make, shown before
+     the file is written. Loaded on the first such Save As. -->
 <script lang="ts">
   import DialogHeader from '../DialogHeader.svelte'
+  import type { SaveType } from '../codec'
   import type { DialogProps } from '../tools/context'
+  import { FORMAT_NAMES, GIF_COLORS, PNG_COLORS, TIFF_COMPRESSIONS, type SaveOptions, type TiffCompression } from './save-options'
 
   let {
     ctx,
     close,
+    type,
     start,
+    frames = 1,
+    timed = false,
     measure,
     done,
   }: DialogProps & {
-    /** the quality the slider starts at */
-    start: number
-    /** the size in bytes of the file at a quality */
-    measure: (quality: number) => Promise<number>
-    /** the quality chosen, or null (Cancel) */
-    done: (quality: number | null) => void
+    /** the format being written */
+    type: SaveType
+    /** the options the card starts at */
+    start: SaveOptions
+    /** the frames a GIF will have (its visible layers): the timing shows for more than one */
+    frames?: number
+    /** the layers carry a GIF's own frame delays: Use original timing shows */
+    timed?: boolean
+    /** the size in bytes of the file with these options */
+    measure: (options: SaveOptions) => Promise<number>
+    /** the options chosen, or null (Cancel) */
+    done: (options: SaveOptions | null) => void
   } = $props()
 
   // svelte-ignore state_referenced_locally
-  let quality = $state(start)
+  const first = { ...start }
+  let quality = $state(first.quality ?? 90)
+  let lossless = $state(first.lossless ?? false)
+  // svelte-ignore state_referenced_locally
+  let colors = $state(first.colors ?? (type === 'image/gif' ? 256 : 0))
+  let dither = $state(first.dither ?? false)
+  let delay = $state(first.delay ?? 100)
+  let original = $state(first.original ?? false)
+  let compression = $state<TiffCompression>(first.compression ?? 'none')
+
+  const lossy = $derived(type === 'image/jpeg' || type === 'image/webp' || type === 'image/avif')
+  const gif = $derived(type === 'image/gif')
+  /** the options shown, in the shape the codec reads */
+  const options = $derived.by((): SaveOptions => {
+    switch (type) {
+      case 'image/webp':
+        return { quality, lossless }
+      case 'image/png':
+        return { colors, dither }
+      case 'image/gif':
+        return { colors, dither, delay, original: timed && original }
+      case 'image/tiff':
+        return { compression }
+      default:
+        return { quality }
+    }
+  })
+
   let bytes = $state<number | null>(null)
   let asked = 0
-  // the size follows the slider; an older answer that comes late is dropped
+  // the size follows the options; an older answer that comes late is dropped
   $effect(() => {
-    const q = quality
+    const o = options
     const ask = ++asked
     const timer = setTimeout(() => {
-      measure(q).then(
+      measure(o).then(
         (n) => ask === asked && (bytes = n),
         () => ask === asked && (bytes = null),
       )
@@ -46,15 +84,21 @@
       maximumFractionDigits: 1,
     }).format(n < 1024 * 1024 ? n / 1024 : n / (1024 * 1024))
 
+  /** a whole number typed in the delay field, kept within 10 ms and 60 s */
+  function typedDelay(e: Event & { currentTarget: HTMLInputElement }) {
+    const n = e.currentTarget.valueAsNumber
+    if (Number.isFinite(n) && n > 0) delay = Math.min(60_000, Math.max(10, Math.round(n)))
+  }
+
   export function ok() {
-    done(quality)
+    done(options)
   }
   export function cancel() {
     done(null)
   }
 
   function onkeydown(e: KeyboardEvent) {
-    if (!(e.target as Element).closest('input') || (e.key !== 'Enter' && e.key !== 'Escape')) return
+    if (!(e.target as Element).closest('input, select') || (e.key !== 'Enter' && e.key !== 'Escape')) return
     e.preventDefault()
     e.stopPropagation()
     if (e.key === 'Enter') ok()
@@ -64,13 +108,83 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="pe-quality" {onkeydown} data-pe-quality>
-  <DialogHeader title={ctx.t('quality')} close={ctx.t('close')} onclose={() => (cancel(), close())} />
+<div class="pe-quality" {onkeydown} data-pe-quality data-pe-save-options={type}>
+  <DialogHeader
+    title={ctx.t('saveOptions', { format: FORMAT_NAMES[type] ?? '' })}
+    close={ctx.t('close')}
+    onclose={() => (cancel(), close())}
+  />
   <div class="pe-quality-body">
-  <label
-    ><input type="range" min="1" max="100" bind:value={quality} data-pe-quality-slider /><span class="pe-num">{quality}</span></label
-  >
-  <span class="pe-quality-size" data-pe-quality-size>{bytes === null ? '…' : ctx.t('fileSize', { size: size(bytes) })}</span>
+    {#if lossy}
+      <label class="pe-quality-row"
+        ><span>{ctx.t('quality')}</span><input
+          type="range"
+          min="1"
+          max="100"
+          bind:value={quality}
+          disabled={type === 'image/webp' && lossless}
+          aria-label={ctx.t('quality')}
+          data-pe-quality-slider
+          data-command="image.save.quality"
+        /><span class="pe-num">{quality}</span></label
+      >
+    {/if}
+    {#if type === 'image/webp'}
+      <label class="pe-check"
+        ><input type="checkbox" bind:checked={lossless} data-pe-save-lossless data-command="image.save.lossless" />
+        {ctx.t('lossless')}</label
+      >
+    {/if}
+    {#if type === 'image/png' || gif}
+      <label class="pe-quality-row"
+        ><span>{ctx.t('saveColors')}</span>
+        <select bind:value={colors} data-pe-save-colors data-command="image.save.colors">
+          {#each gif ? GIF_COLORS : PNG_COLORS as n (n)}
+            <option value={n}>{n ? n : ctx.t('fullColor')}</option>
+          {/each}
+        </select></label
+      >
+      <label class="pe-check"
+        ><input type="checkbox" bind:checked={dither} disabled={!colors} data-pe-save-dither data-command="image.save.dither" />
+        {ctx.t('dithering')}</label
+      >
+    {/if}
+    {#if gif && frames > 1}
+      {#if timed}
+        <label class="pe-check"
+          ><input type="checkbox" bind:checked={original} data-pe-save-original data-command="image.save.originalTiming" />
+          {ctx.t('originalTiming')}</label
+        >
+      {/if}
+      <label class="pe-quality-row"
+        ><span>{ctx.t('frameDelay')}</span>
+        <input
+          type="number"
+          class="pe-number"
+          min="10"
+          max="60000"
+          step="10"
+          value={delay}
+          oninput={typedDelay}
+          disabled={timed && original}
+          data-pe-save-delay
+          data-command="image.save.frameDelay"
+        /></label
+      >
+    {/if}
+    {#if type === 'image/tiff'}
+      <label class="pe-quality-row"
+        ><span>{ctx.t('compression')}</span>
+        <select bind:value={compression} data-pe-save-compression data-command="image.save.compression">
+          {#each TIFF_COMPRESSIONS as c (c)}
+            <option value={c}>{c === 'none' ? ctx.t('compressionNone') : c === 'lzw' ? 'LZW' : 'Deflate'}</option>
+          {/each}
+        </select></label
+      >
+    {/if}
+    <span class="pe-quality-size" data-pe-quality-size aria-live="polite"
+      >{bytes === null ? '…' : ctx.t('fileSize', { size: size(bytes) })}</span
+    >
   </div>
   <div class="gladoffice-dialog-actions">
     <button type="button" onclick={() => (cancel(), close())}>{ctx.t('cancel')}</button>
@@ -80,14 +194,40 @@
 
 <style>
   .pe-quality {
-    min-width: 220px;
+    min-width: 240px;
   }
   .pe-quality-body {
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
-  .pe-quality input {
+  .pe-quality-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pe-quality-row > span:first-child {
+    flex: 0 0 auto;
+    min-width: 72px;
+  }
+  .pe-quality-row input[type='range'],
+  .pe-quality-row select {
     flex: 1;
+  }
+  .pe-quality select,
+  .pe-quality input[type='range'],
+  .pe-quality input[type='checkbox'],
+  .pe-check {
+    cursor: pointer;
+  }
+  .pe-quality :disabled,
+  .pe-check:has(:disabled) {
+    cursor: default;
+  }
+  .pe-check:has(:disabled) {
+    color: var(--muted);
+  }
+  .pe-quality-size {
+    color: var(--muted);
   }
 </style>
