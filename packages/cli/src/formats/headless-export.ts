@@ -25,16 +25,19 @@ import { findBrowser, type DiagramBrowser } from './diagrams'
 /** bytes per chunk read back (base64 makes a DevTools message of about 5.6 MB) */
 const CHUNK_BYTES = 4 * 1024 * 1024
 
-export interface HeadlessExportOptions {
+export interface PageExportOptions {
   /** the page's progress, each time it moves */
   onProgress?: (done: number, total: number) => void
   /** stop an export whose progress has not moved for this long (default 120 s) */
   stallMs?: number
+}
+
+interface HeadlessExportOptions extends PageExportOptions {
   /** the browser to run (default: Chrome, Chromium or Edge found on this machine) */
   find?: () => string | null
 }
 
-export interface HeadlessExport<T> {
+interface HeadlessExport<T> {
   /** what the page's export function answered */
   made: T
   /** the file it kept */
@@ -59,7 +62,7 @@ export async function headlessExport<T extends { bytes: number }>(
   const find = opts.find ?? (() => findBrowser(ctx.env))
   const { browser, fonts } = await openBrowser(doc, path, ctx, find, true)
   try {
-    const { made, bytes } = await exportOnPage<T>(
+    const { made, bytes } = await runPageExport<T>(
       browser,
       `${fn}(globalThis.gladofficeDoc, ${JSON.stringify(args)}, ${JSON.stringify({ fontCss: fonts.css })})`,
       opts,
@@ -72,13 +75,14 @@ export async function headlessExport<T extends { bytes: number }>(
 
 /**
  * Runs `call`, an expression calling an export function of the page (the contract above),
- * on a page already open, and reads its file back; the SVG editor's media exports
- * (exports/svg.ts) open their own page and come in here. The browser stays open.
+ * on a page already open, and reads its file back; the browser stays open. The exports of
+ * other pages come in here: the SVG editor's media (formats/svg-media.ts) and the Docs and
+ * Sheets PDF (exports/office.ts).
  */
-export async function exportOnPage<T extends { bytes: number }>(
+export async function runPageExport<T extends { bytes: number }>(
   browser: DiagramBrowser,
   call: string,
-  opts: HeadlessExportOptions = {},
+  opts: PageExportOptions = {},
 ): Promise<{ made: T; bytes: Uint8Array }> {
   const running = browser.evaluate(call) as Promise<T>
   // a stopped export leaves the call to fail when the browser quits
@@ -109,7 +113,7 @@ export async function exportOnPage<T extends { bytes: number }>(
 async function watch<T>(
   browser: DiagramBrowser,
   running: Promise<T>,
-  { onProgress, stallMs = 120_000 }: HeadlessExportOptions,
+  { onProgress, stallMs = 120_000 }: PageExportOptions,
 ): Promise<T> {
   let last = -1
   let since = Date.now()

@@ -72,7 +72,7 @@ async function convertFile(
     throw new CliError(
       EXIT.usage,
       to === 'pdf'
-        ? `cannot convert .${from} to .pdf: PDF output needs the GladOffice app's page layout, which the CLI does not have`
+        ? `cannot convert .${from} to .pdf: the CLI writes PDF from ${pdfSources()}`
         : `cannot convert .${from} to .${to}`,
       { supported: describeRoutes() },
       {
@@ -94,12 +94,22 @@ async function convertFile(
   return { output: written, detail: result.detail }
 }
 
+/** the sources `convert` writes PDF from: `.docx and .xlsx` */
+function pdfSources(): string {
+  const from = Object.entries(allRoutes())
+    .filter(([, tos]) => tos.includes('pdf'))
+    .map(([source]) => `.${source}`)
+  return from.length > 1 ? `${from.slice(0, -1).join(', ')} and ${from.at(-1)}` : from.join('')
+}
+
 /** What to do instead of a route `convert` does not make: another command when one makes it. */
 function refusalSuggestion(from: string, to: string, input: string): string {
   if ((from === 'html' || from === 'htm') && to === 'docx')
     return `make the Word document with \`gladoffice create --type docx --from ${basename(input)} --out <file.docx>\` (it reads the HTML semantically; a layout conversion needs the GladOffice app)`
   if (from === 'gladmusic' && MUSIC_RENDER.includes(to))
     return `render it with \`gladoffice music render ${basename(input)} --out <file.${to}>\``
+  if (to === 'pdf' && (from === 'md' || from === 'markdown'))
+    return `convert it to Word first (\`gladoffice convert ${basename(input)} --to docx\`), then the .docx to PDF`
   if (to === 'pdf') return 'export to PDF from the GladOffice app (https://gladoffice.com)'
   if (APP_ONLY[from]?.includes(to))
     return `the GladOffice app writes it: Batch convert at https://gladoffice.com/#/convert?to=${to} (it draws the pages or encodes video in the browser)`

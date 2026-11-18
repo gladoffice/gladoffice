@@ -3,7 +3,7 @@
  * An SVG drawing as PDF, video, GIF or frame sequence (docs/spec/svg-editor.md, Samples, (f)):
  * the SVG editor's own exporters. The PDF writer needs no DOM and runs here in Node; the
  * video, GIF and frame exports run on the CLI's design page in a local Chrome, Chromium or
- * Edge (design-page-svg.ts) through the shared headless export (`exportOnPage`). `svg
+ * Edge (design-page-svg.ts) through the shared headless export (`runPageExport`). `svg
  * export` and `convert` (exports/svg.ts) both come here.
  */
 import { mkdirSync, readdirSync } from 'node:fs'
@@ -14,7 +14,7 @@ import { writeChecked } from '../fs'
 import { designPageScript } from '../resources'
 import { CliError, EXIT, type Warning } from '../result'
 import { DiagramBrowser } from './diagrams'
-import { exportOnPage, type HeadlessExportOptions } from './headless-export'
+import { runPageExport, type PageExportOptions } from './headless-export'
 import { svgFontCss, svgTextOutlines } from './svg-fonts'
 
 export const SVG_MEDIA_FORMATS = ['gif', 'mp4', 'webm', 'frames'] as const
@@ -75,7 +75,7 @@ export async function mediaFile(
   o: MediaOptions,
   env: NodeJS.ProcessEnv,
   find: () => string | null,
-  opts: HeadlessExportOptions = {},
+  opts: PageExportOptions = {},
 ): Promise<{ bytes: Uint8Array; extension: string; warnings: Warning[] }> {
   assertAnimated(project, o.format)
   const executable = find()
@@ -107,7 +107,7 @@ export async function mediaFile(
   try {
     await browser.evaluate(`globalThis.gladofficeSvg = ${JSON.stringify(project)}; 0`)
     const args = { format: o.format, scale: o.scale, fps: o.fps, background, fontCss }
-    const { made, bytes } = await exportOnPage<{
+    const { made, bytes } = await runPageExport<{
       bytes: number
       extension: string
       notice: string | null

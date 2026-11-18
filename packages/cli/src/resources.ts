@@ -256,3 +256,54 @@ export function designPageScript(): Promise<string> {
   designPage.catch(() => (designPage = undefined))
   return designPage
 }
+
+/** An editor's page script for Word and Excel to PDF and the files it fetches by name. */
+interface OfficePage {
+  code: string
+  file(name: string): Uint8Array | undefined
+}
+
+const officePages = new Map<string, Promise<OfficePage>>()
+
+/**
+ * The page script of `kind`'s editor (exports/office.ts): `dist/office-page-<kind>.js` with
+ * the files the pages fetch in `dist/office-files/`, or bundled in memory by office-page.mjs in a
+ * checkout running the sources.
+ */
+export function officePage(kind: 'docs' | 'sheets'): Promise<OfficePage> {
+  let page = officePages.get(kind)
+  if (!page) {
+    page = (async (): Promise<OfficePage> => {
+      const bundled = firstExisting([join(scriptDir(), `office-page-${kind}.js`)])
+      if (bundled) {
+        const dirs = [join(scriptDir(), 'office-files'), scriptDir()]
+        return {
+          code: readFileSync(bundled, 'utf8'),
+          file: (name) => {
+            const path = /^[\w.-]+$/.test(name) && firstExisting(dirs.map((d) => join(d, name)))
+            return path ? readFileSync(path) : undefined
+          },
+        }
+      }
+      const builder = pathToFileURL(join(packageRoot(), 'office-page.mjs')).href
+      const { bundleOfficePage } = (await import(/* @vite-ignore */ builder)) as {
+        bundleOfficePage(kind: string): Promise<{
+          code: string
+          files: Map<string, { path?: string; text?: string }>
+        }>
+      }
+      const { code, files } = await bundleOfficePage(kind)
+      return {
+        code,
+        file: (name) => {
+          const found = files.get(name)
+          if (found?.text !== undefined) return new TextEncoder().encode(found.text)
+          return found?.path ? readFileSync(found.path) : undefined
+        },
+      }
+    })()
+    page.catch(() => officePages.delete(kind))
+    officePages.set(kind, page)
+  }
+  return page
+}

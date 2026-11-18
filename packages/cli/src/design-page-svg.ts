@@ -2,7 +2,7 @@
 // The SVG editor's media exports on the CLI's design page (docs/spec/svg-editor.md, Samples,
 // (f)): the Export dialog's own video and GIF export (`exportMedia`) and frame sequence
 // (`exportFrameSequence`), run by exports/svg.ts through the headless export
-// (design-page-export.ts, formats/headless-export.ts `exportOnPage`).
+// (design-page-export.ts, formats/headless-export.ts `runPageExport`).
 import type { Project } from '@gladoffice/svg/model/types'
 import { exportMedia } from '@gladoffice/svg/io/dialog-export'
 import { exportFrameSequence } from '@gladoffice/svg/io/frames-export'

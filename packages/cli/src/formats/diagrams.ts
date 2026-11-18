@@ -5,9 +5,9 @@
 // DevTools pipe (no port, no npm dependency). Without one the diagrams stay code and
 // the result says why. The page loads nothing: the network goes to a dead proxy.
 import { spawn, type ChildProcess } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { extname, isAbsolute, join, relative } from 'node:path'
 import type { Readable, Writable } from 'node:stream'
 import type { DiagramBlock, DiagramRenderer } from '@gladoffice/markdown-docx'
 import type { NewImage } from '@gladoffice/docx-engine'
@@ -62,8 +62,40 @@ export function findBrowser(env: NodeJS.ProcessEnv = process.env): string | null
   return browserCandidates(env).find((path) => existsSync(path)) ?? null
 }
 
+/** a file a secure page fetches: its media type and bytes */
+export interface PageFile {
+  type: string
+  bytes: Uint8Array
+}
+
 /** a local file a secure page asks for by its path (`/hosted/inter/faces.json`), or nothing */
-export type PageFiles = (path: string) => { type: string; bytes: Uint8Array } | undefined
+export type PageFiles = (path: string) => PageFile | undefined
+
+const FILE_TYPES: Record<string, string> = {
+  '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.json': 'application/json',
+  '.wasm': 'application/wasm',
+  '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+}
+
+/** The media type a secure page is given for a file named `name`. */
+export function fileType(name: string): string {
+  return FILE_TYPES[extname(name).toLowerCase()] ?? 'application/octet-stream'
+}
+
+/** The file `rel` inside `dir` for a secure page; nothing outside `dir` or not a file. */
+export function localFile(dir: string | null, rel: string): PageFile | undefined {
+  if (!dir) return undefined
+  const file = join(dir, rel)
+  const inside = relative(dir, file)
+  if (!inside || inside.startsWith('..') || isAbsolute(inside)) return undefined
+  if (!statSync(file, { throwIfNoEntry: false })?.isFile()) return undefined
+  return { type: fileType(file), bytes: readFileSync(file) }
+}
 
 interface CdpReply {
   id?: number
@@ -112,11 +144,16 @@ export class DiagramBrowser {
    * `secure`: the page opens at an https address this process answers (SECURE_PAGE), not
    * about:blank, so it has a secure context and the APIs that need one (WebCodecs).
    * `files`: what a secure page may fetch from this process (local files, by their path).
+   * `viewport`: the page's size in CSS px.
    */
   static async launch(
     executable: string,
     script: () => Promise<string> = diagramPageScript,
-    { secure = false, files }: { secure?: boolean; files?: PageFiles } = {},
+    {
+      secure = false,
+      files,
+      viewport,
+    }: { secure?: boolean; files?: PageFiles; viewport?: { width: number; height: number } } = {},
   ): Promise<DiagramBrowser> {
     const profile = mkdtempSync(join(tmpdir(), 'gladoffice-diagrams-'))
     const child = spawn(
@@ -147,6 +184,14 @@ export class DiagramBrowser {
         child.once('spawn', resolve)
       })
       await browser.withTimeout(browser.open(), LAUNCH_TIMEOUT_MS)
+      if (viewport) {
+        const sized = await browser.send(
+          'Emulation.setDeviceMetricsOverride',
+          { ...viewport, deviceScaleFactor: 1, mobile: false },
+          true,
+        )
+        if (sized.error) throw new Error(sized.error.message)
+      }
       return browser
     } catch (error) {
       await browser.close()

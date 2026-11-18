@@ -29,6 +29,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { loadCatalog } from '@gladoffice/templates/validate-core'
 import { bundleDiagramPage } from './diagram-page.mjs'
 import { bundleDesignPage } from './design-page.mjs'
+import { bundleOfficePage, OFFICE_EDITORS } from './office-page.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = resolve(here, '..', '..')
@@ -299,10 +300,37 @@ async function bundle() {
   // (src/formats/design-render.ts)
   const designPage = await bundleDesignPage()
   writeFileSync(join(dist, 'design-page.js'), designPage.code)
+  // the Docs and Sheets editors for Word and Excel to PDF (src/exports/office.ts), with the
+  // files they fetch by name in office-files/ (one copy of a file both use; none of a file
+  // dist/ already has, such as pdfium.wasm)
+  const officeInputs = {}
+  const officeFiles = join(dist, 'office-files')
+  rmSync(officeFiles, { recursive: true, force: true })
+  mkdirSync(officeFiles, { recursive: true })
+  const written = new Map()
+  for (const kind of Object.keys(OFFICE_EDITORS)) {
+    const office = await bundleOfficePage(kind)
+    writeFileSync(join(dist, `office-page-${kind}.js`), office.code)
+    for (const [name, file] of office.files) {
+      const bytes = file.text !== undefined ? Buffer.from(file.text) : readFileSync(file.path)
+      const before = written.get(name)
+      if (before && !before.equals(bytes)) throw new Error(`two office page files named ${name}`)
+      const own = join(dist, name)
+      const shipped = existsSync(own) && readFileSync(own).equals(bytes)
+      if (!before && !shipped) writeFileSync(join(officeFiles, name), bytes)
+      written.set(name, bytes)
+    }
+    Object.assign(officeInputs, office.metafile.inputs)
+  }
   writeFileSync(
     join(dist, 'THIRD-PARTY-LICENSES.txt'),
     thirdPartyLicenses({
-      inputs: { ...metafile.inputs, ...page.metafile.inputs, ...designPage.metafile.inputs },
+      inputs: {
+        ...metafile.inputs,
+        ...page.metafile.inputs,
+        ...designPage.metafile.inputs,
+        ...officeInputs,
+      },
     }),
   )
 }

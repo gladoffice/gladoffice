@@ -7,15 +7,15 @@
  * browser's screenshot. The page fetches nothing: GladOffice fonts come from their files
  * as data URLs (design-fonts.ts), other families are the machine's own.
  */
-import { mkdirSync, readFileSync, statSync } from 'node:fs'
-import { basename, extname, isAbsolute, join, relative } from 'node:path'
+import { mkdirSync } from 'node:fs'
+import { basename, dirname, extname, join } from 'node:path'
 import { assertAllowed, readInput, writeChecked, type PathContext } from '../fs'
 import { designPageScript, hostedFontsDir, subsetWasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
 import { codePoints, FONT_FALLBACK, hostedFaceRules, type FontReport } from './design-fonts'
 import { parseDesign } from './design'
 import { frameAt } from './design-video'
-import { DiagramBrowser, findBrowser, type PageFiles } from './diagrams'
+import { DiagramBrowser, findBrowser, localFile, type PageFiles } from './diagrams'
 import type { RenderedFile, RenderOptions } from './render'
 
 /** Drawn by the editor's renderer in a local browser. */
@@ -202,12 +202,6 @@ async function useFonts(
   }
 }
 
-const TYPES: Record<string, string> = {
-  '.woff2': 'font/woff2',
-  '.json': 'application/json',
-  '.wasm': 'application/wasm',
-}
-
 /**
  * The local files a secure design page may fetch (docs/spec/conversions.md, Headless
  * exports), by the addresses its bundle gives them (design-page.mjs): the GladOffice fonts
@@ -217,15 +211,9 @@ function pageFiles(env: NodeJS.ProcessEnv): PageFiles {
   const fonts = hostedFontsDir(env)
   const wasm = subsetWasmPath()
   return (path) => {
-    let file: string | null = null
-    if (path === '/node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm') file = wasm
-    else if (fonts && path.startsWith('/hosted/')) {
-      const inside = join(fonts, path.slice('/hosted/'.length))
-      const rel = relative(fonts, inside)
-      if (rel && !rel.startsWith('..') && !isAbsolute(rel)) file = inside
-    }
-    if (!file || !statSync(file, { throwIfNoEntry: false })?.isFile()) return undefined
-    const type = TYPES[extname(file).toLowerCase()] ?? 'application/octet-stream'
-    return { type, bytes: readFileSync(file) }
+    if (path === '/node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm')
+      return wasm ? localFile(dirname(wasm), basename(wasm)) : undefined
+    if (path.startsWith('/hosted/')) return localFile(fonts, path.slice('/hosted/'.length))
+    return undefined
   }
 }
