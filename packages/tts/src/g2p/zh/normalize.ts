@@ -31,6 +31,8 @@ const PUNCT: Record<string, string> = {
 }
 
 const digits = (s: string): string => [...s].map((d) => DIGIT[Number(d)] ?? d).join('')
+/** phone numbers and codes: one is read yao1, as is usual for digit strings */
+const phoneDigits = (s: string): string => digits(s).replaceAll('一', '幺')
 
 /** an integer as cn2an's an2cn(..., "low") reads it */
 export function cardinal(numeral: string): string {
@@ -100,9 +102,9 @@ const RULES: Rule[] = [
     },
   },
   // phone-like groups: 010-12345678, 400-800-8888
-  { re: /(\d{3,4})-(\d{3,8})(?:-(\d{3,8}))?(?![\d])/y, read: (m) => digits(m.slice(1).join('')) },
+  { re: /(\d{3,4})-(\d{3,8})(?:-(\d{3,8}))?(?![\d])/y, read: (m) => phoneDigits(m.slice(1).join('')) },
   {
-    // ranges before a measure word: 3-5个
+    // ranges before a measure word: 3-5 ge4
     re: /(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)/y,
     read: (m, _prev, rest) => {
       if (!RANGE_BEFORE.test(rest)) return null
@@ -135,7 +137,7 @@ const RULES: Rule[] = [
   { re: /(-?)(\d[\d,]*)(?:\.(\d+))?[%％]/y, read: (m) => '百分之' + (m[1] ? '负' : '') + decimal(m[2] ?? '', m[3]) },
   { re: /(-?)(\d+)(?:\.(\d+))?℃/y, read: (m) => (m[1] ? '负' : '') + decimal(m[2] ?? '', m[3]) + '摄氏度' },
   // digit strings: a leading zero, or eleven digits and more (phone numbers)
-  { re: /(0\d+|\d{11,})(?![\d.])/y, read: (m) => digits(m[1] ?? '') },
+  { re: /(0\d+|\d{11,})(?![\d.])/y, read: (m) => phoneDigits(m[1] ?? '') },
   // four-digit years
   { re: /(\d{4})(?=年)/y, read: (m) => digits(m[1] ?? '') },
   {

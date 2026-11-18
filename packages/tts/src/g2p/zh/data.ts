@@ -52,6 +52,25 @@ const MISAKI_PHRASES: Record<string, string> = {
   '嘞': 'l-ei5',
   '掺和': 'ch-an1 h-uo5',
 }
+/**
+ * Our own readings (Apache-2.0) for common words whose default reading is wrong, checked against
+ * standard dictionaries: bei1 "carry on the back", tan2 "play an instrument", luo4 "fall".
+ * They are also added to the segmentation dictionary, so that each is read as one word.
+ */
+const OUR_WORDS: Record<string, string> = {
+  背着: 'b-ei1 zh-e5',
+  背书包: 'b-ei1 sh-u1 b-ao1',
+  背不动: 'b-ei1 b-u4 d-ong4',
+  弹钢琴: 't-an2 g-ang1 q-in2',
+  弹吉他: 't-an2 j-i2 t-a1',
+  弹奏: 't-an2 z-ou4',
+  弹唱: 't-an2 ch-ang4',
+  弹得: 't-an2 d-e5',
+  落下来: 'l-uo4 x-ia4 l-ai2',
+}
+/** the frequency an added word gets in the segmentation dictionary */
+const OUR_FREQ = 1000
+
 /** misaki puts the neutral reading of de first for this character */
 const MISAKI_CHARS: Record<string, string> = { '地': 'd-e5' }
 
@@ -80,7 +99,14 @@ export function loadZhData(files: ZhFiles): ZhData {
     const tab = line.indexOf('\t')
     phrases.set(line.slice(0, tab), line.slice(tab + 1).split(' '))
   }
-  for (const [word, syllables] of Object.entries(MISAKI_PHRASES)) phrases.set(word, syllables.split(' '))
+  for (const [word, syllables] of Object.entries({ ...MISAKI_PHRASES, ...OUR_WORDS }))
+    phrases.set(word, syllables.split(' '))
+  for (const word of Object.keys(OUR_WORDS)) {
+    if (freq.get(word)) continue
+    freq.set(word, OUR_FREQ)
+    tags.set(word, 'v')
+    for (let i = 1; i < word.length; i++) if (!freq.has(word.slice(0, i))) freq.set(word.slice(0, i), 0)
+  }
   const phrasePrefixes = new Set<string>()
   for (const word of phrases.keys()) for (let i = 1; i <= word.length; i++) phrasePrefixes.add(word.slice(0, i))
   const chars = new Map<string, Syllable>()
