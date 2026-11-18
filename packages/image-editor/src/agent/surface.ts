@@ -170,7 +170,7 @@ export function createPictureAgentSurface(host: PictureAgentHost): HostedAgentSu
     if (result.changed && step) runs.set(runId, [...(runs.get(runId) ?? []), step])
     return {
       mutated: result.changed,
-      output: JSON.stringify({ applied: true, summary: result.summary }),
+      output: JSON.stringify({ applied: true, summary: result.summary, ...(result.warnings ? { warnings: result.warnings } : {}) }),
       summary: step && result.changed ? `${step.prefix}: ${name(step.label)}` : 'Changed the selection',
     }
   }

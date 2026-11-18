@@ -200,12 +200,14 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
     )
   }
   const detail = { ops: ops.length, records: result.summary, width: doc.width, height: doc.height, layers: doc.layers.length }
-  if (flagBool(args, 'dry-run')) return { summary: `dry run: ${ops.length} op(s) validated, nothing written`, detail }
+  const warned = result.warnings ? { warnings: result.warnings } : {}
+  if (flagBool(args, 'dry-run')) return { summary: `dry run: ${ops.length} op(s) validated, nothing written`, detail, ...warned }
   const output = resolveOutput(out, ctx, { fallback: path, force: flagBool(args, 'force'), fresh: out !== undefined })
   await writeChecked(output, await encode(doc, target))
   return {
     summary: `applied ${ops.length} op(s) to ${basename(output)} (${doc.width} × ${doc.height} px${target === 'psd' ? `, ${doc.layers.length} layer(s)` : ''})`,
     outputPath: output,
     detail: { ...detail, next: 'run `gladoffice image read` to confirm' },
+    ...warned,
   }
 }

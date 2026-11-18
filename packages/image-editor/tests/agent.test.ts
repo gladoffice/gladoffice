@@ -193,7 +193,7 @@ describe('picture agent ops', () => {
     expect(doc.layers).toHaveLength(1)
   })
 
-  it('editMask paints a mask inside the selection, inverts all of it and turns it off, deleteMask removes or applies it', async () => {
+  it('editMask paints, inverts and turns off a mask inside the selection, deleteMask removes or applies it', async () => {
     const doc = picture()
     await ok(doc, [{ op: 'addMask' }])
     const layer = doc.layers[0]!
@@ -206,12 +206,10 @@ describe('picture agent ops', () => {
     expect([grey(5, 5), grey(30, 5)]).toEqual([0, 255])
     expect(at(layer.pixels, 5, 5)).toEqual([255, 0, 0, 255])
     expect(at(doc.flatten(), 5, 5)[3]).toBe(0)
-    // half-way grey there, then the whole mask inverted, whatever the selection
+    // half-way grey, then inverted there
     await ok(doc, [{ op: 'editMask', fill: 50, invert: true }])
     expect(grey(5, 5)).toBe(127)
-    expect(grey(30, 5)).toBe(0)
-    await ok(doc, [{ op: 'editMask', invert: true }])
-    expect([grey(5, 5), grey(30, 5)]).toEqual([128, 255])
+    expect(grey(30, 5)).toBe(255)
     // off and on again, as the panel's Disable and Enable
     await ok(doc, [{ op: 'editMask', enabled: false }])
     expect(layer.mask!.visible).toBe(false)
@@ -238,14 +236,39 @@ describe('picture agent ops', () => {
     expect(at(layer.pixels, 5, 5)).toEqual([255, 0, 0, 255])
   })
 
-  it('a vignette in the natural order: selectEllipse, feather, addMask, editMask invert', async () => {
+  it('editMask invert inside a selection says so in a warning', async () => {
+    const doc = picture()
+    await ok(doc, [{ op: 'addMask' }, { op: 'selectRect', x: 0, y: 0, width: 20, height: 30 }])
+    const limited = await applyImageOps(doc, [{ op: 'editMask', invert: true }])
+    expect('warnings' in limited && limited.warnings).toEqual([
+      {
+        code: 'mask_invert_in_selection',
+        message: expect.stringMatching(/only inside the current selection \(about 50 % of the canvas\).*selectNone/),
+      },
+    ])
+    // the pixels' behaviour is as before: inverted inside the selection only
+    expect([at(doc.layers[0]!.mask!.pixels, 5, 5)[0], at(doc.layers[0]!.mask!.pixels, 30, 5)[0]]).toEqual([0, 255])
+    // no selection: the whole mask, no warning
+    const whole = await applyImageOps(doc, [{ op: 'selectNone' }, { op: 'editMask', invert: true }])
+    expect('warnings' in whole && whole.warnings).toBeFalsy()
+    // fill alone in a selection is what the selection is for: no warning
+    const fill = await applyImageOps(doc, [{ op: 'selectRect', x: 0, y: 0, width: 20, height: 30 }, { op: 'editMask', fill: 0 }])
+    expect('warnings' in fill && fill.warnings).toBeFalsy()
+  })
+
+  it('the vignette recipe in the guide gives a vignette', async () => {
+    const layer = readGuide(opGroupTopics(imageOpCatalogBody()), { topic: 'layer' }).output
+    const edit = layer.split('\n').find((l) => l.trimStart().startsWith('editMask:'))!
+    expect(edit).toMatch(/invert inverts it inside the selection only/)
+    expect(edit).toMatch(/A vignette: addLayer \{fill:"#000000"\}, selectEllipse, feather, selectInvert, addMask, selectNone/)
+    // the same ops, in that order
     const doc = picture()
     await ok(doc, [
-      { op: 'addLayer', name: 'Vignette', fill: '#000000' },
+      { op: 'addLayer', fill: '#000000' },
       { op: 'selectEllipse', x: 0, y: 0, width: 40, height: 30 },
       { op: 'feather', radius: 4 },
+      { op: 'selectInvert' },
       { op: 'addMask' },
-      { op: 'editMask', invert: true },
       { op: 'selectNone' },
     ])
     const flat = doc.flatten()
@@ -333,9 +356,6 @@ describe('transparency and masks through the agent', () => {
     expect(mask).toMatch(/editMask/)
     const edit = layer.split('\n').find((l) => l.trimStart().startsWith('editMask:'))
     expect(edit).toMatch(/selection/)
-    // invert is the whole mask, and the vignette recipe is in the guide
-    expect(edit).toMatch(/invert inverts the whole mask/)
-    expect(edit).toMatch(/vignette: .*selectEllipse.*feather.*addMask.*editMask \{invert:true\}/)
   })
 
   it('remove background that changes nothing is rejected with that reason', async () => {
