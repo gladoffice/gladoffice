@@ -23,6 +23,7 @@ behaviour it describes, and phrase acceptance criteria as test names.
 | [knowledge-site.md](knowledge-site.md)         | Knowledge site: pages for every app, format and common conversion, inside the styles site's Astro project       |
 | [audio.md](audio.md)                           | The audio editor: waveform edits, effects, tracks, recording, formats                                           |
 | [video.md](video.md)                           | The Video kind (Beta): scenes, element times, audio tracks, timeline, sound, HyperFrames                        |
+| [living-photo.md](living-photo.md)             | Living Photo (Beta, `FEATURE_LIVING`): a photo that loops (water, clouds, glow), masks, export                  |
 | [svg-editor.md](svg-editor.md)                 | The SVG editor (Beta, `beta` branch): shell, file format, animation, exports, look                              |
 | [svg-bones.md](svg-bones.md)                   | SVG editor: 2D bone animation (Beta): bones, binding, IK, exports                                               |
 | [svg-asset-library.md](svg-asset-library.md)   | SVG asset library: rigged, recolourable assets, standard rigs, swatches, styles, checker                        |

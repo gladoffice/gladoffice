@@ -1710,13 +1710,14 @@ before the packages that use them`.
 Owner decisions, 2026-11-13 (`TODO.md`, Alpha scope) and 2026-11-14: there is no `beta`
 branch any more. Beta work lands on `next` behind a build-time switch, so the code stays on
 the branch, stays lazy, and turning a part on is one flag. A part not yet released is off by
-default until it is released. Three switches:
+default until it is released. Four switches:
 
-| Switch          | Environment variable       | Default                | Part                                                            |
-| --------------- | -------------------------- | ---------------------- | --------------------------------------------------------------- |
-| `FEATURE_3D`    | `GLADOFFICE_FEATURE_3D`    | off; `on` turns it on  | the 3D editor ([scene3d.md](scene3d.md), Feature switch)        |
-| `FEATURE_SVG`   | `GLADOFFICE_FEATURE_SVG`   | on; `off` turns it off | the SVG editor ([svg-editor.md](svg-editor.md), Feature switch) |
-| `FEATURE_VIDEO` | `GLADOFFICE_FEATURE_VIDEO` | on; `off` turns it off | new Video documents ([video.md](video.md), Feature switch)      |
+| Switch           | Environment variable        | Default                | Part                                                            |
+| ---------------- | --------------------------- | ---------------------- | --------------------------------------------------------------- |
+| `FEATURE_3D`     | `GLADOFFICE_FEATURE_3D`     | off; `on` turns it on  | the 3D editor ([scene3d.md](scene3d.md), Feature switch)        |
+| `FEATURE_SVG`    | `GLADOFFICE_FEATURE_SVG`    | on; `off` turns it off | the SVG editor ([svg-editor.md](svg-editor.md), Feature switch) |
+| `FEATURE_VIDEO`  | `GLADOFFICE_FEATURE_VIDEO`  | on; `off` turns it off | new Video documents ([video.md](video.md), Feature switch)      |
+| `FEATURE_LIVING` | `GLADOFFICE_FEATURE_LIVING` | off; `on` turns it on  | Living Photo ([living-photo.md](living-photo.md), 1)            |
 
 - **Builds.** Alpha (the deploy, `main`): 3D off, SVG on, Video on. The dev
   preview (port 4180) builds `next` with every switch on (`GLADOFFICE_FEATURE_3D=on`; SVG

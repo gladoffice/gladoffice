@@ -1,0 +1,307 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Living Photo
+
+A still photo that moves in a seamless loop: water waves, clouds drift, the sun glows,
+sparkles ride the water, while the subject stays still. User-facing name: **Living Photo**
+(Chinese 动态照片); "cinemagraph" is only a search alias. Code says `living`. Never "Live
+Photo" (Apple's name).
+
+Owner decisions, 2026-11-18: a **Beta** feature, built on the branch `beta/living-photo`
+behind the feature switch `FEATURE_LIVING` (off by default) and not merged into `next`
+before Alpha ships. Phase 1 uses no AI model beyond the one already shipped (U²-Net,
+`packages/cutout`). SegFormer and every ADE20K-trained weight are not usable (non-commercial
+licences); COCO-Stuff-trained and SA-1B-trained weights wait for the owner and are not used.
+Depth (phase 2) may only use Depth Anything V2 **Small** (Apache-2.0). Every model or data
+licence is checked before use and recorded (ASSET-MODIFICATIONS.md, NOTICE, `/licenses`).
+There is no "code layer" element. Clouds: 15 s period by default, wobble amplitude 0.6,
+drift optional. Water detection is unreliable: water comes from the brush ("click to fill"),
+and automatic water is offered only when the detector is confident.
+
+Background (not normative): the plan `../tmp/living-photo/PLAN-zh.md` and the proofs of
+concept `poc-effects/` (WebGL1 port of the owner's prototype: 160 fps at 1080p, MP4 fine)
+and `poc-detect/` (horizon, sun and sky heuristics; U²-Net freeze).
+
+## 1. Where it lives
+
+- **Engine package** `packages/living-photo` (Apache-2.0, no npm dependencies): the data model, its
+  cleaning, the plan, the WebGL1 runtime, the CPU reference, the analysis and the mask brush.
+  Exports `.` (types, defaults, presets, `cleanLiving`, `livingPlan`), `./runtime`
+  (`livingRuntime`, `LIVING_SOURCE`), `./analyse` (pure TypeScript, no DOM: runs in a worker
+  and in the CLI), `./brush` (masks: pack, unpack, paint, fill). Dependency direction:
+  `artboard → living-photo`, never back (`bun run check:cycles`).
+- **Hosts:** the artboard editor, so Slides, Design, Website & App and Video all get it. No
+  new editor kind. Docs, Sheets, PDF and the picture editor are phase 2.
+- **Feature switch `FEATURE_LIVING`** (`GLADOFFICE_FEATURE_LIVING`, off unless `on`;
+  architecture.md, Feature switches). Off: no entry point shows, the runtime, panel and
+  analysis are not in any bundle (`tools/check-web-build.mjs` proves it), and a document
+  that has `living` data still opens: the picture shows as a plain picture and the data is
+  kept on save. On (dev preview 4180, tests that set it): everything below.
+
+## 2. The data model
+
+```ts
+// packages/living-photo/src/types.ts; artboard re-exports it
+interface ImageElement {
+  /* … */ living?: LivingPhoto
+}
+
+interface LivingPhoto {
+  v: 1
+  seed: number // sparkles, grain; integer ≥ 0
+  layers: LivingLayer[] // composited in the fixed order of LAYER_ORDER; one per kind
+  masks?: string // data:image/png, RGBA: R water, G sky, B freeze, A unused
+  horizon?: number // 0–1 of the photo's height (uncropped photo coordinates)
+  sun?: [number, number] | null // 0–1; null: the user confirmed there is no sun
+}
+type LivingLayer =
+  | {
+      kind: 'water'
+      mode: 'waves' | 'ripples' | 'flow'
+      amount: number
+      speed: number
+      scale: number
+      angle?: number
+    }
+  | { kind: 'clouds'; amount: number; speed: number; drift: number }
+  | { kind: 'glow'; amount: number }
+  | { kind: 'rays'; amount: number }
+  | { kind: 'sparkle'; amount: number; count: number }
+  | { kind: 'fog'; amount: number }
+  | { kind: 'push'; amount: number }
+  | { kind: 'grade'; vignette: number; grain: number }
+```
+
+- Ranges and defaults (`DEFAULT_LAYERS`): water waves amount 0.6, speed 1, scale 1, angle 0
+  (degrees, flow mode only: the direction the water runs, 0 = to the right); clouds amount
+  **0.6** (the wobble amplitude), speed 1, drift **0** (0–1, the flow-map drift; it softens
+  the clouds twice a period, so it is optional); glow 0.5; rays 0.4; sparkle amount 0.5,
+  count 1200 (≤ 3000); fog 0.3; push 0.4; grade vignette 0.3, grain 0.15. Every amount
+  0–1, speed 0.25–4, scale 0.5–2.
+- **The clock** is an ordinary loop step: `{ effect: 'living-photo', trigger: 'loop',
+duration: 15000, params: { still: 0 } }` on the same image. Its duration is the period
+  (default **15 000 ms**, 4 000–60 000). So pause, seek, cancel, reduced motion, the
+  website's pause control, Video element `time` windows and the timeline row work as for
+  `shader-bg`. An image with `living` but no `living-photo` step shows its still; a
+  `living-photo` step on an image without `living` plays the default preset (`sea`).
+- **The photo is never changed.** `src` stays the original, so Replace, crop, filters,
+  mask and radius keep working; the live canvas sits inside the picture's crop box and takes
+  the picture's CSS filters, so live and still frames match.
+- **Masks:** one RGBA PNG, long side ≤ 1024, in uncropped photo coordinates. Without masks
+  (or where a channel is empty everywhere) the defaults are: water below the horizon, sky
+  above it, nothing frozen. The freeze channel wins over the others (no displacement, no
+  sparkle, no fog). A missing horizon defaults to 0.5.
+- **Cleaning** (`cleanLiving`, shared by `.glad` reading, templates and AI ops): `v` must be
+  1; unknown layer kinds and duplicates are dropped; numbers are clamped to their ranges;
+  `masks` must be a `data:image/png;base64,` URL of at most 2 MB (else dropped); `horizon`
+  and `sun` clamped to 0–1; a result with no layers is dropped as a whole.
+- **Presets** (`PRESETS`): `sea` (water waves, clouds, glow, rays, sparkle, push, grade),
+  `lake` (water ripples, clouds, glow, push), `river` (water flow, clouds, push), `sky`
+  (clouds, glow, rays, push), `night` (sparkle as stars in the sky mask, push, grade),
+  `custom` (whatever the user set). A preset fills `layers`; it is not stored.
+- Undo: a slider drag is one step (transient while dragging, as the filter sliders); one
+  brush stroke, one fill click, Detect, a preset, Remove Living Photo are one step each.
+
+Acceptance (`packages/living-photo/tests/clean.test.ts`,
+`packages/artboard/src/export/gladoffice-file.test.ts`): `cleanLiving keeps a valid photo`,
+`unknown layer kinds and duplicates are dropped`, `numbers are clamped to their ranges`, `a
+mask that is not a PNG data URL or too large is dropped`, `living survives save and reopen`,
+`a document with living opens and saves unchanged with the switch off`, `the validator
+accepts living-photo on images only`.
+
+## 3. Rendering
+
+### 3.1 One runtime
+
+`livingRuntime()` (`packages/living-photo/src/runtime.ts`) is self-contained like
+`artboardShader()` (serialized with `toString()` into exported HTML in phase 1b): it
+references nothing outside its own body. WebGL1 only, no float textures, no extensions
+required.
+
+```ts
+interface LivingRuntime {
+  /** load the photo and masks once per plan source; resolves false without WebGL */
+  prepare(plan: LivingPlan): Promise<boolean>
+  /** a canvas over `box` drawing the loop for the step's clock (a Web Animation the player
+   *  pauses, seeks and cancels), `local` ms in; `u` removes it */
+  mount(
+    box: HTMLElement,
+    plan: LivingPlan,
+    local: number,
+    paused: boolean,
+  ): { a: Animation[]; u: () => void }
+  /** the frame `t` ms into the loop at w × h output px; null without WebGL */
+  frame(plan: LivingPlan, w: number, h: number, t: number): Promise<ImageBitmap | null>
+  /** the still (`plan.st` ms) as a JPEG data URL, cached by plan and size; null without WebGL */
+  still(plan: LivingPlan, w: number, h: number): Promise<string | null>
+  /** drop every texture and the shared context */
+  dispose(): void
+}
+```
+
+`livingPlan(living, { src, crop, period, still, seed, repeat })` builds the compact
+`LivingPlan` (the cleaned layers, the photo and mask sources, the crop rectangle in photo
+coordinates, the period, the still offset, the seed: `living.seed`, else the one passed in,
+which the artboard takes from `fnv1a` of the element's id). The types are in
+`packages/living-photo/src/types.ts`.
+
+- **Passes per frame** (as the POC): a bright pass and god rays at ¼ resolution (24 radial
+  samples about the sun), sparkles as `GL_POINTS` (point size capped by
+  `ALIASED_POINT_SIZE_RANGE`) riding the water displacement, and a final composite: base
+  colour (water displacement, clouds, crests, glow and its horizontal flare, fog), plus rays
+  and sparkles, then the grade (highlight soft-clip, vignette, grain from a 12-frame bank).
+  The photo is uploaded once at long side ≤ 2048, upsampled ×2 Catmull-Rom with an unsharp
+  mask (0.35) when the output is larger than the photo.
+- **Water modes.** `waves`: the prototype's perspective waves below the horizon (Z =
+  1/(d + 0.035), four sines, amplitude × d). `ripples`: small isotropic sines, weaker with
+  distance, for lakes. `flow`: displacement along `angle` with a two-copy flow map
+  (cross-faded half a period apart). Crests (a 10 % warm highlight on wave tops) are part
+  of `waves`.
+- **Clouds:** low-frequency wobble with amplitude `amount` (0.6 by default) where the sky
+  mask is; with `drift` > 0, the flow map drifts them sideways (cross-fade, so they soften
+  twice a period).
+- **Seamless loop:** time enters only as the phase φ = ((still + t) / period) mod 1; every
+  angular frequency is 2πk/period for a whole k (`speed` picks k, never fractional), push is
+  "in and back" (e = ½ − ½ cos 2πφ), sparkle twinkle k ∈ 5…14, grain a 12-frame bank whose
+  index is a whole function of φ. `frame(t) = frame(t + period)` exactly.
+- **Masks in the shader:** displacement and sparkles are multiplied by a smoothstep of the
+  mask, and frozen pixels (B) sample the photo undisplaced; displaced lookups never pull
+  from frozen pixels by more than the feathered edge (the mask is guided-feathered on
+  creation, 4.2).
+- **Deterministic:** sparkle positions from mulberry32(seed), weighted by brightness ×
+  warmth in the water mask; no `Math.random`.
+- **CPU reference** (`reference.ts`): the displacement field of water and clouds and the
+  phase function in plain TypeScript, the same formulas as the GLSL, for unit tests.
+
+### 3.2 Where it plays
+
+| Where                                                                  | What shows                                                                                 |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Editor canvas, panel closed                                            | the still (an `<img>` over the photo in the crop box; until the still is ready, the photo) |
+| Living Photo panel open and Preview on, or the Animate panel's preview | that one picture live                                                                      |
+| Present, the Video stage, the presenter view                           | live                                                                                       |
+| Thumbnails, page strip, slide sorter, PNG, JPEG, PDF, print            | the still                                                                                  |
+| Reduced motion (`reduce.ts`) or `doc.motion.policy`                    | the still                                                                                  |
+| No WebGL, a shader that does not compile, a lost context               | the photo                                                                                  |
+
+- One WebGL context per runtime, shared by every living picture of the frame (drawn on an
+  OffscreenCanvas or a hidden canvas, handed to each picture's own `bitmaprenderer` canvas).
+  At most **6** play live at once; the rest show their still. Off-screen
+  (IntersectionObserver) and `document.hidden` pictures do not draw. At most 30 fps; backing
+  store by DPR (≤ 2), long side ≤ 2048.
+- The canvas is `aria-hidden`; the picture keeps its own alt text.
+- WCAG 2.3.1: no layer flashes more than 3 times a second over a large area (sparkles are
+  small points; glow pulses at k ≤ 2 per period).
+
+Acceptance (`packages/living-photo/tests/*.test.ts`): `the phase wraps at the period`,
+`frequencies are whole harmonics of the period`, `the displacement is zero in the freeze
+mask`, `the displacement is zero above the horizon without masks`, `sparkle positions
+depend only on the seed`, `livingPlan resolves a preset`, `the runtime source references
+nothing outside its body`. E2E (`e2e/web/living-photo.spec.ts`, switch on, Chromium):
+`a living photo plays in present mode and frame at 0 equals frame at the period`.
+
+## 4. The editor
+
+### 4.1 Entry points (behind `FEATURE_LIVING`; no others)
+
+1. The image context toolbar (`ImageControls.svelte`): **Living Photo** beside Remove
+   Background (`data-command="image.living"`).
+2. The Animate panel: with an image selected, the loop group lists **Living Photo** (the
+   `living-photo` row, `only: ['image']`); choosing it adds the clock step and opens the
+   Living Photo panel.
+
+Open owner question (not built until answered): an image context-menu item and a Home card.
+
+### 4.2 The Living Photo panel
+
+A side panel in the Animate panel's place (`PanelSheet` at phone width), loaded on first
+use (`LazyPart`). Opening it on a picture without `living` applies the `sea` preset after
+Detect (one undo step). Rows, top to bottom:
+
+- **Preview** (toggle, plays the picture live), **Show masks** (toggle), **Detect** (runs
+  the analysis; busy state shown at once).
+- **Preset** (select: Sea, Lake, River, Sky only, Night sky, Custom). Changing a layer makes
+  it Custom.
+- **Effects:** one row per layer kind with an on/off checkbox and a disclosure for its
+  sliders (`SliderRow`): water (mode segmented Waves | Ripples | Flow, strength, speed,
+  scale, and in Flow an angle), clouds (strength, speed, drift), glow, rays, sparkle
+  (strength, count), fog, push, grade (vignette, grain). A layer that needs the sun is
+  disabled with "No sun found" and a **Place sun** button when `sun` is null or missing.
+- **Masks:** segmented **Water | Sky | Freeze | Erase**, brush size (8–256 px of the
+  photo's long side at 1024), softness, the **Fill** tool ("click to fill": a click grows a
+  region of similar colour from the clicked point, guided-feathered; shift-click adds to the
+  channel without clearing) and **Freeze subject** (U²-Net through `@gladoffice/cutout`,
+  first use downloads it with the cutout's progress dialog; the result is intersected with
+  the neighbourhood of water ∪ sky, `analyse` `freezeNear`).
+- **Horizon** (dragged on the canvas) and **Sun** (click to place, drag to move).
+- **Loop:** length (select 8, 10, 15, 20, 30 s; default 15), seed (number and **Shuffle**).
+- **Export as video or animation…** and **Remove Living Photo** (removes `living` and the
+  step in one undo step).
+
+On the canvas, only while the panel is open: masks tinted (water, sky, freeze hatching) in
+chrome tokens, never in the document; the horizon line and the sun handle. Every button and
+select shows `cursor: pointer`. Strings are English keys in `packages/artboard/src/i18n/en.ts`
+(`living_*`); other languages are delegated.
+
+### 4.3 Detect (`analyse`, pure TypeScript on RGBA)
+
+`detect(rgba, w, h)` at a 320–1024 px working size returns `{ horizon, sun, masks, water,
+confidence: { horizon, sun, sky, water } }`:
+
+- **Horizon:** Hough vote of horizontal edges within ±3°, scored by columns covered times
+  the colour difference of the bands above and below, refined at full size.
+- **Sun:** brightness maxima checked for compactness, ring contrast, sky share in the ring,
+  a warm halo and size; below the horizon × 0.3. Below 0.5 confidence: `sun` stays unset.
+- **Sky:** region growing from the top edge's smooth pixels, not crossing a confident
+  horizon (≥ 0.35), small holes filled.
+- **Water:** only when the horizon confidence ≥ 0.6, a "no water" check passes and the
+  water score is high; otherwise the water channel stays empty and the panel says "Paint or
+  fill the water" (owner decision). The water layer is off until the water channel has
+  pixels or the horizon is confident.
+- **Guided feather:** a guided filter (radius long side / 96, eps 2e-3) with the photo as
+  guide, used for every mask the analysis or the fill produces.
+- **Fill:** `fillRegion(rgba, w, h, x, y, tolerance)`: 4-connected growth on Lab distance
+  to the seed's mean, then guided feather.
+
+Acceptance (`packages/living-photo/tests/analyse.test.ts`, synthetic images built in the
+test): `the horizon of a two-band image is found within 1 % of the height`, `a bright disc
+in the sky is the sun`, `a photo without a bright disc has no sun`, `sky grows from the top
+and stops at the horizon`, `water stays empty when the horizon is not confident`, `fill
+grows a uniform region and stops at an edge`, `the guided feather keeps an edge sharp`,
+`freezeNear keeps only the subject next to water or sky`. Calibration set (not in git):
+the 12 photos of `../tmp/living-photo/poc-detect/` with the POC's verdicts, re-scored in
+`../tmp/living-photo/` by the lead.
+
+## 5. Export
+
+| Target                                                             | Phase 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MP4, WebM, GIF, APNG, animated WebP (a page or the whole document) | the picture is a layer that draws its own frames, like a 3D clip (video.md, 12): `export/video/split.ts` marks it, `run.ts` opens a reader on `livingRuntime().frame` at the output size for each frame time (in the worker's OffscreenCanvas when WebGL works there, else on the page); `draw.ts` places it with the picture's transform, crop, radius, mask and filters. Never the per-frame screenshot path. Without WebGL the still is drawn and the export notice says so. |
+| One picture, from the panel's **Export as video or animation…**    | a temporary one-page document the size of the picture's frame, as long as the chosen number of periods (default 2), handed to the existing `ExportDialog` (as Save as picture does) with MP4 chosen; GIF is offered smaller (≤ 640 px, 15 fps).                                                                                                                                                                                                                                 |
+| PNG, JPEG, PDF, print, thumbnails                                  | the still, through the DOM capture                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| PowerPoint, Word, SVG, HyperFrames, Remotion                       | the original photo (phase 1); PowerPoint gets a looping MP4 in phase 1b                                                                                                                                                                                                                                                                                                                                                                                                         |
+| HTML website                                                       | the original photo with the still (phase 1); live runtime in phase 1b                                                                                                                                                                                                                                                                                                                                                                                                           |
+
+Encoding reuses WebCodecs + Mediabunny 1.61.6, MediaRecorder fallback, gifenc and our APNG
+and WebP writers; nothing new. Progress shows at once and the export can be cancelled.
+
+Acceptance (`packages/artboard/src/export/video/*.test.ts`, E2E
+`e2e/web/living-photo.spec.ts`): `split marks a living picture as a clip that draws its own
+frames`, `a living picture's frames come from the runtime at the output size`, `the export
+of one picture makes a one-page document of its frame`, `a living photo exports to MP4 whose
+first and last-plus-one frames match`.
+
+## 6. Phases
+
+- **Phase 1 (this branch):** sections 1–5: model, runtime and every layer, the panel with
+  brush, fill, freeze, Detect, horizon and sun, the two entry points, live preview and
+  present, video/GIF/APNG/WebP export, stills elsewhere.
+- **Phase 1b:** HTML live runtime (`LIVING_SOURCE` carried only when a page uses it; photo
+  and masks as files), PowerPoint looping MP4 (`withLivingVideos`), AI ops
+  (`updateElement {living}`, `addAnimation {effect:'living-photo'}`, CLI/MCP parity,
+  agents.md and SKILL.md), the Home card and context-menu item if the owner wants them,
+  translations.
+- **Phase 2:** Depth Anything V2 Small (2.5D parallax, depth fog, better sky), looping
+  ambient sounds, Docs/Sheets "insert as GIF", the picture editor's "use selection as
+  mask", PowerPoint read-back, an HTML embed snippet, one shared GL context with shader-bg.
+- **Not planned:** a "code layer" element (dropped by the owner), ADE20K/SegFormer weights.
