@@ -37,6 +37,8 @@
   import { inkShape, touchesInk, type Pen } from '../../utils/ink'
   import CropOverlay from './CropOverlay.svelte'
   import PointsOverlay from './PointsOverlay.svelte'
+  import LazyPart from '../LazyPart.svelte'
+  import { lazyParts } from '../lazy-parts'
   import GridAndRuler from './GridAndRuler.svelte'
   import GuidesLayer from './GuidesLayer.svelte'
   import CommentBadges from './CommentBadges.svelte'
@@ -1134,6 +1136,10 @@
   {/if}
   <CropOverlay />
   <PointsOverlay />
+  {#if lazyParts.livingOverlay && editor.activePanel === 'living'}
+    <!-- Living Photo's masks, horizon and sun, only while its panel is open -->
+    <LazyPart part={lazyParts.livingOverlay} />
+  {/if}
   <PlaceholderUpload />
   <AnnotateLayer {toPagePoint} />
 

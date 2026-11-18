@@ -286,7 +286,11 @@ picture in a document, not a document of its own.
 
 A side panel in the Animate panel's place (`PanelSheet` at phone width), loaded on first
 use (`LazyPart`). Opening it on a picture without `living` applies the `sea` preset after
-Detect (one undo step). Rows, top to bottom:
+Detect (one undo step; the clock step is added in the same step when the picture has none,
+so the picture plays). Any edit in the panel adds the clock step the same way. The panel
+edits `ui.living` (the picture it was opened on; a single picture selected while it is open
+becomes its picture) and closes when that picture leaves the page or after Remove Living
+Photo. Rows, top to bottom:
 
 - **Preview** (toggle, plays the picture live), **Show masks** (toggle), **Detect** (runs
   the analysis; busy state shown at once).
@@ -301,8 +305,11 @@ Detect (one undo step). Rows, top to bottom:
   photo's long side at 1024), softness, the **Fill** tool ("click to fill": a click grows a
   region of similar colour from the clicked point, guided-feathered; shift-click adds to the
   channel without clearing) and **Freeze subject** (U²-Net through `@gladoffice/cutout`,
-  first use downloads it with the cutout's progress dialog; the result is intersected with
-  the neighbourhood of water ∪ sky, `analyse` `freezeNear`).
+  first use downloads it, its progress shown under the button as the cutout dialog shows
+  it; the result is intersected with the neighbourhood of water ∪ sky, `analyse`
+  `freezeNear`, and added to the freeze channel). A mask segment shows pressed while the
+  brush or Fill is armed; pressing it again, or Esc, puts the tool down so clicks select
+  and move again.
 - **Horizon** (dragged on the canvas) and **Sun** (click to place, drag to move).
 - **Loop:** length (select 8, 10, 15, 20, 30 s; default 15), seed (number and **Shuffle**).
 - **Export as video or animation…** and **Remove Living Photo** (removes `living` and the
@@ -310,8 +317,29 @@ Detect (one undo step). Rows, top to bottom:
 
 On the canvas, only while the panel is open: masks tinted (water, sky, freeze hatching) in
 chrome tokens, never in the document; the horizon line and the sun handle. Every button and
-select shows `cursor: pointer`. Strings are English keys in `packages/artboard/src/i18n/en.ts`
-(`living_*`); other languages are delegated.
+select shows `cursor: pointer`. Strings are natural English keys in
+`packages/artboard/src/i18n/en.ts` (the artboard's dictionary has no `living_*` style keys;
+ambiguous words carry a `|Living Photo` context); other languages are delegated.
+
+Files (`packages/artboard/src/components/panels/living/`, all loaded on use): `LivingPanel`
+and `LivingLayers` (the rows), `LivingOverlay` (the canvas marks, mounted by
+`CanvasViewport` while the panel is open), `edit.ts` (each edit one `updateElements`),
+`session.svelte.ts` (the masks in memory, the tools, Detect, Fill, Freeze subject),
+`pixels.ts` and `detect.worker.ts` (the photo at the masks' size; Detect in a module
+worker), `coords.ts` (a pointer through rotation, zoom, crop and flips to photo
+coordinates), `export-picture.ts` (`exportLivingPicture(id)`: the Export button's action,
+which the video export completes). Always bundled and light: `panels/living-open.ts`
+(`openLivingPanel(id)`, the entry points' call).
+
+Acceptance (`packages/artboard/src/components/panels/living/LivingPanel.test.ts`, switch on;
+`LivingPanel-off.test.ts`, switch off; `coords.test.ts`): `the panel shows the spec's rows
+for the picture`, `a slider drag is one undo step`, `a preset sets the layers and changing
+a layer makes it Custom`, `Remove Living Photo removes living and the step in one undo
+step`, `opening on a picture without living runs Detect and applies Sea in one undo step`,
+`a brush stroke and a fill click are one undo step each`, `the loop length and the seed are
+the step and the seed`, `the three entry points open the panel on the picture`, `with the
+switch off no entry point shows`, `a pointer maps to photo coordinates through rotation,
+crop and flips`, `photo coordinates map back to the box`.
 
 ### 4.3 Detect (`analyse`, pure TypeScript on RGBA)
 

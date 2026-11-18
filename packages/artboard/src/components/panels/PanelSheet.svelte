@@ -12,7 +12,11 @@
   let lastVersion = untrack(() => version)
   /** the Draw sheet with a pen, eraser or shape armed: the canvas above it stays reachable,
    * and its strokes leave the sheet (and the pen) up (docs/spec/editors.md, Draw tab) */
-  const drawing = $derived(editor.activePanel === 'draw' && (!!ui.pen || !!ui.drawShape))
+  const drawing = $derived(
+    (editor.activePanel === 'draw' && (!!ui.pen || !!ui.drawShape)) ||
+      // Living Photo paints, fills and drags on the picture above it (living-photo.md, 4.2)
+      editor.activePanel === 'living',
+  )
 
   // anything the sheet added or applied is shown right away: close on change (Layers and
   // Design stay: their changes show in the sheet, and trying options takes several)
@@ -22,7 +26,8 @@
       editor.activePanel &&
       editor.activePanel !== 'layers' &&
       editor.activePanel !== 'design' &&
-      editor.activePanel !== 'draw'
+      editor.activePanel !== 'draw' &&
+      editor.activePanel !== 'living'
     )
       editor.activePanel = null
     lastVersion = version

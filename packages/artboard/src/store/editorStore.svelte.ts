@@ -158,6 +158,8 @@ export type PanelId =
   | 'animate'
   | 'layers'
   | 'comments'
+  /** the Living Photo panel, in the Animate panel's place (docs/spec/living-photo.md, 4.2) */
+  | 'living'
 
 export interface UpdateOpts {
   /** part of an ongoing gesture — no new history entry */
