@@ -325,6 +325,29 @@ style replaces the fill, outline and shadow`.
 - **Acceptance:** `gradient outlines round-trip through PowerPoint`, `compound, cap and
 join round-trip through PowerPoint`.
 
+### Stroke fade (video gaps, 2026-11-18)
+
+A shape's `strokeFade` (0–1, absent or 0: none) fades its stroke out over that share of
+its length at its end, as a light beam or a rainbow band thins out (an arc with
+`strokeFade: 0.3` is solid for its first 70 % and fades to nothing over the rest).
+
+- **Where:** the stroked outline (a preset's own line, such as an arc's, else the outline)
+  when it is one piece, plain (no `strokeKind`, no `strokeCompound`) and has a width;
+  otherwise the field is ignored. Values outside 0–1 or not numbers count as none
+  (`strokeFadeOf`, utils/stroke-fade.ts), so a file needs no check on load.
+- **How:** the stroke is masked: everything shows except the faded stretch, cut into 24
+  slices along the path (dashes of the path in page px), the k-th of them hidden by k/24
+  (the last wholly, its cap with it). One module gives the slices (`fadeCuts`) to every
+  renderer: the canvas (ShapeBody: an SVG mask, so the rail, thumbnails, PNG, PDF and the
+  HTML export draw it too), the SVG export (the same mask) and the video compositor (the
+  slices cut with `destination-out` after the stroke, the fill drawn under it). Draw on
+  still draws the stroke along its length under the mask.
+- **No editor control:** the field is set by the design ops (agent-editors.md, Fields)
+  and kept by the editor; the Format controls do not show it.
+- **PowerPoint:** a line has no fade along its length; the stroke is written solid (lossy).
+- **Acceptance:** `an arc's stroke fades out over its last part`, `the SVG export masks a
+faded stroke`, `the compositor fades a stroke as the canvas does`.
+
 ### Drawn and compound lines (stylepick step 3)
 
 The renderers for the fields of template-semantics.md › Visual styles: `strokeKind` with

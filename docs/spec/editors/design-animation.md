@@ -377,9 +377,9 @@ the show plays.
   saved and opened again (2026-11-17). Acceptance (`export/video/time-windows.test.ts`):
   `two texts in disjoint windows: each frame draws only the text whose window it is in`,
   `a video read from its file draws a text with a window shorter than 100 ms only inside
-  it`, `a shape, a picture, a group and an SVG asset follow their windows as texts do`;
+it`, `a shape, a picture, a group and an SVG asset follow their windows as texts do`;
   E2E (`e2e/web/video-export.spec.ts`): `texts in disjoint time windows export to MP4
-  one at a time`.
+one at a time`.
 - **Reduced motion does not apply:** the exported video is the full motion whatever the
   Motion setting or the system preference (motion/principles.md 1.5); a viewer's player is in
   charge of a video, not ours.
@@ -511,17 +511,24 @@ stroke-draw.ts`; motion craft round 2, 2026-11-16). A Draw on or Route draw step
   The layer's moves, opacity, clips, filters, masks and motion blur are drawn as for any
   layer. While none of the parts plays (before the step, after it), the captured picture
   is drawn.
-  - **What qualifies:** a shape (not a line or connector) with a solid colour stroke or
+  - **What qualifies:** a shape with a solid colour stroke or
     none and a solid colour fill or none, no drawn line kind (`strokeKind`), compound
-    line, gradient outline, preset line of its own (brackets, cube edges), shaded parts,
+    line, gradient outline, preset line of its own of several pieces (brackets; an arc's
+    one-piece line is stroked, its pie filled), shaded parts,
     bevel, picture, pattern or shader fill, shadow, glow, soft edge or reflection, no
     effect that draws parts inside it (tape, sheen, hover fill, boil, carve; Route draw's
     follower is a layer of its own and is fine), not the ground of a button's hover fill,
     and not inside a group with a draw scale. The step's parts other than the compositor's
     own are `stroke` (only `draw`), `fill` (only `fill`) and `piece-k` (only `draw`), each
-    stroked part with its length.
-  - **Still captured frame by frame:** everything else above, lines and connectors (their
-    arrowheads and connector routes are drawn by their own renderer), Draw on of any
+    stroked part with its length (a line's measured from its route). Since 2026-11-18
+    (video gaps) also a line or straight connector with a solid colour, a plain solid
+    stroke (no dash style, compound or drawn kind), no end caps and nothing above around
+    it (a plain line at least its stroke width plus 2 px high, as LineBody draws it
+    unstretched), stroked with butt caps (round joins on a connector); a draw range
+    (motion/build-foundation.md, Draw range: `drawFrom`) and a stroke fade
+    (design-formatting.md, Stroke fade) are drawn as the canvas draws them.
+  - **Still captured frame by frame:** everything else above, lines and connectors with
+    arrowheads, dashes or elbow and curved routes (drawn by their own renderer), Draw on of any
     other element (a wipe, drawn natively as an inset clip already), and a layer in a
     deep zoom (its `sampled` windows win).
   - **Tolerance:** the native and the captured frames of the same moments agree to SSIM

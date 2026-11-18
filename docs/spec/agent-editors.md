@@ -359,6 +359,23 @@ restores it`; asked for a vertical 1080×1920 video the model said its tools cou
   takes its stroke width as height: `a new line of zero height is a rule as thick as its
 stroke`); text style and list fields; shape, line and
   picture fields; a table's text style, padding and border; a clip's loop and volume.
+  A line also takes its two ends, `x1, y1, x2, y2` (page px; video gaps, 2026-11-18): any
+  of them makes it a straight connector between the two points (its box and flips from
+  `connectorBox`, utils/connectors.ts; an end not given stays where it was, a glued end
+  given comes unglued; with x, y, width or height in the same fields it is refused). The
+  editor draws it and edits it by its ends, and every export keeps it (PowerPoint
+  `p:cxnSp` with its flips, SVG and PDF the path), so a diagonal light ray is one line, not
+  a turned thin rectangle; `design_read` shows a straight connector's ends as `x1, y1, x2,
+y2` (`addElement takes a line between two points`, `updateElement moves one end of a
+line`, `a line's ends cannot come with its box`). An arc, block arc, pie or chord
+  (`prst:arc`, `prst:blockArc`, `prst:pie`, `prst:chord`) takes `startAngle` and
+  `endAngle`: degrees clockwise from 3 o'clock, PowerPoint's convention (270 is 12
+  o'clock), drawn clockwise from start to end; they write the shape's adjustments `adj1`,
+  `adj2` (`a:avLst`), so the yellow handles, PowerPoint and every export follow, and any
+  other shape refuses them (`an arc takes its start and end angles`). A shape takes
+  `strokeFade` (0–1): its stroke fades out over that share of its length at its end
+  (editors/design-formatting.md, Stroke fade; `an arc's stroke fades out over its last
+part`).
   A picture's `filters` (grayscale, sepia 0..100; brightness, contrast, saturate 0..200 with
   100 unchanged; blur 0..20 px; hueRotate 0..360) change only the filters named, as the
   Filters sliders do, and `design_read` shows the ones that change the picture (owner

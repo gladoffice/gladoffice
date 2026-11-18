@@ -14,6 +14,7 @@ import type {
 } from '../types'
 import { NEUTRAL_FILTERS } from '../types'
 import { cellBoxes } from '../utils/table'
+import { lineEnds } from './stroke-fields'
 
 /**
  * One element as `design read` shows it (design-ops.ts, describeDesign): its box, its
@@ -39,6 +40,8 @@ export interface ElementSummary {
   color?: string
   fill?: Fill
   stroke?: string
+  /** a straight connector's ends (page px), as addElement takes them */
+  ends?: { x1: number; y1: number; x2: number; y2: number }
   shape?: string
   src?: string
   /** a picture's filters that change it */
@@ -136,6 +139,7 @@ export function summarize(el: CanvasElement): ElementSummary {
       break
     case 'line':
       out.stroke = el.stroke
+      if (el.connector?.kind === 'straight') out.ends = lineEnds(el)
       break
     case 'image': {
       out.src = isSlot(el) ? slotSummary(el, srcSummary(el.src)) : srcSummary(el.src)
