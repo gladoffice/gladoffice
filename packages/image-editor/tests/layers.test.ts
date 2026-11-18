@@ -301,4 +301,39 @@ describe('layer model', () => {
     expect(at(b!.pixels, 0, 0)).toEqual([200, 100, 50, 255])
     expect(curves.psd!.read(a!.psd as Record<string, unknown>)).toEqual(values)
   })
+
+  it('merge down in the full layer model keeps the look of a blended, faded and masked layer, and undoes and redoes', () => {
+    // an opaque base with a gradient, a multiply layer at 60 % with a mask hiding its right half
+    const base = solid(4, 2, [0, 0, 0, 255])
+    for (let x = 0; x < 4; x++) for (let y = 0; y < 2; y++) base.data.set([60 * x + 20, 200, 120, 255], (y * 4 + x) * 4)
+    const doc = new PictureDoc(4, 2, base)
+    install(doc)
+    const top = doc.addLayer(solid(4, 2, [250, 100, 30, 200]), 'Top')
+    setBlend(doc, 1, 'multiply')
+    doc.setLayer(1, { opacity: 0.6 })
+    doc.selection = new Uint8Array(8).fill(0)
+    for (const i of [0, 1, 4, 5]) doc.selection[i] = 255
+    addMask(doc, 1)
+    doc.selection = null
+    expect(top.mask).toBeDefined()
+    const look = [...doc.flatten().data]
+    const steps = doc.history.steps.length
+    doc.mergeDown(1)
+    expect(doc.layers).toHaveLength(1)
+    expect(doc.history.steps).toHaveLength(steps + 1)
+    expect(doc.history.steps.at(-1)!.label).toBe('mergeDown')
+    const merged = [...doc.flatten().data]
+    merged.forEach((v, i) => expect(Math.abs(v - look[i]!), `channel ${i}`).toBeLessThanOrEqual(1))
+    // the hidden half is the base, untouched
+    expect(at(doc.layers[0]!.pixels, 3, 0)).toEqual([200, 200, 120, 255])
+    doc.undo()
+    expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Top'])
+    expect(doc.layers[1]!.blend).toBe('multiply')
+    expect(doc.layers[1]!.mask).toBeDefined()
+    expect([...doc.flatten().data]).toEqual(look)
+    expect(at(doc.layers[0]!.pixels, 0, 0)).toEqual([20, 200, 120, 255])
+    doc.redo()
+    expect(doc.layers).toHaveLength(1)
+    expect([...doc.flatten().data]).toEqual(merged)
+  })
 })

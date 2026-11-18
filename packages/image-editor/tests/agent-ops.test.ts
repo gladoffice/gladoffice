@@ -305,6 +305,10 @@ describe('layer and paint ops', () => {
     expect(r).toBeGreaterThan(90)
     expect(b).toBeGreaterThan(90)
     expect(doc.history.steps.at(-1)!.label).toBe('gradient')
+    doc.undo()
+    expect(at(doc.layers[0]!.pixels, 20, 10)).toEqual([255, 255, 255, 255])
+    doc.redo()
+    near(at(doc.layers[0]!.pixels, 39, 10), [0, 0, 255, 255])
     // radial, foreground to background by default, kept to the selection
     const radial = new PictureDoc(40, 30, solid(40, 30, [0, 255, 0, 255]))
     await ok(

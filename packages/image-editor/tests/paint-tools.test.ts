@@ -214,6 +214,12 @@ describe('shapes', () => {
       let area = 0
       for (let i = 3; i < doc.layer.pixels.data.length; i += 4)
         area += doc.layer.pixels.data[i]! / 255
+      // one undo step takes the shape away and redo brings it back
+      const drawn = [...doc.layer.pixels.data]
+      doc.undo()
+      expect(doc.layer.pixels.data.every((v) => v === 0), kind).toBe(true)
+      doc.redo()
+      expect([...doc.layer.pixels.data], kind).toEqual(drawn)
       return { doc, alpha, area, tool }
     }
     // rectangle: the dragged box, in the foreground colour
@@ -359,6 +365,11 @@ describe('blur, sharpen, dodge and burn', () => {
     expect(215 - red(b, 20, 22)).toBeGreaterThan(5)
     expect(215 - red(b, 20, 22)).toBeGreaterThan(40 - red(b, 20, 8))
     expect(labels(b)).toEqual(['burn'])
+    // each stroke is one undo step back to the picture before it
+    for (const done of [a, b]) {
+      done.undo()
+      expect([...done.layer.pixels.data]).toEqual([...make().layer.pixels.data])
+    }
     // Alt while painting uses the other one
     const c = make()
     const cctx = context(c)
