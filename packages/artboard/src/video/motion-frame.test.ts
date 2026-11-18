@@ -2,7 +2,14 @@
 // The motion checker's framing at key moments (docs/spec/motion/checker.md, Framing at key
 // moments): subject size, text size, the safe margin and labels, on tiny documents.
 import { describe, expect, it } from 'vitest'
-import type { CanvasElement, Captions, ElementAnimation, Page, TextElement } from '../types'
+import type {
+  CanvasElement,
+  Captions,
+  ElementAnimation,
+  GroupElement,
+  Page,
+  TextElement,
+} from '../types'
 import { createShape, createText } from '../utils/factory'
 import { motionCheck, type MotionCheckId } from './motion-check'
 
@@ -245,5 +252,54 @@ describe('framing at key moments', () => {
     expect(hit).toHaveLength(1)
     expect(hit[0]!.ids).toEqual(['a', 'b'])
     expect(scene(label('b', 'Outlet', 1200, 520))).toEqual([])
+  })
+
+  it("framing counts only what a group's clip leaves visible", () => {
+    // the valve sits in a group whose left 60 % is clipped away, under a label
+    const group = (over: Partial<GroupElement>): GroupElement => ({
+      id: 'g',
+      type: 'group',
+      x: 0,
+      y: 0,
+      width: 1000,
+      height: 1080,
+      rotation: 0,
+      opacity: 1,
+      children: [box('valve', 500, 400, 100, 100)],
+      ...over,
+    })
+    const scene = (g: GroupElement) =>
+      of(
+        doc([
+          {
+            advanceAfter: 3000,
+            elements: [
+              box('big', 1100, 200, 500, 500),
+              g,
+              label('l', 'Pump A main', 500, 420, { width: 200 }),
+            ],
+          },
+          endCard(),
+        ]),
+        'label-cover',
+      )
+    expect(scene(group({})).map((f) => f.ids)).toEqual([['l', 'valve']])
+    expect(scene(group({ clipShape: { inset: [0, 0, 0, 60] } }))).toEqual([])
+    // a keyframes wipe that has ended on the same clip, held at the key moment
+    const wipe: ElementAnimation = {
+      effect: 'keyframes',
+      duration: 500,
+      delay: 0,
+      trigger: 'auto',
+      order: 0,
+      at: 0,
+      params: {
+        kf: JSON.stringify([
+          { offset: 0, inset: [0, 0, 0, 100] },
+          { offset: 1, inset: [0, 0, 0, 60] },
+        ]),
+      },
+    }
+    expect(scene(group({ animations: [wipe] }))).toEqual([])
   })
 })

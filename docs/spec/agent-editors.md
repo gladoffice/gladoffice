@@ -1013,6 +1013,16 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     evaluation, 2026-11-13: asked for an FAQ and for a menu page on a three-page café site, the
     model added a page in the site's style that no nav, footer or button linked to, and its own
     reviews found no defects. Designs, decks and videos are never checked.
+- **Clipped away** (video-gaps item 16, 2026-11-18: the rainbow rebuild's rings, cut to a bow by
+  their group's wipe, were reported running behind labels beyond the cut). `off-page`,
+  `overlap` and `crossing` count only what an element's clips leave visible: the clips of its
+  groups and its own, each the element's resting clip, which is the clip a `keyframes` step
+  ends on (it holds it after it ends; the last such step wins) or else its `clipShape`,
+  measured in the element's box (its own clip in the box grown by half its stroke), turned
+  with it. A text whose ink is clipped away entirely is not checked for these three, the
+  ink of one partly clipped is its visible part, a stroke counts only at its points inside
+  every clip, and a filled shape or a cover only by its part inside them. The motion
+  checker's framing measures the same way at each key moment (motion/checker.md, Framing).
 - **One page.** With `page`, only that page's findings are listed (the validator's
   findings of other pages too stay out) and the overlay is that page, drawn even when it
   has no findings (`design check with a page keeps to that page and draws its overlay`).
@@ -1066,6 +1076,8 @@ fixture per check):
 - `off-page keeps estimated text to its box and passes a swipe row's later cards`
 - `crossing and overlap measure a turned shape by its turned outline`
 - `fonts and colors flag a page with too many of each`
+- `off-page, overlap and crossing count only what a group's clip leaves visible`
+- `crossing passes a ring cut away by its group's resting keyframes clip`
 - `stretched and upscaled read the picture header`
 - `empty-frame flags a picture frame with no picture and passes a placed picture`
 - `unlinked-page flags a site page no other page links to and passes one the nav links to`

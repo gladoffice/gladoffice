@@ -135,6 +135,11 @@ matters. Sizes are scaled to a 1080p frame by the frame's short side (its height
 landscape frame; 1080 for a 1080 x 1920 vertical one, which a phone shows at the same width).
 A text's ink is estimated from its characters (0.5 em, CJK 1 em, plus letter spacing), its
 lines and its alignment inside its box, so a centred phrase in a wide box is not its box.
+An element counts only where its clips leave it visible (video-gaps item 16, 2026-11-18): the
+clips of its groups and its own, each at that frame (a keyframes clip while it plays or holds,
+else the element's `clipShape`), as the box around the clip shape on screen. An element cut
+away entirely is not on screen; a subject, a label's ink or the element a label covers is
+measured by its visible part (a ring cut to a bow by its group's wipe is the bow).
 
 | Check           | Warns when                                                                                                                                                                                                                                                                                                                       |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -307,7 +312,8 @@ crossing is noted`.
 large or wide one does not`, `key moments come from the scene notes`, `text under its role's
 size at 1080p warns, scaled by the short side`, `small captions warn`, `text inside the 5 %
 margin warns and a centred phrase in a wide box does not`, `a label covering the element it
-labels warns`, `overlapping labels warn`.
+labels warns`, `overlapping labels warn`, `framing counts only what a
+group's clip leaves visible`.
 `packages/templates/src/motion-gate.test.ts`: `a new video template with a fail is blocked`,
 `a baselined template unchanged is not checked`, `a changed baselined template may keep its
 listed fails but not add one`, `recording a new check takes in only unchanged templates' fails`, `a real video template is measured as its baseline says`.
