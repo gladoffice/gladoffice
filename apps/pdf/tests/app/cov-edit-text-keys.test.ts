@@ -157,9 +157,17 @@ describe('PDF edit-mode keys', () => {
     const copy = copies.find((r) => r.id !== fox.id)!;
     expect(editorStore.selection.value.runIds).toEqual([copy.id]);
     expect(copy.matrix.e).toBeCloseTo(fox.matrix.e + 12, 3);
+    const occurrences = (text: string) => text.split('quick brown fox').length - 1;
+    // the saved PDF carries both copies
+    expect(occurrences(await savedText())).toBe(2);
     press('z', { ctrlKey: true });
     await settle();
     expect(runs().filter((r) => r.text === FOX)).toHaveLength(1);
+    expect(occurrences(await savedText())).toBe(1);
+    press('z', { ctrlKey: true, shiftKey: true });
+    await settle();
+    expect(runs().filter((r) => r.text === FOX)).toHaveLength(2);
+    expect(occurrences(await savedText())).toBe(2);
   });
 
   it('Ctrl+A selects every run of every page, but not while the caret is in a run', async () => {

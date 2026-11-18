@@ -8,7 +8,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { ANNOT, readAnnotations } from '@/engine/pdfium/annots';
 import { FIELD, readFields } from '@/engine/pdfium/forms';
-import { call, openAgent, send, textPdf } from './helpers/agent-ops';
+import { call, openAgent, saved, send, textPdf } from './helpers/agent-ops';
 
 // The browser decoder of the image picker; jsdom has no canvas.
 vi.mock('@/engine/text/util/imagePicking', () => ({
@@ -101,7 +101,19 @@ it('PDF agent places a signature picture in an empty signature field', async () 
   expect(wrong).toMatchObject({ ok: false, code: 'invalid' });
   expect(placed).toMatchObject({ ok: true, value: { mutated: true } });
   expect(place).toHaveBeenCalledTimes(1);
+  // The saved page carries the picture as a stamp centred inside the field, in proportion.
+  const stamps = () =>
+    saved((doc) => readAnnotations(doc, 0).filter((a) => a.subtype === ANNOT.STAMP));
+  const [stamp] = await stamps();
+  expect(stamp).toBeDefined();
+  expect(stamp!.rect.right - stamp!.rect.left).toBeCloseTo(84, 0);
+  expect(stamp!.rect.top - stamp!.rect.bottom).toBeCloseTo(42, 0);
+  expect((stamp!.rect.left + stamp!.rect.right) / 2).toBeCloseTo(400, 0);
+  expect((stamp!.rect.bottom + stamp!.rect.top) / 2).toBeCloseTo(125, 0);
+  expect(await saved((doc) => readFields(doc, 0))).toMatchObject([{ name: 'Approver' }]);
   expect(historyStore.getState().past.map((entry) => entry.run)).toEqual(['field', 'sign']);
   expect(await agent.undoRun({ runId: 'sign' })).toEqual({ ok: true, value: 'undone' });
   expect(historyStore.getState().past.map((entry) => entry.run)).toEqual(['field']);
+  expect(await stamps()).toHaveLength(0);
+  expect(await saved((doc) => readFields(doc, 0))).toMatchObject([{ name: 'Approver' }]);
 });

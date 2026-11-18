@@ -13,7 +13,9 @@ import {
   currentDocumentBytes,
   editorStore,
 } from '@/app/editor/editorSession';
-import { addAttachment, listAttachments } from '@/engine/pdfium/attachments';
+import { addAttachment, listAttachments, readAttachment } from '@/engine/pdfium/attachments';
+import { PdfDocument } from '@/engine/pdfium/document';
+import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { encryptDocument, PERMISSION, unlockOwner } from '@/engine/pdfium/security';
 import { readPage } from '@/engine/text/session';
 import { InsertImageCommand } from '@/engine/text/commands/InsertImageCommand';
@@ -79,6 +81,50 @@ async function openObjects(permissions?: number) {
 }
 
 describe('PDF attachment and selected-image exports', () => {
+  it('attachments.Add embeds the picked files in the saved PDF, lists them and Undo removes them', async () => {
+    await documentStore
+      .getState()
+      .openBytes({ name: 'attach.pdf', bytes: await makeFixture('blank') });
+    const openFiles = vi.fn<Platform['openFiles']>();
+    openFiles.mockResolvedValueOnce([]).mockResolvedValueOnce([
+      { name: 'notes.txt', bytes: new TextEncoder().encode('hello attachment') },
+      { name: 'data.csv', bytes: new TextEncoder().encode('a,b\n1,2') },
+    ]);
+    setPlatform({ openFiles, saveAs, openExternal: vi.fn() });
+    setup();
+    const add = document.querySelector<HTMLButtonElement>('[data-command="attachments.Add"]')!;
+    // a cancelled picker adds nothing
+    fireEvent.click(add);
+    await vi.waitFor(() => expect(openFiles).toHaveBeenCalledOnce());
+    expect(listAttachments(documentStore.getState().doc!)).toEqual([]);
+    expect(documentStore.getState().dirty).toBe(false);
+    fireEvent.click(add);
+    await vi.waitFor(() => expect(listAttachments(documentStore.getState().doc!)).toHaveLength(2));
+    flushSync();
+    expect(screen.getByText('notes.txt')).toBeInTheDocument();
+    expect(screen.getByText('data.csv')).toBeInTheDocument();
+    const saved = await PdfDocument.open(documentStore.getState().file!.bytes);
+    try {
+      // the embedded-files name tree keeps its names sorted
+      const list = listAttachments(saved);
+      expect(list.map((a) => a.name).sort()).toEqual(['data.csv', 'notes.txt']);
+      const notes = list.find((a) => a.name === 'notes.txt')!;
+      expect(new TextDecoder().decode(readAttachment(saved, notes.index))).toBe('hello attachment');
+    } finally {
+      saved.dispose();
+    }
+    expect(await undoDocumentOp()).toBe(true);
+    flushSync();
+    expect(listAttachments(documentStore.getState().doc!)).toEqual([]);
+    expect(screen.queryByText('notes.txt')).toBeNull();
+    const undone = await PdfDocument.open(documentStore.getState().file!.bytes);
+    try {
+      expect(listAttachments(undone)).toEqual([]);
+    } finally {
+      undone.dispose();
+    }
+  });
+
   it('attachment save rejects a real encrypted copy-denied document', async () => {
     await openObjects(PERMISSION.PRINT);
     setup();

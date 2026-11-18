@@ -23,7 +23,7 @@ import { viewStore } from '@/app/stores/viewStore';
 import { annotationStore } from '@/app/stores/annotationStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { annotationActions } from '@/app/annotations/annotationActions';
-import { blocked, undoDocumentOp } from '@/app/document/runDocumentOp';
+import { blocked, redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
 import { setPlatform, type Platform } from '@/platform';
 import { initI18n, changeLanguage } from '@/app/i18n';
 
@@ -270,6 +270,23 @@ it('PDF form choices and text drafts retain their values through field refreshes
   const saved = await PdfDocument.open(documentStore.getState().file!.bytes);
   expect(allFields(saved).map(({ field }) => field.value)).toEqual(['New draft', 'Gamma', 'Alpha']);
   saved.dispose();
+  const savedValues = async () => {
+    const reopened = await PdfDocument.open(documentStore.getState().file!.bytes);
+    try {
+      return allFields(reopened).map(({ field }) => field.value);
+    } finally {
+      reopened.dispose();
+    }
+  };
+  // Undo takes the typed text back out of the field and the file; Redo puts it back.
+  expect(await undoDocumentOp()).toBe(true);
+  await committed(1);
+  await waitFor(() => expect(view.getByTestId('fill-0-0')).toHaveValue('Draft'));
+  expect(await savedValues()).toEqual(['Draft', 'Gamma', 'Alpha']);
+  expect(await redoDocumentOp()).toBe(true);
+  await committed(2);
+  await waitFor(() => expect(view.getByTestId('fill-0-0')).toHaveValue('New draft'));
+  expect(await savedValues()).toEqual(['New draft', 'Gamma', 'Alpha']);
   flushSync(() => {
     props.design = true;
   });

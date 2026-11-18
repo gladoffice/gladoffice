@@ -7,6 +7,8 @@ import '../engine/helpers/pdfium';
 import { fireEvent } from '@testing-library/dom';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import StatusBar from '@/app/components/StatusBar.svelte';
+import HomeTab from '@/app/components/ribbon/tabs/HomeTab.svelte';
+import { command } from './helpers/commands';
 import { viewStore, ZOOM_STEPS } from '@/app/stores/viewStore';
 import { documentStore } from '@/app/stores/documentStore';
 import { createBlankDocument } from '@/engine/pdfium/create';
@@ -157,4 +159,27 @@ it('PDF facing pages is disabled for a one-page PDF with a tooltip', async () =>
   const two = document.querySelector<HTMLButtonElement>('[data-testid="view-facing-pages"]')!;
   expect(two.disabled).toBe(false);
   expect(two.getAttribute('data-tip')).toBe('Facing pages');
+});
+
+it('PDF Home Zoom menu Fit width and Fit page set the zoom mode, mark the menu row and press the status bar button', async () => {
+  await open(2);
+  renderSvelte(HomeTab, {});
+  flushSync();
+  const choose = (id: string) => {
+    click(command('ribbon.home.zoom'));
+    click(command(id));
+  };
+  choose('ribbon-menu.home.fitWidth');
+  expect(viewStore.getState().zoomMode).toBe('fit-width');
+  expect(named('Fit width').getAttribute('aria-pressed')).toBe('true');
+  click(command('ribbon.home.zoom'));
+  expect(command('ribbon-menu.home.fitWidth').getAttribute('aria-checked')).toBe('true');
+  expect(command('ribbon-menu.home.fitPage').getAttribute('aria-checked')).toBe('false');
+  click(command('ribbon-menu.home.fitPage'));
+  expect(viewStore.getState().zoomMode).toBe('fit-page');
+  expect(named('Fit width & height').getAttribute('aria-pressed')).toBe('true');
+  expect(named('Fit width').getAttribute('aria-pressed')).toBe('false');
+  click(command('ribbon.home.zoom'));
+  expect(command('ribbon-menu.home.fitPage').getAttribute('aria-checked')).toBe('true');
+  expect(command('ribbon-menu.home.fitWidth').getAttribute('aria-checked')).toBe('false');
 });

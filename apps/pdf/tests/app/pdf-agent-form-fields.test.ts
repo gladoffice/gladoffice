@@ -99,6 +99,9 @@ it('PDF agent edits, deletes, resets and flattens fields through the form comman
   expect(wrongName).toMatchObject({ ok: false, code: 'invalid' });
   expect(nothing).toMatchObject({ ok: false, code: 'invalid' });
   expect(fields()[0]).toMatchObject({ name: 'Town', readOnly: true });
+  expect(await saved((doc) => readFields(doc, 0))).toMatchObject([
+    { name: 'Town', readOnly: true },
+  ]);
   expect(await agent.undoRun({ runId: 'edit' })).toEqual({ ok: true, value: 'undone' });
   expect(fields()[0]).toMatchObject({ name: 'City', readOnly: false });
 
@@ -111,7 +114,12 @@ it('PDF agent edits, deletes, resets and flattens fields through the form comman
   const [deleted] = await send(agent, 'delete', [call('pdf_field_delete', identity)]);
   expect(deleted).toMatchObject({ ok: true, value: { mutated: true } });
   expect(fields()).toHaveLength(0);
+  expect(await saved((doc) => readFields(doc, 0))).toHaveLength(0);
   expect(await agent.undoRun({ runId: 'delete' })).toEqual({ ok: true, value: 'undone' });
+  expect(fields()).toMatchObject([{ name: 'City', value: 'Filled' }]);
+  expect(await saved((doc) => readFields(doc, 0))).toMatchObject([
+    { name: 'City', value: 'Filled' },
+  ]);
 
   const [flattened] = await send(agent, 'flatten', [call('pdf_fields_flatten')]);
   expect(flattened).toMatchObject({ ok: true, value: { mutated: true } });

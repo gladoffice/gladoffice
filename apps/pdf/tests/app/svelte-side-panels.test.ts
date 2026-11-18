@@ -15,6 +15,7 @@ import { undoDocumentOp } from '@/app/document/runDocumentOp';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { createAnnotation, readAnnotations, ANNOT } from '@/engine/pdfium/annots';
 import { createField, readFields, FIELD } from '@/engine/pdfium/forms';
+import { PdfDocument } from '@/engine/pdfium/document';
 import { createSelfSignedId, signDocument } from '@/engine/sign';
 
 const mounted: ReturnType<typeof mount>[] = [];
@@ -179,8 +180,21 @@ it('PDF field properties edit names and flags and show the restored value after 
     expect(readFields(documentStore.getState().doc!, 0)[0]!.required).toBe(true),
   );
   await waitFor(() => expect(uiStore.getState().busy).toBeNull());
+  const savedField = async () => {
+    const saved = await PdfDocument.open(documentStore.getState().file!.bytes);
+    try {
+      return readFields(saved, 0)[0];
+    } finally {
+      saved.dispose();
+    }
+  };
+  expect(await savedField()).toMatchObject({ name: 'Town', required: true, value: 'Paris' });
   expect(await undoDocumentOp()).toBe(true);
   await waitFor(() => expect(ui.getByRole('checkbox', { name: 'Required' })).not.toBeChecked());
+  expect(await savedField()).toMatchObject({ name: 'Town', required: false });
+  // the rename is its own undo step
+  expect(await undoDocumentOp()).toBe(true);
+  expect(await savedField()).toMatchObject({ name: 'City', required: false, value: 'Paris' });
 });
 
 it('PDF signatures panel verifies a real signed file and drops it when another document opens', async () => {

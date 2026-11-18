@@ -191,6 +191,14 @@ it('PDF Pages panel menu on empty space inserts relative to the current page', a
   await waitFor(() => expect(documentStore.getState().pages).toHaveLength(6));
   await idle();
   expect(await savedLabels()).toEqual(['P01', '', 'P02', 'P03', '', 'P04']);
+  // the panel shows a thumbnail for every page
+  await waitFor(() => expect(ui.getAllByTestId(/^thumb-\d+$/)).toHaveLength(6));
+  // each insert is one undo step
+  expect(await undoDocumentOp()).toBe(true);
+  expect(await savedLabels()).toEqual(['P01', 'P02', 'P03', '', 'P04']);
+  expect(await undoDocumentOp()).toBe(true);
+  expect(await savedLabels()).toEqual(['P01', 'P02', 'P03', 'P04']);
+  await waitFor(() => expect(ui.getAllByTestId(/^thumb-\d+$/)).toHaveLength(4));
 });
 
 it('PDF page duplicate with no pages leaves the document and history unchanged', async () => {
