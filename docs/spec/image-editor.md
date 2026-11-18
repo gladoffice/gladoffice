@@ -943,8 +943,9 @@ tweening, no per-frame layers of their own; the frame strip is the only new surf
     Delete frame (the selected frames; the last frame stays), Set delay (a number field
     and Set: every selected frame takes the delay, one undo step), Flatten frames to
     layers, and Close.
-  - **Phone width:** one compact row of thumbnails that scrolls sideways; the transport
-    and the actions stay at its left and right in one row above it.
+  - **Phone width:** one compact row of thumbnails that scrolls sideways, and above it one
+    row with the transport at its left and the actions at its right, which scrolls
+    sideways too (eleven 44 px touch targets do not fit in 390 px).
 - **Playback** on the canvas: the frames shown in turn, each composed with the shared layers,
   for its delay divided by the speed, as many times as Loop says, skipping hidden frames;
   the frame being shown is marked in the strip. It stops (Pause) at the first edit: a
