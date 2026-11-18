@@ -1135,6 +1135,15 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/tts": {
+      "name": "@gladoffice/tts",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/ui": {
       "name": "@gladoffice/ui",
       "version": "0.1.0",
@@ -1835,6 +1844,8 @@
     "@gladoffice/svg": ["@gladoffice/svg@workspace:apps/svg"],
 
     "@gladoffice/templates": ["@gladoffice/templates@workspace:packages/templates"],
+
+    "@gladoffice/tts": ["@gladoffice/tts@workspace:packages/tts"],
 
     "@gladoffice/ui": ["@gladoffice/ui@workspace:packages/ui"],
 

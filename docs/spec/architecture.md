@@ -1457,6 +1457,8 @@ the picture site`, `a picture's name gives its picture site`).
   - The SVG asset library (`apps/svg/library/`, written by `tools/svg-assets/import.mjs`;
     svg-asset-library.md, 14) is a fourth packed folder, group `svg-library`, served in the
     template files' `svg/library/`. It is optional until its first pack is published.
+  - The offline speech files (`packages/tts/files/`: the model, its voices and the G2P data;
+    tts.md, 6) are a fifth packed folder, group `tts`, optional until its pack is published.
   - Stay in git: the editor-bundled fonts (`apps/docs/src/renderer/fonts/`,
     `apps/pdf/assets/fonts/`, `packages/ui/src/fonts/` (the metric-compatible Office faces and the two
     sub-kilobyte brand wordmark subsets, shell.md, Brand wordmark),

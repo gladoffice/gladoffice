@@ -1,0 +1,20 @@
+{
+  "name": "@gladoffice/tts",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline text to speech (Kokoro v1.1-zh in onnxruntime): Chinese and English G2P, tokenizer, chunked streaming synthesis and word times; no UI",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}
