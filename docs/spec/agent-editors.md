@@ -220,6 +220,11 @@ fake app of `tests/live-helpers.ts` (each tool `live.ts` handles itself must be 
   `create_pptx` with ops) refuses an
   unknown op and a misspelt field with the op's index, a reason and a did-you-mean or
   usage hint on the failure itself, and writes nothing.
+- **Created ids** (capability audit, 2026-11-18): a `slides_apply` (and `create_pptx`)
+  record's `created` is the new element's durable id, computed from its bytes as
+  `slides_read` computes it (`e_95295372`), not the executor's parse-time id (`chart_x`,
+  `spnew_1_…`) that no read lists (`created ids are the durable ids slides read shows,
+and later batches target them`, `packages/cli/tests/slides-apply-batch.test.ts`).
 - **Render outputs**: `render` (PDF; `.pptx` and `.glad` when a local browser is found) and
   `music_render` (WAV, MP3, FLAC, PDF, SVG, PNG) are checked by magic bytes, page or
   image count, pixel size, and audio length from the WAV and FLAC headers.

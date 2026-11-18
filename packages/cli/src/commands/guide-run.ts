@@ -193,6 +193,7 @@ async function load(
         'Every op: { "op": "<name>", "target": { "slide": <index|"s_n">, "el"?: "e_*" }, ...fields }.',
         "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (no target), or `create --type pptx --design-md <file>`.",
         'Units are EMU (914400 per inch; suffixes in/cm/mm/pt/px accepted); font sizes are pt. `gladoffice slides read <file>` lists ids and geometry.',
+        "Each record's `created` gives the new element's id as `gladoffice slides read` lists it, so a later batch targets it without reading again.",
         'Vocabulary:',
         catalog.groups.map((g) => `- ${g.name}: ${g.ops.join(', ')}`).join('\n'),
       ].join('\n')
