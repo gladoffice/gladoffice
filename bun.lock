@@ -852,6 +852,10 @@
     "packages/living-photo": {
       "name": "@gladoffice/living-photo",
       "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/cutout": "*",
+        "@gladoffice/platform": "*",
+      },
       "devDependencies": {
         "@types/node": "^24.10.1",
         "jsdom": "^28.1.0",

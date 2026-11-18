@@ -249,32 +249,79 @@ select shows `cursor: pointer`. Strings are English keys in `packages/artboard/s
 
 ### 4.3 Detect (`analyse`, pure TypeScript on RGBA)
 
-`detect(rgba, w, h)` at a 320–1024 px working size returns `{ horizon, sun, masks, water,
-confidence: { horizon, sun, sky, water } }`:
+`detect(rgba, w, h)` takes the photo at the masks' size (long side ≤ 1024), analyses it on a
+grid of 320 px (`WORK_SIDE`) and returns
+
+```ts
+interface Detection {
+  horizon: number | null // 0–1 of the height at the middle column; null below 0.35
+  sun: [number, number] | null // 0–1; null below 0.5
+  masks: { water: Uint8ClampedArray; sky: Uint8ClampedArray } // 0–255 at w × h, feathered
+  confidence: { horizon: number; sun: number; sky: number; water: number } // 0–1
+  notes: string[] // what was measured, for tuning
+}
+```
+
+The thresholds are `DETECT_MIN` (horizon 0.35, sun 0.5, sky 0.2) and `WATER_MIN`; a mask
+below its threshold comes back empty, so the defaults of section 2 apply.
 
 - **Horizon:** Hough vote of horizontal edges within ±3°, scored by columns covered times
-  the colour difference of the bands above and below, refined at full size.
-- **Sun:** brightness maxima checked for compactness, ring contrast, sky share in the ring,
-  a warm halo and size; below the horizon × 0.3. Below 0.5 confidence: `sun` stays unset.
+  the colour difference of the bands above and below (the largest difference wins a tie,
+  so ripples under the line do not pull it down), refined at full size.
+- **Sun:** brightness maxima checked for compactness, ring contrast, sky share in the ring
+  (the sky mask, or above a confident horizon), a halo that fades outwards in most
+  directions and is warm (red over blue), size, and a lit sky (a dark sky, as at night,
+  has no sun: lamps are not suns); its brightness is the largest channel, since a sunset
+  sun is orange; below the horizon × 0.3. Below 0.5 confidence: `sun` stays unset. A
+  white midday sun in a blue sky is not found (the user places it).
 - **Sky:** region growing from the top edge's smooth pixels, not crossing a confident
-  horizon (≥ 0.35), small holes filled.
-- **Water:** only when the horizon confidence ≥ 0.6, a "no water" check passes and the
-  water score is high; otherwise the water channel stays empty and the panel says "Paint or
-  fill the water" (owner decision). The water layer is off until the water channel has
-  pixels or the horizon is confident.
-- **Guided feather:** a guided filter (radius long side / 96, eps 2e-3) with the photo as
-  guide, used for every mask the analysis or the fill produces.
-- **Fill:** `fillRegion(rgba, w, h, x, y, tolerance)`: 4-connected growth on Lab distance
-  to the seed's mean, then guided feather.
+  horizon (≥ 0.35), small holes filled; the confidence rewards a crisp boundary, a smooth
+  inside, a plausible area and no leak to the bottom edge.
+- **Water:** only when the horizon confidence ≥ 0.6, a "no water" check passes (the band
+  from 5 grid px under the horizon shows horizontal ripples or a mirror image of the sky,
+  ≥ 0.7, and is not land) and the water score is high (confidence ≥ 0.5); otherwise the
+  water channel stays empty and the panel says "Paint or fill the water" (owner decision).
+  The water layer is off until the water channel has pixels or the horizon is confident.
+- **Guided feather:** `guidedFeather(guide, mask, w, h, radius?, eps?)`, a guided filter
+  (radius long side / 96, eps 2e-3) with the photo's luma (`luminance`) as guide, used for
+  every mask the analysis or the fill produces.
+- **Fill:** `fillRegion(rgba, w, h, x, y, tolerance = 12)`: 4-connected growth on the
+  CIE L\*a\*b\* distance (ΔE76, on the photo blurred by long side / 256) to the running mean
+  of the pixels taken, then guided feather; 0–255 at w × h. The panel puts it into the
+  chosen channel with the brush's `fill` (replace, or add with shift).
+- **Freeze near:** `freezeNear(freeze, water, sky, w, h, radius = long side / 32)`: the
+  connected parts of the subject mask (`@gladoffice/cutout`'s `findSubject`, 0–255) that
+  come within `radius` of water or sky (≥ 128), at their own values; the rest is dropped.
+- **Speed:** detect is a few hundred ms in Node at 512–1024 px; the artboard runs it in a
+  worker. The resampling is `@gladoffice/cutout/mask`'s `resample` (no model in that
+  import).
 
 Acceptance (`packages/living-photo/tests/analyse.test.ts`, synthetic images built in the
 test): `the horizon of a two-band image is found within 1 % of the height`, `a bright disc
 in the sky is the sun`, `a photo without a bright disc has no sun`, `sky grows from the top
 and stops at the horizon`, `water stays empty when the horizon is not confident`, `fill
 grows a uniform region and stops at an edge`, `the guided feather keeps an edge sharp`,
-`freezeNear keeps only the subject next to water or sky`. Calibration set (not in git):
+`freezeNear keeps only the subject next to water or sky`, `the sea under a confident horizon
+is water`. Calibration set (not in git):
 the 12 photos of `../tmp/living-photo/poc-detect/` with the POC's verdicts, re-scored in
 `../tmp/living-photo/` by the lead.
+
+### 4.4 The brush (`brush`)
+
+The masks image in memory is `{ w, h, data }` (RGBA bytes, A always 255, so a canvas
+round-trip loses nothing to premultiplying), `maskSize`/`emptyMasks` give its size for a
+photo (its aspect, long side ≤ `MASK_SIDE`). `paint(masks, channel | 'erase', x, y,
+radius, softness, from?)` paints one segment from the previous pointer position to (x, y)
+in mask px: full strength inside radius × (1 − softness), a smooth fade to the radius; a
+channel takes the larger of its value and the brush, `erase` lowers all three; it returns
+the changed box. The channels are stored independently; where freeze is set it wins when
+drawn. `fill(masks, channel, region, add)` puts a `fillRegion` result into a channel.
+`packMasks` and `unpackMasks` (browser only) turn it into the PNG data URL and back.
+
+Acceptance (`packages/living-photo/tests/brush.test.ts`): `the masks keep the photo aspect
+with the long side at most MASK_SIDE`, `a stroke paints the chosen channel`, `erase clears
+every channel`, `a fill replaces the channel, or adds to it with shift`; pack and unpack in
+the browser (E2E).
 
 ## 5. Export
 
