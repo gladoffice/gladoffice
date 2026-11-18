@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: Apache-2.0
+// `convert clip.glad --to mp4` (docs/spec/video.md, 6, MP4 from the CLI and MCP): the app's
+// own video export run in the local Chrome, checked by tools/verify-mp4.mjs. Skipped where
+// there is no Chrome or no ffmpeg.
+import { spawnSync } from 'node:child_process'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { writeWav } from '@gladoffice/audio-core/wav'
+import { findBrowser } from '../src/formats/diagrams'
+import { run, tempDir } from './helpers'
+
+const REPO = resolve(__dirname, '../../..')
+const hasFfmpeg = ['ffprobe', 'ffmpeg'].every(
+  (tool) => spawnSync(tool, ['-version'], { stdio: 'ignore' }).status === 0,
+)
+
+/** a 2 s 640 × 360 video: a text, a 440 Hz tone for the whole length and one caption */
+async function clip(): Promise<{ dir: string; file: string }> {
+  const dir = tempDir()
+  const file = join(dir, 'clip.glad')
+  const made = await run([
+    'design',
+    'create',
+    '--kind',
+    'video',
+    '--blank',
+    '640x360',
+    '--out',
+    file,
+    '--json',
+  ])
+  expect(made.code, made.stdout).toBe(0)
+  const rate = 48_000
+  const tone = new Float32Array(rate * 2)
+  for (let i = 0; i < tone.length; i++) tone[i] = 0.25 * Math.sin((2 * Math.PI * 440 * i) / rate)
+  const wav = join(dir, 'tone.wav')
+  writeFileSync(wav, writeWav([tone, tone], rate))
+  const ops = join(dir, 'ops.json')
+  writeFileSync(
+    ops,
+    JSON.stringify([
+      { op: 'setSceneLength', page: 0, length: 2000 },
+      {
+        op: 'addElement',
+        page: 0,
+        element: { type: 'text', id: 't', text: 'Hello', x: 40, y: 40, fontSize: 64 },
+      },
+      { op: 'addAnimation', id: 't', effect: 'fade', trigger: 'auto' },
+      { op: 'addAudioClip', file: wav, start: 0, id: 'tone' },
+      { op: 'addCaption', start: 200, end: 1500, text: 'A caption' },
+    ]),
+  )
+  const applied = await run(['design', 'apply', file, '--ops', ops, '--json'])
+  expect(applied.code, applied.stdout).toBe(0)
+  return { dir, file }
+}
+
+/** tools/verify-mp4.mjs on `mp4` against `glad`: its report */
+function verify(mp4: string, glad: string, audioCodec: string, audio = 'auto') {
+  const r = spawnSync(
+    process.execPath,
+    [
+      join(REPO, 'tools/verify-mp4.mjs'),
+      mp4,
+      '--glad',
+      glad,
+      '--audio',
+      audio,
+      '--audio-codec',
+      audioCodec,
+      '--json',
+    ],
+    { encoding: 'utf8', cwd: REPO },
+  )
+  const report = JSON.parse(r.stdout) as {
+    ok: boolean
+    checks: { name: string; status: string; detail: string }[]
+  }
+  return { ...report, failed: report.checks.filter((c) => c.status === 'failed') }
+}
+
+describe.skipIf(!findBrowser() || !hasFfmpeg)('convert --to mp4', () => {
+  it('convert --to mp4 writes the video with its sound and captions, and verify-mp4 passes it', async () => {
+    const { dir, file } = await clip()
+    const out = join(dir, 'clip.mp4')
+    const r = await run(
+      ['convert', file, '--to', 'mp4', '--out', out, '--resolution', '360', '--json'],
+      { cwd: dir },
+    )
+    expect(r.code, r.stdout).toBe(0)
+    const detail = r.json().detail
+    expect(detail).toMatchObject({
+      width: 640,
+      height: 360,
+      fps: 30,
+      frames: 60,
+      duration_ms: 2000,
+      video_codec: expect.stringMatching(/^avc/),
+      captions: true,
+    })
+    expect(detail.audio_codec).toMatch(/^(aac|opus)$/)
+    expect(detail.notes).not.toContain('no-sound')
+    expect(detail.notes).not.toContain('fallback')
+    expect(readFileSync(out).subarray(4, 8).toString('latin1')).toBe('ftyp')
+    const report = verify(out, file, detail.audio_codec)
+    expect(report.failed).toEqual([])
+    expect(report.checks.find((c) => c.name.startsWith('audio ('))?.detail).toBe(detail.audio_codec)
+  }, 300_000)
+
+  it('--srt writes the captions beside the MP4', async () => {
+    const { dir, file } = await clip()
+    const out = join(dir, 'film.mp4')
+    const r = await run(
+      [
+        'convert',
+        file,
+        '--to',
+        'mp4',
+        '--out',
+        out,
+        '--resolution',
+        '360',
+        '--fps',
+        '15',
+        '--srt',
+        '--json',
+      ],
+      { cwd: dir },
+    )
+    expect(r.code, r.stdout).toBe(0)
+    const srt = join(dir, 'film.srt')
+    expect(r.json().detail).toMatchObject({ fps: 15, frames: 30, srt })
+    expect(readFileSync(srt, 'utf8')).toBe('1\r\n00:00:00,200 --> 00:00:01,500\r\nA caption\r\n')
+  }, 300_000)
+
+  it('--no-sound writes a silent MP4', async () => {
+    const { dir, file } = await clip()
+    const out = join(dir, 'quiet.mp4')
+    const r = await run(
+      [
+        'convert',
+        file,
+        '--to',
+        'mp4',
+        '--out',
+        out,
+        '--resolution',
+        '360',
+        '--no-sound',
+        '--no-captions',
+        '--json',
+      ],
+      { cwd: dir },
+    )
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail).toMatchObject({ audio_codec: null, captions: false })
+    expect(existsSync(join(dir, 'quiet.srt'))).toBe(false)
+    expect(verify(out, file, 'aac', 'silent').failed).toEqual([])
+  }, 300_000)
+})

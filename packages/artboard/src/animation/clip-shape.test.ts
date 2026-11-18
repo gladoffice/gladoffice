@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // An element's own mask and blend (docs/spec/motion/masks-blend.md, 10.2).
 import { describe, expect, it } from 'vitest'
-import { cleanClipShape, clipShapeCss, isBlend } from './clip-shape'
+import type { CanvasElement } from '../types'
+import { createImage, createShape, createText } from '../utils/factory'
+import { canvasBlend, cleanClipShape, clipOutset, clipShapeCss, isBlend } from './clip-shape'
 
 describe('clipShape and blend (masks-blend.md 10.2)', () => {
   it('clipShape takes one shape in range and drops anything else', () => {
@@ -48,14 +50,44 @@ describe('clipShape and blend (masks-blend.md 10.2)', () => {
     expect(clipShapeCss({ polygon: [0, 0, 60, 0, 40, 100] })).toBe(
       'polygon(0% 0%,60% 0%,40% 100%)',
     )
+    // an element with an outset: in its margin box, the box grown by the outset (10.2)
+    expect(clipShapeCss({ inset: [0, 50, 0, 0] }, true)).toBe('inset(0% 50% 0% 0%) margin-box')
   })
 
   it('blend takes the listed modes on elements and none on groups', () => {
     for (const mode of ['multiply', 'screen', 'overlay', 'soft-light', 'color-dodge', 'luminosity'])
       expect(isBlend(mode, 'shape'), mode).toBe(true)
     expect(isBlend('normal', 'shape')).toBe(false)
-    expect(isBlend('plus-lighter', 'image')).toBe(false)
+    expect(isBlend('lighter', 'image')).toBe(false)
     expect(isBlend(undefined, 'image')).toBe(false)
     expect(isBlend('screen', 'group')).toBe(false)
+  })
+
+  it('the outset is the largest of half the stroke, the glow and an outer shadow; a group has none', () => {
+    expect(clipOutset(createShape())).toBe(0)
+    expect(clipOutset(createShape({ stroke: '#000', strokeWidth: 6 }))).toBe(3)
+    // no stroke colour: nothing drawn
+    expect(clipOutset(createShape({ stroke: 'transparent', strokeWidth: 6 }))).toBe(0)
+    expect(clipOutset(createShape({ glow: { color: '#f00', size: 12 } }))).toBe(12)
+    expect(
+      clipOutset(createShape({ shadow: { x: 4, y: -9, blur: 10, color: '#0008' }, strokeWidth: 0 })),
+    ).toBe(19)
+    // an inner shadow stays inside
+    expect(clipOutset(createImage({ shadow: { x: 4, y: 4, blur: 10, color: '#000', inner: true } }))).toBe(0)
+    expect(clipOutset(createText({ shadow: { x: 2, y: 2, blur: 3.2, color: '#000' } }))).toBe(6)
+    expect(
+      clipOutset(
+        createShape({ stroke: '#000', strokeWidth: 30, glow: { color: '#f00', size: 12 } }),
+      ),
+    ).toBe(15)
+    const group = { type: 'group', children: [], glow: { color: '#f00', size: 12 } }
+    expect(clipOutset(group as unknown as CanvasElement)).toBe(0)
+  })
+
+  it('plus-lighter is a blend mode, drawn as canvas lighter', () => {
+    expect(isBlend('plus-lighter', 'shape')).toBe(true)
+    expect(isBlend('plus-lighter', 'group')).toBe(false)
+    expect(canvasBlend('plus-lighter')).toBe('lighter')
+    expect(canvasBlend('screen')).toBe('screen')
   })
 })

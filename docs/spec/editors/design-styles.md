@@ -686,7 +686,12 @@ play and export as every animated SVG picture does; the AI has `svg_asset_search
   Glow (colour, size), Soft Edges (width), Reflection (size, distance, transparency).
 - **Drawing:** glow is a coloured drop shadow around the element, soft edges a feathered
   mask, reflection a mirrored copy below the element that fades out. The canvas, the
-  show, thumbnails, print and HTML draw them; the SVG export leaves them out (approx).
+  show, thumbnails, print, HTML, `gladoffice render` and the MP4/WebM export draw them; the
+  SVG export leaves them out (approx). The glow is drawn on a box inside the element's own
+  (around its body and reflection), so an animated filter on the element (a keyframes
+  `bright`, `blur` or `glow`) adds to it instead of replacing it, and a clip shape counts it
+  in the element's outset (motion/masks-blend.md, 10.2) so `inset: [0, 0, 0, 0]` shows it
+  whole (video-gaps items 1 and 6, 2026-11-18).
 - **PowerPoint:** `<a:glow>`, `<a:softEdge>` and `<a:reflection>` in the shape's
   `effectLst` import and export as these.
 - **Shadow** (`Shadow`, shapes, pictures and text): the offset `x`, `y` and `blur` (px)

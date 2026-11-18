@@ -23,8 +23,15 @@ to every document kind; written for designs and videos (`.glad`).
 
 On every element (`ElementBase`, `animation/clip-shape.ts`):
 
-- `clipShape`: exactly one shape, in the element's own box (it moves, turns and scales with
-  the element; on a group it clips every child, and the children's own moves happen under it):
+- `clipShape`: exactly one shape, in the element's drawn box (it moves, turns and scales with
+  the element; on a group it clips every child, and the children's own moves happen under it).
+  The **drawn box** is the element's box grown on every side by its **outset**, what it draws
+  outside its box (`clipOutset`, `animation/clip-shape.ts`): the largest of half a shape's
+  stroke, its glow's `size` and an outer shadow's larger offset plus its blur, in page px,
+  rounded up; a group's outset is 0 (video-gaps item 6, 2026-11-18). So `inset: [0, 0, 0, 0]`
+  shows the whole stroke, glow and shadow, a wipe from `[0, 100, 0, 0]` uncovers them with the
+  shape, and a window group's `inset(0)` still clips its photo to the group's box (10.5). The
+  same holds for a keyframes clip (10.3). All shapes are measured in the drawn box:
   - `{ "circle": [r, cx, cy] }`: a circle, `r` in % of the box's diagonal ÷ √2 (CSS
     `circle()`: 50 touches the sides of a square, 71 its corners, 142 covers the box from any
     corner), 0–200; centre `cx`, `cy` in % of the box, −100–200.
@@ -34,12 +41,22 @@ On every element (`ElementBase`, `animation/clip-shape.ts`):
     from the box's edge; `round` (optional) the corner radius in page px, 0–10000.
   - `{ "polygon": [x0, y0, x1, y1, …] }`: 3–16 points, each coordinate −100–200 % of the box.
 - `blend`: `multiply`, `screen`, `overlay`, `soft-light`, `hard-light`, `darken`, `lighten`,
-  `color-dodge`, `color-burn`, `difference`, `exclusion`, `hue`, `saturation`, `color` or
-  `luminosity`; absent is normal. Not on groups (a group's parts would blend with each other
+  `color-dodge`, `color-burn`, `difference`, `exclusion`, `hue`, `saturation`, `color`,
+  `luminosity` or `plus-lighter`; absent is normal. `plus-lighter` is additive light (each
+  channel the sum of the two, capped at full): overlapping red and green beams make yellow,
+  overlapping rays brighten towards white (video-gaps item 2, 2026-11-18). CSS draws it as
+  `mix-blend-mode: plus-lighter`, the compositor as canvas `lighter`; a browser without
+  `plus-lighter` shows the element unblended on the canvas, the MP4/WebM export always adds. Not on groups (a group's parts would blend with each other
   in the export and as one picture in CSS). The element's opacity applies first, then the blend.
 
 Rendering: the page renderer (`ElementNode`) writes `clip-path` and `mix-blend-mode` on the
-element's box, so the editor canvas, Present, the video preview, the HTML export, PNG and the
+element's box. An element with an outset gets the outset as its CSS `margin`, its `left` and
+`top` moved out by as much (its border box stays where it was), and every clip writer (the
+renderer, `frameCss`, the player, the HyperFrames writer) writes the shape with the
+`margin-box` reference box, so the shape is measured in the drawn box; without an outset the
+margin box is the border box. In the responsive site export's flowing layout (flow.ts) the
+margins are the layout's: a placed element's clip is measured in its plain box there, a
+flowing child's reaches into its layout margins. So the editor canvas, Present, the video preview, the HTML export, PNG and the
 PDF's page picture, `gladoffice render` and the HyperFrames export show them. The MP4/WebM
 export draws them in its compositor (10.5). SVG, PowerPoint, Word and Remotion exports leave
 them out (later).
@@ -86,7 +103,9 @@ No new ops (the MCP schema lists ops by name; the guide gives the fields):
 
 - `splitLayers` makes every element with `clipShape` or `blend` a target: its own layer
   chain, as an animated element's. Its `TargetGeom` carries `clip` (the static shape in box
-  px) and `blend`.
+  px), `blend` and `outset` (10.2): `clipOf` measures a shape, static or animated, in the box
+  grown by the outset, as the CSS margin box does.
+- `plus-lighter` draws with canvas `lighter`; every other mode by its own name.
 - `pageOps` clips each layer by every target of its chain: the target's animated clip when
   its state has one, else its static `clip`. A layer draws with the blend of the innermost
   target in its chain that has one (`DrawOp.blend`), through `globalCompositeOperation`; a
@@ -123,7 +142,10 @@ No new ops (the MCP schema lists ops by name; the guide gives the fields):
   text's own picture as a mask for the layers below it; the CSS side has no element-as-mask.
   Today: a picture-filled shape, or `inset`/`polygon` windows.
 - Curved paths as clips (`path()` is in px in CSS and does not scale with the box); feathered
-  masks beyond the `spot` field; blend modes on groups; animated blend modes.
+  masks beyond the `spot` field; blend modes on groups and blended elements inside clipped or
+  animated groups (CSS mixes them inside the group's stacking context, the compositor with
+  everything below: a group would need its own offscreen picture in the compositor, 2026-11-18);
+  animated blend modes.
 
 ### 10.8 Acceptance
 
@@ -131,7 +153,17 @@ No new ops (the MCP schema lists ops by name; the guide gives the fields):
 else`, `clipShape writes CSS clip-path for each shape`, `blend takes the listed modes on
 elements and none on groups`.
 - `components/canvas/composite.test.ts`: `an element draws its clipShape and blend in the
-page renderer`.
+page renderer`, `a clip is measured in the box grown by the element's outset`, `a glow sits
+inside the element's box node, so an animated filter keeps it`.
+- `animation/clip-shape.test.ts`: `the outset is the largest of half the stroke, the glow and
+an outer shadow; a group has none`, `plus-lighter is a blend mode, drawn as canvas lighter`.
+- `export/video/composite.test.ts`: `a clip on an element with an outset covers its stroke and
+glow at inset 0`, `a plus-lighter element draws with canvas lighter`.
+- `packages/cli/tests/render-look.test.ts` (skipped without Chrome): `render draws a rotated
+rect's glow outside its box, at rest and under an inset clip`, `render adds overlapping
+plus-lighter red and green to yellow`.
+- `e2e/web/video-look.spec.ts` (render harness): `the video export draws a glow under an inset
+clip and adds plus-lighter red and green to yellow`.
 - `animation/effects/keyframes.test.ts`: `the keyframes effect samples circle, ellipse,
 polygon and round`, `a clip shape holds its nearest keyframe at the ends`, `keyframes keep
 one clip kind and one polygon size`, `64 maximal keyframes fit the kf limit`.

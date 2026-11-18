@@ -36,6 +36,9 @@ const text = z
   .string()
   .max(CUE_TEXT_MAX)
   .describe(`the caption, at most ${CUE_TEXT_MAX} characters; \\n breaks a line`)
+/** setCaptionStyle's size unit (agents passed px; docs/spec/video.md, 10, AI and CLI) */
+const SIZE_SHARE = `a share of the frame's short side, ${CAPTION_SIZE_MIN}-${CAPTION_SIZE_MAX}, never px: 0.046 is about 50 px on a 1080 px frame`
+const SIZE_UNIT = `size is ${SIZE_SHARE}`
 const words = z
   .array(
     z
@@ -99,10 +102,10 @@ export const CAPTION_SCHEMAS = {
         .describe("a self-hosted family (guide fonts); default the document's body font"),
       size: z
         .number()
-        .min(CAPTION_SIZE_MIN)
-        .max(CAPTION_SIZE_MAX)
+        .min(CAPTION_SIZE_MIN, { error: SIZE_UNIT })
+        .max(CAPTION_SIZE_MAX, { error: SIZE_UNIT })
         .optional()
-        .describe("a share of the frame's short side (default 0.05)"),
+        .describe(`the text size: ${SIZE_SHARE} (default 0.05)`),
       color: z
         .string()
         .regex(/^#[0-9a-fA-F]{6}$/)
@@ -297,6 +300,6 @@ export function captionHints(doc: ArtboardDocument, length: number) {
 }
 
 export const CAPTION_NOTES = [
-  'Captions: one track of cues { id, start, end, text } on the video clock, sorted and never overlapping, shown at the bottom of the frame and burned into the export. setCaptions replaces them all (write or translate them that way; the CLI also takes a .srt or .vtt file), addCaption, setCaption, removeCaption, setCaptionStyle { font, size, color, background plate | outline | none, position bottom | top, readColor, unreadColor }. design read shows captions: { cues, style }.',
-  'Word-timed captions (karaoke): give a cue words [{ t0, t1, text }] on the video clock (from the voice clip start plus the aligner times), inside the cue, sorted, spelling its text without spaces and punctuation; setCaptionStyle readColor (spoken) and unreadColor (to come). Moving the cue moves its words; new text without words drops them.',
+  'Captions: one track of cues { id, start, end, text, words? } on the video clock, sorted and never overlapping, shown at the bottom of the frame and burned into the export. setCaptions replaces them all (write or translate them that way; the CLI also takes a .srt or .vtt file), addCaption, setCaption, removeCaption, setCaptionStyle { font, size (a share of the frame’s short side, never px: 0.046 is about 50 px on a 1080 px frame), color, background plate | outline | none, position bottom | top, readColor, unreadColor }. design read shows captions: { cues, style }.',
+  'Karaoke: a cue’s words [{ t0, t1, text }] on the video clock (voice clip start + aligner times), inside the cue, sorted, spelling its text (spaces and punctuation aside); readColor for spoken words, unreadColor for the rest. A moved cue moves its words; new text without words drops them.',
 ]
