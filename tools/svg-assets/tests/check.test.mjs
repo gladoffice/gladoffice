@@ -985,3 +985,54 @@ test('an aircraft may leave the ground only in a part position its hints declare
   const takeOff = partMatrices(meta('translateY -40..0 (take-off)'), { body: ['translateY', -40] })
   assert.deepEqual(applyMatrix(takeOff['landing-gear'], ...hub), [500, 380])
 })
+
+const CRATE_FILE = 'objects-test-crate-flat-cut.svg'
+/** A hand-made crate on the ground (900) with a lid; `lift` raises the whole drawing. */
+const CRATE = ({
+  category = 'objects',
+  rootHint = 'translateY -10..0 (settle)',
+  lidHint = 'rotate 0..-30',
+  lift = 0,
+} = {}) =>
+  asset({
+    id: `${category}-test-crate-flat-cut`,
+    category,
+    rig: 'parts',
+    ground: 900,
+    bones: {
+      body: { parent: null, pivot: [500, 900], hint: rootHint },
+      lid: { parent: 'body', pivot: [100, 300], hint: lidHint },
+    },
+    body:
+      `<g data-gladoffice-bone="body"><rect x="100" y="${300 - lift}" width="800" height="600" fill="#2F6B57" data-gladoffice-swatch="primary"/>` +
+      `<rect x="200" y="${600 - lift}" width="600" height="60" fill="#E47869" data-gladoffice-swatch="accent"/></g>` +
+      `<g data-gladoffice-bone="lid"><rect x="90" y="${240 - lift}" width="820" height="60" fill="#ADB7D6" data-gladoffice-swatch="secondary"/>` +
+      `<rect x="450" y="${200 - lift}" width="100" height="40" fill="#183E37" data-gladoffice-swatch="outline"/></g>`,
+  })
+
+test('a grounded root may leave or rock on the ground only in a part position that moves it by its own translateY or rotate hint', () => {
+  const errs = (text, options) => rules(checkAsset(text, CRATE_FILE, options))
+  // At rest the crate stands on the ground line.
+  assert.deepEqual(errs(CRATE()), [])
+  // Lifted by its root's own translateY or rotate hint: exempt from ground contact.
+  const root = { partPosition: true, moved: ['body'] }
+  assert.deepEqual(errs(CRATE({ lift: 10 }), root), [])
+  assert.deepEqual(errs(CRATE({ rootHint: 'rotate -4..4 (shake)', lift: 10 }), root), [])
+  assert.deepEqual(errs(CRATE({ lift: 10 }), { partPosition: true, moved: ['lid', 'body'] }), [])
+  // Strict everywhere else: the setup, no moved bone, a child, a root without such a hint, a vehicle.
+  assert.ok(errs(CRATE({ lift: 10 })).includes('ground'))
+  assert.ok(errs(CRATE({ lift: 10 }), { partPosition: true }).includes('ground'))
+  assert.ok(errs(CRATE({ lift: 10 }), { partPosition: true, moved: ['lid'] }).includes('ground'))
+  assert.ok(
+    errs(CRATE({ lift: 10, lidHint: 'translateY -10..0' }), {
+      partPosition: true,
+      moved: ['lid'],
+    }).includes('ground'),
+  )
+  for (const rootHint of ['translateX 0..10', 'scale 0.9..1', 'rest', 'bob up and down'])
+    assert.ok(errs(CRATE({ rootHint, lift: 10 }), root).includes('ground'), rootHint)
+  const van = CRATE({ category: 'vehicles', lift: 10 })
+  assert.ok(rules(checkAsset(van, 'vehicles-test-crate-flat-cut.svg', root)).includes('ground'))
+  // Every other rule still applies in the exempt position.
+  assert.ok(errs(CRATE({ lift: 400 }), root).includes('bounds'))
+})

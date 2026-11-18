@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Part positions of a `parts` asset (docs/spec/svg-asset-library.md, 2 and 9): parts moved
 // along their hints, a vehicle's wheels planted on the ground; and the `start: "empty"`
-// declaration of an asset whose animation starts from nothing.
+// declaration of an asset whose animation starts from nothing; a grounded root that moves itself.
 
 import { IDENTITY, multiply, rotateAbout, translate, applyMatrix } from './geometry.mjs'
 import { withMatrices } from './pose.mjs'
@@ -15,6 +15,23 @@ const LIFT_OFF = /\b(retracts?|take-?off|flight|lift[- ]off)\b/i
 export function liftsOff(meta, moved = []) {
   if (meta?.category !== 'vehicles') return false
   return moved.some((id) => LIFT_OFF.test(meta.bones?.[id]?.hint ?? ''))
+}
+
+/** A root hint that moves the whole drawing: a translateY or rotate range (section 6). */
+const SELF_MOVE = /^\s*(translateY|rotate)\s+-?\d+(?:\.\d+)?\s*\.\.\s*-?\d+(?:\.\d+)?/
+
+/**
+ * Whether a part position that moves these bones may leave or rock on the ground: one of them
+ * is the root of a grounded, non-vehicle `parts` asset whose own hint is a translateY or
+ * rotate range (section 6, A root that moves itself).
+ */
+export function movesItself(meta, moved = []) {
+  if (meta?.rig !== 'parts' || meta.category === 'vehicles' || typeof meta.ground !== 'number')
+    return false
+  return moved.some((id) => {
+    const bone = meta.bones?.[id]
+    return Boolean(bone) && !bone.parent && SELF_MOVE.test(bone.hint ?? '')
+  })
 }
 
 const KINDS = ['translateX', 'translateY', 'rotate', 'scale', 'scaleX', 'scaleY']

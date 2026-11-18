@@ -16,7 +16,7 @@ import {
 import { checkCraft } from './craft.mjs'
 import { checkSkin } from './skin.mjs'
 import { checkVehicle } from './vehicle.mjs'
-import { checkStart, liftsOff } from './parts.mjs'
+import { checkStart, liftsOff, movesItself } from './parts.mjs'
 import { checkJointsAndPoses } from './joints.mjs'
 import { checkProportions } from './proportions.mjs'
 import { RIGS, boneTree } from './rig.mjs'
@@ -226,6 +226,8 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
   const mayBeBlank = partPosition && m.start === 'empty'
   // An aircraft's declared take-off, flight or retract (section 6): off the ground.
   const offGround = partPosition && liftsOff(m, moved)
+  // A grounded root that moves itself by its own hint (section 6): the object leaves or rocks.
+  const selfMoved = partPosition && movesItself(m, moved)
 
   // Swatches (3).
   const swatchColours = new Map()
@@ -558,7 +560,7 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
       overall.maxY > H + 0.5
     )
       error('bounds', `the drawing goes outside the viewBox (${fmtBox(overall)})`)
-    if (typeof m.ground === 'number' && !offGround && Math.abs(overall.maxY - m.ground) > 3)
+    if (typeof m.ground === 'number' && !offGround && !selfMoved && Math.abs(overall.maxY - m.ground) > 3)
       error(
         'ground',
         `the lowest painted point is at y ${overall.maxY.toFixed(1)}, not on the ground line ${m.ground}`,

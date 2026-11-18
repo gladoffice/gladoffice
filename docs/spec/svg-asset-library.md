@@ -637,6 +637,17 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
   take-off or flight hint carries its wheels and gear instead of leaving them planted.
   Every other position stays strict: a taxi bounce plants the gear, and the road vehicles'
   planted wheels are unchanged. Only `vehicles` assets.
+- **A root that moves itself** (owner, 2026-11-18): a `parts` asset that stands on the
+  ground (a numeric `ground`) and is not a vehicle may move its whole drawing: a bob, hop,
+  settle or bounce, or a rock or tilt on two feet. The declaration is the hint of its root
+  bone (a bone with no parent): a `translateY a..b` or `rotate a..b` range, as in
+  `"translateY -8..0 (settle)"` or `"rotate -4..4 (shake)"`. No new field. In a part
+  position that moves such a root (`--part-position --moved <root>`, section 9), `ground`
+  is not checked: the whole object leaves or rocks on the ground line by design. Every
+  other case stays strict: the setup still stands on the ground line; a child bone, a
+  root's `translateX` or `scale`, a root without a range and every `vehicles` asset (whose
+  wheels stay planted, above) are checked as always. Every other rule, `bounds` and
+  `padding` among them, still applies in the exempt position.
 - **Materials away from joints** (J6): a cuff, hem, boot top, glove edge or colour band
   starts at least 0.2 × the segment's length from either pivot (review).
 - **Range of motion** (P2, J11): every joint survives these extremes with no gap and no
@@ -718,6 +729,8 @@ Part positions (section 2) of a `parts` asset:
 - `--moved <bone>[,<bone>…]` (with `--part-position`) names the bones the position moves.
   When one of them is a `vehicles` bone whose own hint declares a lift-off (section 6,
   Aircraft may leave the ground), `ground` and `vehicle-view`'s one ground line are
+  skipped; when one of them is the root of a grounded `parts` asset whose own hint is a
+  `translateY` or `rotate` range (section 6, A root that moves itself), `ground` is
   skipped; for any other bone nothing changes.
 
 Errors: the root and viewBox, the metadata and every field of section 2, unknown or
@@ -1179,6 +1192,7 @@ library names get zh-TW once translated, git-ignored`.
 - `start: "empty" is accepted only on a parts asset whose every part opens from nothing`
 - `a part position may be blank only when the asset declares start: "empty"`
 - `an aircraft may leave the ground only in a part position its hints declare as take-off, flight or retract`
+- `a grounded root may leave or rock on the ground only in a part position that moves it by its own translateY or rotate hint`
 - `a joint hidden at rest but open at the range extremes warns (rom-sweep)`
 
 The importer (`apps/svg/src/library/asset-import.test.ts`):
