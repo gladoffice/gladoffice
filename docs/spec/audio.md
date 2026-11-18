@@ -396,6 +396,16 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   the source's format and bits, or as the `--out` extension says (`.wav`, `.flac`);
   `audio check` takes a loudness `--target` (default -16 LUFS). FLAC is read with
   audio-core's own decoder (`src/flac-decode.ts`).
+- **One encode path** (parity audit D4-D6, 2026-11-18): the editor's Save As (`encodePcm`,
+  in its Worker or inline), `audio render`, `audio apply` and `convert` write WAV, FLAC and
+  MP3 through one function, audio-core's `encodeAudio(channels, rate, format, { bits, kbps,
+  wasm, progress })` (`@gladoffice/audio-core/encoders/encode`, loaded on use; the FLAC and
+  MP3 encoders inside it load on use too). MP3 and Opus take audio-core's `stereo()` (the
+  mix-down and, for MP3, the MPEG-1 rates 32, 44.1 and 48 kHz, others resampled to 48 kHz);
+  the CLI hands the MP3 WASM's bytes in as `wasm`. Ogg Opus and M4A stay in the browser
+  (WebCodecs). The bytes are those of the earlier separate paths. Acceptance:
+  `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the same WAV, FLAC and
+  MP3 bytes as before`, `stereo keeps an MPEG-1 rate and resamples others to 48 kHz`.
 
 Acceptance: `packages/audio-core/tests/ops.test.ts`: `every op validates its input and
 names the fault`, `a batch applies as one undo step or not at all`;
