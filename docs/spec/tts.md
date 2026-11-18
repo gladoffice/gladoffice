@@ -54,7 +54,7 @@ global outside `src/worker.ts` and `src/client.ts`.
 - **As built (runtime, 2026-11-18):** `phonemize(text, lang, g2p)` takes the two G2Ps with
   their data bound (`{ zh: (text, en) => zhG2P(text, zhData, en), en: (text) =>
   enG2P(text, enData) }`); in English text a run of Han characters and CJK marks, with the
-  digits attached to it ("2026年"), goes to the Chinese G2P. `tokenizeWords(words)` reads
+  digits attached to it (a year written in digits before its Han suffix), goes to the Chinese G2P. `tokenizeWords(words)` reads
   exactly `phonemeString(words)` and keeps each word's token span (joins belong to no word).
   Chunks are one sentence each (so the first is heard soon); a sentence over 510 tokens is
   cut at clause marks, then between words, packing as many as fit. Levelling is per chunk

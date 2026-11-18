@@ -2,8 +2,8 @@
 /**
  * Text to phoneme words in either language (docs/spec/tts.md, 2): Chinese text goes to the
  * Chinese G2P whole, which hands its Latin-script words to the English G2P; English text is
- * cut into runs, and a run of Chinese characters (with the digits attached to them, as in
- * "2026年") goes to the Chinese G2P. The G2Ps come with their data already bound:
+ * cut into runs, and a run of Chinese characters (with the digits attached to them, as in a
+ * year written in digits) goes to the Chinese G2P. The G2Ps come with their data already bound:
  * `zh: (text, en) => zhG2P(text, zhData, en)`, `en: (text) => enG2P(text, enData)`.
  */
 import type { EnglishG2P, PhonemeWord } from './types'
