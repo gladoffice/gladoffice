@@ -116,17 +116,19 @@
   doc.onChange = () => docChanged(ed)
   $effect(() => untrack(() => recomposite(ed)))
 
-  // fit on open and when the viewport first gets a size
-  let fitted = false
+  // fit on open and when the viewport first gets a size; fit again when it changes size (the
+  // frame strip opening under it) while the view is still the fitted one (not zoomed or panned)
+  let fitted: { zoom: number; x: number; y: number } | null = null
+  const untouched = () => !!fitted && ed.view.zoom === fitted.zoom && ed.view.x === fitted.x && ed.view.y === fitted.y
   $effect(() => {
     if (!ed.viewport) return
     const observer = new ResizeObserver(() => {
       if (!ed.viewport) return
       ed.vw = ed.viewport.clientWidth
       ed.vh = ed.viewport.clientHeight
-      if (!fitted && ed.vw && ed.vh) {
-        fitted = true
-        ed.view = ed.fit(doc.width, doc.height, ed.vw, ed.vh)
+      if ((!fitted || untouched()) && ed.vw && ed.vh) {
+        fitted = ed.fit(doc.width, doc.height, ed.vw, ed.vh)
+        ed.view = { ...fitted }
       }
       draw(ed)
     })

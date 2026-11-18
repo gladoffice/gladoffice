@@ -324,6 +324,19 @@ function apng(colours: number[][], delaysMs: number[], size: number, plays: numb
   return Buffer.concat(parts)
 }
 
+/** a still WebP's image chunks (ALPH, VP8, VP8L): an ANMF frame holds only these, not the browser's VP8X or ICCP */
+function imageChunks(still: Buffer): Buffer {
+  const kept: Buffer[] = []
+  for (let at = 12; at + 8 <= still.length;) {
+    const type = still.toString('latin1', at, at + 4)
+    const n = still.readUInt32LE(at + 4)
+    const end = at + 8 + n + (n % 2)
+    if (type === 'ALPH' || type === 'VP8 ' || type === 'VP8L') kept.push(still.subarray(at, end))
+    at = end
+  }
+  return Buffer.concat(kept)
+}
+
 /** an animated WebP of the stills the browser encodes (each a WebP file) */
 function webpAnim(stills: Buffer[], delaysMs: number[], size: number, plays: number): Buffer {
   const chunk = (type: string, data: Buffer) =>
@@ -346,7 +359,7 @@ function webpAnim(stills: Buffer[], delaysMs: number[], size: number, plays: num
           le(size - 1, 3),
           le(delaysMs[i]!, 3),
           Buffer.from([0x02]),
-          still.subarray(12),
+          imageChunks(still),
         ]),
       ),
     ),
@@ -355,44 +368,56 @@ function webpAnim(stills: Buffer[], delaysMs: number[], size: number, plays: num
   return Buffer.concat([Buffer.from('RIFF', 'latin1'), le(data.length, 4), data])
 }
 
-test('an APNG and an animated WebP open as frames', async ({ page }, testInfo) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.goto('/#/new/image')
-  await editor(page, 'image')
-  const stills = await page.evaluate(async () =>
-    Promise.all(
-      ['#ff0000', '#00ff00'].map(async (colour) => {
-        const c = document.createElement('canvas')
-        c.width = c.height = 8
-        const ctx = c.getContext('2d')!
-        ctx.fillStyle = colour
-        ctx.fillRect(0, 0, 8, 8)
-        const blob = await new Promise<Blob>((resolve) =>
-          c.toBlob((b) => resolve(b!), 'image/webp', 1),
+for (const decoder of [true, false])
+  test(
+    decoder
+      ? 'an APNG and an animated WebP open as frames'
+      : 'without ImageDecoder an APNG and an animated WebP open as frames through our readers',
+    async ({ page }, testInfo) => {
+      // Safari has no ImageDecoder: our container readers split the frames and the browser decodes each still
+      if (!decoder)
+        await page.addInitScript(
+          () => delete (globalThis as { ImageDecoder?: unknown }).ImageDecoder,
         )
-        return [...new Uint8Array(await blob.arrayBuffer())]
-      }),
-    ),
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto('/#/new/image')
+      await editor(page, 'image')
+      const stills = await page.evaluate(async () =>
+        Promise.all(
+          ['#ff0000', '#00ff00'].map(async (colour) => {
+            const c = document.createElement('canvas')
+            c.width = c.height = 8
+            const ctx = c.getContext('2d')!
+            ctx.fillStyle = colour
+            ctx.fillRect(0, 0, 8, 8)
+            const blob = await new Promise<Blob>((resolve) =>
+              c.toBlob((b) => resolve(b!), 'image/webp', 1),
+            )
+            return [...new Uint8Array(await blob.arrayBuffer())]
+          }),
+        ),
+      )
+      const files = {
+        'two.png': apng([RED, GREEN], [200, 300], 8, 0),
+        'two.webp': webpAnim(
+          stills.map((s) => Buffer.from(s)),
+          [200, 300],
+          8,
+          0,
+        ),
+      }
+      for (const [name, bytes] of Object.entries(files)) {
+        const path = testInfo.outputPath(name)
+        await writeFile(path, bytes)
+        await openFile(page, path)
+        await expect(page.locator('.tab[aria-selected="true"]')).toContainText(name)
+        const root = await editor(page, 'image')
+        await expect(frames(root)).toHaveCount(2)
+        await expect(delays(root).nth(0)).toHaveValue('200')
+        await expect(delays(root).nth(1)).toHaveValue('300')
+        // reduced motion: nothing plays until Play is pressed; the canvas shows the first frame
+        await expect(command(root, 'play')).toBeVisible()
+        await expect.poll(() => colourAt(root.locator('[data-pe-canvas]'))).toEqual(RED)
+      }
+    },
   )
-  const files = {
-    'two.png': apng([RED, GREEN], [200, 300], 8, 0),
-    'two.webp': webpAnim(
-      stills.map((s) => Buffer.from(s)),
-      [200, 300],
-      8,
-      0,
-    ),
-  }
-  for (const [name, bytes] of Object.entries(files)) {
-    const path = testInfo.outputPath(name)
-    await writeFile(path, bytes)
-    await openFile(page, path)
-    await expect(page.locator('.tab[aria-selected="true"]')).toContainText(name)
-    const root = await editor(page, 'image')
-    await expect(frames(root)).toHaveCount(2)
-    await expect(delays(root).nth(0)).toHaveValue('200')
-    await expect(delays(root).nth(1)).toHaveValue('300')
-    // reduced motion: nothing plays until Play is pressed
-    await expect(command(root, 'play')).toBeVisible()
-  }
-})
