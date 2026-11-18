@@ -226,11 +226,17 @@ async function mergeSourcesIntoCurrent(
     }
     const undoBatch = beginUndoBatch(runtime, { userAction: true })
     try {
+      // Every new sheet first, then their contents: the batch's Undo runs newest first, so
+      // it clears them all before it removes any. Univer's render listener reads the active
+      // sheet's layout for each value change, and none is ready right after the active
+      // sheet is removed mid-Undo (docs/spec/sheets-agent.md, Merging attached workbooks).
+      const sheetIds: string[] = []
       for (const imported of reads) {
         const name = dedupeSheetName(imported.name, taken)
         taken.add(name)
         sheetNames.push(name)
         const sheetId = `merge-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`
+        sheetIds.push(sheetId)
         const inserted = await commandService.executeCommand(InsertSheetCommand.id, {
           unitId,
           index: workbook.getSheets().length,
@@ -242,6 +248,9 @@ async function mergeSourcesIntoCurrent(
           },
         })
         if (!inserted) throw new Error(t('appMergeWorkbooksInsertFailed', { sheet: name }))
+      }
+      for (const [index, imported] of reads.entries()) {
+        const sheetId = sheetIds[index]!
         const bandRows = chunkRowsFor(Math.max(1, imported.columnCount))
         for (const band of matrixBands(imported.matrix, bandRows)) {
           const bounds = boundsOf(band)
