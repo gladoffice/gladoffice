@@ -657,11 +657,19 @@ export default {
   svgAssetsMoving: 'Beranimasi atau memiliki rig',
   svgAssetsCount: '{count, plural, other {# aset}}',
   svgAssetsClearSearch: 'Hapus pencarian',
-  svgAssetOpenFailed: 'Tidak dapat membuka {name}.',
+  libraryItemFailed: 'Tidak dapat membuka {name}.',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n} gambar',
   openImageLibrary: 'Buka pustaka gambar',
   // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
   soundEffectCount: '{n} efek suara',
   openSoundEffects: 'Buka efek suara',
+  libraryLoadFailed: 'Pustaka gagal dimuat: {error}',
+  libraryPictures: 'Pustaka gambar',
+  librarySvgAssets: 'Pustaka aset vektor SVG',
+  librarySounds: 'Pustaka efek suara',
+  libraryUseTitle: 'Gunakan {name}?',
+  libraryUseMessage: '{document} sudah berisi konten.',
+  libraryUseOverwrite: 'Timpa yang ada',
+  libraryUseNew: 'Baru',
 } satisfies ShellStrings

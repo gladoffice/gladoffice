@@ -24,6 +24,7 @@ export default {
   importAudio: 'オーディオを読み込む',
   soundEffects: '効果音',
   playSound: '{name}を再生',
+  soundLibrary: '効果音ライブラリ…',
   zoomIn: '拡大',
   zoomOut: '縮小',
   play: '再生',

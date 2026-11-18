@@ -96,6 +96,27 @@ describe('long actions', () => {
     await waitFor(() => expect(notice()).toBe(''))
   })
 
+  it('the Select by colour options open the same Remove background as the Image menu', async () => {
+    const { doc, $ } = mountEditor()
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done: BlobCallback) =>
+      done(new Blob([new Uint8Array([1])], { type: 'image/png' })),
+    )
+    expect($('[data-command="image.options.remove-background"]')).toBeNull()
+    // without the packs, Select by colour is its group's only tool
+    await fireEvent.click($('[data-pe-tool="selectColor"]')!)
+    const button = await waitFor(() => {
+      const found = $('[data-command="image.options.remove-background"]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    expect(button.textContent).toBe('Remove background…')
+    expect(button.classList.contains('pe-text-button')).toBe(true)
+    const before = dialogs.opened
+    await fireEvent.click(button)
+    await waitFor(() => expect(doc.history.steps.map((s) => s.label)).toEqual(['removeBackground']))
+    expect(dialogs.opened).toBe(before + 1)
+  })
+
   it('the notice is a live region that is there before its first message', () => {
     const { $ } = mountEditor()
     const status = $('.pe-notice')!

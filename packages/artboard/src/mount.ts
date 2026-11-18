@@ -452,6 +452,9 @@ export async function mountEditor(
   const config: EditorConfig = {
     templates: context.templates,
     request: context.request ? (command) => context.request?.(command) : undefined,
+    openLibrary: context.openLibrary
+      ? (library, options) => context.openLibrary?.(library, options)
+      : undefined,
     onCreateDocument: context.openNew
       ? (copy) =>
           context.openNew?.({
@@ -757,6 +760,9 @@ export async function mountEditor(
       }
     },
     dispose,
+    // an item an insert-mode library chose (docs/spec/libraries.md, 5); loaded on first use
+    insertLibraryItem: (item) =>
+      import('./library-insert').then(({ insertLibraryItem }) => insertLibraryItem(item)),
     focus() {
       container.querySelector<HTMLElement>('.artboard-viewport')?.focus({ preventScroll: true })
     },

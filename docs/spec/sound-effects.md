@@ -46,6 +46,9 @@ Every sound is synthesized; five are analysed from reference recordings (Analyse
 Left out: PowerPoint's Bomb, Explosion, Suction and Voltage (rarely wanted, and loud), a
 "tap" (the same as Click) and a "ding" (the same as Chime).
 
+Since 2026-11-18 the sounds are also a library with categories, search and an address of
+its own, `#/sounds` (libraries.md, 4).
+
 ### How they are made
 
 - `packages/music-core/src/sfx/ids.ts` is the list above (ids, labels, file names,

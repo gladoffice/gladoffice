@@ -53,18 +53,56 @@
     /** a narrow place (a side panel, a ribbon dropdown): the categories as chips */
     compact?: boolean
     onpick: (asset: SvgAsset) => void
+    /** the first category (the library's address, docs/spec/libraries.md, 1); later changes are followed */
+    category?: string
+    /** the first search words; later changes are followed */
+    query?: string
+    /** each rail entry's address: the entries become links */
+    href?: (category: string | undefined) => string
+    /** the user changed the category or the search */
+    onView?: (view: { category?: string; query: string }) => void
   }
-  let { lang, labels, busy = null, compact = false, onpick }: Props = $props()
+  let {
+    lang,
+    labels,
+    busy = null,
+    compact = false,
+    onpick,
+    category: wantedCategory,
+    query: wantedQuery,
+    href,
+    onView,
+  }: Props = $props()
+
+  /** a category id of the library's, or All for anything else */
+  const known = (id: string | undefined) =>
+    SVG_ASSET_CATEGORIES.includes(id as SvgAssetCategory) ? (id as SvgAssetCategory) : undefined
 
   /** tiles added each time the grid nears the viewport */
   const PAGE = 60
 
   let assets = $state.raw<SvgAsset[] | null>(null)
   let failed = $state(false)
-  let query = $state('')
+  let query = $state(untrack(() => wantedQuery ?? ''))
   let style = $state<SvgAssetStyle | ''>('')
-  let category = $state<SvgAssetCategory | undefined>()
+  let category = $state<SvgAssetCategory | undefined>(untrack(() => known(wantedCategory)))
   let moving = $state(false)
+
+  // the host's category and search follow its address (a link, Back)
+  $effect(() => {
+    const next = known(wantedCategory)
+    untrack(() => {
+      if (next !== category) category = next
+    })
+  })
+  $effect(() => {
+    const next = wantedQuery ?? ''
+    untrack(() => {
+      // the host may tidy the words (spaces): only other words replace the box's
+      if (next.trim() !== query.trim()) query = next
+    })
+  })
+  const report = () => onView?.({ ...(category ? { category } : {}), query })
 
   $effect(() => {
     let alive = true
@@ -122,11 +160,18 @@
   <GalleryFrame
     {categories}
     {category}
-    onChoose={(id) => (category = id as SvgAssetCategory | undefined)}
+    onChoose={(id) => {
+      category = known(id)
+      report()
+    }}
+    {href}
     allCount={result?.total}
     {lang}
     {query}
-    onQuery={(text) => (query = text)}
+    onQuery={(text) => {
+      query = text
+      report()
+    }}
     heading={category ? labels.categories[category] : labels.title}
     labels={{
       categories: labels.categoriesTitle,

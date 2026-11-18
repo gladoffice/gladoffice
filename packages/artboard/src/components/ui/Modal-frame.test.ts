@@ -191,3 +191,15 @@ it('the choice dialog states the shared frame and title', () => {
   expect(choice['border-radius']).toBe('var(--radius-md)')
   expect(overlay.get('.choice.primary')!.background).toBe('var(--accent)')
 })
+
+it("the large artboard modal is the gallery frame's size", () => {
+  const gallery = rules(read('../../../../ui/src/gallery-dialog.css')).get('dialog.gallery-dialog')!
+  // the rule lives in the lazy Resize dialog, not in Modal's first-open CSS
+  expect(modal.has('.modal-large')).toBe(false)
+  const large = rules(style(read('../dialogs/ResizeDialog.svelte'))).get(
+    '.artboard-modal.modal-large',
+  )
+  expect(large).toBeTruthy()
+  expect(large!.width).toBe(gallery.width)
+  expect(large!.height).toBe(gallery.height)
+})

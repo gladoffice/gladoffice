@@ -90,6 +90,7 @@ export const OPTIONAL_UI_SOURCES = [
   'packages/viewer-video/src/locales/zh.ts',
   'packages/viewer-model/src/locales/zh.ts',
   'apps/audio/src/locales/zh.ts',
+  'apps/audio/src/sound-library/locales/zh.ts',
   'apps/styles-site/src/knowledge/i18n/zh.ts',
 ]
 
@@ -193,6 +194,7 @@ export const OVERRIDES = [
   ['就像应用在', '就像應用程式在'], // apps moving between screens
   ['更多信息 › 仍要运行', '其他資訊 › 仍要執行'], // Windows SmartScreen's own labels in Taiwan
   ['抠图', '去背'], // Taiwan's word for cutting out a picture's background
+  ['去背景（抠图）', '去背景（摳圖）'], // Remove background's name keeps both words (owner decision, 2026-11-18)
   // a video or animation frame takes Taiwan's own word; book binding keeps its old one
   ['装帧', '裝幀'],
   ['帧率', '影格速率'],

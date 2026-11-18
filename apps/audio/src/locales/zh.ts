@@ -24,6 +24,7 @@ export default {
   importAudio: '导入音频',
   soundEffects: '音效',
   playSound: '播放{name}',
+  soundLibrary: '音效库…',
   zoomIn: '放大',
   zoomOut: '缩小',
   play: '播放',

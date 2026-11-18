@@ -10,7 +10,8 @@ import history from '../src/HistoryPanel.svelte?raw'
 import popups from '../src/editor/PopupMenus.svelte?raw'
 import startCard from '../src/StartCard.svelte?raw'
 import batch from '../src/batch/BatchDialog.svelte?raw'
-import library from '../src/library/LibraryBrowser.svelte?raw'
+import library from '../src/library/PictureBrowser.svelte?raw'
+import libraryDialog from '../src/library/LibraryBrowser.svelte?raw'
 import modal from '../src/ImageModal.svelte?raw'
 import shortcuts from '../src/ShortcutsDialog.svelte?raw'
 import canvasSize from '../src/size/CanvasSize.svelte?raw'
@@ -118,7 +119,7 @@ describe('UI consistency', () => {
     expect(shortcuts).toContain('<DialogHeader')
     expect(shortcuts).not.toMatch(/<h2|\n {2}button \{/)
     // the library browser is the shared gallery dialog; its close button is the frame's
-    expect(library).toMatch(/class="gallery-dialog-close gladoffice-dialog-close"/)
+    expect(libraryDialog).toMatch(/class="gallery-dialog-close gladoffice-dialog-close"/)
     expect(style(library)).not.toContain('.pe-library-close')
   })
 
@@ -189,7 +190,7 @@ describe('UI consistency', () => {
     for (const [path, source] of Object.entries(sources)) {
       // the library's cards ring their picture as every gallery's cards do (the template
       // gallery's and the SVG assets'; docs/spec/gallery-frame.md, Look)
-      const own = path.endsWith('/library/LibraryBrowser.svelte')
+      const own = path.endsWith('/library/PictureBrowser.svelte')
         ? style(source).replace(/\.pe-library-item:focus-visible[^{]*\{[^}]*\}/g, '')
         : // Feather's row takes a menu row's fill on hover and focus, as the shared rows do
           style(source).replace(

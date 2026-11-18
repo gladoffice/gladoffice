@@ -882,7 +882,7 @@
   },
   "imageTools": {
     "crop": "裁剪图片",
-    "cutout": "移除背景",
+    "cutout": "去背景（抠图）",
     "edit": "编辑图片",
     "editInTab": "在新标签页中编辑图片",
     "openInTab": "在新标签页中打开",

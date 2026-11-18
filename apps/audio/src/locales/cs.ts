@@ -24,6 +24,7 @@ export default {
   importAudio: 'Importovat zvuk',
   soundEffects: 'Zvukové efekty',
   playSound: 'Přehrát {name}',
+  soundLibrary: 'Knihovna zvukových efektů…',
   zoomIn: 'Přiblížit',
   zoomOut: 'Oddálit',
   play: 'Přehrát',

@@ -23,6 +23,7 @@ import {
   type Spoken,
 } from '@gladoffice/audio-core/ops'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
+import type { EditorContext } from '@gladoffice/platform'
 import { untilAborted, wholePercents } from '@gladoffice/platform/worker-task'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { decodeAudio, decodeFailure } from './decode'
@@ -93,6 +94,8 @@ export class AudioController {
   noiseProfile = $state.raw<Channels | undefined>(undefined)
   clipboard = $state.raw<Clipboard | undefined>(undefined)
   player = new Player()
+  /** the shell's library opener (EditorContext.openLibrary), when the host has one */
+  openLibrary: EditorContext['openLibrary']
   /** plays a sound effect's preview, apart from the transport */
   #audition = new Player()
   #recording: Recording | undefined

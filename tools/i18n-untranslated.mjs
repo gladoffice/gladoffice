@@ -146,6 +146,10 @@ export const SETS = [
   })),
   { en: 'apps/audio/src/locales/en.ts', dir: 'apps/audio/src/locales' },
   {
+    en: 'apps/audio/src/sound-library/locales/en.ts',
+    dir: 'apps/audio/src/sound-library/locales',
+  },
+  {
     en: 'apps/scene3d/src/locales/en.ts',
     dir: 'apps/scene3d/src/locales',
     // no language has a file yet: `--apply` starts each from English (see `NEW_FILE`)

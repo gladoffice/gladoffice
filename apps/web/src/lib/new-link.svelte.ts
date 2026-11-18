@@ -2,23 +2,13 @@
 // New documents: Home's New buttons and the new links (docs/spec/shell.md, New links).
 import type { OfficeFile } from '@gladoffice/platform'
 import { BLANK_FORMATS, type BlankFormatId } from '../blank-formats'
-import {
-  categoryGalleryRoute,
-  homeCategories,
-  IMAGE_LIBRARY,
-  isViewer,
-  messageForError,
-  readHashRoute,
-  SCENE_LIST,
-  SOUND_EFFECTS,
-  templateRoute,
-  tileKind,
-} from '../file-kind'
+import { homeCategories, isViewer, messageForError, SCENE_LIST, tileKind } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
 import { hiddenCategory } from '../template-counts'
 import type { NewFormat, NewTarget } from '../new-links'
 import { notify } from './notices.svelte'
-import { openHomePage, ui } from './ui.svelte'
+import { openLibrary } from './libraries.svelte'
+import { openHomePage } from './ui.svelte'
 import { activate, createTab, openFilesIn, type Tab } from './workspace.svelte'
 
 type Category = (typeof homeCategories)[number]
@@ -52,35 +42,18 @@ export function openSceneList(): void {
 }
 
 /**
- * A new Image tab with the image library browser open (docs/spec/image-editor.md, Image
- * library): Home's Image card count and its new link.
- */
-export function openImageLibrary(): void {
-  createTab('image', undefined, undefined, true, IMAGE_LIBRARY)
-}
-
-/**
- * A new Audio tab with its Sound effects list open (docs/spec/audio.md, Sound effects): Home's
- * Audio card count and its new link.
- */
-export function openSoundEffects(): void {
-  createTab('audio', undefined, undefined, true, SOUND_EFFECTS)
-}
-
-/**
- * File › New from template…: the gallery over Home, as the tab's Home card opens it; in a
- * 3D tab, a new 3D tab on the sample scenes.
+ * File › New from template… (and New from asset…, New from image library…): the tab's
+ * library, opened from this tab (docs/spec/libraries.md, 2); in a 3D tab, a new 3D tab on
+ * the sample scenes.
  */
 export function newFromTemplateLike(tab: Tab): void {
-  if (categoryOf(tab).id === 'scene3d') return openSceneList()
+  const { id } = categoryOf(tab)
+  if (id === 'scene3d') return openSceneList()
   // File › New from asset… in the SVG Vector editor (svg-editor.md, SVG assets)
-  if (categoryOf(tab).id === 'svg') return void (ui.svgAssets = true)
+  if (id === 'svg') return openLibrary('svg-assets', { from: tab.id })
   // File › New from image library… in the Image editor (image-editor.md, Image library)
-  if (categoryOf(tab).id === 'image') return openImageLibrary()
-  const route = categoryGalleryRoute(categoryOf(tab).id)
-  if (!route) return
-  activate('home')
-  ui.templateLink = templateRoute(readHashRoute(route))
+  if (id === 'image') return openLibrary('pictures', { from: tab.id })
+  openLibrary('templates', { from: tab.id })
 }
 
 /**
@@ -105,7 +78,10 @@ export async function createNewFrom({ kind }: Category, dropped: File[]): Promis
     }
   }
   if (!sources.length) return
-  createTab(kind).sources = sources
+  const tab = createTab(kind)
+  tab.sources = sources
+  // made from files: not an empty document (libraries.md, 3)
+  tab.untouched = false
 }
 
 /**
@@ -157,18 +133,10 @@ export async function openNewLink(target: NewTarget | undefined): Promise<void> 
     activate('home', false)
     return openSceneList()
   }
+  // an old library link (libraries.md, 1): its library over Home
   if (target.library) {
     activate('home', false)
-    return openImageLibrary()
-  }
-  if (target.sounds) {
-    activate('home', false)
-    return openSoundEffects()
-  }
-  if (target.assets) {
-    activate('home', false)
-    ui.svgAssets = true
-    return
+    return openLibrary(target.library)
   }
   if (target.piece) {
     activate('home', false)
@@ -183,6 +151,8 @@ export async function openNewLink(target: NewTarget | undefined): Promise<void> 
   tab.fromFile = false
   tab.openedAs = undefined
   tab.saveAsFirst = true
+  // a blank document in its format (libraries.md, 3)
+  tab.untouched = true
 }
 
 /**

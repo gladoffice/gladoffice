@@ -4,10 +4,11 @@
 //   push  the push tier (web.yml; every push to main and every pull request): a sparse
 //         build (no template pictures), Chromium, sharded, within its time budget
 //   full  the full tier (full.yml; nightly and on demand): a build with the picture packs,
-//         three browsers on three systems, sharded
+//         three browsers on three systems, sharded; the load-sensitive specs run alone in a
+//         serial job after the shards
 // Without GLADOFFICE_E2E_SET nothing is left out (local runs, and the full tier's jobs that
-// name their spec files: the template, picture and font sites, the render harness and the
-// visual diff).
+// name their spec files: the template, picture and font sites, the render harness, the
+// visual diff and the load-sensitive specs).
 
 /** specs that need the template pictures (a sparse build has none) */
 export const NEEDS_PICTURES = [
@@ -90,6 +91,16 @@ export const SLOW = [
 ]
 
 /**
+ * Spec files whose time budget fails when the machine is busy: the full tier's parallel
+ * shards leave them out, and its `load-sensitive` job runs each alone with one worker after
+ * the shards, on every system and browser (docs/testing/ci.md, Load-sensitive specs). The
+ * push tier leaves them out as `SLOW`. Owner decision, 2026-11-18: the 40 MB CSV's save has
+ * a 60 s no-progress limit (apps/sheets/src/web/bridge.ts), and Playwright's slow Firefox
+ * WebAssembly trips it under load; the limit, the timeouts and the browsers stay as they are.
+ */
+export const LOAD_SENSITIVE = ['sheets-large-csv.spec.ts']
+
+/**
  * specs named `*.nightly.spec.ts`: long round trips kept out of the push tier by name; the
  * full tier runs them (docs/testing/ci.md). Already Playwright globs.
  */
@@ -97,7 +108,7 @@ export const NIGHTLY = ['**/*.nightly.spec.ts']
 
 const SETS: Record<string, string[]> = {
   push: [...NEEDS_PICTURES, ...NEEDS_SERVERS, ...NEEDS_BASELINES, ...SLOW],
-  full: [...NEEDS_SERVERS, ...NEEDS_BASELINES],
+  full: [...NEEDS_SERVERS, ...NEEDS_BASELINES, ...LOAD_SENSITIVE],
 }
 
 /** globs each set leaves out besides its spec files */

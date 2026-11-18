@@ -30,7 +30,7 @@ export const zh = {
   ribbonNoFill: '无填充',
   ribbonNoOutline: '无轮廓',
   // Picture Format
-  ribbonRemoveBg: '去除背景',
+  ribbonRemoveBg: '去背景（抠图）',
   ribbonEditPicture: '编辑图片',
   ribbonCrop: '裁剪',
   ribbonRotateRight: '向右旋转90°',
