@@ -1,0 +1,1821 @@
+{
+ "about": "Golden expectations of the Chinese G2P, written by tools/tts/zh/golden.py from misaki ZHG2P(version=\"1.1\") with our data (do not edit by hand).",
+ "cases": [
+  {
+   "cat": "polyphone",
+   "text": "他在银行工作。",
+   "expected": "ㄊㄚ1/ㄗㄞ4/阴2ㄏㄤ2/ㄍ中1ㄗ我4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "我们一起行走在路上。",
+   "expected": "我3ㄇㄣ5/ㄧ4ㄑㄧ3/ㄒ应2ㄗㄡ3/ㄗㄞ4/ㄌㄨ4ㄕㄤ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "这家银行的行长很年轻。",
+   "expected": "ㄓㄜ4ㄐ压1/阴2ㄏㄤ2/ㄉㄜ5/ㄏㄤ2ㄓㄤ3ㄏㄣ3/ㄋ言2ㄑ应1."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他的头发很长。",
+   "expected": "ㄊㄚ1/ㄉㄜ5/ㄊㄡ2ㄈㄚ5/ㄏㄣ2ㄓㄤ3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他长大以后当了医生。",
+   "expected": "ㄊㄚ1/ㄓㄤ3ㄉㄚ4/ㄧ3ㄏㄡ4/ㄉㄤ1/ㄌㄜ5/ㄧ1ㄕㄥ1."
+  },
+  {
+   "cat": "polyphone",
+   "text": "这件事情很重要。",
+   "expected": "ㄓㄜ4ㄐ言4/ㄕ十4ㄑ应5/ㄏㄣ3/ㄓ中4要4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "请重新输入密码。",
+   "expected": "ㄑ应3/ㄔ中2ㄒ阴1/ㄕㄨ1ㄖㄨ4/ㄇㄧ4ㄇㄚ3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "我还没有吃饭。",
+   "expected": "我3/ㄏㄞ2/ㄇㄟ2又3/ㄔ十1ㄈㄢ4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "请把书还给我。",
+   "expected": "ㄑ应2ㄅㄚ3/ㄕㄨ1/ㄏ万2ㄍㄟ3我3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "你得早点回家。",
+   "expected": "ㄋㄧ3/ㄉㄜ5/ㄗㄠ2ㄉ言3/ㄏ为2ㄐ压1."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他得了第一名。",
+   "expected": "ㄊㄚ1/ㄉㄜ5/ㄌㄜ5/ㄉㄧ4ㄧ1ㄇ应2."
+  },
+  {
+   "cat": "polyphone",
+   "text": "跑得很快。",
+   "expected": "ㄆㄠ3/ㄉㄜ5/ㄏㄣ3ㄎ外4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他慢慢地走了过来。",
+   "expected": "ㄊㄚ1/ㄇㄢ4ㄇㄢ4/ㄉㄜ5/ㄗㄡ3/ㄌㄜ5/ㄍ我4ㄌㄞ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "这块地很肥沃。",
+   "expected": "ㄓㄜ4ㄎ外4/ㄉㄜ5/ㄏㄣ3/ㄈㄟ2我4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "我已经知道了。",
+   "expected": "我2ㄧ3ㄐ应1/ㄓ十1ㄉㄠ4/ㄌㄜ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "了解一下情况。",
+   "expected": "ㄌ要2ㄐㄝ3/ㄧ2ㄒ压4/ㄑ应2ㄎ王4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他看着窗外。",
+   "expected": "ㄊㄚ1/ㄎㄢ4ㄓㄜ5/ㄔ王1外4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "我睡着了。",
+   "expected": "我3/ㄕ为4ㄓㄠ2/ㄌㄜ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "音乐让人快乐。",
+   "expected": "阴1月4/ㄖㄤ4/ㄖㄣ2/ㄎ外4ㄌㄜ4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他很好学。",
+   "expected": "ㄊㄚ1/ㄏㄣ3/ㄏㄠ4ㄒ月2."
+  },
+  {
+   "cat": "polyphone",
+   "text": "今天天气很好。",
+   "expected": "ㄐ阴1ㄊ言1/ㄊ言1ㄑㄧ4/ㄏㄣ2ㄏㄠ3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他为人很好。",
+   "expected": "ㄊㄚ1/为4/ㄖㄣ2/ㄏㄣ2ㄏㄠ3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "为什么你不来？",
+   "expected": "为4ㄕㄣ2ㄇㄜ5/ㄋㄧ3/ㄅㄨ4ㄌㄞ2?"
+  },
+  {
+   "cat": "polyphone",
+   "text": "我只有一只猫。",
+   "expected": "我3ㄓ十2又3/ㄧ4ㄓ十1/ㄇㄠ1."
+  },
+  {
+   "cat": "polyphone",
+   "text": "这道题十分难。",
+   "expected": "ㄓㄜ4/ㄉㄠ4/ㄊㄧ2/ㄕ十2ㄈㄣ1/ㄋㄢ2."
+  },
+  {
+   "cat": "polyphone",
+   "text": "请把苹果分给大家。",
+   "expected": "ㄑ应2ㄅㄚ3/ㄆ应2ㄍ我3/ㄈㄣ1ㄍㄟ3/ㄉㄚ4ㄐ压1."
+  },
+  {
+   "cat": "polyphone",
+   "text": "我数了数，一共有十个。",
+   "expected": "我3/ㄕㄨ4/ㄌㄜ5/ㄕㄨ4, ㄧ2ㄍ中4/又3/ㄕ十2ㄍㄜ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "数学是一门学科。",
+   "expected": "ㄕㄨ4ㄒ月2/ㄕ十4/ㄧ4ㄇㄣ2/ㄒ月2ㄎㄜ1."
+  },
+  {
+   "cat": "polyphone",
+   "text": "这里很方便。",
+   "expected": "ㄓㄜ4ㄌㄧ3ㄏㄣ3/ㄈㄤ1ㄅ言4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "这件衣服很便宜。",
+   "expected": "ㄓㄜ4ㄐ言4/ㄧ1ㄈㄨ5/ㄏㄣ3/ㄆ言2ㄧ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "我觉得有点冷。",
+   "expected": "我3/ㄐ月2ㄉㄜ5/又2ㄉ言2ㄌㄥ3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他睡了一觉。",
+   "expected": "ㄊㄚ1/ㄕ为4/ㄌㄜ5/ㄧ2ㄐ要4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "请调整一下音量。",
+   "expected": "ㄑ应3/ㄊ要2ㄓㄥ3/ㄧ2ㄒ压4/阴1ㄌ阳4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他被调到北京工作。",
+   "expected": "ㄊㄚ1/ㄅㄟ4/ㄉ要4/ㄉㄠ4/ㄅㄟ3ㄐ应1/ㄍ中1ㄗ我4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "我们去种树吧。",
+   "expected": "我3ㄇㄣ5/ㄑㄩ4/ㄓ中4ㄕㄨ4/ㄅㄚ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "这种方法很好。",
+   "expected": "ㄓㄜ4ㄓ中3/ㄈㄤ1ㄈㄚ3/ㄏㄣ2ㄏㄠ3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他背着书包上学。",
+   "expected": "ㄊㄚ1/ㄅㄟ4ㄓㄜ5/ㄕㄨ1ㄅㄠ1/ㄕㄤ4ㄒ月2."
+  },
+  {
+   "cat": "polyphone",
+   "text": "背后有人叫我。",
+   "expected": "ㄅㄟ4ㄏㄡ4/又3ㄖㄣ2/ㄐ要4/我3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "我们处理一下这个问题。",
+   "expected": "我3ㄇㄣ5/ㄔㄨ2ㄌㄧ3/ㄧ2ㄒ压4/ㄓㄜ4ㄍㄜ5/文4ㄊㄧ2."
+  },
+  {
+   "cat": "polyphone",
+   "text": "这里是办事处。",
+   "expected": "ㄓㄜ4ㄌㄧ3/ㄕ十4/ㄅㄢ4ㄕ十4ㄔㄨ4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他参加了会议。",
+   "expected": "ㄊㄚ1/ㄘㄢ1ㄐ压1/ㄌㄜ5/ㄏ为4ㄧ4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "人参很贵。",
+   "expected": "ㄖㄣ2ㄕㄣ1/ㄏㄣ3/ㄍ为4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "差不多就行了。",
+   "expected": "ㄔㄚ4ㄅㄨ5ㄉ我1/ㄐ又4/ㄒ应2/ㄌㄜ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他出差去了上海。",
+   "expected": "ㄊㄚ1/ㄔㄨ1ㄔㄞ1/ㄑㄩ4/ㄌㄜ5/ㄕㄤ4ㄏㄞ3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "这个消息传开了。",
+   "expected": "ㄓㄜ4ㄍㄜ5/ㄒ要1ㄒㄧ5/ㄔ万2ㄎㄞ1/ㄌㄜ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他在写自传。",
+   "expected": "ㄊㄚ1/ㄗㄞ4/ㄒㄝ3/ㄗㄭ4ㄓ万4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "当时我不在场。",
+   "expected": "ㄉㄤ1ㄕ十2/我3/ㄅㄨ2ㄗㄞ4ㄔㄤ3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他把手表当了。",
+   "expected": "ㄊㄚ1/ㄅㄚ3ㄕㄡ2ㄅ要3/ㄉㄤ1/ㄌㄜ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "我们都是学生。",
+   "expected": "我3ㄇㄣ5/ㄉㄡ1/ㄕ十4/ㄒ月2ㄕㄥ1."
+  },
+  {
+   "cat": "polyphone",
+   "text": "北京是中国的首都。",
+   "expected": "ㄅㄟ3ㄐ应1/ㄕ十4/ㄓ中1ㄍ我2/ㄉㄜ5/ㄕㄡ3ㄉㄨ1."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他发现了一个问题。",
+   "expected": "ㄊㄚ1/ㄈㄚ1ㄒ言4/ㄌㄜ5/ㄧ2ㄍㄜ5/文4ㄊㄧ2."
+  },
+  {
+   "cat": "polyphone",
+   "text": "她的头发是黑色的。",
+   "expected": "ㄊㄚ1/ㄉㄜ5/ㄊㄡ2ㄈㄚ5/ㄕ十4/ㄏㄟ1ㄙㄜ4/ㄉㄜ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "衣服已经干了。",
+   "expected": "ㄧ1ㄈㄨ5/ㄧ3ㄐ应1/ㄍㄢ4/ㄌㄜ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他在干什么？",
+   "expected": "ㄊㄚ1/ㄗㄞ4/ㄍㄢ4ㄕㄣ2ㄇㄜ5?"
+  },
+  {
+   "cat": "polyphone",
+   "text": "房间里很安静。",
+   "expected": "ㄈㄤ2ㄐ言1/ㄌㄧ2ㄏㄣ3/ㄢ1ㄐ应4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "我们之间没有秘密。",
+   "expected": "我3ㄇㄣ5/ㄓ十1ㄐ言1/ㄇㄟ2又3/ㄇㄧ4ㄇㄧ4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他将要出国留学。",
+   "expected": "ㄊㄚ1/ㄐ阳1要4/ㄔㄨ1ㄍ我2/ㄌ又2ㄒ月2."
+  },
+  {
+   "cat": "polyphone",
+   "text": "将军下了命令。",
+   "expected": "ㄐ阳1ㄐ云5/ㄒ压4/ㄌㄜ5/ㄇ应4ㄌ应4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "桌子的角很尖。",
+   "expected": "ㄓ我1ㄗㄭ5/ㄉㄜ5/ㄐ要2ㄏㄣ3/ㄐ言1."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他在戏里演主角。",
+   "expected": "ㄊㄚ1/ㄗㄞ4/ㄒㄧ4/ㄌㄧ2言3/ㄓㄨ3ㄐ月2."
+  },
+  {
+   "cat": "polyphone",
+   "text": "结果出来了。",
+   "expected": "ㄐㄝ2ㄍ我3/ㄔㄨ1ㄌㄞ5/ㄌㄜ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "树上结了很多果子。",
+   "expected": "ㄕㄨ4ㄕㄤ5/ㄐㄝ2/ㄌㄜ5/ㄏㄣ3ㄉ我1/ㄍ我3ㄗㄭ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "我想看电影。",
+   "expected": "我2ㄒ阳3/ㄎㄢ4/ㄉ言4应3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他在看门。",
+   "expected": "ㄊㄚ1/ㄗㄞ4/ㄎㄢ1ㄇㄣ2."
+  },
+  {
+   "cat": "polyphone",
+   "text": "天空很蓝。",
+   "expected": "ㄊ言1ㄎ中1/ㄏㄣ3/ㄌㄢ2."
+  },
+  {
+   "cat": "polyphone",
+   "text": "我今天没有空。",
+   "expected": "我3/ㄐ阴1ㄊ言1/ㄇㄟ2又3/ㄎ中1."
+  },
+  {
+   "cat": "polyphone",
+   "text": "请量一下体温。",
+   "expected": "ㄑ应3/ㄌ阳4/ㄧ2ㄒ压4/ㄊㄧ3文1."
+  },
+  {
+   "cat": "polyphone",
+   "text": "这个数量太大了。",
+   "expected": "ㄓㄜ4ㄍㄜ5/ㄕㄨ4ㄌ阳4/ㄊㄞ4/ㄉㄚ4/ㄌㄜ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "这个问题很难。",
+   "expected": "ㄓㄜ4ㄍㄜ5/文4ㄊㄧ2/ㄏㄣ3/ㄋㄢ2."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他们是难民。",
+   "expected": "ㄊㄚ1ㄇㄣ5/ㄕ十4/ㄋㄢ4ㄇ阴2."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他很坚强。",
+   "expected": "ㄊㄚ1/ㄏㄣ3/ㄐ言1ㄑ阳2."
+  },
+  {
+   "cat": "polyphone",
+   "text": "不要勉强自己。",
+   "expected": "ㄅㄨ2要4/ㄇ言2ㄑ阳3/ㄗㄭ4ㄐㄧ3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他很少说话。",
+   "expected": "ㄊㄚ1/ㄏㄣ2ㄕㄠ3/ㄕ我1ㄏ穵4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "少年时代很美好。",
+   "expected": "ㄕㄠ4ㄋ言2/ㄕ十2ㄉㄞ4/ㄏㄣ3ㄇㄟ2ㄏㄠ3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "我们相信你。",
+   "expected": "我3ㄇㄣ5/ㄒ阳1ㄒ阴4/ㄋㄧ3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他是首相。",
+   "expected": "ㄊㄚ1/ㄕ十4/ㄕㄡ3ㄒ阳4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "我应该怎么办？",
+   "expected": "我3/应1ㄍㄞ1/ㄗㄣ3ㄇㄜ5ㄅㄢ4?"
+  },
+  {
+   "cat": "polyphone",
+   "text": "他答应了我的请求。",
+   "expected": "ㄊㄚ1/ㄉㄚ1应5/ㄌㄜ5/我3/ㄉㄜ5/ㄑ应3ㄑ又2."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他是中国人。",
+   "expected": "ㄊㄚ1/ㄕ十4/ㄓ中1ㄍ我2/ㄖㄣ2."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他打中了目标。",
+   "expected": "ㄊㄚ1/ㄉㄚ3ㄓ中4/ㄌㄜ5/ㄇㄨ4ㄅ要1."
+  },
+  {
+   "cat": "polyphone",
+   "text": "朝阳升起来了。",
+   "expected": "ㄓㄠ1阳2/ㄕㄥ1/ㄑㄧ3ㄌㄞ5/ㄌㄜ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他朝我走来。",
+   "expected": "ㄊㄚ1/ㄔㄠ2/我2ㄗㄡ3ㄌㄞ2."
+  },
+  {
+   "cat": "polyphone",
+   "text": "宝藏藏在山洞里。",
+   "expected": "ㄅㄠ3ㄗㄤ4/ㄘㄤ2/ㄗㄞ4/ㄕㄢ1ㄉ中4/ㄌㄧ3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他曾经来过这里。",
+   "expected": "ㄊㄚ1/ㄘㄥ2ㄐ应1/ㄌㄞ2/ㄍ我5/ㄓㄜ4ㄌㄧ3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "这张纸很薄。",
+   "expected": "ㄓㄜ4/ㄓㄤ1/ㄓ十2ㄏㄣ3/ㄅㄠ2."
+  },
+  {
+   "cat": "polyphone",
+   "text": "温度下降了。",
+   "expected": "文1ㄉㄨ4/ㄒ压4ㄐ阳4/ㄌㄜ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "敌人投降了。",
+   "expected": "ㄉㄧ2ㄖㄣ2/ㄊㄡ2ㄒ阳2/ㄌㄜ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "请刷一下卡。",
+   "expected": "ㄑ应3/ㄕ穵1/ㄧ2ㄒ压4/ㄎㄚ3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他弹钢琴弹得很好。",
+   "expected": "ㄊㄚ1/ㄉㄢ4/ㄍㄤ1ㄑ阴2/ㄉㄢ4/ㄉㄜ5/ㄏㄣ2ㄏㄠ3."
+  },
+  {
+   "cat": "polyphone",
+   "text": "我和你一起去。",
+   "expected": "我3/ㄏㄜ2/ㄋㄧ3/ㄧ4ㄑㄧ3/ㄑㄩ4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他流了很多血。",
+   "expected": "ㄊㄚ1/ㄌ又2/ㄌㄜ5/ㄏㄣ3ㄉ我1/ㄒ月4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "树叶落下来了。",
+   "expected": "ㄕㄨ4ㄝ4/ㄌㄚ4ㄒ压4/ㄌㄞ2/ㄌㄜ5."
+  },
+  {
+   "cat": "polyphone",
+   "text": "我有点头晕。",
+   "expected": "我3又2ㄉ言3/ㄊㄡ2云1."
+  },
+  {
+   "cat": "polyphone",
+   "text": "他系上了鞋带。",
+   "expected": "ㄊㄚ1/ㄒㄧ4/ㄕㄤ4/ㄌㄜ5/ㄒㄝ2ㄉㄞ4."
+  },
+  {
+   "cat": "polyphone",
+   "text": "我们放假了。",
+   "expected": "我3ㄇㄣ5/ㄈㄤ4ㄐ压4/ㄌㄜ5."
+  },
+  {
+   "cat": "sandhi",
+   "text": "你好，很高兴认识你。",
+   "expected": "ㄋㄧ2ㄏㄠ3, ㄏㄣ3/ㄍㄠ1ㄒ应4/ㄖㄣ4ㄕ十5/ㄋㄧ3."
+  },
+  {
+   "cat": "sandhi",
+   "text": "我很好。",
+   "expected": "我3ㄏㄣ2ㄏㄠ3."
+  },
+  {
+   "cat": "sandhi",
+   "text": "请给我五把雨伞。",
+   "expected": "ㄑ应2ㄍㄟ3/我2ㄨ3/ㄅㄚ3ㄩ2ㄙㄢ3."
+  },
+  {
+   "cat": "sandhi",
+   "text": "我也想买手表。",
+   "expected": "我2ㄝ3/ㄒ阳2ㄇㄞ3/ㄕㄡ2ㄅ要3."
+  },
+  {
+   "cat": "sandhi",
+   "text": "老虎不吃草。",
+   "expected": "ㄌㄠ2ㄏㄨ3/ㄅㄨ4ㄔ十1/ㄘㄠ3."
+  },
+  {
+   "cat": "sandhi",
+   "text": "展览馆里有很多人。",
+   "expected": "ㄓㄢ2ㄌㄢ2ㄍ万3/ㄌㄧ2又3/ㄏㄣ3ㄉ我1/ㄖㄣ2."
+  },
+  {
+   "cat": "sandhi",
+   "text": "我想你了。",
+   "expected": "我3ㄒ阳2ㄋㄧ3/ㄌㄜ5."
+  },
+  {
+   "cat": "sandhi",
+   "text": "这是一个好主意。",
+   "expected": "ㄓㄜ4/ㄕ十4/ㄧ2ㄍㄜ5/ㄏㄠ2ㄓㄨ3ㄧ5."
+  },
+  {
+   "cat": "sandhi",
+   "text": "我们一起去吧。",
+   "expected": "我3ㄇㄣ5/ㄧ4ㄑㄧ3/ㄑㄩ4/ㄅㄚ5."
+  },
+  {
+   "cat": "sandhi",
+   "text": "一天有二十四个小时。",
+   "expected": "ㄧ4ㄊ言1/又3/ㄦ4ㄕ十2ㄙㄭ4ㄍㄜ5/ㄒ要3ㄕ十2."
+  },
+  {
+   "cat": "sandhi",
+   "text": "他一年读一百本书。",
+   "expected": "ㄊㄚ1/ㄧ4ㄋ言2/ㄉㄨ2/ㄧ4ㄅㄞ3/ㄅㄣ3ㄕㄨ1."
+  },
+  {
+   "cat": "sandhi",
+   "text": "请等一下。",
+   "expected": "ㄑ应2ㄉㄥ3/ㄧ2ㄒ压4."
+  },
+  {
+   "cat": "sandhi",
+   "text": "我们一样高。",
+   "expected": "我3ㄇㄣ5/ㄧ2阳4/ㄍㄠ1."
+  },
+  {
+   "cat": "sandhi",
+   "text": "第一次见面。",
+   "expected": "ㄉㄧ4ㄧ1ㄘㄭ4/ㄐ言4ㄇ言4."
+  },
+  {
+   "cat": "sandhi",
+   "text": "他是第一名。",
+   "expected": "ㄊㄚ1/ㄕ十4/ㄉㄧ4ㄧ1ㄇ应2."
+  },
+  {
+   "cat": "sandhi",
+   "text": "统一的标准。",
+   "expected": "ㄊ中3ㄧ1/ㄉㄜ5/ㄅ要1ㄓ文3."
+  },
+  {
+   "cat": "sandhi",
+   "text": "一心一意地工作。",
+   "expected": "ㄧ4ㄒ阴1ㄧ2ㄧ4/ㄉㄜ5/ㄍ中1ㄗ我4."
+  },
+  {
+   "cat": "sandhi",
+   "text": "看一看再说。",
+   "expected": "ㄎㄢ4ㄧ5ㄎㄢ4/ㄗㄞ4ㄕ我1."
+  },
+  {
+   "cat": "sandhi",
+   "text": "试一试吧。",
+   "expected": "ㄕ十4ㄧ5ㄕ十4/ㄅㄚ5."
+  },
+  {
+   "cat": "sandhi",
+   "text": "想一想这个问题。",
+   "expected": "ㄒ阳3ㄧ5ㄒ阳3/ㄓㄜ4ㄍㄜ5/文4ㄊㄧ2."
+  },
+  {
+   "cat": "sandhi",
+   "text": "一路平安。",
+   "expected": "ㄧ2ㄌㄨ4ㄆ应2ㄢ1."
+  },
+  {
+   "cat": "sandhi",
+   "text": "一共多少钱？",
+   "expected": "ㄧ2ㄍ中4/ㄉ我1ㄕㄠ5/ㄑ言2?"
+  },
+  {
+   "cat": "sandhi",
+   "text": "一千个人。",
+   "expected": "ㄧ4ㄑ言1ㄍㄜ5/ㄖㄣ2."
+  },
+  {
+   "cat": "sandhi",
+   "text": "一万年太久。",
+   "expected": "ㄧ2万4ㄋ言2/ㄊㄞ4ㄐ又3."
+  },
+  {
+   "cat": "sandhi",
+   "text": "他不去。",
+   "expected": "ㄊㄚ1/ㄅㄨ2ㄑㄩ4."
+  },
+  {
+   "cat": "sandhi",
+   "text": "我不是学生。",
+   "expected": "我3/ㄅㄨ2ㄕ十4/ㄒ月2ㄕㄥ1."
+  },
+  {
+   "cat": "sandhi",
+   "text": "不要说话。",
+   "expected": "ㄅㄨ2要4/ㄕ我1ㄏ穵4."
+  },
+  {
+   "cat": "sandhi",
+   "text": "不好意思。",
+   "expected": "ㄅㄨ4ㄏㄠ3ㄧ4ㄙㄭ5."
+  },
+  {
+   "cat": "sandhi",
+   "text": "他不会来。",
+   "expected": "ㄊㄚ1/ㄅㄨ2ㄏ为4/ㄌㄞ2."
+  },
+  {
+   "cat": "sandhi",
+   "text": "好不好？",
+   "expected": "ㄏㄠ3ㄅㄨ5ㄏㄠ3?"
+  },
+  {
+   "cat": "sandhi",
+   "text": "对不起，我来晚了。",
+   "expected": "ㄉ为4ㄅㄨ5ㄑㄧ3, 我3/ㄌㄞ2/万3/ㄌㄜ5."
+  },
+  {
+   "cat": "sandhi",
+   "text": "看不懂这本书。",
+   "expected": "ㄎㄢ4/ㄅㄨ4ㄉ中3/ㄓㄜ4/ㄅㄣ3ㄕㄨ1."
+  },
+  {
+   "cat": "sandhi",
+   "text": "不怕困难。",
+   "expected": "ㄅㄨ2ㄆㄚ4/ㄎ文4ㄋㄢ5."
+  },
+  {
+   "cat": "sandhi",
+   "text": "不能这样做。",
+   "expected": "ㄅㄨ4ㄋㄥ2/ㄓㄜ4阳4/ㄗ我4."
+  },
+  {
+   "cat": "sandhi",
+   "text": "他们是我的朋友。",
+   "expected": "ㄊㄚ1ㄇㄣ5/ㄕ十4/我3/ㄉㄜ5/ㄆㄥ2又5."
+  },
+  {
+   "cat": "sandhi",
+   "text": "孩子们在玩耍。",
+   "expected": "ㄏㄞ2ㄗㄭ5/ㄇㄣ5/ㄗㄞ4/万2ㄕ穵3."
+  },
+  {
+   "cat": "sandhi",
+   "text": "这是我的书。",
+   "expected": "ㄓㄜ4/ㄕ十4/我3/ㄉㄜ5/ㄕㄨ1."
+  },
+  {
+   "cat": "sandhi",
+   "text": "你吃饭了吗？",
+   "expected": "ㄋㄧ3/ㄔ十1ㄈㄢ4/ㄌㄜ5/ㄇㄚ5?"
+  },
+  {
+   "cat": "sandhi",
+   "text": "你去哪儿呢？",
+   "expected": "ㄋㄧ3/ㄑㄩ4/ㄋㄚR3/ㄋㄜ5?"
+  },
+  {
+   "cat": "sandhi",
+   "text": "我们走吧。",
+   "expected": "我3ㄇㄣ5/ㄗㄡ3/ㄅㄚ5."
+  },
+  {
+   "cat": "sandhi",
+   "text": "桌子上有一本书。",
+   "expected": "ㄓ我1ㄗㄭ5/ㄕㄤ4/又3/ㄧ4ㄅㄣ3ㄕㄨ1."
+  },
+  {
+   "cat": "sandhi",
+   "text": "妈妈在做饭。",
+   "expected": "ㄇㄚ1ㄇㄚ5/ㄗㄞ4/ㄗ我4ㄈㄢ4."
+  },
+  {
+   "cat": "sandhi",
+   "text": "爸爸看报纸。",
+   "expected": "ㄅㄚ4ㄅㄚ5/ㄎㄢ4/ㄅㄠ4ㄓ十3."
+  },
+  {
+   "cat": "sandhi",
+   "text": "奶奶的身体很好。",
+   "expected": "ㄋㄞ3ㄋㄞ5/ㄉㄜ5/ㄕㄣ1ㄊㄧ3/ㄏㄣ2ㄏㄠ3."
+  },
+  {
+   "cat": "sandhi",
+   "text": "谢谢你的帮助。",
+   "expected": "ㄒㄝ4ㄒㄝ5/ㄋㄧ3/ㄉㄜ5/ㄅㄤ1ㄓㄨ4."
+  },
+  {
+   "cat": "sandhi",
+   "text": "星星在天上眨眼睛。",
+   "expected": "ㄒ应1ㄒ应5/ㄗㄞ4/ㄊ言1ㄕㄤ5/ㄓㄚ2言3ㄐ应5."
+  },
+  {
+   "cat": "sandhi",
+   "text": "我的老师很好。",
+   "expected": "我3/ㄉㄜ5/ㄌㄠ3ㄕ十1/ㄏㄣ2ㄏㄠ3."
+  },
+  {
+   "cat": "sandhi",
+   "text": "小姐姐长得很漂亮。",
+   "expected": "ㄒ要2ㄐㄝ3ㄐㄝ5/ㄓㄤ3/ㄉㄜ5/ㄏㄣ3/ㄆ要4ㄌ阳5."
+  },
+  {
+   "cat": "sandhi",
+   "text": "我想买米。",
+   "expected": "我2ㄒ阳3/ㄇㄞ2ㄇㄧ3."
+  },
+  {
+   "cat": "sandhi",
+   "text": "两百五十。",
+   "expected": "ㄌ阳2ㄅㄞ3/ㄨ3ㄕ十2."
+  },
+  {
+   "cat": "sandhi",
+   "text": "厂长很忙。",
+   "expected": "ㄔㄤ2ㄓㄤ2ㄏㄣ3/ㄇㄤ2."
+  },
+  {
+   "cat": "sandhi",
+   "text": "保险柜在哪里？",
+   "expected": "ㄅㄠ2ㄒ言3ㄍ为4/ㄗㄞ4/ㄋㄚ2ㄌㄧ3?"
+  },
+  {
+   "cat": "sandhi",
+   "text": "我很想你。",
+   "expected": "我2ㄏㄣ3/ㄒ阳2ㄋㄧ3."
+  },
+  {
+   "cat": "sandhi",
+   "text": "小老鼠爬上了灯台。",
+   "expected": "ㄒ要3ㄌㄠ2ㄕㄨ3/ㄆㄚ2/ㄕㄤ4/ㄌㄜ5/ㄉㄥ1ㄊㄞ2."
+  },
+  {
+   "cat": "sandhi",
+   "text": "这是一张纸。",
+   "expected": "ㄓㄜ4/ㄕ十4/ㄧ4ㄓㄤ1/ㄓ十3."
+  },
+  {
+   "cat": "sandhi",
+   "text": "一会儿就好。",
+   "expected": "ㄧ2ㄏ为R4/ㄐ又4/ㄏㄠ3."
+  },
+  {
+   "cat": "sandhi",
+   "text": "他一个人去了。",
+   "expected": "ㄊㄚ1/ㄧ2ㄍㄜ5/ㄖㄣ2/ㄑㄩ4/ㄌㄜ5."
+  },
+  {
+   "cat": "sandhi",
+   "text": "一下子就明白了。",
+   "expected": "ㄧ2ㄒ压4ㄗㄭ5/ㄐ又4/ㄇ应2ㄅㄞ5/ㄌㄜ5."
+  },
+  {
+   "cat": "sandhi",
+   "text": "这个东西很好用。",
+   "expected": "ㄓㄜ4ㄍㄜ5/ㄉ中1ㄒㄧ5/ㄏㄣ2ㄏㄠ3/用4."
+  },
+  {
+   "cat": "sandhi",
+   "text": "我们商量一下吧。",
+   "expected": "我3ㄇㄣ5/ㄕㄤ1ㄌ阳5/ㄧ2ㄒ压4/ㄅㄚ5."
+  },
+  {
+   "cat": "sandhi",
+   "text": "他是我的好朋友。",
+   "expected": "ㄊㄚ1/ㄕ十4/我3/ㄉㄜ5/ㄏㄠ3/ㄆㄥ2又5."
+  },
+  {
+   "cat": "sandhi",
+   "text": "那儿有一个小孩儿。",
+   "expected": "ㄋㄚR4/又3/ㄧ2ㄍㄜ5/ㄒ要3ㄏㄞR2."
+  },
+  {
+   "cat": "sandhi",
+   "text": "这儿的花儿真好看。",
+   "expected": "ㄓㄦ4/ㄉㄜ5/ㄏ穵1ㄦ2/ㄓㄣ1/ㄏㄠ3ㄎㄢ4."
+  },
+  {
+   "cat": "sandhi",
+   "text": "十一月的天气很冷。",
+   "expected": "ㄕ十2ㄧ1月4/ㄉㄜ5/ㄊ言1ㄑㄧ4/ㄏㄣ2ㄌㄥ3.",
+   "misaki": "ㄕ十2ㄧ2月4/ㄉㄜ5/ㄊ言1ㄑㄧ4/ㄏㄣ2ㄌㄥ3.",
+   "reason": "yi stays tone 1 inside a number (shi2 yi1 yue4); misaki applies yi sandhi before yue4"
+  },
+  {
+   "cat": "sandhi",
+   "text": "一月是新年的开始。",
+   "expected": "ㄧ1月4/ㄕ十4/ㄒ阴1ㄋ言2/ㄉㄜ5/ㄎㄞ1ㄕ十3.",
+   "misaki": "ㄧ2月4/ㄕ十4/ㄒ阴1ㄋ言2/ㄉㄜ5/ㄎㄞ1ㄕ十3.",
+   "reason": "yi1 yue4 is the month January, read with tone 1"
+  },
+  {
+   "cat": "sandhi",
+   "text": "现在是十一点。",
+   "expected": "ㄒ言4ㄗㄞ4/ㄕ十4/ㄕ十2ㄧ1ㄉ言3.",
+   "misaki": "ㄒ言4ㄗㄞ4/ㄕ十4/ㄕ十2ㄧ4ㄉ言3.",
+   "reason": "yi stays tone 1 inside a number (shi2 yi1 dian3)"
+  },
+  {
+   "cat": "sandhi",
+   "text": "他住在一号楼。",
+   "expected": "ㄊㄚ1/ㄓㄨ4/ㄗㄞ4/ㄧ1ㄏㄠ4/ㄌㄡ2.",
+   "misaki": "ㄊㄚ1/ㄓㄨ4/ㄗㄞ4/ㄧ2ㄏㄠ4/ㄌㄡ2.",
+   "reason": "yi1 hao4 (number one) keeps tone 1"
+  },
+  {
+   "cat": "sandhi",
+   "text": "第一个到的人。",
+   "expected": "ㄉㄧ4ㄧ1ㄍㄜ5/ㄉㄠ4/ㄉㄜ5/ㄖㄣ2."
+  },
+  {
+   "cat": "number",
+   "text": "2026年11月18日，气温15度。",
+   "expected": "ㄦ4/ㄌ应2/ㄦ4/ㄌ又4ㄋ言2/ㄕ十2ㄧ1月4/ㄕ十2ㄅㄚ1ㄖ十4, ㄑㄧ4文1/ㄕ十2ㄨ3/ㄉㄨ4.",
+   "misaki": "ㄦ4/ㄌ应2/ㄦ4/ㄌ又4ㄋ言2/ㄕ十2ㄧ2月4/ㄕ十2ㄅㄚ1ㄖ十4, ㄑㄧ4文1/ㄕ十2ㄨ3/ㄉㄨ4.",
+   "reason": "yi stays tone 1 inside a number (after a numeral, before a digit, in a decimal, in a date)"
+  },
+  {
+   "cat": "number",
+   "text": "今年是2026年。",
+   "expected": "ㄐ阴1ㄋ言2/ㄕ十4/ㄦ4/ㄌ应2/ㄦ4/ㄌ又4ㄋ言2."
+  },
+  {
+   "cat": "number",
+   "text": "我的电脑是2019年买的。",
+   "expected": "我3/ㄉㄜ5/ㄉ言4ㄋㄠ3/ㄕ十4/ㄦ4/ㄌ应2/ㄧ1ㄐ又3ㄋ言2/ㄇㄞ3/ㄉㄜ5.",
+   "misaki": "我3/ㄉㄜ5/ㄉ言4ㄋㄠ3/ㄕ十4/ㄦ4/ㄌ应2/ㄧ4ㄐ又3ㄋ言2/ㄇㄞ3/ㄉㄜ5.",
+   "reason": "yi stays tone 1 inside a number (after a numeral, before a digit, in a decimal, in a date)"
+  },
+  {
+   "cat": "number",
+   "text": "1949年10月1日。",
+   "expected": "ㄧ1ㄐ又3ㄙㄭ4ㄐ又3ㄋ言2/ㄕ十2月4/ㄧ1ㄖ十4.",
+   "misaki": "ㄧ4ㄐ又3ㄙㄭ4ㄐ又3ㄋ言2/ㄕ十2月4/ㄧ2ㄖ十4.",
+   "reason": "yi stays tone 1 inside a number (after a numeral, before a digit, in a decimal, in a date)"
+  },
+  {
+   "cat": "number",
+   "text": "他今年35岁。",
+   "expected": "ㄊㄚ1/ㄐ阴1ㄋ言2/ㄙㄢ1ㄕ十2ㄨ3ㄙ为4."
+  },
+  {
+   "cat": "number",
+   "text": "这里有15个人。",
+   "expected": "ㄓㄜ4ㄌㄧ3又3/ㄕ十2ㄨ3/ㄍㄜ4ㄖㄣ2."
+  },
+  {
+   "cat": "number",
+   "text": "门票100元。",
+   "expected": "ㄇㄣ2ㄆ要4/ㄧ4ㄅㄞ3元2."
+  },
+  {
+   "cat": "number",
+   "text": "一共10086个。",
+   "expected": "ㄧ2ㄍ中4/ㄧ1万4/ㄌ应2/ㄅㄚ1/ㄕ十2ㄌ又4ㄍㄜ5."
+  },
+  {
+   "cat": "number",
+   "text": "这座山高3000米。",
+   "expected": "ㄓㄜ4/ㄗ我4/ㄕㄢ1/ㄍㄠ1ㄙㄢ1/ㄑ言1ㄇㄧ3."
+  },
+  {
+   "cat": "number",
+   "text": "人口有1400000000。",
+   "expected": "ㄖㄣ2ㄎㄡ3又3/ㄕ十2ㄙㄭ4/ㄧ4."
+  },
+  {
+   "cat": "number",
+   "text": "圆周率约等于3.14。",
+   "expected": "元2ㄓㄡ1ㄌㄩ4/月1/ㄉㄥ3ㄩ2/ㄙㄢ1ㄉ言3/ㄧ1ㄙㄭ4."
+  },
+  {
+   "cat": "number",
+   "text": "他跑了0.5公里。",
+   "expected": "ㄊㄚ1/ㄆㄠ3/ㄌㄜ5/ㄌ应2ㄉ言3ㄨ3/ㄍ中1ㄌㄧ3."
+  },
+  {
+   "cat": "number",
+   "text": "体温是36.8度。",
+   "expected": "ㄊㄧ3文1/ㄕ十4/ㄙㄢ1ㄕ十2ㄌ又4/ㄉ言3/ㄅㄚ1ㄉㄨ4."
+  },
+  {
+   "cat": "number",
+   "text": "增长了42.5%。",
+   "expected": "ㄗㄥ1ㄓㄤ3/ㄌㄜ5/ㄅㄞ3ㄈㄣ1ㄓ十1ㄙㄭ4/ㄕ十2ㄦ4ㄉ言3/ㄨ3."
+  },
+  {
+   "cat": "number",
+   "text": "成功率是100%。",
+   "expected": "ㄔㄥ2ㄍ中1ㄌㄩ4/ㄕ十4/ㄅㄞ3ㄈㄣ1ㄓ十1ㄧ1/ㄅㄞ3."
+  },
+  {
+   "cat": "number",
+   "text": "下降了3%。",
+   "expected": "ㄒ压4ㄐ阳4/ㄌㄜ5/ㄅㄞ3ㄈㄣ1ㄓ十1ㄙㄢ1."
+  },
+  {
+   "cat": "number",
+   "text": "三分之二的人同意。",
+   "expected": "ㄙㄢ1ㄈㄣ1ㄓ十1ㄦ4/ㄉㄜ5/ㄖㄣ2/ㄊ中2ㄧ4."
+  },
+  {
+   "cat": "number",
+   "text": "比例是1/3。",
+   "expected": "ㄅㄧ3ㄌㄧ4/ㄕ十4/ㄙㄢ1ㄈㄣ1ㄓ十1ㄧ1."
+  },
+  {
+   "cat": "number",
+   "text": "今天是5月4日。",
+   "expected": "ㄐ阴1ㄊ言1/ㄕ十4/ㄨ3月4/ㄙㄭ4ㄖ十4."
+  },
+  {
+   "cat": "number",
+   "text": "我们12月25日见。",
+   "expected": "我3ㄇㄣ5/ㄕ十2ㄦ4月4/ㄦ4ㄕ十2ㄨ3ㄖ十4/ㄐ言4."
+  },
+  {
+   "cat": "number",
+   "text": "会议在3月8日。",
+   "expected": "ㄏ为4ㄧ4/ㄗㄞ4/ㄙㄢ1月4/ㄅㄚ1ㄖ十4."
+  },
+  {
+   "cat": "number",
+   "text": "第1名是他。",
+   "expected": "ㄉㄧ4ㄧ1ㄇ应2/ㄕ十4/ㄊㄚ1."
+  },
+  {
+   "cat": "number",
+   "text": "第10章讲的是历史。",
+   "expected": "ㄉㄧ4ㄕ十2ㄓㄤ1/ㄐ阳3/ㄉㄜ5/ㄕ十4/ㄌㄧ4ㄕ十3."
+  },
+  {
+   "cat": "number",
+   "text": "他住在5楼。",
+   "expected": "ㄊㄚ1/ㄓㄨ4/ㄗㄞ4/ㄨ3/ㄌㄡ2."
+  },
+  {
+   "cat": "number",
+   "text": "这本书有365页。",
+   "expected": "ㄓㄜ4/ㄅㄣ3ㄕㄨ1/又3/ㄙㄢ1ㄅㄞ3ㄌ又4ㄕ十2/ㄨ3/ㄝ4."
+  },
+  {
+   "cat": "number",
+   "text": "价格是1250元。",
+   "expected": "ㄐ压4ㄍㄜ2/ㄕ十4/ㄧ1ㄑ言1ㄦ4ㄅㄞ3/ㄨ3ㄕ十2元2."
+  },
+  {
+   "cat": "number",
+   "text": "温度是零下5度。",
+   "expected": "文1ㄉㄨ4/ㄕ十4/ㄌ应2ㄒ压4/ㄨ3ㄉㄨ4."
+  },
+  {
+   "cat": "number",
+   "text": "我有3本书。",
+   "expected": "我2又3/ㄙㄢ1/ㄅㄣ3ㄕㄨ1."
+  },
+  {
+   "cat": "number",
+   "text": "等了10分钟。",
+   "expected": "ㄉㄥ3/ㄌㄜ5/ㄕ十2ㄈㄣ1ㄓ中1."
+  },
+  {
+   "cat": "number",
+   "text": "一共是99个。",
+   "expected": "ㄧ2ㄍ中4/ㄕ十4/ㄐ又3ㄕ十2ㄐ又3/ㄍㄜ5."
+  },
+  {
+   "cat": "number",
+   "text": "这个城市有800万人。",
+   "expected": "ㄓㄜ4ㄍㄜ5/ㄔㄥ2ㄕ十4/又3/ㄅㄚ1ㄅㄞ3万4/ㄖㄣ2."
+  },
+  {
+   "cat": "number",
+   "text": "他的成绩是98分。",
+   "expected": "ㄊㄚ1/ㄉㄜ5/ㄔㄥ2ㄐㄧ4/ㄕ十4/ㄐ又3ㄕ十2/ㄅㄚ1ㄈㄣ1."
+  },
+  {
+   "cat": "number",
+   "text": "第3次实验成功了。",
+   "expected": "ㄉㄧ4ㄙㄢ1ㄘㄭ4/ㄕ十2言4/ㄔㄥ2ㄍ中1/ㄌㄜ5."
+  },
+  {
+   "cat": "number",
+   "text": "长度是1.75米。",
+   "expected": "ㄔㄤ2ㄉㄨ4/ㄕ十4/ㄧ1ㄉ言3/ㄑㄧ1ㄨ3ㄇㄧ3.",
+   "misaki": "ㄔㄤ2ㄉㄨ4/ㄕ十4/ㄧ4ㄉ言3/ㄑㄧ1ㄨ3ㄇㄧ3.",
+   "reason": "yi stays tone 1 inside a number (after a numeral, before a digit, in a decimal, in a date)"
+  },
+  {
+   "cat": "number",
+   "text": "这里有1001个房间。",
+   "expected": "ㄓㄜ4ㄌㄧ3又3/ㄧ1ㄑ言1/ㄌ应2/ㄧ1ㄍㄜ5/ㄈㄤ2ㄐ言1.",
+   "misaki": "ㄓㄜ4ㄌㄧ3又3/ㄧ1ㄑ言1/ㄌ应2/ㄧ2ㄍㄜ5/ㄈㄤ2ㄐ言1.",
+   "reason": "yi stays tone 1 inside a number (after a numeral, before a digit, in a decimal, in a date)"
+  },
+  {
+   "cat": "number",
+   "text": "公司有2000名员工。",
+   "expected": "ㄍ中1ㄙㄭ1/又2ㄌ阳3ㄑ言1/ㄇ应2/元2ㄍ中1.",
+   "misaki": "ㄍ中1ㄙㄭ1/又3/ㄦ4ㄑ言1/ㄇ应2/元2ㄍ中1.",
+   "reason": "a leading 2 before qian1 reads liang3",
+   "as": "公司有两千名员工。"
+  },
+  {
+   "cat": "number",
+   "text": "距离是12345公里。",
+   "expected": "ㄐㄩ4ㄌㄧ2/ㄕ十4/ㄧ1万4/ㄦ4ㄑ言1/ㄙㄢ1ㄅㄞ3/ㄙㄭ4ㄕ十2ㄨ3/ㄍ中1ㄌㄧ3."
+  },
+  {
+   "cat": "number",
+   "text": "数字是1000000。",
+   "expected": "ㄕㄨ4ㄗㄭ4/ㄕ十4/ㄧ4ㄅㄞ3万4."
+  },
+  {
+   "cat": "number",
+   "text": "大约1.5万人参加。",
+   "expected": "ㄉㄚ4月1/ㄧ1ㄉ言3/ㄨ3万4/ㄖㄣ2/ㄘㄢ1ㄐ压1.",
+   "misaki": "ㄉㄚ4月1/ㄧ4ㄉ言3/ㄨ3万4/ㄖㄣ2/ㄘㄢ1ㄐ压1.",
+   "reason": "yi stays tone 1 inside a number (after a numeral, before a digit, in a decimal, in a date)"
+  },
+  {
+   "cat": "number",
+   "text": "利率是3.25%。",
+   "expected": "ㄌㄧ4ㄌㄩ4/ㄕ十4/ㄅㄞ3ㄈㄣ1ㄓ十1ㄙㄢ1/ㄉ言3/ㄦ4ㄨ3."
+  },
+  {
+   "cat": "number",
+   "text": "今天气温25℃。",
+   "expected": "ㄐ阴1ㄊ言1/ㄑㄧ4文1/ㄦ4ㄕ十2ㄨ3/ㄕㄜ4ㄕ十4ㄉㄨ4."
+  },
+  {
+   "cat": "number",
+   "text": "比赛是3-5个人一组。",
+   "expected": "ㄅㄧ3ㄙㄞ4/ㄕ十4/ㄙㄢ1/ㄉㄠ4/ㄨ3ㄍㄜ5/ㄖㄣ2/ㄧ4ㄗㄨ3."
+  },
+  {
+   "cat": "number",
+   "text": "我们1点见面。",
+   "expected": "我3ㄇㄣ5/ㄧ4ㄉ言3/ㄐ言4ㄇ言4."
+  },
+  {
+   "cat": "number",
+   "text": "第21届运动会。",
+   "expected": "ㄉㄧ4ㄦ4/ㄕ十2ㄧ1ㄐㄝ4/云4ㄉ中4ㄏ为4.",
+   "misaki": "ㄉㄧ4ㄦ4/ㄕ十2ㄧ2ㄐㄝ4/云4ㄉ中4ㄏ为4.",
+   "reason": "yi stays tone 1 inside a number (after a numeral, before a digit, in a decimal, in a date)"
+  },
+  {
+   "cat": "number",
+   "text": "他考了第11名。",
+   "expected": "ㄊㄚ1/ㄎㄠ3/ㄌㄜ5/ㄉㄧ4ㄕ十2ㄧ1/ㄇ应2."
+  },
+  {
+   "cat": "number",
+   "text": "这次有101人。",
+   "expected": "ㄓㄜ4ㄘㄭ4/又3/ㄧ4ㄅㄞ3/ㄌ应2/ㄧ1ㄖㄣ2.",
+   "misaki": "ㄓㄜ4ㄘㄭ4/又3/ㄧ4ㄅㄞ3/ㄌ应2/ㄧ4ㄖㄣ2.",
+   "reason": "yi stays tone 1 inside a number (after a numeral, before a digit, in a decimal, in a date)"
+  },
+  {
+   "cat": "number",
+   "text": "会议在14:05开始。",
+   "expected": "ㄏ为4ㄧ4/ㄗㄞ4/ㄕ十2ㄙㄭ4ㄉ言3/ㄌ应2/ㄨ3ㄈㄣ1/ㄎㄞ1ㄕ十3.",
+   "misaki": "ㄏ为4ㄧ4/ㄗㄞ4/ㄕ十2ㄙㄭ4:ㄨ3/ㄎㄞ1ㄕ十3.",
+   "reason": "times read as hours and minutes; misaki reads the colon as punctuation",
+   "as": "会议在十四点零五分开始。"
+  },
+  {
+   "cat": "number",
+   "text": "火车8:30出发。",
+   "expected": "ㄏ我3ㄔㄜ1/ㄅㄚ1ㄉ言3/ㄙㄢ1ㄕ十2ㄈㄣ1/ㄔㄨ1ㄈㄚ1.",
+   "misaki": "ㄏ我3ㄔㄜ1/ㄅㄚ1:ㄙㄢ1ㄕ十2/ㄔㄨ1ㄈㄚ1.",
+   "reason": "times read as hours and minutes",
+   "as": "火车八点三十分出发。"
+  },
+  {
+   "cat": "number",
+   "text": "现在是9:00。",
+   "expected": "ㄒ言4ㄗㄞ4/ㄕ十4/ㄐ又2ㄉ言3.",
+   "misaki": "ㄒ言4ㄗㄞ4/ㄕ十4/ㄐ又3:ㄌ应2.",
+   "reason": "a full hour reads without minutes",
+   "as": "现在是九点。"
+  },
+  {
+   "cat": "number",
+   "text": "日期是2026-11-18。",
+   "expected": "ㄖ十4ㄑㄧ1/ㄕ十4/ㄦ4/ㄌ应2/ㄦ4/ㄌ又4ㄋ言2/ㄕ十2ㄧ1月4/ㄕ十2ㄅㄚ1ㄖ十4.",
+   "misaki": "ㄖ十4ㄑㄧ1/ㄕ十4/ㄦ4ㄑ言1/ㄌ应2/ㄦ4ㄕ十2ㄌ又4/ㄈㄨ4/ㄕ十2ㄧ1/ㄈㄨ4/ㄕ十2ㄅㄚ1.",
+   "reason": "ISO dates read as dates; misaki reads the hyphens as minus signs",
+   "as": "日期是二零二六年十一月十八日。"
+  },
+  {
+   "cat": "number",
+   "text": "截止日期：2026/12/31。",
+   "expected": "ㄐㄝ2ㄓ十3/ㄖ十4ㄑㄧ1: ㄦ4/ㄌ应2/ㄦ4/ㄌ又4ㄋ言2/ㄕ十2ㄦ4月4/ㄙㄢ1ㄕ十2ㄧ1ㄖ十4.",
+   "misaki": "ㄐㄝ2ㄓ十3/ㄖ十4ㄑㄧ1: ㄕ十2ㄦ4ㄈㄣ1/ㄓ十1/ㄦ4ㄑ言1/ㄌ应2/ㄦ4ㄕ十2ㄌ又4❓ㄙㄢ1ㄕ十2ㄧ1.",
+   "reason": "slash dates read as dates",
+   "as": "截止日期：二零二六年十二月三十一日。"
+  },
+  {
+   "cat": "number",
+   "text": "我们11/18见。",
+   "expected": "我3ㄇㄣ5/ㄕ十2ㄧ1月4/ㄕ十2ㄅㄚ1ㄖ十4/ㄐ言4.",
+   "misaki": "我3ㄇㄣ5/ㄕ十2ㄅㄚ1/ㄈㄣ1/ㄓ十1/ㄕ十2ㄧ1/ㄐ言4.",
+   "reason": "month/day reads as a date; misaki reads it as a fraction",
+   "as": "我们十一月十八日见。"
+  },
+  {
+   "cat": "number",
+   "text": "价格是¥12.50。",
+   "expected": "ㄐ压4ㄍㄜ2/ㄕ十4/ㄕ十2ㄦ4/元2/ㄨ2ㄐ要3.",
+   "misaki": "ㄐ压4ㄍㄜ2/ㄕ十4❓ㄕ十2ㄦ4ㄉ言3/ㄨ3/ㄌ应2.",
+   "reason": "money in yuan, jiao and fen; misaki has no reading for the currency sign",
+   "as": "价格是十二元五角。"
+  },
+  {
+   "cat": "number",
+   "text": "只要¥99。",
+   "expected": "ㄓ十3要4/ㄐ又3ㄕ十2ㄐ又3/元2.",
+   "misaki": "ㄓ十3要4❓ㄐ又3ㄕ十2ㄐ又3.",
+   "reason": "money in yuan",
+   "as": "只要九十九元。"
+  },
+  {
+   "cat": "number",
+   "text": "一杯咖啡¥28.05。",
+   "expected": "ㄧ4ㄅㄟ1/ㄎㄚ1ㄈㄟ1/ㄦ4ㄕ十2ㄅㄚ1/元2/ㄌ应2/ㄨ3ㄈㄣ1.",
+   "misaki": "ㄧ4ㄅㄟ1/ㄎㄚ1ㄈㄟ1❓ㄦ4ㄕ十2ㄅㄚ1/ㄉ言3/ㄌ应2/ㄨ3.",
+   "reason": "money in yuan, jiao and fen",
+   "as": "一杯咖啡二十八元零五分。"
+  },
+  {
+   "cat": "number",
+   "text": "这个卖$3。",
+   "expected": "ㄓㄜ4ㄍㄜ5/ㄇㄞ4/ㄙㄢ1/ㄇㄟ3元2.",
+   "misaki": "ㄓㄜ4ㄍㄜ5/ㄇㄞ4❓ㄙㄢ1.",
+   "reason": "dollars read as mei3 yuan2",
+   "as": "这个卖三美元。"
+  },
+  {
+   "cat": "number",
+   "text": "门票是$12.5。",
+   "expected": "ㄇㄣ2ㄆ要4/ㄕ十4/ㄕ十2ㄦ4ㄉ言3/ㄨ2ㄇㄟ3元2.",
+   "misaki": "ㄇㄣ2ㄆ要4/ㄕ十4❓ㄕ十2ㄦ4ㄉ言3/ㄨ3.",
+   "reason": "dollars read as mei3 yuan2",
+   "as": "门票是十二点五美元。"
+  },
+  {
+   "cat": "number",
+   "text": "总价12.50元。",
+   "expected": "ㄗ中3ㄐ压4/ㄕ十2ㄦ4/元2/ㄨ2ㄐ要3.",
+   "misaki": "ㄗ中3ㄐ压4/ㄕ十2ㄦ4ㄉ言3/ㄨ3/ㄌ应2/元2.",
+   "reason": "money in yuan, jiao and fen",
+   "as": "总价十二元五角。"
+  },
+  {
+   "cat": "number",
+   "text": "我的手机号是13800138000。",
+   "expected": "我3/ㄉㄜ5/ㄕㄡ3ㄐㄧ1ㄏㄠ4/ㄕ十4/ㄧ1ㄙㄢ1ㄅㄚ1/ㄌ应2ㄌ应2/ㄧ1ㄙㄢ1ㄅㄚ1/ㄌ应2ㄌ应2/ㄌ应2.",
+   "misaki": "我3/ㄉㄜ5/ㄕㄡ3ㄐㄧ1ㄏㄠ4/ㄕ十4/ㄧ4ㄅㄞ3/ㄙㄢ1ㄕ十2ㄅㄚ1/ㄧ4/ㄌ应2/ㄧ1ㄕ十2ㄙㄢ1万4/ㄅㄚ1ㄑ言1.",
+   "reason": "phone numbers read digit by digit",
+   "as": "我的手机号是一三八零零一三八零零零。"
+  },
+  {
+   "cat": "number",
+   "text": "请拨打010-12345678。",
+   "expected": "ㄑ应3/ㄅㄛ1ㄉㄚ3/ㄌ应2/ㄧ1ㄌ应2/ㄧ1ㄦ4ㄙㄢ1/ㄙㄭ4/ㄨ3ㄌ又4/ㄑㄧ1ㄅㄚ1.",
+   "misaki": "ㄑ应3/ㄅㄛ1ㄉㄚ3/ㄕ十2/ㄈㄨ4/ㄧ1ㄑ言1ㄦ4ㄅㄞ3/ㄙㄢ1ㄕ十2ㄙㄭ4/万4/ㄨ3ㄑ言1/ㄌ又4ㄅㄞ3/ㄑㄧ1/ㄕ十2ㄅㄚ1.",
+   "reason": "phone numbers read digit by digit",
+   "as": "请拨打零一零一二三四五六七八。"
+  },
+  {
+   "cat": "number",
+   "text": "客服电话400-800-8888。",
+   "expected": "ㄎㄜ4/ㄈㄨ2/ㄉ言4ㄏ穵4/ㄙㄭ4/ㄌ应2ㄌ应2/ㄅㄚ1/ㄌ应2ㄌ应2/ㄅㄚ1ㄅㄚ1ㄅㄚ1ㄅㄚ1.",
+   "misaki": "ㄎㄜ4/ㄈㄨ2/ㄉ言4ㄏ穵4/ㄙㄭ4ㄅㄞ3/ㄈㄨ4/ㄅㄚ1ㄅㄞ3/ㄈㄨ4/ㄅㄚ1ㄑ言1/ㄅㄚ1ㄅㄞ3/ㄅㄚ1ㄕ十2ㄅㄚ1.",
+   "reason": "phone numbers read digit by digit",
+   "as": "客服电话四零零八零零八八八八。"
+  },
+  {
+   "cat": "number",
+   "text": "密码是007。",
+   "expected": "ㄇㄧ4ㄇㄚ3/ㄕ十4/ㄌ应2ㄌ应2/ㄑㄧ1.",
+   "misaki": "ㄇㄧ4ㄇㄚ3/ㄕ十4/ㄑㄧ1.",
+   "reason": "a number with a leading zero reads digit by digit",
+   "as": "密码是零零七。"
+  },
+  {
+   "cat": "number",
+   "text": "我有2个苹果。",
+   "expected": "我2又3/ㄌ阳3ㄍㄜ5/ㄆ应2ㄍ我3.",
+   "misaki": "我2又3/ㄦ4ㄍㄜ5/ㄆ应2ㄍ我3.",
+   "reason": "2 before a measure word reads liang3",
+   "as": "我有两个苹果。"
+  },
+  {
+   "cat": "number",
+   "text": "他买了2本书。",
+   "expected": "ㄊㄚ1/ㄇㄞ3/ㄌㄜ5/ㄌ阳2ㄅㄣ3ㄕㄨ1.",
+   "misaki": "ㄊㄚ1/ㄇㄞ3/ㄌㄜ5/ㄦ4/ㄅㄣ3ㄕㄨ1.",
+   "reason": "2 before a measure word reads liang3",
+   "as": "他买了两本书。"
+  },
+  {
+   "cat": "number",
+   "text": "等了2小时。",
+   "expected": "ㄉㄥ3/ㄌㄜ5/ㄌ阳2ㄒ要3ㄕ十2.",
+   "misaki": "ㄉㄥ3/ㄌㄜ5/ㄦ4/ㄒ要3ㄕ十2.",
+   "reason": "2 before a measure word reads liang3",
+   "as": "等了两小时。"
+  },
+  {
+   "cat": "number",
+   "text": "我们2万人。",
+   "expected": "我3ㄇㄣ5/ㄌ阳3万4/ㄖㄣ2.",
+   "misaki": "我3ㄇㄣ5/ㄦ4万4/ㄖㄣ2.",
+   "reason": "2 before wan4 reads liang3",
+   "as": "我们两万人。"
+  },
+  {
+   "cat": "number",
+   "text": "大约2000人。",
+   "expected": "ㄉㄚ4月1/ㄌ阳3ㄑ言1/ㄖㄣ2.",
+   "misaki": "ㄉㄚ4月1/ㄦ4ㄑ言1/ㄖㄣ2.",
+   "reason": "a leading 2 before qian1 reads liang3",
+   "as": "大约两千人。"
+  },
+  {
+   "cat": "number",
+   "text": "第2个人。",
+   "expected": "ㄉㄧ4ㄦ4ㄍㄜ5/ㄖㄣ2."
+  },
+  {
+   "cat": "number",
+   "text": "他工作了20年。",
+   "expected": "ㄊㄚ1/ㄍ中1ㄗ我4/ㄌㄜ5/ㄦ4ㄕ十2ㄋ言2.",
+   "misaki": "ㄊㄚ1/ㄍ中1ㄗ我4/ㄌㄜ5/ㄦ4/ㄌ应2/ㄋ言2.",
+   "reason": "a count of years reads as a number; only four-digit years read digit by digit",
+   "as": "他工作了二十年。"
+  },
+  {
+   "cat": "number",
+   "text": "这棵树有100年了。",
+   "expected": "ㄓㄜ4/ㄎㄜ1/ㄕㄨ4/又3/ㄧ4ㄅㄞ3ㄋ言2/ㄌㄜ5.",
+   "misaki": "ㄓㄜ4/ㄎㄜ1/ㄕㄨ4/又3/ㄧ1ㄌ应2/ㄌ应2/ㄋ言2/ㄌㄜ5.",
+   "reason": "a count of years reads as a number",
+   "as": "这棵树有一百年了。"
+  },
+  {
+   "cat": "number",
+   "text": "销售额是980,000元。",
+   "expected": "ㄒ要1ㄕㄡ4ㄜ2/ㄕ十4/ㄐ又3/ㄕ十2ㄅㄚ1/万4元2.",
+   "misaki": "ㄒ要1ㄕㄡ4ㄜ2/ㄕ十4/ㄐ又2ㄅㄞ3/ㄅㄚ1ㄕ十2,ㄌ应2/元2.",
+   "reason": "thousands separators belong to the number",
+   "as": "销售额是九十八万元。"
+  },
+  {
+   "cat": "number",
+   "text": "人数是1,234,567。",
+   "expected": "ㄖㄣ2ㄕㄨ4/ㄕ十4/ㄧ4ㄅㄞ3ㄦ4ㄕ十2/ㄙㄢ1万4/ㄙㄭ4ㄑ言1/ㄨ2ㄅㄞ3/ㄌ又4/ㄕ十2ㄑㄧ1.",
+   "misaki": "ㄖㄣ2ㄕㄨ4/ㄕ十4/ㄧ1,ㄦ4ㄅㄞ3/ㄙㄢ1ㄕ十2ㄙㄭ4,ㄨ2ㄅㄞ3/ㄌ又4/ㄕ十2ㄑㄧ1.",
+   "reason": "thousands separators belong to the number",
+   "as": "人数是一百二十三万四千五百六十七。"
+  },
+  {
+   "cat": "number",
+   "text": "气温-5度。",
+   "expected": "ㄑㄧ4文1/ㄈㄨ4/ㄨ3ㄉㄨ4."
+  },
+  {
+   "cat": "number",
+   "text": "零下-10℃。",
+   "expected": "ㄌ应2ㄒ压4/ㄈㄨ4/ㄕ十2/ㄕㄜ4ㄕ十4ㄉㄨ4.",
+   "misaki": "ㄌ应2ㄒ压4❓ㄕ十2/ㄕㄜ4ㄕ十4ㄉㄨ4.",
+   "reason": "same as misaki",
+   "as": "零下负十摄氏度。"
+  },
+  {
+   "cat": "number",
+   "text": "现在是21:15。",
+   "expected": "ㄒ言4ㄗㄞ4/ㄕ十4/ㄦ4ㄕ十2/ㄧ1ㄉ言3/ㄕ十2ㄨ3ㄈㄣ1.",
+   "misaki": "ㄒ言4ㄗㄞ4/ㄕ十4/ㄦ4ㄕ十2ㄧ1:ㄕ十2ㄨ3.",
+   "reason": "times read as hours and minutes",
+   "as": "现在是二十一点十五分。"
+  },
+  {
+   "cat": "number",
+   "text": "下午2:00开会。",
+   "expected": "ㄒ压4ㄨ3/ㄌ阳2ㄉ言3/ㄎㄞ1ㄏ为4.",
+   "misaki": "ㄒ压4ㄨ3/ㄦ4:ㄌ应2/ㄎㄞ1ㄏ为4.",
+   "reason": "times read as hours and minutes; two o'clock is liang3 dian3",
+   "as": "下午两点开会。"
+  },
+  {
+   "cat": "number",
+   "text": "排名第1。",
+   "expected": "ㄆㄞ2ㄇ应2/ㄉㄧ4ㄧ1."
+  },
+  {
+   "cat": "number",
+   "text": "他家有5口人。",
+   "expected": "ㄊㄚ1ㄐ压1/又3ㄨ2ㄎㄡ3/ㄖㄣ2."
+  },
+  {
+   "cat": "number",
+   "text": "我要3杯咖啡。",
+   "expected": "我3/要4/ㄙㄢ1ㄅㄟ1/ㄎㄚ1ㄈㄟ1."
+  },
+  {
+   "cat": "number",
+   "text": "每天学习8小时。",
+   "expected": "ㄇㄟ3ㄊ言1/ㄒ月2ㄒㄧ2/ㄅㄚ1/ㄒ要3ㄕ十2."
+  },
+  {
+   "cat": "mixed",
+   "text": "欢迎使用 GladOffice，这是一个完全离线的办公套件。",
+   "expected": "ㄏ万1应2/ㄕ十3用4 ɡlˌædˈɔfəs , ㄓㄜ4/ㄕ十4/ㄧ2ㄍㄜ5/万2ㄑ元2/ㄌㄧ2ㄒ言4/ㄉㄜ5/ㄅㄢ4ㄍ中1/ㄊㄠ4ㄐ言4.",
+   "en": {
+    "GladOffice": "ɡlˌædˈɔfəs"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "我用 iPhone 拍照。",
+   "expected": "我3/用4 ˈIfˌOn ㄆㄞ1ㄓㄠ4.",
+   "en": {
+    "iPhone": "ˈIfˌOn"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "请打开 Word 文档。",
+   "expected": "ㄑ应2ㄉㄚ3ㄎㄞ1 wˈɜɹd 文2ㄉㄤ4.",
+   "en": {
+    "Word": "wˈɜɹd"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "这个 PDF 文件很大。",
+   "expected": "ㄓㄜ4ㄍㄜ5 pˌidˌiˈɛf 文2ㄐ言4/ㄏㄣ3ㄉㄚ4.",
+   "en": {
+    "PDF": "pˌidˌiˈɛf"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "AI 正在改变世界。",
+   "expected": "ˈAˌI ㄓㄥ4ㄗㄞ4/ㄍㄞ3ㄅ言4/ㄕ十4ㄐㄝ4.",
+   "en": {
+    "AI": "ˈAˌI"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "他说 Hello world。",
+   "expected": "ㄊㄚ1/ㄕ我1 həlˈO wˈɜɹld .",
+   "en": {
+    "Hello world": "həlˈO wˈɜɹld"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "我喜欢 Python 编程。",
+   "expected": "我2ㄒㄧ3ㄏ万5 pˈIθˌɑn ㄅ言1ㄔㄥ2.",
+   "en": {
+    "Python": "pˈIθˌɑn"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "这是 Excel 表格。",
+   "expected": "ㄓㄜ4/ㄕ十4 ɪksˈɛl ㄅ要3ㄍㄜ2.",
+   "en": {
+    "Excel": "ɪksˈɛl"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "打开 Chrome 浏览器。",
+   "expected": "ㄉㄚ3ㄎㄞ1 kɹˈOm ㄌ又2ㄌㄢ3ㄑㄧ4.",
+   "en": {
+    "Chrome": "kɹˈOm"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "我们开个 meeting 吧。",
+   "expected": "我3ㄇㄣ5/ㄎㄞ1/ㄍㄜ5 mˈiTɪŋ ㄅㄚ5.",
+   "en": {
+    "meeting": "mˈiTɪŋ"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "这个 app 很好用。",
+   "expected": "ㄓㄜ4ㄍㄜ5 ˈæp ㄏㄣ2ㄏㄠ3/用4.",
+   "en": {
+    "app": "ˈæp"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "他在 Google 工作。",
+   "expected": "ㄊㄚ1/ㄗㄞ4 ɡˈuɡᵊl ㄍ中1ㄗ我4.",
+   "en": {
+    "Google": "ɡˈuɡᵊl"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "请发 email 给我。",
+   "expected": "ㄑ应3/ㄈㄚ1 ˈimˌAl ㄍㄟ2我3.",
+   "en": {
+    "email": "ˈimˌAl"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "我的 laptop 坏了。",
+   "expected": "我3/ㄉㄜ5 lˈæptˌɑp ㄏ外4/ㄌㄜ5.",
+   "en": {
+    "laptop": "lˈæptˌɑp"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "这个 bug 很难修。",
+   "expected": "ㄓㄜ4ㄍㄜ5 bˈʌɡ ㄏㄣ3/ㄋㄢ2/ㄒ又1.",
+   "en": {
+    "bug": "bˈʌɡ"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "下载 Linux 系统。",
+   "expected": "ㄒ压4ㄗㄞ4 lˈɪnəks ㄒㄧ4ㄊ中3.",
+   "en": {
+    "Linux": "lˈɪnəks"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "我在看 YouTube 视频。",
+   "expected": "我3/ㄗㄞ4/ㄎㄢ4 jˈutˌub ㄕ十4ㄆ阴2.",
+   "en": {
+    "YouTube": "jˈutˌub"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "他是 CEO。",
+   "expected": "ㄊㄚ1/ㄕ十4 sˌiˌiˈO .",
+   "en": {
+    "CEO": "sˌiˌiˈO"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "使用 USB 接口。",
+   "expected": "ㄕ十3用4 jˌuˌɛsbˈi ㄐㄝ1ㄎㄡ3.",
+   "en": {
+    "USB": "jˌuˌɛsbˈi"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "我们用 Zoom 开会。",
+   "expected": "我3ㄇㄣ5/用4 zˈum ㄎㄞ1ㄏ为4.",
+   "en": {
+    "Zoom": "zˈum"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "这首歌叫 Yesterday。",
+   "expected": "ㄓㄜ4/ㄕㄡ3ㄍㄜ1/ㄐ要4 jˈɛstəɹdˌA .",
+   "en": {
+    "Yesterday": "jˈɛstəɹdˌA"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "我买了一台 MacBook。",
+   "expected": "我2ㄇㄞ3/ㄌㄜ5/ㄧ4ㄊㄞ2 mˌækbˈʊk .",
+   "en": {
+    "MacBook": "mˌækbˈʊk"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "用 GPS 导航。",
+   "expected": "用4 ʤˌipˌiˈɛs ㄉㄠ3ㄏㄤ2.",
+   "en": {
+    "GPS": "ʤˌipˌiˈɛs"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "OK，没问题。",
+   "expected": "ˌOkˈA , ㄇㄟ2/文4ㄊㄧ2.",
+   "en": {
+    "OK": "ˌOkˈA"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "Thank you 谢谢你。",
+   "expected": "θˈæŋk ju ㄒㄝ4ㄒㄝ5/ㄋㄧ3.",
+   "en": {
+    "Thank you": "θˈæŋk ju"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "这个 project 很重要。",
+   "expected": "ㄓㄜ4ㄍㄜ5 pɹˈɑʤˌɛkt ㄏㄣ3/ㄓ中4要4.",
+   "en": {
+    "project": "pɹˈɑʤˌɛkt"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "请检查 log 文件。",
+   "expected": "ㄑ应2ㄐ言3ㄔㄚ2 lˈɔɡ 文2ㄐ言4.",
+   "en": {
+    "log": "lˈɔɡ"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "我在学 English。",
+   "expected": "我3/ㄗㄞ4/ㄒ月2 ˈɪŋɡlɪʃ .",
+   "en": {
+    "English": "ˈɪŋɡlɪʃ"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "她说 good morning。",
+   "expected": "ㄊㄚ1/ㄕ我1 ɡˈʊd mˈɔɹnɪŋ .",
+   "en": {
+    "good morning": "ɡˈʊd mˈɔɹnɪŋ"
+   }
+  },
+  {
+   "cat": "mixed",
+   "text": "这是 open source 软件。",
+   "expected": "ㄓㄜ4/ㄕ十4 ˈOpᵊn sˈɔɹs ㄖ万3ㄐ言4.",
+   "en": {
+    "open source": "ˈOpᵊn sˈɔɹs"
+   }
+  },
+  {
+   "cat": "prose",
+   "text": "你今天下午有空吗？我们一起检查一下这份报告好不好？",
+   "expected": "ㄋㄧ3/ㄐ阴1ㄊ言1/ㄒ压4ㄨ3/又3ㄎ中4/ㄇㄚ5? 我3ㄇㄣ5/ㄧ4ㄑㄧ3/ㄐ言3ㄔㄚ2/ㄧ2ㄒ压4/ㄓㄜ4ㄈㄣ4/ㄅㄠ4ㄍㄠ4/ㄏㄠ3ㄅㄨ5ㄏㄠ3?"
+  },
+  {
+   "cat": "prose",
+   "text": "春天来了，花儿都开了。",
+   "expected": "ㄔ文1ㄊ言1/ㄌㄞ2/ㄌㄜ5, ㄏ穵1ㄦ2/ㄉㄡ1/ㄎㄞ1/ㄌㄜ5."
+  },
+  {
+   "cat": "prose",
+   "text": "小明每天早上七点起床。",
+   "expected": "ㄒ要3/ㄇ应2/ㄇㄟ3ㄊ言1/ㄗㄠ3ㄕㄤ4/ㄑㄧ1ㄉ言3/ㄑㄧ3ㄔ王2."
+  },
+  {
+   "cat": "prose",
+   "text": "学习是一件快乐的事情。",
+   "expected": "ㄒ月2ㄒㄧ2/ㄕ十4/ㄧ2ㄐ言4/ㄎ外4ㄌㄜ4/ㄉㄜ5/ㄕ十4ㄑ应5."
+  },
+  {
+   "cat": "prose",
+   "text": "这座城市有很长的历史。",
+   "expected": "ㄓㄜ4/ㄗ我4/ㄔㄥ2ㄕ十4/又3ㄏㄣ2ㄓㄤ3/ㄉㄜ5/ㄌㄧ4ㄕ十3."
+  },
+  {
+   "cat": "prose",
+   "text": "我们应该保护环境。",
+   "expected": "我3ㄇㄣ5/应1ㄍㄞ1/ㄅㄠ3ㄏㄨ4ㄏ万2ㄐ应4."
+  },
+  {
+   "cat": "prose",
+   "text": "他喜欢在周末去爬山。",
+   "expected": "ㄊㄚ1/ㄒㄧ3ㄏ万5/ㄗㄞ4/ㄓㄡ1ㄇㄛ4/ㄑㄩ4/ㄆㄚ2ㄕㄢ1."
+  },
+  {
+   "cat": "prose",
+   "text": "这本书讲述了一个感人的故事。",
+   "expected": "ㄓㄜ4/ㄅㄣ3ㄕㄨ1/ㄐ阳3ㄕㄨ4/ㄌㄜ5/ㄧ2ㄍㄜ5/ㄍㄢ3ㄖㄣ2/ㄉㄜ5/ㄍㄨ4ㄕ十5."
+  },
+  {
+   "cat": "prose",
+   "text": "请大家安静一下，会议马上开始。",
+   "expected": "ㄑ应3/ㄉㄚ4ㄐ压1/ㄢ1ㄐ应4/ㄧ2ㄒ压4, ㄏ为4ㄧ4/ㄇㄚ3ㄕㄤ4/ㄎㄞ1ㄕ十3."
+  },
+  {
+   "cat": "prose",
+   "text": "外面下着大雨，记得带伞。",
+   "expected": "外4ㄇ言4/ㄒ压4/ㄓㄜ5/ㄉㄚ4ㄩ3, ㄐㄧ4ㄉㄜ5/ㄉㄞ4/ㄙㄢ3."
+  },
+  {
+   "cat": "prose",
+   "text": "她每天晚上都会给家人打电话。",
+   "expected": "ㄊㄚ1/ㄇㄟ3ㄊ言1/万3ㄕㄤ4/ㄉㄡ1/ㄏ为4/ㄍㄟ3/ㄐ压1ㄖㄣ2/ㄉㄚ3ㄉ言4ㄏ穵4."
+  },
+  {
+   "cat": "prose",
+   "text": "科学技术是第一生产力。",
+   "expected": "ㄎㄜ1ㄒ月2ㄐㄧ4ㄕㄨ4/ㄕ十4/ㄉㄧ4ㄧ1/ㄕㄥ1ㄔㄢ3ㄌㄧ4."
+  },
+  {
+   "cat": "prose",
+   "text": "这家餐厅的菜非常好吃。",
+   "expected": "ㄓㄜ4ㄐ压1/ㄘㄢ1ㄊ应1/ㄉㄜ5/ㄘㄞ4/ㄈㄟ1ㄔㄤ2/ㄏㄠ3ㄔ十1."
+  },
+  {
+   "cat": "prose",
+   "text": "孩子们在公园里放风筝。",
+   "expected": "ㄏㄞ2ㄗㄭ5/ㄇㄣ5/ㄗㄞ4/ㄍ中1元2/ㄌㄧ3/ㄈㄤ4/ㄈㄥ1ㄓㄥ5."
+  },
+  {
+   "cat": "prose",
+   "text": "我们要珍惜时间。",
+   "expected": "我3ㄇㄣ5/要4/ㄓㄣ1ㄒㄧ1/ㄕ十2ㄐ言1."
+  },
+  {
+   "cat": "prose",
+   "text": "他终于完成了这个艰巨的任务。",
+   "expected": "ㄊㄚ1/ㄓ中1ㄩ2/万2ㄔㄥ2/ㄌㄜ5/ㄓㄜ4ㄍㄜ5/ㄐ言1ㄐㄩ4/ㄉㄜ5/ㄖㄣ4ㄨ4."
+  },
+  {
+   "cat": "prose",
+   "text": "秋天的树叶变成了金黄色。",
+   "expected": "ㄑ又1ㄊ言1/ㄉㄜ5/ㄕㄨ4ㄝ4/ㄅ言4ㄔㄥ2/ㄌㄜ5/ㄐ阴1ㄏ王2ㄙㄜ4."
+  },
+  {
+   "cat": "prose",
+   "text": "图书馆里有很多有趣的书。",
+   "expected": "ㄊㄨ2ㄕㄨ1ㄍ万3/ㄌㄧ2又3/ㄏㄣ3ㄉ我1/又3ㄑㄩ4/ㄉㄜ5/ㄕㄨ1."
+  },
+  {
+   "cat": "prose",
+   "text": "请问去火车站怎么走？",
+   "expected": "ㄑ应3文4/ㄑㄩ4/ㄏ我3ㄔㄜ1ㄓㄢ4/ㄗㄣ3ㄇㄜ5/ㄗㄡ3?"
+  },
+  {
+   "cat": "prose",
+   "text": "这是我第一次来北京。",
+   "expected": "ㄓㄜ4/ㄕ十4/我3/ㄉㄧ4ㄧ1ㄘㄭ4/ㄌㄞ2/ㄅㄟ3ㄐ应1."
+  },
+  {
+   "cat": "prose",
+   "text": "他的中文说得很流利。",
+   "expected": "ㄊㄚ1/ㄉㄜ5/ㄓ中1文2/ㄕ我1/ㄉㄜ5/ㄏㄣ3/ㄌ又2ㄌㄧ4."
+  },
+  {
+   "cat": "prose",
+   "text": "我们明天早上出发。",
+   "expected": "我3ㄇㄣ5/ㄇ应2ㄊ言1/ㄗㄠ3ㄕㄤ4/ㄔㄨ1ㄈㄚ1."
+  },
+  {
+   "cat": "prose",
+   "text": "妈妈做的饭最好吃了。",
+   "expected": "ㄇㄚ1ㄇㄚ5/ㄗ我4/ㄉㄜ5/ㄈㄢ4/ㄗ为4/ㄏㄠ3ㄔ十1/ㄌㄜ5."
+  },
+  {
+   "cat": "prose",
+   "text": "这个周末你有什么计划？",
+   "expected": "ㄓㄜ4ㄍㄜ5/ㄓㄡ1ㄇㄛ4/ㄋㄧ2又3/ㄕㄣ2ㄇㄜ5/ㄐㄧ4ㄏ穵5?"
+  },
+  {
+   "cat": "prose",
+   "text": "电脑突然死机了，真让人着急。",
+   "expected": "ㄉ言4ㄋㄠ3/ㄊㄨ1ㄖㄢ2/ㄙㄭ3ㄐㄧ1/ㄌㄜ5, ㄓㄣ1/ㄖㄤ4/ㄖㄣ2/ㄓㄠ2ㄐㄧ2."
+  },
+  {
+   "cat": "prose",
+   "text": "他把文件保存到了桌面上。",
+   "expected": "ㄊㄚ1/ㄅㄚ3/文2ㄐ言4/ㄅㄠ3ㄘ文2/ㄉㄠ4/ㄌㄜ5/ㄓ我1ㄇ言4/ㄕㄤ4."
+  },
+  {
+   "cat": "prose",
+   "text": "请把这份文件打印出来。",
+   "expected": "ㄑ应2ㄅㄚ3/ㄓㄜ4ㄈㄣ4/文2ㄐ言4/ㄉㄚ3阴4/ㄔㄨ1ㄌㄞ5."
+  },
+  {
+   "cat": "prose",
+   "text": "我们需要更多的时间来讨论。",
+   "expected": "我3ㄇㄣ5/ㄒㄩ1要4/ㄍㄥ4/ㄉ我1/ㄉㄜ5/ㄕ十2ㄐ言1/ㄌㄞ2/ㄊㄠ3ㄌ文4."
+  },
+  {
+   "cat": "prose",
+   "text": "长江是中国最长的河流。",
+   "expected": "ㄔㄤ2ㄐ阳1/ㄕ十4/ㄓ中1ㄍ我2/ㄗ为4ㄓㄤ3/ㄉㄜ5/ㄏㄜ2ㄌ又2."
+  },
+  {
+   "cat": "prose",
+   "text": "熊猫是中国的国宝。",
+   "expected": "ㄒ用2ㄇㄠ1/ㄕ十4/ㄓ中1ㄍ我2/ㄉㄜ5/ㄍ我2ㄅㄠ3."
+  },
+  {
+   "cat": "prose",
+   "text": "这个问题值得我们认真思考。",
+   "expected": "ㄓㄜ4ㄍㄜ5/文4ㄊㄧ2/ㄓ十2ㄉㄜ5/我3ㄇㄣ5/ㄖㄣ4ㄓㄣ1/ㄙㄭ1ㄎㄠ3."
+  },
+  {
+   "cat": "prose",
+   "text": "他一边听音乐一边写作业。",
+   "expected": "ㄊㄚ1/ㄧ4ㄅ言1/ㄊ应1/阴1月4/ㄧ4ㄅ言1/ㄒㄝ3/ㄗ我4ㄝ4."
+  },
+  {
+   "cat": "prose",
+   "text": "我觉得这个主意不错。",
+   "expected": "我3/ㄐ月2ㄉㄜ5/ㄓㄜ4ㄍㄜ5/ㄓㄨ3ㄧ5/ㄅㄨ2ㄘ我4."
+  },
+  {
+   "cat": "prose",
+   "text": "天黑了，路上的行人越来越少。",
+   "expected": "ㄊ言1ㄏㄟ1/ㄌㄜ5, ㄌㄨ4ㄕㄤ5/ㄉㄜ5/ㄒ应2ㄖㄣ2/月4ㄌㄞ2月4/ㄕㄠ3."
+  },
+  {
+   "cat": "prose",
+   "text": "他们正在讨论下一步的计划。",
+   "expected": "ㄊㄚ1ㄇㄣ5/ㄓㄥ4ㄗㄞ4/ㄊㄠ3ㄌ文4/ㄒ压4/ㄧ2ㄅㄨ4/ㄉㄜ5/ㄐㄧ4ㄏ穵5."
+  },
+  {
+   "cat": "prose",
+   "text": "我们一定要按时完成任务。",
+   "expected": "我3ㄇㄣ5/ㄧ2ㄉ应4/要4/ㄢ4ㄕ十2/万2ㄔㄥ2/ㄖㄣ4ㄨ4."
+  },
+  {
+   "cat": "prose",
+   "text": "这首诗表达了作者对家乡的思念。",
+   "expected": "ㄓㄜ4/ㄕㄡ3/ㄕ十1/ㄅ要3ㄉㄚ2/ㄌㄜ5/ㄗ我4ㄓㄜ3/ㄉ为4/ㄐ压1ㄒ阳1/ㄉㄜ5/ㄙㄭ1ㄋ言4."
+  },
+  {
+   "cat": "prose",
+   "text": "如果明天下雨，我们就不去了。",
+   "expected": "ㄖㄨ2ㄍ我3/ㄇ应2ㄊ言1/ㄒ压4ㄩ3, 我3ㄇㄣ5/ㄐ又4/ㄅㄨ2ㄑㄩ4/ㄌㄜ5."
+  },
+  {
+   "cat": "prose",
+   "text": "无论遇到什么困难，都不要放弃。",
+   "expected": "ㄨ2ㄌ文4/ㄩ4ㄉㄠ4/ㄕㄣ2ㄇㄜ5/ㄎ文4ㄋㄢ5, ㄉㄡ1/ㄅㄨ2要4/ㄈㄤ4ㄑㄧ4."
+  },
+  {
+   "cat": "prose",
+   "text": "她笑着说：“没关系。”",
+   "expected": "ㄊㄚ1/ㄒ要4/ㄓㄜ5/ㄕ我1: “ㄇㄟ2ㄍ万1ㄒㄧ5. ”"
+  },
+  {
+   "cat": "prose",
+   "text": "《红楼梦》是一部伟大的小说。",
+   "expected": "“ㄏ中2ㄌㄡ2ㄇㄥ4” ㄕ十4/ㄧ2ㄅㄨ4/为3ㄉㄚ4/ㄉㄜ5/ㄒ要3ㄕ我1."
+  },
+  {
+   "cat": "prose",
+   "text": "他问：“你什么时候回来？”",
+   "expected": "ㄊㄚ1/文4: “ㄋㄧ3/ㄕㄣ2ㄇㄜ5/ㄕ十2ㄏㄡ5/ㄏ为2ㄌㄞ5? ”"
+  },
+  {
+   "cat": "prose",
+   "text": "我们去了很多地方，比如上海、杭州和南京。",
+   "expected": "我3ㄇㄣ5/ㄑㄩ4/ㄌㄜ5/ㄏㄣ3ㄉ我1/ㄉㄧ4ㄈㄤ5, ㄅㄧ3ㄖㄨ2/ㄕㄤ4ㄏㄞ3, ㄏㄤ2ㄓㄡ1/ㄏㄜ2/ㄋㄢ2ㄐ应1."
+  },
+  {
+   "cat": "prose",
+   "text": "注意：请勿吸烟！",
+   "expected": "ㄓㄨ4ㄧ4: ㄑ应3ㄨ4/ㄒㄧ1言1!"
+  },
+  {
+   "cat": "prose",
+   "text": "这是真的吗？太好了！",
+   "expected": "ㄓㄜ4/ㄕ十4/ㄓㄣ1ㄉㄜ5/ㄇㄚ5? ㄊㄞ4/ㄏㄠ3/ㄌㄜ5!"
+  },
+  {
+   "cat": "prose",
+   "text": "他慢慢地打开了门……",
+   "expected": "ㄊㄚ1/ㄇㄢ4ㄇㄢ4/ㄉㄜ5/ㄉㄚ3ㄎㄞ1/ㄌㄜ5/ㄇㄣ2……"
+  },
+  {
+   "cat": "prose",
+   "text": "老师（王老师）今天请假了。",
+   "expected": "ㄌㄠ3ㄕ十1 (王2/ㄌㄠ3ㄕ十1) ㄐ阴1ㄊ言1/ㄑ应3ㄐ压4/ㄌㄜ5."
+  },
+  {
+   "cat": "prose",
+   "text": "大家好，我是新来的同事。",
+   "expected": "ㄉㄚ4ㄐ压1/ㄏㄠ3, 我3/ㄕ十4/ㄒ阴1/ㄌㄞ2/ㄉㄜ5/ㄊ中2ㄕ十4."
+  },
+  {
+   "cat": "prose",
+   "text": "感谢大家的支持和帮助。",
+   "expected": "ㄍㄢ3ㄒㄝ4/ㄉㄚ4ㄐ压1/ㄉㄜ5/ㄓ十1ㄔ十2/ㄏㄜ2/ㄅㄤ1ㄓㄨ4."
+  },
+  {
+   "cat": "prose",
+   "text": "祝你生日快乐，万事如意！",
+   "expected": "ㄓㄨ4/ㄋㄧ3/ㄕㄥ1ㄖ十4/ㄎ外4ㄌㄜ4, 万4ㄕ十4ㄖㄨ2ㄧ4!"
+  }
+ ]
+}
