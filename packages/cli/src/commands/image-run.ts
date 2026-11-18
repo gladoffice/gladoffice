@@ -4,7 +4,8 @@
  * editor's own read and ops on a picture file, everything local. Node has no browser picture
  * codecs, so the formats are those with a decoder in plain JavaScript: PNG (pngjs), PSD with
  * its layers (ag-psd), TIFF (UTIF.js) and TGA in and out, BMP out. Ops that need the app's
- * browser or a model are refused, naming the live tab that can run them.
+ * browser or a model are refused, naming the live tab that can run them, and so are the frames
+ * ops: the command line opens and saves no animation.
  */
 import { basename } from 'node:path'
 import { PNG } from 'pngjs'
@@ -181,8 +182,18 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
       })
     target = wanted
   }
-  const { applyImageOps, needText } = await import('@gladoffice/image-editor/agent')
-  const result = await applyImageOps(doc, ops, { unavailable: (need) => elsewhere(need, needText) })
+  const [{ applyImageOps, needText }, { imageOpCatalog }] = await Promise.all([
+    import('@gladoffice/image-editor/agent'),
+    import('../formats/image'),
+  ])
+  // the ops the app runs but the command line cannot (the frames ops: no animation is opened here)
+  const refusedOps = new Map((await imageOpCatalog()).ops.filter((e) => e.available === false).map((e) => [e.op, e.reason!]))
+  const names = ops.map((op) => String((op as { op?: unknown } | null)?.op))
+  const index = names.findIndex((name) => refusedOps.has(name))
+  const result =
+    index >= 0
+      ? { failure: { index, op: names[index]!, error: `${names[index]}: ${refusedOps.get(names[index]!)}`, reason: 'op_rejected' as const } }
+      : await applyImageOps(doc, ops, { unavailable: (need) => elsewhere(need, needText) })
   if ('failure' in result) {
     const f = result.failure
     throw new CliError(
@@ -192,7 +203,11 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
         failures: [f],
         batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
       },
-      { reason: f.reason, suggestion: suggestion(f) },
+      {
+        reason: f.reason,
+        suggestion:
+          index >= 0 ? 'run this op in a GladOffice Image tab (live_connect, then live_tab_execute with image_apply), or leave it out of the batch' : suggestion(f),
+      },
     )
   }
   const detail = { ops: ops.length, records: result.summary, width: doc.width, height: doc.height, layers: doc.layers.length }
