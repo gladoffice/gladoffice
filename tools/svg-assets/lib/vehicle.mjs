@@ -22,6 +22,9 @@ function rim(points) {
   return cut ? points.slice(0, cut) : points
 }
 
+/** A wheel bone: an id with the word `wheel`. */
+export const WHEEL = /(^|-)wheel(-|$)/
+
 const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)
 
 export function checkVehicle({ m, shapes, warn }) {
@@ -29,7 +32,7 @@ export function checkVehicle({ m, shapes, warn }) {
   const problems = []
   const wheels = []
   for (const [id, bone] of Object.entries(m.bones ?? {})) {
-    if (!/(^|-)wheel(-|$)/.test(id)) continue
+    if (!WHEEL.test(id)) continue
     const list = shapes.filter((s) => s.bone === id && s.filled && s.points.length > 2)
     if (!list.length) continue
     const outer = list.reduce((a, b) => (area(rim(b.points)) > area(rim(a.points)) ? b : a))

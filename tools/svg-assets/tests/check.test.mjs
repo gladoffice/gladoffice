@@ -10,6 +10,8 @@ import { applyMatrix, shapePoints } from '../lib/geometry.mjs'
 import { poseMatrices, poseValues, posedSvg } from '../lib/pose.mjs'
 import { RIGS, checkAsset } from '../lib/rules.mjs'
 import { lightness } from '../lib/craft.mjs'
+import { lowest } from '../lib/joints.mjs'
+import { parsePartSpec, partMatrices, partSvg } from '../lib/parts.mjs'
 
 const PERSON_FILE = 'people-walker-jacket-flat-cut.svg'
 const PERSON = readFileSync(new URL(`./fixtures/${PERSON_FILE}`, import.meta.url), 'utf8')
@@ -810,4 +812,109 @@ test('vehicle-view wants round wheels on one ground line', () => {
   const ring =
     '<path d="M 678 547 A 94 94 0 1 0 866 547 A 94 94 0 1 0 678 547 Z M 702 547 A 70 70 0 1 1 842 547 A 70 70 0 1 1 702 547 Z" fill-rule="evenodd"'
   assert.ok(!view(text.replace('<circle cx="772" cy="547" r="94"', ring)))
+})
+
+test("a vehicle's wheels stay planted when its body bounces or tilts in a part position", () => {
+  const file = 'vehicles-taxi-rounded-cartoon.svg'
+  const text = readFileSync(new URL(`./fixtures/outline/${file}`, import.meta.url), 'utf8')
+  const meta = metaOf(text)
+  const { shapes } = checkAsset(text, file)
+  const hub = meta.bones['wheel-front'].pivot
+  const wheelLow = (m) =>
+    Math.max(...shapes.filter((s) => s.bone === 'wheel-front').map((s) => lowest(s, m)))
+  const setupLow = wheelLow(partMatrices(meta, {})['wheel-front'])
+  // A bounce lifts the body, not the wheels.
+  const bounce = partMatrices(meta, { body: ['translateY', -12] })
+  assert.deepEqual(applyMatrix(bounce.body, 500, 452), [500, 440])
+  assert.deepEqual(applyMatrix(bounce['wheel-front'], ...hub), hub)
+  // A tilt rocks the body over the wheels: they keep the ground line and follow along x.
+  const tilt = partMatrices(meta, { body: ['rotate', 3] })
+  assert.ok(Math.abs(wheelLow(tilt['wheel-front']) - setupLow) < 0.01)
+  const [x, y] = applyMatrix(tilt['wheel-front'], ...hub)
+  assert.equal(y, hub[1])
+  assert.ok(Math.abs(x - applyMatrix(tilt.body, ...hub)[0]) < 0.01)
+  // A drive carries them, and a wheel's own spin turns it about its hub.
+  const drive = partMatrices(meta, { body: ['translateX', 10], 'wheel-front': ['rotate', 90] })
+  assert.deepEqual(applyMatrix(drive['wheel-front'], ...hub).map(Math.round), [hub[0] + 10, hub[1]])
+  assert.ok(Math.abs(wheelLow(drive['wheel-front']) - setupLow) < 0.5)
+  // Outside vehicles the children follow their parent fully.
+  const lamp = partMatrices({ ...meta, category: 'objects' }, { body: ['translateY', -12] })
+  assert.deepEqual(applyMatrix(lamp['wheel-front'], ...hub), [hub[0], hub[1] - 12])
+  // --part writes the position for review, as --pose does.
+  const posed = partSvg(text, meta, { body: ['translateY', -12] })
+  assert.match(posed, /data-gladoffice-bone="body" transform="matrix\(1 0 0 1 0 -12\)"/)
+  assert.doesNotMatch(posed, /data-gladoffice-bone="wheel-front" transform/)
+  assert.deepEqual(parsePartSpec('body=translateY:-12,wheel-front=rotate:90'), {
+    body: ['translateY', -12],
+    'wheel-front': ['rotate', 90],
+  })
+  assert.throws(() => parsePartSpec('body=wobble:3'))
+  assert.throws(() => partMatrices(meta, { hood: ['rotate', 3] }))
+})
+
+const CHECK_MARK = (start, hint = 'draw-on 0..1 along the stroke', extra = '') =>
+  withMeta(
+    (m) => {
+      if (start !== undefined) m.start = start
+    },
+    asset({
+      id: 'symbols-check-mark-mono-line',
+      style: 'mono-line',
+      category: 'symbols',
+      view: 'icon',
+      size: null,
+      rig: 'parts',
+      swatches: [
+        { id: 'outline', color: '#183E37' },
+        { id: 'primary', color: '#2F6B57' },
+      ],
+      bones: { check: { parent: null, pivot: [100, 500], hint } },
+      body:
+        '<g data-gladoffice-bone="check"><circle cx="900" cy="150" r="30" fill="#2F6B57" data-gladoffice-swatch="primary"/>' +
+        '<path d="M 100 500 L 400 820 L 900 150" fill="none" stroke="#183E37" stroke-width="40" stroke-linecap="round" data-gladoffice-swatch="outline"/></g>' +
+        extra,
+    }),
+  )
+const CHECK_FILE = 'symbols-check-mark-mono-line.svg'
+
+test('start: "empty" is accepted only on a parts asset whose every part opens from nothing', () => {
+  const check = (text) => checkAsset(text, CHECK_FILE)
+  assert.deepEqual(check(CHECK_MARK(undefined)).errors, [])
+  assert.deepEqual(check(CHECK_MARK('empty')).errors, [])
+  assert.deepEqual(check(CHECK_MARK('empty')).warnings, [])
+  for (const hint of ['scale 0..1 (pop)', 'opacity 1..0', 'fade in', 'scaleX 0..1 (draw on)'])
+    assert.deepEqual(check(CHECK_MARK('empty', hint)).errors, [], hint)
+  // A part that only moves, or a fill that grows, does not open from nothing.
+  for (const hint of ['rotate -5..5', 'fill 0..1', 'scale 0.2..1', 'still'])
+    assert.ok(rules(check(CHECK_MARK('empty', hint))).includes('start'), hint)
+  // A shape outside the opening bones stays: the start is not blank.
+  const stays =
+    '<path d="M 60 900 L 940 900" fill="none" stroke="#183E37" stroke-width="40" data-gladoffice-swatch="outline"/>'
+  assert.ok(rules(check(CHECK_MARK('empty', 'draw-on 0..1', stays))).includes('start'))
+  assert.ok(rules(check(CHECK_MARK('blank'))).includes('start'))
+  const still = withMeta((m) => {
+    m.rig = 'none'
+    m.bones = {}
+  }, CHECK_MARK('empty')).replace(/<g [^>]*>|<\/g>/g, '')
+  assert.ok(rules(check(still)).includes('start'))
+})
+
+test('a part position may be blank only when the asset declares start: "empty"', () => {
+  const blank = (text) => text.replace(/<g data-gladoffice-bone="check">.*?<\/g>/s, '')
+  const part = (text) => checkAsset(text, CHECK_FILE, { partPosition: true })
+  // Declared: the blank start passes as a part position, with no warning.
+  assert.deepEqual(part(blank(CHECK_MARK('empty'))).errors, [])
+  assert.deepEqual(part(blank(CHECK_MARK('empty'))).warnings, [])
+  // Not declared: the blank position fails as before.
+  assert.deepEqual(rules(part(blank(CHECK_MARK(undefined)))).sort(), ['empty', 'style'])
+  // The file itself (the setup) still has to show the drawing.
+  assert.ok(rules(checkAsset(blank(CHECK_MARK('empty')), CHECK_FILE)).includes('empty'))
+  // Nearly blank (a short first stroke) is accepted as a part position only when declared.
+  const short = (text) => text.replace('M 100 500 L 400 820 L 900 150', 'M 100 500 L 160 564')
+  const shortNoDot = (text) => short(text).replace(/<circle[^>]*\/>/, '')
+  assert.deepEqual(part(shortNoDot(CHECK_MARK('empty'))).errors, [])
+  assert.ok(rules(part(shortNoDot(CHECK_MARK(undefined)))).includes('padding'))
+  // Every other rule still applies in a part position.
+  const offBox = CHECK_MARK('empty').replace('L 900 150', 'L 1100 150')
+  assert.ok(rules(part(offBox)).includes('bounds'))
 })

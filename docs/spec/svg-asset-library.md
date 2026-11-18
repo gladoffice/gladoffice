@@ -143,13 +143,26 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   `pivot` and `tip`. For `parts`, every bone gives `parent` (a bone id or `null`),
   `pivot`, optionally `tip`, and optionally `hint`: what the part does, in a few words
   (`"rotate -30..30"`, `"spin"`, `"scaleX 1..0.2 (door opens)"`, `"fade in"`). For
-  `none`, `{}`.
+  `none`, `{}`. A **part position** is the drawing with parts moved along their hints (a
+  hint's end, or a value between); the bone tree carries each part's children with it,
+  except a vehicle's wheels, which stay planted (section 6, Construction).
 - `poses`: the key poses the asset ships with, by id (section 6), each `{}` (the rig's
   standard values) or the bones whose angle this character needs different (degrees,
   section 6). A side-view humanoid ships `walk-contact` and `walk-passing` and may add
   one more; a side-view quadruped ships `trot-reach` and `trot-passing`. Front views ship
   `wave` (humanoid). Others ship none (`{}`).
 - `author`: the model and effort that drew it.
+- `start` (optional; owner, 2026-11-18, Dot's R1 report): `"empty"` declares that the
+  asset's animation starts from nothing, on purpose: a draw-on, reveal or unrolling asset
+  (a check mark drawn on, a cross, an arrow drawn along its arc). Only for `rig: "parts"`,
+  and only when every painted shape is in a bone that opens from nothing: its own hint or
+  an ancestor's says `draw-on` (or `draw on`) or `fade in`, or `scale`, `scaleX`,
+  `scaleY`, `opacity` or `fade` with a range that has 0 at one end (`scale 0..1`,
+  `opacity 1..0`). A fill that grows (`fill 0..1`) does not open its part from nothing:
+  the outline stays. The file itself is the setup and still shows the whole drawing (the
+  library's thumbnail, the insert), so it passes every rule as any other asset; only its
+  part positions may be blank or nearly blank (section 9, `--part-position`). Without the
+  field, a blank part position is a defect, as before.
 - No other field. Later formats add fields (section 8) and raise `format` only when an
   old reader would draw an asset wrongly.
 
@@ -600,6 +613,18 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
   about their own hub, so a video can drive it across the frame. Each `wheel` bone's largest
   fill is round (a ring-shaped tyre is judged by its outer circle), its pivot sits on the hub, and all wheels stand on one ground line
   (`vehicle-view`, warning; a three-quarter body on side-view wheels is left to review).
+- **Wheels stay planted** (owner, 2026-11-18, Dot's R1 report: a body that bounces or
+  tilts carried its wheels off the ground): in a part position of a `vehicles` asset, a
+  `wheel` bone (an id with the word `wheel`, as `vehicle-view` finds it) follows its
+  ancestors along x only. A drive (`translateX`) carries the wheels; a bounce, bob, ride or
+  rock of the body or a car (its `translateY` or `rotate`) does not lift or tilt them, so
+  they stay on the ground line, each turning only about its own hub (its own hint, the
+  spin). The body moves over its wheels as on its springs. The bone tree stays as the
+  metadata gives it (the wheels hang from the body, so a drive moves them); no extra bone
+  is needed. The ground line is never moved to fit a position. `--part` (section 9) builds
+  part positions this way; there `ground` and `vehicle-view` hold as in the setup. Review:
+  at each end of a bounce or tilt the body still sits on its wheels (the arches over the
+  tyres, no gap and no tyre through the body).
 - **Materials away from joints** (J6): a cuff, hem, boot top, glove edge or colour band
   starts at least 0.2 × the segment's length from either pivot (review).
 - **Range of motion** (P2, J11): every joint survives these extremes with no gap and no
@@ -664,6 +689,21 @@ checks each asset against sections 1–6 and prints one short report per asset: 
 code is 1 when any asset fails. `--pose` writes the asset in a standard pose (its
 overrides applied) for review in a browser.
 
+Part positions (section 2) of a `parts` asset:
+
+- `--part <bone>=<kind>:<value>[,<bone>=<kind>:<value>…] --out <file.svg>` writes the
+  asset in that part position for review, as `--pose` does (a transform on each moved bone
+  group). Kinds: `translateX`, `translateY` (units), `rotate` (degrees, about the bone's
+  pivot), `scale`, `scaleX`, `scaleY` (about the pivot). Children follow down the bone
+  tree; a vehicle's wheels stay planted (section 6, Construction). Opacity, fade and
+  draw-on positions are not geometry: the drawer keeps or leaves out the shapes.
+- `--part-position` checks a file as a part position (a posed copy with its geometry
+  written out), not as a deliverable. Every rule applies as usual, except that for an asset
+  with `"start": "empty"` the rules that need a drawing are skipped: `empty`, `padding`,
+  mono-line's "nothing is stroked" and the unused-swatch warnings. So a blank or nearly
+  blank start is accepted only where the asset declares it, and the asset checked without
+  the flag (its setup) must still show the whole drawing.
+
 Errors: the root and viewBox, the metadata and every field of section 2, unknown or
 forbidden elements and attributes, transforms, text and external references, colour
 formats, a colour without its swatch or not equal to it, the swatch count and ids, bone
@@ -678,7 +718,8 @@ exposed joint caps (section 6, 300° or more), parts below the ground in a shipp
 (section 6, Poses); from the asset-craft study (section 6, Construction): a foot or paw
 off the ground in the setup pose (`foot-ground`), a humanoid limb drawn bent the wrong way
 (`bend-side`), an uncovered shoulder, elbow, hip or knee (`joint-disc`), a gradient shared
-by two bones (`gradient-scope`).
+by two bones (`gradient-scope`); a `start` field that is not `"empty"`, not on a `parts`
+asset, or with a painted shape on a bone that does not open from nothing (`start`).
 
 Warnings: proportions by style (head ÷ height, legs ÷ height), limb pair lengths, a
 file over half its size limit, a joint ring of 270–299°; from the asset-craft study: a
@@ -1048,7 +1089,8 @@ assets into their bundles and rebuilds the index`, `a new batch adds to the exis
 bundles`, `the library adds at most 50 files, whatever its size`, `import refuses an asset with checker
 errors`, `a later folder overrides an earlier one`, `import is idempotent`, `the index
 holds exactly its fields, sorted`, `the library index declares CC0-1.0`, `a dry run writes nothing`, `import reads metadata stored
-with entities` (`tools/svg-assets/tests/import.test.mjs`), `writes the svg library beside the
+with entities`, `import keeps a declared start: "empty" and refuses it where nothing opens from
+nothing` (`tools/svg-assets/tests/import.test.mjs`), `writes the svg library beside the
 svg samples` (`apps/web/tests/template-site.test.ts`), `loadSvgAssets adds the library after the samples with
 category, style and rig`, `listing the library loads no bundle; a tile's thumbnail loads
 only its own bundle, once`, `fetchSvgAsset reads a library asset from its bundle`, `the
@@ -1117,6 +1159,9 @@ library names get zh-TW once translated, git-ignored`.
 - `far limbs no darker than the near ones warn in a side view (far-tone)`
 - `skin-consistency and skin-blob flag a second skin and thumb patches`
 - `vehicle-view wants round wheels on one ground line`
+- `a vehicle's wheels stay planted when its body bounces or tilts in a part position`
+- `start: "empty" is accepted only on a parts asset whose every part opens from nothing`
+- `a part position may be blank only when the asset declares start: "empty"`
 - `a joint hidden at rest but open at the range extremes warns (rom-sweep)`
 
 The importer (`apps/svg/src/library/asset-import.test.ts`):
