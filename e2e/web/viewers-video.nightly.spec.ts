@@ -37,9 +37,9 @@ test('Save As MP4 of a part plays back with that length and the picture', async 
         .supported === true,
   )
   test.skip(!encodes, 'this browser encodes no MP4')
-  await video.evaluate((v: HTMLVideoElement) => (v.currentTime = 0.5))
+  await video.evaluate((v: HTMLVideoElement) => (v.currentTime = 0.2))
   await root.locator('[data-vv-mark="start"]').click()
-  await video.evaluate((v: HTMLVideoElement) => (v.currentTime = 1.5))
+  await video.evaluate((v: HTMLVideoElement) => (v.currentTime = 0.8))
   await root.locator('[data-vv-mark="end"]').click()
   const { bytes } = await saveDownload(page, testInfo, 'clip.mp4', 'mp4')
   // an ISO BMFF file: an ftyp box first
@@ -57,7 +57,8 @@ test('Save As MP4 of a part plays back with that length and the picture', async 
     },
     [...bytes],
   )
-  expect(played.duration).toBeGreaterThan(0.8)
-  expect(played.duration).toBeLessThan(1.3)
+  // the part from 0.2 s to 0.8 s of the one-second clip (10 frames a second)
+  expect(played.duration).toBeGreaterThan(0.45)
+  expect(played.duration).toBeLessThan(0.75)
   expect([played.width, played.height]).toEqual(size)
 })

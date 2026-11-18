@@ -725,6 +725,7 @@
       "name": "@gladoffice/ebook",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/markdown-docx": "*",
         "@gladoffice/pdf-text": "*",

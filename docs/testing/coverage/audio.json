@@ -508,7 +508,7 @@
         "apps/audio/tests/m4a-empty.test.ts › an empty document saves as an M4A file even when the encoder gives no packet"
       ],
       "status": "partial",
-      "note": "E2E written, not yet run (audio-formats.nightly.spec.ts: M4A of real sound decoded back; needs WebCodecs AAC)"
+      "note": "e2e/web/audio-formats.nightly.spec.ts decodes the M4A of a real sound back (length, pitch) where the browser encodes AAC; Playwright's Chromium has no AAC encoder, so the nightly run skips it: it needs a Chrome-branded or WebKit run"
     },
     {
       "id": "save-as.ogg",

@@ -4,15 +4,75 @@ import { trustedHtml } from '@gladoffice/platform/trusted-types'
  * Save As PDF (docs/spec/viewers.md, E-book): the chapters laid out by the browser on A5
  * pages in a hidden frame without scripts, each page written with the repository's PDF
  * path: a picture of the page under its words as real, selectable text
- * (`@gladoffice/pdf-text`, pdf-lib), in Carlito, the font the layout used. Each chapter
- * starts a page; a block never splits unless it is taller than a page. A comic's pages
- * are one picture per page. Page colours are document content: black on white.
+ * (`@gladoffice/pdf-text`, pdf-lib), in Carlito, the font the layout used, and for the
+ * scripts Carlito lacks in the GladOffice script fallbacks (`fallbackRuns`: the Noto
+ * faces, subset by `sfntBytes`; fetched on Save As PDF only). A character none of them
+ * draws (an emoji) stays in the page picture on its own. Each chapter starts a page; a
+ * block never splits unless it is taller than a page. A comic's pages are one picture
+ * per page. Page colours are document content: black on white.
  */
 import carlito from '@gladoffice/ui/fonts/Carlito-Regular.ttf?url'
 import carlitoBold from '@gladoffice/ui/fonts/Carlito-Bold.ttf?url'
 import carlitoItalic from '@gladoffice/ui/fonts/Carlito-Italic.ttf?url'
 import carlitoBoldItalic from '@gladoffice/ui/fonts/Carlito-BoldItalic.ttf?url'
 import type { Book } from '../book'
+
+type Fonts = typeof import('@gladoffice/fonts')
+type PdfText = typeof import('@gladoffice/pdf-text')
+
+/**
+ * Faces for the characters of `text` Carlito does not draw: each GladOffice script
+ * fallback's subsets (Noto Sans SC, JP, KR, Arabic, Thai, …), served to the face loader
+ * from `memory` under URLs of their own.
+ */
+async function fallbackFaces(
+  text: string,
+  carlitoFace: { has(codePoint: number): boolean } | null,
+  fonts: Fonts,
+  memory: Map<string, Uint8Array>,
+): Promise<{ url: string; bold: boolean; italic: boolean }[]> {
+  const missing = [...new Set(text)]
+    .filter((char) => !/\s|\p{Cf}/u.test(char) && !carlitoFace?.has(char.codePointAt(0)!))
+    .join('')
+  if (!missing) return []
+  // the fallbacks a GladOffice family that draws only Latin, Greek and Cyrillic takes
+  const byFamily = new Map<string, string>()
+  for (const run of fonts.fallbackRuns(FALLBACK_BASE, missing))
+    for (const char of run.text) {
+      // CJK punctuation and fullwidth forms are of no one script: the CJK fallback draws
+      // them, as in Docs' PDF export
+      const family =
+        run.family === FALLBACK_BASE && char.codePointAt(0)! >= CJK_FROM ? CJK_FAMILY : run.family
+      byFamily.set(family, (byFamily.get(family) ?? '') + char)
+    }
+  const results = await Promise.all(
+    [...byFamily].map(([family, chars]) => fonts.sfntBytes(family, 400, chars)),
+  )
+  const faces = []
+  for (const result of results) {
+    if (!result.ok) continue
+    for (const face of result.faces) {
+      const url = `gladoffice-ebook-font:${memory.size}`
+      memory.set(url, face.bytes)
+      faces.push({ url, bold: false, italic: false })
+    }
+  }
+  return faces
+}
+
+/** the GladOffice family whose fallbacks stand in for Carlito's missing scripts */
+const FALLBACK_BASE = 'Noto Sans'
+/** from here up (radicals, CJK punctuation, kana, ideographs, fullwidth forms) */
+const CJK_FROM = 0x2e80
+const CJK_FAMILY = 'Noto Sans SC'
+
+/** Whether one of `faces` draws a code point. */
+async function drawer(faces: { url: string }[], load: ReturnType<PdfText['faceLoader']>) {
+  const loaded = await Promise.all(
+    faces.map((face) => load({ ...face, bold: false, italic: false })),
+  )
+  return (codePoint: number) => loaded.some((face) => face?.has(codePoint))
+}
 
 /** A5 in CSS px and PDF points */
 const PAGE_PX = { width: 559, height: 794 }
@@ -76,10 +136,11 @@ export async function toPdf(
   book: Book,
   onProgress?: (done: number, total: number) => void,
 ): Promise<Uint8Array> {
-  const [{ domToForeignObjectSvg }, { PDFDocument }, text] = await Promise.all([
+  const [{ domToForeignObjectSvg }, { PDFDocument }, text, fonts] = await Promise.all([
     import('modern-screenshot'),
     import('pdf-lib'),
     import('@gladoffice/pdf-text'),
+    import('@gladoffice/fonts'),
   ])
   const frame = document.createElement('iframe')
   // same origin to lay it out and read it; no scripts
@@ -137,6 +198,13 @@ export async function toPdf(
     }
     await Promise.all([...doc.images].map((img) => img.decode().catch(() => undefined)))
     await doc.fonts?.ready
+    // the faces of the PDF text: Carlito, then the script fallbacks for what it lacks
+    const memory = new Map<string, Uint8Array>()
+    const load = text.faceLoader(async (url) => memory.get(url) ?? (await text.fetchFace(url)))
+    const carlitoFace = await load({ url: carlito, bold: false, italic: false })
+    const fallbacks = await fallbackFaces(flow.textContent ?? '', carlitoFace, fonts, memory)
+    const drawn = await drawer([{ url: carlito }, ...fallbacks], load)
+    text.keepUndrawnInPicture(flow, drawn)
     // a block's height reaches to the next block's top (its margins included)
     const tops = blocks.map((b) => (b.el as HTMLElement).offsetTop)
     const end = flow.offsetTop + flow.scrollHeight
@@ -155,16 +223,15 @@ export async function toPdf(
     pdf.setTitle(book.metadata.title)
     if (book.metadata.authors.length) pdf.setAuthor(book.metadata.authors.join(', '))
     pdf.setLanguage(book.metadata.language)
-    const load = text.faceLoader()
     const choose = (style: CSSStyleDeclaration) => {
       const bold = Number(style.fontWeight) >= 600 || style.fontWeight === 'bold'
       const italic = style.fontStyle === 'italic' || style.fontStyle === 'oblique'
       const url = [carlito, carlitoBold, carlitoItalic, carlitoBoldItalic][
         (bold ? 1 : 0) + (italic ? 2 : 0)
       ]!
-      return [{ url, bold, italic }]
+      return [{ url, bold, italic }, ...fallbacks]
     }
-    const drawn = []
+    const written = []
     for (const slices of pages) {
       const page = doc.createElement('div')
       page.className = book.fixedLayout ? 'page picture' : 'page'
@@ -186,13 +253,13 @@ export async function toPdf(
       const jpeg = await pdf.embedJpg(await text.pagePicture(page, svg))
       const out = pdf.addPage(PAGE_PT)
       out.drawImage(jpeg, { x: 0, y: 0, width: PAGE_PT[0], height: PAGE_PT[1] })
-      drawn.push({ out, words })
+      written.push({ out, words })
       page.remove()
-      onProgress?.(drawn.length, pages.length)
+      onProgress?.(written.length, pages.length)
     }
-    const all = drawn.flatMap((d) => d.words)
+    const all = written.flatMap((d) => d.words)
     const faces = await text.embedFaces(pdf, all, load, text.subsetter(text.fetchSubsetWasm))
-    for (const { out, words } of drawn)
+    for (const { out, words } of written)
       await text.drawWords(out, words, PAGE_PT[0] / PAGE_PX.width, faces)
     return await pdf.save()
   } finally {

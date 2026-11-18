@@ -24,8 +24,14 @@ const SCALE = 0.5
 /** a long web page is cut to this many widths, from the top */
 const MAX_ASPECT = 1.8
 
-/** render every page `evidence[].renders` names (render/<id>/p<N>.jpg) into `dir` */
-export async function renderEvidence(dir, evidence) {
+/**
+ * render every page `evidence[].renders` names (render/<id>/p<N>.jpg) into `dir`; `load(e)`
+ * gives the template of an entry (default: the catalogue's file of `e.id`)
+ * @param {string} dir
+ * @param {any[]} evidence
+ * @param {{ load?: (e: any) => any }} [options]
+ */
+export async function renderEvidence(dir, evidence, { load } = {}) {
   const todo = evidence.filter((e) => e.renders.some((r) => !existsSync(join(dir, r))))
   if (!todo.length) return
   await withRenderPage(
@@ -34,7 +40,9 @@ export async function renderEvidence(dir, evidence) {
         let t
         try {
           t = inlineAssetsForRender(
-            JSON.parse(readFileSync(join(TEMPLATES_ROOT, 'templates', `${e.id}.json`), 'utf8')),
+            load
+              ? load(e)
+              : JSON.parse(readFileSync(join(TEMPLATES_ROOT, 'templates', `${e.id}.json`), 'utf8')),
           )
         } catch (err) {
           console.error(`${e.id}: ${/** @type {Error} */ (err).message}`)
@@ -70,7 +78,7 @@ export async function renderEvidence(dir, evidence) {
   )
 }
 
-const esc = (s) =>
+export const esc = (s) =>
   String(s).replace(
     /[&<>"]/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c],
@@ -104,18 +112,24 @@ img{max-width:100%;max-height:100%;object-fit:contain;display:block;margin:auto}
 </style><div class="grid">${cells.map(cell).join('')}</div>`
 }
 
-/** write every contact sheet `evidence[].sheet` names into `dir` */
-export async function writeSheets(dir, evidence) {
+/**
+ * write every contact sheet `evidence[].sheet` names into `dir`; `html(cells, dir)` lays a
+ * sheet out (default: sheetHtml) at `size` (default: SHEET)
+ * @param {string} dir
+ * @param {any[]} evidence
+ * @param {{ html?: (cells: any[], dir: string) => string, size?: { width: number, height: number } }} [options]
+ */
+export async function writeSheets(dir, evidence, { html: layout = sheetHtml, size = SHEET } = {}) {
   const bySheet = new Map()
   for (const e of evidence) bySheet.set(e.sheet, [...(bySheet.get(e.sheet) ?? []), e])
   await withBrowser(async (page) => {
-    await page.setViewportSize({ width: SHEET.width, height: SHEET.height })
+    await page.setViewportSize({ width: size.width, height: size.height })
     for (const [sheet, cells] of bySheet) {
       const html = join(dir, `${sheet}.html`)
       mkdirSync(dirname(html), { recursive: true })
       writeFileSync(
         html,
-        sheetHtml(
+        layout(
           cells.filter((e) => e.renders.every((r) => existsSync(join(dir, r)))),
           dir,
         ),

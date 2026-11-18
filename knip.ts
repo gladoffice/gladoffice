@@ -78,6 +78,8 @@ const config: KnipConfig = {
         'e2e/web/scripts/*.ts',
         // The HyperFrames fidelity harness's page and its Vite config (run.mjs builds them).
         'tools/hyperframes-fidelity/{page,vite.config}.ts',
+        // the Dot template import's Bun children (tools/dot-templates/lib/gates.mjs runs them by path)
+        'tools/dot-templates/lib/{critic,pictures}.ts',
         // fixture generators, run by hand (e2e/fixtures/conversion-matrix/README.md)
         'e2e/fixtures/conversion-matrix/make/*.ts',
       ],

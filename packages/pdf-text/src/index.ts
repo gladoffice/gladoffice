@@ -4,7 +4,7 @@
  * (`readWords`, which hides them), take a picture of the page (`pagePicture`), then draw
  * the words over it in subset embedded faces (`embedFaces`, `drawWords`).
  */
-export { faceLoader, loadFontkit } from './faces'
+export { faceLoader, fetchFace, loadFontkit } from './faces'
 export { drawWords, embedFaces, type EmbeddedFace } from './pdf'
 export { pagePicture } from './picture'
 export {
@@ -16,6 +16,7 @@ export {
 } from './subset'
 export {
   HIDDEN_TEXT,
+  keepUndrawnInPicture,
   readWords,
   type FaceChooser,
   type FaceLoader,

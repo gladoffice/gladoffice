@@ -2766,8 +2766,7 @@
         "packages/artboard/src/components/canvas/menus.test.ts › Cut, Copy and Select all run the browser",
         "e2e/web/artboard-text-clipboard.nightly.spec.ts › the text menu selects all, cuts, copies and pastes"
       ],
-      "status": "partial",
-      "note": "jsdom asserts the entry runs execCommand(cut); the cut text in a browser: E2E written, not yet run"
+      "status": "covered"
     },
     {
       "id": "text-context.Copy",
@@ -2778,8 +2777,7 @@
         "packages/artboard/src/components/canvas/menus.test.ts › Cut, Copy and Select all run the browser",
         "e2e/web/artboard-text-clipboard.nightly.spec.ts › the text menu selects all, cuts, copies and pastes"
       ],
-      "status": "partial",
-      "note": "jsdom asserts the entry runs execCommand(copy); the copied text in a browser: E2E written, not yet run"
+      "status": "covered"
     },
     {
       "id": "text-context.Paste",
@@ -2790,8 +2788,7 @@
         "packages/artboard/src/components/canvas/menus.test.ts › Paste types the clipboard",
         "e2e/web/artboard-text-clipboard.nightly.spec.ts › the text menu selects all, cuts, copies and pastes"
       ],
-      "status": "partial",
-      "note": "jsdom asserts readText → insertText and the toast when the clipboard cannot be read; in a browser: E2E written, not yet run"
+      "status": "covered"
     },
     {
       "id": "text-context.Bold",
@@ -2863,8 +2860,7 @@
         "packages/artboard/src/components/canvas/menus.test.ts › Cut, Copy and Select all run the browser",
         "e2e/web/artboard-text-clipboard.nightly.spec.ts › the text menu selects all, cuts, copies and pastes"
       ],
-      "status": "partial",
-      "note": "jsdom asserts the entry runs execCommand(selectAll); in a browser: E2E written, not yet run"
+      "status": "covered"
     },
     {
       "id": "export.png",
@@ -2920,8 +2916,7 @@
         "e2e/web/artboard-export.nightly.spec.ts › SVG from the Export dialog reads back",
         "packages/artboard/src/components/dialogs/export-dialog-effects.test.ts › Current page writes the page in view alone"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: the SVG written through the dialog parsed (size, fills, text; current page alone, All as a ZIP of two)"
+      "status": "covered"
     },
     {
       "id": "export.gladoffice",
@@ -7527,8 +7522,7 @@
         "packages/artboard/src/components/shortcuts-keys.test.ts › a typed character on a selected text box opens it",
         "e2e/web/artboard-text-clipboard.nightly.spec.ts › the text menu selects all, cuts, copies and pastes"
       ],
-      "status": "partial",
-      "note": "jsdom proves the key opens the edit and inserts the typed character (execCommand spied); the replacement in a real browser is in the nightly E2E: E2E written, not yet run"
+      "status": "covered"
     },
     {
       "id": "shortcut.tab-cycle",
@@ -7809,8 +7803,7 @@
         "packages/artboard/src/components/dialogs/export-dialog-effects.test.ts › Copy this page as an image copies it without its background when Transparent is on",
         "e2e/web/artboard-export.nightly.spec.ts › Transparent background exports a PNG without the page colour"
       ],
-      "status": "partial",
-      "note": "unit: the page drawn for the PNG and for the copied image has a transparent background; E2E written, not yet run: the PNG and clipboard pixels read back (corner alpha 0)"
+      "status": "covered"
     },
     {
       "id": "dialog.export.pages-all",
@@ -8037,8 +8030,7 @@
       "tests": [
         "e2e/web/artboard-export.nightly.spec.ts › a design exported to Word holds its text"
       ],
-      "status": "partial",
-      "note": "E2E written, not yet run: the .docx unzipped and word/document.xml text read (current page vs all); jsdom cannot lay out the pages for the Word converter"
+      "status": "covered"
     }
   ]
 }

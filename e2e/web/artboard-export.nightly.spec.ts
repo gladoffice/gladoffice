@@ -69,6 +69,16 @@ async function download(
 const control = (scope: FrameLocator | Locator, id: string) =>
   scope.locator(`[data-command="${id}"]`)
 
+/**
+ * turns on a switch whose checkbox is visually hidden: a click on its label, as a user
+ * does, unless it is on already (the dialog keeps its choices while the editor is open)
+ */
+async function turnOn(scope: Locator, id: string) {
+  if (!(await control(scope, id).isChecked()))
+    await scope.locator(`label:has(> [data-command="${id}"])`).click()
+  await expect(control(scope, id)).toBeChecked()
+}
+
 /** RGBA at (x, y) of a PNG, as fractions of its size, decoded by the browser */
 const pixels = (page: Page, png: Buffer, points: [number, number][]) =>
   page.evaluate(
@@ -105,7 +115,7 @@ test('Transparent background exports a PNG without the page colour, and copies i
 
   dialog = await exportDialog(frame)
   await control(dialog, 'export.png').click()
-  await control(dialog, 'dialog.export.transparent').check({ force: true })
+  await turnOn(dialog, 'dialog.export.transparent')
   const clear = await download(page, dialog, testInfo)
   expect(clear.name).toBe('Readback.png')
   const [corner, middle] = await pixels(page, clear.bytes, [
@@ -121,7 +131,7 @@ test('Transparent background exports a PNG without the page colour, and copies i
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   dialog = await exportDialog(frame)
   await control(dialog, 'export.png').click()
-  await control(dialog, 'dialog.export.transparent').check({ force: true })
+  await turnOn(dialog, 'dialog.export.transparent')
   await control(dialog, 'dialog.export-footer.Copy this page as an image').click()
   await expect(frame.getByText('Copied — paste it anywhere')).toBeVisible()
   const copied = await frame.locator('body').evaluate(async () => {

@@ -269,7 +269,8 @@ test("context menus follow PowerPoint's order, and text has its own", async ({ p
   expect(at('Delete')).toBe(labels.length - 1)
   // the shape's drawing is mirrored on the canvas (ShapeBody's scale), and nothing else is
   const drawing = shape.locator('svg').first()
-  await expect(drawing).toHaveCSS('transform', 'none')
+  // unflipped, ShapeBody's scale(1, 1): the identity matrix
+  await expect(drawing).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)')
   await frame.getByRole('menuitem', { name: 'Flip horizontally' }).click()
   await expect(frame.getByRole('menuitem')).toHaveCount(0)
   await expect(drawing).toHaveCSS('transform', 'matrix(-1, 0, 0, 1, 0, 0)')

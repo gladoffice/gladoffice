@@ -1,9 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // Univer's own menus in Sheets: the cell menu, the row header menu with its count box,
-// the sheet tab menu and the + button. Items are picked by the command they run
-// (Univer's `data-u-command`), results read through the grid's debug API.
+// the sheet tab menu and the + button. Univer's menu items carry no id or data attribute,
+// so they are picked by their English label inside Univer's popups (univerItem); results
+// are read through the grid's debug API.
 import { expect, test } from '@playwright/test'
-import { api, fill, gridPoint, newSheet, select, univerItem } from './sheets-nightly-helpers'
+import {
+  api,
+  fill,
+  gridPoint,
+  newSheet,
+  select,
+  selection,
+  univerItem,
+} from './sheets-nightly-helpers'
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'menu wiring is engine-neutral')
 
@@ -26,8 +35,8 @@ test('Sheets cell menu: Clear contents empties the selection and Insert row shif
   await select(frame, 'A1:B1')
   const cell = await gridPoint(frame, { row: 0, column: 0 })
   await page.mouse.click(cell.x, cell.y, { button: 'right' })
-  await univerItem(frame, 'sheet.menu.clear-selection').hover()
-  await univerItem(frame, 'sheet.command.clear-selection-content').click()
+  await univerItem(frame, 'Clear').hover()
+  await univerItem(frame, 'Clear Contents').click()
   await expect
     .poll(() => values(frame, 'A1:B2'))
     .toEqual([
@@ -38,8 +47,9 @@ test('Sheets cell menu: Clear contents empties the selection and Insert row shif
   await select(frame, 'A2')
   const second = await gridPoint(frame, { row: 1, column: 0 })
   await page.mouse.click(second.x, second.y, { button: 'right' })
-  await univerItem(frame, 'sheet.menu.cell-insert').hover()
-  await univerItem(frame, 'sheet.command.insert-row-before').click()
+  await univerItem(frame, 'Insert').hover()
+  // the item holds a count box (1 by default): click its icon, not the box
+  await univerItem(frame, /rows above/).click({ position: { x: 8, y: 10 } })
   await expect
     .poll(() => values(frame, 'A2:B3'))
     .toEqual([
@@ -60,7 +70,7 @@ test('Sheets row header menu: typing 3 in the insert box and Enter inserts three
   const header = await gridPoint(frame, { row: 1 })
   await page.mouse.click(header.x, header.y)
   await page.mouse.click(header.x, header.y, { button: 'right' })
-  const insert = univerItem(frame, 'sheet.command.insert-multi-rows-above')
+  const insert = univerItem(frame, /rows above/)
   await expect(insert).toBeVisible()
   const count = insert.locator('input')
   await count.fill('3')
@@ -75,17 +85,23 @@ test('Sheets row header menu: Hide hides the row and Show brings it back', async
   const header = await gridPoint(frame, { row: 2 })
   await page.mouse.click(header.x, header.y)
   await page.mouse.click(header.x, header.y, { button: 'right' })
-  await univerItem(frame, 'sheet.command.hide-row-confirm').click()
+  await univerItem(frame, 'Hide Selected Row').click()
   const visible = () =>
     api<boolean>(
       frame,
       'return api.getActiveWorkbook().getActiveSheet().getSheet().getRowVisible(2)',
     )
   await expect.poll(visible).toBe(false)
-  await select(frame, 'A2:A4')
-  const around = await gridPoint(frame, { row: 1 })
-  await page.mouse.click(around.x, around.y, { button: 'right' })
-  await univerItem(frame, 'sheet.command.set-selected-rows-visible').click()
+  // rows 2 to 4 by their headers: with row 3 hidden, row 4 sits in row 3's old place
+  const second = await gridPoint(frame, { row: 1 })
+  const fourth = await gridPoint(frame, { row: 2 })
+  await page.mouse.click(second.x, second.y)
+  await page.keyboard.down('Shift')
+  await page.mouse.click(fourth.x, fourth.y)
+  await page.keyboard.up('Shift')
+  await expect.poll(() => selection(frame)).toBe('2:4')
+  await page.mouse.click(second.x, second.y, { button: 'right' })
+  await univerItem(frame, 'Show Hide Row').click()
   await expect.poll(visible).toBe(true)
 })
 
@@ -96,18 +112,18 @@ test('Sheets sheet tab menu: copy, rename and hide act on the sheet', async ({ p
   expect(before).toHaveLength(1)
 
   await tab().click({ button: 'right' })
-  await univerItem(frame, 'sheet.command.copy-sheet').click()
+  await univerItem(frame, 'Copy').click()
   await expect.poll(() => sheetNames(frame)).toHaveLength(2)
 
   await tab().click({ button: 'right' })
-  await univerItem(frame, 'sheet.operation.rename-sheet').click()
+  await univerItem(frame, 'Rename').click()
   await page.keyboard.press('Control+A')
   await page.keyboard.type('Budget')
   await page.keyboard.press('Enter')
   await expect.poll(async () => (await sheetNames(frame))[0]).toBe('Budget')
 
   await tab().click({ button: 'right' })
-  await univerItem(frame, 'sheet.command.set-worksheet-hide').click()
+  await univerItem(frame, 'Hide').click()
   await expect
     .poll(() =>
       api<boolean>(
@@ -120,7 +136,8 @@ test('Sheets sheet tab menu: copy, rename and hide act on the sheet', async ({ p
 
 test('Sheets + button adds a sheet and activates it', async ({ page }) => {
   const frame = await newSheet(page)
-  await frame.locator('[data-u-comp="sheet-bar-append-button"]').click()
+  // Univer's sheet bar has two such buttons: + first, then the list of all sheets
+  await frame.locator('[data-u-comp="sheet-bar-append-button"]').first().click()
   await expect.poll(() => sheetNames(frame)).toHaveLength(2)
   expect(await api(frame, 'return api.getActiveWorkbook().getActiveSheet().getSheetName()')).toBe(
     (await sheetNames(frame))[1],
