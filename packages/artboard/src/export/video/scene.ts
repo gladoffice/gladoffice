@@ -142,11 +142,15 @@ export interface VectorShape {
   join: 'round' | 'bevel' | 'miter'
   /** the element's own opacity */
   alpha: number
+  /** a stroke fading out at its end (utils/stroke-fade.ts): its route, length and share */
+  fade?: { d: string; len: number; share: number }
 }
 
 /** how far a drawing stroke is drawn: each stroked path's draw (null: whole), the fill's opacity */
 export interface VectorState {
   draw: (number | null)[]
+  /** where each path's drawn stretch starts (a draw range); absent or null: its start */
+  from?: (number | null)[]
   fill?: number
 }
 
@@ -432,6 +436,8 @@ function vectorState(v: VectorShape, states: Map<string, ElementState>): VectorS
   const parts = v.strokes.map((s) => states.get(`${v.id}@${s.part}`))
   if (!fill && !parts.some(Boolean)) return null
   const out: VectorState = { draw: parts.map((st) => st?.draw ?? null) }
+  if (parts.some((st) => st?.drawFrom !== undefined))
+    out.from = parts.map((st) => st?.drawFrom ?? null)
   if (fill?.fill !== undefined) out.fill = fill.fill
   return out
 }

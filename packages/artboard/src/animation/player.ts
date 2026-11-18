@@ -269,9 +269,14 @@ export function artboardPlayer(
     else if (f.boil !== undefined || f.carve !== undefined) out.filter = 'none'
     // undrawn, the dash lies wholly before the path's start (a dash ending on it paints a
     // round cap's dot) and the gap covers a length measured short (motion.md, 9.36)
-    if (f.draw !== undefined && length) {
+    // a draw range shows drawFrom..draw, its dash and offset linear in both (Draw range)
+    const from = f.drawFrom
+    if (f.draw !== undefined && length && from !== undefined && f.draw > from) {
+      out.strokeDasharray = r(length * (f.draw - from)) + ' ' + r(length * (3 - f.draw + from))
+      out.strokeDashoffset = String(r(-length * from))
+    } else if (f.draw !== undefined && length) {
       out.strokeDasharray = r(length) + ' ' + r(length * 2)
-      out.strokeDashoffset = String(r(length * 1.01 * (1 - f.draw)))
+      out.strokeDashoffset = String(r(length * 1.01 * (1 - (from !== undefined ? 0 : f.draw))))
     }
     if (f.mark !== undefined) out.backgroundSize = r(f.mark * 100) + '% 100%'
     if (f.fill !== undefined) out.fillOpacity = String(r(f.fill))

@@ -5,6 +5,7 @@
 // the size and place of the layer's captured picture, which it replaces for the frame.
 import type { Ctx2D, Picture } from './draw'
 import { mul, type Mat, type VectorShape, type VectorState } from './scene'
+import { fadeCuts } from '../../utils/fade-cuts'
 
 /** Path2D objects by path data (made once per export, in the page or the worker) */
 const paths = new Map<string, Path2D>()
@@ -21,8 +22,10 @@ function path(d: string): Path2D {
 /**
  * `v` on `ctx` in its box's px (the current transform maps them), as far as `state` has
  * it drawn: the fill at the fill part's opacity, then each path stroked with the player's
- * dash (player.ts: `len 2·len`, offset `1.01·len·(1 − draw)`; null: whole), then the
- * element's opacity over all of it as CSS applies it to the element.
+ * dash (player.ts: `len 2·len`, offset `1.01·len·(1 − draw)`, a range's `(draw − from)·len`
+ * from `from·len`; null: whole), then the
+ * element's opacity over all of it as CSS applies it to the element. A fading stroke
+ * (utils/stroke-fade.ts) has its slices cut out after it is stroked and the fill drawn under.
  */
 export function paintVector(ctx: Ctx2D, v: VectorShape, state: VectorState): void {
   ctx.save()
@@ -30,11 +33,13 @@ export function paintVector(ctx: Ctx2D, v: VectorShape, state: VectorState): voi
   if (v.flipH || v.flipV)
     ctx.transform(v.flipH ? -1 : 1, 0, 0, v.flipV ? -1 : 1, v.flipH ? v.w : 0, v.flipV ? v.h : 0)
   const fill = state.fill ?? 1
-  if (v.fill && fill > 0) {
+  const paintFill = () => {
+    if (!v.fill || fill <= 0) return
     ctx.globalAlpha = Math.min(1, fill)
     ctx.fillStyle = v.fill
     ctx.fill(path(v.d), v.fillRule ?? 'nonzero')
   }
+  if (!v.fade) paintFill()
   if (v.stroke && v.width > 0) {
     ctx.globalAlpha = 1
     ctx.strokeStyle = v.stroke
@@ -45,16 +50,37 @@ export function paintVector(ctx: Ctx2D, v: VectorShape, state: VectorState): voi
     ctx.miterLimit = 4
     v.strokes.forEach((s, i) => {
       const draw = state.draw[i] ?? null
-      if (draw !== null && draw <= 0) return
+      const from = state.from?.[i] ?? null
+      if (draw !== null && (draw <= 0 || (from !== null && draw <= from))) return
       if (draw === null) {
         ctx.setLineDash([])
         ctx.lineDashOffset = 0
+      } else if (from !== null) {
+        // a draw range (motion/build-foundation.md, Draw range), as the player cuts it
+        ctx.setLineDash([s.len * (draw - from), s.len * (3 - draw + from)])
+        ctx.lineDashOffset = -s.len * from
       } else {
         ctx.setLineDash([s.len, s.len * 2])
         ctx.lineDashOffset = s.len * 1.01 * (1 - draw)
       }
       ctx.stroke(path(s.d))
     })
+  }
+  if (v.fade) {
+    // the faded stretch cut out of the stroke, as ShapeBody's mask hides it
+    ctx.globalCompositeOperation = 'destination-out'
+    ctx.strokeStyle = '#000'
+    ctx.lineWidth = v.width + 2
+    for (const c of fadeCuts(v.fade.len, v.fade.share)) {
+      ctx.globalAlpha = c.cut
+      ctx.lineCap = c.last ? v.cap : 'butt'
+      ctx.setLineDash([c.end - c.start, v.fade.len * 3])
+      ctx.lineDashOffset = -c.start
+      ctx.stroke(path(v.fade.d))
+    }
+    ctx.globalCompositeOperation = 'destination-over'
+    paintFill()
+    ctx.globalCompositeOperation = 'source-over'
   }
   ctx.restore()
   if (v.alpha < 1) {

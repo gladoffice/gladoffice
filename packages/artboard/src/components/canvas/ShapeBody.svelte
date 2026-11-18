@@ -12,6 +12,9 @@
   import { scalePath, splitSubpaths } from '../../utils/pathCommands'
   import { effectParams } from '../../animation/parts'
   import { shaderLook } from '../../animation/shader-still'
+  import { strokeFadeOf } from '../../utils/stroke-fade'
+  import { fadeMaskSvg } from '../../utils/fade-cuts'
+  import { pathLength } from '../../animation/effects/path'
 
   let { el }: { el: ShapeElement } = $props()
 
@@ -92,13 +95,24 @@
   /** an outline of several pieces that draws on: each piece its own stroke part, drawn one
    * after another (docs/spec/motion.md, 9.7, Stroke length; timeline.ts pieceParts) */
   const pieces = $derived(
-    !drawn &&
-      !bands.length &&
-      geometry.line === undefined &&
-      (effectParams(el, 'draw-on') || effectParams(el, 'route-draw'))
-      ? splitSubpaths(geometry.d)
+    !drawn && !bands.length && (effectParams(el, 'draw-on') || effectParams(el, 'route-draw'))
+      ? splitSubpaths(outline)
       : [],
   )
+  /** a stroke fading out at its end (utils/stroke-fade.ts): its share, and the stroked
+   * outline in px with its length, masked in px as the drawn outline is */
+  const fade = $derived(strokePaint !== 'none' && !drawn ? strokeFadeOf(el) : 0)
+  const fadeMask = $derived.by(() => {
+    if (!fade) return ''
+    const d = scalePath(outline, el.width / 100, el.height / 100)
+    const box: [number, number, number, number] = [
+      -el.width,
+      -el.height,
+      el.width * 3,
+      el.height * 3,
+    ]
+    return fadeMaskSvg(d, pathLength(d), fade, el.strokeWidth, strokeLinecap(el), box)
+  })
 </script>
 
 {#if special && !special.inner}
@@ -267,7 +281,9 @@
     d={geometry.d}
     fill={fillPaint}
     fill-rule={geometry.fillRule}
-    stroke={bands.length || geometry.line !== undefined || pieces.length > 1 ? 'none' : strokePaint}
+    stroke={bands.length || geometry.line !== undefined || pieces.length > 1 || fade
+      ? 'none'
+      : strokePaint}
     stroke-width={el.strokeWidth}
     stroke-dasharray={dash}
     vector-effect="non-scaling-stroke"
@@ -304,7 +320,7 @@
       preserveAspectRatio="none"
       clip-path="url(#{gradientId}-shader)"
     />
-    {#if strokePaint !== 'none' && geometry.line === undefined && !bands.length && pieces.length <= 1}
+    {#if strokePaint !== 'none' && geometry.line === undefined && !bands.length && pieces.length <= 1 && !fade}
       <path
         d={geometry.d}
         fill="none"
@@ -336,9 +352,27 @@
       clip-path="url(#{gradientId}-bevel-clip)"
     />
   {/if}
-  {#if geometry.line !== undefined && !bands.length && !drawn}
+  {#if fade}
+    <defs>
+      <mask
+        id="{gradientId}-fade"
+        maskUnits="userSpaceOnUse"
+        x="-100"
+        y="-100"
+        width="300"
+        height="300"
+      >
+        <g transform="scale({100 / Math.max(el.width, 0.01)} {100 / Math.max(el.height, 0.01)})">
+          {@html trustedHtml(fadeMask)}
+        </g>
+      </mask>
+    </defs>
+  {/if}
+  {#if (geometry.line !== undefined || fade) && !bands.length && !drawn && pieces.length <= 1}
+    <!-- a preset's own line, or a fading outline stroked apart from its fill -->
     <path
-      d={geometry.line}
+      d={outline}
+      mask={fade ? `url(#${gradientId}-fade)` : undefined}
       fill="none"
       stroke={strokePaint}
       stroke-width={el.strokeWidth}

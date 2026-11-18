@@ -3,7 +3,7 @@
 // GIF export), as data: the layers in paint order, what moves each, which effects the
 // compositor draws from a layer's picture and which the player must show frame by frame.
 // Pure: the model, the timeline and the planned click times (layers.ts renders them).
-import type { CanvasElement, Page, ShapeElement } from '../../types'
+import type { CanvasElement, Page } from '../../types'
 import type { MotionFrame } from '../../animation/frame'
 import { groupEnd, type Step, type Timeline } from '../../animation/timeline'
 import { TRANSITIONS } from '../../animation/effects/transitions'
@@ -12,7 +12,7 @@ import { movingModel } from './model3d'
 import { svgArtworkOf } from '../../media/artwork'
 import { imageMask } from '../../utils/mask'
 import { clipOutset } from '../../animation/clip-shape'
-import { vectorOf, vectorParts, vectorShape } from './stroke-plan'
+import { vectorOf, vectorParts, vectorShape, type VectorElement } from './stroke-plan'
 import {
   IDENTITY,
   mul,
@@ -278,7 +278,7 @@ export function splitLayers(
   const lettered: Framed = (id) => letters.has(id)
   // the plain shapes whose drawing strokes the compositor strokes itself, outside a group
   // drawn at a scale of its own
-  const plainShapes = new Map<string, ShapeElement>()
+  const plainShapes = new Map<string, VectorElement>()
   const findShapes = (els: CanvasElement[]) => {
     for (const el of els)
       if (el.type === 'group') {
