@@ -588,6 +588,74 @@ describe('searching the library', () => {
   })
 })
 
+describe('style sample pictures', () => {
+  it('style sample pictures come after real photos and illustrations, each group in its own order', async () => {
+    const { isStyleSample, searchPictures } = await import('./picture-search')
+    expect(isStyleSample('watercolor--still.webp')).toBe(true)
+    expect(isStyleSample('img1-scenecore--still-cut.webp')).toBe(false)
+    expect(isStyleSample('img2-g123-meadow.webp')).toBe(false)
+    const entry = (name: string, styles: string[]): PictureEntry => ({
+      name,
+      subject: 'nature/meadows',
+      styles,
+      aspect: 1.5,
+      textSide: 'none' as PictureEntry['textSide'],
+      cutout: false,
+      flags: [],
+      thumb: true,
+    })
+    // the sample matches better (subject and style) and still comes after the real pictures
+    const entries = [
+      entry('watercolor--scene.webp', ['watercolor']),
+      entry('meadow.jpg', ['flat-illustration']),
+      entry('meadow-2.jpg', ['watercolor']),
+      entry('anime-cel--scene.webp', ['anime-cel']),
+    ]
+    expect(searchPictures(entries, 'meadows watercolor', { n: 8 }).map((h) => h.name)).toEqual([
+      'meadow-2.jpg',
+      'meadow.jpg',
+      'watercolor--scene.webp',
+      'anime-cel--scene.webp',
+    ])
+
+    // the package's index: browsing, with and without a query
+    const { browsePictures } = await import('./picture-library')
+    const records = JSON.parse(
+      readFileSync(join(__dirname, '..', 'assets', 'library.json'), 'utf8'),
+    ).pictures as Record<string, LibraryRecord>
+    const samples = Object.keys(records).filter(isStyleSample).length
+    expect(samples).toBeGreaterThan(0)
+    const total = Object.keys(records).length
+    /** every picture of a browse, page after page */
+    const everything = async (options: { query?: string; lang?: string; group?: string }) => {
+      const out: string[] = []
+      for (let offset = 0; ; offset += 5000) {
+        const page = await browsePictures({ ...options, offset, n: 5000 })
+        out.push(...page.pictures.map((p) => p.name))
+        if (out.length >= page.total) return { names: out, total: page.total }
+      }
+    }
+    const all = await everything({})
+    // counts unchanged: every picture once
+    expect(all.total).toBe(total)
+    const real = all.names.filter((n) => !isStyleSample(n))
+    expect(all.names).toEqual([...real, ...all.names.filter(isStyleSample)])
+    expect(all.names.filter(isStyleSample)).toHaveLength(samples)
+    // each part in name order
+    expect(real).toEqual([...real].sort())
+    const after = all.names.slice(real.length)
+    expect(after).toEqual([...after].sort())
+    // a query: the real nature pictures first, then the samples, each part by relevance
+    const nature = await everything({ query: 'nature', lang: 'en' })
+    const firstSample = nature.names.findIndex(isStyleSample)
+    expect(firstSample).toBeGreaterThan(0)
+    expect(nature.names.slice(firstSample).every(isStyleSample)).toBe(true)
+    const page = await browsePictures({ query: 'nature', lang: 'en', offset: 0, n: 60 })
+    expect(page.pictures.some((p) => isStyleSample(p.name))).toBe(false)
+    expect(page.total).toBe(nature.total)
+  })
+})
+
 describe('every picture of the package index', () => {
   it('search takes kinds and finds textures and decorations', async () => {
     const { pictureLibrary } = await import('./picture-library')

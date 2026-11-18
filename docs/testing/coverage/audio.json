@@ -1026,6 +1026,17 @@
       "status": "covered"
     },
     {
+      "id": "audio.Sound effects library",
+      "label": "Sound effects library…",
+      "surface": "popover",
+      "defined": "apps/audio/src/SoundPicker.svelte",
+      "manual": true,
+      "tests": [
+        "apps/audio/tests/sound-library.test.ts › the Sound effects popover links to the sound library"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "sound-picker.preview",
       "label": "Preview",
       "surface": "popover",

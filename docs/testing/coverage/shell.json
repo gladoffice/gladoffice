@@ -1465,7 +1465,6 @@
       "tests": [
         "packages/ui/tests/file-menu.test.ts › File lists New, then New from X…, then New from template…",
         "packages/image-editor/tests/library.test.ts › New from image library… is the shell's File menu offer, under New",
-        "packages/image-editor/tests/library.test.ts › a new image with the library template opens the browser and the choice becomes its image",
         "e2e/web/file-menu-actions.spec.ts › every File entry of"
       ],
       "status": "covered"

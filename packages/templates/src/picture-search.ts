@@ -10,7 +10,21 @@ import {
   type IndexHead,
   type IndexRow,
 } from '../scripts/picture-records.mjs'
+import { STYLE_PICTURE_NAME_RE } from '../scripts/picture-library.mjs'
 import type { PictureEntry } from './picture-rank'
+
+/**
+ * A style's sample picture (IMAGES.md, Style pictures: `<style>--<theme>.webp`). Every list of
+ * pictures shows the real photos and illustrations first and these after them
+ * (docs/spec/libraries.md, 6).
+ */
+export const isStyleSample = (name: string): boolean => STYLE_PICTURE_NAME_RE.test(name)
+
+/** `list` with the style samples after the other pictures, each part in its own order */
+export const samplesLast = <T extends { name: string }>(list: readonly T[]): T[] => [
+  ...list.filter((entry) => !isStyleSample(entry.name)),
+  ...list.filter((entry) => isStyleSample(entry.name)),
+]
 
 /** What a library picture is (IMAGES.md §12). */
 export type PictureKind = NonNullable<PictureHit['kind']>
@@ -117,6 +131,8 @@ export function searchPictures(
     .filter((hit) => hit.score > 0)
     .sort(
       (a, b) =>
+        // the style samples after the real photos and illustrations
+        Number(isStyleSample(a.entry.name)) - Number(isStyleSample(b.entry.name)) ||
         b.score - a.score ||
         off(a.entry) - off(b.entry) ||
         a.entry.name.localeCompare(b.entry.name),
