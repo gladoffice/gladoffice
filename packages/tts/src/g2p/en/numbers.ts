@@ -83,6 +83,3 @@ export function decimal(text: string): string {
   if (!frac || /^0+$/.test(frac)) return head || 'zero'
   return [head, 'point', digits(frac)].filter(Boolean).join(' ')
 }
-
-/** each digit by name: "0123" → "zero one two three" */
-export const digitByDigit = digits
