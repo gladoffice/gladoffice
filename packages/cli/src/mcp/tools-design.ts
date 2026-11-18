@@ -45,7 +45,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      'Check a .glad design: the template library\'s CI validator (errors, warnings), layout and type issues (overflow, overlap, contrast, size, alignment, spacing, orphans, pictures) and video motion, each with page px, ids and a fix (guide design check). Run it before a page is done. overlay returns a schematic of each page with the issues boxed and numbered.',
+      'Check a .glad design: the template library\'s CI validator (errors, warnings), layout and type issues (overflow, overlap, contrast, size, alignment, spacing, orphans, pictures) and video motion, each with page px, ids and a fix (guide design check). Run it before a page is done. overlay draws each page with the issues boxed and numbered.',
     positionals: [{ key: 'file', description: 'path of the .glad' }],
     options: [
       'page',

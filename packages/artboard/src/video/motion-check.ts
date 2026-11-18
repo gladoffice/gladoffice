@@ -145,15 +145,17 @@ export function motionCheck(
   // the end hold (fail) and the still stretches (fail, warn)
   const arrival = last ? lastArrival(last, Math.hypot(film.width, film.height)) : 0
   const endHold = last ? last.length - arrival : 0
-  if (last && endHold < L.endHoldMin)
+  // a tenth of the film: a 6 s explainer cannot stand still for a third of it
+  const holdMin = Math.min(L.endHoldCap, Math.max(L.endHoldFloor, L.endHoldShare * film.duration))
+  if (last && endHold < holdMin)
     add({
       check: 'end-hold',
       level: 'fail',
       scene: last.index,
       at: Math.round(arrival),
       time: Math.round(last.start + arrival),
-      message: `the end holds ${s1(endHold)} after the last arrival (at least ${s1(L.endHoldMin)})`,
-      fix: `lengthen the last scene to ${Math.ceil(arrival + L.endHoldMin)} ms, or land its last element earlier`,
+      message: `the end holds ${s1(endHold)} after the last arrival (at least ${s1(holdMin)}: a tenth of the film, 1-2 s)`,
+      fix: `lengthen the last scene to ${Math.ceil(arrival + holdMin)} ms, or land its last element earlier`,
     })
   const still = stillStretches(film, arrival)
   for (const s of still)
@@ -284,7 +286,9 @@ export function motionCheck(
   // shots: length (warn) and text-led share (warn)
   let textLed = 0
   for (const scene of film.scenes) {
-    if (scene.length > L.shotLong || scene.length < L.shotShort)
+    // a declared single-shot explainer builds one diagram over its whole length
+    const explainer = /^\s*explainer\s*$/im.test(scene.page.notes ?? '')
+    if ((scene.length > L.shotLong && !explainer) || scene.length < L.shotShort)
       add({
         check: 'shot-length',
         level: 'warn',
@@ -292,7 +296,7 @@ export function motionCheck(
         message: `scene ${scene.index} lasts ${s1(scene.length)} (${s1(L.shotShort)}-${s1(L.shotLong)})`,
         fix:
           scene.length > L.shotLong
-            ? 'split it into shots of 1.5-4 s'
+            ? 'split it into shots of 1.5-4 s; a single-shot explainer (one diagram built up over its length) says so with the line explainer in the scene notes (setNotes)'
             : 'hold it longer or merge it',
       })
   }

@@ -467,6 +467,10 @@ keeps the flow order`).
     text parameters, the word swap's words and the keyframes' fields (motion/build-policy-and-hovers.md 9.35;
     test `animation ops write effect params and an absolute start`).
   - Slides and document: `setSlideLayout` (Change Layout), `moveSlide`, `setHidden`,
+    `setNotes` (a page's notes: a slide's speaker notes, a scene's notes, where the motion
+    checker reads `key`, `breath` and `explainer` lines and `design_check` a `palette` line;
+    empty text removes them; video-gaps item 17, 2026-11-18: an outside agent had no way
+    to write them),
     `setBackground` (Format Background: reset, fill, picture, hide background
     graphics, Apply to All), `applyTheme` (Design › Themes: a built-in theme and
     colour or font overrides), `findReplace` (Replace All, optionally one page; case
@@ -993,7 +997,10 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
   - `fonts`: more than 3 font families on a page (warn). `colors`: more than 4 colour
     families on a page, text, fills and strokes (info; more than 5 warn): the
     neutrals are one family, other colours one per 30° of hue, so tints and shades of
-    a hue count once.
+    a hue count once. A page whose notes hold the line `palette spectrum` or `palette data`
+    (a spectrum, a colour scale or a chart's series, where each colour is a quantity) is not
+    checked for colours; the finding's fix names that line and `setNotes` (video-gaps item 17,
+    2026-11-18: the rainbow's seven bands were reported as too many colours).
   - `stretched`: a picture drawn more than 5 % out of its aspect (warn; 15 % error).
     `upscaled`: a picture drawn larger than its source by more than 1.5× (warn; 3×
     error), at 1920 px wide for slides and 1× elsewhere. The source size is read from
@@ -1077,6 +1084,7 @@ fixture per check):
 - `off-page keeps estimated text to its box and passes a swipe row's later cards`
 - `crossing and overlap measure a turned shape by its turned outline`
 - `fonts and colors flag a page with too many of each`
+- `colors passes a page whose notes declare a spectrum or data palette`
 - `off-page, overlap and crossing count only what a group's clip leaves visible`
 - `crossing passes a ring cut away by its group's resting keyframes clip`
 - `stretched and upscaled read the picture header`

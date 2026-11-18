@@ -202,6 +202,11 @@ export const SLIDE_OP_SCHEMAS = {
   setHidden: z
     .object({ op: z.literal('setHidden'), page: pageRef, hidden: z.boolean() })
     .describe('Hide a slide from the show (it stays in the deck) or show it again'),
+  setNotes: z
+    .object({ op: z.literal('setNotes'), page: pageRef, text: z.string().max(20000) })
+    .describe(
+      "Set a page's notes (\"\" removes them): a slide's speaker notes; a video scene's notes, read by design check: lines key <ms>, breath <from>-<to>, explainer, and palette spectrum or palette data (a page whose colours each stand for a quantity)",
+    ),
   setBackground: z
     .object({
       op: z.literal('setBackground'),
@@ -432,6 +437,12 @@ export function applySlideOp(doc: ArtboardDocument, op: SlideOp): OpRecord {
       const page = doc.pages[pageIndex(doc, op.page)]!
       if (op.hidden) page.hidden = true
       else delete page.hidden
+      return { op: op.op, page: page.id }
+    }
+    case 'setNotes': {
+      const page = doc.pages[pageIndex(doc, op.page)]!
+      if (op.text) page.notes = op.text
+      else delete page.notes
       return { op: op.op, page: page.id }
     }
     case 'setBackground': {

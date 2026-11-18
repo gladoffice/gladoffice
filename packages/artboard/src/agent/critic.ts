@@ -1792,14 +1792,15 @@ function checkFontsAndColors(c: Ctx): void {
   // tints and shades of one hue are one colour; the neutrals are one
   const hues = new Map<string, Rgb>()
   for (const col of colors) hues.set(family(col), hues.get(family(col)) ?? col)
-  if (hues.size > 4)
+  // a spectrum, a colour scale or a chart's series: each colour is a quantity
+  if (hues.size > 4 && !/^\s*palette\s*:?\s*(spectrum|data)\s*$/im.test(c.page.notes ?? ''))
     push(c, {
       check: 'colors',
       severity: hues.size > 5 ? 'warn' : 'info',
       ids: [],
       box: [0, 0, c.W, c.H],
       message: `${hues.size} colour families on one page: ${[...hues.values()].map(hex).join(', ')}`,
-      fix: 'keep to a ground, a text colour, one or two accents and their tints (restyle_design maps a design onto a palette)',
+      fix: 'keep to a ground, a text colour, one or two accents and their tints (restyle_design maps a design onto a palette); a spectrum or a data palette whose colours each stand for a quantity is declared with the line "palette spectrum" or "palette data" in the page\'s notes (setNotes)',
     })
 }
 
@@ -2110,7 +2111,7 @@ export const CRITIC_GUIDE = [
   'uneven-gaps: 3+ similar items in a row or column with unequal gaps. The arrange op with the named gap fixes it.',
   'empty-area: a large empty region while the rest is crowded. Spread or rebalance the content.',
   'hollow-box: a card or box with only a short heading, mostly empty, or empty beside cards that hold text (warn). Shrink or remove it, let the rest share the space, or enlarge its real facts; never invent text to fill it.',
-  'fonts: more than 3 families on a page. colors: more than 4 colour families (info; more than 5 warn). off-page, overlap and crossing count only what clips leave visible.',
+  'fonts: more than 3 families on a page. colors: more than 4 colour families (info; more than 5 warn); a spectrum or data palette is declared with a line "palette spectrum" or "palette data" in the page\'s notes (setNotes). off-page, overlap and crossing count only what clips leave visible.',
   'empty-frame: a picture frame with no picture (warn). Put a real picture in it, or remove it and carry the page with type, colour or pattern; keep it only where the user asked for a frame.',
   'unlinked-page: a page of a website or app that no link on another page points to (warn; the first page is exempt). Link it from the navigation in the batch that adds it: copy a nav link with addElement and setLink {"id": <the copy>, "link": {"page": <the page id>}}, and from the footer nav when there is one.',
   'stretched: a picture drawn out of its aspect (warn 5 %, error 15 %). upscaled: drawn larger than its source by 1.5× (3× error; slides at 1920 wide). Use a larger picture or show it smaller.',

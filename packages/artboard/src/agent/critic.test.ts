@@ -707,6 +707,19 @@ describe('design critic', () => {
     expect(only(critique(doc('deck', shapes.slice(0, 3))), 'colors')).toEqual([])
   })
 
+  it('colors passes a page whose notes declare a spectrum or data palette', () => {
+    const hues = ['#e11d48', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#8b5cf6', '#d946ef']
+    const bands = hues.map((fill, i) => createShape({ id: `b${i}`, fill, x: 40 + i * 200, y: 700, width: 150, height: 150 }))
+    const flagged = only(critique(doc('video', bands)), 'colors')
+    expect(flagged).toHaveLength(1)
+    expect(flagged[0]!.fix).toContain('palette spectrum')
+    for (const notes of ['palette spectrum', 'key 1200\npalette: data']) {
+      const d = doc('video', bands)
+      d.pages[0]!.notes = notes
+      expect(only(critique(d), 'colors')).toEqual([])
+    }
+  })
+
   // the rainbow rebuild (video-gaps item 16): rings larger than the page, cut to a bow by a group's clip
   const ringGroup = (over: Partial<GroupElement> = {}): GroupElement => ({
     id: 'bow', type: 'group', x: -400, y: 200, width: 1800, height: 1800, rotation: 0, opacity: 1,
