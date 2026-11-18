@@ -764,4 +764,8 @@ test('vehicle-view wants round wheels on one ground line', () => {
   assert.ok(!view(text))
   // A front wheel seen in perspective: an upright ellipse standing higher.
   assert.ok(view(text.replace('<circle cx="772" cy="547" r="94"', '<ellipse cx="772" cy="530" rx="70" ry="90"')))
+  // A tyre drawn as a ring (outer and inner circle in one path, P4 bicycles) is round.
+  const ring =
+    '<path d="M 678 547 A 94 94 0 1 0 866 547 A 94 94 0 1 0 678 547 Z M 702 547 A 70 70 0 1 1 842 547 A 70 70 0 1 1 702 547 Z" fill-rule="evenodd"'
+  assert.ok(!view(text.replace('<circle cx="772" cy="547" r="94"', ring)))
 })

@@ -594,7 +594,7 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
 - **Vehicles are side profiles** (owner, 2026-11-18): every vehicle is drawn in pure side
   view, no perspective and no three-quarter view, its wheels separate round parts turning
   about their own hub, so a video can drive it across the frame. Each `wheel` bone's largest
-  fill is round, its pivot sits on the hub, and all wheels stand on one ground line
+  fill is round (a ring-shaped tyre is judged by its outer circle), its pivot sits on the hub, and all wheels stand on one ground line
   (`vehicle-view`, warning; a three-quarter body on side-view wheels is left to review).
 - **Materials away from joints** (J6): a cuff, hem, boot top, glove edge or colour band
   starts at least 0.2 × the segment's length from either pivot (review).
