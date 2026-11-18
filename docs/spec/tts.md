@@ -120,6 +120,13 @@ global outside `src/worker.ts` and `src/client.ts`.
   (stress, reduced vowels, regional variants), the test compares with a documented
   tolerance: phoneme edit distance per word at most 1 and stress ignored, and the share of
   exact words is reported and may not fall.
+- **Data and results (2026-11-18):** CMUdict at commit `74790861f6` (provenance in
+  `tools/tts/en/README.md`); `files/en/lexicon.txt` keeps one pronunciation per word and drops
+  the regular inflections the runtime rebuilds (95,499 of 126,037 words, 1.4 MiB, 613 KiB
+  gzipped). Golden set: 311 sentences, 2,222 words, 92 % exact and 98.5 % within the
+  tolerance. On purpose we differ from misaki where it spells unit symbols (5 kg → five
+  kilograms), keeps abbreviations as written (Lt., Prof., Fig.) or reads St. after a name as
+  Saint; dates read the day as a cardinal (March 3 → three), as misaki does.
 
 ## 5. Captions with word timing
 
