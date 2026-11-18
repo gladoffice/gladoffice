@@ -1398,6 +1398,8 @@ function checkAlignment(c: Ctx, textOf: Map<Item, TextInfo>): void {
   for (const it of c.items) {
     const el = it.el
     if (it.auto || it.chrome || it.turned || (el.deco && (GROUND_DECO.has(el.deco) || el.deco === 'border'))) continue
+    // a diagonal line's box edges are not edges a reader sees
+    if (el.type === 'line' && el.connector?.kind === 'straight' && Math.min(it.box[2], it.box[3]) > 1) continue
     if (it.box[2] >= 0.9 * c.W || it.box[3] >= 0.9 * c.H) continue
     if (el.type === 'text' ? !textOf.get(it) : Math.max(it.box[2], it.box[3]) < small) continue
     const list = groups.get(it.parent) ?? []
