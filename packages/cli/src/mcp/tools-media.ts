@@ -43,7 +43,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'A picture (PNG, PSD, TIFF, TGA) as text: size, layers (top first, #0 the bottom), selection, history; section pixels: main colours.',
+      'A picture (PNG, PSD, TIFF, TGA) as text: size, layers (top first), selection, history; section pixels: main colours.',
     positionals: [{ key: 'file', description: 'path of the picture' }],
     options: [{ key: 'section', choices: ['layers', 'selection', 'history', 'pixels'] }],
   },
