@@ -2716,7 +2716,8 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
 - **Secondary text** (`--text-secondary`, `--text-tertiary`, `--text-muted`, `--text-dim` and
   their `--color-text-*` names) reaches 4.5:1 on every chrome surface up to the hover fills in
   both themes (light #606366 and #646970, dark #acacac; the UI sweep of 2026-11-17 measured
-  3.0-3.3:1), and no editor uses a grey of its own for text.
+  3.0-3.3:1), and no editor uses a grey of its own for text or dims secondary text further with
+  `opacity` (the Docs and Sheets status message did; the UI sweep of 2026-11-18 measured 4.2:1).
 - **Selected rows** (active layer, current history step, checked tool) fill with
   `--bg-selected`, a token visibly darker than `--hover` in both themes.
 
