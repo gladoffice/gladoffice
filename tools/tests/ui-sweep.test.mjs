@@ -10,8 +10,9 @@ import {
   requiredRatio,
   textContrast,
 } from '../../e2e/sweep/contrast.ts'
+import { allowedReason } from '../../e2e/sweep/allow.ts'
 import { deniedReason, opensUi } from '../../e2e/sweep/deny.ts'
-import { dedupe, renderReport, slug } from '../../e2e/sweep/report.ts'
+import { dedupe, keepsNativeLook, renderReport, slug } from '../../e2e/sweep/report.ts'
 
 const control = (name, attrs = {}) => ({ name, attrs })
 
@@ -161,6 +162,56 @@ test('text cut off with an ellipsis is counted apart, in a closed block', () => 
   )
   assert.match(report, /<details><summary>clipped with an ellipsis \(1\)<\/summary>/)
   assert.match(report, /- `button\.tile` e\.g\. "Bear cub says hello": text larger than its box ×1/)
+})
+
+test('a number field drawn as a text field is not a native control', () => {
+  assert.equal(keepsNativeLook('number', 'textfield'), false)
+  assert.equal(keepsNativeLook('number', 'auto'), true)
+  assert.equal(keepsNativeLook('range', 'auto'), true)
+  assert.equal(keepsNativeLook('select', 'menulist'), true)
+  assert.equal(keepsNativeLook('select', 'none'), false)
+})
+
+test('the allow-list matches by kind, type and target, exactly or by pattern', () => {
+  const list = [
+    { kind: 'docs', type: 'low-contrast', target: 'button "Bold"', reason: 'exact' },
+    { type: 'native-control', target: /^input "Volume"$/, reason: 'any kind' },
+  ]
+  assert.equal(allowedReason(finding('s'), list), 'exact')
+  assert.equal(allowedReason({ ...finding('s'), kind: 'pdf' }, list), undefined)
+  assert.equal(
+    allowedReason(
+      { ...finding('s'), kind: 'audio', type: 'native-control', target: 'input "Volume"' },
+      list,
+    ),
+    'any kind',
+  )
+  assert.equal(
+    allowedReason({ ...finding('s'), type: 'native-control', target: 'input "Volume x"' }, list),
+    undefined,
+  )
+})
+
+test('allow-listed findings are counted apart, with their reason, in a closed block', () => {
+  const groups = dedupe([finding('light-1280-1-at-rest'), finding('s', { target: 'span.x' })])
+  groups.find((g) => g.target === 'span.x').allowed = 'a picture label, judged by eye'
+  const report = renderReport(groups, {
+    date: '2026-11-18',
+    url: 'u',
+    project: 'chromium',
+    stats: {},
+  })
+  const row = report.split('\n').find((line) => line.startsWith('| [docs]'))
+  // low-contrast 1, total 1, ellipsis empty, allowed 1
+  assert.deepEqual(
+    row
+      .split('|')
+      .slice(2, 12)
+      .map((c) => c.trim()),
+    ['', '', '', '1', '', '', '', '1', '', '1'],
+  )
+  assert.match(report, /<details><summary>allowed \(1\)<\/summary>/)
+  assert.match(report, /- `span\.x`: .* ×1 \(s\).* — a picture label, judged by eye/)
 })
 
 test('slugs are short ASCII file-name parts', () => {

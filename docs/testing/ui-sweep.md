@@ -48,9 +48,11 @@ In each state it:
    probes what came; a state is probed and photographed whenever a menu, dialog, listbox or
    popover opened, a tab or expander changed, a plain button showed new controls, or
    something now covers the editor's File button (a preview without a dialog role);
-4. closes what it opened with Escape, then the dialog's or the cover's own Cancel, Close or
-   Back, collapses an expander Escape left open, and reopens the editor when the click left
-   it or nothing closed it.
+4. waits while the control it clicked is `aria-busy` (a conversion that opens a tab when it
+   is done), then closes what it opened with Escape, then the dialog's or the cover's own Cancel, Close or
+   Back, collapses an expander Escape left open (a fold's item whose dropdown names no role,
+   such as a ribbon gallery, shows only as its trigger's `aria-expanded`: Escape, then its own
+   click), and reopens the editor when the click left it or nothing closed it.
 
 It never clicks a destructive or leaving control. The deny-list (`e2e/sweep/deny.ts`)
 matches the English accessible name and the data attributes: Close, Close all, Delete,
@@ -80,6 +82,25 @@ its text, so a row of alike items is one finding with an example. Identical find
 several states are one entry with a count. A `click-failed` marked _covered, perhaps by the
 sweep_ is most likely a panel the sweep opened and could not close: check it before filing.
 
+A control wholly outside the viewport when the sweep clicks it is hidden on purpose (a
+pre-rendered menu), as for `off-viewport`, and is left alone; a File button scrolled out of
+sight with its toolbar row (a phone's ribbon) is not taken for a cover. A toast (a popover
+with the role `status` or `alert`) closes itself and is not taken for something left open.
+
+A number field drawn as a plain text field (`appearance: textfield`, the shared form look in
+`packages/ui/src/form-controls.css`) is not a `native-control` finding; only one that keeps
+the browser's spin buttons is.
+
+## Triage and the allow-list
+
+Each finding is a real bug (fix it: colours through the tokens, native controls only under the
+native-controls rule in `docs/spec/shell.md`, a click that fails with a test first), a false
+positive of the sweep (fix the rule here and in `e2e/sweep/`, with a unit test), or intended.
+An intended finding gets an entry in `e2e/sweep/allow.ts`: the kind, the type, the target
+(exact or a pattern) and the reason. The report still lists it, counted in the `allowed` column
+and shown with its reason in a closed block under its kind, so an allow-list entry that stops
+matching anything is easy to see and delete.
+
 ## Output
 
 - `<out>/<kind>/<scheme>-<width>-<n>-<slug>.png`: a screenshot of every state the sweep
@@ -87,7 +108,8 @@ sweep_ is most likely a panel the sweep opened and could not close: check it bef
 - `<out>/<kind>/findings.json`: that kind's raw findings;
 - `<out>/findings.json`: every kind's findings, deduplicated;
 - `<out>/REPORT.md`: a table of kinds × finding types, then each kind's findings with the
-  states and the first screenshot.
+  states and the first screenshot; ellipsis clipping and allow-listed findings are counted
+  apart and listed in closed blocks.
 
 Shell findings (outside the editor panel) are reported once, under `shell`.
 
@@ -98,5 +120,5 @@ Shell findings (outside the editor panel) are reported once, under `shell`.
   larger cap sweeps deeper.
 - Contrast is measured on computed colours, not on pixels: a translucent layer over a
   picture is skipped, not guessed.
-- The pure parts (contrast, the deny-list, the report) have unit tests in
+- The pure parts (contrast, the deny-list, the allow-list, the report) have unit tests in
   `tools/tests/ui-sweep.test.mjs` (`bun run test:web:unit`).

@@ -534,6 +534,12 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   (`htmlLang`, `@gladoffice/i18n`: `zh-CN`, `ar-SA`), so the browser picks the same face for
   a script as the shell does.
 - **No third-party requests:** text uses GladOffice fonts and device fonts only.
+- **Text contrast** (UI sweep 2026-11-18): the editor's blanket button rule leaves the dialog
+  primary its `--on-accent` text; the timeline ruler draws its ticks as a 1 px border, so
+  the time labels sit on `--surface`; the Auto-key button and the "Auto keyframe on" badge
+  are the record state in both themes, `--danger` filled with `--on-danger` text; the
+  canvas hints take `--text-secondary`; the Duration and Frame rate fields are number
+  fields without spin buttons (`appearance: textfield`). All reach 4.5:1 in both themes.
 
 ## Artwork in Design and Video
 
@@ -971,6 +977,12 @@ undo step` (`Timeline.ux.test.ts`), `setTiming sets the loop` (`agent/svg-ops.te
 - `the SVG editor stays out of the initial shell` (`tools/check-web-build.mjs`)
 - `a disabled control takes the suite's disabled look`
 - Hit areas (Look): `canvas handles sit on transparent hit targets with their data attributes`
+- Text contrast (Look): `the blanket button rule leaves the primary button its on-accent
+text` (`styles/dialog-frame.test.ts`), `ruler labels sit on the ruler surface: the ticks
+draw their line as a border`, `the auto-key record state is the danger fill with its text
+colour in both themes`, `the canvas hints take secondary text that reaches 4.5:1 on the
+canvas`, `the timing fields take the number field look, with no spin buttons`
+  (`styles/contrast.test.ts`)
 - `a coarse pointer raises the canvas hit targets to 44 px`
 - `a small selection hides the edge handles of its short side`
 - `panel and timeline controls are 24 to 28 px`

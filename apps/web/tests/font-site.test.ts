@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/architecture.md, Fonts site: what the build writes for the font site.
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { unzipSync } from 'fflate'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, afterAll } from 'vitest'
 import {
   allowFontSite,
   familyCss,
@@ -15,6 +23,18 @@ import {
 } from '../config/font-site'
 import { faceKey } from '@gladoffice/fonts/face-rule'
 import { parseStaticHeaders, headersForPath } from '../config/static-headers'
+
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 /** Two slices of a variable family, one with a width range, and an italic face. */
 const FACES = {
@@ -39,7 +59,7 @@ function hosted(root: string): string {
 
 describe('font site build', () => {
   it('writes the font site with public headers', () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-font-site-'))
+    const root = tempDir('gladoffice-font-site-')
     const out = join(root, 'dist-font')
     // 3 slices, faces, licence, manifest; font.css, a zip per face and _headers
     expect(writeFontSite(hosted(root), out, 'https://font0.gladoffice.com/')).toBe(10)
@@ -87,7 +107,7 @@ describe('font site build', () => {
   })
 
   it("writes the main site's fonts folder without headers of its own", () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-font-site-'))
+    const root = tempDir('gladoffice-font-site-')
     const out = join(root, 'dist', 'fonts')
     expect(writeFontFiles(hosted(root), out)).toBe(7)
     expect(readdirSync(out).sort()).toEqual(['inter', 'manifest.json'])
@@ -110,7 +130,7 @@ describe('font site build', () => {
   })
 
   it("zips each face's files, licence and a relative font-<face>.css, the same every time", () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-font-site-'))
+    const root = tempDir('gladoffice-font-site-')
     const dir = join(hosted(root), 'inter')
     const zips = faceZips(dir, 'Inter', FACES as never)
     expect([...zips.keys()]).toEqual(['100-900', '400-italic'])
@@ -149,7 +169,7 @@ describe('font site build', () => {
     }
     const math = manifest.families['STIX Two Math']!
     expect(math).toMatchObject({ slug: 'stixtwomath', math: true })
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-font-site-'))
+    const root = tempDir('gladoffice-font-site-')
     const dir = join(root, 'hosted')
     cpSync(join(real, 'stixtwomath'), join(dir, 'stixtwomath'), { recursive: true })
     writeFileSync(

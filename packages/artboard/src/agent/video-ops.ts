@@ -498,7 +498,7 @@ const NOTES = [
 ]
 
 const PROMPT =
-  'This document is a video: pages are scenes played one after another, each for its length. design_read shows its timeline under video (scene lengths, element times, motions with their absolute starts, audio clips). Use the triggers With the page and loop only, never on click. Change timing, sound and captions with the video ops (guide video). Before you make or rework its motion, read guide video-motion. Export only when the user asks: export_video opens the Export dialog set as asked, and the user presses Export.'
+  'This document is a video: pages are scenes played one after another, each for its length. design_read shows its timeline under video (scene lengths, element times, motions with their absolute starts, audio clips). Use the triggers With the page and loop only, never on click. Change timing, sound and captions with the video ops (guide video). Before you make or rework its motion, read guide video-motion. Asked for a new video, first reply with the treatment and the shot table in the format of that guide (with its observe column), then wait for the user to confirm or change it, and only then call the ops. Export only when the user asks: export_video opens the Export dialog set as asked, and the user presses Export.'
 
 /** the video op group (design-ops.ts, DesignOpGroup) */
 const VIDEO_OPS: DesignOpGroup = {

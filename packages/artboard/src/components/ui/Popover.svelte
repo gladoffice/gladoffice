@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
+  import { placePopover, type PopoverPlace } from './popover-place'
 
   let {
     trigger,
@@ -19,41 +20,41 @@
   let open = $state(false)
   let anchor = $state<HTMLElement>()
   let panel = $state<HTMLElement>()
-  let pos = $state({ left: 0, top: 0 })
+  let pos = $state<PopoverPlace>({ left: 0, top: 0 })
 
   const close = () => (open = false)
 
-  // place under the trigger (above when there is no room), kept inside the window
+  // under the trigger, above it when only that side has room, else scrolling inside on the
+  // roomier side: always inside the window and never over its own trigger (popover-place.ts)
   $effect(() => {
     if (!open || !anchor || !panel) return
     const place = () => {
       // the wrapper is display:contents (no box of its own) — measure the trigger
       const a = (anchor!.firstElementChild ?? anchor!).getBoundingClientRect()
       const p = panel!.getBoundingClientRect()
-      const pw = width ?? p.width
-      let left =
-        align === 'end' ? a.right - pw : align === 'center' ? a.left + a.width / 2 - pw / 2 : a.left
-      left = Math.max(8, Math.min(left, window.innerWidth - pw - 8))
-      let top = a.bottom + 8
-      if (top + p.height > window.innerHeight - 8) top = Math.max(8, a.top - p.height - 8)
-      pos = { left, top }
+      // the natural height, also while a cap makes it scroll
+      const height = panel!.scrollHeight + panel!.offsetHeight - panel!.clientHeight || p.height
+      pos = placePopover(
+        a,
+        { width: width ?? p.width, height },
+        { width: window.innerWidth, height: window.innerHeight },
+        align,
+      )
     }
     place()
-    // content loaded on first use (LazyPart) arrives after the panel opened empty: place it
-    // again once, with its size
+    // place it again whenever its size changes: content loaded on first use (LazyPart)
+    // arrives after the panel opened empty, and a tab inside may make it taller
     const node = panel
-    const filled =
-      node.childElementCount || typeof ResizeObserver === 'undefined'
+    const resized =
+      typeof ResizeObserver === 'undefined'
         ? undefined
         : new ResizeObserver(() => {
-            if (!node.childElementCount) return
-            filled?.disconnect()
-            place()
+            if (node.childElementCount) place()
           })
-    filled?.observe(node)
+    resized?.observe(node)
     window.addEventListener('resize', place)
     return () => {
-      filled?.disconnect()
+      resized?.disconnect()
       window.removeEventListener('resize', place)
     }
   })
@@ -92,6 +93,8 @@
     style:left="{pos.left}px"
     style:top="{pos.top}px"
     style:width={width ? `${width}px` : undefined}
+    style:max-height={pos.maxHeight === undefined ? undefined : `${pos.maxHeight}px`}
+    style:overflow-y={pos.maxHeight === undefined ? undefined : 'auto'}
   >
     {@render children(close)}
   </div>

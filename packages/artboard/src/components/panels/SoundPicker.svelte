@@ -45,7 +45,7 @@
       <select
         data-sound
         title={credit || undefined}
-        class="sound"
+        class="sound artboard-select"
         value={selected}
         onchange={(e) => {
           const v = e.currentTarget.value
@@ -103,17 +103,10 @@
     color: var(--color-ink-600);
   }
 
+  /* the suite's closed select: .artboard-select (editor.css) */
   .sound {
-    height: 1.75rem;
-    min-width: 0;
     flex: 1;
     cursor: pointer;
-    border-radius: 0.375rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.375rem;
     color: var(--color-ink-700);
   }
 

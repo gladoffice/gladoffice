@@ -62,3 +62,44 @@ test('Save As MP4 of a part plays back with that length and the picture', async 
   expect(played.duration).toBeLessThan(0.75)
   expect([played.width, played.height]).toEqual(size)
 })
+
+test('Save As MP4 writes AAC sound where the browser encodes AAC, else Opus', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  // VP9 and mono 48 kHz Opus (e2e/fixtures/conversion-matrix/make/viewers.sh)
+  const clip = await readFile(resolve(repoRoot, 'e2e/fixtures/conversion-matrix/viewers/clip.webm'))
+  await dropFile(page, 'sound.webm', clip, 'video/webm')
+  const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="video"]')
+  await expect(root.locator('video')).toBeVisible()
+  const can = await page.evaluate(async () => {
+    const yes = async (probe: () => Promise<{ supported?: boolean }>) =>
+      probe().then(
+        (r) => r.supported === true,
+        () => false,
+      )
+    return {
+      mp4:
+        typeof VideoEncoder !== 'undefined' &&
+        (await yes(() =>
+          VideoEncoder.isConfigSupported({ codec: 'avc1.42001f', width: 320, height: 240 }),
+        )),
+      aac:
+        typeof AudioEncoder !== 'undefined' &&
+        (await yes(() =>
+          AudioEncoder.isConfigSupported({
+            codec: 'mp4a.40.2',
+            sampleRate: 48000,
+            numberOfChannels: 1,
+            bitrate: 128000,
+          }),
+        )),
+    }
+  })
+  test.skip(!can.mp4, 'this browser encodes no MP4')
+  const { bytes } = await saveDownload(page, testInfo, 'sound.mp4', 'mp4')
+  expect(bytes.subarray(4, 8).toString('latin1')).toBe('ftyp')
+  // the sound track's sample entry: mp4a (AAC) or Opus
+  const entry = bytes.includes('mp4a') ? 'aac' : bytes.includes('Opus') ? 'opus' : 'none'
+  expect(entry).toBe(can.aac ? 'aac' : 'opus')
+})

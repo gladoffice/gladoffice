@@ -1,17 +1,10 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Shared dialog form controls (form.ts: input, field) and layout classes. */
+/* Shared dialog form controls (form.ts: input, field) and layout classes. A field's look
+   is the shared form look (form-controls.css, the dialog wrapper opts in): this only
+   stretches it to its column. */
 .pdf-input {
-  height: 1.75rem;
   width: 100%;
   min-width: 0;
-  border-radius: 0.25rem;
-  border-style: solid;
-  border-width: 1px;
-  border-color: var(--border-strong);
-  background-color: var(--surface);
-  padding-inline: 0.5rem;
-  font-size: 13px;
-  color: var(--text);
   outline-style: none;
 }
 

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterEach, describe, expect, it } from 'vitest'
-import { createContext } from '../src/mcp/run'
+import { createContext, disposeContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { askOpen } from '../src/open-files'
 import { run } from './helpers'
@@ -158,6 +158,7 @@ describe('open files', () => {
       expect(app.openChecks.length).toBeGreaterThan(asked)
     } finally {
       await client.close()
+      disposeContext(ctx)
     }
   })
 
@@ -196,6 +197,7 @@ describe('open files', () => {
       expect(readFileSync(path, 'utf8')).toBe('one\n')
     } finally {
       await client.close()
+      disposeContext(ctx)
     }
   })
 })

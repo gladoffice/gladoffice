@@ -365,7 +365,6 @@
   .category-chip .category-count {
     margin-inline-start: 0;
     color: inherit;
-    opacity: 0.75;
   }
 
   .sidebar {
@@ -534,7 +533,7 @@
     line-height: calc(1 / 0.75);
     font-weight: 600;
     background-color: var(--gallery-ink-100);
-    color: var(--gallery-ink-600);
+    color: var(--gallery-ink-700);
   }
 
   .category-chip.current {

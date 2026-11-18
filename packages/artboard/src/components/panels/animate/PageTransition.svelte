@@ -104,7 +104,7 @@
       type="number"
       min="0"
       step="0.5"
-      class="advance-input"
+      class="advance-input artboard-number"
       value={page.advanceAfter === undefined ? '' : page.advanceAfter / 1000}
       onchange={(e) => {
         const v = e.currentTarget.value.trim()
@@ -145,15 +145,9 @@
     color: var(--color-ink-600);
   }
 
+  /* the suite's number field: .artboard-number (editor.css) */
   .advance-input {
-    height: 1.75rem;
     width: 5rem;
-    border-radius: 0.375rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.375rem;
     text-align: right;
     font-variant-numeric: tabular-nums;
   }

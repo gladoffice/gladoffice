@@ -712,6 +712,26 @@ sounds.ts`), a video element's own sound staying on its clip.
   video export also loads (`@gladoffice/artboard/video-encoder`) carries neither the sound
   list nor the resampler, and Design's and Slides' first-open helpers stay unsplit (2,
   Budgets).
+- **MP4 sound is AAC** (owner decision, 2026-11-18): every MP4 the app writes carries AAC
+  (`mp4a.40.2`) whenever the runtime encodes it (`AudioEncoder.isConfigSupported`), and
+  Opus only where it does not. This covers the video export here (`chooseAudioCodec`, for
+  every document with sound: designs, decks, video documents) and the Video viewer's Save
+  As MP4 (viewers.md, Video › Save As: Opus sound is re-encoded as AAC, and kept as Opus
+  only where AAC is not encoded; its MediaRecorder fallback asks
+  `video/mp4;codecs=avc1,mp4a.40.2` before `video/mp4;codecs=avc1,opus`). The Audio and
+  Music editors' M4A is AAC only and is not offered where AAC is not encoded; Ogg Opus is
+  their Opus format. The CLI and MCP write no MP4 (Batch convert in the app does).
+  Runtimes: Chrome and Edge (Windows, macOS) and Safari encode AAC; Firefox and Chromium
+  builds without proprietary codecs (Playwright's Chromium on Linux, so every MP4 our
+  Linux E2E writes) have no AAC encoder and write Opus. The desktop app (Tauri 2,
+  architecture.md → Desktop) encodes AAC on Windows (WebView2, Edge's Chromium) and macOS
+  (WKWebView); on Linux WebKitGTK encodes through GStreamer, so AAC needs an AAC encoder
+  element (gst-libav's `avenc_aac` or `voaacenc`), which desktop distributions usually
+  install with the GStreamer plugins WebKitGTK pulls in (Playwright's WebKit 26.5 here
+  answered yes for AAC and Opus, 2026-11-18); without one the file is Opus. No code
+  differs per shell: the same probe decides. `tools/verify-mp4.mjs` (branch
+  feat/motion-guide-research) requires AAC by default and takes `--audio-codec opus` for
+  files made where AAC is not encoded.
 - **Encode:** Mediabunny's audio source with the browser's WebCodecs `AudioEncoder`: AAC
   in MP4 where `AudioEncoder.isConfigSupported` accepts it, else Opus (MP4 or WebM). No
   encoder is bundled (no LGPL AAC or MP3 package). Where no audio codec can be encoded,
@@ -750,7 +770,13 @@ Acceptance (`export/video/audio-plan.test.ts`, `audio-mix.test.ts`, `encoder.tes
 `e2e/web/video-export.spec.ts`): `the audio plan lists effect, transition, music, media and
 track sounds at their times`, `an element outside its time makes no sound in a video`, `the mix places a clip at its start with its gain and
 fades`, `the mix is cut at the video's end and never clips`, `the audio codec is AAC in MP4
-when supported, else Opus, else none with a notice`, `a deck with sound effects exports to
+when supported, else Opus, else none with a notice`, `MP4 sound is AAC where the browser
+encodes it, else Opus` and `MediaRecorder writes MP4 with AAC where it can, else with Opus`
+(`packages/viewer-video/tests/`), `Save As offers M4A only where the browser encodes AAC,
+and Ogg Opus without it` (`apps/audio/tests/formats.test.ts`), `music m4a is offered only
+where the browser encodes AAC` (`apps/music/tests/audio-m4a.test.ts`), `Save As MP4 writes
+AAC sound where the browser encodes AAC, else Opus` (E2E,
+`e2e/web/viewers-video.nightly.spec.ts`), `a deck with sound effects exports to
 MP4 with an audio track of the planned length` (E2E), `a video document's music clip is in
 the exported WebM` (E2E).
 
@@ -1080,6 +1106,36 @@ initial JS or another kind's first open.
   may bring guide topics of its own (`DesignOpGroup.topics`), and the video group brings this
   one; the video system prompt tells the agent to read it before making or reworking motion.
   It names no tool of the app, so the same text serves every channel.
+  Motion research round (owner-approved 2026-11-18; `tmp/research-motion/REPORT-zh.md` a1-a10,
+  c1), within the same line budget: the brief first (audience, where it plays, length; only the
+  facts and numbers given, no inferred cause, logos never distorted; every number checked
+  again after export); a sixth treatment line, what changes for the viewer; an `observe` column
+  in the shot table (what to watch at normal speed to know the shot works), which the cold
+  review and the self-check after `design check` go through shot by shot; three "content right,
+  motion still weak" counter-examples (an in and out of equal size and length, only a thumbnail
+  moving, a slow push filling the time after the main action); the order of work (the riskiest
+  shot first as a sample, a rough pass of the whole film asking what each shot does after its
+  main action, then polish); sound on the moment of contact or settling, a move and its sound
+  from one beat or event time, most actions silent, no earlier accent stealing the target;
+  charts growing from one shared zero baseline to exact values; a film readable with the sound
+  off (narration captioned); a vertical version by resizing (`resizeDocument`) and recomposing
+  each shot, never cropping; and the agent's report giving each check (`design check`, the
+  rendered frames, the exported MP4) as `passed`, `failed` or `not_run`
+  (`video-motion-guide.test.ts`: `holds the research round`).
+- **Storyboard first** (c1, owner-approved 2026-11-18). Asked for a new video, the in-app agent
+  first answers with the treatment and the shot table (the guide's format, with the observe
+  column) and waits for the user to confirm or change it; only then does it call the ops. A
+  rework of an existing video's single detail needs no storyboard. Prompt only, no new UI
+  (`video-ops.test.ts`: `the video prompt asks for a storyboard before a new video`).
+- **MP4 delivery check** (b4, owner-approved 2026-11-18; production tooling, never the app):
+  `node tools/verify-mp4.mjs <file.mp4> --glad <file.glad|template.json>` checks an exported
+  MP4 with ffprobe and ffmpeg against the document, never against the MP4 itself: one H.264
+  yuv420p video stream; the size (the document's, or `--size`) and frame rate (`--fps`, 30);
+  the length (`videoLength`) within max(0.1 s, one frame); a full decode without errors; a seek
+  to the first, middle and last frame that decodes; the audio policy (required when the
+  document has audio clips, else silent; AAC unless `--audio-codec` names another). It prints
+  each check as passed or failed and the file's SHA-256 (`tools/tests/verify-mp4.test.mjs`,
+  skipped where ffmpeg is missing).
 - **Pointers.** The software demo's pointer is our own drawing in two forms, an arrow and a
   hand (96 × 128, white with a dark outline, transparent ground): the SVG assets
   `svg-cursor-arrow` and `svg-cursor-hand` (svg-editor.md, SVG assets: the Uploads panel's SVG

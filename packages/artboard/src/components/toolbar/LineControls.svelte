@@ -72,7 +72,7 @@
   disabled={isLayeredKind(l.strokeKind)}
 />
 <select
-  class="line-kind"
+  class="line-kind artboard-select"
   title={t('Line kind')}
   aria-label={t('Line kind')}
   data-line-kind
@@ -174,14 +174,7 @@
   }
 
   .line-kind {
-    height: 2rem;
     width: 7rem;
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.375rem;
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
     color: var(--color-ink-700);

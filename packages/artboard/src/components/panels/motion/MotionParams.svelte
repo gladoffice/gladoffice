@@ -58,7 +58,7 @@
         </span>
         <input
           type="range"
-          class="range"
+          class="range artboard-range"
           min={p.min}
           max={p.max}
           step={p.step}
@@ -81,7 +81,7 @@
           />
         {:else}
           <select
-            class="select"
+            class="param-select artboard-select"
             aria-label={t(p.label)}
             value={String(v)}
             onchange={(e) => commit(p, e.currentTarget.value)}
@@ -155,7 +155,6 @@
 
   .range {
     width: 100%;
-    accent-color: var(--color-brand-600);
   }
 
   .param > :global(:not(:last-child)) {
@@ -165,6 +164,10 @@
   .param-label {
     display: block;
     color: var(--color-ink-600);
+  }
+
+  .param-select {
+    width: 100%;
   }
 
   .select {

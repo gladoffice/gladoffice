@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // A fake GladOffice endpoint for the live tests: a local socket that answers protocol v1
 // the way the page bridge and the workspace control do (docs/spec/browser-bridge.md).
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { createServer, type Server, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -21,12 +21,21 @@ import {
   removeEndpoint,
   writeEndpointManifest,
 } from '@gladoffice/bridge-protocol/node'
+import { afterAll } from 'vitest'
 import { liveDirectory } from '../src/live/client'
 
 /** A short home: macOS limits Unix socket paths to 104 bytes and its tmpdir is long. */
 export function shortHome(): string {
-  return mkdtempSync(process.platform === 'win32' ? join(tmpdir(), 'go-') : '/tmp/go-')
+  const home = mkdtempSync(process.platform === 'win32' ? join(tmpdir(), 'go-') : '/tmp/go-')
+  homes.push(home)
+  return home
 }
+
+const homes: string[] = []
+// each test file loads its own copy of this module, so the homes go with that file's tests
+afterAll(() => {
+  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true })
+})
 
 /** An environment whose endpoint directory is inside `home` on every system. */
 export function liveEnv(home: string): NodeJS.ProcessEnv {

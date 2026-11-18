@@ -80,7 +80,7 @@
           min="0"
           max={MAX_DECIMALS}
           step="1"
-          class={FIELD}
+          class="field-number artboard-number"
           value={el.calc.decimals}
           onchange={(e) => {
             const n = Number(e.currentTarget.value)
@@ -151,6 +151,10 @@
     margin: 0;
     color: var(--color-ink-400);
     overflow-wrap: anywhere;
+  }
+
+  .field-number {
+    width: 100%;
   }
 
   .field {

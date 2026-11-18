@@ -1,10 +1,22 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/shell.md, Install: the files the full web app keeps for offline use.
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, afterAll } from 'vitest'
 import { writeOfflinePlan } from '../config/offline-plan'
+
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 function file(root: string, path: string, bytes: number) {
   mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -13,7 +25,7 @@ function file(root: string, path: string, bytes: number) {
 
 describe('offline plan', () => {
   it("the offline plan lists the converter, every OCR language and the cut-out's WebAssembly build with their sizes", () => {
-    const out = mkdtempSync(join(tmpdir(), 'gladoffice-offline-plan-'))
+    const out = tempDir('gladoffice-offline-plan-')
     // the shell and the editors' files: the light size
     file(out, 'index.html', 100)
     file(out, 'assets/shell.js', 200)
@@ -72,7 +84,7 @@ describe('offline plan', () => {
     ])
 
     // without a converter in the build, the plan has none
-    const bare = mkdtempSync(join(tmpdir(), 'gladoffice-offline-plan-'))
+    const bare = tempDir('gladoffice-offline-plan-')
     file(bare, 'pdf/tessdata/f00d/eng.traineddata.gz', 500)
     expect(
       writeOfflinePlan(bare, { light: [], ocr: 'pdf/tessdata/f00d/', cutout: '' }).files,

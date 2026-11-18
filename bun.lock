@@ -6,6 +6,7 @@
       "name": "gladoffice",
       "devDependencies": {
         "@eslint/js": "^10.0.1",
+        "@gladoffice/artboard": "*",
         "@gladoffice/bridge-protocol": "*",
         "@gladoffice/docs-core": "*",
         "@gladoffice/docx-engine": "*",

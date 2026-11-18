@@ -20,6 +20,15 @@
   transforms their imports, using the same plugin as the web build and dev server.
   Acceptance: `a template opens in the reader’s language from the bundled shards`
   passes without an existing `packages/templates/generated/translations` directory.
+- **Temp folders are removed.** A test or tool that makes a folder in the OS temp dir
+  removes that exact folder again (`afterAll`, `onTestFinished`, node:test `after` or
+  `try`/`finally`): leaked site builds of thousands of files each once filled the temp file
+  system's inodes and stopped every run on the machine. Acceptance: `every test and tool
+that makes a temp folder removes it` (`tools/tests/temp-dirs.test.mjs`). So does the code
+  for its own folders: the stdio MCP server removes its scratch folder when the client
+  closes stdin or on SIGINT or SIGTERM (`the stdio MCP server removes its scratch folder
+when the client closes stdin`), and the diagram browser asks Chrome to quit before it
+  kills it, so Chrome removes its own `com.google.Chrome.*` folder.
 - **No weakened tests.** A test that has to change gets a reason in the commit message.
 - **First-open downloads.** Slow-connection browser tests enable network throttling
   before navigating to Home, so nothing the page fetches can fill the browser cache at

@@ -28,12 +28,19 @@
   >
     <label class="field">
       <span class="field-label">{t('Number of columns')}</span>
-      <input class="size-count" type="number" min="1" max="75" data-table-cols bind:value={cols} />
+      <input
+        class="size-count artboard-number"
+        type="number"
+        min="1"
+        max="75"
+        data-table-cols
+        bind:value={cols}
+      />
     </label>
     <label class="field">
       <span class="field-label">{t('Number of rows')}</span>
       <input
-        class="size-count"
+        class="size-count artboard-number"
         type="number"
         min="1"
         max="75"
@@ -71,14 +78,9 @@
     color: var(--color-ink-700);
   }
 
+  /* the suite's number field: .artboard-number (editor.css) */
   .size-count {
     width: 5rem;
-    border-radius: 0.25rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    padding-inline: 0.5rem;
-    padding-block: 0.25rem;
     text-align: right;
     font-variant-numeric: tabular-nums;
   }

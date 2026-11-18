@@ -1,14 +1,34 @@
 // SPDX-License-Identifier: MIT
 // docs/spec/template-semantics.md, Translations, Source hashes and stale translations.
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, afterAll } from 'vitest'
 import { sourceHash, staleItems, staleTranslations } from '../scripts/translation-sources.mjs'
 import { apply, baseline, extract, makeJob } from '../tools/translations.mjs'
 import { readTemplate } from '../scripts/build-translations.mjs'
 import { textElements } from '../scripts/translations-core.mjs'
+
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = join(here, '..')
@@ -64,7 +84,7 @@ const TRANSLATED: Record<string, (s: string) => string> = {
 }
 
 function root(template: object = fixture()) {
-  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-sources-'))
+  const dir = tempDir('gladoffice-tr-sources-')
   mkdirSync(join(dir, 'templates'))
   writeTemplate(dir, template)
   return dir
@@ -76,7 +96,7 @@ const read = (dir: string, lang: string) =>
 
 /** Extracts and translates jobs (`--stale` ones too), then applies them. */
 function translate(dir: string, langs: readonly string[], stale = false) {
-  const jobs = mkdtempSync(join(tmpdir(), 'gladoffice-tr-sources-jobs-'))
+  const jobs = tempDir('gladoffice-tr-sources-jobs-')
   for (const lang of langs) {
     extract({ ids: ['poster-fixture'], lang, out: jobs, root: dir, stale })
     const file = join(jobs, `poster-fixture.${lang}.json`)
@@ -110,7 +130,7 @@ describe('source hashes', () => {
     expect(Object.keys(read(dir, 'es')).at(-1)).toBe('source')
 
     // a job made from an older English records that English, so it is stale at once
-    const jobs = mkdtempSync(join(tmpdir(), 'gladoffice-tr-sources-old-'))
+    const jobs = tempDir('gladoffice-tr-sources-old-')
     const old = makeJob(fixture(), 'en', 'fr')!
     for (const item of old.items) Object.assign(item, { translation: `Fr ${item.text}` })
     writeFileSync(join(jobs, 'poster-fixture.fr.json'), JSON.stringify(old))
@@ -159,7 +179,7 @@ describe('source hashes', () => {
     writeTemplate(dir, t)
 
     // a stale job holds exactly the stale items, with the stored translation as context
-    const jobs = mkdtempSync(join(tmpdir(), 'gladoffice-tr-sources-stale-'))
+    const jobs = tempDir('gladoffice-tr-sources-stale-')
     const [job] = extract({
       ids: ['poster-fixture'],
       lang: 'es',
@@ -215,7 +235,7 @@ describe('source hashes', () => {
 
   it('a fixed English string of website-first-hour-sepsis-day-g33673 marks exactly that key stale in es, fr, ja, ko and zh', () => {
     const id = 'website-first-hour-sepsis-day-g33673'
-    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-sources-g33673-'))
+    const dir = tempDir('gladoffice-tr-sources-g33673-')
     mkdirSync(join(dir, 'templates'))
     cpSync(join(repo, 'templates', `${id}.json`), join(dir, 'templates', `${id}.json`))
     for (const lang of LANGS) {
@@ -292,7 +312,7 @@ describe('source hashes of the metadata in the template’s i18n', () => {
   /** The template text without its i18n source lines: what the file was before. */
   const withoutSources = (s: string) => s.replace(/,\n\s*"source": \{[^}\n]*\}/g, '')
   const metaRoot = () => {
-    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-sources-meta-'))
+    const dir = tempDir('gladoffice-tr-sources-meta-')
     mkdirSync(join(dir, 'templates'))
     writeFileSync(
       join(dir, 'templates', 'poster-fixture.json'),
@@ -366,7 +386,7 @@ describe('source hashes of the metadata in the template’s i18n', () => {
     expect([t.name, t.tags]).toEqual(['Spring Fair 2027', [...ENGLISH_TAGS, 'market']])
     const before = templateText(dir)
 
-    const jobs = mkdtempSync(join(tmpdir(), 'gladoffice-tr-sources-meta-jobs-'))
+    const jobs = tempDir('gladoffice-tr-sources-meta-jobs-')
     // de is outside the six translated languages: its job holds only its metadata
     for (const lang of ['fr', 'de']) {
       const [job] = extract({ ids: ['poster-fixture'], lang, out: jobs, root: dir, stale: true })
@@ -424,7 +444,7 @@ describe('source hashes of the metadata in the template’s i18n', () => {
     const t = readMeta(dir)
     t.name = 'Spring Fair 2027'
     writeFileSync(join(dir, 'templates', 'poster-fixture.json'), JSON.stringify(t, null, 2))
-    const jobs = mkdtempSync(join(tmpdir(), 'gladoffice-tr-sources-meta-old-'))
+    const jobs = tempDir('gladoffice-tr-sources-meta-old-')
     const [job] = extract({
       ids: ['poster-fixture'],
       lang: 'zh',
@@ -456,7 +476,7 @@ describe('pending catalogue metadata', () => {
       description: 'EN: A poster for a spring fair.',
     })
     const dir = root({ ...fixture(), i18n: { fr: entry(), zh: entry() } })
-    const jobs = mkdtempSync(join(tmpdir(), 'gladoffice-tr-pending-'))
+    const jobs = tempDir('gladoffice-tr-pending-')
     const [job] = extract({ ids: ['poster-fixture'], lang: 'fr', out: jobs, root: dir })
     const metaItems = job.items.filter((it: { key: string }) => it.key.startsWith('i18n.'))
     expect(metaItems).toEqual([
@@ -489,7 +509,7 @@ describe('pending catalogue metadata', () => {
 describe('a real template', () => {
   it('a fixed English name of presentation-a-chair-turned-inward-g31003 marks its name stale in fr, zh, es, ja and ko', () => {
     const id = 'presentation-a-chair-turned-inward-g31003'
-    const dir = mkdtempSync(join(tmpdir(), 'gladoffice-tr-sources-g31003-'))
+    const dir = tempDir('gladoffice-tr-sources-g31003-')
     mkdirSync(join(dir, 'templates'))
     cpSync(join(repo, 'templates', `${id}.json`), join(dir, 'templates', `${id}.json`))
     for (const lang of LANGS) {

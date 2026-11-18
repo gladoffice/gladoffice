@@ -1455,7 +1455,6 @@ button.check-item:hover {
 }
 
 .status-msg {
-  opacity: 0.85;
   /* one line, cut with an ellipsis, so a long message never widens the window */
   min-width: 0;
   white-space: nowrap;

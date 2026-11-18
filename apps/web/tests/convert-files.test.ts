@@ -1,12 +1,32 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/architecture.md, Deploying the converter: what the build writes to convert/.
 import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { gunzipSync } from 'node:zlib'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, afterAll } from 'vitest'
 import { converterFolders, writeConverterFiles, type ConverterParts } from '../config/convert-files'
+
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 const runtime = resolve(__dirname, '../../../tools/lo-wasm/runtime')
 
@@ -59,7 +79,7 @@ function packageDir(root: string) {
 
 describe('converter files in the build', () => {
   it("splits each module into packed pieces under 20 MiB that unpack to the package's wasm and data", () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-convert-'))
+    const root = tempDir('gladoffice-convert-')
     const { source, wasm, data } = packageDir(root)
     const out = join(root, 'dist', 'convert')
     expect(writeConverterFiles(source, out, runtime, 1000)).toEqual([
@@ -94,7 +114,7 @@ describe('converter files in the build', () => {
 
   it('a build without the converter writes a manifest that lists no modules', () => {
     for (const source of [undefined, '']) {
-      const root = mkdtempSync(join(tmpdir(), 'gladoffice-convert-'))
+      const root = tempDir('gladoffice-convert-')
       const out = join(root, 'dist', 'convert')
       expect(writeConverterFiles(source, out, runtime)).toEqual([])
       expect(readdirSync(out)).toEqual(['manifest.json'])
@@ -103,7 +123,7 @@ describe('converter files in the build', () => {
   })
 
   it("keeps the package's folders, licences and convert script and installs the repository's frame", () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-convert-'))
+    const root = tempDir('gladoffice-convert-')
     const { source } = packageDir(root)
     const out = join(root, 'dist', 'convert')
     writeConverterFiles(source, out, runtime, 1000)
