@@ -13,6 +13,7 @@ import { framesGroup, framesOf, setLoop } from '../src/animation/frames'
 import { decode, encodeLayers, type SaveType } from '../src/codec'
 import { docFrom, type PictureDoc } from '../src/doc'
 import type { FormatRequest } from '../src/formats/formats.worker'
+import type { SaveOptions } from '../src/formats/save-options'
 import type { Pixels } from '../src/pixels'
 import { at, solid } from './harness'
 
@@ -77,7 +78,7 @@ vi.mock('../src/formats/run', () => ({
     if (request.op === 'decode-gif') return (await import('../src/formats/gif-frames')).gifFrames(request.bytes) ?? { still: true }
     if (request.op === 'encode-gif-frames') {
       const { encodeGifFrames } = await import('../src/animation/gif-out')
-      return { bytes: encodeGifFrames(request.frames, request.width, request.height, request.plays) }
+      return { bytes: encodeGifFrames(request.frames, request.width, request.height, request.plays, request.colors, request.dither) }
     }
     if (request.op === 'encode-gif') {
       const { encodeGif } = await import('../src/formats/gif')
@@ -275,6 +276,24 @@ describe('animation formats', () => {
       [RED, [255, 255, 255, 255]],
       [GREEN, [255, 255, 255, 255]],
     ])
+  })
+
+  it("an animation's GIF takes the save options' frame delay and colours", async () => {
+    const gif = GIFEncoder()
+    const palette = [
+      [255, 0, 0],
+      [0, 255, 0],
+    ]
+    for (const [i, delay] of [100, 250].entries()) gif.writeFrame(new Uint8Array(16).fill(i), 4, 4, { palette, delay, repeat: 0 })
+    gif.finish()
+    const doc = await open(gif.bytes(), 'image/gif')
+    const saved = async (options: SaveOptions) =>
+      open(new Uint8Array(await (await encodeLayers(doc.layers, 4, 4, 'image/gif', options)).arrayBuffer()), 'image/gif')
+    // Use original timing (the default) keeps each frame's delay; off, every frame takes the Frame delay
+    expect(summary(await saved({ original: true, delay: 300 })).delays).toEqual([100, 250])
+    expect(summary(await saved({ original: false, delay: 300 })).delays).toEqual([300, 300])
+    // fewer colours still keep two plain colours exact
+    expect(summary(await saved({ colors: 16 })).colours).toEqual([RED, GREEN])
   })
 })
 
