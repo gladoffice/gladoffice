@@ -19,7 +19,7 @@ import { designToHyperFrames, openDesign } from '../formats/design-render'
 import { headlessExport } from '../formats/headless-export'
 import type { ExportCall, Produced } from './types'
 
-/** the Export dialog's Quality and JPEG quality (`@gladoffice/platform/export-settings`, images) */
+/** the Export dialog's Quality and JPEG quality (`@gladoffice/platform/export-settings`, images); jpg takes the shared `--quality` */
 const SCALES = [1, 2, 3]
 const DEFAULT_SCALE = 2
 const DEFAULT_JPEG_QUALITY = 92
@@ -27,7 +27,7 @@ const DEFAULT_JPEG_QUALITY = 92
 /** which of this area's options each target reads */
 const OPTIONS: Record<string, readonly string[]> = {
   scale: ['pdf', 'png', 'jpg'],
-  'jpeg-quality': ['jpg'],
+  quality: ['jpg'],
   'html-format': ['html'],
   exact: ['html'],
 }
@@ -237,19 +237,19 @@ function scale(args: ParsedArgs): number {
   return n
 }
 
-/** `--jpeg-quality`: 1-100 */
+/** `--quality` for jpg: 1-100, default 92 (the Export dialog's; picture conversions default to 90) */
 function jpegQuality(args: ParsedArgs): number {
-  const raw = flagString(args, 'jpeg-quality')
+  const raw = flagString(args, 'quality')
   if (raw === undefined) return DEFAULT_JPEG_QUALITY
   const n = Number(raw)
   if (!Number.isInteger(n) || n < 1 || n > 100)
     throw new CliError(
       EXIT.usage,
-      `--jpeg-quality ${raw} is not a whole number from 1 to 100`,
+      `--quality ${raw} is not a whole number from 1 to 100`,
       undefined,
       {
         reason: 'invalid_argument',
-        suggestion: `try --jpeg-quality ${DEFAULT_JPEG_QUALITY}`,
+        suggestion: `try --quality ${DEFAULT_JPEG_QUALITY}`,
       },
     )
   return n

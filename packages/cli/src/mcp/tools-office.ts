@@ -36,7 +36,6 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       'sheet',
       // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
       { key: 'scale', description: '1-3 (2)' },
-      { key: 'jpeg_quality', option: 'jpeg-quality', kind: 'number', description: '1-100 (92)' },
       {
         key: 'html_format',
         option: 'html-format',
@@ -46,7 +45,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       // glad→mp4 (docs/spec/video.md, 6)
       { key: 'fps', kind: 'number', description: 'mp4 (default 30)' },
       { key: 'resolution', description: 'mp4: short side or page' },
-      { key: 'quality', choices: ['medium', 'high', 'very-high'], description: 'mp4' },
+      { key: 'quality', description: 'jpg/webp "1"-"100" (90; .glad/.pptx jpg 92); mp4 medium|high|very-high' },
       { key: 'no_sound', option: 'no-sound', kind: 'boolean', description: 'mp4' },
       { key: 'no_captions', option: 'no-captions', kind: 'boolean', description: 'mp4' },
       { key: 'srt', kind: 'boolean', description: 'mp4: also an .srt' },

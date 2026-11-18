@@ -78,7 +78,7 @@ export const convertCommand: CommandDef = {
   summary:
     "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, PowerPoint and website (--to html), a .docx's or .xlsx's PDF and an .svg's PDF, frames and video are the app's own exports, most in a local Chrome (--to hyperframes, alias zip, is a HyperFrames video composition, not a website). Every route, with the command for formats convert does not make: `gladoffice guide export`; one file's: `gladoffice export <file>`.",
   usage:
-    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--jpeg-quality <1-100>] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
+    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
   options: [
     {
       name: 'to',
@@ -104,7 +104,6 @@ export const convertCommand: CommandDef = {
       description:
         'pdf, png, jpg of a .glad or .pptx: picture density, the Export dialog Quality (default 2)',
     },
-    { name: 'jpeg-quality', value: '1-100', description: 'jpg: JPEG quality (default 92)' },
     {
       name: 'html-format',
       value: 'folder|single',
@@ -130,7 +129,7 @@ export const convertCommand: CommandDef = {
       name: 'quality',
       value: 'n|medium|high|very-high',
       description:
-        'pictures: JPEG and lossy WebP, 1-100 (default 90); mp4: medium, high or very-high (default high)',
+        'JPEG and lossy WebP 1-100: pictures default 90, .glad/.pptx pages as jpg default 92; mp4: medium, high or very-high (default high)',
     },
     { name: 'no-sound', description: 'mp4: leave the sound out' },
     { name: 'no-captions', description: 'mp4: do not burn the captions in' },

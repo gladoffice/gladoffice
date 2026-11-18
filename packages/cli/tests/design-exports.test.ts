@@ -143,14 +143,14 @@ describe.skipIf(!browser)('design and deck exports (convert)', () => {
     expect(jpg.json().detail).toMatchObject({ format: 'jpg', pages: 3, quality: 92 })
   }, 180_000)
 
-  it('convert glad→jpg takes --jpeg-quality', async () => {
+  it('convert glad→jpg takes --quality', async () => {
     const low = await convert([
       post,
       '--to',
       'jpg',
       '--out',
       join(dir, 'low.jpg'),
-      '--jpeg-quality',
+      '--quality',
       '20',
     ])
     const high = await convert([
@@ -159,7 +159,7 @@ describe.skipIf(!browser)('design and deck exports (convert)', () => {
       'jpg',
       '--out',
       join(dir, 'high.jpg'),
-      '--jpeg-quality',
+      '--quality',
       '100',
     ])
     expect(low.code, low.stdout).toBe(0)
@@ -173,7 +173,7 @@ describe.skipIf(!browser)('design and deck exports (convert)', () => {
       'jpg',
       '--out',
       join(dir, 'bad.jpg'),
-      '--jpeg-quality',
+      '--quality',
       '0',
     ])
     expect(bad.json().error).toBe('invalid_argument')
