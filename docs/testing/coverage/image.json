@@ -2239,7 +2239,83 @@
       "defined": "packages/image-editor/src/formats/Quality.svelte",
       "tests": [
         "packages/image-editor/tests/quality.test.ts › the quality slider changes the encoded size",
-        "packages/image-editor/tests/save-dialogs.test.ts › an AI Save As JPEG takes the last quality without the dialog"
+        "packages/image-editor/tests/save-dialogs.test.ts › an AI Save As JPEG takes the last quality without the dialog",
+        "packages/image-editor/tests/save-dialogs.test.ts › the save options are remembered per type and an AI save takes them"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.saveColors",
+      "label": "saveColors",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/formats/Quality.svelte",
+      "tests": [
+        "packages/image-editor/tests/save-options.test.ts › an indexed PNG reads back with at most the chosen number of colors",
+        "packages/image-editor/tests/save-options.test.ts › fewer colors make a smaller PNG and GIF",
+        "packages/image-editor/tests/save-options.test.ts › the save options card shows each format's options",
+        "packages/image-editor/tests/save-dialogs.test.ts › the save options are remembered per type and an AI save takes them"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.dithering",
+      "label": "dithering",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/formats/Quality.svelte",
+      "tests": [
+        "packages/image-editor/tests/save-options.test.ts › dithering mixes palette colors",
+        "packages/image-editor/tests/save-options.test.ts › the save options card shows each format's options"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.lossless",
+      "label": "lossless",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/formats/Quality.svelte",
+      "tests": [
+        "packages/image-editor/tests/save-options.test.ts › lossless WebP is a VP8L stream of the picture's size",
+        "packages/image-editor/tests/save-options.test.ts › the save options card shows each format's options"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.originalTiming",
+      "label": "originalTiming",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/formats/Quality.svelte",
+      "tests": [
+        "packages/image-editor/tests/save-options.test.ts › GIF frame delays survive open, save and open",
+        "packages/image-editor/tests/save-options.test.ts › the save options card shows each format's options"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.frameDelay",
+      "label": "frameDelay",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/formats/Quality.svelte",
+      "tests": [
+        "packages/image-editor/tests/save-options.test.ts › a GIF without original timing takes the frame delay",
+        "packages/image-editor/tests/save-options.test.ts › the save options card shows each format's options"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.compression",
+      "label": "compression",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/formats/Quality.svelte",
+      "tests": [
+        "packages/image-editor/tests/save-options.test.ts › a compressed TIFF reads back identical and is smaller",
+        "packages/image-editor/tests/save-options.test.ts › the save options card shows each format's options",
+        "packages/image-editor/tests/save-dialogs.test.ts › the save options are remembered per type and an AI save takes them"
       ],
       "status": "covered",
       "manual": true

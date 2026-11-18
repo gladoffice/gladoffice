@@ -5,8 +5,18 @@
 // canvas, and a layered image saved to a flat format says once that the layers are not in it.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, OfficeFile, Platform } from '@gladoffice/platform'
+import type { FormatRequest } from '../src/formats/formats.worker'
 import { mountEditor } from '../src/shell.svelte'
 import { press, stubBrowser } from './harness'
+
+// the format worker, without a worker: what it was asked
+const requests = vi.hoisted(() => [] as unknown[])
+vi.mock('../src/formats/run', () => ({
+  runFormat: async (request: FormatRequest) => {
+    requests.push(request)
+    return { bytes: new Uint8Array([1, 2, 3]) }
+  },
+}))
 
 beforeEach(() => {
   stubBrowser()
@@ -83,6 +93,57 @@ describe('saving', () => {
     handle.dispose()
   })
 
+  it('the save options are remembered per type and an AI save takes them', async () => {
+    const { container, handle } = await open()
+    const asked = () => requests.at(-1) as Record<string, unknown>
+    // the AI's PNG: full color by default, the canvas's own PNG, no card
+    requests.length = 0
+    await handle.save({ format: 'png', agent: true })
+    expect(container.querySelector('[data-pe-dialog]')).toBeNull()
+    expect(requests).toEqual([])
+    // the user's Save As PNG shows the card; 64 colors with dithering
+    const saving = handle.save({ format: 'png' })
+    const colors = await vi.waitFor(() => {
+      const found = container.querySelector<HTMLSelectElement>('[data-pe-save-colors]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    colors.value = '64'
+    colors.dispatchEvent(new Event('change', { bubbles: true }))
+    await vi.waitFor(() => expect(container.querySelector<HTMLInputElement>('[data-pe-save-dither]')!.disabled).toBe(false))
+    container.querySelector<HTMLInputElement>('[data-pe-save-dither]')!.click()
+    container.querySelector<HTMLButtonElement>('[data-pe-quality-ok]')!.click()
+    handle.saved!(await saving)
+    expect(asked()).toMatchObject({ op: 'encode-png', colors: 64, dither: true })
+    // a TIFF copy with LZW
+    const tiff = handle.save({ format: 'tiff' })
+    const compression = await vi.waitFor(() => {
+      const found = container.querySelector<HTMLSelectElement>('[data-pe-save-compression]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    compression.value = 'lzw'
+    compression.dispatchEvent(new Event('change', { bubbles: true }))
+    container.querySelector<HTMLButtonElement>('[data-pe-quality-ok]')!.click()
+    await tiff
+    expect(asked()).toMatchObject({ op: 'encode-tiff', compression: 'lzw' })
+    // the AI's next saves take the choices of each type, without the card
+    requests.length = 0
+    await handle.save({ format: 'png', agent: true })
+    await handle.save({ format: 'tiff', agent: true })
+    expect(container.querySelector('[data-pe-dialog]')).toBeNull()
+    expect(requests).toMatchObject([
+      { op: 'encode-png', colors: 64, dither: true },
+      { op: 'encode-tiff', compression: 'lzw' },
+    ])
+    // the card starts at them again
+    const again = handle.save({ format: 'png' })
+    await vi.waitFor(() => expect(container.querySelector<HTMLSelectElement>('[data-pe-save-colors]')?.value).toBe('64'))
+    await press('Escape')
+    await again.catch(() => {})
+    handle.dispose()
+  })
+
   it('a layered image saved to a flat format says the layers are not in the file', async () => {
     const { handle, notice } = await open()
     // one layer: nothing to say
@@ -92,6 +153,10 @@ describe('saving', () => {
     // a second layer; a PSD keeps them, a PNG does not
     await press('N', { ctrlKey: true, altKey: true, shiftKey: true })
     handle.saved!(file('two.psd', 'image/vnd.adobe.photoshop'))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(notice()).toBe('')
+    // an animated GIF keeps them as frames
+    handle.saved!(file('two.gif', 'image/gif'))
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(notice()).toBe('')
     handle.saved!(file('two.png', 'image/png'))

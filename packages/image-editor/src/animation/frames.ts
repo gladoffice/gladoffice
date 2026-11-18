@@ -63,10 +63,11 @@ export function frameOfLayer<L extends Stacked>(layers: readonly L[], layer: L |
 export function framePictures<L extends Stacked>(
   layers: readonly L[],
   compose: (layers: L[]) => Pixels,
+  delayFor: (frame: L) => number = delayOf,
 ): { pixels: Pixels; delay: number }[] {
   return framesOf(layers)
     .filter((f) => f.visible)
-    .map((f) => ({ pixels: compose(frameView(layers, f)), delay: delayOf(f) }))
+    .map((f) => ({ pixels: compose(frameView(layers, f)), delay: clampDelay(delayFor(f)) }))
 }
 
 /** the file's frames (each the whole picture) as a Frames group to open: the frames, then the group */

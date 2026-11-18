@@ -6,8 +6,9 @@
 // only when an animation saves as PNG, WebP or GIF.
 import { writeAnimatedWebp, writeApng } from '@gladoffice/platform/animated-image'
 import { composite } from '../layers/composite'
+import type { SaveOptions } from '../formats/save-options'
 import type { Layer } from '../pixels'
-import { framePictures, framesGroup } from './frames'
+import { DEFAULT_DELAY, framePictures, framesGroup } from './frames'
 import { encodeStill } from './stills'
 
 type AnimationType = 'image/png' | 'image/webp' | 'image/gif'
@@ -18,13 +19,24 @@ export async function encodeAnimation(
   width: number,
   height: number,
   type: AnimationType,
-  quality?: number,
+  options: SaveOptions = {},
 ): Promise<Blob> {
   const plays = framesGroup(layers)?.anim?.loop ?? 0
-  const frames = framePictures(layers, (list) => composite(list, width, height))
+  // a frame's own delay, unless the save options' Use original timing is off (then their Frame delay)
+  const delayFor =
+    options.original === false ? () => options.delay ?? DEFAULT_DELAY : (f: Layer) => f.delay ?? options.delay ?? DEFAULT_DELAY
+  const frames = framePictures(layers, (list) => composite(list, width, height), delayFor)
+  const { runFormat } = await import('../formats/run')
   if (type === 'image/gif') {
-    const { runFormat } = await import('../formats/run')
-    const { bytes } = await runFormat<{ bytes: Uint8Array }>({ op: 'encode-gif-frames', frames, width, height, plays })
+    const { bytes } = await runFormat<{ bytes: Uint8Array }>({
+      op: 'encode-gif-frames',
+      frames,
+      width,
+      height,
+      plays,
+      colors: options.colors || 256,
+      dither: !!options.dither,
+    })
     return new Blob([bytes.slice()], { type })
   }
   if (!frames.length) throw new Error('There are no frames')
@@ -34,6 +46,13 @@ export async function encodeAnimation(
     return new Blob([writeApng(pngs, plays).slice()], { type })
   }
   const stills = []
-  for (const f of frames) stills.push({ webp: await encodeStill(f.pixels, 'image/webp', quality), delay: f.delay })
+  // Lossless: our own VP8L writer in the format worker (Save options); else the canvas's lossy WebP
+  for (const f of frames)
+    stills.push({
+      webp: options.lossless
+        ? (await runFormat<{ bytes: Uint8Array }>({ op: 'encode-webp-lossless', pixels: f.pixels })).bytes
+        : await encodeStill(f.pixels, 'image/webp', options.quality),
+      delay: f.delay,
+    })
   return new Blob([writeAnimatedWebp(stills, width, height, plays).slice()], { type })
 }

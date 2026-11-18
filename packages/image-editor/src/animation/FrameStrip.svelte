@@ -180,8 +180,8 @@
           max={MAX_DELAY}
           step="10"
           bind:value={delayAll}
-          aria-label={ed.t('frameDelay')}
-          title={ed.t('frameDelay')}
+          aria-label={ed.t('delayMs')}
+          title={ed.t('delayMs')}
           onkeydown={(e) => {
             if (e.key === 'Enter') anim.setDelay(anim.selected, delayAll)
           }}
@@ -256,8 +256,8 @@
             max={MAX_DELAY}
             step="10"
             value={frame.delay}
-            aria-label={`${ed.t('frameNumber', { n: at + 1 })}: ${ed.t('frameDelay')}`}
-            title={ed.t('frameDelay')}
+            aria-label={`${ed.t('frameNumber', { n: at + 1 })}: ${ed.t('delayMs')}`}
+            title={ed.t('delayMs')}
             onkeydown={(e) => {
               if (e.key === 'Enter') commitDelay(e.currentTarget, [frame.layer])
             }}
