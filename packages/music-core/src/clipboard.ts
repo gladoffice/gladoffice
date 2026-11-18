@@ -123,7 +123,7 @@ const clipOf = <E extends z.ZodType>(event: E) =>
     }),
   ])
 
-export const clipSchema = clipOf(noteEventSchema)
+const clipSchema = clipOf(noteEventSchema)
 
 /** A pitch as a MIDI number or a note name, stored as the MIDI number. */
 const pitchInput = z
