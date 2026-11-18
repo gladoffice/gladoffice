@@ -317,6 +317,17 @@ class KindSweep {
     return session
   }
 
+  /** an expanded control without an overlay: Escape, then its own click; false when it stays */
+  private async collapse(session: Session, control: Found): Promise<boolean> {
+    for (const step of ['Escape', 'click'] as const) {
+      if ((await this.expandedNow(session, control)) !== 'true') return true
+      if (step === 'Escape') await session.page.keyboard.press('Escape')
+      else await clickControl(session.root.frame, control).catch(() => undefined)
+      await session.page.waitForTimeout(250)
+    }
+    return (await this.expandedNow(session, control)) !== 'true'
+  }
+
   private isMenu = (overlay: Overlay) =>
     overlay.frame
       .locator(`[data-sweep-overlay="${overlay.id}"]`)
@@ -402,11 +413,27 @@ class KindSweep {
       const opened = (await overlays(page, session.root)).filter(
         (o) => !rest.some((r) => r.id === o.id),
       )
-      if (opened.length || (await covered(session.root))) await this.capture(session, this.label)
+      // a dropdown in a fold that names no role (a gallery, a ribbon menu) shows as its trigger's
+      // aria-expanded only
+      const target = await this.find(session, item.key)
+      const expanded =
+        item.attrs['aria-expanded'] !== 'true' &&
+        !!target &&
+        (await this.expandedNow(session, target)) === 'true'
+      if (opened.length || expanded || (await covered(session.root)))
+        await this.capture(session, this.label)
       if (!(await closeOverlays(page, session.root, rest))) {
         this.note('click-failed', this.describe(item), 'Escape and Cancel left it open', 'reopened')
         session = await this.reopen(session, state)
+        continue
       }
+      if (expanded && target && !(await this.collapse(session, target)))
+        this.note(
+          'click-failed',
+          this.describe(item),
+          'Escape and its own click left it expanded',
+          'reopened',
+        )
     }
     return session
   }

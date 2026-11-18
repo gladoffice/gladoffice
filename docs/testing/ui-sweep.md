@@ -49,8 +49,9 @@ In each state it:
    popover opened, a tab or expander changed, a plain button showed new controls, or
    something now covers the editor's File button (a preview without a dialog role);
 4. closes what it opened with Escape, then the dialog's or the cover's own Cancel, Close or
-   Back, collapses an expander Escape left open, and reopens the editor when the click left
-   it or nothing closed it.
+   Back, collapses an expander Escape left open (a fold's item whose dropdown names no role,
+   such as a ribbon gallery, shows only as its trigger's `aria-expanded`: Escape, then its own
+   click), and reopens the editor when the click left it or nothing closed it.
 
 It never clicks a destructive or leaving control. The deny-list (`e2e/sweep/deny.ts`)
 matches the English accessible name and the data attributes: Close, Close all, Delete,
