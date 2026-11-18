@@ -28,6 +28,8 @@ export interface DocOpResult {
 export interface DocOpsOutcome {
   results: DocOpResult[]
   failures: OpFailure[]
+  /** ops that ran but changed nothing (a target with nothing editable): warnings, not applied */
+  noops: DocOpResult[]
   /** ops after the first rejection under stop_on_error, never attempted */
   skipped: number
 }
@@ -116,6 +118,7 @@ export async function applyDocOps(
   const mode = opts.mode ?? 'atomic'
   const results: DocOpResult[] = []
   const failures: OpFailure[] = []
+  const noops: DocOpResult[] = []
   // reply_comment's author (CLI field; the in-app reply is always the assistant's)
   const reply: { author?: string } = {}
   const comments = commentsAccess(doc, reply)
@@ -166,6 +169,7 @@ export async function applyDocOps(
         : SIDE_TOOLS.has(name)
           ? { id: `gladoffice-${index}`, name, input: sideToolInput(doc, name, op) }
           : { id: `gladoffice-${index}`, name: 'apply_ops', input: { ops: [op] } }
+      const before = doc.editor.state.doc
       const exec = await doc.mods.tools.executeTool(
         doc.editor,
         call,
@@ -184,13 +188,20 @@ export async function applyDocOps(
       // scripted batch that is a wrong index, so the op counts as rejected
       if (exec.isError || /^No matching (blocks|paragraphs)/i.test(exec.output))
         failed = rejected(executorError(exec.output, op))
-      else results.push({ index, op: name, output: exec.output })
+      else if (call.name === 'apply_ops' && !exec.mutated && doc.editor.state.doc === before)
+        noops.push({ index, op: name, output: executorError(exec.output, op) })
+      else results.push({ index, op: name, output: batchIndexOutput(exec.output, index) })
     }
     if (failed && mode === 'stop_on_error') {
-      return { results, failures, skipped: ops.length - index - 1 }
+      return { results, failures, noops, skipped: ops.length - index - 1 }
     }
   }
-  return { results, failures, skipped: 0 }
+  return { results, failures, noops, skipped: 0 }
+}
+
+/** A successful executor output with the op's own batch index where the one-op in-app batch says "op #0". */
+function batchIndexOutput(output: string, index: number): string {
+  return output.replace(/\bop #0 /g, `op #${index} `)
 }
 
 /**
@@ -208,6 +219,7 @@ function executorError(output: string, op: Record<string, unknown>): string {
     .replace(/^op #0 /, '')
     .replace(/\nNothing was applied \(atomic\)[^\n]*$/, '')
     .replace(/; the document was not changed\./, '.')
+    .replace(/; the document was not changed/, '')
 }
 
 let opFieldsCache: Promise<Map<string, readonly string[]>> | undefined

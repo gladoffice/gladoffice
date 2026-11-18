@@ -322,6 +322,25 @@ Acceptance:
 - `mcp workflow: Docs` (`packages/cli/tests/mcp-workflows-docs.test.ts`): create_docx →
   docs_read → docs_apply with tracked changes → docs_check → convert → read back
 
+## Command line fixes from the capability audit (2026-11-18)
+
+- **No-ops are not applied ops.** A `docs apply` op that runs but changes nothing (a
+  `setParagraphFormat` whose target holds only protected blocks: a picture, a TOC line)
+  is reported as a warning `op_no_change` carrying the op's batch index
+  (`op 6 (setParagraphFormat): No editable paragraphs …`), counted in
+  `detail.batch.noop` and not in `applied`; the summary adds "N changed nothing". The
+  status stays `ok` and the file is written. `batchCounts` takes the no-op count for any
+  `*_apply` with that notion; `sheet apply` already words its no-ops (`clear_filter` on
+  a sheet without a filter) as `op_warning`s with their index, and `slides apply`
+  rejects them (`applyHeaderFooter`: nothing changed).
+- **Each output names its own op.** The executor runs each entry as a one-op batch and
+  says "op #0"; the CLI writes the entry's batch index instead (`op #6 setParagraphFormat
+  changed blocks …`).
+
+Acceptance (`packages/cli/tests/docx-batch-report.test.ts`):
+`an op that changes nothing is a warning with its index, not an applied op`,
+`names the batch index in each output, never "op #0"`.
+
 ## Acceptance tests
 
 - `inspect reuses canonical catalog and keeps captured selection after focus moves`
