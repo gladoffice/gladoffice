@@ -9,7 +9,6 @@
  * each module loads at the same moment as before. The interfaces are the parts this
  * package uses; the host's loaders are type-checked against them.
  */
-import type { Component } from 'svelte'
 import type { TemplateLibrary } from './catalog-types'
 import type { ArtboardDocument, ChartElement } from '../types'
 
@@ -122,35 +121,6 @@ export interface SvgArtworkModule {
   lottieToSvg(json: unknown): { svg: string; warnings: string[] }
 }
 
-/** `@gladoffice/svg/asset-picker` */
-export interface SvgAssetPickerModule {
-  default: Component<{
-    lang: string
-    labels: {
-      title: string
-      search: string
-      clear: string
-      empty: string
-      failed: string
-      loading: string
-      categoriesTitle: string
-      all: string
-      moving: string
-      count: (count: number) => string
-      style: string
-      allStyles: string
-      styles: Record<'flat-cut' | 'mono-line' | 'rounded-cartoon' | 'shaded-game', string>
-      categories: Record<
-        'people' | 'animals' | 'objects' | 'vehicles' | 'buildings' | 'nature' | 'symbols',
-        string
-      >
-    }
-    busy?: string | null
-    compact?: boolean
-    onpick: (asset: SvgAsset) => void
-  }>
-}
-
 /** `@gladoffice/image-editor` */
 export interface ImageEditorModule {
   openImageEditor(options: {
@@ -176,7 +146,6 @@ export interface ArtboardCapabilities {
   pptxChart: () => Promise<PptxChartModule>
   svgSamples: () => Promise<SvgSamplesModule>
   svgArtwork: () => Promise<SvgArtworkModule>
-  svgAssetPicker: () => Promise<SvgAssetPickerModule>
   imageEditor: () => Promise<ImageEditorModule>
 }
 
@@ -208,5 +177,4 @@ export const pptxEmbeddedFonts = (): Promise<PptxEmbeddedFontsModule> => load('p
 export const pptxChart = (): Promise<PptxChartModule> => load('pptxChart')
 export const svgSamples = (): Promise<SvgSamplesModule> => load('svgSamples')
 export const svgArtwork = (): Promise<SvgArtworkModule> => load('svgArtwork')
-export const svgAssetPicker = (): Promise<SvgAssetPickerModule> => load('svgAssetPicker')
 export const imageEditor = (): Promise<ImageEditorModule> => load('imageEditor')

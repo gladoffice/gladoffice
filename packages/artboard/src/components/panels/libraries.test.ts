@@ -1,0 +1,309 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The design editors' ways into the shell's libraries and what an insert-mode library hands
+// back (docs/spec/libraries.md, 5): the controls ask the host through `openLibrary`, are
+// hidden without it, and each insert is one undo step.
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { fireEvent, render } from '@testing-library/svelte'
+import { flushSync } from 'svelte'
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from 'vitest'
+import type { LibraryInsertItem, OfficeFile } from '@gladoffice/platform'
+import type { EditorConfig } from '../config'
+import { editor } from '../../store/editorStore.svelte'
+import type { MediaElement, Template } from '../../types'
+import { createDocument, createText } from '../../utils/factory'
+import { createMedia } from '../../media/media'
+import { insertLibraryItem } from '../../library-insert'
+import { timeline } from '../video/state.svelte'
+import AddClipMenu from '../video/audio/AddClipMenu.svelte'
+import BackgroundPanel from '../toolbar/BackgroundPanel.svelte'
+import ElementsPanel from './ElementsPanel.svelte'
+import PanelContent from './PanelContent.svelte'
+import TemplatesPanel from './TemplatesPanel.svelte'
+import UploadsPanel from './UploadsPanel.svelte'
+
+const host = vi.hoisted(() => ({ config: {} as Partial<EditorConfig> }))
+vi.mock('../config', () => ({ getEditorConfig: () => host.config }))
+vi.mock('../../sound/player', () => ({ previewSound: vi.fn() }))
+// jsdom reads no audio: the sound's element comes from the file as named
+const media = vi.hoisted(() => ({ files: [] as File[] }))
+vi.mock('../../media/import', async (load) => ({
+  ...(await load<typeof import('../../media/import')>()),
+  mediaFromFile: async (file: File) => {
+    media.files.push(file)
+    return createMedia({
+      kind: 'audio',
+      src: 'data:audio/wav;base64,UklGRg==',
+      mimeType: file.type,
+      name: file.name.replace(/\.[^.]+$/, ''),
+      width: 128,
+      height: 128,
+    })
+  },
+}))
+
+beforeAll(() => {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as never
+  delete (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver
+})
+let openLibrary: ReturnType<typeof vi.fn<NonNullable<EditorConfig['openLibrary']>>>
+beforeEach(() => {
+  openLibrary = vi.fn<NonNullable<EditorConfig['openLibrary']>>()
+  host.config = { saveExport: vi.fn(), openLibrary }
+  media.files = []
+  editor.loadDoc(createDocument({ width: 1080, height: 1080 }))
+})
+afterEach(() => document.body.replaceChildren())
+
+const command = (root: ParentNode, id: string) =>
+  root.querySelector<HTMLElement>(`[data-command="${id}"]`)
+
+it('the Templates panel header has Open template library before Close', async () => {
+  const panel = render(PanelContent, { id: 'templates' })
+  flushSync()
+  const open = command(panel.container, 'panel.templates.Open template library')!
+  const close = command(panel.container, 'panel.content.Close panel')!
+  const title = panel.container.querySelector('h2')!
+  expect(open.getAttribute('aria-label')).toBe('Open template library')
+  expect(open.getAttribute('title')).toBe('Open template library')
+  // after the title, before Close
+  expect(title.compareDocumentPosition(open) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(open.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  await fireEvent.click(open)
+  expect(openLibrary).toHaveBeenCalledWith('templates')
+  panel.unmount()
+
+  // no library to open (the dev harness, thumbnails): no button
+  host.config = { saveExport: vi.fn() }
+  const bare = render(PanelContent, { id: 'templates' })
+  flushSync()
+  expect(command(bare.container, 'panel.templates.Open template library')).toBeNull()
+  bare.unmount()
+})
+
+it('the Elements panel lists the image and SVG vector asset libraries', async () => {
+  const panel = render(ElementsPanel)
+  flushSync()
+  const first = panel.container.querySelector('.section-label')!
+  expect(first.textContent?.trim()).toBe('Libraries')
+  const image = command(panel.container, 'panel.elements.Image library')!
+  const svg = command(panel.container, 'panel.elements.SVG vector asset library')!
+  expect(image.textContent?.trim()).toBe('Image library')
+  expect(svg.textContent?.trim()).toBe('SVG vector asset library')
+  await fireEvent.click(image)
+  expect(openLibrary).toHaveBeenLastCalledWith('pictures', { insert: true })
+  await fireEvent.click(svg)
+  expect(openLibrary).toHaveBeenLastCalledWith('svg-assets', { insert: true })
+  panel.unmount()
+
+  host.config = { saveExport: vi.fn() }
+  const bare = render(ElementsPanel)
+  flushSync()
+  expect(command(bare.container, 'panel.elements.Image library')).toBeNull()
+  expect(bare.container.querySelector('.section-label')!.textContent?.trim()).not.toBe('Libraries')
+  bare.unmount()
+})
+
+it('the sound effects library is where audio is added', async () => {
+  // Design, Slides, Website & App: in the Elements panel's Video and audio section
+  const panel = render(ElementsPanel)
+  flushSync()
+  const sounds = command(panel.container, 'panel.elements.Sound effects library')!
+  expect(sounds.closest('.pairs')!.querySelector('[data-insert-media="audio"]')).not.toBeNull()
+  await fireEvent.click(sounds)
+  expect(openLibrary).toHaveBeenLastCalledWith('sounds', { insert: true })
+  panel.unmount()
+
+  // a video adds sound on its lanes only: none in the Elements panel, one after the sounds
+  // of the Sound effects lane's Add a sound effect menu
+  editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
+  const elements = render(ElementsPanel)
+  flushSync()
+  expect(command(elements.container, 'panel.elements.Sound effects library')).toBeNull()
+  elements.unmount()
+  const onclose = vi.fn()
+  const onlibrary = vi.fn()
+  const menu = render(AddClipMenu, { lane: 'sfx', at: 0, add: vi.fn(), onclose, onlibrary })
+  flushSync()
+  const button = command(menu.container, 'video.audio.Sound effects library')!
+  const sounds2 = menu.container.querySelector('[aria-label="Sounds"]')!
+  expect(sounds2.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  await fireEvent.click(button)
+  expect(onlibrary).toHaveBeenCalledOnce()
+  expect(onclose).toHaveBeenCalled()
+  menu.unmount()
+  const bare = render(AddClipMenu, { lane: 'sfx', at: 0, add: vi.fn(), onclose: vi.fn() })
+  flushSync()
+  expect(command(bare.container, 'video.audio.Sound effects library')).toBeNull()
+  bare.unmount()
+})
+
+const deckTemplate = (name: string, width: number, height: number): Template => ({
+  id: name.toLowerCase().replace(/\s+/g, '-'),
+  name,
+  category: 'presentation',
+  tags: [],
+  width,
+  height,
+  palette: ['#ffffff'],
+  pages: [
+    {
+      id: `${name}-page`,
+      background: '#ffffff',
+      elements: [createText({ text: name, x: 40, y: 40, width: 400 })],
+    },
+  ],
+})
+
+it("Slides' template sizes are a dropdown", async () => {
+  const catalog = [
+    deckTemplate('Wide one', 1920, 1080),
+    deckTemplate('Wide two', 1920, 1080),
+    deckTemplate('Square deck', 1024, 768),
+  ]
+  host.config = {
+    saveExport: vi.fn(),
+    templates: {
+      index: catalog,
+      loadCategory: async (c: string) => catalog.filter((m) => m.category === c),
+      load: async (id: string) => catalog.find((m) => m.id === id)!,
+    } as unknown as EditorConfig['templates'],
+  }
+  editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' })
+  const panel = render(TemplatesPanel)
+  flushSync()
+  const select = await vi.waitFor(() => {
+    const found = panel.container.querySelector<HTMLSelectElement>(
+      'select[data-command="panel.templates.Size"]',
+    )
+    expect(found).not.toBeNull()
+    return found!
+  })
+  expect(select.classList.contains('artboard-select')).toBe(true)
+  expect(select.getAttribute('aria-label')).toBe('Size')
+  expect([...select.options].map((o) => o.textContent?.trim())).toEqual([
+    'All sizes',
+    expect.stringMatching(/\(2\)$/),
+    expect.stringMatching(/\(1\)$/),
+  ])
+  expect(select.value).toBe('all')
+  // no switch buttons any more
+  expect(panel.container.querySelector('[data-command="panel.templates.All sizes"]')).toBeNull()
+  panel.unmount()
+})
+
+it('the Uploads panel no longer lists the SVG assets', () => {
+  const panel = render(UploadsPanel)
+  flushSync()
+  expect(panel.container.querySelector('[data-svg-assets-toggle]')).toBeNull()
+  expect(panel.container.textContent).not.toContain('SVG assets')
+  panel.unmount()
+})
+
+it('Format Background offers the image library', async () => {
+  const panel = render(BackgroundPanel)
+  flushSync()
+  const insert = [...panel.container.querySelectorAll('button')].find(
+    (b) => b.textContent?.trim() === 'Insert image',
+  )!
+  const choose = command(panel.container, 'format.background.Choose from image library')!
+  expect(choose.textContent?.trim()).toBe('Choose from image library')
+  expect(insert.compareDocumentPosition(choose) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  await fireEvent.click(choose)
+  expect(openLibrary).toHaveBeenCalledWith('pictures', { insert: true, into: 'background' })
+  panel.unmount()
+
+  host.config = { saveExport: vi.fn() }
+  const bare = render(BackgroundPanel)
+  flushSync()
+  expect(command(bare.container, 'format.background.Choose from image library')).toBeNull()
+  bare.unmount()
+})
+
+const file = (name: string, text: string, mimeType: string): OfficeFile => ({
+  id: name,
+  name,
+  bytes: new TextEncoder().encode(text),
+  mimeType,
+  lastModified: 0,
+})
+const PICTURE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"></svg>'
+
+it('a library insert is one undo step: picture, background, SVG asset, sound', async () => {
+  const steps = () => editor.past.length
+  const elements = () => editor.doc.pages[0]!.elements
+
+  // a picture: a new picture element, selected
+  let before = steps()
+  await insertLibraryItem({
+    library: 'pictures',
+    file: file('Lake.svg', PICTURE, 'image/svg+xml'),
+  })
+  expect(steps()).toBe(before + 1)
+  expect(elements()).toHaveLength(1)
+  expect(elements()[0]).toMatchObject({ type: 'image', naturalAspect: 2 })
+  expect(editor.selection).toEqual([elements()[0]!.id])
+
+  // the page's background picture: its mode and transparency kept
+  editor.setPageBackgroundImage({
+    src: 'data:image/png;base64,AA==',
+    mode: 'stretch',
+    transparency: 0.3,
+  })
+  before = steps()
+  await insertLibraryItem({
+    library: 'pictures',
+    file: file('Sky.svg', PICTURE, 'image/svg+xml'),
+    into: 'background',
+  })
+  expect(steps()).toBe(before + 1)
+  expect(editor.page.backgroundImage).toMatchObject({
+    src: expect.stringMatching(/^data:image\/svg\+xml/),
+    mode: 'stretch',
+    transparency: 0.3,
+  })
+  expect(elements()).toHaveLength(1)
+
+  // an SVG asset: native elements, one group named after it
+  const crate = readFileSync(
+    resolve(process.cwd(), 'src/media/fixtures/objects-crate-shaded-game.svg'),
+    'utf8',
+  )
+  before = steps()
+  await insertLibraryItem({
+    library: 'svg-assets',
+    file: file('crate.svg', crate, 'image/svg+xml'),
+  })
+  expect(steps()).toBe(before + 1)
+  expect(elements()).toHaveLength(2)
+  expect(elements()[1]).toMatchObject({ type: 'group', name: 'Crate' })
+  expect(editor.selection).toEqual([elements()[1]!.id])
+
+  // a sound: an audio element from a WAV file named after the sound
+  before = steps()
+  const sound: LibraryInsertItem = { library: 'sounds', sound: 'click', name: 'Click' }
+  await insertLibraryItem(sound)
+  expect(steps()).toBe(before + 1)
+  expect(media.files.map((f) => [f.name, f.type])).toEqual([['Click.wav', 'audio/wav']])
+  expect(elements()[2]).toMatchObject({ type: 'media', kind: 'audio', name: 'Click' })
+  const wav = new Uint8Array(await media.files[0]!.arrayBuffer())
+  expect(new TextDecoder().decode(wav.slice(0, 4))).toBe('RIFF')
+
+  // in a video: a clip on the sound effects lane at the playhead
+  editor.loadDoc({ ...createDocument({ width: 1920, height: 1080 }), kind: 'video' })
+  timeline.playhead = 1500
+  before = steps()
+  await insertLibraryItem(sound)
+  expect(steps()).toBe(before + 1)
+  expect(editor.doc.audio).toEqual([
+    expect.objectContaining({ track: 'sfx', src: 'click', start: 1500 }),
+  ])
+  expect(editor.doc.pages[0]!.elements.some((e) => (e as MediaElement).kind === 'audio')).toBe(
+    false,
+  )
+})

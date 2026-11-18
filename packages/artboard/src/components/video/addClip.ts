@@ -3,8 +3,12 @@
 // loaded on the first press) adds a clip at the playhead through `addAudioClip`, one undo
 // step; a library piece's clip takes the piece's tempo from the catalogue first (the beat
 // grid, video.md 3). A Voice recording plays the video muted from the playhead while it records.
+import type { LibraryId, LibraryOpenOptions } from '@gladoffice/platform'
+import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import { t } from '../../i18n'
+import { editor } from '../../store/editorStore.svelte'
 import type { AudioClip } from '../../types'
+import { CLIP_REFUSALS, clipFromSound } from '../../video/clips'
 import { addAudioClip } from '../../video/ops'
 import { loadPieceTempos } from '../../video/piece-tempo'
 import { toast } from '../overlays.svelte'
@@ -21,13 +25,31 @@ function add(clip: AudioClip): void {
   if (!addAudioClip(clip)) toast(t('A video holds at most 64 audio clips.'))
 }
 
-/** the default `onAddClip`: open what the lane offers (music, sounds, recording, upload) */
-export function addClipMenu(track: AudioClip['track'], anchor?: HTMLElement): void {
+/**
+ * A built-in sound on the Sound effects lane at the playhead, as Add a sound effect adds it
+ * (an insert-mode sound effects library's choice, docs/spec/libraries.md, 5).
+ */
+export function addSoundEffect(id: SfxId): void {
+  const made = clipFromSound(editor.doc, id, Math.round(timeline.playhead))
+  if (made.ok) add(made.clip)
+  else toast(t(CLIP_REFUSALS[made.reason]))
+}
+
+/**
+ * the default `onAddClip`: open what the lane offers (music, sounds, recording, upload);
+ * with the host's `openLibrary`, the sounds end with the sound effects library
+ */
+export function addClipMenu(
+  track: AudioClip['track'],
+  anchor?: HTMLElement,
+  openLibrary?: (library: LibraryId, options?: LibraryOpenOptions) => void,
+): void {
   const at = Math.round(timeline.playhead)
   void import('./audio/open').then(({ openAddClip }) =>
     openAddClip(track, {
       at,
       ...(anchor ? { anchor } : {}),
+      ...(openLibrary ? { onLibrary: () => openLibrary('sounds', { insert: true }) } : {}),
       add: (clip) => void withTempo(clip).then(add),
       onRecordStart: (from) => {
         timeline.seek(from)
