@@ -2871,7 +2871,8 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/agent.test.ts › editMask paints, inverts and turns off a mask",
+        "packages/image-editor/tests/agent.test.ts › editMask paints a mask inside the selection, inverts all of it",
+        "packages/image-editor/tests/agent.test.ts › a vignette in the natural order",
         "packages/cli/tests/image.test.ts › image apply edits and applies a layer mask"
       ],
       "status": "covered"
