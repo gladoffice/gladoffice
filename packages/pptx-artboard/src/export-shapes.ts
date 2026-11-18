@@ -148,8 +148,8 @@ function shadowXml(s: Shadow): string | null {
   return `<a:outerShdw ${base}${persp} rotWithShape="0">${color}</a:outerShdw>`
 }
 
-/** PowerPoint's glow, shadow, reflection and soft edges for a written element, in schema order */
-export function addEffects(slide: Slide, id: string, el: Effects & { shadow?: Shadow }): void {
+/** PowerPoint's glow, shadow, reflection and soft edges as `<a:effectLst>` children, in schema order */
+export function effectXml(el: Effects & { shadow?: Shadow }): string {
   const parts: string[] = []
   if (el.glow) {
     const color = colorXml(el.glow.color)
@@ -164,15 +164,21 @@ export function addEffects(slide: Slide, id: string, el: Effects & { shadow?: Sh
     )
   }
   if (el.softEdge) parts.push(`<a:softEdge rad="${emu(el.softEdge)}"/>`)
-  if (!parts.length) return
+  return parts.join('')
+}
+
+/** PowerPoint's glow, shadow, reflection and soft edges for a written element, in schema order */
+export function addEffects(slide: Slide, id: string, el: Effects & { shadow?: Shadow }): void {
+  const effects = effectXml(el)
+  if (!effects) return
   const live = slide.elements.find((e) => e.id === id)
   if (!live) return
   const xml = live.anchor.originalXml
   live.anchor.originalXml = /<a:effectLst\/>/.test(xml)
-    ? xml.replace(/<a:effectLst\/>/, `<a:effectLst>${parts.join('')}</a:effectLst>`)
+    ? xml.replace(/<a:effectLst\/>/, `<a:effectLst>${effects}</a:effectLst>`)
     : xml.includes('<a:effectLst>')
-      ? xml.replace('</a:effectLst>', `${parts.join('')}</a:effectLst>`)
-      : xml.replace('</p:spPr>', `<a:effectLst>${parts.join('')}</a:effectLst></p:spPr>`)
+      ? xml.replace('</a:effectLst>', `${effects}</a:effectLst>`)
+      : xml.replace('</p:spPr>', `<a:effectLst>${effects}</a:effectLst></p:spPr>`)
 }
 
 export async function shape(

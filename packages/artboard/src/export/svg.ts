@@ -156,6 +156,20 @@ function shadowFilter(defs: Defs, shadow?: Shadow): string {
   return ` filter="url(#${id})"`
 }
 
+/** a text's shadow, then its glow as two halos (design-styles.md, Text glow) */
+function textFilter(defs: Defs, el: TextElement): string {
+  if (!el.glow) return shadowFilter(defs, el.shadow)
+  const drop = (x: number, y: number, blur: number, color: string) =>
+    `<feDropShadow dx="${n(x)}" dy="${n(y)}" stdDeviation="${n(blur / 2)}" flood-color="${escapeMarkup(color)}"/>`
+  const s = el.shadow
+  const halo = drop(0, 0, el.glow.size / 2, el.glow.color)
+  const id = defs.id()
+  defs.add(
+    `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%">${s ? drop(s.x, s.y, s.blur, s.color) : ''}${halo}${halo}</filter>`,
+  )
+  return ` filter="url(#${id})"`
+}
+
 /**
  * A shadow around a silhouette (`shape(attrs)`: the outline as one SVG shape element): a
  * plain outer shadow is a filter on the element; a scaled or skewed one a blurred
@@ -580,7 +594,7 @@ function warpSvg(el: TextElement, defs: Defs, d: string): string {
     el.strokeWidth && el.strokeColor
       ? ` stroke="${escapeMarkup(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
       : ''
-  return `<text font-family="${escapeMarkup(fontStack(el.fontFamily))}" font-size="${n(el.fontSize)}" font-weight="${n(el.fontWeight)}"${el.italic ? ' font-style="italic"' : ''}${axesAttrs(el, true)} fill="${escapeMarkup(el.color)}"${stroke}${shadowFilter(defs, el.shadow)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
+  return `<text font-family="${escapeMarkup(fontStack(el.fontFamily))}" font-size="${n(el.fontSize)}" font-weight="${n(el.fontWeight)}"${el.italic ? ' font-style="italic"' : ''}${axesAttrs(el, true)} fill="${escapeMarkup(el.color)}"${stroke}${textFilter(defs, el)}><textPath href="#${id}" textLength="${n(warpLength(el) * 0.98)}" lengthAdjust="spacingAndGlyphs">${spans}</textPath></text>`
 }
 
 /** WordArt envelope warp: each glyph stretched between the preset's lines */
@@ -589,7 +603,7 @@ function envelopeSvg(el: TextElement, defs: Defs, glyphs: WarpGlyph[]): string {
     el.strokeWidth && el.strokeColor
       ? ` stroke="${escapeMarkup(el.strokeColor)}" stroke-width="${n(el.strokeWidth)}" paint-order="stroke"`
       : ''
-  return `<g${shadowFilter(defs, el.shadow)}>${glyphs
+  return `<g${textFilter(defs, el)}>${glyphs
     .map(
       (g) =>
         `<text transform="matrix(${g.matrix.join(' ')})" font-family="${escapeMarkup(fontStack(g.style.fontFamily))}" font-size="${n(g.style.fontSize)}" font-weight="${n(g.style.fontWeight)}"${g.style.italic ? ' font-style="italic"' : ''}${axesAttrs({ fontStretch: g.style.fontStretch, fontVariation: el.fontVariation }, true)} fill="${escapeMarkup(g.style.color)}"${stroke}>${escapeMarkup(g.char)}</text>`,
@@ -654,7 +668,7 @@ function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
         ),
     )
     .join('')
-  return `${bg}<text xml:space="preserve" ${attrs}${shadowFilter(defs, el.shadow)}>${spans}</text>${images}`
+  return `${bg}<text xml:space="preserve" ${attrs}${textFilter(defs, el)}>${spans}</text>${images}`
 }
 
 /** a table: cell fills, each cell's text as a text box, then the borders on the grid */

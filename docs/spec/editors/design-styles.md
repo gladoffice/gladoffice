@@ -705,6 +705,39 @@ play and export as every animated SVG picture does; the AI has `svg_asset_search
   `outer, inner and perspective shadows round-trip through PowerPoint`, `shadow presets
 and distance and angle`, `a perspective shadow draws a transformed silhouette`.
 
+### Text glow (Beta)
+
+Audit B4 (2026-11-18): neon and poster type need a glow on the letters, not only a shadow.
+Beta: the branch lands after the Alpha release (tmp/PENDING-BETA.md); no feature switch,
+since it adds no module and no entry point (it is one more section in the Effects popover).
+
+- **Model:** a text element takes the same `glow` as shapes and pictures (`color`, `size`
+  px, 1 to 500 in the file). The opacity is the colour's alpha (`#rrggbbaa`), as a shape's
+  glow already stores it. Soft edges and reflection stay shapes and pictures only.
+- **The Effects popover** (text toolbar) gets the Glow section shapes and pictures have:
+  Color, Size (1 to 80) and **Transparency** (0 to 100 %, the colour's alpha). The
+  Transparency slider is the same for shapes and pictures. Switching Glow on gives
+  `#4472c499` at 10 px times the design scale, as for shapes.
+- **Drawing:** the glow is two layers of `0 0 size/2px colour` text shadow around the
+  glyphs (after the shadow, when both are set), so the box and its highlight never glow,
+  only the letters. A warped or glyph-placed text (an SVG) takes the same as two drop
+  shadows. The canvas, the show, thumbnails, PNG and JPEG, the PDF (the glow stays in the
+  page picture under the real text) and the website HTML all draw it from the same CSS;
+  the SVG export writes it as an SVG filter of two `feDropShadow`s on the text.
+- **PowerPoint:** export writes `<a:effectLst><a:glow rad="size">` in every run's
+  `<a:rPr>` (PowerPoint's Text Effects › Glow), in schema order (after the fill, before
+  the highlight and fonts). Import takes a glow all runs share, or a no-fill box's own
+  shape glow, as the text's; runs with different glows keep the first one's and are
+  reported approx.
+- **Agent:** `setEffects {id, glow: {color, size, opacity?}}` takes text too; `opacity`
+  (0 to 1) sets the colour's alpha. Soft edges and reflection on text are still refused
+  with a clear error.
+- **Acceptance:** `setEffects puts a glow on text`, `setEffects refuses soft edges on
+text`, `a text glow draws as a text shadow on the glyphs`, `a text glow survives a .glad
+round trip`, `the SVG export draws a text glow`, `a text glow round-trips through
+PowerPoint as a run glow`; E2E `e2e/web/design-text-glow.spec.ts`
+  (`the Effects popover puts a glow on text`).
+
 ### Picture filters (Design, Website & App, Slides)
 
 A picture element has `filters` (`ImageFilters`, `packages/artboard/src/types.ts`):

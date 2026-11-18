@@ -14,6 +14,7 @@ import { fixPositions } from '../utils/ungroup'
 import { normalizeLinkUrl } from '../utils/links'
 import { designScaleOf } from '../utils/pages'
 import { presetShadow, SHADOW_PRESETS } from '../utils/shadow'
+import { formatColor, parseColor } from '../utils/color'
 import {
   color,
   element,
@@ -117,11 +118,15 @@ export const ARRANGE_OP_SCHEMAS = {
       id: elementId,
       shadow: shadow.nullable().optional(),
       glow: z
-        .object({ color, size: z.number().positive() })
+        .object({
+          color,
+          size: z.number().positive(),
+          opacity: z.number().min(0).max(1).optional().describe("0–1: the colour's alpha"),
+        })
         .strict()
         .nullable()
         .optional()
-        .describe('a halo size px wide (shapes and pictures)'),
+        .describe('a halo size px wide (text, shapes and pictures)'),
       softEdge: z
         .number()
         .positive()
@@ -139,7 +144,9 @@ export const ARRANGE_OP_SCHEMAS = {
         .optional()
         .describe('a mirrored copy below (shapes and pictures)'),
     })
-    .describe('Shadow (text, shapes, pictures), glow, soft edges and reflection; null removes one'),
+    .describe(
+      'Shadow and glow (text, shapes, pictures), soft edges and reflection; null removes one',
+    ),
   setImageFill: z
     .object({ op: z.literal('setImageFill'), id: elementId, picture: picture.nullable() })
     .describe(
@@ -246,12 +253,9 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
       const fx = el as unknown as { shadow?: Shadow } & Record<string, unknown>
       const effects = el.type === 'shape' || el.type === 'image'
       if (!effects && el.type !== 'text') throw new OpError(`a ${el.type} element takes no effects`)
-      if (
-        !effects &&
-        (op.glow !== undefined || op.softEdge !== undefined || op.reflection !== undefined)
-      )
+      if (!effects && (op.softEdge !== undefined || op.reflection !== undefined))
         throw new OpError(
-          'text takes a shadow only (glow, soft edges and reflection: shapes and pictures)',
+          'text takes a shadow and a glow only (soft edges and reflection: shapes and pictures)',
         )
       if (
         op.shadow === undefined &&
@@ -276,7 +280,13 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
         }
         if (!fx.shadow.inner) delete fx.shadow.inner
       }
-      for (const key of ['glow', 'softEdge', 'reflection'] as const) {
+      if (op.glow) {
+        // the opacity is the colour's alpha, as the glow stores it
+        const { opacity, ...glow } = op.glow
+        const rgba = opacity === undefined ? null : parseColor(glow.color)
+        fx.glow = rgba ? { ...glow, color: formatColor({ ...rgba, a: opacity! }) } : glow
+      } else if (op.glow === null) delete fx.glow
+      for (const key of ['softEdge', 'reflection'] as const) {
         const value = op[key]
         if (value === null) delete fx[key]
         else if (value !== undefined) fx[key] = value

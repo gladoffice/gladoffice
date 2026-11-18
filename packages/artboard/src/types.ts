@@ -94,7 +94,7 @@ export interface ColorRamp {
   colors: string[]
 }
 
-/** PowerPoint's Glow, Soft Edges and Reflection on shapes and pictures (schema 3) */
+/** PowerPoint's Glow, Soft Edges and Reflection on shapes and pictures (schema 3); text takes the glow */
 export interface Effects {
   /** a coloured halo `size` px wide around the element */
   glow?: { color: string; size: number }
@@ -831,7 +831,7 @@ export interface TextParagraph extends ParagraphProps {
   runs: TextRun[]
 }
 
-export interface TextElement extends ElementBase {
+export interface TextElement extends ElementBase, Pick<Effects, 'glow'> {
   type: 'text'
   /** a calculated result: its text is the formula's value, never typed */
   calc?: TextCalc

@@ -54,6 +54,28 @@ describe('shape and picture effects', () => {
   })
 })
 
+describe('text glow', () => {
+  it('a text glow round-trips through PowerPoint as a run glow', async () => {
+    const { validatePptx, xmllintAvailable } =
+      await import('../../../tools/ooxml-validate/validate-pptx.mjs')
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Neon' })
+    const el = createText({ text: 'Neon\nsign', glow: { color: '#ff00ff99', size: 16 } })
+    el.paragraphs = [
+      { runs: [{ text: 'Ne', fontWeight: 700 }, { text: 'on' }] },
+      { runs: [{ text: 'sign' }] },
+    ]
+    doc.pages[0]!.elements.push(el)
+    const { bytes } = await exportPptx(doc)
+    if (xmllintAvailable()) expect(await validatePptx(bytes)).toEqual([])
+    const slide = strFromU8(unzipSync(bytes)['ppt/slides/slide1.xml']!)
+    const rPrs = slide.match(/<a:rPr\b[^>]*?(\/>|>[\s\S]*?<\/a:rPr>)/g) ?? []
+    expect(rPrs.length).toBeGreaterThanOrEqual(3)
+    for (const rPr of rPrs) expect(rPr).toContain('<a:effectLst><a:glow rad="')
+    const back = (await importPptx(bytes)).doc.pages[0]!.elements[0] as TextElement
+    expect(back.glow).toMatchObject({ color: '#ff00ff99', size: 16 })
+  })
+})
+
 describe('shadows', () => {
   it('outer, inner and perspective shadows round-trip through PowerPoint', async () => {
     const { validatePptx, xmllintAvailable } =
