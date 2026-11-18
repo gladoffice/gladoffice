@@ -553,6 +553,90 @@ fonts lists the families`).
 - **`info`** on a `.glad` gives its kind, name, size and page count, as for the other
   formats (2026-10-28, MCP test pass).
 
+### Slides charts and tables for outside agents (deck spec and slides ops)
+
+The capability audit (2026-11-18, C1, C4, #2, #3, #6, #7) found that a deck spec dropped a
+`chart` element with a warning and status ok, that the design guide told agents to draw data
+charts from `rect`, `donut` and `line` shapes, that `slides_apply addChart` could not set a
+legend, data labels or a text size, that `setChart`'s patch was documented nowhere and its
+errors sent agents to an `edit_chart` tool the CLI and MCP do not have, and that `created`
+ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026-11-18):
+
+- **Native elements in the deck spec.** A page spec (`create --type pptx --spec`,
+  `slides check`, `slides replace`, `deck_page`, `deck_build`, `deck_replace`) takes two more
+  element types, built by running the slides ops `addChart`, `addTable`, `setTableStyle` and
+  `setTableCell` (`packages/pptx-ops`) on the page, so they are native PowerPoint charts and
+  tables that `slides read` lists as `chart` and `table` and `setChart` / the table ops edit.
+  Geometry is px on the 1280 × 720 canvas like every other element.
+  - `chart`: `kind` (`bar` columns, `barStacked`, `line`, `area`, `pie`, `doughnut`,
+    `scatter`, `radar`, `comboBarLine`; `barDir: "bar"` turns columns into horizontal bars),
+    `categories` (1 to 200 labels), `series` (1 to 24 `{name, values}`, one finite number per
+    category), optional `title`, `legend` (`none`, `bottom`, `top`, `right`, `left`;
+    default `none` for one series of a non-pie chart, else `bottom`), `dataLabels` (default
+    false), `sizePt` (chart text size, pt, 6 to 72, default 14; the spec's text size name,
+    where the ops say `fontSize`), `color` (chart text
+    colour, default the theme's), `font`, `colors` (series colours, `#RRGGBB`, cycled;
+    a pie or doughnut colours its slices) and `holeSizePct` (doughnut, 10 to 90, default 50).
+  - `table`: `rows` (1 to 50 rows of 1 to 20 cells, strings or numbers, every row the same
+    length), `header` (default true: the first row is bold in `headerColor` on
+    `headerFill`), `colWidths` (px, one per column, scaled to fill `w`; default equal),
+    `style` (a `setTableStyle` preset: `none`, `lightGrid` (default), `zebraBlue`,
+    `zebraGray`, `headerDarkBlue`, `headerOrange`, `noBorder`, `fullBorder`), `fill` (body
+    cells), `headerFill`, `headerColor`, `borderColor` (1 pt lines on every cell), `color`,
+    `font` and `sizePt` (pt, 6 to 72, default 14). Rows split `h` evenly; PowerPoint grows a
+    row whose text needs more room.
+  - The palette check counts chart and table colours, the outline check reads chart titles,
+    categories, series names and table cells as page text.
+  - Every page is built as a one-slide deck and merged into the deck (`create --spec`,
+    `slides replace`); the merge (`mergeSlideFromPptx`, pptx-engine) carries the slide's
+    chart parts with it, so a chart on any page lands (before, only media were carried and
+    a chart after the first page was left without its part).
+- **No silent drop.** An element of an unknown `type` (a `connector`, a `diagram`), or a
+  chart or table that cannot be built as written (missing categories, a series of the
+  wrong length, ragged rows, an unknown preset), is an error, not a dropped warning: the
+  page is refused with the element's index and the reason, and a deck build is refused
+  whole instead of losing the page. The message lists the element types and, for
+  connectors and diagrams, the op that adds them after the build (`addConnector`,
+  `addSmartArt`). An unknown field on a chart or table element is a warning that names it.
+- **`slides_apply addChart`** takes `legend` (`none`, `bottom`, `top`, `right`, `left`;
+  default `bottom`), `dataLabels` (default false) and `fontSize` (chart text, pt, 6 to 72;
+  default the chart's own 10 pt) with design_apply's names, plus the chart text's `color`
+  and `fontFamily` (a deck on a dark ground needs light chart text). The engine writes the text
+  size, colour and typeface as the chart space's `c:txPr` (`ChartStyleOptions`
+  `defaultTextPt`, `defaultTextColor`, `fontFamily`), and a `setChart` rebuild keeps them.
+- **`setChart`** is a documented op of the table group with a validated patch: `kind`,
+  `barDir`, `categories`, `series`, `title`, `colorScheme`, `legend`, `dataLabels`,
+  `fontSize`, `color`, `fontFamily`, `gridlines`, `catAxisTitle`, `valAxisTitle`, `gapWidthPct`, `holeSizePct`,
+  `switchRowCol`, `pointColors`; a field it does not name is refused with the list. No
+  CLI or MCP text names `edit_chart` for slides.
+- **Durable created ids.** `created` in a `slides_apply` (and `create --type pptx` ops)
+  result is the durable `e_*` id `slides read` shows for the new element, so a later
+  batch can target it without reading again; an element without one keeps its parse-time id.
+- **Guides.** The design guide recommends native charts and tables for data; shapes stay
+  for icons and decoration. The spec guide has an example page per element that passes
+  `slides check`.
+
+Acceptance: `a chart page spec builds a native chart slides read lists`,
+`a table page spec builds a native table with its cell text`,
+`an unknown element type refuses the page and names the types`,
+`a chart whose series does not match its categories refuses the page`,
+`a deck build refuses the whole deck when one page has an unknown element`,
+`chart and table colours count in the palette check`,
+`a deck keeps the charts of every page, not only the first`,
+`warns about a field a chart or table does not take`
+(`packages/pipelines/tests/page-spec-native.test.ts`; the first and fifth also in
+`packages/cli/tests/slides-spec.test.ts`, with
+`the spec guide examples of a chart and a table pass slides check`);
+`writes the chart text size, colour and typeface as the chart space txPr`
+(`packages/pptx-engine/tests/chart.test.ts`);
+`addChart sets legend, data labels and font size`,
+`setChart takes the documented patch and keeps the font size`,
+`setChart refuses a patch field it does not know`,
+`created returns the durable id slides read shows` (`packages/cli/tests/slides-ops-tables.test.ts`);
+`deck_page keeps a page with a native chart and deck_build lands it`
+(`packages/cli/tests/mcp-deck-roots.test.ts`);
+`no slides guide or op usage names edit_chart` (`packages/cli/tests/guide.test.ts`).
+
 ## Creation briefs and local edits
 
 Owner decision, 2026-10-20. These prompt rules apply only to the artboard agent

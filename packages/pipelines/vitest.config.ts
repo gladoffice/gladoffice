@@ -22,6 +22,8 @@ export default defineConfig({
         '../pptx-render/src/preset-geometry.ts',
       ),
       '@gladoffice/pptx-render': resolve(here, '../pptx-render/src/index.ts'),
+      '@gladoffice/pptx-ops': resolve(here, '../pptx-ops/src/index.ts'),
+      '@gladoffice/docx-engine/math': resolve(here, '../docx-engine/src/math.ts'),
     },
   },
   test: {

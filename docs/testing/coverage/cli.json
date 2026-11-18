@@ -1193,6 +1193,7 @@
       "defined": "packages/cli/src/mcp/deck.ts",
       "tests": [
         "packages/cli/tests/mcp-workflows-office.test.ts › builds a staged deck page by page and audits it",
+        "packages/cli/tests/mcp-deck-roots.test.ts › deck_page keeps a page with a native chart and deck_build lands it",
         "packages/cli/tests/mcp.test.ts › walks the deck stages in order and refuses to skip one"
       ],
       "status": "covered"
