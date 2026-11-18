@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./convert-pages": "./src/convert-pages.ts",
-    "./script": "./src/script.ts"
+    "./script": "./src/script.ts",
+    "./ocr-vision": "./src/ocr-vision.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -75,8 +75,6 @@ export const ALLOWED = [
     reason: ENGINE,
   },
   { target: 'packages/docx-engine/tests/helpers/', reason: ENGINE },
-  { target: 'packages/pdf2docx/src/ocr-vision', reason: ENGINE },
-  { target: 'packages/xlsx-wasm/generated/', reason: ENGINE },
   // Vite bundles a config's relative imports but leaves package imports to Node, which
   // cannot load our extensionless TypeScript imports: config code stays relative
   { from: 'apps/web/vite.config.ts', reason: VITE_CONFIG },

@@ -10,7 +10,7 @@ import {
   type OcrEngine,
   type PdfiumModule,
 } from '@gladoffice/pdf2docx'
-import { createVisionOcrEngine, createWindowsOcrEngine } from '../../../pdf2docx/src/ocr-vision'
+import { createVisionOcrEngine, createWindowsOcrEngine } from '@gladoffice/pdf2docx/ocr-vision'
 import { clipText } from '../preview'
 import { ocrHelperPath, pdfiumWasmPath } from '../resources'
 
