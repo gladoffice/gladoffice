@@ -51,7 +51,7 @@ type LayersPanelComponent = Component<{
   onSelect: (index: number, target: 'pixels' | 'mask') => void
 }>
 /** the menus opened at an anchor (the menus beside File are the shared menu bar's: `barMenu`) */
-export type MenuId = 'adjustment'
+type MenuId = 'adjustment'
 
 export class EditorState {
   readonly host: Host
