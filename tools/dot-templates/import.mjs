@@ -19,7 +19,8 @@
  *    decision in `<out>/<label>/decisions.json`; a redo replaces the old file (same id,
  *    same `created`) only when it is equal or better, or a reviewer's override says so.
  * 5. write: the templates with `created`, their ids in translations/pending-meta.json,
- *    `store-schemes` for websites and apps, the validator on them, the catalogue index.
+ *    `store-schemes` for websites and apps, the validator on them, the picture library's
+ *    records and the catalogue index.
  * 6. report: `<out>/<label>/REPORT.md`, `report.json` and `sheets/`.
  *
  * `--dry-run` does 1-4 and the report and writes nothing into the checkout. `<out>` is
@@ -362,14 +363,18 @@ function apply(r, { d, dir, wired, queue, ledger, ledgerPath, out, now, ours, in
     )
     if (res.status !== 0) r.problems.push('the final validation failed (see Final validation)')
     else r.steps.push('validated')
-    if (index) {
-      const ix = spawnSync('node', ['scripts/build-index.mjs'], { cwd: PKG, encoding: 'utf8' })
-      if (ix.status !== 0)
-        r.problems.push(
-          `build-index failed: ${`${ix.stdout}${ix.stderr}`.trim().split('\n').slice(-5).join(' / ')}`,
-        )
-      else r.steps.push('index rebuilt')
-    }
+    // the picture library's records (which templates use a picture, their styles), then the catalogue
+    if (index)
+      for (const script of ['scripts/build-library.mjs', 'scripts/build-index.mjs']) {
+        const ix = spawnSync('node', [script], { cwd: PKG, encoding: 'utf8' })
+        if (ix.status === 0) r.steps.push(`${script} done`)
+        else {
+          r.problems.push(
+            `${script} failed: ${`${ix.stdout}${ix.stderr}`.trim().split('\n').slice(-5).join(' / ')}`,
+          )
+          break
+        }
+      }
   }
 }
 

@@ -297,8 +297,8 @@ Run it on a branch of its own; one delivery per run, in batch order. It writes i
 6. **write** (not with `--dry-run`): each accepted template with `created` (now for T1, the old file's for a
    redo), its id in `translations/pending-meta.json`; a redo's old translations (they no longer match its texts)
    are removed and kept in `backup/`, listed in the report for the translation job; `bun tools/store-schemes.ts`
-   for websites and apps; `scripts/validate.mjs --strict` on the written templates; `scripts/build-index.mjs`
-   (`--no-index` skips it). `../tmp/dot-templates/imported.json` records what was written, so a corrected
+   for websites and apps; `scripts/validate.mjs --strict` on the written templates; `scripts/build-library.mjs` (a redo changes
+   which templates use a picture) and `scripts/build-index.mjs` (`--no-index` skips both). `../tmp/dot-templates/imported.json` records what was written, so a corrected
    delivery (`-r2`) may overwrite a template this importer wrote, and nothing else.
 7. **report**: `REPORT.md` (refusals, the redo table, every fill with its match, removed translations, the final
    validation, Dot's report) and `report.json`.
