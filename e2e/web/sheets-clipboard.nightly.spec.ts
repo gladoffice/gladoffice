@@ -5,7 +5,7 @@
 // (data-command="ribbon.<command>", RibbonItem.svelte).
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis } from './helpers'
-import { gridPoint, steady } from './sheets-nightly-helpers'
+import { gridPoint } from './sheets-nightly-helpers'
 
 test.use(clipboardTestOptions)
 
@@ -53,8 +53,6 @@ async function newSheet(page: Page) {
   await page.goto('/')
   await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
-  // the Format Painter starts with Univer's Steady stage, 3 s after the grid renders
-  await steady(frame)
   await facade(
     frame,
     `${sheet}; sheet.getRange('A1:B1').setValues([[1, 'two']]); sheet.getRange('A1:B1').setFontWeight('bold')`,
