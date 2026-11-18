@@ -35,13 +35,9 @@
   } from '../file-kind'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { fileTile, icon } from '../icons'
-  import {
-    IMAGE_LIBRARY_ROUTE,
-    newCardRoute,
-    newRoute,
-    SOUND_EFFECTS_ROUTE,
-    SVG_ASSETS_ROUTE,
-  } from '../new-links'
+  import { newCardRoute, newRoute } from '../new-links'
+  import { libraryRoute as overlayRoute } from '../libraries'
+  import { openLibrary } from '../lib/libraries.svelte'
   // the image library's picture count, a number the catalogue build writes: the library
   // itself never loads on Home (docs/spec/shell.md, Library count buttons)
   import catalogueCounts from '@gladoffice/templates/counts'
@@ -64,13 +60,7 @@
   import FormatBubble from './FormatBubble.svelte'
   import TabMenu, { type TabMenuItem } from './TabMenu.svelte'
   import { newLibraryFiles, openMusicLibrary } from '../lib/music-library.svelte'
-  import {
-    createNew,
-    createNewFrom,
-    openImageLibrary,
-    openSceneList,
-    openSoundEffects,
-  } from '../lib/new-link.svelte'
+  import { createNew, createNewFrom, openSceneList } from '../lib/new-link.svelte'
   import { INSTALL_ROUTE } from '../install'
   import { install, installHintShown, openInstall } from '../lib/install.svelte'
   import { openHomePage, ui } from '../lib/ui.svelte'
@@ -382,11 +372,7 @@
    * SVG Vector card's, its SVG assets
    */
   const libraryRoute = (id: HomeCard) =>
-    id === 'scene3d'
-      ? SCENE_LIST_ROUTE
-      : id === 'svg'
-        ? SVG_ASSETS_ROUTE
-        : (categoryGalleryRoute(id) ?? galleryRoute())
+    id === 'scene3d' ? SCENE_LIST_ROUTE : (categoryGalleryRoute(id) ?? galleryRoute())
 
   async function moveCard(id: HomeCard, direction: -1 | 1): Promise<void> {
     const other = visibleCards[visibleCards.indexOf(id) + direction]
@@ -483,12 +469,12 @@
                 >{t(`description_${id}`)}</span
               ></a
             >
-            {#if id === 'slides' || id === 'design' || id === 'web' || id === 'movie' || (id === 'svg' && counts.svg) || (id === 'scene3d' && counts.scene3d)}
+            {#if id === 'slides' || id === 'design' || id === 'web' || id === 'movie' || (id === 'scene3d' && counts.scene3d)}
               <a
                 class="card-templates {id}"
                 href={libraryRoute(id)}
-                title={id === 'svg' ? t('openSvgAssets') : t('openTemplateLibrary')}
-                aria-label={counts[id] !== undefined && id !== 'svg'
+                title={t('openTemplateLibrary')}
+                aria-label={counts[id] !== undefined
                   ? t('seeEditorTemplates', {
                       n: number.format(counts[id]),
                       kind: t(`label_${id}`),
@@ -498,30 +484,35 @@
                   follow(event, () =>
                     id === 'scene3d'
                       ? openSceneList()
-                      : id === 'svg'
-                        ? (ui.svgAssets = true)
-                        : (ui.templateLink = templateRoute(readHashRoute(libraryRoute(id)))),
+                      : (ui.templateLink = templateRoute(readHashRoute(libraryRoute(id)))),
                   )}
                 >{counts[id] !== undefined
-                  ? t(id === 'svg' ? 'assetCount' : 'templateCount', {
-                      n: number.format(counts[id]),
-                    })
+                  ? t('templateCount', { n: number.format(counts[id]) })
                   : t('templateGallery')}</a
+              >
+            {:else if id === 'svg' && counts.svg}
+              <!-- the libraries' counts link to their addresses (docs/spec/libraries.md, 2) -->
+              <a
+                class="card-templates svg"
+                href={overlayRoute('svg-assets')}
+                title={t('openSvgAssets')}
+                onclick={(event) => follow(event, () => openLibrary('svg-assets'))}
+                >{t('assetCount', { n: number.format(counts.svg) })}</a
               >
             {:else if id === 'image'}
               <a
                 class="card-templates image"
-                href={IMAGE_LIBRARY_ROUTE}
+                href={overlayRoute('pictures')}
                 title={t('openImageLibrary')}
-                onclick={(event) => follow(event, openImageLibrary)}
+                onclick={(event) => follow(event, () => openLibrary('pictures'))}
                 >{t('imageCount', { n: number.format(catalogueCounts.pictures) })}</a
               >
             {:else if id === 'audio' && counts.audio}
               <a
                 class="card-templates audio"
-                href={SOUND_EFFECTS_ROUTE}
+                href={overlayRoute('sounds')}
                 title={t('openSoundEffects')}
-                onclick={(event) => follow(event, openSoundEffects)}
+                onclick={(event) => follow(event, () => openLibrary('sounds'))}
                 >{t('soundEffectCount', { n: number.format(counts.audio) })}</a
               >
             {:else if id === 'music'}

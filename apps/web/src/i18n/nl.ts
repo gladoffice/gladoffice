@@ -668,11 +668,19 @@ export default {
   svgAssetsMoving: 'Geanimeerd of met skelet',
   svgAssetsCount: '{count, plural, one {# SVG-asset} other {# SVG-assets}}',
   svgAssetsClearSearch: 'Zoekopdracht wissen',
-  svgAssetOpenFailed: '{name} kan niet worden geopend.',
+  libraryItemFailed: '{name} kan niet worden geopend.',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n} afbeeldingen',
   openImageLibrary: 'Afbeeldingenbibliotheek openen',
   // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
   soundEffectCount: '{n} geluidseffecten',
   openSoundEffects: 'Geluidseffecten openen',
+  libraryLoadFailed: 'The library could not load: {error}',
+  libraryPictures: 'Image library',
+  librarySvgAssets: 'SVG vector asset library',
+  librarySounds: 'Sound effects library',
+  libraryUseTitle: 'Use {name}?',
+  libraryUseMessage: '{document} already has content.',
+  libraryUseOverwrite: 'Overwrite current',
+  libraryUseNew: 'New',
 } satisfies ShellStrings

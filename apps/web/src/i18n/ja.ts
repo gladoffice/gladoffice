@@ -658,11 +658,19 @@ export default {
   svgAssetsMoving: 'アニメーション付きまたはリグ付き',
   svgAssetsCount: '{count, plural, other {素材#件}}',
   svgAssetsClearSearch: '検索をクリア',
-  svgAssetOpenFailed: '{name}を開けませんでした。',
+  libraryItemFailed: '{name}を開けませんでした。',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '画像{n}件',
   openImageLibrary: '画像ライブラリを開く',
   // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
   soundEffectCount: '効果音{n}件',
   openSoundEffects: '効果音を開く',
+  libraryLoadFailed: 'The library could not load: {error}',
+  libraryPictures: 'Image library',
+  librarySvgAssets: 'SVG vector asset library',
+  librarySounds: 'Sound effects library',
+  libraryUseTitle: 'Use {name}?',
+  libraryUseMessage: '{document} already has content.',
+  libraryUseOverwrite: 'Overwrite current',
+  libraryUseNew: 'New',
 } satisfies ShellStrings

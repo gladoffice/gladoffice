@@ -646,11 +646,19 @@ export default {
   svgAssetsMoving: '애니메이션 또는 리깅 적용됨',
   svgAssetsCount: '{count, plural, other {에셋 #개}}',
   svgAssetsClearSearch: '검색 지우기',
-  svgAssetOpenFailed: '{name}을(를) 열 수 없습니다.',
+  libraryItemFailed: '{name}을(를) 열 수 없습니다.',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '이미지 {n}개',
   openImageLibrary: '이미지 라이브러리 열기',
   // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
   soundEffectCount: '효과음 {n}개',
   openSoundEffects: '효과음 열기',
+  libraryLoadFailed: 'The library could not load: {error}',
+  libraryPictures: 'Image library',
+  librarySvgAssets: 'SVG vector asset library',
+  librarySounds: 'Sound effects library',
+  libraryUseTitle: 'Use {name}?',
+  libraryUseMessage: '{document} already has content.',
+  libraryUseOverwrite: 'Overwrite current',
+  libraryUseNew: 'New',
 } satisfies ShellStrings

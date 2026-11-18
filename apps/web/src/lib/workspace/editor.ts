@@ -27,6 +27,7 @@ import { editorKinds, fileKind, isViewer, kindForFile } from '../../file-kind'
 import { errorDetails } from '@gladoffice/platform/error-report'
 import { errorDetailsCopied } from '../bug-report'
 import { messageForError } from '../error-message'
+import { openLibrary } from '../libraries.svelte'
 import { openMusicLibrary } from '../music-library.svelte'
 import { pageBridge } from '../page-bridge.svelte'
 import { prefetchEditor, watchActivity } from '../../prefetch'
@@ -35,6 +36,7 @@ import { stemOf } from '../../doc-name'
 import { theme } from '../theme.svelte'
 import { pickSvgAsset } from '../svg-asset-pick'
 import { ui } from '../ui.svelte'
+import type { LibraryId, LibraryOpenOptions } from '@gladoffice/platform'
 
 export interface EditorModule {
   mountEditor(container: HTMLElement, context: EditorContext): Promise<EditorHandle>
@@ -148,6 +150,8 @@ function receive(tab: Tab, data: EditorToShell): void {
     // Slides rebuilds the file: the first save never overwrites it unasked, unless the
     // user just picked where it goes (a tab reopened after a cross-format Save As)
     if (tab.file && !tab.reopenedOnSave) tab.saveAsFirst = true
+  } else if (data.type === 'open-library') {
+    openTabLibrary(tab, data.library, data)
   } else if (data.type === 'open-with') {
     void openWith(tab, data.kind)
   } else if (data.type === 'command') {
@@ -158,9 +162,22 @@ function receive(tab: Tab, data: EditorToShell): void {
     else if (data.command === 'open') void openFiles()
     else if (data.command === 'palette') ui.paletteOpen = true
     // the music editor's File › Music library (docs/spec/music-library.md, Shell)
-    else if (data.command === 'music-library') openMusicLibrary()
+    else if (data.command === 'music-library') openMusicLibrary({ from: tab.id })
     else if (data.command === 'rename') beginRename(tab)
   }
+}
+
+/**
+ * A library over the tab (docs/spec/libraries.md, 2 and 5): plainly, from this tab, or to
+ * insert into it.
+ */
+function openTabLibrary(tab: Tab, library: LibraryId, options: LibraryOpenOptions = {}): void {
+  openLibrary(
+    library,
+    options.insert
+      ? { insert: tab.id, ...(options.into === 'background' ? { into: 'background' } : {}) }
+      : { from: tab.id },
+  )
 }
 
 /**
@@ -373,7 +390,8 @@ export async function mountInPage(
           ...(options?.background ? { background: true } : {}),
         }),
       // the SVG Vector editor's Assets button (svg-editor.md, SVG assets)
-      ...(tab.kind === 'svg' ? { pickSvgAsset } : {}),
+      ...(tab.kind === 'svg' ? { pickSvgAsset: () => pickSvgAsset(tab.id) } : {}),
+      openLibrary: (library, options) => openTabLibrary(tab, library, options),
       canOpen: (name, mimeType) => fileKind(name, mimeType) !== undefined,
       openLinked: (file, link) => void linkBridge().then((bridge) => bridge.open(file, link)),
       exportFile: (file) =>

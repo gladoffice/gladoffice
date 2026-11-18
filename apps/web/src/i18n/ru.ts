@@ -664,11 +664,19 @@ export default {
   svgAssetsMoving: 'Анимированные или со скелетом',
   svgAssetsCount: '{count, plural, one {# ресурс} few {# ресурса} many {# ресурсов} other {# ресурса}}',
   svgAssetsClearSearch: 'Очистить поиск',
-  svgAssetOpenFailed: 'Не удалось открыть {name}.',
+  libraryItemFailed: 'Не удалось открыть {name}.',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: 'Изображений: {n}',
   openImageLibrary: 'Открыть библиотеку изображений',
   // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
   soundEffectCount: 'Звуковых эффектов: {n}',
   openSoundEffects: 'Открыть звуковые эффекты',
+  libraryLoadFailed: 'The library could not load: {error}',
+  libraryPictures: 'Image library',
+  librarySvgAssets: 'SVG vector asset library',
+  librarySounds: 'Sound effects library',
+  libraryUseTitle: 'Use {name}?',
+  libraryUseMessage: '{document} already has content.',
+  libraryUseOverwrite: 'Overwrite current',
+  libraryUseNew: 'New',
 } satisfies ShellStrings

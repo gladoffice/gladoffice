@@ -658,11 +658,19 @@ export default {
   svgAssetsMoving: 'Animované nebo s kostrou',
   svgAssetsCount: '{count, plural, one {# grafika} few {# grafiky} many {# grafiky} other {# grafik}}',
   svgAssetsClearSearch: 'Vymazat hledání',
-  svgAssetOpenFailed: 'Nelze otevřít {name}.',
+  libraryItemFailed: 'Nelze otevřít {name}.',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: 'Obrázky: {n}',
   openImageLibrary: 'Otevřít knihovnu obrázků',
   // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
   soundEffectCount: 'Zvukové efekty: {n}',
   openSoundEffects: 'Otevřít zvukové efekty',
+  libraryLoadFailed: 'The library could not load: {error}',
+  libraryPictures: 'Image library',
+  librarySvgAssets: 'SVG vector asset library',
+  librarySounds: 'Sound effects library',
+  libraryUseTitle: 'Use {name}?',
+  libraryUseMessage: '{document} already has content.',
+  libraryUseOverwrite: 'Overwrite current',
+  libraryUseNew: 'New',
 } satisfies ShellStrings
