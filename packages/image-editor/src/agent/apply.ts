@@ -47,6 +47,7 @@ import type { TextSpec } from '../text/commit'
 import { cropPixels } from '../tools/select/crop-frame'
 import { OpError, type OpFailure } from '@gladoffice/platform/op-catalog'
 import { FILTERS, needText, usageOf, validateOp, type Need, type OpDef } from './catalog'
+import { retouchOp } from './retouch'
 
 /** what the ops that need more than pixels get from where they run */
 export interface ApplyEnv {
@@ -254,6 +255,12 @@ async function run(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv): Promis
     }
     case 'frames':
       return frameOp(doc, def, raw, name)
+    case 'retouch':
+      return retouchOp(doc, def, raw, {
+        pick: () => pick(doc, def, raw),
+        needPixels: () => needPixels(doc, def),
+        fail: (message, reason) => fail(message, def, reason),
+      })
     default:
       return other(doc, def, raw, env, name)
   }

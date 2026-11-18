@@ -43,7 +43,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'A picture (PNG, PSD, TIFF, TGA) as text: size, layers top first with their index from the bottom, the selection and history; section pixels: the main colours.',
+      'A picture (PNG, PSD, TIFF, TGA) as text: size, layers (top first, indexed from the bottom), selection, history; section pixels: main colours.',
     positionals: [{ key: 'file', description: 'path of the picture' }],
     options: [{ key: 'section', choices: ['layers', 'selection', 'history', 'pixels'] }],
   },
@@ -52,7 +52,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'image',
     verb: 'apply',
     description:
-      'Edit a picture with a batch of ops, listed by name: read guide("image", <group>) for their fields first. Atomic: a rejected op writes nothing. Ops needing a browser or a model are refused here.',
+      'Edit a picture with a batch of ops (by name; fields: guide("image", <group>)). Atomic: a rejected op writes nothing. Browser or model ops are refused.',
     positionals: [{ key: 'file', description: 'path of the picture' }],
     options: [
       {

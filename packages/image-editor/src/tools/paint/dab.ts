@@ -4,10 +4,11 @@
 // one undo step a stroke, with a filter of their own under each dab.
 import type { TileEdit } from '../../history'
 import type { Key } from '../../i18n'
-import { Smoother, Stroke, type DabFilter } from '../../paint'
+import { Smoother, type DabFilter, type Stroke } from '../../paint'
 import type { Pixels } from '../../pixels'
 import type { ToolContext, ToolHandler, ToolPointer } from '../context'
 import DabOptions from './DabOptions.svelte'
+import { filterStroke } from './filters'
 
 /** the options of a brush-like tool besides size and hardness: Strength, or Range and Exposure */
 export interface DabState {
@@ -53,15 +54,7 @@ export function dabTool<S extends DabState>(
       alt = p.alt
       const pixels = doc.layer.pixels
       const edit = doc.begin(label(p.alt))
-      const s = new Stroke(pixels, edit, {
-        mode: 'filter',
-        size: brush.size,
-        opacity: 1,
-        hardness: brush.hardness / 100,
-        color: [0, 0, 0],
-        mask: doc.selection,
-        filter: filter(pixels, () => alt),
-      })
+      const s = filterStroke(pixels, edit, brush.size, brush.hardness / 100, doc.selection, filter(pixels, () => alt))
       stroke = { s, edit, smoother: new Smoother(brush.smoothing / 100) }
       to(p)
     },

@@ -19,6 +19,7 @@ import {
   type OpCatalogBody,
   type OpEntry,
 } from '@gladoffice/platform/op-catalog'
+import { RETOUCH_OPS } from './retouch'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
 type FieldType =
@@ -32,7 +33,7 @@ type FieldType =
   | { type: 'object'; fields: Record<string, Field> }
 export type Field = FieldType & { required?: boolean; description?: string }
 
-const GROUPS = ['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'picture', 'frames'] as const
+const GROUPS = ['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'retouch', 'picture', 'frames'] as const
 export type Group = (typeof GROUPS)[number]
 
 /**
@@ -59,6 +60,7 @@ const GROUP_SUMMARY: Record<Group, string> = {
   select: 'the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description',
   layer: 'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active',
   paint: "fill, gradient, shape, text; they paint the layer's pixels, never its mask",
+  retouch: 'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes',
   picture: 'remove background, insert a library picture',
   frames:
     'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
@@ -462,7 +464,7 @@ const OTHER: OpDef[] = [
 let ops: OpDef[] | undefined
 /** every op, in group order */
 export function imageOps(): OpDef[] {
-  ops ??= [...ADJUSTMENTS.map(adjustOp), ...FILTERS.map(filterOp), ...OTHER].sort(
+  ops ??= [...ADJUSTMENTS.map(adjustOp), ...FILTERS.map(filterOp), ...OTHER, ...RETOUCH_OPS].sort(
     (a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group),
   )
   return ops

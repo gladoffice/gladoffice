@@ -166,6 +166,15 @@
       "min": 30
     },
     {
+      "id": "retouch-ops",
+      "files": [
+        "packages/image-editor/src/agent/retouch.ts"
+      ],
+      "pattern": "\\bop\\(\\s*'(\\w+)',",
+      "prefix": "op.",
+      "min": 7
+    },
+    {
       "id": "adjust-ops",
       "files": [
         "packages/image-editor/src/adjust/*.adjustment.ts"
@@ -3150,6 +3159,87 @@
         "packages/image-editor/tests/agent-ops.test.ts › flattenFrames dissolves the Frames group",
         "packages/image-editor/tests/agent-ops.test.ts › frame ops match the strip's actions",
         "packages/image-editor/tests/agent-ops.test.ts › frames ops reject a still picture, missing frames and a bad order without changing it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.spotHeal",
+      "label": "spotHeal",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/retouch.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-retouch.test.ts › the retouch ops paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-retouch.test.ts › spot heal fills the stroke from the pixels round it without a worker",
+        "packages/cli/tests/image.test.ts › image apply heals a spot and clones in a PNG on disk"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.cloneStamp",
+      "label": "cloneStamp",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/retouch.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-retouch.test.ts › the retouch ops paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-retouch.test.ts › clone stamp copies from the source at the first point's offset, inside the selection",
+        "packages/cli/tests/image.test.ts › image apply heals a spot and clones in a PNG on disk",
+        "e2e/web/image-editor-agent.spec.ts › the assistant clones and dodges a picture as undoable steps"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.healingBrush",
+      "label": "healingBrush",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/retouch.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-retouch.test.ts › the retouch ops paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-retouch.test.ts › healing brush blends the copied texture into its surroundings"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.dodge",
+      "label": "dodge",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/retouch.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-retouch.test.ts › the retouch ops paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-retouch.test.ts › dodge, burn, blur brush and sharpen brush change only the pixels under the path",
+        "e2e/web/image-editor-agent.spec.ts › the assistant clones and dodges a picture as undoable steps"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.burn",
+      "label": "burn",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/retouch.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-retouch.test.ts › the retouch ops paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-retouch.test.ts › dodge, burn, blur brush and sharpen brush change only the pixels under the path"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.blurBrush",
+      "label": "blurBrush",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/retouch.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-retouch.test.ts › the retouch ops paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-retouch.test.ts › dodge, burn, blur brush and sharpen brush change only the pixels under the path"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.sharpenBrush",
+      "label": "sharpenBrush",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/retouch.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-retouch.test.ts › the retouch ops paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-retouch.test.ts › dodge, burn, blur brush and sharpen brush change only the pixels under the path"
       ],
       "status": "covered"
     },

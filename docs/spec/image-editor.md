@@ -1183,7 +1183,42 @@ CLI/MCP tool is first called.
     that reason instead of reporting a change;
   - **frames:** make an animation, a frame's delay, the frames' order, add and delete a
     frame, the loop, flatten frames to layers (Full picture editor → Animation); in the app
-    only, since the CLI opens and saves no animation.
+    only, since the CLI opens and saves no animation;
+  - **retouch** (Beta): spot healing, healing brush, clone stamp, dodge, burn, blur brush and
+    sharpen brush as strokes along a list of points (Retouch ops, below).
+- **Retouch ops** (Beta, audit P3; no switch: they land on `next` after the Alpha release
+  and reach the agent through the existing `image_apply`). Each op is one stroke of the
+  tool of the same name (Paint tools, Retouch tools), run by the tool's own pixel code: the
+  same dabs a quarter of the size apart along the path, the same falloff, the same per-dab
+  change; the agent gives the path instead of the pointer, with no smoothing and full pen
+  pressure. The stroke keeps to the selection (weighted by it), paints the active layer's
+  pixels (never its mask, as the paint ops) and needs a pixel layer. Fields:
+  - `points` (required): the stroke's path, a list of `[x, y]` in picture pixels, 1 to 2000
+    points in order; one point is one dab. A path wholly outside the picture is rejected.
+  - `size`: the dab's diameter in picture pixels, 1–300, default 16 (the brush's);
+    `hardness`: the share of the radius at full strength, 0–100 %, default 70 (spot healing
+    has none: its marks are hard, as the tool's are); `layer` as for the other ops.
+  - `spotHeal {points, size?}`: the painted area is filled from the pixels round it by the
+    content-aware fill, searching only within max(24, size) px of the stroke (the tool's
+    margin). In the app the fill runs in the patch worker; where there is no `Worker`
+    (the CLI and MCP) the same `inpaint` runs in-process.
+  - `cloneStamp {source, points, size?, hardness?, opacity?, sampleAll?}`: `source` (`[x, y]`,
+    required) is where the first point copies from (the Alt-click); every point copies the
+    pixel at the same offset, read from the picture as it was before the stroke.
+    `opacity` 1–100 %, default 100; `sampleAll` reads the visible picture (Sample: All layers)
+    instead of the layer. Pixels whose source lies outside the picture stay as they were.
+  - `healingBrush {source, points, size?, hardness?, sampleAll?}`: the clone stamp's stroke,
+    then the painted area keeps the source's texture blended into its surroundings (the
+    membrane of `src/clone.ts`), as on release of the tool.
+  - `dodge` and `burn {points, size?, hardness?, range?, exposure?}`: `range` `shadows`,
+    `midtones` (default) or `highlights`; `exposure` 1–100 %, default 50.
+  - `blurBrush` and `sharpenBrush {points, size?, hardness?, strength?}`: `strength` 1–100 %,
+    default 50.
+  - Each op is a history step named after its tool (Spot healing brush, Clone stamp…), inside
+    the batch's one undo step. The guide's `retouch` group lists the fields; the summary line
+    names the op, the layer and the painted box. They run in the CLI and over MCP as in the
+    app (nothing of them needs a browser or a model). `contentAwareFill` (Alpha) is a
+    separate op of the agent pack, not of this group.
 - **Masks:** a mask is made by `addMask`, from the selection at that moment (white where
   selected, black elsewhere; all white without a selection); a layer with a mask rejects a
   second `addMask`. Since 2026-11-14 (owner decision, #28; AI evaluation proposal 3) the
@@ -1225,6 +1260,16 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `the preview shows transparency over a checkerboard and says its transparent share`
 - `the guide says fill, gradient and shape paint pixels, never the mask`
 - `remove background that changes nothing is rejected with that reason`
+- Retouch ops (Beta; `packages/image-editor/tests/agent-retouch.test.ts`, CLI
+  `packages/cli/tests/image.test.ts`): `the retouch ops paint the same pixels as the tools
+  for the same stroke`, `clone stamp copies from the source at the first point's offset,
+  inside the selection`, `healing brush blends the copied texture into its surroundings`,
+  `spot heal fills the stroke from the pixels round it without a worker`, `dodge, burn, blur
+  brush and sharpen brush change only the pixels under the path`, `a retouch op rejects a
+  path outside the picture and a layer without pixels`, `the retouch ops are one group of the
+  guide with their fields`; CLI: `image apply heals a spot and clones in a PNG on disk`;
+  E2E (`e2e/web/image-editor-agent.spec.ts`): `the assistant clones and dodges a picture
+  as undoable steps`
 - `the agent surface stays out of the picture editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
 - `the assistant offers the picture tools only for a Picture tab and only with a provider` (`apps/web/tests`)
 - CLI: `image read prints the layers of a PSD`, `image apply crops and adjusts a PNG on disk`,
