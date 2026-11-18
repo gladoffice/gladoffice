@@ -25,7 +25,7 @@ import { findBrowser, type DiagramBrowser } from './diagrams'
 /** bytes per chunk read back (base64 makes a DevTools message of about 5.6 MB) */
 const CHUNK_BYTES = 4 * 1024 * 1024
 
-export interface HeadlessExportOptions {
+interface HeadlessExportOptions {
   /** the page's progress, each time it moves */
   onProgress?: (done: number, total: number) => void
   /** stop an export whose progress has not moved for this long (default 120 s) */
@@ -34,7 +34,7 @@ export interface HeadlessExportOptions {
   find?: () => string | null
 }
 
-export interface HeadlessExport<T> {
+interface HeadlessExport<T> {
   /** what the page's export function answered */
   made: T
   /** the file it kept */
