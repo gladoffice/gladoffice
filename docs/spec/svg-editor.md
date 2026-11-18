@@ -978,10 +978,10 @@ undo step` (`Timeline.ux.test.ts`), `setTiming sets the loop` (`agent/svg-ops.te
 - `a disabled control takes the suite's disabled look`
 - Hit areas (Look): `canvas handles sit on transparent hit targets with their data attributes`
 - Text contrast (Look): `the blanket button rule leaves the primary button its on-accent
-  text` (`styles/dialog-frame.test.ts`), `ruler labels sit on the ruler surface: the ticks
-  draw their line as a border`, `the auto-key record state is the danger fill with its text
-  colour in both themes`, `the canvas hints take secondary text that reaches 4.5:1 on the
-  canvas`, `the timing fields take the number field look, with no spin buttons`
+text` (`styles/dialog-frame.test.ts`), `ruler labels sit on the ruler surface: the ticks
+draw their line as a border`, `the auto-key record state is the danger fill with its text
+colour in both themes`, `the canvas hints take secondary text that reaches 4.5:1 on the
+canvas`, `the timing fields take the number field look, with no spin buttons`
   (`styles/contrast.test.ts`)
 - `a coarse pointer raises the canvas hit targets to 44 px`
 - `a small selection hides the edge handles of its short side`
