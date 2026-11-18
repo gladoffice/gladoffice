@@ -252,10 +252,6 @@
     cursor: progress;
     box-shadow: 0 0 0 2px var(--color-brand-500, var(--accent, var(--brand-wordmark)));
   }
-  .choose[aria-disabled='true'] {
-    cursor: wait;
-    opacity: 0.6;
-  }
   @media (hover: hover) {
     .choose:hover {
       box-shadow: var(--shadow-menu);

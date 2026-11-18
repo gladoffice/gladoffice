@@ -400,10 +400,6 @@
     text-align: start;
     cursor: pointer;
   }
-  .pe-library-item[aria-disabled='true'] {
-    cursor: wait;
-    opacity: 0.6;
-  }
   .pe-library-item.busy {
     cursor: progress;
   }
