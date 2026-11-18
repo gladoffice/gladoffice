@@ -17,7 +17,9 @@
     onClose: () => void
     title: string
     width?: number
-    /** the gallery frame's size (docs/spec/gallery-frame.md, The frame) in place of `width` */
+    /** the gallery frame's size (docs/spec/gallery-frame.md, The frame) in place of `width`;
+     * its rule lives in the lazy dialog that asks for it (ResizeDialog), not in this
+     * first-open CSS */
     large?: boolean
     children: Snippet
     /** the action buttons: with them the title row and the actions stay put and only the
@@ -174,11 +176,6 @@
   .modal-fixed .gladoffice-dialog-header {
     flex: none;
     padding-inline: 20px;
-  }
-  /* the gallery dialog's size (packages/ui/src/gallery-dialog.css; Modal-frame.test.ts) */
-  .modal-large {
-    width: min(1600px, calc(100vw - 32px));
-    height: min(1000px, calc(100vh - 48px));
   }
   .modal-body {
     flex: 1 1 auto;

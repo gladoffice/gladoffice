@@ -285,6 +285,13 @@
     padding-right: 0.25rem;
   }
 
+  /* the gallery dialog's size (packages/ui/src/gallery-dialog.css; Modal-frame.test.ts),
+     here in the lazy chunk so Modal's first-open CSS stays as it was */
+  :global(.artboard-modal.modal-large) {
+    width: min(1600px, calc(100vw - 32px));
+    height: min(1000px, calc(100vh - 48px));
+  }
+
   /* the large dialog: as many columns as fit, one at phone width; its body scrolls */
   .presets.large {
     max-height: none;

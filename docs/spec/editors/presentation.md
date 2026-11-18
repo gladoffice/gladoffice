@@ -62,7 +62,7 @@ offers design sizes in a design, slide sizes in a deck and nothing on a website 
     `min(1000px, 100vh − 48px)`, [gallery-frame.md](../gallery-frame.md), The frame), so
     most sizes show at once: the sizes fill its columns (as many 13rem columns as fit, one
     at phone width) and scroll between the title bar and the size fields and actions, which
-    stay put. Slides (two sizes) and Video (five) keep the small dialog (`Modal`'s `large`).
+    stay put. Slides (two sizes) and Video (five) keep the small dialog (`Modal`'s `large`; its rule is in the lazy Resize dialog, not in the first-open CSS).
     Acceptance (`data/presets.test.ts`): `no two presets of a kind share a size in either
 orientation`, `a design lists paper sizes first`, `every preset turns to the other
 orientation and a square one stays`, `a named size turns its size or ratio with the
