@@ -2645,6 +2645,13 @@ without a focus ring and Tab shows one` over the viewers, `<file> dropped opens 
 ring and Tab shows one` over the editors and viewers mounted in the page, `PDF keys work right after opening
 without a focus ring` and `PDF Tab back into the page stage shows its ring`.
 
+The editor takes a focus handed over with the selection it holds: a picture selected in Docs
+stays selected with its Picture Format tab, even when the focus was in one of that tab's
+fields before Save As (full E2E pass, 2026-11-18: the page's selection replaced it and the tab
+closed). Acceptance: `Docs focus hand-over keeps the selection the editor holds`
+(`apps/docs/tests/native-web-entry.test.ts`); E2E `Docs Picture Format saves rotation flip
+alignment wrap and exact sizes` (`e2e/web/docs-picture-tab.spec.ts`).
+
 After a Save or Save As the focus goes back to the editor of the tab it saved when the shell
 dialogs and the file picker left it nowhere (on the page's body), as a tab switch hands it
 over: the next keys reach the document. Docs and Sheets lost it there (coverage E2E pass,

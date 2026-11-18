@@ -449,6 +449,20 @@ it('Docs browser entry reports clean after undoing back to the opened DOCX', asy
   await vi.waitFor(() => expect(view.ctx.onDirty).toHaveBeenLastCalledWith(false))
 })
 
+it('Docs focus hand-over keeps the selection the editor holds', async () => {
+  const view = await open()
+  const editor = await editorReady()
+  flushSync(() => editor.commands.setTextSelection({ from: 2, to: 6 }))
+  const field = view.target.appendChild(document.createElement('input'))
+  field.focus()
+  // ProseMirror's own focus writes its selection to the page before the page's (left in
+  // a Picture Format field, say) can replace it (docs/spec/shell.md, Focus)
+  const focus = vi.spyOn(editor.view, 'focus')
+  flushSync(() => view.handle.focus!())
+  expect(focus).toHaveBeenCalledOnce()
+  expect([editor.state.selection.from, editor.state.selection.to]).toEqual([2, 6])
+})
+
 it("Docs browser entry runs the editor's own Undo and Redo for the workspace control", async () => {
   const view = await open()
   const editor = await editorReady()
