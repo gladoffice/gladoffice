@@ -6,13 +6,17 @@
  * Alt+Shift+Up/Down paragraph moves, and the editor-keymap inserts.
  */
 import { describe, expect, it } from 'vitest'
+import { flushSync } from 'svelte'
+import { strFromU8, unzipSync } from 'fflate'
 import { Editor } from '@tiptap/core'
+import { closeHistory } from '@tiptap/pm/history'
 import { TextSelection } from '@tiptap/pm/state'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { applyCase, nextCaseMode, selectionText } from '@gladoffice/docs-core/editor/case-transform'
 import { stepHangingIndent, stepParagraphIndent } from '@gladoffice/docs-core/editor/indent'
 import { moveBlocks } from '@gladoffice/docs-core/editor/move-block'
 import { clearParagraphFormatting } from '../src/renderer/paragraph-actions'
+import { nativeRetirementDocs } from './helpers/native-retirement-docs'
 
 function makeEditor(texts: string[] = ['first block', 'second block']): Editor {
   return new Editor({
@@ -207,5 +211,74 @@ describe('editor keymap inserts', () => {
     )
     expect(editor.state.doc.child(0).textContent).toBe('two')
     editor.destroy()
+  })
+})
+
+describe('editor keymap inserts in the Docs root, saved and undone', () => {
+  type View = Awaited<ReturnType<typeof nativeRetirementDocs>>
+  /** the real root with "ab" outside the undo history and the caret between a and b */
+  async function typed() {
+    const view = await nativeRetirementDocs()
+    const editor = view.controller.editor
+    const paragraph = editor.schema.nodeFromJSON({
+      type: 'docParagraph',
+      content: [{ type: 'text', text: 'ab' }],
+    })
+    editor.view.dispatch(
+      editor.state.tr
+        .replaceWith(0, editor.state.doc.content.size, paragraph)
+        .setMeta('addToHistory', false),
+    )
+    editor.commands.setTextSelection(2)
+    flushSync()
+    return view
+  }
+  const documentXml = async (view: View) =>
+    strFromU8(unzipSync((await view.controller.serializeDocument()).bytes)['word/document.xml']!)
+
+  it('Ctrl+Shift+Enter saves a column break and one undo removes it', async () => {
+    const view = await typed()
+    const editor = view.controller.editor
+    expect(view.key('Enter', 'Enter', { ctrlKey: true, shiftKey: true }).defaultPrevented).toBe(
+      true,
+    )
+    const breaks: unknown[] = []
+    editor.state.doc.descendants((node) => {
+      if (node.type.name === 'hardBreak') breaks.push(node.attrs.colBreak)
+    })
+    expect(breaks).toEqual([true])
+    const xml = await documentXml(view)
+    expect(xml).toMatch(/<w:t[^>]*>a<\/w:t>(?:(?!<w:t[ >])[\s\S])*<w:br w:type="column"\/>/)
+    editor.commands.undo()
+    flushSync()
+    let left = 0
+    editor.state.doc.descendants((node) => {
+      if (node.type.name === 'hardBreak') left++
+    })
+    expect(left).toBe(0)
+    expect(editor.state.doc.textContent).toBe('ab')
+    expect(await documentXml(view)).not.toContain('w:type="column"')
+  })
+
+  it('Ctrl+Shift+Space and Ctrl+Shift+Hyphen save a no-break space and w:noBreakHyphen, each undone', async () => {
+    const view = await typed()
+    const editor = view.controller.editor
+    expect(view.key('Space', ' ', { ctrlKey: true, shiftKey: true }).defaultPrevented).toBe(true)
+    // the two presses are separate undo steps
+    editor.view.dispatch(closeHistory(editor.state.tr))
+    expect(view.key('Minus', '-', { ctrlKey: true, shiftKey: true }).defaultPrevented).toBe(true)
+    expect(editor.state.doc.textContent).toBe('a\u00a0\u2011b')
+    const xml = await documentXml(view)
+    expect(xml).toContain('a\u00a0')
+    expect(xml).toContain('<w:noBreakHyphen/>')
+    expect(xml).not.toContain('\u2011')
+    editor.commands.undo()
+    flushSync()
+    expect(editor.state.doc.textContent).toBe('a\u00a0b')
+    expect(await documentXml(view)).not.toContain('<w:noBreakHyphen/>')
+    editor.commands.undo()
+    flushSync()
+    expect(editor.state.doc.textContent).toBe('ab')
+    expect(await documentXml(view)).not.toContain('\u00a0')
   })
 })

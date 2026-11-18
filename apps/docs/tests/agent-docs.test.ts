@@ -22,7 +22,13 @@ import {
   type FrozenSelection,
 } from '@gladoffice/docs-core/ai/tools'
 import { bindDocsHost } from '@gladoffice/docs-core/host'
+import type { AiTrack } from '@gladoffice/docs-core/ai/protocol'
+import { parseDocx } from '@gladoffice/docx-engine'
+import { saveEditorDocx } from './helpers/save-editor'
+import type { Reply } from '@gladoffice/platform'
+import { unzipSync } from 'fflate'
 import { appendStreamedNodes } from '../src/renderer/file-actions'
+import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
 
 /**
  * End-to-end through the local stack: AgentLoop -> docs skill -> tools ->
@@ -65,7 +71,11 @@ function createEditor(content: JsonNode[]): Editor {
   return editor
 }
 
+/** Agent surfaces created during the current test; disposed before their editors. */
+const liveSurfaces: Array<() => void> = []
+
 afterEach(() => {
+  for (const dispose of liveSurfaces.splice(0)) dispose()
   for (const editor of liveEditors.splice(0)) editor.destroy()
 })
 
@@ -105,6 +115,45 @@ function docsSkill(editor: Editor): AgentSkill {
     },
     executeTool: (call, signal) => executeTool(editor, call, NUM_IDS, undefined, signal, frozen),
   }
+}
+
+const value = <T>(reply: Reply<T>): T => {
+  expect(reply).toMatchObject({ ok: true })
+  if (!reply.ok) throw new Error(reply.message)
+  return reply.value
+}
+
+/**
+ * One tool call as the dock runs it: the editor's shared agent surface (the app's
+ * mount path) with an optional captured selection and tracked-change author;
+ * `undo` is the dock's Undo for that run.
+ */
+async function surfaceRun(
+  editor: Editor,
+  call: { name: string; input: Record<string, unknown> },
+  options: { selection?: boolean; track?: AiTrack } = {},
+) {
+  const adapter = createDocsAgentSurface({
+    getEditor: () => editor,
+    getSourceGeneration: () => 1,
+    editable: () => true,
+    getNumIds: () => NUM_IDS,
+    ...(options.track ? { getTrack: () => options.track } : {}),
+  })
+  liveSurfaces.push(() => adapter.dispose())
+  const selectionId = options.selection ? value(adapter.captureSelection()).id : undefined
+  const scope = selectionId ? { selectionId } : {}
+  value(await adapter.surface.inspect(scope))
+  value(await adapter.surface.beginRun({ runId: 'run', attachmentIds: [], ...scope }))
+  const exec = value(await adapter.surface.execute({ runId: 'run', call: { id: 'c1', ...call } }))
+  value(await adapter.surface.endRun({ runId: 'run' }))
+  return { exec, undo: async () => value(await adapter.surface.undoRun({ runId: 'run' })) }
+}
+
+/** Save the editor's document as the app does (save plan over the parsed source), then reparse. */
+async function saveAndReparse(editor: Editor) {
+  const { bytes: saved } = await saveEditorDocx(editor)
+  return { saved, reparsed: await parseDocx(saved) }
 }
 
 function makeLoop(editor: Editor, transport: AgentTransport, onDone: (text: string) => void) {
@@ -311,6 +360,25 @@ describe('content read/write tools', () => {
     expect(editor.state.doc.childCount).toBe(4)
   })
 
+  it('replace_blocks run: Undo restores the old block and the saved DOCX holds only the new text', async () => {
+    const editor = createEditor(fixture())
+    const before = editor.getJSON()
+    const run = await surfaceRun(editor, {
+      name: 'replace_blocks',
+      input: { startBlockIndex: 1, endBlockIndex: 1, html: '<p>Intro rewritten.</p>' },
+    })
+    expect(run.exec.mutated).toBe(true)
+    expect(editor.state.doc.child(1).textContent).toBe('Intro rewritten.')
+    const { reparsed } = await saveAndReparse(editor)
+    const xml = reparsed.internal.documentXml
+    expect(xml).toContain('Intro rewritten.')
+    expect(xml).not.toContain('WidgetsCorp is an AI office suite.')
+    expect(xml).toContain('This document is for reference only.')
+    expect(await run.undo()).toBe('undone')
+    expect(editor.state.doc.child(1).textContent).toBe('WidgetsCorp is an AI office suite.')
+    expect(editor.getJSON()).toEqual(before)
+  })
+
   it('insert_content inserts after the specified block', async () => {
     const editor = createEditor(fixture())
     const exec = await executeTool(
@@ -510,6 +578,83 @@ describe('insert_image freshness baseline', () => {
     })
   })
 
+  it('insert_image inserts the downloaded picture at the cursor scaled to maxWidthPx, saves it as word/media and a drawing, and undoes', async () => {
+    const editor = createEditor(fixture())
+    const before = editor.getJSON()
+    // the cursor at the end of block 1
+    editor.commands.setTextSelection(
+      editor.state.doc.child(0).nodeSize + editor.state.doc.child(1).nodeSize - 1,
+    )
+    await withImageStubs(editor, async (release) => {
+      const pending = executeTool(
+        editor,
+        {
+          id: 't',
+          name: 'insert_image',
+          input: { url: 'https://example.com/a.png', maxWidthPx: 50 },
+        },
+        NUM_IDS,
+      )
+      release()
+      const exec = await pending
+      expect(exec.isError).toBeUndefined()
+      expect(exec.mutated).toBe(true)
+    })
+    const images: Array<{ index: number; attrs: Record<string, unknown> }> = []
+    editor.state.doc.forEach((node, _offset, index) => {
+      if (node.type.name === 'docProtected' && node.attrs.blockType === 'image')
+        images.push({ index, attrs: node.attrs })
+    })
+    expect(images).toHaveLength(1)
+    // after the paragraph that held the cursor; the text before it is untouched
+    expect(images[0].index).toBe(2)
+    expect(editor.state.doc.child(1).textContent).toBe('WidgetsCorp is an AI office suite.')
+    // the fake image is 100x80: maxWidthPx 50 halves it
+    expect(images[0].attrs).toMatchObject({
+      imageWidthPx: 50,
+      imageHeightPx: 40,
+      imageDataUrl: 'data:image/png;base64,iVBORw0KGgoAAAAA',
+      genImage: { mime: 'image/png', widthPx: 50, heightPx: 40 },
+    })
+    const { saved, reparsed } = await saveAndReparse(editor)
+    const media = Object.keys(unzipSync(saved)).filter((name) => /^word\/media\/[^/]+$/.test(name))
+    expect(media).toHaveLength(1)
+    expect(media[0]).toMatch(/\.png$/)
+    const xml = reparsed.internal.documentXml
+    expect(xml).toContain('<w:drawing>')
+    // 50 px = 476250 EMU
+    expect(xml).toMatch(/<wp:extent cx="476250" cy="381000"/)
+    expect(editor.commands.undo()).toBe(true)
+    expect(editor.getJSON()).toEqual(before)
+  })
+
+  it('insert_image refuses a URL that is not http(s) without downloading or writing', async () => {
+    const editor = createEditor(fixture())
+    const before = JSON.stringify(editor.getJSON())
+    let fetched = 0
+    const dispose = bindDocsHost(editor, {
+      fetchImage: async () => {
+        fetched++
+        return { mime: 'image/png', base64: 'iVBORw0KGgoAAAAA' }
+      },
+    })
+    try {
+      for (const url of ['file:///etc/a.png', 'data:image/png;base64,iVBORw0KGgoAAAAA', 'a.png']) {
+        const exec = await executeTool(
+          editor,
+          { id: 't', name: 'insert_image', input: { url } },
+          NUM_IDS,
+        )
+        expect(exec.isError).toBe(true)
+        expect(exec.output).toContain('invalid url')
+      }
+    } finally {
+      dispose()
+    }
+    expect(fetched).toBe(0)
+    expect(JSON.stringify(editor.getJSON())).toBe(before)
+  })
+
   it('an undisturbed insert_image keeps the baseline current (no forced re-read)', async () => {
     const editor = createEditor(fixture())
     await executeTool(editor, { id: 'r', name: 'get_document_context', input: {} }, NUM_IDS)
@@ -702,6 +847,47 @@ describe('partial selection: context markers and replace_selection', () => {
       [' suite.', []],
     ])
     expect(editor.state.doc.child(1).attrs.aiChanged).toBe(false)
+  })
+
+  it('replace_selection run: Undo restores the original text of the frozen span', async () => {
+    const editor = createEditor(fixture())
+    const before = editor.getJSON()
+    editor.commands.setTextSelection(officeSelection(editor))
+    const run = await surfaceRun(
+      editor,
+      { name: 'replace_selection', input: { html: 'AI-native productivity' } },
+      { selection: true },
+    )
+    expect(run.exec.mutated).toBe(true)
+    expect(editor.state.doc.child(1).textContent).toBe(
+      'WidgetsCorp is an AI-native productivity suite.',
+    )
+    expect(await run.undo()).toBe('undone')
+    expect(editor.state.doc.child(1).textContent).toBe('WidgetsCorp is an AI office suite.')
+    expect(editor.getJSON()).toEqual(before)
+  })
+
+  it('replace_selection in tracking mode saves the replacement as w:del and w:ins by the AI author', async () => {
+    const editor = createEditor(fixture())
+    editor.commands.setTextSelection(officeSelection(editor))
+    const run = await surfaceRun(
+      editor,
+      { name: 'replace_selection', input: { html: 'AI-native' } },
+      { selection: true, track: { author: 'AI Assistant' } },
+    )
+    expect(run.exec.mutated).toBe(true)
+    const { reparsed } = await saveAndReparse(editor)
+    const xml = reparsed.internal.documentXml
+    expect(xml).toMatch(
+      /<w:del w:id="\d+" w:author="AI Assistant"[^>]*>(?:(?!<\/w:del>)[\s\S])*<w:delText[^>]*>AI office<\/w:delText>/,
+    )
+    expect(xml).toMatch(
+      /<w:ins w:id="\d+" w:author="AI Assistant"[^>]*>(?:(?!<\/w:ins>)[\s\S])*<w:t[^>]*>AI-native<\/w:t>/,
+    )
+    // the rest of the paragraph stays plain text
+    expect(xml).toMatch(/<w:t[^>]*>WidgetsCorp is an <\/w:t>/)
+    // reopening the file keeps the tracked replacement for Accept/Reject
+    expect(JSON.stringify(reparsed.blocks)).toContain('AI-native')
   })
 
   it('replace_selection refuses a caret, a multi-block range, block HTML and the <sel> marker', async () => {

@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
+import { flushSync } from 'svelte'
+import { strFromU8, unzipSync } from 'fflate'
 import { Editor, type JSONContent } from '@tiptap/core'
 import { undoDepth } from '@tiptap/pm/history'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { createCommandRegistry } from '@gladoffice/docs-core/commands'
 import { homeCommandDefinitions } from '../src/renderer/home-commands'
+import { nativeRetirementDocs } from './helpers/native-retirement-docs'
 
 vi.mock('react', () => {
   throw new Error('Home commands must not load React')
@@ -132,6 +135,42 @@ it.each(['subscript', 'superscript'] as const)(
     })
   },
 )
+
+it('Docs Home Superscript in the ribbon saves w:vertAlign superscript on the selected run, and undo restores the plain run', async () => {
+  const view = await nativeRetirementDocs()
+  const editor = view.controller.editor
+  const paragraph = editor.schema.nodeFromJSON({
+    type: 'docParagraph',
+    content: [{ type: 'text', text: 'E=mc2' }],
+  })
+  editor.view.dispatch(
+    editor.state.tr
+      .replaceWith(0, editor.state.doc.content.size, paragraph)
+      .setMeta('addToHistory', false),
+  )
+  // "2" is 5..6
+  editor.commands.setTextSelection({ from: 5, to: 6 })
+  flushSync()
+  const before = editor.getJSON()
+  const documentXml = async () =>
+    strFromU8(unzipSync((await view.controller.serializeDocument()).bytes)['word/document.xml']!)
+  const superscript = view.target.querySelector<HTMLButtonElement>(
+    '[data-command="home.superscript"]',
+  )!
+  superscript.click()
+  flushSync()
+  expect(superscript.getAttribute('aria-pressed')).toBe('true')
+  expect(editor.getAttributes('docTextStyle').vertAlign).toBe('superscript')
+  expect([editor.state.selection.from, editor.state.selection.to]).toEqual([5, 6])
+  const xml = await documentXml()
+  expect(xml).toMatch(/<w:vertAlign w:val="superscript"\/>(?:(?!<\/w:r>)[\s\S])*<w:t[^>]*>2<\/w:t>/)
+  expect(xml).toMatch(/<w:t[^>]*>E=mc<\/w:t>/)
+  expect(xml.match(/<w:vertAlign /g)).toHaveLength(1)
+  editor.commands.undo()
+  flushSync()
+  expect(editor.getJSON()).toEqual(before)
+  expect(await documentXml()).not.toContain('<w:vertAlign')
+})
 
 it('Docs Home clear formatting preserves paragraph layout and undoes exactly', async () => {
   const editor = makeEditor([
