@@ -1132,7 +1132,10 @@ CLI/MCP tool is first called.
   - **picture:** remove background; insert a library picture as a layer (a name from the
     existing `picture_search`). Remove background reports the layer's transparent share
     afterwards; when the cut-out model leaves every pixel as it was, the op is rejected with
-    that reason instead of reporting a change.
+    that reason instead of reporting a change;
+  - **frames:** make an animation, a frame's delay, the frames' order, add and delete a
+    frame, the loop, flatten frames to layers (Full picture editor → Animation); in the app
+    only, since the CLI opens and saves no animation.
 - **Masks:** a mask is made by `addMask`, from the selection at that moment (white where
   selected, black elsewhere; all white without a selection); a layer with a mask rejects a
   second `addMask`. Since 2026-11-14 (owner decision, #28; AI evaluation proposal 3) the
@@ -1177,7 +1180,8 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `the agent surface stays out of the picture editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
 - `the assistant offers the picture tools only for a Picture tab and only with a provider` (`apps/web/tests`)
 - CLI: `image read prints the layers of a PSD`, `image apply crops and adjusts a PNG on disk`,
-  `image_apply over MCP rejects an op that needs a browser`, `guide image lists the op groups`
+  `image_apply over MCP rejects an op that needs a browser`, `guide image lists the op groups`,
+  `image apply refuses the frames ops: the command line opens and saves no animation`
 - E2E (`e2e/web/image-editor-agent.spec.ts`, with the test provider the other agent E2E
   use): `the assistant applies levels and a crop to a picture as undoable steps`
 
