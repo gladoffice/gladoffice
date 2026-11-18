@@ -448,13 +448,14 @@ async function other(
         const g = Math.round(((raw.fill as number) / 100) * 255)
         doc.edit('editMask', (p) => fillSelected(p, selection, [g, g, g]), layer.mask)
       }
-      // the whole mask, whatever the selection (the mask's own Invert, not Invert colors)
       if (raw.invert)
         doc.edit(
           'editMask',
           (p) => {
-            for (let q = 0; q < p.width * p.height; q++)
-              for (let c = 0; c < 3; c++) p.data[q * 4 + c] = 255 - p.data[q * 4 + c]!
+            for (let q = 0; q < p.width * p.height; q++) {
+              const a = (selection ? selection[q]! : 255) / 255
+              for (let c = 0; c < 3; c++) p.data[q * 4 + c] += (255 - 2 * p.data[q * 4 + c]!) * a
+            }
           },
           layer.mask,
         )

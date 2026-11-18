@@ -994,13 +994,8 @@ CLI/MCP tool is first called.
   AI edits and deletes masks with the same operations as the Layers panel and the brush on
   a mask: **`editMask`** `{layer?, fill?, invert?, enabled?}` paints the mask inside the
   selection (all of it without one) with a grey, `fill` 0–100 (100 shows the layer there, 0
-  hides it; a soft selection blends), then inverts the whole mask (`invert`), or turns it
-  off and on (`enabled`, the panel's Disable/Enable). `invert` ignores the selection
-  (decision, 2026-11-18, capability audit b-6): it is the mask's own Invert, as in a mask's
-  Properties in other editors, so the natural order selectEllipse → feather → addMask →
-  editMask invert gives a vignette; the guide shows that recipe. Invert colors (Ctrl/⌘+I) in
-  the app stays an adjustment and keeps to the selection on the paint target, the mask
-  included; **`deleteMask`** `{layer?, apply?}` removes the
+  hides it; a soft selection blends), inverts it there (`invert`), or turns it off and on
+  (`enabled`, the panel's Disable/Enable); **`deleteMask`** `{layer?, apply?}` removes the
   mask, after multiplying it into the layer's alpha with `apply` (the panel's Delete mask
   and Apply mask). A layer without a mask rejects both with that reason; the layer's pixels
   never change except by `apply`. The guide says to shape the selection first (select
@@ -1037,8 +1032,7 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `select by colour and by rectangle set the selection through the agent`
 - `select by description is rejected without a model that reads pictures`
 - `layer ops add, reorder, group and mask layers`
-- `editMask paints a mask inside the selection, inverts all of it and turns it off, deleteMask removes or applies it` (owner decision, 2026-11-14, #28; invert of the whole mask, 2026-11-18)
-- `a vignette in the natural order: selectEllipse, feather, addMask, editMask invert`
+- `editMask paints, inverts and turns off a mask inside the selection, deleteMask removes or applies it` (owner decision, 2026-11-14, #28)
 - `the mask ops reject a layer without a mask`
 - `a library picture is inserted as a layer by its name`
 - `the preview shows transparency over a checkerboard and says its transparent share`

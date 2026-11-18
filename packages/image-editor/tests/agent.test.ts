@@ -193,7 +193,7 @@ describe('picture agent ops', () => {
     expect(doc.layers).toHaveLength(1)
   })
 
-  it('editMask paints a mask inside the selection, inverts all of it and turns it off, deleteMask removes or applies it', async () => {
+  it('editMask paints, inverts and turns off a mask inside the selection, deleteMask removes or applies it', async () => {
     const doc = picture()
     await ok(doc, [{ op: 'addMask' }])
     const layer = doc.layers[0]!
@@ -206,12 +206,10 @@ describe('picture agent ops', () => {
     expect([grey(5, 5), grey(30, 5)]).toEqual([0, 255])
     expect(at(layer.pixels, 5, 5)).toEqual([255, 0, 0, 255])
     expect(at(doc.flatten(), 5, 5)[3]).toBe(0)
-    // half-way grey there, then the whole mask inverted, whatever the selection
+    // half-way grey, then inverted there
     await ok(doc, [{ op: 'editMask', fill: 50, invert: true }])
     expect(grey(5, 5)).toBe(127)
-    expect(grey(30, 5)).toBe(0)
-    await ok(doc, [{ op: 'editMask', invert: true }])
-    expect([grey(5, 5), grey(30, 5)]).toEqual([128, 255])
+    expect(grey(30, 5)).toBe(255)
     // off and on again, as the panel's Disable and Enable
     await ok(doc, [{ op: 'editMask', enabled: false }])
     expect(layer.mask!.visible).toBe(false)
@@ -236,24 +234,6 @@ describe('picture agent ops', () => {
     expect(layer.mask).toBeUndefined()
     expect(doc.history.steps.at(-1)!.label).toBe('deleteMask')
     expect(at(layer.pixels, 5, 5)).toEqual([255, 0, 0, 255])
-  })
-
-  it('a vignette in the natural order: selectEllipse, feather, addMask, editMask invert', async () => {
-    const doc = picture()
-    await ok(doc, [
-      { op: 'addLayer', name: 'Vignette', fill: '#000000' },
-      { op: 'selectEllipse', x: 0, y: 0, width: 40, height: 30 },
-      { op: 'feather', radius: 4 },
-      { op: 'addMask' },
-      { op: 'editMask', invert: true },
-      { op: 'selectNone' },
-    ])
-    const flat = doc.flatten()
-    // (nearly) black in the corners, the picture in the middle
-    for (const [x, y] of [[0, 0], [39, 29]] as const)
-      for (const c of at(flat, x, y).slice(0, 3)) expect(c).toBeLessThanOrEqual(2)
-    expect(at(flat, 10, 15)).toEqual([255, 0, 0, 255])
-    expect(at(flat, 30, 15)).toEqual([0, 0, 255, 255])
   })
 
   it('the mask ops reject a layer without a mask', async () => {
@@ -333,9 +313,6 @@ describe('transparency and masks through the agent', () => {
     expect(mask).toMatch(/editMask/)
     const edit = layer.split('\n').find((l) => l.trimStart().startsWith('editMask:'))
     expect(edit).toMatch(/selection/)
-    // invert is the whole mask, and the vignette recipe is in the guide
-    expect(edit).toMatch(/invert inverts the whole mask/)
-    expect(edit).toMatch(/vignette: .*selectEllipse.*feather.*addMask.*editMask \{invert:true\}/)
   })
 
   it('remove background that changes nothing is rejected with that reason', async () => {
