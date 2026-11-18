@@ -372,8 +372,12 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
   `6cc0f0d2ebe369a68b0df87c2b65c1af8c0ac3e3` (`onnx/model.onnx`, 339,369,442 bytes, sha256
   `94b973941b1852754f979be5d5e20be666d5c81d9bb886b88ae1dc85c9b895ca`); upstream
   `hexgrad/Kokoro-82M-v1.1-zh` at revision `01e7505bd6a7a2ac4975463114c3a7650a9f7218`.
-  Modified by GladOffice: the weights quantised to int4, weight only (q4; owner decision,
-  2026-11-18), by `tools/tts/model/` (its README records the exact steps and checks). The
+  Modified by GladOffice: the node doc strings removed (13.7 MB of exporter stack traces; the
+  computation is unchanged), and the 188 float tensors of at least 4,096 values stored as 4-bit
+  values with one fp16 scale per 32 weights, rebuilt by plain opset-17 ops that onnxruntime
+  folds back into float weights when it opens the model (q4; owner decision, 2026-11-18;
+  `tools/tts/model/build_variants.py q4` rebuilds it byte for byte, sha256
+  `c21ad4b42ac5636afae1154b8813368c560dcfe73fb7dd4d735f2eaaae7da25b`). The
   model card says the Chinese speakers' data was "freely and permissively granted" by
   LongMaoData; that statement is all the licence information published for that data, and
   the owner accepted it (2026-11-18).
