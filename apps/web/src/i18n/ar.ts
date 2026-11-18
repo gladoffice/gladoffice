@@ -642,13 +642,22 @@ export default {
   svgAssetsCategories: 'الفئات',
   svgAssetsAll: 'الكل',
   svgAssetsMoving: 'متحركة أو بهيكل عظمي',
-  svgAssetsCount: '{count, plural, zero {# موارد} one {# مورد} two {# موردان} few {# موارد} many {# موردًا} other {# مورد}}',
+  svgAssetsCount:
+    '{count, plural, zero {# موارد} one {# مورد} two {# موردان} few {# موارد} many {# موردًا} other {# مورد}}',
   svgAssetsClearSearch: 'مسح البحث',
-  svgAssetOpenFailed: 'تعذّر فتح {name}.',
+  libraryItemFailed: 'تعذّر فتح {name}.',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: 'صور: {n}',
   openImageLibrary: 'فتح مكتبة الصور',
   // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
   soundEffectCount: 'المؤثرات الصوتية: {n}',
   openSoundEffects: 'فتح المؤثرات الصوتية',
+  libraryLoadFailed: 'تعذر تحميل المكتبة: {error}',
+  libraryPictures: 'مكتبة الصور',
+  librarySvgAssets: 'مكتبة موارد SVG المتجهة',
+  librarySounds: 'مكتبة المؤثرات الصوتية',
+  libraryUseTitle: 'استخدام {name}؟',
+  libraryUseMessage: '{document} يحتوي بالفعل على محتوى.',
+  libraryUseOverwrite: 'الكتابة فوق الحالي',
+  libraryUseNew: 'جديد',
 } satisfies ShellStrings

@@ -916,6 +916,18 @@
       "manual": true
     },
     {
+      "id": "video.audio.Sound effects library",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/components/panels/libraries.test.ts › the sound effects library is where audio is added",
+        "packages/artboard/src/components/panels/libraries.test.ts › a library insert is one undo step: picture, background, SVG asset, sound"
+      ],
+      "label": "Sound effects library",
+      "surface": "dialog",
+      "defined": "packages/artboard/src/components/video/audio/AddClipMenu.svelte",
+      "manual": true
+    },
+    {
       "id": "audio-lane.preview-sound",
       "status": "covered",
       "tests": [

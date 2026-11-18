@@ -22,7 +22,8 @@ import './home.css'
 import './panels.css'
 import App from './App.svelte'
 import { musicLibraryParams, readHashRoute, showcaseRoute, templateRoute } from './file-kind'
-import { newRoute } from './new-links'
+import { libraryLinkAddress, newRoute } from './new-links'
+import { parseLibraryAddress } from './libraries'
 import { setLanguage, t } from './i18n/runtime.svelte'
 import { applyDocumentLanguage, resolveLanguage, storeLanguage } from './language'
 import { addressWithoutDeepLink, readDeepLink } from './deep-links'
@@ -30,6 +31,7 @@ import { notify } from './lib/notices.svelte'
 import { followDialogRoute, homePageRoute, ui } from './lib/ui.svelte'
 import { addressWithoutConvertQuery, convertQuery } from './convert-route'
 import { followMusicLibraryRoute } from './lib/music-library.svelte'
+import { followLibraryRoute } from './lib/libraries.svelte'
 import { followInstallRoute, install, watchInstall } from './lib/install.svelte'
 import { startErrorReports } from './lib/bug-report'
 import {
@@ -72,6 +74,9 @@ const plainAddress = addressWithoutDeepLink(location.href)
 if (plainAddress !== undefined) history.replaceState(history.state, '', plainAddress)
 // saved as a choice in the language menu is (blocked storage still uses it for this visit)
 if (deepLink.lang) storeLanguage(deepLink.lang)
+// an old library new-link is its library's address (docs/spec/libraries.md, 1)
+const startupLibraryLink = libraryLinkAddress(location.hash)
+if (startupLibraryLink) history.replaceState(history.state, '', startupLibraryLink)
 const startupRoute = readHashRoute(location.hash)
 // `#/install` opens the Install dialog over Home (shell.md, Install › Address)
 const startupDialog = followInstallRoute(location.hash) || followDialogRoute(startupRoute)
@@ -81,6 +86,8 @@ const startupLink = templateRoute(startupRoute)
 const startupShowcase = showcaseRoute(startupRoute)
 // the music library's address opens Home with the library over it (music-library.md, Shell)
 const startupMusicLibrary = musicLibraryParams(location.hash) !== undefined
+// so do the picture, SVG asset and sound libraries (libraries.md, 1)
+const startupLibrary = parseLibraryAddress(location.hash) !== undefined
 // a page card's address opens its page in Home's place (shell.md, Batch convert page); the
 // page's query may sit on the search, as a host redirect leaves it (conversions.md, 10.4)
 const startupPage = homePageRoute(startupRoute)
@@ -207,6 +214,7 @@ void import('@gladoffice/ai-web/settings')
   })
 if (startupLink) ui.templateLink = startupLink
 if (startupMusicLibrary) followMusicLibraryRoute(location.hash)
+if (startupLibrary) followLibraryRoute(location.hash)
 if (startupPage) {
   ui.page = startupPage
   ui.pageQuery = startupPageQuery
@@ -216,6 +224,7 @@ void restoreSession(
     startupLink ||
     startupShowcase ||
     startupMusicLibrary ||
+    startupLibrary ||
     startupPage ||
     startupNew ||
     deepLink.template ||

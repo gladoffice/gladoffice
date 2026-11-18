@@ -21,6 +21,7 @@ export default {
   importAudio: '오디오 가져오기',
   soundEffects: '효과음',
   playSound: '{name} 재생',
+  soundLibrary: '효과음 라이브러리…',
   zoomIn: '확대',
   zoomOut: '축소',
   play: '재생',

@@ -122,6 +122,12 @@ export interface EditorContext {
    */
   pickSvgAsset?(): Promise<OfficeFile | null>
   /**
+   * Open one of the shell's libraries over this editor (docs/spec/libraries.md, 2 and 5):
+   * plainly (`from` this tab: a chosen item follows the new, apply or ask rule) or, with
+   * `insert`, to insert the chosen item here (`insertLibraryItem`).
+   */
+  openLibrary?(library: LibraryId, options?: LibraryOpenOptions): void
+  /**
    * Open a part of this document (a picture, a page's music) in a new tab of its kind
    * whose Save writes back here (docs/spec/shell.md, Linked tabs).
    */
@@ -246,6 +252,22 @@ export interface SaveFormat {
   export?: true
 }
 
+/** The shell's libraries (docs/spec/libraries.md, 1). */
+export type LibraryId = 'templates' | 'pictures' | 'svg-assets' | 'sounds' | 'music'
+/** How a library is opened from an editor: `insert` to insert here, `into` the page's background */
+export interface LibraryOpenOptions {
+  insert?: boolean
+  into?: 'background'
+}
+/** An item a library in insert mode hands its editor (docs/spec/libraries.md, 5). */
+export type LibraryInsertItem =
+  /** a picture's bytes; `into: 'background'` for the page's background */
+  | { library: 'pictures'; file: OfficeFile; into?: 'background' }
+  /** an SVG asset's file and, for a library asset, its pack (svg-asset-library.md, 13 Provenance) */
+  | { library: 'svg-assets'; file: OfficeFile; pack?: string }
+  /** a built-in sound (an SfxId) and its name in the interface language */
+  | { library: 'sounds'; sound: string; name: string }
+
 export interface EditorHandle {
   /** Optional, guarded editor operations for the shared explicit-action agent. */
   agent?: AgentSurface
@@ -269,6 +291,8 @@ export interface EditorHandle {
   rename?(name: string): void
   dispose(): void
   focus?(): void
+  /** Insert an item a library opened in insert mode chose, as one undoable step (libraries.md, 5). */
+  insertLibraryItem?(item: LibraryInsertItem): void | Promise<void>
   /** Live language switch (an @gladoffice/i18n code); the page is never reloaded. */
   setLang?(lang: string): void
   setTheme?(theme: 'light' | 'dark'): void

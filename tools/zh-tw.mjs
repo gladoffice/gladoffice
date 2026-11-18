@@ -89,6 +89,7 @@ export const OPTIONAL_UI_SOURCES = [
   'packages/viewer-video/src/locales/zh.ts',
   'packages/viewer-model/src/locales/zh.ts',
   'apps/audio/src/locales/zh.ts',
+  'apps/audio/src/sound-library/locales/zh.ts',
   'apps/styles-site/src/knowledge/i18n/zh.ts',
 ]
 

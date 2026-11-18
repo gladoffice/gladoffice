@@ -2274,7 +2274,7 @@
       "id": "dialog.libraryFilters",
       "label": "libraryFilters",
       "surface": "dialog",
-      "defined": "packages/image-editor/src/library/LibraryBrowser.svelte",
+      "defined": "packages/image-editor/src/library/PictureBrowser.svelte",
       "tests": [
         "packages/image-editor/tests/library.test.ts › the library browser filters by kind, orientation, colour and transparent background",
         "packages/image-editor/tests/library.test.ts › choosing a group keeps its pictures",

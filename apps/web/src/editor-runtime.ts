@@ -269,6 +269,9 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
     } else if (data.type === 'rename') {
       fileNames.push(data.name)
       handle?.rename?.(data.name)
+    } else if (data.type === 'library-insert') {
+      // an item an insert-mode library chose for this tab (libraries.md, 5)
+      void handle?.insertLibraryItem?.(data.item)
     } else if (data.type === 'theme') {
       currentTheme = data.theme
       setTheme(currentTheme)
@@ -349,6 +352,13 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       onOpenFailed: (message: string, limit?: boolean) =>
         send({ type: 'failed', message, ...(limit ? { limit } : {}) }),
       request: (command) => send({ type: 'command', command }),
+      openLibrary: (library, options) =>
+        send({
+          type: 'open-library',
+          library,
+          ...(options?.insert ? { insert: true } : {}),
+          ...(options?.into ? { into: options.into } : {}),
+        }),
       openNew: files.openNew,
       openLinked: (file, link) => void linkBridge().then((bridge) => bridge.open(file, link)),
       exportFile: files.exportFile,
