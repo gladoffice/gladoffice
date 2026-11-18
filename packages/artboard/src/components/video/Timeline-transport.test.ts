@@ -6,7 +6,7 @@ import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
-import { createDocument } from '../../utils/factory'
+import { createDocument, createPage, createShape } from '../../utils/factory'
 import Timeline from './Timeline.svelte'
 import { timeline } from './state.svelte'
 
@@ -93,6 +93,35 @@ it('Space plays and pauses, but not on a button or while typing', async () => {
   const field = view.getByRole('textbox', { name: 'Scene length (s)' })
   await space(field)
   expect(timeline.playing).toBe(false)
+  view.unmount()
+})
+
+it('Play goes on into the next scene while the canvas measures it, and an edit stops it', async () => {
+  const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }
+  doc.pages[0]!.advanceAfter = 1000
+  const next = createPage('#ffffff')
+  next.advanceAfter = 1000
+  next.elements = [createShape({ id: 'box', x: 0, y: 0, width: 100, height: 100 })]
+  doc.pages.push(next)
+  editor.loadDoc(doc)
+  timeline.collapsed = false
+  const view = render(Timeline)
+  flushSync()
+  timeline.play()
+  timeline.playhead = 1200
+  flushSync()
+  // the playhead's scene comes on the editing canvas under the stage...
+  expect(editor.pageIndex).toBe(1)
+  // ...which writes what it measures there (a text height, a picture's aspect): no edit
+  editor.updateElements(['box'], (el) => void (el.height = 120), { noHistory: true })
+  flushSync()
+  expect(timeline.playing).toBe(true)
+  expect(timeline.previewing).toBe(true)
+  // the user's own edit returns to the editing canvas
+  editor.updateElements(['box'], (el) => void (el.height = 140))
+  flushSync()
+  expect(timeline.playing).toBe(false)
+  expect(timeline.previewing).toBe(false)
   view.unmount()
 })
 
