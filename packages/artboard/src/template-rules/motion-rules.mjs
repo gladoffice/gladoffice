@@ -213,6 +213,8 @@ const FILM_RANGES = {
   temperature: [-1, 1],
   grain: [0, 1],
   vignette: [0, 1],
+  // the mix's loudness target, LUFS (LOUDNESS_MIN/MAX in video/duck.ts; video.md, 4)
+  loudness: [-24, -10],
 }
 
 /** what is wrong with a document's or template's `film` (none when absent) */

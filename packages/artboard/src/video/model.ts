@@ -3,6 +3,8 @@
 // audio clips. Pure helpers shared by the file reader, the export plan and the engine.
 import { isSfxId } from '@gladoffice/music-core/sfx-ids'
 import { isFontFamilyName, isPlainColor } from '../text/runs'
+import { fitWords } from './caption-words'
+import { fitDuck } from './duck'
 import type {
   ArtboardDocument,
   AudioClip,
@@ -205,13 +207,34 @@ export function fitTempo<C extends AudioClip>(clip: C): C {
   } as C
 }
 
+/** an audio clip's playback rate: a media clip's range (docs/spec/video.md, 4, Per-clip rate) */
+export const validRate = (v: unknown): v is number => finite(v) && v >= RATE_MIN && v <= RATE_MAX
+
 /**
- * a file's audio clips: the well-formed ones (a malformed tempo dropped, the clip kept), at
- * most 64; undefined when none is left
+ * `clip` with its mix fields fitted (docs/spec/video.md, 4): a music clip's `duck` in range
+ * (on another lane dropped), a `rate` in range and not 1 (else dropped)
+ */
+export function fitMix<C extends AudioClip>(clip: C): C {
+  if (clip.duck === undefined && clip.rate === undefined) return clip
+  const { duck, rate, ...rest } = clip
+  const fitted = clip.track === 'music' ? fitDuck(duck) : undefined
+  return {
+    ...rest,
+    ...(fitted ? { duck: fitted } : {}),
+    ...(validRate(rate) && rate !== 1 ? { rate } : {}),
+  } as C
+}
+
+/**
+ * a file's audio clips: the well-formed ones (a malformed tempo, duck or rate dropped, the
+ * clip kept), at most 64; undefined when none is left
  */
 export function sanitizeAudio(v: unknown): AudioClip[] | undefined {
   if (!Array.isArray(v)) return undefined
-  const clips = v.filter(validAudioClip).slice(0, MAX_CLIPS).map(fitTempo)
+  const clips = v
+    .filter(validAudioClip)
+    .slice(0, MAX_CLIPS)
+    .map((c) => fitMix(fitTempo(c)))
   return clips.length ? clips : undefined
 }
 
@@ -249,14 +272,21 @@ export function fitCues(cues: readonly CueInput[]): CaptionCue[] {
     if (!finite(c.start) || !finite(c.end)) continue
     const start = Math.round(Math.min(Math.max(0, c.start), VIDEO_MAX - CUE_MIN))
     const end = Math.round(Math.min(VIDEO_MAX, Math.max(start + CUE_MIN, c.end)))
-    fitted.push({ id: c.id || uid(), start, end, text: cueText(String(c.text ?? '')) })
+    fitted.push({
+      id: c.id || uid(),
+      start,
+      end,
+      text: cueText(String(c.text ?? '')),
+      ...(c.words !== undefined ? { words: c.words } : {}),
+    })
   }
   fitted.sort((a, b) => a.start - b.start)
   const out: CaptionCue[] = []
   fitted.forEach((c, i) => {
     const next = fitted[i + 1]
     const end = next ? Math.min(c.end, next.start) : c.end
-    if (end - c.start >= CUE_MIN) out.push(end === c.end ? c : { ...c, end })
+    // word times that no longer fit the cue are dropped (one colour again)
+    if (end - c.start >= CUE_MIN) out.push(fitWords(end === c.end ? c : { ...c, end }))
   })
   return out.slice(0, MAX_CUES)
 }
@@ -273,6 +303,8 @@ export function sanitizeCaptionStyle(v: unknown): CaptionStyle | undefined {
     out.background = o.background as CaptionStyle['background']
   if ((CAPTION_POSITIONS as readonly unknown[]).includes(o.position))
     out.position = o.position as CaptionStyle['position']
+  if (isPlainColor(o.readColor)) out.readColor = o.readColor
+  if (isPlainColor(o.unreadColor)) out.unreadColor = o.unreadColor
   return Object.keys(out).length ? out : undefined
 }
 

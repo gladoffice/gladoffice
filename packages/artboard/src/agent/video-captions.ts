@@ -9,6 +9,8 @@
 import { z } from 'zod'
 import { didYouMean, OpError } from '@gladoffice/platform/op-catalog'
 import type { ArtboardDocument, CaptionCue } from '../types'
+import type { CaptionWord } from '../types-video'
+import { MAX_WORDS, wordsProblem } from '../video/caption-words'
 import {
   CAPTION_BACKGROUNDS,
   CAPTION_POSITIONS,
@@ -25,7 +27,7 @@ import {
   setCaptionStyle,
   setCue,
 } from '../video/captions'
-import { VIDEO_MAX } from '../video/model'
+import { VIDEO_MAX, cueText } from '../video/model'
 import type { OpRecord } from './op-common'
 import { fontFamilies } from './validate'
 
@@ -37,7 +39,20 @@ const text = z
 /** setCaptionStyle's size unit (agents passed px; docs/spec/video.md, 10, AI and CLI) */
 const SIZE_SHARE = `a share of the frame's short side, ${CAPTION_SIZE_MIN}-${CAPTION_SIZE_MAX}, never px: 0.046 is about 50 px on a 1080 px frame`
 const SIZE_UNIT = `size is ${SIZE_SHARE}`
-const cue = z.object({ start: ms('shown from'), end: ms('shown until'), text }).strict()
+const words = z
+  .array(
+    z
+      .object({ t0: ms('spoken from'), t1: ms('spoken until'), text: z.string() })
+      .strict(),
+  )
+  .max(MAX_WORDS)
+  .describe(
+    "each word's times on the video clock (karaoke with setCaptionStyle readColor/unreadColor): inside the cue, sorted, not overlapping, spelling the text (spaces and punctuation aside)",
+  )
+const cue = z
+  .object({ start: ms('shown from'), end: ms('shown until'), text, words: words.optional() })
+  .strict()
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/)
 
 export const CAPTION_SCHEMAS = {
   setCaptions: z
@@ -56,6 +71,7 @@ export const CAPTION_SCHEMAS = {
       start: ms('shown from'),
       end: ms(`shown until (default start + ${CUE_DEFAULT})`).optional(),
       text,
+      words: words.optional(),
       id: z.string().min(1).optional(),
     })
     .strict()
@@ -67,9 +83,12 @@ export const CAPTION_SCHEMAS = {
       start: ms('shown from').optional(),
       end: ms('shown until').optional(),
       text: text.optional(),
+      words: words.nullable().optional(),
     })
     .strict()
-    .describe('Move, trim or rewrite a caption; it stops at its neighbours'),
+    .describe(
+      'Move, trim or rewrite a caption; it stops at its neighbours. Its words move with it; a new text without words, or words null, drops them',
+    ),
   removeCaption: z
     .object({ op: z.literal('removeCaption'), id: z.string().describe('a caption id') })
     .strict()
@@ -97,6 +116,14 @@ export const CAPTION_SCHEMAS = {
         .optional()
         .describe('behind the text (default plate)'),
       position: z.enum(CAPTION_POSITIONS).optional().describe('default bottom'),
+      readColor: hex
+        .nullable()
+        .optional()
+        .describe("#RRGGBB of a word-timed caption's spoken words (default color; null resets)"),
+      unreadColor: hex
+        .nullable()
+        .optional()
+        .describe('#RRGGBB of the words still to come (default color; null resets)'),
     })
     .strict()
     .describe('How every caption looks'),
@@ -138,6 +165,16 @@ function cueOf(doc: ArtboardDocument, id: string): CaptionCue {
   })
 }
 
+/** a word table that breaks a rule refuses the op, naming the cue and the rule */
+function checkWords(
+  c: { start: number; end: number; text: string; words?: CaptionWord[] | null },
+  where = '',
+): void {
+  if (!c.words) return
+  const problem = wordsProblem({ ...c, text: cueText(c.text) }, c.words)
+  if (problem) throw new OpError(`${where}${problem}`, 'out_of_range')
+}
+
 /** applies a caption op to the batch's draft */
 export function applyCaptionOp(doc: ArtboardDocument, op: CaptionOp): OpRecord {
   const keep = (next: ArtboardDocument) => {
@@ -149,7 +186,10 @@ export function applyCaptionOp(doc: ArtboardDocument, op: CaptionOp): OpRecord {
       if (op.file !== undefined)
         throw new OpError('a subtitle file is read by the CLI only: give cues here')
       if (!op.cues) throw new OpError('give cues (or, in the CLI, a subtitle file)')
-      op.cues.forEach((c, i) => timesInRange(c.start, c.end, `cue ${i}: `))
+      op.cues.forEach((c, i) => {
+        timesInRange(c.start, c.end, `cue ${i}: `)
+        checkWords(c, `cue ${i}: `)
+      })
       keep(replaceCues(doc, op.cues))
       return { op: op.op, changed: doc.captions?.cues.length ?? 0 }
     }
@@ -164,7 +204,8 @@ export function applyCaptionOp(doc: ArtboardDocument, op: CaptionOp): OpRecord {
           `it overlaps caption "${over.id}" (${over.start}-${over.end} ms): captions never overlap`,
           'out_of_range',
         )
-      const made = addCue(doc, op.start, op.text, end - op.start, op.id)
+      checkWords({ start: op.start, end, text: op.text, words: op.words })
+      const made = addCue(doc, op.start, op.text, end - op.start, op.id, op.words)
       if ('refusal' in made)
         throw new OpError(
           made.refusal === 'too-many'
@@ -176,10 +217,21 @@ export function applyCaptionOp(doc: ArtboardDocument, op: CaptionOp): OpRecord {
     }
     case 'setCaption': {
       const c = cueOf(doc, op.id)
-      if (op.start === undefined && op.end === undefined && op.text === undefined)
-        throw new OpError('give start, end or text')
+      if (
+        op.start === undefined &&
+        op.end === undefined &&
+        op.text === undefined &&
+        op.words === undefined
+      )
+        throw new OpError('give start, end, text or words')
       timesInRange(op.start ?? c.start, op.end ?? c.end)
-      keep(setCue(doc, c.id, { start: op.start, end: op.end, text: op.text }))
+      checkWords({
+        start: op.start ?? c.start,
+        end: op.end ?? c.end,
+        text: op.text ?? c.text,
+        words: op.words,
+      })
+      keep(setCue(doc, c.id, { start: op.start, end: op.end, text: op.text, words: op.words }))
       return { op: op.op, id: c.id }
     }
     case 'removeCaption': {
@@ -196,7 +248,15 @@ export function applyCaptionOp(doc: ArtboardDocument, op: CaptionOp): OpRecord {
           ...(guess ? { did_you_mean: guess } : {}),
         })
       }
-      keep(setCaptionStyle(doc, patch))
+      // null resets a karaoke colour (back to the text colour)
+      const { readColor, unreadColor, ...rest } = patch
+      keep(
+        setCaptionStyle(doc, {
+          ...rest,
+          ...(readColor !== undefined ? { readColor: readColor ?? undefined } : {}),
+          ...(unreadColor !== undefined ? { unreadColor: unreadColor ?? undefined } : {}),
+        }),
+      )
       return { op: op.op }
     }
   }
@@ -208,7 +268,13 @@ export function captionsSummary(doc: ArtboardDocument) {
   if (!c) return {}
   return {
     captions: {
-      cues: c.cues.map(({ id, start, end, text }) => ({ id, start, end, text })),
+      cues: c.cues.map(({ id, start, end, text, words }) => ({
+        id,
+        start,
+        end,
+        text,
+        ...(words ? { words } : {}),
+      })),
       ...(c.style ? { style: c.style } : {}),
     },
   }
@@ -234,5 +300,6 @@ export function captionHints(doc: ArtboardDocument, length: number) {
 }
 
 export const CAPTION_NOTES = [
-  'Captions: one track of cues { id, start, end, text } on the video clock, sorted and never overlapping, shown at the bottom of the frame and burned into the export. setCaptions replaces them all (write or translate them that way; the CLI also takes a .srt or .vtt file), addCaption, setCaption, removeCaption, setCaptionStyle { font, size (a share of the frame’s short side, never px: 0.046 is about 50 px on a 1080 px frame), color, background plate | outline | none, position bottom | top }. design read shows captions: { cues, style }.',
+  'Captions: one track of cues { id, start, end, text, words? } on the video clock, sorted and never overlapping, shown at the bottom of the frame and burned into the export. setCaptions replaces them all (write or translate them that way; the CLI also takes a .srt or .vtt file), addCaption, setCaption, removeCaption, setCaptionStyle { font, size (a share of the frame’s short side, never px: 0.046 is about 50 px on a 1080 px frame), color, background plate | outline | none, position bottom | top, readColor, unreadColor }. design read shows captions: { cues, style }.',
+  'Karaoke: a cue’s words [{ t0, t1, text }] on the video clock (voice clip start + aligner times), inside the cue, sorted, spelling its text (spaces and punctuation aside); readColor for spoken words, unreadColor for the rest. A moved cue moves its words; new text without words drops them.',
 ]

@@ -76,6 +76,43 @@ export function frameAt(
   return { index: block.index, local: time - block.start }
 }
 
+/** the most frames one `render --every` or `--around` draws */
+const MAX_FRAMES = 240
+
+/**
+ * The moments `render --every` and `--around` draw (docs/spec/video.md, 6, Frames over time):
+ * on a video's clock, or with a page on that page's; a design that is not a video needs the
+ * page. Refused above MAX_FRAMES.
+ */
+export function frameTimes(
+  doc: Pick<ArtboardDocument, 'kind' | 'pages'>,
+  frames: { every: number } | { around: number; step: number; span: number },
+  page?: number,
+): number[] {
+  if (page === undefined && !isVideo(doc))
+    throw new CliError(
+      EXIT.usage,
+      '--every and --around draw a video, or a page of a design with --page',
+      undefined,
+      { reason: 'invalid_argument', suggestion: 'add --page 1' },
+    )
+  const length = page === undefined ? videoLength(doc) : sceneLength(doc.pages[page]!)
+  const step = 'every' in frames ? frames.every : frames.step
+  const from = 'every' in frames ? 0 : Math.max(0, frames.around - frames.span / 2)
+  const to = 'every' in frames ? length : Math.min(length, frames.around + frames.span / 2 + 1)
+  const count = Math.max(0, Math.ceil((to - from) / step))
+  if (count > MAX_FRAMES)
+    throw new CliError(
+      EXIT.usage,
+      `that is ${count} frames; at most ${MAX_FRAMES} a call`,
+      { frames: count, max: MAX_FRAMES },
+      { reason: 'resource_limit', suggestion: 'take a longer step or a shorter span' },
+    )
+  return Array.from({ length: count }, (_, i) => Math.round(from + i * step)).filter(
+    (t) => t < length,
+  )
+}
+
 interface VideoRead {
   length: number
   scenes: { page: number; start?: number; length: number; hidden?: boolean; elements: unknown[] }[]

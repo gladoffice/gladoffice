@@ -152,34 +152,67 @@ function kWeighting(rate: number): Biquad[] {
   return [shelf, highPass]
 }
 
+/**
+ * A streamed loudness meter (ITU-R BS.1770-4): K-weighted, in 400 ms blocks every 100 ms,
+ * gated at -70 LUFS and 10 LU under the mean. `add` takes the next frames of every channel
+ * (any length), `lufs` the integrated loudness so far (-Infinity for silence). The whole-film
+ * mix of a video export is measured a window at a time this way.
+ */
+export function loudnessMeter(rate: number, channels: number) {
+  const filters = kWeighting(rate)
+  // each channel's filter memory per stage: x1, x2, y1, y2
+  const state = Array.from({ length: channels }, () => filters.map(() => [0, 0, 0, 0]))
+  const step = Math.round(0.1 * rate)
+  /** the weighted energy (summed over channels) of each finished 100 ms step */
+  const steps: number[] = []
+  let sum = 0
+  let filled = 0
+  return {
+    add(frames: readonly Float32Array[]) {
+      const n = frames[0]?.length ?? 0
+      for (let i = 0; i < n; i++) {
+        for (let ch = 0; ch < channels; ch++) {
+          let x = frames[ch]?.[i] ?? 0
+          const memory = state[ch]!
+          for (let k = 0; k < filters.length; k++) {
+            const [b0, b1, b2, a1, a2] = filters[k]!
+            const m = memory[k]!
+            const y = b0 * x + b1 * m[0]! + b2 * m[1]! - a1 * m[2]! - a2 * m[3]!
+            m[1] = m[0]!
+            m[0] = x
+            m[3] = m[2]!
+            m[2] = y
+            x = y
+          }
+          sum += x * x
+        }
+        if (++filled === step) {
+          steps.push(sum)
+          sum = 0
+          filled = 0
+        }
+      }
+    },
+    lufs(): number {
+      const powers: number[] = []
+      for (let k = 0; k + 4 <= steps.length; k++)
+        powers.push((steps[k]! + steps[k + 1]! + steps[k + 2]! + steps[k + 3]!) / (4 * step))
+      const lufs = (p: number) => -0.691 + 10 * Math.log10(p)
+      const mean = (list: number[]) => list.reduce((a, b) => a + b, 0) / list.length
+      const absolute = powers.filter((p) => lufs(p) > -70)
+      if (!absolute.length) return -Infinity
+      const relative = lufs(mean(absolute)) - 10
+      const gated = absolute.filter((p) => lufs(p) > relative)
+      return lufs(mean(gated))
+    },
+  }
+}
+
 /** integrated loudness in LUFS (BS.1770-4 gating); -Infinity for silence */
 export function loudness(channels: Channels, rate: number): number {
-  const filters = kWeighting(rate)
-  const weighted = channels.map((c) => {
-    const copy = c.slice()
-    for (const f of filters) biquad(copy, f)
-    return copy
-  })
-  const block = Math.round(0.4 * rate)
-  const step = Math.round(0.1 * rate)
-  const length = channels[0]?.length ?? 0
-  const powers: number[] = []
-  for (let start = 0; start + block <= length; start += step) {
-    let sum = 0
-    for (const c of weighted) {
-      let s = 0
-      for (let i = start; i < start + block; i++) s += c[i]! * c[i]!
-      sum += s / block
-    }
-    powers.push(sum)
-  }
-  const lufs = (p: number) => -0.691 + 10 * Math.log10(p)
-  const mean = (list: number[]) => list.reduce((a, b) => a + b, 0) / list.length
-  const absolute = powers.filter((p) => lufs(p) > -70)
-  if (!absolute.length) return -Infinity
-  const relative = lufs(mean(absolute)) - 10
-  const gated = absolute.filter((p) => lufs(p) > relative)
-  return lufs(mean(gated))
+  const meter = loudnessMeter(rate, channels.length)
+  meter.add(channels)
+  return meter.lufs()
 }
 
 /** one gain so the integrated loudness reaches `target` LUFS */

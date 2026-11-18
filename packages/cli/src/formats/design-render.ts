@@ -14,7 +14,7 @@ import { designPageScript, hostedFontsDir } from '../resources'
 import { CliError, EXIT } from '../result'
 import { codePoints, FONT_FALLBACK, hostedFaceRules, type FontReport } from './design-fonts'
 import { parseDesign } from './design'
-import { frameAt } from './design-video'
+import { frameAt, frameTimes } from './design-video'
 import { DiagramBrowser, findBrowser } from './diagrams'
 import type { RenderedFile, RenderOptions } from './render'
 
@@ -64,26 +64,31 @@ export async function renderDesignToPngs(
   try {
     mkdirSync(opts.outDir, { recursive: true })
     const stem = basename(path, extname(path))
-    // a frame at a time (docs/spec/video.md, 6): one page at its moment
-    const frame = opts.time === undefined ? undefined : frameAt(doc, opts.time, opts.only)
-    const pages = frame
-      ? [frame.index]
-      : opts.only === undefined
-        ? doc.pages.map((_, i) => i)
-        : [opts.only]
+    // a frame at a time, or frames over time (docs/spec/video.md, 6): pages at their moments
+    const times = opts.frames
+      ? frameTimes(doc, opts.frames, opts.only)
+      : opts.time === undefined
+        ? undefined
+        : [opts.time]
+    const shots: { index: number; local?: number; time?: number }[] = times
+      ? times.map((time) => ({ ...frameAt(doc, time, opts.only), time }))
+      : (opts.only === undefined ? doc.pages.map((_, i) => i) : [opts.only]).map((index) => ({
+          index,
+        }))
     const files: RenderedFile[] = []
-    for (const index of pages) {
+    for (const { index, local, time } of shots) {
       const size = (await browser.limit(
         browser.evaluate(
-          frame
-            ? `gladofficeRenderFrame(globalThis.gladofficeDoc, ${index}, ${frame.local})`
+          local !== undefined
+            ? `gladofficeRenderFrame(globalThis.gladofficeDoc, ${index}, ${local})`
             : `gladofficeRenderPage(globalThis.gladofficeDoc, ${index})`,
         ),
       )) as { width: number; height: number }
       const png = await browser.screenshot(size.width, size.height, opts.scale)
-      const name = frame
-        ? `${stem}-t${Math.round(opts.time!)}.png`
-        : `${stem}-${String(index + 1).padStart(2, '0')}.png`
+      const name =
+        time !== undefined
+          ? `${stem}-t${Math.round(time)}.png`
+          : `${stem}-${String(index + 1).padStart(2, '0')}.png`
       const out = assertAllowed(join(opts.outDir, name), ctx.env, 'write')
       await writeChecked(out, png)
       files.push({
@@ -91,7 +96,8 @@ export async function renderDesignToPngs(
         path: out,
         width: Math.round(size.width * opts.scale),
         height: Math.round(size.height * opts.scale),
-        ...(frame ? { time: frame.local } : {}),
+        ...(local !== undefined ? { time: local } : {}),
+        ...(opts.frames && time !== undefined ? { at: time } : {}),
       })
     }
     return { files, fonts: fonts.report }

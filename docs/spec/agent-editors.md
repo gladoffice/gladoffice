@@ -720,7 +720,10 @@ replaced by the stylesheets by mistake and every render drew a fallback face).
 Without a browser the answer is `unsupported` naming Chrome, Chromium or Edge. Word and
 Excel pages need the app's layout engines (pagination, the sheet's print layout): they
 answer `unsupported` with the formats `render` takes and the way to a PDF. With `grid`,
-the MCP result attaches only the contact sheet; the pages stay on disk (`detail.files`).
+the MCP result attaches only the contact sheet; the pages stay on disk (`detail.files`). A video
+`.glad` also renders frames over time: `--every <ms>` (a labelled contact sheet) and
+`--around <ms> [--step] [--span]` (an action strip) (video.md, 6, Frames over time); the MCP
+result then attaches only that sheet.
 
 - `render draws a deck and a design with the editor renderer in a local browser`,
   `render draws GladOffice fonts from their files and warns of a family the machine lacks`,

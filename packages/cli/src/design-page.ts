@@ -179,7 +179,8 @@ async function drawCaption(doc: ArtboardDocument, index: number, t: number): Pro
   await document.fonts
     .load(`600 16px ${fontStack(captionStyle(doc).font)}`, cue.text)
     .catch(() => [])
-  const page = captionPage(doc, cue.start, await pretextMeasurer().catch(() => undefined))
+  // at the moment itself: a word-timed cue is lit to the words spoken by then
+  const page = captionPage(doc, block!.start + t, await pretextMeasurer().catch(() => undefined))
   if (!page) return
   const target = document.createElement('div')
   target.style.cssText = 'position:absolute;left:0;top:0'
