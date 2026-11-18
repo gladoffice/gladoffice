@@ -473,7 +473,8 @@
 <style>
   /* The top row takes the SVG family's look (docs/spec/music/editor.md, Top row): no border
      at rest, the kind colour on its 14 % fill when pressed, groups parted by the shared
-     divider; the labelled buttons keep their labels. */
+     divider; the labelled buttons keep their labels. A pressed button's label is text, so it
+     takes the kind's hover shade, which reaches 4.5:1 on that fill in both themes. */
   .music-toolbar > .music-group {
     gap: var(--space-1);
     padding-inline-start: 0;
@@ -482,7 +483,7 @@
   .music-toolbar .music-tool[aria-pressed='true'] {
     border-color: transparent;
     background: color-mix(in srgb, var(--accent) 14%, transparent);
-    color: var(--accent);
+    color: var(--accent-dark);
   }
   @media (pointer: coarse) {
     .music-shortcuts-button {

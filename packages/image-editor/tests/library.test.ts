@@ -443,6 +443,52 @@ describe('insert and open', () => {
     container.remove()
   })
 
+  it('the library button inserts the chosen picture as a new layer in one undo step', async () => {
+    const bytes = new Uint8Array([82, 73, 70, 70, 1, 2, 3, 4])
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      blob: async () => new Blob([bytes], { type: 'image/webp' }),
+    }))
+    for (const name of ['showPopover', 'hidePopover'] as const)
+      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, value() {} })
+    const openNew = vi.fn()
+    const { mountEditor: mountTab } = await import('../src/shell.svelte')
+    const container = document.createElement('div')
+    document.body.append(container)
+    const handle = await mountTab(container, {
+      lang: 'en',
+      platform: {} as never,
+      onDirty() {},
+      onTitle() {},
+      request() {},
+      openNew,
+      exportFile: async () => false,
+    })
+    const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
+    const layers = () => container.querySelectorAll('[data-pe-layer]').length
+    // the button right after Quick access (docs/spec/shell.md, Editor families › Library button)
+    const button = await vi.waitFor(() => {
+      const found = $('[data-pe-library-button]')
+      expect(found).toBeTruthy()
+      return found!
+    })
+    expect(button.getAttribute('title')).toBe('Insert from image library')
+    await vi.waitFor(() => expect(layers()).toBe(1))
+    await fireEvent.click(button)
+    // the browser opens in its Insert mode
+    await vi.waitFor(() => expect($('[data-pe-library-item]')).toBeTruthy(), { timeout: 10_000 })
+    expect($('[data-pe-library] h1')!.textContent).toBe('Insert from image library')
+    await fireEvent.click($('[data-pe-library-item="p001.webp"]')!)
+    await vi.waitFor(() => expect($('[data-pe-library]')).toBeNull())
+    // a new layer of this image, not a new tab; one undo step takes it out again
+    await vi.waitFor(() => expect(layers()).toBe(2))
+    expect(openNew).not.toHaveBeenCalled()
+    await fireEvent.click($('[data-command="quick.undo"]')!)
+    await vi.waitFor(() => expect(layers()).toBe(1))
+    handle.dispose()
+    container.remove()
+  })
+
   it('a new image with the library template opens the browser and the choice becomes its image', async () => {
     const bytes = new Uint8Array([82, 73, 70, 70, 1, 2, 3, 4])
     vi.stubGlobal('fetch', async () => ({

@@ -49,9 +49,9 @@
     {
       "id": "menus",
       "files": [
-        "packages/image-editor/src/editor/PopupMenus.svelte"
+        "packages/image-editor/src/editor/menu-rows.ts"
       ],
-      "pattern": "@render row\\(`?\\$?\\{?ed\\.t\\('(\\w+)'\\)",
+      "pattern": "(?:label: `?\\$?\\{?ed\\.t\\(|turn\\('[\\w-]+', )'(\\w+)'",
       "prefix": "menu.",
       "min": 15
     },
@@ -95,13 +95,13 @@
       "files": [
         "packages/image-editor/src/editor/ToolRail.svelte"
       ],
-      "pattern": "aria-label=\\{ed\\.t\\('(\\w+)'\\)\\} title=",
+      "pattern": "aria-label=\\{ed\\.t\\('(\\w+)'\\)\\}\\s+title=\\{`",
       "prefix": "rail."
     },
     {
       "id": "transform-options",
       "files": [
-        "packages/image-editor/src/editor/OptionsBar.svelte"
+        "packages/image-editor/src/editor/ToolOptions.svelte"
       ],
       "pattern": "title=\\{ed\\.t\\('(\\w+)'\\)\\} aria-label",
       "prefix": "options.transform."
@@ -127,8 +127,16 @@
       "files": [
         "packages/image-editor/src/shell.svelte.ts"
       ],
-      "pattern": "label: `?\\$?\\{?text\\(strings, code, '(\\w+)'\\)",
+      "pattern": "label: `?\\$?\\{?text\\(strings, code, '(\\w+)'\\)[^\\n]*onSelect",
       "prefix": "file."
+    },
+    {
+      "id": "library-button",
+      "files": [
+        "packages/image-editor/src/shell.svelte.ts"
+      ],
+      "pattern": "label: text\\(strings, code, '(\\w+)'\\),\\s+tooltip:",
+      "prefix": "toolbar."
     },
     {
       "id": "save-formats",
@@ -1206,7 +1214,7 @@
       "id": "menu.undo",
       "label": "undo",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/clipboard.test.ts › Edit › Undo and Edit › Redo step through the history",
         "packages/image-editor/tests/pending.test.ts › Undo and Redo follow a pending operation"
@@ -1217,7 +1225,7 @@
       "id": "menu.redo",
       "label": "redo",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/clipboard.test.ts › Edit › Undo and Edit › Redo step through the history"
       ],
@@ -1227,7 +1235,7 @@
       "id": "menu.cut",
       "label": "cut",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/clipboard.test.ts › Edit › Copy says to press Ctrl+C when the clipboard cannot be written",
         "packages/image-editor/tests/clipboard.test.ts › Edit › Copy and Edit › Cut put the selected pixels on the clipboard"
@@ -1238,7 +1246,7 @@
       "id": "menu.copy",
       "label": "copy",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/clipboard.test.ts › Edit › Copy says to press Ctrl+C when the clipboard cannot be written",
         "packages/image-editor/tests/clipboard.test.ts › Edit › Copy and Edit › Cut put the selected pixels on the clipboard"
@@ -1249,7 +1257,7 @@
       "id": "menu.paste",
       "label": "paste",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/clipboard.test.ts › Edit › Paste adds the clipboard"
       ],
@@ -1259,7 +1267,7 @@
       "id": "menu.selectAll",
       "label": "selectAll",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/keys.test.ts › Reselect brings back the dropped selection"
       ],
@@ -1269,7 +1277,7 @@
       "id": "menu.deselect",
       "label": "deselect",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/keys.test.ts › Reselect brings back the dropped selection"
       ],
@@ -1279,7 +1287,7 @@
       "id": "menu.reselect",
       "label": "reselect",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/keys.test.ts › Reselect brings back the dropped selection"
       ],
@@ -1289,7 +1297,7 @@
       "id": "menu.invert",
       "label": "invert",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/keys.test.ts › Reselect brings back the dropped selection"
       ],
@@ -1299,7 +1307,7 @@
       "id": "menu.contentAwareFill",
       "label": "contentAwareFill",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/long-actions.test.ts › Cancel stops a content-aware fill and leaves the layer and history unchanged",
         "e2e/web/image-editor-pending.spec.ts › the fill is one step"
@@ -1310,7 +1318,7 @@
       "id": "menu.rotateLeft",
       "label": "rotateLeft",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/turn.test.ts › rotating the image turns every layer and swaps the canvas sides in one undo step"
       ],
@@ -1320,7 +1328,7 @@
       "id": "menu.rotateRight",
       "label": "rotateRight",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/turn.test.ts › rotating the image turns every layer and swaps the canvas sides in one undo step",
         "packages/image-editor/tests/turn.test.ts › the Image menu turns the image after applying a pending transform",
@@ -1332,7 +1340,7 @@
       "id": "menu.rotate180",
       "label": "rotate180",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/turn.test.ts › rotating 180° turns every layer mask with its layer"
       ],
@@ -1342,7 +1350,7 @@
       "id": "menu.flipH",
       "label": "flipH",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/turn.test.ts › flipping the image mirrors every layer and the selection"
       ],
@@ -1352,7 +1360,7 @@
       "id": "menu.flipV",
       "label": "flipV",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/turn.test.ts › flipping the image mirrors every layer and the selection"
       ],
@@ -1362,7 +1370,7 @@
       "id": "menu.fitCanvas",
       "label": "fitCanvas",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/turn.test.ts › fitting the canvas trims the transparent edges of every layer in one undo step"
       ],
@@ -1372,7 +1380,7 @@
       "id": "menu.removeBackground",
       "label": "removeBackground",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/long-actions.test.ts › remove background says so before its dialog and after Apply",
         "packages/image-editor/tests/modal.test.ts › the cut-out limits the layer alpha at full size",
@@ -1385,7 +1393,7 @@
       "id": "menu.feather",
       "label": "feather",
       "surface": "menu",
-      "defined": "packages/image-editor/src/editor/PopupMenus.svelte",
+      "defined": "packages/image-editor/src/editor/FeatherRow.svelte",
       "tests": [
         "packages/image-editor/tests/core.test.ts › invert and feather change the selection mask",
         "packages/image-editor/tests/view-tools.test.ts › Select › Feather softens"
@@ -1816,7 +1824,7 @@
       "id": "options.transform.flipH",
       "label": "flipH",
       "surface": "options-bar",
-      "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
+      "defined": "packages/image-editor/src/editor/ToolOptions.svelte",
       "tests": [
         "packages/image-editor/tests/keys.test.ts › Enter applies a pending flip while the Flip button has the focus",
         "packages/image-editor/tests/pending.test.ts › another action commits a pending transform first"
@@ -1827,7 +1835,7 @@
       "id": "options.transform.flipV",
       "label": "flipV",
       "surface": "options-bar",
-      "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
+      "defined": "packages/image-editor/src/editor/ToolOptions.svelte",
       "tests": [
         "packages/image-editor/tests/core.test.ts › flip, rotate, scale and four-corner warp map the selection through one homography",
         "packages/image-editor/tests/pending-buttons.test.ts › Flip vertically and Apply mirror the layer"
@@ -1838,7 +1846,7 @@
       "id": "options.transform.rotateLeft",
       "label": "rotateLeft",
       "surface": "options-bar",
-      "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
+      "defined": "packages/image-editor/src/editor/ToolOptions.svelte",
       "tests": [
         "packages/image-editor/tests/core.test.ts › flip, rotate, scale and four-corner warp map the selection through one homography",
         "packages/image-editor/tests/pending-buttons.test.ts › Rotate 90° right and left turn the layer"
@@ -1849,7 +1857,7 @@
       "id": "options.transform.rotateRight",
       "label": "rotateRight",
       "surface": "options-bar",
-      "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
+      "defined": "packages/image-editor/src/editor/ToolOptions.svelte",
       "tests": [
         "packages/image-editor/tests/core.test.ts › flip, rotate, scale and four-corner warp map the selection through one homography",
         "packages/image-editor/tests/pending-buttons.test.ts › Rotate 90° right and left turn the layer"
@@ -1860,7 +1868,7 @@
       "id": "options.transformApply",
       "label": "transformApply",
       "surface": "options-bar",
-      "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
+      "defined": "packages/image-editor/src/editor/ToolOptions.svelte",
       "tests": [
         "packages/image-editor/tests/pending.test.ts › a click outside the transform frame commits it",
         "e2e/web/image-editor-pending.spec.ts › Enter commits",
@@ -1873,7 +1881,7 @@
       "id": "options.transformCancel",
       "label": "transformCancel",
       "surface": "options-bar",
-      "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
+      "defined": "packages/image-editor/src/editor/ToolOptions.svelte",
       "tests": [
         "packages/image-editor/tests/pending.test.ts › Escape cancels the whole free transform",
         "packages/image-editor/tests/pending-buttons.test.ts › Cancel drops the whole transform"
@@ -1885,7 +1893,7 @@
       "id": "options.fillSelection",
       "label": "fillSelection",
       "surface": "options-bar",
-      "defined": "packages/image-editor/src/editor/OptionsBar.svelte",
+      "defined": "packages/image-editor/src/editor/ToolOptions.svelte",
       "tests": [
         "e2e/web/image-editor.spec.ts › a rectangle selection is filled by Content-aware fill"
       ],
@@ -2287,17 +2295,6 @@
       "manual": true
     },
     {
-      "id": "file.libraryOpen",
-      "label": "libraryOpen",
-      "surface": "file",
-      "defined": "packages/image-editor/src/shell.svelte.ts",
-      "tests": [
-        "packages/image-editor/tests/library.test.ts › open from the picture library opens the picture as a new document",
-        "e2e/web/image-editor-library.spec.ts › the Image editor with the image library"
-      ],
-      "status": "covered"
-    },
-    {
       "id": "file.exportLayers",
       "label": "exportLayers",
       "surface": "file",
@@ -2317,6 +2314,17 @@
         "packages/image-editor/tests/batch-dialog.test.ts › the batch dialog lists the chosen files and hands one ZIP to the export",
         "packages/image-editor/tests/batch.test.ts › several pictures convert to the chosen format into one ZIP",
         "e2e/web/image-batch.spec.ts › Batch convert turns two PNG files into a ZIP of WebP files"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "toolbar.libraryButton",
+      "label": "libraryButton",
+      "surface": "toolbar",
+      "defined": "packages/image-editor/src/ImageTab.svelte",
+      "tests": [
+        "packages/image-editor/tests/library.test.ts › the library button inserts the chosen picture as a new layer in one undo step",
+        "e2e/web/quick-access.spec.ts › image: the library button sits right after quick access"
       ],
       "status": "covered"
     },
