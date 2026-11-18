@@ -810,7 +810,8 @@ its tab as they were`. **BMP out:** 32-bit BGRA
   or ICO file now saves in its own format.
 - **GIF in as frames:** an animated GIF opens with each frame as a layer (the frames
   composed, so each layer is the full picture at that moment), bottom first, through
-  `gifuct-js` (MIT, about 6 KB) in the format worker. A still GIF opens as before.
+  `gifuct-js` (MIT, about 6 KB) in the format worker, in a Frames group (Animation, below);
+  APNG and animated WebP open the same way. A still GIF opens as before.
 - **Export frames…** (File menu, Image tab; the row reads **Export layers as images…** since
   the usability review, 2026-11-13): the layers as `frame-001.png` … in one ZIP
   (`fflate`, already in the repository), handed to the shell's export.
@@ -890,6 +891,139 @@ opens with one layer per frame` and `Export frames writes one PNG per layer into
 (`gif-frames.test.ts`); E2E (`e2e/web/image-convert.spec.ts`): `a picture saves as ICO
 and BMP`, `Image size halves a picture`.
 
+### Animation (owner, 2026-11-18)
+
+Animated GIF, APNG and animated WebP are edited as frames: one frame a layer, with its own
+delay, a playback preview on the canvas and onion skin. Keep it simple: no keyframes, no
+tweening, no per-frame layers of their own; the frame strip is the only new surface.
+
+- **The model: a Frames group.** An animation is a picture with one layer group marked as
+  its frames (`Layer.anim`, on a group: `{ loop }`), named "Frames" (shown in the reader's
+  language, as Background is) and folded in the Layers panel, so the panel shows no second
+  long list. Its direct children are the frames, bottom first in play order; each keeps its
+  delay in `Layer.delay` (ms; 100 when absent; 10 to 60,000). The group uses the layer
+  model (`src/layers/`, loaded with the animation).
+  - **Shared layers:** the layers outside the Frames group are shared by every frame (a
+    background below it, a watermark or caption above) and are drawn in every frame, on
+    the canvas and in the file.
+  - **Skipped frames:** a frame's eye (in the strip and in the Layers panel) means "skip
+    this frame": a hidden frame is left out of playback and of the saved file.
+  - **Loop:** `anim.loop` is how many times the animation plays: 0 forever (the default),
+    1 once (loop off), 2 to 100 that many times.
+  - **The canvas while editing** shows the shared layers and the current frame only: the
+    frame the active layer is (or is in); while the active layer is a shared one, the frame
+    shown last. The other frames are left out for display only; their own visibility is
+    untouched. Every tool works on the current frame as on any layer.
+  - **Opening** an animated GIF, APNG or WebP makes the Frames group of its frames, each
+    the whole picture at that moment (the file's disposal and blending applied), with its
+    delay and the file's loop count.
+  - **Make animation** (the Animation button in the Layers column's row of layer actions;
+    the editor has no Layers menu) puts the pixel layers at the top level into a new Frames
+    group, bottom first, as one undo step; a layer can be moved out of it afterwards (Move
+    up or down at the group's edge) to become a shared layer. On a picture that is an
+    animation already the button shows or hides the frame strip.
+  - **Flatten frames to layers** (the strip) dissolves the Frames group, as Ungroup does:
+    the frames stay as plain layers (with their delays), the picture is no longer an
+    animation and the strip closes. One undo step.
+- **The frame strip**, docked under the canvas, shown when the picture is an animation;
+  its close button hides it (the Animation button shows it again) and changes nothing.
+  `src/animation/` loads it, with playback and onion skin, only when the picture is an
+  animation or the Animation button is first pressed (Budgets).
+  - **Frames:** one thumbnail a frame in play order (left to right), its number and, under
+    it, its delay in ms in a number field (Enter or leaving the field sets it, one undo
+    step). A click selects the frame and its layer (the Layers panel follows, and selecting
+    a frame's layer in the Layers panel selects it in the strip); Ctrl/⌘+click and
+    Shift+click add frames to the strip's selection. Each thumbnail has its eye (skip).
+    Dragging a thumbnail to another place reorders the frames (the layers in the group),
+    one undo step; Alt+←/→ on a focused thumbnail moves it too.
+  - **The transport**, at the strip's left: Play/Pause, Loop (on: forever; off: once) with
+    a Times field shown while it is on (0 = forever, 2–100), the preview Speed (0.5×, 1×,
+    2×; editor-only, never saved) and Onion skin (on/off).
+  - **Actions:** Add frame (duplicates the current frame right after it, with its delay),
+    Delete frame (the selected frames; the last frame stays), Set delay (a number field
+    and Set: every selected frame takes the delay, one undo step), Flatten frames to
+    layers, and Close.
+  - **Phone width:** one compact row of thumbnails that scrolls sideways; the transport
+    and the actions stay at its left and right in one row above it.
+- **Playback** on the canvas: the frames shown in turn, each composed with the shared layers,
+  for its delay divided by the speed, as many times as Loop says, skipping hidden frames;
+  the frame being shown is marked in the strip. It stops (Pause) at the first edit: a
+  pointer press on the canvas, a key that runs a command, or any change of the picture; the
+  canvas then shows the current frame again. Opening an animation starts playback once the
+  picture is shown, unless the reader prefers reduced motion (`prefers-reduced-motion:
+  reduce`): then nothing plays until Play is pressed. Play composes every frame first
+  (busy and a painted frame first for a long animation, shell.md, Long actions).
+- **Onion skin** (editor-only, never in a saved file, an export or Apply): the previous and
+  next frames, each at 30 % opacity, over the current one on the canvas while editing (not
+  while playing).
+- **Undo:** each strip action is one undo step (set a delay, set delay for the selection,
+  reorder, add, delete, loop or times, skip, Make animation, Flatten frames to layers); the
+  delays and the loop live on the layers, so undo and redo bring them back with the rest.
+  Play, Pause, Speed, Onion skin, Close and the strip's selection are not steps.
+- **Formats in** (each frame with its delay; the loop count where the file has one):
+  - GIF: `gifuct-js` in the format worker (as before), in every browser; the loop count
+    from the NETSCAPE2.0 extension.
+  - APNG and animated WebP: the browser's `ImageDecoder` (WebCodecs) where it has one
+    (Chrome and Edge; Firefox 133 on), which gives each composed frame, its duration and the
+    repetition count. Where it has none (Safari), our own small container readers
+    (`src/animation/apng.ts`, `src/animation/webp-anim.ts`) split the file into one still
+    PNG or WebP a frame (APNG: `fcTL` and `fdAT` into a PNG of the frame's own size; WebP:
+    each `ANMF` into a still WebP), the browser decodes each still, and the frames are
+    composed with the file's offsets, blend and dispose operations. So every browser opens
+    all three as frames; what differs is only who decodes. A still PNG or WebP opens as
+    before (an APNG is told by its `acTL` chunk before the first `IDAT`; a WebP by the
+    animation flag of `VP8X`).
+- **Formats out** (an animation; each frame the shared layers with that frame, alone):
+  - **GIF** in every browser (gifenc in the format worker, with the save options' colours
+    and dithering): each frame's delay (GIF counts in 10 ms; a delay is rounded to it) and
+    the loop (0 forever, once: no NETSCAPE extension, n: n − 1 repeats).
+  - **APNG** in every browser: Save and Save As PNG of an animation write an APNG (the
+    canvas's PNG of each frame, put together by the shared writer), with the delays and
+    the loop (`acTL` plays).
+  - **Animated WebP** where the browser's canvas writes WebP (not Safari, as for still
+    WebP): Save and Save As WebP of an animation write it (the canvas's WebP of each frame
+    at the chosen quality), with the delays and the loop (`ANIM` loop count).
+  - Every other format saves the picture as the Layers panel composes it, as before.
+  - A picture with several layers and no Frames group still saves as an animated GIF as
+    before (a frame for each visible layer, each drawn over the ones before, 100 ms or its
+    own delay); the rest of this section is for a picture with a Frames group.
+  - The writer of APNG and animated WebP (chunks only; the browser encodes each frame) is
+    shared with the artboard's video export: `@gladoffice/platform/animated-image`
+    (frames with a delay in ms each, and a loop count). The artboard's export keeps its
+    output (forever, its frame rate's durations).
+- **AI ops** (`image_apply`, group `frames`): `makeAnimation` (as the button), `setFrameDelay`
+  (`frames`: frame numbers from 1, or all; `ms`), `reorderFrames` (`order`: the frame
+  numbers in their new order), `addFrame` (`after`: a frame number, duplicated),
+  `deleteFrame` (`frame`), `setLoop` (`plays`: 0 forever, 1–100) and `flattenFrames`. Each is
+  one undo step of the batch, as the strip's actions. `image_read` lists the frames (number,
+  layer name, delay, skipped) and the loop when the picture is an animation. The CLI
+  applies the same ops; it reads and writes GIF frames with delays and loop (its formats
+  are unchanged otherwise).
+
+Acceptance (`packages/image-editor/tests/animation.test.ts`): `Make animation puts the
+top-level layers into a Frames group in one undo step`, `the canvas shows the shared layers
+and the current frame only`, `a layer outside the Frames group appears in every frame of the
+GIF`, `a hidden frame is skipped in the saved file`, `set delay for the selected frames is
+one undo step`, `reorder frames and undo restores the order`, `add frame duplicates the
+current frame with its delay`, `delete frame keeps the last frame`, `loop and times set the
+plays`, `flatten frames to layers dissolves the group in one undo step`, `onion skin is
+never in the output`; (`tests/animation-formats.test.ts`): `GIF delays and loop survive open,
+save and open`, `APNG delays and loop survive open, save and open`, `animated WebP delays and
+loop survive open, save and open`, `the APNG reader composes offsets, blend and dispose`,
+`the WebP reader composes offsets, blend and dispose`, `a still PNG and a still WebP open as
+before`; (`packages/platform/tests/animated-image.test.ts`): `APNG chunks carry each frame's
+delay and the plays`, `animated WebP chunks carry each frame's duration and the loop count`;
+(`tests/agent-ops.test.ts`): `frame ops match the strip's actions`; (`tests/animation-play.test.ts`):
+`playback shows each frame for its delay over the speed and stops at the first edit`,
+`opening an animation does not play when reduced motion is preferred`.
+E2E (`e2e/web/image-editor-animation.spec.ts`, Chromium): `Make animation shows the frame
+strip`, `Play shows the frames in turn and Pause stops`, `a delay edited in the strip is saved
+in the GIF`, `Add frame duplicates the current frame`, `Delete frame removes it`, `dragging a
+frame reorders the layers and undo restores them`, `onion skin shows the next frame on the
+canvas only`, `loop off writes a GIF that plays once`, `Set delay sets every selected frame`,
+`Flatten frames to layers ends the animation`, `an APNG and an animated WebP open as frames`,
+`Close hides the strip and the Animation button shows it again`.
+
 ### Budgets
 
 Owner rule, 2026-11-11, for the full editor, the library browser and linked tabs: keep it
@@ -908,6 +1042,12 @@ with a permissive licence); load everything on use.
   (a PSD that brings them, or the first use of the blend select, Add mask, Ctrl/⌘+G or New
   adjustment layer); from then on that one function composites for the canvas, Apply,
   export and the thumbnails.
+- **The animation loads on use** (2026-11-18): the frame strip, playback, onion skin and the
+  APNG and WebP frame readers and writers (`src/animation/`, and
+  `@gladoffice/platform/animated-image`) load only when the picture is an animation (an
+  opened animated file) or the Animation button is first pressed; the first open keeps
+  only that button and the strip's place under the canvas. Its budget is the first open's
+  93 KiB cap, never raised for it.
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
   stays within 93 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11); `tools/check-web-build.mjs` checks both, and every final report gives both
@@ -1123,7 +1263,9 @@ mirrored as its irot and imir say, once`.
   layer the same way, with the flattened picture for programs that read only that.
 - **GIF out** (gifenc, MIT): one visible layer makes a still picture; more make an
   animation, a frame for each visible layer from the bottom, each drawn over the frames
-  before it, 100 ms apart, looping; 256 colours a frame, 1-bit transparency.
+  before it, 100 ms apart (or the layer's own delay), looping; 256 colours a frame, 1-bit
+  transparency. A picture with a Frames group writes its frames, delays and loop instead
+  (Full picture editor → Animation), and so do APNG and animated WebP.
 - **TIFF** with UTIF.js (utif2, MIT, already used by Docs for embedded TIFFs). UTIF.js
   trusts a file's directories (it loops on a directory chain that points back, reads as
   many values as a tag claims, follows sub-IFDs without end), so a file reaches it only

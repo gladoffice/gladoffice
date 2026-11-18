@@ -412,4 +412,31 @@ export const en = {
   editMask: 'Edit mask',
   // History step name: a text layer's text edited again with the Text tool
   editText: 'Edit text',
+  // Animation (docs/spec/image-editor.md, Full picture editor → Animation): the Frames group's
+  // name, the frame strip under the canvas and its history step names
+  frames: 'Frames',
+  animation: 'Animation',
+  makeAnimation: 'Make animation',
+  play: 'Play',
+  pause: 'Pause',
+  loop: 'Loop',
+  // the number of times an animation plays, beside Loop
+  loopTimes: 'Times',
+  loopTimesHint: '0 plays forever',
+  previewSpeed: 'Speed',
+  onionSkin: 'Onion skin',
+  addFrame: 'Add frame',
+  deleteFrame: 'Delete frame',
+  setDelay: 'Set delay',
+  // a frame's delay field, in milliseconds
+  frameDelay: 'Delay (ms)',
+  frameNumber: 'Frame {n}',
+  skipFrame: 'Skip frame',
+  playFrame: 'Play frame',
+  flattenFrames: 'Flatten frames to layers',
+  closeFrames: 'Close frames',
+  // History step names
+  stepFrameDelay: 'Frame delay',
+  stepReorderFrames: 'Reorder frames',
+  stepLoop: 'Loop',
 }
