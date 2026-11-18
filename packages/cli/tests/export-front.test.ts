@@ -237,7 +237,7 @@ describe('convert: audio and music routes', () => {
     expect(text).toMatch(/- music: [^\n]*gladmusic/)
     expect(text).toMatch(/- code: [^\n]*\bmd\b/)
     const domains = await cli(['guide'], dir)
-    expect(domains.json().message).toContain('export')
+    expect(domains.json().summary).toMatch(/^ {2}export: /m)
     const help = await run(['help', 'convert'], { cwd: dir, env })
     expect(help.stdout).toContain('guide export')
   })

@@ -118,7 +118,7 @@ function refusalSuggestion(from: string, to: string, input: string): string {
   if (APP_ONLY[from]?.includes(to))
     return `the GladOffice app writes it: Batch convert at https://gladoffice.com/#/convert?to=${to} (it draws the pages or encodes video in the browser)`
   if (from === 'svg')
-    return 'an SVG is edited in place (`gladoffice svg read`, `gladoffice svg apply`); its other exports are `gladoffice svg export`'
+    return 'an SVG is edited in place (`gladoffice svg read`, `gladoffice svg apply`); it exports to the targets in detail.supported'
   return 'pick a target from detail.supported; `gladoffice guide export` lists every route'
 }
 
