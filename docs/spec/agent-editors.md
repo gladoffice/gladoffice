@@ -207,7 +207,7 @@ fake app of `tests/live-helpers.ts` (each tool `live.ts` handles itself must be 
   `create_pptx` with ops) refuses an
   unknown op and a misspelt field with the op's index, a reason and a did-you-mean or
   usage hint on the failure itself, and writes nothing.
-- **Render outputs**: `render` (PDF; `.pptx` and `.glad` when a local browser is found) and
+- **Render outputs**: `render` (PDF; `.pptx`, `.glad`, `.docx` and `.xlsx` when a local browser is found) and
   `music_render` (WAV, MP3, FLAC, PDF, SVG, PNG) are checked by magic bytes, page or
   image count, pixel size, and audio length from the WAV and FLAC headers.
 
@@ -714,15 +714,19 @@ The page script adds those rules itself (`gladofficeUseFonts`); `render --time` 
 with the same page, so its type is the MP4's (2026-11-15: from 2026-11-14 the rules were
 replaced by the stylesheets by mistake and every render drew a fallback face).
 Without a browser the answer is `unsupported` naming Chrome, Chromium or Edge. Word and
-Excel pages need the app's layout engines (pagination, the sheet's print layout): they
-answer `unsupported` with the formats `render` takes and the way to a PDF. With `grid`,
+Excel files (2026-11-18, agent Alpha pack) are laid out by their own editors in the same
+local browser: the Docs pagination or the Sheets print layout writes the PDF the app's
+Export PDF writes (conversions.md, Word and Excel to PDF), and its pages are rasterized
+with PDFium as a PDF's (`detail.via` is `browser`). Other formats answer `unsupported`
+with the formats `render` takes. With `grid`,
 the MCP result attaches only the contact sheet; the pages stay on disk (`detail.files`).
 
 - `render draws a deck and a design with the editor renderer in a local browser`,
   `render draws GladOffice fonts from their files and warns of a family the machine lacks`,
   `mcp render attaches only the contact sheet when there is one`,
-  `answers unsupported for Word and Excel with what it renders, and needs --out`
-  (`packages/cli/tests/render.test.ts`)
+  `answers unsupported for a format it does not draw with what it renders, and needs --out`
+  (`packages/cli/tests/render.test.ts`), `render draws a Word and an Excel file through
+  their PDF` (`packages/cli/tests/office-export.test.ts`)
 
 **Rulers.** A picture for an AI carries coordinate rulers it can read (after vex's
 previews "with coordinate rulers that an AI agent can read"): a band along the top and

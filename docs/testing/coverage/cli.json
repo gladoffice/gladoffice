@@ -278,7 +278,9 @@
       "tests": [
         "packages/cli/tests/cli.test.ts › converts csv to xlsx and refuses to overwrite without --force",
         "packages/cli/tests/convert-batch.test.ts › convert takes several paths and globs into an out folder",
-        "packages/cli/tests/conversion-matrix.test.ts"
+        "packages/cli/tests/conversion-matrix.test.ts",
+        "packages/cli/tests/office-export.test.ts › convert docx→pdf writes the Docs editor's PDF with its pages and text",
+        "packages/cli/tests/office-export.test.ts › convert xlsx→pdf writes the Sheets editor's PDF with its page size and cells"
       ],
       "status": "covered"
     },
@@ -838,7 +840,8 @@
       "tests": [
         "packages/cli/tests/render.test.ts › rasterizes a PDF directly, one PNG per page",
         "packages/cli/tests/render.test.ts › render draws a deck and a design with the editor renderer in a local browser",
-        "packages/cli/tests/render.test.ts › builds a contact sheet of every page"
+        "packages/cli/tests/render.test.ts › builds a contact sheet of every page",
+        "packages/cli/tests/office-export.test.ts › render draws a Word and an Excel file through their PDF"
       ],
       "status": "covered"
     },
@@ -1135,7 +1138,8 @@
       "tests": [
         "packages/cli/tests/mcp-coverage.test.ts › convert takes files and an out folder",
         "packages/cli/tests/mcp.test.ts › the convert tool converts a batch",
-        "packages/cli/tests/mcp-workflows-docs.test.ts › creates, reads, edits, tracks, checks and converts a report"
+        "packages/cli/tests/mcp-workflows-docs.test.ts › creates, reads, edits, tracks, checks and converts a report",
+        "packages/cli/tests/office-export.test.ts › the MCP convert tool writes a PDF from a Word file"
       ],
       "status": "covered"
     },

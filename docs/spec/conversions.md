@@ -1044,6 +1044,51 @@ route is skipped with its reason and the others convert`, `one input keeps the s
 behaviour`; (`packages/cli/tests/mcp.test.ts`) `the convert tool converts a batch` and the
 existing size budget.
 
+### Word and Excel to PDF (headless; agent Alpha pack, 2026-11-18)
+
+`gladoffice convert report.docx --to pdf` and `convert book.xlsx --to pdf` (and the MCP
+`convert` tool) write the PDF the app's Export PDF writes, with the app's own code: the file
+opens in its editor (Docs or Sheets, `mountEditor` of `apps/docs/src/web` or
+`apps/sheets/src/web`) on a page of the CLI's local Chrome, Chromium or Edge, and that
+editor's `exportAs('pdf')` (the agent RPC export behind File › Export PDF and the app's
+Batch convert, shell.md, Office files to PDF) makes the bytes. Docs: the pagination
+preview's pages and its PDF writer (docs-pdf-export.md); Sheets: the print layout and its
+pages (`print-pages.ts`). Nothing is re-implemented in the CLI.
+
+- The routes are `docx → pdf` and `xlsx → pdf` (`packages/cli/src/exports/office-routes.ts`,
+  producer `exports/office.ts`, loaded on first use). The page scripts
+  (`src/office-page.ts` with each editor's mount, bundled per editor by `office-page.mjs`,
+  `dist/office-page-docs.js` and `dist/office-page-sheets.js`, the files they fetch in
+  `dist/office-files/`) are loaded only by these routes and `render`; the CLI's entry
+  chunk does not change. They run in English: the other interface languages'
+  dictionaries are left out of them.
+- The page opens at the secure address the CLI answers itself (the headless export,
+  `formats/headless-export.ts`), so the editor gets a secure context and fetches nothing
+  from the network: the input file, the editor's own files (workers, WebAssembly, the
+  metric-compatible TrueType faces the PDF embeds, the subsetter) and the GladOffice fonts
+  (`packages/fonts/hosted`, or `GLADOFFICE_FONTS_DIR`) are answered from disk; any other
+  address is refused. The editor runs in English with the light theme, at 1280 × 900 px,
+  with a platform that writes nothing (no settings, recovery copy or file); an alert the
+  editor shows comes back as an `editor_notice` warning.
+- The file comes back through the headless export's chunks; the editor's progress (pages)
+  is the export's progress, and an export with no progress for 120 s fails with
+  `conversion_failed`. `detail` gives `pages`, `pageSizes` (distinct sizes in points,
+  rounded) and `via: "browser"`.
+- Without a browser the route answers `unsupported` naming Chrome, Chromium or Edge and
+  `CHROME_PATH`; an editor that cannot open the file or export it answers
+  `conversion_failed` with the editor's message.
+- `render report.docx` and `render book.xlsx` make that PDF in memory and rasterize its
+  pages with PDFium as for a PDF (agent-editors.md, Render).
+- Other sources that reach PDF in the app (Markdown, HTML, OpenDocument, legacy Office,
+  PowerPoint) stay refused by the CLI; the refusal names the routes that write PDF.
+
+Acceptance (`packages/cli/tests/office-export.test.ts`; each skips without a local
+browser): `convert docx→pdf writes the Docs editor's PDF with its pages and text`,
+`convert xlsx→pdf writes the Sheets editor's PDF with its page size and cells`,
+`render draws a Word and an Excel file through their PDF`, `the MCP convert tool writes
+a PDF from a Word file`; without a browser: `docx→pdf without a browser answers
+unsupported naming Chrome`.
+
 ## Budgets
 
 `tools/check-web-build.mjs` checks that none of these is in the initial shell or in an
