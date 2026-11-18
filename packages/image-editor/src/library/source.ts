@@ -3,7 +3,7 @@
 // the templates package's library module, loaded on first use as a chunk of its own (never a
 // static import: it stays out of the editor's first open and its budget), and the filters the
 // browser offers.
-import type { Key } from '../i18n'
+import type { LibraryKey as Key } from './strings'
 
 export type LibraryModule = typeof import('@gladoffice/templates/picture-library')
 type Library = LibraryModule['pictureLibrary']

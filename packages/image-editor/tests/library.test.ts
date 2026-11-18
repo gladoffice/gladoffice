@@ -430,7 +430,7 @@ describe('insert and open', () => {
     })
     expect(rows.slice(0, 2)).toEqual(['New', 'New from image library…'])
     expect(rows).not.toContain('Open from image library')
-    // it asks the shell, which opens a new image on the library (`#/new/image?library`)
+    // it asks the shell, which opens the image library (`#/pictures`)
     const asked = vi.fn()
     window.addEventListener('gladoffice-new-template-request', asked)
     await fireEvent.click(
@@ -488,45 +488,83 @@ describe('insert and open', () => {
     handle.dispose()
     container.remove()
   })
+})
 
-  it('a new image with the library template opens the browser and the choice becomes its image', async () => {
+describe('the picture browser', () => {
+  it('the picture browser takes its category and search from its host and reports changes', async () => {
+    const { default: PictureBrowser } = await import('../src/library/PictureBrowser.svelte')
+    const onView = vi.fn()
+    const onpick = vi.fn()
+    const view = render(PictureBrowser, {
+      props: {
+        lang: 'en',
+        category: 'food',
+        query: 'p1',
+        href: (category?: string) => `#/pictures${category ? `?category=${category}` : ''}`,
+        onView,
+        onpick,
+      },
+    })
+    const $ = (selector: string) => view.container.querySelector<HTMLElement>(selector)
+    const links = () => [
+      ...view.container.querySelectorAll<HTMLAnchorElement>('[data-gallery-frame] nav a'),
+    ]
+    // the host's view: its group and its words
+    await vi.waitFor(() =>
+      expect(lastOptions()).toEqual({ query: 'p1', lang: 'en', group: 'food', offset: 0, n: 60 }),
+    )
+    expect(($('[data-pe-library-search]') as HTMLInputElement).value).toBe('p1')
+    expect(view.container.querySelector('h1')!.textContent).toBe('Food and drink')
+    // the rail's entries are the host's links
+    await vi.waitFor(() => expect(links()).toHaveLength(3))
+    expect(links().map((a) => a.getAttribute('href'))).toEqual([
+      '#/pictures',
+      '#/pictures?category=nature',
+      '#/pictures?category=food',
+    ])
+    // the user's changes are reported
+    await fireEvent.click(links()[1]!)
+    expect(onView).toHaveBeenLastCalledWith({ category: 'nature', query: 'p1' })
+    await vi.waitFor(() => expect(lastOptions()).toMatchObject({ group: 'nature' }))
+    await fireEvent.input($('[data-pe-library-search]')!, { target: { value: 'p12' } })
+    expect(onView).toHaveBeenLastCalledWith({ category: 'nature', query: 'p12' })
+    // the host's later changes are followed (its address: a link, Back)
+    await view.rerender({ category: undefined, query: 'p14' })
+    await vi.waitFor(() =>
+      expect(lastOptions()).toEqual({ query: 'p14', lang: 'en', offset: 0, n: 60 }),
+    )
+    expect(($('[data-pe-library-search]') as HTMLInputElement).value).toBe('p14')
+    expect(view.container.querySelector('h1')!.textContent).toBe('Image library')
+    // a click chooses; while one is being placed, its card is busy and the others wait
+    await vi.waitFor(() => expect(items($).length).toBeGreaterThan(1))
+    await fireEvent.click(items($)[0]!)
+    expect(onpick).toHaveBeenCalledWith({
+      name: 'p140.webp',
+      url: 'https://pictures.test/p140.webp',
+      title: 'Flowers · Woodcut',
+    })
+    await view.rerender({ busy: 'p140.webp' })
+    expect(items($)[0]!.getAttribute('aria-busy')).toBe('true')
+    expect(items($)[1]!.getAttribute('aria-disabled')).toBe('true')
+    await fireEvent.click(items($)[1]!)
+    expect(onpick).toHaveBeenCalledOnce()
+  })
+
+  it('a library picture becomes a file named after it', async () => {
     const bytes = new Uint8Array([82, 73, 70, 70, 1, 2, 3, 4])
-    vi.stubGlobal('fetch', async () => ({
+    const fetched = vi.fn(async () => ({
       ok: true,
       blob: async () => new Blob([bytes], { type: 'image/webp' }),
     }))
-    for (const name of ['showPopover', 'hidePopover'] as const)
-      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, value() {} })
-    const openNew = vi.fn()
-    const titles: string[] = []
-    const dirty: boolean[] = []
-    const { mountEditor: mountTab, LIBRARY_TEMPLATE } = await import('../src/shell.svelte')
-    expect(LIBRARY_TEMPLATE).toBe('library')
-    const container = document.createElement('div')
-    document.body.append(container)
-    const handle = await mountTab(container, {
-      lang: 'en',
-      platform: {} as never,
-      template: LIBRARY_TEMPLATE,
-      onDirty: (value) => dirty.push(value),
-      onTitle: (title) => titles.push(title),
-      request() {},
-      openNew,
-      exportFile: async () => false,
+    vi.stubGlobal('fetch', fetched)
+    const { pictureFile } = await import('../src/library/file')
+    const file = await pictureFile({
+      name: 'p002.webp',
+      url: 'https://pictures.test/p002.webp',
+      title: 'x',
     })
-    const $ = (selector: string) => container.querySelector<HTMLElement>(selector)
-    // the browser opens by itself, in its Open mode
-    await vi.waitFor(() => expect($('[data-pe-library-item]')).toBeTruthy())
-    expect($('[data-pe-library] h1')!.textContent).toBe('New from image library')
-    await fireEvent.click($('[data-pe-library-item="p002.webp"]')!)
-    await vi.waitFor(() => expect($('[data-pe-library]')).toBeNull())
-    // this tab's image now: at its own size, named after it, unsaved; no new tab, no start card
-    expect(openNew).not.toHaveBeenCalled()
-    // a WebP only where the browser writes it, else beside it as PNG (jsdom writes none)
-    expect(titles.at(-1)).toBe('p002.png')
-    expect(dirty.at(-1)).toBe(true)
-    await vi.waitFor(() => expect($('[data-pe-start]')).toBeNull())
-    handle.dispose()
-    container.remove()
+    expect(fetched).toHaveBeenCalledWith('https://pictures.test/p002.webp')
+    expect(file).toMatchObject({ name: 'p002.webp', mimeType: 'image/webp' })
+    expect([...file.bytes]).toEqual([...bytes])
   })
 })

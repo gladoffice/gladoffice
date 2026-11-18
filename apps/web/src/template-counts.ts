@@ -41,9 +41,9 @@ export function shownLibrary<
 /**
  * A template opens where its category says: decks in Slides, sites and apps in Website & App,
  * videos in Video, every other category in Design (the artboard's docKindFor, then the shell's
- * tileKind).
+ * tileKind). It is the template's editor in the libraries' rule (libraries.md, 3).
  */
-function editorOf(category: string): TemplateEditor {
+export function templateEditor(category: string): TemplateEditor {
   if (category === 'presentation') return 'slides'
   if (category === 'website' || category === 'mobile-app') return 'web'
   if (VIDEO_CATEGORIES.has(category)) return 'movie'
@@ -52,7 +52,7 @@ function editorOf(category: string): TemplateEditor {
 
 export function templateCounts(index: readonly { category: string }[]): TemplateCounts {
   const counts: TemplateCounts = { slides: 0, design: 0, web: 0, movie: 0 }
-  for (const { category } of index) counts[editorOf(category)]++
+  for (const { category } of index) counts[templateEditor(category)]++
   return counts
 }
 
@@ -90,7 +90,7 @@ export function galleryEntries(categories: readonly string[]): GalleryEntry[] {
     id: EDITOR_ENTRY[editor],
     editor,
     categories: categories
-      .filter((category) => editorOf(category) === editor)
+      .filter((category) => templateEditor(category) === editor)
       .sort((a, b) => rank(a) - rank(b)),
   })).filter((entry) => entry.categories.length)
 }

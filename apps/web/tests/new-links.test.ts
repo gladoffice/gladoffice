@@ -2,14 +2,7 @@
 // New links (docs/spec/shell.md, New links).
 import { expect, it } from 'vitest'
 import { listHomeCategories, readHashRoute, SCENE_LIST_ROUTE, viewerKinds } from '../src/file-kind'
-import {
-  IMAGE_LIBRARY_ROUTE,
-  musicPieceRoute,
-  newCardRoute,
-  newRoute,
-  SOUND_EFFECTS_ROUTE,
-  SVG_ASSETS_ROUTE,
-} from '../src/new-links'
+import { musicPieceRoute, newCardRoute, newRoute } from '../src/new-links'
 
 // with 3D on: every link (scene3d.md, Feature switch)
 const route = (hash: string, with3d = true) => newRoute(readHashRoute(hash), with3d)
@@ -130,31 +123,20 @@ it('a 3D new link may ask for the sample scene list (scene3d.md, New from templa
   expect(route('#/new/3d')).toEqual({ target: { category: 'scene3d' } })
 })
 
-it('an SVG new link may ask for the SVG assets (svg-editor.md, SVG assets)', () => {
-  expect(SVG_ASSETS_ROUTE).toBe('#/new/svg?assets')
-  expect(route(SVG_ASSETS_ROUTE)).toEqual({ target: { category: 'svg', assets: true } })
-  expect(route('#/new/vector?assets=1')).toEqual({ target: { category: 'svg', assets: true } })
-  // only the SVG Vector editor takes it; with SVG off it falls back like an unknown type
-  expect(route('#/new/doc?assets')).toEqual({ target: { category: 'docs' } })
-  expect(newRoute(readHashRoute(SVG_ASSETS_ROUTE), true, false)).toEqual({})
-})
-
-it('the library new link makes an Image tab with the library template', () => {
-  expect(IMAGE_LIBRARY_ROUTE).toBe('#/new/image?library')
-  expect(route(IMAGE_LIBRARY_ROUTE)).toEqual({ target: { category: 'image', library: true } })
-  expect(route('#/new/photo?library=1')).toEqual({ target: { category: 'image', library: true } })
-  // only the Image editor takes it
-  expect(route('#/new/doc?library')).toEqual({ target: { category: 'docs' } })
+it('the old library new-links name their libraries (libraries.md, 1)', () => {
+  expect(route('#/new/svg?assets')).toEqual({ target: { category: 'svg', library: 'svg-assets' } })
+  expect(route('#/new/vector?assets=1')).toEqual({
+    target: { category: 'svg', library: 'svg-assets' },
+  })
+  expect(route('#/new/photo?library=1')).toEqual({
+    target: { category: 'image', library: 'pictures' },
+  })
+  expect(route('#/new/wav?sounds=1')).toEqual({ target: { category: 'audio', library: 'sounds' } })
+  // only their own editor's link takes each; with SVG off it falls back like an unknown type
+  for (const flag of ['assets', 'library', 'sounds'])
+    expect(route(`#/new/doc?${flag}`)).toEqual({ target: { category: 'docs' } })
   expect(route('#/new/image')).toEqual({ target: { category: 'image' } })
-})
-
-it('the sounds new link makes an Audio tab with the sound effects template', () => {
-  expect(SOUND_EFFECTS_ROUTE).toBe('#/new/audio?sounds')
-  expect(route(SOUND_EFFECTS_ROUTE)).toEqual({ target: { category: 'audio', sounds: true } })
-  expect(route('#/new/wav?sounds=1')).toEqual({ target: { category: 'audio', sounds: true } })
-  // only the Audio editor takes it
-  expect(route('#/new/doc?sounds')).toEqual({ target: { category: 'docs' } })
-  expect(route('#/new/audio')).toEqual({ target: { category: 'audio' } })
+  expect(newRoute(readHashRoute('#/new/svg?assets'), true, false)).toEqual({})
 })
 
 it('with 3D off its links fall back like an unknown type (scene3d.md, Feature switch)', () => {

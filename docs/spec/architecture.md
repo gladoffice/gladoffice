@@ -400,8 +400,8 @@ Word, Excel and PowerPoint after one save in GladOffice, without their repair pr
   on the shared machine at load 40 (2026-11-17). A part it cannot read is read by
   fflate. The CLI keeps fflate (`inflate: null`): Node's `DecompressionStream` is no
   faster there. Acceptance (`large-sheet.test.ts`): `a large XML part is inflated by
-  the browser inflater, small parts by fflate`, `a part the browser inflater cannot
-  read is read by fflate`.
+the browser inflater, small parts by fflate`, `a part the browser inflater cannot
+read is read by fflate`.
 - **Rules:**
   - drawings: a Word drawing without `wp:docPr`, a picture without `pic:nvPicPr`
     (`pic:cNvPr` with its drawing's id and name, `pic:cNvPicPr`) or `pic:spPr`
@@ -527,10 +527,10 @@ passes the Office schema check` (after the Office compatibility repair).
   (`dist-knowledge/`) files that day, too many for one Worker (the one-project plan of
   2026-11-11 is replaced). Each Worker has its wrangler file at the repository root:
 
-  | Worker                 | Wrangler file             | Folder            | Routes                                                                                                                                                                                                    |
-  | ---------------------- | ------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `gladoffice` (the app) | `wrangler.toml`           | `dist/`           | `gladoffice.com/*` (`/convert` and the converter's files under it among them)                                                                                                                           |
-  | `gladoffice-styles`    | `wrangler.styles.toml`    | `dist-styles/`    | `gladoffice.com/styles`, `gladoffice.com/styles/*`, `gladoffice.com/sitemap-styles-*`                                                                                                                     |
+  | Worker                 | Wrangler file             | Folder            | Routes                                                                                                                                                                                                            |
+  | ---------------------- | ------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `gladoffice` (the app) | `wrangler.toml`           | `dist/`           | `gladoffice.com/*` (`/convert` and the converter's files under it among them)                                                                                                                                     |
+  | `gladoffice-styles`    | `wrangler.styles.toml`    | `dist-styles/`    | `gladoffice.com/styles`, `gladoffice.com/styles/*`, `gladoffice.com/sitemap-styles-*`                                                                                                                             |
   | `gladoffice-knowledge` | `wrangler.knowledge.toml` | `dist-knowledge/` | `/knowledge`, `/apps`, `/apps/*`, `/formats`, `/formats/*`, `/conversions`, `/conversions/*` at the root and under each of the 20 other language codes (`/de/apps/*`, …), `/_knowledge/*`, `/sitemap-knowledge-*` |
 
   The most specific route wins (a pattern without `*` over any with one, then the longer
@@ -1929,7 +1929,7 @@ release versions and keep their own numbers.
 them**, not even their types. What the design editor needs from them it reaches through
 `packages/artboard/src/host/capabilities.ts` (`@gladoffice/artboard/capabilities`): one
 getter each (`templates()`, `pptx()`, `pptxEmbeddedFonts()`, `pptxChart()`,
-`svgSamples()`, `svgArtwork()`, `svgAssetPicker()`, `imageEditor()`) returning the loaded
+`svgSamples()`, `svgArtwork()`, `imageEditor()`) returning the loaded
 module typed by an interface declared there (the parts artboard uses). The composition
 root of every realm that runs artboard code calls `registerArtboardCapabilities({...})`
 with a literal `import()` per capability before it mounts or renders, so each module

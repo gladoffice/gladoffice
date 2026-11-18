@@ -1,5 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { OfficeFile } from '@gladoffice/platform'
 import { homePageCards, type HomePageId } from '../shell-registry'
 
 /** Shell-level overlays that editors can also ask for (Ctrl+K inside an editor). */
@@ -17,10 +16,6 @@ export const ui = $state<{
    */
   page: HomePageId | undefined
   pageQuery: string
-  /** the SVG assets dialog, which opens an asset in a new SVG tab (svg-editor.md, SVG assets) */
-  svgAssets: boolean
-  /** set while the dialog is in insert mode: hands the picked asset's file (or null) back */
-  svgAssetInsert: ((file: OfficeFile | null) => void) | undefined
 }>({
   aiOpen: false,
   paletteOpen: false,
@@ -29,8 +24,6 @@ export const ui = $state<{
   renaming: undefined,
   page: undefined,
   pageQuery: '',
-  svgAssets: false,
-  svgAssetInsert: undefined,
 })
 
 /** the page card a hash route names (`viewers`, `convert?to=pdf`), if any */

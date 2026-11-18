@@ -14,6 +14,9 @@ vi.mock('../../src/lib/workspace/tabs', () => ({
 vi.mock('../../src/lib/workspace/state.svelte', () => ({
   activate: vi.fn((id: string) => history.pushState(null, '', `#/${id}`)),
 }))
+vi.mock('../../src/lib/workspace.svelte', () => ({
+  findTab: (id: string) => (id === 'doc-1' ? { id } : undefined),
+}))
 
 import {
   followMusicLibraryRoute,
