@@ -324,30 +324,52 @@ describe('Design over MCP', () => {
     expect(check.issues.filter((i: { code: string }) => i.code === 'contrast')).toEqual([])
   }, 60_000)
 
-  it.skipIf(!findBrowser())('the convert tool writes an MP4 from a video', async () => {
-    // docs/spec/video.md, 6, MP4 from the CLI and MCP: the app's export in the local Chrome
-    const glad = join(dir, 'clip.glad')
-    await ok('design_create', { blank: '320x180', kind: 'video', out: glad })
-    await ok('design_apply', {
-      file: glad,
-      ops: [
-        { op: 'setSceneLength', page: 0, length: 1000 },
-        { op: 'addElement', page: 0, element: { type: 'text', id: 't', text: 'Hi', x: 20, y: 20 } },
-        { op: 'addAudioClip', sound: 'pop', start: 100 },
-        { op: 'addCaption', start: 0, end: 900, text: 'Hello' },
-      ],
-    })
-    const mp4 = join(dir, 'clip.mp4')
-    const r = await ok('convert', { file: glad, to: 'mp4', out: mp4, fps: 10, resolution: '180', srt: true })
-    expect(r.detail).toMatchObject({ width: 320, height: 180, fps: 10, frames: 10, captions: true })
-    expect(r.detail.audio_codec).toMatch(/^(aac|opus)$/)
-    expect(readFileSync(mp4).subarray(4, 8).toString('latin1')).toBe('ftyp')
-    expect(readFileSync(join(dir, 'clip.srt'), 'utf8')).toContain('Hello')
-  }, 180_000)
+  it.skipIf(!findBrowser())(
+    'the convert tool writes an MP4 from a video',
+    async () => {
+      // docs/spec/video.md, 6, MP4 from the CLI and MCP: the app's export in the local Chrome
+      const glad = join(dir, 'clip.glad')
+      await ok('design_create', { blank: '320x180', kind: 'video', out: glad })
+      await ok('design_apply', {
+        file: glad,
+        ops: [
+          { op: 'setSceneLength', page: 0, length: 1000 },
+          {
+            op: 'addElement',
+            page: 0,
+            element: { type: 'text', id: 't', text: 'Hi', x: 20, y: 20 },
+          },
+          { op: 'addAudioClip', sound: 'pop', start: 100 },
+          { op: 'addCaption', start: 0, end: 900, text: 'Hello' },
+        ],
+      })
+      const mp4 = join(dir, 'clip.mp4')
+      const r = await ok('convert', {
+        file: glad,
+        to: 'mp4',
+        out: mp4,
+        fps: 10,
+        resolution: '180',
+        srt: true,
+      })
+      expect(r.detail).toMatchObject({
+        width: 320,
+        height: 180,
+        fps: 10,
+        frames: 10,
+        captions: true,
+      })
+      expect(r.detail.audio_codec).toMatch(/^(aac|opus)$/)
+      expect(readFileSync(mp4).subarray(4, 8).toString('latin1')).toBe('ftyp')
+      expect(readFileSync(join(dir, 'clip.srt'), 'utf8')).toContain('Hello')
+    },
+    180_000,
+  )
 
   it('finds a template, checks it unedited, applies it and writes content into it', async () => {
-    const hits = (await ok('template_search', { query: 'bakery poster', kind: 'design', limit: 20 }))
-      .detail
+    const hits = (
+      await ok('template_search', { query: 'bakery poster', kind: 'design', limit: 20 })
+    ).detail
     expect(JSON.stringify(hits)).toContain('poster-sauerteig-48-stunden-tl026')
 
     // an unedited library template has no contrast findings: its cards are measured as cards
@@ -431,8 +453,9 @@ describe.skipIf(!pictureLibrary())('Library pictures over MCP', () => {
   }, 60_000)
 
   it('picture_search with a kind lists textures and decorations', async () => {
-    const textures: Hit[] = (await ok('picture_search', { query: 'paper', kind: 'texture', limit: 5 }))
-      .detail.pictures
+    const textures: Hit[] = (
+      await ok('picture_search', { query: 'paper', kind: 'texture', limit: 5 })
+    ).detail.pictures
     expect(textures.length).toBeGreaterThan(0)
     expect(textures.every((h) => h.kind === 'texture' && existsSync(h.path))).toBe(true)
     const decorations: Hit[] = (
@@ -443,15 +466,17 @@ describe.skipIf(!pictureLibrary())('Library pictures over MCP', () => {
     // without a kind: pictures of a subject, as before
     const plain: Hit[] = (await ok('picture_search', { query: 'paper', limit: 20 })).detail.pictures
     expect(plain.every((h) => ['photo', 'illustration', 'cut-out'].includes(h.kind))).toBe(true)
-    const any: Hit[] = (await ok('picture_search', { query: 'paper texture', kind: 'any', limit: 20 })).detail
-      .pictures
+    const any: Hit[] = (
+      await ok('picture_search', { query: 'paper texture', kind: 'any', limit: 20 })
+    ).detail.pictures
     expect(any.some((h) => h.kind === 'texture')).toBe(true)
     const wrong = await call('picture_search', { query: 'paper', kind: 'photo' })
     expect(wrong.isError).toBe(true)
   }, 60_000)
 
   it('a library picture path goes into a deck with addPicture and into a design as an image src', async () => {
-    const [hit] = (await ok('picture_search', { query: 'flowers', limit: 1 })).detail.pictures as Hit[]
+    const [hit] = (await ok('picture_search', { query: 'flowers', limit: 1 })).detail
+      .pictures as Hit[]
     expect(hit).toBeDefined()
 
     const pptx = join(dir, 'pictures.pptx')
@@ -484,7 +509,11 @@ describe.skipIf(!pictureLibrary())('Library pictures over MCP', () => {
           page: 0,
           element: { type: 'image', id: 'byPath', src: hit!.path, width: 400, height: 300 },
         },
-        { op: 'addElement', page: 0, element: { type: 'image', id: 'byId', width: 400, height: 300 } },
+        {
+          op: 'addElement',
+          page: 0,
+          element: { type: 'image', id: 'byId', width: 400, height: 300 },
+        },
         { op: 'updateElement', id: 'byId', set: { src: hit!.id } },
       ],
     })

@@ -19,7 +19,17 @@ const hasFfmpeg = ['ffprobe', 'ffmpeg'].every(
 async function clip(): Promise<{ dir: string; file: string }> {
   const dir = tempDir()
   const file = join(dir, 'clip.glad')
-  const made = await run(['design', 'create', '--kind', 'video', '--blank', '640x360', '--out', file, '--json'])
+  const made = await run([
+    'design',
+    'create',
+    '--kind',
+    'video',
+    '--blank',
+    '640x360',
+    '--out',
+    file,
+    '--json',
+  ])
   expect(made.code, made.stdout).toBe(0)
   const rate = 48_000
   const tone = new Float32Array(rate * 2)
@@ -102,7 +112,20 @@ describe.skipIf(!findBrowser() || !hasFfmpeg)('convert --to mp4', () => {
     const { dir, file } = await clip()
     const out = join(dir, 'film.mp4')
     const r = await run(
-      ['convert', file, '--to', 'mp4', '--out', out, '--resolution', '360', '--fps', '15', '--srt', '--json'],
+      [
+        'convert',
+        file,
+        '--to',
+        'mp4',
+        '--out',
+        out,
+        '--resolution',
+        '360',
+        '--fps',
+        '15',
+        '--srt',
+        '--json',
+      ],
       { cwd: dir },
     )
     expect(r.code, r.stdout).toBe(0)
@@ -115,7 +138,19 @@ describe.skipIf(!findBrowser() || !hasFfmpeg)('convert --to mp4', () => {
     const { dir, file } = await clip()
     const out = join(dir, 'quiet.mp4')
     const r = await run(
-      ['convert', file, '--to', 'mp4', '--out', out, '--resolution', '360', '--no-sound', '--no-captions', '--json'],
+      [
+        'convert',
+        file,
+        '--to',
+        'mp4',
+        '--out',
+        out,
+        '--resolution',
+        '360',
+        '--no-sound',
+        '--no-captions',
+        '--json',
+      ],
       { cwd: dir },
     )
     expect(r.code, r.stdout).toBe(0)

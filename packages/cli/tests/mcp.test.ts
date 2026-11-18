@@ -510,7 +510,7 @@ describe('mcp server', () => {
     // (`files`, a `to` per category) with pdf_read's and render's texts trimmed: 76,369 off,
     // 80,850 on (2026-11-16). The interactive element ops with design_apply's text trimmed:
     // 76,406 off, 80,887 on (2026-11-17). convert's MP4 options with render's and convert's
-    // texts trimmed: 76,414 off, 80,895 on (2026-11-18).
+    // texts trimmed: 76,412 off, 80,893 on with the keyframes guide (2026-11-18).
     expect(bytes).toBeLessThanOrEqual(79 * 1024)
     expect(with3d).toBeLessThanOrEqual(79 * 1024)
     expect(bytes).toBeLessThan(with3d)

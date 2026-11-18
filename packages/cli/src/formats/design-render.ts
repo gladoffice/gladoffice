@@ -151,14 +151,16 @@ export async function openBrowser(
           'install Chrome or Chromium (or set CHROME_PATH), or export a PDF in the GladOffice app and render that',
       },
     )
-  const browser = await DiagramBrowser.launch(executable, designPageScript, { secure }).catch((err) => {
-    throw new CliError(
-      EXIT.conversion,
-      `the browser did not start (${err instanceof Error ? err.message : String(err)})`,
-      undefined,
-      { reason: 'conversion_failed' },
-    )
-  })
+  const browser = await DiagramBrowser.launch(executable, designPageScript, { secure }).catch(
+    (err) => {
+      throw new CliError(
+        EXIT.conversion,
+        `the browser did not start (${err instanceof Error ? err.message : String(err)})`,
+        undefined,
+        { reason: 'conversion_failed' },
+      )
+    },
+  )
   try {
     await browser.evaluate(`globalThis.gladofficeDoc = ${JSON.stringify(doc)}; 0`)
     return { browser, fonts: await useFonts(browser, doc, ctx.env) }

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The MP4 export of the CLI's design page (docs/spec/video.md, 6, MP4 from the CLI and MCP):
 // the app's own `exportVideo` (frame capture, WebCodecs encoder and MP4 writer, sound mix,
-// caption burn-in) with the Export dialog's start values, run in the headless Chrome of
-// formats/design-export.ts. The file stays in the page; the CLI reads it back in chunks.
+// caption burn-in) with the Export dialog's start values, run by formats/design-export.ts
+// through the headless export (design-page-export.ts, formats/headless-export.ts).
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
 import { exportVideo } from '@gladoffice/artboard/export/video/index'
@@ -14,7 +14,7 @@ import {
   chooseEncoder,
 } from '@gladoffice/artboard/export/video/encoder'
 import { motionDefaults, PER_PAGE_MS } from '@gladoffice/artboard/export/dialog-exports'
-import { toBase64 } from '@gladoffice/platform/base64'
+import { exportProgress, keepExport, startExport } from './design-page-export'
 
 interface Mp4Options {
   fps: number
@@ -26,13 +26,9 @@ interface Mp4Options {
   captions: boolean
 }
 
-let file: Uint8Array | undefined
-let progress = { done: 0, total: 0 }
-
 /** Exports `doc` as an MP4 (or the export's fallback); what was written, the bytes kept. */
 async function exportMp4(doc: ArtboardDocument, o: Mp4Options) {
-  file = undefined
-  progress = { done: 0, total: 0 }
+  startExport()
   const pages = doc.pages.map((_, i) => i)
   const plan = planVideo(doc, { pages, perPage: PER_PAGE_MS })
   const defaults = motionDefaults(doc, plan, planAudio)
@@ -56,11 +52,10 @@ async function exportMp4(doc: ArtboardDocument, o: Mp4Options) {
       captions,
       ...(o.quality ? { quality: o.quality } : {}),
     },
-    { onProgress: (done, total) => (progress = { done, total }) },
+    { onProgress: exportProgress },
   )
-  file = new Uint8Array(await out.blob.arrayBuffer())
   return {
-    bytes: file.length,
+    bytes: keepExport(new Uint8Array(await out.blob.arrayBuffer())),
     ext: out.ext,
     notes: out.notes,
     simplified: out.simplified,
@@ -75,12 +70,4 @@ async function exportMp4(doc: ArtboardDocument, o: Mp4Options) {
   }
 }
 
-/** `length` bytes of the exported file from `start`, in base64 */
-const exportChunk = (start: number, length: number): string =>
-  toBase64(file!.subarray(start, start + length))
-
-Object.assign(globalThis, {
-  gladofficeExportMp4: exportMp4,
-  gladofficeExportChunk: exportChunk,
-  gladofficeExportProgress: () => progress,
-})
+Object.assign(globalThis, { gladofficeExportMp4: exportMp4 })

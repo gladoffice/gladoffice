@@ -18,7 +18,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert documents (routes in `to`; no PDF output). One file: output beside it by default. Several: `files` and an `out` folder; a file with no route is skipped with its reason.',
+      'Convert documents (routes in `to`; no PDF output). One file: output beside it. Several: `files` and an `out` folder; a file with no route is skipped with its reason.',
     positionals: [
       { key: 'file', description: 'path of the source document', optional: true },
       { key: 'files', description: 'paths or globs (*, **, ?)', optional: true, list: true },
@@ -367,7 +367,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         kind: 'number',
         description: ".glad frame at ms (the video's clock, or with page the page's)",
       },
-      { key: 'scale', description: 'px per PDF point or page px, 0 < n <= 4 (default 1)' },
+      { key: 'scale', description: 'px per PDF point or page px, up to 4 (default 1)' },
       {
         key: 'rulers',
         kind: 'boolean',

@@ -74,7 +74,10 @@ const noNode = {
 const noWorker = {
   name: 'no-worker',
   setup(b) {
-    b.onResolve({ filter: /\?worker(&url)?$/ }, (args) => ({ path: args.path, namespace: 'no-worker' }))
+    b.onResolve({ filter: /\?worker(&url)?$/ }, (args) => ({
+      path: args.path,
+      namespace: 'no-worker',
+    }))
     b.onLoad({ filter: /.*/, namespace: 'no-worker' }, () => ({
       contents: "export default ''",
       loader: 'js',

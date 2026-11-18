@@ -213,9 +213,9 @@ export class DiagramBrowser {
           requestId,
           responseCode: 200,
           responseHeaders: [{ name: 'Content-Type', value: 'text/html; charset=utf-8' }],
-          body: Buffer.from('<!doctype html><meta charset="utf-8"><title>GladOffice</title>').toString(
-            'base64',
-          ),
+          body: Buffer.from(
+            '<!doctype html><meta charset="utf-8"><title>GladOffice</title>',
+          ).toString('base64'),
         },
         true,
       )

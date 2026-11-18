@@ -1277,7 +1277,10 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     file as the other routes do, and its options stay within the MCP budget. The page opens at
     an `https` address the CLI answers itself (`DiagramBrowser` with `secure`), because
     WebCodecs needs a secure context and `about:blank` is not one; every other request is
-    refused, so the page still fetches nothing. The sound is the document's own: the clips'
+    refused, so the page still fetches nothing. The plumbing is the shared headless export
+    (`packages/cli/src/formats/headless-export.ts`, `headlessExport(path, ctx, fn, args,
+    opts)`, with the page side `src/design-page-export.ts`): any export the page script
+    exposes runs through it, not only the video. The sound is the document's own: the clips'
     audio is in the `.glad` as data URLs (`addAudioClip file` reads the file when the op
     runs), the built-in sounds are synthesized in the page. The bytes come back to Node in
     chunks of 4 MB (base64), under any DevTools message limit. A frame counter keeps the run
