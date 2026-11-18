@@ -4,7 +4,7 @@
 
 A still photo that moves in a seamless loop: water waves, clouds drift, the sun glows,
 sparkles ride the water, while the subject stays still. User-facing name: **Living Photo**
-(Chinese 动态照片); "cinemagraph" is only a search alias. Code says `living`. Never "Live
+(its Chinese name is set in the dictionaries); "cinemagraph" is only a search alias. Code says `living`. Never "Live
 Photo" (Apple's name).
 
 Owner decisions, 2026-11-18: a **Beta** feature, built on the branch `beta/living-photo`
