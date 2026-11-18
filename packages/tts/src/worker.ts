@@ -9,21 +9,15 @@
 import { downloadBytes, forgetStored, loadFile, readList } from '@gladoffice/heavy-files'
 import { openOrt, readOrt, runtimeBytes } from '@gladoffice/heavy-files/ort'
 import type { OpenedSpeech } from './engine'
-import { loadG2P } from './g2p/load'
+import { G2P_FILES, loadG2P } from './g2p/load'
 import { MODEL_FILE, ortModel, voiceFile } from './model'
 import { SPEECH_CACHE, speechHandler, type OpenSpeech, type TtsRequest } from './protocol'
 import { readVoice } from './synth'
 
-/** the files that are not the model or a voice: the G2P data, by their names */
-const dataNames = (served: string[]) =>
-  served
-    .map((name) => name.replace(/\.gz$/, ''))
-    .filter((name) => name !== MODEL_FILE && name !== 'files.json' && !name.startsWith('voices/'))
-
 const open: OpenSpeech = async ({ folder, ort }, progress, signal) => {
   const fetching = { signal }
   const [sizes, runtime] = await Promise.all([readList(folder, fetching), readOrt(ort, fetching)])
-  const data = dataNames(Object.keys(sizes))
+  const data = G2P_FILES
   const total = downloadBytes(sizes, [MODEL_FILE, ...data]) + runtimeBytes(runtime, 'wasm')
   let loaded = 0
   const onBytes = (count: number) => progress((loaded += count), Math.max(total, loaded))

@@ -25,7 +25,7 @@ function speechSources(): Record<string, string> {
       const path = join(dir, entry.name)
       if (entry.name.startsWith('.')) continue
       if (entry.isDirectory()) walk(path)
-      else if (!/\.(?:md|txt)$|^(?:LICEN[CS]E|NOTICE|COPYING)/i.test(entry.name))
+      else if (!/\.md$|LICEN[CS]E|NOTICE|COPYING|README/i.test(entry.name))
         out[relative(root, path).replaceAll('\\', '/')] = path
     }
   }

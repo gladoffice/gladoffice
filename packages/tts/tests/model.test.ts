@@ -40,6 +40,23 @@ describe.skipIf(!present)('the real model', () => {
     expect(Math.max(...result.audio)).toBeLessThanOrEqual(10 ** (-1 / 20) + 1e-6)
   })
 
+  it.skipIf(
+    !existsSync(new URL('zh/dict.txt', files)) || !existsSync(new URL('en/lexicon.txt', files)),
+  )('speaks Chinese and English text end to end with word times', async () => {
+    const engine = nodeSpeech()
+    const zh = await engine.speakAll({
+      text: '今天天气很好。我们用GladOffice写报告。',
+      voice: 'zf_001',
+    })
+    expect(zh.duration).toBeGreaterThan(1.5)
+    expect(zh.words.map((w) => w.text).join('')).toContain('GladOffice')
+    expect(zh.words.at(-1)!.t1).toBeLessThanOrEqual(zh.duration)
+    const en = await engine.speakAll({ text: 'Hello there. It costs $3.', lang: 'en' })
+    expect(en.words.map((w) => w.text)).toContain('there.')
+    for (let i = 1; i < en.words.length; i++)
+      expect(en.words[i]!.t0).toBeGreaterThanOrEqual(en.words[i - 1]!.t0)
+  })
+
   it('reports the Node files as ready', async () => {
     const state = await nodeSpeech().availability()
     expect(state.state).toBe('ready')
