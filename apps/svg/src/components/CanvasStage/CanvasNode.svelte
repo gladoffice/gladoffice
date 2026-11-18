@@ -34,6 +34,7 @@
     node && node.type !== 'group' && node.type !== 'foreign' ? shapeAttributes(node, idPrefix) : {},
   )
   const nextAncestors = $derived(new Set(ancestors).add(id))
+  // a kept clip-path (preserved attributes) stays unless the group is a clipping group
 </script>
 
 {#if node && node.visible && !ancestors.has(id)}
@@ -41,7 +42,7 @@
     <g
       {...preservedAttributes(node)}
       {...effectAttributes(node, idPrefix)}
-      clip-path={clipShapeOf({ nodes }, node) ? `url(#${clipId(node.id, idPrefix)})` : undefined}
+      {...clipShapeOf({ nodes }, node) ? { 'clip-path': `url(#${clipId(node.id, idPrefix)})` } : {}}
       data-node-id={node.id}
       data-node-type={node.type}
       {transform}
