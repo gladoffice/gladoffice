@@ -348,7 +348,7 @@
           <label class="option-field">
             <span class="option-label">{t('Start (s)')}</span>
             <input
-              class="num"
+              class="num artboard-number"
               type="number"
               min="0"
               step="0.1"
@@ -360,7 +360,7 @@
           <label class="option-field">
             <span class="option-label">{t('End (s)')}</span>
             <input
-              class="num"
+              class="num artboard-number"
               type="number"
               min="0"
               step="0.1"
@@ -372,7 +372,7 @@
           <label class="option-field">
             <span class="option-label">{t('Fade in (s)')}</span>
             <input
-              class="num"
+              class="num artboard-number"
               type="number"
               min="0"
               max={MAX_FADE}
@@ -385,7 +385,7 @@
           <label class="option-field">
             <span class="option-label">{t('Fade out (s)')}</span>
             <input
-              class="num"
+              class="num artboard-number"
               type="number"
               min="0"
               max={MAX_FADE}
@@ -398,7 +398,7 @@
           <label class="line">
             <span class="option-label">{t('Volume')}</span>
             <input
-              class="music-volume"
+              class="music-volume artboard-range"
               type="range"
               min="0"
               max="100"
@@ -632,7 +632,6 @@
     min-width: 0;
     flex: 1;
     cursor: pointer;
-    accent-color: var(--color-brand-600);
   }
 
   .volume-value {
@@ -683,13 +682,6 @@
 
   .num {
     width: 5rem;
-    border-radius: 0.25rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.5rem;
-    padding-block: 0.25rem;
     text-align: right;
     font-size: 0.875rem;
     line-height: calc(1.25 / 0.875);

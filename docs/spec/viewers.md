@@ -363,7 +363,11 @@ inflates to at most 32 MB, a real font in full`).
 - Paginated or scrolled reading; previous and next page by buttons, arrow keys, Page Up
   and Down, and swipes; a progress slider with the chapter's name.
 - A side panel with **Contents** (the book's table of contents, the current chapter
-  marked), **Bookmarks** and **Notes** (highlights, each with an optional note).
+  marked), **Bookmarks** and **Notes** (highlights, each with an optional note). On a
+  phone (600 px or narrower) the panel lies over the page; its button (a disclosure:
+  `aria-expanded`, `aria-controls` the panel) or Escape closes it,
+  and Escape closes the Appearance too, leaving the focus in the reader (acceptance `Escape
+closes the side panel and the appearance, so a phone gets its page back`).
   Selecting text offers Highlight and Add note (in the footer row, so the page never
   reflows under a selection; the viewer also reads the selection from outside the page,
   because WebKit runs no listener inside a frame sandboxed without scripts); a bookmark button marks the current page.
@@ -860,7 +864,11 @@ stays unknown.
 - **View.** The drawing fitted to the tab; wheel and pinch zoom about the pointer, drag to
   pan, **Fit** button and the `0` key, zoom in/out buttons. A **Layers** button opens a
   menu listing the layers as checkbox rows (`menuitemcheckbox`; frozen and off layers start
-  unticked); a row toggles its layer and the menu stays open for the next one.
+  unticked); a row toggles its layer and the menu stays open for the next one. Escape, on
+  the button or in the menu, closes it and gives the button the focus back; the menu opens
+  under its button and stays in the window (shell.md, Menus stay in the window; acceptance
+  `Escape on the Layers button or in its menu closes the menu and focuses the button`,
+  `the Layers menu stays in the window on a phone`).
   Nothing else: no measuring, no selection, no editing.
 - **Limits.** A file over 64 MB or 2 000 000 entities after block expansion is not drawn:
   the failure panel says the drawing is too large. Parsing runs in a worker.
@@ -889,8 +897,9 @@ extent with Y up`, `colour comes from the entity, its layer or its block`, `colo
 contrasts with the ground`, `a hidden layer draws nothing`, `an arc with a mirrored
 extrusion turns the other way`, `fitted text is squeezed or stretched to its length`.
 - `packages/viewer-cad/tests/view.test.ts`: `the wheel zooms about the pointer`, `Fit
-shows the whole extent`, `unticking a layer hides its entities`, `the CAD buttons are named
-toolbar buttons`.
+shows the whole extent`, `unticking a layer hides its entities`, `Escape on the Layers
+button or in its menu closes the menu and focuses the button`, `the Layers menu stays in the
+window on a phone`, `the CAD buttons are named toolbar buttons`.
 - `packages/viewer-cad/tests/convert.test.ts`: `Save As SVG holds the visible layers`,
   `Save As PDF writes one vector page`, `Save As PNG is the extent at 4096 px`.
 - `packages/viewer-cad/tests/reader.test.ts`: `the reader describes the file and reads

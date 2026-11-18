@@ -40,9 +40,7 @@
 
   const same = (a: KeyframeRef, b: KeyframeRef) =>
     a.id === b.id && a.index === b.index && a.key === b.key
-  const lane = $derived(
-    laneKeyframes(editor.page, kfRef.id).find((k) => same(k, kfRef)),
-  )
+  const lane = $derived(laneKeyframes(editor.page, kfRef.id).find((k) => same(k, kfRef)))
   const values = $derived(lane ? stepValuesAt(editor.page, kfRef, lane.t) : null)
 
   $effect(() => {
@@ -202,7 +200,7 @@
         <label class="field">
           <span class="field-label">{t(f.label)}</span>
           <input
-            class="boxed"
+            class="artboard-number"
             type="number"
             step={f.step}
             value={kf[f.prop] === undefined ? '' : shown(kf[f.prop]! * f.scale)}
@@ -217,7 +215,7 @@
         <legend class="field-label">{t('Clip (%)')}</legend>
         {#each SIDES as side, i (side)}
           <input
-            class="boxed"
+            class="artboard-number"
             type="number"
             min="0"
             max="100"
@@ -235,7 +233,7 @@
       <label class="field wide">
         <span class="field-label">{t('Easing')}</span>
         <select
-          class="boxed"
+          class="artboard-select"
           value={ease}
           data-kf-field="ease"
           onchange={(e) => setEase(e.currentTarget.value)}
@@ -342,10 +340,6 @@
   .boxed:focus-visible {
     outline: 2px solid var(--color-brand-500);
     outline-offset: -1px;
-  }
-
-  select.boxed {
-    cursor: pointer;
   }
 
   .delete {

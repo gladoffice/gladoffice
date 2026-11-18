@@ -185,7 +185,9 @@ cursor at the song or loop start`.
   whole song growing with it). Turning Loop off removes the loop and its band. The
   looped bars show a band in the loop colour (`--music-loop`) along the top of the
   bar-number strip, above the staff, with rounded ends at the loop's first and last
-  bar and a tooltip naming the bars; the selection keeps its own highlight. The score
+  bar and a tooltip naming the bars; the selection keeps its own highlight, and the bar
+  numbers keep their own colour (the loop green as text on the paper reached only
+  2.5-3.5:1, UI sweep 2026-11-18). The score
   shows the form as written (One score), so a bar plays where the form first has it,
   and a range ends at its last bar's first time after that.
   Tests (`apps/music/tests/loop.test.ts`): `loops the selected written bars where the

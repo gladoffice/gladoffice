@@ -21,7 +21,10 @@ function rule(selector: string): string {
 
 const dialogs = {
   export: ['components/ExportDialog/ExportDialog.svelte', '.gladoffice-svg .export-dialog'],
-  shortcuts: ['components/ShortcutsModal/ShortcutsModal.svelte', '.gladoffice-svg .shortcuts-modal'],
+  shortcuts: [
+    'components/ShortcutsModal/ShortcutsModal.svelte',
+    '.gladoffice-svg .shortcuts-modal',
+  ],
   easing: ['components/EasingEditor/EasingEditor.svelte', '.gladoffice-svg .easing-editor'],
 } as const
 
@@ -72,5 +75,16 @@ describe('SVG dialog frame', () => {
 
   it('the SVG root states the on-accent colour the frame reads', () => {
     expect(read('styles/theme.css')).toContain('--on-accent: var(--kind-svg-on-accent);')
+  })
+
+  it('the blanket button rule leaves the primary button its on-accent text', () => {
+    // the frame's rules have zero specificity: a blanket `color: inherit` on every button
+    // painted Download's label in the text colour on the kind fill (the UI sweep of
+    // 2026-11-18 measured 2.0:1 light, 1.8:1 dark)
+    const blanket = [...css.matchAll(/\n(\.gladoffice-svg\s+button[^{]*)\{([^}]*)\}/g)].filter(
+      ([, , body]) => /\bcolor:/.test(body!),
+    )
+    expect(blanket.length).toBeGreaterThan(0)
+    for (const [, selector] of blanket) expect(selector).toContain('.gladoffice-dialog-primary')
   })
 })

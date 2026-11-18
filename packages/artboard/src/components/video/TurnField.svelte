@@ -34,7 +34,7 @@
     max="360"
     step="5"
     value={el.turn ?? 0}
-    class="turn-input"
+    class="turn-input artboard-number"
     data-model3d-turn-speed
     onchange={(e) => void set(e.currentTarget)}
   />
@@ -61,12 +61,6 @@
 
   .turn-input {
     width: 3.5rem;
-    border-radius: 0.25rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.25rem;
   }
 
   /* 28 px high, as the clip fields */

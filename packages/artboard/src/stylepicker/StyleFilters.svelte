@@ -40,7 +40,7 @@
   <label class="facet">
     {label}
     <select
-      class="facet-select"
+      class="facet-select artboard-select"
       data-facet={facet}
       value={value ?? ''}
       onchange={(e) => set(e.currentTarget.value || undefined)}
@@ -164,7 +164,7 @@
               ? t('Any')
               : `${value < 0 ? axis.low : axis.high} ${Math.abs(value)}`}
             oninput={(e) => setAxis(axis.id, Number(e.currentTarget.value))}
-            class="axis-range"
+            class="axis-range artboard-range"
           />
           <span class="axis-ends">
             <span class:lean={value < 0}>{axis.low}</span>
@@ -195,22 +195,10 @@
   }
 
   .facet-select {
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.5rem;
-    padding-block: 0.375rem;
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
     font-weight: 500;
     color: var(--color-ink-800);
-    outline-style: none;
-  }
-
-  .facet-select:focus {
-    border-color: var(--color-brand-400);
   }
 
   /* the category tree and facets: a drawer below lg, a column from lg up */
@@ -362,7 +350,6 @@
 
   .axis-range {
     width: 100%;
-    accent-color: var(--color-brand-600);
   }
 
   .axis-ends {

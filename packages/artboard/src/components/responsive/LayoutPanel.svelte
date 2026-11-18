@@ -448,7 +448,7 @@
     <div class="field-row">
       {@render label(t('Horizontal'), 'layout.constraints')}
       <select
-        class="field-select"
+        class="field-select artboard-select"
         aria-label={t('Horizontal')}
         data-command="responsive.layout.Horizontal"
         value={constraints.h}
@@ -463,7 +463,7 @@
     <div class="field-row">
       <span>{t('Vertical')}</span>
       <select
-        class="field-select"
+        class="field-select artboard-select"
         aria-label={t('Vertical')}
         data-command="responsive.layout.Vertical"
         value={constraints.v}
@@ -904,20 +904,8 @@
   }
 
   .field-select {
-    height: 1.75rem;
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.375rem;
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
     color: var(--color-ink-700);
-  }
-
-  .field-select:focus {
-    border-color: var(--color-brand-400);
-    outline-style: none;
   }
 </style>

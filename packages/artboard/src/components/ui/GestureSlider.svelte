@@ -43,17 +43,12 @@
     onChange(parseFloat(e.currentTarget.value))
   }}
   onchange={() => editor.endGesture()}
-  class="gesture-slider {className}"
+  class="gesture-slider artboard-range {className}"
 />
 
 <style>
   .gesture-slider {
-    height: 0.375rem;
     width: 100%;
     cursor: pointer;
-    appearance: none;
-    border-radius: calc(infinity * 1px);
-    background-color: var(--color-ink-200);
-    accent-color: var(--color-brand-600);
   }
 </style>

@@ -39,6 +39,7 @@
   class={[
     'modal',
     'gladoffice-dialog',
+    'gladoffice-form',
     width === 'sm' && 'sm',
     width === 'md' && 'md',
     width === 'lg' && 'lg',
