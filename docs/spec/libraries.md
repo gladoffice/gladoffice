@@ -163,11 +163,11 @@ The design editors' controls:
   an uploaded SVG library asset still inserts as native elements. Docs' Insert › SVG assets
   panel is unchanged.
 - **Format Background** gets the panel padding of the other format popovers (12px on every
-  side, `--space-3`), so its rows no longer touch the edge.
+  side, `--space-4`), so its rows no longer touch the edge.
 - **Slides' Templates panel**: the size filter is a dropdown (`artboard-select`, as Design's
   Size): All sizes, then each size with its count; `data-command="panel.templates.Size"`.
 - Every new control has the pointer cursor, theme tokens only, and a key in the artboard
-  dictionary; zh for Open template library is 打开模版库.
+  dictionary; the owner chose the Simplified Chinese wording for Open template library (the translator brief has it).
 
 ## 6. The picture library's order
 
