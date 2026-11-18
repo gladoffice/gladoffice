@@ -385,7 +385,7 @@ export function writeRemotion(doc: ArtboardDocument, opts: ProjectOptions): Proj
   if (opts.caption) {
     const cues = cueClips(doc, plan)
     cues.forEach((c, i) => {
-      const page = captionPage(doc, c.cue.start, opts.caption!.measurer)
+      const page = captionPage(doc, c.cue.start, opts.caption!.measurer, false)
       if (!page) return
       const start = frames(c.start)
       const length = frames(c.end) - start

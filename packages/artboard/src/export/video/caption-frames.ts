@@ -11,6 +11,8 @@ export interface CaptionSpan {
   end: number
   /** the cue's index in the document's captions */
   cue: number
+  /** a word-timed cue's words spoken in this span (docs/spec/video.md, 10): its own picture */
+  read?: number
 }
 
 /** the span holding `t` (spans sorted by start, never overlapping), or undefined */
@@ -33,25 +35,25 @@ function spanAt(spans: readonly CaptionSpan[], t: number): CaptionSpan | undefin
  */
 export function captionFrames(
   spans: readonly CaptionSpan[],
-  picture: (cue: number) => Promise<Picture | null>,
+  picture: (cue: number, read?: number) => Promise<Picture | null>,
 ) {
-  let shown = -1
+  let shown: CaptionSpan | null = null
   let current: Picture | null = null
   const letGo = () => {
     const image = current?.image
     if (image && typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap) image.close()
     current = null
-    shown = -1
+    shown = null
   }
   return {
     /** the picture to draw `t` ms into the export, or null */
     async at(t: number): Promise<Picture | null> {
       const span = spanAt(spans, t)
       if (!span) return null
-      if (span.cue !== shown) {
+      if (span.cue !== shown?.cue || span.read !== shown.read) {
         letGo()
-        current = await picture(span.cue)
-        shown = span.cue
+        current = await (span.read !== undefined ? picture(span.cue, span.read) : picture(span.cue))
+        shown = span
       }
       return current
     },

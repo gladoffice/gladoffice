@@ -1387,9 +1387,50 @@ size?, color? (#RRGGBB), background?, position?}`; `design read` adds
     that moment over the scene (`design-page.ts`, the caption page the preview stage
     draws, laid out with Pretext in the CLI's browser); the caption font is declared with
     the document's fonts.
+- **Word-timed captions** (video gaps item 7, 2026-11-18): a cue may carry its words'
+  times, and the style a read and an unread colour, so the caption lights word by word as
+  it is spoken (karaoke). A text-to-speech step will fill the words later; the shape stays
+  small.
+  - **Model.** `CaptionCue.words?: { t0, t1, text }[]`: ms **on the video's clock** (the
+    clock of the cue's own `start` and `end` and of the audio clips, so a voice clip's
+    word table is moved by one offset), `t0 < t1`, every word inside the cue
+    (`start <= t0`, `t1 <= end`), sorted and never overlapping (`t1` at most the next
+    word's `t0`), at most 500 words; the words joined equal the cue's text when spaces and
+    punctuation (Unicode `P`) are left out on both sides (a speech aligner drops the
+    punctuation; `"Hello" "world"` matches `"Hello, world!"`, and Chinese words match a
+    text with full-width commas and stops). `CaptionStyle` gains `readColor?` and `unreadColor?` (`#RRGGBB`).
+  - **Kept or dropped.** The ops refuse words that break a rule (the op's index and the
+    rule: `word 3 ends after the cue (end 2400 ms)`, `the words do not spell the cue's
+    text`). A file's words that break one are dropped and the cue kept (a malformed word
+    table never breaks a video). A move of a cue moves its words with it; a trim or a cut
+    at the next cue that leaves a word outside, or a new text without new words, drops the
+    words (the cue goes back to one colour).
+  - **Drawing.** A cue with words, in a style with `readColor` or `unreadColor`, draws the
+    words already spoken (a word is spoken from its `t0`) in `readColor` and the rest in
+    `unreadColor`; the one absent is `color`. Punctuation after a word takes that word's
+    colour. Without words, or with neither colour, the cue draws in `color` as before.
+    The colours change only the runs' colours, never the layout (the same weight, so the
+    lines do not move). The preview stage, `render --time` (CLI), and the burned-in
+    captions of the video export (a caption picture per word state: `CaptionSpan.read`,
+    the words spoken; the worker asks for a picture by cue and `read`) all draw it; GIF
+    too. The HyperFrames and Remotion exports draw each cue whole in `color` (no word
+    timing there). SRT keeps the cue text (it has no word timing); VTT too (word timing
+    would need inline timestamp tags: not worth it here).
+  - **AI.** `setCaptions` cues, `addCaption` and `setCaption` take `words` (`setCaption
+    {words: null}` removes them; a `text` without `words` drops them); `setCaptionStyle`
+    takes `readColor` and `unreadColor` (null resets one); `design read` shows a cue's
+    `words` and the style's colours.
+  - Acceptance (`video/caption-words.test.ts`, `video/captions.test.ts`,
+    `export/video/captions.test.ts`, `agent/video-captions.test.ts`):
+    `words must sit inside the cue, sorted and spell its text`, `a moved cue moves its
+    words and a trim that leaves one outside drops them`, `a karaoke cue draws spoken words
+    in the read colour and the rest in the unread colour`, `the burned frame mid-cue has the
+    first word in the read colour and the last in the unread colour`, `a word state is one
+    caption span`, `SRT keeps the cue text of a word-timed cue`, `the caption ops take
+    words and refuse a broken word table`.
 - Not here: speech recognition (a later step may fill captions from the Voice lane with
-  the user's own AI provider), several caption tracks or languages, karaoke-style word
-  highlighting, per-cue styles.
+  the user's own AI provider), several caption tracks or languages, per-cue styles, a word
+  pop or scale (only the colour changes).
 
 Acceptance (`video/captions.test.ts`, `video/subtitles.test.ts`, `export/video/captions.test.ts`,
 `export/hyperframes/write.test.ts`, `agent/video-ops.test.ts`, `components/video/

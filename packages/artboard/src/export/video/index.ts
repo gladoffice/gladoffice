@@ -240,7 +240,7 @@ export async function exportVideo(
     return s
   }
   const source: PageSource = {
-    caption: (cue) => serial(() => captionPicture(doc, cue, size, measurer, fonts)),
+    caption: (cue, read) => serial(() => captionPicture(doc, cue, size, measurer, fonts, read)),
     page: async (i) => (await session(i)).page,
     sample: (i, layer, local) => session(i).then((s) => serial(() => s.sample(layer, local))),
     artwork: (i, id, ms) => session(i).then((s) => s.artwork(id, ms)),
@@ -394,7 +394,7 @@ function inWorker(
             }),
         )
       else if (msg.type === 'caption')
-        source.caption!(msg.cue).then(
+        source.caption!(msg.cue, msg.read).then(
           (picture) =>
             post(
               { type: 'sampled', id: msg.id, picture },

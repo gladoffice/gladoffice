@@ -3,6 +3,7 @@
 // audio clips. Pure helpers shared by the file reader, the export plan and the engine.
 import { isSfxId } from '@gladoffice/music-core/sfx-ids'
 import { isFontFamilyName, isPlainColor } from '../text/runs'
+import { fitWords } from './caption-words'
 import type {
   ArtboardDocument,
   AudioClip,
@@ -249,14 +250,21 @@ export function fitCues(cues: readonly CueInput[]): CaptionCue[] {
     if (!finite(c.start) || !finite(c.end)) continue
     const start = Math.round(Math.min(Math.max(0, c.start), VIDEO_MAX - CUE_MIN))
     const end = Math.round(Math.min(VIDEO_MAX, Math.max(start + CUE_MIN, c.end)))
-    fitted.push({ id: c.id || uid(), start, end, text: cueText(String(c.text ?? '')) })
+    fitted.push({
+      id: c.id || uid(),
+      start,
+      end,
+      text: cueText(String(c.text ?? '')),
+      ...(c.words !== undefined ? { words: c.words } : {}),
+    })
   }
   fitted.sort((a, b) => a.start - b.start)
   const out: CaptionCue[] = []
   fitted.forEach((c, i) => {
     const next = fitted[i + 1]
     const end = next ? Math.min(c.end, next.start) : c.end
-    if (end - c.start >= CUE_MIN) out.push(end === c.end ? c : { ...c, end })
+    // word times that no longer fit the cue are dropped (one colour again)
+    if (end - c.start >= CUE_MIN) out.push(fitWords(end === c.end ? c : { ...c, end }))
   })
   return out.slice(0, MAX_CUES)
 }
@@ -273,6 +281,8 @@ export function sanitizeCaptionStyle(v: unknown): CaptionStyle | undefined {
     out.background = o.background as CaptionStyle['background']
   if ((CAPTION_POSITIONS as readonly unknown[]).includes(o.position))
     out.position = o.position as CaptionStyle['position']
+  if (isPlainColor(o.readColor)) out.readColor = o.readColor
+  if (isPlainColor(o.unreadColor)) out.unreadColor = o.unreadColor
   return Object.keys(out).length ? out : undefined
 }
 
