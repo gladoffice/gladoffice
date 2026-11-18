@@ -100,26 +100,30 @@ const deckCatalog = [
   template('Square deck', 'presentation', 1024, 768),
 ]
 
-it("a deck's size switch shows one size's templates, and All sizes every one", async () => {
-  const { button, all, tiles } = await open('deck', [1920, 1080], deckCatalog)
+it("a deck's size dropdown shows one size's templates, and All sizes every one", async () => {
+  const { host, tiles } = await open('deck', [1920, 1080], deckCatalog)
   await vi.waitFor(() => expect(tiles()).toHaveLength(3))
-  expect(button('panel.templates.All sizes')!.getAttribute('aria-pressed')).toBe('true')
-  // one button a size: each keeps that size's templates alone
-  const sizes = all('panel.templates.Size')
+  const select = host.querySelector<HTMLSelectElement>(
+    'select[data-command="panel.templates.Size"]',
+  )!
+  expect(select.value).toBe('all')
+  // one option a size: each keeps that size's templates alone
+  const sizes = [...select.options].map((o) => o.value).filter((v) => v !== 'all')
   expect(sizes).toHaveLength(2)
   const shown: string[][] = []
   for (const size of sizes) {
-    size.click()
+    select.value = size
+    select.dispatchEvent(new Event('change'))
     flushSync()
     await vi.waitFor(() => expect(tiles().length).toBeLessThan(3))
-    expect(size.getAttribute('aria-pressed')).toBe('true')
     shown.push(tiles())
   }
   expect(shown.sort((a, b) => a.length - b.length)).toEqual([
     ['Square deck'],
     ['Wide one', 'Wide two'],
   ])
-  button('panel.templates.All sizes')!.click()
+  select.value = 'all'
+  select.dispatchEvent(new Event('change'))
   flushSync()
   await vi.waitFor(() => expect(tiles()).toEqual(['Wide one', 'Wide two', 'Square deck']))
 })

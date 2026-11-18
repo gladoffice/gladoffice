@@ -366,3 +366,40 @@ test('a re-import replaces the hard links of a fetched library and leaves their 
     statSync(bundlePath(store, 'people--flat-cut')).ino,
   )
 })
+
+test('import keeps a declared start: "empty" and refuses it where nothing opens from nothing', async () => {
+  const id = 'symbols-check-mark-mono-line'
+  const meta = {
+    format: 1,
+    id,
+    name: 'Check mark',
+    tags: ['check', 'tick', 'done'],
+    category: 'symbols',
+    style: 'mono-line',
+    view: 'icon',
+    rig: 'parts',
+    ground: null,
+    size: null,
+    swatches: [
+      { id: 'outline', color: '#183E37' },
+      { id: 'primary', color: '#2F6B57' },
+    ],
+    bones: { check: { parent: null, pivot: [100, 500], hint: 'draw-on 0..1' } },
+    poses: {},
+    author: 'Test',
+    start: 'empty',
+  }
+  const check = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000"><metadata><gladoffice:asset xmlns:gladoffice="https://gladoffice.com/ns/svg-asset/1">${JSON.stringify(meta)}</gladoffice:asset></metadata><g data-gladoffice-bone="check"><circle cx="900" cy="150" r="30" fill="#2F6B57" data-gladoffice-swatch="primary"/><path d="M 100 500 L 400 820 L 900 150" fill="none" stroke="#183E37" stroke-width="40" data-gladoffice-swatch="outline"/></g></svg>`
+  const person = withMeta(fixture(PERSON), (m) => {
+    m.start = 'empty'
+  })
+  const out = newOut()
+  const result = await run({
+    approved: [id, PERSON],
+    from: [delivery({ [id]: check, [PERSON]: person })],
+    out,
+  })
+  assert.deepEqual(result.added, [id])
+  assert.equal(readBundle(out, 'symbols--mono-line').assets[id], check)
+  assert.match(result.refused[0].reasons.join('\n'), /\[start\]/)
+})

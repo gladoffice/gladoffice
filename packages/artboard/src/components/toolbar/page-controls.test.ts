@@ -23,6 +23,9 @@ vi.mock('../picture', async (original) => ({
   naturalTile: async () => ({ width: 64, height: 32 }),
 }))
 
+// a host without libraries: Format Background has no Choose from image library
+vi.mock('../config', () => ({ getEditorConfig: () => ({ saveExport: vi.fn() }) }))
+
 let bar: ReturnType<typeof render> | undefined
 afterEach(() => {
   ui.dialog = null

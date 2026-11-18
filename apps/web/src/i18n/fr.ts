@@ -672,11 +672,19 @@ export default {
   svgAssetsMoving: 'Animées ou avec squelette',
   svgAssetsCount: '{count, plural, one {# ressource} many {# ressources} other {# ressources}}',
   svgAssetsClearSearch: 'Effacer la recherche',
-  svgAssetOpenFailed: 'Impossible d’ouvrir {name}.',
+  libraryItemFailed: 'Impossible d’ouvrir {name}.',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n} images',
   openImageLibrary: 'Ouvrir la bibliothèque d’images',
   // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
   soundEffectCount: '{n} effets sonores',
   openSoundEffects: 'Ouvrir les effets sonores',
+  libraryLoadFailed: 'Impossible de charger la bibliothèque : {error}',
+  libraryPictures: 'Bibliothèque d’images',
+  librarySvgAssets: 'Bibliothèque de ressources vectorielles SVG',
+  librarySounds: 'Bibliothèque d’effets sonores',
+  libraryUseTitle: 'Utiliser {name} ?',
+  libraryUseMessage: '{document} contient déjà du contenu.',
+  libraryUseOverwrite: 'Écraser l’actuel',
+  libraryUseNew: 'Nouveau',
 } satisfies ShellStrings

@@ -6,11 +6,33 @@
      Ctrl/⌘-click loads it as the selection), a double-click on a name renames the layer and
      elsewhere on an adjustment layer's row opens its dialog again, and Delete mask and Apply
      mask for the active layer's mask. -->
+<script lang="ts" module>
+  import type { Pixels } from '../pixels'
+
+  /** a small picture of `p` (nearest pixels), at most `size` px a side, drawn into `canvas` (also the frame strip's) */
+  export function drawThumb(canvas: HTMLCanvasElement, p: Pixels, size = 24): void {
+    const c = canvas.getContext('2d')
+    if (!c || !p.width) return
+    const k = Math.max(p.width, p.height) / size
+    const w = Math.max(1, Math.round(p.width / k))
+    const h = Math.max(1, Math.round(p.height / k))
+    canvas.width = w
+    canvas.height = h
+    const data = new Uint8ClampedArray(w * h * 4)
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const from = (Math.min(p.height - 1, Math.floor((y + 0.5) * k)) * p.width + Math.min(p.width - 1, Math.floor((x + 0.5) * k))) * 4
+        data.set(p.data.subarray(from, from + 4), (y * w + x) * 4)
+      }
+    c.putImageData(new ImageData(data, w, h), 0, 0)
+  }
+</script>
+
 <script lang="ts">
   import { ChevronDown, ChevronRight, Contrast, Eye, EyeOff, Folder } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
   import LayerName from '../LayerName.svelte'
-  import type { Layer, Pixels } from '../pixels'
+  import type { Layer } from '../pixels'
   import type { ToolContext } from '../tools/context'
   import { editAdjustment } from './adjustment.svelte'
   import { applyMask, deleteMask, depth, maskAlone, selectionOf, setFolded, showMaskAlone, toggleMask } from './model'
@@ -75,24 +97,7 @@
 
   /** draws a small picture of `pixels` (nearest pixels) into the canvas */
   function thumb(canvas: HTMLCanvasElement, source: () => Pixels) {
-    const paint = () => {
-      const p = source()
-      const c = canvas.getContext('2d')
-      if (!c || !p.width) return
-      const size = 24
-      const k = Math.max(p.width, p.height) / size
-      const w = Math.max(1, Math.round(p.width / k))
-      const h = Math.max(1, Math.round(p.height / k))
-      canvas.width = w
-      canvas.height = h
-      const data = new Uint8ClampedArray(w * h * 4)
-      for (let y = 0; y < h; y++)
-        for (let x = 0; x < w; x++) {
-          const from = (Math.min(p.height - 1, Math.floor((y + 0.5) * k)) * p.width + Math.min(p.width - 1, Math.floor((x + 0.5) * k))) * 4
-          data.set(p.data.subarray(from, from + 4), (y * w + x) * 4)
-        }
-      c.putImageData(new ImageData(data, w, h), 0, 0)
-    }
+    const paint = () => drawThumb(canvas, source())
     $effect(() => {
       void ctx.version
       paint()
@@ -157,7 +162,7 @@
         >
       {/if}
       <LayerName
-        name={row.index === 0 && row.name === 'Background' ? ctx.t('background') : row.name}
+        name={row.index === 0 && row.name === 'Background' ? ctx.t('background') : layer.anim && row.name === 'Frames' ? ctx.t('frames') : row.name}
         pressed={row.index === active.index}
         onclick={(e) => clickLayer(e, row)}
         onrename={(name) => doc.setLayer(row.index, { name })}

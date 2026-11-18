@@ -36,12 +36,31 @@ before(() => {
   }
   make('sound.mp4', ['-f', 'lavfi', '-i', 'sine=frequency=440:duration=1', '-c:a', 'aac'])
   make('silent.mp4', [])
+  const tone = (name, expr, seconds = 1) =>
+    make(name, ['-f', 'lavfi', '-i', `aevalsrc=${expr}:d=${seconds}`, '-c:a', 'aac'])
+  // about -15 LUFS; a peak at full scale; a clipped sine
+  tone('level.mp4', '0.27*sin(2*PI*440*t)')
+  tone('peak.mp4', '0.99*sin(2*PI*440*t)')
+  tone('clipped.mp4', 'clip(1.6*sin(2*PI*440*t)\\,-1\\,1)')
+  // a 4 s film: a tone for 0.5 s, then 3.5 s of silence
+  const quiet = join(dir, 'quiet.mp4')
+  const q = spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc=size=64x48:rate=30:duration=4', '-f', 'lavfi', '-i', 'aevalsrc=0.27*sin(2*PI*440*t)*lt(t\\,0.5):d=4', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', '-y', quiet])
+  assert.equal(q.status, 0, String(q.stderr))
+  files['quiet.mp4'] = quiet
+  // 1 s of black, 1 s moving, 2.5 s of one still colour
+  const still = join(dir, 'still.mp4')
+  const b = spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'color=black:size=64x48:rate=30:duration=1', '-f', 'lavfi', '-i', 'testsrc=size=64x48:rate=30:duration=1', '-f', 'lavfi', '-i', 'color=red:size=64x48:rate=30:duration=2.5', '-filter_complex', '[0][1][2]concat=n=3:v=1:a=0', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-y', still])
+  assert.equal(b.status, 0, String(b.stderr))
+  files['still.mp4'] = still
 })
 after(() => {
   if (dir) rmSync(dir, { recursive: true, force: true })
 })
 
 const failed = (report) => report.checks.filter((c) => c.status === 'failed').map((c) => c.name)
+const warned = (report) => report.checks.filter((c) => c.status === 'warning').map((c) => c.name)
+/** a document of `ms` with sound */
+const long = (ms, audio = true) => ({ ...doc(audio), pages: [{ id: 'p1', advanceAfter: ms, elements: [] }] })
 
 test('expected values come from the document, not the MP4', () => {
   assert.deepEqual(expectedFromDocument(doc(true)), {
@@ -74,10 +93,58 @@ test('a matching MP4 passes every check and reports its SHA-256', { skip }, asyn
       'full decode',
       'seek first, middle, last frame',
       'audio (required, aac)',
+      'loudness -16 to -14 LUFS',
+      'true peak at most -1 dBTP',
+      'no clipping',
+      'no silence over 3 s',
+      'audio length matches the video',
+      'no black stretch',
+      'no frozen stretch over 1.5 s',
     ],
   )
+  // the default sine is about -21 LUFS: a warning, never a failure
+  assert.deepEqual(warned(report), ['loudness -16 to -14 LUFS'])
+  const level = await verifyMp4(files['level.mp4'], expectedFromDocument(doc(true)))
+  assert.deepEqual([failed(level), warned(level)], [[], []], JSON.stringify(level.checks))
   const silent = await verifyMp4(files['silent.mp4'], expectedFromDocument(doc(false)))
   assert.equal(silent.ok, true, JSON.stringify(silent.checks))
+  assert.deepEqual(
+    silent.checks.slice(-2).map((c) => c.name),
+    ['no black stretch', 'no frozen stretch over 1.5 s'],
+  )
+})
+
+test('a peaking or clipped mix fails', { skip }, async () => {
+  const peak = await verifyMp4(files['peak.mp4'], expectedFromDocument(doc(true)))
+  assert.ok(failed(peak).includes('true peak at most -1 dBTP'), JSON.stringify(peak.checks))
+  assert.equal(peak.ok, false)
+  const clipped = await verifyMp4(files['clipped.mp4'], expectedFromDocument(doc(true)))
+  assert.ok(failed(clipped).includes('no clipping'), JSON.stringify(clipped.checks))
+})
+
+test('a long silence warns, and the limit is an option', { skip }, async () => {
+  const report = await verifyMp4(files['quiet.mp4'], expectedFromDocument(long(4000)))
+  assert.deepEqual(warned(report).filter((n) => n.startsWith('no silence')), ['no silence over 3 s'])
+  assert.equal(report.ok, true)
+  const looser = await verifyMp4(files['quiet.mp4'], expectedFromDocument(long(4000)), { maxSilence: 4 })
+  assert.deepEqual(warned(looser).filter((n) => n.startsWith('no silence')), [])
+})
+
+test('black and frozen stretches warn', { skip }, async () => {
+  const report = await verifyMp4(files['still.mp4'], expectedFromDocument(long(4500, false)))
+  assert.deepEqual(warned(report), ['no black stretch', 'no frozen stretch over 1.5 s'])
+  assert.equal(report.ok, true)
+  assert.match(report.checks.find((c) => c.name === 'no black stretch').detail, /^0\.00 s-1\.0\d s$/)
+  const looser = await verifyMp4(files['still.mp4'], expectedFromDocument(long(4500, false)), { maxFreeze: 3 })
+  assert.deepEqual(warned(looser), ['no black stretch'])
+})
+
+test('an audio track shorter than the video fails', { skip }, async () => {
+  const out = join(dir, 'short-audio.mp4')
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc=size=64x48:rate=30:duration=2', '-f', 'lavfi', '-i', 'aevalsrc=0.27*sin(2*PI*440*t):d=1', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-y', out])
+  assert.equal(r.status, 0, String(r.stderr))
+  const report = await verifyMp4(out, expectedFromDocument(long(2000)))
+  assert.deepEqual(failed(report), ['audio length matches the video'])
 })
 
 test('a wrong size, frame rate, length or audio policy fails', { skip }, async () => {

@@ -642,11 +642,19 @@ export default {
   svgAssetsMoving: 'เคลื่อนไหวหรือมีโครงกระดูก',
   svgAssetsCount: '{count, plural, other {# แอสเซ็ต}}',
   svgAssetsClearSearch: 'ล้างการค้นหา',
-  svgAssetOpenFailed: 'เปิด {name} ไม่ได้',
+  libraryItemFailed: 'เปิด {name} ไม่ได้',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n} รูปภาพ',
   openImageLibrary: 'เปิดคลังรูปภาพ',
   // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
   soundEffectCount: '{n} เอฟเฟกต์เสียง',
   openSoundEffects: 'เปิดเอฟเฟกต์เสียง',
+  libraryLoadFailed: 'ไม่สามารถโหลดคลังได้: {error}',
+  libraryPictures: 'คลังรูปภาพ',
+  librarySvgAssets: 'คลังแอสเซ็ตเวกเตอร์ SVG',
+  librarySounds: 'คลังเอฟเฟกต์เสียง',
+  libraryUseTitle: 'ใช้ {name} ไหม',
+  libraryUseMessage: '{document} มีเนื้อหาอยู่แล้ว',
+  libraryUseOverwrite: 'เขียนทับปัจจุบัน',
+  libraryUseNew: 'สร้างใหม่',
 } satisfies ShellStrings

@@ -45,7 +45,7 @@ vi.mock('../src/lib/dialogs.svelte', () => ({
   askSaveGesture: vi.fn(),
   askSaveFormat: vi.fn(),
 }))
-const ui = vi.hoisted(() => ({ templateLink: undefined as unknown, svgAssets: false }))
+const ui = vi.hoisted(() => ({ templateLink: undefined as unknown }))
 vi.mock('../src/lib/ui.svelte', () => ({ ui }))
 vi.mock('../src/i18n/runtime.svelte', () => ({
   t: (key: string) => key,
@@ -113,9 +113,11 @@ it("File New opens a blank document of the tab's kind; Open with reopens and rem
   expect(created).toMatchObject({ kind: 'design', docKind: 'site', file: undefined })
   expect(created.title).toBe('untitled_web')
   expect(workspace.workspace.active).toBe(created.id)
-  // New from template: the gallery on its category, over Home
+  // New from template: the gallery on its category, over Home, from this tab (libraries.md, 2)
   context.request!('new-from-template')
-  await vi.waitFor(() => expect(ui.templateLink).toEqual({ params: 'category=website-app' }))
+  await vi.waitFor(() =>
+    expect(ui.templateLink).toEqual({ params: `category=website-app&from=${site.id}` }),
+  )
   expect(workspace.workspace.active).toBe('home')
 
   // a CSV in Code & Text: Open with lists both editors and reopens it in Sheets
@@ -165,7 +167,9 @@ it('File New in a video tab makes a new blank video, and New from template opens
   })
   // New from template: the gallery on the Video entry, over Home
   context.request!('new-from-template')
-  await vi.waitFor(() => expect(ui.templateLink).toEqual({ params: 'category=videos' }))
+  await vi.waitFor(() =>
+    expect(ui.templateLink).toEqual({ params: `category=videos&from=${video.id}` }),
+  )
 })
 
 it("Home's Open with opens a recent file in the chosen editor and remembers it", async () => {
@@ -202,7 +206,7 @@ it('File New from template opens the scene list in a new 3D tab', async () => {
   expect((await mount(list)).template).toBe('scenes')
 })
 
-it('File New from asset in an SVG tab opens the SVG assets dialog (svg-editor.md, SVG assets)', async () => {
+it('File New from asset and New from image library open their libraries from the tab (libraries.md, 2)', async () => {
   // the SVG Vector editor offers New from asset… in place of New from template…
   const drawing = workspace.createTab('svg')
   const context = await mount(drawing)
@@ -211,10 +215,41 @@ it('File New from asset in an SVG tab opens the SVG assets dialog (svg-editor.md
     newFrom: 'asset',
     openWith: [],
   })
-  ui.svgAssets = false
+  const { libraries } = await import('../src/lib/libraries.svelte')
   context.request!('new-from-template')
-  await vi.waitFor(() => expect(ui.svgAssets).toBe(true))
+  await vi.waitFor(() => expect(libraries.view).toEqual({ library: 'svg-assets', from: drawing.id }))
+  expect(location.hash).toBe(`#/svg-assets?from=${drawing.id}`)
   // no new tab and never the gallery over Home
   expect(workspace.workspace.tabs).toHaveLength(1)
   expect(ui.templateLink).toBeUndefined()
+  // the Image editor's New from image library… opens the picture library from its tab
+  libraries.view = undefined
+  history.replaceState(null, '', `#/${drawing.id}`)
+  const image = workspace.createTab('image')
+  const imageContext = await mount(image)
+  expect(workspace.fileMenuState(image)).toMatchObject({ newFrom: 'imageLibrary' })
+  imageContext.request!('new-from-template')
+  await vi.waitFor(() => expect(libraries.view).toEqual({ library: 'pictures', from: image.id }))
+  expect(workspace.workspace.tabs).toHaveLength(2)
+})
+
+it('an editor opens a library to insert, and the chosen item reaches its handle (libraries.md, 5)', async () => {
+  const poster = workspace.createTab('image')
+  const inserted: unknown[] = []
+  await workspace.mountInPage(poster, document.createElement('div'), async () => ({
+    mountEditor: async (_container: HTMLElement, context: EditorContext): Promise<EditorHandle> => {
+      contexts.push(context)
+      return {
+        save: async () => csv,
+        dispose: vi.fn(),
+        insertLibraryItem: (item) => void inserted.push(item),
+      }
+    },
+  }))
+  const { libraries } = await import('../src/lib/libraries.svelte')
+  contexts.at(-1)!.openLibrary!('pictures', { insert: true, into: 'background' })
+  expect(libraries.view).toEqual({ library: 'pictures', insert: poster.id, into: 'background' })
+  expect(location.hash).toBe(`#/pictures?insert=${poster.id}&into=background`)
+  poster.send({ type: 'library-insert', item: { library: 'sounds', sound: 'pop', name: 'Pop' } })
+  expect(inserted).toEqual([{ library: 'sounds', sound: 'pop', name: 'Pop' }])
 })

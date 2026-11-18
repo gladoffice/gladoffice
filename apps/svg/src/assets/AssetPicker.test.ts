@@ -103,7 +103,14 @@ const NAMES = ['All', ...Object.values(labels.categories)]
 
 async function picker(
   assets: SvgAsset[],
-  props: { compact?: boolean; onpick?: (asset: SvgAsset) => void } = {},
+  props: {
+    compact?: boolean
+    onpick?: (asset: SvgAsset) => void
+    category?: string
+    query?: string
+    href?: (category: string | undefined) => string
+    onView?: (view: { category?: string; query: string }) => void
+  } = {},
 ) {
   loaded.assets = assets
   loaded.bundles = []
@@ -282,5 +289,37 @@ describe('the SVG assets picker', () => {
     expect(entries(chips)).toMatchObject({ All: 3, Objects: 1, Symbols: 1, People: 1 })
     await choose('Symbols')
     expect(shown()).toEqual([bell.id])
+  })
+
+  it('the picker takes its category and search from its host and reports changes', async () => {
+    const onView = vi.fn()
+    const { view, shown, search, rail } = await picker([ball, bell, worker, dog, lamp], {
+      category: 'objects',
+      query: 'office',
+      href: (category) => `#/svg-assets${category ? `?category=${category}` : ''}`,
+      onView,
+    })
+    expect(shown()).toEqual([lamp.id])
+    expect(search().value).toBe('office')
+    // the rail's entries are the host's links
+    const links = [...rail()!.querySelectorAll('a')]
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '#/svg-assets',
+      ...['people', 'animals', 'objects', 'vehicles', 'buildings', 'nature', 'symbols'].map(
+        (id) => `#/svg-assets?category=${id}`,
+      ),
+    ])
+    // the user's changes are reported
+    await fireEvent.click(links[1]!)
+    expect(onView).toHaveBeenLastCalledWith({ category: 'people', query: 'office' })
+    expect(shown()).toEqual([worker.id])
+    await fireEvent.input(search(), { target: { value: '' } })
+    expect(onView).toHaveBeenLastCalledWith({ category: 'people', query: '' })
+    // the host's later changes are followed; an unknown category is All
+    await view.rerender({ category: 'symbols', query: 'alert' })
+    expect(shown()).toEqual([bell.id])
+    expect(search().value).toBe('alert')
+    await view.rerender({ category: 'nonsense', query: '' })
+    expect(shown()).toEqual([ball.id, bell.id, worker.id, dog.id, lamp.id])
   })
 })

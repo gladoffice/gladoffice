@@ -7,11 +7,11 @@ rules). The push tier is the merge gate and stays fast; everything slower runs i
 tier, nightly; a release reruns nothing and instead checks that both tiers passed on its
 commit. Locally, `bun run test:affected` stays the check before a commit.
 
-| Tier         | Trigger                                                               | Workflows (jobs)                                                                                                                                                                                 | What runs                                                                                                                                                                                                                                                                                                                                            | Target, estimate (4-vCPU runner)                                                                                    |
-| ------------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Push         | every push to `main`, every pull request to `main`, by hand           | `ci.yml` (`checks`, `typecheck`, `test` ×4), `web.yml` (`build`, `e2e` ×16, `report`)                                                                                                            | formatting, licences (npm and Rust), every `check:*` guard (`check:coverage-map` among them), lint, `typecheck:all`, committed fixtures, dead code; the MP3 wrapper's Rust tests, `test:all`, the sheets compatibility gate; one sparse `build:web` and `check-web-build`; the `push` E2E set on Chromium, `e2e/web/ui-consistency.spec.ts` among it | ≤ 25 min; estimated 21-30 min, about 25: setup, build, one E2E shard and the report in a row (see Push tier budget) |
-| Full         | nightly at 02:00 UTC, by hand, and by the release gate on a tag       | `full.yml` (`build`, `linux` ×24, `other-os` ×48, `report` ×3, `site-modes` ×3, `render-harness`, `visual-diff`, `ui-sweep`, `lighthouse`, `styles-site`, `os-build` ×2, `desktop` ×4, `notify`) | the `full` E2E set on Chromium, Firefox and WebKit on Linux, macOS and Windows; the template-, picture- and font-site modes; flow-export, video-glyphs, video-strokes with the render harness; the visual diff; the UI sweep; Lighthouse; the style site; build and web unit tests on macOS and Windows; desktop bundles                             | none; about 1.5-3 h wall clock (the visual diff, about 1.5 h, and the 90-min E2E shards)                            |
-| Release gate | a tag `v*` (`desktop-release.yml`); a future deploy workflow; by hand | `release-gate.yml` (`gate`), then `desktop-release.yml` (`package` ×2, `updates`)                                                                                                                | the push tier and the full tier passed on the commit (GitHub API; nothing rerun); then one build of the packages and a short smoke of that output                                                                                                                                                                                                    | gate under 1 min; smoke ≤ 10 min (estimated 5-8) on top of the package build                                        |
+| Tier         | Trigger                                                               | Workflows (jobs)                                                                                                                                                                                                      | What runs                                                                                                                                                                                                                                                                                                                                                     | Target, estimate (4-vCPU runner)                                                                                    |
+| ------------ | --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Push         | every push to `main`, every pull request to `main`, by hand           | `ci.yml` (`checks`, `typecheck`, `test` ×4), `web.yml` (`build`, `e2e` ×16, `report`)                                                                                                                                 | formatting, licences (npm and Rust), every `check:*` guard (`check:coverage-map` among them), lint, `typecheck:all`, committed fixtures, dead code; the MP3 wrapper's Rust tests, `test:all`, the sheets compatibility gate; one sparse `build:web` and `check-web-build`; the `push` E2E set on Chromium, `e2e/web/ui-consistency.spec.ts` among it          | ≤ 25 min; estimated 21-30 min, about 25: setup, build, one E2E shard and the report in a row (see Push tier budget) |
+| Full         | nightly at 02:00 UTC, by hand, and by the release gate on a tag       | `full.yml` (`build`, `linux` ×24, `other-os` ×48, `report` ×3, `load-sensitive` ×9, `site-modes` ×3, `render-harness`, `visual-diff`, `ui-sweep`, `lighthouse`, `styles-site`, `os-build` ×2, `desktop` ×4, `notify`) | the `full` E2E set on Chromium, Firefox and WebKit on Linux, macOS and Windows, then the load-sensitive specs alone; the template-, picture- and font-site modes; flow-export, video-glyphs, video-strokes with the render harness; the visual diff; the UI sweep; Lighthouse; the style site; build and web unit tests on macOS and Windows; desktop bundles | none; about 1.5-3 h wall clock (the visual diff, about 1.5 h, and the 90-min E2E shards)                            |
+| Release gate | a tag `v*` (`desktop-release.yml`); a future deploy workflow; by hand | `release-gate.yml` (`gate`), then `desktop-release.yml` (`package` ×2, `updates`)                                                                                                                                     | the push tier and the full tier passed on the commit (GitHub API; nothing rerun); then one build of the packages and a short smoke of that output                                                                                                                                                                                                             | gate under 1 min; smoke ≤ 10 min (estimated 5-8) on top of the package build                                        |
 
 ## Push tier
 
@@ -102,7 +102,11 @@ requires it green.
   E2E shards, the render harness, the visual diff, the UI sweep and Lighthouse.
 - `linux`: the `full` set (everything but the server and baseline specs) on Chromium,
   Firefox and WebKit, eight shards each; `other-os`: the same three browsers on macOS
-  and Windows against the Linux build; `report`: one HTML report per system.
+  and Windows against the Linux build; `report`: one HTML report per system. The `full`
+  set leaves out the load-sensitive specs (below).
+- `load-sensitive`: after `linux` and `other-os` (even when a shard failed), each
+  `LOAD_SENSITIVE` spec alone with `--workers=1`, one job per system and browser (nine), so
+  nothing else shares its machine; its report is `playwright-report-load-sensitive-<system>-<browser>`.
 - `site-modes`: the template-site, picture-site and font-site modes, each with its own build
   and servers (`docs/testing/e2e.md`).
 - `render-harness`: `flow-export`, `video-glyphs` and `video-strokes` with the artboard
@@ -124,6 +128,28 @@ requires it green.
 - `notify`: when any job fails, opens the issue "Full suite failing" (label `full-suite`) or
   comments on the open one with the commit and the run's link. It is the only job with
   `issues: write`; close the issue by hand when the suite is green again.
+
+### Load-sensitive specs
+
+A spec whose time budget fails when the machine is busy goes on `LOAD_SENSITIVE` in
+`e2e/web/ci-specs.ts`, with the reason and the date, and is named in the `load-sensitive`
+job of `full.yml`. The `full` set's shards leave it out; that job runs it alone after them.
+The push tier is unchanged: such a spec is also `SLOW` (over a minute), so the push set
+leaves it out anyway. The first one is `sheets-large-csv.spec.ts` (owner decision,
+2026-11-18): the 40 MB CSV's save stops after 60 s without progress
+(`apps/sheets/src/web/bridge.ts`), and Playwright's slow Firefox WebAssembly reaches that
+under load. The limit, the timeouts and the browsers it runs in stay as they are; the spec
+gets a quiet machine instead. Acceptance: `the full set leaves out the load-sensitive specs,
+and a serial job runs each alone after the shards` (`tools/tests/e2e-ci-specs.test.mjs`).
+
+Locally, run one alone, with nothing else building or testing on the machine (the E2E lock
+keeps other runs out):
+
+```bash
+TMPDIR=~/.cache/gladoffice-e2e-tmp GLADOFFICE_TEST_URL=http://127.0.0.1:4174 flock ../tmp/e2e.lock \
+  bunx playwright test -c e2e/web/playwright.config.ts e2e/web/sheets-large-csv.spec.ts \
+  --project=firefox --workers=1
+```
 
 ## Release gate
 
@@ -236,8 +262,9 @@ TMPDIR=~/.cache/gladoffice-e2e-tmp GLADOFFICE_E2E_SET=push GLADOFFICE_TEST_URL=h
   flock ../tmp/e2e.lock bunx playwright test -c e2e/web/playwright.config.ts --project=chromium \
   --workers=1 --shard 1/16
 
-# the full tier: the same with GLADOFFICE_E2E_SET=full and each --project; the site modes and
-# the render harness (docs/testing/e2e.md); the visual diff (its spec's header); the sweep:
+# the full tier: the same with GLADOFFICE_E2E_SET=full and each --project; the load-sensitive
+# specs alone (Full tier › Load-sensitive specs); the site modes and the render harness
+# (docs/testing/e2e.md); the visual diff (its spec's header); the sweep:
 GLADOFFICE_TEST_URL=http://127.0.0.1:4174 flock ../tmp/e2e.lock bun run sweep:ui
 
 # the release gate

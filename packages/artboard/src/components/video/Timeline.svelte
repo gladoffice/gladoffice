@@ -35,6 +35,7 @@
   import ElementRows from './ElementRows.svelte'
   import SceneStrip from './SceneStrip.svelte'
   import { addClipMenu } from './addClip'
+  import { getEditorConfig } from '../config'
   import { drag } from './drag'
   import { clock, rulerLabel, timeline, TIMELINE, timelineRoom } from './state.svelte'
 
@@ -44,10 +45,11 @@
    * rows and the audio rows. It folds to its transport bar; its height is dragged on its
    * top edge and kept (Splitter, per document kind).
    */
+  const { openLibrary } = getEditorConfig()
   let {
     canvasHeight = 0,
     phone = false,
-    onAddClip = addClipMenu,
+    onAddClip = (track, anchor) => addClipMenu(track, anchor, openLibrary),
   }: {
     /** the canvas's height, px: the panel takes no more than leaves it VIDEO_CANVAS_MIN */
     canvasHeight?: number

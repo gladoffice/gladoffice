@@ -3,7 +3,7 @@
  * The Picture editor kind (docs/spec/image-editor.md): opens and saves local pictures in
  * a normal tab, with the shared File menu and Quick access.
  */
-import { mount, tick, unmount } from 'svelte'
+import { mount, unmount } from 'svelte'
 import {
   BrowserLimitError,
   EditorNotReadyError,
@@ -16,7 +16,8 @@ import type { Decoded, DecodeOptions, SaveType } from './codec'
 import { nextPaint } from '@gladoffice/platform/yield-to-main'
 import { createLazyPictureAgentSurface } from './agent/lazy'
 import { docFrom, PictureDoc } from './doc'
-import { canvasWrites, FORMATS, QUALITY_START, typeFor } from './save-formats'
+import { canvasWrites, FORMATS, typeFor } from './save-formats'
+import type { SaveOptions } from './formats/save-options'
 import type { Params } from '@gladoffice/i18n'
 import { en, stringsFor, text, uiLang, type Key, type Strings } from './i18n'
 import ImageTab from './ImageTab.svelte'
@@ -106,12 +107,6 @@ function pickPicture(options: DecodeOptions) {
   })
 }
 
-/**
- * The shell's template for a new image with the image library browser open (Home's Image
- * card count, `#/new/image?library`; docs/spec/image-editor.md, Image library)
- */
-export const LIBRARY_TEMPLATE = 'library'
-
 export async function mountEditor(
   container: HTMLElement,
   context: EditorContext,
@@ -173,31 +168,6 @@ export async function mountEditor(
     // a new, blank image shows the start card (docs/spec/image-editor.md, Start card)
     ...(original ? {} : { start: { open: () => context.request?.('open') } }),
   })
-  // New from image library… (docs/spec/image-editor.md, Picture library): the shell's File
-  // menu offer makes a new image `#/new/image?library`, whose library browser (loaded on
-  // first use) gives this tab its image while it has no edit yet, else a new tab
-  async function openFromLibrary() {
-    const editor = props.editor
-    if (!editor) return
-    const { openFromLibrary: browse } = await import('./library/actions')
-    await browse(editor.openDialog, (file) =>
-      !doc.history.steps.length ? openHere(file) : context.openNew?.(file),
-    )
-  }
-  /** a library picture as this new tab's image: its own size, named after it, unsaved */
-  async function openHere(file: OfficeFile) {
-    const { pixels } = await open(
-      new File([file.bytes.slice()], file.name, { type: file.mimeType }),
-      context.lang,
-    )
-    doc.restart(pixels)
-    props.start = undefined
-    name = saves(file.name) ? file.name : `${file.name.replace(/\.[^.]+$/, '')}.png`
-    converted = true
-    // unsaved first: the shell names a new tab after its picture only then
-    props.onChange()
-    context.onTitle(name)
-  }
   // Export frames… (docs/spec/image-editor.md, Full picture editor → Formats): the layers
   // as PNGs in one ZIP, through the shell's export; the module and fflate load on use
   // as a long job, its notice paints before the work starts and stays until the ZIP is out
@@ -250,7 +220,6 @@ export async function mountEditor(
   }
   void fileItems(context.lang)
   const app = mount(ImageTab, { target: container, props })
-  if (!original && context.template === LIBRARY_TEMPLATE) void tick().then(() => openFromLibrary())
 
   // The assistant (docs/spec/image-editor.md, AI): only for a shell-minted mount session; the
   // surface itself loads when the assistant first talks to the tab. Not in the Edit picture modal.
@@ -301,33 +270,42 @@ export async function mountEditor(
 
   let saidFlat = false
 
-  // the quality chosen last on Save As, kept for Save (docs/spec/image-editor.md, Full
-  // picture editor → Formats)
-  let quality: number | undefined
-  // the quality of the save under way: the picture keeps it only once the shell adopts the
-  // file (`saved`); a copy in another format leaves it as it was
-  let saving: number | undefined
-  /** the quality a Save As in `type` starts at: the one chosen last for this file and type, else the default */
-  const qualityFor = (type: SaveType) =>
-    typeFor(name) === type && quality !== undefined ? quality : QUALITY_START[type]
-  /** Save As JPEG, WebP or AVIF: the quality, asked with the file size it makes; null on Cancel */
-  async function askQuality(type: SaveType, onProgress?: () => void): Promise<number | null> {
+  // the save options chosen last on Save As for this file, by type, kept for Save and an
+  // AI's save (docs/spec/image-editor.md, Full picture editor → Formats, Save options)
+  const chosen = new Map<SaveType, SaveOptions>()
+  const saveOptions = () => import('./formats/save-options')
+  /** where the card starts for `type`: the options chosen last for this file and type, else the defaults */
+  async function optionsFor(type: SaveType): Promise<SaveOptions> {
+    return (
+      chosen.get(type) ??
+      (await saveOptions()).startOptions(
+        type,
+        doc.layers.some((l) => l.delay !== undefined),
+      )
+    )
+  }
+  /** Save As with options: the card with the file size they make; null on Cancel */
+  async function askOptions(type: SaveType, onProgress?: () => void): Promise<SaveOptions | null> {
     const editor = props.editor
-    const start = QUALITY_START[type]
-    if (start === undefined) return null
-    if (!editor) return quality ?? start
-    props.editor?.finishPending()
-    const { default: Quality } = await import('./formats/Quality.svelte')
-    // the shell's capture waits for an answer: the dialog keeps it alive
+    if (!editor) return optionsFor(type)
+    editor.finishPending()
+    const [{ default: Quality }, start] = await Promise.all([
+      import('./formats/Quality.svelte'),
+      optionsFor(type),
+    ])
+    // the shell's capture waits for an answer: the card keeps it alive
     const alive = setInterval(() => onProgress?.(), 20_000)
     try {
-      return await new Promise<number | null>((done) =>
+      return await new Promise<SaveOptions | null>((done) =>
         editor.openDialog(
           Quality,
           {
-            start: qualityFor(type) ?? start,
-            measure: async (q: number) =>
-              (await (await codec()).encodeLayers(doc.layers, doc.width, doc.height, type, q)).size,
+            type,
+            start,
+            frames: doc.layers.filter((l) => !l.kind && l.visible).length,
+            timed: doc.layers.some((l) => l.delay !== undefined),
+            measure: async (o: SaveOptions) =>
+              (await (await codec()).encodeLayers(doc.layers, doc.width, doc.height, type, o)).size,
             done,
           },
           { centred: true },
@@ -338,17 +316,16 @@ export async function mountEditor(
     }
   }
 
-  async function capture(type: SaveType, fileName = name, q = quality): Promise<OfficeFile> {
+  async function capture(
+    type: SaveType,
+    fileName: string,
+    options?: SaveOptions,
+  ): Promise<OfficeFile> {
     props.editor?.finishPending()
     await new Promise((resolve) => setTimeout(resolve, 0))
-    const blob = await (await codec()).encodeLayers(
-      doc.layers,
-      doc.width,
-      doc.height,
-      type,
-      QUALITY_START[type] ? q : undefined,
-      doc.active,
-    )
+    const blob = await (
+      await codec()
+    ).encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active)
     return {
       id: original?.id ?? untitledId,
       name: fileName,
@@ -379,18 +356,18 @@ export async function mountEditor(
         throw new EditorNotReadyError()
       }
       const format = formats.find((f) => f.id === options?.format)
-      saving = quality
-      if (
-        format &&
-        !options?.background &&
-        QUALITY_START[format.mimeType as SaveType] !== undefined
-      ) {
+      const type = format ? (format.mimeType as SaveType) : typeFor(name)
+      // a plain Save takes the options chosen last for the file's type (the codec's defaults
+      // otherwise: a GIF's frames keep their own delays)
+      let picked = chosen.get(type)
+      if (format && !options?.background && (await saveOptions()).hasOptions(type)) {
         // an AI's save asks nothing (agent-rpc.md, No editor dialog on an AI save)
-        const chosen = options?.agent
-          ? (qualityFor(format.mimeType as SaveType) ?? null)
-          : await askQuality(format.mimeType as SaveType, options?.onProgress)
-        if (chosen === null) throw new DOMException('Save canceled', 'AbortError')
-        saving = chosen
+        const answer = options?.agent
+          ? await optionsFor(type)
+          : await askOptions(type, options?.onProgress)
+        if (answer === null) throw new DOMException('Save canceled', 'AbortError')
+        if (!options?.agent) chosen.set(type, answer)
+        picked = answer
       }
       const named = (file: string) =>
         format && !format.extensions.some((ext) => file.toLowerCase().endsWith(`.${ext}`))
@@ -399,13 +376,12 @@ export async function mountEditor(
       // written under the format's name; the picture takes it only in `saved`, which a copy
       // in another format (an export, shell.md › Save as type) never calls
       if (original && !doc.dirty && !converted && !format) return original
-      return capture(format ? (format.mimeType as SaveType) : typeFor(name), named(name), saving)
+      return capture(type, named(name), picked)
     },
     saveFormats: () => formats,
     saved(file) {
       original = file
       name = file.name
-      quality = saving
       converted = false
       doc.markSaved()
       props.unsaved = false
@@ -414,7 +390,9 @@ export async function mountEditor(
       if (
         !saidFlat &&
         doc.layers.length > 1 &&
-        typeFor(file.name) !== 'image/vnd.adobe.photoshop'
+        typeFor(file.name) !== 'image/vnd.adobe.photoshop' &&
+        // an animated GIF keeps its layers as frames
+        typeFor(file.name) !== 'image/gif'
       ) {
         saidFlat = true
         void sayOnce([['savedFlat']])

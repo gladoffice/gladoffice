@@ -82,8 +82,8 @@ hover they take the accent hover colour, never the plain buttons' hover grey. Ti
   the format offers it, else that rate. Acceptance: `Save As MP3 takes the given bitrate`. The MP3 WASM takes
   the rate as `encode_mp3`'s fourth argument (0 is 192: tools/mp3-wasm/README.md); the
   dialog is a lazy chunk. Acceptance: `Save As MP3 and Opus asks the bitrate, 192 and 160
-  kbit/s at first`; `packages/audio-core/tests/opus-config.test.ts`: `the Opus bitrate is
-  160 kbit/s unless Save As chose another`; Rust: `writes_the_asked_constant_bitrate`. MP3, M4A and OGG are `lossy`:
+kbit/s at first`; `packages/audio-core/tests/opus-config.test.ts`: `the Opus bitrate is
+160 kbit/s unless Save As chose another`; Rust: `writes_the_asked_constant_bitrate`. MP3, M4A and OGG are `lossy`:
   the chooser says some sound quality is lost (shell.md, Save as type). The MP3, Opus and
   Ogg code is shared with the music editor in `@gladoffice/audio-core/encoders/*`. WAV, FLAC and MP3
   encode in a Worker. MP3, M4A and Opus are stereo: a surround sound (3 to 8 channels) is
@@ -147,6 +147,7 @@ on import.
   time). A file opens with the whole sound fitting the width; an empty document shows
   ten seconds; Zoom out stops there. Times read "1:05.250", and "1:00:00.000" from an
   hour on; the ruler writes "0:00.5", "0:02", "1:00:00".
+
 - **Where am I** (owner decision #16, A-N1, A-N3, A-N8, 2026-11-14). An empty track
   shows one line in its waveform area: "Open a sound file, import one into a track, or
   record." (`emptyTrack`; it takes no clicks, the track still selects), centred, with no
@@ -158,8 +159,8 @@ on import.
   the selection and stops at its end (from the playhead when it is inside the selection,
   else from its start); with Loop on it goes round it as before; with only the cursor it
   plays to the end. Acceptance: `an empty track says how sound comes in`, `an empty track
-  draws no zero line under its hint`, `the transport shows the length and the selection's
-  range`, `with a selection Play stops at its end`.
+draws no zero line under its hint`, `the transport shows the length and the selection's
+range`, `with a selection Play stops at its end`.
 - **Selection**: drag on a track to select a time range; click to place the cursor (while
   playing, playing goes on from there); Shift extends; Ctrl/⌘A selects all. Loop turned
   on or off while playing is heard at once.
@@ -191,7 +192,7 @@ on import.
   with Reduction, Preview and Apply (enabled once there is a profile). This replaces the
   nine actions of the modal dialog (profile, Cancel, select, open again, Apply). Tab is
   not kept inside a modeless dialog; Escape in it cancels as before. Acceptance: `noise
-  reduction is two numbered steps in a dialog that leaves the waveform free`.
+reduction is two numbered steps in a dialog that leaves the waveform free`.
 - **Crossfade** (owner decision #28, proposal 5, 2026-11-14): Effects › Crossfade, a
   modeless dialog like noise reduction's: "Place the cursor where two parts meet: the sound
   before it fades into the sound after it, and the track gets shorter by the length.",
@@ -201,8 +202,8 @@ on import.
   the `length` after it fades in on top of it (equal power: cosine and sine over a quarter
   turn), the result takes both their places, and the overlap is selected; one undo step.
   The agent and the CLI have the same op. Acceptance: `Crossfade blends the parts at the
-  cursor in one undo step`; `packages/audio-core/tests/ops.test.ts`: `crossfade overlaps
-  the sound on both sides of the point and shortens the track`.
+cursor in one undo step`; `packages/audio-core/tests/ops.test.ts`: `crossfade overlaps
+the sound on both sides of the point and shortens the track`.
 - **Record** from the microphone into a new track at the cursor (asks the browser for
   the microphone only on Record; a level meter while recording, and the time shows how
   long it has recorded). The track is "Recording n", the first free number; in a
@@ -233,23 +234,24 @@ on import.
   when it first opens; the synthesizer (`@gladoffice/music-core/sfx`) when a sound is
   first previewed or inserted. **From Home** (owner, 2026-11-17): Home's Audio card counts
   these sounds ("22 sound effects", the length of the same list) and links to
-  `#/new/audio?sounds`, a new Audio tab whose Sound effects popover is already open (the
+  (since 2026-11-18: the sound effects library at `#/sounds`, libraries.md 4; the popover
+  links to it) `#/new/audio?sounds`, a new Audio tab whose Sound effects popover is already open (the
   shell's tab template `sounds`; shell.md, Library count buttons and New links); a sound
   chosen there goes into that new tab's first track as above, Escape closes the popover and
   leaves the empty tab. Acceptance (`apps/audio/tests/editor.test.ts`): `a new Audio tab
-  with the sound effects template opens with the Sound effects list`; `Sound
-  effects lists the built-in sounds with their lengths; Import audio still opens the file
-  chooser`, `a sound
-  effect goes in at the cursor as one undo step and is selected`, `the sound names come
-  from the artboard dictionary in the UI language`, `a preview plays the sound without
-  moving the playhead`; E2E (`e2e/web/audio.spec.ts`): `a built-in sound effect goes in
-  as a clip and undo takes it out`.
+with the sound effects template opens with the Sound effects list`; `Sound
+effects lists the built-in sounds with their lengths; Import audio still opens the file
+chooser`, `a sound
+effect goes in at the cursor as one undo step and is selected`, `the sound names come
+from the artboard dictionary in the UI language`, `a preview plays the sound without
+moving the playhead`; E2E (`e2e/web/audio.spec.ts`): `a built-in sound effect goes in
+as a clip and undo takes it out`.
 - **View** (owner decision #25, A-N7, A-N9 part, 2026-11-14): a document of one track
   gives it the free height of the editor, its waveform drawn at that height (several
   tracks keep 96 px each and scroll); a click on the time ruler places the cursor there
   (playing goes on from it), the ruler's cursor a pointer; **Zoom to fit** beside Zoom in
   shows the whole sound in the width from its start. Acceptance: `a single track fills the
-  height; a click on the ruler seeks; Zoom to fit shows it all`.
+height; a click on the ruler seeks; Zoom to fit shows it all`.
 - Keys: Space plays and pauses (on a focused button Space presses that button; Play and
   Pause are one button that keeps the focus); Left and Right move the cursor by ten
   pixels of the view, Home and End to the track's start and end; with Shift each of them
@@ -367,7 +369,7 @@ user's.
   a coarse picture of the sound over time, so the model can find "the second tone" or "the
   clicks in the middle" without the samples. The track is measured in windows of 0.1 s
   (longer files: the track's length / 1200, so at most 1200 windows); each window has its
-  energy and peak over all channels, and is *clicky* when its samples are spiky: kurtosis
+  energy and peak over all channels, and is _clicky_ when its samples are spiky: kurtosis
   (mean of x⁴ over the square of the mean of x²) at least 10 and a peak above -40 dBFS
   (a sine is 1.5, a tone with tremolo about 2.5, noise 3, sparse clicks 30 or more). The
   level that decides where a stretch ends is smoothed over five windows (0.5 s), so a
@@ -378,7 +380,7 @@ user's.
   neighbours (level difference in dB, plus 20 when only one is clicky, times the shorter
   one's length) merge while a stretch is shorter than 0.5 s (never a clicky stretch into a
   plain one by this rule) or there are more than 16. Each section is `{ from, to, rmsDb,
-  peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks: true`
+peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks: true`
   when most of it is clicky. The sections cover the track from 0 to its end with no gaps. The op guide's
   `gain`, `silence`, `delete`, `loudnessMatch` and `noiseReduction` notes and the read's
   tool description point at them.

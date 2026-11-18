@@ -43,7 +43,6 @@
     onOpen,
     onSave,
     onSaveAs,
-    sounds = false,
   }: {
     controller: AudioController
     /** the file's name: the editor's accessible name */
@@ -54,8 +53,6 @@
     onOpen: () => void
     onSave: () => void
     onSaveAs: () => void
-    /** the Sound effects popover is open at the start (a new tab from Home's count) */
-    sounds?: boolean
   } = $props()
 
   const c = $derived(controller)
@@ -68,8 +65,7 @@
   let menuOpen = $state<string | null>(null)
   let dialog = $state<Effect>()
   /** the Sound effects popover: the built-in sounds (docs/spec/audio.md, Sound effects) */
-  // svelte-ignore state_referenced_locally
-  let soundsOpen = $state(sounds)
+  let soundsOpen = $state(false)
   let fitted = false
 
   const tracks = $derived((void c.version, c.doc.tracks))

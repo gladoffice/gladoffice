@@ -22,14 +22,28 @@
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import InsertTableDialog from './InsertTableDialog.svelte'
   import { dragPayload } from './dragData'
-  import { AppWindow, Film, ListMusic, MonitorUp, Music, Table } from 'lucide'
+  import {
+    AppWindow,
+    AudioLines,
+    Film,
+    Images,
+    ListMusic,
+    MonitorUp,
+    Music,
+    Shapes,
+    Table,
+  } from 'lucide'
   import EmbedDialog from './EmbedDialog.svelte'
-  import { FEATURE_3D } from '@gladoffice/platform/features'
+  import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
+  import { getEditorConfig } from '../config'
   import { createEmbed, embedSize, type ParsedEmbed } from '../../embed/embed'
   import { canRecordScreen, startScreenRecording } from '../../media/screenRecording'
   import { insertSummaryZoom } from '../dialogs/zoom'
   import { SMARTART_LAYOUTS, smartArt, type SmartArtLayout } from '../../smartart/smartart'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+
+  /** the host's libraries, opened to insert here (docs/spec/libraries.md, 5); none without it */
+  const { openLibrary } = getEditorConfig()
 
   /** Shape + line library. Click to insert, drag onto the canvas to place. */
   interface LinePreset {
@@ -196,6 +210,31 @@
 {/snippet}
 
 <div class="elements">
+  {#if openLibrary}
+    {@render sectionLabel(t('Libraries'))}
+    <div class="pairs" data-insert-libraries>
+      <button
+        type="button"
+        data-command="panel.elements.Image library"
+        onclick={() => openLibrary('pictures', { insert: true })}
+        class="insert-embed"
+      >
+        <Icon icon={Images} size={16} />
+        {t('Image library')}
+      </button>
+      {#if FEATURE_SVG}
+        <button
+          type="button"
+          data-command="panel.elements.SVG vector asset library"
+          onclick={() => openLibrary('svg-assets', { insert: true })}
+          class="insert-embed"
+        >
+          <Icon icon={Shapes} size={16} />
+          {t('SVG vector asset library')}
+        </button>
+      {/if}
+    </div>
+  {/if}
   <IconsSection />
   {#if resolveKind(editor.doc) === 'site' || resolveKind(editor.doc) === 'app'}
     {@render sectionLabel(t('Form controls'))}
@@ -267,6 +306,17 @@
         <Icon icon={ListMusic} size={16} />
         {t('Add background music')}
       </button>
+      {#if openLibrary}
+        <button
+          type="button"
+          data-command="panel.elements.Sound effects library"
+          onclick={() => openLibrary('sounds', { insert: true })}
+          class="insert-embed"
+        >
+          <Icon icon={AudioLines} size={16} />
+          {t('Sound effects library')}
+        </button>
+      {/if}
     {/if}
     <EmbedDialog open={embedDialog} onClose={() => (embedDialog = false)} onInsert={addEmbed} />
     {#if canRecordScreen()}
@@ -536,6 +586,7 @@
   .insert-embed {
     grid-column: span 2 / span 2;
     display: flex;
+    cursor: pointer;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;

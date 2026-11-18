@@ -95,7 +95,7 @@ describe('picture agent ops', () => {
     // every op is in its group's guide, with its fields
     for (const def of imageOps()) expect(guide(def.group)).toContain(`${def.op}`)
     expect(guide('filter')).toMatch(/gaussianBlur: .*\n {2}fields \{"radius":\{"type":"number","description":"0.1 to 250"\}/)
-    expect(body.groups.map((g) => g.name)).toEqual(['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'picture'])
+    expect(body.groups.map((g) => g.name)).toEqual(['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'picture', 'frames'])
     // the ops that need a browser or a model say so
     for (const op of ['selectSubject', 'selectDescription', 'removeBackground', 'text'])
       expect(body.ops.find((e) => e.op === op)?.note).toMatch(/needs/)

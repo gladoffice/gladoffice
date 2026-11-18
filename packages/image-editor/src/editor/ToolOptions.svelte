@@ -3,7 +3,7 @@
   import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
   import { flipH, flipV, rotate } from '../transform'
-  import { contentAwareFill } from './actions'
+  import { contentAwareFill, removeBackground } from './actions'
   import type { EditorState } from './state.svelte'
   import { cancelTransform, commitTransform, transformBy } from './transform'
 
@@ -27,6 +27,10 @@
   <label>{ed.t('tolerance')} <input type="range" min="0" max="100" bind:value={ed.tolerance} data-pe-tolerance /><span class="pe-num">{ed.tolerance}</span></label>
   <label><input type="checkbox" bind:checked={ed.contiguous} /> {ed.t('contiguous')}</label>
   <span class="pe-hint">{ed.t('selectHint')}</span>
+  <!-- the Image menu's Remove background…: the cut-out dialog loads on the click -->
+  <button type="button" class="pe-text-button" onclick={() => removeBackground(ed)} disabled={ed.busy} data-command="image.options.remove-background"
+    >{ed.t('removeBackground')}…</button
+  >
 {:else if ed.tool === 'move'}
   <button type="button" title={ed.t('flipH')} aria-label={ed.t('flipH')} onclick={() => transformBy(ed, flipH)} data-pe-flip-h><Icon icon={FlipHorizontal2} size={16} /></button>
   <button type="button" title={ed.t('flipV')} aria-label={ed.t('flipV')} onclick={() => transformBy(ed, flipV)}><Icon icon={FlipVertical2} size={16} /></button>

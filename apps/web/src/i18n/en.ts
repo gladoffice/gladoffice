@@ -644,13 +644,22 @@ export const en = {
   svgAssetsMoving: 'Animated or rigged',
   svgAssetsCount: '{count, plural, one {# asset} other {# assets}}',
   svgAssetsClearSearch: 'Clear search',
-  svgAssetOpenFailed: 'Could not open {name}.',
+  libraryItemFailed: 'Could not open {name}.',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n} images',
   openImageLibrary: 'Open the image library',
   // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
   soundEffectCount: '{n} sound effects',
   openSoundEffects: 'Open the sound effects',
+  // the libraries (docs/spec/libraries.md)
+  libraryLoadFailed: 'The library could not load: {error}',
+  libraryPictures: 'Image library',
+  librarySvgAssets: 'SVG vector asset library',
+  librarySounds: 'Sound effects library',
+  libraryUseTitle: 'Use {name}?',
+  libraryUseMessage: '{document} already has content.',
+  libraryUseOverwrite: 'Overwrite current',
+  libraryUseNew: 'New',
 }
 
 export type ShellKey = keyof typeof en

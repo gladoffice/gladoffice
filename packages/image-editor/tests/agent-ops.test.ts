@@ -4,7 +4,20 @@
 // agent.test.ts does not run, each checked on the pixels, the selection or the layers.
 import { describe, expect, it, vi } from 'vitest'
 import { ADJUSTMENTS, renderOf } from '../src/adjust/registry'
-import { applyImageOps, type ApplyEnv } from '../src/agent'
+import { applyImageOps, readImage, type ApplyEnv } from '../src/agent'
+import {
+  addFrame,
+  delayOf,
+  deleteFrames,
+  flattenFrames,
+  framesGroup,
+  framesOf,
+  makeAnimation,
+  moveFrame,
+  reorderFrames,
+  setFrameDelay,
+  setLoop,
+} from '../src/animation/frames'
 import { FILTERS } from '../src/agent/catalog'
 import { createPictureAgentSurface } from '../src/agent/surface'
 import { PictureDoc } from '../src/doc'
@@ -431,5 +444,171 @@ describe('picture_search', () => {
     // a search changes nothing
     expect(doc.history.size).toBe(0)
     surface.dispose()
+  })
+})
+
+describe('frames ops', () => {
+  /** a 4 × 4 picture of three opaque layers: red, green, blue */
+  const three = () => {
+    const doc = new PictureDoc(4, 4, solid(4, 4, [255, 0, 0, 255]), '1')
+    doc.addLayer(solid(4, 4, [0, 255, 0, 255]), '2')
+    doc.addLayer(solid(4, 4, [0, 0, 255, 255]), '3')
+    doc.history.clear()
+    return doc
+  }
+  const animated = () => {
+    const doc = three()
+    makeAnimation(doc)
+    doc.history.clear()
+    return doc
+  }
+  /** what a frames op may change: the layers' order, names, groups, delays, skips, pixels and the loop */
+  const state = (doc: PictureDoc) => ({
+    layers: doc.layers.map((l) => ({
+      name: l.name,
+      kind: l.kind,
+      parent: l.parent === undefined ? undefined : doc.layers.findIndex((p) => p.id === l.parent),
+      visible: l.visible,
+      delay: l.delay,
+      anim: l.anim,
+      pixel: at(l.pixels, 0, 0),
+    })),
+    frames: framesOf(doc.layers).map((f) => `${f.name}:${delayOf(f)}`),
+    active: doc.active,
+  })
+  const frameNames = (doc: PictureDoc) => framesOf(doc.layers).map((f) => f.name)
+
+  /** runs the op, checks its one step and that undo restores the picture; returns the doc after it */
+  const once = async (doc: PictureDoc, op: Record<string, unknown>, label: string) => {
+    const before = state(doc)
+    await ok(doc, [op])
+    const after = state(doc)
+    expect(doc.history.size).toBe(1)
+    expect(doc.history.steps[0]!.label).toBe(label)
+    doc.undo()
+    expect(state(doc)).toEqual(before)
+    doc.redo()
+    expect(state(doc)).toEqual(after)
+    return doc
+  }
+
+  it('makeAnimation puts the top-level layers into a Frames group', async () => {
+    const doc = await once(three(), { op: 'makeAnimation' }, 'makeAnimation')
+    expect(framesGroup(doc.layers)).toMatchObject({ kind: 'group', anim: { loop: 0 }, name: 'Frames' })
+    expect(frameNames(doc)).toEqual(['1', '2', '3'])
+    const again = await applyImageOps(doc, [{ op: 'makeAnimation' }])
+    expect('failure' in again && again.failure.error).toMatch(/animation already/)
+  })
+
+  it('setFrameDelay sets the given frames, or every frame', async () => {
+    const doc = await once(animated(), { op: 'setFrameDelay', frames: [1, 3], ms: 250 }, 'stepFrameDelay')
+    expect(framesOf(doc.layers).map(delayOf)).toEqual([250, 100, 250])
+    await ok(doc, [{ op: 'setFrameDelay', ms: 40 }])
+    expect(framesOf(doc.layers).map(delayOf)).toEqual([40, 40, 40])
+  })
+
+  it('reorderFrames puts the frames in the new order', async () => {
+    const doc = await once(animated(), { op: 'reorderFrames', order: [3, 1, 2] }, 'stepReorderFrames')
+    expect(frameNames(doc)).toEqual(['3', '1', '2'])
+  })
+
+  it('addFrame duplicates a frame with its delay right after it', async () => {
+    const doc = animated()
+    setFrameDelay(doc, [framesOf(doc.layers)[0]!], 300)
+    doc.history.clear()
+    await once(doc, { op: 'addFrame', after: 1 }, 'addFrame')
+    expect(framesOf(doc.layers).map((f) => `${f.name}:${delayOf(f)}`)).toEqual(['1:300', '1:300', '2:100', '3:100'])
+    expect(doc.layers[doc.active]).toBe(framesOf(doc.layers)[1])
+  })
+
+  it('deleteFrame removes a frame and keeps the last one', async () => {
+    const doc = await once(animated(), { op: 'deleteFrame', frame: 2 }, 'deleteFrame')
+    expect(frameNames(doc)).toEqual(['1', '3'])
+    await ok(doc, [{ op: 'deleteFrame', frame: 1 }])
+    const last = await applyImageOps(doc, [{ op: 'deleteFrame', frame: 1 }])
+    expect('failure' in last && last.failure.error).toMatch(/last frame stays/)
+    expect(frameNames(doc)).toEqual(['3'])
+  })
+
+  it('setLoop sets how many times it plays', async () => {
+    const doc = await once(animated(), { op: 'setLoop', plays: 3 }, 'stepLoop')
+    expect(framesGroup(doc.layers)!.anim).toEqual({ loop: 3 })
+  })
+
+  it('flattenFrames dissolves the Frames group', async () => {
+    const doc = await once(animated(), { op: 'flattenFrames' }, 'flattenFrames')
+    expect(framesGroup(doc.layers)).toBeUndefined()
+    expect(doc.layers.map((l) => l.name)).toEqual(['1', '2', '3'])
+  })
+
+  it('frames ops reject a still picture, missing frames and a bad order without changing it', async () => {
+    const reject = async (doc: PictureDoc, op: Record<string, unknown>, error: RegExp, reason = 'op_rejected') => {
+      const before = state(doc)
+      const result = await applyImageOps(doc, [op])
+      expect('failure' in result && result.failure).toMatchObject({ reason, error: expect.stringMatching(error) })
+      expect('failure' in result && result.failure.usage).toMatch(/^Usage: /)
+      expect(state(doc)).toEqual(before)
+      expect(doc.history.size).toBe(0)
+    }
+    for (const op of [
+      { op: 'setFrameDelay', ms: 50 },
+      { op: 'reorderFrames', order: [1] },
+      { op: 'addFrame', after: 1 },
+      { op: 'deleteFrame', frame: 1 },
+      { op: 'setLoop', plays: 1 },
+      { op: 'flattenFrames' },
+    ])
+      await reject(three(), op, /not an animation: run makeAnimation/)
+    const doc = animated()
+    await reject(doc, { op: 'setFrameDelay', frames: [4], ms: 50 }, /frame 4 does not exist/, 'target_not_found')
+    await reject(doc, { op: 'setFrameDelay', ms: 5 }, /out of range \(10 to 60000\)/)
+    await reject(doc, { op: 'reorderFrames', order: [1, 1, 2] }, /every frame number from 1 to 3 once/)
+    await reject(doc, { op: 'reorderFrames', order: [1, 2] }, /every frame number from 1 to 3 once/)
+    await reject(doc, { op: 'addFrame', after: 0 }, /out of range/)
+    await reject(doc, { op: 'setLoop', plays: 101 }, /out of range \(0 to 100\)/)
+    await reject(doc, { op: 'deleteFrame' }, /frame: required/)
+  })
+
+  it("frame ops match the strip's actions", async () => {
+    // each op on one picture, the frames.ts function the frame strip calls on a twin
+    const cases: [Record<string, unknown>, (doc: PictureDoc) => void][] = [
+      [{ op: 'setFrameDelay', frames: [2], ms: 70 }, (d) => setFrameDelay(d, [framesOf(d.layers)[1]!], 70)],
+      [{ op: 'setFrameDelay', ms: 1234 }, (d) => setFrameDelay(d, framesOf(d.layers), 1234)],
+      [{ op: 'reorderFrames', order: [2, 3, 1] }, (d) => moveFrame(d, 0, 2)],
+      [{ op: 'reorderFrames', order: [3, 2, 1] }, (d) => reorderFrames(d, [...framesOf(d.layers)].reverse())],
+      [{ op: 'addFrame', after: 2 }, (d) => addFrame(d, framesOf(d.layers)[1]!)],
+      [{ op: 'deleteFrame', frame: 3 }, (d) => deleteFrames(d, [framesOf(d.layers)[2]!])],
+      [{ op: 'setLoop', plays: 1 }, (d) => setLoop(d, 1)],
+      [{ op: 'flattenFrames' }, (d) => flattenFrames(d)],
+    ]
+    for (const [op, strip] of cases) {
+      const ai = animated()
+      const twin = animated()
+      await ok(ai, [op])
+      strip(twin)
+      expect(state(ai), JSON.stringify(op)).toEqual(state(twin))
+      expect(framesGroup(ai.layers)?.anim).toEqual(framesGroup(twin.layers)?.anim)
+    }
+    const ai = three()
+    const twin = three()
+    await ok(ai, [{ op: 'makeAnimation' }])
+    makeAnimation(twin)
+    expect(state(ai)).toEqual(state(twin))
+  })
+
+  it('image_read lists the frames, their delays, the skipped ones and the loop', async () => {
+    const doc = animated()
+    await ok(doc, [
+      { op: 'setFrameDelay', frames: [2], ms: 250 },
+      { op: 'setLayer', layer: 2, visible: false },
+      { op: 'setLoop', plays: 3 },
+    ])
+    const text = readImage(doc)
+    expect(text).toContain('animation (Frames group #3), plays 3 times; frames in play order (number, layer, delay):')
+    expect(text).toContain('  1 #0 "1", 100 ms')
+    expect(text).toContain('  2 #1 "2", 250 ms')
+    expect(text).toContain('  3 #2 "3", 100 ms, skipped (hidden)')
+    expect(readImage(doc, 'layers')).toContain('plays 3 times')
+    expect(readImage(three())).not.toContain('animation')
   })
 })

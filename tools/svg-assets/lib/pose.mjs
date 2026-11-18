@@ -101,6 +101,11 @@ export function posedSvg(text, meta, poseId, shapes = null) {
     matrices = Object.fromEntries(
       Object.entries(matrices).map(([id, m]) => [id, multiply(translate(0, shift), m)]),
     )
+  return withMatrices(text, matrices)
+}
+
+/** The asset's text with each bone group that moves given its matrix as a transform. */
+export function withMatrices(text, matrices) {
   return text.replace(
     /<g(\s[^>]*?)data-gladoffice-bone="([^"]+)"([^>]*)>/g,
     (whole, before, bone, after) => {

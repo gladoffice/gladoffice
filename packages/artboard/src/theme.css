@@ -24,9 +24,6 @@
   --color-brand-500: #3276cd;
   --color-brand-600: #2a63ad;
   --color-brand-700: #134e96;
-  --color-brand-800: #093e7d;
-  --color-brand-900: #062f61;
-  --color-brand-950: #0e2646;
 
   /* neutrals: 50 is the lightest background, 950 the strongest text */
   --color-ink-50: var(--surface-subtle);
@@ -105,7 +102,6 @@
   --ab-black-25: rgb(0 0 0 / 0.25);
   /* soft drop shadows of popovers, menus, sheets and hovered tiles, in both themes */
   --ab-drop-25: rgba(31, 35, 45, 0.25);
-  --ab-drop-30: rgba(31, 35, 45, 0.3);
   --ab-drop-35: rgba(31, 35, 45, 0.35);
   color-scheme: light;
 }
@@ -119,9 +115,6 @@
   --color-brand-500: #5599f3;
   --color-brand-600: #63a6ff;
   --color-brand-700: #87bafe;
-  --color-brand-800: #b4d4fe;
-  --color-brand-900: #d5e6fe;
-  --color-brand-950: #eff6ff;
 
   --color-ink-50: var(--bg-content);
   --color-ink-100: var(--surface-subtle);
@@ -178,9 +171,6 @@
   --color-brand-500: #a16207;
   --color-brand-600: #a16207;
   --color-brand-700: #865002;
-  --color-brand-800: #6f4203;
-  --color-brand-900: #5a3400;
-  --color-brand-950: #3a1f00;
 }
 
 .gladoffice-artboard[data-kind='design'][data-theme='dark'],
@@ -193,9 +183,6 @@
   --color-brand-500: #e4a80c;
   --color-brand-600: #f4b400;
   --color-brand-700: #ffcb62;
-  --color-brand-800: #eecc8c;
-  --color-brand-900: #f5e2c0;
-  --color-brand-950: #fcf4e6;
 }
 
 /* Website & App (site and app documents) */
@@ -209,9 +196,6 @@
   --color-brand-500: #457a03;
   --color-brand-600: #457a03;
   --color-brand-700: #376403;
-  --color-brand-800: #2d5203;
-  --color-brand-900: #244202;
-  --color-brand-950: #142601;
 }
 
 .gladoffice-artboard[data-kind='site'][data-theme='dark'],
@@ -224,9 +208,6 @@
   --color-brand-500: #65af06;
   --color-brand-600: #72bc25;
   --color-brand-700: #8dcd5a;
-  --color-brand-800: #b2dd8c;
-  --color-brand-900: #d3ecbf;
-  --color-brand-950: #eef8e6;
 }
 
 /* Video (video documents; video.md, 2: proposed, for the owner to confirm) */
@@ -240,9 +221,6 @@
   --color-brand-500: #4347d9;
   --color-brand-600: #4347d9;
   --color-brand-700: #3337b8;
-  --color-brand-800: #2a2d94;
-  --color-brand-900: #232575;
-  --color-brand-950: #151647;
 }
 
 .gladoffice-artboard[data-kind='video'][data-theme='dark'],
@@ -255,9 +233,6 @@
   --color-brand-500: #7d83f5;
   --color-brand-600: #9fa5ff;
   --color-brand-700: #b9bdff;
-  --color-brand-800: #d0d3ff;
-  --color-brand-900: #e4e6ff;
-  --color-brand-950: #f3f4ff;
 }
 
 /* Slides (decks) */
@@ -271,9 +246,6 @@
   --color-brand-500: #d33922;
   --color-brand-600: #ce3821;
   --color-brand-700: #b02f1c;
-  --color-brand-800: #842415;
-  --color-brand-900: #691d11;
-  --color-brand-950: #42120b;
 }
 
 .gladoffice-artboard[data-kind='deck'][data-theme='dark'],
@@ -286,9 +258,6 @@
   --color-brand-500: #ec533c;
   --color-brand-600: #f66651;
   --color-brand-700: #f88877;
-  --color-brand-800: #ffc1b8;
-  --color-brand-900: #ffe0db;
-  --color-brand-950: #fff2f0;
 }
 
 /* The kind colour for the suite's shared parts (the focus ring, the File menu): every editor

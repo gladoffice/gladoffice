@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: Apache-2.0
+// The save options of a Save As (docs/spec/image-editor.md, Full picture editor → Formats,
+// Save options): what each format offers and where its card starts. Loaded with the first
+// Save As or save that needs them, never in the first open.
+import type { SaveType } from '../codec'
+import { QUALITY_START } from '../save-formats'
+
+export type TiffCompression = 'none' | 'lzw' | 'deflate'
+
+/** one format's options; a format reads only its own (codec.ts, encodeLayers) */
+export interface SaveOptions {
+  /** JPEG, WebP and AVIF: 1–100 */
+  quality?: number
+  /** WebP: our own lossless writer instead of the canvas's lossy one */
+  lossless?: boolean
+  /** PNG: the palette's size, 0 for full color; GIF: the colors a frame (16–256) */
+  colors?: number
+  /** PNG with a palette and GIF: Floyd–Steinberg dithering */
+  dither?: boolean
+  /** GIF: the frame delay in ms, for a frame without its own */
+  delay?: number
+  /** GIF: each frame keeps its layer's own delay (a GIF opened with its frames) */
+  original?: boolean
+  /** TIFF */
+  compression?: TiffCompression
+}
+
+export const PNG_COLORS = [0, 256, 128, 64, 32, 16] as const
+export const GIF_COLORS = [256, 128, 64, 32, 16] as const
+export const TIFF_COMPRESSIONS: readonly TiffCompression[] = ['none', 'lzw', 'deflate']
+export const FRAME_MS = 100
+
+/** the format's name on the card */
+export const FORMAT_NAMES: Partial<Record<SaveType, string>> = {
+  'image/png': 'PNG',
+  'image/jpeg': 'JPEG',
+  'image/webp': 'WebP',
+  'image/avif': 'AVIF',
+  'image/gif': 'GIF',
+  'image/tiff': 'TIFF',
+}
+
+/** whether a Save As in `type` shows the card */
+export const hasOptions = (type: SaveType): boolean => FORMAT_NAMES[type] !== undefined
+
+/**
+ * Where the card starts for `type` when nothing was chosen for this file and type yet;
+ * `timed`: the picture's layers carry a GIF's frame delays, so Use original timing is on.
+ */
+export function startOptions(type: SaveType, timed = false): SaveOptions {
+  switch (type) {
+    case 'image/png':
+      return { colors: 0, dither: false }
+    case 'image/webp':
+      return { quality: QUALITY_START[type]!, lossless: false }
+    case 'image/jpeg':
+    case 'image/avif':
+      return { quality: QUALITY_START[type]! }
+    case 'image/gif':
+      return { colors: 256, dither: false, delay: FRAME_MS, original: timed }
+    case 'image/tiff':
+      return { compression: 'none' }
+    default:
+      return {}
+  }
+}

@@ -6,6 +6,8 @@ import type {
   DesignBlank,
   EditorKind,
   EditorSaveOptions,
+  LibraryId,
+  LibraryInsertItem,
   CompositionImportNote,
   ImportSummary,
   OfficeFile,
@@ -87,8 +89,15 @@ export type ShellToEditor =
   | { type: 'ai'; available: boolean; pictures?: boolean }
   | { type: 'outside-ai'; names: string[] }
   /** what the File menu offers (docs/spec/shell.md, New and Open with) */
-  | { type: 'file-menu'; fromTemplate: boolean; newFrom?: 'asset' | 'imageLibrary'; openWith: FileMenuChoice[] }
+  | {
+      type: 'file-menu'
+      fromTemplate: boolean
+      newFrom?: 'asset' | 'imageLibrary'
+      openWith: FileMenuChoice[]
+    }
   | { type: 'dispose' }
+  /** an item a library in insert mode chose for this tab (docs/spec/libraries.md, 5) */
+  | { type: 'library-insert'; item: LibraryInsertItem }
 
 export type EditorToShell =
   | AgentRpcResponse
@@ -164,6 +173,8 @@ export type EditorToShell =
         | 'new'
         | 'new-from-template'
     }
+  /** open a library over this tab, plainly or to insert (docs/spec/libraries.md, 2 and 5) */
+  | { type: 'open-library'; library: LibraryId; insert?: boolean; into?: 'background' }
   /** a part of the document in a linked tab (docs/spec/shell.md, Linked tabs) */
   | { type: 'open-linked'; linkId: string; file: OfficeFile; label: string; unsaved?: boolean }
   /** the editor's answer to `linked-save` */

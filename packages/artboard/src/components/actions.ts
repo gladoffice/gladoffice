@@ -50,6 +50,11 @@ export function shapeSize(): number {
   return Math.round(Math.min(300 * designScale(), doc.width * 0.4, doc.height * 0.8))
 }
 
+/** A new picture's width: a third of a 1080 px page, at most 60 % of it. */
+export function pictureWidth(): number {
+  return Math.round(Math.min(480 * designScale(), editor.doc.width * 0.6))
+}
+
 /** Center of the part of the page currently visible on screen (page coords). */
 export function visibleCenter(): { x: number; y: number } {
   const { doc, page, zoom, pan, viewportSize } = editor
