@@ -258,6 +258,12 @@ class KindSweep {
     }
     this.stats.clicks++
     await page.waitForTimeout(plain(control) ? 250 : 400)
+    // a control that works first (a conversion) says so with aria-busy: wait it out, so that
+    // what it does (a new tab) is not blamed on the next click
+    await session.root.frame
+      .locator(`[data-sweep-id="${control.id}"][aria-busy="true"]`)
+      .waitFor({ state: 'detached', timeout: 15_000 })
+      .catch(() => undefined)
     if (!(await this.alive(session))) {
       this.note('click-failed', this.describe(control), 'the click left the editor', 'reopened')
       return this.reopen(session, state)

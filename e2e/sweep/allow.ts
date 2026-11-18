@@ -28,6 +28,13 @@ export const allowed: Allowed[] = [
       'the artboard status bar\'s "·" separator: purely decorative and aria-hidden (StatusBar.svelte, `decorative glyphs carry no text`)',
   },
   {
+    kind: 'ebook',
+    type: 'click-failed',
+    target: 'button "Edit as a document" .gladoffice-menubar-button',
+    reason:
+      'opens the book as DOCX in a new Docs tab, so it leaves the viewer by design (viewers.md, E-book › Edit as a document)',
+  },
+  {
     kind: 'sheets',
     type: 'low-contrast',
     target: 'div.page-break-watermark',

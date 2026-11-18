@@ -48,7 +48,8 @@ In each state it:
    probes what came; a state is probed and photographed whenever a menu, dialog, listbox or
    popover opened, a tab or expander changed, a plain button showed new controls, or
    something now covers the editor's File button (a preview without a dialog role);
-4. closes what it opened with Escape, then the dialog's or the cover's own Cancel, Close or
+4. waits while the control it clicked is `aria-busy` (a conversion that opens a tab when it
+   is done), then closes what it opened with Escape, then the dialog's or the cover's own Cancel, Close or
    Back, collapses an expander Escape left open (a fold's item whose dropdown names no role,
    such as a ribbon gallery, shows only as its trigger's `aria-expanded`: Escape, then its own
    click), and reopens the editor when the click left it or nothing closed it.
