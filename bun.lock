@@ -654,8 +654,8 @@
       "name": "@gladoffice/cutout",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
-        "onnxruntime-web": "1.31.1",
         "svelte": "^5.57.1",
       },
       "devDependencies": {
@@ -795,6 +795,19 @@
         "vite": "^7.3.7",
         "vitest": "^4.1.12",
         "woff2-encoder": "2.0.0",
+      },
+    },
+    "packages/heavy-files": {
+      "name": "@gladoffice/heavy-files",
+      "version": "0.1.0",
+      "dependencies": {
+        "onnxruntime-web": "1.31.1",
+      },
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "typescript": "^5.9.3",
+        "vite": "^7.3.7",
+        "vitest": "^4.1.12",
       },
     },
     "packages/html2docx": {
@@ -1140,6 +1153,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/audio-core": "*",
+        "@gladoffice/heavy-files": "*",
         "onnxruntime-web": "1.31.1",
       },
       "devDependencies": {
@@ -1808,6 +1822,8 @@
     "@gladoffice/font-metrics": ["@gladoffice/font-metrics@workspace:packages/font-metrics"],
 
     "@gladoffice/fonts": ["@gladoffice/fonts@workspace:packages/fonts"],
+
+    "@gladoffice/heavy-files": ["@gladoffice/heavy-files@workspace:packages/heavy-files"],
 
     "@gladoffice/html2docx": ["@gladoffice/html2docx@workspace:packages/html2docx"],
 

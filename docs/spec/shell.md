@@ -2466,9 +2466,10 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
   and every editor's files (what the installed app keeps), and `files`, every file the
   full mode adds with its bytes on disk: the converter (`convert/manifest.json` and each
   module folder, its licences and patches left out), the OCR folder of all 21 languages
-  (`pdf/tessdata/<hash>/`) and Remove Background's list, model and WebAssembly runtime
-  (`cutout/<hash>/`: `files.json`, the model, `ort.wasm.min.mjs` and its glue and binary
-  pieces). The WebGPU runtime is left out: without it the cut-out falls back to
+  (`pdf/tessdata/<hash>/`) and Remove Background's list and model (`cutout/<hash>/`) with
+  the shared runtime's WebAssembly build (`ort/<hash>/`: `files.json`, `ort.wasm.min.mjs`
+  and its glue and binary pieces). Speech's files are not in the plan (they download on
+  first use). The WebGPU runtime is left out: without it the cut-out falls back to
   WebAssembly, so it works offline everywhere, and a device with a GPU still fetches it
   on first use. The dialog reads the plan when it opens and rounds each size: to the
   megabyte under 10 MB, to 5 MB under 100 MB, to 10 MB above (`roundedMegabytes`). A

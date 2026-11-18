@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The one onnxruntime-web runtime of the build (docs/spec/architecture.md, Heavy files on use):
+ * its folder (`ort/<hash>/`) holds each backend's script, WebAssembly glue and binary, shared by
+ * Remove Background and speech. A worker opens the runtime from there: WebGPU when the device
+ * has a real adapter, else WebAssembly.
+ */
+import type * as Ort from 'onnxruntime-web'
+import { downloadBytes, loadFile, readList, type Fetching, type FileSizes } from './download'
+
+/** each backend's runtime: its script and the WebAssembly binary it loads */
+export const RUNTIMES = {
+  webgpu: { script: 'ort.webgpu.min.mjs', binary: 'ort-wasm-simd-threaded.asyncify.wasm' },
+  wasm: { script: 'ort.wasm.min.mjs', binary: 'ort-wasm-simd-threaded.wasm' },
+} as const
+export type Backend = keyof typeof RUNTIMES
+
+/** the script's WebAssembly glue, beside it in the folder */
+export const glueOf = (binary: string) => binary.replace(/\.wasm$/, '.mjs')
+
+/** a hardware WebGPU adapter; a software fallback is slower than WebAssembly */
+export async function hasGpu(): Promise<boolean> {
+  const gpu = (
+    globalThis.navigator as Navigator & {
+      gpu?: { requestAdapter(): Promise<{ info?: { isFallbackAdapter?: boolean } } | null> }
+    }
+  )?.gpu
+  if (!gpu) return false
+  try {
+    const adapter = await gpu.requestAdapter()
+    return Boolean(adapter && !adapter.info?.isFallbackAdapter)
+  } catch {
+    return false
+  }
+}
+
+/** the runtime's folder (absolute URL, ending in `/`) and its list */
+export interface OrtFolder {
+  folder: string
+  sizes: FileSizes
+}
+
+export const readOrt = async (folder: string, fetching?: Fetching): Promise<OrtFolder> => ({
+  folder,
+  sizes: await readList(folder, fetching),
+})
+
+/** the bytes a backend's runtime downloads */
+export const runtimeBytes = ({ sizes }: OrtFolder, backend: Backend): number =>
+  downloadBytes(sizes, [RUNTIMES[backend].binary])
+
+/** onnxruntime-web for `backend`, its binary handed to it (the script and glue load as modules) */
+export async function openOrt(
+  { folder, sizes }: OrtFolder,
+  backend: Backend,
+  onBytes: (count: number) => void,
+  fetching?: Fetching,
+): Promise<typeof Ort> {
+  const { script, binary } = RUNTIMES[backend]
+  const wasm = await loadFile(folder, binary, sizes, onBytes, fetching)
+  const ort = (await import(/* @vite-ignore */ folder + script)) as typeof Ort
+  ort.env.wasm.wasmPaths = folder
+  ort.env.wasm.wasmBinary = wasm
+  ort.env.wasm.proxy = false
+  return ort
+}

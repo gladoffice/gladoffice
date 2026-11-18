@@ -39,7 +39,7 @@ function worker(
   fonts = '',
   pictures: string[] = [],
   script = 'sw.js',
-  onUse: { converter: string[]; ocr: string; cutout?: string } = { converter: [], ocr: '' },
+  onUse: Parameters<typeof serviceWorkerSource>[6] = { converter: [], ocr: '' },
 ) {
   const listeners = new Map<string, (event: unknown) => void>()
   const network = vi.fn(async (request: Request | string) => {
@@ -483,13 +483,20 @@ describe('service worker across a release', () => {
     const writer = 'convert/writer.0123456789ab/'
     const ocr = 'pdf/tessdata/abcdef012345/'
     const cutout = 'cutout/0a1b2c3d4e5f/'
+    const ort = 'ort/1a2b3c4d5e6f/'
+    const tts = 'tts/2a3b4c5d6e7f/'
+    const heavy = (folders: { cutout?: string; ort?: string; tts?: string } = {}) =>
+      (['cutout', 'ort', 'tts'] as const).map((path) => ({
+        path,
+        folder: folders[path] ?? { cutout, ort, tts }[path],
+      }))
     const release = (
       version: string,
       stores: Map<string, MemoryCache>,
-      onUse: { converter: string[]; ocr: string; cutout?: string } = {
+      onUse: Parameters<typeof serviceWorkerSource>[6] = {
         converter: [writer],
         ocr,
-        cutout,
+        heavy: heavy(),
       },
     ) =>
       worker(version, ['assets/sheets-NEW2.js'], stores, 'templates/', 'fonts/', [], 'sw.js', onUse)
@@ -603,9 +610,43 @@ describe('service worker across a release', () => {
       await release('v4', stores, {
         converter: [writer],
         ocr,
-        cutout: 'cutout/ffffffffffff/',
+        heavy: heavy({ cutout: 'cutout/ffffffffffff/' }),
       }).activate()
       expect(stores.get('gladoffice-cutout')?.entries.size).toBe(0)
+    })
+
+    it("keeps speech files across releases and drops another release's folder", async () => {
+      const stores = new Map<string, MemoryCache>()
+      const next = release('v2', stores)
+      await next.activate()
+      const model = `${SCOPE}${tts}model.onnx.0.gz`
+      const runtime = `${SCOPE}${ort}ort.wasm.min.mjs`
+      expect(await next.get(`${tts}model.onnx.0.gz`)).toBe(`network ${model}`)
+      expect(await next.get(`${ort}ort.wasm.min.mjs`)).toBe(`network ${runtime}`)
+      expect(stores.get('gladoffice-tts')?.entries.has(model)).toBe(true)
+      // the one runtime has a cache of its own, shared with Remove Background
+      expect(stores.get('gladoffice-ort')?.entries.has(runtime)).toBe(true)
+      next.network.mockClear()
+      expect(await next.get(`${tts}model.onnx.0.gz`)).toBe(`network ${model}`)
+      expect(next.network).not.toHaveBeenCalled()
+      await release('v3', stores).activate()
+      expect(stores.get('gladoffice-tts')?.entries.has(model)).toBe(true)
+      // a new speech folder drops the old one; the runtime stays while it is the same
+      await release('v4', stores, {
+        converter: [writer],
+        ocr,
+        heavy: heavy({ tts: 'tts/ffffffffffff/' }),
+      }).activate()
+      expect(stores.get('gladoffice-tts')?.entries.size).toBe(0)
+      expect(stores.get('gladoffice-ort')?.entries.has(runtime)).toBe(true)
+      // a build that ships no speech files keeps none
+      await next.get(`tts/ffffffffffff/model.onnx.0.gz`)
+      await release('v5', stores, {
+        converter: [writer],
+        ocr,
+        heavy: heavy({ tts: '' }),
+      }).activate()
+      expect(stores.get('gladoffice-tts')?.entries.size).toBe(0)
     })
 
     it("answers the converter's other files from the cache when the host answers with an error", async () => {

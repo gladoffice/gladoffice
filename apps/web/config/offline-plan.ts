@@ -3,18 +3,14 @@
  * `offline-plan.json` (docs/spec/shell.md, Install): what the installed web app keeps.
  * `light` is the bytes of the shell's precached files and every editor's files; `files`
  * lists what the full web app adds, each with its bytes on disk: the converter, every
- * OCR language and Remove Background's model with its WebAssembly runtime. Written last,
- * after the converter and the cut-out files, so it is never precached.
+ * OCR language and Remove Background's model with the WebAssembly runtime (`ort/<hash>/`).
+ * Written last, after the converter and the heavy files, so it is never precached.
  */
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import {
-  LIST_FILE,
-  MODEL_FILE,
-  pieceUrls,
-  RUNTIMES,
-  type FileSizes,
-} from '../../../packages/cutout/src/protocol'
+import { LIST_FILE, pieceUrls, type FileSizes } from '../../../packages/heavy-files/src/download'
+import { glueOf, RUNTIMES } from '../../../packages/heavy-files/src/ort'
+import { MODEL_FILE } from '../../../packages/cutout/src/protocol'
 import type { OfflinePlan } from '../src/install-offer'
 
 /** every file under `dir`, sorted, as paths relative to `root` with `/` */
@@ -41,7 +37,7 @@ const converterFile = (path: string) =>
 
 export function writeOfflinePlan(
   outDir: string,
-  { light, ocr, cutout }: { light: string[]; ocr: string; cutout: string },
+  { light, ocr, cutout, ort }: { light: string[]; ocr: string; cutout: string; ort: string },
 ): OfflinePlan {
   const size = (path: string) => statSync(join(outDir, path)).size
   const files: string[] = [
@@ -50,15 +46,18 @@ export function writeOfflinePlan(
   ]
   // Remove Background: the WebAssembly build, which works everywhere; a device with a
   // GPU fetches the WebGPU runtime on first use, and falls back to this one offline
-  if (cutout && existsSync(join(outDir, cutout, LIST_FILE))) {
-    const sizes = JSON.parse(readFileSync(join(outDir, cutout, LIST_FILE), 'utf8')) as FileSizes
+  const list = (folder: string) =>
+    JSON.parse(readFileSync(join(outDir, folder, LIST_FILE), 'utf8')) as FileSizes
+  if (cutout && ort && existsSync(join(outDir, cutout, LIST_FILE))) {
     const { script, binary } = RUNTIMES.wasm
+    const runtime = list(ort)
     files.push(
       cutout + LIST_FILE,
-      ...pieceUrls(cutout, MODEL_FILE, sizes),
-      cutout + script,
-      cutout + binary.replace(/\.wasm$/, '.mjs'),
-      ...pieceUrls(cutout, binary, sizes),
+      ...pieceUrls(cutout, MODEL_FILE, list(cutout)),
+      ort + LIST_FILE,
+      ort + script,
+      ort + glueOf(binary),
+      ...pieceUrls(ort, binary, runtime),
     )
   }
   const plan: OfflinePlan = {

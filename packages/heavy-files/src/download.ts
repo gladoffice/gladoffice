@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The worker's side of heavy files on use (docs/spec/architecture.md, Heavy files on use): a
+ * folder named by its content, with `files.json` listing each served file's pieces and their
+ * sizes. A file above the host's limit is cut into pieces (`name.0.ext`, `name.1.ext`, …); a
+ * file the host would not compress is served gzipped (`name.gz`) and decompressed here.
+ * Progress counts the bytes as they arrive; a host's fallback page or an error status is a
+ * failure, never data; an aborted signal stops every request.
+ */
+
+/** the folder's list of files */
+export const LIST_FILE = 'files.json'
+/** each served file's pieces, their sizes in bytes */
+export type FileSizes = Record<string, number[]>
+
+/** the URLs of a served file's pieces: the file itself, or `name.0.ext`, `name.1.ext`, … */
+export function pieceUrls(folder: string, name: string, sizes: FileSizes): string[] {
+  const pieces = sizes[name] ?? [0]
+  if (pieces.length === 1) return [folder + name]
+  const dot = name.lastIndexOf('.')
+  return pieces.map((_, i) => `${folder}${name.slice(0, dot)}.${i}${name.slice(dot)}`)
+}
+
+export interface Fetching {
+  fetcher?: typeof fetch
+  signal?: AbortSignal
+}
+
+function join(chunks: Uint8Array[]): Uint8Array {
+  if (chunks.length === 1) return chunks[0]!
+  const out = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0))
+  let at = 0
+  for (const c of chunks) {
+    out.set(c, at)
+    at += c.length
+  }
+  return out
+}
+
+/** a file's pieces (one or more URLs) joined, reporting bytes as they arrive */
+export async function download(
+  urls: string[],
+  onBytes: (count: number) => void,
+  { fetcher = fetch, signal }: Fetching = {},
+): Promise<Uint8Array> {
+  const parts = await Promise.all(
+    urls.map(async (url) => {
+      const response = await fetcher(url, signal ? { signal } : undefined)
+      const type = response.headers.get('content-type') ?? ''
+      if (!response.ok || type.startsWith('text/html')) throw new Error(`Cannot load ${url}`)
+      if (!response.body) {
+        const bytes = new Uint8Array(await response.arrayBuffer())
+        onBytes(bytes.length)
+        return bytes
+      }
+      const chunks: Uint8Array[] = []
+      const reader = response.body.getReader()
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        chunks.push(value)
+        onBytes(value.length)
+      }
+      return join(chunks)
+    }),
+  )
+  return join(parts)
+}
+
+/** the folder's list */
+export async function readList(folder: string, fetching?: Fetching): Promise<FileSizes> {
+  const bytes = await download([folder + LIST_FILE], () => {}, fetching)
+  return JSON.parse(new TextDecoder().decode(bytes)) as FileSizes
+}
+
+/** the name a file is served under: gzipped when the list has it so */
+const served = (name: string, sizes: FileSizes) => (sizes[`${name}.gz`] ? `${name}.gz` : name)
+
+/** the bytes a page downloads for these files */
+export const downloadBytes = (sizes: FileSizes, names: readonly string[]): number =>
+  names.reduce((n, name) => n + (sizes[served(name, sizes)] ?? []).reduce((a, b) => a + b, 0), 0)
+
+/** gzip data decompressed */
+export async function gunzip(bytes: Uint8Array): Promise<Uint8Array> {
+  const stream = new Blob([bytes as Uint8Array<ArrayBuffer>])
+    .stream()
+    .pipeThrough(new DecompressionStream('gzip'))
+  return new Uint8Array(await new Response(stream).arrayBuffer())
+}
+
+/** a file of the folder, its pieces joined and, when gzipped, decompressed */
+export async function loadFile(
+  folder: string,
+  name: string,
+  sizes: FileSizes,
+  onBytes: (count: number) => void,
+  fetching?: Fetching,
+): Promise<Uint8Array> {
+  const file = served(name, sizes)
+  const bytes = await download(pieceUrls(folder, file, sizes), onBytes, fetching)
+  return file === name ? bytes : gunzip(bytes)
+}
+
+/**
+ * Forgets what a cancelled first download stored of the folder (the service worker keeps
+ * each piece it served): nothing partial is kept.
+ */
+export async function forgetStored(cache: string, folder: string): Promise<void> {
+  try {
+    const store = await globalThis.caches?.open(cache)
+    if (!store) return
+    for (const request of await store.keys())
+      if (request.url.startsWith(folder)) await store.delete(request)
+  } catch {
+    // storage that cannot be read holds nothing to forget
+  }
+}

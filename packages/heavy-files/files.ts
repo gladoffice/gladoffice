@@ -1,0 +1,116 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Heavy files on use in the web build (docs/spec/architecture.md, Heavy files on use): a set of
+ * source files copied into `<path>/<hash>/`, the folder named by their content, with a
+ * `files.json` listing each served file's pieces. A file above 20 MiB is cut into pieces
+ * (the host serves at most 25 MiB a file); with `gzip`, every file is served gzipped
+ * (`name.gz`, the host does not compress unknown types), then cut. Never precached or bundled:
+ * the page loads them on first use and the service worker keeps them. The dev server answers
+ * `/<path>/<any>/<file>` from the sources. Also the one onnxruntime-web runtime (`ort/`).
+ */
+import { createHash } from 'node:crypto'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
+import { gzipSync } from 'node:zlib'
+import type { Plugin } from 'vite'
+import { LIST_FILE, pieceUrls, type FileSizes } from './src/download'
+import { glueOf, RUNTIMES } from './src/ort'
+
+const PIECE_BYTES = 20 * 1024 * 1024
+
+export interface HeavyFolder {
+  /** the URL path the folders are served under (`cutout`, `ort`, `tts`) */
+  path: string
+  /** `<path>/<hash>/`, or '' when there is nothing to serve */
+  folder(): string
+  /** every served file by its name in the folder, pieces and the list included */
+  served(): Map<string, Uint8Array>
+  /** writes the files into `<outDir>/<folder>`; returns how many */
+  write(outDir: string): number
+}
+
+/** a folder of `sources()` (each served name and its file on disk) */
+export function heavyFolder(
+  path: string,
+  sources: () => Record<string, string>,
+  { gzip = false } = {},
+): HeavyFolder {
+  let folder: string | undefined
+  let files: Map<string, Uint8Array> | undefined
+  const self: HeavyFolder = {
+    path,
+    folder() {
+      if (folder !== undefined) return folder
+      const entries = Object.entries(sources()).sort(([a], [b]) => a.localeCompare(b))
+      if (!entries.length) return (folder = '')
+      const hash = createHash('sha256')
+      for (const [name, file] of entries) hash.update(name).update(readFileSync(file))
+      return (folder = `${path}/${hash.digest('hex').slice(0, 12)}/`)
+    },
+    served() {
+      if (files) return files
+      files = new Map()
+      const sizes: FileSizes = {}
+      for (const [source, file] of Object.entries(sources())) {
+        const raw = readFileSync(file)
+        const bytes = gzip ? gzipSync(raw, { level: 9 }) : raw
+        const name = gzip ? `${source}.gz` : source
+        const pieces: Uint8Array[] = []
+        for (let at = 0; at < bytes.length; at += PIECE_BYTES)
+          pieces.push(bytes.subarray(at, at + PIECE_BYTES))
+        if (!pieces.length) pieces.push(bytes)
+        sizes[name] = pieces.map((piece) => piece.length)
+        pieceUrls('', name, sizes).forEach((url, i) => files!.set(url, pieces[i]!))
+      }
+      files.set(LIST_FILE, new TextEncoder().encode(JSON.stringify(sizes)))
+      return files
+    },
+    write(outDir) {
+      if (!self.folder()) return 0
+      let count = 0
+      for (const [name, bytes] of self.served()) {
+        const target = join(outDir, self.folder(), name)
+        mkdirSync(dirname(target), { recursive: true })
+        writeFileSync(target, bytes)
+        count++
+      }
+      return count
+    },
+  }
+  return self
+}
+
+/** onnxruntime-web's two builds, each its script, WebAssembly glue and binary */
+export const ortFolder = heavyFolder('ort', () => {
+  const runtime = dirname(createRequire(import.meta.url).resolve('onnxruntime-web'))
+  const files: Record<string, string> = {}
+  for (const { script, binary } of Object.values(RUNTIMES))
+    for (const name of [script, binary, glueOf(binary)]) files[name] = join(runtime, name)
+  return files
+})
+
+const TYPES: Record<string, string> = {
+  '.mjs': 'text/javascript',
+  '.wasm': 'application/wasm',
+  '.json': 'application/json',
+}
+
+/** the dev server answers `/<path>/<any>/<file>` from each folder's sources */
+export function heavyDevFiles(folders: readonly HeavyFolder[]): Plugin {
+  return {
+    name: 'gladoffice-heavy-files',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const match = /^\/([\w-]+)\/[\w-]+\/([\w./-]+)$/.exec(request.url ?? '')
+        const folder = match && folders.find((f) => f.path === match[1])
+        const bytes = folder?.served().get(match![2]!)
+        if (!bytes) return next()
+        const type = /\.\w+$/.exec(match![2]!)?.[0] ?? ''
+        response.setHeader('Content-Type', TYPES[type] ?? 'application/octet-stream')
+        response.end(bytes)
+      })
+    },
+  }
+}

@@ -168,11 +168,17 @@ const config: KnipConfig = {
         // Loaded with import.meta.glob (src/i18n.ts) and new Worker(new URL(…)) (src/client.ts).
         'src/locales/*.ts',
         'src/worker.ts',
-        // the build's file plugin, imported by apps/web/vite.config.ts
-        'files.ts',
         // canvas stand-ins, imported by relative path by the Docs, PDF and Sheets tests
         'tests/canvas.ts',
       ],
+    },
+    'packages/heavy-files': {
+      // the build's folders and dev plugin, imported by path by apps/web/config/heavy-files.ts
+      entry: ['files.ts'],
+    },
+    'packages/tts': {
+      // started with new Worker(new URL(…)) by src/client.ts
+      entry: ['src/worker.ts'],
     },
     'packages/cli': {
       entry: [
