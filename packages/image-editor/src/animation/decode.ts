@@ -7,7 +7,7 @@ import type { LayerData } from '../codec'
 import type { Pixels } from '../pixels'
 import { asFramesGroup, clampDelay } from './frames'
 
-export type AnimatedType = 'image/png' | 'image/webp'
+type AnimatedType = 'image/png' | 'image/webp'
 
 /** the part of WebCodecs' ImageDecoder used here (not in every TypeScript DOM library) */
 interface ImageDecoderLike {

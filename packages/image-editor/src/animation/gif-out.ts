@@ -9,7 +9,7 @@ import { GIFEncoder, applyPalette, quantize } from 'gifenc'
 import type { Pixels } from '../pixels'
 
 /** gifenc's repeat for `plays`: 0 forever, -1 no NETSCAPE extension (once), else the repeats after the first play */
-export const gifRepeat = (plays: number): number => (plays === 0 ? 0 : plays === 1 ? -1 : plays - 1)
+const gifRepeat = (plays: number): number => (plays === 0 ? 0 : plays === 1 ? -1 : plays - 1)
 
 export function encodeGifFrames(frames: readonly { pixels: Pixels; delay: number }[], width: number, height: number, plays: number): Uint8Array {
   const gif = GIFEncoder()

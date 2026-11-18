@@ -10,7 +10,7 @@ import type { Layer } from '../pixels'
 import { framePictures, framesGroup } from './frames'
 import { encodeStill } from './stills'
 
-export type AnimationType = 'image/png' | 'image/webp' | 'image/gif'
+type AnimationType = 'image/png' | 'image/webp' | 'image/gif'
 
 /** the animation in `layers` (the document's, with ids) as an APNG, animated WebP or GIF */
 export async function encodeAnimation(
