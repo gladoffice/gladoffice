@@ -86,7 +86,9 @@ const EXAMPLES: Record<string, string[]> = {
   ],
   setFont: ['{"op":"setFont","target":{"nodeType":"docHeading"},"color":"#1F4E79","fontSize":20}'],
   insertTableRow: ['{"op":"insertTableRow","target":{"nodeType":"table"},"row":0,"count":2}'],
-  insert_content: ['{"op":"insert_content","html":"<p>A closing paragraph.</p>","afterBlockIndex":0}'],
+  insert_content: [
+    '{"op":"insert_content","html":"<p>A closing paragraph.</p>","afterBlockIndex":0}',
+  ],
   set_page_setup: [
     '{"op":"set_page_setup","paper":"A4","margins":{"top":"2.5cm","bottom":"2.5cm","left":"1in","right":"1in"}}',
   ],

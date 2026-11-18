@@ -19,6 +19,8 @@ import { createBlankProject } from '@gladoffice/svg/model/factories'
 import type { Project } from '@gladoffice/svg/model/types'
 import { ensureDom } from '../dom'
 import {
+  groupExamples,
+  FIELD_NOTATION,
   opLines,
   renderGroups,
   signatureFromSchema,
@@ -115,8 +117,7 @@ export function svgOpCatalog(): OpCatalog {
   return catalogCache
 }
 
-const NOTATION =
-  'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of. `gladoffice svg read <file>` shows the layer, bone and IK ids.'
+const NOTATION = `${FIELD_NOTATION} \`gladoffice svg read <file>\` shows the layer, bone and IK ids.`
 
 /**
  * `guide svg` lists the groups with each op's signature; `guide svg <group>` prints the
@@ -169,9 +170,6 @@ export function svgGuideText(group?: string): string {
     }
   }
   lines.push(...svgGuideHowTo(group))
-  const examples = catalog.ops
-    .filter((e) => e.group === group && e.examples?.length)
-    .flatMap((e) => e.examples!)
-  if (examples.length) lines.push('', 'Examples:', ...examples.map((x) => `  ${x}`))
+  lines.push(...groupExamples(catalog, group))
   return lines.join('\n')
 }

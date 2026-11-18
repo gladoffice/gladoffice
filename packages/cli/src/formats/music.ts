@@ -30,7 +30,14 @@ import type {
   LibraryResult,
 } from '@gladoffice/music-library'
 import type { IssueDraft } from '../check'
-import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } from '../op-catalog'
+import {
+  groupExamples,
+  FIELD_NOTATION,
+  renderGroups,
+  signatureFromSchema,
+  withFingerprint,
+  type OpCatalog,
+} from '../op-catalog'
 import { bravuraPath, musicLibraryDir, musicModelsDir, mp3WasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
@@ -96,7 +103,7 @@ const MUSIC_GUIDE_INTRO = [
   'Music ops (`gladoffice music apply --ops`): a JSON array; every entry has "op". A batch is atomic.',
   'Sections are addressed by id; bars, notes and beats are 1-based; notes count within one voice (1-8, default 1). Every voice of a bar is exactly full: a longer duration consumes the following notes or rests, a shorter one leaves rests.',
   'Pitches are MIDI numbers or names ("F#5"; a paste clip\'s events take MIDI numbers and {base, dots?} durations); durations "1" "2" "4" "8" "16" "32" "64" with "." or ".." for dots. Tracks: notes tracks hold written notes; auto tracks (pad, arp, bass, drums) play patterns from the chord symbols.',
-  'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of. `gladoffice music read <file>` shows the section ids, tracks and notes.',
+  `${FIELD_NOTATION} \`gladoffice music read <file>\` shows the section ids, tracks and notes.`,
   'A song from a music model the user runs locally (e.g. YuE2, which writes an ABC score beside its audio): turn the score into an editable song with create_music (abc) or convert, then edit, check and render it. GladOffice never runs or calls such a model itself.',
 ]
 
@@ -109,14 +116,11 @@ export function musicGuideText(group?: string): string {
       e.schema ? { ...e, signature: signatureFromSchema(e.schema) } : e,
     ),
   }
-  const examples = catalog.ops
-    .filter((e) => (!group || e.group === group) && e.examples?.length)
-    .flatMap((e) => e.examples!)
   const text = [
     ...MUSIC_GUIDE_INTRO,
     '',
     ...renderGroups(typed, group),
-    ...(examples.length ? ['', 'Examples:', ...examples.map((x) => `  ${x}`)] : []),
+    ...groupExamples(catalog, group),
     '',
     '`gladoffice music check` lists what is still wrong; `gladoffice music render --out song.wav` lets you hear it.',
   ].join('\n')

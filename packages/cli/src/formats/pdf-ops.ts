@@ -5,7 +5,14 @@
  * (`@gladoffice/pdf/headless`).
  */
 import { pdfOpCatalogBody } from '@gladoffice/pdf/headless'
-import { renderGroups, withFingerprint, type JsonSchema, type OpCatalog } from '../op-catalog'
+import {
+  groupExamples,
+  FIELD_NOTATION,
+  renderGroups,
+  withFingerprint,
+  type JsonSchema,
+  type OpCatalog,
+} from '../op-catalog'
 
 let catalog: OpCatalog | undefined
 
@@ -17,7 +24,7 @@ export function pdfOpCatalog(): OpCatalog {
 const INTRO = [
   'PDF ops (`gladoffice pdf apply <file.pdf> --ops`): a JSON array; every entry has "op". The ops and their fields are the PDF editor AI\'s. A batch runs in order on one document and is atomic: a rejected op writes nothing.',
   'Pages are one-based. Read the form first (`gladoffice pdf read <file.pdf> --json`, detail.fields): pdf_fields_set names a field by its page, fieldIndex and name as listed there. Rectangles are PDF points, origin bottom-left.',
-  'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of.',
+  FIELD_NOTATION,
 ]
 
 /** A field's range or choices and its description, from its schema. */
@@ -58,9 +65,6 @@ export function pdfGuideText(group?: string): string {
       if (text) lines.push(text)
     }
   }
-  const examples = all.ops
-    .filter((e) => e.group === group && e.examples?.length)
-    .flatMap((e) => e.examples!)
-  if (examples.length) lines.push('', 'Examples:', ...examples.map((x) => `  ${x}`))
+  lines.push(...groupExamples(all, group))
   return lines.join('\n')
 }

@@ -3,6 +3,8 @@
 import { workbookOperationSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { z } from 'zod'
 import {
+  FIELD_NOTATION,
+  groupExamples,
   renderGroups,
   signatureFromSchema,
   withFingerprint,
@@ -134,13 +136,17 @@ const NOTES: Record<string, string> = {
 const EXAMPLES: Record<string, readonly string[]> = {
   set_formula: ['{"op":"set_formula","address":"D2","formula":"=B2*C2"}'],
   set_range: ['{"op":"set_range","start":"A5","values":[["Fig",4,1.2]]}'],
-  format_range: ['{"op":"format_range","range":"A1:C1","format":{"bold":true,"fillColor":"accent1+40%"}}'],
+  format_range: [
+    '{"op":"format_range","range":"A1:C1","format":{"bold":true,"fillColor":"accent1+40%"}}',
+  ],
   add_conditional_format: [
     '{"op":"add_conditional_format","range":"B2:B4","rule":{"kind":"number","operator":"greaterThan","value":3,"format":{"fillColor":"#FFF2CC"}}}',
   ],
   set_freeze: ['{"op":"set_freeze","rows":1,"columns":0}'],
   set_col_width: ['{"op":"set_col_width","column":"A","widthPx":120}'],
-  set_page_setup: ['{"op":"set_page_setup","orientation":"landscape","paperSize":9,"fitToWidth":1,"fitToHeight":0}'],
+  set_page_setup: [
+    '{"op":"set_page_setup","orientation":"landscape","paperSize":9,"fitToWidth":1,"fitToHeight":0}',
+  ],
   set_note: ['{"op":"set_note","address":"C1","text":"Unit price in EUR"}'],
   add_table: ['{"op":"add_table","range":"A1:C4","name":"Fruit"}'],
   add_chart: ['{"op":"add_chart","chartType":"column","dataRange":"A1:B4","title":"Quantity"}'],
@@ -152,7 +158,7 @@ const HEADER = [
   'Excel ops (`gladoffice sheet apply --ops`): a JSON array; every entry has "op". Address a worksheet with',
   '"sheet": "<name>" (omitted = the active sheet; `gladoffice sheet read` lists names). Ranges are A1:D9,',
   'rows are 1-based, columns are letters. Strings starting with "=" are formulas.',
-  'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of.',
+  FIELD_NOTATION,
 ]
 
 const FOOTER = [
@@ -260,10 +266,7 @@ export function sheetCatalog(): OpCatalog {
 export function sheetGuideText(group?: string): string {
   const catalog = sheetCatalog()
   const lines = [...HEADER, '', ...renderGroups(catalog, group)]
-  const examples = group
-    ? catalog.ops.filter((e) => e.group === group).flatMap((e) => e.examples ?? [])
-    : []
-  if (examples.length) lines.push('', 'Examples:', ...examples.map((x) => `  ${x}`))
+  if (group) lines.push(...groupExamples(catalog, group))
   if (!group) lines.push('', ...FOOTER)
   return lines.join('\n')
 }

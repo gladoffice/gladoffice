@@ -30,6 +30,10 @@ export function fingerprint(value: unknown): string {
   return createHash('sha256').update(canonicalJson(value)).digest('hex').slice(0, 12)
 }
 
+/** The notation line of every guide that prints compact signatures. */
+export const FIELD_NOTATION =
+  'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of; a number shows its range and unit where it has them: n(-60..12 dB), n(≥0 seconds), n(0..1 fraction).'
+
 const WIDTH = 110
 
 /**

@@ -14,6 +14,7 @@ import { audioGuideText, audioOpCatalog } from '../formats/audio'
 import { textGuideText, textOpCatalog } from '../formats/text'
 import { sheetCatalog, sheetGuideText } from '../formats/xlsx-catalog'
 import {
+  FIELD_NOTATION,
   groupExamples,
   opLines,
   renderGroups,
@@ -176,7 +177,7 @@ async function guideIndex(json: boolean): Promise<CommandResult> {
 
 /** said once, in the guide index (docs/spec/agent-editors.md, Guide completeness) */
 const GUIDE_CONVENTIONS = [
-  'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of; a number shows its range and unit where it has them: n(-60..12 dB), n(≥0 seconds), n(0..1 fraction).',
+  FIELD_NOTATION,
   'Lengths: docs lengths (paragraph indents and spacing, table widths and margins, page setup, pictures, text boxes) and slides positions and sizes take a number in the field\'s unit (twips, points, EMU) or a string with a unit: "12pt", "2.54cm", "0.5in", "80px". Design and SVG lengths are page px numbers.',
 ]
 
@@ -271,7 +272,7 @@ function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): s
   const lines = [
     'Word ops (`gladoffice docs apply --ops`): a JSON array; every entry has "op".',
     'Targets: { "blockIndexes": [..] } or { "nodeType": "docHeading"|"docParagraph"|"docListItem"|"image", "headingLevel"? }; get indexes from `gladoffice docs read`.',
-    'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of.',
+    FIELD_NOTATION,
     "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (theme colours and fonts, heading sizes), or `create --type docx --design-md <file>`.",
     '',
     ...renderGroups(catalog, group),

@@ -7,6 +7,8 @@
 import { imageOpCatalogBody, imageOps, needText, type Need } from '@gladoffice/image-editor/agent'
 import { pictureLibrary } from '../resources'
 import {
+  FIELD_NOTATION,
+  groupExamples,
   renderGroups,
   signatureFromSchema,
   withFingerprint,
@@ -66,7 +68,7 @@ export async function imageOpCatalog(pictures = pictureLibrary() !== null): Prom
 const INTRO = [
   'Picture ops (`gladoffice image apply --ops`): a JSON array; every entry has "op". A batch is atomic and one undo step in the app.',
   'Layers are numbered from the bottom (#0, as `gladoffice image read <file>` lists them); an op changes the active layer, or the one given as "layer". Adjustments, filters, fills and gradients keep to the selection when there is one. Coordinates are picture pixels from the top-left corner; colours are #rrggbb (foreground and background where allowed).',
-  'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of.',
+  FIELD_NOTATION,
 ]
 
 /**
@@ -102,9 +104,6 @@ export function imageGuideText(group?: string, pictures = pictureLibrary() !== n
     for (const [key, field] of Object.entries(schema?.properties ?? {}) as [string, JsonSchema][])
       if (field.description) lines.push(`      ${key}: ${field.description}`)
   }
-  const examples = catalog.ops
-    .filter((e) => e.group === group && e.examples?.length)
-    .flatMap((e) => e.examples!)
-  if (examples.length) lines.push('', 'Examples:', ...examples.map((x) => `  ${x}`))
+  lines.push(...groupExamples(catalog, group))
   return lines.join('\n')
 }
