@@ -353,6 +353,33 @@ Limiter apply from the Effects menu as one undo step`; `packages/cli/tests/audio
 `audio_apply compresses and limits a WAV`; E2E (`e2e/web/audio-effects-more.spec.ts`,
 Chromium): `the Limiter from the Effects menu applies and undoes`.
 
+### Reverb and echo (`beta/audio-space`)
+
+`packages/audio-core/src/space.ts`, group `space`. Both keep the range's length: the tail
+or the repeats end with the range, so a reverb or echo that should ring out takes some
+silence after the sound into the selection (the dialogs say so: "The effect ends with the
+selection: select some silence after the sound to hear its tail.").
+
+- **Reverb** (op `reverb`): an algorithmic room in the Freeverb design (Jezar's public-domain
+  network, written here from its description; no impulse responses, no third-party code):
+  eight feedback comb filters with damping in parallel, then four allpasses in series, the
+  delays scaled from 44.1 kHz to the document's rate. Every channel hears the mix of all
+  channels; the second channel's delays are 23 frames longer, so the tail is wide.
+  `roomSize` (0 to 100 %, default 50) sets the combs' feedback (0.7 to 0.98), `damping`
+  (0 to 100 %, default 50) how fast the highs die away in the tail, `mix` (0 to 100 %,
+  default 30) the reverb's share: the dry sound at 1 − mix, the reverb at mix (0 leaves the
+  sound as it was, 100 is the reverb alone). Fields: Room size (%), Damping (%), Mix (%).
+- **Echo** (op `echo`): each sample comes back after `delay` (0.01 to 5 s, default 0.5),
+  each repeat `decay` (0 to 95 %, default 50) as loud as the one before (feedback).
+  Fields: Delay (s), Decay (%).
+
+Acceptance: `packages/audio-core/tests/space.test.ts`: `reverb leaves a tail after a click
+that a bigger room makes longer, and 0 % mix leaves the sound`, `echo repeats the sound
+after the delay, each repeat quieter by the decay`, `reverb and echo ops run on the range as
+one undo step`; `apps/audio/tests/effects-more.test.ts`: `Reverb rings into the selected
+silence after a sound and Echo repeats it`; E2E (`e2e/web/audio-effects-more.spec.ts`):
+`Reverb and Echo from the Effects menu apply and undo`.
+
 ## AI (owner-delegated decision, 2026-11-12)
 
 The Audio editor integrates with AI like the Music editor ([ai.md](ai.md)): hidden until

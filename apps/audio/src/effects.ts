@@ -22,6 +22,8 @@ export type EffectId =
   | 'reverse'
   | 'compressor'
   | 'limiter'
+  | 'reverb'
+  | 'echo'
 
 export interface Param {
   key: Key
@@ -120,5 +122,19 @@ export const EFFECTS: Effect[] = [
       p('ceilingDb', 'ceilingDb', -24, 0, 0.1, -1),
       p('releaseMs', 'releaseMs', 1, 1000, 5, 50),
     ],
+  },
+  {
+    id: 'reverb',
+    op: 'reverb',
+    params: [
+      p('roomSize', 'roomSize', 0, 100, 5, 50),
+      p('damping', 'damping', 0, 100, 5, 50),
+      p('mix', 'mix', 0, 100, 5, 30),
+    ],
+  },
+  {
+    id: 'echo',
+    op: 'echo',
+    params: [p('delay', 'delay', 0.01, 5, 0.05, 0.5), p('decay', 'decay', 0, 95, 5, 50)],
   },
 ]

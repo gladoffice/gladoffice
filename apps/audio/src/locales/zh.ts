@@ -110,4 +110,13 @@ export default {
   makeupDb: 'Makeup gain (dB)',
   inputGainDb: 'Input gain (dB)',
   ceilingDb: 'Ceiling (dBFS)',
+  reverb: 'Reverb',
+  echo: 'Echo',
+  roomSize: 'Room size (%)',
+  damping: 'Damping (%)',
+  mix: 'Mix (%)',
+  delay: 'Delay (s)',
+  decay: 'Decay (%)',
+  tailNote:
+    'The effect ends with the selection: select some silence after the sound to hear its tail.',
 } satisfies Record<keyof typeof en, string>

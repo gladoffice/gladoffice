@@ -53,3 +53,18 @@ test('the Limiter from the Effects menu applies and undoes', async ({ page }, te
   await undo.click()
   await expect(undo).toBeDisabled()
 })
+
+test('Reverb and Echo from the Effects menu apply and undo', async ({ page }, testInfo) => {
+  const root = await openTone(page, testInfo, 'room.wav', 0.3)
+  const undo = root.getByRole('button', { name: 'Undo', exact: true })
+  // Room size, Damping, Mix
+  await applyEffect(root, 'Reverb', [80, 50, 40])
+  await expect(undo).toBeEnabled()
+  // Delay, Decay
+  await applyEffect(root, 'Echo', [0.25, 50])
+  const { bytes } = await saveDownload(page, testInfo, 'room.wav', 'wav')
+  expect(peakOf(bytes)).toBeGreaterThan(0.3)
+  await undo.click()
+  await undo.click()
+  await expect(undo).toBeDisabled()
+})

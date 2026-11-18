@@ -46,4 +46,20 @@ describe('audio Effects menu, more effects', () => {
     ;[out] = await saved()
     expect(peak(out!, RATE + 100)).toBeCloseTo(1, 2)
   })
+
+  it('Reverb rings into the selected silence after a sound and Echo repeats it', async () => {
+    // half a second of tone, then silence
+    const left = new Float32Array(2 * RATE)
+    left.set(sine(440, 0.5, 0.5))
+    await withSound(left)
+    // Room size, Damping, Mix
+    await applyEffect('effect.reverb', [80, 50, 50])
+    let [out] = await saved()
+    expect(peak(out!, RATE / 2 + 400, RATE)).toBeGreaterThan(0.001)
+    click('quick.undo')
+    // Delay, Decay: the tone comes back a second later at half its level
+    await applyEffect('effect.echo', [1, 50])
+    ;[out] = await saved()
+    expect(peak(out!, RATE + 100, RATE + RATE / 2 - 100)).toBeCloseTo(0.25, 2)
+  })
 })

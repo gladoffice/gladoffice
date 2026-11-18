@@ -120,6 +120,9 @@
         <p class="au-note">{controller.t('crossfadeNote')}</p>
       {:else}
         <p class="au-note">{controller.t('noSettings')}</p>
+        {#if effect.id === 'reverb' || effect.id === 'echo'}
+          <p class="au-note">{controller.t('tailNote')}</p>
+        {/if}
       {/if}
       {#if effect.params.length}
         {#each effect.params as param, i (param.key)}

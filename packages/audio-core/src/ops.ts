@@ -265,6 +265,7 @@ const GROUPS: { name: string; summary: string }[] = [
   { name: 'level', summary: 'gain, normalize, fades, loudness, compressor, limiter' },
   { name: 'repair', summary: 'noise reduction, removing silence, EQ' },
   { name: 'time', summary: 'tempo, pitch, reverse' },
+  { name: 'space', summary: 'reverb, echo' },
   { name: 'tracks', summary: 'adding, removing and changing tracks: volume, mute, solo, ducking' },
 ]
 

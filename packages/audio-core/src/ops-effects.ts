@@ -81,6 +81,41 @@ export const LAZY_EFFECTS = {
         })
     },
   },
+  reverb: {
+    group: 'space',
+    note: "Add reverb to the range (an algorithmic room, no recordings): `roomSize` (percent, default 50) sets how long the tail lasts, `damping` (percent, default 50) how fast its highs die away, `mix` (percent, default 30) the reverb's share (100 is the reverb alone). The tail ends with the range: select some silence after the sound to hear it ring out.",
+    fields: {
+      roomSize: num('percent', 0, 100),
+      damping: num('percent', 0, 100),
+      mix: num('percent', 0, 100),
+    },
+    example: '{"op":"reverb","roomSize":70,"mix":25}',
+    label: (op) => `reverb ${value(op, 'roomSize', 50)} % room on`,
+    load: async () => {
+      const { reverb } = await import('./space')
+      return (c, rate, op) =>
+        reverb(c, rate, {
+          roomSize: value(op, 'roomSize', 50) / 100,
+          damping: value(op, 'damping', 50) / 100,
+          mix: value(op, 'mix', 30) / 100,
+        })
+    },
+  },
+  echo: {
+    group: 'space',
+    note: 'Echo the range: the sound comes back after `delay` seconds (default 0.5), each repeat `decay` percent as loud as the one before (default 50), until the range ends.',
+    fields: {
+      delay: num('seconds', 0.01, 5),
+      decay: num('percent', 0, 95),
+    },
+    example: '{"op":"echo","delay":0.3,"decay":40}',
+    label: (op) => `echo every ${value(op, 'delay', 0.5)} s on`,
+    load: async () => {
+      const { echo } = await import('./space')
+      return (c, rate, op) =>
+        echo(c, rate, { delay: value(op, 'delay', 0.5), decay: value(op, 'decay', 50) / 100 })
+    },
+  },
 } satisfies Record<string, LazyEffectSpec>
 
 export type LazyEffectName = keyof typeof LAZY_EFFECTS
