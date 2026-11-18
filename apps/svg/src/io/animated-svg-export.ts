@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { drawnChildren } from '../model/clip'
 import { boneAnimation, boneChain, groupConjugation, unbindMatrix } from '../bones/bake'
 import type { BoneAnimation } from '../bones/bake'
 import type { BoneId, BoneLocal } from '../bones/types'
@@ -22,6 +23,7 @@ import {
   fontStyle,
   formatSvgNumber,
   serializeAttributes,
+  serializeClipDefinitions,
   serializeFilterDefinitions,
   serializeGradientDefinitions,
   serializeNodeElement,
@@ -545,7 +547,7 @@ function renderNode(
   const nextAncestors = new Set(ancestors).add(id)
   const children =
     node.type === 'group'
-      ? node.children
+      ? drawnChildren(context.project, node)
           .map((childId) => renderNode(childId, context, animatedNodes, boneGroups, nextAncestors))
           .join('')
       : undefined
@@ -652,7 +654,7 @@ export function exportAnimatedSvg(
   const css = [...styleRules, ...keyframeRules].join('\n')
   const escapedCss = css.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   const style = escapedCss ? `<style>${escapedCss}</style>` : ''
-  const gradients = `${serializeGradientDefinitions(context)}${serializeFilterDefinitions(context)}`
+  const gradients = `${serializeGradientDefinitions(context)}${serializeFilterDefinitions(context)}${serializeClipDefinitions(context)}`
   const content = project.rootIds
     .map((id) => renderNode(id, context, animatedNodes, boneGroups, new Set()))
     .join('')

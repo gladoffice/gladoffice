@@ -6,7 +6,9 @@
   import { getContext } from 'svelte'
   import type { NodeId, Project } from '../../model/types'
   import CanvasNode from './CanvasNode.svelte'
+  import { clipShapeOf, drawnChildren } from '../../model/clip'
   import {
+    clipId,
     effectAttributes,
     polygonPoints,
     preservedAttributes,
@@ -39,13 +41,14 @@
     <g
       {...preservedAttributes(node)}
       {...effectAttributes(node, idPrefix)}
+      clip-path={clipShapeOf({ nodes }, node) ? `url(#${clipId(node.id, idPrefix)})` : undefined}
       data-node-id={node.id}
       data-node-type={node.type}
       {transform}
       style:pointer-events={node.locked ? 'none' : undefined}
       opacity={node.opacity}
     >
-      {#each node.children as childId (childId)}
+      {#each drawnChildren({ nodes }, node) as childId (childId)}
         <CanvasNode {nodes} id={childId} ancestors={nextAncestors} />
       {/each}
     </g>

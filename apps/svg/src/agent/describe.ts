@@ -214,6 +214,7 @@ function nodeOut(project: Project, id: NodeId, full: Set<NodeId>, seen: Set<Node
     ...(node.locked ? { locked: true } : {}),
     ...(node.boneId ? { bone: node.boneId } : {}),
     ...effectsOut(node),
+    ...(node.type === 'group' && node.clip ? { clip: true } : {}),
   }
   if (node.type === 'group') {
     const children = node.children

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { drawnChildren } from '../model/clip'
 import { hasEffects } from '../model/effects'
 import { boneAnimation, unbindMatrix } from '../bones/bake'
 import { orderedBoneIds } from '../bones/pose'
@@ -374,13 +375,25 @@ function transformShapeItem(node: SceneNode, context: ExportContext): JsonObject
   return { ty: 'tr', nm: `${node.name} Transform`, ...transformProperty(node, context) }
 }
 
+/** A group's drawn children; a clipping group is written unclipped, with a warning. */
+function lottieChildren(node: GroupNode, context: ExportContext): string[] {
+  const drawn = drawnChildren(context.project, node)
+  if (drawn.length !== node.children.length)
+    warn(
+      context,
+      'Clipping groups are not supported by the Lottie subset; their layers were written unclipped.',
+      'io.lottie.clipIgnored',
+    )
+  return drawn
+}
+
 /** A group's children as shape items, top first (the reverse of SVG order). */
 function groupItems(
   node: GroupNode,
   context: ExportContext,
   ancestors: ReadonlySet<string>,
 ): JsonObject[] {
-  return node.children
+  return lottieChildren(node, context)
     .flatMap((childId) => {
       const child = nestedNode(childId, context, ancestors)
       return child ? [child] : []
@@ -710,7 +723,7 @@ function emitNode(
     )
     out.push(layer)
     const inside = [...groups, node]
-    for (const child of [...node.children].reverse()) {
+    for (const child of [...lottieChildren(node, context)].reverse()) {
       emitNode(child, layer.ind as number, inside, hidden || !node.visible, context, out)
     }
     return

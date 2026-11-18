@@ -353,6 +353,18 @@ export const OPS = {
     fields: { id: ref('group') },
     required: ['id'],
   },
+  clip: {
+    group: 'shapes',
+    note: 'Make a clipping group: the top-most layer (a rectangle, ellipse, polygon, path or text) cuts the others',
+    fields: { ids: refs('layer', 2), id: newId, name: text('the group name') },
+    required: ['ids'],
+  },
+  releaseClip: {
+    group: 'shapes',
+    note: 'Release a clipping group: it stays a group and draws its clipping shape again',
+    fields: { id: ref('clipping group') },
+    required: ['id'],
+  },
   moveInto: {
     group: 'shapes',
     note: 'Move layers into a group (or to the top level with null), keeping how they look',
@@ -601,7 +613,7 @@ export type SvgOpName = keyof typeof OPS
 export const SVG_OP_NAMES = Object.keys(OPS) as SvgOpName[]
 
 const GROUPS: { name: SvgOpGroup; summary: string }[] = [
-  { name: 'shapes', summary: 'add, change, remove, order and group layers' },
+  { name: 'shapes', summary: 'add, change, remove, order, group and clip layers' },
   { name: 'style', summary: 'fill, stroke, opacity, blur, drop shadow' },
   { name: 'arrange', summary: 'position, rotation, scale, align, distribute' },
   { name: 'path', summary: 'path data, convert to path, boolean' },

@@ -29,6 +29,7 @@ import {
   createRect,
   createText,
 } from '../model/factories'
+import { clipRefusal } from '../model/clip'
 import { clampBlur, DEFAULT_SHADOW, normalizeShadow } from '../model/effects'
 import { findParentId } from '../model/geometry'
 import type {
@@ -48,6 +49,7 @@ import type {
 } from '../model/types'
 import { SetNodePropsCommand, type NodePropsPatch } from '../store/commands'
 import { AddSnapshotCommand, cloneSnapshot, collectSubtrees } from '../store/editor-actions'
+import { MakeClipCommand, ReleaseClipCommand } from '../store/clip-actions'
 import { ConvertToPathCommand } from '../store/path-commands'
 import { SetProjectTimingCommand } from '../store/project-commands'
 import {
@@ -551,6 +553,23 @@ export const APPLY: Record<SvgOpName, Apply> = {
     ).apply(project)
     context.created.push(id)
     return unchanged(project, next, 'these layers cannot be grouped (a group with its own layer?)')
+  },
+  clip(project, op, context) {
+    nodesOf(project, ids(op))
+    const refusal = clipRefusal(project, ids(op))
+    if (refusal) throw new OpError(refusal)
+    const id = freshId(project, op.id, 'clip')
+    const next = MakeClipCommand(
+      ids(op),
+      createGroup({ id, name: s(op, 'name') ?? 'Clip group' }),
+    ).apply(project)
+    context.created.push(id)
+    return unchanged(project, next, 'these layers cannot be grouped (a group with its own layer?)')
+  },
+  releaseClip(project, op) {
+    const group = groupOf(project, s(op, 'id')!)
+    if (!group.clip) throw new OpError(`"${group.id}" is no clipping group`)
+    return ReleaseClipCommand(group.id).apply(project)
   },
   ungroup(project, op) {
     const group = groupOf(project, s(op, 'id')!)

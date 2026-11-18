@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { hasBackground } from '../model/background'
+import { clipShapeOf } from '../model/clip'
 import { filterMarkup, filterRegion, hasEffects } from '../model/effects'
 import { isIdentityTransform } from '../model/geometry'
 import {
@@ -75,6 +76,8 @@ export interface SvgSerializationContext {
   gradientIds: Map<string, string>
   /** The `<filter>` id of each layer with a blur or shadow (docs/spec/svg-effects.md). */
   filterIds: Map<string, string>
+  /** The `<clipPath>` id of each clipping group (docs/spec/svg-effects.md, Clipping). */
+  clipIds: Map<string, string>
   reachable: SceneNode[]
   /** Preserved `attrs.id` values, de-duplicated across the document. */
   elementIds: Map<string, string>
@@ -148,6 +151,7 @@ function paintAttributes(
       : paintValue(node.fill, node.id, 'fill', context),
     opacity: node.opacity === 1 ? undefined : formatSvgNumber(node.opacity),
     filter: context.filterIds.has(node.id) ? `url(#${context.filterIds.get(node.id)})` : undefined,
+    'clip-path': context.clipIds.has(node.id) ? `url(#${context.clipIds.get(node.id)})` : undefined,
     // `none` is the initial stroke: it is written only where an ancestor may set one.
     stroke: keepsPreservedPaint(node, 'stroke')
       ? undefined
@@ -230,22 +234,26 @@ export function createSvgSerializationContext(
       gradientIds.set(gradientKey(node.id, 'stroke'), nextGradientId())
     }
   }
-  const filterIds = new Map<string, string>()
-  let filterIndex = 0
-  for (const node of reachable) {
-    if (!hasEffects(node)) continue
-    let candidate: string
-    do {
-      filterIndex += 1
-      candidate = `filter-${filterIndex}`
-    } while (usedIds.has(candidate))
-    usedIds.add(candidate)
-    filterIds.set(node.id, candidate)
+  const definitionIds = (prefix: string, wanted: (node: SceneNode) => boolean) => {
+    const ids = new Map<string, string>()
+    let index = 0
+    for (const node of reachable) {
+      if (!wanted(node)) continue
+      let candidate: string
+      do {
+        index += 1
+        candidate = `${prefix}-${index}`
+      } while (usedIds.has(candidate))
+      usedIds.add(candidate)
+      ids.set(node.id, candidate)
+    }
+    return ids
   }
   return {
     project,
     gradientIds,
-    filterIds,
+    filterIds: definitionIds('filter', hasEffects),
+    clipIds: definitionIds('clip', (node) => clipShapeOf(project, node) !== null),
     reachable,
     elementIds,
     strokeInherited: strokeInheritedNodes(project),
@@ -336,6 +344,51 @@ export function serializeFilterDefinitions(context: SvgSerializationContext): st
     .map((node) => {
       const id = context.filterIds.get(node.id)
       return id ? filterMarkup(id, node, filterRegion(context.project, node.id)) : ''
+    })
+    .join('')
+}
+
+/**
+ * A clipping shape as its `<clipPath>` writes it, and the canvas draws it: the geometry and
+ * the transform (`transform` in the caller's form), no paint (docs/spec/svg-effects.md).
+ */
+export function clipShapeMarkup(node: SceneNode, transform: string | undefined): string {
+  const common = { transform, 'clip-rule': node.attrs?.['clip-rule'] }
+  const n = formatSvgNumber
+  switch (node.type) {
+    case 'rect':
+      return `<rect${serializeAttributes({ ...common, width: n(node.width), height: n(node.height), rx: node.rx ? n(node.rx) : undefined })}/>`
+    case 'ellipse':
+      return `<ellipse${serializeAttributes({ ...common, rx: n(node.rx), ry: n(node.ry) })}/>`
+    case 'polygon':
+      return `<${node.closed ? 'polygon' : 'polyline'}${serializeAttributes({
+        ...common,
+        points: node.points.map((point) => `${n(point.x)},${n(point.y)}`).join(' '),
+      })}/>`
+    case 'path':
+      return `<path${serializeAttributes({ ...common, d: node.d })}/>`
+    case 'text':
+      return `<text${serializeAttributes({
+        ...common,
+        'font-family': node.fontFamily,
+        'font-size': n(node.fontSize),
+        'font-weight': n(node.fontWeight),
+        'text-anchor': node.textAnchor,
+      })}>${escapeMarkup(node.text)}</text>`
+    default:
+      return ''
+  }
+}
+
+/** The `<clipPath>` of every clipping group (docs/spec/svg-effects.md, Clipping). */
+export function serializeClipDefinitions(context: SvgSerializationContext): string {
+  return context.reachable
+    .map((node) => {
+      const id = context.clipIds.get(node.id)
+      const shape = id ? clipShapeOf(context.project, node) : null
+      return shape
+        ? `<clipPath id="${escapeMarkup(id!)}">${clipShapeMarkup(shape, transformToSvg(shape.transform))}</clipPath>`
+        : ''
     })
     .join('')
 }

@@ -6,7 +6,9 @@
   import { getContext } from 'svelte'
   import type { Paint, Project } from '../../model/types'
   import { filterMarkup, filterRegion, hasEffects } from '../../model/effects'
-  import { filterId, gradientId, RENDER_ID_PREFIX } from './scene'
+  import { clipShapeOf } from '../../model/clip'
+  import { clipShapeMarkup } from '../../io/svg-serialization'
+  import { clipId, filterId, gradientId, RENDER_ID_PREFIX, transformToSvg } from './scene'
 
   let { project }: { project: Project } = $props()
 
@@ -33,10 +35,21 @@
       )
       .join(''),
   )
+  // the clipping groups' shapes (docs/spec/svg-effects.md, Clipping)
+  const clips = $derived(
+    Object.values(project.nodes)
+      .map((node) => {
+        const shape = clipShapeOf(project, node)
+        return shape
+          ? `<clipPath id="${clipId(node.id, idPrefix)}">${clipShapeMarkup(shape, transformToSvg(shape.transform))}</clipPath>`
+          : ''
+      })
+      .join(''),
+  )
 </script>
 
-{#if filters}
-  <defs>{@html trustedHtml(filters)}</defs>
+{#if filters || clips}
+  <defs>{@html trustedHtml(`${filters}${clips}`)}</defs>
 {/if}
 {#if project.preserved?.defs}
   <defs>{@html trustedHtml(project.preserved.defs)}</defs>

@@ -77,6 +77,8 @@ export interface BaseNode {
 export interface GroupNode extends BaseNode {
   type: 'group'
   children: NodeId[]
+  /** A clipping group: its top child cuts the others and is not drawn (docs/spec/svg-effects.md). */
+  clip?: true
 }
 export interface RectNode extends BaseNode {
   type: 'rect'

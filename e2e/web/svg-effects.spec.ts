@@ -51,6 +51,39 @@ test('blur and drop shadow from the Effects section show on the canvas and in th
   await expect(filter.locator('feDropShadow')).toHaveAttribute('dx', '6')
 
   const saved = (await saveDownload(page, testInfo, 'effects-saved.svg')).bytes.toString('utf8')
-  expect(saved).toMatch(/<filter id="filter-1"[^>]*><feGaussianBlur stdDeviation="3"\/><feDropShadow dx="6"/)
+  expect(saved).toMatch(
+    /<filter id="filter-1"[^>]*><feGaussianBlur stdDeviation="3"\/><feDropShadow dx="6"/,
+  )
   expect(saved).toContain('filter="url(#filter-1)"')
+})
+
+test('make clipping mask from the Edit menu cuts the canvas and the saved file', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/')
+  const path = testInfo.outputPath('clip.svg')
+  await writeFile(
+    path,
+    '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">' +
+      '<rect id="photo" width="200" height="120" fill="#e01010"/>' +
+      '<circle id="lens" cx="100" cy="60" r="40" fill="#3276cd"/></svg>',
+  )
+  await openFile(page, path)
+  const svg = await editor(page, 'svg')
+  await svg.locator('.layer-row', { hasText: 'photo' }).click()
+  await svg.locator('.layer-row', { hasText: 'lens' }).click({ modifiers: ['Shift'] })
+  await svg.getByRole('button', { name: 'Edit', exact: true }).click()
+  await svg.getByRole('menuitem', { name: 'Make clipping mask' }).click()
+
+  // the canvas cuts the photo with the lens and does not draw the lens
+  const group = svg.locator('.artboard g[clip-path]')
+  await expect(group).toHaveCount(1)
+  await expect(group.locator('[data-node-id="photo"]')).toHaveCount(1)
+  await expect(svg.locator('.artboard [data-node-id="lens"]')).toHaveCount(0)
+  const clipId = /url\(#([^)]+)\)/.exec((await group.getAttribute('clip-path'))!)![1]
+  await expect(svg.locator(`clipPath[id="${clipId}"] ellipse`)).toHaveCount(1)
+
+  const saved = (await saveDownload(page, testInfo, 'clip-saved.svg')).bytes.toString('utf8')
+  expect(saved).toMatch(/<clipPath id="clip-1"><ellipse /)
+  expect(saved).toContain('clip-path="url(#clip-1)"')
 })

@@ -42,13 +42,14 @@ const FIXTURES: Fixture[] = [
     text: figma,
     moved: 'Card',
     kept: [
-      'clip-path="url(#clip0_12_7)"',
+      // the frame's clip became a clipping group (docs/spec/svg-effects.md, Clipping)
+      'clip-path="url(#clip-1)"',
       'mask="url(#mask0_12_7)"',
       'style="mask-type:alpha"',
       'maskUnits="userSpaceOnUse"',
       'fill-rule="evenodd"',
       'clip-rule="evenodd"',
-      '<clipPath id="clip0_12_7">',
+      '<clipPath id="clip-1"><rect width="240" height="160"/></clipPath>',
     ],
   },
   {
@@ -96,10 +97,10 @@ const FIXTURES: Fixture[] = [
 /**
  * Source ids the saved file does not keep yet: the Inkscape `<defs>` and `<style>`
  * containers (rewritten by the editor) and a gradient the model took over
- * (written under a new id), and a filter the model took over (svg-effects.md). See the
- * todos below.
+ * (written under a new id), and a filter and a clip the model took over (svg-effects.md).
+ * See the todos below.
  */
-const UNKEPT_IDS = new Set(['defs1', 'style1', 'gradA', 'blurA'])
+const UNKEPT_IDS = new Set(['defs1', 'style1', 'gradA', 'blurA', 'clip0_12_7'])
 
 /** The saved file without the editor's metadata: what other apps see. */
 function artwork(project: Project): string {

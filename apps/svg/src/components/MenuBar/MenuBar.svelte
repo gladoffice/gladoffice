@@ -20,6 +20,12 @@
     selectAll,
     ungroupSelection,
   } from '../../store/editor-actions'
+  import {
+    canMakeClip,
+    canReleaseClip,
+    makeClipSelection,
+    releaseClipSelection,
+  } from '../../store/clip-actions'
   import { BOOLEAN_MODES, booleanSelection, canBooleanSelection } from '../../store/boolean-actions'
   import { enterMode } from '../../store/mode'
   import { insertAssetFromPicker } from '../../store/insert-asset'
@@ -139,6 +145,16 @@
             shortcut: t('shortcuts.keys.ungroup'),
             disabled: !selectedIds.some((id) => project.nodes[id]?.type === 'group'),
             run: () => ungroupSelection(editor),
+          },
+          {
+            label: t('menu.edit.makeClip'),
+            disabled: !canMakeClip(editor),
+            run: () => makeClipSelection(editor),
+          },
+          {
+            label: t('menu.edit.releaseClip'),
+            disabled: !canReleaseClip(editor),
+            run: () => releaseClipSelection(editor),
           },
           'separator',
           {

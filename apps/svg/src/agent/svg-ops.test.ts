@@ -199,6 +199,25 @@ describe('svg op catalog', () => {
     expect('failure' in rejected).toBe(true)
   })
 
+  it('clip and releaseClip make and release a clipping group', () => {
+    const project = run(blank(), [
+      { op: 'addRect', id: 'photo', x: 0, y: 0, width: 100, height: 80 },
+      { op: 'addEllipse', id: 'lens', cx: 50, cy: 40, rx: 30, ry: 30 },
+      { op: 'clip', ids: ['photo', 'lens'], id: 'frame' },
+    ])
+    expect(project.nodes.frame).toMatchObject({ clip: true, children: ['photo', 'lens'] })
+    const released = run(project, [{ op: 'releaseClip', id: 'frame' }])
+    expect(released.nodes.frame).not.toHaveProperty('clip')
+    const refused = applySvgOpsWith(
+      run(blank(), [
+        { op: 'addRect', id: 'a', x: 0, y: 0, width: 1, height: 1 },
+        { op: 'addLine', id: 'l', x1: 0, y1: 0, x2: 5, y2: 5 },
+      ]),
+      [{ op: 'clip', ids: ['a', 'l'] }],
+    )
+    expect(JSON.stringify(refused)).toMatch(/clipping shape/)
+  })
+
   it('arrange: moves, turns, aligns and distributes with the editor’s own align', () => {
     const project = run(blank(), [
       { op: 'addRect', id: 'a', x: 0, y: 0, width: 10, height: 10 },

@@ -35,6 +35,11 @@ export function filterId(nodeId: string, prefix = ''): string {
   return `${prefix}effects-${nodeId.replace(/[^a-zA-Z0-9_-]/g, '-')}`
 }
 
+/** A clipping group's `<clipPath>` id on the canvas (docs/spec/svg-effects.md, Clipping). */
+export function clipId(nodeId: string, prefix = ''): string {
+  return `${prefix}clip-${nodeId.replace(/[^a-zA-Z0-9_-]/g, '-')}`
+}
+
 /** The `filter` reference of a layer with a blur or shadow; it wins over a kept one. */
 export function effectAttributes(node: SceneNode, prefix = ''): Attributes {
   return hasEffects(node) ? { filter: `url(#${filterId(node.id, prefix)})` } : {}

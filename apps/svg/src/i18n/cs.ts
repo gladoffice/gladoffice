@@ -678,4 +678,8 @@ export default {
   'props.shadowY': 'Offset Y',
   'props.shadowBlur': 'Shadow blur',
   'props.shadowOpacity': 'Shadow opacity',
+  'menu.edit.makeClip': 'Make clipping mask',
+  'menu.edit.releaseClip': 'Release clipping mask',
+  'io.lottie.clipIgnored':
+    'Clipping groups are not supported by the Lottie subset; their layers were written unclipped.',
 } satisfies Record<EnglishKey, string>

@@ -143,4 +143,37 @@ describe('the menu bar', () => {
     flushSync()
     for (const name of names) expect(item(name).disabled).toBe(false)
   })
+
+  it('the Edit menu makes and releases a clipping mask', () => {
+    const editor = new Editor()
+    editor.document.replaceProject(
+      makeProject({ bones: [], nodes: [rect('a', {}), rect('b', { x: 20 })] }),
+      true,
+    )
+    editor.selection.select(['a', 'b'])
+    const view = render(MenuBar, {
+      context: editorContext(editor),
+      props: { onImportLottie: () => {} },
+    })
+    const item = (name: string) =>
+      [...view.container.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(
+        (button) => button.textContent?.trim() === name,
+      )!
+    view.getByRole('button', { name: 'Edit' }).click()
+    flushSync()
+    expect(item('Release clipping mask').disabled).toBe(true)
+    item('Make clipping mask').click()
+    flushSync()
+    const [groupId] = editor.selection.selectedIds
+    const group = editor.document.project.nodes[groupId!]
+    expect(group).toMatchObject({ type: 'group', clip: true, children: ['a', 'b'] })
+    view.getByRole('button', { name: 'Edit' }).click()
+    flushSync()
+    expect(item('Make clipping mask').disabled).toBe(true)
+    item('Release clipping mask').click()
+    flushSync()
+    expect(editor.document.project.nodes[groupId!]).not.toHaveProperty('clip')
+    editor.document.undo()
+    expect(editor.document.project.nodes[groupId!]).toMatchObject({ clip: true })
+  })
 })

@@ -86,3 +86,59 @@ cast a drop shadow.
   - `svg_read shows blur, shadow and kept filter attributes`
   - `the Effects section sets blur and toggles the drop shadow as undo steps`
   - `blur and drop shadow from the Effects section show on the canvas and in the saved file` (E2E)
+
+## Clipping: clip with the top shape
+
+**Beta.** A clipping group shows its layers only inside its top layer's shape, as
+Illustrator's clipping mask.
+
+- **Model:** `GroupNode.clip?: true` (`model/types.ts`). In a clipping group the top child
+  (the last in `children`) is the **clipping shape**: a rectangle, ellipse, polygon, path or
+  text (`model/clip.ts`, `isClipShape`). It is not painted; its geometry and transform cut
+  the group's other children. A clipping group whose top child is missing or no clip shape
+  draws as an ordinary group. The project file keeps `clip`.
+- **Commands** (Edit menu, after Ungroup; no shortcuts):
+  - **Make clipping mask**: from two or more selected layers whose top-most (in layer order)
+    is a clip shape: they become one clipping group (Group's own command, `GroupCommand`, so
+    the layers keep where they are drawn), named "Clip group", selected; one undo step.
+    Disabled otherwise.
+  - **Release clipping mask**: on a selected clipping group, or a layer inside one: the group
+    stays an ordinary group and the clipping shape is drawn again; one undo step. Disabled
+    when no selected layer is or is inside a clipping group.
+  - Ungroup on a clipping group ungroups it as any group (the shape is drawn again).
+- **Canvas:** the clipping shape is not drawn; it is selected from Layers (the Layers row
+  works as any layer: move, rename, edit its geometry in Properties) and the canvas shows its
+  selection box. The group's other layers are cut live, also while the shape animates.
+- **SVG:** the group gets `clip-path="url(#clip-N)"` and `<defs>` a
+  `<clipPath id="clip-N">` holding the clipping shape's geometry and transform (no paint;
+  an ellipse is written as `<ellipse>`; `clipPathUnits` userSpaceOnUse, the group's own
+  coordinates; `io/svg-serialization.ts`, `clipShapeMarkup`, which the canvas draws too). Limit: in the **animated SVG** the clipping shape is written at its base
+  values, so keys on the clipping shape itself do not play there (CSS animation of a
+  `<clipPath>` child is not portable); the canvas, PNG, video, GIF and frames show it
+  animated (they draw sampled frames).
+- **Lottie** has no clipping in this exporter: the group is written unclipped, the clipping
+  shape left out, and the export warns once ("Clipping groups are not supported by the Lottie
+  subset; their layers were written unclipped.").
+- **Opening a plain SVG:** a `<g clip-path="url(#id)">` (attribute or style) whose
+  `<clipPath>` has no attributes but `id` and `clipPathUnits="userSpaceOnUse"` (or none) and
+  holds exactly one rectangle, circle, ellipse, polygon, polyline or path (no
+  `clip-path` of its own) becomes a clipping group with that shape on top. The `<clipPath>`
+  leaves the kept `<defs>` when every reference to it was taken over. Any other clip (on a
+  single shape, `objectBoundingBox` units, several shapes, text, a `<use>`) and every
+  `<mask>` stay verbatim, as before. Masks (opacity masks) are not modelled in this round.
+- **Agent:** `clip {ids, id?, name?}` (group `shapes`): makes a clipping group
+  of the layers, the top-most of which must be a clip shape; `releaseClip {id}` (a clipping
+  group). `svg_read` shows `clip: true` on a clipping group.
+- **Acceptance** (`model/clip.test.ts`, `io/svg-clip.test.ts`, `agent/svg-ops.test.ts`,
+  `components/MenuBar/MenuBar.svelte.test.ts`, E2E `e2e/web/svg-effects.spec.ts`):
+  - `make clipping mask groups the layers and clips them with the top shape`
+  - `make clipping mask is refused when the top layer is no clip shape`
+  - `release clipping mask draws the shape again as one undo step`
+  - `a clipping group exports a clipPath with the top shape and leaves it out of the content`
+  - `a clipping group survives save and reopen`
+  - `a plain SVG group clip opens as a clipping group`
+  - `a clip on a single shape or with several shapes stays verbatim`
+  - `the Lottie export warns once about clipping groups`
+  - `clip and releaseClip make and release a clipping group`
+  - `the Edit menu makes and releases a clipping mask`
+  - `make clipping mask from the Edit menu cuts the canvas and the saved file` (E2E)

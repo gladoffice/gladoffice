@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
+import { drawnChildren } from '../model/clip'
 import { displayProjectAt } from '../engine/apply'
 import type { Project } from '../model/types'
 import {
   createSvgSerializationContext,
   fontStyle,
+  serializeClipDefinitions,
   serializeFilterDefinitions,
   serializeGradientDefinitions,
   serializeNodeElement,
@@ -24,7 +26,9 @@ function renderNode(
   const nextAncestors = new Set(ancestors).add(id)
   const children =
     node.type === 'group'
-      ? node.children.map((childId) => renderNode(childId, context, nextAncestors)).join('')
+      ? drawnChildren(context.project, node)
+          .map((childId) => renderNode(childId, context, nextAncestors))
+          .join('')
       : undefined
   return serializeNodeElement(node, context, { children, hidden: !node.visible })
 }
@@ -48,7 +52,7 @@ export function exportStaticSvg(
     includeHidden: true,
     outlines: options.text?.outlines,
   })
-  const definitions = `${fontStyle(options.text)}${serializeGradientDefinitions(context)}${serializeFilterDefinitions(context)}`
+  const definitions = `${fontStyle(options.text)}${serializeGradientDefinitions(context)}${serializeFilterDefinitions(context)}${serializeClipDefinitions(context)}`
   const content = sampledProject.rootIds.map((id) => renderNode(id, context, new Set())).join('')
   return serializeSvgRoot(
     sampledProject,

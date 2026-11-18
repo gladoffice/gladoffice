@@ -16,6 +16,8 @@ export const en = {
   'menu.edit.delete': 'Delete',
   'menu.edit.group': 'Group',
   'menu.edit.ungroup': 'Ungroup',
+  'menu.edit.makeClip': 'Make clipping mask',
+  'menu.edit.releaseClip': 'Release clipping mask',
   'menu.edit.convertToPath': 'Convert to Path',
   'menu.edit.cut': 'Cut',
   'menu.edit.selectAll': 'Select All',
@@ -550,6 +552,8 @@ export const en = {
     'Clipping, masking and filter attributes are unsupported by the Lottie subset and were ignored.',
   'io.lottie.effectsIgnored':
     'Blur and drop shadow are not supported by the Lottie subset and were left out.',
+  'io.lottie.clipIgnored':
+    'Clipping groups are not supported by the Lottie subset; their layers were written unclipped.',
   'io.lottie.expressionIgnored': 'Expression on {path} is unsupported and was ignored.',
   'io.lottie.splitPosition': 'Split-dimension position at {path}.p was combined into x/y tracks.',
   'io.lottie.animatedAnchor':

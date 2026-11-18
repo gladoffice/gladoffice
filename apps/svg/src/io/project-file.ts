@@ -309,8 +309,13 @@ function readNodeShape(value: unknown, path: string, warnings: WarningList): Sce
   const base = readBaseNode(object, path, warnings)
 
   if (type === 'group') {
-    warnUnknown(object, [...BASE_NODE_FIELDS, 'children'], path, warnings)
-    return { ...base, type, children: stringArrayAt(object.children, `${path}.children`) }
+    warnUnknown(object, [...BASE_NODE_FIELDS, 'children', 'clip'], path, warnings)
+    return {
+      ...base,
+      type,
+      children: stringArrayAt(object.children, `${path}.children`),
+      ...(object.clip === true ? { clip: true as const } : {}),
+    }
   }
   if (type === 'rect') {
     warnUnknown(object, [...BASE_NODE_FIELDS, 'width', 'height', 'rx'], path, warnings)

@@ -135,3 +135,71 @@ export function mapImportedFilters(context: ImportContext): void {
     return count === undefined || filters.get(id) !== definition || referenceCount(root, id) > count
   })
 }
+
+const CLIP_SHAPES = new Set(['rect', 'circle', 'ellipse', 'polygon', 'polyline', 'path'])
+
+/** The one shape of a `<clipPath>` a clipping group can hold, else null. */
+function clipShapeElement(clipPath: Element): Element | null {
+  if (!isSvgElement(clipPath, 'clipPath')) return null
+  if (!only(clipPath, new Set(['id', 'clipPathUnits']))) return null
+  const units = clipPath.getAttribute('clipPathUnits')
+  if (units !== null && units !== 'userSpaceOnUse') return null
+  const shapes = Array.from(clipPath.children)
+  const shape = shapes[0]
+  if (
+    shapes.length !== 1 ||
+    !CLIP_SHAPES.has(shape.localName) ||
+    !isSvgElement(shape, shape.localName)
+  )
+    return null
+  return shape.hasAttribute('clip-path') || /clip-path/.test(shape.getAttribute('style') ?? '')
+    ? null
+    : shape
+}
+
+/**
+ * Turns every `<g clip-path="url(#id)">` whose `<clipPath>` holds one plain shape into a
+ * clipping group with that shape on top (docs/spec/svg-effects.md, Clipping), when every
+ * reference to that clip is such a group; the `<clipPath>` then leaves the definitions.
+ * `importShape` imports an element as a layer and returns its id.
+ */
+export function mapImportedClips(
+  context: ImportContext,
+  importShape: (element: Element) => string | null,
+): void {
+  const clips = new Map<string, Element>()
+  for (const definition of context.definitions) {
+    const id = definition.getAttribute('id')
+    if (id && isSvgElement(definition, 'clipPath')) clips.set(id, definition)
+  }
+  if (clips.size === 0) return
+  const groups = new Map<string, string[]>()
+  for (const [nodeId, node] of Object.entries(context.nodes)) {
+    const id = node.attrs?.['clip-path']?.trim().match(URL_REFERENCE)?.[1]
+    if (node.type !== 'group' || !id || !clips.has(id)) continue
+    groups.set(id, [...(groups.get(id) ?? []), nodeId])
+  }
+  const root = context.preservation.root
+  const taken = new Set<Element>()
+  for (const [id, nodeIds] of groups) {
+    const clipPath = clips.get(id)!
+    const shape = clipShapeElement(clipPath)
+    // a clip shared with anything but such groups stays verbatim everywhere
+    if (!shape || referenceCount(root, id) !== nodeIds.length) continue
+    for (const [index, nodeId] of nodeIds.entries()) {
+      const copy = shape.cloneNode(true) as Element
+      // one layer keeps the shape's id; the copies in other groups get their own
+      if (index > 0) copy.removeAttribute('id')
+      const shapeId = importShape(copy)
+      const group = context.nodes[nodeId]
+      if (!shapeId || group.type !== 'group') continue
+      const { 'clip-path': _clip, ...attrs } = group.attrs ?? {}
+      const next = { ...group, children: [...group.children, shapeId], clip: true as const }
+      if (Object.keys(attrs).length > 0) next.attrs = attrs
+      else delete next.attrs
+      context.nodes[nodeId] = next
+    }
+    taken.add(clipPath)
+  }
+  context.definitions = context.definitions.filter((definition) => !taken.has(definition))
+}
