@@ -10,7 +10,13 @@ import {
   ungroupElements,
 } from '../utils/arrange'
 import { uid } from '../utils/id'
-import { cleanSite, keepSite, SITE_DESCRIPTION_MAX, SITE_TITLE_MAX } from '../site/settings'
+import {
+  cleanForm,
+  cleanSite,
+  keepSite,
+  SITE_DESCRIPTION_MAX,
+  SITE_TITLE_MAX,
+} from '../site/settings'
 import { fixPositions } from '../utils/ungroup'
 import { normalizeLinkUrl } from '../utils/links'
 import { designScaleOf } from '../utils/pages'
@@ -149,6 +155,12 @@ export const ARRANGE_OP_SCHEMAS = {
       shareImage: picture.nullable().optional().describe('default: the first page'),
       favicon: picture.nullable().optional(),
       lang: z.string().nullable().optional().describe('BCP 47, e.g. en, pt-BR'),
+      form: z
+        .object({ action: z.string(), method: z.enum(['post', 'get']).optional() })
+        .strict()
+        .nullable()
+        .optional()
+        .describe('where its forms send: an https or mailto: address; absent: nothing is sent'),
     })
     .describe(
       "A website's title, description, share picture, favicon and language (its export writes them); null clears one",
@@ -300,9 +312,12 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
       const { op: _op, ...given } = op
       const next: Record<string, unknown> = { ...doc.site }
       for (const [key, value] of Object.entries(given)) {
+        if (value === undefined) continue
         if (value === null) delete next[key]
-        else if (value !== undefined)
-          next[key] = typeof value === 'object' ? pictureOf(doc, value).src : value
+        else if (key === 'form') {
+          next.form = cleanForm(value)
+          if (!next.form) throw new OpError('a form sends to an https, http or mailto: address')
+        } else next[key] = typeof value === 'object' ? pictureOf(doc, value as never).src : value
       }
       if (typeof next.lang === 'string' && cleanSite({ lang: next.lang })?.lang !== next.lang)
         throw new OpError(`"${next.lang}" is not a language tag (en, pt-BR)`)

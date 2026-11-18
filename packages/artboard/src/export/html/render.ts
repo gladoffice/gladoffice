@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From the design editor (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
+import type { SiteForm } from '../../site/settings'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 import { flushSync, mount, unmount } from 'svelte'
 import PageRenderer from '../../components/canvas/PageRenderer.svelte'
@@ -25,7 +26,7 @@ function layerName(el: CanvasElement): string {
  * Write native controls' initial state after markup transformations. A textarea needs
  * an extra initial newline because the HTML parser consumes one after its opening tag.
  */
-export function formMarkup(markup: string, page: Page): string {
+export function formMarkup(markup: string, page: Page, submit?: SiteForm): string {
   const forms = new Map<string, FormControlElement>()
   forEachElement(page, (el) => {
     if (el.type === 'form') forms.set(el.id, el)
@@ -57,9 +58,27 @@ export function formMarkup(markup: string, page: Page): string {
       if (el.control === 'checkbox' || el.control === 'radio')
         field.toggleAttribute('checked', el.checked)
     }
+    // a website's form sends to the address set for it; without one a button stays a plain
+    // button and nothing is sent (website-app.md, Form submission)
+    if (submit) {
+      field.setAttribute('form', FORM_ID)
+      if (el.control === 'button') field.setAttribute('type', 'submit')
+    }
+  }
+  if (submit) {
+    const form = tpl.ownerDocument.createElement('form')
+    form.id = FORM_ID
+    form.setAttribute('action', submit.action)
+    const mail = submit.action.startsWith('mailto:')
+    form.setAttribute('method', mail ? 'post' : (submit.method ?? 'post'))
+    if (mail) form.setAttribute('enctype', 'text/plain')
+    tpl.content.append(form)
   }
   return tpl.innerHTML
 }
+
+/** the exported form every control of a page belongs to */
+const FORM_ID = 'gladoffice-form'
 
 /** the element whose own text node is the box's whole text (a plain text box's inner div) */
 function textHolder(node: HTMLElement): Element | null {
