@@ -149,6 +149,7 @@ export default {
   diatonicChords: 'Akordy v tónině',
   removeChord: 'Odstranit',
   cancel: 'Zrušit',
+  close: 'Zavřít',
   apply: 'Použít',
   // panel
   panel: 'Nastavení skladby',

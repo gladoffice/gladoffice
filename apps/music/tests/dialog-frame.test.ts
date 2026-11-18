@@ -27,6 +27,9 @@ describe('Music dialog frame', () => {
       expect(source).toContain('class="gladoffice-dialog-header"')
       expect(source).toMatch(/<h2 class="gladoffice-dialog-title" id=\{titleId\}>/)
       expect(source).toMatch(/class="gladoffice-dialog-close"/)
+      // named Close for screen readers and reachable from the keyboard
+      expect(source).toMatch(/class="gladoffice-dialog-close"\s+aria-label=\{t\('close'\)\}/)
+      expect(source).not.toMatch(/gladoffice-dialog-close"\s+aria-hidden/)
       const at = source.indexOf('class="gladoffice-dialog-actions"')
       expect(at).toBeGreaterThan(0)
       const actions = source.slice(at, source.indexOf('</div>', at))

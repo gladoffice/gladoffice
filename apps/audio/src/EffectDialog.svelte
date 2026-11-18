@@ -66,11 +66,10 @@
       void apply()
     } else if (event.key === 'Tab' && !modeless) {
       // Tab goes round the dialog's own controls
-      const controls = [
-        ...box.querySelectorAll<HTMLElement>(
-          'input, button:not(:disabled):not([tabindex="-1"])',
-        ),
-      ]
+      // in document order, the × first (a selector list's own order is not guaranteed)
+      const controls = [...box.querySelectorAll<HTMLElement>('*')].filter((el) =>
+        el.matches('input, button:not(:disabled):not([tabindex="-1"])'),
+      )
       const at = controls.indexOf(document.activeElement as HTMLElement)
       const next = event.shiftKey ? at - 1 : at + 1
       if (at < 0 || next < 0 || next >= controls.length) {
@@ -94,53 +93,52 @@
   >
     <div class="gladoffice-dialog-header">
       <h2 class="gladoffice-dialog-title" id="au-effect-title">{controller.t(effect.id)}</h2>
-      <!-- the ×: Cancel by another name, for the pointer; this editor has no "Close" string, and a name of Cancel would repeat the real Cancel button's, so the keyboard and screen readers use that and Escape -->
-      <button data-close
+      <button
+        data-close
         type="button"
         class="gladoffice-dialog-close"
-        aria-hidden="true"
-        tabindex="-1"
+        aria-label={controller.t('close')}
         onclick={close}
       ></button>
     </div>
     <div class="au-body">
-    {#if effect.id === 'noise'}
-      <!-- two numbered steps, the selection changed between them (docs/spec/audio.md) -->
-      <p class="au-note">{controller.t('noiseStep1')}</p>
-      <button
-        type="button"
-        class="au-button"
-        data-command="dialog.effect.takeProfile"
-        disabled={!controller.hasRange}
-        onclick={() => controller.takeNoiseProfile()}>{controller.t('takeProfile')}</button
-      >
-      {#if controller.noiseProfile}
-        <p class="au-note" role="status">{controller.t('profileTaken')}</p>
-      {/if}
-      <p class="au-note">{controller.t('noiseStep2')}</p>
-    {:else if effect.id === 'crossfade'}
-      <p class="au-note">{controller.t('crossfadeNote')}</p>
-    {:else}
-      <p class="au-note">{controller.t('noSettings')}</p>
-    {/if}
-    {#if effect.params.length}
-      {#each effect.params as param, i (param.key)}
-        <label class="au-field"
-          >{controller.t(param.key)}
-          <input
-            type="number"
-            data-command={`dialog.effect.param.${param.key}`}
-            min={param.min}
-            max={param.max}
-            step={param.step}
-            bind:value={values[i]}
-          /></label
+      {#if effect.id === 'noise'}
+        <!-- two numbered steps, the selection changed between them (docs/spec/audio.md) -->
+        <p class="au-note">{controller.t('noiseStep1')}</p>
+        <button
+          type="button"
+          class="au-button"
+          data-command="dialog.effect.takeProfile"
+          disabled={!controller.hasRange}
+          onclick={() => controller.takeNoiseProfile()}>{controller.t('takeProfile')}</button
         >
-      {/each}
-    {/if}
-    {#if controller.message}
-      <p class="au-note au-error" role="alert">{controller.message}</p>
-    {/if}
+        {#if controller.noiseProfile}
+          <p class="au-note" role="status">{controller.t('profileTaken')}</p>
+        {/if}
+        <p class="au-note">{controller.t('noiseStep2')}</p>
+      {:else if effect.id === 'crossfade'}
+        <p class="au-note">{controller.t('crossfadeNote')}</p>
+      {:else}
+        <p class="au-note">{controller.t('noSettings')}</p>
+      {/if}
+      {#if effect.params.length}
+        {#each effect.params as param, i (param.key)}
+          <label class="au-field"
+            >{controller.t(param.key)}
+            <input
+              type="number"
+              data-command={`dialog.effect.param.${param.key}`}
+              min={param.min}
+              max={param.max}
+              step={param.step}
+              bind:value={values[i]}
+            /></label
+          >
+        {/each}
+      {/if}
+      {#if controller.message}
+        <p class="au-note au-error" role="alert">{controller.message}</p>
+      {/if}
     </div>
     <div class="gladoffice-dialog-actions">
       <button

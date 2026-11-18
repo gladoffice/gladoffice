@@ -80,6 +80,8 @@ export const en = {
   preview: 'Preview',
   apply: 'Apply',
   cancel: 'Cancel',
+  /** the dialog frame's × button (docs/spec/shell.md, UI consistency) */
+  close: 'Close',
   working: 'Working…',
   cannotDecode: 'This browser cannot decode {name}.',
   damaged: '{name} is empty or damaged.',

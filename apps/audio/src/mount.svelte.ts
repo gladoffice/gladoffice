@@ -208,6 +208,7 @@ export async function mountEditor(
             value: bitrateOf(id)!,
             save: controller.t('save'),
             cancel: controller.t('cancel'),
+            close: controller.t('close'),
             done,
           },
         })

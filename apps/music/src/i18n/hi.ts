@@ -145,6 +145,7 @@ export default {
   diatonicChords: 'स्केल के कॉर्ड',
   removeChord: 'हटाएँ',
   cancel: 'रद्द करें',
+  close: 'बंद करें',
   apply: 'लागू करें',
   // panel
   panel: 'गीत की सेटिंग',

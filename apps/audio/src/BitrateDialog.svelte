@@ -13,6 +13,7 @@
     value,
     save,
     cancel,
+    close,
     done,
   }: {
     title: string
@@ -22,6 +23,8 @@
     value: number
     save: string
     cancel: string
+    /** the ×'s name */
+    close: string
     done: (kbps: number | null) => void
   } = $props()
 
@@ -56,12 +59,11 @@
     >
       <div class="gladoffice-dialog-header">
         <h2 class="gladoffice-dialog-title" id="au-bitrate-title">{title}</h2>
-        <!-- the ×: Cancel by another name, for the pointer; this editor has no "Close" string, and a name of Cancel would repeat the real Cancel button's, so the keyboard and screen readers use that and Escape -->
-        <button data-close
+        <button
+          data-close
           type="button"
           class="gladoffice-dialog-close"
-          aria-hidden="true"
-          tabindex="-1"
+          aria-label={close}
           onclick={() => done(null)}
         ></button>
       </div>

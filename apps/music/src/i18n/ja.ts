@@ -148,6 +148,7 @@ export default {
   diatonicChords: 'ダイアトニックコード',
   removeChord: '削除',
   cancel: 'キャンセル',
+  close: '閉じる',
   apply: '適用',
   // panel
   panel: '曲の設定',

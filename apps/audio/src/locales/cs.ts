@@ -69,6 +69,7 @@ export default {
   preview: 'Náhled',
   apply: 'Použít',
   cancel: 'Zrušit',
+  close: 'Zavřít',
   working: 'Zpracování…',
   cannotDecode: 'Tento prohlížeč nedokáže dekódovat soubor {name}.',
   cannotWrite: 'Formát {codec} nelze zapsat; soubor se uloží jako {format}.',

@@ -69,6 +69,7 @@ export default {
   preview: 'Pratonton',
   apply: 'Gunakan',
   cancel: 'Batal',
+  close: 'Tutup',
   working: 'Sedang memproses…',
   cannotDecode: 'Pelayar ini tidak dapat menyahkod {name}.',
   cannotWrite: '{codec} tidak dapat ditulis; fail disimpan sebagai {format}.',

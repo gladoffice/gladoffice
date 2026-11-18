@@ -69,6 +69,7 @@ export default {
   preview: 'Pré-visualização',
   apply: 'Aplicar',
   cancel: 'Cancelar',
+  close: 'Fechar',
   working: 'Processando…',
   cannotDecode: 'Este navegador não consegue decodificar {name}.',
   cannotWrite: 'Não é possível gravar {codec}; o arquivo é salvo como {format}.',
