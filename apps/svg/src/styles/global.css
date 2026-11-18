@@ -4,7 +4,10 @@
 }
 
 /* never the shared File button or Quick access (docs/spec/shell.md, UI consistency) */
-.gladoffice-svg button:where(:not(.gladoffice-file-menu-trigger, .gladoffice-quick-access-button)) {
+.gladoffice-svg
+  button:where(
+    :not(.gladoffice-file-menu-trigger, .gladoffice-quick-access-button, .gladoffice-dialog-primary)
+  ) {
   color: inherit;
   font: inherit;
 }
@@ -893,12 +896,6 @@
   background: var(--hover);
 }
 
-.gladoffice-svg .auto-key-button.is-recording {
-  border-color: var(--danger-border);
-  color: var(--danger);
-  background: var(--danger-bg);
-}
-
 .gladoffice-svg .timeline-timecode {
   font: var(--text-sm) var(--font-ui);
 }
@@ -918,6 +915,7 @@
   height: 100%;
   padding: 0 2px 0 var(--space-2);
   outline: 0;
+  appearance: textfield;
 }
 
 .gladoffice-svg .timeline-setting-input > span {
@@ -977,7 +975,7 @@
 .gladoffice-svg .timeline-ruler-tick {
   position: absolute;
   bottom: 0;
-  width: 1px;
+  width: 0;
   pointer-events: none;
 }
 
@@ -1506,7 +1504,6 @@
   left: 14px;
   display: flex;
   gap: 14px;
-  color: var(--text-tertiary);
   font-size: var(--text-sm);
   pointer-events: none;
 }
@@ -1517,10 +1514,10 @@
   top: 12px;
   right: 12px;
   padding: 3px 7px;
-  border: 1px solid var(--danger-border);
+  border: 1px solid var(--danger);
   border-radius: var(--radius-sm);
-  color: var(--danger);
-  background: var(--danger-bg);
+  color: var(--on-danger);
+  background: var(--danger);
   font-size: var(--text-xs);
   pointer-events: none;
 }
@@ -2147,8 +2144,8 @@
 
 .gladoffice-svg .transport-buttons .auto-key-button.is-recording {
   border: 0;
-  color: var(--danger);
-  background: var(--danger-bg);
+  color: var(--on-danger);
+  background: var(--danger);
 }
 
 .gladoffice-svg .timeline-transport-right {
@@ -2264,14 +2261,15 @@
   font-size: var(--text-xs);
 }
 
+/* the line is a border, not a fill: the tick is its label's parent, and the label sits on
+   the ruler's surface */
 .gladoffice-svg .timeline-ruler-tick {
   height: 6px;
-  background: var(--border-strong);
+  border-left: 1px solid var(--border-strong);
 }
 
 .gladoffice-svg .timeline-ruler-tick.is-major {
   height: 10px;
-  background: var(--border-strong);
 }
 
 .gladoffice-svg .timeline-ruler-tick > span {
@@ -3280,8 +3278,10 @@
   font-weight: 600;
 }
 
-.gladoffice-svg :is(.canvas-hints, .canvas-empty-state) {
-  color: var(--text-tertiary);
+/* the secondary text that reaches 4.5:1 on the canvas (--canvas) */
+.gladoffice-svg .canvas-hints,
+.gladoffice-svg .canvas-empty-state {
+  color: var(--text-secondary);
 }
 
 .gladoffice-svg :is(.canvas-hints, .timeline-shortcut-hint) kbd {
