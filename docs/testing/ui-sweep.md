@@ -82,6 +82,10 @@ its text, so a row of alike items is one finding with an example. Identical find
 several states are one entry with a count. A `click-failed` marked _covered, perhaps by the
 sweep_ is most likely a panel the sweep opened and could not close: check it before filing.
 
+A control wholly outside the viewport when the sweep clicks it is hidden on purpose (a
+pre-rendered menu), as for `off-viewport`, and is left alone; a File button scrolled out of
+sight with its toolbar row (a phone's ribbon) is not taken for a cover.
+
 A number field drawn as a plain text field (`appearance: textfield`, the shared form look in
 `packages/ui/src/form-controls.css`) is not a `native-control` finding; only one that keeps
 the browser's spin buttons is.

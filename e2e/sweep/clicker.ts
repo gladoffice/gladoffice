@@ -208,8 +208,16 @@ function coverOf({ scope, close }: { scope: string; close: boolean }): 'clear' |
   const trigger = area.querySelector('.gladoffice-file-menu-trigger')
   if (!trigger) return 'clear'
   const r = trigger.getBoundingClientRect()
-  const hit =
-    r.width >= 1 ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null
+  const x = r.left + r.width / 2
+  const y = r.top + r.height / 2
+  // scrolled out of sight (a phone's toolbar row scrolls sideways): nothing to judge by
+  for (let box: Element | null = trigger; box; box = box.parentElement) {
+    const b = box === trigger ? null : box.getBoundingClientRect()
+    if (b && getComputedStyle(box).overflowX !== 'visible')
+      if (x < b.left || x > b.right || y < b.top || y > b.bottom) return 'clear'
+  }
+  if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return 'clear'
+  const hit = r.width >= 1 ? document.elementFromPoint(x, y) : null
   if (hit && (hit === trigger || trigger.contains(hit))) return 'clear'
   if (!close) return 'covered'
   // the outermost box around the hit that does not hold the File button

@@ -247,7 +247,7 @@ class KindSweep {
       await clickControl(session.root.frame, control)
     } catch (error) {
       // hidden since it was listed (a fold or a panel closed again): nothing to report
-      if (!/element is not visible/.test(firstLine(error)))
+      if (!/element is not visible|element is outside of the viewport/.test(firstLine(error)))
         this.note(
           'click-failed',
           this.describe(control),
@@ -400,7 +400,7 @@ class KindSweep {
         if (!found) continue
         await clickControl(found.frame, found.target)
       } catch (error) {
-        if (!/element is not visible/.test(firstLine(error)))
+        if (!/element is not visible|element is outside of the viewport/.test(firstLine(error)))
           this.note(
             'click-failed',
             `${this.describe(control)} › ${this.describe(item)}`,
