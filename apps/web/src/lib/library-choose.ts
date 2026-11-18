@@ -43,7 +43,7 @@ export interface ChooseHost {
   activate(id: string): void
 }
 
-export type ChooseOutcome = 'inserted' | 'new' | 'applied' | 'cancelled'
+type ChooseOutcome = 'inserted' | 'new' | 'applied' | 'cancelled'
 
 const workspaceHost: ChooseHost = {
   findTab,
