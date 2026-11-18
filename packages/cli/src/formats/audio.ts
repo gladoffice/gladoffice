@@ -1,17 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
 import { basename, extname } from 'node:path'
-import {
-  AudioDoc,
-  isWav,
-  mix,
-  readWav,
-  remap,
-  resample,
-  writeWav,
-  type Channels,
-} from '@gladoffice/audio-core'
-import { encodeFlacFile } from '@gladoffice/audio-core/flac'
+import { AudioDoc, isWav, mix, readWav, remap, resample, type Channels } from '@gladoffice/audio-core'
+import { encodeAudio } from '@gladoffice/audio-core/encoders/encode'
 import { readFlac } from '@gladoffice/audio-core/flac-decode'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops'
@@ -177,21 +168,17 @@ export async function encodeMix(
   bits: 16 | 24,
   kbps?: number,
 ): Promise<Uint8Array> {
-  const channels = mix(doc)
-  if (format === 'wav') return writeWav(channels, doc.sampleRate, bits)
-  if (format === 'flac') return encodeFlacFile(channels, doc.sampleRate, bits)
+  const wasm = format === 'mp3' ? mp3Wasm() : undefined
+  return encodeAudio(mix(doc), doc.sampleRate, format, { bits, kbps, wasm })
+}
+
+/** the MP3 encoder's bytes, read from disk (the editor fetches the same file) */
+export function mp3Wasm(): BufferSource {
   const path = mp3WasmPath()
   if (!path)
     throw new CliError(EXIT.file, 'the MP3 encoder (rusty_mp3.wasm) was not found', undefined, {
       reason: 'file_not_found',
       suggestion: 'render WAV or FLAC, or reinstall gladoffice',
     })
-  // the MPEG-1 layer III rates; others are resampled to 48 kHz, as the editor does
-  const rate = [32000, 44100, 48000].includes(doc.sampleRate) ? doc.sampleRate : 48000
-  const [left, right] = resample(remap(channels, 2), doc.sampleRate, rate) as [
-    Float32Array,
-    Float32Array,
-  ]
-  const { encodeMp3 } = await import('@gladoffice/audio-core/encoders/mp3')
-  return encodeMp3({ left, right, sampleRate: rate }, readFileSync(path), kbps)
+  return readFileSync(path)
 }

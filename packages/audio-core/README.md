@@ -16,7 +16,7 @@ is `apps/audio`; decoding compressed formats is the browser's job there.
 - `./inspect`: `describeAudio` (for `audio_read`) and `checkAudio` (for `audio_check`).
 - `./flac`, `./flac-decode`: the FLAC encoder, and a minimal decoder for the CLI and tests.
 - `./noise` (noise reduction), `./stretch` (tempo and pitch): loaded on use.
-- `./encoders/*`: browser encoders (MP3 via WebAssembly, Opus, the Ogg muxer).
+- `./encoders/*`: browser encoders (MP3 via WebAssembly, Opus, the Ogg muxer) and `./encoders/encode`: `encodeAudio` (WAV, FLAC, MP3: the one encode path of the Audio and Music editors and the CLI) and `stereo()`.
 
 ## Layout
 

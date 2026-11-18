@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { exportAbc, exportMusicXml, parseMusicFile } from '@gladoffice/music-core'
 import { scoreText } from '@gladoffice/music-core/score-text'
+import { renderMusic } from '../src/formats/music'
 import { run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
@@ -255,6 +256,17 @@ describe('music command', () => {
     expect(m[0]).toBe(0xff)
     expect(m[1]! & 0xe0).toBe(0xe0)
     expect(m.length).toBeGreaterThan(20_000)
+  })
+
+  it('music render MP3 takes the given bitrate', async () => {
+    const dir = tempDir()
+    const doc = parseMusicFile(readFileSync(await song(dir)))
+    const { bytes, detail } = await renderMusic(doc, 'mp3', { end: 2, kbps: 128 })
+    expect(detail).toMatchObject({ format: 'mp3', bitrate: 128 })
+    // the first frame's header: MPEG-1 layer III, bitrate index 9 (128 kbit/s)
+    expect(bytes[0]).toBe(0xff)
+    expect(bytes[1]! & 0xfe).toBe(0xfa)
+    expect(bytes[2]! >> 4).toBe(9)
   })
 
   it('music render refuses ogg with the reason', async () => {

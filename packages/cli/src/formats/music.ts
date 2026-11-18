@@ -17,11 +17,11 @@ import {
   type Issue,
   type IssueCode,
   type MusicDoc,
-  type StereoBuffer,
   type TimeSig,
 } from '@gladoffice/music-core'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
 import { encodeFlacAudio } from '@gladoffice/music-core/flac'
+import { encodeAudio } from '@gladoffice/audio-core/encoders/encode'
 import { starterScore } from '@gladoffice/music/starter'
 import type {
   LibraryFiles,
@@ -38,8 +38,9 @@ import {
   withFingerprint,
   type OpCatalog,
 } from '../op-catalog'
-import { bravuraPath, musicLibraryDir, musicModelsDir, mp3WasmPath } from '../resources'
+import { bravuraPath, musicLibraryDir, musicModelsDir } from '../resources'
 import { CliError, EXIT } from '../result'
+import { mp3Wasm } from './audio'
 import { didYouMean } from '../suggest'
 import { MUSIC_STYLES, type MusicStyle } from '../commands/music'
 
@@ -361,6 +362,8 @@ async function loadMusicData(doc: MusicDoc): Promise<void> {
 
 interface RenderOptions {
   bits?: 16 | 24
+  /** MP3: the constant bitrate, kbit/s (default 192) */
+  kbps?: number
   start?: number
   end?: number
 }
@@ -393,12 +396,15 @@ export async function renderMusic(
       ? encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
       : format === 'flac'
         ? encodeFlacAudio(buffer, bits)
-        : await encodeMp3(buffer)
+        : await encodeAudio([buffer.left, buffer.right], buffer.sampleRate, 'mp3', {
+            kbps: options.kbps,
+            wasm: mp3Wasm(),
+          })
   return {
     bytes,
     detail: {
       format,
-      ...(format === 'mp3' ? { bitrate: 192 } : { bits }),
+      ...(format === 'mp3' ? { bitrate: options.kbps ?? 192 } : { bits }),
       seconds: Math.round((frames / buffer.sampleRate) * 1000) / 1000,
       sampleRate: buffer.sampleRate,
       peakDb: dbfs(peak),
@@ -555,47 +561,6 @@ function measureCss(css: string, text: string, times: TimesFaces) {
     actualBoundingBoxRight: right,
     fontBoundingBoxAscent: size * 0.9,
     fontBoundingBoxDescent: size * 0.25,
-  }
-}
-
-type Mp3Codec = WebAssembly.Exports & {
-  memory: WebAssembly.Memory
-  alloc_pcm: (samples: number) => number
-  free_pcm: (ptr: number, samples: number) => void
-  encode_mp3: (ptr: number, samples: number, rate: number) => number
-  mp3_ptr: (handle: number) => number
-  mp3_len: (handle: number) => number
-  free_mp3: (handle: number) => void
-}
-
-/**
- * The editor's MP3 export (packages/audio-core/src/encoders/mp3.ts: rusty_mp3 1.0.5, Apache-2.0, with
- * our PCM-sanitizing wrapper), the WASM read from disk instead of fetched.
- */
-async function encodeMp3(buffer: StereoBuffer): Promise<Uint8Array> {
-  const path = mp3WasmPath()
-  if (!path)
-    throw new CliError(EXIT.file, 'the MP3 encoder (rusty_mp3.wasm) was not found', undefined, {
-      reason: 'file_not_found',
-      suggestion: 'render WAV, or reinstall gladoffice',
-    })
-  const { instance } = await WebAssembly.instantiate(readFileSync(path))
-  const codec = instance.exports as Mp3Codec
-  const count = buffer.left.length * 2
-  const pcm = codec.alloc_pcm(count)
-  let output = 0
-  try {
-    const samples = new Float32Array(codec.memory.buffer, pcm, count)
-    for (let i = 0; i < buffer.left.length; i++) {
-      samples[i * 2] = buffer.left[i]!
-      samples[i * 2 + 1] = buffer.right[i]!
-    }
-    output = codec.encode_mp3(pcm, count, buffer.sampleRate)
-    if (!output) throw new CliError(EXIT.conversion, 'MP3 encoding failed; render WAV instead')
-    return new Uint8Array(codec.memory.buffer, codec.mp3_ptr(output), codec.mp3_len(output)).slice()
-  } finally {
-    if (output) codec.free_mp3(output)
-    codec.free_pcm(pcm, count)
   }
 }
 
