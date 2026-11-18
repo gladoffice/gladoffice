@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { tick, untrack } from 'svelte'
-  import { PERIOD_CHOICES, type MaskChannel } from '@gladoffice/living-photo'
+  import { PERIOD_CHOICES } from '@gladoffice/living-photo'
+  import type { MaskChannel } from '@gladoffice/living-photo/brush'
   import { elementLivingPlan, isLiving } from '../../../animation/living'
   import { loadLivingRuntime } from '../../../animation/living-runtime'
   import { t } from '../../../i18n'

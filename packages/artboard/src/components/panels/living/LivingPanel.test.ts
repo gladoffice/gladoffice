@@ -236,7 +236,9 @@ describe('the entry points', () => {
     editor.activePanel = null
     ui.living = null
     openCanvasMenu(10, 10, 'p')
-    const items = (overlays.menu?.items ?? []).flatMap((i) => (i === 'divider' ? [] : [i]))
+    const items = (overlays.menu?.items ?? []).flatMap((i) =>
+      typeof i === 'object' && 'onClick' in i ? [i] : [],
+    )
     const labels = items.map((i) => i.label)
     expect(labels.indexOf('Living Photo…')).toBe(labels.indexOf('Edit image') + 1)
     items.find((i) => i.label === 'Living Photo…')!.onClick()

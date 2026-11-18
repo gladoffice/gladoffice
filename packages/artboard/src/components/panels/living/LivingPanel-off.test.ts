@@ -39,7 +39,9 @@ it('with the switch off no entry point shows', async () => {
   expect(document.querySelector('[data-command="image.living"]')).toBeNull()
   // the context menu has Edit image but no Living Photo…
   openCanvasMenu(10, 10, 'p')
-  const labels = (overlays.menu?.items ?? []).flatMap((i) => (i === 'divider' ? [] : [i.label]))
+  const labels = (overlays.menu?.items ?? []).flatMap((i) =>
+    typeof i === 'object' && 'label' in i ? [i.label] : [],
+  )
   expect(labels).toContain('Edit image')
   expect(labels).not.toContain('Living Photo…')
   // nothing opens the panel, and the editor has no panel to load

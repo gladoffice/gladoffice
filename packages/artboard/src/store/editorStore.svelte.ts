@@ -148,18 +148,8 @@ export const MIN_ZOOM = 0.1
 export const MAX_ZOOM = 5
 
 export type { AlignOp, ReorderOp }
-export type PanelId =
-  | 'templates'
-  | 'design'
-  | 'elements'
-  | 'text'
-  | 'uploads'
-  | 'draw'
-  | 'animate'
-  | 'layers'
-  | 'comments'
-  /** the Living Photo panel, in the Animate panel's place (docs/spec/living-photo.md, 4.2) */
-  | 'living'
+import type { PanelId } from './panel-id'
+export type { PanelId }
 
 export interface UpdateOpts {
   /** part of an ongoing gesture — no new history entry */

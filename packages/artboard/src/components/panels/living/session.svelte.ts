@@ -58,7 +58,8 @@ class LivingSession {
     if (this.id !== el.id) this.#pixels = null
     this.id = el.id
     this.#from = url
-    const loading = (async () => {
+    let loading!: Promise<Masks>
+    loading = (async () => {
       const masks = url
         ? await unpackMasks(url)
         : await this.pixels(el).then((p) => emptyMasks(p.w, p.h))

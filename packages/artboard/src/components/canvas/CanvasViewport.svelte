@@ -35,16 +35,12 @@
   import { clickedBox, drawnBox } from './drawShape'
   import { viewportCursor } from './cursor'
   import { inkShape, touchesInk, type Pen } from '../../utils/ink'
-  import CropOverlay from './CropOverlay.svelte'
-  import PointsOverlay from './PointsOverlay.svelte'
-  import LazyPart from '../LazyPart.svelte'
-  import { lazyParts } from '../lazy-parts'
+  import CanvasOverlays from './CanvasOverlays.svelte'
   import GridAndRuler from './GridAndRuler.svelte'
   import GuidesLayer from './GuidesLayer.svelte'
   import CommentBadges from './CommentBadges.svelte'
   import PageRenderer from './PageRenderer.svelte'
   import { batcher, nextFrame } from './frameBatch'
-  import PlaceholderUpload from './PlaceholderUpload.svelte'
   import SelectionLayer from './SelectionLayer.svelte'
   import AnnotateLayer from '../../annotate/AnnotateLayer.svelte'
   import { preview } from '../responsive/preview.svelte'
@@ -1134,13 +1130,7 @@
       <PreviewHandle height={shownHeight} />
     {/await}
   {/if}
-  <CropOverlay />
-  <PointsOverlay />
-  {#if lazyParts.livingOverlay && editor.activePanel === 'living'}
-    <!-- Living Photo's masks, horizon and sun, only while its panel is open -->
-    <LazyPart part={lazyParts.livingOverlay} />
-  {/if}
-  <PlaceholderUpload />
+  <CanvasOverlays />
   <AnnotateLayer {toPagePoint} />
 
   {#if inking}
