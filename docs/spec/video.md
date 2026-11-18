@@ -424,8 +424,9 @@ fitted with the preview stage margin, so Play does not resize it`).
   popover, with its Speed (section 4, Per-clip rate: the media clip's speed menu and
   number, `SpeedField`; 1× by default) and, on a Music clip, Duck under voice (section 4,
   Ducking; off by default; on, Duck (dB), Attack (ms) and Release (ms) show, 12, 150 and
-  400 to start). Each change is one undo step (owner decision 2026-11-18: the video-gap
-  fields get editor controls in the existing places only). `+` on a lane: Music opens the background music picker (the library or an
+  400 to start; on a row of their own). The popover is at most 34rem wide, its fields
+  wrap, and it stays inside the lane. Each change is one undo step (owner decision
+  2026-11-18: the video-gap fields get editor controls in the existing places only). `+` on a lane: Music opens the background music picker (the library or an
   upload; it adds a clip instead of a page element), Sound effects lists the built-in
   sounds (preview on hover button) and takes an upload, Voice records from the microphone
   (permission asked only on Record; MediaRecorder; a count-in of 3 while the video plays

@@ -197,7 +197,7 @@
         {#if on}
           <div
             class="pop"
-            style:left="{px(clip.start)}px"
+            style:left="max(0px, min({px(clip.start)}px, 100% - min(34rem, 100%)))"
             style:bottom="{HEIGHT - 2}px"
             role="group"
             aria-label={t('Clip settings')}
@@ -256,37 +256,6 @@
               />
               <span>{t('Loop')}</span>
             </label>
-            {#if clip.track === 'music'}
-              <label class="check pop-field">
-                <input
-                  type="checkbox"
-                  checked={!!clip.duck}
-                  data-clip-duck
-                  onchange={(e) =>
-                    setAudioClip(clip.id, {
-                      duck: e.currentTarget.checked ? fitDuck({}) : undefined,
-                    })}
-                />
-                <span>{t('Duck under voice')}</span>
-              </label>
-              {#if clip.duck}
-                {#each DUCK_FIELDS as f (f.key)}
-                  <label class="pop-field">
-                    <span class="pop-label">{t(f.label)}</span>
-                    <input
-                      type="number"
-                      min={f.range[0]}
-                      max={f.range[1]}
-                      step={f.key === 'amount' ? 1 : 10}
-                      value={clip.duck[f.key]}
-                      class="duck artboard-number"
-                      {...{ [`data-clip-duck-${f.key}`]: '' }}
-                      onchange={(e) => setDuck(clip, f.key, e.currentTarget.value)}
-                    />
-                  </label>
-                {/each}
-              {/if}
-            {/if}
             <button
               type="button"
               class="clip-delete"
@@ -300,6 +269,40 @@
             >
               <Icon icon={Trash2} size={13} />
             </button>
+            {#if clip.track === 'music'}
+              <!-- ducking under the voice: a row of its own (video.md, 4, Ducking) -->
+              <div class="pop-duck">
+                <label class="check pop-field">
+                  <input
+                    type="checkbox"
+                    checked={!!clip.duck}
+                    data-clip-duck
+                    onchange={(e) =>
+                      setAudioClip(clip.id, {
+                        duck: e.currentTarget.checked ? fitDuck({}) : undefined,
+                      })}
+                  />
+                  <span>{t('Duck under voice')}</span>
+                </label>
+                {#if clip.duck}
+                  {#each DUCK_FIELDS as f (f.key)}
+                    <label class="pop-field">
+                      <span class="pop-label">{t(f.label)}</span>
+                      <input
+                        type="number"
+                        min={f.range[0]}
+                        max={f.range[1]}
+                        step={f.key === 'amount' ? 1 : 10}
+                        value={clip.duck[f.key]}
+                        class="duck artboard-number"
+                        {...{ [`data-clip-duck-${f.key}`]: '' }}
+                        onchange={(e) => setDuck(clip, f.key, e.currentTarget.value)}
+                      />
+                    </label>
+                  {/each}
+                {/if}
+              </div>
+            {/if}
           </div>
         {/if}
       {/each}
@@ -384,10 +387,13 @@
     right: 0;
   }
 
+  /* as wide as the lane allows, up to 34rem, kept inside it; the fields wrap */
   .pop {
     position: absolute;
     z-index: 5;
     display: flex;
+    width: min(34rem, 100%);
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
     border-radius: 0.5rem;
@@ -413,6 +419,15 @@
 
   .pop-label {
     color: var(--color-ink-500);
+    white-space: nowrap;
+  }
+
+  .pop-duck {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   .volume {

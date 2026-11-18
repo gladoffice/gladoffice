@@ -130,7 +130,8 @@ test("an audio clip's Speed and Duck under voice", async ({ page }) => {
   await expect(pop.locator('[data-clip-duck-attack]')).toHaveValue('150')
   await expect(pop.locator('[data-clip-duck-release]')).toHaveValue('400')
   await pop.locator('[data-clip-duck-amount]').fill('18')
-  await pop.locator('[data-clip-duck-amount]').press('Enter')
+  // leaving the field commits it, and Ctrl+Z then reaches the editor, not the field's text
+  await pop.locator('[data-clip-duck-amount]').blur()
   await expect(pop.locator('[data-clip-duck-amount]')).toHaveValue('18')
   // each change one undo step: the amount, then ducking, then the speed
   await page.keyboard.press('ControlOrMeta+z')
