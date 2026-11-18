@@ -302,101 +302,101 @@
   <div class="pe-body">
     <ToolRail {ed} />
     <div class="pe-stage">
-    <!-- a picture dropped here becomes a layer (A picture dropped on the canvas) -->
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div
-      class="pe-viewport"
-      bind:this={ed.viewport}
-      data-file-drop
-      ondragover={onDragOver}
-      ondrop={(e) => onDrop(ed, e)}
-    >
-      <canvas
-        bind:this={ed.canvas}
-        data-pe-canvas
-        tabindex="-1"
-        onpointerdown={(e) => {
-          ed.anim?.edited()
-          onPointerDown(ed, e)
-        }}
-        onpointermove={(e) => onPointerMove(ed, e)}
-        onpointerup={(e) => onPointerUp(ed, e)}
-        onpointercancel={(e) => onPointerUp(ed, e)}
-        onpointerleave={() => {
-          ed.pointer = null
-          draw(ed)
-        }}
-        onwheel={(e) => onWheel(ed, e)}
-        oncontextmenu={(e) => e.preventDefault()}
-        style:width="{ed.vw}px"
-        style:height="{ed.vh}px"
-        style:cursor={ed.cursor}
-      ></canvas>
-      {#if ed.starting && start}
-        {#await import('./StartCard.svelte') then card}
-          <card.default
-            t={ed.t}
-            onOpen={() => {
-              ed.starting = false
-              start.open()
-            }}
-            onPaste={() => {
-              ed.starting = false
-              void pasteFromMenu(ed)
-            }}
-            onDraw={(width, height, transparent) => startDrawing(ed, width, height, transparent)}
-          />
-        {/await}
-      {/if}
-      {#if ed.text}
-        <textarea
-          bind:this={ed.textArea}
-          bind:value={ed.text.value}
-          class="pe-text"
-          style={ed.textStyle}
-          data-pe-text
-          onkeydown={(e) => {
-            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-              e.preventDefault()
-              void commitText(ed)
-            } else if (e.key === 'Escape') {
-              e.stopPropagation()
-              dropText(ed)
-            }
+      <!-- a picture dropped here becomes a layer (A picture dropped on the canvas) -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <div
+        class="pe-viewport"
+        bind:this={ed.viewport}
+        data-file-drop
+        ondragover={onDragOver}
+        ondrop={(e) => onDrop(ed, e)}
+      >
+        <canvas
+          bind:this={ed.canvas}
+          data-pe-canvas
+          tabindex="-1"
+          onpointerdown={(e) => {
+            ed.anim?.edited()
+            onPointerDown(ed, e)
           }}
-          onblur={() => void commitText(ed)}></textarea>
-      {/if}
-      {#if ed.dialog}
-        {@const Dialog = ed.dialog.component}
-        <!-- a modal one is its own <dialog> (the library browser): no box beside the canvas -->
-        <div
-          class={ed.dialogModal ? undefined : 'pe-dialog gladoffice-dialog'}
-          class:pe-dialog-centred={ed.dialogCentred}
-          data-pe-dialog={ed.dialogModal ? undefined : ''}
-        >
-          <Dialog
-            bind:this={ed.dialogApi}
-            {...ed.dialog.props}
-            ctx={ed.ctx}
-            close={() => (ed.dialog = null)}
-          />
-        </div>
-      {/if}
-      <!-- a standing live region, so a screen reader hears its first message too -->
-      <div class="pe-notices">
-        <p class="pe-notice" role="status" hidden={!ed.notice}>{ed.notice}</p>
-        {#if ed.longJob && ed.notice}
-          <button
-            type="button"
-            class="pe-text-button pe-notice-cancel"
-            onclick={() => ed.longJob?.abort()}
-            data-pe-long-cancel>{ed.t('cancel')}</button
-          >
+          onpointermove={(e) => onPointerMove(ed, e)}
+          onpointerup={(e) => onPointerUp(ed, e)}
+          onpointercancel={(e) => onPointerUp(ed, e)}
+          onpointerleave={() => {
+            ed.pointer = null
+            draw(ed)
+          }}
+          onwheel={(e) => onWheel(ed, e)}
+          oncontextmenu={(e) => e.preventDefault()}
+          style:width="{ed.vw}px"
+          style:height="{ed.vh}px"
+          style:cursor={ed.cursor}
+        ></canvas>
+        {#if ed.starting && start}
+          {#await import('./StartCard.svelte') then card}
+            <card.default
+              t={ed.t}
+              onOpen={() => {
+                ed.starting = false
+                start.open()
+              }}
+              onPaste={() => {
+                ed.starting = false
+                void pasteFromMenu(ed)
+              }}
+              onDraw={(width, height, transparent) => startDrawing(ed, width, height, transparent)}
+            />
+          {/await}
         {/if}
+        {#if ed.text}
+          <textarea
+            bind:this={ed.textArea}
+            bind:value={ed.text.value}
+            class="pe-text"
+            style={ed.textStyle}
+            data-pe-text
+            onkeydown={(e) => {
+              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault()
+                void commitText(ed)
+              } else if (e.key === 'Escape') {
+                e.stopPropagation()
+                dropText(ed)
+              }
+            }}
+            onblur={() => void commitText(ed)}></textarea>
+        {/if}
+        {#if ed.dialog}
+          {@const Dialog = ed.dialog.component}
+          <!-- a modal one is its own <dialog> (the library browser): no box beside the canvas -->
+          <div
+            class={ed.dialogModal ? undefined : 'pe-dialog gladoffice-dialog'}
+            class:pe-dialog-centred={ed.dialogCentred}
+            data-pe-dialog={ed.dialogModal ? undefined : ''}
+          >
+            <Dialog
+              bind:this={ed.dialogApi}
+              {...ed.dialog.props}
+              ctx={ed.ctx}
+              close={() => (ed.dialog = null)}
+            />
+          </div>
+        {/if}
+        <!-- a standing live region, so a screen reader hears its first message too -->
+        <div class="pe-notices">
+          <p class="pe-notice" role="status" hidden={!ed.notice}>{ed.notice}</p>
+          {#if ed.longJob && ed.notice}
+            <button
+              type="button"
+              class="pe-text-button pe-notice-cancel"
+              onclick={() => ed.longJob?.abort()}
+              data-pe-long-cancel>{ed.t('cancel')}</button
+            >
+          {/if}
+        </div>
       </div>
-    </div>
-    <!-- an animation's frame strip, docked under the canvas (Animation) -->
-    {#if ed.anim && ed.animated && !ed.framesClosed}<ed.anim.Strip {ed} anim={ed.anim} />{/if}
+      <!-- an animation's frame strip, docked under the canvas (Animation) -->
+      {#if ed.anim && ed.animated && !ed.framesClosed}<ed.anim.Strip {ed} anim={ed.anim} />{/if}
     </div>
     <LayersColumn {ed} id={layersId} hasOpenPicture={Boolean(openPicture)} />
   </div>

@@ -34,7 +34,10 @@ export class Animator {
   /** the frame the composite was last drawn with (set by the view) */
   private drawn: Layer | undefined
   private stopRun: (() => void) | null = null
-  private readonly onionCache = new WeakMap<Layer, { version: number; picture: HTMLCanvasElement }>()
+  private readonly onionCache = new WeakMap<
+    Layer,
+    { version: number; picture: HTMLCanvasElement }
+  >()
 
   /** the frames in play order, with the fields the strip shows (the layers are plain objects) */
   frames = $derived.by(() => {
@@ -92,7 +95,9 @@ export class Animator {
   follow(): void {
     const now = this.currentFrame()
     if (now !== this.drawn) recomposite(this.ed)
-    this.picked = new Set([...this.picked].filter((l) => l !== now && this.ed.doc.layers.includes(l)))
+    this.picked = new Set(
+      [...this.picked].filter((l) => l !== now && this.ed.doc.layers.includes(l)),
+    )
   }
 
   // ---- the strip's actions ----
@@ -169,12 +174,17 @@ export class Animator {
       if (long) ed.busy = false
     }
     if (!this.playing) return
-    this.stopRun = run(shots, this.loop, () => this.speed, (shot) => {
-      if (!shot) return this.stop()
-      this.shown = shot.frame
-      ed.showing = shot.picture
-      draw(ed)
-    })
+    this.stopRun = run(
+      shots,
+      this.loop,
+      () => this.speed,
+      (shot) => {
+        if (!shot) return this.stop()
+        this.shown = shot.frame
+        ed.showing = shot.picture
+        draw(ed)
+      },
+    )
   }
   /** Pause, and the first edit (a press on the canvas, a key that runs a command, any change) */
   stop(): void {

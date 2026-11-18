@@ -23,7 +23,13 @@ export function compose(doc: PictureDoc): Shot[] {
       const picture = document.createElement('canvas')
       picture.width = width
       picture.height = height
-      picture.getContext('2d')?.putImageData(new ImageData(pixels.data as Uint8ClampedArray<ArrayBuffer>, width, height), 0, 0)
+      picture
+        .getContext('2d')
+        ?.putImageData(
+          new ImageData(pixels.data as Uint8ClampedArray<ArrayBuffer>, width, height),
+          0,
+          0,
+        )
       return { frame, delay: delayOf(frame), picture }
     })
 }
@@ -32,7 +38,12 @@ export function compose(doc: PictureDoc): Shot[] {
  * Shows `shots` in turn: `show(shot)` for each, for its delay over `speed()`; `plays` times
  * through (0: until stopped), then `show(null)`. Returns the stop, which shows nothing more.
  */
-export function run(shots: readonly Shot[], plays: number, speed: () => number, show: (shot: Shot | null) => void): () => void {
+export function run(
+  shots: readonly Shot[],
+  plays: number,
+  speed: () => number,
+  show: (shot: Shot | null) => void,
+): () => void {
   let at = 0
   let round = 0
   let timer: ReturnType<typeof setTimeout> | undefined

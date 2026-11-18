@@ -7,7 +7,14 @@ import { fireEvent, waitFor } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
-import { delayOf, framePictures, framesGroup, framesOf, makeAnimation, setFrameDelay } from '../src/animation/frames'
+import {
+  delayOf,
+  framePictures,
+  framesGroup,
+  framesOf,
+  makeAnimation,
+  setFrameDelay,
+} from '../src/animation/frames'
 import { composite } from '../src/layers/composite'
 import { found, mountEditor, press, solid, stubBrowser } from './harness'
 
@@ -43,13 +50,19 @@ const reducedMotion = (reduce: boolean) =>
     removeEventListener() {},
   }))
 
-const command = (root: HTMLElement, id: string) => root.querySelector<HTMLElement>(`[data-command="image.frames.${id}"]`)
-const thumbs = (root: HTMLElement) => [...root.querySelectorAll<HTMLButtonElement>('.pe-frame-thumb')]
+const command = (root: HTMLElement, id: string) =>
+  root.querySelector<HTMLElement>(`[data-command="image.frames.${id}"]`)
+const thumbs = (root: HTMLElement) => [
+  ...root.querySelectorAll<HTMLButtonElement>('.pe-frame-thumb'),
+]
 /** the frame the strip marks as shown (playing), from 1; 0 for none */
-const shown = (root: HTMLElement) => thumbs(root).findIndex((b) => b.getAttribute('aria-current') === 'true') + 1
+const shown = (root: HTMLElement) =>
+  thumbs(root).findIndex((b) => b.getAttribute('aria-current') === 'true') + 1
 /** the frame strip, once its module has loaded */
-const strip = (root: HTMLElement) => found((selector) => root.querySelector(selector), '[data-pe-frames]')
-const animationButton = (root: HTMLElement) => root.querySelector<HTMLButtonElement>('[data-command="image.layers.animation"]')!
+const strip = (root: HTMLElement) =>
+  found((selector) => root.querySelector(selector), '[data-pe-frames]')
+const animationButton = (root: HTMLElement) =>
+  root.querySelector<HTMLButtonElement>('[data-command="image.layers.animation"]')!
 
 describe('animation playback', () => {
   it('playback shows each frame for its delay over the speed and stops at the first edit', async () => {
@@ -93,7 +106,12 @@ describe('animation playback', () => {
     await fireEvent.click(command(root, 'play')!)
     flushSync()
     expect(shown(root)).toBe(1)
-    await fireEvent.pointerDown(root.querySelector('[data-pe-canvas]')!, { pointerId: 1, button: 0, clientX: 5, clientY: 5 })
+    await fireEvent.pointerDown(root.querySelector('[data-pe-canvas]')!, {
+      pointerId: 1,
+      button: 0,
+      clientX: 5,
+      clientY: 5,
+    })
     flushSync()
     expect(shown(root)).toBe(0)
     // a key that runs a command (X swaps the colours)
@@ -157,7 +175,9 @@ describe('the frame strip', () => {
     expect(thumbs(root).length).toBe(3)
     expect(button.getAttribute('aria-pressed')).toBe('true')
     // the Frames group shows by its name in the reader's language
-    await waitFor(() => expect(root.querySelector('[data-pe-full-layers]')?.textContent).toContain('Frames'))
+    await waitFor(() =>
+      expect(root.querySelector('[data-pe-full-layers]')?.textContent).toContain('Frames'),
+    )
     // Close hides it and changes nothing; the button shows it again
     await fireEvent.click(command(root, 'close')!)
     expect(root.querySelector('[data-pe-frames]')).toBeNull()
@@ -177,7 +197,11 @@ describe('the frame strip', () => {
     await fireEvent.click(thumbs(root)[1]!)
     expect(doc.active).toBe(doc.layers.indexOf(two!))
     await fireEvent.click(thumbs(root)[2]!, { ctrlKey: true })
-    expect(thumbs(root).map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'true'])
+    expect(thumbs(root).map((b) => b.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'true',
+      'true',
+    ])
     const field = command(root, 'set-delay-ms') as HTMLInputElement
     await fireEvent.input(field, { target: { value: '250' } })
     await fireEvent.click(command(root, 'set-delay')!)
@@ -199,7 +223,9 @@ describe('the frame strip', () => {
     expect(delayOf(one!)).toBe(330)
     await fireEvent.change(delay)
     expect(doc.history.steps.length).toBe(1)
-    await fireEvent.click(root.querySelectorAll<HTMLElement>('[data-command="image.frames.skip"]')[1]!)
+    await fireEvent.click(
+      root.querySelectorAll<HTMLElement>('[data-command="image.frames.skip"]')[1]!,
+    )
     expect(two!.visible).toBe(false)
     expect(root.querySelectorAll('.pe-frame-skipped').length).toBe(1)
     await fireEvent.keyDown(thumbs(root)[0]!, { key: 'ArrowRight', altKey: true })
@@ -236,7 +262,10 @@ describe('the frame strip', () => {
     const doc = opened()
     const { root } = mountEditor({ doc })
     await strip(root)
-    const before = { flat: doc.flatten(), frames: framePictures(doc.layers, (l) => composite(l, 40, 30)) }
+    const before = {
+      flat: doc.flatten(),
+      frames: framePictures(doc.layers, (l) => composite(l, 40, 30)),
+    }
     await fireEvent.click(command(root, 'onion')!)
     expect(command(root, 'onion')!.getAttribute('aria-pressed')).toBe('true')
     await fireEvent.click(thumbs(root)[1]!)

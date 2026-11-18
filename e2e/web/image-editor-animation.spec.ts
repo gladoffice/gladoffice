@@ -22,7 +22,9 @@ async function colourAt(canvas: Locator, fx = 0.5, fy = 0.5): Promise<number[]> 
   return canvas.evaluate(
     (node, [x, y]) => {
       const c = node as HTMLCanvasElement
-      const d = c.getContext('2d')!.getImageData(Math.floor(c.width * x!), Math.floor(c.height * y!), 1, 1).data
+      const d = c
+        .getContext('2d')!
+        .getImageData(Math.floor(c.width * x!), Math.floor(c.height * y!), 1, 1).data
       return [d[0]!, d[1]!, d[2]!]
     },
     [fx, fy],
@@ -64,7 +66,8 @@ async function threeFrames(page: Page) {
 function gifDelays(bytes: Buffer): number[] {
   const out: number[] = []
   for (let i = 0; i + 6 < bytes.length; i++)
-    if (bytes[i] === 0x21 && bytes[i + 1] === 0xf9 && bytes[i + 2] === 0x04) out.push(bytes.readUInt16LE(i + 4))
+    if (bytes[i] === 0x21 && bytes[i + 1] === 0xf9 && bytes[i + 2] === 0x04)
+      out.push(bytes.readUInt16LE(i + 4))
   return out
 }
 
@@ -87,7 +90,10 @@ async function sequence(canvas: Locator, ms: number): Promise<string[]> {
 test('Make animation shows the frame strip', async ({ page }) => {
   const { root, canvas } = await threeFrames(page)
   await expect(strip(root)).toBeVisible()
-  await expect(root.locator('[data-command="image.layers.animation"]')).toHaveAttribute('aria-pressed', 'true')
+  await expect(root.locator('[data-command="image.layers.animation"]')).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
   // the Frames group, folded, in the Layers panel
   await expect(root.locator('[data-pe-full-layers]')).toContainText('Frames')
   await expect(delays(root)).toHaveCount(3)
@@ -185,14 +191,19 @@ test('onion skin shows the next frame on the canvas only', async ({ page }, test
     .toBe(true)
   // the saved file has no onion skin: its first frame is pure red
   const { bytes } = await saveDownload(page, testInfo, 'onion.gif', 'gif')
-  const first = await page.evaluate(async (data) => {
-    const bitmap = await createImageBitmap(new Blob([new Uint8Array(data)], { type: 'image/gif' }))
-    const c = new OffscreenCanvas(bitmap.width, bitmap.height)
-    const ctx = c.getContext('2d')!
-    ctx.drawImage(bitmap, 0, 0)
-    const d = ctx.getImageData(bitmap.width >> 1, bitmap.height >> 1, 1, 1).data
-    return [d[0], d[1], d[2]]
-  }, [...bytes])
+  const first = await page.evaluate(
+    async (data) => {
+      const bitmap = await createImageBitmap(
+        new Blob([new Uint8Array(data)], { type: 'image/gif' }),
+      )
+      const c = new OffscreenCanvas(bitmap.width, bitmap.height)
+      const ctx = c.getContext('2d')!
+      ctx.drawImage(bitmap, 0, 0)
+      const d = ctx.getImageData(bitmap.width >> 1, bitmap.height >> 1, 1, 1).data
+      return [d[0], d[1], d[2]]
+    },
+    [...bytes],
+  )
   expect(first).toEqual(RED)
   await command(root, 'onion').click()
   await expect.poll(() => colourAt(canvas)).toEqual(RED)
@@ -214,7 +225,9 @@ test('loop off writes a GIF that plays once', async ({ page }, testInfo) => {
 test('Set delay sets every selected frame', async ({ page }) => {
   const { root } = await threeFrames(page)
   await frames(root).nth(0).click()
-  await frames(root).nth(2).click({ modifiers: ['ControlOrMeta'] })
+  await frames(root)
+    .nth(2)
+    .click({ modifiers: ['ControlOrMeta'] })
   await expect(frames(root).nth(2)).toHaveAttribute('aria-pressed', 'true')
   await command(root, 'set-delay-ms').fill('300')
   await command(root, 'set-delay').click()
@@ -231,7 +244,9 @@ test('Flatten frames to layers ends the animation', async ({ page }) => {
   const { root } = await threeFrames(page)
   await command(root, 'flatten').click()
   await expect(strip(root)).toHaveCount(0)
-  await expect(root.locator('[data-command="image.layers.animation"]')).not.toHaveAttribute('aria-pressed')
+  await expect(root.locator('[data-command="image.layers.animation"]')).not.toHaveAttribute(
+    'aria-pressed',
+  )
   await expect(root.locator('[data-pe-layer-kind="group"]')).toHaveCount(0)
   // the frames stay as plain layers
   await expect(root.locator('.pe-layers li')).toHaveCount(3)
@@ -268,18 +283,42 @@ function apng(colours: number[][], delaysMs: number[], size: number, plays: numb
     return Buffer.concat([be32(data.length), body, be32(crc32(body))])
   }
   const pixels = (rgb: number[]) => {
-    const row = Buffer.concat([Buffer.from([0]), ...Array.from({ length: size }, () => Buffer.from([...rgb, 255]))])
+    const row = Buffer.concat([
+      Buffer.from([0]),
+      ...Array.from({ length: size }, () => Buffer.from([...rgb, 255])),
+    ])
     return deflateSync(Buffer.concat(Array.from({ length: size }, () => row)))
   }
   const ihdr = Buffer.concat([be32(size), be32(size), Buffer.from([8, 6, 0, 0, 0])])
-  const parts = [Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('acTL', Buffer.concat([be32(colours.length), be32(plays)]))]
+  const parts = [
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk('IHDR', ihdr),
+    chunk('acTL', Buffer.concat([be32(colours.length), be32(plays)])),
+  ]
   let seq = 0
   colours.forEach((rgb, i) => {
     const delay = Buffer.alloc(4)
     delay.writeUInt16BE(delaysMs[i]!, 0)
     delay.writeUInt16BE(1000, 2)
-    parts.push(chunk('fcTL', Buffer.concat([be32(seq++), be32(size), be32(size), be32(0), be32(0), delay, Buffer.from([0, 0])])))
-    parts.push(i === 0 ? chunk('IDAT', pixels(rgb)) : chunk('fdAT', Buffer.concat([be32(seq++), pixels(rgb)])))
+    parts.push(
+      chunk(
+        'fcTL',
+        Buffer.concat([
+          be32(seq++),
+          be32(size),
+          be32(size),
+          be32(0),
+          be32(0),
+          delay,
+          Buffer.from([0, 0]),
+        ]),
+      ),
+    )
+    parts.push(
+      i === 0
+        ? chunk('IDAT', pixels(rgb))
+        : chunk('fdAT', Buffer.concat([be32(seq++), pixels(rgb)])),
+    )
   })
   parts.push(chunk('IEND', Buffer.alloc(0)))
   return Buffer.concat(parts)
@@ -288,12 +327,28 @@ function apng(colours: number[][], delaysMs: number[], size: number, plays: numb
 /** an animated WebP of the stills the browser encodes (each a WebP file) */
 function webpAnim(stills: Buffer[], delaysMs: number[], size: number, plays: number): Buffer {
   const chunk = (type: string, data: Buffer) =>
-    Buffer.concat([Buffer.from(type, 'latin1'), le(data.length, 4), data, data.length % 2 ? Buffer.from([0]) : Buffer.alloc(0)])
+    Buffer.concat([
+      Buffer.from(type, 'latin1'),
+      le(data.length, 4),
+      data,
+      data.length % 2 ? Buffer.from([0]) : Buffer.alloc(0),
+    ])
   const body = [
     chunk('VP8X', Buffer.concat([Buffer.from([0x02, 0, 0, 0]), le(size - 1, 3), le(size - 1, 3)])),
     chunk('ANIM', Buffer.concat([le(0, 4), le(plays, 2)])),
     ...stills.map((still, i) =>
-      chunk('ANMF', Buffer.concat([le(0, 3), le(0, 3), le(size - 1, 3), le(size - 1, 3), le(delaysMs[i]!, 3), Buffer.from([0x02]), still.subarray(12)])),
+      chunk(
+        'ANMF',
+        Buffer.concat([
+          le(0, 3),
+          le(0, 3),
+          le(size - 1, 3),
+          le(size - 1, 3),
+          le(delaysMs[i]!, 3),
+          Buffer.from([0x02]),
+          still.subarray(12),
+        ]),
+      ),
     ),
   ]
   const data = Buffer.concat([Buffer.from('WEBP', 'latin1'), ...body])
@@ -312,14 +367,21 @@ test('an APNG and an animated WebP open as frames', async ({ page }, testInfo) =
         const ctx = c.getContext('2d')!
         ctx.fillStyle = colour
         ctx.fillRect(0, 0, 8, 8)
-        const blob = await new Promise<Blob>((resolve) => c.toBlob((b) => resolve(b!), 'image/webp', 1))
+        const blob = await new Promise<Blob>((resolve) =>
+          c.toBlob((b) => resolve(b!), 'image/webp', 1),
+        )
         return [...new Uint8Array(await blob.arrayBuffer())]
       }),
     ),
   )
   const files = {
     'two.png': apng([RED, GREEN], [200, 300], 8, 0),
-    'two.webp': webpAnim(stills.map((s) => Buffer.from(s)), [200, 300], 8, 0),
+    'two.webp': webpAnim(
+      stills.map((s) => Buffer.from(s)),
+      [200, 300],
+      8,
+      0,
+    ),
   }
   for (const [name, bytes] of Object.entries(files)) {
     const path = testInfo.outputPath(name)

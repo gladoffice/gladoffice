@@ -7,16 +7,19 @@ import { composite } from '../layers/composite'
 import type { Layer } from '../pixels'
 import { frameOfLayer, framesGroup, framesOf } from './frames'
 
-export const ONION_OPACITY = 0.3
+const ONION_OPACITY = 0.3
 
 /** the layers with `frame` alone visible (no shared layers): what onion skin draws of it */
-export function frameAlone(layers: readonly Layer[], frame: Layer): Layer[] {
+function frameAlone(layers: readonly Layer[], frame: Layer): Layer[] {
   const group = framesGroup(layers)
-  return layers.map((l) => ({ ...l, visible: l === group || l === frame || (l.visible && frameOfLayer(layers, l) === frame) }))
+  return layers.map((l) => ({
+    ...l,
+    visible: l === group || l === frame || (l.visible && frameOfLayer(layers, l) === frame),
+  }))
 }
 
 /** the frames before and after `current` in play order (none past the ends) */
-export function neighbours(layers: readonly Layer[], current: Layer | undefined): Layer[] {
+function neighbours(layers: readonly Layer[], current: Layer | undefined): Layer[] {
   const frames = framesOf(layers)
   const at = current ? frames.indexOf(current) : -1
   if (at < 0) return []
@@ -40,7 +43,13 @@ export function drawOnion(
       const picture = kept?.picture ?? document.createElement('canvas')
       picture.width = doc.width
       picture.height = doc.height
-      picture.getContext('2d')?.putImageData(new ImageData(pixels.data as Uint8ClampedArray<ArrayBuffer>, doc.width, doc.height), 0, 0)
+      picture
+        .getContext('2d')
+        ?.putImageData(
+          new ImageData(pixels.data as Uint8ClampedArray<ArrayBuffer>, doc.width, doc.height),
+          0,
+          0,
+        )
       cache.set(frame, (kept = { version: doc.version, picture }))
     }
     ctx.drawImage(kept.picture, x, y, w, h)
