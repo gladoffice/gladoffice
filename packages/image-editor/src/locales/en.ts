@@ -310,6 +310,13 @@ export const en = {
   reduceNoise: 'Reduce noise',
   preserveDetails: 'Preserve details',
   pixelate: 'Pixelate',
+  motionBlur: 'Motion blur',
+  highPass: 'High pass',
+  median: 'Median',
+  emboss: 'Emboss',
+  findEdges: 'Find edges',
+  blurDistance: 'Distance',
+  embossHeight: 'Height',
   cellSize: 'Cell size',
   // formats and size
   imageSize: 'Image size',

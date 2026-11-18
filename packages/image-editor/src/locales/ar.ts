@@ -308,6 +308,13 @@ export default {
   reduceNoise: 'تقليل التشويش',
   preserveDetails: 'الحفاظ على التفاصيل',
   pixelate: 'تبكسل',
+  motionBlur: 'Motion blur',
+  highPass: 'High pass',
+  median: 'Median',
+  emboss: 'Emboss',
+  findEdges: 'Find edges',
+  blurDistance: 'Distance',
+  embossHeight: 'Height',
   cellSize: 'حجم الخلية',
   // formats and size
   imageSize: 'حجم الصورة',

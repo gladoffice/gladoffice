@@ -307,6 +307,13 @@ export default {
   reduceNoise: '노이즈 감소',
   preserveDetails: '세부 정보 유지',
   pixelate: '픽셀화',
+  motionBlur: 'Motion blur',
+  highPass: 'High pass',
+  median: 'Median',
+  emboss: 'Emboss',
+  findEdges: 'Find edges',
+  blurDistance: 'Distance',
+  embossHeight: 'Height',
   cellSize: '셀 크기',
   // formats and size
   imageSize: '이미지 크기',

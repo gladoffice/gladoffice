@@ -308,6 +308,13 @@ export default {
   reduceNoise: 'Redukovat šum',
   preserveDetails: 'Zachovat detaily',
   pixelate: 'Mozaika',
+  motionBlur: 'Motion blur',
+  highPass: 'High pass',
+  median: 'Median',
+  emboss: 'Emboss',
+  findEdges: 'Find edges',
+  blurDistance: 'Distance',
+  embossHeight: 'Height',
   cellSize: 'Velikost buňky',
   // formats and size
   imageSize: 'Velikost obrázku',

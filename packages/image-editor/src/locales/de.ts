@@ -312,6 +312,13 @@ export default {
   reduceNoise: 'Rauschen reduzieren',
   preserveDetails: 'Details erhalten',
   pixelate: 'Mosaik',
+  motionBlur: 'Motion blur',
+  highPass: 'High pass',
+  median: 'Median',
+  emboss: 'Emboss',
+  findEdges: 'Find edges',
+  blurDistance: 'Distance',
+  embossHeight: 'Height',
   cellSize: 'Zellengröße',
   // formats and size
   imageSize: 'Bildgröße',

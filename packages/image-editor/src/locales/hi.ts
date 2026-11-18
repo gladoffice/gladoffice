@@ -310,6 +310,13 @@ export default {
   reduceNoise: 'नॉइज़ घटाएँ',
   preserveDetails: 'डिटेल बनाए रखें',
   pixelate: 'पिक्सलेट',
+  motionBlur: 'Motion blur',
+  highPass: 'High pass',
+  median: 'Median',
+  emboss: 'Emboss',
+  findEdges: 'Find edges',
+  blurDistance: 'Distance',
+  embossHeight: 'Height',
   cellSize: 'सेल आकार',
   // formats and size
   imageSize: 'इमेज आकार',

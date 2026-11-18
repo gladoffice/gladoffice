@@ -307,6 +307,13 @@ export default {
   reduceNoise: 'הפחתת רעש',
   preserveDetails: 'שמירה על פרטים',
   pixelate: 'פיקסול',
+  motionBlur: 'Motion blur',
+  highPass: 'High pass',
+  median: 'Median',
+  emboss: 'Emboss',
+  findEdges: 'Find edges',
+  blurDistance: 'Distance',
+  embossHeight: 'Height',
   cellSize: 'גודל תא',
   // formats and size
   imageSize: 'גודל תמונה',

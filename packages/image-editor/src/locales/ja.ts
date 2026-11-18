@@ -308,6 +308,13 @@ export default {
   reduceNoise: 'ノイズを軽減',
   preserveDetails: 'ディテールを保持',
   pixelate: 'モザイク',
+  motionBlur: 'Motion blur',
+  highPass: 'High pass',
+  median: 'Median',
+  emboss: 'Emboss',
+  findEdges: 'Find edges',
+  blurDistance: 'Distance',
+  embossHeight: 'Height',
   cellSize: 'セルサイズ',
   // formats and size
   imageSize: '画像サイズ',
