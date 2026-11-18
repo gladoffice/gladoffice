@@ -204,6 +204,7 @@ export function createSvgAgentSurface(
         summary: said('agent.rejected'),
       }
     const created = result.records.flatMap((record) => record.created ?? [])
+    const warnings = result.records.flatMap((record) => record.warnings ?? [])
     if (result.project === base)
       return {
         output: JSON.stringify({ applied: true, changed: false }),
@@ -221,6 +222,7 @@ export function createSvgAgentSurface(
       output: JSON.stringify({
         applied: true,
         ...(created.length ? { created } : {}),
+        ...(warnings.length ? { warnings } : {}),
         changes: svgChanges(base, result.project),
       }),
       summary: said('agent.edited', { count: ops.length }),

@@ -26,6 +26,7 @@ export { SVG_GUIDE_INTRO, svgGuideTopics }
 export interface SvgOpRecord {
   op: string
   created?: string[]
+  warnings?: { code: string; message: string }[]
 }
 
 export type SvgOpsResult = { project: Project; records: SvgOpRecord[] } | { failure: OpFailure }
@@ -77,9 +78,13 @@ export function applySvgOpsWith(project: Project, ops: unknown[], clip?: Clipper
     const name = String((ops[index] as { op?: unknown } | null)?.op ?? '?')
     try {
       const op = parseOp(ops[index])
-      const context: Context = { ...(clip ? { clip } : {}), created: [] }
+      const context: Context = { ...(clip ? { clip } : {}), created: [], warnings: [] }
       next = APPLY[op.op](next, op as never, context)
-      records.push({ op: op.op, ...(context.created.length ? { created: context.created } : {}) })
+      records.push({
+        op: op.op,
+        ...(context.created.length ? { created: context.created } : {}),
+        ...(context.warnings.length ? { warnings: context.warnings } : {}),
+      })
     } catch (error) {
       if (!(error instanceof OpError)) throw error
       return {
