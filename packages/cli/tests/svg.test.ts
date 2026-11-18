@@ -233,11 +233,23 @@ describe('svg command', () => {
       expect(all.stdout).toContain(`${group} (`)
     expect(all.stdout).toContain('addRect {')
     expect(all.stdout).toContain('`gladoffice guide svg <group>`')
+    // a group in the compact form: a signature per op, its note, how-to lines, examples
     const bones = await run(['guide', 'svg', 'bones'], { cwd: dir, env })
-    expect(bones.stdout).toContain('addIk: ')
-    expect(bones.stdout).toMatch(/fields \{"bone":/)
+    expect(bones.stdout).toContain('  addIk {')
+    expect(bones.stdout).not.toMatch(/fields \{"/)
     expect(bones.stdout).toContain('How to rig')
+    expect(bones.stdout).toContain('{"op":"addIk","bone":"shin","id":"legIk","target":"foot"}')
+    expect(bones.stdout).toContain('is a bone')
     expect(bones.stdout).not.toContain('addRect')
+    const style = (await run(['guide', 'svg', 'style'], { cwd: dir, env })).stdout
+    for (const field of ['cap?: butt|round|square', 'join?: miter|round|bevel', 'dash?: [n'])
+      expect(style).toContain(field)
+    const animate = (await run(['guide', 'svg', 'animate'], { cwd: dir, env })).stdout
+    expect(animate.match(/easeOutElastic/g)).toHaveLength(1)
+    let total = 0
+    for (const group of ['shapes', 'style', 'arrange', 'path', 'animate', 'bones', 'document'])
+      total += (await run(['guide', 'svg', group], { cwd: dir, env })).stdout.length
+    expect(total).toBeLessThan(24_000) // the raw JSON Schema form was about 37 KB
     const json = await cli(['guide', 'svg', '--json'], dir)
     expect(json.json().detail.domain).toBe('svg')
     expect(json.json().detail.fingerprint).toMatch(/^[0-9a-f]{12}$/)

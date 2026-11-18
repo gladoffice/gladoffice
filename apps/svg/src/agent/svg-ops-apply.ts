@@ -88,6 +88,14 @@ const nodesOf = (project: Project, ids: string[]) => ids.map((id) => nodeOf(proj
 function boneOf(project: Project, id: string) {
   const bone = project.bones?.[id]
   if (bone) return bone
+  // an IK id given where a bone belongs: name the bone it meant
+  const ik = (project.ik ?? []).find((constraint) => constraint.id === id)
+  if (ik)
+    throw new OpError(
+      `no bone "${id}": "${id}" is an IK constraint; its target bone is "${ik.targetId}"`,
+      'target_not_found',
+      { did_you_mean: ik.targetId },
+    )
   const guess = didYouMean(id, Object.keys(project.bones ?? {}))
   throw new OpError(`no bone "${id}"`, 'target_not_found', {
     ...(guess ? { did_you_mean: guess } : {}),

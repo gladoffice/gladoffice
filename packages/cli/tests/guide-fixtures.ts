@@ -193,6 +193,22 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
           { op: 'addRect', id: 'a', x: 100, y: 100, width: 120, height: 120, fill: '#3366ff' },
           { op: 'addRect', id: 'b', x: 160, y: 160, width: 120, height: 120, fill: '#33aa66' },
           { op: 'addEllipse', id: 'ball', cx: 400, cy: 100, rx: 30, ry: 30, fill: '#ff8800' },
+          // a leg for the bones examples: hip, thigh and shin (addIk makes the foot)
+          { op: 'addBone', id: 'hip', from: { x: 400, y: 300 } },
+          {
+            op: 'addBone',
+            id: 'thigh',
+            parent: 'hip',
+            from: { x: 400, y: 300 },
+            to: { x: 400, y: 380 },
+          },
+          {
+            op: 'addBone',
+            id: 'shin',
+            parent: 'thigh',
+            from: { x: 400, y: 380 },
+            to: { x: 400, y: 460 },
+          },
         ]),
       ],
       dir,

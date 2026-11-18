@@ -10,7 +10,7 @@ import {
   applySvgOps,
   SVG_GUIDE_INTRO,
   svgChanges,
-  svgGuideTopics,
+  svgGuideHowTo,
   svgOpCatalogBody,
 } from '@gladoffice/svg/agent-ops'
 import { describeSvgObject, UnknownIdError } from '@gladoffice/svg/agent/describe'
@@ -18,7 +18,14 @@ import { translate } from '@gladoffice/svg/i18n'
 import { createBlankProject } from '@gladoffice/svg/model/factories'
 import type { Project } from '@gladoffice/svg/model/types'
 import { ensureDom } from '../dom'
-import { renderGroups, withFingerprint, type OpCatalog } from '../op-catalog'
+import {
+  opLines,
+  renderGroups,
+  signatureFromSchema,
+  withFingerprint,
+  type JsonSchema,
+  type OpCatalog,
+} from '../op-catalog'
 import { CliError, EXIT } from '../result'
 
 export { applySvgOps, describeSvgObject, svgChanges, UnknownIdError }
@@ -108,22 +115,63 @@ export function svgOpCatalog(): OpCatalog {
   return catalogCache
 }
 
+const NOTATION =
+  'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of. `gladoffice svg read <file>` shows the layer, bone and IK ids.'
+
 /**
- * `guide svg` lists the groups with each op's signature; `guide svg <group>` is the same
- * text as the in-app `guide {topic}`: the group's ops with their fields and how-to lines.
+ * `guide svg` lists the groups with each op's signature; `guide svg <group>` prints the
+ * group compactly, like `guide image <group>`: one typed signature per op with its note and
+ * the field notes not shown above it in the group, then the how-to lines and the examples.
  */
 export function svgGuideText(group?: string): string {
   const catalog = svgOpCatalog()
-  if (group) {
-    const topic = svgGuideTopics(catalog).find((t) => t.name === group)!
-    return [...SVG_GUIDE_INTRO, '', topic.text()].join('\n')
-  }
-  return [
+  if (!group)
+    return [
+      ...SVG_GUIDE_INTRO,
+      NOTATION,
+      '',
+      ...renderGroups(catalog),
+      '',
+      'Read a group before its first op: `gladoffice guide svg <group>` prints its fields and how to use them.',
+    ].join('\n')
+  const g = catalog.groups.find((x) => x.name === group)!
+  const lines = [
     ...SVG_GUIDE_INTRO,
-    'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of. `gladoffice svg read <file>` shows the layer, bone and IK ids.',
+    NOTATION,
     '',
-    ...renderGroups(catalog),
-    '',
-    'Read a group before its first op: `gladoffice guide svg <group>` prints its fields and how to use them.',
-  ].join('\n')
+    `${group[0]!.toUpperCase()}${group.slice(1)} (${g.summary}):`,
+  ]
+  // a long field type (fill, stroke) or a field note shared by several ops of the group is
+  // printed once; a number's note that its n(…) already shows is left out
+  const shown = new Map<string, string>()
+  const noted = new Set<string>()
+  for (const entry of catalog.ops.filter((e) => e.group === group)) {
+    const fields = Object.entries(entry.schema?.properties ?? {}) as [string, JsonSchema][]
+    const properties: Record<string, JsonSchema> = {}
+    for (const [key, field] of fields) {
+      const type = JSON.stringify(field)
+      const first = shown.get(type)
+      if (first) properties[key] = { type: `as in ${first}` }
+      else {
+        if (type.length > 200) shown.set(type, entry.op)
+        properties[key] = field
+      }
+    }
+    const signature = signatureFromSchema({ ...entry.schema, properties })
+    lines.push(...opLines({ ...entry, signature }))
+    for (const [key, field] of fields) {
+      const d = field.description
+      const numeric = field.type === 'number' || field.type === 'integer'
+      if (!d || (numeric && /^[^,;:(]{1,16}(?:, any)?$/.test(d))) continue
+      if (noted.has(`${key}: ${d}`)) continue
+      noted.add(`${key}: ${d}`)
+      lines.push(`      ${key}: ${d}`)
+    }
+  }
+  lines.push(...svgGuideHowTo(group))
+  const examples = catalog.ops
+    .filter((e) => e.group === group && e.examples?.length)
+    .flatMap((e) => e.examples!)
+  if (examples.length) lines.push('', 'Examples:', ...examples.map((x) => `  ${x}`))
+  return lines.join('\n')
 }
