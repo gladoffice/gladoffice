@@ -89,7 +89,7 @@ export function audioOpCatalog(): OpCatalog {
 
 const AUDIO_GUIDE_INTRO = [
   'Audio ops (`gladoffice audio apply --ops`): a JSON array; every entry has "op". A batch is atomic: one rejected op changes nothing.',
-  'Times are seconds. track is a track id from `gladoffice audio read` (a file opens as one track, t1 or the like); an op without track, from and to acts on the whole first track, or on the range a select op chose earlier in the batch.',
+  'Times are seconds. track is a track id from `gladoffice audio read` (a file opens as one track, t1 or the like); an op without track, from and to acts on the whole first track (after addTrack, the new track), or on the range a select op chose earlier in the batch; no other op changes that range, and a record says "(the selection)" or "(the whole track)" when it applied. loudnessMatch without track, from, to and a selected range acts on the mix.',
   'join and addTrack take a WAV or FLAC path in file, resampled to the document. The file saves as the mix of its tracks.',
   'Field notation: bare = string, n = number, bool = boolean, ? = optional, a|b = one of.',
 ]
