@@ -1643,9 +1643,8 @@
         "apps/web/tests/editor-runtime-drop-zone.test.ts › the island runtime leaves a drop on a file drop zone to the zone",
         "e2e/web/shell-navigation.nightly.spec.ts › a file dropped on an editor frame opens in its own tab"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "E2E written, not yet run (nightly pass)"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "topbar.theme-button",
@@ -2539,9 +2538,8 @@
       "tests": [
         "e2e/web/shell-install.nightly.spec.ts › a failed full download says so and Try again downloads every feature"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "E2E written, not yet run (nightly pass)"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "install.install-clear-offline",
@@ -2780,9 +2778,8 @@
         "e2e/web/shell-navigation.nightly.spec.ts › Back and Forward move between open tabs and Home",
         "e2e/web/session-recovery.spec.ts › a Home hash navigation during session recovery stays on Home"
       ],
-      "status": "partial",
-      "manual": true,
-      "note": "E2E written, not yet run (nightly pass)"
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "session.restore",

@@ -16,7 +16,20 @@ test('Save As PDF writes A5 pages with each chapter on its own and a text layer'
   page,
 }, testInfo) => {
   await page.goto('/')
-  const book = sampleBook()
+  // the text layer is drawn in Carlito, the layout's font; a text node holding a character
+  // Carlito lacks (the sample's Japanese and emoji) stays in the page picture
+  // (packages/pdf-text, readWords), so this book keeps to the characters Carlito has
+  const sample = sampleBook()
+  const book = {
+    ...sample,
+    chapters: sample.chapters.map((chapter) => ({
+      ...chapter,
+      xhtml: chapter.xhtml.replace(/ 日本語の文, emoji 📚/g, ''),
+    })),
+  }
+  expect(book.chapters.map((chapter) => chapter.xhtml).join('')).not.toMatch(
+    /\p{Script=Han}|\p{Script=Hiragana}|\p{Extended_Pictographic}/u,
+  )
   await dropFile(page, 'test-book.epub', Buffer.from(writeEpub(book)), 'application/epub+zip')
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="ebook"]')
   await expect(root.getByRole('slider', { name: 'Reading progress' })).toBeVisible({
