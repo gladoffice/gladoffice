@@ -53,7 +53,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
       {
         key: 'brief',
         description:
-          "the user's words (text, or a text file path) for the design review's fact check: adds facts (notInBrief, missing) and measures {errors, notInBrief, missing, badness} to compare between rounds",
+          "the user's words (text or a text file path): adds the fact check (facts) and measures to compare rounds",
       },
     ],
   },
