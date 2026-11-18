@@ -229,6 +229,11 @@ const CASES: [string, unknown[], () => void][] = [
     () => expect(el<ImageElement>('img').grain).toEqual({ kind: 'halftone', amount: 0.3, size: 6 }),
   ],
   [
+    'setSiteSettings',
+    [{ op: 'setSiteSettings', title: 'Studio', description: 'Our work.' }],
+    () => expect(editor.doc.site).toEqual({ title: 'Studio', description: 'Our work.' }),
+  ],
+  [
     'setImageFill',
     [{ op: 'setImageFill', id: 'a', picture: { image: 'img', transparency: 0.25 } }],
     () =>

@@ -14,6 +14,7 @@ import type { DocMotion, FilmSettings } from './types-motion'
 export type { DocMotion, FilmSettings, MotionPolicy } from './types-motion'
 import type { Grainy } from './textures/grain'
 export type { Grain } from './textures/grain'
+import type { SiteDoc } from './site/settings'
 import type { AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 export type { AssetBone, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
 import type { AudioClip, Captions } from './types-video'
@@ -1623,7 +1624,7 @@ export interface DocDesign {
   imported?: Partial<Record<'colour' | 'fonts' | 'shapes', { id: string; values: unknown }>>
 }
 
-export interface ArtboardDocument {
+export interface ArtboardDocument extends SiteDoc {
   /** schema version of the .glad file */
   schema: 3
   id: string
@@ -1669,10 +1670,8 @@ export interface ArtboardDocument {
   film?: FilmSettings
   /** shades made from colours (docs/spec/editors.md, Shades), at most 8 */
   ramps?: ColorRamp[]
-  /**
-   * both colour schemes by role (docs/spec/editors.md, Light and dark colours); absent: worked
-   * out from the document's own colours when needed
-   */
+  /** both colour schemes by role (docs/spec/editors.md, Light and dark colours); absent:
+   * worked out from the document's own colours when needed */
   colorScheme?: ColorScheme
   createdAt: number
   updatedAt: number

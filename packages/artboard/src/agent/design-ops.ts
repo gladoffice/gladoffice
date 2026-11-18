@@ -533,10 +533,8 @@ const fieldLabel = (key: string) => {
   return note ? `${key} (${note})` : key
 }
 
-/**
- * a schema issue as a message; a field updateElement does not write names the op that
- * does, a refused value its field's unit and range
- */
+/** a schema issue as a message; a field updateElement does not write names the op that
+ * does, a refused value its field's unit and range */
 function issueMessage(issue: z.core.$ZodIssue): string {
   if (issue.code === 'unrecognized_keys')
     return `cannot set ${issue.keys.map((k) => (OWN_OP[k] ? `${k} (use ${OWN_OP[k]})` : k)).join(', ')}`
@@ -780,6 +778,7 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
     summary: 'name, theme, find and replace, header and footer, sections',
     ops: [
       'renameDocument',
+      'setSiteSettings',
       'applyTheme',
       'importDesignMd',
       'findReplace',

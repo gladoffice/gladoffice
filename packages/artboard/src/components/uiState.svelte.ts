@@ -20,6 +20,7 @@ type EditorDialog =
   | 'remove-background'
   | 'background-music'
   | 'edit-picture'
+  | 'site-settings'
   | null
 
 /** how the AI's export_video sets the Export dialog (docs/spec/video.md, 6); the user presses Export */

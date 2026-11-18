@@ -54,6 +54,7 @@ import { documentLanguage } from '../../template-rules/detect-lang.mjs'
 import { documentText } from '../../layout/direction'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'
+import { siteFileName, siteHeadTags, sitePageTitle } from '../../site/settings'
 import type { EffectSound } from '../../types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { hasResults } from '../../calc/model'
@@ -181,12 +182,24 @@ export function buildHtmlFiles(
   const files = new Map<string, string | Uint8Array>()
   const fonts = usedFonts(doc)
   const withFonts = embedded.fonts.length > 0
-  const language = documentLanguage(documentText(doc), uiLang)
+  // a website's settings (website-app.md, Website settings): title, language, head tags
+  const site = kind === 'site' ? (doc.site ?? {}) : undefined
+  const language = site?.lang
+    ? documentLanguage('', site.lang)
+    : documentLanguage(documentText(doc), uiLang)
+  const siteTitle = site?.title ?? doc.name
+  const sitePictures: { share?: string; favicon?: string } = {}
+  for (const [key, src] of [
+    ['share', site?.shareImage],
+    ['favicon', site?.favicon],
+  ] as const)
+    if (src) files.set((sitePictures[key] = siteFileName(key, src)), dataUrlBytes(src))
   const colors = designPalette(doc)
   // loops play a few periods and rest (docs/spec/motion.md, 1.5)
   const timelines = doc.pages.map((p) => boundLoops(buildTimeline(p, pageContext(doc, p))))
   const title = (i: number) => {
     const name = doc.pages[i].name
+    if (site) return sitePageTitle(siteTitle, name)
     return name && kind !== 'deck' ? `${name} · ${doc.name}` : doc.name
   }
 
@@ -348,6 +361,7 @@ export function buildHtmlFiles(
         pageHtml({
           title: title(i),
           ...language,
+          ...(site ? { meta: siteHeadTags(site, title(i), sitePictures) } : {}),
           fonts: withFonts,
           css: roles
             ? schemeCss(css[i]!, roles) +
@@ -359,7 +373,7 @@ export function buildHtmlFiles(
           mode: kind === 'video' ? 'design' : kind,
           width: doc.width,
           height: pageHeight(doc, p),
-          markup: formMarkup(markup, p),
+          markup: formMarkup(markup, p, site?.form),
           timeline: timelines[i],
           ...(arrivals[i]!.size ? { arrivals: [...arrivals[i]!] } : {}),
           ...(kind === 'site' ? { reveal: revealPlan(p, timelines[i], doc.width) } : {}),
@@ -509,6 +523,8 @@ export async function exportHtml(
   kind = resolveKind(doc),
   options: HtmlExportOptions = {},
 ): Promise<Blob> {
+  // a website's link preview: its first page's top unless it has a share picture of its own
+  if (kind === 'site') doc = await (await import('../../site/share')).withShareImage(doc)
   const files = await exportHtmlFiles(doc, kind, options)
   if ((options.format ?? (kind === 'site' || kind === 'app' ? 'folder' : 'single')) === 'single') {
     const { singleHtmlFile } = await import('./present')

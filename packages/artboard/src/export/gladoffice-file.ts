@@ -43,6 +43,7 @@ import { cleanVariation, isFontStretch } from '../text/axes'
 import { safeLinkUrl } from '../utils/links'
 import { sanitizeFilters } from '../utils/image-filters'
 import { keepGrain } from '../textures/grain'
+import { keepSite } from '../site/settings'
 import { SHADOW_ALIGNS } from '../utils/shadow'
 import { THEME_SLOTS } from '../utils/theme'
 import { TABLE_STYLES } from '../utils/table'
@@ -924,18 +925,17 @@ function validDefaultShape(v: unknown): boolean {
 function sanitizeExtras(doc: ArtboardDocument) {
   const raw = doc as unknown as Record<string, unknown>
   if (raw.kind !== undefined && !KINDS.has(raw.kind as string)) delete raw.kind
-  // a video's audio clips (docs/spec/video.md, 1): the well-formed ones, at most 64
-  if (raw.audio !== undefined) {
-    const audio = sanitizeAudio(raw.audio)
-    if (audio) raw.audio = audio
-    else delete raw.audio
+  // a video's audio clips (docs/spec/video.md, 1: the well-formed ones, at most 64) and
+  // captions (10: the well-formed cues, sorted, fitted)
+  for (const [key, clean] of [
+    ['audio', sanitizeAudio],
+    ['captions', sanitizeCaptions],
+  ] as const) {
+    const kept = raw[key] === undefined ? undefined : clean(raw[key])
+    if (kept) raw[key] = kept
+    else delete raw[key]
   }
-  // a video's captions (docs/spec/video.md, 10): the well-formed cues, sorted, fitted
-  if (raw.captions !== undefined) {
-    const captions = sanitizeCaptions(raw.captions)
-    if (captions) raw.captions = captions
-    else delete raw.captions
-  }
+  keepSite(doc)
   if (raw.template !== undefined && (typeof raw.template !== 'string' || !raw.template))
     delete raw.template
   sanitizeMotion(raw)

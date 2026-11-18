@@ -11,6 +11,13 @@ import {
 } from '../utils/arrange'
 import { uid } from '../utils/id'
 import { GRAIN_KINDS, keepGrain } from '../textures/grain'
+import {
+  cleanForm,
+  cleanSite,
+  keepSite,
+  SITE_DESCRIPTION_MAX,
+  SITE_TITLE_MAX,
+} from '../site/settings'
 import { fixPositions } from '../utils/ungroup'
 import { normalizeLinkUrl } from '../utils/links'
 import { designScaleOf } from '../utils/pages'
@@ -167,6 +174,24 @@ export const ARRANGE_OP_SCHEMAS = {
         .nullable(),
     })
     .describe('Film grain or halftone dots over a picture (id) or a page; null removes it'),
+  setSiteSettings: z
+    .object({
+      op: z.literal('setSiteSettings'),
+      title: z.string().max(SITE_TITLE_MAX).nullable().optional(),
+      description: z.string().max(SITE_DESCRIPTION_MAX).nullable().optional(),
+      shareImage: picture.nullable().optional().describe('default: the first page'),
+      favicon: picture.nullable().optional(),
+      lang: z.string().nullable().optional().describe('BCP 47, e.g. en, pt-BR'),
+      form: z
+        .object({ action: z.string(), method: z.enum(['post', 'get']).optional() })
+        .strict()
+        .nullable()
+        .optional()
+        .describe('where its forms send: an https or mailto: address; absent: nothing is sent'),
+    })
+    .describe(
+      "A website's title, description, share picture, favicon and language (its export writes them); null clears one",
+    ),
   setImageFill: z
     .object({ op: z.literal('setImageFill'), id: elementId, picture: picture.nullable() })
     .describe(
@@ -323,6 +348,23 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
       target.grain = op.grain ?? undefined
       keepGrain(target)
       return { op: op.op, ...(op.page !== undefined ? { page: target.id } : { id: target.id }) }
+    }
+    case 'setSiteSettings': {
+      const { op: _op, ...given } = op
+      const next: Record<string, unknown> = { ...doc.site }
+      for (const [key, value] of Object.entries(given)) {
+        if (value === undefined) continue
+        if (value === null) delete next[key]
+        else if (key === 'form') {
+          next.form = cleanForm(value)
+          if (!next.form) throw new OpError('a form sends to an https, http or mailto: address')
+        } else next[key] = typeof value === 'object' ? pictureOf(doc, value as never).src : value
+      }
+      if (typeof next.lang === 'string' && cleanSite({ lang: next.lang })?.lang !== next.lang)
+        throw new OpError(`"${next.lang}" is not a language tag (en, pt-BR)`)
+      doc.site = next
+      keepSite(doc)
+      return { op: op.op }
     }
     case 'setImageFill': {
       const { el } = element(doc, op.id)

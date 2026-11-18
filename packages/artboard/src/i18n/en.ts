@@ -2808,6 +2808,19 @@ export const en = {
   'Sound effects library': 'Sound effects library',
   'Choose from image library': 'Choose from image library',
   Texture: 'Texture',
+  'Website settings…': 'Website settings…',
+  'Website settings': 'Website settings',
+  'Site title': 'Site title',
+  Description: 'Description',
+  'Share picture': 'Share picture',
+  'First page': 'First page',
+  Favicon: 'Favicon',
+  'Choose picture…': 'Choose picture…',
+  'Use selected picture': 'Use selected picture',
+  'Send forms to': 'Send forms to',
+  Method: 'Method',
+  'Enter an https:// or mailto: address': 'Enter an https:// or mailto: address',
+  'Without an address the forms send nothing': 'Without an address the forms send nothing',
 }
 
 export type MessageKey = keyof typeof en
