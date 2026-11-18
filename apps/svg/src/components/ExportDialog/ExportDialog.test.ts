@@ -341,6 +341,23 @@ describe('ExportDialog', () => {
     SLOW,
   )
 
+  it(
+    'the PDF tab shows the size of the PDF it saves',
+    async () => {
+      const dialog = open(textProject())
+      await fireEvent.click(dialog.tab('PDF'))
+      const size = () => dialog.container.querySelector('.export-file-meta output')!.textContent
+      await vi.waitFor(() => expect(size()).not.toBe('Preparing…'), WAIT)
+      await fireEvent.click(
+        dialog.container.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!,
+      )
+      await vi.waitFor(() => expect(dialog.exportFile).toHaveBeenCalledOnce(), WAIT)
+      const [file] = dialog.exportFile.mock.calls[0] as unknown as [{ bytes: Uint8Array }]
+      expect(size()).toBe(`${(file.bytes.length / 1024).toFixed(1)} KB`)
+    },
+    SLOW,
+  )
+
   it('saves an export through the shell', async () => {
     const exportFile = vi.fn(async () => true)
     const editor = new Editor({
@@ -500,8 +517,8 @@ describe('ExportDialog layout', () => {
     const dialog = declarations('.gladoffice-svg .export-dialog')
     expect(dialog['max-height']).toContain('calc(100dvh - 32px)')
     expect(dialog['min-height']).toBeUndefined()
-    // header, tabs, the body takes what is left and scrolls, the footer keeps its height
-    expect(dialog['grid-template-rows']).toBe('auto 38px minmax(0, 1fr) auto')
+    // header, tabs (one row or more), the body takes what is left and scrolls, the footer keeps its height
+    expect(dialog['grid-template-rows']).toBe('auto auto minmax(0, 1fr) auto')
     expect(declarations('.gladoffice-svg .export-dialog-body').overflow).toBe('auto')
   })
 })

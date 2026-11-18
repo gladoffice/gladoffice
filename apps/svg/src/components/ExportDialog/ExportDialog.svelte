@@ -12,6 +12,7 @@
     lottieText,
   } from '../../io/dialog-export'
   import { exportLottie } from '../../io/lottie-export'
+  import type { PdfExportResult } from '../../io/pdf-export'
   import { exportPng, frameSize, frameSvg } from '../../io/png-export'
   import { exportStaticSvg } from '../../io/svg-export'
   import {
@@ -361,16 +362,44 @@
   }
 
   let pdfNotices: TranslationMessage[] = []
+  /** The PDF written for this drawing and moment: its size on the tab, its bytes on Download. */
+  let pdfWritten: { key: unknown[]; result: Promise<PdfExportResult> } | null = null
   /** The vector PDF (the writer loads on use), its text as outlines where a font is carried. */
+  function pdfFile(): Promise<PdfExportResult> {
+    const key = [project, currentTime, setupPose, textKey]
+    if (pdfWritten?.key.every((part, index) => part === key[index])) return pdfWritten.result
+    const result = import('../../io/pdf-export').then(async ({ exportPdf }) =>
+      exportPdf(project, {
+        timeMs: currentTime,
+        setupPose,
+        text: (await textFor('outline')) ?? {},
+      }),
+    )
+    pdfWritten = { key, result }
+    return result
+  }
+  /** The PDF tab's file size: the real PDF's, null while it is written. */
+  let pdfSize = $state<number | null>(null)
+  $effect(() => {
+    if (format !== 'pdf') return
+    const written = pdfFile()
+    let live = true
+    pdfSize = null
+    written.then(
+      (result) => {
+        if (live) pdfSize = result.bytes.length
+      },
+      () => undefined,
+    )
+    return () => {
+      live = false
+    }
+  })
   async function savePdfBytes(): Promise<Uint8Array> {
-    const { exportPdf } = await import('../../io/pdf-export')
-    const result = await exportPdf(project, {
-      timeMs: currentTime,
-      setupPose,
-      text: (await textFor('outline')) ?? {},
-    })
+    const result = await pdfFile()
     pdfNotices = result.notices
-    return result.bytes
+    // a copy: the shell may take the buffer it is given
+    return result.bytes.slice()
   }
 
   /** Through the shell: its save picker, a download, or the desktop dialog. */
@@ -554,7 +583,13 @@
 
           <div class="export-file-meta">
             <span>{t('export.fileSize')}</span>
-            <output>{byteSize(size)}</output>
+            <output
+              >{format !== 'pdf'
+                ? byteSize(size)
+                : pdfSize === null
+                  ? t('export.preparing')
+                  : byteSize(pdfSize)}</output
+            >
           </div>
           {#if lottieFormat && lottieExport.warnings.length > 0}
             <div class="export-warning-list" role="status">

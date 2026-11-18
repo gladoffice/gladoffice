@@ -67,10 +67,26 @@ describe('SVG dialog frame', () => {
       ':is(.color-popover, .easing-editor)',
     ])
       expect(css, gone).not.toContain(gone)
-    // the grid rows leave the footer's height to its content
+    // the grid rows leave the tab strip's and the footer's height to their content
     expect(rule('.gladoffice-svg .export-dialog')).toContain(
-      'grid-template-rows: auto 38px minmax(0, 1fr) auto',
+      'grid-template-rows: auto auto minmax(0, 1fr) auto',
     )
+  })
+
+  it('the export format tabs wrap so every tab stays in sight', () => {
+    // ten formats overflow one row at desktop width (826px in a 778px strip, 2026-11-18)
+    const strip = rule('.gladoffice-svg .export-dialog-tabs')
+    expect(strip).toContain('flex-wrap: wrap')
+    expect(strip).not.toContain('overflow-x')
+    expect(rule('.gladoffice-svg .export-dialog-tabs button')).toContain('min-height: 38px')
+  })
+
+  it('toasts sit above the export dialog and the shortcuts sheet', () => {
+    // the PDF notices are shown while the dialog is still open
+    const layer = (selector: string) => Number(/z-index: (\d+)/.exec(rule(selector))![1])
+    const toasts = layer('.gladoffice-svg .toast-list')
+    expect(toasts).toBeGreaterThan(layer('.gladoffice-svg .export-dialog-backdrop'))
+    expect(toasts).toBeGreaterThan(layer('.gladoffice-svg .shortcuts-modal-backdrop'))
   })
 
   it('the SVG root states the on-accent colour the frame reads', () => {
