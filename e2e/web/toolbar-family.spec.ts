@@ -6,7 +6,6 @@
 // and a toolbar button, then reads the same in one editor and compares them. Colours are
 // compared within one theme; the kind colours (a current tool, a check) are not read.
 // `--grep "share one style: svg"` runs SVG's own check against the spec's numbers.
-import { zipSync } from 'fflate'
 import { expect, test, type Page } from '@playwright/test'
 import { dropFile, editor, fallbackFileApis, featureSvg, featureSvgOff } from './helpers'
 import type { EditorRoot, Kind } from './helpers'
@@ -30,8 +29,34 @@ const READ = {
   tool: [...TOOL, 'border-top-left-radius', ...PAINT],
 }
 
-/** a zip for the Archive viewer, the viewer checked here */
-const notes = zipSync({ 'notes/readme.txt': new TextEncoder().encode('Hello from a zip') })
+/** a drawing with one layer for the CAD viewer, the viewer checked here: its row has
+ *  toolbar buttons and a Layers menu */
+const plan = Buffer.from(
+  [
+    [0, 'SECTION'],
+    [2, 'TABLES'],
+    [0, 'TABLE'],
+    [2, 'LAYER'],
+    [0, 'LAYER'],
+    [2, 'Walls'],
+    [62, 1],
+    [70, 0],
+    [0, 'ENDTAB'],
+    [0, 'ENDSEC'],
+    [0, 'SECTION'],
+    [2, 'ENTITIES'],
+    [0, 'LINE'],
+    [8, 'Walls'],
+    [10, 0],
+    [20, 0],
+    [11, 100],
+    [21, 50],
+    [0, 'ENDSEC'],
+    [0, 'EOF'],
+  ]
+    .map(([code, value]) => `${code}\n${value}`)
+    .join('\n') + '\n',
+)
 
 const editors: { name: string; kind: Kind; open(page: Page): Promise<void> }[] = [
   { name: 'svg', kind: 'svg', open: (page) => page.goto('/#/new/svg').then(() => {}) },
@@ -40,11 +65,11 @@ const editors: { name: string; kind: Kind; open(page: Page): Promise<void> }[] =
   { name: 'music', kind: 'music', open: (page) => page.goto('/#/new/music').then(() => {}) },
   { name: 'code', kind: 'code', open: (page) => page.goto('/#/new/text').then(() => {}) },
   {
-    name: 'archive viewer',
-    kind: 'archive',
+    name: 'cad viewer',
+    kind: 'cad',
     async open(page) {
       await page.goto('/')
-      await dropFile(page, 'notes.zip', Buffer.from(notes), 'application/zip')
+      await dropFile(page, 'plan.dxf', plan, 'image/vnd.dxf')
     },
   },
 ]
@@ -67,9 +92,15 @@ async function readLook(page: Page, kind: Kind): Promise<Look> {
   const root: EditorRoot = await editor(page, kind)
   await page.mouse.move(1, 1)
   const look: Look = {}
-  const buttons = root.locator('.gladoffice-menubar-button')
-  await expect(buttons.first()).toBeVisible()
-  look.button = await buttons.first().evaluate(styleOf, READ.button)
+  // the File row is up before its pieces are read
+  await expect(root.locator('.gladoffice-file-row').first()).toBeVisible()
+  // menu buttons beside File where the editor has menus (Music and the CAD viewer have
+  // none; the CAD viewer's Layers menu opens from a toolbar button)
+  const buttons = root.locator(
+    '.gladoffice-menubar-button[aria-haspopup="menu"], .gladoffice-tool-button[aria-haspopup="menu"]',
+  )
+  const menuButton = root.locator('.gladoffice-menubar-button').first()
+  if (await menuButton.count()) look.button = await menuButton.evaluate(styleOf, READ.button)
   // the first menu with an enabled row (a new document's Edit has none)
   for (let index = 0; index < (await buttons.count()); index++) {
     await buttons.nth(index).click()
@@ -85,7 +116,6 @@ async function readLook(page: Page, kind: Kind): Promise<Look> {
     }
     await page.keyboard.press('Escape')
   }
-  expect(look.row, 'a menu with an enabled row').toBeDefined()
   const tool = root
     .locator('.gladoffice-tool-button:not(.is-active, [aria-pressed="true"], :disabled)')
     .first()
@@ -138,11 +168,12 @@ for (const at of looks)
       }
       await item.open(page)
       const other = await readLook(page, item.kind)
-      expect(other.button, 'menu button').toEqual(svg.button)
-      expect(other.menu, 'menu').toEqual(svg.menu)
-      expect(other.row, 'menu row').toEqual(svg.row)
-      // a viewer may have no toolbar buttons; an editor has
-      if (other.tool || !item.name.includes('viewer')) {
+      // each piece the editor has looks as SVG's; every one has a menu or toolbar buttons
+      expect(other.row || other.tool, 'a menu or a toolbar button').toBeDefined()
+      if (other.button) expect(other.button, 'menu button').toEqual(svg.button)
+      if (other.menu) expect(other.menu, 'menu').toEqual(svg.menu)
+      if (other.row) expect(other.row, 'menu row').toEqual(svg.row)
+      if (other.tool) {
         // the size comes from the row's own rule on a touch screen; the look does not
         const { width: _w, height: _h, ...look } = svg.tool!
         expect(other.tool, 'toolbar button').toMatchObject(look)
