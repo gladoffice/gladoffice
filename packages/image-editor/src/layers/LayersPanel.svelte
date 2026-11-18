@@ -32,7 +32,7 @@
   import { ChevronDown, ChevronRight, Contrast, Eye, EyeOff, Folder } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
   import LayerName from '../LayerName.svelte'
-  import type { Layer } from '../pixels'
+  import { styled, type Layer } from '../pixels'
   import type { ToolContext } from '../tools/context'
   import { editAdjustment } from './adjustment.svelte'
   import { applyMask, deleteMask, depth, maskAlone, selectionOf, setFolded, showMaskAlone, toggleMask } from './model'
@@ -66,6 +66,7 @@
         folded: Boolean(layer.folded),
         mask: layer.mask,
         name: layer.name,
+        styled: styled(layer),
       }))
       .filter((row) => !hidden(row.layer))
       .reverse()
@@ -167,6 +168,19 @@
         onclick={(e) => clickLayer(e, row)}
         onrename={(name) => doc.setLayer(row.index, { name })}
       />
+      {#if row.styled}
+        <button
+          type="button"
+          class="pe-fx"
+          aria-label={ctx.t('layerStyle')}
+          title={ctx.t('layerStyle')}
+          onclick={async () => {
+            onSelect(row.index, 'pixels')
+            await (await import('./style-dialog.svelte')).openLayerStyle(ctx)
+          }}
+          data-pe-fx>fx</button
+        >
+      {/if}
     </li>
   {/each}
 </ul>
@@ -202,6 +216,14 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .pe-fx {
+    flex: none;
+    padding: 0 4px;
+    font-size: 11px;
+    font-style: italic;
+    color: var(--text-secondary);
+    cursor: pointer;
   }
   .pe-fold {
     min-width: 16px;

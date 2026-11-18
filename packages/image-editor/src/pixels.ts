@@ -69,11 +69,25 @@ export interface Layer {
    * (docs/spec/image-editor.md, Animation); `loop` is how many times it plays, 0 forever
    */
   anim?: { loop: number }
+  /** a pixel layer's effects, drawn from its pixels when it is composited (src/layers/style.ts) */
+  style?: LayerStyle
 }
+
+/** the layer style's effects (docs/spec/image-editor.md, Layer styles): opacity in %, sizes in px, colours #rrggbb */
+export interface LayerStyle {
+  dropShadow?: { color: string; opacity: number; angle: number; distance: number; size: number }
+  stroke?: { color: string; size: number; position: 'outside' | 'inside' | 'center'; opacity: number }
+  outerGlow?: { color: string; opacity: number; size: number }
+  colorOverlay?: { color: string; opacity: number }
+}
+
+/** whether a layer draws effects */
+export const styled = (layer: Pick<Layer, 'kind' | 'style'>): boolean =>
+  !layer.kind && !!layer.style && Object.values(layer.style).some(Boolean)
 
 /** whether the layers use the layer model (a blend mode, a mask, a group or an adjustment layer) */
 export function isAdvanced(layers: readonly Layer[]): boolean {
-  return layers.some((l) => l.kind || l.mask || (l.blend && l.blend !== 'normal'))
+  return layers.some((l) => l.kind || l.mask || (l.blend && l.blend !== 'normal') || styled(l))
 }
 
 /**

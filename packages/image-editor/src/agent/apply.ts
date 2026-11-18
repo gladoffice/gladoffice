@@ -48,6 +48,7 @@ import { cropPixels } from '../tools/select/crop-frame'
 import { OpError, type OpFailure } from '@gladoffice/platform/op-catalog'
 import { FILTERS, needText, usageOf, validateOp, type Need, type OpDef } from './catalog'
 import { retouchOp } from './retouch'
+import { layerStyleOp } from './layer-style'
 
 /** what the ops that need more than pixels get from where they run */
 export interface ApplyEnv {
@@ -261,6 +262,10 @@ async function run(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv): Promis
         needPixels: () => needPixels(doc, def),
         fail: (message, reason) => fail(message, def, reason),
       })
+    case 'layer':
+      if (def.op === 'layerStyle')
+        return layerStyleOp(doc, raw, { pick: () => pick(doc, def, raw), fail: (message) => fail(message, def) })
+      return other(doc, def, raw, env, name)
     default:
       return other(doc, def, raw, env, name)
   }

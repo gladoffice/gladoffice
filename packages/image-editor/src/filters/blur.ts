@@ -73,6 +73,11 @@ function blurPlane(plane: Float32Array, width: number, height: number, line: Lin
   }
 }
 
+/** blurs a plane of `width` × `height` values in place, with standard deviation `sigma` (px) */
+export function blurValues(plane: Float32Array, width: number, height: number, sigma: number): void {
+  blurPlane(plane, width, height, sigma < 2.5 ? kernelLine(sigma) : boxesLine(sigma))
+}
+
 /** writes `src` blurred with standard deviation `radius` (px) to `dst` */
 export function gaussian(src: Pixels, dst: Pixels, radius: number): void {
   const { width, height } = src

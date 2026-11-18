@@ -166,6 +166,15 @@
       "min": 30
     },
     {
+      "id": "layer-style-op",
+      "files": [
+        "packages/image-editor/src/agent/layer-style.ts"
+      ],
+      "pattern": "op: '(\\w+)'",
+      "prefix": "op.",
+      "min": 1
+    },
+    {
       "id": "retouch-ops",
       "files": [
         "packages/image-editor/src/agent/retouch.ts"
@@ -3163,6 +3172,16 @@
       "status": "covered"
     },
     {
+      "id": "op.layerStyle",
+      "label": "layerStyle",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-style.ts",
+      "tests": [
+        "packages/image-editor/tests/layer-style.test.ts › layerStyle sets and removes effects through the agent, and image_read lists them"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.spotHeal",
       "label": "spotHeal",
       "surface": "ai-op",
@@ -3255,6 +3274,17 @@
       ],
       "status": "covered",
       "note": "Make animation on a picture that is not one; shows or hides the frame strip on an animation (data-command image.layers.animation)."
+    },
+    {
+      "id": "layers.layerStyle",
+      "label": "layerStyle",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/layer-style.test.ts › the layer style dialog previews, applies as one step and cancels",
+        "e2e/web/image-editor-layers.spec.ts › a stroke and a drop shadow from the layer style dialog show on the canvas and undo in one step"
+      ],
+      "status": "covered"
     },
     {
       "id": "frames.play",
