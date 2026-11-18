@@ -349,19 +349,5 @@ export const PROMPT_PT: PromptStrings = {
       profession: 'uma só ferramenta ou um só produto do ofício',
       'world-contemporary': 'um só objeto das ruas e dos ecrãs dessa cultura',
     },
-    phrase:
-      'Uma só frase de 1–5 palavras de cada vez, num único tamanho; nenhum título com linha de apoio antes do ecrã final, e o ecrã final continua em movimento (o sujeito desloca-se 1–2 % ou gira 1–3°).',
-    cuts: 'Cada corte tem uma causa no ecrã (um objeto passa rente à lente, cresce para lá do enquadramento ou é atravessado); 3–5 tipos de transição, no máximo um terço deles cortes secos, sem fundido cruzado.',
-    density:
-      'Um só movimento principal por plano, no máximo um terço dos elementos em movimento ao mesmo tempo; nada parado mais de 1.5 s, exceto o último fotograma; um título já assente fica parado.',
-    read: 'Depois de uma linha assentar, mantenha-a 0.5 s mais 0.3 s por palavra; em chinês, japonês ou coreano, 1.5 s mais 1 s por cada 4.5 caracteres.',
-    photos:
-      'Fotos: um lugar onde entrar, não um diapositivo para ampliar: avance até ao detalhe que as palavras nomeiam, deslize para revelar ou atravesse uma janela que haja nela. Um zoom lento (Ken Burns) é textura, nunca a ideia de um plano, e fica abaixo de cerca de 1.15×. Um título pode ficar atrás do sujeito, sob um recorte dele que se move, no máximo, 3–4 px em relação à sua foto.',
-    realism:
-      'Realismo: uma só correção de cor e um só grão para todo o filme; nenhuma forma vetorial nítida sobre uma foto suave; as coisas pesadas movem-se devagar; um movimento rápido precisa de desfoque de movimento.',
-    captions:
-      'Legendas: centradas em baixo, na zona de segurança, com no máximo duas linhas e a um ritmo nunca superior a 25 caracteres por segundo; sobre uma imagem muito carregada, num fundo escuro e translúcido. Coloque-as em cima apenas quando a parte de baixo tiver de ficar livre.',
-    beat: 'Com música, corte ao ritmo e faça coincidir com ele as entradas principais; sem música, corte assim que o último texto tiver sido lido.',
-    loop: 'Um clipe com menos de 15 s para um feed de redes sociais repete-se em ciclo: o último fotograma liga-se ao primeiro. Um vídeo mais longo termina num fotograma final mantido pelo menos 2 s.',
   },
 }

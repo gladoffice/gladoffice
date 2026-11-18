@@ -346,19 +346,5 @@ export const PROMPT_MS: PromptStrings = {
       profession: 'satu alat atau produk pekerjaan itu',
       'world-contemporary': 'satu objek dari jalanan dan skrin budaya itu',
     },
-    phrase:
-      'Satu frasa 1–5 perkataan pada satu masa, dalam satu saiz; tiada tajuk dengan subtajuk sebelum kad penutup, dan kad penutup terus bergerak (subjek hanyut 1–2 % atau berputar 1–3°).',
-    cuts: 'Setiap potongan ada sebab pada skrin (objek melintas dekat kanta, membesar melepasi bingkai, atau ditembusi); 3–5 jenis peralihan, paling banyak satu pertiga daripadanya potongan terus, tanpa pudar silang.',
-    density:
-      'Satu gerakan utama setiap syot, paling banyak satu pertiga unsur bergerak serentak; tiada apa-apa yang pegun lebih daripada 1.5 s kecuali bingkai terakhir; tajuk yang sudah mendarat kekal pegun.',
-    read: 'Selepas satu baris mendarat, tahan 0.5 s ditambah 0.3 s setiap perkataan; untuk bahasa Cina, Jepun atau Korea, 1.5 s ditambah 1 s setiap 4.5 aksara.',
-    photos:
-      'Foto: tempat untuk dimasuki, bukan slaid untuk dizum: tolak ke butiran yang disebut oleh kata-kata, luncur untuk menyingkap, atau tembusi sebuah tingkap di dalamnya. Zum perlahan (Ken Burns) ialah tekstur, bukan idea sesebuah syot, dan kekal di bawah kira-kira 1.15×. Tajuk boleh berada di belakang subjek, di bawah keratan subjek yang bergerak tidak lebih daripada 3–4 px berbanding fotonya.',
-    realism:
-      'Realisme: satu penggredan warna dan satu bijian untuk seluruh filem; tiada bentuk vektor yang tajam di atas foto yang lembut; benda berat bergerak perlahan; gerakan laju memerlukan kabur gerakan.',
-    captions:
-      'Kapsyen: tengah bawah dalam kawasan selamat, paling banyak dua baris, tidak pernah lebih pantas daripada 25 aksara sesaat; di atas imej yang padat, letakkan pada plat gelap lut sinar. Alihkan ke atas hanya apabila bahagian bawah mesti dibiarkan kosong.',
-    beat: 'Dengan muzik, potong pada rentak dan jatuhkan kemunculan utama pada rentak itu; tanpa muzik, potong sebaik sahaja teks terakhir selesai dibaca.',
-    loop: 'Klip di bawah 15 s untuk suapan media sosial dimainkan berulang: bingkai terakhirnya menyambung semula ke bingkai pertamanya. Video yang lebih panjang berakhir dengan bingkai akhir yang ditahan sekurang-kurangnya 2 s.',
   },
 }

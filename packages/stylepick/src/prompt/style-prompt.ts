@@ -315,22 +315,15 @@ export interface VideoStrings {
   effects: Record<MotionEffect, string>
   /** each transition in words, as a cut with a cause on screen */
   transitions: Record<MotionTransition, string>
-  /** the Video section's lines; `shots` has `{min}` and `{max}` seconds */
+  /**
+   * The Video section's lines, the style's own: the film rules are the motion guide's, which
+   * the prompt ends with (8.1, Video). `shots` has `{min}` and `{max}` seconds.
+   */
   frame: string
   shots: string
   /** `{subject}`: the subject that acts, from `subjects` by the style's family */
   subject: string
   subjects: Record<PromptFamily, string>
-  /** one phrase at a time, no headline + subline before a living end card */
-  phrase: string
-  cuts: string
-  density: string
-  read: string
-  photos: string
-  realism: string
-  captions: string
-  beat: string
-  loop: string
 }
 
 /** The fixed words of a DESIGN.md, a specification: "use", "always", "never". */
@@ -428,6 +421,8 @@ interface PromptOptions {
   fonts?: PromptFontOptions
   /** the design text a full `user` prompt ends with, after everything else (8.1) */
   guide?: PromptGuide
+  /** the video motion guide a video prompt ends with, after the design guide (8.1, Video) */
+  motion?: PromptGuide
 }
 
 /**
@@ -674,22 +669,13 @@ function motionLines(m: PromptMotion | undefined, v: VideoStrings): string[] {
   ]
 }
 
-/** The Video section's lines (8.1, Video): fixed rules, the shot length by style. */
+/** The Video section's lines (8.1, Video): the frame, the shot length and subject by style. */
 function videoLines(d: StylePromptData, v: VideoStrings): string[] {
   const [min, max] = shotLength(d.motion?.energy)
   return [
     v.frame,
     fill(v.shots, { min: String(min), max: String(max) }),
     fill(v.subject, { subject: v.subjects[d.family ?? 'design'] }),
-    v.phrase,
-    v.cuts,
-    v.density,
-    v.read,
-    v.photos,
-    v.realism,
-    v.captions,
-    v.beat,
-    v.loop,
   ].map((line) => `- ${line}`)
 }
 
@@ -762,5 +748,6 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
   if (s.answerIn) out.push(s.answerIn, '')
   const links = o.purpose === 'user' ? examplesSection(s, o.examples ?? []) : ''
   const guide = full && o.purpose === 'user' && o.guide ? guideSection(o.guide) : ''
-  return [out.join('\n').trim() + '\n', links, guide].filter(Boolean).join('\n')
+  const motion = video && o.motion ? guideSection(o.motion) : ''
+  return [out.join('\n').trim() + '\n', links, guide, motion].filter(Boolean).join('\n')
 }

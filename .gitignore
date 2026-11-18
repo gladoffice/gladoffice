@@ -126,6 +126,7 @@ packages/templates/.render/
 /packages/docs-core/src/i18n/table/zh-TW.ts
 /packages/stylepick/src/prompt/strings-zh-TW.ts
 /apps/styles-site/src/guides/zh-TW.json
+/apps/styles-site/src/guides/motion/zh-TW.json
 /packages/model-library/translations/zh-TW.json
 /apps/svg/samples/translations/zh-TW.json
 /apps/styles-site/src/knowledge/content/zh-TW/

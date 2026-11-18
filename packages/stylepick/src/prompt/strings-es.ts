@@ -344,19 +344,5 @@ export const PROMPT_ES: PromptStrings = {
       profession: 'una sola herramienta o producto del oficio',
       'world-contemporary': 'un solo objeto de las calles y las pantallas de esa cultura',
     },
-    phrase:
-      'Una sola frase de 1–5 palabras cada vez, en un único tamaño; ningún título con línea secundaria antes de la tarjeta final, y la tarjeta final sigue en movimiento (el sujeto se desplaza un 1–2 % o gira 1–3°).',
-    cuts: 'Cada corte tiene una causa en pantalla (un objeto roza el objetivo, crece más allá del encuadre o es atravesado); de 3 a 5 tipos de transición, y como mucho un tercio de ellos cortes directos, sin fundido cruzado.',
-    density:
-      'Un solo movimiento protagonista por plano y, como mucho, un tercio de los elementos en movimiento a la vez; nada queda quieto más de 1.5 s salvo el último fotograma; un título que ya ha aterrizado se queda quieto.',
-    read: 'Cuando una línea aterriza, mantenla 0.5 s más 0.3 s por palabra; en chino, japonés o coreano, 1.5 s más 1 s por cada 4.5 caracteres.',
-    photos:
-      'Fotos: un lugar al que entrar, no una diapositiva a la que hacer zoom: avanza hacia el detalle que nombran las palabras, desliza para revelar o atraviesa una ventana que haya en ella. Un zoom lento (efecto Ken Burns) es textura, nunca la idea de un plano, y se mantiene por debajo de aproximadamente 1.15×. Un título puede ir detrás del sujeto, bajo un recorte de este que se mueva, como mucho, 3–4 px respecto a su foto.',
-    realism:
-      'Realismo: una sola gradación de color y un solo grano para toda la película; ninguna forma vectorial nítida sobre una foto suave; las cosas pesadas se mueven despacio; un movimiento rápido necesita desenfoque de movimiento.',
-    captions:
-      'Subtítulos: abajo en el centro, dentro de la zona segura, con dos líneas como máximo y a un ritmo nunca superior a 25 caracteres por segundo; sobre una imagen recargada, sobre un fondo oscuro translúcido. Colócalos arriba solo cuando la parte inferior deba quedar libre.',
-    beat: 'Con música, corta al ritmo y haz que las entradas clave coincidan con él; sin música, corta cuando se haya leído el último texto.',
-    loop: 'Un clip de menos de 15 s para un feed social se reproduce en bucle: su último fotograma enlaza con el primero. Un vídeo más largo termina en un fotograma final que se mantiene al menos 2 s.',
   },
 }

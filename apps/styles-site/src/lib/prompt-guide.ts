@@ -11,6 +11,8 @@ export { REVIEW_REQUEST }
 
 /** each translated language's guide file, loaded on demand */
 const TRANSLATIONS = import.meta.glob<GuideTranslation>('../guides/*.json', { import: 'default' })
+/** each translated language's motion guide, loaded only for a video prompt */
+const MOTION = import.meta.glob<GuideTranslation>('../guides/motion/*.json', { import: 'default' })
 
 /**
  * The design text a style page's prompt ends with (docs/spec/styles-site.md, Prompt): the full
@@ -22,13 +24,29 @@ export async function promptGuide(short: boolean, lang = 'en'): Promise<PromptGu
   return guideFrom(await TRANSLATIONS[`../guides/${lang}.json`]?.(), short)
 }
 
+/**
+ * Made for Video (styles-site.md, Prompt, Video motion guide): the design text without the
+ * review request, then the video motion guide ending with it, so the request stays last.
+ */
+export async function videoGuides(
+  short: boolean,
+  lang = 'en',
+): Promise<{ guide: PromptGuide; motion: PromptGuide }> {
+  const [own, motion] = await Promise.all([
+    TRANSLATIONS[`../guides/${lang}.json`]?.(),
+    MOTION[`../guides/motion/${lang}.json`]?.(),
+  ])
+  return { guide: await guideFrom(own, short, false), motion: await motionFrom(own, motion) }
+}
+
 /** the text from a language's translation where it has it, else the English with its English heading */
 export async function guideFrom(
   own: GuideTranslation | undefined,
   short: boolean,
+  review = true,
 ): Promise<PromptGuide> {
-  const review = own?.review || REVIEW_REQUEST
-  const ending = (text: string) => `${text.trim()}\n\n${review}`
+  const request = own?.review || REVIEW_REQUEST
+  const ending = (text: string) => (review ? `${text.trim()}\n\n${request}` : text.trim())
   if (!short) {
     if (own?.guide) return { title: own.guideTitle || GUIDE_TITLES.guide, text: ending(own.guide) }
     const { DESIGN_GUIDE } = await import('@gladoffice/artboard/agent/design-guide')
@@ -37,4 +55,21 @@ export async function guideFrom(
   if (own?.rules) return { title: own.rulesTitle || GUIDE_TITLES.rules, text: ending(own.rules) }
   const { DESIGN_RULES } = await import('@gladoffice/artboard/agent/design-rules')
   return { title: GUIDE_TITLES.rules, text: ending(rulesText(DESIGN_RULES)) }
+}
+
+/**
+ * The video motion guide from a language's motion file where it has it, else the English under
+ * its English heading, its pointer pictures filled in, ending with the review request.
+ */
+export async function motionFrom(
+  own: GuideTranslation | undefined,
+  motion: GuideTranslation | undefined,
+): Promise<PromptGuide> {
+  const { VIDEO_MOTION_SOURCE, withPointers } =
+    await import('@gladoffice/artboard/agent/video-motion-guide')
+  const text = withPointers(motion?.motion || VIDEO_MOTION_SOURCE).trim()
+  return {
+    title: (motion?.motion && motion.motionTitle) || GUIDE_TITLES.motion,
+    text: `${text}\n\n${own?.review || REVIEW_REQUEST}`,
+  }
 }

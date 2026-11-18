@@ -341,19 +341,5 @@ export const PROMPT_PL: PromptStrings = {
       profession: 'jedno narzędzie lub jeden produkt danego zawodu',
       'world-contemporary': 'jeden przedmiot z ulic i ekranów tej kultury',
     },
-    phrase:
-      'Naraz jedna fraza o długości 1–5 słów, w jednym rozmiarze; przed planszą końcową żadnego tytułu z podtytułem, a plansza końcowa wciąż się porusza (motyw dryfuje o 1–2 % albo obraca się o 1–3°).',
-    cuts: 'Każde cięcie ma przyczynę na ekranie (obiekt muska obiektyw, rośnie poza kadr albo jest przebijany na wylot); 3–5 rodzajów przejść, co najwyżej jedna trzecia z nich to zwykłe cięcia, bez przenikania.',
-    density:
-      'Jeden główny ruch na ujęcie, co najwyżej jedna trzecia elementów rusza się naraz; nic nie stoi w bezruchu dłużej niż 1.5 s oprócz ostatniej klatki; tytuł, który już wylądował, pozostaje nieruchomy.',
-    read: 'Gdy linijka wyląduje, trzymaj ją 0.5 s plus 0.3 s na słowo; w chińskim, japońskim lub koreańskim 1.5 s plus 1 s na każde 4.5 znaku.',
-    photos:
-      'Zdjęcia: miejsce, do którego się wchodzi, a nie slajd do przybliżania: zbliżaj się do detalu, który nazywają słowa, ślizgaj się, by odsłaniać, albo przechodź przez okno w nim. Powolny zoom (Ken Burns) to faktura, nigdy pomysł na ujęcie, i nie przekracza około 1.15×. Tytuł może leżeć za głównym motywem, pod jego wycinką, która względem zdjęcia przesuwa się najwyżej o 3–4 px.',
-    realism:
-      'Realizm: jedna korekcja kolorów i jedno ziarno na cały film; żadnego ostrego kształtu wektorowego na miękkim zdjęciu; ciężkie rzeczy poruszają się wolno; szybki ruch wymaga rozmycia ruchu.',
-    captions:
-      'Napisy: na dole pośrodku, w bezpiecznym obszarze, najwyżej dwa wiersze, nigdy szybciej niż 25 znaków na sekundę; na tle ruchliwego obrazu umieść je na ciemnej, półprzezroczystej podkładce. Przenieś je na górę tylko wtedy, gdy dół musi zostać wolny.',
-    beat: 'Przy muzyce tnij w rytm i zgrywaj z rytmem kluczowe wejścia; bez muzyki tnij, gdy tylko ostatni tekst zostanie przeczytany.',
-    loop: 'Klip krótszy niż 15 s do feedu w mediach społecznościowych zapętla się: jego ostatnia klatka wraca płynnie do pierwszej. Dłuższy film kończy się klatką końcową utrzymaną co najmniej 2 s.',
   },
 }

@@ -335,19 +335,5 @@ export const PROMPT_VI: PromptStrings = {
       profession: 'một công cụ hoặc sản phẩm của nghề',
       'world-contemporary': 'một vật từ đường phố và màn hình của nền văn hóa đó',
     },
-    phrase:
-      'Mỗi lần một cụm từ 1–5 từ, cùng một cỡ; không có tiêu đề kèm dòng phụ trước màn hình kết, và màn hình kết vẫn chuyển động (chủ thể trôi 1–2 % hoặc xoay 1–3°).',
-    cuts: 'Mỗi cú cắt đều có lý do trên màn hình (một vật lướt qua ống kính, lớn vượt ra ngoài khung hình hoặc bị đẩy xuyên qua); dùng 3–5 kiểu chuyển cảnh, trong đó cắt thẳng tối đa một phần ba, không dùng mờ chồng.',
-    density:
-      'Mỗi cảnh quay chỉ một chuyển động chủ đạo, tối đa một phần ba số phần tử chuyển động cùng lúc; không có gì đứng yên quá 1.5 s ngoại trừ khung hình cuối; tiêu đề đã vào vị trí thì đứng yên.',
-    read: 'Sau khi một dòng chữ vào vị trí, giữ nó 0.5 s cộng 0.3 s cho mỗi từ; với tiếng Trung, tiếng Nhật hoặc tiếng Hàn là 1.5 s cộng 1 s cho mỗi 4.5 ký tự.',
-    photos:
-      'Ảnh: là nơi để bước vào, không phải một tấm ảnh tĩnh để phóng to: đẩy tới chi tiết mà lời văn nhắc đến, lướt để hé lộ, hoặc đi xuyên qua một ô cửa trong ảnh. Phóng to chậm (Ken Burns) chỉ là chất liệu, không bao giờ là ý tưởng của một cảnh quay, và giữ dưới khoảng 1.15×. Tiêu đề có thể nằm sau chủ thể, dưới bản tách nền của chủ thể, bản này dịch chuyển so với ảnh không quá 3–4 px.',
-    realism:
-      'Chân thực: một bảng chỉnh màu và một lớp hạt cho cả phim; không đặt hình vector sắc nét lên ảnh mềm; vật nặng di chuyển chậm; chuyển động nhanh cần hiệu ứng nhòe chuyển động.',
-    captions:
-      'Phụ đề: giữa phía dưới trong vùng an toàn, tối đa hai dòng, không bao giờ nhanh hơn 25 ký tự mỗi giây; trên hình ảnh nhiều chi tiết, đặt trên một tấm nền tối trong mờ. Chỉ chuyển lên trên khi phần dưới phải để trống.',
-    beat: 'Khi có nhạc, cắt cảnh đúng nhịp và cho các lần xuất hiện quan trọng rơi vào nhịp đó; khi không có nhạc, cắt ngay khi đoạn văn bản cuối đã được đọc xong.',
-    loop: 'Clip dưới 15 s cho bảng tin mạng xã hội được lặp vòng: khung hình cuối nối liền về khung hình đầu. Video dài hơn kết thúc bằng một khung hình cuối được giữ ít nhất 2 s.',
   },
 }

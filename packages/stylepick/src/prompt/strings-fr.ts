@@ -353,19 +353,5 @@ export const PROMPT_FR: PromptStrings = {
       profession: 'un seul outil ou produit du métier',
       'world-contemporary': 'un seul objet des rues et des écrans de cette culture',
     },
-    phrase:
-      'Une seule expression de 1–5 mots à la fois, à une seule taille ; pas de titre avec une ligne d’appui avant l’écran de fin, et l’écran de fin continue de bouger (le sujet dérive de 1–2 % ou tourne de 1–3°).',
-    cuts: 'Chaque coupe a une cause à l’écran (un objet frôle l’objectif, grandit au-delà du cadre ou est traversé par la caméra) ; 3 à 5 types de transition, dont au plus un tiers de coupes franches, aucun fondu enchaîné.',
-    density:
-      'Un seul mouvement vedette par plan, au plus un tiers des éléments en mouvement à la fois ; rien d’immobile plus de 1.5 s, sauf le dernier photogramme ; un titre posé ne bouge plus.',
-    read: 'Quand une ligne est posée, gardez-la 0.5 s plus 0.3 s par mot ; en chinois, japonais ou coréen, 1.5 s plus 1 s par 4.5 caractères.',
-    photos:
-      'Photos : un lieu où entrer, pas une diapositive à zoomer : avancez vers le détail que nomment les mots, glissez pour révéler, ou traversez une fenêtre qu’elle contient. Un zoom lent (effet Ken Burns) est une texture, jamais l’idée d’un plan, et reste sous environ 1.15×. Un titre peut se placer derrière le sujet, sous un détourage de celui-ci qui bouge de 3–4 px au plus par rapport à sa photo.',
-    realism:
-      'Réalisme : un seul étalonnage et un seul grain pour tout le film ; pas de forme vectorielle nette sur une photo douce ; les objets lourds bougent lentement ; un mouvement rapide demande du flou de mouvement.',
-    captions:
-      'Sous-titres : en bas au centre, dans la zone de sécurité, sur deux lignes au maximum, jamais plus de 25 caractères par seconde ; sur une image chargée, sur un fond sombre translucide. Ne les placez en haut que lorsque le bas doit rester dégagé.',
-    beat: 'Avec de la musique, coupez sur le temps et calez dessus les entrées clés ; sans musique, coupez une fois le dernier texte lu.',
-    loop: 'Un clip de moins de 15 s destiné à un fil d’actualité boucle : son dernier photogramme enchaîne sur le premier. Une vidéo plus longue se termine sur un photogramme final tenu au moins 2 s.',
   },
 }

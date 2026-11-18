@@ -288,10 +288,20 @@ export async function styleText(
   try {
     if (prompt) {
       const { createPrompts } = await import('@gladoffice/stylepick/prompt')
+      // a video prompt ends with the latest motion guide, in English (stylepick.md 8.1, Video)
+      const motion =
+        kind === 'video'
+          ? {
+              title: 'Video motion guide',
+              text: (await import('@gladoffice/artboard/agent/video-motion-guide'))
+                .VIDEO_MOTION_GUIDE,
+            }
+          : undefined
       text = await createPrompts(read)(style, {
         lang: locale,
         purpose: 'ai',
         ...(kind === undefined ? {} : { kind: kind as (typeof STYLE_PROMPT_CHOICES)[number] }),
+        ...(motion ? { motion } : {}),
       })
     } else text = await createBriefs(read)(style, locale)
   } catch (err) {
