@@ -2656,8 +2656,12 @@ After a Save or Save As the focus goes back to the editor of the tab it saved wh
 dialogs and the file picker left it nowhere (on the page's body), as a tab switch hands it
 over: the next keys reach the document. Docs and Sheets lost it there (coverage E2E pass,
 2026-11-18: Ctrl+Z after Save As undid nothing); a focus still in the editor's frame (its File
-button) stays where it is. A cancelled Save As does the same. Acceptance: `a Save As that
-leaves the focus on the page hands it back to the editor`, `a Save As leaves a focus that is
+button) stays where it is. Firefox gives the focus back to the editor's frame with the page
+inside it focused on its body: that is nowhere too, and the editor gets it back (full E2E pass,
+2026-11-18). A cancelled Save As does the same. Acceptance: `a Save As that
+leaves the focus on the page hands it back to the editor`, `a Save As that leaves the focus on
+its frame's own page hands it back to the editor`, `a Save As leaves a focus on a control in
+the editor's frame where it is`, `a Save As leaves a focus that is
 somewhere else where it is` (`apps/web/tests/workspace-save-as.test.ts`); E2E `after Save As
 the focus is back in the document` (`e2e/web/docs-save-as-formats.spec.ts`).
 
