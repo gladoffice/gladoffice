@@ -412,7 +412,7 @@
       "defined": "packages/cli/src/commands/docs-run.ts",
       "tests": [
         "packages/cli/tests/docx.test.ts › reads blocks and applies ops plus restricted-HTML tools to an existing document",
-        "packages/cli/tests/batch-modes.test.ts › best effort: applies ops 0 and 2"
+        "packages/cli/tests/batch-modes.test.ts › best-effort: applies ops 0 and 2"
       ],
       "status": "covered"
     },
@@ -494,7 +494,7 @@
       "tests": [
         "packages/cli/tests/batch-domains.test.ts › every MCP apply tool takes ops_file and mode",
         "packages/cli/tests/batch-domains.test.ts › ops and ops_file together are refused before anything runs",
-        "packages/cli/tests/batch-domains.test.ts › a rejection suggests best effort instead of resending the whole batch",
+        "packages/cli/tests/batch-domains.test.ts › a rejection suggests best-effort instead of resending the whole batch",
         "packages/cli/tests/batch-domains.test.ts"
       ],
       "status": "covered",
@@ -905,7 +905,7 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/sheet-run.ts",
       "tests": [
-        "packages/cli/tests/batch-modes.test.ts › best effort: drops the bad op and writes the other two",
+        "packages/cli/tests/batch-modes.test.ts › best-effort: drops the bad op and writes the other two",
         "packages/cli/tests/xlsx.test.ts"
       ],
       "status": "covered"
@@ -978,7 +978,7 @@
       "defined": "packages/cli/src/commands/slides-run.ts",
       "tests": [
         "packages/cli/tests/pptx.test.ts › builds a deck from ops, reads it back, and edits it in place",
-        "packages/cli/tests/batch-modes.test.ts › best effort: applies ops 0 and 2, answers partial"
+        "packages/cli/tests/batch-modes.test.ts › best-effort: applies ops 0 and 2, answers partial"
       ],
       "status": "covered",
       "note": "the command (batch modes, output); each op has its own slides-op.* entry in ai-design.json"
