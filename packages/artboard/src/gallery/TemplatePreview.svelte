@@ -227,7 +227,7 @@
                 id={langId}
                 value={lang}
                 onchange={(e) => onLang(e.currentTarget.value)}
-                class="template-preview-lang"
+                class="template-preview-lang artboard-select"
               >
                 {#each languages as option (option.code)}
                   <option value={option.code}>{languageLabel(option.code, option.original)}</option>
@@ -533,24 +533,8 @@
   .template-preview-lang {
     width: 100%;
     max-width: 100%;
-    border-radius: 0.375rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.25rem;
-    padding-block: 0.125rem;
     font-weight: 500;
     color: var(--color-ink-800);
-    outline-style: none;
-  }
-
-  .template-preview-lang:focus {
-    border-color: var(--color-brand-400);
-  }
-
-  .template-preview-lang:focus-visible {
-    box-shadow: 0 0 0 2px var(--color-brand-500);
   }
 
   .fact {

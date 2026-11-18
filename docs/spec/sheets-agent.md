@@ -219,6 +219,14 @@ Run attachments): the files the user attached to that run, while it runs. Each
 source opens as a secondary session (csv/tsv/xls convert as a normal open does)
 and closes afterwards; formulas arrive as computed values. The import is native
 history, part of the run's undo like any other tool call.
+The merge is one undo step: it inserts every new sheet first and only then writes their
+contents, so its Undo clears every new sheet before it removes any. Univer's render
+listener reads the active sheet's layout for each value change, and none is ready right
+after the active sheet is removed in the middle of an Undo: a value change after a removal
+threw there, the Undo stopped half way and Undo run left the first merged sheet behind
+(full E2E pass, 2026-11-18). Acceptance: `a merge's undo removes its sheets only after
+clearing them all` (`apps/sheets/tests/shared-agent-merge.test.ts`); E2E `the dock merges
+attached spreadsheets into the open workbook` (`e2e/web/agent-dock.spec.ts`).
 
 The manifest lists the tool, and the system prompt its guidance (call it first,
 never rebuild sheets from extracted attachment text), only when the workbook is

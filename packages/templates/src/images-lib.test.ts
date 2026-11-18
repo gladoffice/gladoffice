@@ -1,9 +1,17 @@
 // SPDX-License-Identifier: MIT
 // From the design editor (MIT, same author as GladOffice); see NOTICE.
-import { chmodSync, linkSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import {
+  chmodSync,
+  linkSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, afterAll } from 'vitest'
 import {
   assertNewName,
   assertNewSource,
@@ -12,12 +20,24 @@ import {
   withRecord,
 } from '../tools/images/lib.mjs'
 
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
+
 const WEBP_1x1 = Buffer.from(
   'UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=',
   'base64',
 )
 const root = () => {
-  const r = mkdtempSync(join(tmpdir(), 'artboard-img-'))
+  const r = tempDir('artboard-img-')
   mkdirSync(join(r, 'img'))
   writeFileSync(join(r, 'manifest.json'), '{"version":1,"assets":{}}')
   return r

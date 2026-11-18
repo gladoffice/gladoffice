@@ -1,11 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/architecture.md, Pictures site: what the build writes for the picture sites.
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, afterAll } from 'vitest'
 import { allowPictureSite, writePictureSites } from '../config/picture-site'
 import { headersForPath, parseStaticHeaders } from '../config/static-headers'
+
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 /** The template package's picture folder with `names` in it. */
 function pictures(root: string, names: string[]): string {
@@ -17,7 +29,7 @@ function pictures(root: string, names: string[]): string {
 
 describe('picture site build', () => {
   it('writes the picture site with public headers', () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-picture-site-'))
+    const root = tempDir('gladoffice-picture-site-')
     const out = join(root, 'dist-img')
     expect(writePictureSites(pictures(root, ['sea.webp', 'leaf.svg', '.gitkeep']), [out])).toEqual([
       3,
@@ -38,7 +50,7 @@ describe('picture site build', () => {
   })
 
   it('puts each picture on the site its name gives', () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-picture-site-'))
+    const root = tempDir('gladoffice-picture-site-')
     const dir = pictures(root, ['sea.webp', 'img1-dune.webp'])
     const sites = [join(root, 'dist-img'), join(root, 'dist-img1')]
     expect(writePictureSites(dir, sites)).toEqual([2, 2])
@@ -49,7 +61,7 @@ describe('picture site build', () => {
   })
 
   it("writes each thumbnail to its picture's site", () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-picture-site-'))
+    const root = tempDir('gladoffice-picture-site-')
     const dir = pictures(root, ['sea.webp', 'img1-dune.webp'])
     mkdirSync(join(dir, 'thumb'))
     for (const name of ['sea.webp', 'img1-dune.webp', '.gitkeep'])

@@ -363,7 +363,11 @@ inflates to at most 32 MB, a real font in full`).
 - Paginated or scrolled reading; previous and next page by buttons, arrow keys, Page Up
   and Down, and swipes; a progress slider with the chapter's name.
 - A side panel with **Contents** (the book's table of contents, the current chapter
-  marked), **Bookmarks** and **Notes** (highlights, each with an optional note).
+  marked), **Bookmarks** and **Notes** (highlights, each with an optional note). On a
+  phone (600 px or narrower) the panel lies over the page; its button (a disclosure:
+  `aria-expanded`, `aria-controls` the panel) or Escape closes it,
+  and Escape closes the Appearance too, leaving the focus in the reader (acceptance `Escape
+closes the side panel and the appearance, so a phone gets its page back`).
   Selecting text offers Highlight and Add note (in the footer row, so the page never
   reflows under a selection; the viewer also reads the selection from outside the page,
   because WebKit runs no listener inside a frame sandboxed without scripts); a bookmark button marks the current page.
@@ -618,11 +622,14 @@ the tab closes); a file the browser cannot decode says so.
   opens). GIF: frames taken by seeking, drawn to a canvas, `gifenc` (already in the
   repository), at most 15 fps and 480 px wide. Each writer loads on its own Save As.
 - What a WebM or MP4 holds (`plan.ts`, DOM-free): an MP4 H.264 video and AAC sound (what
-  players expect), a WebM VP9 or VP8 and Opus or Vorbis. A stream already in a codec of
+  players expect; Opus only where the browser encodes no AAC, video.md, 4 → MP4 sound is
+  AAC: an Opus track is re-encoded as AAC where AAC is encoded, else kept as Opus), a WebM
+  VP9 or VP8 and Opus or Vorbis. A stream already in a codec of
   the container keeps it and is copied where the cut allows (a part from the video's start;
   else it is re-encoded in that codec where the browser encodes it); any other stream is
   re-encoded (a WebM's VP9 or AV1 becomes H.264 in an MP4, never copied). MediaRecorder
-  writes an MP4 only as `video/mp4;codecs=avc1,mp4a.40.2`.
+  writes an MP4 only as `video/mp4;codecs=avc1,mp4a.40.2`, else as
+  `video/mp4;codecs=avc1,opus`.
 - Encoder limits: the video codec is probed (`VideoEncoder.isConfigSupported`, through
   Mediabunny) at the video's own size; where the encoder does not take it, the video is
   scaled down to fit 1920 × 1080 (aspect kept, even sides) and a notice says so ("This
@@ -639,11 +646,14 @@ Format ids: `webm`, `mp4`, `gif`.
 
 Acceptance (`packages/viewer-video/tests/`): `the cut range clamps to the video and keeps
 start before end`, `Save As lists only the formats this browser encodes`, `a GIF of a cut
-has the frames of that range`, `an MP4 holds H.264 and AAC, a WebM VP9 or VP8 and Opus or
-Vorbis`, `a stream already right for the container is kept (copied where the cut allows)`,
+has the frames of that range`, `an MP4 holds H.264 and AAC (Opus where AAC is not encoded),
+a WebM VP9 or VP8 and Opus or Vorbis`, `MP4 sound is AAC where the browser encodes it, else
+Opus`, `MediaRecorder writes MP4 with AAC where it can, else with Opus`, `a stream already
+right for the container is kept (copied where the cut allows)`,
 `sound the browser cannot encode is dropped and said`, `a video larger than the encoder
 takes is scaled down to fit 1920 × 1080`. E2E (`e2e/web/video.spec.ts`): `a WebM plays, grabs a
-frame as a PNG and saves a cut`.
+frame as a PNG and saves a cut`; (`e2e/web/viewers-video.nightly.spec.ts`): `Save As MP4
+writes AAC sound where the browser encodes AAC, else Opus`.
 
 ## 3D model (`model`)
 
@@ -854,7 +864,11 @@ stays unknown.
 - **View.** The drawing fitted to the tab; wheel and pinch zoom about the pointer, drag to
   pan, **Fit** button and the `0` key, zoom in/out buttons. A **Layers** button opens a
   menu listing the layers as checkbox rows (`menuitemcheckbox`; frozen and off layers start
-  unticked); a row toggles its layer and the menu stays open for the next one.
+  unticked); a row toggles its layer and the menu stays open for the next one. Escape, on
+  the button or in the menu, closes it and gives the button the focus back; the menu opens
+  under its button and stays in the window (shell.md, Menus stay in the window; acceptance
+  `Escape on the Layers button or in its menu closes the menu and focuses the button`,
+  `the Layers menu stays in the window on a phone`).
   Nothing else: no measuring, no selection, no editing.
 - **Limits.** A file over 64 MB or 2 000 000 entities after block expansion is not drawn:
   the failure panel says the drawing is too large. Parsing runs in a worker.
@@ -883,8 +897,9 @@ extent with Y up`, `colour comes from the entity, its layer or its block`, `colo
 contrasts with the ground`, `a hidden layer draws nothing`, `an arc with a mirrored
 extrusion turns the other way`, `fitted text is squeezed or stretched to its length`.
 - `packages/viewer-cad/tests/view.test.ts`: `the wheel zooms about the pointer`, `Fit
-shows the whole extent`, `unticking a layer hides its entities`, `the CAD buttons are named
-toolbar buttons`.
+shows the whole extent`, `unticking a layer hides its entities`, `Escape on the Layers
+button or in its menu closes the menu and focuses the button`, `the Layers menu stays in the
+window on a phone`, `the CAD buttons are named toolbar buttons`.
 - `packages/viewer-cad/tests/convert.test.ts`: `Save As SVG holds the visible layers`,
   `Save As PDF writes one vector page`, `Save As PNG is the extent at 4096 px`.
 - `packages/viewer-cad/tests/reader.test.ts`: `the reader describes the file and reads

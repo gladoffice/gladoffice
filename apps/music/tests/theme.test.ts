@@ -139,3 +139,8 @@ it("a pressed toolbar button's label reaches 4.5:1 on its kind fill in both them
     )
   }
 })
+
+it('a looped bar number keeps its own colour; the loop band alone shows the loop', () => {
+  expect(css).not.toMatch(/\.music-bar-number\.looped\s*\{[^}]*color:/)
+  expect(css).toMatch(/\.music-loop-band\s*\{[^}]*background: var\(--music-loop\)/)
+})

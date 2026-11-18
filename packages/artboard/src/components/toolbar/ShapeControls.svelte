@@ -247,7 +247,7 @@
       <label class="select-field" data-outline="strokeKind">
         <span class="field-label">{t('Line kind')}</span>
         <select
-          class="kind-select"
+          class="kind-select artboard-select"
           value={s.strokeKind ?? ''}
           onchange={(e) => {
             const value = e.currentTarget.value
@@ -265,7 +265,7 @@
         <label class="select-field" data-outline={row.key}>
           <span class="field-label">{t(row.label)}</span>
           <select
-            class="kind-select"
+            class="kind-select artboard-select"
             disabled={row.key === 'strokeCompound' && isLayeredKind(s.strokeKind)}
             value={s[row.key] ?? ''}
             onchange={(e) => setOutline(row.key, e.currentTarget.value)}
@@ -340,13 +340,6 @@
 
   .kind-select {
     width: 7rem;
-    border-radius: 0.375rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.375rem;
-    padding-block: 0.25rem;
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
   }

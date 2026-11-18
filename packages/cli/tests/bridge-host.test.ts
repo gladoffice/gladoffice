@@ -2,12 +2,12 @@
 // `gladoffice bridge-host` as the browser runs it: a child process with a fake extension
 // on stdin/stdout and socket clients on its endpoint (docs/spec/browser-bridge.md, CLI).
 import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from 'node:child_process'
-import { existsSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createConnection, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { build } from 'esbuild'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, afterAll } from 'vitest'
 import {
   chunkMessage,
   createLineDecoder,
@@ -28,12 +28,24 @@ import { liveDirectory } from '../src/live/client'
 import { browserLabel } from '../src/live/relay'
 import { liveEnv, shortHome } from './live-helpers'
 
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
+
 const SRC = resolve(__dirname, '..', 'src')
 let entry: string
 
 beforeAll(async () => {
   // the command as bin/gladoffice runs it, without bundling the whole CLI
-  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-relay-'))
+  const dir = tempDir('gladoffice-relay-')
   const source = join(dir, 'entry.ts')
   writeFileSync(
     source,

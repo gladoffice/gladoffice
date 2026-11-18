@@ -360,7 +360,7 @@
         min="0"
         max="100"
         value={Math.round((gradient.stops[stopIndex]?.offset ?? 0) * 100)}
-        class="slider"
+        class="slider artboard-range"
         oninput={(e) =>
           updateStop(stopIndex, { offset: clamp(parseInt(e.currentTarget.value) / 100, 0, 1) })}
       />
@@ -374,7 +374,7 @@
         max="360"
         value={gradient.angle}
         disabled={gradient.type === 'radial'}
-        class="slider"
+        class="slider artboard-range"
         oninput={(e) => updateGradient({ angle: parseInt(e.currentTarget.value) })}
       />
       <button
@@ -744,7 +744,6 @@
 
   .slider {
     flex: 1;
-    accent-color: var(--color-brand-600);
   }
 
   .radial-toggle {

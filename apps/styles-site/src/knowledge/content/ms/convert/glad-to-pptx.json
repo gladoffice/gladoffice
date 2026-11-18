@@ -41,6 +41,9 @@
   ],
   "changes": [
     {
+      "text": "Medan nombor menjadi kotak teks yang memaparkan nilai lalainya, manakala hasil pengiraan menjadi kotak teks yang memaparkan hasil berdasarkan nilai lalai tersebut."
+    },
+    {
       "text": "Berat fon selain biasa dan tebal menjadi salah satu daripadanya, dan fon tidak dibenamkan."
     },
     {
@@ -59,6 +62,9 @@
       "list": [
         {
           "text": "Reka bentuk yang bukan persembahan juga mengeksport sebagai PowerPoint, satu slaid setiap halaman. Persembahan mempunyai satu saiz slaid, jadi setiap slaid menggunakan saiz halaman pertama dan halaman dengan ketinggian lain disesuaikan dengannya."
+        },
+        {
+          "text": "Slaid mengekalkan saiz reka bentuk dalam inci: reka bentuk A4 menjadi slaid A4 dan teks bersaiz 16 px menjadi 12 pt. Apabila fail dibuka semula, saiz persembahan dalam inci masih sama, tetapi lebar dan tinggi dalam piksel masing-masing didarab dengan 1.5. Oleh itu, halaman A4 berukuran 794 × 1123 menjadi 1191 × 1685 piksel."
         },
         {
           "text": "Laman web dan skrin aplikasi tidak dieksport sebagai PowerPoint."

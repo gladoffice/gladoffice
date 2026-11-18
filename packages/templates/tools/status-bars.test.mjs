@@ -1,11 +1,23 @@
 // SPDX-License-Identifier: MIT
-import { test } from 'vitest'
+import { test, afterAll } from 'vitest'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { repairStatusBars, reservedTemplate } from './status-bars.mjs'
+
+const tempDirs = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 const fixture = `{"id":"mobile-app-fixture-g1234","pages":[{"elements":[
   {"id":"header","type":"group","children":[
@@ -47,7 +59,7 @@ test('keeps unrelated status badges and reserved templates untouched', () => {
 })
 
 test('dry run leaves the template on disk unchanged and write fixes the rendered order', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-status-bars-'))
+  const dir = tempDir('gladoffice-status-bars-')
   const file = join(dir, 'mobile-app-fixture-g1234.json')
   const findings = join(dir, 'findings.json')
   writeFileSync(file, fixture)

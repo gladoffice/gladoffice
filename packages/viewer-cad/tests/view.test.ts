@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The CAD view (docs/spec/viewers.md, CAD drawing › View).
 import { flushSync, mount, unmount } from 'svelte'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import CadActions from '../src/CadActions.svelte'
 import CadView from '../src/CadView.svelte'
 import { CadController, ZOOM_STEP } from '../src/controller.svelte'
@@ -137,6 +137,58 @@ describe('view', () => {
     flushSync()
     expect(ground.getAttribute('aria-label')).toBe('Dark background')
     expect(group(1).getAttribute('display')).toBe('none')
+  })
+
+  it('Escape on the Layers button or in its menu closes the menu and focuses the button', async () => {
+    const { actions } = await setup()
+    const button = control(actions, 'cad.toolbar.layers')
+    const menu = () => actions.querySelector('[data-cad-layer-list]')
+    const escape = (on: Element) =>
+      on.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+    // a click focuses the button and leaves the focus there (Chromium): Escape still closes
+    button.click()
+    button.focus()
+    flushSync()
+    expect(menu()).not.toBeNull()
+    escape(button)
+    flushSync()
+    expect(menu()).toBeNull()
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    button.click()
+    flushSync()
+    escape(actions.querySelector('[data-cad-layer="0"]')!)
+    flushSync()
+    expect(menu()).toBeNull()
+    expect(document.activeElement).toBe(button)
+  })
+
+  it('the Layers menu stays in the window on a phone', async () => {
+    const { actions } = await setup()
+    const button = control(actions, 'cad.toolbar.layers')
+    const [width, height] = [window.innerWidth, window.innerHeight]
+    Object.assign(window, { innerWidth: 390, innerHeight: 844 })
+    const box = (x: number, y: number, w: number, h: number) => new DOMRect(x, y, w, h)
+    // the button near the right edge, the menu 214 px wide (the sweep's 390 px phone)
+    const rect = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this === button) return box(185, 64, 28, 28)
+        if (this.matches('[data-cad-layer-list]')) return box(0, 0, 214, 96)
+        return box(0, 0, 390, 844)
+      })
+    try {
+      button.click()
+      flushSync()
+      const menu = actions.querySelector<HTMLElement>('[data-cad-layer-list]')!
+      expect(menu.style.position).toBe('fixed')
+      const left = parseFloat(menu.style.left)
+      expect(left).toBeGreaterThanOrEqual(8)
+      expect(left + 214).toBeLessThanOrEqual(390 - 8)
+      expect(parseFloat(menu.style.top)).toBe(64 + 28 + 2)
+    } finally {
+      rect.mockRestore()
+      Object.assign(window, { innerWidth: width, innerHeight: height })
+    }
   })
 
   it('the CAD buttons are named toolbar buttons', async () => {

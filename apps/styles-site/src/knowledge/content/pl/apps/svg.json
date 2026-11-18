@@ -17,7 +17,7 @@
     },
     {
       "label": "Nowy rysunek",
-      "text": "Biały obszar 800 × 600 lub jeden z około 40 przykładów w Plik › Nowy z szablonu"
+      "text": "Biały obszar roboczy 800 × 600 lub zasób wybrany poleceniem Plik › Nowy z zasobu…"
     },
     {
       "label": "Eksportuje",
@@ -49,6 +49,11 @@
       "glyph": "bone",
       "title": "Kości dla postaci",
       "text": "Zbuduj szkielet narzędziem **Kość**, przypnij części postaci do kości i ustaw ramię lub nogę, przeciągając jej cel IK."
+    },
+    {
+      "glyph": "library",
+      "title": "Biblioteka zasobów",
+      "text": "Polecenie Plik › Nowy z zasobu… otwiera bibliotekę około 1 240 rysunków w czterech stylach: Płaska wycinanka, Stała grubość linii, Zaokrąglona kreskówka i Cieniowana grafika gier. Rysunki należą do siedmiu kategorii: Ludzie, Zwierzęta, Przedmioty, Pojazdy, Budynki, Przyroda i Symbole. Tak jak w galerii szablonów, z boku widać kategorie z liczbą rysunków w każdej z nich. Możesz przefiltrować rysunki według stylu za pomocą filtra „Styl”. Przełącznik **Animowane lub ze szkieletem** pozwala wyświetlić zasoby, które się poruszają lub mają szkielet. Ludzie i zwierzęta mają gotowe szkielety. W menu **Ruch** na panelu Kości możesz wybrać chód, bieg lub siadanie. Ruch zaczyna się w miejscu głowicy odtwarzania. Na karcie **Próbki** możesz zmienić kolor we wszystkich miejscach rysunku, w których został użyty."
     },
     {
       "glyph": "repeat",
@@ -87,7 +92,8 @@
     {
       "h2": "Współpraca z innymi aplikacjami",
       "paragraphs": [
-        "Rysunek SVG można umieścić jako obraz w dokumencie [Projekt](apps/design) lub [Wideo](apps/movie), gdzie animacja jest odtwarzana. Kliknij prawym przyciskiem i wybierz **Edytuj w edytorze grafiki wektorowej SVG**, aby zmienić go na osobnej karcie."
+        "Rysunek SVG można umieścić jako obraz w dokumencie [Projekt](apps/design) lub [Wideo](apps/movie), gdzie animacja jest odtwarzana. Kliknij prawym przyciskiem i wybierz **Edytuj w edytorze grafiki wektorowej SVG**, aby zmienić go na osobnej karcie.",
+        "Bibliotekę znajdziesz także w aplikacjach „Projekt”, „Prezentacja”, „Witryna i aplikacja” oraz „Wideo”: wybierz **Zasoby SVG** na panelu Przesłane. Zasób jest wstawiany jako zestaw edytowalnych kształtów, z osobną grupą dla każdej części. Za pomocą paska narzędzi możesz zmieniać jego kolory jednocześnie."
       ]
     },
     {

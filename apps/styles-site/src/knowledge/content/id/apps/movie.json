@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Video baru",
-      "text": "16:9 pada 1920 × 1080; juga 9:16, 1:1, 4:5, 4:3, dan 21:9"
+      "text": "16:9 pada resolusi 1920 × 1080. Saat adegan pertama masih kosong, Anda juga bisa memilih 9:16 atau 1:1. Pilih **Lainnya** untuk membuka Ubah ukuran dan memilih 4:5, 4:3, atau 21:9, masing-masing dalam orientasi potret atau lanskap"
     },
     {
       "label": "Durasi",
@@ -28,7 +28,7 @@
     {
       "glyph": "clapperboard",
       "title": "Adegan pada linimasa",
-      "text": "Adegan diputar berurutan. Seret tepi adegan untuk mengatur durasinya, lalu seret blok untuk mengubah urutan. Setiap elemen memiliki bilah waktu agar hanya tampil selama sebagian adegan."
+      "text": "Adegan diputar berurutan. Seret tepi adegan untuk mengatur durasinya, lalu seret blok untuk mengubah urutan. Bilah waktu setiap elemen menentukan kapan elemen itu terlihat dalam adegan. Pada hasil ekspor, elemen tampil pada rentang waktu yang sama seperti dalam pratinjau, sesingkat apa pun rentang itu."
     },
     {
       "glyph": "sparkles",

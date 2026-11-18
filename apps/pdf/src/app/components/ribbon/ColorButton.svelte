@@ -19,7 +19,7 @@
 </script>
 
 <!-- `relative` keeps the hidden input inside the scrolling ribbon band. -->
-<label title={label} class={['color-button', disabled && 'disabled']}>
+<label title={label} class="color-button" data-disabled={disabled || undefined}>
   <span class="swatch" class:no-colour={value === null} style:background={value ?? ''}></span>
   <span class="caption">{label}</span>
   <input
@@ -51,7 +51,7 @@
     color: var(--text);
   }
 
-  .disabled {
+  .color-button[data-disabled] {
     pointer-events: none;
     opacity: var(--disabled-opacity);
   }

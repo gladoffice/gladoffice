@@ -81,7 +81,7 @@
     {
       "glyph": "images",
       "title": "Pustaka gambar",
-      "text": "File › Buka… dari pustaka gambar mencari pustaka gambar GladOffice menurut topik, gaya, atau warna, lalu membuka gambar di tab baru. Gambar › Sisipkan dari pustaka gambar menambahkan gambar sebagai lapisan baru."
+      "text": "Melalui File › Baru dari pustaka gambar…, Anda dapat mencari gambar di pustaka GladOffice berdasarkan topik, gaya, atau warna. Anda juga dapat menelusuri koleksi menurut topik. Gambar yang Anda pilih akan terbuka di tab baru. Untuk menambahkan gambar sebagai lapisan baru, gunakan tombol **Pustaka gambar** atau pilih Gambar › Sisipkan dari pustaka gambar."
     },
     {
       "glyph": "history",

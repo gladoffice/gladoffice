@@ -247,7 +247,7 @@ class KindSweep {
       await clickControl(session.root.frame, control)
     } catch (error) {
       // hidden since it was listed (a fold or a panel closed again): nothing to report
-      if (!/element is not visible/.test(firstLine(error)))
+      if (!/element is not visible|element is outside of the viewport/.test(firstLine(error)))
         this.note(
           'click-failed',
           this.describe(control),
@@ -258,6 +258,12 @@ class KindSweep {
     }
     this.stats.clicks++
     await page.waitForTimeout(plain(control) ? 250 : 400)
+    // a control that works first (a conversion) says so with aria-busy: wait it out, so that
+    // what it does (a new tab) is not blamed on the next click
+    await session.root.frame
+      .locator(`[data-sweep-id="${control.id}"][aria-busy="true"]`)
+      .waitFor({ state: 'detached', timeout: 15_000 })
+      .catch(() => undefined)
     if (!(await this.alive(session))) {
       this.note('click-failed', this.describe(control), 'the click left the editor', 'reopened')
       return this.reopen(session, state)
@@ -315,6 +321,17 @@ class KindSweep {
       }
     }
     return session
+  }
+
+  /** an expanded control without an overlay: Escape, then its own click; false when it stays */
+  private async collapse(session: Session, control: Found): Promise<boolean> {
+    for (const step of ['Escape', 'click'] as const) {
+      if ((await this.expandedNow(session, control)) !== 'true') return true
+      if (step === 'Escape') await session.page.keyboard.press('Escape')
+      else await clickControl(session.root.frame, control).catch(() => undefined)
+      await session.page.waitForTimeout(250)
+    }
+    return (await this.expandedNow(session, control)) !== 'true'
   }
 
   private isMenu = (overlay: Overlay) =>
@@ -383,7 +400,7 @@ class KindSweep {
         if (!found) continue
         await clickControl(found.frame, found.target)
       } catch (error) {
-        if (!/element is not visible/.test(firstLine(error)))
+        if (!/element is not visible|element is outside of the viewport/.test(firstLine(error)))
           this.note(
             'click-failed',
             `${this.describe(control)} › ${this.describe(item)}`,
@@ -402,11 +419,27 @@ class KindSweep {
       const opened = (await overlays(page, session.root)).filter(
         (o) => !rest.some((r) => r.id === o.id),
       )
-      if (opened.length || (await covered(session.root))) await this.capture(session, this.label)
+      // a dropdown in a fold that names no role (a gallery, a ribbon menu) shows as its trigger's
+      // aria-expanded only
+      const target = await this.find(session, item.key)
+      const expanded =
+        item.attrs['aria-expanded'] !== 'true' &&
+        !!target &&
+        (await this.expandedNow(session, target)) === 'true'
+      if (opened.length || expanded || (await covered(session.root)))
+        await this.capture(session, this.label)
       if (!(await closeOverlays(page, session.root, rest))) {
         this.note('click-failed', this.describe(item), 'Escape and Cancel left it open', 'reopened')
         session = await this.reopen(session, state)
+        continue
       }
+      if (expanded && target && !(await this.collapse(session, target)))
+        this.note(
+          'click-failed',
+          this.describe(item),
+          'Escape and its own click left it expanded',
+          'reopened',
+        )
     }
     return session
   }

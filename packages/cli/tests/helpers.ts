@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { afterAll } from 'vitest'
 import { runCli, type RunOptions } from '../src/cli'
 
 interface CapturedRun {
@@ -27,8 +28,17 @@ export async function run(argv: string[], opts: Omit<RunOptions, 'io'> = {}): Pr
   }
 }
 
+const tempDirs: string[] = []
+// each test file loads its own copy of this module, so the folders go with that file's tests
+afterAll(() => {
+  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after the calling file's tests */
 export function tempDir(): string {
-  return mkdtempSync(join(tmpdir(), 'gladoffice-test-'))
+  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-test-'))
+  tempDirs.push(dir)
+  return dir
 }
 
 /** A valid PDF with real Helvetica text, one page per entry; enough for page counting, text reading and conversion. */

@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Video mới",
-      "text": "16:9 ở 1920 × 1080; cũng có 9:16, 1:1, 4:5, 4:3 và 21:9"
+      "text": "16:9 ở độ phân giải 1920 × 1080. Khi cảnh đầu tiên còn trống, bạn cũng có thể chọn 9:16 hoặc 1:1; chọn **Thêm** để mở mục đổi kích thước với các tỷ lệ 4:5, 4:3 và 21:9, mỗi tỷ lệ đều có hướng dọc và ngang"
     },
     {
       "label": "Thời lượng",
@@ -28,7 +28,7 @@
     {
       "glyph": "clapperboard",
       "title": "Cảnh trên dòng thời gian",
-      "text": "Các cảnh phát nối tiếp. Kéo mép cảnh để đặt thời lượng, kéo các khối để đổi thứ tự. Mỗi thành phần có thanh thời gian nên chỉ hiện trong một phần của cảnh."
+      "text": "Các cảnh phát nối tiếp. Kéo mép cảnh để đặt thời lượng, kéo các khối để đổi thứ tự. Thanh thời gian của từng thành phần xác định lúc thành phần đó xuất hiện và biến mất trong cảnh. Dù chỉ xuất hiện trong chốc lát, thành phần đó vẫn hiển thị trong video xuất ra đúng khoảng thời gian như trong bản xem trước."
     },
     {
       "glyph": "sparkles",

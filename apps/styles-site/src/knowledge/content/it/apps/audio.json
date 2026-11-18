@@ -33,7 +33,7 @@
     {
       "glyph": "audio-lines",
       "title": "Forma d'onda con zoom",
-      "text": "Ogni traccia mostra la forma d'onda sotto un righello temporale. Ingrandisci, riduci, scorri e riproduci, metti in pausa o ripeti la selezione dalla barra di riproduzione."
+      "text": "Ogni traccia mostra la forma d’onda sotto un righello temporale; se la traccia è vuota, indica come aggiungere l’audio. Ingrandisci, riduci, scorri e riproduci, metti in pausa o ripeti la selezione dalla barra di riproduzione."
     },
     {
       "glyph": "sliders-horizontal",
@@ -64,6 +64,11 @@
       "glyph": "layers",
       "title": "Tracce e ducking",
       "text": "Aggiungi tracce, importa audio in una traccia e imposta volume, muto e solo per ciascuna. Il ducking abbassa le altre tracce mentre suona una traccia vocale, con quantità, attacco e rilascio regolabili."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Effetti sonori integrati",
+      "text": "Il pulsante **Effetti sonori**, accanto a Importa audio, elenca i 22 suoni integrati e la durata di ciascuno. Puoi ascoltare un suono in anteprima o selezionarlo per inserirlo come clip nella posizione del cursore. Puoi annullare l’inserimento in un solo passaggio. Da quel momento puoi modificarlo come qualsiasi altro suono."
     },
     {
       "glyph": "combine",

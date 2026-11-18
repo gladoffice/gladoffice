@@ -30,7 +30,9 @@ async function openDesign(page: Page) {
 /** a middle-button drag across the canvas; resolves once the page has moved */
 async function middlePan(page: Page, frame: FrameLocator) {
   const view = (await frame.locator('.artboard-viewport').boundingBox())!
-  const start = { x: view.x + view.width / 2, y: view.y + view.height / 2 }
+  // on the canvas beside the page: the empty new page's size chooser sits at the centre and
+  // keeps its presses (docs/spec/editors/presentation.md, New-document sizes)
+  const start = { x: view.x + 60, y: view.y + view.height / 2 }
   const before = await worldAt(frame)
   await page.mouse.move(start.x, start.y)
   await page.mouse.down({ button: 'middle' })

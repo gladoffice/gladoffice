@@ -33,7 +33,7 @@
     {
       "glyph": "audio-lines",
       "title": "Forme d’onde avec zoom",
-      "text": "Chaque piste affiche sa forme d’onde sous une règle temporelle. Zoomez, dézoomez, faites défiler, lisez, mettez en pause ou bouclez la sélection depuis la barre de lecture."
+      "text": "Chaque piste affiche sa forme d’onde sous une règle temporelle ; une piste vide indique comment y ajouter du son. Zoomez, dézoomez, faites défiler, lisez, mettez en pause ou bouclez la sélection depuis la barre de lecture."
     },
     {
       "glyph": "sliders-horizontal",
@@ -64,6 +64,11 @@
       "glyph": "layers",
       "title": "Pistes et atténuation automatique",
       "text": "Ajoutez des pistes, importez du son et réglez le volume, la sourdine et le solo de chacune. L’atténuation automatique baisse les autres pistes pendant la voix, avec réglage de l’intensité, de l’attaque et du relâchement."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Effets sonores intégrés",
+      "text": "Le bouton **Effets sonores**, à côté d’Importer un fichier audio, affiche les 22 sons intégrés et leur durée. Lancez la lecture pour écouter un son, ou sélectionnez-le pour insérer un clip à la position du curseur ; une seule annulation suffit pour le retirer. Vous pouvez ensuite le modifier comme n’importe quel autre son."
     },
     {
       "glyph": "combine",

@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Vídeo nuevo",
-      "text": "16:9 a 1920 × 1080; también 9:16, 1:1, 4:5, 4:3 y 21:9"
+      "text": "16:9 a 1920 × 1080. La primera escena vacía también ofrece 9:16 y 1:1; **Más** abre Cambiar tamaño, con las opciones 4:5, 4:3 y 21:9, cada una en vertical u horizontal"
     },
     {
       "label": "Duración",
@@ -28,7 +28,7 @@
     {
       "glyph": "clapperboard",
       "title": "Escenas en una línea de tiempo",
-      "text": "Las escenas se reproducen una tras otra. Arrastra el borde de una escena para ajustar su duración y los bloques para reordenarlos. Cada elemento tiene una barra temporal para mostrarlo solo durante parte de su escena."
+      "text": "Las escenas se reproducen una tras otra. Arrastra el borde de una escena para ajustar su duración y los bloques para reordenarlos. Cada elemento tiene una barra temporal que indica en qué parte de la escena aparece; la exportación respeta el mismo intervalo que la vista previa, por breve que sea."
     },
     {
       "glyph": "sparkles",

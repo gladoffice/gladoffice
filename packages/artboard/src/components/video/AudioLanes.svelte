@@ -194,7 +194,7 @@
                 min="0"
                 max="100"
                 value={Math.round((clip.volume ?? 1) * 100)}
-                class="volume"
+                class="volume artboard-range"
                 aria-label={t('Volume')}
                 onchange={(e) =>
                   setAudioClip(clip.id, { volume: Number(e.currentTarget.value) / 100 })}
@@ -207,7 +207,7 @@
                 min="0"
                 step="0.1"
                 value={seconds(clip.fadeIn)}
-                class="fade"
+                class="fade artboard-number"
                 onchange={(e) =>
                   setAudioClip(clip.id, {
                     fadeIn: Math.max(0, Number(e.currentTarget.value) * 1000),
@@ -221,7 +221,7 @@
                 min="0"
                 step="0.1"
                 value={seconds(clip.fadeOut)}
-                class="fade"
+                class="fade artboard-number"
                 onchange={(e) =>
                   setAudioClip(clip.id, {
                     fadeOut: Math.max(0, Number(e.currentTarget.value) * 1000),
@@ -370,12 +370,6 @@
 
   .fade {
     width: 3rem;
-    border-radius: 0.25rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.25rem;
   }
 
   .clip-delete {

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/architecture.md, Templates: what the build writes for the template site.
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 import {
   musicLibraryOut,
   svgLibraryCount,
@@ -22,6 +22,13 @@ import {
 } from '../config/template-site'
 import { TEMPLATE_SHARDS, templateShardFile } from '@gladoffice/templates/shards'
 
+/** a new folder in the OS temp dir, removed when the test ends (a site build writes thousands of files) */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
+  return dir
+}
+
 /** template `id` as the template files at `out` serve it, read through its shard */
 function served(out: string, id: string) {
   return JSON.parse(readFileSync(join(out, templateShardFile(id)), 'utf8'))[id]
@@ -29,7 +36,7 @@ function served(out: string, id: string) {
 
 describe('template site build', () => {
   it('writes the music library beside the template files in either build mode', () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-music-library-'))
+    const root = tempDir('gladoffice-music-library-')
     const library = join(root, 'library')
     mkdirSync(join(library, 'pieces'), { recursive: true })
     mkdirSync(join(library, 'i18n'))
@@ -57,7 +64,7 @@ describe('template site build', () => {
   })
 
   it('writes the svg samples beside the template files', () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-svg-samples-'))
+    const root = tempDir('gladoffice-svg-samples-')
     const files = join(root, 'files')
     mkdirSync(join(files, 'thumbs'), { recursive: true })
     writeFileSync(join(files, 'svg-ball.svg'), '<svg/>')
@@ -81,7 +88,7 @@ describe('template site build', () => {
 
   it('writes the svg library beside the svg samples', () => {
     // docs/spec/svg-asset-library.md, 14: the whole folder into the template files' svg/library/
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-svg-library-'))
+    const root = tempDir('gladoffice-svg-library-')
     const library = join(root, 'library')
     mkdirSync(join(library, 'bundles'), { recursive: true })
     mkdirSync(join(library, 'translations'))
@@ -117,7 +124,7 @@ describe('template site build', () => {
 
   it("the svg card counts the library's assets at build time", () => {
     // svg-editor.md, SVG assets: Home's count is the samples plus the library index's assets
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-svg-count-'))
+    const root = tempDir('gladoffice-svg-count-')
     expect(svgLibraryCount(join(root, 'missing'))).toBe(0)
     writeFileSync(join(root, 'index.json'), 'not json')
     expect(svgLibraryCount(root)).toBe(0)
@@ -127,7 +134,7 @@ describe('template site build', () => {
 
   it('the library packs map each bundle to the pack packs.json pins it to', () => {
     // svg-asset-library.md, 13 Provenance: GLADOFFICE_SVG_LIBRARY_PACKS
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-svg-packs-'))
+    const root = tempDir('gladoffice-svg-packs-')
     expect(svgLibraryPacks(root)).toEqual({})
     const lock = {
       packs: {},
@@ -192,7 +199,7 @@ describe('template site build', () => {
   })
 
   it('writes every template, every picture and public headers', () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
+    const root = tempDir('gladoffice-template-site-')
     const pkg = join(root, 'templates')
     mkdirSync(join(pkg, 'templates'), { recursive: true })
     mkdirSync(join(pkg, 'src', 'catalog'), { recursive: true })
@@ -221,7 +228,7 @@ describe('template site build', () => {
   })
 
   it('writes the translation shards (template-semantics.md, Translations)', () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
+    const root = tempDir('gladoffice-template-site-')
     const pkg = join(root, 'templates')
     mkdirSync(join(pkg, 'templates'), { recursive: true })
     mkdirSync(join(pkg, 'src', 'catalog'), { recursive: true })
@@ -236,7 +243,7 @@ describe('template site build', () => {
   })
 
   it('the template files a build serves carry no i18n source hashes', () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
+    const root = tempDir('gladoffice-template-site-')
     const pkg = join(root, 'templates')
     for (const folder of ['templates', 'src/catalog', 'src/search', 'src/library', 'assets/img'])
       mkdirSync(join(pkg, folder), { recursive: true })
@@ -272,7 +279,7 @@ describe('template site build', () => {
   })
 
   it('a new template adds no file to the template files', () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
+    const root = tempDir('gladoffice-template-site-')
     const pkg = join(root, 'templates')
     for (const folder of ['templates', 'src/catalog', 'src/search', 'src/library', 'assets/img'])
       mkdirSync(join(pkg, folder), { recursive: true })
@@ -291,7 +298,7 @@ describe('template site build', () => {
   })
 
   it('writes every template into the shard its id resolves to', () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
+    const root = tempDir('gladoffice-template-site-')
     const pkg = join(root, 'templates')
     for (const folder of ['templates', 'src/catalog', 'src/search', 'src/library', 'assets/img'])
       mkdirSync(join(pkg, folder), { recursive: true })
@@ -316,7 +323,7 @@ describe('template site build', () => {
   })
 
   it("writes the main site's templates folder without headers of its own", () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
+    const root = tempDir('gladoffice-template-site-')
     const pkg = join(root, 'templates')
     mkdirSync(join(pkg, 'templates'), { recursive: true })
     mkdirSync(join(pkg, 'src', 'catalog'), { recursive: true })
@@ -340,7 +347,7 @@ describe('template site build', () => {
   })
 
   it('writes picture thumbnails with the template files', () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
+    const root = tempDir('gladoffice-template-site-')
     const pkg = join(root, 'templates')
     for (const folder of [
       'templates',
@@ -362,7 +369,7 @@ describe('template site build', () => {
   })
 
   it('writes the template files without pictures when a picture site serves them', () => {
-    const root = mkdtempSync(join(tmpdir(), 'gladoffice-template-site-'))
+    const root = tempDir('gladoffice-template-site-')
     const pkg = join(root, 'templates')
     for (const folder of ['templates', 'src/catalog', 'src/search', 'src/library', 'assets/img'])
       mkdirSync(join(pkg, folder), { recursive: true })
@@ -370,7 +377,13 @@ describe('template site build', () => {
     writeFileSync(join(pkg, 'assets', 'img', 'sea.webp'), 'x')
     const site = join(root, 'dist-tmpl')
     expect(writeTemplateSite(pkg, site, { pictures: false })).toBe(TEMPLATE_SHARDS + 1)
-    expect(readdirSync(site).sort()).toEqual(['_headers', 'catalog', 'library', 'search', 'template'])
+    expect(readdirSync(site).sort()).toEqual([
+      '_headers',
+      'catalog',
+      'library',
+      'search',
+      'template',
+    ])
     const own = join(root, 'dist', 'templates')
     expect(writeTemplateFiles(pkg, own, { pictures: false })).toBe(TEMPLATE_SHARDS)
     expect(readdirSync(own).sort()).toEqual(['catalog', 'library', 'search', 'template'])
@@ -378,7 +391,7 @@ describe('template site build', () => {
 })
 
 it('writes category catalogues, search data and the picture index in either build mode', () => {
-  const root = mkdtempSync(join(tmpdir(), 'gladoffice-catalog-site-'))
+  const root = tempDir('gladoffice-catalog-site-')
   const pkg = join(root, 'package')
   for (const folder of ['templates', 'assets/img', 'src/catalog', 'src/search', 'src/library'])
     mkdirSync(join(pkg, folder), { recursive: true })

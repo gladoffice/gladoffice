@@ -33,7 +33,7 @@
     {
       "glyph": "audio-lines",
       "title": "Průběh vlny s přiblížením",
-      "text": "Každá stopa ukazuje průběh vlny pod časovým pravítkem. Přibližujte, oddalujte, posouvejte a z panelu přehrávání výběr přehrajte, pozastavte nebo opakujte ve smyčce."
+      "text": "Pod časovým pravítkem vidíte na každé stopě průběh zvukové vlny; na prázdné stopě se zobrazí návod, jak přidat zvuk. Přibližujte, oddalujte, posouvejte a z panelu přehrávání výběr přehrajte, pozastavte nebo opakujte ve smyčce."
     },
     {
       "glyph": "sliders-horizontal",
@@ -64,6 +64,11 @@
       "glyph": "layers",
       "title": "Stopy a automatické ztišení",
       "text": "Přidávejte stopy, importujte do nich zvuk a nastavujte jejich hlasitost, ztlumení a sólo. Automatické ztišení ztlumí ostatní stopy, když zní hlasová stopa; nastavit lze míru, náběh a doznívání."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Vestavěné zvukové efekty",
+      "text": "Tlačítko **Zvukové efekty** vedle tlačítka Importovat zvuk zobrazí seznam 22 vestavěných zvuků s jejich délkou. Zvuk si můžete nejprve poslechnout. Když ho vyberete, vloží se na pozici kurzoru jako klip. Vložení můžete vrátit v jediném kroku. S vloženým klipem pak můžete pracovat jako s jakýmkoli jiným zvukem."
     },
     {
       "glyph": "combine",

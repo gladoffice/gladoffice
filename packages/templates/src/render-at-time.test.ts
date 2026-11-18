@@ -1,13 +1,25 @@
 // SPDX-License-Identifier: MIT
 // A template drawn at chosen moments through the CLI's own path (AUTHORING.md, Frames at a
 // moment; tools/render.mjs --time).
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, afterAll } from 'vitest'
 import { chromium } from 'playwright'
 import { PNG } from 'pngjs'
 import { frameName, parseTimes, renderAtTime, renderCalls } from '../tools/lib/render-at-time.mjs'
+
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 const chrome = (() => {
   try {
@@ -43,7 +55,7 @@ describe('frames at a moment', () => {
   it.skipIf(!chrome)(
     'a frame shows a timed element only in its time and burns in the captions',
     () => {
-      const dir = mkdtempSync(join(tmpdir(), 'gladoffice-render-at-test-'))
+      const dir = tempDir('gladoffice-render-at-test-')
       const shape = (id: string, x: number, time?: { start: number }) => ({
         id,
         type: 'shape',

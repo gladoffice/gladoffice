@@ -127,7 +127,7 @@
     {/each}
     {#if shown.length === 0}<div class="nav-empty">{t('ribbonStylesNoMatch')}</div>{/if}
   </div>
-  <div class="styles-pane-foot">
+  <div class="styles-pane-foot gladoffice-form">
     <label
       >{t('ribbonStylesShow')}
       <select bind:value={show}>

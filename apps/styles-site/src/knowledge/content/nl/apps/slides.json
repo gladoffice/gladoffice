@@ -114,6 +114,14 @@
     {
       "q": "Heeft een video-export geluid?",
       "a": "Nog niet. Video-export schrijft alleen beeld; de melding geeft dit aan als de presentatie clips bevat."
+    },
+    {
+      "q": "Kan het publiek getallen invoeren op een dia?",
+      "a": "Ja. In het paneel Elementen kun je via de groep **Interactief** een **Numeriek veld** en een **Berekend resultaat** toevoegen. In de formule gebruik je de namen van de invoervelden, bijvoorbeeld `price * qty`. Kies je Presenteren, dan worden alle resultaten meteen bijgewerkt zodra iemand een getal invoert, ook op latere dia’s en in de Presentatorweergave. In afbeeldingen, PDF en PowerPoint zie je de uitkomsten voor de standaardwaarden; in de HTML-export veranderen de uitkomsten nog steeds mee met de invoer."
+    },
+    {
+      "q": "Hoe verlaat ik de schermvullende weergave zonder de diavoorstelling te stoppen?",
+      "a": "Houd in Chrome en Edge de Esc-toets ingedrukt: de schermvullende weergave stopt en de diavoorstelling gaat verder in het venster. Druk je kort op Esc, dan stopt de diavoorstelling, behalve wanneer je net een getal invoert: dan verlaat je alleen het veld. In Firefox en Safari verlaat je met Esc altijd de schermvullende weergave. De diavoorstelling stopt dan ook, behalve als een numeriek veld actief was."
     }
   ],
   "related": [

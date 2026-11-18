@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Nové video",
-      "text": "16:9 při 1920 × 1080; také 9:16, 1:1, 4:5, 4:3 a 21:9"
+      "text": "16:9 při rozlišení 1920 × 1080. Dokud je první scéna prázdná, můžete zvolit také 9:16 nebo 1:1; volbou **Další** otevřete nastavení velikosti s poměry 4:5, 4:3 a 21:9, vždy na výšku i na šířku"
     },
     {
       "label": "Délka",
@@ -28,7 +28,7 @@
     {
       "glyph": "clapperboard",
       "title": "Scény na časové ose",
-      "text": "Scény se přehrávají za sebou. Tažením okraje scény nastavte délku a tažením bloků měňte pořadí. Každý prvek má časový pruh, takže se zobrazí jen po část scény."
+      "text": "Scény se přehrávají za sebou. Tažením okraje scény nastavte délku a tažením bloků měňte pořadí. Časový pruh každého prvku určuje, ve které části scény se prvek zobrazí; i ten nejkratší úsek má v exportovaném videu stejné načasování jako v náhledu."
     },
     {
       "glyph": "sparkles",

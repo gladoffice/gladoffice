@@ -30,28 +30,33 @@ async function expectDarkChrome(frame: FrameLocator) {
 
 /**
  * The darkest pixel of a canvas within a box given in CSS pixels from the canvas's top-left
- * corner, and the share of near-white pixels, as seen over the canvas's parent (a canvas
- * may leave empty cells transparent over its host's background).
+ * corner, and the share of near-white pixels, as seen on screen (a canvas may leave empty
+ * cells transparent over its host's background). Read from a screenshot: WebKit taints the
+ * Sheets grid's canvas, so its own pixels cannot be read there.
  */
-function canvasPixels(canvas: Locator, box: { x: number; y: number; w: number; h: number }) {
-  return canvas.evaluate((element: HTMLCanvasElement, at) => {
-    const scale = element.width / element.getBoundingClientRect().width
-    const data = element
-      .getContext('2d')!
-      .getImageData(at.x * scale, at.y * scale, at.w * scale, at.h * scale).data
-    const host = getComputedStyle(element.parentElement!).backgroundColor.match(/[\d.]+/g)!
-    const behind = host.length > 3 && Number(host[3]) === 0 ? [0, 0, 0] : host.map(Number)
+async function canvasPixels(canvas: Locator, box: { x: number; y: number; w: number; h: number }) {
+  const at = (await canvas.boundingBox())!
+  const png = await canvas.page().screenshot({
+    clip: { x: at.x + box.x, y: at.y + box.y, width: box.w, height: box.h },
+  })
+  return canvas.page().evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+    const image = await createImageBitmap(new Blob([bytes], { type: 'image/png' }))
+    const decoded = document.createElement('canvas')
+    decoded.width = image.width
+    decoded.height = image.height
+    const context = decoded.getContext('2d')!
+    context.drawImage(image, 0, 0)
+    const data = context.getImageData(0, 0, image.width, image.height).data
     let darkest = 255
     let white = 0
     for (let i = 0; i < data.length; i += 4) {
-      const alpha = data[i + 3]! / 255
-      const [r, g, b] = [0, 1, 2].map((c) => data[i + c]! * alpha + behind[c]! * (1 - alpha))
-      const value = 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+      const value = 0.2126 * data[i]! + 0.7152 * data[i + 1]! + 0.0722 * data[i + 2]!
       darkest = Math.min(darkest, value)
       if (value > 245) white++
     }
     return { darkest, white: white / (data.length / 4) }
-  }, box)
+  }, png.toString('base64'))
 }
 
 async function newDocument(page: Page, link: string, kind: 'docs' | 'sheets') {

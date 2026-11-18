@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
-import { mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, afterAll } from 'vitest'
 import {
   EXTRACTED_GENERATOR,
   decodeDataUrl,
@@ -13,6 +13,18 @@ import {
   templateShortId,
 } from '../tools/images/extract-embedded-core.mjs'
 import { checkAsset } from '../scripts/assets-core.mjs'
+
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 const big = `data:image/png;base64,${'iVBO'.repeat(2100)}`
 const template = {
@@ -97,7 +109,7 @@ describe('extracting embedded pictures (IMAGES.md, Embedded pictures)', () => {
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
       'base64',
     )
-    const path = join(mkdtempSync(join(tmpdir(), 'extracted-')), 'x.png')
+    const path = join(tempDir('extracted-'), 'x.png')
     writeFileSync(path, png)
     const check = (meta: object) =>
       checkAsset('x.png', {

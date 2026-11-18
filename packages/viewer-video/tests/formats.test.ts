@@ -19,7 +19,8 @@ describe('Save As formats', () => {
     expect(await ids(env(['vp8']))).toEqual(['webm', 'gif'])
     // no WebCodecs: MediaRecorder's types decide
     expect(await ids(env([], ['video/mp4;codecs=avc1,mp4a.40.2']))).toEqual(['mp4', 'gif'])
-    // a recorder whose MP4 is not H.264 with AAC (a bare video/mp4 may hold Opus): no MP4
+    // H.264 with Opus only where the recorder has no AAC; a bare video/mp4 names no codecs
+    expect(await ids(env([], ['video/mp4;codecs=avc1,opus']))).toEqual(['mp4', 'gif'])
     expect(await ids(env([], ['video/mp4']))).toEqual(['gif'])
     // nothing encodes video: GIF only
     expect(await ids(env([]))).toEqual(['gif'])
@@ -29,6 +30,19 @@ describe('Save As formats', () => {
       canEncode: async () => Promise.reject(new Error('no')),
     }
     expect(await ids(throwing)).toEqual(['gif'])
+  })
+
+  test('MediaRecorder writes MP4 with AAC where it can, else with Opus', async () => {
+    const both = env([], ['video/mp4;codecs=avc1,opus', 'video/mp4;codecs=avc1,mp4a.40.2'])
+    expect((await videoFormats(both)).find((f) => f.id === 'mp4')?.route).toEqual({
+      kind: 'recorder',
+      mime: 'video/mp4;codecs=avc1,mp4a.40.2',
+    })
+    const opus = env([], ['video/mp4;codecs=avc1,opus'])
+    expect((await videoFormats(opus)).find((f) => f.id === 'mp4')?.route).toEqual({
+      kind: 'recorder',
+      mime: 'video/mp4;codecs=avc1,opus',
+    })
   })
 
   test('each format says how it is written', async () => {

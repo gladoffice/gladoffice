@@ -94,7 +94,7 @@
             <input
               type="number"
               step="any"
-              class={FIELD}
+              class="field-number artboard-number"
               value={el.value}
               onchange={(e) => {
                 const v = numberOf(e.currentTarget)
@@ -135,7 +135,7 @@
             type="number"
             min="0"
             step="any"
-            class={FIELD}
+            class="field-number artboard-number"
             value={el.step}
             onchange={(e) => {
               const step = e.currentTarget.valueAsNumber
@@ -150,7 +150,7 @@
               >{label}<input
                 type="number"
                 step="any"
-                class={FIELD}
+                class="field-number artboard-number"
                 placeholder={t('None')}
                 value={el[key] ?? ''}
                 onchange={(e) => setBound(key, e.currentTarget)}
@@ -259,6 +259,10 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
+  }
+
+  .field-number {
+    width: 100%;
   }
 
   .field {

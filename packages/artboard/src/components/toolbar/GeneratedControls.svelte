@@ -62,7 +62,7 @@
     data-icon-weight
     aria-label={t('Icon weight')}
     title={t('Icon weight')}
-    class="icon-weight"
+    class="icon-weight artboard-select"
   >
     {#each ICON_WEIGHTS as weight (weight)}
       <option value={weight}>{t(ICON_WEIGHT_LABELS[weight])}</option>
@@ -129,23 +129,11 @@
 
 <style>
   .icon-weight {
-    height: 2rem;
     flex-shrink: 0;
-    border-radius: 0.5rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.5rem;
     font-size: 0.75rem;
     line-height: calc(1 / 0.75);
     font-weight: 600;
     color: var(--color-ink-700);
-    outline-style: none;
-  }
-
-  .icon-weight:focus {
-    border-color: var(--color-brand-400);
   }
 
   .line-weight {

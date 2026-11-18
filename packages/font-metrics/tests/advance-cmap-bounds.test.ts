@@ -1,7 +1,21 @@
-import { mkdtempSync, writeFileSync } from 'node:fs'
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi, afterAll } from 'vitest'
+
+const tempDirs: string[] = []
+afterAll(() => {
+  for (const dir of tempDirs) rmSync(dir, { recursive: true, force: true })
+})
+
+/** a new folder in the OS temp dir, removed after this file's tests */
+function tempDir(prefix: string) {
+  const dir = mkdtempSync(join(tmpdir(), prefix))
+  tempDirs.push(dir)
+  return dir
+}
 
 // advanceWidths resolves a face through the system font index, so the index is
 // swapped for a map pointing at the synthetic faces built below. Everything else
@@ -128,7 +142,7 @@ function font(cmap: Buffer): string {
   })
   const header = Buffer.concat([u32(0x00010000), u16(tables.length), u16(0), u16(0), u16(0)])
 
-  const path = join(mkdtempSync(join(tmpdir(), 'font-metrics-cmap-')), 'crafted.ttf')
+  const path = join(tempDir('font-metrics-cmap-'), 'crafted.ttf')
   writeFileSync(path, Buffer.concat([header, dir, ...body]))
   index.set('craftedcmapfamily', [{ path, offset: 0, style: 'regular' }])
   return path

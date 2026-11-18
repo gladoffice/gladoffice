@@ -93,6 +93,9 @@ export async function withoutHostCsp(page: Page, baseURL: string): Promise<void>
 // The editor shown in the active tab.
 async function activeEditor(page: Page): Promise<EditorRoot> {
   const panel = page.locator('.editor-panel:not([hidden])')
+  // the shown panel decides, once it is there: right after a file opens it may not be yet,
+  // and under load a page editor (Music) was taken for a frame that never came
+  await panel.locator('.editor-page, iframe[data-editor-kind]').first().waitFor()
   // a page editor may hold frames of its own (an email's body, a book's pages)
   if (await panel.locator('.editor-page').count()) return panel.locator('.editor-page')
   return page.frameLocator('.editor-panel:not([hidden]) iframe[data-editor-kind]').last()

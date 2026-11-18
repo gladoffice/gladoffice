@@ -41,6 +41,9 @@
   ],
   "changes": [
     {
+      "text": "Číselné pole se změní na textové pole s výchozí hodnotou a vypočítaný výsledek na textové pole s výsledkem pro výchozí hodnoty vstupních polí."
+    },
+    {
       "text": "Jiné tloušťky písma než běžná a tučná se změní na jednu z těchto dvou a písma se nevkládají."
     },
     {
@@ -59,6 +62,9 @@
       "list": [
         {
           "text": "I jiný návrh lze exportovat do PowerPoint, jeden snímek na stránku. Prezentace má jednu velikost snímků, proto všechny převezmou velikost první stránky a stránky jiné výšky se jí přizpůsobí."
+        },
+        {
+          "text": "Snímky si zachovají rozměry návrhu v palcích: z návrhu A4 vznikne snímek A4 a velikost písma 16 px se převede na 12 pt. Po opětovném otevření má prezentace stejné rozměry v palcích, ale počet pixelů v každém směru je 1,5násobný, takže ze stránky A4 o rozměrech 794 × 1123 získáte stránku o rozměrech 1191 × 1685 pixelů."
         },
         {
           "text": "Weby a obrazovky aplikací se do PowerPoint neexportují."

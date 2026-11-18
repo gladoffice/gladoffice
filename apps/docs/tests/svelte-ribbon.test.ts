@@ -553,6 +553,59 @@ it('keeps the folded Styles toggle usable until Escape returns focus to its laun
   expect(view.props.editor.state.doc.toJSON()).toEqual(before)
 })
 
+it('Escape closes Change Case and the list gallery inside a phone fold and keeps the fold', async () => {
+  const view = ui()
+  const body = view.target.querySelector<HTMLElement>('.ribbon-body')!
+  const root = view.target.querySelector<HTMLElement>('.docs-ribbon')!
+  const groups = [...view.target.querySelectorAll<HTMLElement>('.ribbon-group')]
+  Object.defineProperty(body, 'clientWidth', { configurable: true, value: 220 })
+  Object.defineProperty(body, 'scrollWidth', {
+    configurable: true,
+    get: () =>
+      groups.filter((group) => !group.classList.contains('docs-ribbon-group-folded')).length *
+        (root.dataset.autoCompact === 'true' ? 100 : 200) +
+      view.target.querySelectorAll('[data-ribbon-fold]').length * 20,
+  })
+  window.dispatchEvent(new Event('resize'))
+  await settle()
+  const cases: [string, string][] = [
+    ['[data-font-group]', `button[aria-label="${translate('en', 'ribbonChangeCase')}"]`],
+    ['[data-paragraph-group]', '[data-paragraph-menu="bulletLib"]'],
+  ]
+  for (const [groupSelector, openerSelector] of cases) {
+    const group = view.target
+      .querySelector<HTMLElement>(groupSelector)!
+      .closest<HTMLElement>('.ribbon-group')!
+    const launcher = view.target.querySelector<HTMLButtonElement>(
+      `[data-ribbon-fold][aria-controls="${group.id}"]`,
+    )!
+    launcher.click()
+    await settle()
+    expect(launcher.getAttribute('aria-expanded'), groupSelector).toBe('true')
+    const opener = group.querySelector<HTMLButtonElement>(openerSelector)!
+    opener.click()
+    await settle()
+    expect(group.querySelector('[data-rb-panel]'), openerSelector).not.toBeNull()
+    // a pointer press keeps focus where it was: in the fold, or in the document
+    for (const where of ['fold', 'document'] as const) {
+      if (where === 'document') {
+        opener.click()
+        await settle()
+        expect(group.querySelector('[data-rb-panel]'), openerSelector).not.toBeNull()
+      }
+      const focused = where === 'fold' ? document.activeElement! : view.props.editor.view.dom
+      if (where === 'document') (focused as HTMLElement).focus()
+      press('Escape', {}, focused)
+      await settle()
+      expect(group.querySelector('[data-rb-panel]'), `${openerSelector} ${where}`).toBeNull()
+      expect(launcher.getAttribute('aria-expanded'), `${groupSelector} ${where}`).toBe('true')
+    }
+    press('Escape', {}, document.activeElement!)
+    await settle()
+    expect(launcher.getAttribute('aria-expanded'), groupSelector).toBe('false')
+  }
+})
+
 it('supports controlled dropdowns and closes them on Escape blur and document changes', async () => {
   const changed = vi.fn((value: string | null) => {
     view.props.dropdown = value
