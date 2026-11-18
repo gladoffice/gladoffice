@@ -3,7 +3,8 @@
   // The Batch convert page's formats map (docs/spec/conversions.md, 10.8): loaded when
   // "Which formats are supported?" first opens. The boxes are the shared format categories
   // (`mapGroups`), the choosing is the Knowledge site's (`mountConvertMap`); a highlighted
-  // target sets the converter's target. Once files are listed it draws only their formats.
+  // target sets the converter's target once files are listed (it draws only their formats);
+  // before that it is chosen like any other format.
   import { categoryOf, type ConversionCategory } from '@gladoffice/platform/conversions'
   import { canonical, mapGroups } from '@gladoffice/platform/format-categories'
   import { mountConvertMap, type ConvertMap } from '@gladoffice/ui/convert-map-core'
@@ -48,6 +49,12 @@
   const catName = (category: string) => t(`convertMapCat_${category}` as ShellKey)
   const upper = (ext: string) => ext.toUpperCase()
 
+  /** a highlighted target, clicked on the map or in the phone list */
+  function follow(to: string): void {
+    if (listed) setTarget(to)
+    else core?.choose(to, false)
+  }
+
   function setTarget(to: string): void {
     const from = chosen
     const pair = from && pairs.find((p) => p.from === from && p.to === to)
@@ -70,9 +77,10 @@
       route: routeToBoxes,
       targets: (ext) => targetsOf(ext),
       twoWay: (from, to) => pairs.some((p) => p.from === to && p.to === from),
-      // a highlighted target sets the converter instead of being chosen
+      // with files listed, a highlighted target sets the converter instead of being chosen;
+      // with none there is no converter target to set, so it is chosen like any format
       pick: (ext) => {
-        if (!lit.has(ext)) return false
+        if (!listed || !lit.has(ext)) return false
         setTarget(ext)
         return true
       },
@@ -81,7 +89,7 @@
         // every target visible: open "More categories" when one is folded in it (before the
         // core draws its arrows)
         const folded = new Set(more.flatMap((g) => g.formats.map((f) => f.ext)))
-        if (moreEl && !moreEl.open && targetsOf(ext).some((to) => folded.has(to))) {
+        if (moreEl && !moreEl.open && [ext, ...targetsOf(ext)].some((to) => folded.has(to))) {
           moreEl.open = true
           openedForChoice = true
         }
@@ -129,8 +137,8 @@
             type="button"
             data-ext={format.ext}
             aria-pressed="false"
-            disabled={!sources.has(format.ext) && !lit.has(format.ext)}
-            aria-label={lit.has(format.ext)
+            disabled={!sources.has(format.ext) && !lit.has(format.ext) && chosen !== format.ext}
+            aria-label={listed && lit.has(format.ext)
               ? t('convertMapSetTarget', { format: upper(format.ext) })
               : undefined}>.{format.ext}</button
           >
@@ -184,8 +192,8 @@
           <li>
             <button
               type="button"
-              aria-label={t('convertMapSetTarget', { format: upper(to) })}
-              onclick={() => setTarget(to)}>.{to}</button
+              aria-label={listed ? t('convertMapSetTarget', { format: upper(to) }) : undefined}
+              onclick={() => follow(to)}>.{to}</button
             >
           </li>
         {/each}
