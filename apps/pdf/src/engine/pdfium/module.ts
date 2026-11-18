@@ -12,6 +12,8 @@ export type Pdfium = WrappedPdfiumModule;
 export interface PdfiumSource {
   wasmUrl?: string;
   wasmBinary?: ArrayBuffer | Uint8Array;
+  /** argv[0] for emscripten; the command line pins it so a non-ASCII path cannot abort init. */
+  thisProgram?: string;
 }
 
 let source: PdfiumSource = {};
@@ -30,6 +32,7 @@ export function getPdfium(): Promise<Pdfium> {
   if (!promise) {
     promise = (async () => {
       const overrides: Record<string, unknown> = {};
+      if (source.thisProgram) overrides.thisProgram = source.thisProgram;
       if (source.wasmBinary) {
         overrides.wasmBinary =
           source.wasmBinary instanceof Uint8Array

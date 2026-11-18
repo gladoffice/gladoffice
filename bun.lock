@@ -611,6 +611,7 @@
         "@gladoffice/music-core": "*",
         "@gladoffice/music-library": "*",
         "@gladoffice/ooxml-repair": "*",
+        "@gladoffice/pdf": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/pdf2docx": "*",
         "@gladoffice/pipelines": "*",

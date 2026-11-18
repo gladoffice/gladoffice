@@ -221,6 +221,12 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
     description: 'every image_apply op for pictures with its fields',
   },
   {
+    uri: 'gladoffice://guide/pdf',
+    name: 'PDF ops reference',
+    argv: ['guide', 'pdf'],
+    description: 'every pdf_apply op for PDF forms and pages with its fields',
+  },
+  {
     uri: 'gladoffice://guide/slides/design',
     name: 'Deck design guide',
     argv: ['guide', 'slides', 'design'],

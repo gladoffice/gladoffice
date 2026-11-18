@@ -66,6 +66,7 @@ const COVERED: Record<string, string> = {
   music_apply: 'mcp-workflows-music.test.ts',
   image_read: 'image.test.ts',
   image_apply: 'image.test.ts',
+  pdf_apply: 'pdf-apply.test.ts',
   music_check: 'mcp-workflows-music.test.ts',
   create_music: 'mcp-workflows-music.test.ts',
   music_render: 'mcp-workflows-music.test.ts',

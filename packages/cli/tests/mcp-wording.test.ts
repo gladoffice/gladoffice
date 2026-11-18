@@ -66,6 +66,7 @@ const DOMAINS: GuideDomain[] = [
   'svg',
   'audio',
   'image',
+  'pdf',
 ]
 
 /** A gladoffice command named in prose (a URI such as gladoffice://guide/… is not one). */

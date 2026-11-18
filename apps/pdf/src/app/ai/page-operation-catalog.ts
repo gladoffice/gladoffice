@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { GridCount } from '@/engine/pdfdoc/page-tools-grid';
-import type { NupOptions } from '@/engine/pdfdoc/page-tools-layout';
-import type { PaperSize } from '@/engine/pdfdoc/page-tools-size';
+import type { GridCount } from '../../engine/pdfdoc/page-tools-grid';
+import type { NupOptions } from '../../engine/pdfdoc/page-tools-layout';
+import type { PaperSize } from '../../engine/pdfdoc/page-tools-size';
 
 /** Preparation only. A phase 9b executor must use the guarded manual authorities. */
 export type PdfPageOperation =
@@ -45,6 +45,7 @@ type Schema = {
   exclusiveMinimum?: number;
   maximum?: number;
   enum?: readonly (string | number | boolean)[];
+  description?: string;
 };
 
 /** name/description/inputSchema are structurally compatible with AgentToolDef. */
@@ -63,6 +64,7 @@ const pages: Schema = {
   minItems: 1,
   maxItems: MAX_PAGE_ARGUMENTS,
   uniqueItems: true,
+  description: 'One-based page numbers, 1 to the page count, each once.',
 };
 const dimension: Schema = { type: 'number', exclusiveMinimum: 0, maximum: 14400 };
 const paper: Schema = {
@@ -113,7 +115,11 @@ export const PDF_PAGE_TOOL_CATALOG: readonly PdfPageToolDefinition[] = freeze([
     'source-edit',
     {
       pages,
-      quarterTurns: { type: 'integer', enum: [-3, -2, -1, 1, 2, 3] },
+      quarterTurns: {
+        type: 'integer',
+        enum: [-3, -2, -1, 1, 2, 3],
+        description: 'Quarter turns of 90 degrees, clockwise; negative turns counterclockwise.',
+      },
     },
   ),
   tool(
@@ -142,7 +148,12 @@ export const PDF_PAGE_TOOL_CATALOG: readonly PdfPageToolDefinition[] = freeze([
     'pdf_pages_reorder',
     'Reorder all current pages using a complete permutation of one-based page numbers.',
     'source-edit',
-    { order: pages },
+    {
+      order: {
+        ...pages,
+        description: 'Every page number once, in the new order (one-based).',
+      },
+    },
   ),
   tool(
     'pdf_pages_reverse',

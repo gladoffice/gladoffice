@@ -8,6 +8,10 @@ current document through its existing operation/history pipeline. N-up and grid
 split open generated PDFs in new tabs, retaining the edited source. No operation
 rasterizes page content. UI integration belongs to the PDF host owner.
 
+Outside the app, `gladoffice pdf apply` rotates, deletes and reorders pages, inserts another
+PDF's pages, extracts and splits into files with the same engine functions
+([pdf-agent.md](pdf-agent.md#command-line-and-mcp)).
+
 ## Reverse
 
 - `PDF Reverse reverses every page once while retaining bookmark and link targets`

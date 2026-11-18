@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The PDF editor's ops without the editor, for the command line and the MCP server
+ * (docs/spec/pdf-agent.md, Command line and MCP): `@gladoffice/pdf/headless`. Configure the
+ * engine's PDFium with `configurePdfium` (`@gladoffice/pdf/pdfium`) before the first call.
+ */
+export { applyPdfOps, type PdfApplyEnv, type PdfApplyResult, type PdfOutputFile } from './apply';
+export { pdfHeadlessOps, pdfOpCatalogBody } from './catalog';
+export { readPdfFields, type PdfFieldEntry } from './read';
