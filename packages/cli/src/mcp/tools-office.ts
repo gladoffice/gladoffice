@@ -153,7 +153,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     description:
       'Edit a .docx with a batch of ops, listed by name: read guide("docs", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two. Atomic by default: a rejected op writes nothing. dry_run validates without writing.',
+      'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
     options: [
       {
@@ -167,8 +167,6 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       'track',
       'author',
       'dry-run',
-      'best-effort',
-      'stop-on-error',
       'out',
       'force',
     ],
@@ -267,8 +265,6 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'JSON array of workbook DSL ops',
       },
       'dry-run',
-      'best-effort',
-      'stop-on-error',
       'out',
       'force',
     ],
@@ -299,7 +295,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     description:
       'Edit a .pptx with a batch of ops, listed by name: read guide("slides", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      "setText runs inherit the element's first run style unless a field is set. addPicture takes a local image path in bytes. Ops run in order; a later op may target a slide an earlier op added. Atomic by default. After the edit, slides_audit for overflow, then slides_read to confirm.",
+      "setText runs inherit the element's first run style unless a field is set. addPicture takes a local image path in bytes. Ops run in order; a later op may target a slide an earlier op added. After the edit, slides_audit for overflow, then slides_read to confirm.",
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: [
       {
@@ -310,9 +306,6 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         required: true,
       },
       'dry-run',
-      'best-effort',
-      'stop-on-error',
-      'isolation',
       'out',
       'force',
     ],

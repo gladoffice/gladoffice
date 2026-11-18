@@ -164,7 +164,8 @@ export function describeCatalogParity(): void {
           if (own.properties?.ops) {
             expect(own.properties.ops.items).toEqual(remote.properties?.ops?.items)
             expect(own.required).toContain('ops')
-            expect(remote.required).toContain('ops')
+            // an MCP apply takes the ops inline or as ops_file (agent-editors.md, Op batches)
+            expect(remote.properties?.ops_file).toBeDefined()
           }
         }
       }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { BATCH_OPTIONS } from '../batch'
 import type { CommandDef } from '../registry'
 
 export const model3dCommand: CommandDef = {
@@ -31,6 +32,7 @@ export const model3dCommand: CommandDef = {
       description: 'apply/create: JSON ops file, or "-" for stdin',
     },
     { name: 'dry-run', description: 'apply: validate the ops without writing' },
+    ...BATCH_OPTIONS,
     {
       name: 'out',
       value: 'path',

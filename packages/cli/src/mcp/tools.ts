@@ -17,6 +17,8 @@ import {
   type ResolvedTool,
   type ToolSpec,
 } from './tool-spec'
+import { BATCH_MODES } from '../batch'
+import { EXIT, type JsonError } from '../result'
 import { OFFICE_TOOLS } from './tools-office'
 import { DESIGN_TOOLS } from './tools-design'
 import { MEDIA_TOOLS } from './tools-media'
@@ -108,7 +110,7 @@ export function resolveTool(tool: ToolSpec, registry: CommandRegistry): Resolved
   const def = registry.get(tool.command)
   if (!def) throw new Error(`mcp tool ${tool.name}: unknown command ${tool.command}`)
   const defs = new Map((def.options ?? []).map((o) => [o.name, o]))
-  const params = (tool.options ?? []).map((entry): ResolvedParam => {
+  const params = [...(tool.options ?? []), ...batchParams(tool)].map((entry): ResolvedParam => {
     const spec: ParamSpec = typeof entry === 'string' ? { key: entry } : entry
     const option = spec.option ?? spec.key
     const opt = defs.get(option)
@@ -118,13 +120,53 @@ export function resolveTool(tool: ToolSpec, registry: CommandRegistry): Resolved
       option,
       kind: spec.kind ?? defaultKind(opt),
       description: spec.description ?? stripVerbPrefix(opt.description),
-      required: spec.required ?? false,
+      // an apply's ops come inline or from ops_file (Op batches)
+      required: (spec.required ?? false) && !(tool.verb === 'apply' && spec.key === 'ops'),
       ...(spec.choices ? { choices: spec.choices } : {}),
       ...(spec.typed ? { typed: spec.typed } : {}),
       ...(spec.stem ? { stem: spec.stem } : {}),
     }
   })
   return { ...tool, params }
+}
+
+/**
+ * What every `*_apply` takes besides its own options (docs/spec/agent-editors.md, Op
+ * batches): the ops as a file and the batch mode. A new apply tool gets them from its verb;
+ * its command lists BATCH_OPTIONS.
+ */
+function batchParams(tool: ToolSpec): ParamSpec[] {
+  if (tool.verb !== 'apply') return []
+  return [
+    {
+      key: 'ops_file',
+      option: 'ops',
+      kind: 'string',
+      description: 'JSON ops file',
+    },
+    {
+      key: 'mode',
+      choices: BATCH_MODES,
+      // the values say it; the server instructions explain them (token budget)
+      description: '',
+    },
+  ]
+}
+
+/** `ops_file: "-"` would read the server's own stdin, the MCP transport itself */
+export function opsFileRefusal(
+  tool: ResolvedTool,
+  args: Record<string, unknown> | undefined,
+): JsonError | undefined {
+  if (args?.ops_file !== '-' || !tool.params.some((p) => p.key === 'ops_file')) return undefined
+  return {
+    status: 'error',
+    command: tool.name,
+    code: EXIT.usage,
+    error: 'invalid_argument',
+    message: `${tool.name}: ops_file must name a file; "-" (stdin) is the command line's; nothing was run`,
+    suggestion: 'give the path of the ops file, or the ops inline in ops',
+  }
 }
 
 function defaultKind(opt: OptionDef): ParamKind {
@@ -143,7 +185,7 @@ export function stripVerbPrefix(description: string): string {
 export type ZodShape = Record<string, z.ZodTypeAny>
 
 /** Parameters that name a document on disk; a remote client passes URLs here instead. */
-export const PATH_KEYS = new Set(['file', 'from', 'outline'])
+export const PATH_KEYS = new Set(['file', 'from', 'outline', 'ops'])
 
 const REMOTE_PATH_NOTE = '; or an http(s) URL, such as the one POST /files returned for an upload'
 const REMOTE_OUT_NOTE = '; omit it and the file comes back in the result as a download URL'
@@ -180,7 +222,7 @@ export function toolShape(
       : typedSchema
         ? inlineJsonSchema(typedSchema)
         : kindSchema(p.kind)
-    const s = base.describe(description)
+    const s = description ? base.describe(description) : base
     shape[p.key] = required ? s : s.optional()
   }
   return shape

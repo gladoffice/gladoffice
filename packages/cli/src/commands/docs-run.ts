@@ -27,7 +27,7 @@ import { readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { checkResult } from '../check'
 import { CliError, EXIT, type CommandResult } from '../result'
-import { batchCounts, batchMode, batchResult, failedBatch } from '../batch'
+import { batchCounts, batchMode, batchResult, failedBatch, rejectedBatch } from '../batch'
 import { opSuggestion } from '../op-errors'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
@@ -159,9 +159,11 @@ async function apply(
   try {
     let outcome: DocOpsOutcome
     try {
+      // atomic runs like best effort on the in-memory document, so every rejection is
+      // found in one pass; it then writes nothing (docs/spec/agent-editors.md, Op batches)
       outcome = await applyDocOps(doc, ops as Record<string, unknown>[], {
         ctx,
-        mode,
+        mode: mode === 'atomic' ? 'best_effort' : mode,
         baseDir: source === 'stdin' ? undefined : dirname(source),
         ...(trackAuthor ? { trackAuthor } : {}),
       })
@@ -170,6 +172,8 @@ async function apply(
     }
     const { results, failures } = outcome
     const counts = batchCounts(ops.length, results.length, failures.length)
+    if (mode === 'atomic' && failures.length)
+      throw rejectedBatch(failures, ops.length, (f) => opSuggestion(f, 'docs'))
     if (!results.length) {
       const first = failures[0]!
       throw new CliError(

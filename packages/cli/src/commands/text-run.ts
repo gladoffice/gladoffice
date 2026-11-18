@@ -4,6 +4,7 @@ import { flagBool, flagString, type ParsedArgs } from '../args'
 import { applyTextOps, decodeText, encodeText } from '../formats/text'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion } from '../op-errors'
+import { runApplyBatch } from '../batch'
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
@@ -98,22 +99,22 @@ async function apply(
   const text = decodeText(readInput(path), path)
   const { text: opsText, source } = readOpsInput(args, ctx)
   const ops = parseOpsArray(opsText, source)
-  const result = applyTextOps(text, ops)
-  if ('failure' in result) {
-    const f = result.failure
-    throw new CliError(
-      EXIT.usage,
-      `op ${f.index} (${f.op}) rejected: ${f.error}`,
-      {
-        failures: [f],
-        batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
-      },
-      { reason: f.reason, suggestion: opSuggestion(f, 'text') },
-    )
-  }
+  const {
+    outcome: result,
+    applied,
+    done,
+  } = await runApplyBatch(
+    args,
+    ops,
+    (some) => {
+      const r = applyTextOps(text, some)
+      return 'failure' in r ? { failure: r.failure } : { ok: r }
+    },
+    (f) => opSuggestion(f, 'text'),
+  )
   const detail = { ops: ops.length, records: result.records, lines: result.file.lines.length }
   if (flagBool(args, 'dry-run')) {
-    return { summary: `dry run: ${ops.length} op(s) validated, nothing written`, detail }
+    return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail })
   }
   const out = flagString(args, 'out')
   const output = resolveOutput(out, ctx, {
@@ -122,9 +123,9 @@ async function apply(
     fresh: out !== undefined,
   })
   await writeChecked(output, encodeText(result.file))
-  return {
-    summary: `applied ${ops.length} op(s) to ${basename(output)} (${result.file.lines.length} lines)`,
+  return done({
+    summary: `applied ${applied} op(s) to ${basename(output)} (${result.file.lines.length} lines)`,
     outputPath: output,
     detail,
-  }
+  })
 }

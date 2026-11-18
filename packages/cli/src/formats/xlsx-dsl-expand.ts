@@ -8,7 +8,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { ChangePlan, WorkbookSnapshot } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { workbookOperationSchema } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
-import { classifyOpError } from '../op-errors'
+import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { formulaSyntaxError } from './formula-syntax'
 import { didYouMean, sheetNotFoundHints } from '../suggest'
@@ -350,7 +350,7 @@ function rejectMalformedFormulas(op: NormalizedOp, index: number): void {
       EXIT.usage,
       `ops[${index}] (${op.op}) rejected: ${message}`,
       pinned(index, op.op, message, 'op_rejected'),
-      { reason: 'op_rejected', suggestion: 'fix the formula and resend the whole batch' },
+      { reason: 'op_rejected', suggestion: `fix the formula, ${RESEND}` },
     )
   }
 }
@@ -387,7 +387,7 @@ function rejectUnknownField(op: NormalizedOp, index: number): void {
     },
     {
       reason: 'op_rejected',
-      suggestion: `${guess ? `use "${guess}"` : `use one of the fields guide("sheets", "${op.op}") lists`}, then resend the whole batch`,
+      suggestion: `${guess ? `use "${guess}"` : `use one of the fields guide("sheets", "${op.op}") lists`}, ${RESEND}`,
     },
   )
 }
