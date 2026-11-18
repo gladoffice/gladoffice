@@ -11,6 +11,9 @@ import { importScore } from './interchange/musicxml-import'
 import { readXml } from './interchange/musicxml-xml'
 import {
   barEvents,
+  validDuration,
+  type Duration,
+  type DurationBase,
   defaultMaster,
   defaultMix,
   defaultParams,
@@ -26,7 +29,8 @@ import {
   type TimeSig,
   type VoiceNo,
 } from './model'
-import { noteEventSchema } from './file'
+import { durationSchema, noteEventSchema } from './file'
+import { parsePitchName } from './theory'
 import { takeTicks } from './voice-edit'
 import { PRESET_NAMES, barTicks } from './model'
 
@@ -64,52 +68,104 @@ export interface BarsClip {
 }
 export type MusicClip = NotesClip | BarsClip
 
-const events = z.array(noteEventSchema).max(4096)
-export const clipSchema = z.discriminatedUnion('kind', [
-  z.strictObject({
-    format: z.literal(CLIP_FORMAT),
-    version: z.literal(CLIP_VERSION),
-    kind: z.literal('notes'),
-    events: events.min(1),
+/**
+ * A clip whose events follow `event`: the clipboard's own events, or the `paste` op's,
+ * which also take note names and duration strings (`pasteClipSchema`).
+ */
+const clipOf = <E extends z.ZodType>(event: E) =>
+  z.discriminatedUnion('kind', [
+    z.strictObject({
+      format: z.literal(CLIP_FORMAT),
+      version: z.literal(CLIP_VERSION),
+      kind: z.literal('notes'),
+      events: z.array(event).max(4096).min(1),
+    }),
+    z.strictObject({
+      format: z.literal(CLIP_FORMAT),
+      version: z.literal(CLIP_VERSION),
+      kind: z.literal('bars'),
+      tracks: z
+        .array(
+          z.strictObject({
+            name: z.string().max(80),
+            preset: z.enum(PRESET_NAMES as [string, ...string[]]),
+          }),
+        )
+        .min(1)
+        .max(64),
+      bars: z
+        .array(
+          z.strictObject({
+            ticks: z
+              .number()
+              .int()
+              .min(1)
+              .max(16 * 192)
+              .describe('the bar length in ticks, 192 a whole note'),
+            timeSig: z.tuple([
+              z.number().int().min(1).max(16),
+              z.union([z.literal(2), z.literal(4), z.literal(8)]),
+            ]),
+            key: z.string().max(20),
+            chords: z
+              .array(
+                z.strictObject({
+                  beat: z.number().int().min(1).max(32).describe('1-based beat of the bar'),
+                  symbol: z.string().max(32),
+                }),
+              )
+              .optional(),
+            notes: z.array(z.array(event).max(256)),
+          }),
+        )
+        .min(1)
+        .max(512),
+    }),
+  ])
+
+export const clipSchema = clipOf(noteEventSchema)
+
+/** A pitch as a MIDI number or a note name, stored as the MIDI number. */
+const pitchInput = z
+  .union([z.number(), z.string()])
+  .transform((value, ctx) => {
+    const midi = typeof value === 'number' ? value : parsePitchName(value)
+    if (midi !== undefined && Number.isInteger(midi) && midi >= 0 && midi <= 127) return midi
+    ctx.addIssue({
+      code: 'custom',
+      message: `expected a MIDI number 0-127 or a note name such as "F#5", got ${JSON.stringify(value)}`,
+    })
+    return z.NEVER
+  })
+  .describe('MIDI number 0-127 or note name such as "F#5"')
+/** A duration as `{base, dots?}` or the short form "4", "8.", stored as `{base, dots?}`. */
+const durationInput = z
+  .union([durationSchema, z.string()])
+  .transform((value, ctx): Duration => {
+    if (typeof value !== 'string') return value
+    const match = /^(1|2|4|8|16|32|64)(\.{0,2})$/.exec(value)
+    const dur: Duration | undefined = match
+      ? match[2]
+        ? { base: Number(match[1]) as DurationBase, dots: match[2].length as 1 | 2 }
+        : { base: Number(match[1]) as DurationBase }
+      : undefined
+    if (dur && validDuration(dur)) return dur
+    ctx.addIssue({
+      code: 'custom',
+      message: `expected {base, dots?} or "1", "2", "4", "8", "16", "32", "64" with up to two dots (whole = 1), got ${JSON.stringify(value)}`,
+    })
+    return z.NEVER
+  })
+  .describe('{base, dots?} or "4", "8.", "16" (whole = 1)')
+
+/** The `paste` op's clip: pitches may be note names and durations short strings (audit U9). */
+export const pasteClipSchema = clipOf(
+  noteEventSchema.extend({
+    pitch: pitchInput.nullable(),
+    chord: z.array(pitchInput).min(1).max(15).optional(),
+    dur: durationInput,
   }),
-  z.strictObject({
-    format: z.literal(CLIP_FORMAT),
-    version: z.literal(CLIP_VERSION),
-    kind: z.literal('bars'),
-    tracks: z
-      .array(
-        z.strictObject({
-          name: z.string().max(80),
-          preset: z.enum(PRESET_NAMES as [string, ...string[]]),
-        }),
-      )
-      .min(1)
-      .max(64),
-    bars: z
-      .array(
-        z.strictObject({
-          ticks: z
-            .number()
-            .int()
-            .min(1)
-            .max(16 * 192),
-          timeSig: z.tuple([
-            z.number().int().min(1).max(16),
-            z.union([z.literal(2), z.literal(4), z.literal(8)]),
-          ]),
-          key: z.string().max(20),
-          chords: z
-            .array(
-              z.strictObject({ beat: z.number().int().min(1).max(32), symbol: z.string().max(32) }),
-            )
-            .optional(),
-          notes: z.array(z.array(noteEventSchema).max(256)),
-        }),
-      )
-      .min(1)
-      .max(512),
-  }),
-])
+)
 
 /** What a copy takes: a range of one voice, or whole bars of chosen tracks. */
 export type ClipSelection =

@@ -68,7 +68,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 
 | Group      | Ops                                                                                                                                                                               |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| notes      | `set_note`, `insert_note`, `delete_note`, `transpose`, `move_notes`, `add_tuplet`, `remove_tuplet`, `insert_grace`, `delete_voice`                                                |
+| notes      | `set_bar_notes`, `set_note`, `insert_note`, `delete_note`, `transpose`, `move_notes`, `add_tuplet`, `remove_tuplet`, `insert_grace`, `delete_voice`                               |
 | expression | `set_expression` (dynamic, hairpin, pedal, articulations of an event)                                                                                                             |
 | lyrics     | `set_lyric`, `set_lyrics`                                                                                                                                                         |
 | clipboard  | `paste`, `delete_notes`, `clear_bars`                                                                                                                                             |
@@ -78,6 +78,31 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | sound      | `set_track_instrument`, `set_track_mix`, `set_section_mix`, `set_track_pattern`, `set_master`                                                                                     |
 | song       | `set_global` (bpm, key, time signature), `set_meta`, `transpose_piece`                                                                                                            |
 
+- `set_bar_notes {section, bar, track?, voice?, notes}` writes whole bars from the compact
+  text `music_read` prints for a track's bar (owner, 2026-11-18; audit M1): `notes` is the
+  text after `t1: ` on a bar's line, and `|` starts the next bar, so
+  `"G4/4 B4/4 D5/4 B4/4 | C5/2 r/4 G4/4"` writes bars `bar` and `bar + 1`. A note is
+  `pitch/duration`: the pitch a note name (`F#5`, `Bb3`, `C-1`), `r` a rest, `C4+E4+G4`
+  a chord (lowest first), `(D5)` a grace note; the duration `1`, `2`, `4`, `8`, `16`, `32`
+  or `64` with up to two dots (`4.`, `8..`; whole = 1); `~` after it ties to the next
+  note. After a note come its marks exactly as `music_read` prints them: `v2` (its voice),
+  `t3:2 unit=8` (starts a tuplet), `acciaccatura`/`appoggiatura` (the grace kind),
+  `dyn=`, `hairpin=`, `art=a,b`, `pedal=`, `slur=(1`/`slur=1)`, `hairpinText="…"[-]`,
+  `trem=`, `orn=type[:upper][:lower][~]`, `tech=`, `ottava=`, `words="…","…"`,
+  `rehearsal=`, `lyric="…"[-][_]` (`lyric2=` for verse 2…) and `blend`. The parser is
+  `parseBarText` (`packages/music-core/src/score-text-parse.ts`), the inverse of
+  `scoreText`'s bar printer: read → text → `set_bar_notes` → read gives the same text.
+  Without `voice`, a bar's text replaces every voice of the track in that bar (events
+  marked `v2`… go to their voice, as read prints them); with `voice`, only that voice is
+  replaced and the text carries no `v` marks. Each voice must fit its bar (the bar's own
+  length: time signature or pickup): a shorter voice is filled with rests to the bar line,
+  a longer one is refused with how many beats were free (`bar 2: G4/2 needs 2 beats, 1
+  beat is free`). A text running past the section's last bar, an empty bar between `|`,
+  an unknown pitch, duration or mark, and an unclosed tuplet are refused; every refusal
+  names the field (`notes`), the bar and note, what was expected and what was given.
+  What `music_read` does not print (velocities, an arpeggio, pedal changes inside an
+  event, a tie on only some pitches of a chord) is not kept: the bar is the text.
+  The summary counts the bars and events written.
 - `duplicate_bar {section, bar, toBar?}` copies the bar (or the run of bars up to
   `toBar`, as one block) right after itself (after `toBar`). Test
   (`packages/music-core/tests/ops.test.ts`): `duplicate_bar copies a run of bars as one block`.
@@ -275,6 +300,11 @@ A notes clip's events run across bar lines in written order without `voice` fiel
 last event is never tied. A version other than 1 is not a clip (`parseClip` returns
 nothing), so a later app can change the payload without misreading.
 
+- A clip in a `paste` op may write pitches as note names (`"F#5"`, chords `["E4","G4"]`)
+  and durations as the short form (`"4"`, `"8."`), as `set_note` takes them (audit U9);
+  they are stored as MIDI numbers and `{base, dots?}`. A wrong one is refused as
+  `clip.events.0.pitch: expected a MIDI number 0-127 or a note name such as "F#5", got
+  "H4"`. The clipboard file format itself is unchanged.
 - `paste {section, bar, note?, track?, voice?, tracks?, mode?, clip}`, `mode`
   `overwrite` (default) or `insert`:
   - a **notes clip** goes into one voice of one track at `note` (default 1). Overwrite

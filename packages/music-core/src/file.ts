@@ -547,6 +547,90 @@ function validateVoice(events: NoteEvent[], at: (index: number) => string): void
     )
 }
 
+/**
+ * One track's events in a bar (`at` is its path, such as `sections[0].bars[2].notes.melody`):
+ * durations, ties, chords, marks and each voice's tuplet groups. `set_bar_notes` checks the
+ * bars it writes with it.
+ */
+export function validateBarEvents(events: NoteEvent[], at: string): void {
+  events.forEach((event, e) => {
+    if (!validDuration(event.dur))
+      throw new MusicFileError(
+        'one dot is allowed on whole to 32nd notes, two dots on whole to 16th',
+        `${at}[${e}].dur`,
+      )
+    if (Array.isArray(event.tie) && event.tie.some((p) => !eventPitches(event).includes(p)))
+      throw new MusicFileError('a tie lists only pitches of its event', `${at}[${e}].tie`)
+    if (event.chord && event.pitch === null)
+      throw new MusicFileError('a rest has no chord', `${at}[${e}].chord`)
+    const here = `${at}[${e}]`
+    if (event.chordVel && event.chordVel.length !== (event.chord?.length ?? 0))
+      throw new MusicFileError('chordVel has one velocity per chord pitch', `${here}.chordVel`)
+    event.pedalAt?.forEach((mark, i) => {
+      if (i > 0 && mark.at <= event.pedalAt![i - 1]!.at)
+        throw new MusicFileError(
+          'pedalAt positions increase inside their event',
+          `${here}.pedalAt[${i}]`,
+        )
+    })
+    if (event.orn) {
+      const needs = ornamentNeeds(event.orn.type)
+      if (event.pitch === null) throw new MusicFileError('a rest has no ornament', `${here}.orn`)
+      if (needs.upper !== (event.orn.upper !== undefined))
+        throw new MusicFileError(
+          needs.upper
+            ? `a ${event.orn.type} needs its upper auxiliary`
+            : `a ${event.orn.type} has no upper auxiliary`,
+          `${here}.orn`,
+        )
+      if (needs.lower !== (event.orn.lower !== undefined))
+        throw new MusicFileError(
+          needs.lower
+            ? `a ${event.orn.type} needs its lower auxiliary`
+            : `a ${event.orn.type} has no lower auxiliary`,
+          `${here}.orn`,
+        )
+      if (event.orn.line && event.orn.type !== 'trill')
+        throw new MusicFileError('only a trill has a wavy line', `${here}.orn.line`)
+    }
+    if (event.hairpinText && event.hairpin !== 'cresc' && event.hairpin !== 'dim')
+      throw new MusicFileError(
+        'hairpinText needs a hairpin "cresc" or "dim" on the same event',
+        `${here}.hairpinText`,
+      )
+    if (event.trem && (event.pitch === null || event.grace))
+      throw new MusicFileError('a tremolo needs a note that takes time', `${here}.trem`)
+    if (event.lyric) {
+      if (event.pitch === null) throw new MusicFileError('a rest has no lyric', `${here}.lyric`)
+      const verses = event.lyric.map((l) => l.verse ?? 1)
+      if (verses.some((v, i) => i > 0 && v <= verses[i - 1]!))
+        throw new MusicFileError(
+          'a note has one syllable per verse, verses in increasing order',
+          `${here}.lyric`,
+        )
+    }
+    if (event.blend && (event.pitch === null || event.grace || !event.chord || event.chordVel))
+      throw new MusicFileError(
+        'only a chord that takes time, without chordVel, can blend',
+        `${here}.blend`,
+      )
+  })
+  for (const voice of VOICE_NUMBERS) {
+    const indices = events.flatMap((e, i) => ((e.voice ?? 1) === voice ? [i] : []))
+    const own = voiceEvents(events, voice)
+    own.forEach((event, i) => {
+      if (!event.trem?.pair) return
+      const next = own.slice(i + 1).find((n) => !n.grace)
+      if (!next || next.pitch === null || next.trem?.pair)
+        throw new MusicFileError(
+          'a two-note tremolo needs a following note in its voice and bar',
+          `${at}[${indices[i]}].trem`,
+        )
+    })
+    validateVoice(voiceEvents(events, voice), (i) => `${at}[${indices[i]}]`)
+  }
+}
+
 /** What the schema cannot say: ids, references, roles, parameter names, durations. */
 export function validateReferences(doc: MusicDoc): void {
   const tracks = new Map<string, MusicDoc['tracks'][number]>()
@@ -621,96 +705,7 @@ export function validateReferences(doc: MusicDoc): void {
         const track = tracks.get(trackId)
         if (!track || track.kind !== 'notes')
           throw new MusicFileError(`"${trackId}" is not a notes track`, `${barAt}.notes.${trackId}`)
-        events.forEach((event, e) => {
-          if (!validDuration(event.dur))
-            throw new MusicFileError(
-              'one dot is allowed on whole to 32nd notes, two dots on whole to 16th',
-              `${barAt}.notes.${trackId}[${e}].dur`,
-            )
-          if (Array.isArray(event.tie) && event.tie.some((p) => !eventPitches(event).includes(p)))
-            throw new MusicFileError(
-              'a tie lists only pitches of its event',
-              `${barAt}.notes.${trackId}[${e}].tie`,
-            )
-          if (event.chord && event.pitch === null)
-            throw new MusicFileError('a rest has no chord', `${barAt}.notes.${trackId}[${e}].chord`)
-          const here = `${barAt}.notes.${trackId}[${e}]`
-          if (event.chordVel && event.chordVel.length !== (event.chord?.length ?? 0))
-            throw new MusicFileError(
-              'chordVel has one velocity per chord pitch',
-              `${here}.chordVel`,
-            )
-          event.pedalAt?.forEach((mark, i) => {
-            if (i > 0 && mark.at <= event.pedalAt![i - 1]!.at)
-              throw new MusicFileError(
-                'pedalAt positions increase inside their event',
-                `${here}.pedalAt[${i}]`,
-              )
-          })
-          if (event.orn) {
-            const needs = ornamentNeeds(event.orn.type)
-            if (event.pitch === null)
-              throw new MusicFileError('a rest has no ornament', `${here}.orn`)
-            if (needs.upper !== (event.orn.upper !== undefined))
-              throw new MusicFileError(
-                needs.upper
-                  ? `a ${event.orn.type} needs its upper auxiliary`
-                  : `a ${event.orn.type} has no upper auxiliary`,
-                `${here}.orn`,
-              )
-            if (needs.lower !== (event.orn.lower !== undefined))
-              throw new MusicFileError(
-                needs.lower
-                  ? `a ${event.orn.type} needs its lower auxiliary`
-                  : `a ${event.orn.type} has no lower auxiliary`,
-                `${here}.orn`,
-              )
-            if (event.orn.line && event.orn.type !== 'trill')
-              throw new MusicFileError('only a trill has a wavy line', `${here}.orn.line`)
-          }
-          if (event.hairpinText && event.hairpin !== 'cresc' && event.hairpin !== 'dim')
-            throw new MusicFileError(
-              'hairpinText needs a hairpin "cresc" or "dim" on the same event',
-              `${here}.hairpinText`,
-            )
-          if (event.trem && (event.pitch === null || event.grace))
-            throw new MusicFileError('a tremolo needs a note that takes time', `${here}.trem`)
-          if (event.lyric) {
-            if (event.pitch === null)
-              throw new MusicFileError('a rest has no lyric', `${here}.lyric`)
-            const verses = event.lyric.map((l) => l.verse ?? 1)
-            if (verses.some((v, i) => i > 0 && v <= verses[i - 1]!))
-              throw new MusicFileError(
-                'a note has one syllable per verse, verses in increasing order',
-                `${here}.lyric`,
-              )
-          }
-          if (
-            event.blend &&
-            (event.pitch === null || event.grace || !event.chord || event.chordVel)
-          )
-            throw new MusicFileError(
-              'only a chord that takes time, without chordVel, can blend',
-              `${here}.blend`,
-            )
-        })
-        for (const voice of VOICE_NUMBERS) {
-          const indices = events.flatMap((e, i) => ((e.voice ?? 1) === voice ? [i] : []))
-          const own = voiceEvents(events, voice)
-          own.forEach((event, i) => {
-            if (!event.trem?.pair) return
-            const next = own.slice(i + 1).find((n) => !n.grace)
-            if (!next || next.pitch === null || next.trem?.pair)
-              throw new MusicFileError(
-                'a two-note tremolo needs a following note in its voice and bar',
-                `${barAt}.notes.${trackId}[${indices[i]}].trem`,
-              )
-          })
-          validateVoice(
-            voiceEvents(events, voice),
-            (i) => `${barAt}.notes.${trackId}[${indices[i]}]`,
-          )
-        }
+        validateBarEvents(events, `${barAt}.notes.${trackId}`)
       }
     })
   })
