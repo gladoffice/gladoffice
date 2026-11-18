@@ -76,7 +76,8 @@
         {
           "id": "pdf",
           "ext": "pdf",
-          "via": "export"
+          "via": "export",
+          "options": "pdf"
         },
         {
           "id": "images",

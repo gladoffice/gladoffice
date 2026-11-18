@@ -111,6 +111,8 @@ export type PendingPdfExport = {
   onPage?: ExportProgress
   /** whose words the progress uses: a PDF's or the page images' */
   kind?: PdfExportKind
+  /** the headings as the PDF's bookmarks (docs-pdf-export.md, Bookmarks) */
+  bookmarks?: boolean
   resolve: (ok: boolean) => void
 }
 

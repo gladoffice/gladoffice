@@ -130,6 +130,8 @@ export default {
   convertQualityVeryHigh: 'Velmi vysoká',
   convertScale: 'Měřítko',
   convertToc: 'Obsah',
+  convertPdf: 'PDF',
+  convertBookmarks: 'Bookmarks from headings',
   convertFilePercent: '{percent} %',
   convertMapToggle: 'Které formáty jsou podporovány?',
   convertMapMore: 'Další kategorie',

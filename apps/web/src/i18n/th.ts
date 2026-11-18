@@ -129,6 +129,8 @@ export default {
   convertQualityVeryHigh: 'สูงมาก',
   convertScale: 'มาตราส่วน',
   convertToc: 'สารบัญ',
+  convertPdf: 'PDF',
+  convertBookmarks: 'Bookmarks from headings',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'รองรับรูปแบบใดบ้าง?',
   convertMapMore: 'หมวดหมู่เพิ่มเติม',

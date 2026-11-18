@@ -128,6 +128,8 @@ export default {
   convertQualityVeryHigh: '极高',
   convertScale: '缩放比例',
   convertToc: '目录',
+  convertPdf: 'PDF',
+  convertBookmarks: 'Bookmarks from headings',
   convertFilePercent: '{percent}%',
   convertMapToggle: '支持哪些格式？',
   convertMapMore: '更多类别',

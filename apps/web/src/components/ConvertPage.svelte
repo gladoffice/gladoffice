@@ -132,6 +132,7 @@
     gif: () => t('convertGif'),
     images: () => t('convertPageImages'),
     epub: () => t('convertEpub'),
+    pdf: () => t('convertPdf'),
   }
   const videoQualityNames = {
     medium: () => t('convertQualityMedium'),
@@ -574,6 +575,14 @@
                       <option value={choice}>{choice}×</option>
                     {/each}
                   </select></label
+                >
+              {:else if group === 'pdf'}
+                <label
+                  ><input
+                    type="checkbox"
+                    bind:checked={exportChoices.pdf.bookmarks}
+                    data-convert-setting="pdf.bookmarks"
+                  />{t('convertBookmarks')}</label
                 >
               {:else}
                 <label
