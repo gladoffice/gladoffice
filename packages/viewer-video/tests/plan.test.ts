@@ -12,7 +12,7 @@ const everything = env(['avc', 'vp9', 'vp8'], ['aac', 'opus', 'vorbis'])
 const hd = { width: 1280, height: 720 }
 
 describe('Save As codecs', () => {
-  test('an MP4 holds H.264 and AAC, a WebM VP9 or VP8 and Opus or Vorbis', async () => {
+  test('an MP4 holds H.264 and AAC (Opus where AAC is not encoded), a WebM VP9 or VP8 and Opus or Vorbis', async () => {
     // a VP9 or AV1 stream from a WebM is encoded as H.264 for MP4, never copied
     expect(await planVideo('mp4', { codec: 'vp9', ...hd }, true, everything)).toEqual({
       codec: 'avc',
@@ -61,11 +61,27 @@ describe('Save As codecs', () => {
     })
   })
 
-  test('sound the browser cannot encode is dropped and said', async () => {
+  test('MP4 sound is AAC where the browser encodes it, else Opus', async () => {
+    const opus = { codec: 'opus', sampleRate: 48000, channels: 2 }
+    // Opus sound becomes AAC where AAC is encoded, never copied as Opus
+    expect(await planAudio('mp4', opus, env(['avc'], ['aac']))).toEqual({ codec: 'aac' })
+    // no AAC encoder (Chromium builds without one, Firefox): Opus, copied or encoded
     const noAac = env(['avc'], ['opus'])
-    expect(await planAudio('mp4', { codec: 'opus', sampleRate: 48000, channels: 2 }, noAac)).toBe(
-      null,
-    )
+    expect(await planAudio('mp4', opus, noAac)).toEqual({ codec: 'opus' })
+    expect(await planAudio('mp4', opus, env(['avc'], []))).toEqual({ codec: 'opus' })
+    expect(
+      await planAudio('mp4', { codec: 'vorbis', sampleRate: 44100, channels: 2 }, noAac),
+    ).toEqual({ codec: 'opus' })
+    // AAC sound stays AAC (copied) even with no encoder at all
+    expect(
+      await planAudio('mp4', { codec: 'aac', sampleRate: 44100, channels: 2 }, env([], [])),
+    ).toEqual({ codec: 'aac' })
+  })
+
+  test('sound the browser cannot encode is dropped and said', async () => {
+    expect(
+      await planAudio('mp4', { codec: 'vorbis', sampleRate: 44100, channels: 2 }, env(['avc'], [])),
+    ).toBe(null)
     expect(saveNotices('mp4', { scaled: null, soundDropped: true })).toEqual([
       { key: 'noSound', params: { format: 'MP4' } },
     ])
@@ -115,7 +131,11 @@ describe('Save As codecs', () => {
     }
     expect(await planVideo('mp4', { codec: 'vp9', ...hd }, true, throwing)).toBe(null)
     expect(
-      await planAudio('mp4', { codec: 'opus', sampleRate: 48000, channels: 2 }, throwing),
+      await planAudio('mp4', { codec: 'vorbis', sampleRate: 48000, channels: 2 }, throwing),
     ).toBe(null)
+    // Opus sound in an MP4 is then copied as Opus
+    expect(
+      await planAudio('mp4', { codec: 'opus', sampleRate: 48000, channels: 2 }, throwing),
+    ).toEqual({ codec: 'opus' })
   })
 })

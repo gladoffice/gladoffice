@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * What a WebM or MP4 Save As writes (docs/spec/viewers.md, Video › Save As), without the
- * DOM: an MP4 holds H.264 and AAC, a WebM VP9 or VP8 and Opus or Vorbis. A stream already
+ * DOM: an MP4 holds H.264 and AAC (Opus where the browser encodes no AAC), a WebM VP9 or
+ * VP8 and Opus or Vorbis. A stream already
  * in a codec of the container keeps it (the writer copies it where the cut allows); any
  * other is re-encoded. A video larger than the encoder takes is scaled down to fit
  * 1920 × 1080; sound the browser cannot encode is dropped. Both are said after saving.
@@ -13,7 +14,7 @@ type TargetAudio = 'aac' | 'opus' | 'vorbis'
 
 /** the codecs each container holds, the preferred first */
 const TARGETS: Record<Container, { video: TargetVideo[]; audio: TargetAudio[] }> = {
-  mp4: { video: ['avc'], audio: ['aac'] },
+  mp4: { video: ['avc'], audio: ['aac', 'opus'] },
   webm: { video: ['vp9', 'vp8'], audio: ['opus', 'vorbis'] },
 }
 
@@ -85,7 +86,9 @@ export async function planVideo(
 
 /**
  * the sound track's codec: its own when the container holds it (copied, or re-encoded in
- * it), else the first codec of the container this browser encodes; null drops the sound
+ * it), else the first codec of the container this browser encodes; null drops the sound.
+ * MP4 sound is AAC wherever the browser encodes it (owner decision, 2026-11-18): Opus
+ * sound becomes AAC there, and stays Opus only where AAC is not encoded.
  */
 export async function planAudio(
   container: Container,
@@ -94,10 +97,10 @@ export async function planAudio(
 ): Promise<{ codec: TargetAudio } | null> {
   const targets = TARGETS[container].audio
   const own = targets.find((c) => c === source.codec)
-  if (own) return { codec: own }
+  if (own && (container !== 'mp4' || own === 'aac')) return { codec: own }
   for (const codec of targets)
     if (await yes(env.audio(codec, source.sampleRate, source.channels))) return { codec }
-  return null
+  return own ? { codec: own } : null
 }
 
 /** what to tell the user after saving, as string keys of the viewer's dictionary */
