@@ -96,6 +96,19 @@
   ],
   "commands": [
     {
+      "id": "op.set_bar_notes",
+      "surface": "ai-op",
+      "defined": "packages/music-core/src/ops/schemas.ts",
+      "tests": [
+        "packages/music-core/tests/bar-notes.test.ts › music ops set_bar_notes writes a melody across bars from compact text",
+        "packages/music-core/tests/bar-notes.test.ts › music ops set_bar_notes writes one voice and keeps the others",
+        "packages/music-core/tests/bar-notes.test.ts › music ops set_bar_notes refuses an overfull bar and says how many beats are free",
+        "packages/music-core/tests/bar-notes.test.ts › music score text round-trips through set_bar_notes over the test fixtures",
+        "packages/cli/tests/music-notes.test.ts › music_apply set_bar_notes round-trips the library pieces' bars"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.set_note",
       "surface": "ai-op",
       "defined": "packages/music-core/src/ops/schemas.ts",
@@ -431,7 +444,8 @@
       "defined": "packages/music-core/src/ops/schemas.ts",
       "tests": [
         "packages/music-core/tests/clipboard.test.ts › music clipboard copies a notes range across bars and pastes it over another bar",
-        "packages/music-core/tests/clipboard.test.ts › music clipboard insert pushes later notes and cuts at the bar line"
+        "packages/music-core/tests/clipboard.test.ts › music clipboard insert pushes later notes and cuts at the bar line",
+        "packages/music-core/tests/bar-notes.test.ts › music ops paste takes note names and duration strings in a clip"
       ],
       "status": "covered"
     },

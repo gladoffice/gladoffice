@@ -329,18 +329,18 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'A WAV or FLAC file as the Audio editor AI sees it: rate, channels, length, and per track its id, clips, loudness (LUFS), peak, quiet stretches and sections (runs of similar level: from, to, rmsDb, peakDb, clicks). Never the samples.',
-    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+      'A sound file (WAV, FLAC, MP3, M4A, Ogg…) as the Audio editor AI sees it: rate, channels, length, and per track its id, clips, loudness (LUFS), peak, quiet stretches and sections (runs of similar level: from, to, rmsDb, peakDb, clicks). Never the samples.',
+    positionals: [{ key: 'file', description: 'sound file path' }],
   },
   {
     name: 'audio_apply',
     command: 'audio',
     verb: 'apply',
     description:
-      'Edit a WAV or FLAC file with a batch of ops (seconds), listed by name: read guide("audio", <group>) for their fields first. ' +
+      'Edit a sound file with a batch of ops (seconds), listed by name: read guide("audio", <group>) for their fields first. ' +
       READ_THEN_APPLY +
       'Atomic: a rejected op writes nothing. Saves the mix.',
-    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+    positionals: [{ key: 'file', description: 'sound file path' }],
     options: [
       {
         key: 'ops',
@@ -350,7 +350,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         required: true,
       },
       'dry-run',
-      { key: 'out', description: '.wav or .flac path (default: in place)' },
+      { key: 'out', description: '.wav, .flac or .mp3 (default: in place)' },
       { key: 'bits', kind: 'integer', description: '16 or 24 (default: the source)' },
       'force',
     ],
@@ -361,8 +361,8 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'check',
     readOnly: true,
     description:
-      'Check a WAV or FLAC file: clipping, loudness against a target, silence at the start or end, DC offset.',
-    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+      'Check a sound file: clipping, loudness against a target, silence at the start or end, DC offset.',
+    positionals: [{ key: 'file', description: 'sound file path' }],
     options: [{ key: 'target', kind: 'number', description: 'LUFS (default -16)' }],
   },
   {
@@ -370,8 +370,8 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'audio',
     verb: 'render',
     readOnly: true,
-    description: 'Write the mix of a WAV or FLAC file as WAV, FLAC or MP3.',
-    positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
+    description: 'Write the mix of a sound file as WAV, FLAC or MP3.',
+    positionals: [{ key: 'file', description: 'sound file path' }],
     options: [
       { key: 'out', description: 'output .wav, .flac or .mp3 path (required)', required: true },
       { key: 'format', choices: ['wav', 'flac', 'mp3'], description: 'default: the out extension' },

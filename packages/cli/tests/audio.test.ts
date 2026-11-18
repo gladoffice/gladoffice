@@ -9,6 +9,8 @@ import { readWav, writeWav } from '@gladoffice/audio-core/wav'
 import { readFlac } from '@gladoffice/audio-core/flac-decode'
 import { AUDIO_OP_NAMES } from '@gladoffice/audio-core/ops'
 import { defaultRegistry } from '../src/cli'
+import { decodeInBrowser } from '../src/formats/audio-decode'
+import { findBrowser } from '../src/formats/diagrams'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { run, tempDir } from './helpers'
@@ -80,11 +82,11 @@ describe('audio command', () => {
     expect(mcp.isError, mcp.text).toBe(false)
     expect(mcp.json().detail.tracks[0].id).toBe(detail.tracks[0].id)
     expect(mcp.text.length).toBeLessThan(3000)
-    // a format Node cannot decode says so
+    // a damaged MP3 says so: the browser cannot decode it, or there is no browser
     writeFileSync(join(dir, 'song.mp3'), new Uint8Array([0xff, 0xfb, 0x90, 0, 0, 0]))
     const mp3 = await cli(['audio', 'read', join(dir, 'song.mp3')], dir)
     expect(mp3.code).not.toBe(0)
-    expect(mp3.json().message).toContain('WAV or FLAC')
+    expect(mp3.json().message).toContain(findBrowser() ? 'damaged' : 'WAV and FLAC')
   })
 
   it('audio_apply trims and normalizes a WAV', async () => {
@@ -194,5 +196,88 @@ describe('audio command', () => {
     expect(group.isError).toBe(false)
     expect(group.text).toContain('normalize')
     expect(group.text).not.toContain('noiseReduction')
+  })
+})
+
+/** two seconds of a 440 Hz tone at 44.1 kHz, stereo, at -12 dBFS peak */
+function tone(dir: string, name: string) {
+  const rate = 44100
+  const left = new Float32Array(2 * rate)
+  for (let i = 0; i < left.length; i++) left[i] = 0.25 * Math.sin((2 * Math.PI * 440 * i) / rate)
+  const path = join(dir, name)
+  writeFileSync(path, writeWav([left, left.slice()], rate))
+  return path
+}
+
+describe('audio files the browser decodes', () => {
+  it.skipIf(!findBrowser())(
+    "audio read decodes the MP3 audio render writes, with the WAV's length and loudness",
+    async () => {
+      const wav = tone(dir, 'tone.wav')
+      const mp3 = join(dir, 'tone.mp3')
+      expect((await cli(['audio', 'render', wav, '--out', mp3], dir)).code).toBe(0)
+      const before = (await cli(['audio', 'read', wav], dir)).json().detail
+      const r = await cli(['audio', 'read', mp3], dir)
+      expect(r.code, r.stdout).toBe(0)
+      const after = r.json().detail
+      expect(after).toMatchObject({ format: 'mp3', sampleRate: 44100, channels: 2 })
+      expect(Math.abs(after.seconds - before.seconds)).toBeLessThan(0.03)
+      expect(Math.abs(after.tracks[0].loudness - before.tracks[0].loudness)).toBeLessThan(0.5)
+      // MCP reads it the same way; an edit of an MP3 goes back in place as MP3 or --out
+      const mcp = await call('audio_read', { file: mp3 })
+      expect(mcp.isError, mcp.text).toBe(false)
+      const out = join(dir, 'tone-cut.wav')
+      const cut = await call('audio_apply', {
+        file: mp3,
+        ops: [{ op: 'trim', from: 0.5, to: 1.5 }],
+        out,
+      })
+      expect(cut.isError, cut.text).toBe(false)
+      expect(readWav(readFileSync(out)).channels[0]!.length).toBe(44100)
+      const ops = join(dir, 'gain.json')
+      writeFileSync(ops, JSON.stringify([{ op: 'gain', db: -6 }]))
+      const inPlace = await cli(['audio', 'apply', mp3, '--ops', ops], dir)
+      expect(inPlace.code, inPlace.stdout).toBe(0)
+      const again = (await cli(['audio', 'read', mp3], dir)).json().detail
+      expect(again.format).toBe('mp3')
+      expect(again.tracks[0].loudness).toBeLessThan(after.tracks[0].loudness - 5)
+    },
+    120_000,
+  )
+
+  it('an MP3 without a browser is refused as unsupported, naming WAV and FLAC and the next step', async () => {
+    const err = (await decodeInBrowser(
+      new Uint8Array([0xff, 0xfb, 0x90, 0]),
+      'song.mp3',
+      () => null,
+    ).then(
+      () => undefined,
+      (e: unknown) => e,
+    )) as { message: string; reason: string; suggestion: string }
+    expect(err.reason).toBe('unsupported')
+    expect(err.message).toContain('WAV and FLAC')
+    expect(err.suggestion).toContain('Chrome')
+    expect(err.suggestion).toContain('WAV or FLAC')
+  })
+
+  it('info describes sound files from their headers', async () => {
+    const wav = tone(dir, 'info.wav')
+    const r = await cli(['info', wav], dir)
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail).toMatchObject({
+      format: 'wav',
+      seconds: 2,
+      sample_rate: 44100,
+      channels: 2,
+    })
+    const flac = join(dir, 'info.flac')
+    expect((await cli(['audio', 'render', wav, '--out', flac], dir)).code).toBe(0)
+    expect((await cli(['info', flac], dir)).json().detail).toMatchObject({ seconds: 2 })
+    const mp3 = join(dir, 'info.mp3')
+    expect((await cli(['audio', 'render', wav, '--out', mp3], dir)).code).toBe(0)
+    const m = await cli(['info', mp3], dir)
+    expect(m.code, m.stdout).toBe(0)
+    expect(m.json().detail).toMatchObject({ format: 'mp3', sample_rate: 44100 })
+    expect(m.json().summary).toContain('audio read')
   })
 })

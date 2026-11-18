@@ -44,7 +44,7 @@ const WORKFLOW = [
   'Music (.gladmusic): music_read → guide("music", <group>) → music_apply → music_check → music_render (WAV, MP3 or FLAC; the score as PDF, SVG or PNG). A new song is create_music (a starter with chords and a band, the melody left to write) or music_library_search + music_library_open (a copy of a ready-made piece); music_harmonize suggests chords from a melody; convert turns MusicXML, MIDI and ABC notation into .gladmusic and back; a score from a music model the user runs locally (e.g. YuE2 writes ABC) comes in the same way.',
   WORKFLOW_3D,
   WORKFLOW_SVG,
-  'Sound (.wav, .flac): audio_read → guide("audio", <group>) → audio_apply (times in seconds) → audio_check → audio_render (WAV, FLAC or MP3).',
+  'Sound (.wav, .flac; .mp3, .m4a, .ogg with a local Chrome): audio_read → guide("audio", <group>) → audio_apply (times in seconds) → audio_check → audio_render (WAV, FLAC or MP3).',
   'A new presentation: a short deck (up to about 5 slides, or concrete content without a design brief) is one create_pptx call with ops or a spec, then slides_audit. Longer or design-sensitive decks a person will present: deck_start (style sheet + outline), deck_page once per page in order, deck_build, then slides_audit for geometry and slides_read to confirm, deck_replace to fix a page. Edits to an existing deck: slides_read + slides_apply, keeping its design.',
 ]
 
@@ -212,7 +212,7 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
     uri: 'gladoffice://guide/audio',
     name: 'Audio ops reference',
     argv: ['guide', 'audio'],
-    description: 'every audio_apply op for .wav and .flac files with its fields',
+    description: 'every audio_apply op for sound files with its fields',
   },
   {
     uri: 'gladoffice://guide/image',

@@ -69,6 +69,14 @@ async function describe(path: string, ext: string, password?: string): Promise<D
       return describeGlad(path)
     case 'svg':
       return describeSvg(path)
+    case 'wav':
+    case 'flac':
+    case 'mp3':
+    case 'm4a':
+    case 'aac':
+    case 'ogg':
+    case 'opus':
+      return describeSound(path, ext)
     default:
       throw new CliError(EXIT.usage, `unsupported file type: .${ext}`, undefined, {
         reason: 'unsupported',
@@ -181,6 +189,37 @@ async function describeGlad(path: string): Promise<Description> {
       width: doc.width,
       height: doc.height,
       pages: doc.pages.length,
+    },
+  }
+}
+
+/**
+ * A sound file from its header (docs/spec/audio.md, CLI and MCP): WAV and FLAC with their
+ * length, the others without decoding (that needs the browser: `audio read`).
+ */
+async function describeSound(path: string, ext: string): Promise<Description> {
+  const bytes = readInput(path)
+  const { sniffBits, sniffCodec, sniffRate } = await import('@gladoffice/audio-core')
+  const next = 'gladoffice audio read for tracks, loudness and quiet stretches'
+  if (ext === 'wav' || ext === 'flac') {
+    const { openAudio } = await import('../formats/audio')
+    const { doc, bits } = await openAudio(bytes, path)
+    const seconds = Math.round((doc.length / doc.sampleRate) * 1000) / 1000
+    return {
+      headline: `sound, ${seconds} s, ${doc.sampleRate} Hz, ${doc.channelCount} channel(s), ${bits}-bit`,
+      fields: { seconds, sample_rate: doc.sampleRate, channels: doc.channelCount, bits, next },
+    }
+  }
+  const codec = sniffCodec(bytes)
+  const rate = sniffRate(bytes)
+  const bits = sniffBits(bytes)
+  return {
+    headline: `sound${codec ? ` (${codec})` : ''}${rate ? `, ${rate} Hz` : ''}; its length and loudness: audio read`,
+    fields: {
+      ...(codec ? { codec } : {}),
+      ...(rate ? { sample_rate: rate } : {}),
+      ...(bits ? { bits } : {}),
+      next,
     },
   }
 }

@@ -73,20 +73,29 @@ export async function headlessExport<T extends { bytes: number }>(
         { reason: 'conversion_failed' },
       )
     })
-    const parts: Buffer[] = []
-    for (let at = 0; at < made.bytes; at += CHUNK_BYTES)
-      parts.push(
-        Buffer.from(
-          (await browser.limit(
-            browser.evaluate(`gladofficeExportChunk(${at}, ${CHUNK_BYTES})`),
-          )) as string,
-          'base64',
-        ),
-      )
-    return { made, bytes: new Uint8Array(Buffer.concat(parts)), fonts: fonts.report }
+    return { made, bytes: await readKept(browser, made.bytes), fonts: fonts.report }
   } finally {
     await browser.close()
   }
+}
+
+/**
+ * The file a page script kept (`keepExport`, src/design-page-export.ts), `size` bytes, read
+ * back in base64 chunks under the DevTools message limit. The audio decoder brings its
+ * samples back the same way (formats/audio-decode.ts).
+ */
+export async function readKept(browser: DiagramBrowser, size: number): Promise<Uint8Array> {
+  const parts: Buffer[] = []
+  for (let at = 0; at < size; at += CHUNK_BYTES)
+    parts.push(
+      Buffer.from(
+        (await browser.limit(
+          browser.evaluate(`gladofficeExportChunk(${at}, ${CHUNK_BYTES})`),
+        )) as string,
+        'base64',
+      ),
+    )
+  return new Uint8Array(Buffer.concat(parts))
 }
 
 /** Waits for the page's export, passing on its progress; refuses one that stalls. */
