@@ -125,5 +125,7 @@ export function svgGuideText(group?: string): string {
     ...renderGroups(catalog),
     '',
     'Read a group before its first op: `gladoffice guide svg <group>` prints its fields and how to use them.',
+    // docs/spec/svg-editor.md, Samples, (f): the MCP has no svg export tool of its own
+    'Export: `gladoffice svg export <file> --format png|webp|pdf|gif|mp4|webm|frames|lottie|dotlottie` (`--time`, `--fps`, size), or `convert` the .svg to pdf, png, gif, mp4, webm, zip (PNG frames) or lottie (MCP: the convert tool).',
   ].join('\n')
 }

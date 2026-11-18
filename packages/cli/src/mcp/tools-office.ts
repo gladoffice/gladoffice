@@ -18,7 +18,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert documents (routes in `to`; no PDF output). One file: output beside it. Several: `files` and an `out` folder; a file with no route is skipped with its reason.',
+      'Convert files (routes in `to`). One file: output beside it. Several: `files` and an `out` folder; files with no route are skipped.',
     positionals: [
       { key: 'file', description: 'path of the source document', optional: true },
       { key: 'files', description: 'paths or globs (*, **, ?)', optional: true, list: true },

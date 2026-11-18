@@ -2,21 +2,37 @@
 /**
  * `gladoffice svg export` (docs/spec/svg-editor.md, Samples, (f)): one frame of a drawing as
  * PNG or WebP, drawn in a local Chrome, Chromium or Edge, or its animation as Lottie JSON
- * or a dotLottie file through the SVG editor's own exporters.
+ * or a dotLottie file through the SVG editor's own exporters; PDF, video, GIF and frames
+ * are in svg-media.ts.
  */
 import { NO_BACKGROUND, hasBackground } from '@gladoffice/svg/model/background'
 import type { Project } from '@gladoffice/svg/model/types'
 import { DiagramBrowser, findBrowser } from './diagrams'
 
-export const SVG_EXPORT_FORMATS = ['png', 'webp', 'lottie', 'dotlottie'] as const
+export const SVG_EXPORT_FORMATS = [
+  'png',
+  'webp',
+  'pdf',
+  'lottie',
+  'dotlottie',
+  'gif',
+  'mp4',
+  'webm',
+  'frames',
+] as const
 export type SvgExportFormat = (typeof SVG_EXPORT_FORMATS)[number]
 
-/** the output file's extension for each format */
+/** the output file's extension for each format (frames: a folder, or a .zip) */
 export const SVG_EXPORT_EXTENSIONS: Record<SvgExportFormat, string> = {
   png: 'png',
   webp: 'webp',
+  pdf: 'pdf',
   lottie: 'json',
   dotlottie: 'lottie',
+  gif: 'gif',
+  mp4: 'mp4',
+  webm: 'webm',
+  frames: 'zip',
 }
 
 /** WebP quality (lossy, with alpha) */

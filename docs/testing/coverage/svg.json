@@ -2142,6 +2142,17 @@
       "status": "covered"
     },
     {
+      "id": "export.pdf",
+      "label": "PDF",
+      "surface": "dialog",
+      "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
+      "tests": [
+        "apps/svg/src/io/pdf-export.test.ts › shapes are vector paths with their fill and stroke",
+        "apps/svg/src/components/ExportDialog/ExportDialog.test.ts › the PDF tab saves a PDF through the shell"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "export.animatedSvg",
       "label": "Animated SVG",
       "surface": "dialog",

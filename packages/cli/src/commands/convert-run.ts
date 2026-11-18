@@ -104,7 +104,7 @@ function refusalSuggestion(from: string, to: string, input: string): string {
   if (APP_ONLY[from]?.includes(to))
     return `the GladOffice app writes it: Batch convert at https://gladoffice.com/#/convert?to=${to} (it draws the pages or encodes video in the browser)`
   if (from === 'svg')
-    return "an SVG is edited in place: `gladoffice svg read` and `gladoffice svg apply`; the SVG Vector editor's exports (PNG, video, Lottie) are in the GladOffice app"
+    return 'an SVG is edited in place (`gladoffice svg read`, `gladoffice svg apply`); its exports are `gladoffice svg export` and the routes in detail.supported'
   return 'pick a route from detail.supported'
 }
 
@@ -121,7 +121,6 @@ const APP_ONLY: Record<string, readonly string[]> = {
   // the CLI writes a .glad's MP4 itself (glad→mp4)
   glad: DRAWN.filter((to) => to !== 'mp4'),
   pdf: ['jpg'],
-  svg: ['json', 'lottie', 'mp4', 'webm', 'gif'],
 }
 
 /** `music render` outputs (commands/music.ts) */

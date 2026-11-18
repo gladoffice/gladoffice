@@ -63,7 +63,7 @@ export const convertCommand: CommandDef = {
   name: 'convert',
   summary: 'Convert a document to another format using the GladOffice engines.',
   usage:
-    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt]',
+    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt]',
   options: [
     {
       name: 'to',
@@ -84,12 +84,19 @@ export const convertCommand: CommandDef = {
       description: 'xlsx→csv: worksheet to export (default: the active one)',
     },
     // glad→mp4 (docs/spec/video.md, 6, MP4 from the CLI and MCP)
-    { name: 'fps', value: 'n', description: 'mp4: frames a second, 1-60 (default 30)' },
+    {
+      name: 'fps',
+      value: 'n',
+      description: "mp4: frames a second, 1-60 (default 30; svg: 1-120, the drawing's)",
+    },
     {
       name: 'resolution',
       value: 'px|page',
-      description: "mp4: the frame's short side in px (default 1080), or page",
+      description:
+        "mp4: the frame's short side in px (default 1080), or page (svg: the height, default page)",
     },
+    // svg → pdf, png (docs/spec/svg-editor.md, Samples, (f))
+    { name: 'time', value: 'ms', description: 'svg→pdf/png: the moment drawn (default 0)' },
     {
       name: 'quality',
       value: 'medium|high|very-high',

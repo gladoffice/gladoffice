@@ -944,13 +944,14 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
     `--force`.
   - `gladoffice svg read <file.svg>` already prints the size, layers, bones, tracks,
     duration and fps.
-  - **`convert` routes** (exports/svg-routes.ts, docs/spec/conversions.md, Headless
-    exports): `.svg` → `pdf`, `png`, `webp`, `gif`, `mp4`, `webm`, `json` (Lottie),
-    `lottie` (dotLottie) and `zip` (the frame sequence as the dialog's ZIP), each the same
+  - **`convert` routes** (`packages/cli/src/exports/svg-routes.ts`, the CLI's
+    headless export routes): `.svg` → `pdf`, `png`, `gif`, `mp4`, `webm`, `lottie` (dotLottie)
+    and `zip` (the frame sequence as the dialog's ZIP); WebP and Lottie JSON stay `svg
+    export` formats (the MCP schema budget lists every route in `convert`'s `to`), each the same
     code as `svg export` with its defaults (`--time` for a frame, `--fps`, and
     `--resolution` for the output height in px of a video or GIF, `page` the artboard's).
   - **MCP** (decision, agent Alpha pack 2026-11-18): no `svg_export` tool; the `convert`
-    tool takes these routes (with its `fps` and `resolution` fields; a PDF, PNG or WebP is
+    tool takes these routes (with its `fps` and `resolution` fields; a PDF or PNG is
     the frame at 0 ms: the CLI's `svg export --time` draws another), so the tool count stays
     as it is and agents learn one export door. `guide("svg")` names it. Acceptance
     (`packages/cli/tests/mcp.test.ts`): `the MCP convert tool exports an SVG to PDF`.

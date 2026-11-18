@@ -40,6 +40,8 @@ import { pretextMeasurer } from '@gladoffice/artboard/keep/measure'
 import { fontStack } from '@gladoffice/fonts/fallback'
 // the MP4 export (convert --to mp4) adds its own functions to the page
 import './design-page-video'
+// so do the SVG editor's video, GIF and frame exports (svg export, convert .svg)
+import './design-page-svg'
 
 // the chart renderer is the only capability these pages reach (docs/spec/architecture.md,
 // Artboard capabilities); the others would put whole editors into this script

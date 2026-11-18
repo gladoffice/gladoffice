@@ -723,6 +723,17 @@ describe('mcp server', () => {
     expect(clean.content).toHaveLength(1)
   })
 
+  it('the MCP convert tool exports an SVG to PDF', async () => {
+    const svg = join(dir, 'mcp-drawing.svg')
+    writeFileSync(
+      svg,
+      '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><circle cx="50" cy="50" r="40" fill="#ff8800"/></svg>',
+    )
+    const r = await call('convert', { file: svg, to: 'pdf', out: join(dir, 'mcp-drawing.pdf') })
+    expect(r.isError, r.text).toBe(false)
+    expect(readFileSync(join(dir, 'mcp-drawing.pdf')).subarray(0, 5).toString()).toBe('%PDF-')
+  }, 120_000)
+
   it('the convert tool converts a batch', async () => {
     const batch = join(dir, 'batch-in')
     mkdirSync(join(batch, 'more'), { recursive: true })

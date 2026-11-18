@@ -59,34 +59,50 @@ export async function headlessExport<T extends { bytes: number }>(
   const find = opts.find ?? (() => findBrowser(ctx.env))
   const { browser, fonts } = await openBrowser(doc, path, ctx, find, true)
   try {
-    const running = browser.evaluate(
+    const { made, bytes } = await exportOnPage<T>(
+      browser,
       `${fn}(globalThis.gladofficeDoc, ${JSON.stringify(args)}, ${JSON.stringify({ fontCss: fonts.css })})`,
-    ) as Promise<T>
-    // a stopped export leaves the call to fail when the browser quits
-    running.catch(() => undefined)
-    const made = await watch(browser, running, opts).catch((err: unknown) => {
-      if (err instanceof CliError) throw err
-      throw new CliError(
-        EXIT.conversion,
-        `the export failed: ${err instanceof Error ? err.message : String(err)}`,
-        undefined,
-        { reason: 'conversion_failed' },
-      )
-    })
-    const parts: Buffer[] = []
-    for (let at = 0; at < made.bytes; at += CHUNK_BYTES)
-      parts.push(
-        Buffer.from(
-          (await browser.limit(
-            browser.evaluate(`gladofficeExportChunk(${at}, ${CHUNK_BYTES})`),
-          )) as string,
-          'base64',
-        ),
-      )
-    return { made, bytes: new Uint8Array(Buffer.concat(parts)), fonts: fonts.report }
+      opts,
+    )
+    return { made, bytes, fonts: fonts.report }
   } finally {
     await browser.close()
   }
+}
+
+/**
+ * Runs `call`, an expression calling an export function of the page (the contract above),
+ * on a page already open, and reads its file back; the SVG editor's media exports
+ * (exports/svg.ts) open their own page and come in here. The browser stays open.
+ */
+export async function exportOnPage<T extends { bytes: number }>(
+  browser: DiagramBrowser,
+  call: string,
+  opts: HeadlessExportOptions = {},
+): Promise<{ made: T; bytes: Uint8Array }> {
+  const running = browser.evaluate(call) as Promise<T>
+  // a stopped export leaves the call to fail when the browser quits
+  running.catch(() => undefined)
+  const made = await watch(browser, running, opts).catch((err: unknown) => {
+    if (err instanceof CliError) throw err
+    throw new CliError(
+      EXIT.conversion,
+      `the export failed: ${err instanceof Error ? err.message : String(err)}`,
+      undefined,
+      { reason: 'conversion_failed' },
+    )
+  })
+  const parts: Buffer[] = []
+  for (let at = 0; at < made.bytes; at += CHUNK_BYTES)
+    parts.push(
+      Buffer.from(
+        (await browser.limit(
+          browser.evaluate(`gladofficeExportChunk(${at}, ${CHUNK_BYTES})`),
+        )) as string,
+        'base64',
+      ),
+    )
+  return { made, bytes: new Uint8Array(Buffer.concat(parts)) }
 }
 
 /** Waits for the page's export, passing on its progress; refuses one that stalls. */
