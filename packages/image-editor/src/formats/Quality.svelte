@@ -63,10 +63,12 @@
 
   let bytes = $state<number | null>(null)
   let asked = 0
-  // the size follows the options; an older answer that comes late is dropped
+  // the size follows the options (… until the new one is known); an older answer that comes
+  // late is dropped
   $effect(() => {
     const o = options
     const ask = ++asked
+    bytes = null
     const timer = setTimeout(() => {
       measure(o).then(
         (n) => ask === asked && (bytes = n),

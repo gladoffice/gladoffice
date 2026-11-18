@@ -863,7 +863,7 @@ VP8L stream of the picture's size`, `the save options card shows each format's o
 an indexed PNG`, `an animated GIF keeps its frame timing through Save As`, `lossless WebP
 decodes to the same pixels and a Deflate TIFF opens again`.
 - **Flat formats** (usability review, 2026-11-13): after a layered image is saved to any
-  format but PSD, the notice says once a tab: "Saved as one flat image: only a PSD file keeps
+  format but PSD (or GIF, whose frames are its layers; 2026-11-18), the notice says once a tab: "Saved as one flat image: only a PSD file keeps
   the layers."
 - **Image size…** (Image menu): width and height in pixels, percent, and Keep proportions
   (on). Resizes every layer with high-quality smoothing (`imageSmoothingQuality = 'high'`,

@@ -405,7 +405,9 @@ export async function mountEditor(
       if (
         !saidFlat &&
         doc.layers.length > 1 &&
-        typeFor(file.name) !== 'image/vnd.adobe.photoshop'
+        typeFor(file.name) !== 'image/vnd.adobe.photoshop' &&
+        // an animated GIF keeps its layers as frames
+        typeFor(file.name) !== 'image/gif'
       ) {
         saidFlat = true
         void sayOnce([['savedFlat']])

@@ -155,6 +155,10 @@ describe('saving', () => {
     handle.saved!(file('two.psd', 'image/vnd.adobe.photoshop'))
     await new Promise((resolve) => setTimeout(resolve, 20))
     expect(notice()).toBe('')
+    // an animated GIF keeps them as frames
+    handle.saved!(file('two.gif', 'image/gif'))
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(notice()).toBe('')
     handle.saved!(file('two.png', 'image/png'))
     await vi.waitFor(() => expect(notice()).toMatch(/flat image.*PSD/))
     handle.dispose()
