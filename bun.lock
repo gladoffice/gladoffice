@@ -849,6 +849,16 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/living-photo": {
+      "name": "@gladoffice/living-photo",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "jsdom": "^28.1.0",
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/markdown-docx": {
       "name": "@gladoffice/markdown-docx",
       "version": "0.1.0",
@@ -1789,6 +1799,8 @@
     "@gladoffice/i18n": ["@gladoffice/i18n@workspace:packages/i18n"],
 
     "@gladoffice/image-editor": ["@gladoffice/image-editor@workspace:packages/image-editor"],
+
+    "@gladoffice/living-photo": ["@gladoffice/living-photo@workspace:packages/living-photo"],
 
     "@gladoffice/markdown-docx": ["@gladoffice/markdown-docx@workspace:packages/markdown-docx"],
 
