@@ -51,6 +51,21 @@ global outside `src/worker.ts` and `src/client.ts`.
 - Loudness: each result is peak-normalised to −1 dBFS; leading and trailing silence longer
   than 150 ms is trimmed (the model leaves about 0.75 s); word times move with the trim.
 
+- **As built (runtime, 2026-11-18):** `phonemize(text, lang, g2p)` takes the two G2Ps with
+  their data bound (`{ zh: (text, en) => zhG2P(text, zhData, en), en: (text) =>
+  enG2P(text, enData) }`); in English text a run of Han characters and CJK marks, with the
+  digits attached to it ("2026年"), goes to the Chinese G2P. `tokenizeWords(words)` reads
+  exactly `phonemeString(words)` and keeps each word's token span (joins belong to no word).
+  Chunks are one sentence each (so the first is heard soon); a sentence over 510 tokens is
+  cut at clause marks, then between words, packing as many as fit. Levelling is per chunk
+  (as Piper does per sentence): silence beyond 150 ms trimmed at either end, then the peak
+  at −1 dBFS, so streamed chunks and the joined result sound the same. A voice file is
+  float32 [510 × 256]; a chunk of n tokens (pads not counted) uses row min(n, 509). Word
+  times are `{ t0, t1, text, start, end }`: seconds in the whole result and the word's
+  UTF-16 span in the input (captions show the marks between words). The model's outputs:
+  `waveform` (float32 [samples]) and `duration` (int64 [n], frames of 600 samples, pads
+  included; samples = Σ duration × 600 exactly), as the onnx-community export has them.
+
 ## 3. Chinese G2P (`src/g2p/zh/`)
 
 - **Segmentation:** maximum-probability path over the DAG of the trimmed jieba dictionary
@@ -109,6 +124,12 @@ global outside `src/worker.ts` and `src/client.ts`.
   (Chinese), breaking at sentence and clause marks first, each cue at least 200 ms.
 - A caption cue may carry `words?: { t0, t1, text }[]` (ms on the cue's clock, the
   video-gaps line's item 7 field; added minimally here if that line has not landed).
+
+- **As built:** `wordsToCues(text, words, lang, at)` (`@gladoffice/tts`, `src/cues.ts`, pure)
+  makes `{ start, end, text, words }` cues in ms on the video's clock (`at` is where the
+  speech starts); every sentence end cuts a cue; a cue that would grow past its length is
+  cut after its last clause mark, else before the word. The ASS writer is `writeAss(cues,
+  { width, height })` in `subtitles.ts`; `captionsFile(doc, 'ass')` writes it.
 
 ## 6. Files on use
 
