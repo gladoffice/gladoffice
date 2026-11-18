@@ -21,6 +21,7 @@ export default {
   importAudio: 'Importar áudio',
   soundEffects: 'Efeitos sonoros',
   playSound: 'Reproduzir {name}',
+  soundLibrary: 'Sound effects library…',
   zoomIn: 'Ampliar',
   zoomOut: 'Reduzir',
   play: 'Reproduzir',

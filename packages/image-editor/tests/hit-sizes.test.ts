@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import editor from '../src/ImageEditor.svelte?raw'
 import rail from '../src/editor/ToolRail.svelte?raw'
 import featherRow from '../src/editor/FeatherRow.svelte?raw'
-import library from '../src/library/LibraryBrowser.svelte?raw'
+import library from '../src/library/PictureBrowser.svelte?raw'
 import batch from '../src/batch/BatchDialog.svelte?raw'
 import markers from '../src/adjust/Markers.svelte?raw'
 

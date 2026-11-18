@@ -38,12 +38,6 @@ function pickFile(): Promise<File | null> {
 const base = (name: string) => name.replace(/\.[^.]+$/, '')
 
 /**
- * The shell's template for a new Audio tab with the Sound effects list open (Home's Audio
- * card count, `#/new/audio?sounds`; docs/spec/audio.md, Sound effects)
- */
-export const SOUND_EFFECTS_TEMPLATE = 'sounds'
-
-/**
  * "Decoding…" with Cancel while an opening file decodes, before the editor mounts
  * (docs/spec/audio.md, Long actions › Opening). The live region is in the page before its
  * message.
@@ -130,8 +124,6 @@ export async function mountEditor(
     onOpen: () => context.request?.('open'),
     onSave: () => context.request?.('save'),
     onSaveAs: () => context.request?.('save-as'),
-    // a new tab Home's sound effects count made starts with the Sound effects list open
-    sounds: !original && context.template === SOUND_EFFECTS_TEMPLATE,
   })
   const controller = new AudioController(
     doc,
@@ -148,6 +140,8 @@ export async function mountEditor(
   )
   controller.strings = strings
   controller.lang = context.lang
+  // the sound effects library opens in the shell (docs/spec/libraries.md, 2)
+  if (context.openLibrary) controller.openLibrary = context.openLibrary.bind(context)
   props.controller = controller
   // why the tab is named .wav and unsaved before any edit
   if (converted)

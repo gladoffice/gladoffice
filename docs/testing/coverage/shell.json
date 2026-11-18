@@ -1452,7 +1452,7 @@
       "surface": "file",
       "defined": "packages/ui/src/FileMenu.svelte",
       "tests": [
-        "apps/web/tests/workspace-file-menu.test.ts › File New from asset in an SVG tab opens the SVG assets dialog",
+        "apps/web/tests/workspace-file-menu.test.ts › File New from asset and New from image library open their libraries from the tab (libraries.md, 2)",
         "e2e/web/svg.spec.ts › File › New from asset in the SVG Vector editor opens an asset in a new SVG tab"
       ],
       "status": "covered"
@@ -1464,8 +1464,7 @@
       "defined": "packages/ui/src/FileMenu.svelte",
       "tests": [
         "packages/ui/tests/file-menu.test.ts › File lists New, then New from X…, then New from template…",
-        "packages/image-editor/tests/library.test.ts › New from image library… is the shell's File menu offer, under New",
-        "packages/image-editor/tests/library.test.ts › a new image with the library template opens the browser and the choice becomes its image",
+        "apps/web/tests/workspace-file-menu.test.ts › File New from asset and New from image library open their libraries from the tab (libraries.md, 2)",
         "e2e/web/file-menu-actions.spec.ts › every File entry of"
       ],
       "status": "covered"
@@ -2380,6 +2379,91 @@
       "tests": [
         "apps/web/tests/workspace-save-as.test.ts › Save never asks for a type and a closed chooser cancels without serializing",
         "e2e/web/file-menu-actions.spec.ts › every File entry of"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.library-use.cancel",
+      "label": "Use {name}? › Cancel",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/Dialogs.svelte",
+      "tests": [
+        "apps/web/tests/library-choose.test.ts › Cancel leaves the document and the library as they were"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.library-use.overwrite",
+      "label": "Use {name}? › Overwrite current",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/Dialogs.svelte",
+      "tests": [
+        "apps/web/tests/library-choose.test.ts › an item from its own editor asks before overwriting a document with content",
+        "e2e/web/libraries.spec.ts › a template chosen for a design with content asks first"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.library-use.new",
+      "label": "Use {name}? › New",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/Dialogs.svelte",
+      "tests": [
+        "apps/web/tests/library-choose.test.ts › an item from its own editor asks before overwriting a document with content",
+        "e2e/web/libraries.spec.ts › a template chosen for a design with content asks first"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "library-dialog.open",
+      "label": "Image, SVG vector asset or sound effects library: open at its address",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/LibraryDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/library-dialog.test.ts › the dialog opens modally at its address, and a chosen asset opens in a new SVG tab and closes it",
+        "apps/web/tests/components/libraries-home.test.ts › Home's Image, SVG Vector and Audio counts link to their libraries",
+        "e2e/web/libraries.spec.ts › each library opens at its address from Home"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "library-dialog.choose",
+      "label": "Choose an item: new document, applied, or inserted",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/LibraryDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/library-dialog.test.ts › the dialog opens modally at its address, and a chosen asset opens in a new SVG tab and closes it",
+        "apps/web/tests/library-choose.test.ts › an item from Home opens as a new document",
+        "apps/web/tests/library-choose.test.ts › insert mode sends the item to its tab and closes the library",
+        "e2e/web/libraries.spec.ts › an image library picture inserts into a design as one undo step"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "library-dialog.choose-failed",
+      "label": "A chosen item that cannot be fetched",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/LibraryDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/library-dialog.test.ts › a choice that fails says so and keeps the dialog open",
+        "apps/web/tests/svg-assets.test.ts › an asset that cannot be fetched opens nothing"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "library-dialog.close",
+      "label": "Close / backdrop",
+      "surface": "dialog",
+      "defined": "apps/web/src/components/LibraryDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/library-dialog.test.ts › Close and a click on the backdrop close the dialog"
       ],
       "status": "covered",
       "manual": true

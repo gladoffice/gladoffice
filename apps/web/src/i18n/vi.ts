@@ -652,11 +652,19 @@ export default {
   svgAssetsMoving: 'Có hoạt ảnh hoặc khung xương',
   svgAssetsCount: '{count, plural, other {# tài nguyên}}',
   svgAssetsClearSearch: 'Xóa tìm kiếm',
-  svgAssetOpenFailed: 'Không mở được {name}.',
+  libraryItemFailed: 'Không mở được {name}.',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n} ảnh',
   openImageLibrary: 'Mở thư viện ảnh',
   // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
   soundEffectCount: '{n} hiệu ứng âm thanh',
   openSoundEffects: 'Mở hiệu ứng âm thanh',
+  libraryLoadFailed: 'The library could not load: {error}',
+  libraryPictures: 'Image library',
+  librarySvgAssets: 'SVG vector asset library',
+  librarySounds: 'Sound effects library',
+  libraryUseTitle: 'Use {name}?',
+  libraryUseMessage: '{document} already has content.',
+  libraryUseOverwrite: 'Overwrite current',
+  libraryUseNew: 'New',
 } satisfies ShellStrings

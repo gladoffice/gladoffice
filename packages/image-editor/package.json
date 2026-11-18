@@ -20,7 +20,9 @@
     "./layers/psd": "./src/layers/psd.ts",
     "./formats/bmp": "./src/formats/bmp.ts",
     "./adjust/registry": "./src/adjust/registry.ts",
-    "./packs/filters": "./src/packs/filters.ts"
+    "./packs/filters": "./src/packs/filters.ts",
+    "./library": "./src/library/PictureBrowser.svelte",
+    "./library-file": "./src/library/file.ts"
   },
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",

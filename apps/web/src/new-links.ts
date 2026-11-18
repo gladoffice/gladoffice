@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // New links (docs/spec/shell.md, New links): `#/new/<type>` names a kind of new document.
 import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '@gladoffice/platform/features'
-import { editors, homeCategories, viewerKinds, type ViewerKind } from './file-kind'
+import { editors, homeCategories, readHashRoute, viewerKinds, type ViewerKind } from './file-kind'
+import { libraryAddress, type OverlayLibrary } from './libraries'
 import { homeCardRegistry, type FeatureSwitch, type NewFormat } from './shell-registry'
 
 /**
@@ -19,12 +20,18 @@ export interface NewTarget {
   piece?: string
   /** the 3D editor's sample scene list (`#/new/3d?scenes`; scene3d.md, New from template) */
   scenes?: true
-  /** the SVG assets dialog over Home (`#/new/svg?assets`; svg-editor.md, SVG assets) */
-  assets?: true
-  /** a new Image tab on the image library (`#/new/image?library`; image-editor.md, Image library) */
-  library?: true
-  /** a new Audio tab with its Sound effects list open (`#/new/audio?sounds`; audio.md, Sound effects) */
-  sounds?: true
+  /**
+   * an old library link (`#/new/image?library`, `#/new/svg?assets`, `#/new/audio?sounds`):
+   * that library's address instead (docs/spec/libraries.md, 1)
+   */
+  library?: OverlayLibrary
+}
+
+/** the old library new-links' parameter on each card (docs/spec/libraries.md, 1) */
+const OLD_LIBRARY_LINKS: Partial<Record<CategoryId, [string, OverlayLibrary]>> = {
+  image: ['library', 'pictures'],
+  svg: ['assets', 'svg-assets'],
+  audio: ['sounds', 'sounds'],
 }
 
 // each Home card's types and each viewer's (shell-registry.ts, `newTypes`)
@@ -79,23 +86,19 @@ export function newRoute(
   if (piece) return { target: { ...target, piece } }
   if (target.category === 'scene3d' && params.has('scenes'))
     return { target: { ...target, scenes: true } }
-  if (target.category === 'svg' && params.has('assets'))
-    return { target: { ...target, assets: true } }
-  if (target.category === 'image' && params.has('library'))
-    return { target: { ...target, library: true } }
-  if (target.category === 'audio' && params.has('sounds'))
-    return { target: { ...target, sounds: true } }
+  const old = OLD_LIBRARY_LINKS[target.category]
+  if (old && params.has(old[0])) return { target: { ...target, library: old[1] } }
   return { target }
 }
 
-/** The SVG assets dialog's address (Home's SVG Vector card count; svg-editor.md, SVG assets) */
-export const SVG_ASSETS_ROUTE = '#/new/svg?assets'
-
-/** The image library's address (Home's Image card count; image-editor.md, Image library) */
-export const IMAGE_LIBRARY_ROUTE = '#/new/image?library'
-
-/** The Audio editor's sound effects list's address (Home's Audio card count; audio.md, Sound effects) */
-export const SOUND_EFFECTS_ROUTE = '#/new/audio?sounds'
+/**
+ * The library address an old library new-link (a raw hash) is rewritten to, or undefined
+ * for any other address (docs/spec/libraries.md, 1).
+ */
+export function libraryLinkAddress(hash: string, withSvg = FEATURE_SVG): string | undefined {
+  const library = newRoute(readHashRoute(hash), FEATURE_3D, withSvg)?.target?.library
+  return library && libraryAddress({ library })
+}
 
 /** A music library piece's address: a copy of it in a new music tab (shell.md, New links). */
 export function musicPieceRoute(id: string): string {

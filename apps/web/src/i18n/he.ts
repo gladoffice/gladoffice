@@ -634,11 +634,19 @@ export default {
   svgAssetsMoving: 'מונפשים או בעלי שלד',
   svgAssetsCount: '{count, plural, one {# משאב} two {# משאבים} other {# משאבים}}',
   svgAssetsClearSearch: 'ניקוי החיפוש',
-  svgAssetOpenFailed: 'לא ניתן לפתוח את {name}.',
+  libraryItemFailed: 'לא ניתן לפתוח את {name}.',
   // Home's Image card count (docs/spec/shell.md, Library count buttons)
   imageCount: '{n} תמונות',
   openImageLibrary: 'פתיחת ספריית התמונות',
   // Home's Audio card count: the built-in sound effects (docs/spec/shell.md, Library count buttons)
   soundEffectCount: '{n} אפקטים קוליים',
   openSoundEffects: 'פתיחת האפקטים הקוליים',
+  libraryLoadFailed: 'The library could not load: {error}',
+  libraryPictures: 'Image library',
+  librarySvgAssets: 'SVG vector asset library',
+  librarySounds: 'Sound effects library',
+  libraryUseTitle: 'Use {name}?',
+  libraryUseMessage: '{document} already has content.',
+  libraryUseOverwrite: 'Overwrite current',
+  libraryUseNew: 'New',
 } satisfies ShellStrings
