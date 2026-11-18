@@ -55,7 +55,7 @@ export async function slidesFieldErrors(ops: Op[]): Promise<(string | null)[]> {
   return ops.map((op) => slidesFieldError(op as Record<string, unknown>, fields))
 }
 
-export interface EachRun {
+interface EachRun {
   records: NonNullable<TxnResult['records']>
   failures: NonNullable<TxnResult['failures']>
   /** dry-run plan lines, with the caller's op index */
