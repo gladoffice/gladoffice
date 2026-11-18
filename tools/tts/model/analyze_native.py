@@ -3,13 +3,12 @@
 
 Usage:
   <venv>/bin/python -I analyze_native.py <build-dir> quality   # variants vs fp32, durations output, hop
-  <venv>/bin/python -I analyze_native.py <build-dir> voices [name ...]  # objective proxies per voice
+(voice screening: voices.py)
 
 The graph's two random nodes (RandomUniformLike / RandomNormalLike in the harmonic source)
 get a fixed seed in an in-memory copy, so variants can be compared sample by sample. The
 shipped files keep them unseeded.
 """
-import glob
 import json
 import os
 import sys
@@ -99,7 +98,7 @@ def dtw_mel_dist(a, b):
 
 
 def quality(root):
-    jobs = [j for j in json.load(open(os.path.join(root, "jobs", "sentences.json"), encoding="utf-8")) if j["n"] > 0]
+    jobs = [j for j in json.load(open(os.path.join(root, "jobs", "sentences.json"), encoding="utf-8")) if 1 <= j["n"] <= 3]
     pairs = [(j, v) for j in jobs for v in (["zf_001", "zm_010"] if j["lang"] == "zh" else ["af_maple"])]
     variants = [v for v in ["fp32", "q8", "q8w", "q4", "q4b64", "q4-mmnb", "q8-own"] if os.path.exists(os.path.join(root, "model", v + ".onnx"))]
     res = {}
@@ -163,44 +162,5 @@ def quality(root):
     print(json.dumps(summary, indent=1))
 
 
-def voices(root, only=None):
-    jobs = {j["n"]: j for j in json.load(open(os.path.join(root, "jobs", "sentences.json"), encoding="utf-8")) if j["lang"] == "zh"}
-    s = session(seeded(os.path.join(root, "model", "fp32.onnx"), 1), threads=2)
-    rows = []
-    for path in sorted(glob.glob(os.path.join(root, "dl", "voices", "*.bin"))):
-        name = os.path.basename(path)[:-4]
-        if only and name not in only:
-            continue
-        vv = voice(root, name)
-        for n in (0, 1):
-            j = jobs[n]
-            w, d = synth(s, j["ids"], vv[len(j["ids"]) - 2])
-            a = np.abs(w)
-            peak = float(a.max())
-            # crude pitch: autocorrelation over voiced 40 ms frames, 70-400 Hz
-            f0s = []
-            fl = 960
-            for i in range(0, w.size - fl, fl):
-                fr = w[i:i + fl] - w[i:i + fl].mean()
-                if np.sqrt((fr ** 2).mean()) < 0.1 * np.sqrt((w ** 2).mean()) * 2:
-                    continue
-                ac = np.correlate(fr, fr, "full")[fl - 1:]
-                lo, hi = SR // 400, SR // 70
-                k = lo + int(np.argmax(ac[lo:hi]))
-                if ac[k] > 0.4 * ac[0]:
-                    f0s.append(SR / k)
-            inner = d[1:-1]
-            rows.append(dict(voice=name, n=n, sec=round(w.size / SR, 2), peak=round(peak, 3),
-                             clip=int((a >= 0.999).sum()), rms_db=round(float(20 * np.log10(np.sqrt((w ** 2).mean()) + 1e-9)), 1),
-                             f0_median=round(float(np.median(f0s)), 0) if f0s else None,
-                             max_tok_frames=int(inner.max()), lead=int(d[0]), tail=int(d[-1]),
-                             nonfinite=int((~np.isfinite(w)).sum())))
-        print(rows[-2], rows[-1], flush=True)
-    json.dump(rows, open(os.path.join(root, "voice-proxies%s.json" % ("-" + "-".join(only) if only else "")), "w"), indent=1)
-
-
 if __name__ == "__main__":
-    if sys.argv[2] == "voices":
-        voices(os.path.abspath(sys.argv[1]), sys.argv[3:] or None)
-    else:
-        quality(os.path.abspath(sys.argv[1]))
+    quality(os.path.abspath(sys.argv[1]))
