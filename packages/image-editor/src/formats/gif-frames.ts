@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // GIF in as frames (docs/spec/image-editor.md, Full picture editor → Formats): an animated
 // GIF's frames, each composed over the ones before as a player shows it, become layers,
-// bottom first. Read with gifuct-js (MIT) in the format worker, loaded on the first GIF.
+// bottom first, each with its frame's delay. Read with gifuct-js (MIT) in the format worker,
+// loaded on the first GIF.
 import { decompressFrames, parseGIF } from 'gifuct-js'
 import type { LayerData } from '../codec'
 import { blank, clone } from '../pixels'
@@ -28,7 +29,8 @@ export function gifFrames(bytes: Uint8Array): { width: number; height: number; l
         canvas.data.set(frame.patch.subarray(i, i + 4), (cy * width + cx) * 4)
       }
     }
-    layers.push({ name: `${n + 1}`, visible: true, opacity: 1, pixels: clone(canvas) })
+    // the frame's own delay (gifuct-js gives ms), written back by GIF out (Save options)
+    layers.push({ name: `${n + 1}`, visible: true, opacity: 1, pixels: clone(canvas), delay: frame.delay })
     // disposal 2 clears the frame's area to transparent
     if (frame.disposalType === 2)
       for (let y = Math.max(0, top); y < Math.min(height, top + h); y++)

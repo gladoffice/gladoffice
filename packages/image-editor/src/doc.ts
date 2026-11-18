@@ -259,8 +259,9 @@ export class PictureDoc {
     const from = this.layers[i]!
     const layer = this.addLayer(clone(from.pixels), from.name, 'duplicateLayer', i + 1)
     layer.opacity = from.opacity
-    // a duplicate of a text layer is a text layer (Text stays editable)
+    // a duplicate of a text layer is a text layer (Text stays editable); a GIF frame keeps its delay
     if (from.text) layer.text = from.text
+    if (from.delay !== undefined) layer.delay = from.delay
     return layer
   }
   removeLayer(i = this.active): void {
@@ -403,7 +404,7 @@ export function docFrom(decoded: Decoded, background: string): PictureDoc {
         opacity: layer.opacity,
       })
       if (layer.id !== undefined) ids.set(layer.id, made.id)
-      for (const key of ['blend', 'kind', 'parent', 'folded', 'adjustment'] as const)
+      for (const key of ['blend', 'kind', 'parent', 'folded', 'adjustment', 'delay'] as const)
         if (layer[key] !== undefined) Object.assign(made, { [key]: layer[key] })
       if (layer.mask) made.mask = { ...makeLayer(layer.mask.pixels, ''), visible: layer.mask.visible }
       return made

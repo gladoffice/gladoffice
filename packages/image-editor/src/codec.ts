@@ -25,7 +25,7 @@ export type SaveType =
  * ag-psd has it, turned into `adjustment` (and back) on the page by `src/adjust/registry.ts`.
  */
 export type LayerData = Pick<Layer, 'name' | 'visible' | 'opacity' | 'pixels'> &
-  Partial<Pick<Layer, 'id' | 'blend' | 'kind' | 'parent' | 'folded' | 'adjustment'>> & {
+  Partial<Pick<Layer, 'id' | 'blend' | 'kind' | 'parent' | 'folded' | 'adjustment' | 'delay'>> & {
     mask?: Pick<Layer, 'visible' | 'pixels'>
     psd?: { type: string }
   }

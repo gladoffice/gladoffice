@@ -50,6 +50,12 @@ describe('GIF frames', () => {
     expect(at(second!, 1, 1)).toEqual([0, 0, 255, 255])
     expect(at(second!, 6, 1)).toEqual([255, 0, 0, 255])
     expect(at(third!, 6, 1)).toEqual([0, 255, 0, 255])
+    // each layer keeps its frame's delay (ms), through a duplicate and its undo
+    expect(doc.layers.map((l) => l.delay)).toEqual([100, 100, 100])
+    doc.duplicateLayer(1)
+    expect(doc.layers.map((l) => l.delay)).toEqual([100, 100, 100, 100])
+    doc.undo()
+    expect(doc.layers.length).toBe(3)
 
     // a still GIF is the browser's to open
     const still = GIFEncoder()

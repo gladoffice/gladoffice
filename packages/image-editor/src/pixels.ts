@@ -62,6 +62,8 @@ export interface Layer {
   adjustment?: { id: string; values: Record<string, unknown> }
   /** a text layer's source, kept while the picture is open (Text stays editable) */
   text?: TextSource
+  /** the frame delay in ms of a GIF opened with its frames, written back by GIF out */
+  delay?: number
 }
 
 /** whether the layers use the layer model (a blend mode, a mask, a group or an adjustment layer) */
