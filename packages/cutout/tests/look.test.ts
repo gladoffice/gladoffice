@@ -27,8 +27,8 @@ it('cutout: Remove background uses the shared dialog frame', () => {
 
 it('cutout: no local rule fights the frame', () => {
   for (const fight of [
-    /\n  h2 \{/,
-    /\n  button \{/,
+    /\n {2}h2 \{/,
+    /\n {2}button \{/,
     /\.cutout-close/,
     /\.cutout-(primary|secondary)/,
   ])

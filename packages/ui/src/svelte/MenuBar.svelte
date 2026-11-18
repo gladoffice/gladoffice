@@ -154,7 +154,6 @@
         }}>{menu.label}</button
       >
       {#if open === menu.id}
-        <!-- svelte-ignore a11y_interactive_supports_focus -->
         <div
           class="gladoffice-menu"
           role="menu"

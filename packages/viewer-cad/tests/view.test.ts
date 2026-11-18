@@ -13,9 +13,6 @@ import { ascii, dxfGroups, line } from './fixtures'
 /** a control by its data-command (docs/testing/coverage.md) */
 const control = (root: ParentNode, command: string) =>
   root.querySelector<HTMLButtonElement>(`[data-command="${command}"]`)!
-/** a layer's tick, whether the toolbar draws it as a checkbox or as a checkbox menu row */
-const ticked = (layer: HTMLElement) =>
-  layer instanceof HTMLInputElement ? layer.checked : layer.getAttribute('aria-checked') === 'true'
 /** the name a button carries, in its label or its text */
 const nameOf = (button: HTMLElement) => button.getAttribute('aria-label') ?? button.textContent!
 
