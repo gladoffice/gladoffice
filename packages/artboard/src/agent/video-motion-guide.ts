@@ -27,7 +27,9 @@ export const VIDEO_MOTION_GUIDE = `Motion for a video: read this before you make
 
 ### 1. Treatment, before any op
 
-Write five lines: the subject; the world it happens in; the carrier (one object or shape the eye follows across the cuts: a pan, a cursor, a drawn drop, a sun disc); the signature shot (the one move people remember); how the ending echoes the opening.
+Settle the brief first: who watches, where it plays, how long. Use only the facts and numbers given; never infer a cause or distort a logo; after export, check every number on screen against the source.
+
+Write six lines: the subject; the world it happens in; the carrier (one object or shape the eye follows across the cuts: a pan, a cursor, a drawn drop, a sun disc); the signature shot (the one move people remember); how the ending echoes the opening; what changes for the viewer (what they grasp or feel after it that the words alone would not give).
 
 Four rules decide whether it reads as a film:
 - **Film a subject, not a page.** Every shot names its subject (a drawn object, a cut-out, a pictogram, a product: one per video, the carrier) and its verb (flies, tips, fills, pours, stacks, spins). A shot without an acting subject is a slide.
@@ -37,15 +39,20 @@ Four rules decide whether it reads as a film:
 
 ### 2. Shot table, then lint it
 
-One row per shot: time range in beats, the object (a noun you can point at, never "title" or "background"), what it does (a verb; "appears" and "fades in" are not verbs), the camera (hold, push, pull, lateral glide, dive, whip), the words on screen, the cause of the cut out. Lint:
+One row per shot: time range in beats, the object (a noun you can point at, never "title" or "background"), what it does (a verb; "appears" and "fades in" are not verbs), the camera (hold, push, pull, lateral glide, dive, whip), the words on screen, the cause of the cut out, what to observe (what you watch for at normal speed to know the shot works; check each shot against it after design check). Lint:
 - shots 1.5-4 s (warn over 6 s); a 20 s video has 6-10 shots, not 4 scenes;
 - at least 3 kinds of camera move, never the same move on 3 shots in a row; neighbours differ in direction, light or geometry;
 - at most a third of the shots led by text, and neither the first nor the last (the end card excepted);
 - 3-5 kinds of transition, at most a third plain cuts, no fade or dissolve between two shots.
 
+Content right, motion still weak (rework these): a move in and out of equal size and length, so nothing lands; only a thumbnail or an icon moves while the frame stays a layout; the main action ends early and a slow push fills the rest of the shot.
+
+Order of work: build the riskiest shot first as a sample, then a rough pass of the whole film, then polish. In the rough pass, ask of every shot what the rest of it does after its main action ends.
+
 ### 3. Beat map
 
 With a library piece on the music lane, design read shows video.beats { bpm, beatsPerBar, firstBeat }: beat n is at firstBeat + n × 60000 / bpm ms on the video clock (subtract the scene's start for its own clock). Scene lengths are whole bars; cuts fall on a bar, landings on a beat. A move that must land on a hit starts 40-190 ms before it. Plan one acceleration (shots halving on the beat before the payoff) and one breath (a 0.3-0.75 s hold just before it). Give every step its absolute start with at.
+Sound: put a hit on the moment of contact or settling, not where the move starts; take a move and its sound from one beat or event time, never two separate numbers; keep most actions silent, and check that no earlier accent steals the target hit.
 
 ### 4. Easing by role
 
@@ -93,7 +100,8 @@ Name every property a keyframes step animates in its first keyframe: one named l
 - **Footage** is the hero: give it the frame and keep type and shapes off its subject. Trim with setMediaClip (offset, rate, fades) and cut with splitElement; a clip plays by itself while it shows. A slot (design read: "(video slot, sample: …)" or "(empty video slot)") waits for the user's own material: fill it with updateElement src (their picture or video file), never another stand-in.
 - **Lower third**: a bar and a name with a role, in the bottom third inside the safe area; the bar wipes in from the left (keyframes inset from [0, 100, 0, 0] to [0, 0, 0, 0], reveal, 400-500 ms), the words follow 120 ms later, all leave together in 250 ms; on screen 3-5 s.
 - **Callout**: a ring or a short line pointing at one part of a picture or clip, with a label of a few words; one at a time, each gone before the next.
-- **Captions**: setCaptions or addCaption, never typed into text boxes.
+- **Captions**: setCaptions or addCaption, never typed into text boxes. The film must read with the sound off: nothing key is only heard, and narration always has captions.
+- **Vertical (9:16)**: resize the video (resizeDocument), then recompose each shot for the tall frame; never crop the wide one.
 - **Picture in picture**: the second clip or picture at a quarter of the frame's width, in a corner inside the safe area, with a corner radius and a thin border; it enters with the camera's direction.
 - **Device frame**: a rounded rectangle a little larger than the screenshot, in a dark tone, the screenshot inside with a matching corner radius; both in one group so they move as one.
 
@@ -113,7 +121,8 @@ Name every property a keyframes step animates in its first keyframe: one named l
 - **Tilted arrival**: rotate from -8° to 0° with settle as it lands. **Tip**: a turn about a hinge, then back. **Spinning prop**: keyframes rotate 0 to 360 with linear over the shot.
 - **Pivot**: a turn is about the element's centre. To turn about a hinge at (px, py) from the centre, add x = px - (px cos a - py sin a), y = py - (px sin a + py cos a) to each key, one key per 10-15° of turn; or put the element in a group centred on the hinge and turn the group.
 - **Landing with overshoot**, keys only: scale 0, then 1.12 at 0.55, 0.97 at 0.75, 1 at the end.
+- **Chart**: bars grow from one shared zero baseline to their exact values, the numbers shown; reveal a comparison one item at a time; the motion never changes what the proportions say.
 - **Text as an object**: the one phrase rides with the subject or sits beside it; word-swap, text-rise or text-pop on that phrase; a camera rush over one giant word is a keyframed full-frame group.
 
-design check reports motion problems for videos; read its findings before you call the video done.
+design check reports motion problems for videos; read its findings before you call the video done. When you report, give each check as passed, failed or not_run: design check, the rendered frames you looked at, the exported MP4 watched and heard. Never call a check you did not run "looks good".
 `
