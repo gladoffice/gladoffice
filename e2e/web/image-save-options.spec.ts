@@ -129,7 +129,8 @@ test('an animated GIF keeps its frame timing through Save As', async ({ page }, 
   await writeFile(path, timedGif([50, 200, 700]))
   await openFile(page, path)
   const root = await editor(page, 'image')
-  await expect(root.locator('[data-pe-layer]')).toHaveCount(3)
+  // it opens as an animation: a frame strip of three frames (the Frames group is folded in Layers)
+  await expect(root.locator('.pe-frame-thumb')).toHaveCount(3)
   const first = await saveWith(page, testInfo, 'timed-copy.gif', 'gif', async (card) => {
     await expect(card.locator('[data-pe-save-original]')).toBeChecked()
     await expect(card.locator('[data-pe-save-delay]')).toBeDisabled()
@@ -138,7 +139,7 @@ test('an animated GIF keeps its frame timing through Save As', async ({ page }, 
   // the copy opens with the same timing and saves it again
   await openFile(page, first.path)
   await expect(page.locator('.tab[aria-selected="true"]')).toContainText('timed-copy.gif')
-  await expect((await editor(page, 'image')).locator('[data-pe-layer]')).toHaveCount(3)
+  await expect((await editor(page, 'image')).locator('.pe-frame-thumb')).toHaveCount(3)
   const again = await saveWith(page, testInfo, 'timed-again.gif', 'gif', async (card) => {
     await expect(card.locator('[data-pe-save-original]')).toBeChecked()
   })

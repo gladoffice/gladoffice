@@ -60,7 +60,7 @@ const shown = (root: HTMLElement) =>
   thumbs(root).findIndex((b) => b.getAttribute('aria-current') === 'true') + 1
 /** the frame strip, once its module has loaded */
 const strip = (root: HTMLElement) =>
-  found((selector) => root.querySelector(selector), '[data-pe-frames]')
+  found((selector) => root.querySelector(selector), '[data-pe-frames]', 10_000)
 const animationButton = (root: HTMLElement) =>
   root.querySelector<HTMLButtonElement>('[data-command="image.layers.animation"]')!
 

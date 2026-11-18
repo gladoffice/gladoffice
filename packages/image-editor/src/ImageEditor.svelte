@@ -126,7 +126,8 @@
       if (!ed.viewport) return
       ed.vw = ed.viewport.clientWidth
       ed.vh = ed.viewport.clientHeight
-      if ((!fitted || untouched()) && ed.vw && ed.vh) {
+      // untracked: a test's ResizeObserver may call back inside this effect
+      if ((!fitted || untrack(untouched)) && ed.vw && ed.vh) {
         fitted = ed.fit(doc.width, doc.height, ed.vw, ed.vh)
         ed.view = { ...fitted }
       }
