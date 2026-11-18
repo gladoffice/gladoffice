@@ -164,3 +164,41 @@ it('the PDF ribbon selects take the shared form look and the label spacer holds 
     '<div class="label-spacer" aria-hidden="true"></div>',
   );
 });
+
+/** the `{…}` bodies of the rules whose selector matches `selector` */
+const rulesFor = (css: string, selector: RegExp) =>
+  [...css.matchAll(/([^{}]*)\{([^}]*)\}/g)].filter((m) => selector.test(m[1]!)).map((m) => m[2]!);
+
+it('the PDF dialogs and the page-tools dialog take the shared form look and no local rule resets it', () => {
+  // one opt-in on the dialog wrapper reaches every dialog's fields (Crop, Split, OCR…)
+  expect(read('app/components/dialogs/Modal.svelte')).toContain("'gladoffice-form'");
+  for (const path of [
+    'app/components/dialogs/CropDialog.svelte',
+    'app/components/dialogs/SplitDialog.svelte',
+    'app/components/dialogs/OcrDialog.svelte',
+  ])
+    expect(read(path), path).toContain('<Modal');
+  // the Pages ribbon's Page size and Split into grid dialog bypasses the wrapper
+  const tools = read('web-svelte/PageToolsDialog.svelte');
+  expect(tools).toMatch(/class="page-tools-dialog gladoffice-dialog gladoffice-form"/);
+  // no local rule draws the select's OS look back or wipes its chevron and its room
+  const fieldRules = [
+    ...rulesFor(read('app/components/dialogs/form.css'), /\.pdf-input(?![-\w:])/),
+    ...rulesFor(tools.slice(tools.indexOf('<style>')), /(^|[\s,])(select|input)\s*$/m),
+  ];
+  expect(fieldRules.length).toBeGreaterThanOrEqual(2);
+  for (const body of fieldRules)
+    expect(body).not.toMatch(/appearance|background(-image)?:|padding/);
+  for (const [path, css] of styles())
+    if (path.includes('dialogs/') || path.includes('PageToolsDialog'))
+      expect(css, path).not.toMatch(/(^|[^-])appearance:/m);
+});
+
+it('a disabled PDF colour button marks its state and draws its caption with no grey of its own', () => {
+  const source = read('app/components/ribbon/ColorButton.svelte');
+  // the dimmed caption is a disabled control's, like the native disabled buttons beside it
+  expect(source).toContain('data-disabled={disabled || undefined}');
+  const css = source.slice(source.indexOf('<style>'));
+  expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+  for (const body of rulesFor(css, /\.caption/)) expect(body).not.toContain('color');
+});
