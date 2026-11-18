@@ -88,7 +88,13 @@ import type {
   ReflectionEffect,
 } from './types'
 import { patchTableStyleXml, ensureTableStyleXml, type TableStyleEdit } from './table-edit'
-import { buildChartSpaceXml, type NewChartKind, type NewChartOptions } from './chart-insert'
+import {
+  addChartPart,
+  buildChartSpaceXml,
+  CHART_REL_TYPE,
+  type NewChartKind,
+  type NewChartOptions,
+} from './chart-insert'
 import { parseLayoutPlaceholders, placeholderSpXml, prepareInsertSlideWithLayout } from './layout'
 import {
   chooseLayout,
@@ -2073,8 +2079,8 @@ const MIME_BY_EXT: Record<string, string> = {
  * Precondition (pipeline homogeneity): all single-slide pptx files share the same
  * layout/master/theme structure, so the appended slide reuses the target's
  * existing slideLayout (the source's layout/master/theme is not imported); only
- * the slide XML + the media it references are moved (rIds reassigned to avoid
- * cross-slide name clashes), notesSlide dropped.
+ * the slide XML + the media and chart parts it references are moved (rIds reassigned
+ * to avoid cross-slide name clashes), notesSlide dropped.
  */
 export async function mergeSlideFromPptx(
   target: OpenedPptx,
@@ -2101,6 +2107,9 @@ export interface MergeSlideSource {
   rels: Relationship[]
   /** Referenced media bytes keyed by their resolved source path */
   media: Array<{ path: string; bytes: Uint8Array }>
+  /** Referenced chart parts (chart space XML) keyed by their resolved source path; a chart
+      part's own relationships (an embedded workbook) are not carried */
+  charts?: Array<{ path: string; xml: string }>
   /** Source layout→master→theme chain parts (used only when the target has no layout) */
   layoutChain: Array<{ path: string; bytes: Uint8Array; rels?: Uint8Array }>
 }
@@ -2123,6 +2132,13 @@ export async function extractMergeSlideSource(
     const bytes = src.readBytes(path)
     if (bytes) media.push({ path, bytes })
   }
+  const charts: NonNullable<MergeSlideSource['charts']> = []
+  for (const rel of rels) {
+    if (!rel.type.endsWith('/chart')) continue
+    const path = resolveTarget(srcSlidePath, rel.target)
+    const xml = src.readText(path)
+    if (xml != null) charts.push({ path, xml })
+  }
   const layoutChain: MergeSlideSource['layoutChain'] = []
   const chain = src.resolveSlideChain(srcSlidePath)
   for (const p of [chain.layoutPath, chain.masterPath, chain.themePath]) {
@@ -2132,7 +2148,7 @@ export async function extractMergeSlideSource(
     const relsBytes = src.readBytes(relsPathFor(p))
     layoutChain.push({ path: p, bytes, ...(relsBytes ? { rels: relsBytes } : {}) })
   }
-  return { srcSlidePath, slideXml, rels, media, layoutChain }
+  return { srcSlidePath, slideXml, rels, media, layoutChain, ...(charts.length ? { charts } : {}) }
 }
 
 /** Sync half of the merge: land an extracted source into the target deck (appended at the end). */
@@ -2144,6 +2160,9 @@ export function mergeSlideFromSource(
   const { deck, archive } = target
   let slideXml = source.slideXml
   const mediaByPath = new Map(source.media.map((m) => [m.path, m.bytes]))
+  const chartByPath = new Map((source.charts ?? []).map((c) => [c.path, c.xml]))
+  // chart frames are renumbered through markers, so one rename cannot hit another's new rId
+  const chartRids: Array<[marker: string, rid: string]> = []
 
   // Relative Target of an existing target slide's slideLayout (the appended slide reuses the same layout)
   const anchorSlide = opts.layoutFrom ?? deck.slides[deck.slides.length - 1]
@@ -2178,6 +2197,23 @@ export function mergeSlideFromSource(
       newRelsLines.push(
         `<Relationship Id="${newRid}" Type="${IMAGE_REL_TYPE}" Target="${escapeXmlAttr(relTarget)}"/>`,
       )
+    } else if (
+      rel.type.endsWith('/chart') &&
+      chartByPath.has(resolveTarget(source.srcSlidePath, rel.target))
+    ) {
+      // Chart: a new chart part in the target, the frame's c:chart r:id remapped
+      const xml = chartByPath.get(resolveTarget(source.srcSlidePath, rel.target))!
+      const { num } = addChartPart(archive, xml)
+      const newRid = nextRid()
+      const marker = `gladoffice-chart-${newRid}`
+      slideXml = slideXml.replace(
+        new RegExp(`(<c:chart\\b[^>]*?\\br:id=")${rel.id}(")`, 'g'),
+        `$1${marker}$2`,
+      )
+      chartRids.push([marker, newRid])
+      newRelsLines.push(
+        `<Relationship Id="${newRid}" Type="${CHART_REL_TYPE}" Target="../charts/chart${num}.xml"/>`,
+      )
     } else if (rel.type.endsWith('/slideLayout')) {
       // Reuse the target's existing layout; the source slide XML doesn't reference the layout's rId (layout lives only in rels),
       // but the slide part must have one slideLayout relationship. Use the target's layoutTarget (or the source's when absent).
@@ -2190,6 +2226,8 @@ export function mergeSlideFromSource(
     }
     // notesSlide and others (e.g. comments) are dropped
   }
+
+  for (const [marker, rid] of chartRids) slideXml = slideXml.split(marker).join(rid)
 
   // Write the new slide XML + rels
   archive.entries.set(newPath, Buffer.from(slideXml, 'utf8'))
@@ -2824,6 +2862,10 @@ export function editChartElement(
     switchRowCol?: boolean
     /** Per-point fill overrides, seriesIdx → pointIdx → color; null clears back to the series color */
     pointColors?: Record<number, Record<number, string | null>>
+    /** Chart text size (pt), color and typeface (kept from the existing chart when unspecified) */
+    defaultTextPt?: number
+    defaultTextColor?: string
+    fontFamily?: string
   },
 ): boolean {
   const slide = opened.deck.slides[slideIndex]
@@ -2932,6 +2974,10 @@ export function editChartElement(
   // A plain pie parses as holePct 0 — forwarding that would clamp a pie→doughnut
   // switch to a 1% hole, so only a real (nonzero) hole is preserved.
   const holeSizePct = patch.holeSizePct ?? (existing.holePct || undefined)
+  // Chart text (chart space txPr) survives the rebuild like the other style fields
+  const defaultTextPt = patch.defaultTextPt ?? existing.defaultTextPt
+  const defaultTextColor = patch.defaultTextColor ?? existing.defaultTextColor
+  const fontFamily = patch.fontFamily ?? existing.fontFamily
 
   const opts: NewChartOptions = {
     kind,
@@ -2949,6 +2995,9 @@ export function editChartElement(
     ...(pointColors.some((row) => row?.some((c) => c != null)) ? { pointColors } : {}),
     ...(colorScheme ? { colorScheme } : {}),
     ...(holeSizePct != null ? { holeSizePct } : {}),
+    ...(defaultTextPt ? { defaultTextPt } : {}),
+    ...(defaultTextColor ? { defaultTextColor } : {}),
+    ...(fontFamily ? { fontFamily } : {}),
   }
   const newXml = buildChartSpaceXml(opts)
   archive.entries.set(chartPath, Buffer.from(newXml, 'utf8'))
