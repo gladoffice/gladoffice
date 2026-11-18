@@ -62,6 +62,9 @@ export function findBrowser(env: NodeJS.ProcessEnv = process.env): string | null
   return browserCandidates(env).find((path) => existsSync(path)) ?? null
 }
 
+/** a local file a secure page asks for by its path (`/hosted/inter/faces.json`), or nothing */
+export type PageFiles = (path: string) => { type: string; bytes: Uint8Array } | undefined
+
 interface CdpReply {
   id?: number
   result?: Record<string, unknown>
@@ -85,6 +88,7 @@ export class DiagramBrowser {
     private readonly profile: string,
     private readonly script: () => Promise<string>,
     private readonly secure = false,
+    private readonly files?: PageFiles,
   ) {
     let buffer = ''
     ;(child.stdio[4] as Readable).on('data', (chunk: Buffer) => {
@@ -107,11 +111,12 @@ export class DiagramBrowser {
   /**
    * `secure`: the page opens at an https address this process answers (SECURE_PAGE), not
    * about:blank, so it has a secure context and the APIs that need one (WebCodecs).
+   * `files`: what a secure page may fetch from this process (local files, by their path).
    */
   static async launch(
     executable: string,
     script: () => Promise<string> = diagramPageScript,
-    { secure = false }: { secure?: boolean } = {},
+    { secure = false, files }: { secure?: boolean; files?: PageFiles } = {},
   ): Promise<DiagramBrowser> {
     const profile = mkdtempSync(join(tmpdir(), 'gladoffice-diagrams-'))
     const child = spawn(
@@ -135,7 +140,7 @@ export class DiagramBrowser {
       ],
       { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true },
     )
-    const browser = new DiagramBrowser(child, profile, script, secure)
+    const browser = new DiagramBrowser(child, profile, script, secure, files)
     try {
       await new Promise<void>((resolve, reject) => {
         child.once('error', reject)
@@ -202,20 +207,30 @@ export class DiagramBrowser {
     await this.evaluate(`${await this.script()};0`)
   }
 
-  /** a request of a secure page: the empty page itself, every other address refused */
+  /**
+   * a request of a secure page: the empty page itself, a file `files` gives for its path,
+   * every other address refused
+   */
   private answer(params: Record<string, unknown>): void {
     const url = String((params.request as { url?: string } | undefined)?.url ?? '')
     const requestId = params.requestId
-    if (url === SECURE_PAGE)
+    const file =
+      url === SECURE_PAGE
+        ? {
+            type: 'text/html; charset=utf-8',
+            bytes: Buffer.from('<!doctype html><meta charset="utf-8"><title>GladOffice</title>'),
+          }
+        : url.startsWith(SECURE_PAGE)
+          ? this.files?.(decodeURIComponent(new URL(url).pathname))
+          : undefined
+    if (file)
       void this.send(
         'Fetch.fulfillRequest',
         {
           requestId,
           responseCode: 200,
-          responseHeaders: [{ name: 'Content-Type', value: 'text/html; charset=utf-8' }],
-          body: Buffer.from(
-            '<!doctype html><meta charset="utf-8"><title>GladOffice</title>',
-          ).toString('base64'),
+          responseHeaders: [{ name: 'Content-Type', value: file.type }],
+          body: Buffer.from(file.bytes).toString('base64'),
         },
         true,
       )

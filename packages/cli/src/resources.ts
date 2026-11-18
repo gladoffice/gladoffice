@@ -106,6 +106,18 @@ export function hostedFontsDir(env: NodeJS.ProcessEnv = process.env): string | n
   return dir ? dirname(dir) : null
 }
 
+/**
+ * The font subsetter the PDF export runs in the design page (`harfbuzz-subset.wasm`, which
+ * `@gladoffice/pdf-text` fetches): beside the bundle (build.mjs) or in the checkout.
+ */
+export function subsetWasmPath(): string | null {
+  const root = workspaceRoot()
+  return firstExisting([
+    join(scriptDir(), 'harfbuzz-subset.wasm'),
+    root ? join(root, 'node_modules', 'harfbuzzjs', 'dist', 'harfbuzz-subset.wasm') : null,
+  ])
+}
+
 /** The checkout's design template library (packages/templates), when there is one. */
 export function templatesDir(): string | null {
   const root = workspaceRoot()

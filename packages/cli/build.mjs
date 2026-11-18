@@ -191,6 +191,10 @@ function assets() {
       ),
       `draco/${name}`,
     ]),
+    // the font subsetter the design page's PDF export fetches (src/resources.ts; MIT), with
+    // its licence
+    [join(repo, 'node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm'), 'harfbuzz-subset.wasm'],
+    [join(repo, 'node_modules/harfbuzzjs/LICENSE'), 'harfbuzz-subset-LICENSE.txt'],
     [join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'],
     [join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'],
     [join(repo, 'NOTICE'), 'NOTICE'],
