@@ -81,7 +81,7 @@ Keyframes extras (guide animation): params.origin turns a lid, a sign or a seesa
 - setTransition push, wipe, circle (an iris from the middle), zoom, cover or uncover, each where something on screen already moves that way. Use fade and dissolve only into the end card or not at all.
 - A fast move is a blur: give its middle keyframe a blur of 8-16 px.
 - Masks: an element's clipShape (circle [r,cx,cy], ellipse [rx,ry,cx,cy], polygon, inset with round, in % of its box) animates in keyframes; on a full-frame group holding the next shot, a circle growing from r 0 to 142 is an iris from any point, moving cx and cy slides a window, a slanted polygon is a split screen.
-- Blend: screen for light leaks and glows, multiply for duotones, overlay or soft-light for washes; on elements, never inside a clipped or animated group.
+- Blend: screen for light leaks and glows, plus-lighter for additive light (overlapping beams and rays), multiply for duotones, overlay or soft-light for washes; on elements, never inside a clipped or animated group.
 
 ### 7. Type as motion
 
