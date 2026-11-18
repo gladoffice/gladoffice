@@ -140,7 +140,7 @@
                   <select
                     aria-label={t('Chart type')}
                     data-command="dialog.chart-data.Chart type"
-                    class="combo-type"
+                    class="combo-type artboard-select"
                     value={layout.line ? 'line' : 'column'}
                     onchange={(e) => {
                       const now = comboLayout(draft)
@@ -365,16 +365,6 @@
     align-items: center;
     gap: 0.375rem;
     font-weight: 400;
-  }
-
-  .combo-type {
-    border-radius: 0.25rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.25rem;
-    padding-block: 0.125rem;
   }
 
   .secondary {

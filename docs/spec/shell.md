@@ -2737,7 +2737,7 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   CSS has a byte budget, states the same values in its own dialog styles: `Modal.svelte` for
   every artboard dialog and OverlayHost's choice dialog, whose close is the editor's 28 px
   icon button so the first-open CSS does not grow (`the artboard modal states the shared
-  dialog frame` and the other tests in `packages/artboard/src/components/ui/Modal-frame.test.ts`;
+dialog frame` and the other tests in `packages/artboard/src/components/ui/Modal-frame.test.ts`;
   `e2e/web/dialog-frame-artboard.spec.ts`). The shell's dialogs (Close, Save,
   confirm, the bridge question, Save as type, About, AI settings, Install, App updates) take
   the whole frame; the command palette, the template gallery, SVG assets and the music
@@ -2755,8 +2755,8 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
 Acceptance:
 
 - `the dialog frame carries zero specificity and the shared values`, `a dialog's close button
-  never takes the dialog's first focus` and `tooltips take one look and one timing` (`packages/ui/tests/ui-consistency.test.ts`); `<editor>: <dialog>
-  uses the shared dialog frame` (`e2e/web/ui-consistency.spec.ts`; the shell's in
+never takes the dialog's first focus` and `tooltips take one look and one timing` (`packages/ui/tests/ui-consistency.test.ts`); `<editor>: <dialog>
+uses the shared dialog frame` (`e2e/web/ui-consistency.spec.ts`; the shell's in
   `e2e/web/dialog-frame-shell.spec.ts`, unit tests `shell: …`, `cutout: …` and
   `music-library: …` in `apps/web/tests/components/dialog-frame.test.ts`,
   `packages/cutout/tests/look.test.ts` and `packages/music-library/tests/dialog-frame.test.ts`).
@@ -2779,8 +2779,13 @@ the type; Save is the kind colour` (`apps/web/tests/components/save-format-label
 - `artboard dark chrome uses the neutral greys` (`packages/artboard/src/theme.test.ts`):
   the artboard theme points at the shared tokens, which the island loads with it (the
   audience window copies the island's styles). The island does not load form-controls.css
-  (it would cost Slides' first-open CSS budget), so `.artboard-select` states the closed
-  select's look itself (`the panels' selects take the suite's closed select`).
+  (it would cost Slides' first-open CSS budget), so `.artboard-select`, `.artboard-number`
+  and `.artboard-range` (`editor.css`) state the closed select's, the number field's and
+  the range's look themselves, and every closed select, number field and range in the
+  artboard package carries its class with no rule of its own for border, padding,
+  background, outline or height; a form element drawn on the page is document content and
+  keeps its own look (`the panels' selects take the suite's closed select`, `every closed
+select, number field and range in the editor takes the shared look`).
 - The Office family (`apps/docs/tests/ui-consistency.test.ts`,
   `apps/sheets/tests/ui-consistency.test.ts`, `apps/pdf/tests/app/ui-consistency.test.ts`):
   `the <editor> chrome uses the shared UI font`, `the <editor> chrome draws no focus ring
@@ -3026,6 +3031,7 @@ it starts with Open and Open with.
    in the editor (Image's Insert from image library, SVG's assets in insert mode, Audio's
    Sound effects). Acceptance: `File lists New, then New from X…, then New from template…`
    (`packages/ui/tests/file-menu.test.ts`).
+
 3. **Open…**, then **Open with**, a submenu, for a document whose format more than one
    editor opens: each of those editors by its kind name (`label_<kind>`), the current one
    checked. Choosing another reopens the document there in the same place (asking about
@@ -3236,8 +3242,8 @@ the editor's own menus and toolbar buttons, all in one row. The pieces are share
   insert mode); SVG: **Assets** (the SVG assets picker in insert mode); Audio: **Sound
   effects** (the built-in sound effects at the playhead; Audio's former Sound effects
   button moves here, Import audio stays). Acceptance: `the library button shows its icon,
-  short label and tooltip` (`packages/ui/tests/library-button.test.ts`) and `<editor>: the
-  library button sits right after quick access` (`e2e/web/quick-access.spec.ts`, Image,
+short label and tooltip` (`packages/ui/tests/library-button.test.ts`) and `<editor>: the
+library button sits right after quick access` (`e2e/web/quick-access.spec.ts`, Image,
   SVG, Audio and Music).
 - **Loading** (2026-11-18, quality.md, Budgets): the pieces' code rides the File menu's chunk,
   so no first open gains a request, but their stylesheet (`menu-bar.css`) is not in that
@@ -3245,7 +3251,7 @@ the editor's own menus and toolbar buttons, all in one row. The pieces are share
   once, before every other stylesheet (`menuBarStyles`, `packages/ui/src/menu-bar-styles.ts`),
   so the Office and Artboard editors, which load the File menu but draw none of these
   pieces, load none of it. Acceptance: `the menu bar's stylesheet goes into the document
-  once, first, when a piece is drawn` (`packages/ui/tests/menu-bar.test.ts`).
+once, first, when a piece is drawn` (`packages/ui/tests/menu-bar.test.ts`).
 - Each editor keeps its kind colour (`--accent`, or `--tool-accent` where the editor uses
   `--accent` for something else); colours come only from the theme tokens, light and dark;
   the row mirrors in right-to-left languages.

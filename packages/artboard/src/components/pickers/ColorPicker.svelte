@@ -360,7 +360,7 @@
         min="0"
         max="100"
         value={Math.round((gradient.stops[stopIndex]?.offset ?? 0) * 100)}
-        class="slider"
+        class="slider artboard-range"
         oninput={(e) =>
           updateStop(stopIndex, { offset: clamp(parseInt(e.currentTarget.value) / 100, 0, 1) })}
       />
@@ -374,7 +374,7 @@
         max="360"
         value={gradient.angle}
         disabled={gradient.type === 'radial'}
-        class="slider"
+        class="slider artboard-range"
         oninput={(e) => updateGradient({ angle: parseInt(e.currentTarget.value) })}
       />
       <button
@@ -742,53 +742,8 @@
     margin-top: 0.25rem;
   }
 
-  /* the suite's range (packages/ui/src/form-controls.css, which the island does not load):
-     a 4 px track and a 14 px thumb in the accent */
   .slider {
     flex: 1;
-    height: 20px;
-    margin: 0;
-    appearance: none;
-    background: transparent;
-    cursor: pointer;
-  }
-
-  .slider::-webkit-slider-runnable-track {
-    height: 4px;
-    border-radius: 2px;
-    background: var(--border-strong);
-  }
-
-  .slider::-moz-range-track {
-    height: 4px;
-    border-radius: 2px;
-    background: var(--border-strong);
-  }
-
-  .slider::-webkit-slider-thumb {
-    appearance: none;
-    width: 14px;
-    height: 14px;
-    margin-top: -5px;
-    border: 2px solid var(--surface);
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent);
-  }
-
-  .slider::-moz-range-thumb {
-    box-sizing: border-box;
-    width: 14px;
-    height: 14px;
-    border: 2px solid var(--surface);
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 1px var(--accent);
-  }
-
-  /* a drawn range has no browser disabled look: the shared disabled opacity */
-  .slider:disabled {
-    opacity: var(--disabled-opacity);
   }
 
   .radial-toggle {

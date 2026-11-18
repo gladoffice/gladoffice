@@ -489,7 +489,6 @@
 
 .gladoffice-artboard .artboard-crop-controls input[type='range'] {
   width: 130px;
-  accent-color: var(--ab-accent);
 }
 
 .gladoffice-artboard .artboard-btn-primary {
@@ -596,6 +595,7 @@
     var(--surface);
   appearance: none;
   font-size: 0.75rem;
+  cursor: pointer;
 }
 
 /* the suite's number field (form-controls.css): 28 px, no spin buttons */
@@ -613,6 +613,53 @@
 .gladoffice-artboard .artboard-number::-webkit-outer-spin-button {
   appearance: none;
   margin: 0;
+}
+
+/* the suite's range (form-controls.css): a 4 px track and a 14 px thumb in the accent */
+.gladoffice-artboard .artboard-range {
+  height: 20px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.gladoffice-artboard .artboard-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+.gladoffice-artboard .artboard-range::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+.gladoffice-artboard .artboard-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.gladoffice-artboard .artboard-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* a drawn range has no browser disabled look: the shared disabled opacity */
+.gladoffice-artboard .artboard-range:disabled {
+  opacity: var(--disabled-opacity);
 }
 
 /* ───────── tool buttons (toolbar triggers that open a popover) */

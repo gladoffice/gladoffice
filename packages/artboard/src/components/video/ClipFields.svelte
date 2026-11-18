@@ -34,7 +34,7 @@
   <label class="field">
     <span class="field-label">{t('Speed')}</span>
     <select
-      class="boxed speed"
+      class="artboard-select"
       value={String(clip.rate)}
       aria-label={t('Speed')}
       data-clip-speed
@@ -50,7 +50,7 @@
       max={RATE_MAX}
       step="0.05"
       value={clip.rate}
-      class="boxed rate"
+      class="rate artboard-number"
       aria-label={t('Speed (×)')}
       onchange={(e) => rate(e.currentTarget.value)}
     />
@@ -72,7 +72,7 @@
         min="0"
         max="100"
         value={Math.round((el.volume ?? 1) * 100)}
-        class="volume"
+        class="volume artboard-range"
         aria-label={t('Volume')}
         onchange={(e) => setMediaClip(el.id, { volume: Number(e.currentTarget.value) / 100 })}
       />
@@ -85,7 +85,7 @@
       min="0"
       step="0.1"
       value={seconds(clip.fadeIn)}
-      class="boxed fade"
+      class="fade artboard-number"
       data-clip-fade-in
       onchange={(e) => setMediaClip(el.id, { fadeIn: ms(e.currentTarget.value) })}
     />
@@ -97,7 +97,7 @@
       min="0"
       step="0.1"
       value={seconds(clip.fadeOut)}
-      class="boxed fade"
+      class="fade artboard-number"
       data-clip-fade-out
       onchange={(e) => setMediaClip(el.id, { fadeOut: ms(e.currentTarget.value) })}
     />
@@ -133,19 +133,6 @@
 
   .field-label {
     color: var(--color-ink-500);
-  }
-
-  .boxed {
-    border-radius: 0.25rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-surface);
-    padding-inline: 0.25rem;
-  }
-
-  .speed {
-    padding-block: 0.125rem;
   }
 
   .rate {

@@ -94,6 +94,7 @@
     onpointerdown={(e) => e.stopPropagation()}
   >
     <input
+      class="artboard-range"
       type="range"
       min="1"
       max="3"

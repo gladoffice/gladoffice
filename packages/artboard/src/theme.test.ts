@@ -3,7 +3,7 @@
 // Neutral greys (docs/spec/shell.md, UI consistency): the artboard editors' chrome takes
 // the suite's shared tokens (packages/ui/src/tokens.css) in both themes; the island loads
 // tokens.css with the theme (src/mount.ts).
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { contrastRatio } from './utils/color'
@@ -151,19 +151,20 @@ describe('the artboard panels (UI sweep 2026-11-17)', () => {
 
   // UI sweep 2026-11-18: the gradient's Position and Angle kept the browser's range
   it("the colour picker's gradient sliders take the suite's range look", () => {
-    const picker = read('./components/pickers/ColorPicker.svelte')
+    const css = read('./editor.css')
     const rule = (selector: string) => {
-      const open = picker.indexOf(`  ${selector} {`)
+      const open = css.indexOf(`.gladoffice-artboard .artboard-range${selector} {`)
       expect(open, selector).toBeGreaterThan(0)
-      return picker.slice(open, picker.indexOf('}', open))
+      return css.slice(open, css.indexOf('}', open))
     }
-    expect(rule('.slider')).toContain('appearance: none')
-    expect(rule('.slider::-webkit-slider-runnable-track')).toContain(
-      'background: var(--border-strong)',
+    expect(rule('')).toContain('appearance: none')
+    expect(rule('::-webkit-slider-runnable-track')).toContain('background: var(--border-strong)')
+    expect(rule('::-moz-range-track')).toContain('background: var(--border-strong)')
+    expect(rule('::-webkit-slider-thumb')).toContain('background: var(--accent)')
+    expect(rule('::-moz-range-thumb')).toContain('background: var(--accent)')
+    expect(read('./components/pickers/ColorPicker.svelte')).toContain(
+      'class="slider artboard-range"',
     )
-    expect(rule('.slider::-moz-range-track')).toContain('background: var(--border-strong)')
-    expect(rule('.slider::-webkit-slider-thumb')).toContain('background: var(--accent)')
-    expect(rule('.slider::-moz-range-thumb')).toContain('background: var(--accent)')
   })
 
   // UI sweep 2026-11-18 (Design): Insert table's counts, the Animate panel's sound and
@@ -201,5 +202,61 @@ describe('the artboard panels (UI sweep 2026-11-17)', () => {
     expect(panel('PagesBar.svelte')).toContain(
       '<div class="add-scene-spacer" aria-hidden="true">&nbsp;</div>',
     )
+  })
+  // UI sweep rerun 2026-11-18: the Link popover's select kept the browser's look. The
+  // island does not load form-controls.css, so every closed select, number field and
+  // range in the editor carries the shared class (editor.css) and no rule of its own that
+  // fights it.
+  it('every closed select, number field and range in the editor takes the shared look', () => {
+    // document content, not chrome: a form element drawn on the page keeps its own look
+    const exempt = new Set(['components/canvas/FormBody.svelte'])
+    const files = readdirSync(fileURLToPath(new URL('.', import.meta.url)), { recursive: true })
+      .map(String)
+      .filter((file) => file.endsWith('.svelte') && !exempt.has(file.replaceAll('\\', '/')))
+    /** every `<tag …>` opening tag, read past `>` inside `{…}` expressions */
+    const tags = (source: string, tag: string) => {
+      const found: string[] = []
+      for (let at = source.indexOf(`<${tag}`); at >= 0; at = source.indexOf(`<${tag}`, at + 1)) {
+        if (!/[\s>]/.test(source[at + tag.length + 1] ?? '')) continue
+        let depth = 0
+        let end = at
+        while (++end < source.length && !(source[end] === '>' && depth === 0))
+          depth += source[end] === '{' ? 1 : source[end] === '}' ? -1 : 0
+        found.push(source.slice(at, end + 1))
+      }
+      return found
+    }
+    const fights = ['border', 'padding', 'background', 'outline', 'height', 'accent-color']
+    let checked = 0
+    for (const file of files) {
+      const source = read(`./${file.replaceAll('\\', '/')}`)
+      const controls = [
+        ...tags(source, 'select')
+          .filter((el) => !/\s(multiple|size=)/.test(el))
+          .map((el) => [el, 'artboard-select'] as const),
+        ...tags(source, 'input').flatMap((el) => {
+          const type = /\stype="(number|range)"/.exec(el)?.[1]
+          return type
+            ? [[el, type === 'number' ? 'artboard-number' : 'artboard-range'] as const]
+            : []
+        }),
+      ]
+      for (const [el, shared] of controls) {
+        checked++
+        const classes = /\sclass="([^"]*)"/.exec(el)?.[1]?.split(/\s+/) ?? []
+        expect(classes, `${file}: ${el}`).toContain(shared)
+        for (const own of classes.filter((c) => /^[\w-]+$/.test(c) && !c.startsWith('artboard-')))
+          for (const selector of [`.${own} {`, `.${own}:focus {`, `.${own}:focus-visible {`]) {
+            const open = source.indexOf(`  ${selector}`)
+            if (open < 0) continue
+            const rule = source.slice(open, source.indexOf('}', open))
+            for (const prop of fights)
+              expect(rule, `${file} ${selector} ${prop}`).not.toMatch(
+                new RegExp(`\\n\\s*${prop}[\\w-]*:`),
+              )
+          }
+      }
+    }
+    expect(checked).toBeGreaterThan(40)
   })
 })
