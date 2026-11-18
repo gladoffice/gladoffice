@@ -24,25 +24,14 @@ import { CliError, EXIT, type CommandResult } from '../result'
 import { didYouMean } from '../suggest'
 import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
 import { stylepickDataDir } from '../resources'
-import { STYLE_PROMPT_CHOICES } from './guide'
+import { GUIDE_DOMAINS, STYLE_PROMPT_CHOICES } from './guide'
 import { viewersGuide } from './viewers'
 import { createBriefs } from '@gladoffice/stylepick/picker/brief'
 import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
 import { closestStyles, styleIds } from '../formats/style-ids'
 import { DESIGN_MD_NOTE } from '../formats/design-md'
 
-const DOMAINS: readonly GuideDomain[] = [
-  'slides',
-  'docs',
-  'sheets',
-  'design',
-  'text',
-  'music',
-  '3d',
-  'svg',
-  'audio',
-  'image',
-]
+const DOMAINS = GUIDE_DOMAINS
 
 /**
  * Every op reference is generated from the definition the executor validates against (the pptx-ops
@@ -73,12 +62,11 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   if (!isDomain(domain)) {
     throw new CliError(
       EXIT.usage,
-      'guides available for: slides, docs, sheets, design, text, music, 3d, svg, audio, image, viewers',
-      { usage: 'gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image|viewers' },
+      `guides available for: ${[...DOMAINS, 'viewers'].join(', ')}`,
+      { usage: `gladoffice guide ${[...DOMAINS, 'viewers'].join('|')}` },
       {
         reason: domain === undefined ? 'missing_argument' : 'invalid_argument',
-        suggestion:
-          'run `gladoffice guide slides|docs|sheets|design|text|music|3d|svg|audio|image`',
+        suggestion: `run \`gladoffice guide ${DOMAINS.join('|')}\``,
       },
     )
   }
