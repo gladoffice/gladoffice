@@ -2,35 +2,21 @@
 // A music clip ducking under the voice (docs/spec/video.md, 4, Ducking): while a voice clip
 // plays the music is `amount` dB down, ramping down over `attack` ms before the voice starts
 // and back up over `release` ms after it ends. One envelope for the export's mix and the
-// preview; and the range of the film's loudness target. Pure: it imports only types.
+// preview; and the range of the film's loudness target. Pure.
 import type { AudioClip, AudioDuck } from '../types-video'
-
-/** the ranges and defaults (dB down; ms) */
-export const DUCK_AMOUNT = [1, 40, 12] as const
-export const DUCK_ATTACK = [0, 2000, 150] as const
-export const DUCK_RELEASE = [0, 2000, 400] as const
-
-/** the film's loudness target's range, LUFS (`film.loudness`; video.md, 4, Loudness) */
-export const LOUDNESS_MIN = -24
-export const LOUDNESS_MAX = -10
+// the ranges and the reader's fit live with the document model (every design's file reader)
+export {
+  DUCK_AMOUNT,
+  DUCK_ATTACK,
+  DUCK_RELEASE,
+  LOUDNESS_MIN,
+  LOUDNESS_MAX,
+  fitDuck,
+} from './model'
+import { fitDuck } from './model'
 
 /** an envelope: [ms on the video's clock, gain factor] points, linear between, 1 outside */
 export type DuckPoints = [number, number][]
-
-const finite = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
-const clampTo = (v: unknown, [lo, hi, rest]: readonly [number, number, number]): number =>
-  finite(v) ? Math.min(hi, Math.max(lo, v)) : rest
-
-/** a duck with every field in range (defaults filled in); undefined when `v` is not an object */
-export function fitDuck(v: unknown): AudioDuck | undefined {
-  if (typeof v !== 'object' || v === null || Array.isArray(v)) return undefined
-  const o = v as Record<string, unknown>
-  return {
-    amount: clampTo(o.amount, DUCK_AMOUNT),
-    attack: Math.round(clampTo(o.attack, DUCK_ATTACK)),
-    release: Math.round(clampTo(o.release, DUCK_RELEASE)),
-  }
-}
 
 /**
  * The music clip's duck envelope under `clips`' voice clips (those with a volume above 0):

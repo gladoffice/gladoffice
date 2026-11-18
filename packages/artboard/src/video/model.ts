@@ -3,8 +3,6 @@
 // audio clips. Pure helpers shared by the file reader, the export plan and the engine.
 import { isSfxId } from '@gladoffice/music-core/sfx-ids'
 import { isFontFamilyName, isPlainColor } from '../text/runs'
-import { fitWords } from './caption-words'
-import { fitDuck } from './duck'
 import type {
   ArtboardDocument,
   AudioClip,
@@ -17,6 +15,7 @@ import type {
   MediaElement,
   Page,
 } from '../types'
+import type { AudioDuck, CaptionWord } from '../types-video'
 import { uid } from '../utils/id'
 import { shownAt } from '../animation/timeline'
 
@@ -396,4 +395,78 @@ export function autoplays(el: CanvasElement): el is MediaElement {
   if (el.type !== 'media' || el.hidden) return false
   const effects = [...(el.animation ? [el.animation] : []), ...(el.animations ?? [])]
   return !effects.some((a) => MEDIA_COMMANDS.has(a.effect))
+}
+
+// Word-timed captions as a file keeps them (docs/spec/video.md, 10, Word-timed captions)
+
+/** the most words a cue holds (its text is at most 500 characters) */
+export const MAX_WORDS = 500
+
+/** what is left of a text without spaces and punctuation: what the words must spell */
+export const SKIPPED = /[\s\p{P}]/u
+export const letters = (text: string): string =>
+  [...text].filter((ch) => !SKIPPED.test(ch)).join('')
+
+/**
+ * Why `words` cannot be `cue`'s word table (one sentence naming the word), or null when it
+ * can: each word `t0 < t1` within the cue, sorted and never overlapping, at most 500, the
+ * words joined spelling the cue's text when spaces and punctuation are left out.
+ */
+export function wordsProblem(
+  cue: Pick<CaptionCue, 'start' | 'end' | 'text'>,
+  words: readonly CaptionWord[],
+): string | null {
+  if (!words.length) return 'give at least one word'
+  if (words.length > MAX_WORDS) return `a cue holds at most ${MAX_WORDS} words`
+  let last = cue.start
+  for (const [i, w] of words.entries()) {
+    if (!finite(w.t0) || !finite(w.t1) || typeof w.text !== 'string')
+      return `word ${i} needs t0, t1 (ms) and text`
+    if (!(w.t1 > w.t0)) return `word ${i} ends before it starts (t0 ${w.t0}, t1 ${w.t1})`
+    if (w.t0 < cue.start) return `word ${i} starts before the cue (start ${cue.start} ms)`
+    if (w.t1 > cue.end) return `word ${i} ends after the cue (end ${cue.end} ms)`
+    if (w.t0 < last)
+      return `word ${i} starts before word ${i - 1} ends: words are sorted and never overlap`
+    last = w.t1
+  }
+  if (letters(words.map((w) => w.text).join('')) !== letters(cue.text))
+    return "the words do not spell the cue's text (spaces and punctuation aside)"
+  return null
+}
+
+/** the cue with its words when they keep the rules (whole ms), without them otherwise */
+export function fitWords<C extends CaptionCue>(cue: C): C {
+  const { words, ...rest } = cue
+  if (!Array.isArray(words)) return words === undefined ? cue : (rest as C)
+  const kept = words.map((w) => ({
+    t0: Math.round(w?.t0),
+    t1: Math.round(w?.t1),
+    text: String(w?.text ?? ''),
+  }))
+  return wordsProblem(cue, kept) ? (rest as C) : ({ ...rest, words: kept } as C)
+}
+
+// A music clip's duck and the film's loudness range as a file keeps them (video.md, 4)
+
+/** the ranges and defaults (dB down; ms) */
+export const DUCK_AMOUNT = [1, 40, 12] as const
+export const DUCK_ATTACK = [0, 2000, 150] as const
+export const DUCK_RELEASE = [0, 2000, 400] as const
+
+/** the film's loudness target's range, LUFS (`film.loudness`; video.md, 4, Loudness) */
+export const LOUDNESS_MIN = -24
+export const LOUDNESS_MAX = -10
+
+const clampTo = (v: unknown, [lo, hi, rest]: readonly [number, number, number]): number =>
+  finite(v) ? Math.min(hi, Math.max(lo, v)) : rest
+
+/** a duck with every field in range (defaults filled in); undefined when `v` is not an object */
+export function fitDuck(v: unknown): AudioDuck | undefined {
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return undefined
+  const o = v as Record<string, unknown>
+  return {
+    amount: clampTo(o.amount, DUCK_AMOUNT),
+    attack: Math.round(clampTo(o.attack, DUCK_ATTACK)),
+    release: Math.round(clampTo(o.release, DUCK_RELEASE)),
+  }
 }
