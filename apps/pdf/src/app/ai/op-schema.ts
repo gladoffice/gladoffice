@@ -31,7 +31,7 @@ export const schema = {
   page: { type: 'integer', minimum: 1, description: 'One-based page number.' },
   pages: (maxItems = 100) => ({
     type: 'array',
-    items: { type: 'integer', minimum: 1 },
+    items: { type: 'integer', minimum: 1, description: '1-based page number' },
     minItems: 1,
     maxItems,
     uniqueItems: true,
