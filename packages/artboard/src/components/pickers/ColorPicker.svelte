@@ -786,9 +786,9 @@
     box-shadow: 0 0 0 1px var(--accent);
   }
 
+  /* a drawn range has no browser disabled look: the shared disabled opacity */
   .slider:disabled {
-    cursor: default;
-    opacity: 0.5;
+    opacity: var(--disabled-opacity);
   }
 
   .radial-toggle {
