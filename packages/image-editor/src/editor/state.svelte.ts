@@ -13,6 +13,7 @@ import type { Smoother, Stroke } from '../paint'
 import type { Layer, Pixels } from '../pixels'
 import { bounds, type SelectMode } from '../selection'
 import type { TextBox } from '../text/commit'
+import type { Animator } from '../animation/strip.svelte'
 import type {
   CommandDef,
   DialogExports,
@@ -225,6 +226,19 @@ export class EditorState {
   starting = $state(false)
   press: { timer: ReturnType<typeof setTimeout>; fired: boolean } | null = null
 
+  // ---- the animation (src/animation/, loaded when the picture is one or the Animation button is first pressed) ----
+  /** whether the picture is an animation: it has a Frames group */
+  animated = $derived.by(() => {
+    void this.version
+    return this.doc.layers.some((l) => l.kind === 'group' && !!l.anim)
+  })
+  /** the frame strip is closed (its Close; the Animation button shows it again) */
+  framesClosed = $state(false)
+  /** the strip, playback and onion skin, once loaded */
+  anim = $state.raw<Animator | null>(null)
+  /** what the canvas shows instead of the picture while an animation plays (display only) */
+  showing: CanvasImageSource | null = null
+
   /** the extra options packs add to the active tool, loaded when it is first chosen */
   extras = $state.raw(new Map<OptionsDef, Component<ExtraOptionsProps>>())
 
@@ -313,6 +327,12 @@ export class EditorState {
   }
   shownTool = (g: RailGroup): ToolDef =>
     g.tools.find((def) => def.id === this.lastUsed[g.group.id]) ?? g.tools[0]!
+  /** loads the animation's module (src/animation/) once; `opened`: the picture opened as an animation (autoplay) */
+  loadAnimation = async (opened = false): Promise<Animator> => {
+    const module = await import('../animation/strip.svelte')
+    this.anim ??= module.animator(this, opened)
+    return this.anim
+  }
   cancellable = (): AbortSignal => {
     this.longJob = new AbortController()
     return this.longJob.signal

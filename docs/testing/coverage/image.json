@@ -188,6 +188,14 @@
       "flags": "m",
       "prefix": "op.",
       "min": 5
+    },
+    {
+      "id": "frame-strip",
+      "files": [
+        "packages/image-editor/src/animation/*.svelte"
+      ],
+      "pattern": "data-command=\"image\\.frames\\.([\\w-]+)\"",
+      "prefix": "frames."
     }
   ],
   "commands": [
@@ -2231,7 +2239,83 @@
       "defined": "packages/image-editor/src/formats/Quality.svelte",
       "tests": [
         "packages/image-editor/tests/quality.test.ts › the quality slider changes the encoded size",
-        "packages/image-editor/tests/save-dialogs.test.ts › an AI Save As JPEG takes the last quality without the dialog"
+        "packages/image-editor/tests/save-dialogs.test.ts › an AI Save As JPEG takes the last quality without the dialog",
+        "packages/image-editor/tests/save-dialogs.test.ts › the save options are remembered per type and an AI save takes them"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.saveColors",
+      "label": "saveColors",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/formats/Quality.svelte",
+      "tests": [
+        "packages/image-editor/tests/save-options.test.ts › an indexed PNG reads back with at most the chosen number of colors",
+        "packages/image-editor/tests/save-options.test.ts › fewer colors make a smaller PNG and GIF",
+        "packages/image-editor/tests/save-options.test.ts › the save options card shows each format's options",
+        "packages/image-editor/tests/save-dialogs.test.ts › the save options are remembered per type and an AI save takes them"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.dithering",
+      "label": "dithering",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/formats/Quality.svelte",
+      "tests": [
+        "packages/image-editor/tests/save-options.test.ts › dithering mixes palette colors",
+        "packages/image-editor/tests/save-options.test.ts › the save options card shows each format's options"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.lossless",
+      "label": "lossless",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/formats/Quality.svelte",
+      "tests": [
+        "packages/image-editor/tests/save-options.test.ts › lossless WebP is a VP8L stream of the picture's size",
+        "packages/image-editor/tests/save-options.test.ts › the save options card shows each format's options"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.originalTiming",
+      "label": "originalTiming",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/formats/Quality.svelte",
+      "tests": [
+        "packages/image-editor/tests/save-options.test.ts › GIF frame delays survive open, save and open",
+        "packages/image-editor/tests/save-options.test.ts › the save options card shows each format's options"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.frameDelay",
+      "label": "frameDelay",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/formats/Quality.svelte",
+      "tests": [
+        "packages/image-editor/tests/save-options.test.ts › a GIF without original timing takes the frame delay",
+        "packages/image-editor/tests/save-options.test.ts › the save options card shows each format's options"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
+      "id": "dialog.compression",
+      "label": "compression",
+      "surface": "dialog",
+      "defined": "packages/image-editor/src/formats/Quality.svelte",
+      "tests": [
+        "packages/image-editor/tests/save-options.test.ts › a compressed TIFF reads back identical and is smaller",
+        "packages/image-editor/tests/save-options.test.ts › the save options card shows each format's options",
+        "packages/image-editor/tests/save-dialogs.test.ts › the save options are remembered per type and an AI save takes them"
       ],
       "status": "covered",
       "manual": true
@@ -2972,6 +3056,275 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/agent.test.ts › a library picture is inserted as a layer by its name"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.makeAnimation",
+      "label": "makeAnimation",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › makeAnimation puts the top-level layers into a Frames group",
+        "packages/image-editor/tests/agent-ops.test.ts › frame ops match the strip's actions"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setFrameDelay",
+      "label": "setFrameDelay",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › setFrameDelay sets the given frames, or every frame",
+        "packages/image-editor/tests/agent-ops.test.ts › frame ops match the strip's actions",
+        "packages/image-editor/tests/agent-ops.test.ts › frames ops reject a still picture, missing frames and a bad order without changing it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.reorderFrames",
+      "label": "reorderFrames",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › reorderFrames puts the frames in the new order",
+        "packages/image-editor/tests/agent-ops.test.ts › frame ops match the strip's actions",
+        "packages/image-editor/tests/agent-ops.test.ts › frames ops reject a still picture, missing frames and a bad order without changing it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.addFrame",
+      "label": "addFrame",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › addFrame duplicates a frame with its delay right after it",
+        "packages/image-editor/tests/agent-ops.test.ts › frame ops match the strip's actions",
+        "packages/image-editor/tests/agent-ops.test.ts › frames ops reject a still picture, missing frames and a bad order without changing it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.deleteFrame",
+      "label": "deleteFrame",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › deleteFrame removes a frame and keeps the last one",
+        "packages/image-editor/tests/agent-ops.test.ts › frame ops match the strip's actions",
+        "packages/image-editor/tests/agent-ops.test.ts › frames ops reject a still picture, missing frames and a bad order without changing it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.setLoop",
+      "label": "setLoop",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › setLoop sets how many times it plays",
+        "packages/image-editor/tests/agent-ops.test.ts › frame ops match the strip's actions",
+        "packages/image-editor/tests/agent-ops.test.ts › frames ops reject a still picture, missing frames and a bad order without changing it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.flattenFrames",
+      "label": "flattenFrames",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › flattenFrames dissolves the Frames group",
+        "packages/image-editor/tests/agent-ops.test.ts › frame ops match the strip's actions",
+        "packages/image-editor/tests/agent-ops.test.ts › frames ops reject a still picture, missing frames and a bad order without changing it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "layers.animation",
+      "label": "animation",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › the Animation button makes an animation, then shows and hides the strip",
+        "e2e/web/image-editor-animation.spec.ts › Make animation shows the frame strip",
+        "e2e/web/image-editor-animation.spec.ts › Close hides the strip and the Animation button shows it again"
+      ],
+      "status": "covered",
+      "note": "Make animation on a picture that is not one; shows or hides the frame strip on an animation (data-command image.layers.animation)."
+    },
+    {
+      "id": "frames.play",
+      "label": "play",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › playback shows each frame for its delay over the speed and stops at the first edit",
+        "e2e/web/image-editor-animation.spec.ts › Play shows the frames in turn and Pause stops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.pause",
+      "label": "pause",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › playback shows each frame for its delay over the speed and stops at the first edit",
+        "e2e/web/image-editor-animation.spec.ts › Play shows the frames in turn and Pause stops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.loop",
+      "label": "loop",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › playback shows each frame for its delay over the speed and stops at the first edit",
+        "e2e/web/image-editor-animation.spec.ts › loop off writes a GIF that plays once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.times",
+      "label": "loopTimes",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › Add frame, Delete frame, Times and Flatten frames to layers are one step each"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.speed",
+      "label": "previewSpeed",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › playback shows each frame for its delay over the speed and stops at the first edit"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.onion",
+      "label": "onionSkin",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › onion skin is never in the output",
+        "e2e/web/image-editor-animation.spec.ts › onion skin shows the next frame on the canvas only"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.select",
+      "label": "frameNumber",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › a click selects the frame and its layer, Ctrl-click adds one, and Set delay sets them in one step",
+        "e2e/web/image-editor-animation.spec.ts › Make animation shows the frame strip"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.reorder",
+      "label": "stepReorderFrames",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › a frame's delay field sets its delay on Enter, its eye skips it, Alt+→ moves it",
+        "e2e/web/image-editor-animation.spec.ts › dragging a frame reorders the layers and undo restores them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.skip",
+      "label": "skipFrame",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › a frame's delay field sets its delay on Enter, its eye skips it, Alt+→ moves it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.delay",
+      "label": "frameDelay",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › a frame's delay field sets its delay on Enter, its eye skips it, Alt+→ moves it",
+        "e2e/web/image-editor-animation.spec.ts › a delay edited in the strip is saved in the GIF"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.add",
+      "label": "addFrame",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › Add frame, Delete frame, Times and Flatten frames to layers are one step each",
+        "e2e/web/image-editor-animation.spec.ts › Add frame duplicates the current frame"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.delete",
+      "label": "deleteFrame",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › Add frame, Delete frame, Times and Flatten frames to layers are one step each",
+        "e2e/web/image-editor-animation.spec.ts › Delete frame removes it"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.set-delay-ms",
+      "label": "frameDelay",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › a click selects the frame and its layer, Ctrl-click adds one, and Set delay sets them in one step",
+        "e2e/web/image-editor-animation.spec.ts › Set delay sets every selected frame"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.set-delay",
+      "label": "setDelay",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › a click selects the frame and its layer, Ctrl-click adds one, and Set delay sets them in one step",
+        "e2e/web/image-editor-animation.spec.ts › Set delay sets every selected frame"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.flatten",
+      "label": "flattenFrames",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › Add frame, Delete frame, Times and Flatten frames to layers are one step each",
+        "e2e/web/image-editor-animation.spec.ts › Flatten frames to layers ends the animation"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "frames.close",
+      "label": "closeFrames",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/animation/FrameStrip.svelte",
+      "tests": [
+        "packages/image-editor/tests/animation-play.test.ts › the Animation button makes an animation, then shows and hides the strip",
+        "e2e/web/image-editor-animation.spec.ts › Close hides the strip and the Animation button shows it again"
       ],
       "status": "covered"
     }

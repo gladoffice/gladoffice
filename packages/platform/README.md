@@ -37,6 +37,14 @@ Browser storage is origin-local, quota-limited and can be evicted or cleared. Pr
 spellings (`canonical`) and a conversion map's boxes (`mapGroups`); the Knowledge site and
 Batch convert's formats map share it (10.8).
 
+## Animated images
+
+`./animated-image` writes APNG and animated WebP from the browser's PNG or still WebP of
+each frame, chunk by chunk: `writeApng(frames: { png, delay }[], plays)` and
+`writeAnimatedWebp(frames: { webp, delay }[], width, height, plays)`, delays in ms and
+`plays` 0 for forever. The artboard's video export and the picture editor's animation
+share it; each loads it only when it writes one.
+
 ## Dialogs
 
 Dialog methods return the browser's actual confirm decision and complete only after alert dismissal.

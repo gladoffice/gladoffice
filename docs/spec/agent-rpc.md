@@ -378,7 +378,8 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   `document_save_as` and `document_export` (and their `deliver: "bytes"` forms) tell the
   editor the save is an AI's (`EditorSaveOptions.agent`, carried by the shell's
   `serialize` message). The editor then asks nothing: a setting a user Save As would ask
-  for (the Image tab's JPEG, WebP and AVIF quality) takes the value used last for that
+  for (the Image tab's save options: quality, lossless WebP, colors, dithering, GIF timing
+  and TIFF compression) takes the value used last for that
   file and type, or the format's default, and the file is written at once. Acceptance
   (`apps/web/tests/control-host.test.ts`): `an AI save, Save As or export tells the editor
   it is the AI's`; (`apps/web/tests/capture-editor.test.ts`): `editor capture forwards an
