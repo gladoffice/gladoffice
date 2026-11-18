@@ -127,6 +127,27 @@ const NOTES: Record<string, string> = {
   duplicate_sheet: 'the copy is cloned from the file; cell edits of the same batch are not in it',
 }
 
+/**
+ * One op each (JSON), shown under its group in the guide; every group has one, and each passes
+ * a dry run on a book made from a table (tests/guide-completeness.test.ts).
+ */
+const EXAMPLES: Record<string, readonly string[]> = {
+  set_formula: ['{"op":"set_formula","address":"D2","formula":"=B2*C2"}'],
+  set_range: ['{"op":"set_range","start":"A5","values":[["Fig",4,1.2]]}'],
+  format_range: ['{"op":"format_range","range":"A1:C1","format":{"bold":true,"fillColor":"accent1+40%"}}'],
+  add_conditional_format: [
+    '{"op":"add_conditional_format","range":"B2:B4","rule":{"kind":"number","operator":"greaterThan","value":3,"format":{"fillColor":"#FFF2CC"}}}',
+  ],
+  set_freeze: ['{"op":"set_freeze","rows":1,"columns":0}'],
+  set_col_width: ['{"op":"set_col_width","column":"A","widthPx":120}'],
+  set_page_setup: ['{"op":"set_page_setup","orientation":"landscape","paperSize":9,"fitToWidth":1,"fitToHeight":0}'],
+  set_note: ['{"op":"set_note","address":"C1","text":"Unit price in EUR"}'],
+  add_table: ['{"op":"add_table","range":"A1:C4","name":"Fruit"}'],
+  add_chart: ['{"op":"add_chart","chartType":"column","dataRange":"A1:B4","title":"Quantity"}'],
+  insert_rows: ['{"op":"insert_rows","row":2,"count":1}'],
+  add_sheet: ['{"op":"add_sheet","name":"Summary"}'],
+}
+
 const HEADER = [
   'Excel ops (`gladoffice sheet apply --ops`): a JSON array; every entry has "op". Address a worksheet with',
   '"sheet": "<name>" (omitted = the active sheet; `gladoffice sheet read` lists names). Ranges are A1:D9,',
@@ -215,6 +236,7 @@ export function sheetCatalog(): OpCatalog {
         signature: signatureFromSchema(schema),
         ...(NOTES[op] ? { note: NOTES[op] } : {}),
         schema,
+        ...(EXAMPLES[op] ? { examples: [...EXAMPLES[op]] } : {}),
       })
     }
     return { name, summary: GROUP_SUMMARIES[name], ops: [...names] }
@@ -236,7 +258,12 @@ export function sheetCatalog(): OpCatalog {
 }
 
 export function sheetGuideText(group?: string): string {
-  const lines = [...HEADER, '', ...renderGroups(sheetCatalog(), group)]
+  const catalog = sheetCatalog()
+  const lines = [...HEADER, '', ...renderGroups(catalog, group)]
+  const examples = group
+    ? catalog.ops.filter((e) => e.group === group).flatMap((e) => e.examples ?? [])
+    : []
+  if (examples.length) lines.push('', 'Examples:', ...examples.map((x) => `  ${x}`))
   if (!group) lines.push('', ...FOOTER)
   return lines.join('\n')
 }
