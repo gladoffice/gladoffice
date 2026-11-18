@@ -290,7 +290,7 @@ Alpha ships it on, with no Preview label. With it off:
   resampling interpolator). The editor's own sampler (`engine/`) drives the canvas and
   every export, so they show the same numbers. No GSAP, no Remotion, no animation library.
 - **Export** (File › Export, through `context.exportFile`): static SVG at the playhead,
-  animated SVG without the metadata, PNG, Lottie JSON, **dotLottie** (below); **Video** (MP4 or WebM), **Animated
+  animated SVG without the metadata, PNG, **PDF** (below), Lottie JSON, **dotLottie** (below); **Video** (MP4 or WebM), **Animated
   GIF** and **Frame sequence** (PNG frames in a ZIP) from the same sampler, encoded with
   the Design editor's encoder module (editors.md, Encoding: WebCodecs, MediaRecorder
   fallback, gifenc; loaded on export only; no new dependency; `io/video-export.ts`,
@@ -298,14 +298,41 @@ Alpha ships it on, with no Preview label. With it off:
   frames; the dialog shows "Frame n of total" with Cancel, which saves nothing. Video
   frames have even pixel sizes and a white ground when no background is chosen; the frame
   sequence keeps the exact size and transparency. Lottie JSON opens as a new SVG document.
-  The tabs run Static SVG, PNG, then the animated ones (Animated SVG, Lottie, dotLottie,
+  The tabs run Static SVG, PNG, PDF, then the animated ones (Animated SVG, Lottie, dotLottie,
   Video, GIF, Frame sequence). Without animation the Video, GIF and Frame sequence tabs are disabled
   and say why ("Add animation to export video or GIF."). Options that do not apply to a
   tab are hidden, not disabled (Loop only for Animated SVG, starting as the document's
-  Loop; Copy not for PNG, video, GIF and frames). The file name starts as the tab's name ("Untitled SVG" for a new drawing);
+  Loop; Copy not for PNG, PDF, video, GIF and frames). The file name starts as the tab's name ("Untitled SVG" for a new drawing);
   the animated SVG adds "-animated", so it never replaces the static one. A frame export
   says "Preparing…" until its first frame. The preview frame is sandboxed with no script:
   nothing of the editor runs in it.
+- **PDF** (agent Alpha pack, 2026-11-18; audit V10): the drawing at the playhead (the
+  static SVG's pose, Design mode in the setup pose) as **one vector PDF page the
+  artboard's size in points** (1 px = 0.75 pt, 96 px to the inch, as the other editors'
+  PDFs), written by `io/pdf-export.ts` (`exportPdf(project, { timeMs, setupPose, text })`)
+  with the pdf-lib already in the suite, loaded with `import()` on Download. It needs no
+  DOM, so the app and the CLI (`svg export --format pdf`, `convert --to pdf`) run the same
+  writer and write the same bytes. Shapes and paths are PDF paths (arcs and quadratics as
+  cubics, `fill-rule` kept), strokes keep width, cap, join, dash and offset (miter limit 4,
+  SVG's), solid colours and their alpha, layer opacity (multiplied down the group tree),
+  linear and radial gradients as PDF shadings (axial and radial, padded), the artboard
+  background when it has one, and PNG and JPEG pictures (fitted as `xMidYMid meet`).
+  Text is drawn as outlines from the fonts the export carries (the Convert to outlines
+  code); text no carried font draws is written in Helvetica, and characters Helvetica
+  cannot write are left out. What a PDF page cannot hold is left out or simplified, and
+  each kind is said once (a notice in the app, a result warning with code `pdf_export` in
+  the CLI): `export.pdf.keptMarkup` (clip paths, masks, filters and other kept SVG markup
+  are left out), `export.pdf.textFont` (text in {fonts} is drawn in Helvetica),
+  `export.pdf.pictures` (pictures other than PNG and JPEG are left out),
+  `export.pdf.stopOpacity` (gradient stop transparency is drawn opaque). The PDF tab has
+  the file name only (no scale or background: the page is the artboard and its ground);
+  its preview is the static SVG at the playhead.
+  - Acceptance (`io/pdf-export.test.ts`): `the page is the artboard in points`, `shapes
+are vector paths with their fill and stroke`, `a linear and a radial gradient become
+shadings`, `opacity and colour alpha become graphics states`, `the drawing is posed at
+the playhead`, `text without a carried font is Helvetica with a notice`, `kept markup and
+other pictures are left out with a notice`; (`ExportDialog.test.ts`) `the PDF tab saves a
+PDF through the shell`.
 - **dotLottie** (owner decision, 2026-11-12; the SVG line owns Lottie): the `.lottie`
   container of the public dotLottie format, **version 1** layout, which both the current
   player (dotlottie-web and its runtime) and the older Lottie web players read (version 2
@@ -874,9 +901,9 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
   `node packages/cli/bin/gladoffice svg export …`):
 
   ```text
-  gladoffice svg export <file.svg> --format png|webp|lottie|dotlottie --out <file>
-    [--time <ms>] [--width <px> | --height <px> | --scale <n>]
-    [--background #rrggbb|none] [--max-bytes <n>] [--force] [--json]
+  gladoffice svg export <file.svg> --format png|webp|pdf|lottie|dotlottie|gif|mp4|webm|frames
+    --out <file|folder> [--time <ms>] [--width <px> | --height <px> | --scale <n>]
+    [--fps <n>] [--background #rrggbb|none] [--max-bytes <n>] [--force] [--json]
   ```
 
   - `png`, `webp`: one frame at `--time` (default 0) in the animation's pose at that
@@ -890,6 +917,25 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
     70, 60 and 50, then lossless, and the first that fits is written (`detail.quality`:
     0.8 … 0.5, or `lossless`); a PNG must fit as it is; when none fits, nothing is written
     (exit code 3, reason `resource_limit`, the smallest size in the message).
+  - `pdf` (agent Alpha pack, 2026-11-18): the frame at `--time` (default 0) as the
+    editor's vector PDF (Export › PDF above: the same `exportPdf`, run in Node, no browser
+    needed); its notices are result warnings (code `pdf_export`). Text is outlined from the
+    GladOffice fonts the CLI has (the hosted fonts folder, as `render`), else Helvetica.
+  - `gif`, `mp4`, `webm`, `frames` (agent Alpha pack, 2026-11-18; audit V10, b-23): the
+    animation through the editor's own exporters (`exportMedia`: frames sampled with
+    `frameSvg`, the Design editor's encoder module; `exportFrameSequence` for frames), run
+    on the CLI's design page in the local Chrome through the shared headless export
+    (`formats/headless-export.ts`: a secure page for WebCodecs, progress watchdog, the file
+    read back in chunks). Size: `--width`/`--height` px or `--scale` (0 < n ≤ 4), default
+    the artboard's size, as the Export dialog starts (video sizes are made even); `--fps`
+    (1–120, default the drawing's own, as the dialog); `--background` as for PNG (video and GIF draw a see-through
+    ground white, frames keep transparency). `frames` writes one PNG per frame
+    (`frame-0001.png` …) into the `--out` folder (created; an existing non-empty folder
+    needs `--force`), or the dialog's ZIP when `--out` ends in `.zip`. An MP4 the browser
+    cannot encode falls back to WebM as in the app, written beside it as `.webm` with a
+    warning. A drawing that does not move is refused (`invalid_argument`, "add animation
+    first: svg apply setKeys"), as the dialog disables those tabs; no browser: exit code 1,
+    reason `unsupported`.
   - `lottie`: the editor's Lottie JSON (`exportLottie`); `dotlottie`: the `.lottie`
     container (`toDotLottie`). Each export warning is a result warning (code
     `lottie_export`), listed under `warnings` with `--json`; the exit code stays 0.
@@ -898,6 +944,21 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
     `--force`.
   - `gladoffice svg read <file.svg>` already prints the size, layers, bones, tracks,
     duration and fps.
+  - **`convert` routes** (exports/svg-routes.ts, docs/spec/conversions.md, Headless
+    exports): `.svg` → `pdf`, `png`, `webp`, `gif`, `mp4`, `webm`, `json` (Lottie),
+    `lottie` (dotLottie) and `zip` (the frame sequence as the dialog's ZIP), each the same
+    code as `svg export` with its defaults (`--time` for a frame, `--fps`, and
+    `--resolution` for the output height in px of a video or GIF, `page` the artboard's).
+  - **MCP** (decision, agent Alpha pack 2026-11-18): no `svg_export` tool; the `convert`
+    tool takes these routes (with its `fps` and `resolution` fields; a PDF, PNG or WebP is
+    the frame at 0 ms: the CLI's `svg export --time` draws another), so the tool count stays
+    as it is and agents learn one export door. `guide("svg")` names it. Acceptance
+    (`packages/cli/tests/mcp.test.ts`): `the MCP convert tool exports an SVG to PDF`.
+  - Acceptance (`packages/cli/tests/svg-export-media.test.ts`): `svg export writes a
+vector PDF without a browser`, `svg export --format gif|mp4 runs the editor's exporter
+in the browser` (skipped without a browser), `svg export --format frames writes a folder
+of PNG frames` (skipped without a browser), `svg export refuses video for a drawing that
+does not move`, `convert routes .svg to pdf and the media formats`.
 
 - **The check:** `bunx vitest run src/samples.test.ts` in `apps/svg` checks every sample
   against (a)–(e) (the manifest's fields and limits, a file and a thumbnail per sample

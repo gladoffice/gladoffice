@@ -147,6 +147,7 @@ describe('ExportDialog', () => {
     expect(tabs).toEqual([
       'Static SVG',
       'PNG',
+      'PDF',
       'Animated SVG',
       'Lottie',
       'dotLottie',
@@ -314,6 +315,28 @@ describe('ExportDialog', () => {
       expect(dialog.status()).toBe('Preparing…')
       await fireEvent.click(dialog.button('Cancel')!)
       await vi.waitFor(() => expect(dialog.button('Download')).toBeDefined(), WAIT)
+    },
+    SLOW,
+  )
+
+  it(
+    'the PDF tab saves a PDF through the shell',
+    async () => {
+      const dialog = open(textProject())
+      await fireEvent.click(dialog.tab('PDF'))
+      expect(dialog.filename()).toBe('Logo.pdf')
+      // no Copy for a binary file
+      expect(dialog.button('Copy to clipboard')).toBeUndefined()
+      await fireEvent.click(
+        dialog.container.querySelector<HTMLButtonElement>('.gladoffice-dialog-primary')!,
+      )
+      await vi.waitFor(() => expect(dialog.exportFile).toHaveBeenCalledOnce(), WAIT)
+      const [file] = dialog.exportFile.mock.calls[0] as unknown as [
+        { name: string; mimeType: string; bytes: Uint8Array },
+      ]
+      expect(file.name).toBe('Logo.pdf')
+      expect(file.mimeType).toBe('application/pdf')
+      expect(new TextDecoder().decode(file.bytes.subarray(0, 5))).toBe('%PDF-')
     },
     SLOW,
   )
