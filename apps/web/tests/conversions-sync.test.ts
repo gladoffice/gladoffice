@@ -73,6 +73,7 @@ describe('the conversion table', () => {
     expect(groups.sort()).toEqual(
       [
         'docs:epub:epub',
+        'docs:pdf:pdf',
         'code:epub:epub',
         ...['slides', 'design'].flatMap((kind) => [
           `${kind}:jpeg:images`,

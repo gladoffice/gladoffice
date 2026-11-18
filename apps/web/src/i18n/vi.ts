@@ -130,6 +130,8 @@ export default {
   convertQualityVeryHigh: 'Rất cao',
   convertScale: 'Tỷ lệ',
   convertToc: 'Mục lục',
+  convertPdf: 'PDF',
+  convertBookmarks: 'Bookmarks from headings',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'Hỗ trợ những định dạng nào?',
   convertMapMore: 'Thêm danh mục',

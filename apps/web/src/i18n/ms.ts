@@ -130,6 +130,8 @@ export default {
   convertQualityVeryHigh: 'Sangat tinggi',
   convertScale: 'Skala',
   convertToc: 'Isi kandungan',
+  convertPdf: 'PDF',
+  convertBookmarks: 'Bookmarks from headings',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'Format apa yang disokong?',
   convertMapMore: 'Lebih banyak kategori',

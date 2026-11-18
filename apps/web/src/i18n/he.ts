@@ -129,6 +129,8 @@ export default {
   convertQualityVeryHigh: 'גבוהה מאוד',
   convertScale: 'קנה מידה',
   convertToc: 'תוכן עניינים',
+  convertPdf: 'PDF',
+  convertBookmarks: 'Bookmarks from headings',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'אילו פורמטים נתמכים?',
   convertMapMore: 'קטגוריות נוספות',

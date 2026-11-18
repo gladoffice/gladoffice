@@ -131,6 +131,8 @@ export default {
   convertQualityVeryHigh: 'Muy alta',
   convertScale: 'Escala',
   convertToc: 'Tabla de contenido',
+  convertPdf: 'PDF',
+  convertBookmarks: 'Bookmarks from headings',
   convertFilePercent: '{percent} %',
   convertMapToggle: '¿Qué formatos se admiten?',
   convertMapMore: 'Más categorías',

@@ -129,6 +129,8 @@ export const en = {
   convertQualityVeryHigh: 'Very high',
   convertScale: 'Scale',
   convertToc: 'Table of contents',
+  convertPdf: 'PDF',
+  convertBookmarks: 'Bookmarks from headings',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'Which formats are supported?',
   convertMapMore: 'More categories',

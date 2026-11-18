@@ -130,6 +130,8 @@ export default {
   convertQualityVeryHigh: 'बहुत उच्च',
   convertScale: 'स्केल',
   convertToc: 'विषय-सूची',
+  convertPdf: 'PDF',
+  convertBookmarks: 'Bookmarks from headings',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'कौन से फ़ॉर्मैट समर्थित हैं?',
   convertMapMore: 'और श्रेणियाँ',

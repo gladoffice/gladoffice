@@ -42,6 +42,7 @@ async function exportPreviewPdf(
   take: PdfTake | undefined,
   onPage: ExportProgress | undefined,
   kind: PdfExportKind,
+  bookmarks: boolean,
 ): Promise<boolean> {
   const owned = exportOwner(ctx.editor)
   // closing the preview removes its sheets, which cancels the export
@@ -52,10 +53,17 @@ async function exportPreviewPdf(
   try {
     const { renderSheets } = await import('../web/pdf-export/render')
     const fonts = ctx.editor ? documentFonts(ctx.editor) : []
-    const { bytes, substituted } = await renderSheets(sheets, isCurrent, fonts, (n, total) => {
-      if (owned()) ctx.setStatus(t(PAGE_KEY[kind], { n, total }))
-      onPage?.(n, total)
-    })
+    const { bytes, substituted } = await renderSheets(
+      sheets,
+      isCurrent,
+      fonts,
+      (n, total) => {
+        if (owned()) ctx.setStatus(t(PAGE_KEY[kind], { n, total }))
+        onPage?.(n, total)
+      },
+      // the headings as bookmarks, in a PDF of the user's (docs-pdf-export.md, Bookmarks)
+      { bookmarks: kind === 'pdf' && bookmarks },
+    )
     // the fonts drawn in a similar face for want of their bytes (docs/spec/fonts.md, Exports)
     const notice = substituted.length
       ? ` ${t('appExportPdfFontsSubstituted', { fonts: substituted.join(', ') })}`
@@ -103,11 +111,18 @@ function deferExportToPreview(
   take: PdfTake | undefined,
   onPage: ExportProgress | undefined,
   kind: PdfExportKind,
+  bookmarks: boolean,
 ): Promise<boolean> {
   return new Promise<boolean>((resolve) => {
     const prev = ctx.pendingMixedExportRef.current
     if (prev) prev.resolve(false)
-    ctx.pendingMixedExportRef.current = { take, ...(onPage ? { onPage } : {}), kind, resolve }
+    ctx.pendingMixedExportRef.current = {
+      take,
+      ...(onPage ? { onPage } : {}),
+      kind,
+      bookmarks,
+      resolve,
+    }
     ctx.setShowPagePreview(true)
     ctx.bumpPendingExportTick()
   })
@@ -129,6 +144,8 @@ export async function exportPdf(
   take?: PdfTake,
   onPage?: ExportProgress,
   kind: PdfExportKind = 'pdf',
+  /** the headings as the PDF's bookmarks (docs-pdf-export.md, Bookmarks) */
+  bookmarks = true,
 ): Promise<boolean> {
   const { doc } = ctx
   if (!doc) return false
@@ -142,11 +159,11 @@ export async function exportPdf(
   printJobActive = true
   try {
     const pages = [...document.querySelectorAll<HTMLElement>('.pagination-preview .pv-page')]
-    if (pages.length === 0) return deferExportToPreview(ctx, take, onPage, kind)
+    if (pages.length === 0) return deferExportToPreview(ctx, take, onPage, kind, bookmarks)
     const sheets = pages.filter((page) => !page.classList.contains('pv-print-skip'))
     // every sheet marked for a print job still in flight: busy, not a fresh preview
     if (sheets.length === 0) return false
-    return await exportPreviewPdf(ctx, doc.fileName, sheets, take, onPage, kind)
+    return await exportPreviewPdf(ctx, doc.fileName, sheets, take, onPage, kind, bookmarks)
   } finally {
     printJobActive = false
   }
@@ -289,6 +306,8 @@ export async function exportFile(
         file = { name, bytes, mimeType: 'application/pdf' }
       },
       onPage,
+      'pdf',
+      exportSettingsFor('pdf', settings).bookmarks,
     )
     if (taken && file) ctx.setStatus(t('appExportedPdf', { path: name }))
   } else if (format === 'images') await exportImages(ctx, take, onPage)
