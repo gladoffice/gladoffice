@@ -2,7 +2,7 @@
 // The picture editor's rail flyouts and options-bar menus (docs/spec/image-editor.md, Code layout).
 import type { RailGroup } from '../tools/registry'
 import { choose } from './commands'
-import type { EditorState, MenuId } from './state.svelte'
+import type { EditorState } from './state.svelte'
 
 export function closePopups(ed: EditorState) {
   ed.flyout = null
@@ -14,13 +14,6 @@ export function openFlyout(ed: EditorState, group: RailGroup, button: HTMLElemen
   ed.menu = null
   ed.barMenu = null
   ed.flyout = { group, x: r.right + 4, y: r.top }
-}
-export function openMenu(ed: EditorState, id: MenuId, button: HTMLElement) {
-  if (ed.menu?.id === id) return void (ed.menu = null)
-  const r = button.getBoundingClientRect()
-  ed.flyout = null
-  ed.barMenu = null
-  ed.menu = { id, x: r.left, y: r.bottom + 2 }
 }
 /** the arrow keys move through the popup's rows, Escape closes it */
 export function popupKey(ed: EditorState, e: KeyboardEvent): boolean {
@@ -59,6 +52,13 @@ export function groupClick(ed: EditorState, group: RailGroup) {
   const longPress = ed.press?.fired
   ed.press = null
   if (!longPress) void choose(ed, ed.shownTool(group).id)
+}
+
+function openMenu(ed: EditorState, id: 'adjustment', button: HTMLElement) {
+  const r = button.getBoundingClientRect()
+  ed.flyout = null
+  ed.barMenu = null
+  ed.menu = { id, x: r.left, y: r.bottom + 2 }
 }
 
 /** the adjustments for the New adjustment layer menu (loaded with it) */
