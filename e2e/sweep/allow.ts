@@ -28,6 +28,13 @@ export const allowed: Allowed[] = [
       'the artboard status bar\'s "·" separator: purely decorative and aria-hidden (StatusBar.svelte, `decorative glyphs carry no text`)',
   },
   {
+    kind: 'docs',
+    type: 'clipped-text',
+    target: 'button.list-gallery-card.list-gallery-card-multi',
+    reason:
+      "a multilevel list preview card, as in Word's List Library: the deeper levels' numbers run past the card's edge on purpose",
+  },
+  {
     kind: 'ebook',
     type: 'click-failed',
     target: 'button "Edit as a document" .gladoffice-menubar-button',
