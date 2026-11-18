@@ -584,7 +584,9 @@
       "tests": [
         "packages/ebook/tests/pdf-pages.test.ts › chapters start a page and blocks are not split unless taller than a page",
         "e2e/web/file-menu-actions.spec.ts › every File entry of",
-        "e2e/web/viewers-ebook.nightly.spec.ts › Save As PDF writes A5 pages with each chapter on its own and a text layer"
+        "e2e/web/viewers-ebook.nightly.spec.ts › Save As PDF writes A5 pages with each chapter on its own and a text layer",
+        "e2e/web/ebook.spec.ts › Save As PDF keeps CJK text and the words around an emoji as real text",
+        "packages/pdf-text/tests/undrawn.test.ts › wraps only the characters no face draws, a whole emoji at a time"
       ],
       "status": "covered"
     },

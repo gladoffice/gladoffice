@@ -10,6 +10,7 @@ import {
   drawWords,
   embedFaces,
   faceLoader,
+  fetchFace,
   fetchSubsetWasm,
   loadFontkit,
   pagePicture,
@@ -165,12 +166,6 @@ export async function sheetPictures(
   }
   check()
   return pictures
-}
-
-/** A face file of our own origin. */
-async function fetchFace(url: string): Promise<Uint8Array | null> {
-  const response = await fetch(new URL(url, document.baseURI))
-  return response.ok ? new Uint8Array(await response.arrayBuffer()) : null
 }
 
 /**

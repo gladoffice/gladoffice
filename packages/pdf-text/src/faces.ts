@@ -17,7 +17,8 @@ export function faceLoader(
   }
 }
 
-async function fetchFace(url: string): Promise<Uint8Array | null> {
+/** A face file of our own origin, or null when it cannot be fetched. */
+export async function fetchFace(url: string): Promise<Uint8Array | null> {
   const response = await fetch(new URL(url, document.baseURI))
   return response.ok ? new Uint8Array(await response.arrayBuffer()) : null
 }

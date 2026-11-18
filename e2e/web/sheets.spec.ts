@@ -2,6 +2,7 @@
 // Sheets chrome in a browser window: the ribbon fits any width.
 import { expect, test, type FrameLocator } from '@playwright/test'
 import { editor, fallbackFileApis } from './helpers'
+import { api, gridPoint } from './sheets-nightly-helpers'
 
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
@@ -151,4 +152,31 @@ test('the floating panels open over the grid and act on the workbook', async ({ 
   await expect(data.locator('.select-data-rows .select-data-row')).toHaveCount(1)
   await page.keyboard.press('Escape')
   await expect(data).toBeHidden()
+})
+
+// docs/spec/editors/spreadsheet.md, Ready at the first click: Univer starts its painter
+// only at its Steady stage, which it sets 3 s after the grid draws; Sheets sets it at once
+test('Format Painter clicked right after opening paints the next selection', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  const sheet = 'const sheet = api.getActiveWorkbook().getActiveSheet();'
+  await expect.poll(() => api<boolean>(frame, 'return !!api.getActiveWorkbook()')).toBe(true)
+  await api(frame, `${sheet} sheet.getRange('A1').setFontWeight('bold')`)
+  // a person's first click, a moment after the grid shows: within a few hundred ms of the
+  // first draw Univer's painter can still miss a pointer press (C3:C2, nothing painted),
+  // with or without the fix; Univer's own Steady stage comes only 3 s after the draw
+  await page.waitForTimeout(1000)
+  await frame.locator('[data-command="ribbon.format-painter"]').first().click()
+  // the next selection, as a user makes it: a click on the cell
+  const target = await gridPoint(frame, { row: 2, column: 2 })
+  await page.mouse.click(target.x, target.y)
+  await expect
+    .poll(() => api<string>(frame, `${sheet} return sheet.getActiveRange().getA1Notation()`))
+    .toBe('C3')
+  await expect
+    .poll(() =>
+      api<number>(frame, `${sheet} return sheet.getRange('C3').getCellStyleData()?.bl ?? 0`),
+    )
+    .toBe(1)
 })
