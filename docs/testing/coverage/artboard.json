@@ -663,7 +663,8 @@
     {
       "id": "panel.templates",
       "files": [
-        "packages/artboard/src/components/panels/TemplatesPanel.svelte"
+        "packages/artboard/src/components/panels/TemplatesPanel.svelte",
+        "packages/artboard/src/components/panels/OpenTemplateLibrary.svelte"
       ],
       "pattern": "(?<=(?:\\b(?:title|label|aria-label)=\\{|\\blabel: )[^}\\n]*)\\bt\\('([^']+)'\\)",
       "prefix": "panel.templates.",
@@ -2949,6 +2950,18 @@
         "packages/artboard/src/store/background.test.ts › a picture, hidden background graphics, apply to all and reset"
       ],
       "status": "covered"
+    },
+    {
+      "id": "toolbar.background.Choose from image library",
+      "label": "Choose from image library",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/BackgroundPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/libraries.test.ts › Format Background offers the image library",
+        "packages/artboard/src/components/panels/libraries.test.ts › a library insert is one undo step: picture, background, SVG asset, sound"
+      ],
+      "status": "covered",
+      "note": "its data-command is format.background.Choose from image library (docs/spec/libraries.md, 5)"
     },
     {
       "id": "toolbar.background.Stretch",
@@ -5371,6 +5384,39 @@
       "status": "covered"
     },
     {
+      "id": "panel.elements.Image library",
+      "label": "Image library",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/ElementsPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/libraries.test.ts › the Elements panel lists the image and SVG vector asset libraries",
+        "packages/artboard/src/components/panels/libraries.test.ts › a library insert is one undo step: picture, background, SVG asset, sound"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "panel.elements.SVG vector asset library",
+      "label": "SVG vector asset library",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/ElementsPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/libraries.test.ts › the Elements panel lists the image and SVG vector asset libraries",
+        "packages/artboard/src/components/panels/libraries.test.ts › a library insert is one undo step: picture, background, SVG asset, sound"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "panel.elements.Sound effects library",
+      "label": "Sound effects library",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/ElementsPanel.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/libraries.test.ts › the sound effects library is where audio is added",
+        "packages/artboard/src/components/panels/libraries.test.ts › a library insert is one undo step: picture, background, SVG asset, sound"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "panel.elements.Add background music",
       "label": "Add background music",
       "surface": "panel",
@@ -5797,16 +5843,6 @@
       "status": "covered"
     },
     {
-      "id": "panel.templates.All sizes",
-      "label": "All sizes",
-      "surface": "panel",
-      "defined": "packages/artboard/src/components/panels/TemplatesPanel.svelte",
-      "tests": [
-        "packages/artboard/src/components/panels/templates-filters.test.ts › a deck's size switch shows one size's templates, and All sizes every one"
-      ],
-      "status": "covered"
-    },
-    {
       "id": "panel.templates.Category",
       "label": "Category",
       "surface": "panel",
@@ -5824,7 +5860,18 @@
       "defined": "packages/artboard/src/components/panels/TemplatesPanel.svelte",
       "tests": [
         "packages/artboard/src/components/panels/templates-filters.test.ts › a design's Size menu keeps the templates of the size chosen",
-        "packages/artboard/src/components/panels/templates-filters.test.ts › a deck's size switch shows one size's templates"
+        "packages/artboard/src/components/panels/templates-filters.test.ts › a deck's size dropdown shows one size's templates, and All sizes every one",
+        "packages/artboard/src/components/panels/libraries.test.ts › Slides' template sizes are a dropdown"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "panel.templates.Open template library",
+      "label": "Open template library",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/OpenTemplateLibrary.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/libraries.test.ts › the Templates panel header has Open template library before Close"
       ],
       "status": "covered"
     },
@@ -5876,17 +5923,6 @@
       "defined": "packages/artboard/src/components/panels/UploadsPanel.svelte",
       "tests": [
         "packages/artboard/src/components/panels/panel-effects.test.ts › Import HyperFrames composition adds the composition as a new scene"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "panel.uploads.SVG assets",
-      "label": "SVG assets",
-      "surface": "panel",
-      "defined": "packages/artboard/src/components/panels/UploadsPanel.svelte",
-      "tests": [
-        "e2e/web/svg-assets.spec.ts › a library asset inserts as native shapes and recolours by swatch",
-        "packages/artboard/src/components/panels/UploadsPanel.test.ts › an uploaded SVG library asset inserts as native elements on a click"
       ],
       "status": "covered"
     },

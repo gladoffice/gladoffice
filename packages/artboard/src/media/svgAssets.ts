@@ -3,15 +3,16 @@
  * SVG assets as pictures (docs/spec/svg-editor.md, SVG assets): an asset's file placed as
  * every SVG file is placed (`importImageFile`), into the selected empty placeholder or as a
  * new picture element; a library asset (docs/spec/svg-asset-library.md, 11) goes in as
- * native elements. Loaded with the Uploads panel's assets source, a dropped or uploaded
- * library asset or the AI's asset tools, never in a first open.
+ * native elements. Loaded with a dropped or uploaded library asset, an asset the SVG
+ * vector asset library inserts (docs/spec/libraries.md, 5) or the AI's asset tools, never
+ * in a first open.
  */
 import { svgSamples, type SvgAsset } from '../host/capabilities'
 import { importImageFile } from '../export/images'
 import { editor, findElement } from '../store/editorStore.svelte'
 import type { CanvasElement, GroupElement } from '../types'
 import { createImage } from '../utils/factory'
-import { designScale, insertElements } from '../components/actions'
+import { insertElements, pictureWidth } from '../components/actions'
 import { selectedPlaceholderId } from '../components/canvas/placeholders'
 import { libraryAssetText } from './artwork'
 import { assetElements } from './svg-asset-native'
@@ -67,9 +68,6 @@ export async function placeSvgAsset(
   insertElements([picture])
   return picture.id
 }
-
-/** the width a picture of the source gets: a third of a 1080 px page, at most 60 % of it */
-const pictureWidth = () => Math.round(Math.min(480 * designScale(), editor.doc.width * 0.6))
 
 /** the asset group with the pack it was read from, when known */
 function withPack(group: GroupElement, pack: string | undefined): GroupElement {

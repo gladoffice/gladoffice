@@ -2,7 +2,7 @@
 // From the design editor (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import { createContext } from 'svelte'
-import type { AgentImage } from '@gladoffice/platform'
+import type { AgentImage, LibraryId, LibraryOpenOptions } from '@gladoffice/platform'
 import type { ArtboardDocument, DocKind } from '../types'
 import type { EditorStorage, TemplateLibrary } from '../host/catalog-types'
 import type { SemanticRequest } from '../export/semantic'
@@ -34,6 +34,12 @@ export interface EditorConfig {
    * ask the host to run them; all three are hidden when absent
    */
   request?: (command: 'open' | 'save' | 'save-as') => void
+  /**
+   * open one of the host's libraries (docs/spec/libraries.md, 5): plainly, or to insert the
+   * chosen item here (`insertLibraryItem` of the handle); every library control is hidden
+   * without it
+   */
+  openLibrary?: (library: LibraryId, options?: LibraryOpenOptions) => void
   /**
    * open a brand-new document the editor derived from the open one (e.g. "create
    * resized copies"). The copies feature is hidden when absent.

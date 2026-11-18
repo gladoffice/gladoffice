@@ -5,6 +5,7 @@
   import { t } from '../../i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import TemplatesPanel from './TemplatesPanel.svelte'
+  import OpenTemplateLibrary from './OpenTemplateLibrary.svelte'
   import LazyPart from '../LazyPart.svelte'
   import { lazyParts } from '../lazy-parts'
   import { TABS } from './tabs'
@@ -21,6 +22,7 @@
   <h2 class="title">
     {t(TABS.find((tab) => tab.id === id)?.label ?? id)}
   </h2>
+  {#if id === 'templates'}<OpenTemplateLibrary />{/if}
   <button
     type="button"
     title={t('Close panel')}
@@ -40,12 +42,14 @@
   .header {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 0.25rem;
     padding: 0.75rem;
     padding-bottom: 0.5rem;
   }
 
   .title {
+    flex: 1;
+    min-width: 0;
     font-size: 0.875rem;
     line-height: calc(1.25 / 0.875);
     font-weight: 700;

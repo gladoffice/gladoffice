@@ -1,13 +1,14 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { ImagePlus, ListMusic, RotateCcw, Trash2 } from 'lucide'
+  import { ImagePlus, Images, ListMusic, RotateCcw, Trash2 } from 'lucide'
   import { ui } from '../uiState.svelte'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { resolveKind } from '../../export/html/kind'
   import { isVideo } from '../../video/model'
   import type { BackgroundImage } from '../../types'
-  import { naturalTile, PICTURE_TYPES, readPicture } from '../picture'
+  import { naturalTile, PICTURE_TYPES, setBackgroundPicture } from '../picture'
+  import { getEditorConfig } from '../config'
   import { toast } from '../overlays.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import Segmented from '../ui/Segmented.svelte'
@@ -23,18 +24,8 @@
   const masters = $derived(editor.page.elements.filter((e) => e.master))
   const deck = $derived(resolveKind(editor.doc) === 'deck')
   let input = $state<HTMLInputElement>()
-
-  async function pick(file: File | undefined) {
-    const src = await readPicture(file)
-    if (!src) return
-    const mode = image?.mode ?? 'stretch'
-    editor.setPageBackgroundImage({
-      src,
-      mode,
-      ...(mode === 'tile' ? { tile: await naturalTile(src) } : {}),
-      ...(image?.transparency ? { transparency: image.transparency } : {}),
-    })
-  }
+  /** the host's image library, opened to set this background (docs/spec/libraries.md, 5) */
+  const { openLibrary } = getEditorConfig()
 
   async function setMode(mode: BackgroundImage['mode']) {
     if (!image || image.mode === mode) return
@@ -78,10 +69,21 @@
       data-command="toolbar.background.Background image"
       class="file"
       onchange={(e) => {
-        void pick(e.currentTarget.files?.[0])
+        void setBackgroundPicture(e.currentTarget.files?.[0])
         e.currentTarget.value = ''
       }}
     />
+    {#if openLibrary}
+      <button
+        type="button"
+        class="{BUTTON} library"
+        data-command="format.background.Choose from image library"
+        onclick={() => openLibrary('pictures', { insert: true, into: 'background' })}
+      >
+        <Icon icon={Images} size={14} />
+        {t('Choose from image library')}
+      </button>
+    {/if}
   </div>
 
   {#if image}
@@ -155,6 +157,13 @@
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
+    /* the other format popovers' padding (docs/spec/libraries.md, 5) */
+    padding: var(--space-4);
+  }
+
+  .library {
+    margin-top: 0.5rem;
+    width: 100%;
   }
 
   .caption {

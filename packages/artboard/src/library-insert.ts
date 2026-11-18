@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * An item an insert-mode library chose (docs/spec/libraries.md, 5), put in as the editor's own
+ * insert controls put it, one undo step each: a picture as an upload is placed, or as the
+ * page's background picture as Format Background's Insert image sets it; an SVG asset as
+ * native elements (a sample without the library metadata as a picture); a sound as an audio
+ * element from its WAV file, or in a video as a clip on the sound effects lane at the
+ * playhead. Loaded on the first insert (the handle's `insertLibraryItem`).
+ */
+import type { LibraryInsertItem } from '@gladoffice/platform'
+import { isSfxId, sfxWav, type SfxId } from '@gladoffice/music-core/sfx'
+import { t } from './i18n'
+import { editor } from './store/editorStore.svelte'
+import { importImageFile } from './export/images'
+import { mediaFromFile } from './media/import'
+import { isVideo } from './video/model'
+import { insertElements } from './components/actions'
+import { placeAssetFile, placePicture } from './components/canvas/placeholders'
+import { setBackgroundPicture } from './components/picture'
+import { errorToast, toast } from './components/overlays.svelte'
+
+export async function insertLibraryItem(item: LibraryInsertItem): Promise<void> {
+  if (item.library === 'sounds') {
+    if (isSfxId(item.sound)) await insertSound(item.sound, item.name)
+    return
+  }
+  const { bytes, name, mimeType } = item.file
+  const file = new File([bytes.slice()], name, { type: mimeType })
+  if (item.library === 'pictures' && item.into === 'background') return setBackgroundPicture(file)
+  try {
+    // a library-format SVG asset goes in natively (it tells its own failure)
+    if (await placeAssetFile(file, {})) return
+    const { src, aspect } = await importImageFile(file)
+    placePicture(src, aspect)
+  } catch (error) {
+    errorToast(t('Could not import {name}', { name }), error)
+  }
+}
+
+/** a built-in sound: a clip at the playhead in a video, else an audio element as Insert audio */
+async function insertSound(id: SfxId, name: string): Promise<void> {
+  if (isVideo(editor.doc)) {
+    const { addSoundEffect } = await import('./components/video/addClip')
+    return addSoundEffect(id)
+  }
+  const file = new File([sfxWav(id).slice()], `${name}.wav`, { type: 'audio/wav' })
+  const el = await mediaFromFile(file, editor.doc.width).catch(() => null)
+  if (el) insertElements([el])
+  else toast(t('Could not import {name}', { name: file.name }))
+}
