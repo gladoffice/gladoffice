@@ -70,7 +70,8 @@ export async function withRenderPage(fn, opts = {}) {
   }
   try {
     return await withBrowser(async (page) => {
-      await page.goto(new URL(path, base).href)
+      // a cold dev server (a fresh checkout, a busy machine) takes longer than goto's 30 s
+      await page.goto(new URL(path, base).href, { timeout: 120_000 })
       await page.waitForFunction((name) => typeof window[name] === 'function', ready, {
         timeout: 60_000,
       })

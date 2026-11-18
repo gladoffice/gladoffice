@@ -244,6 +244,73 @@ Stage a copy of the zip under the name `gladoffice-templates-delta-O01-consolida
 as delivery O01. English only (`EN: ` placeholders: `pending-meta.mjs add` between `copy` and `validate`), no animation, no websites. Every
 record in `notes/checks.json` is `partial`: Dot had no browser, so render, text fit, critique and the page-by-page acceptance run here.
 
+### Package T (T1 new templates, T2 redos)
+
+Packages T1 (213 new templates, ids ending `-t001` … `-t213`, batches `T1-B01` … `T1-B11`) and T2 (the 223
+`-oNNN` templates made again from scratch under the same ids, `T2-B01` … `T2-B11`) of 2026-11-18 have their own
+format and their own importer, `tools/dot-templates/import.mjs` at the repository root (`import-delivery.mjs` is
+not used for them). A delivery (`gladoffice-templates-<label>-<stamp>.zip`, a correction `-r2` …, above 500 MB
+split into `.part001` …) holds `files/templates/<id>.json`, `files/slots/<id>.json`, the placeholder pictures
+`files/assets/img/*.png` (flat tones made by the package's `slot.mjs`), `assets-manifest-additions.json`,
+`picture-slots.json`, `pending-meta-ids.txt`, `notes/checks/<id>.json` (Dot's gate record), `summary.json`,
+`REPORT.md` and `SHA256SUMS`. Every picture frame is a slot: a `picture_search` query (`fill: library`) or an
+AI-picture brief with a query (`fill: generate`).
+
+```bash
+node tools/dot-templates/import.mjs ~/Downloads/dot-T1-B01/gladoffice-templates-T1-B01-<stamp>.zip [--dry-run] [--no-render] [--no-index] [--out <dir>]
+```
+
+Run it on a branch of its own; one delivery per run, in batch order. It writes its work into
+`../tmp/dot-templates/<label>/` (`--out` moves the root):
+
+1. **verify**: the zip against `<label>-SHA256.txt` beside it when there (parts joined first), every file
+   against `SHA256SUMS` (a changed, missing or unlisted file under `files/` or `notes/checks/` refuses the
+   delivery), `summary.json`'s hashes and templates, and the delivery layout (any other path refuses it).
+   Unpacked into `unpacked/`; nothing in it is run.
+2. **gate**, per template, with the repository's tools: the package's rules (the series' id suffix, the author
+   `GPT 6.2 Astra xhigh`, no `created` or `colorScheme`, `EN: ` metadata listed in `pending-meta-ids.txt`, one
+   slot record, placeholder and manifest record per frame), the validator strict (its notes count; `created`
+   and `colorScheme` are left to the import), the audit against the whole catalogue's names, and the critic as
+   the template scan runs it (the package's blocking kinds; up to three `overlap` findings Dot accepted with a
+   reason). A T1 id the catalogue already has, or a T2 id it lacks, is refused. A refused template is not
+   imported; the rest go on.
+3. **slots**: each slot gets the best library picture (`picture_search`'s ranking, then the share of the
+   query's words its subject sentence carries, the slot's kind and cut-out, the template's styles and the quiet
+   side for text); never a picture the template already uses, a picture the batch uses only when nothing else
+   fits. A pick that carries less than half of the query's words is _weak_. A `generate` slot gets a library
+   picture as a **stand-in**: its brief goes to `../tmp/dot-templates/ai-picture-queue.jsonl` (one JSON object a
+   line, keyed `<template>/<slot>`, with the frame, palette and the stand-in) and the stand-in to the tracked
+   `tools/dot-templates/ai-stand-ins.json` (template → `<page>/<element>` → picture and slot), so a later
+   generation can replace it. The wired templates are validated again; no placeholder reaches the catalogue.
+4. **T2, old against new**: the old version (kept in `old/`) and the new one get the same signals: validator
+   problems, audit warnings, critic findings (blocking and all), picture frames, and for the new one the fills
+   (empty, weak, stand-ins) and the share of the old name's and description's words it still uses (below 20 %
+   it may have left the subject). The redo replaces the old file only when it is equal or better on every
+   signal; `decisions.json` lists each decision with its reasons. A reviewer who looks at the contact sheets
+   sets `"override": "new"` or `"old"` (and a `note`) there and runs the import again: the override wins over the
+   signals, never over a failed gate; a rerun that turns a written redo back to `old` restores the old file and
+   its translations.
+5. **sheets**: `sheets/sheet-NN.jpg`, three templates a sheet, rendered with the editor's renderer
+   (`tools/dot-templates/compare.mjs`, which also runs on its own: `node tools/dot-templates/compare.mjs <out>
+<old dir|-> <new dir>`): for a redo the old and the new version side by side, each as its first page large
+   and a strip of up to eight pages; a T1 template alone.
+6. **write** (not with `--dry-run`): each accepted template with `created` (now for T1, the old file's for a
+   redo), its id in `translations/pending-meta.json`; a redo's old translations (they no longer match its texts)
+   are removed and kept in `backup/`, listed in the report for the translation job; `bun tools/store-schemes.ts`
+   for websites and apps; `scripts/validate.mjs --strict` on the written templates; `scripts/build-library.mjs` (a redo changes
+   which templates use a picture) and `scripts/build-index.mjs` (`--no-index` skips both). `../tmp/dot-templates/imported.json` records what was written, so a corrected
+   delivery (`-r2`) may overwrite a template this importer wrote, and nothing else.
+7. **report**: `REPORT.md` (refusals, the redo table, every fill with its match, removed translations, the final
+   validation, Dot's report) and `report.json`.
+
+Exit code 1 when the delivery or a template was refused or the final validation failed. Then commit the
+templates, `translations/`, `tools/dot-templates/ai-stand-ins.json` and the rebuilt `src/`. Tests:
+`tools/dot-templates/tests/import.test.mjs` (`a T1 delivery is read and checked against its SHA256SUMS and
+summary`, `a delivery with a changed file, an unlisted file or a stray path is refused`, `a slot gets the best
+library picture, never one its template already uses`, `wiring fills every frame, queues the AI brief and keeps
+its stand-in`, `a redo replaces the old template only when it is equal or better`, `the decision file keeps a
+reviewer's override and note`, and more).
+
 ### Package C
 
 Series C (`C01`, `C02` …) delivers new templates like series B, for rows 1–1116 of package

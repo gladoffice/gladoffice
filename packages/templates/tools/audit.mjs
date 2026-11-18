@@ -10,7 +10,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { auditTemplate } from './audit-core.mjs'
+import { auditFonts, auditNames, auditTemplate } from './audit-core.mjs'
 
 const TEMPLATES_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -28,29 +28,13 @@ const facesOf = (slug) => {
     return []
   }
 }
-const fonts = new Map(
-  Object.entries(families).map(([f, m]) => [
-    f,
-    {
-      w: m.weights,
-      r: facesOf(m.slug)
-        .map((face) => face.weight)
-        .filter((w) => Array.isArray(w) && w[0] < w[1]),
-      s: new Set(m.subsets),
-      i: false,
-    },
-  ]),
-)
+const fonts = auditFonts(families, facesOf)
 
 const dir = join(TEMPLATES_ROOT, 'templates')
 const all = readdirSync(dir)
   .filter((f) => f.endsWith('.json'))
   .map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')))
-const names = new Map()
-for (const t of all) {
-  const k = String(t.name).toLowerCase()
-  names.set(k, [...(names.get(k) ?? []), t.id])
-}
+const names = auditNames(all)
 
 const wanted = args
   .filter((a) => !a.startsWith('--'))
