@@ -237,7 +237,7 @@ col+=texture2D(uRays,o).r*(0.75+0.25*sin(ang*23.+uSh.x)*sin(ang*9.-uSh.y))*uRayI
 if(uSpk>0.)col+=texture2D(uSpark,o).rgb*vec3(1.,0.9,0.7)*uSpk;
 if(uGrade.x>0.){col=max(col,0.);col=col/(1.+col*0.18)*1.12;col+=((col.r+col.g+col.b)/3.-0.5)*0.06;
 vec2 v=o-0.5;col*=1.-uGrade.y*pow(clamp((v.x*v.x*1.2+v.y*v.y*1.6)*2.2,0.,1.),1.4);
-col+=grain(o*1920.*max(1.,uRes.y/uRes.x))*uGrade.z;}
+col+=grain(o*uRes*(1920./max(uRes.x,uRes.y)))*uGrade.z;}
 gl_FragColor=vec4(clamp(col,0.,1.),1.);}`
 
   // ---- the context ------------------------------------------------------------------------
