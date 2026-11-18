@@ -92,7 +92,8 @@ export const clipSchema = z.discriminatedUnion('kind', [
             .number()
             .int()
             .min(1)
-            .max(16 * 192),
+            .max(16 * 192)
+            .describe('bar length in ticks (192 a whole)'),
           timeSig: z.tuple([
             z.number().int().min(1).max(16),
             z.union([z.literal(2), z.literal(4), z.literal(8)]),
@@ -100,7 +101,10 @@ export const clipSchema = z.discriminatedUnion('kind', [
           key: z.string().max(20),
           chords: z
             .array(
-              z.strictObject({ beat: z.number().int().min(1).max(32), symbol: z.string().max(32) }),
+              z.strictObject({
+                beat: z.number().int().min(1).max(32).describe('1-based beat'),
+                symbol: z.string().max(32),
+              }),
             )
             .optional(),
           notes: z.array(z.array(noteEventSchema).max(256)),

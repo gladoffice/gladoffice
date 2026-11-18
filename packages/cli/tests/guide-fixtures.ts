@@ -225,6 +225,20 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
 
   async music(dir, cli) {
     await ok(cli, ['music', 'create', '--out', 'song.gladmusic'], dir)
+    // the starter's melody is empty: four quarter notes in bars 1 and 2 of section "a"
+    const melody = [72, 74, 76, 77, 79, 77, 76, 74].map((pitch) => ({ pitch, dur: { base: 4 } }))
+    const clip = { format: 'gladmusic-clip', version: 1, kind: 'notes', events: melody }
+    await ok(
+      cli,
+      [
+        'music',
+        'apply',
+        'song.gladmusic',
+        '--ops',
+        ops(dir, [{ op: 'paste', section: 'a', bar: 1, clip }]),
+      ],
+      dir,
+    )
     return { command: 'music', file: 'song.gladmusic' }
   },
 
