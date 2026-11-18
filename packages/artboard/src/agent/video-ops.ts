@@ -487,7 +487,7 @@ function findIn(page: Page, id: string) {
 
 const NOTES = [
   'A video: pages are scenes played in order; each lasts its length (default 5000 ms; the video at most 30 minutes). Add, copy, remove and move scenes with addPage, removePage and moveSlide.',
-  "Times are ms. An element shows from start to end on its scene's clock (setElementTime); its entrance effects count from its start.",
+  "Times are ms. An element shows from start to end on its scene's clock (setElementTime); its effects without at count from its start; an effect's at is on the scene's clock, not the element's (guide keyframes).",
   "Triggers: With the page (auto) and loop only; a click step plays as an automatic one. retimeAnimation sets one step's absolute start; addAnimation, setAnimation and setTransition: guide animation.",
   'Audio lanes music, sfx and voice on the video clock: addAudioClip with sound (built-in), piece (music library) or file (a local audio file, the CLI); setAudioClip; removeAudioClip. Audio bytes never come from you.',
   'A Music clip of a library piece has the tempo: design read shows video.beats { bpm, beatsPerBar, firstBeat } when one has; beat n is at firstBeat + n × 60000 / bpm ms on the video clock, so place cuts and hits on beats.',
