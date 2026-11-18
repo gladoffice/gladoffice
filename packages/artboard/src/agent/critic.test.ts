@@ -475,6 +475,23 @@ describe('design critic', () => {
     expect(only(critique(doc('deck', [a, exact, apart])), 'misaligned')).toEqual([])
   })
 
+  // video gaps: rays computed from optics drew near-miss warnings against their pills
+  it('a diagonal line takes no part in edge alignment', () => {
+    const a = createShape({ id: 'a', x: 100, y: 100, width: 300, height: 100 })
+    const ray = createLine({ id: 'ray', x: 102, y: 260, width: 300, height: 100, connector: { kind: 'straight' } })
+    expect(only(critique(doc('deck', [a, ray])), 'misaligned')).toEqual([])
+  })
+
+  it('a level line and an upright box still take part in edge alignment, a rotated one does not', () => {
+    const a = createShape({ id: 'a', x: 100, y: 100, width: 300, height: 100 })
+    const level = createLine({ id: 'level', x: 102, y: 260, width: 300, height: 0, connector: { kind: 'straight' } })
+    const issues = only(critique(doc('deck', [a, level])), 'misaligned')
+    expect(issues).toHaveLength(1)
+    expect(issues[0]!.ids.sort()).toEqual(['a', 'level'])
+    const tilted = createShape({ id: 'tilted', x: 102, y: 260, width: 300, height: 100, rotation: 30 })
+    expect(only(critique(doc('deck', [a, tilted])), 'misaligned')).toEqual([])
+  })
+
   it('uneven-gaps flags a row of cards with uneven gaps and passes even ones', () => {
     const row = (xs: number[]) =>
       xs.map((x, i) => createShape({ id: `c${i}`, x, y: 300, width: 200, height: 200 }))

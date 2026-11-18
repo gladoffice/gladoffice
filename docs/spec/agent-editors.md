@@ -992,7 +992,9 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     Larger type up to 0.12 px a px of size difference + 1.5 px left of smaller type,
     and another family up to 4 % of the size, is optical alignment. Auto-layout groups, status bars, decoration (`ground`,
     `texture`, `ornament`, `drawing`), rotated, page-sized and small elements (under
-    6 % of the short side: icons, bullets) are left out.
+    6 % of the short side: icons, bullets) are left out, and so is a diagonal line (a
+    straight connector whose ends differ in both x and y): its box edges are not edges
+    a reader sees. Level and upright lines still line up by their boxes.
   - `uneven-gaps`: three to eight similar siblings (same type, sizes within 12 %) in
     a row or a column, with nothing else between them, whose gaps differ by more than
     4 px and 15 % of the mean (warn); the fix gives the median gap. More than eight are
@@ -1095,6 +1097,8 @@ fixture per check):
 - `orphan flags a single word or CJK character on the last line`
 - `kinsoku flags closing punctuation at a line start and opening at a line end`
 - `misaligned flags edges 1 to 4 px apart and passes exact or distant ones`
+- `a diagonal line takes no part in edge alignment`
+- `a level line and an upright box still take part in edge alignment, a rotated one does not`
 - `uneven-gaps flags a row of cards with uneven gaps and passes even ones`
 - `empty-area flags a crowded half beside an empty half and passes a calm title page`
 - `hollow-box flags a card with only a heading, a mostly empty card and an empty one in a row, and passes a full card, a colour block and a picture frame`
