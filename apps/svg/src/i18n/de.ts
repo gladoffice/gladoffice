@@ -195,9 +195,9 @@ export default {
   'color.solid': 'Einfarbig',
   'color.gradient': 'Verlauf',
   'color.radial': 'Radial',
-  'color.radialGradient': 'Radial gradient',
-  'color.centerX': 'Center X',
-  'color.centerY': 'Center Y',
+  'color.radialGradient': 'Radialer Verlauf',
+  'color.centerX': 'Mittelpunkt X',
+  'color.centerY': 'Mittelpunkt Y',
   'color.radius': 'Radius',
   'color.linearGradient': 'Linearer Verlauf',
   'color.edit': '{target} bearbeiten',
@@ -307,10 +307,14 @@ export default {
   'export.dotLottie': 'dotLottie',
   'export.png': 'PNG',
   'export.pdf': 'PDF',
-  'export.pdf.keptMarkup': 'Clip paths, masks, filters and other kept SVG markup are left out of the PDF.',
-  'export.pdf.textFont': 'Text in {fonts} is drawn in Helvetica; characters it lacks are left out.',
-  'export.pdf.pictures': 'Pictures other than PNG and JPEG are left out of the PDF.',
-  'export.pdf.stopOpacity': 'Gradient stop transparency is drawn opaque in the PDF.',
+  'export.pdf.keptMarkup':
+    'Beschneidungspfade, Masken, Filter und anderes beibehaltenes SVG-Markup werden nicht ins PDF übernommen.',
+  'export.pdf.textFont':
+    'Text in {fonts} wird in Helvetica gezeichnet; Zeichen, die dort fehlen, werden weggelassen.',
+  'export.pdf.pictures':
+    'Bilder in anderen Formaten als PNG und JPEG werden nicht ins PDF übernommen.',
+  'export.pdf.stopOpacity':
+    'Die Transparenz von Verlaufs-Farbstopps wird im PDF deckend gezeichnet.',
   'export.png.outputSize': '{width}×{height} px',
   'export.filename': 'Dateiname',
   'export.loop': 'Animation wiederholen',
