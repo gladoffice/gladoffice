@@ -615,8 +615,8 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
   (`vehicle-view`, warning; a three-quarter body on side-view wheels is left to review).
 - **Wheels stay planted** (owner, 2026-11-18, Dot's R1 report: a body that bounces or
   tilts carried its wheels off the ground): in a part position of a `vehicles` asset, a
-  `wheel` bone (an id with the word `wheel`, as `vehicle-view` finds it) follows its
-  ancestors along x only. A drive (`translateX`) carries the wheels; a bounce, bob, ride or
+  wheel or gear bone (an id with the word `wheel`, `wheels` or `gear`: `wheel-front`,
+  `wheels`, `landing-gear`) follows its ancestors along x only. A drive (`translateX`) carries the wheels; a bounce, bob, ride or
   rock of the body or a car (its `translateY` or `rotate`) does not lift or tilt them, so
   they stay on the ground line, each turning only about its own hub (its own hint, the
   spin). The body moves over its wheels as on its springs. The bone tree stays as the
@@ -625,6 +625,18 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
   part positions this way; there `ground` and `vehicle-view` hold as in the setup. Review:
   at each end of a bounce or tilt the body still sits on its wheels (the arches over the
   tyres, no gap and no tyre through the body).
+- **Aircraft may leave the ground** (owner, 2026-11-18): at rest an aircraft stands on its
+  wheels or landing gear, on the ground line, like any vehicle (the setup is checked as
+  always). A motion that takes it off the ground is declared in the hint of the bone it
+  moves, by one of the words `retract` (`retracts`), `take-off` (`takeoff`), `flight` or
+  `lift off` (`lift-off`, a rocket): `"scaleY 1..0.1 (retract)"`, `"rotate 0..90 retract
+  into bay"`, `"translateY -40..0 (take-off)"`. No new field: the hint is the declaration,
+  in the asset's own metadata. In a part position that moves such a bone, the wheels and
+  gear are exempt from ground contact: `ground` and `vehicle-view`'s one ground line are
+  not checked there (`--part-position --moved <bone>`, section 9), and a bone moved by a
+  take-off or flight hint carries its wheels and gear instead of leaving them planted.
+  Every other position stays strict: a taxi bounce plants the gear, and the road vehicles'
+  planted wheels are unchanged. Only `vehicles` assets.
 - **Materials away from joints** (J6): a cuff, hem, boot top, glove edge or colour band
   starts at least 0.2 × the segment's length from either pivot (review).
 - **Range of motion** (P2, J11): every joint survives these extremes with no gap and no
@@ -703,6 +715,10 @@ Part positions (section 2) of a `parts` asset:
   mono-line's "nothing is stroked" and the unused-swatch warnings. So a blank or nearly
   blank start is accepted only where the asset declares it, and the asset checked without
   the flag (its setup) must still show the whole drawing.
+- `--moved <bone>[,<bone>…]` (with `--part-position`) names the bones the position moves.
+  When one of them is a `vehicles` bone whose own hint declares a lift-off (section 6,
+  Aircraft may leave the ground), `ground` and `vehicle-view`'s one ground line are
+  skipped; for any other bone nothing changes.
 
 Errors: the root and viewBox, the metadata and every field of section 2, unknown or
 forbidden elements and attributes, transforms, text and external references, colour
@@ -1162,6 +1178,7 @@ library names get zh-TW once translated, git-ignored`.
 - `a vehicle's wheels stay planted when its body bounces or tilts in a part position`
 - `start: "empty" is accepted only on a parts asset whose every part opens from nothing`
 - `a part position may be blank only when the asset declares start: "empty"`
+- `an aircraft may leave the ground only in a part position its hints declare as take-off, flight or retract`
 - `a joint hidden at rest but open at the range extremes warns (rom-sweep)`
 
 The importer (`apps/svg/src/library/asset-import.test.ts`):

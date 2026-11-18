@@ -16,7 +16,7 @@ import {
 import { checkCraft } from './craft.mjs'
 import { checkSkin } from './skin.mjs'
 import { checkVehicle } from './vehicle.mjs'
-import { checkStart } from './parts.mjs'
+import { checkStart, liftsOff } from './parts.mjs'
 import { checkJointsAndPoses } from './joints.mjs'
 import { checkProportions } from './proportions.mjs'
 import { RIGS, boneTree } from './rig.mjs'
@@ -137,9 +137,10 @@ function sizeLimit(style, category) {
 /**
  * Checks one asset. Returns `{ id, file, bytes, errors, warnings, meta }`; each problem
  * is `{ rule, message, line? }`. `partPosition`: the file is a part position (section 9),
- * where an asset with `start: "empty"` may be blank.
+ * where an asset with `start: "empty"` may be blank, and `moved` (its moved bones) may
+ * declare a vehicle's lift-off.
  */
-export function checkAsset(text, file = 'asset.svg', { partPosition = false } = {}) {
+export function checkAsset(text, file = 'asset.svg', { partPosition = false, moved = [] } = {}) {
   const errors = []
   const warnings = []
   const error = (rule, message, line) => errors.push({ rule, message, line })
@@ -223,6 +224,8 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false } = 
   const rig = RIGS[m.rig] ?? null
   // A declared blank start (section 2): its part positions need no drawing.
   const mayBeBlank = partPosition && m.start === 'empty'
+  // An aircraft's declared take-off, flight or retract (section 6): off the ground.
+  const offGround = partPosition && liftsOff(m, moved)
 
   // Swatches (3).
   const swatchColours = new Map()
@@ -555,7 +558,7 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false } = 
       overall.maxY > H + 0.5
     )
       error('bounds', `the drawing goes outside the viewBox (${fmtBox(overall)})`)
-    if (typeof m.ground === 'number' && Math.abs(overall.maxY - m.ground) > 3)
+    if (typeof m.ground === 'number' && !offGround && Math.abs(overall.maxY - m.ground) > 3)
       error(
         'ground',
         `the lowest painted point is at y ${overall.maxY.toFixed(1)}, not on the ground line ${m.ground}`,
@@ -583,7 +586,7 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false } = 
       for (const [tone, colour] of Object.entries(sw?.tones ?? {})) colours.set(`${sw.id}.${tone}`, colour)
     }
     checkSkin({ m, shapes, colours, warn })
-    checkVehicle({ m, shapes, warn })
+    checkVehicle({ m, shapes, warn, groundLine: !offGround })
     checkStart({ m, shapes, error })
   }
   if (meta && rig) checkProportions({ m, shapes, warn })

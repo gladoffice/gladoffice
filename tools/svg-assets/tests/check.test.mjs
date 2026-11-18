@@ -918,3 +918,51 @@ test('a part position may be blank only when the asset declares start: "empty"',
   const offBox = CHECK_MARK('empty').replace('L 900 150', 'L 1100 150')
   assert.ok(rules(part(offBox)).includes('bounds'))
 })
+
+const PLANE_FILE = 'vehicles-test-plane-flat-cut.svg'
+/** A hand-made aircraft: a fuselage on a strut and wheel (its gear); `gearY` lifts the gear. */
+const PLANE = ({ gearHint = 'scaleY 1..0.1 (retract)', bodyHint = 'rotate -2..2', gearY = 0 } = {}) =>
+  asset({
+    id: 'vehicles-test-plane-flat-cut',
+    category: 'vehicles',
+    rig: 'parts',
+    ground: 600,
+    size: { class: 'car', height: 1450 },
+    w: 1000,
+    h: 650,
+    bones: {
+      body: { parent: null, pivot: [500, 300], hint: bodyHint },
+      'landing-gear': { parent: 'body', pivot: [500, 420], hint: gearHint },
+    },
+    body:
+      '<g data-gladoffice-bone="body"><rect x="40" y="200" width="920" height="220" rx="100" fill="#2F6B57" data-gladoffice-swatch="primary"/>' +
+      '<rect x="300" y="150" width="120" height="60" fill="#E47869" data-gladoffice-swatch="accent"/></g>' +
+      `<g data-gladoffice-bone="landing-gear"><rect x="490" y="${410 - gearY}" width="20" height="130" fill="#ADB7D6" data-gladoffice-swatch="secondary"/>` +
+      `<circle cx="500" cy="${550 - gearY}" r="50" fill="#183E37" data-gladoffice-swatch="outline"/></g>`,
+  })
+
+test('an aircraft may leave the ground only in a part position its hints declare as take-off, flight or retract', () => {
+  const errs = (text, options) => rules(checkAsset(text, PLANE_FILE, options))
+  // At rest the gear stands on the ground line.
+  assert.deepEqual(errs(PLANE()), [])
+  // The gear retracted: a position of the declared bone is exempt from ground contact.
+  const retracted = PLANE({ gearY: 120 })
+  const position = { partPosition: true, moved: ['landing-gear'] }
+  assert.deepEqual(errs(retracted, position), [])
+  for (const hint of ['rotate 0..90 retract into bay', 'translateY -40..0 (take-off)', 'flight', 'lift off'])
+    assert.deepEqual(errs(PLANE({ gearHint: hint, gearY: 120 }), position), [], hint)
+  // Strict everywhere else: the setup, an undeclared bone, a hint without the words.
+  assert.ok(errs(retracted).includes('ground'))
+  assert.ok(errs(retracted, { partPosition: true }).includes('ground'))
+  assert.ok(errs(retracted, { partPosition: true, moved: ['body'] }).includes('ground'))
+  assert.ok(errs(PLANE({ gearHint: 'scaleY 1..0.1 (fold)', gearY: 120 }), position).includes('ground'))
+  const shelf = PLANE({ gearY: 120 }).replace('"category":"vehicles"', '"category":"objects"').replaceAll('vehicles-test-plane', 'objects-test-plane')
+  assert.ok(rules(checkAsset(shelf, 'objects-test-plane-flat-cut.svg', position)).includes('ground'))
+  // Posing: a taxi bounce plants the gear; a take-off carries it.
+  const meta = (bodyHint) => metaOf(PLANE({ bodyHint }))
+  const hub = [500, 420]
+  const taxi = partMatrices(meta('translateY -8..0 (taxi)'), { body: ['translateY', -8] })
+  assert.deepEqual(applyMatrix(taxi['landing-gear'], ...hub), hub)
+  const takeOff = partMatrices(meta('translateY -40..0 (take-off)'), { body: ['translateY', -40] })
+  assert.deepEqual(applyMatrix(takeOff['landing-gear'], ...hub), [500, 380])
+})

@@ -5,7 +5,7 @@
 // A library folder's bundles (bundles/<category>--<style>.json) are checked asset by asset.
 //   node tools/svg-assets/check.mjs <file.svg> --pose <pose id> --out <posed.svg>
 //   node tools/svg-assets/check.mjs <file.svg> --part <bone>=<kind>:<value>[,…] --out <posed.svg>
-//   node tools/svg-assets/check.mjs <posed.svg>... --part-position
+//   node tools/svg-assets/check.mjs <posed.svg>... --part-position [--moved <bone>[,…]]
 // Node 20 or later, no dependencies, no network. Exit code 1 when any asset fails.
 
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
@@ -96,15 +96,16 @@ function main(argv) {
   const report = take('--report')
   const pose = take('--pose')
   const part = take('--part')
+  const moved = take('--moved')?.split(',').map((id) => id.trim()) ?? []
   const out = take('--out')
   if (!args.length) {
     console.error(
-      'usage: check.mjs <file.svg | bundle.json | folder>... [--json] [--report file.md] [--part-position] [--pose id --out file.svg] [--part bone=kind:value,... --out file.svg]',
+      'usage: check.mjs <file.svg | bundle.json | folder>... [--json] [--report file.md] [--part-position [--moved bone,...]] [--pose id --out file.svg] [--part bone=kind:value,... --out file.svg]',
     )
     return 2
   }
   const assets = collectAssets(args)
-  const results = assets.map(({ file, text }) => checkAsset(text, file, { partPosition }))
+  const results = assets.map(({ file, text }) => checkAsset(text, file, { partPosition, moved }))
   if (part) {
     if (assets.length !== 1 || !out) throw new Error('--part needs one asset and --out')
     const meta = results[0].meta

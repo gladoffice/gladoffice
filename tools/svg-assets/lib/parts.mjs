@@ -5,7 +5,17 @@
 
 import { IDENTITY, multiply, rotateAbout, translate, applyMatrix } from './geometry.mjs'
 import { withMatrices } from './pose.mjs'
-import { WHEEL } from './vehicle.mjs'
+
+/** Bones that stay planted in a vehicle's part position: wheels and landing gear. */
+const PLANTED = /(^|-)(wheels?|gear)(-|$)/
+/** A hint that takes a vehicle off the ground (section 6, Aircraft may leave the ground). */
+const LIFT_OFF = /\b(retracts?|take-?off|flight|lift[- ]off)\b/i
+
+/** Whether a part position that moves these bones may leave the ground. */
+export function liftsOff(meta, moved = []) {
+  if (meta?.category !== 'vehicles') return false
+  return moved.some((id) => LIFT_OFF.test(meta.bones?.[id]?.hint ?? ''))
+}
 
 const KINDS = ['translateX', 'translateY', 'rotate', 'scale', 'scaleX', 'scaleY']
 
@@ -42,12 +52,18 @@ export function partMatrices(meta, moves) {
   for (const id of Object.keys(moves))
     if (!bones[id]) throw new Error(`--part: ${id} is not a bone of ${meta.id}`)
   const vehicle = meta.category === 'vehicles'
+  // A take-off or flight above a bone carries it off the ground instead of planting it.
+  const airborne = (id) => {
+    for (let p = bones[id].parent, n = 0; p && bones[p] && n < 64; p = bones[p].parent, n++)
+      if (moves[p] && liftsOff(meta, [p])) return true
+    return false
+  }
   const out = {}
   const visit = (id) => {
     if (out[id]) return out[id]
     const b = bones[id]
     let m = b.parent && bones[b.parent] ? visit(b.parent) : IDENTITY
-    if (vehicle && WHEEL.test(id) && Array.isArray(b.pivot)) {
+    if (vehicle && PLANTED.test(id) && Array.isArray(b.pivot) && !airborne(id)) {
       const [x] = applyMatrix(m, b.pivot[0], b.pivot[1])
       m = translate(x - b.pivot[0], 0)
     }

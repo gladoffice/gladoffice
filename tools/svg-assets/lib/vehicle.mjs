@@ -23,11 +23,11 @@ function rim(points) {
 }
 
 /** A wheel bone: an id with the word `wheel`. */
-export const WHEEL = /(^|-)wheel(-|$)/
+const WHEEL = /(^|-)wheel(-|$)/
 
 const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)
 
-export function checkVehicle({ m, shapes, warn }) {
+export function checkVehicle({ m, shapes, warn, groundLine = true }) {
   if (m.category !== 'vehicles') return
   const problems = []
   const wheels = []
@@ -50,7 +50,7 @@ export function checkVehicle({ m, shapes, warn }) {
       problems.push(`${id} turns about (${bone.pivot.join(', ')}), not its hub (${cx.toFixed(0)}, ${cy.toFixed(0)})`)
     wheels.push({ id, ground: cy + h / 2, r })
   }
-  if (wheels.length > 1) {
+  if (groundLine && wheels.length > 1) {
     const lows = wheels.map((x) => x.ground)
     const spread = Math.max(...lows) - Math.min(...lows)
     const r = Math.min(...wheels.map((x) => x.r))
