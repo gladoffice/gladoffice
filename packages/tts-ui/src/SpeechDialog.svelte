@@ -6,6 +6,7 @@
   import { modal, onBackdrop } from '@gladoffice/ui/modal'
   import { en, stringsFor, text as say, uiLang, type Key, type Strings } from './i18n'
   import { playMono, type Playing } from './play'
+  import { voiceLabel } from './voice-label'
   import type { SpeechDialogResult } from './index'
 
   /**
@@ -85,8 +86,6 @@
       .map((l) => ({ lang: l, voices: speech.voices.filter((v) => v.lang === l) }))
       .filter((g) => g.voices.length),
   )
-  const voiceName = (l: TtsLang, gender: 'female' | 'male'): string =>
-    t(`${l}${gender === 'female' ? 'Female' : 'Male'}`)
   const speedText = $derived(
     t('speedValue', {
       speed: new Intl.NumberFormat(code, {
@@ -253,7 +252,7 @@
           {#each groups as group (group.lang)}
             <optgroup label={t(group.lang === 'zh' ? 'chinese' : 'english')}>
               {#each group.voices as v (v.id)}
-                <option value={v.id}>{voiceName(v.lang, v.gender)}</option>
+                <option value={v.id}>{voiceLabel(v, speech.voices, t)}</option>
               {/each}
             </optgroup>
           {/each}

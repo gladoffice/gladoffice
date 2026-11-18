@@ -176,7 +176,8 @@ tools/check-web-build.mjs` passes with unchanged budgets.
   narration" (mode `narration`) or "Insert speech" (mode `insert`), with
   - the **text** (a text area, prefilled from `text`);
   - the **voice**: a native select of `VOICES` grouped by language ("Chinese",
-    "English"), each named by its language and gender ("Chinese, woman"); its default is
+    "English"), Chinese voices numbered by gender ("Woman 2", "Man 1"), English voices by the
+    model's own name and gender ("Maple (woman)", "Vale (woman, British)") (`voice-label.ts`); its default is
     the first voice of the text's language (any Han character: Chinese, else English;
     an empty text: the UI language's), and it follows the text until the user picks one;
   - the **speed**: a range from 0.5 to 2 in steps of 0.1, 1 by default, its value shown
