@@ -16,6 +16,12 @@ function area(points) {
   return Math.abs(a / 2)
 }
 
+/** A shape's outer subpath: a ring (outer and inner circle in one path) counts by its rim. */
+function rim(points) {
+  const cut = (points.starts ?? []).find((i) => i > 0)
+  return cut ? points.slice(0, cut) : points
+}
+
 const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)
 
 export function checkVehicle({ m, shapes, warn }) {
@@ -26,7 +32,7 @@ export function checkVehicle({ m, shapes, warn }) {
     if (!/(^|-)wheel(-|$)/.test(id)) continue
     const list = shapes.filter((s) => s.bone === id && s.filled && s.points.length > 2)
     if (!list.length) continue
-    const outer = list.reduce((a, b) => (area(b.points) > area(a.points) ? b : a))
+    const outer = list.reduce((a, b) => (area(rim(b.points)) > area(rim(a.points)) ? b : a))
     const xs = outer.points.map((q) => q[0])
     const ys = outer.points.map((q) => q[1])
     const w = Math.max(...xs) - Math.min(...xs)
@@ -35,7 +41,7 @@ export function checkVehicle({ m, shapes, warn }) {
     const cx = (Math.max(...xs) + Math.min(...xs)) / 2
     const cy = (Math.max(...ys) + Math.min(...ys)) / 2
     const round =
-      Math.abs(w / h - 1) <= ROUND && Math.abs(area(outer.points) / (Math.PI * r * r) - 1) <= ROUND
+      Math.abs(w / h - 1) <= ROUND && Math.abs(area(rim(outer.points)) / (Math.PI * r * r) - 1) <= ROUND
     if (!round) problems.push(`${id} is not round (${w.toFixed(0)} × ${h.toFixed(0)})`)
     if (isPoint(bone?.pivot) && Math.hypot(bone.pivot[0] - cx, bone.pivot[1] - cy) > HUB * r)
       problems.push(`${id} turns about (${bone.pivot.join(', ')}), not its hub (${cx.toFixed(0)}, ${cy.toFixed(0)})`)
