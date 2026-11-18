@@ -121,7 +121,7 @@ async function encode(doc: PictureDoc, format: Format): Promise<Uint8Array> {
     import('@gladoffice/image-editor/formats/psd'),
     import('@gladoffice/image-editor/layers/psd'),
   ])
-  const layers: LayerData[] = doc.layers.map((l) => ({
+  const layers: LayerData[] = doc.layers.map((l, i) => ({
     id: l.id,
     name: l.name,
     visible: l.visible,
@@ -133,6 +133,7 @@ async function encode(doc: PictureDoc, format: Format): Promise<Uint8Array> {
     ...(l.folded ? { folded: l.folded } : {}),
     ...(l.adjustment ? { adjustment: l.adjustment } : {}),
     ...(l.mask ? { mask: { visible: l.mask.visible, pixels: l.mask.pixels } } : {}),
+    ...(i === doc.active ? { active: true as const } : {}),
   }))
   return encodePsd(await forPsd(layers, doc.width, doc.height), doc.width, doc.height, flat)
 }

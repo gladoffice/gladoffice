@@ -155,6 +155,29 @@ describe('image command', () => {
     expect(pixel(join(dir, 'direct.png'), 25, 5)).toEqual([255, 255, 127, 255])
   })
 
+  it('a PSD keeps its active layer, so the next batch changes the same layer', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const ops = join(dir, 'ops.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'addLayer', name: 'Top' }, { op: 'addLayer', name: 'Vignette' }, { op: 'activeLayer', layer: 1 }]))
+    const saved = await cli(['image', 'apply', path, '--ops', ops, '--out', 'active.psd'], dir)
+    expect(saved.code, saved.stdout + saved.stderr).toBe(0)
+    const psdPath = join(dir, 'active.psd')
+    const read = await run(['image', 'read', psdPath, '--section', 'layers'], { cwd: dir, env })
+    expect(read.stdout).toMatch(/#1 \* "Top"/)
+    // a batch without layer paints the active layer
+    writeFileSync(ops, JSON.stringify([{ op: 'fill', color: '#00ff00' }]))
+    const filled = await cli(['image', 'apply', psdPath, '--ops', ops], dir)
+    expect(filled.code, filled.stdout + filled.stderr).toBe(0)
+    expect(JSON.parse(filled.stdout).detail.records[0]).toMatch(/#1/)
+    const back = decodePsd(new Uint8Array(readFileSync(psdPath)))
+    expect(back.layers.map((l) => [l.name, l.pixels.data[3]])).toEqual([
+      ['Background', 255],
+      ['Top', 255],
+      ['Vignette', 0],
+    ])
+  })
+
   it('a rejected op names its index and usage, and the file is not written', async () => {
     const dir = tempDir()
     const path = png(dir)

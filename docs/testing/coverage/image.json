@@ -2905,7 +2905,8 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/agent-ops.test.ts › activeLayer makes the next ops change that layer"
+        "packages/image-editor/tests/agent-ops.test.ts › activeLayer makes the next ops change that layer",
+        "packages/cli/tests/image.test.ts › a PSD keeps its active layer"
       ],
       "status": "covered"
     },

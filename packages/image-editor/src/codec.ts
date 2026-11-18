@@ -22,12 +22,14 @@ export type SaveType =
 /**
  * A layer as a file holds it, the size of the picture, with the layer model's extras (PSD):
  * `id` names a group for its layers' `parent`; `psd` is an adjustment layer's adjustment as
- * ag-psd has it, turned into `adjustment` (and back) on the page by `src/adjust/registry.ts`.
+ * ag-psd has it, turned into `adjustment` (and back) on the page by `src/adjust/registry.ts`;
+ * `active` marks the active layer (a PSD keeps it as its selected layer).
  */
 export type LayerData = Pick<Layer, 'name' | 'visible' | 'opacity' | 'pixels'> &
   Partial<Pick<Layer, 'id' | 'blend' | 'kind' | 'parent' | 'folded' | 'adjustment'>> & {
     mask?: Pick<Layer, 'visible' | 'pixels'>
     psd?: { type: string }
+    active?: true
   }
 
 export interface Decoded {
@@ -277,6 +279,7 @@ export async function encodeLayers(
   height: number,
   type: SaveType,
   quality?: number,
+  active?: number,
 ): Promise<Blob> {
   const flat = () => flatLayers(layers, width, height)
   if (type === 'image/png' || type === 'image/jpeg' || type === 'image/webp') return encode(await flat(), type, quality)
@@ -302,10 +305,14 @@ export async function encodeLayers(
         ? { op: 'encode-avif', pixels: await flat(), quality: quality ?? 80 }
         : type === 'image/gif'
           ? { op: 'encode-gif', layers: plain(layers.filter((l) => !l.kind)), width, height }
-          : { op: 'encode-psd', layers: plain(await (await import('./layers/psd')).forPsd(layers, width, height)), width, height, pixels: await flat() },
+          : { op: 'encode-psd', layers: plain(await (await import('./layers/psd')).forPsd(withActive(layers, active), width, height)), width, height, pixels: await flat() },
   )
   return new Blob([bytes.slice()], { type })
 }
+
+/** the layers with the one at `active` marked as the active layer */
+const withActive = (layers: readonly LayerData[], active?: number): readonly LayerData[] =>
+  active === undefined ? layers : layers.map((l, i) => (i === active ? { ...l, active: true } : l))
 
 /** the sizes of an ICO's pictures */
 export const ICO_SIZES = [16, 32, 48, 256] as const

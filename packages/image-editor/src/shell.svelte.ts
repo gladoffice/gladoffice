@@ -347,6 +347,7 @@ export async function mountEditor(
       doc.height,
       type,
       QUALITY_START[type] ? q : undefined,
+      doc.active,
     )
     return {
       id: original?.id ?? untitledId,

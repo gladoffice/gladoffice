@@ -1021,6 +1021,12 @@ CLI/MCP tool is first called.
   masks, blend modes, groups or adjustment layers composites, merges and duplicates through
   the layer model, as in the app, so reading it or saving it to another format shows what
   the app shows.
+- **Active layer in the file** (decision, 2026-11-18, capability audit b-5): a PSD saved by
+  the app or the CLI keeps the active layer as Photoshop's selected layer (image resource
+  1069, layer selection ids, with a layer id on every layer), and opening a PSD makes that
+  layer active (the bottom one when the file names none). So a batch without `layer` on a
+  reopened PSD changes the layer the last batch left active; `image_read` marks it with `*`
+  and the op records name the layer they changed (`#n`). The other formats have one layer.
 
 Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 
@@ -1042,6 +1048,8 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `the assistant offers the picture tools only for a Picture tab and only with a provider` (`apps/web/tests`)
 - CLI: `image read prints the layers of a PSD`, `image apply crops and adjusts a PNG on disk`,
   `a PSD reopened keeps its masks, blend modes and adjustment layers in the composite`,
+  `a PSD keeps its active layer, so the next batch changes the same layer`
+  (and `PSD keeps the active layer, inside a group too`, `formats.test.ts`),
   `image_apply over MCP rejects an op that needs a browser`, `guide image lists the op groups`
 - E2E (`e2e/web/image-editor-agent.spec.ts`, with the test provider the other agent E2E
   use): `the assistant applies levels and a crop to a picture as undoable steps`

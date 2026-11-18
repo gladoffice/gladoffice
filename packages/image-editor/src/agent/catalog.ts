@@ -338,7 +338,7 @@ const OTHER: OpDef[] = [
     op: 'activeLayer',
     group: 'layer',
     name: 'layers',
-    note: 'the layer the next ops change',
+    note: 'the layer the next ops change (image_read marks it with *); a PSD keeps it as its selected layer, so a reopened PSD starts on it',
     fields: { layer: req(LAYER) },
   },
   {
