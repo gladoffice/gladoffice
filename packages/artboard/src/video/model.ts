@@ -238,6 +238,22 @@ export type CueInput = Omit<CaptionCue, 'id'> & { id?: string }
 export const cueText = (text: string): string =>
   [...text.replace(/\r\n?/g, '\n')].slice(0, CUE_TEXT_MAX).join('')
 
+/** a cue's word times as kept: well-formed entries only; absent when none is left */
+function cueWords(v: unknown): CaptionCue['words'] {
+  if (!Array.isArray(v)) return undefined
+  const words = v
+    .filter(
+      (w): w is { t0: number; t1: number; text: string } =>
+        typeof w === 'object' &&
+        w !== null &&
+        finite((w as { t0: unknown }).t0) &&
+        finite((w as { t1: unknown }).t1) &&
+        typeof (w as { text: unknown }).text === 'string',
+    )
+    .map((w) => ({ t0: w.t0, t1: Math.max(w.t0, w.t1), text: w.text }))
+  return words.length ? words : undefined
+}
+
 /**
  * Cues as the model keeps them: whole ms, from 0 to the 30-minute end, at least 200 ms,
  * text at most 500 characters; sorted by start; a cue that would overlap the next one is
@@ -249,7 +265,14 @@ export function fitCues(cues: readonly CueInput[]): CaptionCue[] {
     if (!finite(c.start) || !finite(c.end)) continue
     const start = Math.round(Math.min(Math.max(0, c.start), VIDEO_MAX - CUE_MIN))
     const end = Math.round(Math.min(VIDEO_MAX, Math.max(start + CUE_MIN, c.end)))
-    fitted.push({ id: c.id || uid(), start, end, text: cueText(String(c.text ?? '')) })
+    const words = cueWords(c.words)
+    fitted.push({
+      id: c.id || uid(),
+      start,
+      end,
+      text: cueText(String(c.text ?? '')),
+      ...(words ? { words } : {}),
+    })
   }
   fitted.sort((a, b) => a.start - b.start)
   const out: CaptionCue[] = []

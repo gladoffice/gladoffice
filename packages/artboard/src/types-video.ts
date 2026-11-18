@@ -39,6 +39,8 @@ export interface CaptionCue {
   end: number
   /** at most 500 characters; \n breaks a line */
   text: string
+  /** its spoken words' times (narration, docs/spec/tts.md 5), ms on the video's clock */
+  words?: { t0: number; t1: number; text: string }[]
 }
 
 /** how a video's captions look (docs/spec/video.md, 10); document content, never chrome */

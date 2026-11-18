@@ -7,11 +7,16 @@
   "description": "Offline text to speech (Kokoro v1.1-zh in onnxruntime): Chinese and English G2P, tokenizer, chunked streaming synthesis and word times; no UI",
   "exports": {
     ".": "./src/index.ts",
-    "./client": "./src/client.ts"
+    "./client": "./src/client.ts",
+    "./node": "./src/node.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
+  },
+  "dependencies": {
+    "@gladoffice/audio-core": "*",
+    "onnxruntime-web": "1.31.1"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
