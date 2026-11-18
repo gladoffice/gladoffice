@@ -23,7 +23,7 @@ import { captureEditor } from '../../capture-editor'
 import { focusWithoutRing } from '../../focus-guard'
 import { createEditorAgentEndpoint } from '../../agent-endpoint'
 import { currentLang, t } from '../../i18n/runtime.svelte'
-import { IMAGE_LIBRARY, editorKinds, fileKind, isViewer, kindForFile } from '../../file-kind'
+import { editorKinds, fileKind, isViewer, kindForFile } from '../../file-kind'
 import { errorDetails } from '@gladoffice/platform/error-report'
 import { errorDetailsCopied } from '../bug-report'
 import { messageForError } from '../error-message'
@@ -83,6 +83,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     // Only an explicit successful shell save clears the shell's dirty state.
     if (data.dirty) {
       tab.dirty = true
+      tab.untouched = false
       tab.generation += 1
     }
     clearTimeout(tab.autosaveTimer)
@@ -90,10 +91,7 @@ function receive(tab: Tab, data: EditorToShell): void {
     if (tab.dirty && tab.generation !== tab.copiedGeneration)
       tab.autosaveTimer = window.setTimeout(() => void autosave(tab), 1200)
   } else if (data.type === 'title') {
-    // a new image becomes the library picture chosen in it: named after it from then on
-    // (docs/spec/image-editor.md, Image library); its editor says it is unsaved first
-    const named = tab.named || (tab.template === IMAGE_LIBRARY && tab.dirty)
-    if (named && !tab.renamed && !tab.link && data.title.trim()) tab.title = data.title
+    if (tab.named && !tab.renamed && !tab.link && data.title.trim()) tab.title = data.title
   } else if (data.type === 'doc-kind') {
     tab.docKind = data.kind
   } else if (data.type === 'playing') {

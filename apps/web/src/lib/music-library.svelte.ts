@@ -7,30 +7,44 @@
 import type { OfficeFile } from '@gladoffice/platform'
 import { MUSIC_LIBRARY_ROUTE, musicLibraryParams } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
+import { splitOrigin, withOrigin } from '../libraries'
 import { hashOverlay } from './hash-overlay'
 import { notify } from './notices.svelte'
+import { findTab } from './workspace/state.svelte'
 
-/** `params`: the view's address parameters (docs/spec/music-library.md, Links) */
-export const musicLibrary = $state({ open: false, params: '' })
+/**
+ * `params`: the view's address parameters (docs/spec/music-library.md, Links); `from`: the
+ * music tab that opened it, whose score a piece may replace (libraries.md, 3), or ''
+ */
+export const musicLibrary = $state({ open: false, params: '', from: '' })
 
 const onLibrary = () => musicLibraryParams(location.hash) !== undefined
 
 const address = hashOverlay((hash) => musicLibraryParams(hash) !== undefined)
 
-/** `query`: Home's music search, the words the view opens with (shell.md, Home › Music) */
-export function openMusicLibrary({ query }: { query?: string } = {}): void {
+/** The library's address for its view, and the tab it was opened from after it. */
+const libraryAddress = () =>
+  withOrigin(
+    musicLibrary.params ? `${MUSIC_LIBRARY_ROUTE}?${musicLibrary.params}` : MUSIC_LIBRARY_ROUTE,
+    musicLibrary.from ? { from: musicLibrary.from } : {},
+  )
+
+/**
+ * `query`: Home's music search, the words the view opens with (shell.md, Home › Music);
+ * `from`: the music tab that opened it (File › Music library…)
+ */
+export function openMusicLibrary({ query, from }: { query?: string; from?: string } = {}): void {
   if (musicLibrary.open) return
   musicLibrary.open = true
+  musicLibrary.from = from ?? ''
   const words = query?.trim()
   musicLibrary.params =
     query === undefined
-      ? (musicLibraryParams(location.hash) ?? '')
+      ? splitOrigin(musicLibraryParams(location.hash) ?? '').params
       : words
         ? new URLSearchParams({ q: words }).toString()
         : ''
-  address.pushed(
-    musicLibrary.params ? `${MUSIC_LIBRARY_ROUTE}?${musicLibrary.params}` : MUSIC_LIBRARY_ROUTE,
-  )
+  address.pushed(libraryAddress())
 }
 
 /** The view closed itself: back to the address it was opened over. */
@@ -43,11 +57,7 @@ export function musicLibraryClosed(): void {
 export function musicLibraryViewChanged(params: string): void {
   if (!musicLibrary.open || !onLibrary()) return
   musicLibrary.params = params
-  history.replaceState(
-    history.state,
-    '',
-    params ? `${MUSIC_LIBRARY_ROUTE}?${params}` : MUSIC_LIBRARY_ROUTE,
-  )
+  history.replaceState(history.state, '', libraryAddress())
 }
 
 /**
@@ -58,7 +68,10 @@ export function musicLibraryViewChanged(params: string): void {
 export function followMusicLibraryRoute(hash: string, under = '#/home'): boolean {
   const params = musicLibraryParams(hash)
   if (params !== undefined) {
-    musicLibrary.params = params
+    // a tab that is not open (a reload, a shared link) is dropped (libraries.md, 1)
+    const own = splitOrigin(params, (id) => !!findTab(id))
+    musicLibrary.params = own.params
+    musicLibrary.from = own.origin.from ?? ''
     if (!musicLibrary.open) address.followed(under)
     musicLibrary.open = true
     return true
@@ -82,7 +95,8 @@ export function libraryPieceFile(name: string, text: string): OfficeFile {
 /**
  * Open: a copy of the piece in a new music tab, named after it and saved nowhere yet. The
  * library's history entry gives way to the tab's, so Back from the tab returns to where
- * the library was opened.
+ * the library was opened. Opened from a music tab, the libraries' rule decides
+ * (libraries.md, 3): an empty score gives way to the copy, one with content asks first.
  */
 export async function openLibraryPiece(piece: { name: string; text: string }): Promise<void> {
   // the workspace's parts, not its barrel: a namespace of the whole workspace would be one
@@ -91,12 +105,28 @@ export async function openLibraryPiece(piece: { name: string; text: string }): P
     import('./workspace/state.svelte'),
     import('./workspace/tabs'),
   ])
-  musicLibrary.open = false
-  address.replaced()
-  const tab = createTab('music', libraryPieceFile(piece.name, piece.text), undefined, false)
-  // as a template: the first save asks where
-  tab.saveAsFirst = true
-  activate(tab.id)
+  const make = () => {
+    const tab = createTab('music', libraryPieceFile(piece.name, piece.text), undefined, false)
+    // as a template: the first save asks where
+    tab.saveAsFirst = true
+    activate(tab.id)
+    return tab
+  }
+  const close = () => {
+    musicLibrary.open = false
+    address.replaced()
+  }
+  if (!musicLibrary.from) {
+    close()
+    make()
+    return
+  }
+  const { chooseLibraryItem } = await import('./library-choose')
+  await chooseLibraryItem(
+    { editor: 'music', name: piece.name, load: async () => make },
+    { from: musicLibrary.from },
+    close,
+  )
 }
 
 type LibraryFiles = import('@gladoffice/music-library/files').LibraryFiles
