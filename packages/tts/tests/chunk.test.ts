@@ -10,7 +10,14 @@ function words(text: string): PhonemeWord[] {
   const out: PhonemeWord[] = []
   for (const m of text.matchAll(/[a-z]+|[.,!?;]/g)) {
     const punct = !/[a-z]/.test(m[0])
-    out.push({ text: m[0], start: m.index, end: m.index + m[0].length, phonemes: m[0], join: ' ', ...(punct ? { punct } : {}) })
+    out.push({
+      text: m[0],
+      start: m.index,
+      end: m.index + m[0].length,
+      phonemes: m[0],
+      join: ' ',
+      ...(punct ? { punct } : {}),
+    })
   }
   return out
 }

@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { readSubtitles, writeSrt, writeVtt, type SubtitleCue } from './subtitles'
+import {
+  captionsFile,
+  readSubtitles,
+  wordsToCues,
+  writeAss,
+  writeSrt,
+  writeVtt,
+  type SubtitleCue,
+} from './subtitles'
 
 const CUES: SubtitleCue[] = [
   { start: 1000, end: 3500, text: 'Hello & welcome' },
@@ -54,5 +62,108 @@ describe('subtitle files', () => {
       { start: 1000, end: 2500, text: 'Hi there\u00a0\u263a' },
       { start: 3000, end: 4000, text: '<b> stays text' },
     ])
+  })
+
+  it('writes an ASS file with a karaoke tag per word', () => {
+    const ass = writeAss(
+      [
+        {
+          start: 1000,
+          end: 2500,
+          text: 'Hello world.',
+          words: [
+            { t0: 1100, t1: 1500, text: 'Hello' },
+            { t0: 1600, t1: 2200, text: 'world.' },
+          ],
+        },
+        { start: 3000, end: 4000, text: 'Plain {x}\nline' },
+      ],
+      { width: 1280, height: 720 },
+    )
+    expect(ass).toContain('PlayResX: 1280\r\nPlayResY: 720')
+    const lines = ass.split('\r\n').filter((l) => l.startsWith('Dialogue:'))
+    // a gap before the first word, then each word's length, in centiseconds
+    expect(lines[0]).toBe(
+      'Dialogue: 0,0:00:01.00,0:00:02.50,Default,,0,0,0,,{\\k10}{\\k40}Hello{\\k10} {\\k60}world.',
+    )
+    // no override block from the text; a line break as \N
+    expect(lines[1]).toBe('Dialogue: 0,0:00:03.00,0:00:04.00,Default,,0,0,0,,Plain (x)\\Nline')
+    // Chinese words are not spaced
+    const zh = writeAss([
+      {
+        start: 0,
+        end: 1000,
+        text: '',
+        words: [
+          { t0: 0, t1: 500, text: '你好' },
+          { t0: 500, t1: 1000, text: '世界' },
+        ],
+      },
+    ])
+    expect(zh).toContain(',,{\\k50}你好{\\k50}世界')
+    expect(
+      captionsFile({ captions: { cues: [{ start: 0, end: 500, text: 'a' }] } }, 'ass'),
+    ).toContain('Dialogue: 0,0:00:00.00,0:00:00.50,Default,,0,0,0,,a')
+  })
+
+  it('ASS times round to centiseconds and never overlap', () => {
+    const ass = writeAss([
+      { start: 1004, end: 2006, text: 'a' },
+      { start: 2003, end: 3333, text: 'b' },
+    ])
+    const lines = ass.split('\r\n').filter((l) => l.startsWith('Dialogue:'))
+    expect(lines[0]).toContain('0:00:01.00,0:00:02.00,')
+    expect(lines[1]).toContain('0:00:02.00,0:00:03.33,')
+    // a word past its cue's end stops there
+    const late = writeAss([
+      { start: 0, end: 300, text: 'x', words: [{ t0: 0, t1: 900, text: 'x' }] },
+    ])
+    expect(late).toContain(',,{\\k30}x')
+  })
+
+  it('groups word times into cues at sentence ends, cut at clause marks when long', () => {
+    const timed = (text: string, step = 0.5) =>
+      text.split(' ').map((t, i) => ({ t0: i * step, t1: i * step + 0.4, text: t }))
+    const cues = wordsToCues(timed('Hello there. How are you?'), 'en', 1000)
+    expect(cues.map((c) => c.text)).toEqual(['Hello there.', 'How are you?'])
+    expect(cues[0]).toMatchObject({ start: 1000, end: 1900 })
+    expect(cues[0]!.words).toEqual([
+      { t0: 1000, t1: 1400, text: 'Hello' },
+      { t0: 1500, t1: 1900, text: 'there.' },
+    ])
+    const long = wordsToCues(
+      timed('One two three four, five six seven eight nine ten eleven twelve.'),
+      'en',
+    )
+    expect(long[0]!.text).toBe('One two three four,')
+    for (const cue of long) expect(cue.text.length).toBeLessThanOrEqual(42)
+    const zh = wordsToCues(
+      [
+        '今天',
+        '天气',
+        '很好',
+        '我们',
+        '一起',
+        '去',
+        '公园',
+        '散步',
+        '然后',
+        '回家',
+        '吃饭',
+        '看书。',
+      ].map((text, i) => ({ t0: i * 0.3, t1: i * 0.3 + 0.3, text })),
+      'zh',
+    )
+    for (const cue of zh) expect([...cue.text].length).toBeLessThanOrEqual(20)
+    expect(zh[0]!.text.startsWith('今天天气很好')).toBe(true)
+    // every cue at least 200 ms
+    for (const cue of wordsToCues(
+      [
+        { t0: 0, t1: 0.05, text: 'Hi.' },
+        { t0: 0.1, t1: 0.15, text: 'Yo.' },
+      ],
+      'en',
+    ))
+      expect(cue.end - cue.start).toBeGreaterThanOrEqual(200)
   })
 })

@@ -61,8 +61,10 @@ global outside `src/worker.ts` and `src/client.ts`.
   (as Piper does per sentence): silence beyond 150 ms trimmed at either end, then the peak
   at −1 dBFS, so streamed chunks and the joined result sound the same. A voice file is
   float32 [510 × 256]; a chunk of n tokens (pads not counted) uses row min(n, 509). Word
-  times are `{ t0, t1, text, start, end }`: seconds in the whole result and the word's
-  UTF-16 span in the input (captions show the marks between words). The model's outputs:
+  times are seconds in the whole result; a mark has no time, but its text joins the word
+  before it (an opening mark the word after), so captions show it ("there." not "there").
+  `synthesize(model, words, voice, { speed, signal })` streams `SpeechChunk`s;
+  `synthesizeAll` and `collect` give a `SpeechResult`. The model's outputs:
   `waveform` (float32 [samples]) and `duration` (int64 [n], frames of 600 samples, pads
   included; samples = Σ duration × 600 exactly), as the onnx-community export has them.
 
@@ -130,11 +132,13 @@ global outside `src/worker.ts` and `src/client.ts`.
 - A caption cue may carry `words?: { t0, t1, text }[]` (ms on the cue's clock, the
   video-gaps line's item 7 field; added minimally here if that line has not landed).
 
-- **As built:** `wordsToCues(text, words, lang, at)` (`@gladoffice/tts`, `src/cues.ts`, pure)
-  makes `{ start, end, text, words }` cues in ms on the video's clock (`at` is where the
-  speech starts); every sentence end cuts a cue; a cue that would grow past its length is
-  cut after its last clause mark, else before the word. The ASS writer is `writeAss(cues,
-  { width, height })` in `subtitles.ts`; `captionsFile(doc, 'ass')` writes it.
+- **As built:** `wordsToCues(words, lang, at = 0)` and `writeAss(cues, { width, height })` in
+  `subtitles.ts` (pure); `captionsFile(doc, 'ass')` writes it. Every sentence end cuts a
+  cue; a cue that would grow past its length is cut after its last clause mark, else before
+  the word; words are joined with a space except next to Chinese or Japanese. ASS: white
+  text, the unsung part grey, a dark outline, bottom centre, size 5 % of the short side;
+  `{\k}` per word with the gaps between words as their own `{\k}`. A cue's `words` move with
+  it (`setCue`) and are dropped when its text is edited.
 
 ## 6. Files on use
 

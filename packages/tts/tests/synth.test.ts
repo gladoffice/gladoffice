@@ -3,7 +3,16 @@
 import { describe, expect, it, vi } from 'vitest'
 import { readWav } from '@gladoffice/audio-core/wav'
 import type { PhonemeWord } from '../src/g2p/types'
-import { level, readVoice, speak, speakAll, speechWav, styleFor, type SpeechChunk, type SpeechModel } from '../src/synth'
+import type { SpeechChunk } from '../src/api'
+import {
+  level,
+  readVoice,
+  synthesize,
+  synthesizeAll,
+  speechWav,
+  styleFor,
+  type SpeechModel,
+} from '../src/synth'
 import { FRAME_SAMPLES, SAMPLE_RATE } from '../src/timing'
 
 function words(text: string): PhonemeWord[] {
@@ -37,7 +46,7 @@ const voice = new Float32Array(510 * 256).map((_, i) => Math.floor(i / 256))
 describe('synth', () => {
   it('streams chunk after chunk', async () => {
     const model = fake()
-    const stream = speak(model, words('one two. three.'), voice)
+    const stream = synthesize(model, words('one two. three.'), voice)
     const first = await stream.next()
     // the first sentence is ready before the second is read
     expect(model.calls).toHaveLength(1)
@@ -48,7 +57,7 @@ describe('synth', () => {
     expect(chunk.audio.length).toBe(Math.round(0.15 * SAMPLE_RATE) * 2 + tokens * 2 * FRAME_SAMPLES)
     expect(Math.max(...chunk.audio)).toBeCloseTo(10 ** (-1 / 20), 6)
     // word times moved with the trim: "one" starts 150 ms in
-    expect(chunk.words.map((w) => w.text)).toEqual(['one', 'two'])
+    expect(chunk.words.map((w) => w.text)).toEqual(['one', 'two.'])
     expect(chunk.words[0]!.t0).toBeCloseTo(0.15, 6)
     const second = (await stream.next()).value as SpeechChunk
     expect(second.start).toBeCloseTo(chunk.audio.length / SAMPLE_RATE, 9)
@@ -69,7 +78,7 @@ describe('synth', () => {
       ),
     }
     const abort = new AbortController()
-    const result = speakAll(slow, words('one. two.'), voice, { signal: abort.signal })
+    const result = synthesizeAll(slow, words('one. two.'), voice, { signal: abort.signal })
     await vi.waitFor(() => expect(slow.run).toHaveBeenCalledOnce())
     abort.abort()
     // rejected while the model is still busy, and nothing more is read
@@ -78,14 +87,16 @@ describe('synth', () => {
     await new Promise((r) => setTimeout(r, 0))
     expect(slow.run).toHaveBeenCalledOnce()
     // an aborted signal reads nothing
-    await expect(speakAll(fake(), words('one.'), voice, { signal: abort.signal })).rejects.toMatchObject({
+    await expect(
+      synthesizeAll(fake(), words('one.'), voice, { signal: abort.signal }),
+    ).rejects.toMatchObject({
       name: 'AbortError',
     })
   })
 
   it('writes 16-bit WAV at 24 kHz through the audio WAV writer, and reads voice files', async () => {
-    const { audio, words: times } = await speakAll(fake(), words('one two. three.'), voice)
-    expect(times.map((t) => t.text)).toEqual(['one', 'two', 'three'])
+    const { audio, words: times } = await synthesizeAll(fake(), words('one two. three.'), voice)
+    expect(times.map((t) => t.text)).toEqual(['one', 'two.', 'three.'])
     const wav = readWav(speechWav(audio))
     expect(wav.sampleRate).toBe(SAMPLE_RATE)
     expect(wav.channels[0]).toHaveLength(audio.length)

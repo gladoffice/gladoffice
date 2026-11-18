@@ -55,7 +55,12 @@ function pack(
  * speak nothing are left out.
  */
 export function chunkWords(words: readonly PhonemeWord[], max = MAX_TOKENS): PhonemeWord[][] {
-  const byWord = (part: PhonemeWord[]) => pack(part.map((w) => [w]), max, (w) => [w])
+  const byWord = (part: PhonemeWord[]) =>
+    pack(
+      part.map((w) => [w]),
+      max,
+      (w) => [w],
+    )
   const byClause = (part: PhonemeWord[]) => pack(cutAfter(part, CLAUSE_MARK), max, byWord)
   return cutAfter(words, SENTENCE_END)
     .flatMap((sentence) => (tokenCount(sentence) <= max ? [sentence] : byClause(sentence)))

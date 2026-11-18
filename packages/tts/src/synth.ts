@@ -9,7 +9,8 @@
 import { writeWav } from '@gladoffice/audio-core/wav'
 import { chunkWords } from './chunk'
 import type { PhonemeWord } from './g2p/types'
-import { SAMPLE_RATE, wordTimes, type WordTime } from './timing'
+import type { SpeechChunk, SpeechResult } from './api'
+import { SAMPLE_RATE, wordTimes } from './timing'
 import { tokenizeWords } from './tokenize'
 
 /** an opened model */
@@ -27,8 +28,7 @@ export const STYLE_SIZE = 256
 
 /** a voice file: little-endian float32 rows of 256, one per input length (510 rows) */
 export function readVoice(bytes: Uint8Array): Float32Array {
-  if (!bytes.length || bytes.length % (STYLE_SIZE * 4))
-    throw new Error('This is not a voice file.')
+  if (!bytes.length || bytes.length % (STYLE_SIZE * 4)) throw new Error('This is not a voice file.')
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   return Float32Array.from({ length: bytes.length / 4 }, (_, i) => view.getFloat32(i * 4, true))
 }
@@ -62,14 +62,7 @@ export function level(audio: Float32Array): { audio: Float32Array; trimmed: numb
   return { audio: out, trimmed }
 }
 
-/** one chunk of the result: its audio and words, `start` seconds into the whole */
-export interface SpeechChunk {
-  audio: Float32Array
-  words: WordTime[]
-  start: number
-}
-
-export interface SpeakOptions {
+export interface SynthOptions {
   /** 0.5 to 2, absent 1 */
   speed?: number
   signal?: AbortSignal
@@ -87,11 +80,11 @@ function unlessAborted<T>(work: Promise<T>, signal?: AbortSignal): Promise<T> {
 }
 
 /** the words read chunk after chunk, each yielded as soon as it is ready */
-export async function* speak(
+export async function* synthesize(
   model: SpeechModel,
   words: readonly PhonemeWord[],
   voice: Float32Array,
-  { speed = 1, signal }: SpeakOptions = {},
+  { speed = 1, signal }: SynthOptions = {},
 ): AsyncGenerator<SpeechChunk> {
   let start = 0
   for (const chunk of chunkWords(words)) {
@@ -104,35 +97,42 @@ export async function* speak(
       length: kept.audio.length,
       offset: start,
     })
-    yield { audio: kept.audio, words: times, start }
+    yield { audio: kept.audio, sampleRate: SAMPLE_RATE, words: times, start }
     start += kept.audio.length / SAMPLE_RATE
   }
 }
 
 /** the whole result: the chunks joined, and every word's time */
-export async function speakAll(
+export async function synthesizeAll(
   model: SpeechModel,
   words: readonly PhonemeWord[],
   voice: Float32Array,
-  options?: SpeakOptions,
-): Promise<{ audio: Float32Array; words: WordTime[] }> {
+  options?: SynthOptions,
+): Promise<SpeechResult> {
+  return collect(synthesize(model, words, voice, options))
+}
+
+/** a stream of chunks as one result */
+export async function collect(stream: AsyncIterable<SpeechChunk>): Promise<SpeechResult> {
   const chunks: SpeechChunk[] = []
-  for await (const chunk of speak(model, words, voice, options)) chunks.push(chunk)
+  for await (const chunk of stream) chunks.push(chunk)
   return joinChunks(chunks)
 }
 
 /** chunks as one result */
-export function joinChunks(chunks: readonly SpeechChunk[]): {
-  audio: Float32Array
-  words: WordTime[]
-} {
+export function joinChunks(chunks: readonly SpeechChunk[]): SpeechResult {
   const audio = new Float32Array(chunks.reduce((n, c) => n + c.audio.length, 0))
   let at = 0
   for (const c of chunks) {
     audio.set(c.audio, at)
     at += c.audio.length
   }
-  return { audio, words: chunks.flatMap((c) => c.words) }
+  return {
+    audio,
+    sampleRate: SAMPLE_RATE,
+    duration: audio.length / SAMPLE_RATE,
+    words: chunks.flatMap((c) => c.words),
+  }
 }
 
 /** the result as a 16-bit mono WAV file at 24 kHz */

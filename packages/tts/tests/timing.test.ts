@@ -25,8 +25,8 @@ describe('timing', () => {
   it('word times follow the token durations within one frame', () => {
     expect(ids).toHaveLength(durations.length)
     const times = wordTimes(spans, durations.map(BigInt))
-    // the mark is no word
-    expect(times.map((t) => t.text)).toEqual(['Hi', 'there'])
+    // the mark has no time of its own; its text joins the word before it
+    expect(times.map((t) => t.text)).toEqual(['Hi', 'there.'])
     // Hi: tokens 1-2, frames 10 to 17; the space (token 3) belongs to neither word
     expect(times[0]!.t0).toBeCloseTo(10 * frame, 9)
     expect(times[0]!.t1).toBeCloseTo(17 * frame, 9)
@@ -40,7 +40,10 @@ describe('timing', () => {
     expect(times[0]!.t0).toBeCloseTo(2 + (10 * FRAME_SAMPLES - trimmed) / SAMPLE_RATE, 9)
     expect(times[1]!.t1).toBeCloseTo(2 + (30 * FRAME_SAMPLES - trimmed) / SAMPLE_RATE, 9)
     // a time never leaves the kept audio
-    const cut = wordTimes(spans, durations, { trimmed: 12 * FRAME_SAMPLES, length: 10 * FRAME_SAMPLES })
+    const cut = wordTimes(spans, durations, {
+      trimmed: 12 * FRAME_SAMPLES,
+      length: 10 * FRAME_SAMPLES,
+    })
     expect(cut[0]!.t0).toBe(0)
     expect(cut[1]!.t1).toBeCloseTo(10 * frame, 9)
   })

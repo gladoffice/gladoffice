@@ -130,8 +130,16 @@ export function setCue<D extends ArtboardDocument>(
     if (finite(patch.end)) end = Math.max(Math.min(hi, patch.end), start + CUE_MIN)
   }
   const next = cues.slice()
+  // word times move with the cue; edited text has no word times any more
+  const { words, ...rest } = cue
+  const shift = moving ? Math.round(start) - cue.start : 0
+  const kept =
+    words && patch.text === undefined
+      ? { words: words.map((w) => ({ ...w, t0: w.t0 + shift, t1: w.t1 + shift })) }
+      : {}
   next[i] = {
-    ...cue,
+    ...rest,
+    ...kept,
     start: Math.round(start),
     end: Math.round(end),
     ...(patch.text !== undefined ? { text: cueText(patch.text) } : {}),

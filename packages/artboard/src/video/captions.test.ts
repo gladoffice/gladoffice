@@ -184,6 +184,26 @@ describe('captions', () => {
   })
 })
 
+it('a cue keeps its word times, moves them with it and drops them when its text changes', () => {
+  const words = [
+    { t0: 100, t1: 400, text: 'Hi' },
+    { t0: 500, t1: 900, text: 'there.' },
+  ]
+  const kept = sanitizeCaptions({
+    cues: [{ ...cue('a', 100, 900, 'Hi there.'), words: [...words, { t0: 'x', t1: 1, text: 2 }] }],
+  })
+  expect(kept!.cues[0]!.words).toEqual(words)
+  // a file's cue without word times stays without them
+  expect(sanitizeCaptions({ cues: [cue('b', 0, 500)] })!.cues[0]).not.toHaveProperty('words')
+  const doc = video(kept!.cues)
+  const moved = setCue(doc, 'a', { start: 1100, end: 1900 }).captions!.cues[0]!
+  expect(moved.words!.map((w) => [w.t0, w.t1])).toEqual([
+    [1100, 1400],
+    [1500, 1900],
+  ])
+  expect(setCue(doc, 'a', { text: 'Hello' }).captions!.cues[0]).not.toHaveProperty('words')
+})
+
 it('a cue added at a taken playhead goes to the next gap of at least 200 ms', () => {
   // three + at 0: 0–2 s, 2–4 s, then 4–6 s (it used to be refused)
   let doc = video()

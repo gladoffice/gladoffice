@@ -31,7 +31,13 @@ describe('tokenize', () => {
   })
 
   it('reads words as phonemeString writes them and keeps each word span', () => {
-    const words = [word('', ' '), word('ㄋ1', '/'), word('ㄏ3', ''), word(',', ' ', true), word('ab', ' ')]
+    const words = [
+      word('', ' '),
+      word('ㄋ1', '/'),
+      word('ㄏ3', ''),
+      word(',', ' ', true),
+      word('ab', ' '),
+    ]
     const { ids, spans } = tokenizeWords(words)
     expect(ids).toEqual(tokenize(phonemeString(words)))
     expect(tokenCount(words)).toBe(ids.length - 2)
