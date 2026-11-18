@@ -3,13 +3,15 @@
   import { onMount } from 'svelte'
   import { Play } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import { plainClick } from '@gladoffice/ui/plain-click'
   import { SFX, type SfxId } from '@gladoffice/music-core/sfx-ids'
   import { soundLabelsIn } from '@gladoffice/artboard/sound/label-names'
   import type { AudioController } from './controller.svelte'
 
   /**
    * The Sound effects popover (docs/spec/audio.md, Sound effects): the built-in sounds, each
-   * with a preview and its length. Loaded when it first opens.
+   * with a preview and its length, then a link to the sound effects library
+   * (docs/spec/libraries.md, 4). Loaded when it first opens.
    */
   let {
     controller,
@@ -83,6 +85,15 @@
     onclose()
     void c.insertSound(id, label)
   }
+
+  /** the library opens in the shell; a modified click is the browser's (a new tab) */
+  function library(event: MouseEvent) {
+    const open = c.openLibrary
+    if (!open || !plainClick(event)) return
+    event.preventDefault()
+    onclose()
+    open('sounds')
+  }
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -117,6 +128,12 @@
       </li>
     {/each}
   </ul>
+  <a
+    class="au-sound-library"
+    href="#/sounds"
+    data-command="audio.Sound effects library"
+    onclick={library}>{c.t('soundLibrary')}</a
+  >
 </div>
 
 <style>
@@ -192,7 +209,25 @@
   .au-sound-insert:focus-visible {
     background: var(--bg-hover);
   }
+  .au-sound-library {
+    display: flex;
+    min-height: 28px;
+    align-items: center;
+    margin-top: 4px;
+    padding: 4px 8px;
+    border-top: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .au-sound-library:hover,
+  .au-sound-library:focus-visible {
+    background: var(--bg-hover);
+  }
   @media (pointer: coarse) {
+    .au-sound-library,
     .au-sound-play,
     .au-sound-insert {
       min-height: 44px;

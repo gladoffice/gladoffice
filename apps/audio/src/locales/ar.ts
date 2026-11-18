@@ -21,6 +21,7 @@ export default {
   importAudio: 'استيراد صوت',
   soundEffects: 'المؤثرات الصوتية',
   playSound: 'تشغيل {name}',
+  soundLibrary: 'Sound effects library…',
   zoomIn: 'تكبير',
   zoomOut: 'تصغير',
   play: 'تشغيل',
