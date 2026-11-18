@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: Apache-2.0
+// Mail merge over records (docs/spec/cli-merge.md).
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import JSZip from 'jszip'
+import { describe, expect, it } from 'vitest'
+import { run, tempDir } from './helpers'
+
+async function documentXml(path: string): Promise<string> {
+  const zip = await JSZip.loadAsync(readFileSync(path))
+  return zip.file('word/document.xml')!.async('string')
+}
+
+async function template(dir: string, md: string, ext = 'docx'): Promise<string> {
+  const source = join(dir, 'template.md')
+  writeFileSync(source, md)
+  const out = join(dir, `template.${ext}`)
+  expect((await run(['create', '--type', ext, '--from', source, '--out', out])).code).toBe(0)
+  return out
+}
+
+const LETTER = '# Dear {{name}}\n\nYour order ships on {{date}}.\n'
+
+describe('gladoffice merge with records', () => {
+  it('an array of records makes one docx with a section per record', async () => {
+    const dir = tempDir()
+    const docx = await template(dir, LETTER)
+    const out = join(dir, 'letters.docx')
+    const data = JSON.stringify([
+      { name: 'Ada', date: 'Monday' },
+      { name: 'Lin', date: 'Tuesday' },
+      { name: 'Sam' },
+    ])
+    const r = await run(['merge', docx, '--data', data, '--out', out, '--json'])
+    expect(r.code).toBe(0)
+    const j = r.json()
+    expect(j.summary).toBe(
+      '3 records merged into one document: 5 placeholders filled, 1 unresolved',
+    )
+    expect(j.detail).toMatchObject({ format: 'docx', records: 3, filled: 5 })
+    expect(j.detail.unresolved_placeholders).toEqual([
+      { placeholder: '{{date}}', key: 'date', reason: 'no_key', location: { record: 3, block: 1 } },
+    ])
+    const xml = await documentXml(out)
+    const text = xml.replace(/<[^>]+>/g, '')
+    expect(text.indexOf('Dear Ada')).toBeGreaterThan(-1)
+    expect(text.indexOf('Dear Lin')).toBeGreaterThan(text.indexOf('Dear Ada'))
+    expect(text.indexOf('Dear Sam')).toBeGreaterThan(text.indexOf('Dear Lin'))
+    // two section breaks between the three letters, then the body's own section
+    expect(xml.match(/<w:sectPr\b/g)).toHaveLength(3)
+    expect(xml).toMatch(/<\/w:sectPr><\/w:body>/)
+    // the joined package is as valid as the template
+    const { validateOoxml, newProblems, xmllintAvailable } =
+      await import('../../../tools/ooxml-validate/validate-pptx.mjs')
+    if (xmllintAvailable())
+      expect(newProblems(await validateOoxml(docx), await validateOoxml(out))).toEqual([])
+    // --strict refuses the whole run and writes nothing
+    const strict = join(dir, 'strict.docx')
+    const refused = await run(['merge', docx, '--data', data, '--out', strict, '--strict'])
+    expect(refused.code).not.toBe(0)
+    expect(existsSync(strict)).toBe(false)
+  })
+
+  it('--split writes one file per record named by {n} or a field', async () => {
+    const dir = tempDir()
+    const docx = await template(dir, LETTER)
+    const data = JSON.stringify([
+      { name: 'Ada', date: 'Monday' },
+      { name: 'Lin / Co', date: 'Tuesday' },
+    ])
+    const r = await run([
+      'merge',
+      docx,
+      '--data',
+      data,
+      '--out',
+      join(dir, 'letter-{{name}}.docx'),
+      '--split',
+      '--json',
+    ])
+    expect(r.code).toBe(0)
+    expect(r.json().detail.outputs).toEqual([
+      join(dir, 'letter-Ada.docx'),
+      join(dir, 'letter-Lin - Co.docx'),
+    ])
+    expect(await documentXml(join(dir, 'letter-Ada.docx'))).toContain('Monday')
+    expect(await documentXml(join(dir, 'letter-Lin - Co.docx'))).toContain('Tuesday')
+    // without {n} or a field each file is numbered
+    const numbered = await run([
+      'merge',
+      docx,
+      '--data',
+      data,
+      '--out',
+      join(dir, 'n.docx'),
+      '--split',
+    ])
+    expect(numbered.code).toBe(0)
+    expect(existsSync(join(dir, 'n-1.docx')) && existsSync(join(dir, 'n-2.docx'))).toBe(true)
+  })
+
+  it('a table row naming an array field repeats once per entry', async () => {
+    const dir = tempDir()
+    const docx = await template(
+      dir,
+      '# Order for {{customer}}\n\n| Item | Qty |\n| --- | --- |\n| {{items.name}} | {{items.qty}} |\n| Total | {{total}} |\n',
+    )
+    const out = join(dir, 'order.docx')
+    const data = {
+      customer: 'Ada',
+      items: [
+        { name: 'Bread', qty: 2 },
+        { name: 'Milk & honey', qty: 1 },
+      ],
+      total: 3,
+    }
+    const r = await run(['merge', docx, '--data', JSON.stringify(data), '--out', out, '--json'])
+    expect(r.code).toBe(0)
+    expect(r.json().detail.unresolved_placeholders).toEqual([])
+    const xml = await documentXml(out)
+    expect(xml).not.toContain('{{')
+    expect(xml.match(/<w:tr\b/g)).toHaveLength(4)
+    const text = xml.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')
+    expect(text).toMatch(/Bread 2 Milk &amp; honey 1 Total 3/)
+    // an empty array removes the row
+    const none = join(dir, 'none.docx')
+    const empty = { ...data, items: [] }
+    expect((await run(['merge', docx, '--data', JSON.stringify(empty), '--out', none])).code).toBe(
+      0,
+    )
+    expect((await documentXml(none)).match(/<w:tr\b/g)).toHaveLength(2)
+  })
+
+  it('records merge into one file for docx only', async () => {
+    const dir = tempDir()
+    const xlsx = join(dir, 'table.json')
+    writeFileSync(xlsx, JSON.stringify({ sheets: [{ name: 'A', rows: [['{{name}}']] }] }))
+    const book = join(dir, 'template.xlsx')
+    expect((await run(['create', '--type', 'xlsx', '--from', xlsx, '--out', book])).code).toBe(0)
+    const data = JSON.stringify([{ name: 'Ada' }, { name: 'Lin' }])
+    const r = await run(['merge', book, '--data', data, '--out', join(dir, 'out.xlsx'), '--json'])
+    expect(r.code).not.toBe(0)
+    expect(r.stdout + r.stderr).toMatch(/--split/)
+    const split = await run([
+      'merge',
+      book,
+      '--data',
+      data,
+      '--out',
+      join(dir, 'book-{n}.xlsx'),
+      '--split',
+    ])
+    expect(split.code).toBe(0)
+    expect(existsSync(join(dir, 'book-2.xlsx'))).toBe(true)
+  })
+})

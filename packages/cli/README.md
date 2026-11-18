@@ -106,6 +106,7 @@ gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
 
 gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--strict]
+gladoffice merge letter.docx --data records.json --out letters.docx [--split --out 'letter-{n}.docx']   # an array of records: one docx, a section each, or one file each; a table row naming {{items.x}} repeats (docs/spec/cli-merge.md)
 gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
 gladoffice ebook read novel.epub [--part toc | --part chapter:3] [--offset 20000] [--limit 20000]   # also .fb2; read-only viewers, capped, `next` = the offset of the rest
 gladoffice email read message.eml --part body               # .eml or .msg: headers, body, attachments (names, sizes)
