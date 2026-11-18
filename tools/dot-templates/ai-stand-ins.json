@@ -1,0 +1,1413 @@
+{
+  "announcement-four-shots-later-t158": {
+    "1/shot-1": {
+      "standIn": "w2-cinema-night-batch12.webp",
+      "slot": "t158-shot-1.png",
+      "batch": "T1-B09"
+    },
+    "1/shot-2": {
+      "standIn": "g8615-detail.webp",
+      "slot": "t158-shot-2.png",
+      "batch": "T1-B09"
+    },
+    "1/shot-3": {
+      "standIn": "img1-g32821-workstation.webp",
+      "slot": "t158-shot-3.png",
+      "batch": "T1-B09"
+    },
+    "1/shot-4": {
+      "standIn": "img1-g30370-ghat-header.webp",
+      "slot": "t158-shot-4.png",
+      "batch": "T1-B09"
+    }
+  },
+  "announcement-one-more-spoon-t051": {
+    "1/spoons": {
+      "standIn": "img1-o137-scan-photo.webp",
+      "slot": "t051-spoons.png",
+      "batch": "T1-B03"
+    }
+  },
+  "banner-fifteen-at-the-bench-t148": {
+    "1/lamp-study": {
+      "standIn": "img1-g31237-desk-cutout.webp",
+      "slot": "t148-lamp-study.png",
+      "batch": "T1-B08"
+    }
+  },
+  "banner-ring-shift-draw-t172": {
+    "1/prize-top": {
+      "standIn": "b130-g8594-detail.webp",
+      "slot": "t172-prize-top.png",
+      "batch": "T1-B10"
+    }
+  },
+  "brochure-a-stem-remains-t101": {
+    "1/mira-profile": {
+      "standIn": "dot-b-4227-art-1.webp",
+      "slot": "t101-mira-profile.png",
+      "batch": "T1-B06"
+    }
+  },
+  "brochure-a-working-map-t168": {
+    "1/spool": {
+      "standIn": "img1-b142-g10038-hero-cut.webp",
+      "slot": "t168-spool.png",
+      "batch": "T1-B09"
+    }
+  },
+  "brochure-afternoon-reading-corner-t058": {
+    "1/window-corner": {
+      "standIn": "w4b7-presentation-norden-performance-cloth-detail.webp",
+      "slot": "t058-window-corner.png",
+      "batch": "T1-B04"
+    },
+    "2/lamp": {
+      "standIn": "img1-g30975-art-glass-lamp-cut.webp",
+      "slot": "t058-lamp.png",
+      "batch": "T1-B04"
+    },
+    "2/throw": {
+      "standIn": "img1-g30141-forest-panel.webp",
+      "slot": "t058-throw.png",
+      "batch": "T1-B04"
+    },
+    "2/bench": {
+      "standIn": "b174-g12281-art-2.webp",
+      "slot": "t058-bench.png",
+      "batch": "T1-B04"
+    }
+  },
+  "brochure-felt-desk-editions-t010": {
+    "1/img-tray-cover": {
+      "standIn": "img1-g31374-desk-cut.webp",
+      "slot": "t010-tray-cover.png",
+      "batch": "T1-B01"
+    },
+    "2/img-item-a1": {
+      "standIn": "img1-g30967-hatched-ledger-cut.webp",
+      "slot": "t010-item-a1.png",
+      "batch": "T1-B01"
+    },
+    "2/img-item-a2": {
+      "standIn": "b174-g12273-art-2.webp",
+      "slot": "t010-item-a2.png",
+      "batch": "T1-B01"
+    },
+    "2/img-item-a3": {
+      "standIn": "b188-g12677-cup.webp",
+      "slot": "t010-item-a3.png",
+      "batch": "T1-B01"
+    },
+    "3/img-item-b1": {
+      "standIn": "b175-g12302-1-cut.webp",
+      "slot": "t010-item-b1.png",
+      "batch": "T1-B01"
+    },
+    "3/img-item-b2": {
+      "standIn": "b154-lak-muen-letter-1-g10390-cut.webp",
+      "slot": "t010-item-b2.png",
+      "batch": "T1-B01"
+    },
+    "3/img-item-b3": {
+      "standIn": "img1-g33553-kit-cut.webp",
+      "slot": "t010-item-b3.png",
+      "batch": "T1-B01"
+    }
+  },
+  "brochure-ferry-window-house-t075": {
+    "1/canal-double": {
+      "standIn": "img1-n133-room.webp",
+      "slot": "t075-canal-double.png",
+      "batch": "T1-B04"
+    },
+    "1/courtyard-twin": {
+      "standIn": "img1-g34228-room.webp",
+      "slot": "t075-courtyard-twin.png",
+      "batch": "T1-B04"
+    }
+  },
+  "brochure-last-bell-programme-t063": {
+    "1/bell-pull": {
+      "standIn": "g8131-signature.webp",
+      "slot": "t063-bell-pull.png",
+      "batch": "T1-B04"
+    }
+  },
+  "brochure-latchyard-workroom-tour-t079": {
+    "1/workroom": {
+      "standIn": "batch6-shard1-wrench.webp",
+      "slot": "t079-workroom.png",
+      "batch": "T1-B05"
+    }
+  },
+  "brochure-stillwater-guest-book-t139": {
+    "1/breakfast": {
+      "standIn": "sh3-b006-9145-native.webp",
+      "slot": "t139-breakfast.png",
+      "batch": "T1-B08"
+    }
+  },
+  "brochure-stock-fold-finish-t162": {
+    "1/folds": {
+      "standIn": "b142-g10051-detail-cut.webp",
+      "slot": "t162-folds.png",
+      "batch": "T1-B09"
+    }
+  },
+  "brochure-the-bias-hour-t019": {
+    "1/img-still": {
+      "standIn": "batch2-shard1-stage-wrap.webp",
+      "slot": "t019-still.png",
+      "batch": "T1-B01"
+    },
+    "2/img-turn": {
+      "standIn": "local1000-20073-study-cloth.webp",
+      "slot": "t019-turn.png",
+      "batch": "T1-B01"
+    }
+  },
+  "brochure-the-shuttle-issue-t088": {
+    "1/cover-shuttle": {
+      "standIn": "b161-g10597-detail.webp",
+      "slot": "t088-cover-shuttle.png",
+      "batch": "T1-B05"
+    },
+    "3/shuttle-cutaway": {
+      "standIn": "b96-g6302-a.webp",
+      "slot": "t088-shuttle-cutaway.png",
+      "batch": "T1-B05"
+    }
+  },
+  "brochure-the-table-fair-t156": {
+    "1/still-life": {
+      "standIn": "g6166-kiln-neighbourhood.webp",
+      "slot": "t156-still-life.png",
+      "batch": "T1-B09"
+    }
+  },
+  "brochure-trestle-hire-list-t136": {
+    "1/stand-lamp": {
+      "standIn": "b154-hikaya-saghira-1-g10400-cut.webp",
+      "slot": "t136-stand-lamp.png",
+      "batch": "T1-B08"
+    }
+  },
+  "business-pale-edge-print-t147": {
+    "1/deckle": {
+      "standIn": "dot-b-4093-art-1.webp",
+      "slot": "t147-deckle.png",
+      "batch": "T1-B08"
+    }
+  },
+  "calendar-two-legs-one-season-t078": {
+    "1/match-objects": {
+      "standIn": "b157-g10479-detail.webp",
+      "slot": "t078-match-objects.png",
+      "batch": "T1-B05"
+    }
+  },
+  "card-a-little-tide-t117": {
+    "1/ink-booties": {
+      "standIn": "img1-n087-zara-gifts.webp",
+      "slot": "t117-ink-booties.png",
+      "batch": "T1-B07"
+    }
+  },
+  "card-madder-repair-thread-t090": {
+    "1/selvedge": {
+      "standIn": "b3-3049-qingming-print-band.svg",
+      "slot": "t090-selvedge.png",
+      "batch": "T1-B05"
+    }
+  },
+  "card-quiet-leaf-boat-t006": {
+    "1/img-boat": {
+      "standIn": "img1-g31054-whole-bamboo-and-low-rock.webp",
+      "slot": "t006-boat.png",
+      "batch": "T1-B01"
+    }
+  },
+  "card-seam-school-flashcards-t029": {
+    "1/flat-1": {
+      "standIn": "b178-g12382-detail.webp",
+      "slot": "t029-flat-1.png",
+      "batch": "T1-B02"
+    },
+    "1/flat-2": {
+      "standIn": "img1-g33667-box-cut.webp",
+      "slot": "t029-flat-2.png",
+      "batch": "T1-B02"
+    },
+    "1/flat-3": {
+      "standIn": "img1-g30862-person-3.webp",
+      "slot": "t029-flat-3.png",
+      "batch": "T1-B02"
+    },
+    "1/flat-4": {
+      "standIn": "b181-g12474-art-1-cut.webp",
+      "slot": "t029-flat-4.png",
+      "batch": "T1-B02"
+    }
+  },
+  "certificate-the-darkroom-print-t102": {
+    "1/darkroom-detail": {
+      "standIn": "b2-3010-rain-specimen.webp",
+      "slot": "t102-darkroom-detail.png",
+      "batch": "T1-B06"
+    }
+  },
+  "doc-between-the-marks-t047": {
+    "2/specimen": {
+      "standIn": "img1-g30104-oak-cut.webp",
+      "slot": "t047-specimen.png",
+      "batch": "T1-B03"
+    }
+  },
+  "doc-borrowing-depot-observatory-t059": {
+    "3/return-tray": {
+      "standIn": "b96-g6290-b.webp",
+      "slot": "t059-return-tray.png",
+      "batch": "T1-B04"
+    }
+  },
+  "doc-court-house-check-t068": {
+    "1/courtyard": {
+      "standIn": "w5-announcement-eichenfels-spring-rain-g13220.webp",
+      "slot": "t068-courtyard.png",
+      "batch": "T1-B04"
+    },
+    "2/skirting": {
+      "standIn": "batch13-shard1-glaze-detail.webp",
+      "slot": "t068-skirting.png",
+      "batch": "T1-B04"
+    },
+    "2/cupboard": {
+      "standIn": "img1-g30108-doodle-blob.webp",
+      "slot": "t068-cupboard.png",
+      "batch": "T1-B04"
+    }
+  },
+  "doc-fern-margin-plan-t067": {
+    "1/pressed-fern": {
+      "standIn": "img1-g31454-object-cut.webp",
+      "slot": "t067-pressed-fern.png",
+      "batch": "T1-B04"
+    }
+  },
+  "doc-field-sketch-critique-t092": {
+    "1/seedpod": {
+      "standIn": "b138-seed-pods-g8640.webp",
+      "slot": "t092-seedpod.png",
+      "batch": "T1-B05"
+    }
+  },
+  "doc-household-plan-folio-t094": {
+    "1/record-key": {
+      "standIn": "img1-g31678-veranda-hero.webp",
+      "slot": "t094-record-key.png",
+      "batch": "T1-B05"
+    }
+  },
+  "doc-mitten-story-workbook-t038": {
+    "1/mitten": {
+      "standIn": "b155-g10439-art-2.webp",
+      "slot": "t038-mitten.png",
+      "batch": "T1-B02"
+    }
+  },
+  "doc-patchwork-school-week-t104": {
+    "1/paper-pencils": {
+      "standIn": "img1-local1000-20205-study-cut.webp",
+      "slot": "t104-paper-pencils.png",
+      "batch": "T1-B06"
+    }
+  },
+  "doc-pears-for-four-t011": {
+    "2/img-pears": {
+      "standIn": "img1-g30323-lemon-sprig.webp",
+      "slot": "t011-pears.png",
+      "batch": "T1-B01"
+    }
+  },
+  "doc-proof-of-practice-t004": {
+    "1/needle": {
+      "standIn": "b140-g8711-button-bowl-cut.webp",
+      "slot": "t004-needle.png",
+      "batch": "T1-B01"
+    }
+  },
+  "doc-quarter-turn-journal-t032": {
+    "1/turn-1": {
+      "standIn": "b163-g10673-art-2.webp",
+      "slot": "t032-turn-1.png",
+      "batch": "T1-B02"
+    },
+    "1/turn-2": {
+      "standIn": "dot-b-4102-art-1.webp",
+      "slot": "t032-turn-2.png",
+      "batch": "T1-B02"
+    },
+    "1/turn-3": {
+      "standIn": "dot-b-4296-art-2.webp",
+      "slot": "t032-turn-3.png",
+      "batch": "T1-B02"
+    },
+    "1/turn-4": {
+      "standIn": "milo-folk-horse-g2268.webp",
+      "slot": "t032-turn-4.png",
+      "batch": "T1-B02"
+    }
+  },
+  "doc-reedline-imprint-guide-t026": {
+    "4/cloth": {
+      "standIn": "g6197-reading-desk.webp",
+      "slot": "t026-cloth.png",
+      "batch": "T1-B02"
+    }
+  },
+  "doc-room-seven-keepsakes-t042": {
+    "2/glider": {
+      "standIn": "img1-b127-g8515-a-cut.webp",
+      "slot": "t042-glider.png",
+      "batch": "T1-B03"
+    }
+  },
+  "doc-rooms-between-bookings-t049": {
+    "1/facade": {
+      "standIn": "w5-infographic-meridian-capital-ledger-g13195.webp",
+      "slot": "t049-facade.png",
+      "batch": "T1-B03"
+    }
+  },
+  "doc-spoke-sprocket-book-a-repair-o163": {
+    "1/hub": {
+      "standIn": "w4b6-infographic-stockholm-cycle-glaze.webp",
+      "slot": "o163-redo-hub.png",
+      "batch": "T2-B09"
+    }
+  },
+  "doc-tap-tin-garden-t013": {
+    "1/img-cover": {
+      "standIn": "dot-b-4148-art-2.webp",
+      "slot": "t013-cover.png",
+      "batch": "T1-B01"
+    },
+    "2/img-beak": {
+      "standIn": "b152-neighbour-shelf-guide-1-g10337.webp",
+      "slot": "t013-beak.png",
+      "batch": "T1-B01"
+    },
+    "3/img-shell": {
+      "standIn": "b101-g6438-b.webp",
+      "slot": "t013-shell.png",
+      "batch": "T1-B01"
+    },
+    "4/img-rain": {
+      "standIn": "dot-b-4308-art-2.webp",
+      "slot": "t013-rain.png",
+      "batch": "T1-B01"
+    }
+  },
+  "doc-the-cotton-booking-t119": {
+    "1/paper-impression": {
+      "standIn": "img1-g33503-book-cut.webp",
+      "slot": "t119-paper-impression.png",
+      "batch": "T1-B07"
+    }
+  },
+  "doc-the-linen-table-t110": {
+    "1/linen-place": {
+      "standIn": "batch6-shard1-fish-cut.webp",
+      "slot": "t110-linen-place.png",
+      "batch": "T1-B06"
+    }
+  },
+  "doc-the-notched-edge-t113": {
+    "1/card-detail": {
+      "standIn": "b154-lak-muen-letter-1-g10390-cut.webp",
+      "slot": "t113-card-detail.png",
+      "batch": "T1-B06"
+    }
+  },
+  "doc-tools-to-take-forward-t151": {
+    "1/plier-study": {
+      "standIn": "dot-b-4118-art-1.webp",
+      "slot": "t151-plier-study.png",
+      "batch": "T1-B08"
+    }
+  },
+  "doc-wheel-stop-study-t066": {
+    "1/apparatus": {
+      "standIn": "b148-g10216-cloth-table.webp",
+      "slot": "t066-apparatus.png",
+      "batch": "T1-B04"
+    }
+  },
+  "doc-white-room-hire-t169": {
+    "1/kit": {
+      "standIn": "b168-g12077-ribbon-samples.webp",
+      "slot": "t169-kit.png",
+      "batch": "T1-B09"
+    }
+  },
+  "email-four-turns-note-t178": {
+    "1/turn-1": {
+      "standIn": "b101-g6443-b.webp",
+      "slot": "t178-turn-1.png",
+      "batch": "T1-B10"
+    },
+    "1/turn-2": {
+      "standIn": "b96-g6309-b.webp",
+      "slot": "t178-turn-2.png",
+      "batch": "T1-B10"
+    },
+    "1/turn-3": {
+      "standIn": "dot-b-4041-art-2.webp",
+      "slot": "t178-turn-3.png",
+      "batch": "T1-B10"
+    },
+    "1/turn-4": {
+      "standIn": "dot-b-4112-art-2.webp",
+      "slot": "t178-turn-4.png",
+      "batch": "T1-B10"
+    }
+  },
+  "email-next-chapter-notice-o170": {
+    "1/stamp": {
+      "standIn": "img1-g32455-mail-cut.webp",
+      "slot": "o170-redo-stamp.png",
+      "batch": "T2-B09"
+    }
+  },
+  "email-sample-room-visit-t180": {
+    "1/meeting-alcove": {
+      "standIn": "img1-g32579-studio.webp",
+      "slot": "t180-meeting-alcove.png",
+      "batch": "T1-B10"
+    }
+  },
+  "email-the-last-ride-t017": {
+    "1/img-night-seat": {
+      "standIn": "dot-b-4331-art-1.webp",
+      "slot": "t017-night-seat.png",
+      "batch": "T1-B01"
+    }
+  },
+  "flyer-ink-pull-dispatch-t077": {
+    "1/screen-pull": {
+      "standIn": "w4b10-presentation-neonforge-build-ticket.webp",
+      "slot": "t077-screen-pull.png",
+      "batch": "T1-B05"
+    }
+  },
+  "flyer-lantern-yard-hire-t154": {
+    "1/vignette": {
+      "standIn": "local1000-20333-canal.webp",
+      "slot": "t154-vignette.png",
+      "batch": "T1-B09"
+    }
+  },
+  "flyer-last-set-t020": {
+    "1/flash": {
+      "standIn": "img1-g31846-room.webp",
+      "slot": "t020-flash.png",
+      "batch": "T1-B02"
+    }
+  },
+  "flyer-mugs-come-home-t055": {
+    "1/mug": {
+      "standIn": "img1-g31667-cut.webp",
+      "slot": "t055-mug.png",
+      "batch": "T1-B03"
+    }
+  },
+  "flyer-needle-and-window-t171": {
+    "1/window": {
+      "standIn": "w2-rain-jazz-batch12.webp",
+      "slot": "t171-window.png",
+      "batch": "T1-B09"
+    }
+  },
+  "flyer-pieces-fall-together-t082": {
+    "1/fraction-pieces": {
+      "standIn": "local1000-20539-signature.webp",
+      "slot": "t082-fraction-pieces.png",
+      "batch": "T1-B05"
+    }
+  },
+  "flyer-room-within-room-t070": {
+    "1/bare-opening": {
+      "standIn": "b119-g8258-art1.webp",
+      "slot": "t070-bare-opening.png",
+      "batch": "T1-B04"
+    },
+    "1/screen-fitted": {
+      "standIn": "w2-night-operations-batch12.webp",
+      "slot": "t070-screen-fitted.png",
+      "batch": "T1-B04"
+    }
+  },
+  "flyer-spin-lab-camp-t036": {
+    "1/paddle": {
+      "standIn": "img1-dot-b-4455-art-1-cut.webp",
+      "slot": "t036-paddle.png",
+      "batch": "T1-B02"
+    }
+  },
+  "flyer-the-supper-encore-t142": {
+    "1/pear-cup": {
+      "standIn": "dot-b-4208-art-2.webp",
+      "slot": "t142-pear-cup.png",
+      "batch": "T1-B08"
+    }
+  },
+  "flyer-twist-the-dough-t086": {
+    "1/knot": {
+      "standIn": "img1-g32570-bun-cut.webp",
+      "slot": "t086-knot.png",
+      "batch": "T1-B05"
+    }
+  },
+  "infographic-alder-season-ledger-t035": {
+    "1/pitch": {
+      "standIn": "img1-g34169-pitch.webp",
+      "slot": "t035-pitch.png",
+      "batch": "T1-B02"
+    }
+  },
+  "infographic-swatch-library-loop-t173": {
+    "1/tile-fan": {
+      "standIn": "img1-g30261-four-tile-sample.webp",
+      "slot": "t173-tile-fan.png",
+      "batch": "T1-B10"
+    }
+  },
+  "invitation-pass-the-mic-t165": {
+    "1/mic": {
+      "standIn": "img1-g30438-microphone-cut.webp",
+      "slot": "t165-mic.png",
+      "batch": "T1-B09"
+    }
+  },
+  "letterhead-tide-fold-reference-t182": {
+    "1/corner-print": {
+      "standIn": "dot-b-4513-art-2.webp",
+      "slot": "t182-corner-print.png",
+      "batch": "T1-B10"
+    }
+  },
+  "menu-gloss-yard-services-t074": {
+    "1/curl": {
+      "standIn": "b128-g8524-portrait3.webp",
+      "slot": "t074-curl.png",
+      "batch": "T1-B04"
+    },
+    "1/colour": {
+      "standIn": "batch12-shard1-swatches.webp",
+      "slot": "t074-colour.png",
+      "batch": "T1-B04"
+    },
+    "1/lacquer": {
+      "standIn": "img1-g32733-lacquer-detail.webp",
+      "slot": "t074-lacquer.png",
+      "batch": "T1-B04"
+    }
+  },
+  "planner-fern-print-learning-plan-t141": {
+    "1/fern": {
+      "standIn": "batch12-shard1-leaf.webp",
+      "slot": "t141-fern.png",
+      "batch": "T1-B08"
+    }
+  },
+  "planner-pocket-room-plan-t140": {
+    "1/stool": {
+      "standIn": "b182-g12504-detail.webp",
+      "slot": "t140-stool.png",
+      "batch": "T1-B08"
+    }
+  },
+  "planner-second-impression-log-t152": {
+    "1/ghost-envelope": {
+      "standIn": "b149-g10250-detail.webp",
+      "slot": "t152-ghost-envelope.png",
+      "batch": "T1-B08"
+    }
+  },
+  "planner-seven-quiet-marks-t097": {
+    "1/cup-study": {
+      "standIn": "img1-g32487-cup-cut.webp",
+      "slot": "t097-stoneware.png",
+      "batch": "T1-B06"
+    }
+  },
+  "poster-a-birthday-in-bloom-t128": {
+    "1/cut-bloom": {
+      "standIn": "img1-g33501-goods-cut.webp",
+      "slot": "t128-cut-bloom.png",
+      "batch": "T1-B07"
+    }
+  },
+  "poster-borrow-the-chorus-t138": {
+    "1/neon-mic": {
+      "standIn": "img1-dot-b-4003-art-2-cut.webp",
+      "slot": "t138-neon-mic.png",
+      "batch": "T1-B08"
+    }
+  },
+  "poster-dry-paint-laughs-t002": {
+    "1/mic": {
+      "standIn": "img1-dot-b-4003-art-2-cut.webp",
+      "slot": "t002-mic.png",
+      "batch": "T1-B01"
+    }
+  },
+  "poster-garden-letter-hunt-t072": {
+    "1/goose": {
+      "standIn": "img1-g33707-snow-leopard-cut.webp",
+      "slot": "t072-goose.png",
+      "batch": "T1-B04"
+    },
+    "1/gate": {
+      "standIn": "b184-g12564-gate.webp",
+      "slot": "t072-gate.png",
+      "batch": "T1-B04"
+    },
+    "1/gourd": {
+      "standIn": "img1-g32537-ingredients-cut.webp",
+      "slot": "t072-gourd.png",
+      "batch": "T1-B04"
+    }
+  },
+  "poster-marlow-market-board-t028": {
+    "1/crop-plate": {
+      "standIn": "b141-g8728-basket-cut.webp",
+      "slot": "t028-crop-plate.png",
+      "batch": "T1-B02"
+    }
+  },
+  "poster-mend-the-rip-t179": {
+    "1/mend-mural": {
+      "standIn": "b157-g10487-hero.webp",
+      "slot": "t179-mend-mural.png",
+      "batch": "T1-B10"
+    }
+  },
+  "poster-small-hours-garden-t164": {
+    "1/garden": {
+      "standIn": "img1-g34091-listen.webp",
+      "slot": "t164-garden.png",
+      "batch": "T1-B09"
+    }
+  },
+  "poster-the-willow-room-t105": {
+    "1/schoolhouse": {
+      "standIn": "img1-g32105-gum-shade.webp",
+      "slot": "t105-schoolhouse.png",
+      "batch": "T1-B06"
+    }
+  },
+  "presentation-a-paper-promise-t194": {
+    "1/img-loops": {
+      "standIn": "img1-b127-g8515-a-cut.webp",
+      "slot": "t194-loops.png",
+      "batch": "T1-B11"
+    },
+    "3/img-window": {
+      "standIn": "img1-g31209-orchid-river.webp",
+      "slot": "t194-window.png",
+      "batch": "T1-B11"
+    },
+    "4/img-place": {
+      "standIn": "b160-kagaz-ki-khidki-1-g10576-cut.webp",
+      "slot": "t194-place.png",
+      "batch": "T1-B11"
+    }
+  },
+  "presentation-after-the-shutters-t199": {
+    "1/img-quay": {
+      "standIn": "img1-g32180-shop.webp",
+      "slot": "t199-quay.png",
+      "batch": "T1-B11"
+    },
+    "4/img-fan": {
+      "standIn": "local1000-20230-croissant-dawn.webp",
+      "slot": "t199-fan.png",
+      "batch": "T1-B11"
+    },
+    "5/img-rail": {
+      "standIn": "g30833-platform.webp",
+      "slot": "t199-rail.png",
+      "batch": "T1-B11"
+    }
+  },
+  "presentation-first-light-switch-t187": {
+    "1/switch": {
+      "standIn": "batch10-shard1-lamp.webp",
+      "slot": "t187-switch.png",
+      "batch": "T1-B10"
+    },
+    "2/workbench": {
+      "standIn": "w4b7-presentation-norden-performance-cloth-detail.webp",
+      "slot": "t187-workbench.png",
+      "batch": "T1-B10"
+    },
+    "6/ribbon": {
+      "standIn": "w2-lamp-batch10.webp",
+      "slot": "t187-ribbon.png",
+      "batch": "T1-B10"
+    }
+  },
+  "presentation-glass-iris-guide-t203": {
+    "1/img-glasshouse": {
+      "standIn": "img1-g32666-room.webp",
+      "slot": "t203-glasshouse.png",
+      "batch": "T1-B11"
+    },
+    "2/img-pane": {
+      "standIn": "w4b12-poster-lyon-botanical-selvedge.webp",
+      "slot": "t203-pane.png",
+      "batch": "T1-B11"
+    },
+    "5/img-bowls": {
+      "standIn": "b167-g12051-detail.webp",
+      "slot": "t203-bowls.png",
+      "batch": "T1-B11"
+    }
+  },
+  "presentation-river-in-silk-t211": {
+    "1/river-loop": {
+      "standIn": "img1-g30145-river-garden.webp",
+      "slot": "t211-river-loop.png",
+      "batch": "T1-B11"
+    },
+    "6/home-shore": {
+      "standIn": "img1-g30767-homecoming-river.webp",
+      "slot": "t211-home-shore.png",
+      "batch": "T1-B11"
+    }
+  },
+  "presentation-second-supper-press-t186": {
+    "1/turnip": {
+      "standIn": "img1-g30139-toast-cut.webp",
+      "slot": "t186-turnip.png",
+      "batch": "T1-B10"
+    },
+    "2/table": {
+      "standIn": "dot-b-4166-art-1.webp",
+      "slot": "t186-table.png",
+      "batch": "T1-B10"
+    },
+    "4/dish0": {
+      "standIn": "img1-g31356-seed-cut.webp",
+      "slot": "t186-dish0.png",
+      "batch": "T1-B10"
+    },
+    "4/dish1": {
+      "standIn": "img1-b7-3167-nutrition-plate-cut.webp",
+      "slot": "t186-dish1.png",
+      "batch": "T1-B10"
+    }
+  },
+  "presentation-shout-for-switchbacks-t208": {
+    "1/clacker": {
+      "standIn": "b176-g12314-art-2-clean.webp",
+      "slot": "t208-clacker.png",
+      "batch": "T1-B11"
+    }
+  },
+  "presentation-side-door-set-t191": {
+    "1/microphone-cut": {
+      "standIn": "b176-g12343-art-2.webp",
+      "slot": "t191-microphone-cut.png",
+      "batch": "T1-B10"
+    },
+    "4/chair-row": {
+      "standIn": "local1000-20206-cinema-shadow-place.webp",
+      "slot": "t191-chair-row.png",
+      "batch": "T1-B10"
+    },
+    "5/stand-base": {
+      "standIn": "img1-g31644-stage-cam-hero.webp",
+      "slot": "t191-stand-base.png",
+      "batch": "T1-B10"
+    }
+  },
+  "presentation-small-things-noticed-t189": {
+    "1/seedpod": {
+      "standIn": "b152-blattspur-wien-1-g10338-cut.webp",
+      "slot": "t189-seedpod.png",
+      "batch": "T1-B10"
+    },
+    "1/pebble": {
+      "standIn": "img1-g33403-chairs-cut.webp",
+      "slot": "t189-pebble.png",
+      "batch": "T1-B10"
+    },
+    "1/plume": {
+      "standIn": "img1-g33412-robin-cut.webp",
+      "slot": "t189-plume.png",
+      "batch": "T1-B10"
+    }
+  },
+  "presentation-still-needle-atlas-t193": {
+    "1/img-chair": {
+      "standIn": "img1-g32673-studio.webp",
+      "slot": "t193-chair.png",
+      "batch": "T1-B11"
+    },
+    "3/img-study0": {
+      "standIn": "batch4-shard1-fern.webp",
+      "slot": "t193-study0.png",
+      "batch": "T1-B11"
+    },
+    "3/img-study1": {
+      "standIn": "b96-g6301-b.webp",
+      "slot": "t193-study1.png",
+      "batch": "T1-B11"
+    }
+  },
+  "presentation-the-spare-spoon-t196": {
+    "1/img-spoon": {
+      "standIn": "b182-g12523-detail.webp",
+      "slot": "t196-spoon.png",
+      "batch": "T1-B11"
+    },
+    "2/img-shelter": {
+      "standIn": "g6713-signature.webp",
+      "slot": "t196-shelter.png",
+      "batch": "T1-B11"
+    },
+    "3/img-mugs": {
+      "standIn": "w4b13-mobile-video-camp-twelve-sunrises.webp",
+      "slot": "t196-mugs.png",
+      "batch": "T1-B11"
+    },
+    "3/img-map": {
+      "standIn": "b96-g6296-a.webp",
+      "slot": "t196-map.png",
+      "batch": "T1-B11"
+    },
+    "6/img-pair": {
+      "standIn": "img1-g30145-picnic-basket-safe.webp",
+      "slot": "t196-pair.png",
+      "batch": "T1-B11"
+    }
+  },
+  "presentation-three-chair-weave-t190": {
+    "1/shop-door": {
+      "standIn": "b146-prueba-de-voz-lima-2-g10154.webp",
+      "slot": "t190-shop-door.png",
+      "batch": "T1-B10"
+    }
+  },
+  "presentation-two-birds-said-yes-t206": {
+    "1/img-birds": {
+      "standIn": "img1-g32855-birds-cut.webp",
+      "slot": "t206-birds.png",
+      "batch": "T1-B11"
+    }
+  },
+  "social-alder-landing-sold-t080": {
+    "1/oak-landing": {
+      "standIn": "w4b7-presentation-norden-performance-cloth-detail.webp",
+      "slot": "t080-oak-landing.png",
+      "batch": "T1-B05"
+    }
+  },
+  "social-foldaway-bookrest-t024": {
+    "1/bookrest": {
+      "standIn": "img1-g33584-chair-cut.webp",
+      "slot": "t024-bookrest.png",
+      "batch": "T1-B02"
+    }
+  },
+  "social-half-moon-polish-t021": {
+    "1/manicure": {
+      "standIn": "dot-b-4308-art-1.webp",
+      "slot": "t021-manicure.png",
+      "batch": "T1-B02"
+    }
+  },
+  "social-hold-the-turn-t149": {
+    "1/held-turn": {
+      "standIn": "img1-g33812-studio-floor.webp",
+      "slot": "t149-held-turn.png",
+      "batch": "T1-B08"
+    }
+  },
+  "social-kiln-room-pause-t123": {
+    "1/purist-table": {
+      "standIn": "b176-g12325-art-1.webp",
+      "slot": "t123-purist-table.png",
+      "batch": "T1-B07"
+    }
+  },
+  "social-little-lamp-draw-t050": {
+    "1/lamp": {
+      "standIn": "b180-g12463-detail-cut.webp",
+      "slot": "t050-lamp.png",
+      "batch": "T1-B03"
+    }
+  },
+  "social-next-tool-ready-t099": {
+    "1/tray-stack": {
+      "standIn": "b122-g8366-a-cut.webp",
+      "slot": "t099-trays.png",
+      "batch": "T1-B06"
+    }
+  },
+  "social-next-voice-up-t144": {
+    "1/mic-scene": {
+      "standIn": "img1-g30480-empty-stage.webp",
+      "slot": "t144-mic-scene.png",
+      "batch": "T1-B08"
+    }
+  },
+  "social-one-more-spring-t120": {
+    "1/pressed-sprig": {
+      "standIn": "img1-g33813-fern-pair-cut.webp",
+      "slot": "t120-pressed-sprig.png",
+      "batch": "T1-B07"
+    }
+  },
+  "social-paint-the-shadows-t124": {
+    "1/hill-colour": {
+      "standIn": "img1-g32117-scene.webp",
+      "slot": "t124-hill-colour.png",
+      "batch": "T1-B07"
+    }
+  },
+  "social-pear-on-rye-t064": {
+    "1/breakfast-counter": {
+      "standIn": "batch10-shard1-honey-close.webp",
+      "slot": "t064-breakfast-counter.png",
+      "batch": "T1-B04"
+    }
+  },
+  "social-plum-picking-stay-t076": {
+    "1/orchard-window": {
+      "standIn": "img1-g32666-room.webp",
+      "slot": "t076-orchard-window.png",
+      "batch": "T1-B04"
+    }
+  },
+  "social-pocket-lunch-combo-t073": {
+    "1/pita": {
+      "standIn": "b170-g12142-scene.webp",
+      "slot": "t073-pita.png",
+      "batch": "T1-B04"
+    }
+  },
+  "social-pump-the-yard-t160": {
+    "1/pump": {
+      "standIn": "img1-g31381-wheel-cut.webp",
+      "slot": "t160-pump.png",
+      "batch": "T1-B09"
+    }
+  },
+  "social-taper-in-focus-t085": {
+    "1/taper-macro": {
+      "standIn": "sh3-b008-9214-native.webp",
+      "slot": "t085-taper-macro.png",
+      "batch": "T1-B05"
+    }
+  },
+  "website-east-sill-hours-t003": {
+    "1/img-garden": {
+      "standIn": "g31074-header.webp",
+      "slot": "t003-garden.png",
+      "batch": "T1-B01"
+    },
+    "1/img-palette": {
+      "standIn": "img1-dot-b-4469-art-1-cut.webp",
+      "slot": "t003-palette.png",
+      "batch": "T1-B01"
+    },
+    "2/img-brick": {
+      "standIn": "img1-g30607-garden-wall.webp",
+      "slot": "t003-brick.png",
+      "batch": "T1-B01"
+    },
+    "3/img-steps": {
+      "standIn": "img1-g33706-listening-garden.webp",
+      "slot": "t003-steps.png",
+      "batch": "T1-B01"
+    },
+    "3/img-reeds": {
+      "standIn": "img1-g30042-reflet-roseaux.webp",
+      "slot": "t003-reeds.png",
+      "batch": "T1-B01"
+    }
+  },
+  "website-fern-by-the-river-t198": {
+    "1/img-river": {
+      "standIn": "img1-g30256-river-dither.webp",
+      "slot": "t198-river.png",
+      "batch": "T1-B11"
+    },
+    "1/img-frond": {
+      "standIn": "b158-g10512-scene-cut.webp",
+      "slot": "t198-frond.png",
+      "batch": "T1-B11"
+    },
+    "2/img-bowl": {
+      "standIn": "dot-b-4249-art-1.webp",
+      "slot": "t198-bowl.png",
+      "batch": "T1-B11"
+    }
+  },
+  "website-good-work-reel-t185": {
+    "1/shot0": {
+      "standIn": "img1-g31446-scene.webp",
+      "slot": "t185-shot0.png",
+      "batch": "T1-B10"
+    },
+    "1/shot1": {
+      "standIn": "b147-g10201-tools.webp",
+      "slot": "t185-shot1.png",
+      "batch": "T1-B10"
+    },
+    "1/shot2": {
+      "standIn": "img1-g30349-repair-hero.webp",
+      "slot": "t185-shot2.png",
+      "batch": "T1-B10"
+    },
+    "1/shot3": {
+      "standIn": "img1-g32560-alley.webp",
+      "slot": "t185-shot3.png",
+      "batch": "T1-B10"
+    }
+  },
+  "website-held-between-pages-t207": {
+    "1/pear-spray": {
+      "standIn": "b163-g10672-art-1.webp",
+      "slot": "t207-pear-spray.png",
+      "batch": "T1-B11"
+    }
+  },
+  "website-indigo-tassel-table-t183": {
+    "1/tassel-bowl": {
+      "standIn": "b163-g10669-art-1.webp",
+      "slot": "t183-tassel-bowl.png",
+      "batch": "T1-B10"
+    }
+  },
+  "website-ink-in-motion-t209": {
+    "1/ink-current": {
+      "standIn": "dot-b-4210-art-1.webp",
+      "slot": "t209-ink-current.png",
+      "batch": "T1-B11"
+    },
+    "3/ink-edge": {
+      "standIn": "img1-g20740-marigold-garlands.webp",
+      "slot": "t209-ink-edge.png",
+      "batch": "T1-B11"
+    }
+  },
+  "website-last-baton-night-t200": {
+    "1/img-baton": {
+      "standIn": "img1-g30521-harbour-relay.webp",
+      "slot": "t200-baton.png",
+      "batch": "T1-B11"
+    }
+  },
+  "website-last-scene-supper-t204": {
+    "1/img-boat": {
+      "standIn": "b111-g8023-a.webp",
+      "slot": "t204-boat.png",
+      "batch": "T1-B11"
+    },
+    "1/img-brush": {
+      "standIn": "dot-b-4712-art-2.webp",
+      "slot": "t204-brush.png",
+      "batch": "T1-B11"
+    }
+  },
+  "website-one-lit-window-t212": {
+    "1/winter-branch": {
+      "standIn": "img1-g30513-print-workroom.webp",
+      "slot": "t212-winter-branch.png",
+      "batch": "T1-B11"
+    },
+    "3/green-patch": {
+      "standIn": "local1000-20054-cafe-window.webp",
+      "slot": "t212-green-patch.png",
+      "batch": "T1-B11"
+    }
+  },
+  "website-pass-the-crate-t192": {
+    "1/crate-planes": {
+      "standIn": "b98-g6347-02.webp",
+      "slot": "t192-crate-planes.png",
+      "batch": "T1-B10"
+    },
+    "2/handles": {
+      "standIn": "b138-kebun-dekat-growers-pitch-1-g8665.webp",
+      "slot": "t192-handles.png",
+      "batch": "T1-B10"
+    }
+  },
+  "website-pip-turns-one-t195": {
+    "1/img-month-1": {
+      "standIn": "img1-n087-zara-gifts.webp",
+      "slot": "t195-month-1.png",
+      "batch": "T1-B11"
+    },
+    "1/img-month-2": {
+      "standIn": "img1-o137-scan-photo.webp",
+      "slot": "t195-month-2.png",
+      "batch": "T1-B11"
+    },
+    "1/img-month-3": {
+      "standIn": "img1-g31410-volunteer-hands-scene.webp",
+      "slot": "t195-month-3.png",
+      "batch": "T1-B11"
+    },
+    "1/img-month-4": {
+      "standIn": "img1-n022-knitted-hat.webp",
+      "slot": "t195-month-4.png",
+      "batch": "T1-B11"
+    },
+    "2/img-month-5": {
+      "standIn": "tl021-baby-hand.webp",
+      "slot": "t195-month-5.png",
+      "batch": "T1-B11"
+    },
+    "2/img-month-6": {
+      "standIn": "img1-g33556-workshop.webp",
+      "slot": "t195-month-6.png",
+      "batch": "T1-B11"
+    },
+    "2/img-month-7": {
+      "standIn": "img1-g30978-books-cut.webp",
+      "slot": "t195-month-7.png",
+      "batch": "T1-B11"
+    },
+    "2/img-month-8": {
+      "standIn": "img1-g33704-little-cooks.webp",
+      "slot": "t195-month-8.png",
+      "batch": "T1-B11"
+    },
+    "3/img-month-9": {
+      "standIn": "img1-n340-first-steps.webp",
+      "slot": "t195-month-9.png",
+      "batch": "T1-B11"
+    },
+    "3/img-month-10": {
+      "standIn": "img1-g33786-hands-reading.webp",
+      "slot": "t195-month-10.png",
+      "batch": "T1-B11"
+    },
+    "3/img-month-11": {
+      "standIn": "img1-n007-block-play.webp",
+      "slot": "t195-month-11.png",
+      "batch": "T1-B11"
+    },
+    "3/img-month-12": {
+      "standIn": "img1-g33720-clean-air-play.webp",
+      "slot": "t195-month-12.png",
+      "batch": "T1-B11"
+    }
+  },
+  "website-pocket-meeting-map-t188": {
+    "1/gate": {
+      "standIn": "img1-n116-school-gate.webp",
+      "slot": "t188-gate.png",
+      "batch": "T1-B10"
+    },
+    "2/satchel": {
+      "standIn": "dot-b-4631-art-1.webp",
+      "slot": "t188-satchel.png",
+      "batch": "T1-B10"
+    },
+    "3/pencils": {
+      "standIn": "local1000-20208-learning-pouch.webp",
+      "slot": "t188-pencils.png",
+      "batch": "T1-B10"
+    }
+  },
+  "website-pocket-sentences-t210": {
+    "1/shoe-study": {
+      "standIn": "b165-g12001-scene.webp",
+      "slot": "t210-shoe-study.png",
+      "batch": "T1-B11"
+    },
+    "2/lace-knot": {
+      "standIn": "b149-g10241-hero.webp",
+      "slot": "t210-lace-knot.png",
+      "batch": "T1-B11"
+    },
+    "3/chair-study": {
+      "standIn": "b96-g6315-b.webp",
+      "slot": "t210-chair-study.png",
+      "batch": "T1-B11"
+    }
+  },
+  "website-sealed-in-ink-t197": {
+    "1/img-sealed": {
+      "standIn": "img1-g33834-letter-envelope-cut.webp",
+      "slot": "t197-sealed.png",
+      "batch": "T1-B11"
+    },
+    "1/img-cup": {
+      "standIn": "b160-chai-pause-2-g10584.webp",
+      "slot": "t197-cup.png",
+      "batch": "T1-B11"
+    },
+    "2/img-door": {
+      "standIn": "img1-g30738-garden-lunch-court.webp",
+      "slot": "t197-door.png",
+      "batch": "T1-B11"
+    }
+  },
+  "website-the-builders-board-t201": {
+    "1/img-bridge": {
+      "standIn": "img1-g30485-brick-bridge.webp",
+      "slot": "t201-bridge.png",
+      "batch": "T1-B11"
+    },
+    "2/img-seed": {
+      "standIn": "dot-b-4512-art-2.webp",
+      "slot": "t201-seed.png",
+      "batch": "T1-B11"
+    },
+    "3/img-podium": {
+      "standIn": "g31234-bridge-cut.webp",
+      "slot": "t201-podium.png",
+      "batch": "T1-B11"
+    }
+  },
+  "website-the-return-gap-t184": {
+    "1/metal-bridge": {
+      "standIn": "img1-g30934-hero.webp",
+      "slot": "t184-metal-bridge.png",
+      "batch": "T1-B10"
+    },
+    "2/metal-break": {
+      "standIn": "tl012-lido-overhead.webp",
+      "slot": "t184-metal-break.png",
+      "batch": "T1-B10"
+    }
+  },
+  "website-three-wax-windows-t202": {
+    "1/img-leaf": {
+      "standIn": "dot-b-4392-art-1.webp",
+      "slot": "t202-leaf.png",
+      "batch": "T1-B11"
+    },
+    "1/img-spool": {
+      "standIn": "dot-b-4042-art-2.webp",
+      "slot": "t202-spool.png",
+      "batch": "T1-B11"
+    },
+    "1/img-tables": {
+      "standIn": "img1-g30470-hero.webp",
+      "slot": "t202-tables.png",
+      "batch": "T1-B11"
+    },
+    "2/img-cuff": {
+      "standIn": "img1-g32491-patched-quilt.webp",
+      "slot": "t202-cuff.png",
+      "batch": "T1-B11"
+    }
+  },
+  "website-tide-register-t213": {
+    "1/tidemark": {
+      "standIn": "b187-g12653-shore.webp",
+      "slot": "t213-tidemark.png",
+      "batch": "T1-B11"
+    },
+    "2/chain-plate": {
+      "standIn": "g31945-header.webp",
+      "slot": "t213-chain-plate.png",
+      "batch": "T1-B11"
+    }
+  },
+  "whiteboard-a-year-in-pencil-t126": {
+    "1/study0": {
+      "standIn": "img1-g30993-kit-cut.webp",
+      "slot": "t126-study0.png",
+      "batch": "T1-B07"
+    },
+    "1/study1": {
+      "standIn": "b173-g12250-courtyard-kit-cut.webp",
+      "slot": "t126-study1.png",
+      "batch": "T1-B07"
+    },
+    "1/study2": {
+      "standIn": "img1-g33628-people-cut.webp",
+      "slot": "t126-study2.png",
+      "batch": "T1-B07"
+    }
+  },
+  "whiteboard-still-water-ink-t060": {
+    "1/reed-bank": {
+      "standIn": "img1-g31060-painted-river-folio.webp",
+      "slot": "t060-reed-bank.png",
+      "batch": "T1-B04"
+    },
+    "1/shingle": {
+      "standIn": "img1-g30089-river-band.webp",
+      "slot": "t060-shingle.png",
+      "batch": "T1-B04"
+    }
+  },
+  "worksheet-clearwater-meal-diary-t065": {
+    "1/dew": {
+      "standIn": "b116-g8178-a.webp",
+      "slot": "t065-dew.png",
+      "batch": "T1-B04"
+    }
+  },
+  "worksheet-finch-sticker-week-t062": {
+    "1/finch": {
+      "standIn": "img1-g30242-stone-rake.webp",
+      "slot": "t062-finch.png",
+      "batch": "T1-B04"
+    }
+  },
+  "worksheet-first-month-ladder-t176": {
+    "1/sample-stack": {
+      "standIn": "img1-g31192-receipts-cutout.webp",
+      "slot": "t176-sample-stack.png",
+      "batch": "T1-B10"
+    }
+  },
+  "worksheet-four-paper-folds-t137": {
+    "1/swallow": {
+      "standIn": "b142-g10051-detail-cut.webp",
+      "slot": "t137-swallow.png",
+      "batch": "T1-B08"
+    }
+  },
+  "worksheet-nine-spool-study-t134": {
+    "1/nine-spools": {
+      "standIn": "b98-g6372-02.webp",
+      "slot": "t134-nine-spools.png",
+      "batch": "T1-B08"
+    }
+  },
+  "worksheet-one-goal-in-view-t116": {
+    "1/pencil-tip": {
+      "standIn": "img1-g33827-pencil-case-cut.webp",
+      "slot": "t116-pencil-tip.png",
+      "batch": "T1-B07"
+    }
+  },
+  "worksheet-open-fold-case-t181": {
+    "1/folded-pocket": {
+      "standIn": "dot-b-4011-art-2.webp",
+      "slot": "t181-folded-pocket.png",
+      "batch": "T1-B10"
+    }
+  },
+  "worksheet-orange-oat-studio-t106": {
+    "1/orange-study": {
+      "standIn": "img1-g32537-ingredients-cut.webp",
+      "slot": "t106-orange-study.png",
+      "batch": "T1-B06"
+    }
+  }
+}
