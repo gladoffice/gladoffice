@@ -15,10 +15,11 @@ function anchorOffset(width: number, height: number, newWidth: number, newHeight
   return [Math.floor(((newWidth - width) * ax) / 2), Math.floor(((newHeight - height) * ay) / 2)]
 }
 
-/** `p` placed at (dx, dy) on a new w × h buffer filled with `fill` */
-function place(p: Pixels, w: number, h: number, dx: number, dy: number, fill: number): Pixels {
+/** `p` placed at (dx, dy) on a new w × h buffer filled with `fill` (a byte, or an RGBA colour) */
+function place(p: Pixels, w: number, h: number, dx: number, dy: number, fill: number | readonly number[]): Pixels {
   const out = blank(w, h)
-  if (fill) out.data.fill(fill)
+  if (typeof fill !== 'number') for (let i = 0; i < out.data.length; i += 4) out.data.set(fill, i)
+  else if (fill) out.data.fill(fill)
   const x0 = Math.max(0, dx)
   const x1 = Math.min(w, dx + p.width)
   if (x1 <= x0) return out
@@ -29,8 +30,12 @@ function place(p: Pixels, w: number, h: number, dx: number, dy: number, fill: nu
   return out
 }
 
-/** the canvas made `width` × `height` about `anchor`, as one undo step; the same size changes nothing */
-export function canvasSize(doc: PictureDoc, width: number, height: number, anchor: Anchor): void {
+/**
+ * the canvas made `width` × `height` about `anchor`, as one undo step; the same size changes
+ * nothing. `fill` ([r, g, b]): the new area of the bottom pixel layer takes that colour
+ * (the agent's canvasSize; the dialog leaves it transparent).
+ */
+export function canvasSize(doc: PictureDoc, width: number, height: number, anchor: Anchor, fill?: readonly number[]): void {
   if (width === doc.width && height === doc.height) return
   const [dx, dy] = anchorOffset(doc.width, doc.height, width, height, anchor)
   const masks = new Set(doc.layers.flatMap((l) => (l.mask ? [l.mask.pixels] : [])))
@@ -42,5 +47,7 @@ export function canvasSize(doc: PictureDoc, width: number, height: number, ancho
         selection[y * width + x] = doc.selection[(y - dy) * doc.width + (x - dx)]!
     if (!selection.some(Boolean)) selection = null
   }
-  doc.resize(width, height, (p) => place(p, width, height, dx, dy, masks.has(p) ? 255 : 0), 'canvasSize', selection)
+  const bottom = doc.layers.find((l) => !l.kind)?.pixels
+  const filled = fill ? [fill[0]!, fill[1]!, fill[2]!, 255] : 0
+  doc.resize(width, height, (p) => place(p, width, height, dx, dy, masks.has(p) ? 255 : p === bottom ? filled : 0), 'canvasSize', selection)
 }

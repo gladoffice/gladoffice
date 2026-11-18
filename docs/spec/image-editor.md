@@ -1158,14 +1158,20 @@ CLI/MCP tool is first called.
     desaturate) with its values, on the active layer or as an adjustment layer;
   - **filter:** Gaussian blur, unsharp mask, add noise, reduce noise, pixelate;
   - **size:** crop (a box, with an optional angle), image size (width, height or percent),
-    flip, rotate by 90°;
+    canvas size (width and height about an anchor, the new area transparent or, with
+    `fill`, that colour on the bottom layer: Canvas size of the Image menu), flip, rotate
+    by 90°;
   - **select:** all, none, invert, feather, rectangle, ellipse, by colour (a point or a
     colour, tolerance, contiguous), subject (the cut-out model), and **by description**
     (only when the provider's model reads pictures: the model answers with a box or points
     on the preview, which seed Select subject or Quick selection; without such a model the
     op is rejected with that reason);
   - **layer:** add, duplicate, delete, rename, reorder, visibility, opacity, blend mode,
-    group, add a mask from the selection, merge down, set the active layer;
+    group, add a mask from the selection, merge down, set the active layer; **move** the
+    selection's pixels or the whole layer by `dx`, `dy` picture pixels (the Move tool), and
+    **transform** them (the free transform: `scaleX`, `scaleY` in percent, `angle` in
+    degrees clockwise, about `center`, by default the middle of the selection's box or of
+    the layer's opaque pixels); the selection follows its pixels, as in the app;
   - **paint:** fill the selection or layer with a colour, gradient, a shape, text (with
     its options). Fill, gradient and shape paint the layer's pixels, never its mask, in
     full colour, also while the user has the mask as the paint target (owner decision,
@@ -1197,11 +1203,50 @@ CLI/MCP tool is first called.
   tools are `image_read`, `image_apply` and the existing `picture_search`. The Edit image
   modal has no assistant (it is a quick edit).
 - **CLI and MCP** (`packages/cli`): `gladoffice image read|apply <file>` and the MCP tools
-  `image_read`, `image_apply`, `guide("image", …)` work on a picture file on disk (PNG,
-  JPEG, WebP, TIFF, PSD, TGA, BMP in; the file's own format out, or `--out`), everything
-  local; ops that need a browser or a model (select subject, by description, remove
-  background, text) are rejected there with that reason unless a live tab is connected
-  (`live_connect`), in which case the same ops run in the tab.
+  `image_read`, `image_apply`, `guide("image", …)` work on a picture file on disk,
+  everything local; ops that need a browser or a model (select subject, by description,
+  remove background, text) are rejected there with that reason unless a live tab is
+  connected (`live_connect`), in which case the same ops run in the tab. Since 2026-11-18
+  (agent Alpha pack, audit P1, P2, P15, b-2, b-3, b-8, b-13, b-25):
+  - **In:** PNG, PSD (its layers), TIFF, TGA and GIF (a still one; an animated one opens
+    its first frame with the `animation_not_opened` warning, as the command line opens no
+    animation) in plain JavaScript; JPEG, WebP (lossy and lossless), BMP and AVIF through
+    the browser's own decoder in the local Chrome, Chromium or Edge the `render` path uses
+    (formats/diagrams.ts), as the app decodes them. Without such a browser these files are
+    refused with `unsupported` and the next step (install Chrome or set `CHROME_PATH`, or
+    open the picture in the app). The first bytes decide, not the name.
+  - **Out:** the file's own format, or `--out` by its extension: PNG, JPEG, WebP, GIF,
+    TIFF, PSD (the layers), TGA, BMP. The app's save options (Save options above) are flags
+    of `image apply` and of `convert`: `--quality 1-100` (JPEG and lossy WebP,
+    default 90 as the Save As card starts), `--lossless` (WebP: our own VP8L writer),
+    `--colors 0|2-256` (PNG: a palette of that many colours by our own indexed PNG
+    writer, 0 full colour; GIF: the colours a frame, default 256) and `--dither`
+    (Floyd–Steinberg, PNG with a palette and GIF). The MCP `image_apply` takes `quality`,
+    `lossless` and `colors`; `dither` stays a CLI flag (the tool list's size budget,
+    packages/cli/tests/mcp.test.ts). JPEG and lossy WebP are written by the
+    app's canvas encoder (`canvasEncode`, src/formats/canvas-codec.ts) in the local
+    browser; PNG, lossless WebP, GIF, TIFF, PSD, TGA and BMP need no browser. A flag the
+    target format does not take is an `invalid_argument` error naming the formats that
+    take it.
+  - **Only converting:** `image apply <file> --out <other>` with an empty batch (`[]`) or
+    without `--ops` writes the picture in the new format (a PSD flattened to PNG, a WebP
+    from the library to JPEG); without `--out` an empty batch is refused (nothing to do).
+    `gladoffice convert` has the same routes (`exports/image-routes.ts`): png, jpg, jpeg,
+    webp, gif, psd, tif, tiff, tga, bmp → png, jpg, webp, gif, psd, tif, tga, bmp, with
+    `--quality`, `--colors`, `--dither` and `--lossless`.
+  - **Preview:** every `image read` writes the flattened picture as a PNG an agent can
+    open (`previewOf` above: at most 1024 px on the longer side, transparency over the
+    light checkerboard) to `--preview <path.png>`, or by default to a file in the system's
+    temporary folder named after the picture; the text ends with its path and scale, and
+    `detail.preview` carries `{ path, width, height, scale }`. `--section preview` (also on
+    MCP `image_read`) returns only the preview line, and MCP attaches the PNG as an image
+    content block (agent-rpc.md, Images in tool results), as the app's `section:
+    "preview"` hands it to a model that reads pictures. The `selectDescription` op's note
+    names that section.
+  - **Descriptions:** the `image_read` and `image_apply` tool descriptions, `gladoffice help
+    image` and SKILL.md name no other formats or options than these. `convert --to` lists
+    the picture routes as one phrase (`png/jpg/webp/gif/psd/tif/tga/bmp→each other`, the
+    area's `brief`), and sources with the same targets share one entry.
 
 Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 
@@ -1220,9 +1265,20 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `remove background that changes nothing is rejected with that reason`
 - `the agent surface stays out of the picture editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
 - `the assistant offers the picture tools only for a Picture tab and only with a provider` (`apps/web/tests`)
+- `move and transform shift, scale and rotate the pixels of a layer through the agent`
+- `canvas size extends about an anchor and fills the new area of the bottom layer`
 - CLI: `image read prints the layers of a PSD`, `image apply crops and adjusts a PNG on disk`,
   `image_apply over MCP rejects an op that needs a browser`, `guide image lists the op groups`,
   `image apply refuses the frames ops: the command line opens and saves no animation`
+- CLI (2026-11-18, `packages/cli/tests/image-formats.test.ts`): `image apply writes a
+  palette PNG with --colors and --dither`, `image apply writes a lossless WebP without a
+  browser`, `image apply writes a GIF and reads a still GIF back`, `a flag the target
+  format does not take is refused`, `an empty batch with --out converts and without --out is
+  refused`, `image read writes a preview PNG and reports its path`, `image_read section
+  preview attaches the PNG over MCP`, `JPEG and WebP are refused with unsupported and a next
+  step when no browser is found`, `convert routes pictures between formats`; with a local
+  browser: `image apply reads a WebP and writes a JPEG with --quality`, `image apply reads a
+  JPEG and writes a lossy WebP`
 - E2E (`e2e/web/image-editor-agent.spec.ts`, with the test provider the other agent E2E
   use): `the assistant applies levels and a crop to a picture as undoable steps`
 

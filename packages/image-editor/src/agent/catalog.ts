@@ -55,9 +55,9 @@ export interface OpDef {
 const GROUP_SUMMARY: Record<Group, string> = {
   adjust: 'every adjustment of the Image menu, on the active layer or as an adjustment layer',
   filter: 'the Filter menu: blur, sharpen, noise, pixelate',
-  size: 'crop, image size, flip, rotate',
+  size: 'crop, image size, canvas size, flip, rotate',
   select: 'the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description',
-  layer: 'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active',
+  layer: 'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active; move and transform its pixels',
   paint: "fill, gradient, shape, text; they paint the layer's pixels, never its mask",
   picture: 'remove background, insert a library picture',
   frames:
@@ -90,6 +90,8 @@ const BOX = {
 const POINT: Field = { type: 'array', items: { type: 'number' }, minItems: 2, maxItems: 2, description: '[x, y] in picture pixels' }
 const FRAME = int(1, undefined, 'frame number from image_read (1 plays first)')
 const FRAMES: Field = { type: 'array', items: FRAME, minItems: 1, description: 'frame numbers; default every frame' }
+/** canvasSize's anchors, row by row from the top left (src/size/canvas.ts, 0–8) */
+export const ANCHORS = ['top-left', 'top', 'top-right', 'left', 'center', 'right', 'bottom-left', 'bottom', 'bottom-right'] as const
 const COLOR = (description?: string): Field => ({ type: 'color', named: true, ...(description ? { description } : {}) })
 
 // ── the adjustments and filters, from their registries ─────────────
@@ -213,7 +215,29 @@ const OTHER: OpDef[] = [
     group: 'size',
     name: 'imageSize',
     note: 'resamples every layer; one of width or height keeps the proportions; at most 4096 px a side',
-    fields: { width: int(1, 4096), height: int(1, 4096), percent: num(1, 1000) },
+    fields: {
+      width: int(1, 4096, 'px; default: from height, keeping the proportions'),
+      height: int(1, 4096, 'px; default: from width, keeping the proportions'),
+      percent: num(1, 1000, 'percent of the current size, both sides'),
+    },
+    examples: ['{"op":"imageSize","width":800}'],
+  },
+  {
+    op: 'canvasSize',
+    group: 'size',
+    name: 'canvasSize',
+    note: 'cuts or extends the canvas about an anchor, nothing scaled; the new area is transparent, or fill colours it on the bottom pixel layer',
+    fields: {
+      width: int(1, 4096, 'px; default the current width'),
+      height: int(1, 4096, 'px; default the current height'),
+      anchor: {
+        type: 'enum',
+        values: ANCHORS,
+        description: 'where the picture stays (default center)',
+      },
+      fill: COLOR('the new area of the bottom pixel layer; default transparent'),
+    },
+    examples: ['{"op":"canvasSize","width":1200,"height":1200,"anchor":"center","fill":"#ffffff"}'],
   },
   {
     op: 'flip',
@@ -261,7 +285,7 @@ const OTHER: OpDef[] = [
     op: 'selectDescription',
     group: 'select',
     name: 'selectSubject',
-    note: 'the thing you saw in the preview (image_read section preview): a box or points around it seed Select subject there',
+    note: 'the thing you saw in the preview (image_read section "preview"; its coordinates times the scale it states are picture pixels): a box or points around it seed Select subject there',
     fields: {
       box: { type: 'array', items: { type: 'number' }, minItems: 4, maxItems: 4, description: '[x0, y0, x1, y1] picture pixels' },
       points: { type: 'array', items: POINT, minItems: 1, maxItems: 32 },
@@ -291,6 +315,32 @@ const OTHER: OpDef[] = [
     name: 'stepMoveLayer',
     note: 'up (by > 0) or down one place at a time, into and out of groups at their edges',
     fields: { layer: LAYER, by: req(int(-100, 100)) },
+  },
+  {
+    op: 'move',
+    group: 'layer',
+    name: 'move',
+    note: "moves the selection's pixels, or the whole layer, by dx and dy (the Move tool); what leaves the picture is cut off; moveLayer changes the stacking order instead",
+    fields: {
+      dx: num(-4096, 4096, 'px to the right (negative: left); default 0'),
+      dy: num(-4096, 4096, 'px down (negative: up); default 0'),
+      layer: LAYER,
+    },
+    examples: ['{"op":"move","layer":1,"dx":120,"dy":-40}'],
+  },
+  {
+    op: 'transform',
+    group: 'layer',
+    name: 'freeTransform',
+    note: "scales and rotates the selection's pixels, or the layer's opaque pixels, about center (the free transform); the selection follows",
+    fields: {
+      scaleX: num(1, 1000, 'percent of the width; default 100, or scaleY when only that is given'),
+      scaleY: num(1, 1000, 'percent of the height; default scaleX (proportional)'),
+      angle: num(-360, 360, 'degrees clockwise; default 0'),
+      center: { ...POINT, description: "[x, y] picture px to scale and turn about; default the middle of the selection's box or of the layer's opaque pixels" },
+      layer: LAYER,
+    },
+    examples: ['{"op":"transform","layer":1,"scaleX":50,"angle":15}'],
   },
   {
     op: 'setLayer',

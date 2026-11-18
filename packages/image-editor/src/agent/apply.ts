@@ -41,12 +41,14 @@ import {
   selectByColor,
   type SelectMode,
 } from '../selection'
+import { canvasSize, type Anchor } from '../size/canvas'
 import { imageSize } from '../size/resize'
 import { turnImage } from '../size/turn'
 import type { TextSpec } from '../text/commit'
 import { cropPixels } from '../tools/select/crop-frame'
+import { boxQuad, contentBox, rotate as turnQuad, scale as scaleQuad, transformPixels, type Box, type Point, type Quad } from '../transform'
 import { OpError, type OpFailure } from '@gladoffice/platform/op-catalog'
-import { FILTERS, needText, usageOf, validateOp, type Need, type OpDef } from './catalog'
+import { ANCHORS, FILTERS, needText, usageOf, validateOp, type Need, type OpDef } from './catalog'
 
 /** what the ops that need more than pixels get from where they run */
 export interface ApplyEnv {
@@ -357,6 +359,14 @@ async function other(
       imageSize(doc, w, h)
       return `resized to ${size()}`
     }
+    case 'canvasSize': {
+      const w = (raw.width as number | undefined) ?? doc.width
+      const h = (raw.height as number | undefined) ?? doc.height
+      if (raw.width === undefined && raw.height === undefined) throw fail('give width, height or both', def)
+      const anchor = ANCHORS.indexOf((raw.anchor as (typeof ANCHORS)[number] | undefined) ?? 'center') as Anchor
+      canvasSize(doc, w, h, anchor, raw.fill === undefined ? undefined : rgbOf(env, raw.fill as string))
+      return `canvas ${size()}${raw.fill === undefined ? '' : `, new area ${raw.fill as string}`}`
+    }
     case 'flip': {
       turnImage(doc, raw.direction === 'vertical' ? 'flipV' : 'flipH')
       return `flipped ${raw.direction}`
@@ -468,6 +478,40 @@ async function other(
         if (doc.version === version) break
       }
       return `moved to #${doc.layers.indexOf(layer)}`
+    }
+    case 'move':
+    case 'transform': {
+      pick(doc, def, raw)
+      needPixels(doc, def)
+      const layer = pixelLayer(doc)
+      const box: Box | null = doc.selection
+        ? bounds(doc.selection, doc.width, doc.height)
+        : def.op === 'move'
+          ? [0, 0, doc.width, doc.height]
+          : contentBox(layer.pixels)
+      if (!box) throw fail(`layer #${doc.active} has no opaque pixels to ${def.op}`, def)
+      let quad: Quad = boxQuad(box)
+      if (def.op === 'move') {
+        const dx = (raw.dx as number | undefined) ?? 0
+        const dy = (raw.dy as number | undefined) ?? 0
+        if (!dx && !dy) throw fail('give dx, dy or both (picture px)', def)
+        quad = quad.map(([x, y]) => [x + dx, y + dy]) as Quad
+      } else {
+        const sx = ((raw.scaleX as number | undefined) ?? (raw.scaleY as number | undefined) ?? 100) / 100
+        const sy = ((raw.scaleY as number | undefined) ?? (raw.scaleX as number | undefined) ?? 100) / 100
+        const angle = (raw.angle as number | undefined) ?? 0
+        if (sx === 1 && sy === 1 && !(angle % 360)) throw fail('give scaleX, scaleY or angle: this transform changes nothing', def)
+        const about = (raw.center as Point | undefined) ?? [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2]
+        quad = turnQuad(scaleQuad(quad, sx, sy, about), angle, about)
+      }
+      let moved: Uint8Array | null = null
+      doc.edit(def.name, (p) => (moved = transformPixels(p, doc.selection, box, quad)), layer)
+      const selected = !!doc.selection
+      if (selected) doc.selection = moved && bounds(moved, doc.width, doc.height) ? moved : null
+      const where = selected ? 'the selection' : `layer #${doc.active}`
+      return def.op === 'move'
+        ? `moved ${where} by ${(raw.dx as number | undefined) ?? 0}, ${(raw.dy as number | undefined) ?? 0} px`
+        : `transformed ${where}`
     }
     case 'setLayer': {
       const i = pick(doc, def, raw)
