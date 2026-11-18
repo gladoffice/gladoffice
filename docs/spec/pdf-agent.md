@@ -275,6 +275,74 @@ tabs behind the PDF ([agent-rpc.md](agent-rpc.md)); they are offered only when t
 mount has `openNew`. Each output tab is saved, undone or closed on its own; undoing
 the run does not close it.
 
+## Command line and MCP
+
+Outside agents edit a PDF file without the app: `gladoffice pdf read|apply` and the MCP
+tools `pdf_read` and `pdf_apply` (packages/cli). They run the app's own code in
+process, not a second implementation: `@gladoffice/pdf/headless`
+(`apps/pdf/src/headless/`) opens the file with the engine (`PdfDocument`) and calls the
+same engine functions the commands call (`setFieldValue`, `resetFields`, `flattenForms`,
+`rotatePages`, `deletePages`, `reorderPages`, `importPages`, `extractPages`, saved with
+`saveDocument`). Its ops validate with the app's checks: the page ops through
+`preparePdfPageOperation`, the other ops through the PDF catalog's schema check
+(`app/ai/op-schema.ts`), and a fill through the same field rule as `pdf_fields_set`
+(`app/ai/form-fill.ts`). Form scripts do not run, as in the app until the user allows a
+document's scripts.
+
+**Read.** `pdf read` (MCP `pdf_read`) adds, for the pages it reads:
+
+- `fields`: every form field widget with `page` (one-based), `fieldIndex` (the widget's
+  zero-based annotation index, as `pdf_fields_list` gives it), `name`, `type` (`text`,
+  `checkbox`, `radio`, `dropdown`, `list`, `signature`, `button`), `value` (never for a
+  password field), `checked` and `exportValue` (checkboxes and radio buttons), `options`
+  (dropdowns and lists: `label`, `selected`), `rect` in points (`left`, `bottom`,
+  `right`, `top`, origin bottom-left), `readOnly`, `required`, `maxLength` and `tooltip`
+  when set. Absent when the PDF has no form (no engine is loaded then).
+- `empty_reason` on a page whose text is empty: `form` (it has form fields; their
+  values are in `fields`), `scan` (only pictures: a scanned page) or `blank`. The
+  summary says how many pages are forms or scans.
+
+**Apply.** `pdf apply <file.pdf> --ops <file|-> [--dry-run] [--out <path>] [--force]
+[--password <pw>]` (MCP `pdf_apply`) runs a batch of ops in order on one open document.
+The names and fields are the in-app tools', so an agent writes the same op in the app and
+on a file:
+
+| Group        | Ops                                                             | Notes                                                                                                                                                                                                                          |
+| ------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `forms`      | `pdf_fields_set`, `pdf_fields_reset`, `pdf_fields_flatten`      | `pdf_fields_set {page, fieldIndex, name, value}`: text for text fields and dropdowns, `true`/`false` for a checkbox or a radio button (a radio group: `true` on the widget of the choice), text or a list of labels for a list |
+| `pages`      | `pdf_pages_rotate`, `pdf_pages_delete`, `pdf_pages_reorder`     | `pages` and `order` are one-based; delete keeps at least one page; reorder is a full permutation                                                                                                                               |
+| `page-files` | `pdf_pages_insert_file`, `pdf_pages_extract`, `pdf_pages_split` | insert takes `file` (a PDF path) where the app takes an attachment; extract and split write new files instead of opening tabs                                                                                                  |
+
+- **Atomic.** Any rejected op writes nothing: exit 1, `detail.failures[0]` with the op's
+  `index`, `op`, `error`, `reason` (`op_rejected`, `out_of_range` for a page outside the
+  document, `target_not_found` for a field that is not at that page, index and name,
+  `unknown_op` with `did_you_mean`) and `usage`, and `detail.batch` counts. The
+  best-effort and stop-on-error modes come from the shared batch helpers.
+- **Outputs.** The edited PDF goes to `--out`, else back to the input; a batch of only
+  extract and split ops leaves the input alone and writes no main file. Extract writes
+  `<name>-pages.pdf` and split `<name>-<first>-<last>.pdf` per part (at most 20 parts),
+  next to the output (`<name>` is the output's stem), from the document as the earlier
+  ops left it; an existing file is refused (`output_exists`) unless `--force`.
+  `detail.outputs` lists them with their pages. `--dry-run` runs every op in memory and
+  writes nothing.
+- **Encrypted** sources take `--password`; edits keep the encryption, and a signed
+  source is saved incrementally, as in the app. Reorder refuses an encrypted source, as
+  the app's Reorder does.
+- **Not here** (Beta): OCR, redaction, annotations, watermarks and the other in-app ops;
+  the guide lists only the ops above (`guide pdf`, `guide("pdf", <group>)`).
+
+Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-headless-parity.test.ts`):
+
+- `pdf read lists form fields with page, index, type, value, options and rect`
+- `pdf read says why a page has no text: a form or a scan`
+- `pdf apply fills text, checkbox, radio and choice fields and flattens them`
+- `pdf apply refuses a field that is not at that page, index and name, writing nothing`
+- `pdf apply merges pages of another PDF at a position and deletes, rotates and reorders pages`
+- `pdf apply splits by ranges into files next to the output and leaves the source alone`
+- `pdf apply --dry-run validates the whole batch and writes nothing`
+- `pdf_apply over MCP edits a PDF with the same ops`
+- `the headless PDF ops have the in-app tools' names and fields`
+
 ## Acceptance
 
 Catalog and input (`apps/pdf/tests/app/pdf-page-agent-operations.test.ts`):
