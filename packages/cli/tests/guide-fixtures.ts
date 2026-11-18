@@ -14,7 +14,7 @@ import { run } from './helpers'
 
 export const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
 
-export interface Fixture {
+interface Fixture {
   /** the CLI command whose `apply` runs the domain's ops */
   command: string
   /** the file to apply to, relative to the fixture folder */

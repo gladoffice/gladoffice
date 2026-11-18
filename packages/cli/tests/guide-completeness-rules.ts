@@ -96,7 +96,7 @@ function isEnumerated(s: JsonSchema): boolean {
   return v.length > 0 && v.every((x) => x.const !== undefined || x.enum !== undefined)
 }
 
-export interface Offender {
+interface Offender {
   domain: string
   op: string
   path: string
@@ -141,7 +141,7 @@ const withParentDescription = (items: JsonSchema, parent: JsonSchema): JsonSchem
   items.description || !parent.description ? items : { ...items, description: parent.description }
 
 /** Every numeric field of a schema, nested objects, array items and union variants included. */
-export function walkSchema(
+function walkSchema(
   schema: JsonSchema,
   where: { domain: string; op: string },
   allow: Allowlist,
@@ -171,7 +171,7 @@ export function walkSchema(
  * annotation (n, number, integer, twips, pt, px, a digit range) must give a unit and a range;
  * a field without an annotation must be listed as untyped-ok in the allowlist (`*\/untyped/<name>`).
  */
-export function walkSignature(entry: OpEntry, domain: string, allow: Allowlist, out: Offender[]) {
+function walkSignature(entry: OpEntry, domain: string, allow: Allowlist, out: Offender[]) {
   for (const field of signatureFields(entry.signature)) {
     const { name, annotation } = field
     if (name === 'target') continue
@@ -194,7 +194,7 @@ export function walkSignature(entry: OpEntry, domain: string, allow: Allowlist, 
  * engine signatures write it, a run of bare names right before an annotated one shares its
  * annotation (`row, col: n(0-based)`); a bare name at the end of a run has none.
  */
-export function signatureFields(signature: string): { name: string; annotation?: string }[] {
+function signatureFields(signature: string): { name: string; annotation?: string }[] {
   const body = signature.trim().replace(/^\{/, '').replace(/\}\s*$/, '')
   const out: { name: string; annotation?: string }[] = []
   let depth = 0
@@ -237,7 +237,7 @@ export function signatureFields(signature: string): { name: string; annotation?:
  * Slides: the pptx-ops markdown tables (`| Field | Type | Notes |`). A row whose type is numeric
  * (number, integer, EMU, ms, a digit range) must give a unit and a range in its type or notes.
  */
-export function walkMarkdownTable(entry: OpEntry, domain: string, allow: Allowlist, out: Offender[]) {
+function walkMarkdownTable(entry: OpEntry, domain: string, allow: Allowlist, out: Offender[]) {
   for (const line of (entry.doc ?? '').split('\n')) {
     const m = /^\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]*?)\s*\|/.exec(line)
     if (!m || /^-+$/.test(m[1]!) || m[1] === 'Field') continue
