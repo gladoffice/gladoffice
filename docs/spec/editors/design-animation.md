@@ -515,7 +515,8 @@ stroke-draw.ts`; motion craft round 2, 2026-11-16). A Draw on or Route draw step
     none and a solid colour fill or none, no drawn line kind (`strokeKind`), compound
     line, gradient outline, preset line of its own of several pieces (brackets; an arc's
     one-piece line is stroked, its pie filled), shaded parts,
-    bevel, picture, pattern or shader fill, shadow, glow, soft edge or reflection, no
+    bevel, picture, pattern or shader fill, shadow, soft edge or reflection (a glow is drawn:
+    ElementNode's two drop shadows of half its size, as canvas shadows under what is drawn), no
     effect that draws parts inside it (tape, sheen, hover fill, boil, carve; Route draw's
     follower is a layer of its own and is fine), not the ground of a button's hover fill,
     and not inside a group with a draw scale. The step's parts other than the compositor's

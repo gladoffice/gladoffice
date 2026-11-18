@@ -26,8 +26,8 @@ On every element (`ElementBase`, `animation/clip-shape.ts`):
 - `clipShape`: exactly one shape, in the element's drawn box (it moves, turns and scales with
   the element; on a group it clips every child, and the children's own moves happen under it).
   The **drawn box** is the element's box grown on every side by its **outset**, what it draws
-  outside its box (`clipOutset`, `animation/clip-shape.ts`): the largest of half a shape's
-  stroke, its glow's `size` and an outer shadow's larger offset plus its blur, in page px,
+  outside its box (`clipOutset`, `animation/clip-shape.ts`): the largest of half a shape's or a
+  line's stroke, its glow's `size` and an outer shadow's larger offset plus its blur, in page px,
   rounded up; a group's outset is 0 (video-gaps item 6, 2026-11-18). So `inset: [0, 0, 0, 0]`
   shows the whole stroke, glow and shadow, a wipe from `[0, 100, 0, 0]` uncovers them with the
   shape, and a window group's `inset(0)` still clips its photo to the group's box (10.5). The
