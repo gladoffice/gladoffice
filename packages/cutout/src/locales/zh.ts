@@ -2,7 +2,7 @@
 import type { en } from './en'
 
 export default {
-  title: '删除背景',
+  title: '去背景（抠图）',
   method: '方式',
   oneClick: '一键抠图',
   byColor: '按颜色',
