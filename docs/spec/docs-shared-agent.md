@@ -336,10 +336,15 @@ Acceptance:
 - **Each output names its own op.** The executor runs each entry as a one-op batch and
   says "op #0"; the CLI writes the entry's batch index instead (`op #6 setParagraphFormat
   changed blocks …`).
+- **App-only tools are not named.** Outputs of `insert_content` and `replace_blocks`
+  (and index errors) say "use get_document_context"; the command line names
+  `` `gladoffice docs read` `` (surface.ts `outsideApp`), which the MCP wording turns
+  into `docs_read`. The in-app text is unchanged.
 
 Acceptance (`packages/cli/tests/docx-batch-report.test.ts`):
 `an op that changes nothing is a warning with its index, not an applied op`,
-`names the batch index in each output, never "op #0"`.
+`names the batch index in each output, never "op #0"`,
+`names docs read, not the app-only get_document_context, after insert_content`.
 
 ## Acceptance tests
 

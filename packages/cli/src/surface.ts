@@ -82,7 +82,12 @@ const IN_APP: [string, Wording][] = [
   ['needs a web_search in this conversation', 'needs figures from a web search you ran'],
   [' (both come from the comments pane data)', ''],
   ['`read_slide`', { cli: '`gladoffice slides read`', mcp: 'slides_read' }],
-  // the Docs assistant's readers, named by the shared docs op schemas
+  // the Docs assistant's readers, named by the shared docs op schemas and tool outputs
+  [
+    'get_document_context (or read_blocks)',
+    { cli: '`gladoffice docs read`', mcp: 'docs_read' },
+  ],
+  ['get_document_context', { cli: '`gladoffice docs read`', mcp: 'docs_read' }],
   [
     'read_revisions',
     { cli: '`gladoffice docs read --revisions`', mcp: 'docs_read with revisions' },

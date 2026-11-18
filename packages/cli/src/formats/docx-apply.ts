@@ -6,6 +6,7 @@ import type { BatchMode } from '../batch'
 import { classifyOpError, opSuggestion, type OpFailure } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
+import { outsideApp } from '../surface'
 import { designMdDocx, designMdError } from './design-md'
 import { pageSetupAccess } from './docx-sections'
 import type { OpenDocument } from './docx'
@@ -199,9 +200,12 @@ export async function applyDocOps(
   return { results, failures, noops, skipped: 0 }
 }
 
-/** A successful executor output with the op's own batch index where the one-op in-app batch says "op #0". */
+/**
+ * A successful executor output as the CLI tells it: the op's own batch index where the
+ * one-op in-app batch says "op #0", and the app-only tools named as the CLI command.
+ */
 function batchIndexOutput(output: string, index: number): string {
-  return output.replace(/\bop #0 /g, `op #${index} `)
+  return outsideApp(output.replace(/\bop #0 /g, `op #${index} `), 'cli')
 }
 
 /**
@@ -215,7 +219,7 @@ function executorError(output: string, op: Record<string, unknown>): string {
     op.op === 'findReplace' ? op.find : op.op === 'setMatchedFont' ? op.text : undefined
   if (typeof searched === 'string' && /^No matching (blocks|paragraphs)/i.test(output))
     return `No matching text: ${JSON.stringify(searched)} does not occur in the ${op.target ? 'target blocks' : 'document text'} (tracked deletions and protected blocks are not searched).`
-  return output
+  return outsideApp(output, 'cli')
     .replace(/^op #0 /, '')
     .replace(/\nNothing was applied \(atomic\)[^\n]*$/, '')
     .replace(/; the document was not changed\./, '.')
