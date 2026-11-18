@@ -119,7 +119,10 @@ Part of [music.md](../music.md).
   keep their text labels beside their icons (narrow screens below), so they take the
   shared look rather than the 28 px square: no border at rest, `--hover` on hover, the
   kind colour on its 14 % fill when pressed (Accompaniment, Play while playing, Loop,
-  Metronome, Marks, Suggest chords). The groups (view, transport, marks, bars) are parted
+  Metronome, Marks, Suggest chords); a pressed button's label and icon take the kind's hover
+  shade (`--kind-music-accent-hover`), which reaches 4.5:1 on that fill in both themes where
+  the plain accent does not in dark (3.9:1). Test: `a pressed toolbar button's label reaches
+  4.5:1 on its kind fill in both themes` (`apps/music/tests/theme.test.ts`). The groups (view, transport, marks, bars) are parted
   by the shared 16 px divider (`.gladoffice-tool-separator`) and Keyboard shortcuts (?) is
   a shared icon button (`.gladoffice-tool-button`). Library, right after quick access, is
   the shared library button (shell.md, Editor families › Library button), whose look was
