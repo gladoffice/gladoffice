@@ -108,7 +108,7 @@ describe('retouch ops', () => {
         },
       ],
       [
-        { op: 'dodge', range: 'shadows', exposure: 80 },
+        { op: 'tone', mode: 'dodge', range: 'shadows', exposure: 80 },
         (ctx) => {
           const tool = dodge(ctx) as ToneHandler
           Object.assign(tool.state, { range: 'shadows', exposure: 80 })
@@ -116,18 +116,18 @@ describe('retouch ops', () => {
         },
       ],
       [
-        { op: 'burn' },
+        { op: 'tone', mode: 'burn' },
         (ctx) => stroke(burn(ctx), PATH),
       ],
       [
-        { op: 'blurBrush', strength: 90 },
+        { op: 'focusBrush', mode: 'blur', strength: 90 },
         (ctx) => {
           const tool = blur(ctx) as FocusHandler
           tool.state.strength = 90
           return stroke(tool, PATH)
         },
       ],
-      [{ op: 'sharpenBrush' }, (ctx) => stroke(sharpen(ctx), PATH)],
+      [{ op: 'focusBrush', mode: 'sharpen' }, (ctx) => stroke(sharpen(ctx), PATH)],
     ]
     for (const [op, byHand] of cases) {
       const tool = picture()
@@ -183,9 +183,10 @@ describe('retouch ops', () => {
   })
 
   it('dodge, burn, blur brush and sharpen brush change only the pixels under the path', async () => {
-    for (const op of ['dodge', 'burn', 'blurBrush', 'sharpenBrush']) {
+    for (const [op, mode] of [['tone', 'dodge'], ['tone', 'burn'], ['focusBrush', 'blur'], ['focusBrush', 'sharpen']]) {
       const doc = picture()
-      await ok(doc, [{ op, points: [[10, 11], [30, 11]], size: 6 }])
+      await ok(doc, [{ op, mode, points: [[10, 11], [30, 11]], size: 6 }])
+      expect(doc.history.steps.at(-1)!.label, mode).toBe(mode)
       const p = doc.layers[0]!.pixels
       const before = pattern()
       expect(at(p, 20, 25), op).toEqual(at(before, 20, 25))
@@ -196,32 +197,32 @@ describe('retouch ops', () => {
       expect(changed, op).toBe(true)
     }
     const lit = picture()
-    await ok(lit, [{ op: 'dodge', points: [[20, 10]], size: 6, exposure: 100 }])
+    await ok(lit, [{ op: 'tone', mode: 'dodge', points: [[20, 10]], size: 6, exposure: 100 }])
     expect(at(lit.layers[0]!.pixels, 20, 10)[0]).toBeGreaterThan(120)
     const dim = picture()
-    await ok(dim, [{ op: 'burn', points: [[20, 10]], size: 6, exposure: 100 }])
+    await ok(dim, [{ op: 'tone', mode: 'burn', points: [[20, 10]], size: 6, exposure: 100 }])
     expect(at(dim.layers[0]!.pixels, 20, 10)[0]).toBeLessThan(120)
   })
 
   it('a retouch op rejects a path outside the picture and a layer without pixels', async () => {
     const doc = picture()
-    const outside = await applyImageOps(doc, [{ op: 'dodge', points: [[200, 200]] }])
+    const outside = await applyImageOps(doc, [{ op: 'tone', mode: 'dodge', points: [[200, 200]] }])
     expect(outside).toMatchObject({ failure: { index: 0, reason: 'out_of_range' } })
     const source = await applyImageOps(doc, [{ op: 'cloneStamp', source: [-5, 3], points: [[10, 10]] }])
     expect(source).toMatchObject({ failure: { reason: 'out_of_range' } })
     const missing = await applyImageOps(doc, [{ op: 'cloneStamp', points: [[10, 10]] }])
     expect(missing).toMatchObject({ failure: { error: expect.stringMatching(/source: required/) } })
-    const tooBig = await applyImageOps(doc, [{ op: 'blurBrush', points: [[10, 10]], size: 400 }])
+    const tooBig = await applyImageOps(doc, [{ op: 'focusBrush', mode: 'blur', points: [[10, 10]], size: 400 }])
     expect(tooBig).toMatchObject({ failure: { error: expect.stringMatching(/size/) } })
     await ok(doc, [{ op: 'brightnessContrast', brightness: 20, asLayer: true }])
-    const noPixels = await applyImageOps(doc, [{ op: 'sharpenBrush', points: [[10, 10]] }])
+    const noPixels = await applyImageOps(doc, [{ op: 'focusBrush', mode: 'sharpen', points: [[10, 10]] }])
     expect(noPixels).toMatchObject({ failure: { error: expect.stringMatching(/has no pixels/) } })
     same(doc.layers[0]!.pixels, pattern())
   })
 
   it('the retouch ops are one group of the guide with their fields', () => {
     const body = imageOpCatalogBody()
-    const ops = ['spotHeal', 'cloneStamp', 'healingBrush', 'dodge', 'burn', 'blurBrush', 'sharpenBrush']
+    const ops = ['spotHeal', 'cloneStamp', 'healingBrush', 'tone', 'focusBrush']
     expect(body.groups.find((g) => g.name === 'retouch')?.ops).toEqual(ops)
     const guide = readGuide(opGroupTopics(body), { topic: 'retouch' }).output
     for (const op of ops) expect(guide).toContain(`${op}:`)

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The retouch ops of `image_apply` (docs/spec/image-editor.md, AI → Retouch ops; Beta): one
- * stroke of spot healing, the healing brush, the clone stamp, dodge, burn, the blur brush or
- * the sharpen brush along a list of points, run by the tools' own pixel code (no smoothing,
+ * stroke of spot healing, the healing brush, the clone stamp, dodge or burn (`tone`), the blur
+ * or sharpen brush (`focusBrush`) along a list of points, run by the tools' own pixel code (no smoothing,
  * full pen pressure). Nothing here needs a browser: where there is no `Worker` (the command
  * line), spot healing's content-aware fill runs in-process.
  */
@@ -42,12 +42,18 @@ const op = (name: string, label: Key, note: string, fields: Record<string, Field
 })
 
 const TONE: Record<string, Field> = {
+  mode: { type: 'enum', values: ['dodge', 'burn'], required: true, description: 'dodge lightens, burn darkens' },
   size: SIZE,
   hardness: HARDNESS,
   range: { type: 'enum', values: ['shadows', 'midtones', 'highlights'], description: 'default midtones' },
   exposure: PERCENT('exposure'),
 }
-const FOCUS: Record<string, Field> = { size: SIZE, hardness: HARDNESS, strength: PERCENT('strength') }
+const FOCUS: Record<string, Field> = {
+  mode: { type: 'enum', values: ['blur', 'sharpen'], required: true },
+  size: SIZE,
+  hardness: HARDNESS,
+  strength: PERCENT('strength'),
+}
 
 /** the retouch group's ops */
 export const RETOUCH_OPS: OpDef[] = [
@@ -71,10 +77,14 @@ export const RETOUCH_OPS: OpDef[] = [
     "the clone stamp's stroke, then the painted area keeps the source's texture blended into its surroundings",
     { source: SOURCE, size: SIZE, hardness: HARDNESS, sampleAll: SAMPLE_ALL },
   ),
-  op('dodge', 'dodge', 'lightens the pixels of a tonal range under the path', TONE),
-  op('burn', 'burn', 'darkens the pixels of a tonal range under the path', TONE),
-  op('blurBrush', 'blur', 'blurs the pixels under the path', FOCUS),
-  op('sharpenBrush', 'sharpen', 'sharpens the pixels under the path', FOCUS),
+  op(
+    'tone',
+    'dodge',
+    'the dodge (lighten) or burn (darken) brush on the pixels of a tonal range under the path',
+    TONE,
+    '{"op":"tone","mode":"burn","points":[[50,50],[90,60]],"range":"highlights"}',
+  ),
+  op('focusBrush', 'blur', 'the blur or sharpen brush on the pixels under the path', FOCUS),
 ]
 
 /** what the retouch ops get from `image_apply`: its layer pick, pixel check and rejection */
@@ -109,7 +119,8 @@ export async function retouchOp(doc: PictureDoc, def: OpDef, raw: Record<string,
     throw h.fail(`the path lies outside the ${W} × ${H} picture`, 'out_of_range')
   const points = { points: path.map(([x, y]) => ({ x, y, pressure: 1 })) }
   const brush = { size, hardness, smoothing: 0 }
-  const edit = doc.begin(def.name, layer)
+  // tone and focusBrush: the step is named after the mode (Dodge, Burn, Blur, Sharpen)
+  const edit = doc.begin((raw.mode as Key | undefined) ?? def.name, layer)
   let box: number[] | null
   switch (def.op) {
     case 'spotHeal': {
@@ -140,13 +151,13 @@ export async function retouchOp(doc: PictureDoc, def: OpDef, raw: Record<string,
     }
     default: {
       const filter =
-        def.op === 'dodge' || def.op === 'burn'
+        def.op === 'tone'
           ? toneFilter(
               pixels,
               { range: (raw.range as ToneRange | undefined) ?? 'midtones', exposure: (raw.exposure as number | undefined) ?? 50 },
-              () => def.op === 'burn',
+              () => raw.mode === 'burn',
             )
-          : focusFilter(def.op === 'sharpenBrush', pixels, () => (raw.strength as number | undefined) ?? 50)
+          : focusFilter(raw.mode === 'sharpen', pixels, () => (raw.strength as number | undefined) ?? 50)
       const stroke = filterStroke(pixels, edit, size, hardness / 100, doc.selection, filter)
       for (const p of points.points) stroke.to(p.x, p.y, 1)
       box = Number.isFinite(stroke.box[0]) ? stroke.box : null

@@ -181,7 +181,7 @@
       ],
       "pattern": "\\bop\\(\\s*'(\\w+)',",
       "prefix": "op.",
-      "min": 7
+      "min": 5
     },
     {
       "id": "adjust-ops",
@@ -3500,8 +3500,8 @@
       "status": "covered"
     },
     {
-      "id": "op.dodge",
-      "label": "dodge",
+      "id": "op.tone",
+      "label": "tone",
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/retouch.ts",
       "tests": [
@@ -3512,30 +3512,8 @@
       "status": "covered"
     },
     {
-      "id": "op.burn",
-      "label": "burn",
-      "surface": "ai-op",
-      "defined": "packages/image-editor/src/agent/retouch.ts",
-      "tests": [
-        "packages/image-editor/tests/agent-retouch.test.ts › the retouch ops paint the same pixels as the tools for the same stroke",
-        "packages/image-editor/tests/agent-retouch.test.ts › dodge, burn, blur brush and sharpen brush change only the pixels under the path"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "op.blurBrush",
-      "label": "blurBrush",
-      "surface": "ai-op",
-      "defined": "packages/image-editor/src/agent/retouch.ts",
-      "tests": [
-        "packages/image-editor/tests/agent-retouch.test.ts › the retouch ops paint the same pixels as the tools for the same stroke",
-        "packages/image-editor/tests/agent-retouch.test.ts › dodge, burn, blur brush and sharpen brush change only the pixels under the path"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "op.sharpenBrush",
-      "label": "sharpenBrush",
+      "id": "op.focusBrush",
+      "label": "focusBrush",
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/retouch.ts",
       "tests": [

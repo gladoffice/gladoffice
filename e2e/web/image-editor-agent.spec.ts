@@ -70,7 +70,7 @@ test('the assistant clones and dodges a picture as undoable steps', async ({ pag
   await mockMessages(page, [
     toolReply('image_apply', { ops: [{ op: 'shape', shape: 'rectangle', x: 0, y: 0, width: 100, height: 100, color: '#204080' }] }),
     toolReply('image_apply', { ops: [{ op: 'cloneStamp', source: [50, 50], points: [[600, 400]], size: 40, hardness: 100 }] }),
-    toolReply('image_apply', { ops: [{ op: 'dodge', points: [[600, 400]], size: 40, hardness: 100, exposure: 100 }] }),
+    toolReply('image_apply', { ops: [{ op: 'tone', mode: 'dodge', points: [[600, 400]], size: 40, hardness: 100, exposure: 100 }] }),
     textReply('Stamped the square into the middle and lightened it.'),
   ])
   await page.goto('/#/new/image')
