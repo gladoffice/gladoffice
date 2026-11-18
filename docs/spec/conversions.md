@@ -932,8 +932,14 @@ The Batch convert page shows what converts to what with the Knowledge site's con
   (click, Enter or Space; Tab moves between chips) highlights its targets with a border and
   dims the rest. A polite live line says "DOCX converts to: PDF, ODT, …"
   (`convertMapTargets`). A format with no target of its own is a disabled button, enabled
-  while it is a highlighted target. Choosing it again, Escape or a click on the map's empty
-  space clears the choice.
+  while it is a highlighted target or chosen. Choosing it again, Escape or a click on the map's
+  empty space clears the choice.
+- **Every chip stays clickable** (owner, 2026-11-18). Nothing lies over a highlighted target
+  (the arrows take no pointer events). Before any file is listed there is no converter target
+  to set, so a click (or Enter or Space) on a highlighted target chooses it like any other
+  format: its own targets light up instead, and a folded "More categories" opens to show it.
+  A target that converts to nothing itself is chosen alone and stays clickable, so choosing it
+  again clears.
 - **Arrows, one per target box** (owner, 2026-11-17): one arrow from the chosen chip to the
   nearest edge of each category box that holds at least one target; the target chips inside
   keep their border. The chosen format's own box gets no arrow. An arrow is two-way (a head
@@ -951,12 +957,12 @@ The Batch convert page shows what converts to what with the Knowledge site's con
   closes it again; "More categories" opened by hand stays open.
 - **Tied to the converter.** Once files are listed, the map shows only their formats and
   those formats' targets (each file's own real targets), every box at once (no "More
-  categories"). A highlighted target (named "Convert to PDF", `convertMapSetTarget`):
+  categories"). A highlighted target (then named "Convert to PDF", `convertMapSetTarget`):
   clicking it sets the converter's target, in "One format for all" that format, in "A format
   per type" that format for the chosen format's category, when that menu offers it.
 - **Phone width** (600 px and narrower): no arrows; once a format is chosen a "Converts to"
-  list (`convertMapConvertsTo`) opens under the boxes with the targets as buttons that set
-  the converter as above.
+  list (`convertMapConvertsTo`) opens under the boxes with the targets as buttons that act
+  as their chips do: set the converter once files are listed, choose the format before.
 - **Taiwan Chinese.** The Presentations category takes the glossary's word for the document,
   not the one for a single slide (i18n.md): `convertMapCat_presentation` is in
   `tools/zh-tw.mjs` `PRESENTATION_KEYS`.
@@ -981,7 +987,8 @@ Acceptance:
   targets`.
 - Component (`apps/web/tests/components/convert-page.test.ts`): `the formats map is
   collapsed and loads only when opened`, `clicking a highlighted target sets the converter's
-  target in either mode`, `choosing a format opens the folded categories that hold its
+  target in either mode`, `with no files listed, a highlighted target is chosen like any other
+  format`, `choosing a format opens the folded categories that hold its
   targets until reset`.
 - Unit (`apps/styles-site/tests/knowledge.test.ts`): the existing map tests, and `the map
   script is the shared core followed by the Knowledge part`.
@@ -990,7 +997,8 @@ Acceptance:
 - E2E (`e2e/web/batch-convert-map.spec.ts`, Chromium): `the formats map expands and a format
   lights its targets`, `choosing a format opens More categories for its targets and reset
   folds it again` (one arrow per target box, each at least 48 px long, none across another
-  box's chips), `a target click sets the converter's target`, `the map shows only the added
+  box's chips), `with no files, a highlighted target is chosen by click or Enter`, `a target
+  click sets the converter's target`, `the map shows only the added
   files' formats`, `on a phone the map lists the targets instead of arrows`; the Knowledge
   site's map E2E (`e2e/styles-site/knowledge.spec.ts`) passes unchanged, and its page list is
   unchanged by the category moves.

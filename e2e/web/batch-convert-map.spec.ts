@@ -94,6 +94,34 @@ test('choosing a format opens More categories for its targets and reset folds it
   await expect(more).not.toHaveAttribute('open')
 })
 
+test('with no files, a highlighted target is chosen by click or Enter', async ({ page }) => {
+  await page.goto('/#/convert')
+  const map = await openMap(page)
+  await chip(map, 'docx').click()
+  await expect(map.locator('.cmap-node[data-ext="pdf"]')).toHaveClass(/is-to/)
+  // a real click at the chip's centre reaches it (nothing lies over a highlighted target)
+  await chip(map, 'pdf').click()
+  await expect(chip(map, 'pdf')).toHaveAttribute('aria-pressed', 'true')
+  await expect(chip(map, 'docx')).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.locator('[data-convert-map] [role="status"]')).toContainText(
+    'PDF converts to: ',
+  )
+  // the keyboard: Tab reaches a highlighted target and Enter chooses it
+  await chip(map, 'pdf').focus()
+  let ext: string | undefined
+  for (let step = 0; step < 80 && !ext; step++) {
+    await page.keyboard.press('Tab')
+    ext = await page.evaluate(
+      () =>
+        document.activeElement?.closest('.cmap-node.is-to')?.getAttribute('data-ext') ?? undefined,
+    )
+  }
+  expect(ext).toBeTruthy()
+  await page.keyboard.press('Enter')
+  await expect(chip(map, ext!)).toHaveAttribute('aria-pressed', 'true')
+  await expect(chip(map, 'pdf')).toHaveAttribute('aria-pressed', 'false')
+})
+
 test("a target click sets the converter's target", async ({ page }) => {
   await page.goto('/#/convert')
   await page.locator('[data-convert-input]').setInputFiles([file('a.docx'), file('b.png')])
@@ -132,7 +160,14 @@ test('on a phone the map lists the targets instead of arrows', async ({ page }) 
   await expect(map.locator('.cmap-arrows path.a')).toHaveCount(0)
   const list = page.locator('[data-convert-map-list]')
   await expect(list).toBeVisible()
-  await expect(list.getByRole('button', { name: 'Convert to PDF' })).toBeVisible()
+  // with no files listed there is no converter target to set: a listed target is chosen like
+  // its chip
+  await expect(list.getByRole('button', { name: '.pdf', exact: true })).toBeVisible()
+  await list.getByRole('button', { name: '.pdf', exact: true }).click()
+  await expect(chip(map, 'pdf')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.locator('[data-convert-map] [role="status"]')).toContainText(
+    'PDF converts to: ',
+  )
   const width = await page.evaluate(() => document.documentElement.scrollWidth)
   expect(width).toBeLessThanOrEqual(375)
 })
