@@ -170,6 +170,29 @@ global outside `src/worker.ts` and `src/client.ts`.
   so and offers Retry.
 - **About** includes the speech files in the offline-files line and Remove deletes them.
 
+- **As built (2026-11-18):** the shared mechanism is `@gladoffice/heavy-files`
+  (architecture.md, Heavy files on use); the folders are declared in
+  `apps/web/config/heavy-files.ts`. `tts/<hash>/` holds, each gzipped and cut into pieces of
+  at most 20 MiB: `model.onnx.gz` (`model.onnx.0.gz`, … for the q8 model), `voices/<id>.bin.gz`,
+  `zh/dict.txt.gz`, `zh/phrases.txt.gz`, `zh/chars.txt.gz`, `en/lexicon.txt.gz` and
+  `files.json`. Notes and licences in `packages/tts/files/` are not served; they go to the
+  third-party notices (`tools/gen-web-notices.mjs`, which needs a full licence text there
+  when the model is present). The runtime is the shared `ort/<hash>/` (WebAssembly only for
+  speech: the POC found WebGPU no faster for this model). First use downloads the model, the
+  G2P data and the runtime (progress counted on the compressed bytes); a voice (0.5 MB) loads
+  when first used. Cancel during the first download aborts every request and deletes what
+  the service worker stored of the folder (`forgetStored`). Speech files are not in the
+  Install dialog's full offline plan.
+- **Worker protocol** (`src/protocol.ts`): `speak { id, request, folder, ort }` →
+  `progress { loaded, total }` (first use), `chunk { chunk }` (audio transferred), `done`, or
+  `error { message }` (`AbortError` after Cancel); `cancel { id }` stops a queued or running
+  request at once. The model opens once per worker and is kept; a failed open is forgotten.
+  The client (`src/client.ts`) keeps one worker for the page and never terminates it on
+  Cancel. `availability()` reads `files.json`: `ready` when the model's first piece is in the
+  cache. The Node entry (`src/node.ts`) runs the same `speakOpened` on onnxruntime-web's own
+  Node build (its WebAssembly), reading `packages/tts/files/` directly, with no new
+  dependency.
+
 ## 7. Video editor: Voice lane
 
 - The Voice lane's menu gains **Generate narration from text…**: a dialog with the text,
@@ -222,7 +245,9 @@ through the lead.
 signal? }) → Promise<{ speech, text, voice, speed, speechLang } | null>`; the dialog holds
   the first-use download (size, progress, Cancel, Retry). Loaded only when opened.
 - Subtitles (`packages/artboard/src/video/subtitles.ts`): `writeSrt`, `writeVtt`, `writeAss`
-  (cues with optional `words`), `wordsToCues(words, lang)` (ms cues with `words` in ms).
+  (cues with optional `words`), `wordsToCues(words, lang, at = 0)` (ms cues with `words` in ms).
+- A `WordTime`'s text carries the marks after the word ("there."), so captions keep the
+  punctuation; a mark has no time of its own (lead, 2026-11-18).
 - Video (`packages/artboard`): `addNarration(doc, { speech, at, name }) → doc change`, one
   undo step: the Voice clip (WAV data URL) plus word-timed captions.
 - Audio (`apps/audio`): Insert speech goes through the existing insert-at-cursor change.
