@@ -29,7 +29,13 @@ export async function insertLibraryItem(item: LibraryInsertItem): Promise<void> 
   if (item.library === 'pictures' && item.into === 'background') return setBackgroundPicture(file)
   try {
     // a library-format SVG asset goes in natively (it tells its own failure)
-    if (await placeAssetFile(file, {})) return
+    if (
+      await placeAssetFile(
+        file,
+        item.library === 'svg-assets' && item.pack ? { pack: item.pack } : {},
+      )
+    )
+      return
     const { src, aspect } = await importImageFile(file)
     placePicture(src, aspect)
   } catch (error) {

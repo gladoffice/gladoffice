@@ -187,7 +187,7 @@ type LibraryInsertId = 'pictures' | 'svg-assets' | 'sounds'
 interface LibraryOpenOptions { insert?: boolean; into?: 'background' }
 type LibraryInsertItem =
   | { library: 'pictures'; file: OfficeFile; into?: 'background' } // the picture's bytes
-  | { library: 'svg-assets'; file: OfficeFile } // the asset's SVG file
+  | { library: 'svg-assets'; file: OfficeFile; pack?: string } // the asset's SVG file and pack
   | { library: 'sounds'; sound: string; name: string } // an SfxId and its name in the UI language
 EditorContext.openLibrary?(library: LibraryId, options?: LibraryOpenOptions): void
 EditorHandle.insertLibraryItem?(item: LibraryInsertItem): void | Promise<void>

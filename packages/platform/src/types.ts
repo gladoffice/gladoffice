@@ -263,8 +263,8 @@ export interface LibraryOpenOptions {
 export type LibraryInsertItem =
   /** a picture's bytes; `into: 'background'` for the page's background */
   | { library: 'pictures'; file: OfficeFile; into?: 'background' }
-  /** an SVG asset's file */
-  | { library: 'svg-assets'; file: OfficeFile }
+  /** an SVG asset's file and, for a library asset, its pack (svg-asset-library.md, 13 Provenance) */
+  | { library: 'svg-assets'; file: OfficeFile; pack?: string }
   /** a built-in sound (an SfxId) and its name in the interface language */
   | { library: 'sounds'; sound: string; name: string }
 

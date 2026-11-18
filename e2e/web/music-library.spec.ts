@@ -195,7 +195,8 @@ test('the music library searches, filters, previews and opens a piece', async ({
     .click()
   const library = page.locator('dialog.music-library')
   await expect(library).toBeVisible()
-  await expect(page).toHaveURL(/#\/music-library$/)
+  // opened from the editor, the address names its tab (libraries.md, 1)
+  await expect(page).toHaveURL(/#\/music-library\?from=[\w-]+$/)
   const count = library.locator('.ml-count')
   await expect(count).toHaveText(/^1,\d{3} of 1,\d{3} pieces$/)
   const total = (await count.textContent())!.split(' of ')[0]

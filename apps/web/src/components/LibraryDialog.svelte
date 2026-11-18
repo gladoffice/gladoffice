@@ -69,7 +69,8 @@
 
   const choices = {
     pictures: (pick: PicturePick): LibraryChoice => {
-      const file = () => import('@gladoffice/image-editor/library-file').then((m) => m.pictureFile(pick))
+      const file = () =>
+        import('@gladoffice/image-editor/library-file').then((m) => m.pictureFile(pick))
       const into = view?.into
       return {
         editor: 'image',
@@ -78,7 +79,11 @@
           const picture = await file()
           return () => newDocument('image', picture)
         },
-        insert: async () => ({ library: 'pictures', file: await file(), ...(into ? { into } : {}) }),
+        insert: async () => ({
+          library: 'pictures',
+          file: await file(),
+          ...(into ? { into } : {}),
+        }),
       }
     },
     'svg-assets': (asset: SvgAsset): LibraryChoice => ({
@@ -88,7 +93,11 @@
         const file = await svgAssetFile(asset)
         return () => newDocument('svg', file)
       },
-      insert: async () => ({ library: 'svg-assets', file: await svgAssetFile(asset) }),
+      insert: async () => ({
+        library: 'svg-assets',
+        file: await svgAssetFile(asset),
+        ...(asset.pack ? { pack: asset.pack } : {}),
+      }),
     }),
     sounds: ({ id, name }: { id: string; name: string }): LibraryChoice => ({
       editor: 'audio',
@@ -117,7 +126,11 @@
   /** each rail entry's address: the library on that category, with the search kept */
   const href = (category: string | undefined) =>
     view
-      ? libraryAddress({ library: view.library, ...(category ? { category } : {}), query: view.query })
+      ? libraryAddress({
+          library: view.library,
+          ...(category ? { category } : {}),
+          query: view.query,
+        })
       : ''
   const common = $derived({
     lang: currentLang(),
@@ -209,7 +222,8 @@
         {:else}
           <View
             {...common}
-            onpick={(sound: { id: string; name: string }) => choose(sound.id, choices.sounds(sound))}
+            onpick={(sound: { id: string; name: string }) =>
+              choose(sound.id, choices.sounds(sound))}
           />
         {/if}
       {/key}

@@ -22,7 +22,7 @@ const elements = (frame: FrameLocator, type: string) =>
 async function newDesign(page: Page, card: 'New Design' | 'New Slides'): Promise<FrameLocator> {
   await page.goto('/')
   await page.getByRole('link', { name: card, exact: true }).click()
-  return editor(page, 'design')
+  return editor(page, card === 'New Slides' ? 'slides' : 'design')
 }
 
 /** the Elements panel, open */
@@ -75,7 +75,8 @@ test('each library opens at its address from Home', async ({ page }) => {
     await expect(page).toHaveURL(new RegExp(`#/${address}\\?category=`))
     await page.goBack()
     await expect(library(page)).toHaveCount(0)
-    await expect(page).toHaveURL(/#\/home$/)
+    // back to Home's address (the bare page when Home was opened at '/')
+    await expect(page).toHaveURL(/\/(#\/home)?$/)
   }
   // the templates and the music library, as before
   await expect(page.locator('.create-slot:has(.create-card.design) a.card-templates')).toHaveAttribute(

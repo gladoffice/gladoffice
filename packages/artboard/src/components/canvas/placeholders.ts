@@ -71,7 +71,7 @@ export async function fillImageFromFile(id: string, file: File | Blob): Promise<
  */
 export async function placeAssetFile(
   file: File | Blob,
-  where: { placeholderId?: string | null; at?: { x: number; y: number } },
+  where: { placeholderId?: string | null; at?: { x: number; y: number }; pack?: string },
 ): Promise<boolean> {
   const text = await libraryAssetText(file)
   if (!text) return false
