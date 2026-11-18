@@ -625,7 +625,7 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
   part positions this way; there `ground` and `vehicle-view` hold as in the setup. Review:
   at each end of a bounce or tilt the body still sits on its wheels (the arches over the
   tyres, no gap and no tyre through the body).
-- **Aircraft may leave the ground** (owner, 2026-11-18): at rest an aircraft stands on its
+- **Aircraft may leave the ground** (coordinator decision, 2026-11-18): at rest an aircraft stands on its
   wheels or landing gear, on the ground line, like any vehicle (the setup is checked as
   always). A motion that takes it off the ground is declared in the hint of the bone it
   moves, by one of the words `retract` (`retracts`), `take-off` (`takeoff`), `flight` or
