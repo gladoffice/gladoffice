@@ -12,7 +12,9 @@ import { ui } from '../../uiState.svelte'
 import ExportDialog from '../../dialogs/ExportDialog.svelte'
 import { exportLivingPicture } from './export-picture'
 
-vi.mock('../../config', () => ({ getEditorConfig: () => ({ saveExport: vi.fn(async () => true) }) }))
+vi.mock('../../config', () => ({
+  getEditorConfig: () => ({ saveExport: vi.fn(async () => true) }),
+}))
 const calls = vi.hoisted(
   () =>
     [] as {
@@ -35,7 +37,8 @@ afterEach(() => {
 
 const exportNow = async () => {
   await fireEvent.click(document.querySelector('dialog .modal-footer button')!)
-  await vi.waitFor(() => expect(calls).toHaveLength(1))
+  // the dialog loads the video export on demand: slow on a loaded machine
+  await vi.waitFor(() => expect(calls).toHaveLength(1), { timeout: 15_000 })
   return calls[0]!
 }
 
@@ -63,7 +66,7 @@ it('the export of one picture opens the Export dialog on its frame with MP4 chos
   expect(out.pages).toHaveLength(1)
   expect(opts).toMatchObject({ format: 'mp4', fps: 30, resolution: 1080, pages: [0] })
   // the open document is the editor's again once the dialog closes
-  await vi.waitFor(() => expect(ui.exportDoc).toBeNull())
+  await vi.waitFor(() => expect(ui.exportDoc).toBeNull(), { timeout: 15_000 })
   expect(editor.doc.pages).toHaveLength(2)
   // an id that is not a picture opens nothing
   exportLivingPicture('none')

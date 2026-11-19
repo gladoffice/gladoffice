@@ -17,6 +17,11 @@ import { openLivingPanel } from '../living-open'
 import LivingPanel from './LivingPanel.svelte'
 import { session } from './session.svelte'
 
+// the build's own constant too, which lazy-parts.ts tests before FEATURE_LIVING (architecture.md,
+// Feature switches: workers fold at the import)
+vi.hoisted(() => {
+  ;(globalThis as { __GLADOFFICE_FEATURE_LIVING__?: string }).__GLADOFFICE_FEATURE_LIVING__ = 'on'
+})
 vi.mock('@gladoffice/platform/features', () => ({
   FEATURE_3D: false,
   FEATURE_SVG: true,

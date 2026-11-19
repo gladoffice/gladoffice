@@ -1731,6 +1731,12 @@ default until it is released. Four switches:
   (`vi.mock('@gladoffice/platform/features', …)`, as `packages/artboard/src/model3d/controls.test.ts`
   and `packages/artboard/src/animation/living-on.test.ts` do). Living Photo is no kind or Home
   card, so it is not a `FeatureSwitch` and the entry lists take no parameter for it.
+- **Workers fold at the import.** Vite emits a worker (`new Worker(new URL(…))`) for every
+  module it loads, and it loads the target of an `import()` whose guard is an imported
+  constant, even when the guard folds away later. So an `import()` that reaches a worker
+  behind a switch also tests the bare identifier in its own module, before the constant
+  (`packages/artboard/src/components/lazy-parts.ts`, Living Photo's Detect worker; a unit
+  test that opens the panel sets that identifier on `globalThis` as well); the off-build check (`tools/check-web-build.mjs`) fails on a worker that holds the part.
 - **Off means invisible and unreachable.** Every entry point checks the constant: Home
   cards, File › New, Open with, Insert menus, linked-tab actions, gallery categories,
   routes, the in-app agent's tools and the MCP tool list. A route or link to a hidden part
