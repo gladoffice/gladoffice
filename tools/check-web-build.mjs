@@ -276,7 +276,7 @@ async function main() {
   )
   // each Worker's folder on its own: the app's, and the style and Knowledge sites built beside it
   const workers = readSiteWorkers(root)
-  const counts = {}
+  const counts = /** @type {Record<string, number>} */ ({})
   for (const host of workers) {
     const name = host.directory
     const folder = host.site === 'app' ? dist : resolve(dist, '..', name)
