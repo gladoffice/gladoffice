@@ -72,6 +72,9 @@ import {
   type Need,
   type OpDef,
 } from './catalog'
+import { retouchOp } from './retouch'
+import { layerStyleOp } from './layer-style'
+import type { Fill } from '../patch'
 
 /** what the ops that need more than pixels get from where they run */
 export interface ApplyEnv {
@@ -87,6 +90,8 @@ export interface ApplyEnv {
   text?(doc: PictureDoc, spec: TextSpec): Promise<void>
   /** a library picture by its name from picture_search; null when there is none */
   library?(name: string): Promise<{ pixels: Pixels; title: string } | null>
+  /** the content-aware fill in this thread (spot healing where there is no Worker: `inProcessFill`) */
+  fill?: Fill
   /** why an op of this need cannot run here (the catalogue's reason without it) */
   unavailable?(need: Need): string
 }
@@ -121,6 +126,7 @@ function hasNeed(env: ApplyEnv, need: Need): boolean {
 
 /** the history step's name of an op */
 function labelOf(def: OpDef, raw: Raw): Key {
+  if (def.op === 'tone' || def.op === 'focusBrush') return raw.mode as Key
   if (def.op === 'flip') return raw.direction === 'vertical' ? 'flipV' : 'flipH'
   if (def.op === 'rotate') return raw.direction === 'left' ? 'rotateLeft' : 'rotateRight'
   if (def.op === 'editMask' && raw.fill === undefined && !raw.invert && raw.enabled !== undefined)
@@ -292,6 +298,20 @@ async function run(
     }
     case 'frames':
       return frameOp(doc, def, raw, name)
+    case 'retouch':
+      return retouchOp(doc, def, raw, {
+        pick: () => pick(doc, def, raw),
+        needPixels: () => needPixels(doc, def),
+        fail: (message, reason) => fail(message, def, reason),
+        ...(env.fill ? { fill: env.fill } : {}),
+      })
+    case 'layer':
+      if (def.op === 'layerStyle')
+        return layerStyleOp(doc, raw, {
+          pick: () => pick(doc, def, raw),
+          fail: (message) => fail(message, def),
+        })
+      return other(doc, def, raw, env, name, warn)
     default:
       return other(doc, def, raw, env, name, warn)
   }

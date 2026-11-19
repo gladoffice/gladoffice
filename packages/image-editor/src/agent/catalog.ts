@@ -21,6 +21,8 @@ import {
   type OpCatalogBody,
   type OpEntry,
 } from '@gladoffice/platform/op-catalog'
+import { RETOUCH_OPS } from './retouch'
+import { LAYER_STYLE_OP } from './layer-style'
 
 /** a field's type (a small JSON schema the validator, the guide and the tools share) */
 type FieldType =
@@ -41,6 +43,7 @@ const GROUPS = [
   'select',
   'layer',
   'paint',
+  'retouch',
   'picture',
   'frames',
 ] as const
@@ -72,8 +75,10 @@ const GROUP_SUMMARY: Record<Group, string> = {
   select:
     'the selection: all, none, invert, feather, rectangle, ellipse, by colour, subject, by description',
   layer:
-    'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active; move and transform its pixels',
+    'add, duplicate, delete, rename, reorder, visibility, opacity, blend mode, group, mask, merge, active, layer style; move and transform its pixels',
   paint: "fill, gradient, shape, text; they paint the layer's pixels, never its mask",
+  retouch:
+    'one stroke along points: spot heal, healing brush, clone stamp, dodge, burn, blur and sharpen brushes',
   picture: 'remove background, insert a library picture',
   frames:
     'an animation (GIF, APNG, WebP): its Frames group, the frames numbered from 1 in play order; make, delay, reorder, add, delete, loop, flatten',
@@ -267,11 +272,17 @@ function adjustOp(def: AdjustmentDef): OpDef {
   const defaults = def.defaults() as Record<string, unknown>
   const ranges = new Map(def.sliders?.map((s) => [s.key as string, s]) ?? [])
   const fields: Record<string, Field> = {}
+  const parts = new Set<string>(def.parts?.options ?? [])
   for (const [key, value] of Object.entries(defaults)) {
     const slider = ranges.get(key)
     fields[key] = slider
       ? hinted(num(slider.min, slider.max), `${def.id}.${key}`)
-      : fieldOf(value, `${def.id}.${key}`)
+      : parts.has(key)
+        ? {
+            type: 'object',
+            fields: Object.fromEntries(def.parts!.sliders.map((s) => [s.key, num(s.min, s.max)])),
+          }
+        : fieldOf(value, `${def.id}.${key}`)
   }
   return {
     op: def.id,
@@ -721,9 +732,13 @@ const OTHER: OpDef[] = [
 let ops: OpDef[] | undefined
 /** every op, in group order */
 export function imageOps(): OpDef[] {
-  ops ??= [...ADJUSTMENTS.map(adjustOp), ...FILTERS.map(filterOp), ...OTHER].sort(
-    (a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group),
-  )
+  ops ??= [
+    ...ADJUSTMENTS.map(adjustOp),
+    ...FILTERS.map(filterOp),
+    ...OTHER,
+    LAYER_STYLE_OP,
+    ...RETOUCH_OPS,
+  ].sort((a, b) => GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group))
   return ops
 }
 const opDef = (name: string): OpDef | undefined => imageOps().find((d) => d.op === name)

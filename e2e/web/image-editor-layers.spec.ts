@@ -84,3 +84,47 @@ test('a masked layer in a group with a blend mode saves as PSD and opens again t
   await expect.poll(() => colourAt(again, 0.38, 0.5)).toEqual(inside)
   await expect.poll(() => colourAt(again, 0.62, 0.5)).toEqual(outside)
 })
+
+// Layer styles (Beta; docs/spec/image-editor.md, Layer styles)
+test('a stroke and a drop shadow from the layer style dialog show on the canvas and undo in one step', async ({ page }) => {
+  await page.goto('/#/new/image')
+  const root = await editor(page, 'image')
+  const canvas = root.locator('[data-pe-canvas]')
+  await expect(canvas).toBeVisible()
+  await expect.poll(() => colourAt(canvas, 0.5, 0.5)).toEqual([255, 255, 255])
+  // a red square on a new layer
+  await root.locator('[data-pe-new-layer]').click()
+  await page.keyboard.press('m')
+  await drag(page, canvas, [0.4, 0.4], [0.6, 0.6])
+  await foreground(root, '#ff0000')
+  await page.keyboard.press('Alt+Backspace')
+  await page.keyboard.press('Control+d')
+  await expect.poll(() => colourAt(canvas, 0.5, 0.5)).toEqual([255, 0, 0])
+  /** the colour a few canvas pixels above the square's top edge */
+  const above = () =>
+    canvas.evaluate((node) => {
+      const c = node as HTMLCanvasElement
+      const d = c.getContext('2d')!.getImageData(Math.floor(c.width * 0.5), Math.floor(c.height * 0.4) - 4, 1, 1).data
+      return [d[0]!, d[1]!, d[2]!]
+    })
+  await expect.poll(above).toEqual([255, 255, 255])
+
+  await root.locator('[data-pe-layer-style]').click()
+  const dialog = root.locator('[data-pe-adjust="layerStyle"]')
+  await expect(dialog).toBeVisible()
+  await dialog.locator('[data-pe-style-on="stroke"]').check()
+  await dialog.locator('[data-pe-style-slider="stroke.size"]').fill('30')
+  await dialog.locator('[data-pe-style-on="dropShadow"]').check()
+  // previewed before OK
+  await expect.poll(above).toEqual([0, 0, 0])
+  await dialog.locator('[data-pe-adjust-ok]').click()
+  await expect(dialog).toHaveCount(0)
+  await expect.poll(above).toEqual([0, 0, 0])
+  await expect(root.locator('[data-pe-fx]')).toHaveCount(1)
+  const history = root.locator('[data-pe-panel="history"]')
+  await expect(history.getByRole('button').last()).toHaveText('Layer style')
+
+  await root.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect.poll(above).toEqual([255, 255, 255])
+  await expect.poll(() => colourAt(canvas, 0.5, 0.5)).toEqual([255, 0, 0])
+})

@@ -4,3 +4,12 @@
 export { applyImageOps, type ApplyEnv } from './apply'
 export { imageOpCatalogBody, imageOps, needText, type Need } from './catalog'
 export { previewOf, readImage, READ_SECTIONS } from './read'
+
+import type { Fill } from '../patch'
+import { inpaint } from '../patchmatch'
+
+/** the content-aware fill in this thread, for `ApplyEnv.fill` where there is no Worker (the command line) */
+export const inProcessFill: Fill = async (picture, hole) => {
+  inpaint(picture, hole, 1)
+  return picture.data
+}

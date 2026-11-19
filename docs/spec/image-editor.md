@@ -723,6 +723,73 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   result, as before.
 - The compositing of these loads on use (Budgets, below).
 
+### Layer styles (audit P8)
+
+Non-destructive effects on a pixel layer (a text layer is one): the layer's pixels never
+change, the effects are drawn from them each time the picture is composited, and they follow
+every later edit of the layer. No switch: they ship in Alpha (owner decision, 2026-11-19),
+in the editor's existing Layers panel; the code (`src/layers/style.ts`, the dialog) loads
+when a layer first gets a style or a file with styles opens.
+
+- **The four effects** (`Layer.style`; any of them, each on while it is present):
+  - **Drop shadow** `{color, opacity, angle, distance, size}`: the layer's shape in `color`
+    (default `#000000`), `opacity` 0–100 % (75), moved `distance` 0–200 px (5) away from
+    the light at `angle` −180° to 180° (120: the light comes from the upper left, the shadow
+    falls to the lower right, as in Photoshop), softened by `size` 0–100 px (5).
+  - **Stroke** `{color, size, position, opacity}`: an outline `size` 1–50 px (3) wide in
+    `color` (`#000000`), `position` `outside` (default), `inside` or `center` of the
+    shape's edge, `opacity` 0–100 % (100). The edge is where the layer's alpha crosses half;
+    the outline follows it at a true distance (round corners outside), antialiased.
+  - **Outer glow** `{color, opacity, size}`: the shape softened by `size` 1–100 px (10)
+    round the layer in `color` (`#ffffbe`), `opacity` 0–100 % (75), drawn under it.
+  - **Colour overlay** `{color, opacity}`: the layer's colours replaced by `color`
+    (`#ff0000`) at `opacity` 0–100 % (100), its alpha kept.
+- **Order** (bottom to top): drop shadow, outer glow, an outside stroke (or the outer half
+  of a centre stroke), the layer with its colour overlay, an inside stroke (or the inner
+  half). The shape is the layer's alpha times its mask; the styled layer is then composited
+  with the layer's blend mode and opacity (the mask is already in it). A hidden layer draws
+  no effects. Groups and adjustment layers have no style.
+- **Layers panel:** a **Layer style…** button (fx) in the actions row, for a pixel layer;
+  a styled layer's row shows a small "fx" button that opens the same dialog. The button opens the **Layer style** dialog
+  beside the canvas: the four effects, each a checkbox with its fields (colour, sliders with
+  numbers, the stroke's Position select), Preview (on), Reset, Cancel and OK, as the
+  adjustment dialogs. With Preview on the canvas follows the values; OK is one undo step
+  named Layer style (nothing when the values did not change); Cancel or Escape leaves the
+  layer as it was. On a phone, opening it (as any dialog beside the canvas) closes the Layers
+  sheet, which would cover it.
+- **Other operations:** Duplicate copies the style; Merge down draws the upper layer's
+  effects into the layer below (the result keeps the look); Apply mask keeps the style; the
+  thumbnails show the layer's own pixels.
+- **Files:** PSD keeps the four effects both ways as Photoshop layer effects (ag-psd's
+  `effects`: `dropShadow`, `stroke`, `outerGlow` and `solidFill`, the first of each, with
+  the fields above; other fields as Photoshop's defaults), the layer's pixels unbaked and
+  the flattened picture with the effects drawn. Other effects a PSD has (inner shadow,
+  bevel, satin, gradient and pattern overlays…) are not read: Photoshop draws them, we do
+  not, and they are lost on save (as before). Every other format saves the visible result.
+- **Agent:** `layerStyle {layer?, dropShadow?, stroke?, outerGlow?, colorOverlay?, remove?}`
+  (group `layer`): each effect given is set (fields left out keep the layer's current values
+  or the defaults above; `{}` turns it on with them), `remove` lists effects to take off; one
+  step. `image_read` lists a layer's effects ("style drop shadow, stroke"). The CLI and MCP
+  run it too (PSD keeps it; the other formats save the result).
+- **Cost:** the effects are drawn only for the box being composited, grown by their reach
+  (shadow distance and size, glow size, stroke size), with three box passes for the
+  softening and a linear-time distance transform for the stroke, so a stroke while painting
+  redraws only round the brush.
+
+Acceptance (`packages/image-editor/tests/layer-style.test.ts`):
+
+- `a drop shadow falls away from the light, softened, under the layer`
+- `an outside, inside and centre stroke follow the edge at their width`
+- `an outer glow lies round the shape and a colour overlay recolours it, keeping its alpha`
+- `the style follows a later edit of the layer and composites with the layer's opacity and mask`
+- `the layer style dialog previews, applies as one step and cancels`
+- `the Layer style button opens the dialog and closes the Layers sheet over it`
+- `duplicate keeps the style and merge down bakes it`
+- `PSD keeps drop shadow, stroke, outer glow and colour overlay`
+- `layerStyle sets and removes effects through the agent, and image_read lists them`
+- E2E (`e2e/web/image-editor-layers.spec.ts`): `a stroke and a drop shadow from the layer
+  style dialog show on the canvas and undo in one step`
+
 ### More selection tools
 
 - **Quick selection** (Select group, W; first in the group): painting with a round brush
@@ -785,6 +852,85 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   on a copy scaled to the zoom (the pixel sizes, radius and cell size, scaled with it) and
   is drawn back at the layer's size, so a 4000 × 3000 photo follows the slider; OK sets the
   busy state, waits for it to paint, then runs the filter on the full layer.
+
+#### Further adjustments (audit P10)
+
+No switch: they ship in Alpha (owner decision, 2026-11-19). Each is an
+`src/adjust/<name>.adjustment.ts` (a pure function of the pixels or a lookup table), a row of
+the Image menu, a New adjustment layer entry and an `image_apply` op of the adjust group (its
+fields from the definition), with the shared slider dialog (`Sliders.svelte`), which also takes
+on/off boxes, colour pickers and a choice of part (an output channel or a colour range, each
+part with the same sliders):
+
+- **Photo filter** `{color, density, preserveLuminosity}`: each channel multiplied by the
+  filter colour's (default `#ec8a00`, a warming filter), mixed in by Density 0–100 % (25);
+  Preserve luminosity (on) adds back the luma the filter took. PSD: a photo filter layer.
+- **Channel mixer** `{red, green, blue, monochrome}`: each output channel
+  `{red, green, blue, constant}` (−200 to 200 %; the identity by default) is that mix of the
+  source's channels plus the constant's share of white; Monochrome gives every channel the red
+  output's mix. PSD: a channel mixer layer.
+- **Selective colour** `{reds, yellows, greens, cyans, blues, magentas, whites, neutrals,
+  blacks, absolute}`: each range `{cyan, magenta, yellow, black}` (−100 to 100 %) changes the
+  inks (1 − red, 1 − green, 1 − blue; black on all three) of the pixels in that range, by how
+  much of the range each pixel is (reds: red the largest channel, by its lead over the middle
+  one; yellows: blue the smallest, by the middle one's lead over it; and so on round the
+  wheel; whites: by how far the smallest channel is above half; blacks: by how far the largest
+  is below half; neutrals: what is neither saturated nor at the ends). Relative (default)
+  changes an ink by that share of what is there, Absolute adds it. PSD: a selective colour
+  layer.
+- **Temperature and tint** `{temperature, tint}` (−100 to 100): Temperature raises red and
+  lowers blue (warmer) or the reverse, by up to 30 %; Tint lowers green (towards magenta) or
+  raises it. A lookup table a channel. PSD has no such layer: its result is written as pixels.
+- **HSL by colour** `{master, reds, yellows, greens, cyans, blues, magentas}`: each part
+  `{hue (−180° to 180°), saturation, lightness (−100 to 100)}`; a pixel takes Master plus the
+  share of each range its hue is in (full within 15° of the range's hue, 0°, 60° … 300°,
+  fading out over the next 30°); greys take Master only. The shift is the Hue/Saturation
+  dialog's. PSD: written as its result on pixels.
+
+Acceptance (`packages/image-editor/tests/adjust3.test.ts`):
+
+- `photo filter warms the picture and keeps its luma with preserve luminosity`
+- `channel mixer swaps and mixes channels and makes a monochrome picture`
+- `selective colour changes only the pixels of the chosen range, relative or absolute`
+- `temperature warms or cools and tint shifts green and magenta`
+- `HSL by colour shifts one hue range and leaves the others and the greys`
+- `the slider dialog shows parts, boxes and colours and previews the values`
+- `PSD keeps photo filter, channel mixer and selective colour layers`
+- `the new adjustments are Image menu rows and image_apply ops`
+- E2E (`e2e/web/image-editor-filters.spec.ts`): `photo filter from the Image menu previews,
+  applies and undoes`
+
+#### Further filters (audit P10)
+
+No switch: they ship in Alpha (owner decision, 2026-11-19). Each is an `src/filters/<name>.ts`
+(a pure function on the page, as the other filters; no worker), a row of the Filter menu with
+the shared filter dialog and its zoomed preview (the px fields scale with it), and an
+`image_apply` op of the filter group:
+
+- **Motion blur** `{angle, blurDistance}`: each pixel the average (colours weighted by alpha)
+  of the pixels on a line through it, Distance 1–200 px (10) long at Angle −180° to 180° (0,
+  horizontal; counter-clockwise); the edges repeat the border pixels.
+- **High pass** `{radius}` 0.1–250 px (10): mid grey plus the difference from a Gaussian blur
+  of that radius; flat areas turn grey, detail stands out (for sharpening on a layer set to
+  Overlay).
+- **Median** `{radius}` 1–50 px (2): each channel the median of the square of that radius
+  round the pixel (a sliding histogram); removes specks and keeps edges.
+- **Emboss** `{angle, embossHeight, amount}`: grey relief lit from Angle (135°): mid grey plus
+  the lightness Height 1–10 px (3) towards the light minus that away from it, times Amount
+  1–500 % (100).
+- **Find edges** (no fields; acts at once, one undo step): each channel's Sobel gradient,
+  inverted, so flat areas are white and edges dark lines in their colours.
+- Alpha is kept by all but Motion blur, which blurs it with the colours.
+
+Acceptance (`packages/image-editor/tests/filters2.test.ts`):
+
+- `motion blur smears along its angle and not across it`
+- `high pass turns flat areas grey and keeps the edges`
+- `median removes a speck and keeps an edge`
+- `emboss lights edges from its angle on grey`
+- `find edges makes flat areas white and edges dark`
+- `the further filters are Filter menu rows and image_apply ops; find edges acts at once`
+- E2E (`e2e/web/image-editor-filters.spec.ts`): `motion blur previews, applies and undoes`
 
 ### Formats
 
@@ -1112,7 +1258,9 @@ with a permissive licence); load everything on use.
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
   stays within 93 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11); `tools/check-web-build.mjs` checks both, and every final report gives both
-  sizes. The format modules are counted apart, as before.
+  sizes. The format modules are counted apart, as before. The whole-editor total counts
+  one locale chunk, the largest, since only one loads (owner decision, 2026-11-19); English
+  is counted with the editor's own code.
 
 ### Acceptance (test names)
 
@@ -1197,7 +1345,46 @@ CLI/MCP tool is first called.
     that reason instead of reporting a change;
   - **frames:** make an animation, a frame's delay, the frames' order, add and delete a
     frame, the loop, flatten frames to layers (Full picture editor → Animation); in the app
-    only, since the CLI opens and saves no animation.
+    only, since the CLI opens and saves no animation;
+  - **retouch**: spot healing, healing brush, clone stamp, dodge or burn, blur or
+    sharpen brush as strokes along a list of points (Retouch ops, below).
+- **Retouch ops** (audit P3; no switch: they ship in Alpha (owner decision, 2026-11-19)
+  and reach the agent through the existing `image_apply`). Each op is one stroke of the
+  tool of the same name (Paint tools, Retouch tools), run by the tool's own pixel code: the
+  same dabs a quarter of the size apart along the path, the same falloff, the same per-dab
+  change; the agent gives the path instead of the pointer, with no smoothing and full pen
+  pressure. The stroke keeps to the selection (weighted by it), paints the active layer's
+  pixels (never its mask, as the paint ops) and needs a pixel layer. Fields:
+  - `points` (required): the stroke's path, a list of `[x, y]` in picture pixels, 1 to 2000
+    points in order; one point is one dab. A path wholly outside the picture is rejected.
+  - `size`: the dab's diameter in picture pixels, 1–300, default 16 (the brush's);
+    `hardness`: the share of the radius at full strength, 0–100 %, default 70 (spot healing
+    has none: its marks are hard, as the tool's are); `layer` as for the other ops.
+  - `spotHeal {points, size?}`: the painted area is filled from the pixels round it by the
+    content-aware fill, searching only within max(24, size) px of the stroke (the tool's
+    margin). In the app the fill runs in the patch worker; the CLI and MCP, which have no
+    `Worker`, hand the ops the same `inpaint` to run in-process (`ApplyEnv.fill`,
+    `inProcessFill`), so the fill's code never joins the page.
+  - `cloneStamp {source, points, size?, hardness?, opacity?, sampleAll?}`: `source` (`[x, y]`,
+    required) is where the first point copies from (the Alt-click); every point copies the
+    pixel at the same offset, read from the picture as it was before the stroke.
+    `opacity` 1–100 %, default 100; `sampleAll` reads the visible picture (Sample: All layers)
+    instead of the layer. Pixels whose source lies outside the picture stay as they were.
+  - `healingBrush {source, points, size?, hardness?, sampleAll?}`: the clone stamp's stroke,
+    then the painted area keeps the source's texture blended into its surroundings (the
+    membrane of `src/clone.ts`), as on release of the tool.
+  - `tone {mode, points, size?, hardness?, range?, exposure?}`: `mode` `dodge` (lighten) or
+    `burn` (darken), required; `range` `shadows`,
+    `midtones` (default) or `highlights`; `exposure` 1–100 %, default 50.
+  - `focusBrush {mode, points, size?, hardness?, strength?}`: `mode` `blur` or `sharpen`,
+    required; `strength` 1–100 %,
+    default 50.
+  - Each op is a history step named after its tool (Spot healing brush, Clone stamp; `tone` and
+    `focusBrush` after their mode: Dodge, Burn, Blur, Sharpen), inside
+    the batch's one undo step. The guide's `retouch` group lists the fields; the summary line
+    names the op, the layer and the painted box. They run in the CLI and over MCP as in the
+    app (nothing of them needs a browser or a model). `contentAwareFill` (Alpha) is a
+    separate op of the agent pack, not of this group.
 - **Masks:** a mask is made by `addMask`, from the selection at that moment (white where
   selected, black elsewhere; all white without a selection); a layer with a mask rejects a
   second `addMask`. Since 2026-11-14 (owner decision, #28; AI evaluation proposal 3) the
@@ -1294,6 +1481,16 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `the preview shows transparency over a checkerboard and says its transparent share`
 - `the guide says fill, gradient and shape paint pixels, never the mask`
 - `remove background that changes nothing is rejected with that reason`
+- Retouch ops (`packages/image-editor/tests/agent-retouch.test.ts`, CLI
+  `packages/cli/tests/image.test.ts`): `the retouch ops paint the same pixels as the tools
+  for the same stroke`, `clone stamp copies from the source at the first point's offset,
+  inside the selection`, `healing brush blends the copied texture into its surroundings`,
+  `spot heal fills the stroke from the pixels round it without a worker`, `dodge, burn, blur
+  brush and sharpen brush change only the pixels under the path`, `a retouch op rejects a
+  path outside the picture and a layer without pixels`, `the retouch ops are one group of the
+  guide with their fields`; CLI: `image apply heals a spot and clones in a PNG on disk`;
+  E2E (`e2e/web/image-editor-agent.spec.ts`): `the assistant clones and dodges a picture
+  as undoable steps`
 - `the agent surface stays out of the picture editor's first open` (`tools/tests/check-web-build-lazy.test.mjs`)
 - `the assistant offers the picture tools only for a Picture tab and only with a provider` (`apps/web/tests`)
 - `move and transform shift, scale and rotate the pixels of a layer through the agent`

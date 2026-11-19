@@ -166,6 +166,24 @@
       "min": 30
     },
     {
+      "id": "layer-style-op",
+      "files": [
+        "packages/image-editor/src/agent/layer-style.ts"
+      ],
+      "pattern": "op: '(\\w+)'",
+      "prefix": "op.",
+      "min": 1
+    },
+    {
+      "id": "retouch-ops",
+      "files": [
+        "packages/image-editor/src/agent/retouch.ts"
+      ],
+      "pattern": "\\bop\\(\\s*'(\\w+)',",
+      "prefix": "op.",
+      "min": 5
+    },
+    {
       "id": "adjust-ops",
       "files": [
         "packages/image-editor/src/adjust/*.adjustment.ts"
@@ -182,7 +200,12 @@
         "packages/image-editor/src/filters/unsharp-mask.ts",
         "packages/image-editor/src/filters/add-noise.ts",
         "packages/image-editor/src/filters/reduce-noise.ts",
-        "packages/image-editor/src/filters/pixelate.ts"
+        "packages/image-editor/src/filters/pixelate.ts",
+        "packages/image-editor/src/filters/motion-blur.ts",
+        "packages/image-editor/src/filters/high-pass.ts",
+        "packages/image-editor/src/filters/median.ts",
+        "packages/image-editor/src/filters/emboss.ts",
+        "packages/image-editor/src/filters/find-edges.ts"
       ],
       "pattern": "^  name: '(\\w+)'",
       "flags": "m",
@@ -798,6 +821,123 @@
       "defined": "packages/image-editor/src/packs/filters.ts",
       "tests": [
         "packages/image-editor/tests/filters.test.ts › gaussian blur, unsharp mask, noise, reduce noise and pixelate filter the layer inside the selection"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.motionBlur",
+      "label": "motionBlur",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/filters2.test.ts › motion blur smears along its angle and not across it",
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once",
+        "e2e/web/image-editor-filters.spec.ts › motion blur previews, applies and undoes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.highPass",
+      "label": "highPass",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/filters2.test.ts › high pass turns flat areas grey and keeps the edges",
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.median",
+      "label": "median",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/filters2.test.ts › median removes a speck and keeps an edge",
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.emboss",
+      "label": "emboss",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/filters2.test.ts › emboss lights edges from its angle on grey",
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.findEdges",
+      "label": "findEdges",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/filters.ts",
+      "tests": [
+        "packages/image-editor/tests/filters2.test.ts › find edges makes flat areas white and edges dark",
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.photoFilter",
+      "label": "photoFilter",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust3.test.ts › photo filter warms the picture and keeps its luma with preserve luminosity",
+        "packages/image-editor/tests/adjust3.test.ts › the slider dialog shows parts, boxes and colours and previews the values",
+        "packages/image-editor/tests/adjust3.test.ts › the new adjustments are Image menu rows and image_apply ops",
+        "e2e/web/image-editor-filters.spec.ts › photo filter from the Image menu previews, applies and undoes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.channelMixer",
+      "label": "channelMixer",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust3.test.ts › channel mixer swaps and mixes channels and makes a monochrome picture",
+        "packages/image-editor/tests/adjust3.test.ts › the slider dialog shows parts, boxes and colours and previews the values",
+        "packages/image-editor/tests/adjust3.test.ts › the new adjustments are Image menu rows and image_apply ops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.selectiveColor",
+      "label": "selectiveColor",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust3.test.ts › selective colour changes only the pixels of the chosen range, relative or absolute",
+        "packages/image-editor/tests/adjust3.test.ts › the slider dialog shows parts, boxes and colours and previews the values",
+        "packages/image-editor/tests/adjust3.test.ts › the new adjustments are Image menu rows and image_apply ops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.temperatureTint",
+      "label": "temperatureTint",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust3.test.ts › temperature warms or cools and tint shifts green and magenta",
+        "packages/image-editor/tests/adjust3.test.ts › the slider dialog shows parts, boxes and colours and previews the values",
+        "packages/image-editor/tests/adjust3.test.ts › the new adjustments are Image menu rows and image_apply ops"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "command.hslRanges",
+      "label": "hslRanges",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/packs/adjust.ts",
+      "tests": [
+        "packages/image-editor/tests/adjust3.test.ts › HSL by colour shifts one hue range and leaves the others and the greys",
+        "packages/image-editor/tests/adjust3.test.ts › the slider dialog shows parts, boxes and colours and previews the values",
+        "packages/image-editor/tests/adjust3.test.ts › the new adjustments are Image menu rows and image_apply ops"
       ],
       "status": "covered"
     },
@@ -1509,6 +1649,56 @@
       "defined": "packages/image-editor/src/adjust/registry.ts",
       "tests": [
         "packages/image-editor/tests/layer-actions.test.ts › every row adds its adjustment layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.photoFilter",
+      "label": "photoFilter",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.channelMixer",
+      "label": "channelMixer",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.selectiveColor",
+      "label": "selectiveColor",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.temperatureTint",
+      "label": "temperatureTint",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "adjustmentLayer.hslRanges",
+      "label": "hslRanges",
+      "surface": "menu",
+      "defined": "packages/image-editor/src/adjust/registry.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
       ],
       "status": "covered"
     },
@@ -2741,6 +2931,61 @@
       "status": "covered"
     },
     {
+      "id": "op.motionBlur",
+      "label": "motionBlur",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.highPass",
+      "label": "highPass",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.median",
+      "label": "median",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.emboss",
+      "label": "emboss",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.findEdges",
+      "label": "findEdges",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.crop",
       "label": "crop",
       "surface": "ai-op",
@@ -3188,6 +3433,130 @@
       "status": "covered"
     },
     {
+      "id": "op.photoFilter",
+      "label": "photoFilter",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection as its values say, in one undo step",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.channelMixer",
+      "label": "channelMixer",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection as its values say, in one undo step",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.selectiveColor",
+      "label": "selectiveColor",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection as its values say, in one undo step",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.temperatureTint",
+      "label": "temperatureTint",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection as its values say, in one undo step",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.hslRanges",
+      "label": "hslRanges",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op changes the pixels inside the selection as its values say, in one undo step",
+        "packages/image-editor/tests/agent-ops.test.ts › every adjustment op with asLayer adds an adjustment layer holding its values"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.layerStyle",
+      "label": "layerStyle",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/layer-style.ts",
+      "tests": [
+        "packages/image-editor/tests/layer-style.test.ts › layerStyle sets and removes effects through the agent, and image_read lists them"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.spotHeal",
+      "label": "spotHeal",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/retouch.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-retouch.test.ts › the retouch ops paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-retouch.test.ts › spot heal fills the stroke from the pixels round it without a worker",
+        "packages/cli/tests/image.test.ts › image apply heals a spot and clones in a PNG on disk"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.cloneStamp",
+      "label": "cloneStamp",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/retouch.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-retouch.test.ts › the retouch ops paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-retouch.test.ts › clone stamp copies from the source at the first point's offset, inside the selection",
+        "packages/cli/tests/image.test.ts › image apply heals a spot and clones in a PNG on disk",
+        "e2e/web/image-editor-agent.spec.ts › the assistant clones and dodges a picture as undoable steps"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.healingBrush",
+      "label": "healingBrush",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/retouch.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-retouch.test.ts › the retouch ops paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-retouch.test.ts › healing brush blends the copied texture into its surroundings"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.tone",
+      "label": "tone",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/retouch.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-retouch.test.ts › the retouch ops paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-retouch.test.ts › dodge, burn, blur brush and sharpen brush change only the pixels under the path",
+        "e2e/web/image-editor-agent.spec.ts › the assistant clones and dodges a picture as undoable steps"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.focusBrush",
+      "label": "focusBrush",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/retouch.ts",
+      "tests": [
+        "packages/image-editor/tests/agent-retouch.test.ts › the retouch ops paint the same pixels as the tools for the same stroke",
+        "packages/image-editor/tests/agent-retouch.test.ts › dodge, burn, blur brush and sharpen brush change only the pixels under the path"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "layers.animation",
       "label": "animation",
       "surface": "panel",
@@ -3199,6 +3568,17 @@
       ],
       "status": "covered",
       "note": "Make animation on a picture that is not one; shows or hides the frame strip on an animation (data-command image.layers.animation)."
+    },
+    {
+      "id": "layers.layerStyle",
+      "label": "layerStyle",
+      "surface": "panel",
+      "defined": "packages/image-editor/src/editor/LayersColumn.svelte",
+      "tests": [
+        "packages/image-editor/tests/layer-style.test.ts › the layer style dialog previews, applies as one step and cancels",
+        "e2e/web/image-editor-layers.spec.ts › a stroke and a drop shadow from the layer style dialog show on the canvas and undo in one step"
+      ],
+      "status": "covered"
     },
     {
       "id": "frames.play",

@@ -28,7 +28,7 @@ export type SaveType =
  * `active` marks the active layer (a PSD keeps it as its selected layer).
  */
 export type LayerData = Pick<Layer, 'name' | 'visible' | 'opacity' | 'pixels'> &
-  Partial<Pick<Layer, 'id' | 'blend' | 'kind' | 'parent' | 'folded' | 'adjustment' | 'delay' | 'anim'>> & {
+  Partial<Pick<Layer, 'id' | 'blend' | 'kind' | 'parent' | 'folded' | 'adjustment' | 'delay' | 'anim' | 'style'>> & {
     mask?: Pick<Layer, 'visible' | 'pixels'>
     psd?: { type: string }
     active?: true

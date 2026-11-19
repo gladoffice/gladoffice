@@ -163,10 +163,8 @@ async function apply(
     )
   const target = wanted ?? (format as Exclude<typeof format, 'avif'>)
   const flags = saveFlags(args, target)
-  const [{ applyImageOps, imageOps, needText }, { imageOpCatalog }] = await Promise.all([
-    import('@gladoffice/image-editor/agent'),
-    import('../formats/image'),
-  ])
+  const [{ applyImageOps, imageOps, needText, inProcessFill }, { imageOpCatalog }] =
+    await Promise.all([import('@gladoffice/image-editor/agent'), import('../formats/image')])
   // the ops the app runs but the command line cannot (the frames ops: no animation is opened
   // here): `unavailable` with what they need and where they run (agent-connector.md, Results and errors)
   const modelOps = new Set(
@@ -208,6 +206,7 @@ async function apply(
           first = false
           const r = await applyImageOps(picture, some, {
             unavailable: (need) => elsewhere(need, needText),
+            fill: inProcessFill,
           })
           return 'failure' in r ? { failure: r.failure } : { ok: r }
         },

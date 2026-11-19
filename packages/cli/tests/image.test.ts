@@ -144,6 +144,32 @@ describe('image command', () => {
     expect(JSON.parse(jpeg.stdout).code).toMatch(/^(invalid_file|unsupported)$/)
   })
 
+  it('image apply heals a spot and clones in a PNG on disk', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    // a black spot in the red half
+    const spotted = PNG.sync.read(readFileSync(path))
+    for (let y = 13; y < 17; y++) for (let x = 8; x < 12; x++) spotted.data.set([0, 0, 0, 255], (y * 40 + x) * 4)
+    writeFileSync(path, PNG.sync.write(spotted))
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'spotHeal', points: [[10, 15]], size: 8 },
+        { op: 'cloneStamp', source: [5, 5], points: [[30, 25]], size: 4, hardness: 100 },
+      ]),
+    )
+    const r = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    // healed from the red round it (the fill mixes in a trace of the blue half it also searches)
+    const healed = pixel(path, 10, 15)
+    expect(healed[0]).toBeGreaterThan(240)
+    expect(healed[2]).toBeLessThan(15)
+    // the blue half took the red of the source under the stamp
+    expect(pixel(path, 30, 25)).toEqual([255, 0, 0, 255])
+    expect(pixel(path, 35, 5)).toEqual([0, 0, 255, 255])
+  })
+
   it('image apply edits and applies a layer mask of a PNG on disk', async () => {
     const dir = tempDir()
     const path = png(dir)

@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { ArrowDown, ArrowUp, Contrast, Copy, Eye, EyeOff, Film, ImagePlus, Merge, Plus, RectangleCircle, Trash2 } from '../vendor/lucide/icons'
+  import { ArrowDown, ArrowUp, Contrast, Copy, Eye, EyeOff, Film, ImagePlus, Merge, Plus, RectangleCircle, Sparkles, Trash2 } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
   import LayerName from '../LayerName.svelte'
   import type { Key } from '../i18n'
@@ -83,6 +83,7 @@
     <button type="button" aria-label={ed.t('moveDown')} title={ed.t('moveDown')} onclick={() => ed.doc.moveLayer(ed.doc.active, ed.doc.active - 1)}><Icon icon={ArrowDown} size={14} /></button>
     <button type="button" aria-label={ed.t('mergeDown')} title={`${ed.t('mergeDown')} (${ed.keyHint('mergeDown')})`} onclick={() => ed.doc.mergeDown()} disabled={ed.active < 1}><Icon icon={Merge} size={14} /></button>
     <button type="button" aria-label={ed.t('addMask')} title={ed.t('addMask')} onclick={async () => (await layersModel(ed)).addMask(ed.doc)} disabled={ed.activeLayer.mask} data-pe-add-mask><Icon icon={RectangleCircle} size={14} /></button>
+    <button type="button" aria-label={ed.t('layerStyle')} title={`${ed.t('layerStyle')}…`} onclick={async () => (await import('../layers/style-dialog.svelte')).openLayerStyle(ed.ctx)} disabled={ed.activeLayer.group || ed.activeLayer.adjustment} data-pe-layer-style><Icon icon={Sparkles} size={14} /></button>
     <button type="button" aria-label={ed.t('newAdjustmentLayer')} title={ed.t('newAdjustmentLayer')} aria-haspopup="menu" aria-expanded={ed.menu?.id === 'adjustment'} onclick={(e) => void adjustmentMenu(ed, e.currentTarget)} data-pe-new-adjustment><Icon icon={Contrast} size={14} /></button>
     <button type="button" aria-label={ed.t('animation')} title={ed.animated ? ed.t('animation') : ed.t('makeAnimation')} aria-pressed={ed.animated ? !ed.framesClosed : undefined} onclick={() => void animation()} data-command="image.layers.animation"><Icon icon={Film} size={14} /></button>
     <button type="button" aria-label={ed.t('deleteLayer')} title={ed.t('deleteLayer')} onclick={() => ed.doc.removeLayer()} disabled={ed.layersTopFirst.length < 2}><Icon icon={Trash2} size={14} /></button>

@@ -5,9 +5,15 @@
 // the selection. Each pixel's coverage is the most any dab gave it; `paint` hears of every
 // rise, so a stroke never paints a pixel twice over.
 import { dabRadius, Smoother } from '../../paint'
-import type { ToolContext, ToolPointer } from '../context'
+import type { ToolPointer } from '../context'
 
 type Box = [number, number, number, number]
+
+/** what a stroke reads of the editor: the picture's size and selection, the brush (a ToolContext has them) */
+interface DabsContext {
+  doc: { width: number; height: number; selection: Uint8Array | null }
+  brush: { size: number; hardness: number; smoothing: number }
+}
 
 export class Dabs {
   /** 0–255 a pixel: how much of it the stroke covers (a soft mask) */
@@ -25,7 +31,7 @@ export class Dabs {
   private height: number
 
   constructor(
-    ctx: ToolContext,
+    ctx: DabsContext,
     /** called when the pixel's coverage rises to `c` (1–255), after `touch` of its dab */
     private paint: (x: number, y: number, c: number) => void = () => {},
     /** a dab's box, before any of its pixels changes */
@@ -43,7 +49,7 @@ export class Dabs {
   }
 
   /** continues the stroke through the pointer's positions */
-  follow(p: ToolPointer): void {
+  follow(p: Pick<ToolPointer, 'points'>): void {
     for (const q of p.points) {
       const [x, y] = this.smoother.push(q.x, q.y)
       this.to(x, y, q.pressure)

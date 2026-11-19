@@ -3,7 +3,7 @@
 // shown as a tint; on release the content-aware fill (the patch worker) fills it from the
 // pixels round it, searching only near the stroke. One undo step.
 import { isPlatformCancellation } from '@gladoffice/platform'
-import { fillSelection, type Fill } from '../patch'
+import { fillSelection, spotHealMargin, type Fill } from '../patch'
 import { bounds } from '../selection'
 import type { ToolContext } from './context'
 import type { RetouchHandler } from './retouch/clone-brush.svelte'
@@ -43,7 +43,7 @@ export function spotHeal(ctx: ToolContext, fill?: Fill): RetouchHandler {
           doc.layer.pixels,
           area.coverage,
           fill,
-          Math.max(24, ctx.brush.size),
+          spotHealMargin(ctx.brush.size),
           (share) => ctx.notice(ctx.t('patchingShare', { percent: ctx.percent(share) })),
           signal,
         )

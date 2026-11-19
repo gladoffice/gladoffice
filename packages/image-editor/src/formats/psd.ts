@@ -2,7 +2,8 @@
 // PSD in and out with its layers, with ag-psd (MIT), loaded the first time a PSD opens or
 // saves (docs/spec/image-editor.md, Formats and Full picture editor → Layer model). Blend
 // modes, masks, groups and adjustment layers are kept both ways; an adjustment layer goes
-// as ag-psd has it (`LayerData.psd`), turned into ours on the page; effects are not kept.
+// as ag-psd has it (`LayerData.psd`), turned into ours on the page; of the layer effects, the
+// four of our layer styles are kept (psd-effects.ts).
 import {
   initializeCanvas,
   readPsd,
@@ -13,6 +14,7 @@ import {
 } from 'ag-psd'
 import type { LayerData } from '../codec'
 import { blank, type BlendMode, type Pixels } from '../pixels'
+import { styleFromPsd, styleToPsd } from './psd-effects'
 
 // pixels as plain buffers, never a page canvas (premultiplied alpha would change them)
 initializeCanvas(
@@ -125,6 +127,8 @@ export function decodePsd(file: Uint8Array): { width: number; height: number; la
       } else if (layer.imageData) {
         data.pixels = place(layer.imageData, layer.left ?? 0, layer.top ?? 0, width, height)
         if (blend && blend !== 'normal' && blend !== 'passThrough') data.blend = blend
+        const style = styleFromPsd(layer.effects)
+        if (style) data.style = style
       } else continue
       layers.push(data)
     }
@@ -162,7 +166,10 @@ export function encodePsd(layers: readonly LayerData[], width: number, height: n
       out.blendMode = BLENDS[layer.blend && layer.blend !== 'passThrough' ? layer.blend : 'normal']
       if (layer.kind === 'adjustment') {
         if (layer.psd) out.adjustment = layer.psd as NonNullable<PsdLayer['adjustment']>
-      } else Object.assign(out, { top: 0, left: 0, imageData: layer.pixels })
+      } else {
+        Object.assign(out, { top: 0, left: 0, imageData: layer.pixels })
+        if (layer.style && Object.keys(layer.style).length) out.effects = styleToPsd(layer.style)
+      }
     }
     if (layer.mask)
       out.mask = {

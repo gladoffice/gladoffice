@@ -33,6 +33,12 @@ function layerLine(doc: PictureDoc, layer: Layer, i: number): string {
   if (!layer.visible) parts.push('hidden')
   if (layer.opacity < 1) parts.push(`opacity ${pct(layer.opacity)}`)
   if (layer.mask) parts.push(layer.mask.visible ? 'mask' : 'mask off')
+  if (!layer.kind && layer.style) {
+    const names = Object.entries(layer.style)
+      .filter(([, v]) => v)
+      .map(([k]) => k.replace(/[A-Z]/g, (c) => ` ${c.toLowerCase()}`))
+    if (names.length) parts.push(`style ${names.join(', ')}`)
+  }
   if (layer.parent !== undefined) {
     const group = doc.layers.findIndex((l) => l.id === layer.parent)
     if (group >= 0) parts.push(`in #${group}`)

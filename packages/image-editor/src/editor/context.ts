@@ -51,6 +51,8 @@ export function makeContext(ed: EditorState): ToolContext {
       }
       ed.dialogCentred = false
       ed.dialogModal = options?.modal ?? false
+      // on a phone the Layers sheet would cover a dialog opened from it (Layer style, adjustment layers)
+      ed.layersOpen = false
     },
     undo: () => undo(ed),
     redo: () => redo(ed),

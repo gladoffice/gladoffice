@@ -1,0 +1,113 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- The Layer style dialog (docs/spec/image-editor.md, Layer styles): drop shadow, stroke,
+     outer glow and colour overlay, each a checkbox with its fields, previewed on the canvas;
+     OK is one undo step. -->
+<script lang="ts">
+  import Buttons from '../adjust/Buttons.svelte'
+  import type { AdjustSession } from '../adjust/registry'
+  import type { Key } from '../i18n'
+  import type { DialogProps } from '../tools/context'
+  import { valuesOf, type StyleValues } from './style-dialog.svelte'
+  import type { EffectName } from './style'
+
+  let { ctx, close, values: start, session }: DialogProps & { values: StyleValues; session: AdjustSession } = $props()
+
+  // svelte-ignore state_referenced_locally
+  let values = $state(structuredClone(start))
+  $effect(() => {
+    void ctx.version
+    void session.preview
+    session.show($state.snapshot(values))
+  })
+
+  export function ok() {
+    session.ok($state.snapshot(values))
+  }
+  export function cancel() {
+    session.cancel()
+  }
+
+  type Slider = { key: string; label: Key; min: number; max: number }
+  const OPACITY: Slider = { key: 'opacity', label: 'opacity', min: 0, max: 100 }
+  const SECTIONS: { name: EffectName; title: Key; sliders: Slider[] }[] = [
+    {
+      name: 'dropShadow',
+      title: 'dropShadow',
+      sliders: [
+        OPACITY,
+        { key: 'angle', label: 'angle', min: -180, max: 180 },
+        { key: 'distance', label: 'distance', min: 0, max: 200 },
+        { key: 'size', label: 'size', min: 0, max: 100 },
+      ],
+    },
+    { name: 'stroke', title: 'stroke', sliders: [{ key: 'size', label: 'size', min: 1, max: 50 }, OPACITY] },
+    { name: 'outerGlow', title: 'outerGlow', sliders: [OPACITY, { key: 'size', label: 'size', min: 1, max: 100 }] },
+    { name: 'colorOverlay', title: 'colorOverlay', sliders: [OPACITY] },
+  ]
+  const fields = (name: EffectName) => values[name] as unknown as Record<string, number | string | boolean>
+</script>
+
+<Buttons
+  {ctx}
+  {session}
+  title="layerStyle"
+  reset={() => (values = valuesOf(undefined))}
+  ok={() => (ok(), close())}
+  cancel={() => (cancel(), close())}
+>
+  {#each SECTIONS as section (section.name)}
+    <fieldset class="pe-style-effect" data-pe-style={section.name}>
+      <legend
+        ><label><input type="checkbox" bind:checked={values[section.name].on} data-pe-style-on={section.name} /> {ctx.t(section.title)}</label></legend
+      >
+      {#if values[section.name].on}
+        <label class="pe-adjust-slider"
+          ><span>{ctx.t('effectColor')}</span>
+          <input type="color" bind:value={values[section.name].color} data-pe-style-color={section.name} /></label
+        >
+        {#if section.name === 'stroke'}
+          <label class="pe-adjust-slider"
+            ><span>{ctx.t('strokePosition')}</span>
+            <select bind:value={values.stroke.position} data-pe-style-position>
+              <option value="outside">{ctx.t('strokeOutside')}</option>
+              <option value="inside">{ctx.t('strokeInside')}</option>
+              <option value="center">{ctx.t('strokeCenter')}</option>
+            </select></label
+          >
+        {/if}
+        {#each section.sliders as { key, label, min, max } (key)}
+          <label class="pe-adjust-slider"
+            ><span>{ctx.t(label)}</span>
+            <input type="range" {min} {max} bind:value={() => fields(section.name)[key] as number, (v) => (fields(section.name)[key] = v)} data-pe-style-slider={`${section.name}.${key}`} /><span
+              class="pe-num">{fields(section.name)[key]}</span
+            ></label
+          >
+        {/each}
+      {/if}
+    </fieldset>
+  {/each}
+</Buttons>
+
+<style>
+  .pe-style-effect {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 4px 8px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+  }
+  .pe-style-effect legend label {
+    cursor: pointer;
+  }
+  .pe-adjust-slider span:first-child {
+    flex: 1;
+  }
+  .pe-adjust-slider input[type='range'] {
+    width: 140px;
+  }
+  .pe-adjust-slider input[type='color'] {
+    cursor: pointer;
+  }
+</style>
