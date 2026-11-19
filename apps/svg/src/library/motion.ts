@@ -10,15 +10,24 @@ import { applyMatrix, invertMatrix, multiplyMatrices } from '../model/geometry'
 import type { Matrix } from '../model/geometry'
 import type { AnimatableProperty, AssetInfo, Keyframe, Project, Vec2 } from '../model/types'
 import { isTrackOf, newTrack } from '../store/track-commands'
+import { applyClip, clipsFor } from './clips'
 import { MOTIONS, RIGS, type Motion, type MotionKey, type PoseValues, type Rig } from './index'
 
 export interface MotionEntry {
   id: string
-  motion: Motion
+  /** a standard rig's motion; a pixel asset's clip has none */
+  motion?: Motion
+  /** a pixel asset's clip: its id as the asset names it (asset data, not translated) */
+  label?: string
 }
 
-/** The motions of the document's standard rig that support its view, in library order. */
+/**
+ * The motions of the document's standard rig that support its view, in library order; a
+ * pixel `frames` asset's clips in its own order (svg-asset-library.md, 15).
+ */
 export function motionsFor(project: Project): MotionEntry[] {
+  const clips = clipsFor(project)
+  if (clips.length) return clips.map((id) => ({ id, label: id }))
   const asset = project.asset
   if (!asset || !project.bones || !RIGS[asset.rig]) return []
   return Object.entries(MOTIONS[asset.rig]?.motions ?? {})
@@ -260,6 +269,7 @@ export function applyMotion(
   atMs: number,
   newId: () => string,
 ): Project {
+  if (clipsFor(project).length) return applyClip(project, motionId, atMs, newId)
   const asset = project.asset
   const rig = asset && RIGS[asset.rig]
   const motion = asset && MOTIONS[asset.rig]?.motions[motionId]
