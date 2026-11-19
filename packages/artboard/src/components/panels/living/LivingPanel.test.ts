@@ -40,6 +40,14 @@ vi.mock('./pixels', () => ({
 }))
 // packing draws on a canvas: each packing gives a new data URL here
 let packed = 0
+// the subject the cut-out finds: none here unless a test sets one, or a failure
+const subject = vi.hoisted(() => ({ mask: null as Uint8ClampedArray | null, fail: false }))
+vi.mock('@gladoffice/cutout/subject', () => ({
+  findSubject: async () => {
+    if (subject.fail) throw new Error('model missing')
+    return subject.mask ?? new Uint8ClampedArray(16)
+  },
+}))
 vi.mock('@gladoffice/living-photo/brush', async (load) => ({
   ...(await load<typeof import('@gladoffice/living-photo/brush')>()),
   packMasks: async () => `data:image/png;base64,${btoa(`masks ${++packed}`)}`,
@@ -201,6 +209,35 @@ describe('the Living Photo panel', () => {
     await session.fillAt(picture(), 1, 1, false)
     expect(editor.past.length).toBe(before + 2)
     expect(session.hasWater).toBe(true)
+  })
+
+  it('Freeze subject freezes the subject next to water or sky, and says when it finds none or fails', async () => {
+    openDoc({ living: sea() })
+    await openPanel()
+    const button = document.querySelector<HTMLButtonElement>('[data-living-freeze]')!
+    // nothing found: nothing changes, and a message says so
+    subject.mask = null
+    const before = editor.past.length
+    await fireEvent.click(button)
+    await vi.waitFor(() =>
+      expect(overlays.toast?.message).toBe('No subject was found next to the water or the sky.'),
+    )
+    expect(editor.past.length).toBe(before)
+    // a failure is a message, never silence
+    overlays.toast = null
+    subject.fail = true
+    await vi.waitFor(() => expect(button.disabled).toBe(false))
+    await fireEvent.click(button)
+    await vi.waitFor(() => expect(overlays.toast?.message).toBe('Freeze subject could not run.'))
+    subject.fail = false
+    // a subject in the lower half (the default water): frozen, one undo step
+    overlays.toast = null
+    subject.mask = new Uint8ClampedArray(16).fill(255, 8)
+    await vi.waitFor(() => expect(button.disabled).toBe(false))
+    await fireEvent.click(button)
+    await vi.waitFor(() => expect(editor.past.length).toBe(before + 1))
+    expect(overlays.toast).toBeNull()
+    expect(session.masks!.data[(3 * 4 + 1) * 4 + 2]).toBe(255)
   })
 
   it('the loop length and the seed are the step and the seed', async () => {

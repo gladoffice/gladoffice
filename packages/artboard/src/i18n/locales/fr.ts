@@ -2884,4 +2884,7 @@ export default {
   'Sun|Living Photo': 'Sun',
   'Living photos are shown still: this browser cannot draw them (no WebGL).':
     'Living photos are shown still: this browser cannot draw them (no WebGL).',
+  'No subject was found next to the water or the sky.':
+    'No subject was found next to the water or the sky.',
+  'Freeze subject could not run.': 'Freeze subject could not run.',
 } satisfies Record<MessageKey, string>

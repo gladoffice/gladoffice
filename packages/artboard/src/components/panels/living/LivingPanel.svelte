@@ -7,7 +7,7 @@
   import { loadLivingRuntime } from '../../../animation/living-runtime'
   import { t } from '../../../i18n'
   import { editor } from '../../../store/editorStore.svelte'
-  import { errorToast } from '../../overlays.svelte'
+  import { errorToast, toast } from '../../overlays.svelte'
   import SliderRow from '../../toolbar/SliderRow.svelte'
   import NumberField from '../../ui/NumberField.svelte'
   import Segmented from '../../ui/Segmented.svelte'
@@ -214,7 +214,12 @@
           data-living-freeze
           aria-busy={session.busy === 'freeze'}
           disabled={!!session.busy}
-          onclick={() => void session.freezeSubject(el).catch(report)}>{t('Freeze subject')}</button
+          onclick={() =>
+            void session.freezeSubject(el).then(
+              (found) =>
+                found === false && toast(t('No subject was found next to the water or the sky.')),
+              (error) => errorToast(t('Freeze subject could not run.'), error),
+            )}>{t('Freeze subject')}</button
         >
       </div>
       {#if session.download !== null}

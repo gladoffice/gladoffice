@@ -97,8 +97,9 @@
   let liveSize = $state<{ width: number; height: number } | null>(null)
 
   const placements = $derived(
-    // a 3D model being turned shows no handles (docs/spec/scene3d-embed.md)
-    editor.croppingId || editor.pointsId || model3dUi.orbiting
+    // a 3D model being turned shows no handles (docs/spec/scene3d-embed.md), nor does the
+    // picture under Living Photo's marks (docs/spec/living-photo.md, 4.2)
+    editor.croppingId || editor.pointsId || model3dUi.orbiting || editor.activePanel === 'living'
       ? []
       : editor.selection
           // hidden at the preview width: nothing to outline

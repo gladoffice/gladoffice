@@ -177,9 +177,10 @@ class LivingSession {
 
   /**
    * Freeze subject: U²-Net's subject (`@gladoffice/cutout`, downloaded on first use with its
-   * progress shown) kept where it touches water or sky, added to the freeze channel.
+   * progress shown) kept where it touches water or sky, added to the freeze channel. Resolves
+   * false when no part of the subject is near water or sky (nothing changes).
    */
-  async freezeSubject(el: ImageElement) {
+  async freezeSubject(el: ImageElement): Promise<boolean | undefined> {
     if (this.busy) return
     this.busy = 'freeze'
     try {
@@ -204,10 +205,14 @@ class LivingSession {
         water = new Uint8ClampedArray(masks.w * masks.h).fill(255, row * masks.w)
         sky = new Uint8ClampedArray(masks.w * masks.h).fill(255, 0, row * masks.w)
       }
-      fill(masks, 'freeze', freezeNear(subject, water, sky, masks.w, masks.h), true)
+      const near = freezeNear(subject, water, sky, masks.w, masks.h)
+      // nothing next to water or sky: nothing changes, and the panel says so
+      if (!near.some((v) => v > 0)) return false
+      fill(masks, 'freeze', near, true)
       this.dirty = null
       this.version++
       await this.commit(el.id)
+      return true
     } finally {
       this.download = null
       this.busy = null

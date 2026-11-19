@@ -308,7 +308,9 @@ Photo. Rows, top to bottom:
   channel without clearing) and **Freeze subject** (U²-Net through `@gladoffice/cutout`,
   first use downloads it, its progress shown under the button as the cutout dialog shows
   it; the result is intersected with the neighbourhood of water ∪ sky, `analyse`
-  `freezeNear`, and added to the freeze channel). A mask segment shows pressed while the
+  `freezeNear`, and added to the freeze channel; no subject near water or sky says "No
+  subject was found next to the water or the sky." and changes nothing; a failure says
+  "Freeze subject could not run."). A mask segment shows pressed while the
   brush or Fill is armed; pressing it again, or Esc, puts the tool down so clicks select
   and move again.
 - **Horizon** (dragged on the canvas) and **Sun** (click to place, drag to move).
@@ -316,7 +318,8 @@ Photo. Rows, top to bottom:
 - **Export as video or animation…** and **Remove Living Photo** (removes `living` and the
   step in one undo step).
 
-On the canvas, only while the panel is open: masks tinted (water, sky, freeze hatching) in
+On the canvas, only while the panel is open (the picture's selection handles hide, as
+during Crop): masks tinted (water, sky, freeze hatching) in
 chrome tokens, never in the document; the horizon line and the sun handle. Every button and
 select shows `cursor: pointer`. Strings are natural English keys in
 `packages/artboard/src/i18n/en.ts` (the artboard's dictionary has no `living_*` style keys;
@@ -337,7 +340,8 @@ Acceptance (`packages/artboard/src/components/panels/living/LivingPanel.test.ts`
 for the picture`, `a slider drag is one undo step`, `a preset sets the layers and changing
 a layer makes it Custom`, `Remove Living Photo removes living and the step in one undo
 step`, `opening on a picture without living runs Detect and applies Sea in one undo step`,
-`a brush stroke and a fill click are one undo step each`, `the loop length and the seed are
+`a brush stroke and a fill click are one undo step each`, `Freeze subject freezes the
+subject next to water or sky, and says when it finds none or fails`, `the loop length and the seed are
 the step and the seed`, `the three entry points open the panel on the picture`, `with the
 switch off no entry point shows`, `a pointer maps to photo coordinates through rotation,
 crop and flips`, `photo coordinates map back to the box`.

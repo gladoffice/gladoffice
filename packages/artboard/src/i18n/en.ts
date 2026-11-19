@@ -2853,6 +2853,9 @@ export const en = {
   'Remove Living Photo': 'Remove Living Photo',
   Horizon: 'Horizon',
   'Sun|Living Photo': 'Sun|Living Photo',
+  'No subject was found next to the water or the sky.':
+    'No subject was found next to the water or the sky.',
+  'Freeze subject could not run.': 'Freeze subject could not run.',
 }
 
 export type MessageKey = keyof typeof en
