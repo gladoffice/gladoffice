@@ -160,6 +160,7 @@
         "font/otf": [".otf"],
         "font/woff": [".woff"],
         "font/woff2": [".woff2"],
+        "font/collection": [".ttc", ".otc"],
         "message/rfc822": [".eml"],
         "application/vnd.ms-outlook": [".msg"],
         "text/calendar": [".ics"],
