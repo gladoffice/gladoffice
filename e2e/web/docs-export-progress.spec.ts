@@ -78,8 +78,7 @@ test.describe('downloads', () => {
     let download = await next
     expect(download.suggestedFilename()).toBe('Untitled.pdf')
     expect((await bytesOf(download)).subarray(0, 5).toString('latin1')).toBe('%PDF-')
-    // the preview the export opened stays; close it to reach the File menu again
-    await frame.locator('.pv-dismiss').click()
+    // the preview the export opened closes again: the File menu is reachable at once
     await expect(frame.locator('.pagination-preview')).toHaveCount(0)
 
     next = page.waitForEvent('download', { timeout: 150_000 })
@@ -88,7 +87,6 @@ test.describe('downloads', () => {
     // one page: the PNG itself
     expect(download.suggestedFilename()).toBe('Untitled-01.png')
     expect([...(await bytesOf(download)).subarray(0, 4)]).toEqual([0x89, 0x50, 0x4e, 0x47])
-    await frame.locator('.pv-dismiss').click()
     await expect(frame.locator('.pagination-preview')).toHaveCount(0)
 
     next = page.waitForEvent('download', { timeout: 150_000 })

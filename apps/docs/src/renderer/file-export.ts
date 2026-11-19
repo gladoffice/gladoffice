@@ -11,7 +11,13 @@ import { documentFonts } from './gladoffice-fonts'
 import { showToast } from '@gladoffice/ui/toast-bus'
 import { buildStandaloneHtml, htmlExportFiles } from './html-export'
 import { pictureFonts } from '@gladoffice/fonts/picture'
-import type { PdfTake, ExportTake, ExportProgress, FileActionContext } from './file-actions'
+import type {
+  PdfTake,
+  ExportTake,
+  ExportProgress,
+  FileActionContext,
+  PendingPdfExport,
+} from './file-actions'
 import { fileLifecycle } from './file-load'
 
 const SOURCE_SUFFIX = /\.(?:docx|docm|dotx|dotm|md|markdown|txt|html?|doc|odt|rtf)$/i
@@ -97,17 +103,35 @@ async function exportPreviewPdf(
   }
 }
 
-/** Park the export until the preview mounts; the controller effect re-runs it and settles the promise. */
+/**
+ * Park the export until the preview mounts; the controller effect re-runs it and settles
+ * the promise. A preview the export opened closes again when it settles, so the user is
+ * back where they were (docs/spec/docs-pdf-export.md, Progress).
+ */
 function deferExportToPreview(
   ctx: FileActionContext,
   take: PdfTake | undefined,
   onPage: ExportProgress | undefined,
   kind: PdfExportKind,
 ): Promise<boolean> {
-  return new Promise<boolean>((resolve) => {
+  return new Promise<boolean>((done) => {
     const prev = ctx.pendingMixedExportRef.current
-    if (prev) prev.resolve(false)
-    ctx.pendingMixedExportRef.current = { take, ...(onPage ? { onPage } : {}), kind, resolve }
+    const entry: PendingPdfExport = {
+      take,
+      ...(onPage ? { onPage } : {}),
+      kind,
+      // a superseded export hands over the preview it opened
+      openedPreview: prev ? !!prev.openedPreview : !document.querySelector('.pagination-preview'),
+      resolve: (ok) => {
+        if (entry.openedPreview) ctx.setShowPagePreview(false)
+        done(ok)
+      },
+    }
+    if (prev) {
+      prev.openedPreview = false
+      prev.resolve(false)
+    }
+    ctx.pendingMixedExportRef.current = entry
     ctx.setShowPagePreview(true)
     ctx.bumpPendingExportTick()
   })
