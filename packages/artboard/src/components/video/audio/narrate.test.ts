@@ -22,6 +22,8 @@ const result = {
     audio: new Float32Array(36_000).fill(0.1),
     sampleRate: 24_000,
     duration: 1.5,
+    /** the WAV file the speech engine writes (its bytes do not matter here) */
+    wav: new Uint8Array(44),
     words: [
       { t0: 0.1, t1: 0.5, text: 'Hello' },
       { t0: 0.55, t1: 1.2, text: 'there.' },

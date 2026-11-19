@@ -270,15 +270,33 @@ const CLAUSE_MARK = /[,;:，；：、—]["'”’)）」』]*$/
  * most about 42 characters (`en`) or 20 (`zh`), cut at every sentence end and, when a cue
  * would grow too long, after its last clause mark, else before the word; each cue at least
  * 200 ms. Cue and word times are ms, `at` ms added (where the speech starts on the video).
+ * The words keep the caption word rules (docs/spec/video.md, 10, Word-timed captions): a
+ * word starts no earlier than the one before ends, and a word left without time joins the
+ * word after it (the last such the word before); a cue that would end within 200 ms of its
+ * start joins the next one, so cues never overlap.
  */
 export function wordsToCues(
   words: readonly CueWord[],
   lang: keyof typeof CUE_CHARS,
   at = 0,
 ): (SubtitleCue & { words: CueWord[] })[] {
+  const ms = (seconds: number) => Math.round(at + seconds * 1000)
+  const timed: CueWord[] = []
+  let opening = ''
+  for (const word of words) {
+    const last = timed.at(-1)
+    const t0 = Math.max(ms(word.t0), last?.t1 ?? -Infinity)
+    const t1 = ms(word.t1)
+    if (t1 > t0) {
+      timed.push({ t0, t1, text: opening + gap(opening, word.text) + word.text })
+      opening = ''
+    } else opening += gap(opening, word.text) + word.text
+  }
+  const tail = timed.at(-1)
+  if (opening && tail) tail.text += gap(tail.text, opening) + opening
   const groups: CueWord[][] = []
   let current: CueWord[] = []
-  for (const word of words) {
+  for (const word of timed) {
     if (current.length && [...joinWords([...current, word])].length > CUE_CHARS[lang]) {
       let cut = current.length
       for (let i = current.length - 2; i >= 0; i--)
@@ -296,15 +314,13 @@ export function wordsToCues(
     }
   }
   if (current.length) groups.push(current)
-  const ms = (seconds: number) => Math.round(at + seconds * 1000)
-  return groups.map((group, i) => {
-    const start = ms(group[0]!.t0)
-    const next = groups[i + 1]
-    const end = Math.max(
-      start + CUE_MIN_MS,
-      Math.min(ms(group.at(-1)!.t1), next ? ms(next[0]!.t0) : Infinity),
-    )
-    const timed = group.map((w) => ({ t0: ms(w.t0), t1: ms(w.t1), text: w.text }))
-    return { start, end, text: joinWords(group), words: timed }
+  // a cue too short before the next one starts joins it
+  for (let i = groups.length - 2; i >= 0; i--)
+    if (groups[i + 1]![0]!.t0 - groups[i]![0]!.t0 < CUE_MIN_MS)
+      groups.splice(i, 2, [...groups[i]!, ...groups[i + 1]!])
+  return groups.map((group) => {
+    const start = group[0]!.t0
+    const end = Math.max(start + CUE_MIN_MS, group.at(-1)!.t1)
+    return { start, end, text: joinWords(group), words: group }
   })
 }
