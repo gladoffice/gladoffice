@@ -896,7 +896,13 @@ as the diagram renderer is (`packages/cli/src/formats/design-render.ts`, the pag
 `design-page.mjs`), and captured with the browser's screenshot: one PNG per page at
 `--scale` device px a page px (default 1; a deck's page px are the Slides import's, so a 16:9
 slide is 1920 px wide), rulers in page px. The page fetches nothing (the network
-goes to a dead proxy): pictures are the document's data URLs. Fonts (2026-11-10, MCP
+goes to a dead proxy): pictures are the document's data URLs. The page is mounted with
+the web exports' own `mountRenderedPage` (`@gladoffice/artboard/export/rasterize`; parity,
+2026-11-18): an animated SVG picture shows its still drawing, an SVG picture's text carries
+its fonts and media show still, as in every PNG, PDF and video the app writes; the page
+script only moves it to the top-left corner for the screenshot. Acceptance
+(`packages/cli/tests/render.test.ts`, skipped without a browser): `render draws an
+animated SVG picture as its still drawing, as every web export`. Fonts (2026-11-10, MCP
 evaluation: a style's Anton was not installed, the title fell back and broke, and
 nothing said so): a GladOffice font is drawn from the checkout's own files
 (`packages/fonts/hosted`, or the folder `GLADOFFICE_FONTS_DIR` names), declared in the
