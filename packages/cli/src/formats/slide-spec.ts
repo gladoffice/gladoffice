@@ -452,7 +452,7 @@ interface RasterizedPage {
   height: number
 }
 
-/** Every page of a PDF as PNG at `scale` × 72 dpi (2 = 144 dpi). */
+/** Every page of a PDF as PNG at `scale` × 72 dpi (2 = 144 dpi), annotations and form fields drawn. */
 export async function rasterizePdf(
   bytes: Uint8Array,
   scale: number,
@@ -474,7 +474,7 @@ export async function rasterizePdf(
     const out: RasterizedPage[] = []
     for (let i = 0; i < count; i++) {
       if (only !== undefined && i !== only) continue
-      const r = extract.renderPageByIndexPng(m, doc, i, scale)
+      const r = extract.renderPageAsShownPng(m, doc, i, scale)
       if (!r) throw new CliError(EXIT.conversion, `could not render page ${i + 1}`)
       out.push({ index: i, png: r.data, width: r.pixelWidth, height: r.pixelHeight })
     }
