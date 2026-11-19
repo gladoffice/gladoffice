@@ -30,7 +30,8 @@
     "bin",
     "dist",
     "!dist/build-meta.json",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "node build.mjs",
