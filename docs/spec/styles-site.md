@@ -567,12 +567,13 @@ only once the prompt carries the guide, and an earlier edit is kept`. _Short des
       guide is checked`, `either guide ends with the request to render, review and fix`.
       _Video motion guide_ (owner decision, 2026-11-18: every video uses the latest motion
       guide): with Made for Video, the prompt ends with the design guide (or the short rules)
-      and then the video motion guide (`VIDEO_MOTION_GUIDE`,
+      and then the video motion guide in its tool-neutral form (`VIDEO_MOTION_NEUTRAL`, no
+      GladOffice op names; owner decision 2026-11-18;
       `packages/artboard/src/agent/video-motion-guide.ts`; stylepick.md 8.1, Video) under
       "Video motion guide"; the closing review request moves to the end of the motion guide,
       so it stays the prompt's last sentence. The motion guide is translated like the guide:
       its heading and text (`motionTitle`, `motion`, with the hash of the English,
-      `VIDEO_MOTION_SOURCE`, whose `{arrowSrc}` and `{handSrc}` stand for the pointer
+      `VIDEO_MOTION_NEUTRAL_SOURCE`, whose `{arrowSrc}` and `{handSrc}` stand for the pointer
       pictures and are filled in when the prompt is made) in `src/guides/motion/<lang>.json`, a
       file of its own so a page that never asks for a video never loads it (zh-TW generated,
       git-ignored); a language without it gets the English under the English heading. Both
@@ -580,8 +581,8 @@ only once the prompt carries the guide, and an earlier edit is kept`. _Short des
       `tests/prompt-video.test.ts`): `Made for Video ends with the design guide, then the
       motion guide and the review request`; `tests/prompt-guide-translations.test.ts`: `the
       motion guide follows the prompt language where translated, else English`; E2E
-      (`e2e/styles-site/styles-site.spec.ts`): `a style page shows its prompt, copies it, and
-      links similar styles` chooses Video and finds the motion guide after the design guide.
+      (`e2e/styles-site/prompt-video.spec.ts`): `Made for Video ends the prompt with the
+      tool-neutral motion guide and the review request`.
     - _Remembered options_ (owner decision, 2026-11-09): the box remembers the reader's last
       Language, Made for, Fonts, example-links and short-guide choices in this browser
       (`localStorage['gladoffice-style-prompt']`, read and written in try/catch, ignored when

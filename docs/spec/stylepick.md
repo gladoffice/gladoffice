@@ -1355,13 +1355,19 @@ in GladOffice's Video editor. The same words serve all three: durations in ms wi
   captions, the beat, loops) are the motion guide's now, and only there, so the prompt never
   says two different things.
 - **Motion guide** (owner decision, 2026-11-18: every video uses the latest motion guide).
-  A video prompt ends with the video motion guide (`VIDEO_MOTION_GUIDE`,
+  A video prompt ends with the video motion guide in its tool-neutral form
+  (`VIDEO_MOTION_NEUTRAL`, owner decision 2026-11-18: the same sections, rules and numbers as
+  the op-named `VIDEO_MOTION_GUIDE`, worded without GladOffice's op and field names or check
+  tools, for an AI working in any tool; written beside it and held to the same headings,
+  numbers and line count by `video-motion-guide.test.ts`: `has a tool-neutral twin with the
+  same sections, rules and numbers and no op names`;
   `@gladoffice/artboard/agent/video-motion-guide`; video.md, 6, Motion guide) under its heading
   "Video motion guide", after everything else, the design guide included, for every purpose
   and length. Like the design guide it is the caller's (`stylePrompt` with `motion`, a
   `PromptGuide`), so the stylepick bundles never carry it: the styles site passes it in the
   prompt's language where translated (styles-site.md, Prompt, Design guide), the CLI and the
-  MCP `style_prompt` pass the English guide. A prompt of another kind ignores `motion`.
+  MCP `style_prompt` pass the English guide. A prompt of another kind ignores `motion`. The
+  in-app agent and `guide design video-motion` keep the op-named guide.
 - **Length.** In English the Motion and Video sections together stay within **3,200
   characters** for every style; in every translated language within 5,800.
 - **Strings.** One `PromptStrings.video` block: the intro, the two headings, the personality
@@ -1389,7 +1395,7 @@ tools/prompts/families.ts writes it`, `a language whose video words lack a key f
 video words`, `every motion effect and transition in the data has words`, `the Motion and Video
 sections stay within their character budget`, `video prompt output stays stable in all six
 languages`; CLI (`packages/cli/tests/guide-style.test.ts`): `guide style --kind video prints the
-video prompt`, which ends with the English motion guide; MCP (`packages/cli/tests/catalog-parity.ts`):
+video prompt`, which ends with the English tool-neutral motion guide; MCP (`packages/cli/tests/catalog-parity.ts`):
 `MCP style_prompt returns Markdown from the shared local data` (a video prompt ends with the
 motion guide).
 

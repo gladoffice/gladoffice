@@ -9,8 +9,8 @@ import en from '../src/i18n/en'
 import { GUIDE_KEYS, REVIEW_REQUEST, rulesText } from '@gladoffice/stylepick/prompt/guide-source'
 import { guideFrom, motionFrom, promptGuide } from '../src/lib/prompt-guide'
 import {
-  VIDEO_MOTION_GUIDE,
-  VIDEO_MOTION_SOURCE,
+  VIDEO_MOTION_NEUTRAL,
+  VIDEO_MOTION_NEUTRAL_SOURCE,
   ARROW_POINTER_SRC,
 } from '@gladoffice/artboard/agent/video-motion-guide'
 
@@ -61,11 +61,11 @@ it('the motion guide follows the prompt language where translated, else English'
   // without its translation, the English guide under the English heading
   expect(await motionFrom(undefined, { source: {}, motionTitle: 'Bewegung' })).toEqual({
     title: 'Video motion guide',
-    text: `${VIDEO_MOTION_GUIDE.trim()}\n\n${REVIEW_REQUEST}`,
+    text: `${VIDEO_MOTION_NEUTRAL.trim()}\n\n${REVIEW_REQUEST}`,
   })
   // the translators get the guide with its pointer pictures as placeholders
   const english = guideEnglish()
-  expect(english.motion).toBe(VIDEO_MOTION_SOURCE)
+  expect(english.motion).toBe(VIDEO_MOTION_NEUTRAL_SOURCE)
   expect(english.motion).toContain('{arrowSrc}')
   expect(english.motion).toContain('{handSrc}')
   expect(english.motion).not.toContain('data:image')

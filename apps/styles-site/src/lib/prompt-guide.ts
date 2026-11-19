@@ -58,16 +58,16 @@ export async function guideFrom(
 }
 
 /**
- * The video motion guide from a language's motion file where it has it, else the English under
+ * The video motion guide, tool-neutral, from a language's motion file where it has it, else the English under
  * its English heading, its pointer pictures filled in, ending with the review request.
  */
 export async function motionFrom(
   own: GuideTranslation | undefined,
   motion: GuideTranslation | undefined,
 ): Promise<PromptGuide> {
-  const { VIDEO_MOTION_SOURCE, withPointers } =
+  const { VIDEO_MOTION_NEUTRAL_SOURCE, withPointers } =
     await import('@gladoffice/artboard/agent/video-motion-guide')
-  const text = withPointers(motion?.motion || VIDEO_MOTION_SOURCE).trim()
+  const text = withPointers(motion?.motion || VIDEO_MOTION_NEUTRAL_SOURCE).trim()
   return {
     title: (motion?.motion && motion.motionTitle) || GUIDE_TITLES.motion,
     text: `${text}\n\n${own?.review || REVIEW_REQUEST}`,

@@ -24,7 +24,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, join, resolve } from 'node:path'
 import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
 import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
-import { VIDEO_MOTION_SOURCE } from '@gladoffice/artboard/agent/video-motion-guide'
+import { VIDEO_MOTION_NEUTRAL_SOURCE } from '@gladoffice/artboard/agent/video-motion-guide'
 import {
   GUIDE_KEYS,
   GUIDE_TITLES,
@@ -86,7 +86,7 @@ export const guideEnglish = (): Record<GuideKey, string> => ({
   review: REVIEW_REQUEST,
   label: readDictionary('en').match(LABEL)![2]!.slice(1, -1).replace(/\\'/g, "'"),
   motionTitle: GUIDE_TITLES.motion,
-  motion: VIDEO_MOTION_SOURCE,
+  motion: VIDEO_MOTION_NEUTRAL_SOURCE,
 })
 
 /** the guide files: the design texts, and the motion guide in a file of its own */

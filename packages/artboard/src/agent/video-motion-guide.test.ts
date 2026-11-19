@@ -13,6 +13,9 @@ import {
   HAND_POINTER_PATH,
   HAND_POINTER_SRC,
   VIDEO_MOTION_GUIDE,
+  VIDEO_MOTION_NEUTRAL,
+  VIDEO_MOTION_NEUTRAL_SOURCE,
+  VIDEO_MOTION_SOURCE,
 } from './video-motion-guide'
 
 const asset = (id: string) =>
@@ -172,5 +175,34 @@ describe('the video motion guide', () => {
       expect(VIDEO_MOTION_GUIDE).toContain(src)
       expect(VIDEO_MOTION_GUIDE).toContain(id)
     }
+  })
+
+  it('has a tool-neutral twin with the same sections, rules and numbers and no op names', () => {
+    // owner decision, 2026-11-18: outside AIs get the guide without GladOffice's ops
+    const sections = (text: string) =>
+      text.split(/^### /m).map((part) => {
+        const heading = part.split('\n')[0]!
+        const numbers = new Set(part.replace(/\{\w+\}/g, '').match(/\d+(?:\.\d+)?/g) ?? [])
+        const lines = part.split('\n').filter((l) => /^(?:- |\d+\. )/.test(l)).length
+        return { number: heading.match(/^\d+\./)?.[0] ?? '', numbers: [...numbers].sort(), lines }
+      })
+    const ops = sections(VIDEO_MOTION_SOURCE)
+    const neutral = sections(VIDEO_MOTION_NEUTRAL_SOURCE)
+    expect(neutral.map((s) => s.number)).toEqual(ops.map((s) => s.number))
+    expect(ops).toHaveLength(12)
+    neutral.forEach((s, i) => {
+      expect(s.numbers, `section ${s.number}`).toEqual(ops[i]!.numbers)
+      expect(s.lines, `section ${s.number}`).toBe(ops[i]!.lines)
+    })
+    expect(VIDEO_MOTION_NEUTRAL_SOURCE.split('\n')).toHaveLength(
+      VIDEO_MOTION_SOURCE.split('\n').length,
+    )
+    // GladOffice's ops, fields, easing names, effects, assets and checks stay in the op guide
+    const names =
+      /\b(?:setTransition|addAnimation|groupElements|setFilm|clipShape|setMediaClip|splitElement|updateElement|setCaptions|addCaption|resizeDocument|setElementTime|params\.\w+|video\.beats|design (?:check|read)|guide (?:video|animation)|spring-gentle|text-(?:rise|blur|pop)|word-swap|svg-cursor-\w+|reveal:|leave:|glide:)/
+    expect(VIDEO_MOTION_SOURCE).toMatch(names)
+    expect(VIDEO_MOTION_NEUTRAL_SOURCE).not.toMatch(names)
+    expect(VIDEO_MOTION_NEUTRAL).toContain(ARROW_POINTER_SRC)
+    expect(VIDEO_MOTION_NEUTRAL).toContain(HAND_POINTER_SRC)
   })
 })

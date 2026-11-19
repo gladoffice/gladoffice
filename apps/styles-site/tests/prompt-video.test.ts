@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/sv
 import type { ComponentProps } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { stylePrompt } from '@gladoffice/stylepick/prompt'
-import { VIDEO_MOTION_GUIDE } from '@gladoffice/artboard/agent/video-motion-guide'
+import { VIDEO_MOTION_NEUTRAL } from '@gladoffice/artboard/agent/video-motion-guide'
 import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
 import { REVIEW_REQUEST, videoGuides } from '../src/lib/prompt-guide'
 import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
@@ -110,7 +110,7 @@ it('Made for Video ends with the design guide, then the motion guide and the rev
   expect(guide).toEqual({ title: 'Design guide', text: DESIGN_GUIDE.trim() })
   expect(motion).toEqual({
     title: 'Video motion guide',
-    text: `${VIDEO_MOTION_GUIDE.trim()}\n\n${REVIEW_REQUEST}`,
+    text: `${VIDEO_MOTION_NEUTRAL.trim()}\n\n${REVIEW_REQUEST}`,
   })
   const data = promptData('risograph', 'en')
   const text = await stylePrompt({ risograph: data }, 'risograph', {
@@ -137,5 +137,5 @@ it('Made for Video ends with the design guide, then the motion guide and the rev
   const area = screen.getByRole('textbox') as HTMLTextAreaElement
   await waitFor(() => expect(area.value).toContain('## Video motion guide\n'))
   expect(area.value.trimEnd().endsWith(REVIEW_REQUEST)).toBe(true)
-  expect(area.value).toContain(VIDEO_MOTION_GUIDE.trim().slice(0, 200))
+  expect(area.value).toContain(VIDEO_MOTION_NEUTRAL.trim().slice(0, 200))
 })
