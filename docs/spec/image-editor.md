@@ -751,7 +751,8 @@ when a layer first gets a style or a file with styles opens.
   numbers, the stroke's Position select), Preview (on), Reset, Cancel and OK, as the
   adjustment dialogs. With Preview on the canvas follows the values; OK is one undo step
   named Layer style (nothing when the values did not change); Cancel or Escape leaves the
-  layer as it was.
+  layer as it was. On a phone, opening it (as any dialog beside the canvas) closes the Layers
+  sheet, which would cover it.
 - **Other operations:** Duplicate copies the style; Merge down draws the upper layer's
   effects into the layer below (the result keeps the look); Apply mask keeps the style; the
   thumbnails show the layer's own pixels.

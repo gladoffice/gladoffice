@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 // Layer styles (docs/spec/image-editor.md, Layer styles; Beta): drop shadow, stroke, outer
 // glow and colour overlay drawn from a pixel layer when it is composited.
-import { render } from '@testing-library/svelte'
+import { render, waitFor } from '@testing-library/svelte'
 import { describe, expect, it } from 'vitest'
 import { applyImageOps, readImage } from '../src/agent'
 import { PictureDoc } from '../src/doc'
@@ -202,5 +202,19 @@ describe('layer styles', () => {
     doc.undo()
     doc.undo()
     expect(doc.layers[1]!.style).toBeUndefined()
+  })
+})
+
+describe('layer style on a phone', () => {
+  it('the Layer style button opens the dialog and closes the Layers sheet over it', async () => {
+    const { mountEditor, stubBrowser } = await import('./harness')
+    stubBrowser()
+    const { root, $ } = mountEditor({ doc: picture() })
+    const toggle = $<HTMLButtonElement>('[data-pe-layers-toggle]')!
+    toggle.click()
+    await waitFor(() => expect(toggle.getAttribute('aria-pressed')).toBe('true'))
+    $<HTMLButtonElement>('[data-pe-layer-style]')!.click()
+    await waitFor(() => expect(root.querySelector('[data-pe-adjust="layerStyle"]')).not.toBeNull())
+    expect(toggle.getAttribute('aria-pressed')).toBe('false')
   })
 })
