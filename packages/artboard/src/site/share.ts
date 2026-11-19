@@ -6,8 +6,8 @@ import { blobToDataUrl } from '@gladoffice/platform/base64'
 import type { ArtboardDocument } from '../types'
 
 /** Open Graph's recommended size */
-export const SHARE_WIDTH = 1200
-export const SHARE_HEIGHT = 630
+const SHARE_WIDTH = 1200
+const SHARE_HEIGHT = 630
 
 /** `doc` with a share picture: its own, else the first page's top as a JPEG (none if it cannot draw) */
 export async function withShareImage(doc: ArtboardDocument): Promise<ArtboardDocument> {
