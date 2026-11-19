@@ -1086,12 +1086,14 @@ address`.
       template matches any chosen author (OR). Above the list, **All old** chooses every
       author that ends in " O" (the old mark: templates made before 2026-10-08, e.g.
       "Opus 4.8 max O") and **All new** every author without it; each is pressed
-      (`aria-pressed="true"`) exactly when the choice is that set. Each chosen author is a
+      (`aria-pressed="true"`) exactly when the choice is that set, and one whose set is
+      empty in scope is not shown at all, never greyed out (owner request, 2026-11-18). Each chosen author is a
       chip with ✕. Acceptance: `the model filter keeps templates by any chosen author;
 none chosen keeps every template`, `lists the authors in scope newest first with
 counts, and keeps chosen ones at 0`, `an author that ends in " O" is old`
       (`packages/artboard/src/gallery/models.test.ts`), `the model filter chooses authors,
-All old and All new, and marks the one its choice equals`
+All old and All new, and marks the one its choice equals`, `the model filter hides
+All old or All new when no author in scope is old or new`
       (`packages/artboard/src/gallery/filters.test.ts`).
     - **Tag** (owner request, 2026-10-29): no control of its own; the preview's tag links
       and an address (`tag=<tag>`) choose it. It keeps the templates that have the tag

@@ -651,4 +651,24 @@ describe('the gallery filters', () => {
     await fireEvent.click(within(panel).getByRole('button', { name: 'Done' }))
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Made with' })).toBeNull())
   })
+
+  it('the model filter hides All old or All new when no author in scope is old or new', async () => {
+    const authored = ['GPT 6 Astra xhigh', 'Opus 5.5 xhigh'].map((author, i) => ({
+      ...meta(String(i), [], []),
+      author,
+    }))
+    render(GalleryHost, {
+      library: { ...library, index: authored, loadCategory: async () => authored },
+      onPreview: vi.fn(),
+      filters: GALLERY_DEFAULTS,
+    })
+    await waitFor(() => expect(count()).toBe('2 templates'))
+    await fireEvent.click(screen.getByRole('button', { name: 'Made with' }))
+    const panel = await screen.findByRole('dialog', { name: 'Made with' })
+    expect(within(panel).queryByRole('button', { name: 'All old' })).toBeNull()
+    expect(within(panel).getByRole('button', { name: 'All new' })).not.toHaveProperty(
+      'disabled',
+      true,
+    )
+  })
 })
