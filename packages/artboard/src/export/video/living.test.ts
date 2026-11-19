@@ -172,8 +172,8 @@ describe('Living Photo in the video export', () => {
     const [only] = doc.pages[0]!.elements as ImageElement[]
     expect(doc.pages[0]!.elements).toHaveLength(1)
     expect(only).toMatchObject({ x: 0, y: 0, rotation: 0, flipH: true, living: el.living })
-    // two periods by default, or as many as asked
-    expect(planVideo(doc, { pages: [0], perPage: 5000 }).duration).toBe(8000)
+    // one period by default, or as many as asked
+    expect(planVideo(doc, { pages: [0], perPage: 5000 }).duration).toBe(4000)
     const three = livingPictureDocument(source, el, 3)
     expect(planVideo(three, { pages: [0], perPage: 5000 }).duration).toBe(12000)
     // a picture with Living Photo but no clock plays at the default period

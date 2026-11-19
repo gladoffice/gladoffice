@@ -15,7 +15,7 @@ function livingGifResolution(width: number, height: number): '360' | '480' {
 
 /**
  * Opens the Export dialog on picture `id` alone: MP4 at 1080 px on the short side, 30 fps,
- * `periods` periods long (default 2); GIF at 360 or 480 px (long side ≤ 640 where it can) and
+ * `periods` periods long (default 1); GIF at 360 or 480 px (long side ≤ 640 where it can) and
  * 15 fps. The open document is not changed; nothing happens when `id` is not a picture.
  */
 export function exportLivingPicture(id: string, periods = LIVING_EXPORT_PERIODS): void {

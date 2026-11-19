@@ -9,7 +9,7 @@ import { setEffects } from '../../animation/effects'
 import { livingStep } from '../../animation/living'
 
 /** the periods one picture's export plays by default */
-export const LIVING_EXPORT_PERIODS = 2
+export const LIVING_EXPORT_PERIODS = 1
 
 /**
  * A one-page design of `el`'s frame (`el.width` × `el.height`), the picture upright at its
