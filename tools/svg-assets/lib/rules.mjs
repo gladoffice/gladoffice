@@ -20,6 +20,7 @@ import { checkStart, liftsOff, movesItself } from './parts.mjs'
 import { checkJointsAndPoses } from './joints.mjs'
 import { checkProportions } from './proportions.mjs'
 import { RIGS, boneTree } from './rig.mjs'
+import { checkPixel, isPixel } from './pixel.mjs'
 
 export { RIGS }
 
@@ -128,6 +129,15 @@ const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const HEX = /^#[0-9a-fA-F]{6}$/
 const TOO_PRECISE = /\d\.\d{2,}/
 
+/** The metadata JSON of a parsed asset, or null when it cannot be read. */
+function sniffMeta(root) {
+  try {
+    return JSON.parse(root.children[0]?.children[0]?.text ?? '')
+  } catch {
+    return null
+  }
+}
+
 /** Size limit in bytes for an asset of this style and category. */
 function sizeLimit(style, category) {
   const base = style === 'shaded-game' ? 81920 : 40960
@@ -158,6 +168,15 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
   const root = doc.root
   for (const comment of doc.comments)
     warn('comment', 'remove comments from delivered files', comment.line)
+
+  // Pixel assets (15): read back, rebuilt by the .px converter, compared.
+  const sniffed = sniffMeta(root)
+  if (isPixel(sniffed)) {
+    result.id = sniffed.id ?? null
+    result.meta = sniffed
+    result.pixel = checkPixel({ root, meta: sniffed, text, file, error, warn })
+    return result
+  }
 
   // Root and viewBox (1).
   if (root.name !== 'svg') error('root', `the root element is <${root.name}>, not <svg>`, root.line)
