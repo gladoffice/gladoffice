@@ -88,24 +88,27 @@ test('a living photo plays in present mode and frame at 0 equals frame at the pe
   const box = frame.locator('.artboard-tr [data-el-id="sea"] [data-living]').first()
   const canvas = box.locator('canvas[data-living-photo]')
   await expect(canvas).toBeAttached({ timeout: 60_000 })
-  // it plays: the canvas changes by itself (the clocks' state is attached when it does not)
-  const first = await canvas.screenshot()
-  const clocks = () =>
-    box.evaluate((node) =>
-      JSON.stringify({
-        canvases: node.querySelectorAll('canvas').length,
-        size: [...node.querySelectorAll('canvas')].map((c) => [c.width, c.height]),
-        clocks: node
-          .getAnimations({ subtree: true })
-          .map((a) => [a.playState, a.currentTime, (a.effect?.target as Element | null)?.tagName]),
+  // it plays: the canvas changes by itself (the box's canvases and clocks are attached)
+  const clocks = await box.evaluate((node) =>
+    JSON.stringify({
+      canvases: [...node.querySelectorAll('canvas')].map((c) => {
+        const r = c.getBoundingClientRect()
+        return [c.width, c.height, Math.round(r.width), Math.round(r.height)]
       }),
-    )
-  try {
-    await expect.poll(async () => (await canvas.screenshot()).equals(first)).toBe(false)
-  } catch (err) {
-    await test.info().attach('clocks', { body: await clocks(), contentType: 'application/json' })
-    throw err
-  }
+      box: [node.getBoundingClientRect().width, node.getBoundingClientRect().height],
+      clocks: node
+        .getAnimations({ subtree: true })
+        .map((a) => [
+          a.playState,
+          a.currentTime,
+          (a.effect as KeyframeEffect | null)?.target?.tagName,
+        ]),
+    }),
+  )
+  await test.info().attach('clocks', { body: clocks, contentType: 'application/json' })
+  // the box is shot (the runtime's canvas may be put back while the player seeks)
+  const first = await box.screenshot()
+  await expect.poll(async () => (await box.screenshot()).equals(first)).toBe(false)
   // every clock of the box held at a moment (the runtime draws at the clock's time)
   const at = async (ms: number) => {
     await box.evaluate((node, ms) => {
@@ -116,7 +119,7 @@ test('a living photo plays in present mode and frame at 0 equals frame at the pe
     }, ms)
     // the runtime draws on its next frames (at most 30 a second)
     await page.waitForTimeout(400)
-    return canvas.screenshot()
+    return box.screenshot()
   }
   const start = await at(1000)
   const half = await at(1000 + PERIOD / 2)
@@ -164,27 +167,40 @@ test.describe(() => {
         const track = (await input.getPrimaryVideoTrack())!
         const sink = new mb.CanvasSink(track)
         // the middle of the frame at `s` seconds (30 fps)
+        let width = 0
         const at = async (s: number) => {
           const canvas = (await sink.getCanvas(s + 1 / 60))!.canvas as HTMLCanvasElement
+          width = canvas.width
           const g = canvas.getContext('2d')!
           return g.getImageData(0, 0, canvas.width, canvas.height).data
         }
         const [zero, half, one] = [await at(0), await at(period / 2000), await at(period / 1000)]
-        /** the mean difference of two frames, 0–255 */
-        const diff = (a: Uint8ClampedArray, b: Uint8ClampedArray) => {
+        /**
+         * the mean difference of two frames, 0–255, over 16 px cells: the encoder's loss is
+         * fine detail, a frame from another moment differs in its cells too
+         */
+        const diff = (a: Uint8ClampedArray, b: Uint8ClampedArray, w: number) => {
+          const h = a.length / 4 / w
           let sum = 0
-          for (let i = 0; i < a.length; i += 4)
-            sum +=
-              Math.abs(a[i]! - b[i]!) +
-              Math.abs(a[i + 1]! - b[i + 1]!) +
-              Math.abs(a[i + 2]! - b[i + 2]!)
-          return sum / (a.length / 4) / 3
+          let n = 0
+          for (let y = 0; y + 16 <= h; y += 16)
+            for (let x = 0; x + 16 <= w; x += 16) {
+              const c = [0, 0, 0]
+              for (let dy = 0; dy < 16; dy++)
+                for (let dx = 0; dx < 16; dx++) {
+                  const i = ((y + dy) * w + x + dx) * 4
+                  for (let k = 0; k < 3; k++) c[k]! += a[i + k]! - b[i + k]!
+                }
+              sum += (Math.abs(c[0]!) + Math.abs(c[1]!) + Math.abs(c[2]!)) / 256 / 3
+              n++
+            }
+          return sum / n
         }
         return {
           mime: await input.getMimeType(),
           duration: await input.computeDuration(),
-          loop: diff(zero, one),
-          half: diff(zero, half),
+          loop: diff(zero, one, width),
+          half: diff(zero, half, width),
         }
       },
       { b64: readFileSync(path).toString('base64'), period: PERIOD },
