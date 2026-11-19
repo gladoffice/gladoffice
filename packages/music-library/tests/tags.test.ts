@@ -3,6 +3,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { LibraryCatalog, LibraryPiece, LibrarySearchData, LibraryTerms } from '../src/catalog'
+import { withSearchTags } from '../src/catalog'
 import { facetCounts, filterPieces } from '../src/facets'
 import { LibraryFiles } from '../src/files'
 import { queryLibrary } from '../src/query'
@@ -15,8 +16,10 @@ import { termsProblems } from '../scripts/terms'
 
 const at = (path: string) => new URL(`../library/${path}`, import.meta.url)
 const read = <T>(path: string) => JSON.parse(readFileSync(at(path), 'utf8')) as T
-const catalog = read<LibraryCatalog>('catalog.json')
-const { descriptions } = read<LibrarySearchData>('search.json')
+const search = read<LibrarySearchData>('search.json')
+const { descriptions } = search
+// the pieces with their tags, as the view and the agent search see them (Served files)
+const catalog = withSearchTags(read<LibraryCatalog>('catalog.json'), search)
 const termsOf = (lang: string) => read<LibraryTerms>(`terms/${lang}.json`)
 const english = (key: string) => (key in en ? [en[key as keyof typeof en]] : [])
 const index = buildSearchIndex(catalog, { labels: english, descriptions, terms: [termsOf('en')] })

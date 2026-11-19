@@ -12,6 +12,7 @@ import {
   type LibraryCatalog,
   type LibraryPiece,
   type LibrarySearchData,
+  withSearchTags,
 } from '../src/catalog'
 import { moodTags, pieceMoods } from '../src/moods'
 import { pieceTags } from '../src/tags'
@@ -24,17 +25,21 @@ function linesJson(head: Record<string, unknown>, key: string, items: unknown[])
   return `${start}[\n${items.map((item) => JSON.stringify(item)).join(',\n')}\n]}\n`
 }
 
+/** an object, one entry per line */
+function linesBlock(entries: Record<string, unknown>): string {
+  const lines = Object.entries(entries).map(
+    ([id, value]) => `${JSON.stringify(id)}:${JSON.stringify(value)}`,
+  )
+  return `{\n${lines.join(',\n')}\n}`
+}
+
 /** one entry per line */
 function linesObject(
   head: Record<string, unknown>,
   key: string,
   entries: Record<string, unknown>,
 ): string {
-  const start = JSON.stringify({ ...head, [key]: {} }).slice(0, -3)
-  const lines = Object.entries(entries).map(
-    ([id, value]) => `${JSON.stringify(id)}:${JSON.stringify(value)}`,
-  )
-  return `${start}{\n${lines.join(',\n')}\n}}\n`
+  return `${JSON.stringify(head).slice(0, -1)},${JSON.stringify(key)}:${linesBlock(entries)}}\n`
 }
 
 export const brotli = (bytes: Uint8Array | string) =>
@@ -99,12 +104,15 @@ export function writeIndex(
       styles: catalog.styles,
     },
     'pieces',
-    pieces,
+    // the tags go to search.json (Served files)
+    pieces.map(({ tags: _, ...piece }) => piece),
   )
   writeFileSync(join(library, 'catalog.json'), catalogText)
   const ordered: Record<string, string> = {}
   for (const piece of pieces) ordered[piece.id] = descriptions[piece.id] ?? ''
-  const searchText = linesObject({ license: LICENSE }, 'descriptions', ordered)
+  const tags: Record<string, string[]> = {}
+  for (const piece of pieces) if (piece.tags) tags[piece.id] = piece.tags
+  const searchText = `${JSON.stringify({ license: LICENSE }).slice(0, -1)},"descriptions":${linesBlock(ordered)},"tags":${linesBlock(tags)}}\n`
   writeFileSync(join(library, 'search.json'), searchText)
   writeTerms(library)
   rmSync(join(library, 'i18n'), { recursive: true, force: true })
@@ -122,12 +130,12 @@ export function writeIndex(
   return sizes
 }
 
-/** The library's catalogue and descriptions as written last. */
+/** The library's catalogue (each piece with its tags) and descriptions as written last. */
 export function readIndex(library = join(PACKAGE, 'library')): {
   catalog: LibraryCatalog
   descriptions: Record<string, string>
 } {
   const catalog = JSON.parse(readFileSync(join(library, 'catalog.json'), 'utf8')) as LibraryCatalog
   const search = JSON.parse(readFileSync(join(library, 'search.json'), 'utf8')) as LibrarySearchData
-  return { catalog, descriptions: search.descriptions }
+  return { catalog: withSearchTags(catalog, search), descriptions: search.descriptions }
 }

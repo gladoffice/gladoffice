@@ -307,7 +307,7 @@ Korea).
 
 - `pieces/<id>.gladmusic`, one per piece;
 - `catalog.json`: for the list and the filters, every piece's id, name, style, author
-  (an index into `authors`), moods, uses, tags (Tags; absent when none), instruments, loop,
+  (an index into `authors`), moods, uses, instruments, loop,
   BPM, seconds, key, meter and file size, optional popularity (absent means 0), and the styles (id, English name,
   group, region, places, optional `labelId`
   sharing another style's dictionary label) in display order.
@@ -315,7 +315,11 @@ Korea).
   Background, Genres, Games and World; within each category, style display order,
   then English name (id breaks ties). This is the Default sort without a query;
   sorting never changes the stored catalogue order;
-- `search.json`: the descriptions, which only a search needs;
+- `search.json`: what only a search, the Games filter and a tag filter need: the
+  descriptions, and the pieces' tags (Tags; a piece without tags has no entry). Tags
+  stay out of the catalogue to keep it within its budget (owner, 2026-11-19); a style's
+  tags need no file (`STYLE_TAGS`), so a game style's pieces are found by their scene
+  before `search.json` loads;
 - `terms/<lang>.json`: the search words of the values and the tags' labels in English and
   every interface language (Tags and search words);
 - `i18n/<lang>.json`: names and descriptions in `fr`, `zh`, `zh-TW`, `es`, `ja` and `ko`
@@ -354,9 +358,10 @@ dist-music, else beside the template files`, `apps/web/tests/template-site.test.
   `application/json`.
 
 - The catalogue and the terms files of English and the interface language (a few KiB) load
-  when the library opens; `search.json` and the reader's names file
-  load with the first non-empty search (the names file also when the interface language
-  has one, for the list); a piece loads when it is previewed or opened.
+  when the library opens; `search.json` loads with the first non-empty search, when the
+  Games filter opens or when a tag is chosen (an address with `tag=`), and the reader's
+  names file with the first non-empty search (also when the interface language has one,
+  for the list); the agent search always reads both; a piece loads when it is previewed or opened.
 - Budgets (Brotli quality 11, each file alone, `LIBRARY_BUDGETS` in
   `scripts/budgets.mjs`): `catalog.json` below 64 KiB, `search.json` below 96 KiB, each
   `i18n/<lang>.json` below 128 KiB, each `terms/<lang>.json` below 16 KiB. Sized for about 2,000 pieces; never raised to fit
@@ -615,8 +620,8 @@ in the view and agents through the search, in every context where it works.
   style's tags (`STYLE_TAGS`: `game-battle` → `game-battle`, `game-adventure` →
   `game-overworld` and `fantasy`, `game-jingles` → `game-stinger`, `chiptune` → `pixel`,
   `chinese-festive` → `lunar-new-year`, `corporate` → `business`, and the next game styles
-  already listed); `writeIndex` writes them into the catalogue and the search adds them for
-  a style not yet written. The loop flag stays its own filter (Loops), shown beside the
+  already listed); `writeIndex` writes them into `search.json` (Served files) and the search
+  and the filters add them for a style not yet written. The loop flag stays its own filter (Loops), shown beside the
   Games filter.
 
 - **Labelling.** `scripts/tags.ts extract --out <dir>` writes batches of pieces (name,
@@ -624,7 +629,7 @@ in the view and agents through the search, in every context where it works.
   vocabulary; the labeller (bulk, low judgement: Codex, AGENTS.md) answers each batch with
   `{ id, tags, addUses? }` lines; `scripts/tags.ts apply <dir>` refuses an unknown tag or
   use, and writes the tags (replacing the piece's own) and the added uses (never removing
-  one) into the catalogue. New pieces carry `tags` in their meta (`PieceMeta.tags`), which
+  one) into the library files. New pieces carry `tags` in their meta (`PieceMeta.tags`), which
   the import keeps.
 - **Search words** (`terms/en.json`, the English source, and
   `translations/terms/<lang>.json`): per dictionary key (`style_corporate`, `mood_relaxed`,
@@ -945,6 +950,7 @@ Files (`packages/music-library/tests/catalog.test.ts`):
 - `the catalogue lists every piece file and nothing else`
 - `library scores carry the full CC0 dedication and code remains MIT`
 - `library files stay within their Brotli budgets`
+- `the catalogue leaves the tags to search.json, and the agent search reads them from there`
 - `library URLs follow the template files in a build and the package otherwise`
 
 Translations (`packages/music-library/tests/translations.test.ts`):
@@ -980,6 +986,7 @@ View (`packages/music-library/tests/view.test.ts`, jsdom):
 - `the library lists pieces with style, moods, length, BPM and author`
 - `a search narrows the list and a chip filters it`
 - `the Games filter lists game scenes and genres and filters every style by them`
+- `an address with a tag loads the tags and filters by them`
 - `a style on the left limits the list`
 - `choosing a classical period and opening its piece gives the host the real score`
 - `Classical masterpieces lists the Canon without a source line and keeps its source tooltip`
