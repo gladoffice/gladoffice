@@ -265,7 +265,10 @@ Acceptance (`packages/living-photo/tests/*.test.ts`): `the phase wraps at the pe
 mask`, `the displacement is zero above the horizon without masks`, `sparkle positions
 depend only on the seed`, `livingPlan resolves a preset`, `the runtime source references
 nothing outside its body`. E2E (`e2e/web/living-photo.spec.ts`, switch on, Chromium):
-`a living photo plays in present mode and frame at 0 equals frame at the period`.
+`a living photo plays in present mode and frame at 0 equals frame at the period`. A show
+bounds its loops (motion.md 1.5: a period over five seconds plays once, then the picture
+rests on its still, the frame at the period), so the test holds the live clock at 0 and
+compares that frame with the still shown after the loop ends (64 × 36 cell averages).
 
 ## 4. The editor
 
