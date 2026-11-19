@@ -39,6 +39,7 @@ import { parseColor } from '../utils/color'
 import { isShapeId, resolveShapeId, SHAPE_NAMES } from '../data/shapes'
 import { pictureSummary, summarize, type ElementSummary } from './element-summary'
 import * as interactive from './interactive-ops'
+import * as strokes from './stroke-fields'
 import { ARRANGE_OP_SCHEMAS, applyArrangeOp } from './arrange-ops'
 import { COMPOSITE_GUIDE, COMPOSITE_KEYS, COMPOSITE_SETTABLE } from './composite-fields'
 import { NUMBER_STYLES } from '../text/list'
@@ -58,7 +59,7 @@ import {
   type OpContext,
   type OpRecord,
 } from './op-common'
-import { ANIMATION_NOTES, SLIDE_OP_SCHEMAS, applySlideOp } from './slide-ops'
+import { ANIMATION_NOTES, KEYFRAMES_TOPIC, SLIDE_OP_SCHEMAS, applySlideOp } from './slide-ops'
 import { MODEL3D_OP_SCHEMAS, applyModel3dOp } from './model3d-ops'
 import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
 import { FEATURE_3D } from '@gladoffice/platform/features'
@@ -247,6 +248,7 @@ const SETTABLE = {
   hidden: z.boolean(),
   locked: z.boolean().describe('locked elements cannot be selected or moved on the canvas'),
   ...COMPOSITE_SETTABLE,
+  ...strokes.STROKE_SETTABLE,
   // text (fontFamily … color also tables)
   text: z.string().min(1),
   ...textStyle,
@@ -387,6 +389,7 @@ const TYPE_KEYS: Record<CanvasElement['type'], SettableKey[]> = {
   chart: [],
   group: [],
 }
+for (const t of ['shape', 'line'] as const) TYPE_KEYS[t].push(...strokes.STROKE_KEYS[t])
 /** the op that writes a field updateElement does not */
 const OWN_OP: Record<string, string> = {
   id: 'nothing (ids stay)',
@@ -406,12 +409,7 @@ const OWN_OP: Record<string, string> = {
   chart: 'setChartData',
   calc: 'setInteractive',
   fieldName: 'setInteractive (name)',
-  // the read summary's shorthand and a line's end points, as models write them
   font: 'fontFamily, fontSize, fontWeight',
-  x1: 'x, y, width and rotation',
-  y1: 'x, y, width and rotation',
-  x2: 'x, y, width and rotation',
-  y2: 'x, y, width and rotation',
 }
 
 const NULLS = ['mask', 'clipShape', 'blend'] as const // the fields a null removes
@@ -500,7 +498,8 @@ export function newElementOf(raw: unknown): CanvasElement | string {
   // a new picture's filters start neutral, with the ones named on top
   if (plain.filters) plain.filters = { ...NEUTRAL_FILTERS, ...plain.filters }
   // a new element has no runs or picture fill yet: the factory takes the fields as they are
-  const el = FACTORY[type](plain as never)
+  const el = strokes.buildWith(plain, (rest) => FACTORY[type](rest as never))
+  if (typeof el === 'string') return el
   if (runs && el.type === 'text') setParagraphs(el, runs)
   if (id !== undefined) el.id = id
   return el
@@ -726,7 +725,7 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
   },
   {
     name: 'arrange',
-    summary: 'z-order, group, align, distribute and lay out in a row, column or grid',
+    summary: 'z-order, group, align, distribute, rows, columns, grids',
     ops: [
       'reorderElement',
       'groupElements',
@@ -762,12 +761,13 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
   },
   {
     name: 'pages',
-    summary: 'pages and slides: add, copy, remove, move, hide, layout, background, size',
+    summary: 'pages: add, copy, remove, move, hide, notes, layout, background, size',
     ops: [
       'addPage',
       'removePage',
       'moveSlide',
       'setHidden',
+      'setNotes',
       'setSlideLayout',
       'setBackground',
       'resizeDocument',
@@ -903,7 +903,7 @@ let topicsCache: [GuideTopic[]?, GuideTopic[]?] = []
 export function designGuideTopics(with3d = FEATURE_3D): GuideTopic[] {
   const notes = Object.fromEntries(loaded.map((g) => [g.name, g.notes ?? []]))
   const own = { elements: designElementFields(with3d), animation: ANIMATION_NOTES, ...notes }
-  const topics = opGroupTopics(designOpCatalogBody(with3d), own)
+  const topics = [...opGroupTopics(designOpCatalogBody(with3d), own), KEYFRAMES_TOPIC]
   return (topicsCache[+with3d] ??= [...topics, ...loaded.flatMap((g) => g.topics ?? [])])
 }
 
@@ -928,6 +928,7 @@ export const designElementFields = (with3d = FEATURE_3D): string[] => [
   '  addElement: give element.id to name the new element yourself (unique); later ops of the same batch can target it. Each record answers in op order with the created id.',
   '  image filters: {grayscale, sepia 0..100 (0 = none, 100 = full: grayscale 100 is black and white), brightness, contrast, saturate 0..200 (100 = unchanged), blur 0..20 px, hueRotate 0..360 degrees}; name only the ones to change, the others stay.',
   COMPOSITE_GUIDE,
+  strokes.STROKE_GUIDE,
   '  Effects, animations, links, picture fills, table cells and chart data have ops of their own.',
   `  model3d: the fields of any element; ${with3d ? 'its model comes with addModel3d, ' : ''}its camera with setModel3dCamera, and setModel3dInteractive makes it turn in the exported website (off: its picture only).`,
   interactive.INTERACTIVE_GUIDE,
@@ -1027,7 +1028,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       }
       const foreign = foreignFields(el.type, set.data)
       if (foreign) throw new OpError(foreign)
-      writeFields(el, set.data)
+      strokes.writeWith(el, set.data, (rest) => writeFields(el, rest))
       return { op: op.op, id: el.id }
     }
     case 'removeElement': {
@@ -1193,10 +1194,7 @@ function targetsOf(doc: ArtboardDocument, op: Op): [string, ReturnType<typeof lo
 /** ops whose `id` names something else than an existing element (a new embed, a section) */
 const ID_NOT_ELEMENT = new Set(['addEmbed', 'renameSection', 'removeSection', 'moveSection'])
 
-/**
- * An op naming elements by `id`/`ids` and also given a `page` (in its schema or not):
- * each element must be on that page (agent-editors.md, Design and Slides).
- */
+/** An op naming elements by `id`/`ids` and given a `page`: each must be on that page */
 function checkGivenPage(doc: ArtboardDocument, raw: unknown, op: Op) {
   const page = (raw as { page?: unknown }).page
   if ((typeof page !== 'number' && typeof page !== 'string') || ID_NOT_ELEMENT.has(op.op)) return

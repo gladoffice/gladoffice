@@ -14,6 +14,8 @@ import { createContext, disposeContext, runJson, type McpContext } from '../src/
 import { createMcpServer } from '../src/mcp/server'
 import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
 import { VIDEO_MOTION_GUIDE } from '@gladoffice/artboard/agent/video-motion-guide'
+import { keyframesGuide } from '@gladoffice/artboard/agent/keyframes-guide'
+import { VIDEO_EXPLAINER_GUIDE } from '@gladoffice/artboard/agent/video-explainer-guide'
 import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
 import {
   buildArgv,
@@ -508,9 +510,12 @@ describe('mcp server', () => {
     // the guide's 3D domain drop out: 76,284 bytes off, 80,765 on (2026-11-13). convert's batch
     // (`files`, a `to` per category) with pdf_read's and render's texts trimmed: 76,369 off,
     // 80,850 on (2026-11-16). The interactive element ops with design_apply's text trimmed:
-    // 76,406 off, 80,887 on (2026-11-17). setGrain and setSiteSettings with design_apply's text
-    // shortened ("first", the check and dry_run wording), and merge's records with its text
-    // shortened: 80,862 on (2026-11-18).
+    // 76,406 off, 80,887 on (2026-11-17). convert's MP4 options with render's and convert's
+    // texts trimmed: 76,412 off, 80,893 on with the keyframes guide; render every, around,
+    // step and span with the brief, merge and render texts trimmed: 76,413 off, 80,894 on
+    // (2026-11-18). setGrain and setSiteSettings with design_apply's text shortened ("first",
+    // the check and dry_run wording), and merge's records with its text shortened: 80,883 on
+    // (2026-11-19).
     expect(bytes).toBeLessThanOrEqual(79 * 1024)
     expect(with3d).toBeLessThanOrEqual(79 * 1024)
     expect(bytes).toBeLessThan(with3d)
@@ -858,6 +863,18 @@ describe('mcp server', () => {
     expect((motion.contents[0] as { text: string }).text).toBe(VIDEO_MOTION_GUIDE)
     const topic = await call('guide', { domain: 'design', topic: 'video-motion' })
     expect(topic.text).toBe(VIDEO_MOTION_GUIDE)
+    const keyframes = await client.readResource({ uri: 'gladoffice://guide/design/keyframes' })
+    expect((keyframes.contents[0] as { text: string }).text).toBe(keyframesGuide())
+    expect((await call('guide', { domain: 'design', topic: 'keyframes' })).text).toBe(
+      keyframesGuide(),
+    )
+    const explainer = await client.readResource({
+      uri: 'gladoffice://guide/design/video-explainer',
+    })
+    expect((explainer.contents[0] as { text: string }).text).toBe(VIDEO_EXPLAINER_GUIDE)
+    expect((await call('guide', { domain: 'design', topic: 'video-explainer' })).text).toBe(
+      VIDEO_EXPLAINER_GUIDE,
+    )
   })
 
   it('walks the deck stages in order and refuses to skip one', async () => {

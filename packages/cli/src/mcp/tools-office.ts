@@ -18,12 +18,25 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert documents with the GladOffice engines (routes in `to`; no PDF output outside the app). One file: output beside it by default. Several: `files` and an `out` folder; a file with no route is skipped with its reason.',
+      'Convert documents (routes in `to`; no PDF output). One file: output beside it. Several: `files` and an `out` folder; a file with no route is skipped with its reason.',
     positionals: [
       { key: 'file', description: 'path of the source document', optional: true },
       { key: 'files', description: 'paths or globs (*, **, ?)', optional: true, list: true },
     ],
-    options: ['to', 'out', 'force', 'password', 'sheet'],
+    options: [
+      'to',
+      'out',
+      'force',
+      'password',
+      'sheet',
+      // glad→mp4 (docs/spec/video.md, 6)
+      { key: 'fps', kind: 'integer', description: 'mp4 (default 30)' },
+      { key: 'resolution', description: 'mp4: short side (1080) or page' },
+      { key: 'quality', choices: ['medium', 'high', 'very-high'], description: 'mp4' },
+      { key: 'no_sound', option: 'no-sound', kind: 'boolean', description: 'mp4' },
+      { key: 'no_captions', option: 'no-captions', kind: 'boolean', description: 'mp4' },
+      { key: 'srt', kind: 'boolean', description: 'mp4: also the captions as .srt' },
+    ],
   },
   {
     name: 'create_docx',
@@ -186,24 +199,24 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'merge',
     command: 'merge',
     description:
-      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template from a JSON object, or mail-merge an array of records (one docx, a section each, or split), and write out. Nested objects flatten to dotted keys; a docx table row naming an array field ({{items.name}}) repeats per entry; a whole xlsx cell keeps the value type. The result lists used_keys, unused_keys and unresolved_placeholders (location, reason: no_key, split_placeholder, unreachable_nested); strict makes one an error.',
+      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template from a JSON object, or mail-merge an array of records (one docx, or split). Nested objects flatten to dotted keys; a docx table row with {{items.x}} repeats per item; a whole xlsx cell keeps the value type. The result lists used_keys, unused_keys and unresolved_placeholders (location, reason); strict makes one an error.',
     positionals: [{ key: 'file', description: 'path of the template (.docx, .pptx or .xlsx)' }],
     options: [
       {
         key: 'data',
         kind: OPS_JSON,
         typed: 'records',
-        description: 'the values: an object, or an array of records',
+        description: 'an object, or an array of records',
         required: true,
       },
       {
         key: 'out',
-        description: 'output path (required); with split, {n} or {{key}} names each',
+        description: 'output path; with split, {n} or {{key}} names each',
         required: true,
       },
       { key: 'split', description: 'one file per record' },
       'force',
-      'strict',
+      { key: 'strict', kind: 'boolean', description: 'fail when a placeholder has no value' },
     ],
   },
   {
@@ -314,7 +327,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       {
         key: 'brief',
         description:
-          "the user's words (text, or a text file path) for the design review's fact check: adds facts (notInBrief, missing) and measures {errors, notInBrief, missing, badness} to compare between rounds",
+          "the user's words (text or a text file path): adds the fact check (facts) and measures to compare rounds",
       },
     ],
   },
@@ -349,7 +362,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      "One PNG per page, written to a directory and returned as images: a PDF via PDFium, a PowerPoint deck (.pptx) or a GladOffice design (.glad) drawn by its renderer in a local Chrome, Chromium or Edge (the machine's fonts). Returned images may be downscaled. Word and Excel files cannot be rendered outside the GladOffice app. page renders one page, time one .glad frame; grid adds a contact sheet of every page.",
+      'One PNG per page, in out, returned as images (maybe smaller): a PDF via PDFium; a .pptx or .glad drawn by the editor in a local Chrome, Chromium or Edge. Not Word or Excel. page: one page; time, every, around: .glad frames.',
     positionals: [{ key: 'file', description: 'path of the .pdf, .pptx or .glad' }],
     options: [
       { key: 'out', description: 'directory for the PNGs (required)', required: true },
@@ -357,14 +370,18 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       {
         key: 'time',
         kind: 'number',
-        description: ".glad: the frame at this ms (a video's clock, or with page that page's)",
+        description: ".glad frame at ms (the video's clock, or with page the page's)",
       },
-      'scale',
+      // frames over time (docs/spec/video.md, 6)
+      { key: 'every', kind: 'integer', description: '.glad: a frame every ms, as a sheet' },
+      { key: 'around', kind: 'integer', description: '.glad: a strip of frames around ms' },
+      { key: 'step', kind: 'integer', description: 'ms apart (100)' },
+      { key: 'span', kind: 'integer', description: 'ms (600)' },
+      { key: 'scale', description: 'px per PDF point or page px, up to 4 (default 1)' },
       {
         key: 'rulers',
         kind: 'boolean',
-        description:
-          'coordinate rulers along the top and left: PDF points, or page px for a .pptx or .glad (default false)',
+        description: 'rulers in PDF points or page px (default false)',
       },
       {
         key: 'ruler_grid',
@@ -372,7 +389,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         kind: 'boolean',
         description: 'a faint grid on the rulers',
       },
-      'grid',
+      { key: 'grid', kind: 'boolean', description: 'also a contact sheet of every page' },
       'cols',
       'tile',
     ],

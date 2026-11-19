@@ -45,4 +45,9 @@ export interface FilmSettings {
   /** 0–1; absent 0 */
   grain?: number
   vignette?: number
+  /**
+   * the export's mix normalised to this integrated loudness, LUFS (−24 to −10), true peak at
+   * most −1 dBTP (docs/spec/video.md, 4, Loudness); absent: off
+   */
+  loudness?: number
 }

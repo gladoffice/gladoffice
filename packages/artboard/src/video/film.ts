@@ -6,7 +6,8 @@
 import { fnv1a, mulberry32 } from '../animation/random'
 import type { ArtboardDocument, FilmSettings } from '../types'
 
-export type Film = Required<FilmSettings>
+/** the film post's settings, filled in (the loudness is the mix's: video.md, 4) */
+export type Film = Required<Omit<FilmSettings, 'loudness'>>
 
 /** each number's range and default */
 export const FILM_RANGES = {
@@ -18,7 +19,7 @@ export const FILM_RANGES = {
   temperature: [-1, 1, 0],
   grain: [0, 1, 0],
   vignette: [0, 1, 0],
-} as const satisfies Record<Exclude<keyof FilmSettings, 'motionBlur'>, readonly number[]>
+} as const satisfies Record<Exclude<keyof FilmSettings, 'motionBlur' | 'loudness'>, readonly number[]>
 
 export type FilmNumber = keyof typeof FILM_RANGES
 

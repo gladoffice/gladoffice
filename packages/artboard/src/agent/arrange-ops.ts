@@ -68,7 +68,9 @@ export const ARRANGE_OP_SCHEMAS = {
       ids: elementIds,
       dir: z.enum(['front', 'back', 'forward', 'backward']),
     })
-    .describe("Bring to front, send to back, or one step forward/backward among the element's siblings (any depth; in an auto layout the flow order stays and an in-flow element moves past its absolute siblings)"),
+    .describe(
+      "Bring to front, send to back, or one step forward/backward among the element's siblings (any depth; in an auto layout the flow order stays and an in-flow element moves past its absolute siblings)",
+    ),
   groupElements: z
     .object({ op: z.literal('groupElements'), ids: z.array(elementId).min(2) })
     .describe('Group two or more top-level elements of one page. Returns the group id'),
@@ -77,7 +79,7 @@ export const ARRANGE_OP_SCHEMAS = {
     .describe("Remove a group's auto layout, keeping every child where it is drawn"),
   ungroupElement: z
     .object({ op: z.literal('ungroupElement'), id: elementId })
-    .describe("Ungroup a group (any depth): its children take its place. Returns their ids"),
+    .describe('Ungroup a group (any depth): its children take its place. Returns their ids'),
   alignElements: z
     .object({
       op: z.literal('alignElements'),
@@ -135,7 +137,7 @@ export const ARRANGE_OP_SCHEMAS = {
         .strict()
         .nullable()
         .optional()
-        .describe('a halo size px wide (text, shapes and pictures)'),
+        .describe('a halo size px wide (text, shapes, pictures, lines)'),
       softEdge: z
         .number()
         .positive()
@@ -250,9 +252,12 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
     }
     case 'fixPositions': {
       const { el, page } = element(doc, op.id)
-      if (el.type !== 'group' || !el.autoLayout) throw new OpError(`element "${op.id}" is not a group with auto layout`)
+      if (el.type !== 'group' || !el.autoLayout)
+        throw new OpError(`element "${op.id}" is not a group with auto layout`)
       if (!fixPositions(doc, page, op.id))
-        throw new OpError(`group "${op.id}" is a menu or an accordion at a breakpoint: it keeps its auto layout`)
+        throw new OpError(
+          `group "${op.id}" is a menu or an accordion at a breakpoint: it keeps its auto layout`,
+        )
       return { op: op.op, page: page.id }
     }
     case 'ungroupElement': {
@@ -303,6 +308,14 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
       const { el } = element(doc, op.id)
       const fx = el as unknown as { shadow?: Shadow } & Record<string, unknown>
       const effects = el.type === 'shape' || el.type === 'image'
+      // a line takes a glow only (a light ray; video gaps, 2026-11-18)
+      if (el.type === 'line') {
+        const other = [op.shadow, op.softEdge, op.reflection].some((v) => v !== undefined)
+        if (op.glow === undefined || other) throw new OpError('a line takes a glow only')
+        if (op.glow === null) delete fx.glow
+        else fx.glow = op.glow
+        return { op: op.op, id: el.id }
+      }
       if (!effects && el.type !== 'text') throw new OpError(`a ${el.type} element takes no effects`)
       if (!effects && (op.softEdge !== undefined || op.reflection !== undefined))
         throw new OpError(

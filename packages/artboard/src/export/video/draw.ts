@@ -7,6 +7,7 @@
 import type { MotionFrame } from '../../animation/frame'
 import { anyMask } from '../../animation/material-sig'
 import type { MaskPlan } from '../../animation/pieces'
+import { canvasBlend } from '../../animation/clip-shape'
 import {
   IDENTITY,
   clipOf,
@@ -389,7 +390,7 @@ function drawOp(
 ) {
   const at = placed(page.placement, shake)
   // a blend mixes the layer with what is drawn below it (motion/masks-blend.md 10.5)
-  const blend = op.blend ?? 'source-over'
+  const blend = op.blend ? canvasBlend(op.blend) : 'source-over'
   if (op.alpha > 0) {
     if (!op.masks?.length) {
       ctx.save()

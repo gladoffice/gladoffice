@@ -31,6 +31,7 @@ never breaks an export.
 | `temperature` | −1–1            | 0       | warm (+) or cool (−) light: channel gains multiplied over the frame (11.3)     |
 | `vignette`    | 0–1             | 0       | darker corners: black at `vignette × 0.7` in the far corners, none inside 45 % |
 | `grain`       | 0–1             | 0       | film grain over every frame, a new pattern each frame (11.3)                   |
+| `loudness`    | −24–−10 (LUFS)  | off     | the export's mix normalised to it, true peak at most −1 dBTP (video.md, 4)    |
 
 **Default: motion blur is on for every video** (absent `motionBlur`), new or old: the rule
 is that fast moves need blur, still and slow layers cost nothing (11.2), and an author who
@@ -132,7 +133,7 @@ HyperFrames' `frameCss`).
 ### 11.5 AI ops and the validator
 
 - `setFilm {motionBlur?, shutter?, samples?, brightness?, contrast?, saturation?,
-temperature?, grain?, vignette?, sharp?}` in the video op group (`agent/video-film.ts`,
+temperature?, grain?, vignette?, loudness?, sharp?}` in the video op group (`agent/video-film.ts`,
   registered with `agent/video-ops.ts`): the fields given are set (null removes one, back
   to its default); out-of-range values are rejected with the range. `sharp` lists the
   elements kept sharp (`motionBlur: false` on exactly those; `[]` clears every opt-out).
