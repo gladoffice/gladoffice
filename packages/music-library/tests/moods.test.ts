@@ -3,6 +3,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { LibraryCatalog, LibrarySearchData, LibraryTerms } from '../src/catalog'
+import { withSearchTags } from '../src/catalog'
 import { LibraryFiles } from '../src/files'
 import { MOODS, MOOD_ALIASES, MOOD_TAGS, canonicalMood, moodTags, pieceMoods } from '../src/moods'
 import { queryLibrary } from '../src/query'
@@ -66,7 +67,10 @@ describe('moods', () => {
   })
 
   it('an old mood word finds the pieces of its mood', () => {
-    const { descriptions } = read<LibrarySearchData>('search.json')
+    const search = read<LibrarySearchData>('search.json')
+    const { descriptions } = search
+    // a search reads the tags from search.json (Served files)
+    const catalog = withSearchTags(read<LibraryCatalog>('catalog.json'), search)
     const labels = (key: string) => (key in en ? [en[key as keyof typeof en]] : [])
     const index = buildSearchIndex(catalog, {
       labels,

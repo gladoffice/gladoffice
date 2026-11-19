@@ -3,7 +3,7 @@
  * The library for the agent tools (docs/spec/music-library.md, Agent tools): the view's
  * search and filters, with names, descriptions and labels in the interface language.
  */
-import type { LibraryPiece } from './catalog'
+import { withSearchTags, type LibraryPiece } from './catalog'
 import { loadComposerNames } from './load-composers'
 import { filterPieces, resolveStyles, type Selection } from './facets'
 import { MOOD_TAGS, canonicalMood } from './moods'
@@ -62,13 +62,14 @@ export async function queryLibrary(
   lang: string,
   request: LibraryQuery,
 ): Promise<{ total: number; pieces: LibraryResult[] }> {
-  const [catalog, strings, search, composers, ...terms] = await Promise.all([
+  const [plain, strings, search, composers, ...terms] = await Promise.all([
     files.catalog(),
     loadStrings(lang),
     files.search(),
     loadComposerNames(lang),
     ...[...new Set(['en', lang])].map((code) => files.terms(code)),
   ])
+  const catalog = withSearchTags(plain, search)
   const names = await files.names(lang, catalog.nameLangs).catch(() => null)
   const labels = (key: string) =>
     key in en ? [...new Set([en[key as LibraryKey], translate(strings, key as LibraryKey)])] : []

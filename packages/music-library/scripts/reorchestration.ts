@@ -37,19 +37,22 @@ const palettes: Record<string, Palette> = {}
 function styles(ids: string, values: Partial<Palette>) {
   for (const id of ids.split(' ')) palettes[id] = { ...acoustic, ...values }
 }
-styles('ambient meditation music-box suspense cinematic', {
+styles('ambient meditation music-box suspense cinematic documentary inspirational game-dungeon', {
   pluck: ['harp', 'nylonGuitar'],
   organ: ['choir', 'stringSection', 'piano'],
   lead: ['flute', 'cello', 'violin'],
   bass: ['doubleBass', 'cello'],
   kit: ['timpani', 'toms', 'shaker'],
 })
-styles('warm-acoustic pastoral game-cozy game-puzzle game-jingles corporate holiday', {
-  pluck: ['nylonGuitar', 'steelGuitar', 'harp', 'mandolin', 'ukulele'],
-  organ: ['accordion', 'piano'],
-  bass: ['fingerBass', 'doubleBass'],
-  kit: ['cajon', 'snareDrum', 'shaker'],
-})
+styles(
+  'warm-acoustic pastoral game-cozy game-puzzle game-jingles corporate holiday presentation-underscore game-town',
+  {
+    pluck: ['nylonGuitar', 'steelGuitar', 'harp', 'mandolin', 'ukulele'],
+    organ: ['accordion', 'piano'],
+    bass: ['fingerBass', 'doubleBass'],
+    kit: ['cajon', 'snareDrum', 'shaker'],
+  },
+)
 styles('solo-keys baroque', {
   pluck: ['harp', 'harpsichord'],
   lead: ['violin', 'flute', 'clarinet'],
@@ -74,7 +77,7 @@ palettes['jazz-lounge']!.bass = ['doubleBass']
 palettes['swing-big-band']!.bass = ['doubleBass']
 palettes['bossa-nova']!.bass = ['doubleBass', 'fingerBass']
 styles(
-  'light-electronic house synthwave chiptune k-pop tropical-house hip-hop reggaeton dancehall game-menu game-battle game-adventure',
+  'light-electronic house synthwave chiptune k-pop tropical-house hip-hop reggaeton dancehall game-menu game-battle game-adventure game-space game-racing',
   {
     pluck: ['cleanGuitar', 'steelGuitar', 'nylonGuitar'],
     lead: ['sawLead', 'supersaw', 'brassSection', 'saxophone'],
@@ -84,7 +87,7 @@ styles(
     kit: ['kick', 'snare', 'hat'],
   },
 )
-styles('cantopop c-pop j-pop-anime', {
+styles('cantopop c-pop j-pop-anime upbeat-pop game-romance', {
   pluck: ['steelGuitar', 'nylonGuitar', 'cleanGuitar'],
   lead: ['violin', 'flute', 'saxophone'],
   organ: ['piano', 'stringSection'],
@@ -310,7 +313,7 @@ const regional: Partial<Record<Preset, string[]>> = {
     'mongolian-steppe',
   ],
   accordion:
-    'warm-acoustic pastoral game-cozy game-puzzle game-jingles holiday celtic irish-folk balkan klezmer slavic-folk nordic-folk french-musette italian-tarantella polka-waltz german-oompah cajun-zydeco country-bluegrass tango fado'.split(
+    'warm-acoustic pastoral game-cozy game-puzzle game-jingles holiday game-town celtic irish-folk balkan klezmer slavic-folk nordic-folk french-musette italian-tarantella polka-waltz german-oompah cajun-zydeco country-bluegrass tango fado'.split(
       ' ',
     ),
   guzheng: ['chinese-jiangnan', 'chinese-festive', 'east-asian'],

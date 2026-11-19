@@ -3,8 +3,14 @@
   // The music library (docs/spec/music-library.md, Library view): a modal list with search,
   // filters, styles on the left, previews and Open.
   import { onDestroy, onMount, untrack } from 'svelte'
-  import type { LibraryCatalog, LibraryPiece, LibraryStyle, LibraryTerms } from './catalog'
-  import { STYLE_GROUPS } from './catalog'
+  import type {
+    LibraryCatalog,
+    LibraryPiece,
+    LibrarySearchData,
+    LibraryStyle,
+    LibraryTerms,
+  } from './catalog'
+  import { STYLE_GROUPS, withSearchTags } from './catalog'
   import { facetCounts, filterPieces, resolveStyles, type Facet, type Selection } from './facets'
   import { LibraryFiles } from './files'
   import type { ComposerNames } from './composers'
@@ -61,11 +67,16 @@
   const PAGE = 60
 
   let dialog = $state<HTMLDialogElement>()
-  let catalog = $state.raw<LibraryCatalog | null>(null)
+  /** `catalog.json` as served, without the pieces' tags */
+  let plain = $state.raw<LibraryCatalog | null>(null)
+  /** `search.json`: descriptions and tags (Served files) */
+  let searchData = $state.raw<LibrarySearchData | null>(null)
+  /** the catalogue, its pieces with their tags once `search.json` is in */
+  const catalog = $derived(plain && searchData ? withSearchTags(plain, searchData) : plain)
+  const descriptions = $derived(searchData?.descriptions ?? null)
   let failure = $state<string | null>(null)
   let strings = $state.raw<LibraryStrings>(en)
   let names = $state.raw<Record<string, [string, string]> | null>(null)
-  let descriptions = $state.raw<Record<string, string> | null>(null)
   let composers = $state.raw<ComposerNames | null>(null)
   /** search words and tag labels: English's, then the interface language's */
   let terms = $state.raw<(LibraryTerms | null)[]>([])
@@ -100,7 +111,7 @@
     failure = null
     files
       .catalog()
-      .then((loaded) => (catalog = loaded))
+      .then((loaded) => (plain = loaded))
       .catch((error: unknown) => (failure = error instanceof Error ? error.message : String(error)))
   }
 
@@ -123,7 +134,7 @@
   })
   $effect(() => {
     const current = lang
-    const langs = catalog?.nameLangs
+    const langs = plain?.nameLangs
     if (!langs) return
     names = null
     void files
@@ -151,12 +162,12 @@
       },
     )
   })
-  // descriptions load with the first search
+  // descriptions and tags load with the first search, the Games filter or a chosen tag
   $effect(() => {
-    if (!query.trim() || descriptions) return
+    if (searchData || !(query.trim() || openFacet === 'tag' || selection.tag.length)) return
     void files
       .search()
-      .then((data) => (descriptions = data.descriptions))
+      .then((data) => (searchData = data))
       .catch(() => undefined)
   })
 
@@ -304,7 +315,7 @@
     sort,
   })
   const address = $derived(encodeLibraryView(view))
-  const known = $derived(catalog ? libraryValues(catalog) : undefined)
+  const known = $derived(plain ? libraryValues(plain) : undefined)
   function applyView(next: LibraryView): void {
     query = next.q
     scope = next.style
@@ -391,7 +402,8 @@
 
   // a new search, filter or style starts the list from the top
   $effect(() => {
-    void [query, chosen, sort]
+    // the view's own choices, not the catalogue (its tags arriving keeps the place)
+    void [query, scope, sort, ...Object.values(selection)]
     untrack(() => {
       visible = PAGE
       list?.scrollTo?.({ top: 0 })

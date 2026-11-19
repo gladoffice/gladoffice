@@ -2,7 +2,8 @@
 /**
  * Piece tags (docs/spec/music-library.md, Tags): `extract` writes labelling batches
  * (what each piece is, the vocabulary and the rules); `apply` checks the labelled batches
- * and writes their tags, and uses they add, into the catalogue.
+ * and writes their tags, and uses they add, into the library files (the tags go to
+ * `search.json`).
  *
  *   bun scripts/tags.ts extract --out <dir> [--size 100] [--ids a,b,…]
  *   bun scripts/tags.ts apply <dir>
