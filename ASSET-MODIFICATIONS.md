@@ -347,6 +347,14 @@ list. Of the 421 delivered, 6 were left out after the visual review (two generat
 marks in a corner, a shadow falling the wrong way, ghost smudges on an abstract field, a
 "kraft paper" that reads as felt, an injera that reads as perforated mesh).
 
+The 507 typical pictures of Dot's package PX3 (2026-11-18, imported 2026-11-19 on picture
+site 2) were made and are recorded the same way (`pack: PX3`), from the 11 PX3 delivery zips,
+each checked against the delivery's SHA-256 list. Of the 511 delivered, 4 were left out after
+the visual review (headphones with a glitched ear cushion, a surfboard with a faded
+pseudo-logo, a typewriter seen from behind that could not work, a spiral staircase with
+broken geometry). Two descriptions were corrected before the import: dish-051 shows four
+chicken thighs, not three; family-life-001 shows a grandfather and his granddaughter.
+
 ## SVG asset library (apps/svg/library)
 
 The SVG asset library (the `svg-library` release pack, served as `svg/library/` beside the
