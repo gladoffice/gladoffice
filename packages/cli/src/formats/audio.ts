@@ -168,12 +168,29 @@ export async function encodeMix(
   bits: 16 | 24,
   kbps?: number,
 ): Promise<Uint8Array> {
-  const wasm = format === 'mp3' ? mp3Wasm() : undefined
-  return encodeAudio(mix(doc), doc.sampleRate, format, { bits, kbps, wasm })
+  return encodeSound(mix(doc), doc.sampleRate, format, { bits, kbps })
 }
 
-/** the MP3 encoder's bytes, read from disk (the editor fetches the same file) */
-export function mp3Wasm(): BufferSource {
+/**
+ * audio-core's encodeAudio with the MP3 encoder read from disk (the editor fetches the same
+ * file); an MP3 encoder failure is a conversion error
+ */
+export async function encodeSound(
+  channels: Channels,
+  rate: number,
+  format: AudioRenderFormat,
+  options: { bits?: 16 | 24; kbps?: number; wasm?: BufferSource },
+): Promise<Uint8Array> {
+  if (format !== 'mp3') return encodeAudio(channels, rate, format, options)
+  const wasm = options.wasm ?? mp3Wasm()
+  try {
+    return await encodeAudio(channels, rate, format, { ...options, wasm })
+  } catch (error) {
+    throw new CliError(EXIT.conversion, error instanceof Error ? error.message : String(error))
+  }
+}
+
+function mp3Wasm(): BufferSource {
   const path = mp3WasmPath()
   if (!path)
     throw new CliError(EXIT.file, 'the MP3 encoder (rusty_mp3.wasm) was not found', undefined, {

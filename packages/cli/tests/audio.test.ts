@@ -10,9 +10,11 @@ import { readFlac } from '@gladoffice/audio-core/flac-decode'
 import { AUDIO_OP_NAMES } from '@gladoffice/audio-core/ops'
 import { defaultRegistry } from '../src/cli'
 import { decodeInBrowser } from '../src/formats/audio-decode'
+import { encodeSound } from '../src/formats/audio'
 import { findBrowser } from '../src/formats/diagrams'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
+import { CliError, EXIT } from '../src/result'
 import { run, tempDir } from './helpers'
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
@@ -141,6 +143,15 @@ describe('audio command', () => {
     })
     expect(bad.isError).toBe(true)
     expect(bad.text).toContain('coin')
+  })
+
+  it('an MP3 encoder failure exits with the conversion code', async () => {
+    const silence = [new Float32Array(1152), new Float32Array(1152)]
+    const error = await encodeSound(silence, 44100, 'mp3', {
+      wasm: Uint8Array.of(0, 1, 2, 3),
+    }).catch((e: unknown) => e)
+    expect(error).toBeInstanceOf(CliError)
+    expect(error).toMatchObject({ code: EXIT.conversion, reason: 'conversion_failed' })
   })
 
   it('audio_render writes FLAC and MP3', async () => {

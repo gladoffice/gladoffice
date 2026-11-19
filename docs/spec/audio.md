@@ -402,7 +402,10 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   wasm, progress })` (`@gladoffice/audio-core/encoders/encode`, loaded on use; the FLAC and
   MP3 encoders inside it load on use too). MP3 and Opus take audio-core's `stereo()` (the
   mix-down and, for MP3, the MPEG-1 rates 32, 44.1 and 48 kHz, others resampled to 48 kHz);
-  the CLI hands the MP3 WASM's bytes in as `wasm`. Ogg Opus and M4A stay in the browser
+  the CLI hands the MP3 WASM's bytes in as `wasm` (`encodeSound`, `formats/audio.ts`, for
+  `audio render` and `music render` alike), and an MP3 encoder failure there is
+  `conversion_failed` (exit 3; `packages/cli/tests/audio.test.ts`: `an MP3 encoder failure
+  exits with the conversion code`). Ogg Opus and M4A stay in the browser
   (WebCodecs). The bytes are those of the earlier separate paths. Acceptance:
   `packages/audio-core/tests/encode.test.ts`: `encodeAudio writes the same WAV, FLAC and
   MP3 bytes as before`, `stereo keeps an MPEG-1 rate and resamples others to 48 kHz`.

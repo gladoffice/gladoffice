@@ -21,7 +21,6 @@ import {
 } from '@gladoffice/music-core'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
 import { encodeFlacAudio } from '@gladoffice/music-core/flac'
-import { encodeAudio } from '@gladoffice/audio-core/encoders/encode'
 import { starterScore } from '@gladoffice/music/starter'
 import type {
   LibraryFiles,
@@ -40,7 +39,7 @@ import {
 } from '../op-catalog'
 import { bravuraPath, musicLibraryDir, musicModelsDir } from '../resources'
 import { CliError, EXIT } from '../result'
-import { mp3Wasm } from './audio'
+import { encodeSound } from './audio'
 import { didYouMean } from '../suggest'
 import { MUSIC_STYLES, type MusicStyle } from '../commands/music'
 
@@ -396,9 +395,8 @@ export async function renderMusic(
       ? encodeWav([buffer.left, buffer.right], buffer.sampleRate, bits)
       : format === 'flac'
         ? encodeFlacAudio(buffer, bits)
-        : await encodeAudio([buffer.left, buffer.right], buffer.sampleRate, 'mp3', {
+        : await encodeSound([buffer.left, buffer.right], buffer.sampleRate, 'mp3', {
             kbps: options.kbps,
-            wasm: mp3Wasm(),
           })
   return {
     bytes,
