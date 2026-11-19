@@ -594,7 +594,7 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
   const table: Record<string, string[]> = {
     ebook: ['epub', 'mobi', 'azw3', 'azw', 'fb2', 'fbz', 'cbz'],
     archive: ['zip', '7z', 'tar', 'gz', 'tgz'],
-    font: ['ttf', 'otf', 'woff', 'woff2'],
+    font: ['ttf', 'otf', 'woff', 'woff2', 'ttc', 'otc'],
     email: ['eml', 'msg'],
     calendar: ['ics', 'vcf'],
     notebook: ['ipynb'],
@@ -622,6 +622,7 @@ describe('viewers (docs/spec/viewers.md, Shell)', () => {
       ['application/zip', 'archive'],
       ['application/x-7z-compressed', 'archive'],
       ['font/woff2', 'font'],
+      ['font/collection', 'font'],
       ['message/rfc822', 'email'],
       ['text/calendar', 'calendar'],
       ['text/vcard', 'calendar'],

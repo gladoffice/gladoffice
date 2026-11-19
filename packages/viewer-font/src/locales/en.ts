@@ -20,6 +20,5 @@ export const en = {
   noGlyphs: 'This font maps no characters.',
   copied: 'Copied {char}',
   unknown: 'This file is not a font GladOffice can read.',
-  collection: 'Font collections are not supported.',
   corrupt: 'The font is damaged and cannot be read.',
 }

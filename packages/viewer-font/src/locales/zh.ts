@@ -20,6 +20,5 @@ export default {
   noGlyphs: '此字体没有映射任何字符。',
   copied: '已复制{char}',
   unknown: '此文件不是GladOffice可读取的字体。',
-  collection: '不支持字体集合。',
   corrupt: '字体已损坏，无法读取。',
 } satisfies Record<keyof typeof en, string>

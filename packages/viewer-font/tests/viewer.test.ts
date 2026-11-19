@@ -8,6 +8,7 @@ import { decompress } from 'woff2-encoder'
 import { afterEach, expect, test, vi } from 'vitest'
 import { mountEditor } from '../src/index'
 import { readFont } from '../src/sfnt'
+import { collectionOf } from './collection'
 
 HTMLElement.prototype.showPopover ??= () => {}
 HTMLElement.prototype.hidePopover ??= () => {}
@@ -84,6 +85,18 @@ test('a font shows its info, its glyphs and saves as TTF and WOFF2', async () =>
   const saved = await handle.save({ format: 'woff2' })
   expect(saved.name).toBe('Mono.woff2')
   expect(new TextDecoder().decode(saved.bytes.subarray(0, 4))).toBe('wOF2')
+  handle.dispose()
+})
+
+test('a font collection opens as its first face and saves that face', async () => {
+  const sfnt = new Uint8Array(await decompress(woff2))
+  const handle = await opened('Pair.ttc', collectionOf([sfnt, sfnt]), 'font/collection')
+  expect(container.querySelector('.vf-facts')!.textContent).toContain('Roboto Mono')
+  const ttf = await handle.save({ format: 'ttf' })
+  expect(ttf.name).toBe('Pair.ttf')
+  expect([...ttf.bytes.subarray(0, 4)]).toEqual([0, 1, 0, 0])
+  expect(readFont(ttf.bytes)).toMatchObject({ family: 'Roboto Mono' })
+  expect(readFont(ttf.bytes).chars).toEqual(readFont(sfnt).chars)
   handle.dispose()
 })
 

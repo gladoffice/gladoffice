@@ -44,7 +44,7 @@ it('the Other viewers page lists the eleven viewers with their names and extensi
   expect(buttons.map((button) => button.textContent!.replace(/\s+/g, ' ').trim())).toEqual([
     'E-book .epub .mobi .azw3 .azw .fb2 .fbz .cbz',
     'Archive .zip .7z .tar .gz .tgz',
-    'Font .ttf .otf .woff .woff2',
+    'Font .ttf .otf .woff .woff2 .ttc .otc',
     'Email .eml .msg',
     'Calendar & Contacts .ics .vcf',
     'Notebook .ipynb',

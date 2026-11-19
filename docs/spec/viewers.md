@@ -497,7 +497,7 @@ viewer`.
 
 ## Font (`font`)
 
-Opens ttf, otf, woff and woff2. Parsing is our own small sfnt reader (tables `name`,
+Opens ttf, otf, woff and woff2, and TrueType/OpenType collections (ttc, otc). Parsing is our own small sfnt reader (tables `name`,
 `head`, `maxp`, `cmap` formats 4 and 12, and `fvar`: what Info shows); glyphs are drawn
 by the browser with the file loaded as a `FontFace`. WOFF is unwrapped with the browser's
 `DecompressionStream`, each table into its stated length and stopped past it, at most
@@ -511,7 +511,14 @@ before it is decompressed`). WOFF2 is decoded with the repository's own decoder
 it reads no `hmtx` transform and no collections. WOFF2 is written by our own writer
 (`woff2-write.ts`: the null transform for every table) and Brotli compressor
 (`brotli.ts`), loaded only on Save As WOFF2; the repository has no WOFF2 encoder that runs
-in the page (`woff2-encoder` is a test reference only). Font collections are refused.
+in the page (`woff2-encoder` is a test reference only). A collection opens as its first face
+(each face is written out as a font of its own, its shared tables copied): Info, Sample and
+Glyphs show that face and Save As writes it; the reader (the agent's `info` and the CLI's
+`font info`) lists every face by family and style. There is no face picker (2026-11-19;
+before, collections were refused). Acceptance: `a font collection opens as its first face
+and lists every face`, `a font collection opens as its first face and saves that face`,
+`the reader lists a collection's faces`, `font_info reads a collection as its first face
+and lists the faces`.
 
 - **Info**: family, style, version, designer, licence text, glyph count, units per em,
   scripts covered, variable axes.

@@ -20,6 +20,5 @@ export default {
   noGlyphs: 'Fon ini tidak memetakan sebarang aksara.',
   copied: '{char} disalin',
   unknown: 'Fail ini bukan fon yang boleh dibaca oleh GladOffice.',
-  collection: 'Koleksi fon tidak disokong.',
   corrupt: 'Fon rosak dan tidak dapat dibaca.',
 } satisfies Record<keyof typeof en, string>

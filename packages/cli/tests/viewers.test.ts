@@ -434,6 +434,31 @@ describe('viewer read tools', () => {
     const coverage = (await ok('font_info', { file: FONT, part: 'coverage' })).detail
     expect(coverage.data[0]).toMatchObject({ block: 'Basic Latin' })
   })
+
+  it("font_info reads a collection as its first face and lists the faces", async () => {
+    // a .ttc of the font twice: a 20-byte collection header, both faces at the same directory
+    const sfnt = new Uint8Array(readFileSync(FONT))
+    const ttc = new Uint8Array(20 + sfnt.length)
+    const view = new DataView(ttc.buffer)
+    ttc.set(strToU8('ttcf'))
+    view.setUint32(4, 0x00010000)
+    view.setUint32(8, 2)
+    view.setUint32(12, 20)
+    view.setUint32(16, 20)
+    ttc.set(sfnt, 20)
+    const tables = view.getUint16(24)
+    for (let i = 0; i < tables; i++) view.setUint32(32 + 16 * i + 8, view.getUint32(32 + 16 * i + 8) + 20)
+    const detail = (await ok('font_info', { file: file('Pair.ttc', ttc) })).detail
+    expect(detail).toMatchObject({
+      family: 'Carlito GO',
+      format: 'collection',
+      faces: [
+        { family: 'Carlito GO', style: 'Regular' },
+        { family: 'Carlito GO', style: 'Regular' },
+      ],
+    })
+    expect(detail.glyphs).toBeGreaterThan(1000)
+  })
 })
 
 describe('Beta viewer read tools', () => {

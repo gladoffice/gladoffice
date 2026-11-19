@@ -20,6 +20,5 @@ export default {
   noGlyphs: 'このフォントには対応する文字がありません。',
   copied: '{char}をコピーしました',
   unknown: 'このファイルはGladOfficeで読み込めるフォントではありません。',
-  collection: 'フォントコレクションには対応していません。',
   corrupt: 'フォントが破損しているため読み込めません。',
 } satisfies Record<keyof typeof en, string>

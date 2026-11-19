@@ -20,6 +20,5 @@ export default {
   noGlyphs: '이 글꼴에는 매핑된 문자가 없습니다.',
   copied: '{char} 복사됨',
   unknown: '이 파일은 GladOffice에서 읽을 수 있는 글꼴이 아닙니다.',
-  collection: '글꼴 컬렉션은 지원되지 않습니다.',
   corrupt: '글꼴이 손상되어 읽을 수 없습니다.',
 } satisfies Record<keyof typeof en, string>
