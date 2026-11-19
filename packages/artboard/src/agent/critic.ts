@@ -27,6 +27,8 @@ import { leftoverIn } from './design-review'
 import { LEVELS, texturePalette } from '../textures/tile'
 import { absoluteCommands } from '../utils/pathCommands'
 import { rectCenter, rotatePoint } from '../utils/geometry'
+import { clipOutset } from '../animation/clip-shape'
+import { clipOutline, clipPoly, corners, polyArea, polyBox, polyHas, polyHolds, restingClip, sampled, turned, type Pt } from '../utils/polygon'
 
 export type Severity = 'error' | 'warn' | 'info'
 export const CRITIC_CHECKS = [
@@ -191,13 +193,17 @@ interface Item {
   angle: number
   /** in a swipe row (or is one): later cards wait past the side edges */
   swipe: boolean
+  /** the resting clips it is drawn in, its groups' and its own, as outlines on the page */
+  clips: Pt[][]
 }
 
 /** Every visible element with its box on the page; a rotated group turns its children's boxes about its centre. */
 function flatten(page: Page): Item[] {
   const out: Item[] = []
   type Pivot = { center: { x: number; y: number }; rotation: number }
-  const walk = (els: CanvasElement[], dx: number, dy: number, pivots: Pivot[], parent: string, auto: boolean, opacity: number, chrome: boolean, turned: boolean, frame: string, swiped: boolean) => {
+  // a clip outline on the page: its points turned with the element and its groups
+  const placed = (pts: Pt[], pivots: Pivot[]) => pivots.reduce((q, p) => turned(q, p.rotation, p.center.x, p.center.y), pts)
+  const walk = (els: CanvasElement[], dx: number, dy: number, pivots: Pivot[], parent: string, auto: boolean, opacity: number, chrome: boolean, turned: boolean, frame: string, swiped: boolean, clips: Pt[][]) => {
     for (const el of els) {
       if (!el || el.hidden) continue
       const swipe = swiped || (el.type === 'group' && (!!el.autoLayout?.swipe || !!el.animations?.some((a) => a.effect === 'h-scroll')))
@@ -210,12 +216,16 @@ function flatten(page: Page): Item[] {
       const o = opacity * (el.opacity ?? 1)
       const c = chrome || !!el.chrome
       const t = turned || rotated(el)
-      out.push({ el, box, parent, auto, order: out.length, opacity: o, chrome: c, turned: t, frame: own, angle, swipe })
-      if (el.type === 'group')
-        walk(el.children, raw.x, raw.y, el.rotation ? [{ center: rectCenter(raw), rotation: el.rotation }, ...pivots] : pivots, el.id, !!el.autoLayout, o, c, t, own, swipe)
+      const inner = el.rotation ? [{ center: rectCenter(raw), rotation: el.rotation }, ...pivots] : pivots
+      // its own clip in its box grown by its outset (what it draws outside the box)
+      const g = clipOutset(el)
+      const shape = clipOutline(restingClip(el), el.width + 2 * g, el.height + 2 * g)
+      const all = shape ? [...clips, placed(shape.map(([x, y]): Pt => [x + raw.x - g, y + raw.y - g]), inner)] : clips
+      out.push({ el, box, parent, auto, order: out.length, opacity: o, chrome: c, turned: t, frame: own, angle, swipe, clips: all })
+      if (el.type === 'group') walk(el.children, raw.x, raw.y, inner, el.id, !!el.autoLayout, o, c, t, own, swipe, all)
     }
   }
-  walk(page.elements, 0, 0, [], '', !!page.autoLayout, 1, false, false, '', false)
+  walk(page.elements, 0, 0, [], '', !!page.autoLayout, 1, false, false, '', false, [])
   return out
 }
 
@@ -234,6 +244,15 @@ function union(boxes: Box[]): Box {
     Math.max(...boxes.map((b) => b[0] + b[2])) - x,
     Math.max(...boxes.map((b) => b[1] + b[3])) - y,
   ]
+}
+/** the part of a box its clips leave visible, as a box; undefined when they hide it all */
+function seen(it: Item, b: Box | undefined): Box | undefined {
+  for (const clip of it.clips) {
+    const part = b && b[2] > 0 && b[3] > 0 ? clipPoly(clip, b) : []
+    if (part.length < 3 || polyArea(part) < 0.5) return undefined
+    b = intersect(b!, polyBox(part))
+  }
+  return b
 }
 const r1 = (n: number) => Math.round(n * 10) / 10
 const roundBox = (b: Box): Box => [r1(b[0]), r1(b[1]), r1(b[2]), r1(b[3])]
@@ -598,7 +617,9 @@ function checkSpacing(c: Ctx, t: TextInfo): void {
 
 function checkOffPage(c: Ctx, t: TextInfo): void {
   if (t.item.turned) return
-  const [x, y, w, h] = c.opts.estimate ? keptToBox(t, t.ink) : t.ink
+  const shown = seen(t.item, c.opts.estimate ? keptToBox(t, t.ink) : t.ink)
+  if (!shown) return
+  const [x, y, w, h] = shown
   // a swipe row's later cards are swiped into view
   const side = t.item.swipe ? 0 : Math.max(-x, x + w - c.W)
   const out = Math.max(side, -y, y + h - c.H)
@@ -649,10 +670,11 @@ function checkCovered(c: Ctx, t: TextInfo): 'hidden' | 'partly' | undefined {
     // a turned shape covers what its turned outline covers
     const deg = el.type === 'shape' ? tilt(it, t.item.angle) : 0
     const part = deg ? clipPoly(turnedPoly(it, deg, true), glyphs) : []
-    const cut = deg ? (part.length > 2 ? polyBox(part) : ([0, 0, 0, 0] as Box)) : intersect(paintedCore(it), glyphs)
-    if (cut[2] <= 0 || cut[3] <= 0) continue
+    // only where both are visible: what a clip cuts away covers nothing
+    const cut = seen(t.item, seen(it, deg ? (part.length > 2 ? polyBox(part) : undefined) : intersect(paintedCore(it), glyphs)))
+    if (!cut || cut[2] <= 0 || cut[3] <= 0) continue
     const fix = coverFix(c, t.item, it)
-    if ((deg ? polyArea(part) : area(cut)) >= 0.5 * area(glyphs)) {
+    if ((deg ? Math.min(polyArea(part), area(cut)) : area(cut)) >= 0.5 * area(glyphs)) {
       push(c, {
         check: 'overlap',
         severity: 'error',
@@ -709,31 +731,7 @@ function coverFix(c: Ctx, text: Item, cover: Item): string {
 const inside = (a: Box, b: Box) =>
   a[0] >= b[0] - 1 && a[1] >= b[1] - 1 && a[0] + a[2] <= b[0] + b[2] + 1 && a[1] + a[3] <= b[1] + b[3] + 1
 
-/** a point on the page */
-type Pt = [number, number]
-
 const ELLIPSES = /^(ellipse|circle|oval|ring)$/i
-
-/** points every `step` px along a polyline */
-function sampled(points: Pt[], step = 2): Pt[] {
-  const out: Pt[] = []
-  for (let i = 1; i < points.length; i++) {
-    const [x0, y0] = points[i - 1]!
-    const [x1, y1] = points[i]!
-    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / step))
-    for (let k = 0; k <= n; k++) out.push([x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n])
-  }
-  return out
-}
-
-/** points turned by `deg` about a centre */
-function turned(points: Pt[], deg: number, cx: number, cy: number): Pt[] {
-  if (!deg) return points
-  const a = (deg * Math.PI) / 180
-  const cos = Math.cos(a)
-  const sin = Math.sin(a)
-  return points.map(([x, y]) => [cx + (x - cx) * cos - (y - cy) * sin, cy + (x - cx) * sin + (y - cy) * cos])
-}
 
 /** the polylines a line element draws: a plain line through its box's centre, a connector between its corners */
 function linePaths(it: Item): Pt[][] {
@@ -794,9 +792,6 @@ function tilt(it: Item, against: number): number {
   const a = (((it.angle - against) % 180) + 180) % 180
   return Math.min(a, 180 - a) > 0.5 ? it.angle - against : 0
 }
-
-/** a box's corners as a polygon */
-const corners = (b: Box): Pt[] => [[b[0], b[1]], [b[0] + b[2], b[1]], [b[0] + b[2], b[1] + b[3]], [b[0], b[1] + b[3]]]
 
 /**
  * A turned shape's area as a convex polygon on the page: an ellipse by its curve, a rectangle
@@ -867,51 +862,6 @@ function pathShare(polys: Pt[][], b: Box): number {
       if (inside) hit++
     }
   return hit / n
-}
-
-/** a convex polygon clipped to a box (Sutherland-Hodgman) */
-function clipPoly(poly: Pt[], b: Box): Pt[] {
-  const edges: [(p: Pt) => number, (p: Pt, q: Pt) => Pt][] = [
-    [(p) => p[0] - b[0], (p, q) => [b[0], p[1] + ((q[1] - p[1]) * (b[0] - p[0])) / (q[0] - p[0])]],
-    [(p) => b[0] + b[2] - p[0], (p, q) => [b[0] + b[2], p[1] + ((q[1] - p[1]) * (b[0] + b[2] - p[0])) / (q[0] - p[0])]],
-    [(p) => p[1] - b[1], (p, q) => [p[0] + ((q[0] - p[0]) * (b[1] - p[1])) / (q[1] - p[1]), b[1]]],
-    [(p) => b[1] + b[3] - p[1], (p, q) => [p[0] + ((q[0] - p[0]) * (b[1] + b[3] - p[1])) / (q[1] - p[1]), b[1] + b[3]]],
-  ]
-  let out = poly
-  for (const [inside, cross] of edges) {
-    const src = out
-    out = []
-    for (let i = 0; i < src.length; i++) {
-      const p = src[i]!
-      const q = src[(i + 1) % src.length]!
-      if (inside(p) >= 0) out.push(p)
-      if ((inside(p) >= 0) !== (inside(q) >= 0)) out.push(cross(p, q))
-    }
-    if (!out.length) return out
-  }
-  return out
-}
-
-const polyArea = (p: Pt[]) => Math.abs(p.reduce((sum, a, i) => { const b = p[(i + 1) % p.length]!; return sum + a[0] * b[1] - b[0] * a[1] }, 0)) / 2
-const polyBox = (p: Pt[]): Box => {
-  const xs = p.map((q) => q[0])
-  const ys = p.map((q) => q[1])
-  return [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)]
-}
-/** every corner of a box inside a convex polygon */
-function polyHolds(poly: Pt[], b: Box): boolean {
-  return corners(b).every((pt) => {
-    let sign = 0
-    for (let i = 0; i < poly.length; i++) {
-      const a = poly[i]!
-      const c = poly[(i + 1) % poly.length]!
-      const cross = (c[0] - a[0]) * (pt[1] - a[1]) - (c[1] - a[1]) * (pt[0] - a[0])
-      if (Math.abs(cross) < 1e-6) continue
-      if (sign && Math.sign(cross) !== sign) return false
-      sign = Math.sign(cross)
-    }
-    return true
-  })
 }
 
 /**
@@ -1012,6 +962,8 @@ function checkCrossing(c: Ctx, t: TextInfo): void {
     // drawn turned by a group: its geometry is not measured here
     if (it.turned && !rotated(el)) continue
     if (el.deco === 'ground' || el.deco === 'texture' || (el.type === 'shape' && el.ink)) continue
+    // a point of its stroke counts where its clips and the text's leave both visible
+    const shownAt = (p: Pt) => it.clips.every((k) => polyHas(k, p)) && t.item.clips.every((k) => polyHas(k, p))
     const stroke = el.strokeWidth ? parse(el.stroke) : undefined
     const strokeSeen = (stroke?.a ?? 0) * it.opacity >= STROKE_SEEN
     let hits: Pt[]
@@ -1022,7 +974,7 @@ function checkCrossing(c: Ctx, t: TextInfo): void {
       const near = (b: Box) => (p: Pt) =>
         p[0] >= b[0] - half && p[0] <= b[0] + b[2] + half && p[1] >= b[1] - half && p[1] <= b[1] + b[3] + half
       const paths = linePaths(it)
-      hits = paths.flatMap((p) => sampled(p)).filter((p) => lines.some((l) => near(l)(p)))
+      hits = paths.flatMap((p) => sampled(p)).filter((p) => lines.some((l) => near(l)(p)) && shownAt(p))
       if (!hits.length) continue
       // an underline: a level rule as wide as the text, in the lower part of its glyphs
       const [a, b] = [paths[0]![0]!, paths[0]!.at(-1)!]
@@ -1064,6 +1016,9 @@ function checkCrossing(c: Ctx, t: TextInfo): void {
         }
         // its background, box or scrim; a highlight inside the text, behind it
         if (!touch || holds || (inside(region, glyphs) && it.order < t.item.order)) continue
+        const shown = seen(t.item, seen(it, cut))
+        if (!shown) continue
+        cut = shown
         hits = [[cut[0], cut[1]], [cut[0] + Math.max(0, cut[2]), cut[1] + Math.max(0, cut[3])]]
         what = `shape ${el.id}`
       } else {
@@ -1073,7 +1028,7 @@ function checkCrossing(c: Ctx, t: TextInfo): void {
         hits = paths
           .flatMap((p) => sampled(p))
           .filter((p) =>
-            lines.some((l) => p[0] >= l[0] - half && p[0] <= l[0] + l[2] + half && p[1] >= l[1] - half && p[1] <= l[1] + l[3] + half),
+            lines.some((l) => p[0] >= l[0] - half && p[0] <= l[0] + l[2] + half && p[1] >= l[1] - half && p[1] <= l[1] + l[3] + half) && shownAt(p),
           )
         if (!hits.length) continue
         what = `outline of shape ${el.id}`
@@ -1109,8 +1064,10 @@ function checkLeftover(c: Ctx, t: TextInfo): void {
 
 function checkOverlaps(c: Ctx, hidden: Set<TextInfo>): void {
   // a hidden text is reported once, as hidden
-  const ts = c.texts.filter((t) => !hidden.has(t) && !t.item.turned && t.item.opacity >= 0.5 && area(t.ink) > 0)
-  const glyphs = new Map(ts.map((t) => [t, glyphBox(t)]))
+  // each by its glyphs its clips leave visible; one clipped away entirely overlaps nothing
+  const shown = new Map(c.texts.map((t) => [t, seen(t.item, glyphBox(t))]))
+  const ts = c.texts.filter((t) => !hidden.has(t) && !t.item.turned && t.item.opacity >= 0.5 && area(t.ink) > 0 && shown.get(t))
+  const glyphs = new Map(ts.map((t) => [t, shown.get(t)!]))
   for (let i = 0; i < ts.length; i++)
     for (let j = i + 1; j < ts.length; j++) {
       const a = ts[i]!
@@ -1441,6 +1398,8 @@ function checkAlignment(c: Ctx, textOf: Map<Item, TextInfo>): void {
   for (const it of c.items) {
     const el = it.el
     if (it.auto || it.chrome || it.turned || (el.deco && (GROUND_DECO.has(el.deco) || el.deco === 'border'))) continue
+    // a diagonal line's box edges are not edges a reader sees
+    if (el.type === 'line' && el.connector?.kind === 'straight' && Math.min(it.box[2], it.box[3]) > 1) continue
     if (it.box[2] >= 0.9 * c.W || it.box[3] >= 0.9 * c.H) continue
     if (el.type === 'text' ? !textOf.get(it) : Math.max(it.box[2], it.box[3]) < small) continue
     const list = groups.get(it.parent) ?? []
@@ -1835,14 +1794,15 @@ function checkFontsAndColors(c: Ctx): void {
   // tints and shades of one hue are one colour; the neutrals are one
   const hues = new Map<string, Rgb>()
   for (const col of colors) hues.set(family(col), hues.get(family(col)) ?? col)
-  if (hues.size > 4)
+  // a spectrum, a colour scale or a chart's series: each colour is a quantity
+  if (hues.size > 4 && !/^\s*palette\s*:?\s*(spectrum|data)\s*$/im.test(c.page.notes ?? ''))
     push(c, {
       check: 'colors',
       severity: hues.size > 5 ? 'warn' : 'info',
       ids: [],
       box: [0, 0, c.W, c.H],
       message: `${hues.size} colour families on one page: ${[...hues.values()].map(hex).join(', ')}`,
-      fix: 'keep to a ground, a text colour, one or two accents and their tints (restyle_design maps a design onto a palette)',
+      fix: 'keep to a ground, a text colour, one or two accents and their tints (restyle_design maps a design onto a palette); a spectrum or a data palette whose colours each stand for a quantity is declared with the line "palette spectrum" or "palette data" in the page\'s notes (setNotes)',
     })
 }
 
@@ -2048,7 +2008,7 @@ export function textBars(
   at: { x: number; y: number },
   layouter: TextLayouter,
 ): { box: Box; color: string }[] {
-  const t = textInfo({ el, box: [at.x, at.y, el.width, el.height], parent: '', auto: false, order: 0, opacity: 1, chrome: false, turned: false, frame: '', angle: 0, swipe: false }, layouter)
+  const t = textInfo({ el, box: [at.x, at.y, el.width, el.height], parent: '', auto: false, order: 0, opacity: 1, chrome: false, turned: false, frame: '', angle: 0, swipe: false, clips: [] }, layouter)
   if (!t) return []
   const bars: { box: Box; color: string }[] = []
   let y = t.ink[1]
@@ -2153,7 +2113,7 @@ export const CRITIC_GUIDE = [
   'uneven-gaps: 3+ similar items in a row or column with unequal gaps. The arrange op with the named gap fixes it.',
   'empty-area: a large empty region while the rest is crowded. Spread or rebalance the content.',
   'hollow-box: a card or box with only a short heading, mostly empty, or empty beside cards that hold text (warn). Shrink or remove it, let the rest share the space, or enlarge its real facts; never invent text to fill it.',
-  'fonts: more than 3 families on a page. colors: more than 6 distinct colours (8 warn).',
+  'fonts: more than 3 families on a page. colors: more than 4 colour families (info; more than 5 warn); a spectrum or data palette is declared with a line "palette spectrum" or "palette data" in the page\'s notes (setNotes). off-page, overlap and crossing count only what clips leave visible.',
   'empty-frame: a picture frame with no picture (warn). Put a real picture in it, or remove it and carry the page with type, colour or pattern; keep it only where the user asked for a frame.',
   'unlinked-page: a page of a website or app that no link on another page points to (warn; the first page is exempt). Link it from the navigation in the batch that adds it: copy a nav link with addElement and setLink {"id": <the copy>, "link": {"page": <the page id>}}, and from the footer nav when there is one.',
   'stretched: a picture drawn out of its aspect (warn 5 %, error 15 %). upscaled: drawn larger than its source by 1.5× (3× error; slides at 1920 wide). Use a larger picture or show it smaller.',

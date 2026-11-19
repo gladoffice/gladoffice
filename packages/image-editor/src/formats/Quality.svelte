@@ -222,10 +222,6 @@
   .pe-check {
     cursor: pointer;
   }
-  .pe-quality :disabled,
-  .pe-check:has(:disabled) {
-    cursor: default;
-  }
   .pe-check:has(:disabled) {
     color: var(--muted);
   }

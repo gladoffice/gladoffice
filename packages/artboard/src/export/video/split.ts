@@ -3,7 +3,7 @@
 // GIF export), as data: the layers in paint order, what moves each, which effects the
 // compositor draws from a layer's picture and which the player must show frame by frame.
 // Pure: the model, the timeline and the planned click times (layers.ts renders them).
-import type { CanvasElement, Page, ShapeElement } from '../../types'
+import type { CanvasElement, Page } from '../../types'
 import type { MotionFrame } from '../../animation/frame'
 import { groupEnd, type Step, type Timeline } from '../../animation/timeline'
 import { TRANSITIONS } from '../../animation/effects/transitions'
@@ -11,7 +11,8 @@ import type { VideoPlan } from './plan'
 import { movingModel } from './model3d'
 import { svgArtworkOf } from '../../media/artwork'
 import { imageMask } from '../../utils/mask'
-import { vectorOf, vectorParts, vectorShape } from './stroke-plan'
+import { clipOutset } from '../../animation/clip-shape'
+import { vectorOf, vectorParts, vectorShape, type VectorElement } from './stroke-plan'
 import {
   IDENTITY,
   mul,
@@ -277,7 +278,7 @@ export function splitLayers(
   const lettered: Framed = (id) => letters.has(id)
   // the plain shapes whose drawing strokes the compositor strokes itself, outside a group
   // drawn at a scale of its own
-  const plainShapes = new Map<string, ShapeElement>()
+  const plainShapes = new Map<string, VectorElement>()
   const findShapes = (els: CanvasElement[]) => {
     for (const el of els)
       if (el.type === 'group') {
@@ -310,7 +311,8 @@ export function splitLayers(
       const still = quiet || el.motionBlur === false
       const box = boxOf(el, parent)
       // an element's own clip and blend are drawn here: it is a target (masks-blend.md 10.5)
-      const clip = el.clipShape ? clipOf(el.clipShape, el.width, el.height) : null
+      const outset = clipOutset(el)
+      const clip = el.clipShape ? clipOf(el.clipShape, el.width, el.height, outset) : null
       if (clip || el.blend) targets.add(el.id)
       // a 3D clip's clock starts with its time, else its group's (video.md, 12)
       const start = el.time?.start ?? from
@@ -332,6 +334,7 @@ export function splitLayers(
           box,
           ...(clip ? { clip } : {}),
           ...(el.blend ? { blend: el.blend } : {}),
+          ...(outset ? { outset } : {}),
         }
       const own = targets.has(el.id) ? [...chain, el.id] : chain
       if (el.type === 'group') {

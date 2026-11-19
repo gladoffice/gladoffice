@@ -6,7 +6,7 @@ import { toBase64 } from '@gladoffice/platform/base64'
 import { isSfxId, sfxInfo, type SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { ArtboardDocument, AudioClip } from '../types'
 import { uid } from '../utils/id'
-import { CLIP_MAX_BYTES, MAX_CLIPS, VIDEO_MAX, fitTempo } from './model'
+import { CLIP_MAX_BYTES, MAX_CLIPS, VIDEO_MAX, fitMix, fitTempo } from './model'
 
 export type AudioLane = AudioClip['track']
 
@@ -53,7 +53,9 @@ export function audioDataUrl(bytes: Uint8Array, mime: string): string {
  * fade, no loop) are left out.
  */
 export function fitClip(clip: AudioClip): AudioClip {
-  const { offset: _o, volume: _v, fadeIn: _i, fadeOut: _f, loop: _l, ...rest } = fitTempo(clip)
+  const { offset: _o, volume: _v, fadeIn: _i, fadeOut: _f, loop: _l, ...rest } = fitMix(
+    fitTempo(clip),
+  )
   const start = Math.round(clamp(clip.start, 0, VIDEO_MAX - CLIP_MIN))
   const duration = Math.round(clamp(clip.duration, CLIP_MIN, VIDEO_MAX - start, CLIP_MIN))
   const out: AudioClip = { ...rest, start, duration }

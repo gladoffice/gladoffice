@@ -6,6 +6,8 @@
 import { isSfxId } from '@gladoffice/music-core/sfx-ids'
 import type { AudioClip } from '../types'
 import { dataUrlBytes } from '../sound/sounds'
+import { duckEnvelope, duckGain } from './duck'
+import { validRate } from './model'
 
 /** a clip's source decoded: its channels and their rate */
 export interface ClipSamples {
@@ -47,7 +49,10 @@ export function clipSamples(src: string): Promise<ClipSamples | null> {
   return found
 }
 
-/** one stretch of a clip's source to play, ms */
+/** a clip's playback rate (docs/spec/video.md, 4, Per-clip rate): 1 when absent or out of range */
+const clipRate = (clip: AudioClip): number => (validRate(clip.rate) ? clip.rate : 1)
+
+/** one stretch of a clip's source to play, ms (`offset` the source's, the rest the video's) */
 interface ClipPart {
   clip: AudioClip
   /** from the playhead until it starts */
@@ -74,8 +79,11 @@ export function clipParts(
     if (end <= from) continue
     const offset = clip.offset ?? 0
     const source = length(clip.src)
+    // a clip at a rate: the source's ms go by `rate` times as fast as the video's
+    const rate = clipRate(clip)
     // a looped clip repeats what follows its offset; else it plays once
-    const period = clip.loop && source && source - offset > 0 ? source - offset : Infinity
+    const period =
+      clip.loop && source && source - offset > 0 ? (source - offset) / rate : Infinity
     let at = clip.start
     while (at < end) {
       const stop = Math.min(end, at + period)
@@ -84,7 +92,7 @@ export function clipParts(
         out.push({
           clip,
           when: at + skip - from,
-          offset: offset + skip,
+          offset: offset + skip * rate,
           duration: stop - at - skip,
         })
       }
@@ -113,7 +121,7 @@ export function clipGain(clip: AudioClip, t: number): number {
  */
 export function previewAudio() {
   let ctx: AudioContext | null = null
-  let playing: { source: AudioBufferSourceNode; gain: GainNode }[] = []
+  let playing: { source: AudioBufferSourceNode; gains: GainNode[] }[] = []
   let run = 0
   const buffers = new WeakMap<ClipSamples, AudioBuffer>()
   const bufferOf = (c: AudioContext, s: ClipSamples): AudioBuffer => {
@@ -127,11 +135,11 @@ export function previewAudio() {
   }
   const stop = () => {
     run++
-    for (const { source, gain } of playing) {
+    for (const { source, gains } of playing) {
       try {
         source.stop()
         source.disconnect()
-        gain.disconnect()
+        for (const gain of gains) gain.disconnect()
       } catch {
         // already stopped
       }
@@ -162,6 +170,8 @@ export function previewAudio() {
         return s ? (s.channels[0]!.length / s.rate) * 1000 : undefined
       }
       const now = c.currentTime
+      // a music clip's duck under the voice (docs/spec/video.md, 4, Ducking)
+      const ducks = new Map(clips.map((clip) => [clip, duckEnvelope(clip, clips)]))
       for (const part of clipParts(clips, from, length)) {
         const samples = sources.get(part.clip.src)
         if (!samples) continue
@@ -183,9 +193,24 @@ export function previewAudio() {
             gain.gain.setValueAtTime(clipGain(part.clip, outFrom), at + (outFrom - into) / 1000)
           gain.gain.linearRampToValueAtTime(clipGain(part.clip, end), at + part.duration / 1000)
         }
-        source.connect(gain).connect(c.destination)
-        source.start(at, part.offset / 1000, part.duration / 1000)
-        playing.push({ source, gain })
+        const rate = clipRate(part.clip)
+        if (rate !== 1) source.playbackRate.value = rate
+        const gains = [gain]
+        let out: AudioNode = source.connect(gain)
+        const duck = ducks.get(part.clip) ?? []
+        if (duck.length) {
+          const dip = c.createGain()
+          const first = from + part.when
+          dip.gain.setValueAtTime(duckGain(duck, first), at)
+          for (const [t, g] of duck)
+            if (t > first && t < first + part.duration)
+              dip.gain.linearRampToValueAtTime(g, now + (t - from) / 1000)
+          out = out.connect(dip)
+          gains.push(dip)
+        }
+        out.connect(c.destination)
+        source.start(at, part.offset / 1000, (part.duration * rate) / 1000)
+        playing.push({ source, gains })
       }
     },
     stop,

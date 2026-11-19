@@ -17,6 +17,7 @@ export const BLEND_MODES: readonly [
   'saturation',
   'color',
   'luminosity',
+  'plus-lighter',
 ]
 export const CLIP_KINDS: readonly ['inset', 'circle', 'ellipse', 'polygon']
 export const CLIP_FIELDS: ReadonlySet<string>

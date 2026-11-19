@@ -370,6 +370,23 @@ restores it`; asked for a vertical 1080×1920 video the model said its tools cou
   takes its stroke width as height: `a new line of zero height is a rule as thick as its
 stroke`); text style and list fields; shape, line and
   picture fields; a table's text style, padding and border; a clip's loop and volume.
+  A line also takes its two ends, `x1, y1, x2, y2` (page px; video gaps, 2026-11-18): any
+  of them makes it a straight connector between the two points (its box and flips from
+  `connectorBox`, utils/connectors.ts; an end not given stays where it was, a glued end
+  given comes unglued; with x, y, width or height in the same fields it is refused). The
+  editor draws it and edits it by its ends, and every export keeps it (PowerPoint
+  `p:cxnSp` with its flips, SVG and PDF the path), so a diagonal light ray is one line, not
+  a turned thin rectangle; `design_read` shows a straight connector's ends as `x1, y1, x2,
+y2` (`addElement takes a line between two points`, `updateElement moves one end of a
+line`, `a line's ends cannot come with its box`). An arc, block arc, pie or chord
+  (`prst:arc`, `prst:blockArc`, `prst:pie`, `prst:chord`) takes `startAngle` and
+  `endAngle`: degrees clockwise from 3 o'clock, PowerPoint's convention (270 is 12
+  o'clock), drawn clockwise from start to end; they write the shape's adjustments `adj1`,
+  `adj2` (`a:avLst`), so the yellow handles, PowerPoint and every export follow, and any
+  other shape refuses them (`an arc takes its start and end angles`). A shape takes
+  `strokeFade` (0–1): its stroke fades out over that share of its length at its end
+  (editors/design-formatting.md, Stroke fade; `an arc's stroke fades out over its last
+part`).
   A picture's `filters` (grayscale, sepia 0..100; brightness, contrast, saturate 0..200 with
   100 unchanged; blur 0..20 px; hueRotate 0..360) change only the filters named, as the
   Filters sliders do, and `design_read` shows the ones that change the picture (owner
@@ -449,7 +466,10 @@ keeps the flow order`).
     alone in its batch, one undo step.
   - Format: `setEffects {id, shadow?, glow?, softEdge?, reflection?}` (null removes
     one; shadow presets are the Shadow gallery's, sized to the page; text takes a
-    shadow only), `setImageFill {id, picture}` and `setLink {id, link}` (a URL is
+    shadow only, a line a glow only: a light ray, drawn as a shape's glow on a box of its own
+    in the editor, render, PNG, PDF, HTML and the video compositor, its native line stroke
+    included; the SVG and PowerPoint exports leave it out; video gaps, 2026-11-18, test `a
+diagonal line's glow shows beside it in render and in the MP4`), `setImageFill {id, picture}` and `setLink {id, link}` (a URL is
     normalized as the Link box does; `{page}` links a page by index or id).
   - Pictures (`setImageFill`, `setBackground.picture`) are an embedded `data:image`
     URL or the picture of an image element already in the document; nothing is fetched.
@@ -471,13 +491,18 @@ keeps the flow order`).
     side its edge starts from (`to: left` covers the element from the left, the
     Animate panel's From left; motion/effects.md 2.1). `addAnimation` and `setAnimation` also
     take the text effects (`text-rise`, `text-blur`, `text-pop`, `word-swap`, text boxes
-    only) and Custom motion (`keyframes`), `params` (they replace the effect's others,
+    only), Custom motion (`keyframes`) and Draw on (`draw-on`, its range and direction:
+    motion/build-foundation.md, Draw range; video gaps, 2026-11-18), `params` (they replace the effect's others,
     `{}` removes them; checked by the `.glad` parser's own rule, `animation/params.ts`,
     so a keyframes effect's `kf` may be long) and `at` (an automatic step's absolute
     start, video.md 1, Absolute starts; `null` removes it). `guide animation` lists the
-    text parameters, the word swap's words and the keyframes' fields (motion/build-policy-and-hovers.md 9.35;
+    text parameters, the word swap's words, Draw on's range and the keyframes' fields (motion/build-policy-and-hovers.md 9.35;
     test `animation ops write effect params and an absolute start`).
   - Slides and document: `setSlideLayout` (Change Layout), `moveSlide`, `setHidden`,
+    `setNotes` (a page's notes: a slide's speaker notes, a scene's notes, where the motion
+    checker reads `key`, `breath` and `explainer` lines and `design_check` a `palette` line;
+    empty text removes them; video-gaps item 17, 2026-11-18: an outside agent had no way
+    to write them),
     `setBackground` (Format Background: reset, fill, picture, hide background
     graphics, Apply to All), `applyTheme` (Design › Themes: a built-in theme and
     colour or font overrides), `findReplace` (Replace All, optionally one page; case
@@ -727,7 +752,10 @@ replaced by the stylesheets by mistake and every render drew a fallback face).
 Without a browser the answer is `unsupported` naming Chrome, Chromium or Edge. Word and
 Excel pages need the app's layout engines (pagination, the sheet's print layout): they
 answer `unsupported` with the formats `render` takes and the way to a PDF. With `grid`,
-the MCP result attaches only the contact sheet; the pages stay on disk (`detail.files`).
+the MCP result attaches only the contact sheet; the pages stay on disk (`detail.files`). A video
+`.glad` also renders frames over time: `--every <ms>` (a labelled contact sheet) and
+`--around <ms> [--step] [--span]` (an action strip) (video.md, 6, Frames over time); the MCP
+result then attaches only that sheet.
 
 - `render draws a deck and a design with the editor renderer in a local browser`,
   `render draws GladOffice fonts from their files and warns of a family the machine lacks`,
@@ -975,7 +1003,9 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     Larger type up to 0.12 px a px of size difference + 1.5 px left of smaller type,
     and another family up to 4 % of the size, is optical alignment. Auto-layout groups, status bars, decoration (`ground`,
     `texture`, `ornament`, `drawing`), rotated, page-sized and small elements (under
-    6 % of the short side: icons, bullets) are left out.
+    6 % of the short side: icons, bullets) are left out, and so is a diagonal line (a
+    straight connector whose ends differ in both x and y): its box edges are not edges
+    a reader sees. Level and upright lines still line up by their boxes.
   - `uneven-gaps`: three to eight similar siblings (same type, sizes within 12 %) in
     a row or a column, with nothing else between them, whose gaps differ by more than
     4 px and 15 % of the mean (warn); the fix gives the median gap. More than eight are
@@ -1004,7 +1034,10 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
   - `fonts`: more than 3 font families on a page (warn). `colors`: more than 4 colour
     families on a page, text, fills and strokes (info; more than 5 warn): the
     neutrals are one family, other colours one per 30° of hue, so tints and shades of
-    a hue count once.
+    a hue count once. A page whose notes hold the line `palette spectrum` or `palette data`
+    (a spectrum, a colour scale or a chart's series, where each colour is a quantity) is not
+    checked for colours; the finding's fix names that line and `setNotes` (video-gaps item 17,
+    2026-11-18: the rainbow's seven bands were reported as too many colours).
   - `stretched`: a picture drawn more than 5 % out of its aspect (warn; 15 % error).
     `upscaled`: a picture drawn larger than its source by more than 1.5× (warn; 3×
     error), at 1920 px wide for slides and 1× elsewhere. The source size is read from
@@ -1024,6 +1057,17 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     evaluation, 2026-11-13: asked for an FAQ and for a menu page on a three-page café site, the
     model added a page in the site's style that no nav, footer or button linked to, and its own
     reviews found no defects. Designs, decks and videos are never checked.
+- **Clipped away** (video-gaps item 16, 2026-11-18: the rainbow rebuild's rings, cut to a bow by
+  their group's wipe, were reported running behind labels beyond the cut). `off-page`,
+  `overlap` and `crossing` count only what an element's clips leave visible: the clips of its
+  groups and its own, each the element's resting clip, which is the clip a `keyframes` step
+  ends on (it holds it after it ends; the last such step wins) or else its `clipShape`,
+  measured in the element's box grown by its outset (motion/masks-blend.md 10.2; a group's
+  is 0), turned
+  with it. A text whose ink is clipped away entirely is not checked for these three, the
+  ink of one partly clipped is its visible part, a stroke counts only at its points inside
+  every clip, and a filled shape or a cover only by its part inside them. The motion
+  checker's framing measures the same way at each key moment (motion/checker.md, Framing).
 - **One page.** With `page`, only that page's findings are listed (the validator's
   findings of other pages too stay out) and the overlay is that page, drawn even when it
   has no findings (`design check with a page keeps to that page and draws its overlay`).
@@ -1064,6 +1108,8 @@ fixture per check):
 - `orphan flags a single word or CJK character on the last line`
 - `kinsoku flags closing punctuation at a line start and opening at a line end`
 - `misaligned flags edges 1 to 4 px apart and passes exact or distant ones`
+- `a diagonal line takes no part in edge alignment`
+- `a level line and an upright box still take part in edge alignment, a rotated one does not`
 - `uneven-gaps flags a row of cards with uneven gaps and passes even ones`
 - `empty-area flags a crowded half beside an empty half and passes a calm title page`
 - `hollow-box flags a card with only a heading, a mostly empty card and an empty one in a row, and passes a full card, a colour block and a picture frame`
@@ -1077,6 +1123,9 @@ fixture per check):
 - `off-page keeps estimated text to its box and passes a swipe row's later cards`
 - `crossing and overlap measure a turned shape by its turned outline`
 - `fonts and colors flag a page with too many of each`
+- `colors passes a page whose notes declare a spectrum or data palette`
+- `off-page, overlap and crossing count only what a group's clip leaves visible`
+- `crossing passes a ring cut away by its group's resting keyframes clip`
 - `stretched and upscaled read the picture header`
 - `empty-frame flags a picture frame with no picture and passes a placed picture`
 - `unlinked-page flags a site page no other page links to and passes one the nav links to`

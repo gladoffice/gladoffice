@@ -56,7 +56,8 @@ export const MAX_KEYFRAMES = 64
  */
 export const KF_MAX_LENGTH = 131072
 
-const PROPS = [
+/** the numeric fields a keyframe may name (the keyframes guide lists them from here) */
+export const KEYFRAME_PROPS = [
   'x',
   'y',
   'scale',
@@ -72,8 +73,11 @@ const PROPS = [
   'brightness',
   'saturate',
 ] as const
-type Prop = (typeof PROPS)[number]
-const LIMITS: Record<Prop, [number, number]> = {
+const PROPS = KEYFRAME_PROPS
+export type KeyframeProp = (typeof KEYFRAME_PROPS)[number]
+type Prop = KeyframeProp
+/** each field's range: a value outside it is clamped */
+export const KEYFRAME_LIMITS: Record<Prop, [number, number]> = {
   x: [-100000, 100000],
   y: [-100000, 100000],
   scale: [0, 100],
@@ -89,7 +93,8 @@ const LIMITS: Record<Prop, [number, number]> = {
   brightness: [0, 4],
   saturate: [0, 4],
 }
-const REST: Record<Prop, number> = {
+/** each field at rest: the element as it is */
+export const KEYFRAME_REST: Record<Prop, number> = {
   x: 0,
   y: 0,
   scale: 1,
@@ -113,6 +118,8 @@ const SIZE: [number, number] = [0, 200]
 const AT: [number, number] = [-100, 200]
 const SHAPES = { circle: [SIZE, AT, AT], ellipse: [SIZE, SIZE, AT, AT] } as const
 type ClipKind = (typeof CLIP_KINDS)[number]
+/** the clips' ranges (%): an inset's side, a radius, a centre (the keyframes guide's) */
+export const KEYFRAME_CLIP_RANGES = { inset: INSET, size: SIZE, centre: AT } as const
 
 /** a list of `n` finite numbers (n absent: pairs within the polygon's point count), or null */
 function numbers(v: unknown, n?: number): number[] | null {
@@ -181,7 +188,7 @@ export function cleanKeyframes(raw: unknown): Keyframe[] {
     const kf: Keyframe = { offset: clamp(offset, [0, 1]) }
     for (const p of PROPS) {
       const v = k[p]
-      if (typeof v === 'number' && Number.isFinite(v)) kf[p] = clamp(v, LIMITS[p])
+      if (typeof v === 'number' && Number.isFinite(v)) kf[p] = clamp(v, KEYFRAME_LIMITS[p])
     }
     cleanClip(k, kf, clip)
     if (validEase(k.ease)) kf.ease = k.ease
@@ -270,7 +277,7 @@ export function keyframesAt(list: readonly Keyframe[], p: number): MotionFrame {
   const q = Math.min(1, Math.max(0, p))
   const at: Partial<Record<Prop, number>> = {}
   for (const prop of PROPS) {
-    const v = valueAt(list, prop, REST[prop], q)
+    const v = valueAt(list, prop, KEYFRAME_REST[prop], q)
     if (v !== undefined) at[prop] = r3(v)
   }
   const { skewX, skewY, brightness, ...rest } = at

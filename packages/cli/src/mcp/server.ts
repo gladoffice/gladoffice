@@ -241,6 +241,20 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
       'motion for a video: treatment, shot table, beat map, easing, cuts with a cause, photos, footage, a software demo',
   },
   {
+    uri: 'gladoffice://guide/design/keyframes',
+    name: 'Keyframes reference',
+    argv: ['guide', 'design', 'keyframes'],
+    description:
+      'every field, easing and param of the keyframes effect (params.kf), what shows before a step and what at counts from',
+  },
+  {
+    uri: 'gladoffice://guide/design/video-explainer',
+    name: 'Video explainer recipe',
+    argv: ['guide', 'design', 'video-explainer'],
+    description:
+      'explainer and diagram videos: one point, one example, positions from formulas, labels on the spoken word, a single-shot explainer',
+  },
+  {
     uri: 'gladoffice://guide/slides/spec',
     name: 'Deck spec format',
     argv: ['guide', 'slides', 'spec'],
