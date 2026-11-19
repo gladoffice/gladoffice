@@ -137,6 +137,9 @@ test('generate narration adds a voice clip and word-timed captions', async ({
   let report = verify(mp4, glad, 'aac')
   const audio = report.checks.find((c) => c.name.startsWith('audio'))
   if (audio?.status === 'failed' && audio.detail === 'opus') report = verify(mp4, glad, 'opus')
-  expect(report.checks.filter((c) => c.status !== 'passed')).toEqual([])
+  // a blank test video holds one frame, so the frozen-picture warning is expected: only
+  // failures count, and the sound must be there
+  expect(report.checks.filter((c) => c.status === 'failed')).toEqual([])
+  expect(report.checks.find((c) => c.name.startsWith('audio'))?.status).toBe('passed')
   expect(report.ok).toBe(true)
 })
