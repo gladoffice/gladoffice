@@ -42,6 +42,10 @@
 - SVG ops `clip`, `releaseClip`, `reversePath`, `simplifyPath`, `breakPath`, `joinPath` and `offsetPath`, and `setStyle` fields `blur`, `shadow`, `blend`, `markerStart` and `markerEnd`.
 - `tts` (CLI and MCP) and the audio and design `tts` ops: offline speech with word times; `render --every`, `--around`, `--step` and `--span` (MCP `render.every`, `around`, `step`, `span`) for video frames; design `setNotes`, caption `words` and read/unread colours, audio clip `duck` and `rate`, `setFilm.loudness` and the `draw-on` animation effect.
 
+### Changed
+
+- The `audio`, `music` and `render` usage lines gain their new optional flags (`--labels`; `--tag`; `--every`, `--around`, `--step`, `--span`); no flag was removed or changed.
+
 ### Deprecated
 
 - CLI `archive list` and `font info`: use `archive read` and `font read` (the old verbs still work).
