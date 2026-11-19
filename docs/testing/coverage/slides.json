@@ -779,7 +779,8 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
       "tests": [
-        "packages/artboard/src/store/slides.test.ts › keep source formatting keeps the slide as it was"
+        "packages/artboard/src/store/slides.test.ts › keep source formatting keeps the slide as it was",
+        "packages/artboard/src/components/panels/rail.test.ts › Paste: keep source formatting pastes the copied slide"
       ],
       "status": "covered"
     },
@@ -879,7 +880,9 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
       "tests": [
-        "packages/artboard/src/store/slides.test.ts › Shift extends, Ctrl/⌘ toggles, and the slide commands act on all of them"
+        "packages/artboard/src/store/slides.test.ts › Shift extends, Ctrl/⌘ toggles, and the slide commands act on all of them",
+        "packages/artboard/src/components/panels/rail.test.ts › Hide slide marks the thumbnail hidden",
+        "packages/pptx-artboard/tests/import.test.ts › pptx anchors and hidden slides round-trip"
       ],
       "status": "covered",
       "manual": true,
@@ -937,7 +940,8 @@
       "surface": "context-menu",
       "defined": "packages/artboard/src/components/panels/PagesBar.svelte",
       "tests": [
-        "packages/artboard/src/sections/sections.test.ts › a first section takes the slides before it"
+        "packages/artboard/src/sections/sections.test.ts › a first section takes the slides before it",
+        "packages/artboard/src/components/panels/rail.test.ts › Move section down swaps a section with the one after"
       ],
       "status": "covered"
     },
@@ -1425,7 +1429,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/pptx-artboard/tests/slide-timing-order.test.ts › a looping video and a fade animation added to a PowerPoint slide save schema-valid"
+        "packages/pptx-artboard/tests/slide-timing-order.test.ts › a looping video and a fade animation added to a PowerPoint slide save schema-valid",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -1447,7 +1452,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -1458,7 +1464,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -1469,7 +1476,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -1480,7 +1488,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -1491,7 +1500,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/animation/golden.test.ts › %s keeps its keyframes and easing"
+        "packages/artboard/src/animation/golden.test.ts › %s keeps its keyframes and easing",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -1512,7 +1522,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/export/video/scene.test.ts › a wipe in from the %s on a group clips the whole group by one edge"
+        "packages/artboard/src/export/video/scene.test.ts › a wipe in from the %s on a group clips the whole group by one edge",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -1891,7 +1902,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -1913,7 +1925,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -1924,7 +1937,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -1935,7 +1949,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -1977,7 +1992,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -1988,7 +2004,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -1999,7 +2016,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -2010,7 +2028,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -2021,7 +2040,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -2032,7 +2052,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -2043,7 +2064,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/export/video/scene.test.ts › after a wipe out to the %s nothing of the group is drawn"
+        "packages/artboard/src/export/video/scene.test.ts › after a wipe out to the %s nothing of the group is drawn",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -2054,7 +2076,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },
@@ -2065,7 +2088,8 @@
       "defined": "packages/artboard/src/animation/catalogue.ts",
       "tests": [
         "packages/artboard/src/animation/golden.test.ts › samples as the first player's keyframes did",
-        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player"
+        "packages/artboard/src/animation/golden.test.ts › %s samples as the first player",
+        "packages/pptx-artboard/tests/motion.test.ts › every classic entrance, emphasis and exit effect saves and opens as itself"
       ],
       "status": "covered"
     },

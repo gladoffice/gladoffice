@@ -18,6 +18,7 @@ import {
 import { getSlideAnimations, openPptx } from '@gladoffice/pptx-engine'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx, importPptx, savePptxOnto, type PptxBase } from '../src/index'
+import { ANIMATION_EFFECTS, MEDIA_EFFECTS } from '@gladoffice/artboard/animation/effects'
 
 const fx = (effect: string, extra: Record<string, unknown> = {}) =>
   ({ effect, duration: 500, delay: 0, trigger: 'auto', order: 0, ...extra }) as never
@@ -360,6 +361,34 @@ describe('the humour effects in PowerPoint (docs/spec/motion.md, 9.8)', () => {
       { page: 2, kind: 'animation-effect', element: 'newsflash' },
     ])
     if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+  })
+})
+
+describe('the classic effects in PowerPoint (docs/spec/pptx-mapping.md, Animations)', () => {
+  it('every classic entrance, emphasis and exit effect saves and opens as itself', async () => {
+    // typewriter and count-up are played as wipe and fade, by design (pptx-mapping.md)
+    const classic = ANIMATION_EFFECTS.filter(
+      (e) => !MEDIA_EFFECTS.includes(e) && !['path', 'count-up', 'typewriter'].includes(e),
+    )
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Classic' })
+    doc.pages[0]!.elements = classic.map((effect, i) => {
+      const el = createText({
+        text: `Effect ${i}`,
+        x: 40 + (i % 6) * 300,
+        y: 60 + Math.floor(i / 6) * 200,
+        width: 260,
+        height: 120,
+      })
+      el.animation = fx(effect, { trigger: 'click', order: i })
+      return el
+    })
+    const result = await exportPptx(doc)
+    // nothing is approximated, so nothing is listed
+    expect(result.notice.filter((n) => n.kind === 'animation-effect')).toEqual([])
+    if (xmllintAvailable()) expect(await validatePptx(result.bytes)).toEqual([])
+    const { doc: back } = await importPptx(result.bytes)
+    const effects = back.pages[0]!.elements.map((el) => effectsOf(el).map((a) => a.effect))
+    expect(effects).toEqual(classic.map((effect) => [effect]))
   })
 })
 

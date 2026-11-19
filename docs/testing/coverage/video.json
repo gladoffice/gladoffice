@@ -794,7 +794,8 @@
       "id": "clip-menu.split",
       "status": "covered",
       "tests": [
-        "packages/artboard/src/components/video/Timeline.test.ts › the transport's Split splits it at the playhead"
+        "packages/artboard/src/components/video/Timeline.test.ts › the transport's Split splits it at the playhead",
+        "packages/artboard/src/components/video/Timeline.test.ts › the clip menu's Split at the playhead splits the clip there"
       ],
       "label": "Split at the playhead",
       "surface": "context-menu",
@@ -1231,7 +1232,8 @@
       "status": "covered",
       "tests": [
         "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › the Music lane gets a clip with the trim, fades, volume and loop chosen",
-        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › does not loop with Loop off"
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › does not loop with Loop off",
+        "packages/artboard/src/components/dialogs/BackgroundMusicDialog-options.test.ts › with Loop on, the Music lane clip"
       ],
       "label": "Loop",
       "surface": "dialog",

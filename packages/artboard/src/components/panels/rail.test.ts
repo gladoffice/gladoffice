@@ -112,6 +112,44 @@ describe('the thumbnail menu', () => {
     expect({ x: back.x, y: back.y }).toEqual(home)
   })
 
+  it('Hide slide marks the thumbnail hidden, Show slide brings it back, and each is one undo step', async () => {
+    const { rail } = await open()
+    editor.addPage()
+    flushSync()
+    pick(thumbs(rail)[1]!, 'Hide slide')
+    expect(editor.doc.pages.map((p) => !!p.hidden)).toEqual([false, true])
+    // the thumbnail shows it: struck number, faded picture
+    expect(thumbs(rail)[1]!.closest('[data-hidden-slide]')).not.toBeNull()
+    expect(rail.querySelectorAll('[data-hidden-slide]')).toHaveLength(1)
+    editor.undo()
+    flushSync()
+    expect(editor.doc.pages.map((p) => !!p.hidden)).toEqual([false, false])
+    expect(rail.querySelectorAll('[data-hidden-slide]')).toHaveLength(0)
+    editor.redo()
+    flushSync()
+    pick(thumbs(rail)[1]!, 'Show slide')
+    expect(editor.doc.pages.map((p) => !!p.hidden)).toEqual([false, false])
+    expect(rail.querySelectorAll('[data-hidden-slide]')).toHaveLength(0)
+  })
+
+  it('Paste: keep source formatting pastes the copied slide after the clicked one, as one undo step', async () => {
+    const { rail } = await open()
+    editor.mapDocument((d) => void (d.pages[0]!.background = '#123456'))
+    editor.addPage()
+    flushSync()
+    const ids = editor.doc.pages.map((p) => p.id)
+    pick(thumbs(rail)[0]!, 'Copy')
+    pick(thumbs(rail)[1]!, 'Paste: keep source formatting')
+    expect(editor.doc.pages).toHaveLength(3)
+    expect(editor.doc.pages.slice(0, 2).map((p) => p.id)).toEqual(ids)
+    expect(editor.doc.pages[2]!.background).toBe('#123456')
+    expect(thumbs(rail)).toHaveLength(3)
+    editor.undo()
+    flushSync()
+    expect(editor.doc.pages.map((p) => p.id)).toEqual(ids)
+    expect(thumbs(rail)).toHaveLength(2)
+  })
+
   it('Format background… shows the clicked slide with the background panel open', async () => {
     const { host, rail } = await open()
     editor.addPage()
@@ -159,6 +197,32 @@ describe('the section menu', () => {
       ['Default Section', 0],
       ['C', 1],
       ['B', 2],
+    ])
+  })
+
+  it('Move section down swaps a section with the one after, its slides going with it, as one undo step', async () => {
+    const { rail } = await withSections()
+    const ids = editor.doc.pages.map((p) => p.id)
+    pick(sectionHead(rail, 'B'), 'Move section down')
+    expect(editor.doc.pages.map((p) => p.id)).toEqual([ids[0], ids[3], ids[1], ids[2]])
+    expect(sections()).toEqual([
+      ['Default Section', 0],
+      ['C', 1],
+      ['B', 2],
+    ])
+    // the rail shows the new order
+    await tick()
+    flushSync()
+    const heads = [...rail.querySelectorAll<HTMLElement>('[data-section]')].map(
+      (el) => el.dataset.section,
+    )
+    expect(heads).toEqual(['Default Section', 'C', 'B'])
+    editor.undo()
+    expect(editor.doc.pages.map((p) => p.id)).toEqual(ids)
+    expect(sections()).toEqual([
+      ['Default Section', 0],
+      ['B', 1],
+      ['C', 3],
     ])
   })
 

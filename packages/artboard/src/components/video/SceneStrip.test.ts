@@ -111,6 +111,10 @@ it('Add scene adds a scene after the selected one', async () => {
   expect(editor.doc.pages[0]!.id).toBe(ids[0])
   expect(editor.doc.pages[2]!.id).toBe(ids[1])
   expect(ids).not.toContain(editor.doc.pages[1]!.id)
+  // the new scene is shown and selected; one undo takes it away
+  expect(editor.pageIndex).toBe(1)
+  editor.undo()
+  expect(editor.doc.pages.map((p) => p.id)).toEqual(ids)
   view.unmount()
 })
 
