@@ -45,15 +45,21 @@ const r = (value: number) => {
 function paintOut(paint: Paint): unknown {
   if (paint.kind === 'none') return 'none'
   if (paint.kind === 'solid') return paint.color
-  return {
-    from: { x: r(paint.from.x), y: r(paint.from.y) },
-    to: { x: r(paint.to.x), y: r(paint.to.y) },
-    stops: paint.stops.map((stop) => ({
-      offset: r(stop.offset),
-      color: stop.color,
-      ...(stop.opacity === 1 ? {} : { opacity: r(stop.opacity) }),
-    })),
-  }
+  const point = (p: { x: number; y: number }) => ({ x: r(p.x), y: r(p.y) })
+  const stops = paint.stops.map((stop) => ({
+    offset: r(stop.offset),
+    color: stop.color,
+    ...(stop.opacity === 1 ? {} : { opacity: r(stop.opacity) }),
+  }))
+  if (paint.kind === 'radial-gradient')
+    return {
+      type: 'radial',
+      center: point(paint.center),
+      radius: r(paint.radius),
+      ...(paint.focal ? { focal: point(paint.focal) } : {}),
+      stops,
+    }
+  return { from: point(paint.from), to: point(paint.to), stops }
 }
 
 function strokeOut(stroke: Stroke): Json {

@@ -9,6 +9,7 @@ import { REFUSED_DSL_OPS } from '../src/formats/xlsx-gateway-ops'
 import { FILE_OPS } from '../src/formats/pptx-file-ops'
 import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
 import { VIDEO_MOTION_GUIDE } from '@gladoffice/artboard/agent/video-motion-guide'
+import { keyframesGuide } from '@gladoffice/artboard/agent/keyframes-guide'
 import { run } from './helpers'
 
 describe('op catalogs', () => {
@@ -59,6 +60,19 @@ describe('op catalogs', () => {
       '{range, count?: n, order?: asc|desc, values?: [string|null], on?: bool|null, colors?: {"<key>": string}}',
     )
     expect(fingerprint({ b: 1, a: [2] })).toBe(fingerprint({ a: [2], b: 1 }))
+    // a number shows its range and the unit its description names
+    const ranged = signatureFromSchema({
+      type: 'object',
+      properties: {
+        gainDb: { type: 'number', minimum: -60, maximum: 12, description: 'dB, default 0' },
+        from: { type: 'number', minimum: 0, description: 'start, seconds' },
+        pan: { type: 'number', description: '-1 to 1 fraction, 0 = centre' },
+        page: { anyOf: [{ type: 'integer', minimum: 0 }, { type: 'string' }] },
+      },
+    })
+    expect(ranged).toBe(
+      '{gainDb?: n(-60..12 dB), from?: n(≥0 seconds), pan?: n(-1..1 fraction), page?: n(≥0)|string}',
+    )
   })
 
   it('prints the sheets guide from the schema, one group, or one op with its schema', async () => {
@@ -110,6 +124,21 @@ describe('op catalogs', () => {
     expect(one.stdout).toContain(OP_DOCS.setText!.body.slice(0, 40))
   })
 
+  it('no slides guide or op usage names edit_chart', async () => {
+    // docs/spec/agent-editors.md, Slides charts and tables for outside agents
+    for (const topic of [[], ['table'], ['insert'], ['setChart'], ['design'], ['spec']]) {
+      const r = await run(['guide', 'slides', ...topic])
+      expect(r.code).toBe(0)
+      expect(r.stdout).not.toContain('edit_chart')
+    }
+    const table = await run(['guide', 'slides', 'table'])
+    expect(table.stdout).toContain('### setChart')
+    expect(table.stdout).toContain('fontSize')
+    for (const [name, doc] of Object.entries(OP_DOCS)) {
+      expect(`${name} ${doc.sig} ${doc.body}`).not.toContain('edit_chart')
+    }
+  })
+
   it('builds the docs catalog from the op registry and the tool schemas', async () => {
     const json = await run(['guide', 'docs', '--json'])
     expect(json.code).toBe(0)
@@ -131,7 +160,7 @@ describe('op catalogs', () => {
       'afterBlockIndex',
     )
     const text = await run(['guide', 'docs', 'content'])
-    expect(text.stdout).toContain('insert_chart {kind: bar|line|pie')
+    expect(text.stdout).toContain('insert_chart {\n    kind: bar|line|pie,')
     expect(text.stdout).toContain('Only these tags are allowed')
     expect(text.stdout).not.toContain('setFont')
   })
@@ -147,7 +176,6 @@ describe('op catalogs', () => {
       'design',
       'text',
       'music',
-      '3d',
       'svg',
       'audio',
       'image',
@@ -157,6 +185,26 @@ describe('op catalogs', () => {
     const typo = await run(['guide', 'sheet', '--fingerprint', '--json'])
     expect(typo.code).toBe(1)
     expect(typo.json().error).toBe('invalid_argument')
+  })
+})
+
+describe('guide navigation', () => {
+  it('guide without a domain lists every domain with its groups', async () => {
+    const r = await run(['guide'])
+    expect(r.code).toBe(0)
+    expect(r.stdout).toContain('docs: block, content')
+    expect(r.stdout).toContain('audio: edit, level, repair, time, tracks')
+    expect(r.stdout).toMatch(/^ {2}slides: .*; also design, spec$/m)
+    expect(r.stdout).toContain('"12pt"')
+    expect(r.stdout).toContain('n(-60..12 dB)')
+    expect(r.stdout).toMatch(/^ {2}export: what each file becomes/m)
+  })
+
+  it('the 3D guide is hidden with the 3D switch off', async () => {
+    expect((await run(['guide'])).stdout).not.toMatch(/^ {2}3d:/m)
+    const r = await run(['guide', '3d', '--json'])
+    expect(r.code).toBe(1)
+    expect(r.json().message).not.toContain('3d')
   })
 })
 
@@ -179,6 +227,7 @@ describe('guides on the command line', () => {
       ['design', 'check'],
       ['design', 'design'],
       ['design', 'video-motion'],
+      ['design', 'keyframes'],
     ]
     const missing: string[] = []
     for (const guide of guides) {
@@ -205,6 +254,12 @@ describe('the full design guide', () => {
     expect((await run(['guide', 'design'])).stdout).toContain(
       '`gladoffice guide design video-motion`',
     )
+  })
+
+  it('guide design keyframes returns the keyframes reference', async () => {
+    const r = await run(['guide', 'design', 'keyframes', '--json'])
+    expect(r.json().summary).toBe(keyframesGuide())
+    expect((await run(['guide', 'design'])).stdout).toContain('`gladoffice guide design keyframes`')
   })
 
   it('guide slides design points to the full design guide first', async () => {

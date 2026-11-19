@@ -1,0 +1,20 @@
+{
+  "about": "Fields where a unit does not apply (guide-completeness.test.ts). Keys: <domain>/<op>/<field path> with the reason; <domain>/untyped/<name> lets a signature-only field (the docs block ops) go without a type because it is text or a boolean.",
+  "fields": {
+    "docs/untyped/url": "text: a link address",
+    "docs/untyped/linkedTo": "text: the address of the links to change",
+    "docs/untyped/tooltip": "text",
+    "docs/untyped/find": "text",
+    "docs/untyped/replace": "text",
+    "docs/untyped/matchCase": "boolean",
+    "docs/untyped/name": "text: a bookmark name",
+    "docs/untyped/styleId": "text: a style id",
+    "docs/insert_chart/series[].values[]": "chart data: the user's own numbers, any unit",
+    "docs/edit_chart/series[].values[]": "chart data: the user's own numbers, any unit",
+    "sheets/set_cell/value": "cell data: the user's own value (text, number, boolean), any unit",
+    "sheets/set_cell/expectedValue": "cell data: the value the cell must hold now, any unit",
+    "sheets/set_range/values[][]": "cell data: the user's own values, any unit",
+    "sheets/add_conditional_format/rule.value": "a cell value the rule compares with, in the cells' own unit",
+    "sheets/add_conditional_format/rule.value2": "a cell value the rule compares with, in the cells' own unit"
+  }
+}

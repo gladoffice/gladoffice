@@ -193,6 +193,11 @@ export default {
   'color.none': 'Nessuno',
   'color.solid': 'Tinta unita',
   'color.gradient': 'Sfumatura',
+  'color.radial': 'Radiale',
+  'color.radialGradient': 'Sfumatura radiale',
+  'color.centerX': 'Centro X',
+  'color.centerY': 'Centro Y',
+  'color.radius': 'Raggio',
   'color.linearGradient': 'Sfumatura lineare',
   'color.edit': 'Modifica {target}',
   'color.paintType': 'Tipo di colore: {target}',
@@ -299,6 +304,14 @@ export default {
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
   'export.png': 'PNG',
+  'export.pdf': 'PDF',
+  'export.pdf.keptMarkup':
+    'I tracciati di ritaglio, le maschere, i filtri e il resto del markup SVG conservato non sono inclusi nel PDF.',
+  'export.pdf.textFont':
+    'Il testo in {fonts} viene disegnato in Helvetica; i caratteri che non contiene vengono omessi.',
+  'export.pdf.pictures': 'Le immagini diverse da PNG e JPEG non sono incluse nel PDF.',
+  'export.pdf.stopOpacity':
+    'La trasparenza dei punti colore della sfumatura viene disegnata opaca nel PDF.',
   'export.png.outputSize': '{width}×{height} px',
   'export.filename': 'Nome file',
   'export.loop': 'Animazione in loop',

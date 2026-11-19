@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { z } from 'zod'
-import { OpError } from '@gladoffice/platform/op-catalog'
+import { OpError, type GuideTopic } from '@gladoffice/platform/op-catalog'
+import { keyframesGuide } from './keyframes-guide'
 import {
   ANIMATION_EFFECTS,
   MEDIA_EFFECTS,
@@ -100,7 +101,10 @@ const timing = {
   byParagraph: z.boolean().optional().describe('a text box builds paragraph by paragraph'),
   sound: sound.optional(),
   params: z
-    .record(z.string(), z.union([z.number(), z.string(), z.boolean()]))
+    .record(
+      z.string(),
+      z.union([z.number().describe('ms, px, % or degrees by name, any'), z.string(), z.boolean()]),
+    )
     .optional()
     .describe("the effect's own, replacing its others ({}: none; guide animation)"),
   at: z
@@ -113,15 +117,22 @@ const timing = {
 }
 const themeColor = z.string().regex(/^#[0-9a-f]{6}$/i)
 
+/** the `guide keyframes` topic: the full reference of the keyframes effect (keyframes-guide.ts) */
+export const KEYFRAMES_TOPIC: GuideTopic = {
+  name: 'keyframes',
+  summary: 'keyframes effect fields, easings, params',
+  text: keyframesGuide,
+}
+
 /** the `guide animation` lines after its ops: what `params` and `at` take */
 export const ANIMATION_NOTES = [
   "params (addAnimation, setAnimation): an effect's own settings, as design read shows them; given, they replace the effect's others. At most 16 names, each a number, true or false, or text of up to 200 characters.",
   "text-rise, text-blur, text-pop: params.stagger (ms between segments, 0-500), params.distance (how far each segment travels, % of its height, 0-300), params.blur (px each segment starts blurred, 0-40); absent: the effect's own look.",
   'word-swap (text boxes): one text shows other words in turn in its place, then its own text. params.words: those words, separated by | (at most 12 words, 200 characters); a text "Stories" with words "Ideas|Brands" shows Ideas, Brands, Stories. params.swap: ms each change takes (100-1000, default 300); params.split: none or grapheme (each letter params.stagger ms after the one before). Default duration 2400 ms.',
-  "keyframes (Custom motion): params.kf is JSON text of a list of 1-64 keyframes {offset 0-1, x, y (px), scale, rotate (degrees), opacity 0-1, blur (px, 0-200), skewX, skewY (degrees, -89-89), brightness and saturate (0-4, rest 1: its own grade), a clip, ease}, up to 131072 characters. The clip is one shape for the whole list, as clipShape (guide elements): inset [top, right, bottom, left] (%) with round (corner px), circle [r, cx, cy], ellipse [rx, ry, cx, cy] or polygon [x, y, …] (every polygon of the list with as many points). It replaces the element's clipShape; on a group the children move under it, so moving circle cx, cy slides a window over a still scene and growing r opens an iris. circle, ellipse, polygon and round hold their nearest keyframe before the first and after the last.",
+  "keyframes (Custom motion): params.kf is JSON text of a list of 1-64 keyframes {offset 0-1, x, y (px), scale, rotate (degrees), opacity 0-1, blur (px, 0-200), skewX, skewY (degrees, -89-89), brightness and saturate (0-4, rest 1: its own grade), a clip, ease}, up to 131072 characters (every field, easing and param with an example: guide keyframes). The clip is one shape for the whole list, as clipShape (guide elements): inset [top, right, bottom, left] (%) with round (corner px), circle [r, cx, cy], ellipse [rx, ry, cx, cy] or polygon [x, y, …] (every polygon of the list with as many points). It replaces the element's clipShape; on a group the children move under it, so moving circle cx, cy slides a window over a still scene and growing r opens an iris. circle, ellipse, polygon and round hold their nearest keyframe before the first and after the last.",
   'keyframes extras: keyframes may also name rx, ry (a 3-D turn, degrees, -3600-3600) and sx, sy (width or height alone, 0-100); ease may also be spring(z,w) (damping 0.05-4, frequency 1-100), back(s) (0-10; 1.7 overshoots about 10 %) or elastic(n) (0.5-20 wobbles). params.origin "x y" (% of the box, -1000-1000) is the point turns and scales keep still ("0 100" the bottom-left corner, "50 -40" a hook above). params.noise (px, 0-1000), noiseTurn (degrees, 0-180), noiseHz (0.05-10, default 0.7) and seed add a smooth seeded drift that eases in and out. params.add true adds the step to the element\'s other steps (x, y and rotate add, scale multiplies; it names nothing else): a handheld or floating hold is kf [{"offset":0}], add true, noise 6, noiseTurn 0.6 over the whole scene.',
   'path: params.orient true turns the element along its path; params.facing is the way the drawing points at rest, degrees (0 right, -90 up).',
-  "at: the ms on the scene's clock an automatic step starts at, whatever its order, delay and element time (videos); later steps without one count their delays from it. null removes it.",
+  "at: the ms on the scene's clock an automatic step starts at, whatever its order, delay and element time (videos): it counts from the scene's start, not from the element's time start. Later steps without one count their delays from it. null removes it. Before its step starts, a keyframes element shows its first keyframe (guide keyframes).",
 ]
 
 export const SLIDE_OP_SCHEMAS = {
@@ -149,13 +160,13 @@ export const SLIDE_OP_SCHEMAS = {
   addAnimation: z
     .object({ op: z.literal('addAnimation'), id: elementId, effect, ...timing })
     .describe(
-      'Add an animation effect to an element, after everything on its page (trigger default: auto for its first effect, else click). Returns its index on the element',
+      'Add an animation effect to an element, after everything on its page (trigger default: auto for its first effect, else click). Returns its index on the element. keyframes: guide keyframes',
     ),
   setAnimation: z
     .object({
       op: z.literal('setAnimation'),
       id: elementId,
-      index: z.number().int().min(0).describe("which of the element's effects (0 = first)"),
+      index: z.number().int().min(0).describe("0-based index of the element's effect"),
       effect: effect.optional(),
       ...timing,
     })
@@ -164,7 +175,7 @@ export const SLIDE_OP_SCHEMAS = {
     .object({
       op: z.literal('removeAnimation'),
       id: elementId,
-      index: z.number().int().min(0).optional().describe('default: every effect of the element'),
+      index: z.number().int().min(0).optional().describe("0-based index of the element's effect (default: every one)"),
     })
     .describe("Remove an element's animation effect, or all of them"),
   reorderAnimation: z
@@ -241,7 +252,7 @@ export const SLIDE_OP_SCHEMAS = {
   applyHeaderFooter: z
     .object({
       op: z.literal('applyHeaderFooter'),
-      page: pageRef.optional().describe('only this slide (default: every slide)'),
+      page: pageRef.optional().describe('0-based index or id of the only slide (default: every slide)'),
       footer: z.union([z.string().min(1), z.literal(false)]).optional(),
       slideNumber: z.boolean().optional(),
       date: z
@@ -256,7 +267,7 @@ export const SLIDE_OP_SCHEMAS = {
   addSection: z
     .object({
       op: z.literal('addSection'),
-      page: pageRef.describe('its first slide'),
+      page: pageRef.describe('its first slide: a 0-based index or id'),
       name: z.string().min(1),
     })
     .describe('Start a section at a slide. Returns its id'),

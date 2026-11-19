@@ -8,6 +8,7 @@ import { flagBool, parseArgs, type ParsedArgs } from './args'
 import { appendAudit } from './audit'
 import { convertCommand } from './commands/convert'
 import { docsCommand } from './commands/docs'
+import { exportCommand } from './commands/export'
 import { createCommand } from './commands/create'
 import { designCommand } from './commands/design'
 import { guideCommand } from './commands/guide'
@@ -66,6 +67,7 @@ export function defaultRegistry(with3d = FEATURE_3D, withSvg = FEATURE_SVG): Com
   const registry = new CommandRegistry()
     .register(infoCommand)
     .register(convertCommand)
+    .register(exportCommand)
     .register(createCommand)
     .register(slidesCommand)
     .register(sheetCommand)
@@ -292,7 +294,7 @@ function globalHelp(registry: CommandRegistry): string {
     '',
     'Exit codes: 0 ok, 1 usage, 2 file, 3 conversion failed',
     'Errors (--json): { status, code, error, message, suggestion?, detail? }; error is a stable reason such as unknown_op or target_not_found',
-    'Batches (<domain> apply --ops): atomic by default; --best-effort / --stop-on-error write what applied and answer status "partial" with detail.batch counts',
+    'Batches (<domain> apply --ops): --mode strict by default (a rejected op writes nothing); --mode best-effort writes what applied and answers status "partial" with detail.batch counts',
   ].join('\n')
 }
 

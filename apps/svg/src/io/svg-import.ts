@@ -45,6 +45,7 @@ import {
   GEOMETRY_PROPERTIES,
   COMPLEX_TSPAN_ATTRIBUTES,
   GRADIENT_ATTRIBUTES,
+  RADIAL_GRADIENT_ATTRIBUTES,
   STOP_ATTRIBUTES,
   NUMBER_PATTERN,
   URL_REFERENCE,
@@ -72,17 +73,23 @@ import {
   readStyle,
   parseOffset,
   hasOnlyAttributes,
+  gradientPaint,
 } from './svg-import-style'
 
 /**
- * Reads a `<linearGradient>` the model can represent. Anything richer
- * (gradientTransform, `xlink:href` chains, radial gradients) returns false and
+ * Reads a `<linearGradient>` or `<radialGradient>` the model can represent. Anything
+ * richer (gradientTransform, `xlink:href` chains, spreadMethod, `fr`) returns false and
  * stays in `preserved.defs` instead.
  */
 function readGradient(element: Element, context: ImportContext): boolean {
-  if (!isSvgElement(element, 'linearGradient')) return false
+  const radial = isSvgElement(element, 'radialGradient')
+  if (!radial && !isSvgElement(element, 'linearGradient')) return false
   const id = element.getAttribute('id')?.trim()
-  if (!id || !hasOnlyAttributes(element, GRADIENT_ATTRIBUTES)) return false
+  const allowed = radial ? RADIAL_GRADIENT_ATTRIBUTES : GRADIENT_ATTRIBUTES
+  if (!id || !hasOnlyAttributes(element, allowed)) return false
+  // a radius of 0 or less paints no circle the model can hold
+  const r = element.getAttribute('r') ?? '50%'
+  if (radial && !(Number.parseFloat(r) > 0)) return false
   const unitsValue = element.getAttribute('gradientUnits')
   if (unitsValue !== null && unitsValue !== 'userSpaceOnUse' && unitsValue !== 'objectBoundingBox')
     return false
@@ -108,12 +115,26 @@ function readGradient(element: Element, context: ImportContext): boolean {
     })
   }
 
+  const cx = element.getAttribute('cx') ?? '50%'
+  const cy = element.getAttribute('cy') ?? '50%'
   context.gradients.set(id, {
     units: unitsValue === 'userSpaceOnUse' ? 'userSpaceOnUse' : 'objectBoundingBox',
-    x1: element.getAttribute('x1') ?? '0%',
-    y1: element.getAttribute('y1') ?? '0%',
-    x2: element.getAttribute('x2') ?? '100%',
-    y2: element.getAttribute('y2') ?? '0%',
+    ...(radial
+      ? {
+          type: 'radial' as const,
+          cx,
+          cy,
+          r,
+          fx: element.getAttribute('fx') ?? cx,
+          fy: element.getAttribute('fy') ?? cy,
+        }
+      : {
+          type: 'linear' as const,
+          x1: element.getAttribute('x1') ?? '0%',
+          y1: element.getAttribute('y1') ?? '0%',
+          x2: element.getAttribute('x2') ?? '100%',
+          y2: element.getAttribute('y2') ?? '0%',
+        }),
     stops:
       stops.length > 0
         ? stops.sort((a, b) => a.offset - b.offset)
@@ -132,27 +153,6 @@ function readGradients(root: Element, context: ImportContext): void {
       if (readGradient(definition, context)) context.mappedGradients.add(definition)
     }
   }
-}
-
-function gradientCoordinate(
-  value: string,
-  axis: 'x' | 'y',
-  definition: GradientDefinition,
-  bounds: Bounds,
-  viewport: ImportContext['viewport'],
-): number {
-  const amount = Number.parseFloat(value)
-  if (!Number.isFinite(amount)) return axis === 'x' ? bounds.x : bounds.y
-  if (definition.units === 'objectBoundingBox') {
-    const fraction = value.trim().endsWith('%') ? amount / 100 : amount
-    return (
-      (axis === 'x' ? bounds.x : bounds.y) +
-      fraction * (axis === 'x' ? bounds.width : bounds.height)
-    )
-  }
-  if (value.trim().endsWith('%'))
-    return (amount / 100) * (axis === 'x' ? viewport.width : viewport.height)
-  return amount
 }
 
 function paintFromValue(
@@ -178,18 +178,7 @@ function paintFromValue(
       }
       return { kind: 'none' }
     }
-    return {
-      kind: 'linear-gradient',
-      from: {
-        x: gradientCoordinate(gradient.x1, 'x', gradient, bounds, context.viewport),
-        y: gradientCoordinate(gradient.y1, 'y', gradient, bounds, context.viewport),
-      },
-      to: {
-        x: gradientCoordinate(gradient.x2, 'x', gradient, bounds, context.viewport),
-        y: gradientCoordinate(gradient.y2, 'y', gradient, bounds, context.viewport),
-      },
-      stops: gradient.stops.map((stop) => ({ ...stop })),
-    }
+    return gradientPaint(gradient, bounds, context.viewport)
   }
   // `currentColor`, `context-fill` and friends have no model equivalent: the paint
   // stays neutral and the original value is kept in `attrs` (see `preservedPaint`).

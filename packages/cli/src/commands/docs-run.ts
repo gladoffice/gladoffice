@@ -159,11 +159,11 @@ async function apply(
   try {
     let outcome: DocOpsOutcome
     try {
-      // atomic runs like best effort on the in-memory document, so every rejection is
+      // strict runs like best-effort on the in-memory document, so every rejection is
       // found in one pass; it then writes nothing (docs/spec/agent-editors.md, Op batches)
       outcome = await applyDocOps(doc, ops as Record<string, unknown>[], {
         ctx,
-        mode: mode === 'atomic' ? 'best_effort' : mode,
+        mode: 'best-effort',
         baseDir: source === 'stdin' ? undefined : dirname(source),
         ...(trackAuthor ? { trackAuthor } : {}),
       })
@@ -172,7 +172,7 @@ async function apply(
     }
     const { results, failures } = outcome
     const counts = batchCounts(ops.length, results.length, failures.length)
-    if (mode === 'atomic' && failures.length)
+    if (mode === 'strict' && failures.length)
       throw rejectedBatch(failures, ops.length, (f) => opSuggestion(f, 'docs'))
     if (!results.length) {
       const first = failures[0]!

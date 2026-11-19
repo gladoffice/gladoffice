@@ -18,12 +18,46 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'convert',
     command: 'convert',
     description:
-      'Convert files with the GladOffice engines (routes in `to`; no PDF output outside the app). One file: output beside it by default. Several: `files` and an `out` folder; a file without a route is skipped.',
+      'Convert files (app exports run in local Chrome; hyperframes/zip: a video composition). Several: `files` + an `out` folder; one with no route is skipped.',
     positionals: [
-      { key: 'file', description: 'path of the source document', optional: true },
+      { key: 'file', description: 'source path', optional: true },
       { key: 'files', description: 'paths or globs (*, **, ?)', optional: true, list: true },
     ],
-    options: ['to', 'out', 'force', 'password', 'sheet'],
+    options: [
+      {
+        key: 'to',
+        // every route is in export and guide("export"), not here (the MCP size budget)
+        description:
+          'target format, or <category>=<format> (docs=pdf); a file\'s formats: export; all: guide("export")',
+      },
+      'out',
+      'force',
+      'password',
+      'sheet',
+      // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
+      { key: 'scale', description: '1-3 (2)' },
+      {
+        key: 'html_format',
+        option: 'html-format',
+        choices: ['folder', 'single'],
+        description: 'html',
+      },
+      // glad→mp4 (docs/spec/video.md, 6)
+      { key: 'fps', kind: 'number', description: 'mp4 (default 30)' },
+      { key: 'resolution', description: 'mp4: short side or page' },
+      { key: 'quality', description: 'jpg/webp "1"-"100" (90; .glad/.pptx jpg 92); mp4 medium|high|very-high' },
+      { key: 'no_sound', option: 'no-sound', kind: 'boolean', description: 'mp4' },
+      { key: 'no_captions', option: 'no-captions', kind: 'boolean', description: 'mp4' },
+      { key: 'srt', kind: 'boolean', description: 'mp4: also an .srt' },
+    ],
+  },
+  {
+    name: 'export',
+    command: 'export',
+    description:
+      'Lists what a file can become and the tool that makes each format; with to, makes it.',
+    positionals: [{ key: 'file', description: 'path of the file' }],
+    options: [{ key: 'to', description: 'format to make; omit to list' }, 'out', 'force'],
   },
   {
     name: 'create_docx',
@@ -85,7 +119,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'create',
     images: true,
     description:
-      'Create a .pptx in one call from ops on a blank one-slide deck, or from a deck spec (pages of px-positioned text, shapes and images on a 1280x720 canvas; guide slides spec). This is the path for a short deck (up to about 5 slides) and whenever the user gives concrete content and no design brief: write the ops or the spec directly, then slides_audit for the geometry (or audit=true here). The staged deck_start / deck_page / deck_build flow is for longer or design-sensitive presentations a person will present. Give exactly one of ops or spec.',
+      'Create a .pptx in one call from ops on a blank one-slide deck, or from a deck spec (pages of px-positioned text, shapes, images, charts, tables on a 1280x720 canvas; guide slides spec). This is the path for a short deck (up to about 5 slides) and whenever the user gives concrete content and no design brief: write the ops or the spec directly, then slides_audit for the geometry (or audit=true here). The staged deck_start / deck_page / deck_build flow is for longer or design-sensitive presentations a person will present. Give exactly one of ops or spec.',
     fixed: ['--type', 'pptx'],
     options: [
       {
@@ -284,7 +318,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     verb: 'read',
     readOnly: true,
     description:
-      'Structure of a .pptx: slides s_<n> with their elements e_* (kind, text preview, EMU geometry), tables and with full the whole text and speaker notes. The ids are what slides_apply ops target; ids of edited or created elements change, so read again before a second batch. layouts lists the master layouts for addSlideWithLayout.',
+      'Structure of a .pptx: slides s_<n> with their elements e_* (kind, text preview, EMU geometry), tables and with full the whole text and speaker notes. The ids are what slides_apply ops target and return (created). layouts lists the master layouts for addSlideWithLayout.',
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: ['slide', 'full', 'layouts', 'max-chars', { key: 'units', choices: READ_UNITS }],
   },
@@ -358,22 +392,21 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      "One PNG per page, written to a directory and returned as images: a PDF via PDFium, a PowerPoint deck (.pptx) or a GladOffice design (.glad) drawn by its renderer in a local Chrome, Chromium or Edge (the machine's fonts). Returned images may be downscaled. Word and Excel files cannot be rendered outside the GladOffice app. page renders one page, time one .glad frame; grid adds a contact sheet of every page.",
-    positionals: [{ key: 'file', description: 'path of the .pdf, .pptx or .glad' }],
+      'One PNG per page, in out, returned as images (maybe downscaled): a PDF via PDFium; a .pptx, .glad, .docx or .xlsx laid out by its editor in a local Chrome or Edge. page: one page; time: one .glad frame; grid: a contact sheet of every page.',
+    positionals: [{ key: 'file', description: 'path of the file' }],
     options: [
       { key: 'out', description: 'directory for the PNGs (required)', required: true },
       'page',
       {
         key: 'time',
         kind: 'number',
-        description: ".glad: the frame at this ms (a video's clock, or with page that page's)",
+        description: ".glad frame at ms (the video's clock, or with page the page's)",
       },
-      'scale',
+      { key: 'scale', description: 'px per PDF point or page px, up to 4 (default 1)' },
       {
         key: 'rulers',
         kind: 'boolean',
-        description:
-          'coordinate rulers along the top and left: PDF points, or page px for a .pptx or .glad (default false)',
+        description: 'rulers in PDF points or page px (default false)',
       },
       {
         key: 'ruler_grid',

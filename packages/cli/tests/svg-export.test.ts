@@ -86,7 +86,7 @@ describe('svg export', () => {
     const wrong = await cli(['svg', 'export', path, '--format', 'png', '--out', 'ball.webp'], dir)
     expect(wrong.code).toBe(1)
     expect(wrong.stderr + wrong.stdout).toMatch(/a png export is a \.png file/)
-    const unknown = await cli(['svg', 'export', path, '--format', 'gif', '--out', 'ball.gif'], dir)
+    const unknown = await cli(['svg', 'export', path, '--format', 'bmp', '--out', 'ball.bmp'], dir)
     expect(unknown.code).toBe(1)
     const two = await cli(
       ['svg', 'export', path, '--format', 'png', '--out', 'a.png', '--width', '10', '--scale', '2'],

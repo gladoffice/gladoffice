@@ -32,7 +32,7 @@ import {
   TRACK_CLEFS,
   type VoiceNo,
 } from '../model'
-import { clipSchema } from '../clipboard'
+import { pasteClipSchema } from '../clipboard'
 import { DRUM_PARTS, TRACK_ROLES } from '../tracks'
 
 // ── schemas ───────────────────────────────────────────────────────────
@@ -64,6 +64,28 @@ const timeSig = z.tuple([
 const finite = z.number().refine(Number.isFinite, 'must be a finite number')
 
 export const OP_SCHEMAS = {
+  set_bar_notes: z
+    .strictObject({
+      op: z.literal('set_bar_notes'),
+      section: sectionRef,
+      bar: barNo.describe('1-based bar of the section where the text starts (min 1)'),
+      track: trackRef.optional(),
+      voice: voiceNo
+        .optional()
+        .describe(
+          'write only this voice, 1 to 8, the text without v marks (default: every voice of each bar, as the text marks them)',
+        ),
+      notes: z
+        .string()
+        .min(1)
+        .max(20000)
+        .describe(
+          'the bars as music_read prints them, | between bars: "G4/4 B4/4 D5/2 | C5/2. r/4". pitch/duration: F#5, Bb3, r = rest, C4+E4 = chord, (D5) = grace; duration 1 (whole), 2, 4, 8, 16, 32, 64, dots 4. 8..; ~ ties to the next note; marks after a note as read prints them (v2, t3:2 unit=8, dyn=p, art=staccato, lyric="la"-…). A short bar is filled with rests',
+        ),
+    })
+    .describe(
+      'Write whole bars from compact text, as music_read prints them; | starts the next bar',
+    ),
   set_note: z
     .strictObject({
       op: z.literal('set_note'),
@@ -80,7 +102,7 @@ export const OP_SCHEMAS = {
         .optional()
         .describe('more pitches struck with it on one stem; null or [] removes'),
       dur: dur.optional(),
-      vel: z.number().min(0).max(1).optional(),
+      vel: z.number().min(0).max(1).optional().describe('velocity, 0 to 1'),
       tie: z.boolean().optional(),
       blend: z
         .boolean()
@@ -93,7 +115,7 @@ export const OP_SCHEMAS = {
       op: z.literal('insert_note'),
       section: sectionRef,
       bar: barNo,
-      note: noteNo.describe('insert before this event'),
+      note: noteNo.describe('1-based event of the bar to insert before'),
       track: trackRef.optional(),
       voice: voiceNo.optional(),
       pitch: pitch.nullable(),
@@ -126,7 +148,13 @@ export const OP_SCHEMAS = {
       track: trackRef.optional(),
       voice: voiceNo.optional().describe('only this voice (default: all)'),
       steps: z.number().int().min(-28).max(28).optional().describe('diatonic steps in the key'),
-      semitones: z.number().int().min(-48).max(48).optional(),
+      semitones: z
+        .number()
+        .int()
+        .min(-48)
+        .max(48)
+        .optional()
+        .describe('semitones, up (positive) or down'),
     })
     .describe('Move notes by diatonic steps in the key or by semitones (give one of them)'),
   add_tuplet: z
@@ -154,7 +182,7 @@ export const OP_SCHEMAS = {
       op: z.literal('remove_tuplet'),
       section: sectionRef,
       bar: barNo,
-      note: noteNo.describe('any event of the group'),
+      note: noteNo.describe('1-based event of the bar: any event of the group'),
       track: trackRef.optional(),
       voice: voiceNo.optional(),
     })
@@ -164,7 +192,7 @@ export const OP_SCHEMAS = {
       op: z.literal('insert_grace'),
       section: sectionRef,
       bar: barNo,
-      note: noteNo.describe('the grace note goes before this event'),
+      note: noteNo.describe('1-based event of the bar the grace note goes before'),
       track: trackRef.optional(),
       voice: voiceNo.optional(),
       pitch,
@@ -284,8 +312,8 @@ export const OP_SCHEMAS = {
       tempoAt: z
         .array(
           z.strictObject({
-            at: z.number().int().min(1),
-            bpm: z.number().min(BPM_RANGE.min).max(BPM_RANGE.max),
+            at: z.number().int().min(1).describe('ticks from the bar start (192 a whole)'),
+            bpm: z.number().min(BPM_RANGE.min).max(BPM_RANGE.max).describe('BPM'),
           }),
         )
         .nullable()
@@ -305,7 +333,7 @@ export const OP_SCHEMAS = {
         .optional()
         .describe('a repeat ends here; how many times the passage plays'),
       ending: z
-        .array(z.number().int().min(1).max(16))
+        .array(z.number().int().min(1).max(16).describe('1-based pass'))
         .min(1)
         .max(16)
         .nullable()
@@ -379,7 +407,7 @@ export const OP_SCHEMAS = {
   set_global: z
     .strictObject({
       op: z.literal('set_global'),
-      bpm: z.number().min(BPM_RANGE.min).max(BPM_RANGE.max).optional(),
+      bpm: z.number().min(BPM_RANGE.min).max(BPM_RANGE.max).optional().describe('BPM'),
       key: z.string().max(20).optional().describe('"D major", "B minor"'),
       timeSig: timeSig.optional(),
     })
@@ -392,16 +420,39 @@ export const OP_SCHEMAS = {
         .enum(PRESET_NAMES as [string, ...string[]])
         .optional()
         .describe('starts from its defaults'),
-      params: z.record(z.string(), finite).optional(),
+      params: z
+        .record(
+          z.string(),
+          finite.describe(
+            "the preset's own unit (s, Hz, cents or a factor), at least its min and at most its max (music_read lists the values)",
+          ),
+        )
+        .optional()
+        .describe('parameter name to value; out of range is rejected with valid_range'),
     })
     .describe('Instrument preset and its parameters'),
   set_track_mix: z
     .strictObject({
       op: z.literal('set_track_mix'),
       track: z.string().min(1),
-      gainDb: z.number().min(MIX_RANGES.gainDb.min).max(MIX_RANGES.gainDb.max).optional(),
-      pan: z.number().min(-1).max(1).optional(),
-      reverbSend: z.number().min(0).max(1).optional(),
+      gainDb: z
+        .number()
+        .min(MIX_RANGES.gainDb.min)
+        .max(MIX_RANGES.gainDb.max)
+        .optional()
+        .describe('dB, -60 to 12, default 0'),
+      pan: z
+        .number()
+        .min(MIX_RANGES.pan.min)
+        .max(MIX_RANGES.pan.max)
+        .optional()
+        .describe('stereo position as a fraction, -1 left to 1 right, default 0'),
+      reverbSend: z
+        .number()
+        .min(MIX_RANGES.reverbSend.min)
+        .max(MIX_RANGES.reverbSend.max)
+        .optional()
+        .describe('0-1 fraction sent to the master reverb, default 0'),
       mute: z.boolean().optional(),
       solo: z.boolean().optional(),
     })
@@ -436,21 +487,46 @@ export const OP_SCHEMAS = {
   set_master: z
     .strictObject({
       op: z.literal('set_master'),
-      driveDb: z.number().min(MASTER_RANGES.driveDb.min).max(MASTER_RANGES.driveDb.max).optional(),
-      gainDb: z.number().min(MASTER_RANGES.gainDb.min).max(MASTER_RANGES.gainDb.max).optional(),
+      driveDb: z
+        .number()
+        .min(MASTER_RANGES.driveDb.min)
+        .max(MASTER_RANGES.driveDb.max)
+        .optional()
+        .describe('dB of drive before the soft clip, -24 to 24'),
+      gainDb: z
+        .number()
+        .min(MASTER_RANGES.gainDb.min)
+        .max(MASTER_RANGES.gainDb.max)
+        .optional()
+        .describe('output dB, -60 to 12'),
       limiter: z.boolean().optional(),
       compression: z
         .number()
         .min(MASTER_RANGES.compression.min)
         .max(MASTER_RANGES.compression.max)
         .optional()
-        .describe('the gentle bus compressor: 0 off, 1 the default, up to 2'),
+        .describe('the gentle bus compressor as a multiple: 0 off, 1 the default, up to 2'),
       reverb: z
         .strictObject({
-          decay: z.number().min(REVERB_RANGES.decay.min).max(REVERB_RANGES.decay.max).optional(),
-          preDelayMs: z.number().min(0).max(REVERB_RANGES.preDelayMs.max).optional(),
-          damping: z.number().min(0).max(1).optional(),
-          wet: z.number().min(0).max(REVERB_RANGES.wet.max).optional(),
+          decay: z
+            .number()
+            .min(REVERB_RANGES.decay.min)
+            .max(REVERB_RANGES.decay.max)
+            .optional()
+            .describe('seconds to fade 60 dB, 0.1 to 10'),
+          preDelayMs: z
+            .number()
+            .min(0)
+            .max(REVERB_RANGES.preDelayMs.max)
+            .optional()
+            .describe('ms, 0 to 250'),
+          damping: z.number().min(0).max(1).optional().describe('0-1 fraction of treble loss'),
+          wet: z
+            .number()
+            .min(0)
+            .max(REVERB_RANGES.wet.max)
+            .optional()
+            .describe('reverb level as a multiple, 0 to 2'),
         })
         .optional(),
     })
@@ -548,7 +624,13 @@ export const OP_SCHEMAS = {
         .describe('the selected notes'),
       track: trackRef.optional(),
       steps: z.number().int().min(-28).max(28).optional().describe('diatonic steps in the key'),
-      semitones: z.number().int().min(-48).max(48).optional(),
+      semitones: z
+        .number()
+        .int()
+        .min(-48)
+        .max(48)
+        .optional()
+        .describe('semitones, up (positive) or down'),
       ticks: z
         .number()
         .int()
@@ -607,8 +689,8 @@ export const OP_SCHEMAS = {
         .describe(
           'overwrite (default) writes over what is there; insert pushes it right (notes) or adds bars',
         ),
-      clip: clipSchema.describe(
-        'the clipboard payload {format: "gladmusic-clip", version: 1, kind, …}',
+      clip: pasteClipSchema.describe(
+        'the clipboard payload {format: "gladmusic-clip", version: 1, kind, …}; pitches may be note names ("F#5") and durations "4", "8." as in set_note',
       ),
     })
     .describe('Paste a clipboard payload: notes into one voice, or whole bars into tracks'),
@@ -620,7 +702,7 @@ export const OP_SCHEMAS = {
       note: noteNo,
       track: trackRef.optional(),
       voice: voiceNo.optional(),
-      verse: z.number().int().min(1).max(8).optional().describe('default 1'),
+      verse: z.number().int().min(1).max(8).optional().describe('1-based verse, default 1'),
       text: z.string().min(1).max(40).nullable().describe('the syllable; null removes it'),
       syllabic: z
         .enum(['single', 'begin', 'middle', 'end'])
@@ -637,13 +719,13 @@ export const OP_SCHEMAS = {
       note: noteNo.optional().describe('the first note (default 1)'),
       track: trackRef.optional(),
       voice: voiceNo.optional(),
-      verse: z.number().int().min(1).max(8).optional().describe('default 1'),
+      verse: z.number().int().min(1).max(8).optional().describe('1-based verse, default 1'),
       text: z
         .string()
         .min(1)
         .max(4000)
         .describe(
-          'spaces end words, hyphens split syllables, "_" holds a syllable over one more note',
+          'one syllable per note: spaces end words, hyphens split a word ("Hel-lo my friend" fills 4 notes), "_" holds a syllable over one more note',
         ),
     })
     .describe('Write a phrase of lyrics over successive notes, skipping rests and tied notes'),
@@ -660,7 +742,7 @@ export const OP_SCHEMAS = {
   transpose_piece: z
     .strictObject({
       op: z.literal('transpose_piece'),
-      semitones: z.number().int().min(-24).max(24).describe('up (positive) or down'),
+      semitones: z.number().int().min(-24).max(24).describe('semitones, up (positive) or down'),
     })
     .describe(
       'Transpose the whole piece: every note of the notes tracks (not drum voices), every chord symbol and every key',

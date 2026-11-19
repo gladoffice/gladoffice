@@ -191,6 +191,62 @@ Acceptance (`packages/cli/tests/mcp-wording.test.ts`):
 `hints in results and errors over MCP name MCP tools and real ops`,
 `every gladoffice command a hint in the sources names becomes a tool call over MCP`.
 
+## Guide completeness
+
+Every op catalogue the CLI and MCP guide serves (slides, docs, sheets, design, text, music,
+3d, svg, audio, image, pdf) documents what an agent needs to write a valid op without
+probing it by trial and error (agent Alpha pack, 2026-11-18; audits media-cli U3/U10,
+image-svg b-12/b-14, office U-D6). Full naming unification (one name for a gain, a
+volume, a length) is Beta; no op or field is renamed here.
+
+- **Units and ranges.** Every numeric field (type number or integer, or a union with one;
+  nested objects, array items and union variants included) states its unit and its
+  range. Unit: a unit word in its description (px, pt, EMU, twips, %, dB, LUFS, Hz, s,
+  ms, degrees, semitones, MIDI, BPM, 0-1 fraction, multiple, count, 0-based or 1-based
+  index, …) or a unit suffix in its name (`widthPx`, `gainDb`, `durationMs`). Range:
+  real `minimum`/`maximum` in the schema (zod `.min()/.max()`; zod's safe-integer bounds
+  do not count) where the code enforces them, else the description says it ("0 to 1",
+  "-60..12", "≥ 0", "any"). Descriptions stay short (`'dB, -60 to 12, default 0'`): the
+  in-app AI reads the same schemas. Signature-only catalogues follow the same rule in
+  their text: the docs block ops annotate each numeric field (`spaceAfter?:
+  twips(≥0)|"12pt"|null`; a run of bare names shares the next annotation, as in
+  `row, col: n(0-based)`), the slides op reference states unit and range in each table
+  row. A field where a unit does not apply (a cell value, chart data: the user's own
+  numbers; a text or boolean field of a docs block op) is listed with its reason in
+  `packages/cli/tests/guide-completeness-allowlist.json`.
+- **The compact signature shows them.** `signatureFromSchema` prints a number as
+  `n(<range> <unit>)`: `gainDb?: n(-60..12 dB)`, `from?: n(≥0 seconds)`, `pan?: n(-1..1
+  fraction)` (the range from the schema's bounds or the description's "a to b", the unit
+  as the description names it).
+- **Examples.** Every op group with an op that runs headless shows at least one example
+  (the catalogue entry's `examples`, printed under `Examples:` in the group guide), and
+  every example passes a dry run of its domain's apply on a fixture made with the CLI's
+  own create commands (`packages/cli/tests/guide-fixtures.ts`; the slides examples' ids
+  `e_TEXT`, `e_SHAPE`, … and `SECTION_ID` are mapped to a real deck's ids).
+- **Lengths.** Where a domain takes lengths as numbers in one unit, it also takes a string
+  with a unit, converted to the field's unit by the domain's one length parser: docs
+  paragraph lengths (`setParagraphFormat` indents and spacing, twips), table widths and
+  margins, page setup, pictures and text boxes (`docs-core` `lengths.ts`); slides
+  offsets and sizes (`pptx-ops` units). `"12pt"`, `"2.54cm"`, `"0.5in"`, `"80px"`. The
+  guide index states the rule once. Design and SVG lengths stay page px numbers.
+- **Navigation.** `gladoffice guide` without a domain lists every domain with its groups
+  and extra topics (slides design|spec, design design|video-motion|check, 3d
+  recipe|gallery), the field notation and the length rule; the 3D domain is listed and
+  served only with the 3D switch on, the SVG domain only with the SVG switch on, as in
+  the MCP guide tool (docs/spec/scene3d.md, Feature switch). `guide <domain> <op>` prints
+  the op's typed signature, its field descriptions and examples (the JSON schema stays in
+  `--json`); every domain's guide shares one field-notation line and one examples renderer
+  (`FIELD_NOTATION`, `groupExamples` in `packages/cli/src/op-catalog.ts`).
+
+Acceptance (`packages/cli/tests/guide-completeness.test.ts`):
+`every numeric op field documents its unit and range` (the failure lists every offender
+grouped by domain with the field to fix),
+`every group shows an example and every example passes a dry run of its domain apply`;
+`packages/cli/tests/guide.test.ts`: `guide without a domain lists every domain with its
+groups`, `the 3D guide is hidden with the 3D switch off`, `renders signatures from a
+schema` (with ranges and units); `packages/cli/tests/docx.test.ts`: `paragraph lengths
+take a unit`.
+
 ## MCP coverage
 
 Every tool the MCP server registers is called through the server (`tools/call` over an
@@ -208,7 +264,7 @@ fake app of `tests/live-helpers.ts` (each tool `live.ts` handles itself must be 
   unknown op and a misspelt field with the op's index, a reason and a did-you-mean or
   usage hint on the failure itself, and writes nothing (modes, `ops_file` and the
   failure shape: Op batches below).
-- **Render outputs**: `render` (PDF; `.pptx` and `.glad` when a local browser is found) and
+- **Render outputs**: `render` (PDF; `.pptx`, `.glad`, `.docx` and `.xlsx` when a local browser is found) and
   `music_render` (WAV, MP3, FLAC, PDF, SVG, PNG) are checked by magic bytes, page or
   image count, pixel size, and audio length from the WAV and FLAC headers.
 
@@ -227,34 +283,33 @@ added later). The shared code is `packages/cli/src/batch.ts`.
   absolute or relative to the server's working directory, inside
   `GLADOFFICE_ALLOWED_ROOTS`; over HTTP also an uploaded file's URL). Giving both is
   refused (`invalid_argument`) before anything runs; giving neither is `missing_argument`.
-- **Modes.** `atomic` (the default), `best_effort` and `stop_on_error`. CLI:
-  `--mode <atomic|best_effort|stop_on_error>` or the short flags `--best-effort` /
-  `--stop-on-error` (two different modes at once are refused); MCP: `mode`.
-  - atomic: a rejected op writes nothing; the error lists every rejected op (below).
-  - best_effort: every op that can apply does, the file is written, the answer is
+- **Modes.** One parameter (owner decision, 2026-11-18): `mode`, `strict` (the default) or
+  `best-effort`. CLI: `--mode strict|best-effort`; MCP: `mode: "strict" | "best-effort"`.
+  Any other value is `invalid_argument`; there are no other names or flags for it (no
+  `--best-effort`, `--stop-on-error`, `--isolation`).
+  - strict: a rejected op writes nothing; the error lists every rejected op (below).
+  - best-effort: every op that can apply does, the file is written, the answer is
     `status: "partial"` with the rejected ops.
-  - stop_on_error: the ops before the first rejection apply and are written; the rest are
-    reported as skipped.
   - Any mode where no op applied is an error, and nothing is written.
 - **One shape.** Every rejected op is an entry of `detail.failures`:
   `{ index, op, error, reason, usage?, valid_range?, available?, supported?, did_you_mean? }`
   (`index` is the op's place in the batch as sent, `error` the message). `detail.batch`
   is `{ total, applied, failed, skipped }`. A partial answer also carries
-  `detail.retry: { indexes, note }`: the ops that were not applied (failed, and for
-  stop_on_error the skipped ones too), so the agent fixes and resends only those. Ids and
+  `detail.retry: { indexes, note }`: the ops that were not applied, so the agent fixes and
+  resends only those. Ids and
   block indexes the applied ops changed must be read again before the resend.
-- **All errors at once.** An atomic batch and a `--dry-run` / `dry_run` validate every
+- **All errors at once.** A strict batch and a `--dry-run` / `dry_run` validate every
   op and report all rejections in one answer, not just the first. The ops run in order
   against the simulated state: a rejected op is left out and the run goes on with the
-  rest (the same pass best_effort makes), so ids created earlier in the batch exist for
+  rest (the same pass best-effort makes), so ids created earlier in the batch exist for
   later ops. An op that depends on a rejected one (it targets an id the rejected op
   would have created, or an index it would have shifted) is reported with its own reason
   (usually `target_not_found` or `out_of_range`); fixing the first op fixes it. Checks
   that judge the whole batch (a design left invalid, a mix of sheet ops that cannot share
-  a batch) stay one batch-level error. An atomic batch still writes nothing.
+  a batch) stay one batch-level error. A strict batch still writes nothing.
 - **Suggestions.** A rejection's `suggestion` names the real ways on: fix op N (and the
-  others in `detail.failures`) and resend the batch, or resend with mode `best_effort`
-  (`--best-effort`) so the valid ops apply and only the rejected ones come back. It never
+  others in `detail.failures`) and resend the batch, or resend with `mode: "best-effort"`
+  (`--mode best-effort`) so the valid ops apply and only the rejected ones come back. It never
   says "resend the whole batch".
 - **Wiring a new apply.** The command lists `...BATCH_OPTIONS` among its options and runs
   its ops through `runApplyBatch(args, ops, attempt, suggest)` (one call); the MCP tool gets
@@ -265,12 +320,12 @@ Acceptance (`packages/cli/tests/batch-domains.test.ts`, one parameterized suite 
 apply domain, CLI and MCP; the modes' details per domain in `batch-modes.test.ts`):
 
 - `<domain> apply reads the ops from a file on the CLI and from ops_file over MCP`
-- `<domain> apply best effort applies the ops around a bad one and lists it for retry`
+- `<domain> apply best-effort applies the ops around a bad one and lists it for retry`
 - `<domain> apply dry run reports both bad ops at once`
-- `<domain> apply atomic reports both bad ops and writes nothing`
+- `<domain> apply strict reports both bad ops and writes nothing`
 - `every MCP apply tool takes ops_file and mode`
 - `ops and ops_file together are refused before anything runs`
-- `a rejection suggests best effort instead of resending the whole batch`
+- `a rejection suggests best-effort instead of resending the whole batch`
 
 ## Lifecycle
 
@@ -610,6 +665,90 @@ fonts lists the families`).
 - **`info`** on a `.glad` gives its kind, name, size and page count, as for the other
   formats (2026-10-28, MCP test pass).
 
+### Slides charts and tables for outside agents (deck spec and slides ops)
+
+The capability audit (2026-11-18, C1, C4, #2, #3, #6, #7) found that a deck spec dropped a
+`chart` element with a warning and status ok, that the design guide told agents to draw data
+charts from `rect`, `donut` and `line` shapes, that `slides_apply addChart` could not set a
+legend, data labels or a text size, that `setChart`'s patch was documented nowhere and its
+errors sent agents to an `edit_chart` tool the CLI and MCP do not have, and that `created`
+ids differed from the ids `slides read` shows. Decisions (agent Alpha pack, 2026-11-18):
+
+- **Native elements in the deck spec.** A page spec (`create --type pptx --spec`,
+  `slides check`, `slides replace`, `deck_page`, `deck_build`, `deck_replace`) takes two more
+  element types, built by running the slides ops `addChart`, `addTable`, `setTableStyle` and
+  `setTableCell` (`packages/pptx-ops`) on the page, so they are native PowerPoint charts and
+  tables that `slides read` lists as `chart` and `table` and `setChart` / the table ops edit.
+  Geometry is px on the 1280 × 720 canvas like every other element.
+  - `chart`: `kind` (`bar` columns, `barStacked`, `line`, `area`, `pie`, `doughnut`,
+    `scatter`, `radar`, `comboBarLine`; `barDir: "bar"` turns columns into horizontal bars),
+    `categories` (1 to 200 labels), `series` (1 to 24 `{name, values}`, one finite number per
+    category), optional `title`, `legend` (`none`, `bottom`, `top`, `right`, `left`;
+    default `none` for one series of a non-pie chart, else `bottom`), `dataLabels` (default
+    false), `sizePt` (chart text size, pt, 6 to 72, default 14; the spec's text size name,
+    where the ops say `fontSize`), `color` (chart text
+    colour, default the theme's), `font`, `colors` (series colours, `#RRGGBB`, cycled;
+    a pie or doughnut colours its slices) and `holeSizePct` (doughnut, 10 to 90, default 50).
+  - `table`: `rows` (1 to 50 rows of 1 to 20 cells, strings or numbers, every row the same
+    length), `header` (default true: the first row is bold in `headerColor` on
+    `headerFill`), `colWidths` (px, one per column, scaled to fill `w`; default equal),
+    `style` (a `setTableStyle` preset: `none`, `lightGrid` (default), `zebraBlue`,
+    `zebraGray`, `headerDarkBlue`, `headerOrange`, `noBorder`, `fullBorder`), `fill` (body
+    cells), `headerFill`, `headerColor`, `borderColor` (1 pt lines on every cell), `color`,
+    `font` and `sizePt` (pt, 6 to 72, default 14). Rows split `h` evenly; PowerPoint grows a
+    row whose text needs more room.
+  - The palette check counts chart and table colours, the outline check reads chart titles,
+    categories, series names and table cells as page text.
+  - Every page is built as a one-slide deck and merged into the deck (`create --spec`,
+    `slides replace`); the merge (`mergeSlideFromPptx`, pptx-engine) carries the slide's
+    chart parts with it, so a chart on any page lands (before, only media were carried and
+    a chart after the first page was left without its part).
+- **No silent drop.** An element of an unknown `type` (a `connector`, a `diagram`), or a
+  chart or table that cannot be built as written (missing categories, a series of the
+  wrong length, ragged rows, an unknown preset), is an error, not a dropped warning: the
+  page is refused with the element's index and the reason, and a deck build is refused
+  whole instead of losing the page. The message lists the element types and, for
+  connectors and diagrams, the op that adds them after the build (`addConnector`,
+  `addSmartArt`). An unknown field on a chart or table element is a warning that names it.
+- **`slides_apply addChart`** takes `legend` (`none`, `bottom`, `top`, `right`, `left`;
+  default `bottom`), `dataLabels` (default false) and `fontSize` (chart text, pt, 6 to 72;
+  default the chart's own 10 pt) with design_apply's names, plus the chart text's `color`
+  and `fontFamily` (a deck on a dark ground needs light chart text). The engine writes the text
+  size, colour and typeface as the chart space's `c:txPr` (`ChartStyleOptions`
+  `defaultTextPt`, `defaultTextColor`, `fontFamily`), and a `setChart` rebuild keeps them.
+- **`setChart`** is a documented op of the table group with a validated patch: `kind`,
+  `barDir`, `categories`, `series`, `title`, `colorScheme`, `legend`, `dataLabels`,
+  `fontSize`, `color`, `fontFamily`, `gridlines`, `catAxisTitle`, `valAxisTitle`, `gapWidthPct`, `holeSizePct`,
+  `switchRowCol`, `pointColors`; a field it does not name is refused with the list. No
+  CLI or MCP text names `edit_chart` for slides.
+- **Durable created ids.** `created` in a `slides_apply` (and `create --type pptx` ops)
+  result is the durable `e_*` id `slides read` shows for the new element, so a later
+  batch can target it without reading again; an element without one keeps its parse-time id.
+- **Guides.** The design guide recommends native charts and tables for data; shapes stay
+  for icons and decoration. The spec guide has an example page per element that passes
+  `slides check`.
+
+Acceptance: `a chart page spec builds a native chart slides read lists`,
+`a table page spec builds a native table with its cell text`,
+`an unknown element type refuses the page and names the types`,
+`a chart whose series does not match its categories refuses the page`,
+`a deck build refuses the whole deck when one page has an unknown element`,
+`chart and table colours count in the palette check`,
+`a deck keeps the charts of every page, not only the first`,
+`warns about a field a chart or table does not take`
+(`packages/pipelines/tests/page-spec-native.test.ts`; the first and fifth also in
+`packages/cli/tests/slides-spec.test.ts`, with
+`the spec guide examples of a chart and a table pass slides check`);
+`writes the chart text size, colour and typeface as the chart space txPr`
+(`packages/pptx-engine/tests/chart.test.ts`);
+`addChart sets legend, data labels and font size`,
+`setChart takes the documented patch and keeps the font size`,
+`setChart refuses a patch field it does not know`,
+`created returns the durable id slides read shows` (`packages/cli/tests/slides-ops-tables.test.ts`);
+`deck_page keeps a page with a native chart and deck_build lands it`
+(`packages/cli/tests/mcp-deck-roots.test.ts`);
+`no slides guide or op usage names edit_chart` (`packages/cli/tests/guide.test.ts`).
+
 ## Creation briefs and local edits
 
 Owner decision, 2026-10-20. These prompt rules apply only to the artboard agent
@@ -771,15 +910,23 @@ The page script adds those rules itself (`gladofficeUseFonts`); `render --time` 
 with the same page, so its type is the MP4's (2026-11-15: from 2026-11-14 the rules were
 replaced by the stylesheets by mistake and every render drew a fallback face).
 Without a browser the answer is `unsupported` naming Chrome, Chromium or Edge. Word and
-Excel pages need the app's layout engines (pagination, the sheet's print layout): they
-answer `unsupported` with the formats `render` takes and the way to a PDF. With `grid`,
+Excel files (2026-11-18, agent Alpha pack) are laid out by their own editors in the same
+local browser: the Docs pagination or the Sheets print layout writes the PDF the app's
+Export PDF writes (conversions.md, Word and Excel to PDF), and its pages are rasterized
+with PDFium as a PDF's (`detail.via` is `browser`). Other formats answer `unsupported`
+with the formats `render` takes. With `grid`,
 the MCP result attaches only the contact sheet; the pages stay on disk (`detail.files`).
+The same page runs the Export dialog's own exports for `convert` (PDF, page pictures,
+PowerPoint, the website, HyperFrames; [conversions.md](conversions.md), Headless exports):
+it then opens at the secure address the CLI answers itself, which also serves the
+GladOffice font files and the font subsetter from local files, and still reaches no network.
 
 - `render draws a deck and a design with the editor renderer in a local browser`,
   `render draws GladOffice fonts from their files and warns of a family the machine lacks`,
   `mcp render attaches only the contact sheet when there is one`,
-  `answers unsupported for Word and Excel with what it renders, and needs --out`
-  (`packages/cli/tests/render.test.ts`)
+  `answers unsupported for a format it does not draw with what it renders, and needs --out`
+  (`packages/cli/tests/render.test.ts`), `render draws a Word and an Excel file through
+  their PDF` (`packages/cli/tests/office-export.test.ts`)
 
 **Rulers.** A picture for an AI carries coordinate rulers it can read (after vex's
 previews "with coordinate rulers that an AI agent can read"): a band along the top and

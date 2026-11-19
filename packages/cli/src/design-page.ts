@@ -6,9 +6,6 @@
 // nothing: pictures are data URLs; GladOffice fonts come as data URLs from the CLI
 // (`gladofficeUseFonts`), other families are the machine's own.
 import { flushSync, mount, unmount } from 'svelte'
-import resetCss from '@gladoffice/artboard/reset.css?raw'
-import themeCss from '@gladoffice/artboard/theme.css?raw'
-import editorCss from '@gladoffice/artboard/editor.css?raw'
 import PageRenderer from '@gladoffice/artboard/PageRenderer.svelte'
 import { hasChart, loadChartRenderer } from '@gladoffice/artboard/chart/render'
 import { registerArtboardCapabilities } from '@gladoffice/artboard/capabilities'
@@ -23,7 +20,6 @@ import { probeDeviceFonts } from '@gladoffice/fonts/device'
 import { buildTimeline, pageContext } from '@gladoffice/artboard/animation/timeline'
 import { artboardPlayer, type Player } from '@gladoffice/artboard/animation/player'
 import { livePieces } from '@gladoffice/artboard/animation/pieces'
-import { exportAnimationCss } from '@gladoffice/artboard/animation/keyframes'
 import { renderPageMarkup } from '@gladoffice/artboard/export/html/render'
 import { writeComposition, zipComposition } from '@gladoffice/artboard/export/hyperframes/write'
 import { documentText } from '@gladoffice/artboard/layout/direction'
@@ -38,10 +34,23 @@ import { filmCss, filmOf, hasLook, previewGrainFrame } from '@gladoffice/artboar
 import { grainTileUrl } from '@gladoffice/artboard/export/video/look'
 import { pretextMeasurer } from '@gladoffice/artboard/keep/measure'
 import { fontStack } from '@gladoffice/fonts/fallback'
+import { useArtboardCss } from './design-page-css'
+// the MP4 export (convert --to mp4) and the Export dialog's other exports (convert --to
+// pdf, png, jpg, pptx, html) add their own functions to the page
+import './design-page-video'
+import './design-page-files'
+// so do the SVG editor's video, GIF and frame exports (svg export, convert .svg)
+import './design-page-svg'
+// sound files Node cannot decode (audio read and apply on MP3, M4A, Ogg)
+import './design-page-audio'
 
-// the chart renderer is the only capability these pages reach (docs/spec/architecture.md,
-// Artboard capabilities); the others would put whole editors into this script
-registerArtboardCapabilities({ pptxChart: () => import('@gladoffice/pptx-artboard/chart') })
+// the chart renderer and PowerPoint (convert --to pptx) are the only capabilities these
+// pages reach (docs/spec/architecture.md, Artboard capabilities); the others would put
+// whole editors into this script
+registerArtboardCapabilities({
+  pptxChart: () => import('@gladoffice/pptx-artboard/chart'),
+  pptx: () => import('@gladoffice/pptx-artboard'),
+})
 
 let shown: { apps: ReturnType<typeof mount>[]; host: HTMLElement; player?: Player } | undefined
 
@@ -50,15 +59,7 @@ async function renderPage(
   doc: ArtboardDocument,
   index: number,
 ): Promise<{ width: number; height: number }> {
-  if (!document.getElementById('gladoffice-artboard-css')) {
-    const style = document.createElement('style')
-    style.id = 'gladoffice-artboard-css'
-    // the sheets src/styles.css imports, in its order, then the player's hidden state for
-    // elements waiting for their entrance (render --time)
-    style.textContent = [resetCss, themeCss, editorCss].join('\n') + exportAnimationCss()
-    document.head.append(style)
-    document.body.style.margin = '0'
-  }
+  useArtboardCss()
   if (shown) {
     shown.player?.cancel()
     for (const app of shown.apps) void unmount(app)

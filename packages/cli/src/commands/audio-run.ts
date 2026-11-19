@@ -23,6 +23,8 @@ import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 
 const VERBS = ['read', 'apply', 'check', 'render']
+/** what `audio apply` writes: the lossless formats, and MP3 at 192 kbit/s */
+const APPLY_FORMATS = ['wav', 'flac', 'mp3'] as const
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -48,9 +50,12 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   }
 }
 
-function load(file: string | undefined, ctx: CommandContext): { path: string } & OpenedAudio {
+async function load(
+  file: string | undefined,
+  ctx: CommandContext,
+): Promise<{ path: string } & OpenedAudio> {
   const path = resolveInput(file, ctx)
-  return { path, ...openAudio(readInput(path), path) }
+  return { path, ...(await openAudio(readInput(path), path, ctx.env)) }
 }
 
 function bitsFlag(args: ParsedArgs): 16 | 24 | undefined {
@@ -83,8 +88,8 @@ function bitrateFlag(args: ParsedArgs, format: string): number | undefined {
   return kbps
 }
 
-function read(file: string | undefined, ctx: CommandContext): CommandResult {
-  const { path, doc } = load(file, ctx)
+async function read(file: string | undefined, ctx: CommandContext): Promise<CommandResult> {
+  const { path, doc, format } = await load(file, ctx)
   const info = describeAudio(doc)
   const tracks = info.tracks
     .map(
@@ -93,8 +98,8 @@ function read(file: string | undefined, ctx: CommandContext): CommandResult {
     )
     .join('\n')
   return {
-    summary: `${basename(path)}: ${info.seconds} s, ${info.sampleRate} Hz, ${info.channels} channel(s), ${info.tracks.length} track(s)\n${tracks}`,
-    detail: { ...info },
+    summary: `${basename(path)}: ${format}, ${info.seconds} s, ${info.sampleRate} Hz, ${info.channels} channel(s), ${info.tracks.length} track(s)\n${tracks}`,
+    detail: { format, ...info },
   }
 }
 
@@ -103,7 +108,7 @@ async function apply(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc, format, bits } = load(file, ctx)
+  const { path, doc, format, bits } = await load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const ops = parseOpsArray(text, source)
   // a rejected batch changes nothing (the ops run on a scratch copy), so each run starts clean
@@ -118,7 +123,7 @@ async function apply(
       const r = await applyAudioOps(doc, some, {
         load: async (name) => {
           const input = resolveInput(name, ctx)
-          return loadForDoc(doc, readInput(input), input)
+          return loadForDoc(doc, readInput(input), input, ctx.env)
         },
       })
       return 'failure' in r ? { failure: r.failure } : { ok: r }
@@ -141,15 +146,19 @@ async function apply(
     fresh: out !== undefined,
   })
   const ext = extname(output).slice(1).toLowerCase()
-  const target = ext === 'wav' || ext === 'flac' ? ext : out === undefined ? format : undefined
+  // in place, the source's own format when the CLI writes it (an M4A or Ogg needs --out)
+  const asked = out === undefined ? format : ext
+  const target = (APPLY_FORMATS as readonly string[]).includes(asked)
+    ? (asked as AudioRenderFormat)
+    : undefined
   if (!target)
     throw new CliError(
       EXIT.usage,
-      `cannot write audio as "${ext}"`,
-      { supported: ['wav', 'flac'] },
+      `cannot write audio as "${asked}"`,
+      { supported: APPLY_FORMATS },
       {
         reason: 'unsupported',
-        suggestion: 'use an --out ending in .wav or .flac, or `gladoffice audio render` for MP3',
+        suggestion: 'use an --out ending in .wav, .flac or .mp3',
       },
     )
   await writeChecked(output, await encodeMix(doc, target, bitsFlag(args) ?? bits))
@@ -160,14 +169,18 @@ async function apply(
   })
 }
 
-function check(file: string | undefined, args: ParsedArgs, ctx: CommandContext): CommandResult {
+async function check(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
   const raw = flagString(args, 'target')
   const target = raw === undefined ? undefined : Number(raw)
   if (target !== undefined && !(Number.isFinite(target) && target < 0))
     throw new CliError(EXIT.usage, '--target must be LUFS below 0, such as -16', undefined, {
       reason: 'invalid_argument',
     })
-  const { path, doc } = load(file, ctx)
+  const { path, doc } = await load(file, ctx)
   return checkResult(path, audioIssueDrafts(doc, target), AUDIO_CHECKS)
 }
 
@@ -176,7 +189,7 @@ async function render(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const { path, doc, bits } = load(file, ctx)
+  const { path, doc, bits } = await load(file, ctx)
   const out = flagString(args, 'out')
   if (!out)
     throw new CliError(EXIT.usage, 'missing --out <path>', undefined, {

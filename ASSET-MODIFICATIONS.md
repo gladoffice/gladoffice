@@ -150,6 +150,13 @@ license records as its TrueType file.
 | LiberationSerif-Regular    |        393,576 |                     146,548 |
 | **All 20**                 |  **7,350,056** | **2,537,408** (65.5 % less) |
 
+The gladoffice CLI package (agent Alpha pack, 2026-11-18) ships only these WOFF2 files for
+its Word and Excel to PDF pages (`packages/cli/dist/office-files/`); when the PDF writer
+asks for a `.ttf`, the CLI decodes the WOFF2 back to TrueType in memory
+(`@gladoffice/fonts/woff2`) and nothing is written to disk. The decoded file is the same
+font data (the lossless encoding above), so no further change is made; the OFL text ships
+as `office-fonts-LICENSE.txt` and Caladea's licence as `LICENSE-APACHE`.
+
 ## Self-hosted design fonts
 
 `packages/fonts/hosted/` holds unmodified WOFF2 files of 356 Google Fonts families (SIL

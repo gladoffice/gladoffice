@@ -112,7 +112,7 @@ export function pdfHeadlessOps(): readonly PdfHeadlessOp[] {
     {
       tool: pageTool('pdf_pages_reorder'),
       group: 'pages',
-      examples: ['{"op":"pdf_pages_reorder","order":[3,1,2]}'],
+      examples: ['{"op":"pdf_pages_reorder","order":[3,1,2,4,5,6,7,8]}'],
     },
     {
       tool: insertFileTool(),

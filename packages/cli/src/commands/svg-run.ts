@@ -267,7 +267,8 @@ export async function exportFile(
       suggestion: `name the output, such as --out frame.${SVG_EXPORT_EXTENSIONS[format]}`,
     })
   const wanted = SVG_EXPORT_EXTENSIONS[format]
-  if (extension(out) !== wanted)
+  // frames: a folder, or the dialog's ZIP
+  if (format !== 'frames' && extension(out) !== wanted)
     throw new CliError(
       EXIT.usage,
       `${basename(out)}: a ${format} export is a .${wanted} file`,
@@ -292,9 +293,65 @@ export async function exportFile(
     throw new CliError(EXIT.usage, '--background must be #rrggbb or none', undefined, {
       reason: 'invalid_argument',
     })
+  const fps = numberFlag(args, 'fps', 1)
+  if (fps !== undefined && !(Number.isInteger(fps) && fps <= 120))
+    throw new CliError(EXIT.usage, '--fps must be a whole number from 1 to 120', undefined, {
+      reason: 'invalid_argument',
+    })
   const { path, drawing } = await load(file, ctx)
-  const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
+  const folder = format === 'frames' && extension(out) !== 'zip'
+  const force = flagBool(args, 'force')
+  const output = resolveOutput(out, ctx, { force: force || folder, fresh: true })
   const project = drawing.project
+  if (format === 'pdf') {
+    const { pdfFile } = await import('../formats/svg-media')
+    const { bytes, warnings } = await pdfFile(project, time, ctx.env)
+    for (const warning of warnings) ctx.warn(warning)
+    await writeChecked(output, bytes)
+    return {
+      summary: `exported ${basename(path)} at ${time} ms as a ${project.width}×${project.height} px vector PDF to ${basename(output)} (${bytes.length} bytes)`,
+      outputPath: output,
+      detail: {
+        format,
+        time,
+        // the page: the artboard in points (1 px = 0.75 pt)
+        pagePt: { width: project.width * 0.75, height: project.height * 0.75 },
+        bytes: bytes.length,
+      },
+    }
+  }
+  if (format === 'gif' || format === 'mp4' || format === 'webm' || format === 'frames') {
+    const { mediaFile, writeFrames } = await import('../formats/svg-media')
+    const size = exportSize(project, { width, height, scale })
+    const made = await mediaFile(
+      project,
+      { format, scale: size.width / project.width, fps: fps ?? project.fps, background },
+      ctx.env,
+      () => findBrowser(ctx.env),
+    )
+    for (const warning of made.warnings) ctx.warn(warning)
+    let written = output
+    let files: number | undefined
+    if (folder) files = await writeFrames(output, made.bytes, force)
+    else {
+      // a video the browser wrote as WebM is written beside the asked name
+      if (made.extension !== wanted)
+        written = `${output.slice(0, -extname(output).length)}.${made.extension}`
+      await writeChecked(written, made.bytes)
+    }
+    return {
+      summary: `exported ${basename(path)} as ${format === 'frames' ? `${files ?? 'a ZIP of'} PNG frames` : made.extension.toUpperCase()} at ${size.width}×${size.height} px to ${basename(written)}${files === undefined ? ` (${made.bytes.length} bytes)` : ''}`,
+      outputPath: written,
+      detail: {
+        format,
+        width: size.width,
+        height: size.height,
+        fps: fps ?? project.fps,
+        duration: project.duration,
+        ...(files === undefined ? { bytes: made.bytes.length } : { files }),
+      },
+    }
+  }
   if (format === 'lottie' || format === 'dotlottie') {
     const { bytes, warnings } = await animationFile(project, format)
     // what the Lottie subset left out, as result warnings; the file is still written

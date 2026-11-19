@@ -106,6 +106,18 @@ export function hostedFontsDir(env: NodeJS.ProcessEnv = process.env): string | n
   return dir ? dirname(dir) : null
 }
 
+/**
+ * The font subsetter the PDF export runs in the design page (`harfbuzz-subset.wasm`, which
+ * `@gladoffice/pdf-text` fetches): beside the bundle (build.mjs) or in the checkout.
+ */
+export function subsetWasmPath(): string | null {
+  const root = workspaceRoot()
+  return firstExisting([
+    join(scriptDir(), 'harfbuzz-subset.wasm'),
+    root ? join(root, 'node_modules', 'harfbuzzjs', 'dist', 'harfbuzz-subset.wasm') : null,
+  ])
+}
+
 /** The checkout's design template library (packages/templates), when there is one. */
 export function templatesDir(): string | null {
   const root = workspaceRoot()
@@ -243,4 +255,47 @@ export function designPageScript(): Promise<string> {
   })()
   designPage.catch(() => (designPage = undefined))
   return designPage
+}
+
+/**
+ * The page modules of Word and Excel to PDF (`office-page-docs.js`, `office-page-sheets.js`),
+ * their chunks and the files they fetch, by name.
+ */
+interface OfficePages {
+  file(name: string): Uint8Array | undefined
+}
+
+let officePages: Promise<OfficePages> | undefined
+
+/**
+ * The Docs and Sheets editors' page files (exports/office.ts): `dist/office-files/` in the
+ * package, or bundled in memory by office-page.mjs in a checkout running the sources.
+ */
+export function officePageFiles(): Promise<OfficePages> {
+  officePages ??= (async (): Promise<OfficePages> => {
+    const dir = join(scriptDir(), 'office-files')
+    if (existsSync(join(dir, 'office-page-docs.js'))) {
+      const dirs = [dir, scriptDir()]
+      return {
+        file: (name) => {
+          const path = /^[\w.-]+$/.test(name) && firstExisting(dirs.map((d) => join(d, name)))
+          return path ? readFileSync(path) : undefined
+        },
+      }
+    }
+    const builder = pathToFileURL(join(packageRoot(), 'office-page.mjs')).href
+    const { bundleOfficePages } = (await import(/* @vite-ignore */ builder)) as {
+      bundleOfficePages(): Promise<{ files: Map<string, { path?: string; text?: string }> }>
+    }
+    const { files } = await bundleOfficePages()
+    return {
+      file: (name) => {
+        const found = files.get(name)
+        if (found?.text !== undefined) return new TextEncoder().encode(found.text)
+        return found?.path ? readFileSync(found.path) : undefined
+      },
+    }
+  })()
+  officePages.catch(() => (officePages = undefined))
+  return officePages
 }

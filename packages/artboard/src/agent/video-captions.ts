@@ -29,11 +29,14 @@ import { VIDEO_MAX } from '../video/model'
 import type { OpRecord } from './op-common'
 import { fontFamilies } from './validate'
 
-const ms = (what: string) => z.number().describe(`${what}, ms on the video clock`)
+const ms = (what: string) => z.number().describe(`${what}, ms ≥ 0 on the video clock`)
 const text = z
   .string()
   .max(CUE_TEXT_MAX)
   .describe(`the caption, at most ${CUE_TEXT_MAX} characters; \\n breaks a line`)
+/** setCaptionStyle's size unit (agents passed px; docs/spec/video.md, 10, AI and CLI) */
+const SIZE_SHARE = `a share of the frame's short side, ${CAPTION_SIZE_MIN}-${CAPTION_SIZE_MAX}, never px: 0.046 is about 50 px on a 1080 px frame`
+const SIZE_UNIT = `size is ${SIZE_SHARE}`
 const cue = z.object({ start: ms('shown from'), end: ms('shown until'), text }).strict()
 
 export const CAPTION_SCHEMAS = {
@@ -80,10 +83,10 @@ export const CAPTION_SCHEMAS = {
         .describe("a self-hosted family (guide fonts); default the document's body font"),
       size: z
         .number()
-        .min(CAPTION_SIZE_MIN)
-        .max(CAPTION_SIZE_MAX)
+        .min(CAPTION_SIZE_MIN, { error: SIZE_UNIT })
+        .max(CAPTION_SIZE_MAX, { error: SIZE_UNIT })
         .optional()
-        .describe("a share of the frame's short side (default 0.05)"),
+        .describe(`the text size: ${SIZE_SHARE} (default 0.05)`),
       color: z
         .string()
         .regex(/^#[0-9a-fA-F]{6}$/)
@@ -231,5 +234,5 @@ export function captionHints(doc: ArtboardDocument, length: number) {
 }
 
 export const CAPTION_NOTES = [
-  'Captions: one track of cues { id, start, end, text } on the video clock, sorted and never overlapping, shown at the bottom of the frame and burned into the export. setCaptions replaces them all (write or translate them that way; the CLI also takes a .srt or .vtt file), addCaption, setCaption, removeCaption, setCaptionStyle { font, size, color, background plate | outline | none, position bottom | top }. design read shows captions: { cues, style }.',
+  'Captions: one track of cues { id, start, end, text } on the video clock, sorted and never overlapping, shown at the bottom of the frame and burned into the export. setCaptions replaces them all (write or translate them that way; the CLI also takes a .srt or .vtt file), addCaption, setCaption, removeCaption, setCaptionStyle { font, size (a share of the frame’s short side, never px: 0.046 is about 50 px on a 1080 px frame), color, background plate | outline | none, position bottom | top }. design read shows captions: { cues, style }.',
 ]

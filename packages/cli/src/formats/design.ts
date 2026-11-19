@@ -18,7 +18,13 @@ import { registerVideoOps } from '@gladoffice/artboard/agent/video-ops'
 import { loadCatalog, validateDocument } from '@gladoffice/templates/validate-core'
 import { SCRIPTS } from '@gladoffice/fonts/scripts'
 import type { IssueDraft } from '../check'
-import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } from '../op-catalog'
+import {
+  groupExamples,
+  renderGroups,
+  signatureFromSchema,
+  withFingerprint,
+  type OpCatalog,
+} from '../op-catalog'
 import { pictureLibrary, templatesDir } from '../resources'
 import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
@@ -329,6 +335,7 @@ export function designGuideText(group?: string, pictures = pictureLibrary() !== 
     ...DESIGN_GUIDE_INTRO,
     '',
     ...renderGroups(typed, group),
+    ...groupExamples(catalog, group),
     '',
     ...DESIGN_ELEMENT_FIELDS,
     `  src (an image's, a picture fill's, a page background's) also takes a local image file path${pictures ? ' or a picture id from `gladoffice design pictures`' : ''}: the file is embedded as a data URL. An image's src also takes a video file (mp4, m4v, webm, mov): the image becomes a video element in its box (fills a slot).`,
@@ -338,6 +345,7 @@ export function designGuideText(group?: string, pictures = pictureLibrary() !== 
       : [
           'Before a new design, page or deck, read the full design guide (`gladoffice guide design design`): brief, colour, type, composition, pictures, copy and review.',
           'For a video, also read `gladoffice guide design video-motion`: shots, beats, easing, cuts, photos, footage and a software demo.',
+          'Custom motion (effect keyframes, params.kf): `gladoffice guide design keyframes` lists every field, easing and param.',
         ]),
   ].join('\n')
 }

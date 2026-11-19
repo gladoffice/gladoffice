@@ -32,6 +32,7 @@ import {
 import type { EditParagraph } from '../types'
 import { applyEditParagraphs, collectParagraphFormatPatches } from '../edit-text'
 import { GuidedError, register, resolveElement, type Op, type OpRecord } from './registry'
+import { chartPatch } from './chart-fields'
 
 /** PowerPoint's line weight ceiling. */
 const MAX_BORDER_WIDTH_PT = 1584
@@ -356,9 +357,7 @@ register({
   name: 'setChart',
   validate(op, ctx) {
     resolveElement(ctx, op, { types: ['chart'] })
-    if (typeof op.patch !== 'object' || op.patch === null) {
-      throw new GuidedError('op "setChart" needs "patch": a chart edit object.')
-    }
+    chartPatch(op)
   },
   apply(op, ctx): OpRecord {
     const { index, slide, el } = resolveElement(ctx, op, { types: ['chart'] })
@@ -369,7 +368,7 @@ register({
         ctx.opened,
         index,
         el.id,
-        op.patch as Parameters<typeof editChartElement>[3],
+        chartPatch(op) as Parameters<typeof editChartElement>[3],
       )
     ) {
       throw new GuidedError(`op "setChart": chart "${el.id}" rejected the edit.`)

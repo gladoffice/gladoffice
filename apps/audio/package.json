@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./agent/surface": "./src/agent/surface.ts",
+    "./decode": "./src/decode.ts",
     "./sound-library": "./src/sound-library/SoundBrowser.svelte",
     "./sound-file": "./src/sound-library/sound-file.ts"
   },

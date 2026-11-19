@@ -3,7 +3,7 @@
 // transforms, colours and the cascaded style of an element.
 import type { TranslationMessage, TranslationVars } from '../i18n'
 import { decomposeMatrix, multiplyMatrices, type Matrix } from '../model/geometry'
-import type { GradientStop, SceneNode, Stroke, SvgRect, Transform } from '../model/types'
+import type { GradientStop, Paint, SceneNode, Stroke, SvgRect, Transform } from '../model/types'
 import { resolveMatchedStyle, type CssRule } from './svg-css'
 import type { PreservationContext } from './svg-preserve'
 
@@ -81,6 +81,15 @@ export const GEOMETRY_PROPERTIES = new Set([
 export const COMPLEX_TSPAN_ATTRIBUTES = ['x', 'y', 'dx', 'dy', 'rotate', 'textLength']
 
 export const GRADIENT_ATTRIBUTES = new Set(['id', 'x1', 'y1', 'x2', 'y2', 'gradientUnits'])
+export const RADIAL_GRADIENT_ATTRIBUTES = new Set([
+  'id',
+  'cx',
+  'cy',
+  'r',
+  'fx',
+  'fy',
+  'gradientUnits',
+])
 export const STOP_ATTRIBUTES = new Set([
   'id',
   'offset',
@@ -142,14 +151,14 @@ export interface StyleState {
   textAnchor: 'start' | 'middle' | 'end'
 }
 
-export interface GradientDefinition {
+/** A plain `<linearGradient>` or `<radialGradient>`, its coordinates as written. */
+export type GradientDefinition = {
   units: 'userSpaceOnUse' | 'objectBoundingBox'
-  x1: string
-  y1: string
-  x2: string
-  y2: string
   stops: GradientStop[]
-}
+} & (
+  | { type: 'linear'; x1: string; y1: string; x2: string; y2: string }
+  | { type: 'radial'; cx: string; cy: string; r: string; fx: string; fy: string }
+)
 
 export interface Bounds {
   x: number
@@ -675,4 +684,80 @@ export function parseOffset(value: string | null): number {
 
 export function hasOnlyAttributes(element: Element, allowed: Set<string>): boolean {
   return Array.from(element.attributes).every((attribute) => allowed.has(attribute.name))
+}
+
+type Viewport = ImportContext['viewport']
+
+function gradientCoordinate(
+  value: string,
+  axis: 'x' | 'y',
+  definition: GradientDefinition,
+  bounds: Bounds,
+  viewport: Viewport,
+): number {
+  const amount = Number.parseFloat(value)
+  if (!Number.isFinite(amount)) return axis === 'x' ? bounds.x : bounds.y
+  if (definition.units === 'objectBoundingBox') {
+    const fraction = value.trim().endsWith('%') ? amount / 100 : amount
+    return (
+      (axis === 'x' ? bounds.x : bounds.y) +
+      fraction * (axis === 'x' ? bounds.width : bounds.height)
+    )
+  }
+  if (value.trim().endsWith('%'))
+    return (amount / 100) * (axis === 'x' ? viewport.width : viewport.height)
+  return amount
+}
+
+/**
+ * A radial gradient's radius: a fraction of the box's longer side (an ellipse in a
+ * non-square box becomes a circle), or a percentage of the viewport's normalised
+ * diagonal (docs/spec/svg-editor.md, Radial gradients).
+ */
+function gradientRadius(
+  definition: GradientDefinition,
+  value: string,
+  bounds: Bounds,
+  viewport: Viewport,
+): number {
+  const amount = Number.parseFloat(value)
+  const percent = value.trim().endsWith('%')
+  if (definition.units === 'objectBoundingBox')
+    return (percent ? amount / 100 : amount) * Math.max(bounds.width, bounds.height)
+  return percent
+    ? ((amount / 100) * Math.hypot(viewport.width, viewport.height)) / Math.SQRT2
+    : amount
+}
+
+/** The model paint of a gradient definition on a shape with the box `bounds`. */
+export function gradientPaint(
+  definition: GradientDefinition,
+  bounds: Bounds,
+  viewport: Viewport,
+): Paint {
+  const at = (x: string, y: string) => ({
+    x: gradientCoordinate(x, 'x', definition, bounds, viewport),
+    y: gradientCoordinate(y, 'y', definition, bounds, viewport),
+  })
+  const stops = definition.stops.map((stop) => ({ ...stop }))
+  if (definition.type === 'linear')
+    return {
+      kind: 'linear-gradient',
+      from: at(definition.x1, definition.y1),
+      to: at(definition.x2, definition.y2),
+      stops,
+    }
+  const center = at(definition.cx, definition.cy)
+  const focal = at(definition.fx, definition.fy)
+  const radius = gradientRadius(definition, definition.r, bounds, viewport)
+  return {
+    kind: 'radial-gradient',
+    center,
+    radius:
+      Number.isFinite(radius) && radius > 0
+        ? radius
+        : 0.5 * Math.max(bounds.width, bounds.height, 1),
+    ...(focal.x !== center.x || focal.y !== center.y ? { focal } : {}),
+    stops,
+  }
 }

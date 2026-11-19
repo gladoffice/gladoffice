@@ -4,21 +4,19 @@
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { getContext } from 'svelte'
-  import type { Paint, Project } from '../../model/types'
+  import { isGradient, type GradientPaint, type Project } from '../../model/types'
   import { gradientId, RENDER_ID_PREFIX } from './scene'
 
   let { project }: { project: Project } = $props()
 
   const idPrefix = getContext<string | undefined>(RENDER_ID_PREFIX) ?? ''
 
-  type LinearGradient = Extract<Paint, { kind: 'linear-gradient' }>
-
   const gradients = $derived(
     Object.values(project.nodes).flatMap((node) => {
-      const result: Array<{ id: string; paint: LinearGradient }> = []
-      if (node.fill.kind === 'linear-gradient')
+      const result: Array<{ id: string; paint: GradientPaint }> = []
+      if (isGradient(node.fill))
         result.push({ id: gradientId(node.id, 'fill', idPrefix), paint: node.fill })
-      if (node.stroke?.paint.kind === 'linear-gradient')
+      if (node.stroke && isGradient(node.stroke.paint))
         result.push({ id: gradientId(node.id, 'stroke', idPrefix), paint: node.stroke.paint })
       return result
     }),
@@ -30,17 +28,33 @@
 {/if}
 <defs>
   {#each gradients as { id, paint } (id)}
-    <linearGradient
-      {id}
-      gradientUnits="userSpaceOnUse"
-      x1={paint.from.x}
-      y1={paint.from.y}
-      x2={paint.to.x}
-      y2={paint.to.y}
-    >
-      {#each paint.stops as stop, index (`${stop.offset}-${index}`)}
-        <stop offset={stop.offset} stop-color={stop.color} stop-opacity={stop.opacity} />
-      {/each}
-    </linearGradient>
+    {#if paint.kind === 'radial-gradient'}
+      <radialGradient
+        {id}
+        gradientUnits="userSpaceOnUse"
+        cx={paint.center.x}
+        cy={paint.center.y}
+        r={paint.radius}
+        fx={paint.focal?.x}
+        fy={paint.focal?.y}
+      >
+        {#each paint.stops as stop, index (`${stop.offset}-${index}`)}
+          <stop offset={stop.offset} stop-color={stop.color} stop-opacity={stop.opacity} />
+        {/each}
+      </radialGradient>
+    {:else}
+      <linearGradient
+        {id}
+        gradientUnits="userSpaceOnUse"
+        x1={paint.from.x}
+        y1={paint.from.y}
+        x2={paint.to.x}
+        y2={paint.to.y}
+      >
+        {#each paint.stops as stop, index (`${stop.offset}-${index}`)}
+          <stop offset={stop.offset} stop-color={stop.color} stop-opacity={stop.opacity} />
+        {/each}
+      </linearGradient>
+    {/if}
   {/each}
 </defs>

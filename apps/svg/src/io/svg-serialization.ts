@@ -3,6 +3,8 @@ import { hasBackground } from '../model/background'
 import { isIdentityTransform } from '../model/geometry'
 import {
   SWATCH_ATTR,
+  isGradient,
+  type GradientPaint,
   type Paint,
   type Project,
   type SceneNode,
@@ -126,7 +128,7 @@ function paintValue(
 
 /**
  * A `none` paint yields to the original value the importer could not map, so an
- * unmappable `fill="url(#radial)"` survives the round-trip. Editing the paint drops
+ * unmappable `fill="url(#turned)"` (a gradientTransform) survives the round-trip. Editing the paint drops
  * the preserved value (see `SetNodePropsCommand`), and the canvas follows the same
  * rule so what is rendered and what is exported agree.
  */
@@ -219,10 +221,10 @@ export function createSvgSerializationContext(
     return candidate
   }
   for (const node of reachable) {
-    if (node.fill.kind === 'linear-gradient') {
+    if (isGradient(node.fill)) {
       gradientIds.set(gradientKey(node.id, 'fill'), nextGradientId())
     }
-    if (node.stroke?.paint.kind === 'linear-gradient') {
+    if (node.stroke && isGradient(node.stroke.paint)) {
       gradientIds.set(gradientKey(node.id, 'stroke'), nextGradientId())
     }
   }
@@ -268,10 +270,7 @@ function strokeInheritedNodes(project: Project): Set<string> {
   return result
 }
 
-function gradientDefinition(
-  id: string,
-  paint: Extract<Paint, { kind: 'linear-gradient' }>,
-): string {
+function gradientDefinition(id: string, paint: GradientPaint): string {
   const stops = paint.stops
     .map(
       (stop) =>
@@ -283,6 +282,19 @@ function gradientDefinition(
         })}/>`,
     )
     .join('')
+  if (paint.kind === 'radial-gradient') {
+    const { center, focal } = paint
+    const offCentre = focal !== undefined && (focal.x !== center.x || focal.y !== center.y)
+    return `<radialGradient${serializeAttributes({
+      id,
+      gradientUnits: 'userSpaceOnUse',
+      cx: formatSvgNumber(center.x),
+      cy: formatSvgNumber(center.y),
+      r: formatSvgNumber(paint.radius),
+      fx: offCentre ? formatSvgNumber(focal.x) : undefined,
+      fy: offCentre ? formatSvgNumber(focal.y) : undefined,
+    })}>${stops}</radialGradient>`
+  }
   return `<linearGradient${serializeAttributes({
     id,
     gradientUnits: 'userSpaceOnUse',
@@ -296,12 +308,12 @@ function gradientDefinition(
 export function serializeGradientDefinitions(context: SvgSerializationContext): string {
   const definitions: string[] = []
   for (const node of context.reachable) {
-    if (node.fill.kind === 'linear-gradient') {
+    if (isGradient(node.fill)) {
       definitions.push(
         gradientDefinition(context.gradientIds.get(gradientKey(node.id, 'fill'))!, node.fill),
       )
     }
-    if (node.stroke?.paint.kind === 'linear-gradient') {
+    if (node.stroke && isGradient(node.stroke.paint)) {
       definitions.push(
         gradientDefinition(
           context.gradientIds.get(gradientKey(node.id, 'stroke'))!,
@@ -359,8 +371,7 @@ function element(tag: string, attributes: string, inner: string): string {
  */
 function foldsTranslation(node: SceneNode): boolean {
   if (!isTranslationOnly(node.transform) || node.preservedChildren) return false
-  if (node.fill.kind === 'linear-gradient' || node.stroke?.paint.kind === 'linear-gradient')
-    return false
+  if (isGradient(node.fill) || (node.stroke && isGradient(node.stroke.paint))) return false
   return !Object.values(node.attrs ?? {}).some((value) => value.includes('url('))
 }
 

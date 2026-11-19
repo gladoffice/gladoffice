@@ -196,12 +196,13 @@ export function mcpErrorTerms<T extends { message: string; suggestion?: string }
         const option = /^([a-z][a-z-]*)-[0-9a-f]{8}\.\w+$/.exec(name)?.[1]
         return (option && byOption.get(option)) ?? name
       })
+      // `--mode best-effort` is the tool's mode value
+      .replace(/(^|[\s(])--mode (strict|best-effort)\b/g, (whole, lead: string, value: string) =>
+        mode ? `${lead}\`mode: "${value}"\`` : whole,
+      )
       .replace(/(^|[\s(])--([a-z][a-z-]*)\b/g, (whole, lead: string, option: string) => {
         const key = byOption.get(option)
         if (key) return `${lead}\`${key}\``
-        // the batch modes' short flags are the tool's mode values
-        if (mode && (option === 'best-effort' || option === 'stop-on-error'))
-          return `${lead}\`mode: "${option.replace(/-/g, '_')}"\``
         return whole
       })
   return {

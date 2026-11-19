@@ -193,6 +193,11 @@ export default {
   'color.none': 'Brak',
   'color.solid': 'Jednolity',
   'color.gradient': 'Gradient',
+  'color.radial': 'Promieniowy',
+  'color.radialGradient': 'Gradient promieniowy',
+  'color.centerX': 'Środek X',
+  'color.centerY': 'Środek Y',
+  'color.radius': 'Promień',
   'color.linearGradient': 'Gradient liniowy',
   'color.edit': 'Edytuj: {target}',
   'color.paintType': '{target}: typ wypełnienia',
@@ -299,6 +304,14 @@ export default {
   'export.lottie': 'Lottie',
   'export.dotLottie': 'dotLottie',
   'export.png': 'PNG',
+  'export.pdf': 'PDF',
+  'export.pdf.keptMarkup':
+    'Ścieżki przycinania, maski, filtry i inne zachowane znaczniki SVG są pomijane w PDF.',
+  'export.pdf.textFont':
+    'Tekst w czcionkach {fonts} jest rysowany czcionką Helvetica; brakujące w niej znaki są pomijane.',
+  'export.pdf.pictures': 'Obrazy w formatach innych niż PNG i JPEG są pomijane w PDF.',
+  'export.pdf.stopOpacity':
+    'Przezroczystość punktów gradientu jest w PDF rysowana jako nieprzezroczysta.',
   'export.png.outputSize': '{width}×{height} px',
   'export.filename': 'Nazwa pliku',
   'export.loop': 'Animacja w pętli',

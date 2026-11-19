@@ -28,8 +28,6 @@ export interface DocOpResult {
 export interface DocOpsOutcome {
   results: DocOpResult[]
   failures: OpFailure[]
-  /** ops after the first rejection under stop_on_error, never attempted */
-  skipped: number
 }
 
 const HTML_TOOLS = new Set(['insert_content', 'replace_blocks'])
@@ -113,7 +111,7 @@ export async function applyDocOps(
   ops: Record<string, unknown>[],
   opts: ApplyOptions = {},
 ): Promise<DocOpsOutcome> {
-  const mode = opts.mode ?? 'atomic'
+  const mode = opts.mode ?? 'strict'
   const results: DocOpResult[] = []
   const failures: OpFailure[] = []
   // reply_comment's author (CLI field; the in-app reply is always the assistant's)
@@ -127,9 +125,9 @@ export async function applyDocOps(
   for (const [index, op] of ops.entries()) {
     const name = typeof op.op === 'string' ? op.op : ''
     // a rejected op left the document as it was: the executor applies each call whole or not at all
-    const rejected = (output: string): boolean => {
+    const rejected = (output: string): void => {
       const failure = classifyOpError(index, name, output)
-      if (mode === 'atomic') {
+      if (mode === 'strict') {
         throw new CliError(
           EXIT.usage,
           `op ${index} (${name || '?'}) rejected: ${output}`,
@@ -138,23 +136,21 @@ export async function applyDocOps(
         )
       }
       failures.push(failure)
-      return true
     }
-    let failed = false
     const fieldError = unknownFieldError(name, op, fields)
     if (fieldError) {
-      failed = rejected(fieldError)
+      rejected(fieldError)
     } else if (name === 'insert_image' || name === 'insert_picture') {
       const r = await insertImage(doc, op, opts, name === 'insert_picture')
-      if (r.error) failed = rejected(r.error)
+      if (r.error) rejected(r.error)
       else results.push({ index, op: name, output: r.output! })
     } else if (name === 'importDesignMd') {
       const r = importDesignMdDocx(doc, op.markdown)
-      if (r.error) failed = rejected(r.error)
+      if (r.error) rejected(r.error)
       else results.push({ index, op: name, output: r.output! })
     } else if (name === 'set_watermark' && typeof op.image === 'string') {
       const r = await setPictureWatermark(doc, op, opts)
-      if (r.error) failed = rejected(r.error)
+      if (r.error) rejected(r.error)
       else results.push({ index, op: name, output: r.output! })
     } else {
       reply.author =
@@ -183,14 +179,11 @@ export async function applyDocOps(
       // the in-app executor reports a target that matched nothing as a soft result; for a
       // scripted batch that is a wrong index, so the op counts as rejected
       if (exec.isError || /^No matching (blocks|paragraphs)/i.test(exec.output))
-        failed = rejected(executorError(exec.output, op))
+        rejected(executorError(exec.output, op))
       else results.push({ index, op: name, output: exec.output })
     }
-    if (failed && mode === 'stop_on_error') {
-      return { results, failures, skipped: ops.length - index - 1 }
-    }
   }
-  return { results, failures, skipped: 0 }
+  return { results, failures }
 }
 
 /**

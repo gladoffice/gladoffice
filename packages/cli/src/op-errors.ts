@@ -77,11 +77,12 @@ export function classifyOpError(index: number, op: string, error: string): OpFai
 
 /** How a rejected batch goes on (docs/spec/agent-editors.md, Op batches); never "resend the whole batch". */
 export const RESEND =
-  'then resend the batch, or resend it with --best-effort so the valid ops apply and only the rejected ones come back'
+  'then resend the batch, or resend it with --mode best-effort so the valid ops apply and only the rejected ones come back'
 
 export function opSuggestion(
   f: OpFailure,
-  domain: 'slides' | 'docs' | 'sheets' | 'design' | 'text' | 'music' | '3d' | 'svg' | 'audio' | 'pdf',
+  domain:
+    'slides' | 'docs' | 'sheets' | 'design' | 'text' | 'music' | '3d' | 'svg' | 'audio' | 'pdf',
 ): string {
   // the command that reads the file: the 3D guide domain is `3d`, its command `model3d`
   const command = domain === '3d' ? 'model3d' : domain

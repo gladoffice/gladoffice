@@ -44,46 +44,76 @@ const color: JsonSchema = text('a colour #rrggbb or #rrggbbaa', {
   pattern: '^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$',
 })
 const unit = (description: string): JsonSchema => num(description, { minimum: 0, maximum: 1 })
+/** a coordinate or an offset: px, any value */
+const px = (description?: string): JsonSchema =>
+  num(description ? `px, any; ${description}` : 'px, any')
+/** a size: px, at least 0 */
+const size = (description?: string): JsonSchema =>
+  num(description ? `px; ${description}` : 'px', { minimum: 0 })
+const scale = num('multiple, any (negative flips), default 1')
 const point: JsonSchema = {
   type: 'object',
-  properties: { x: num(), y: num() },
+  properties: { x: px(), y: px() },
   required: ['x', 'y'],
   additionalProperties: false,
 }
+const stops: JsonSchema = {
+  type: 'array',
+  minItems: 2,
+  items: {
+    type: 'object',
+    properties: { offset: unit('0 to 1'), color, opacity: unit('0 to 1, default 1') },
+    required: ['offset', 'color'],
+    additionalProperties: false,
+  },
+}
+const ownPoint = (description: string): JsonSchema => ({ ...point, description })
 const gradient: JsonSchema = {
   type: 'object',
   description: "a linear gradient {from, to, stops} in the shape's own coordinates",
   properties: {
-    from: point,
-    to: point,
-    stops: {
-      type: 'array',
-      minItems: 2,
-      items: {
-        type: 'object',
-        properties: { offset: unit('0 to 1'), color, opacity: unit('0 to 1, default 1') },
-        required: ['offset', 'color'],
-        additionalProperties: false,
-      },
-    },
+    type: { enum: ['linear'], description: 'optional' },
+    from: ownPoint("the start, px in the shape's own coordinates"),
+    to: ownPoint("the end, px in the shape's own coordinates"),
+    stops,
   },
   required: ['from', 'to', 'stops'],
   additionalProperties: false,
 }
+const radialGradient: JsonSchema = {
+  type: 'object',
+  description:
+    "a radial gradient {type:'radial', center, radius, focal?, stops} in the shape's own coordinates",
+  properties: {
+    type: { enum: ['radial'] },
+    center: ownPoint("the end circle's centre, px in the shape's own coordinates"),
+    radius: num('px, more than 0', { exclusiveMinimum: 0 }),
+    focal: ownPoint(
+      "where the first stop starts, px in the shape's own coordinates; default the centre",
+    ),
+    stops,
+  },
+  required: ['type', 'center', 'radius', 'stops'],
+  additionalProperties: false,
+}
 const paint: JsonSchema = {
-  anyOf: [{ enum: ['none'] }, color, gradient],
-  description: '"none", a colour #rrggbb(aa) or a linear gradient {from, to, stops}',
+  anyOf: [{ enum: ['none'] }, color, gradient, radialGradient],
+  description:
+    '"none", a colour #rrggbb(aa), a linear gradient {from, to, stops} or a radial one {type:"radial", center, radius, stops}',
 }
 const strokeFields: JsonSchema = {
   type: 'object',
   description: 'the stroke fields to change; a new stroke starts black, 1 px',
   properties: {
-    paint: { anyOf: [color, gradient], description: 'a colour or a linear gradient' },
+    paint: {
+      anyOf: [color, gradient, radialGradient],
+      description: 'a colour, a linear gradient or a radial gradient',
+    },
     width: num('px', { minimum: 0 }),
     cap: { enum: ['butt', 'round', 'square'] },
     join: { enum: ['miter', 'round', 'bevel'] },
-    dash: { type: 'array', items: num(undefined, { minimum: 0 }), description: 'dash lengths' },
-    dashOffset: num('px'),
+    dash: { type: 'array', items: size(), description: 'dash and gap lengths, px' },
+    dashOffset: px(),
   },
   additionalProperties: false,
 }
@@ -109,7 +139,7 @@ const easing: JsonSchema = {
     { enum: ['linear', 'hold', ...EASING_PRESETS] },
     {
       type: 'array',
-      items: num(),
+      items: num('fraction of the key interval: x1, x2 0 to 1, y1, y2 any'),
       minItems: 4,
       maxItems: 4,
       description: 'a cubic bezier [x1, y1, x2, y2]',
@@ -147,15 +177,15 @@ const placement: Record<string, JsonSchema> = {
   id: newId,
   name: text('the layer name people see'),
   parent: ref('a group to add it to (default: the top level)'),
-  index: int('its place among the parent’s layers from the back (0 = bottom); default on top', {
+  index: int('0-based index among the parent’s layers from the back (0 = bottom); default on top', {
     minimum: 0,
   }),
   fill: paint,
   stroke,
   opacity: unit('0 to 1'),
-  rotation: num('degrees, clockwise, about the shape’s anchor'),
-  scaleX: num(),
-  scaleY: num(),
+  rotation: num('degrees, clockwise, any, about the shape’s anchor'),
+  scaleX: scale,
+  scaleY: scale,
 }
 
 // ── the catalog ────────────────────────────────────────────────────────
@@ -177,11 +207,11 @@ export const OPS = {
     note: 'Add a rectangle; x, y is its top-left corner',
     fields: {
       ...placement,
-      x: num(),
-      y: num(),
-      width: num(undefined, { minimum: 0 }),
-      height: num(undefined, { minimum: 0 }),
-      rx: num('corner radius', { minimum: 0 }),
+      x: px(),
+      y: px(),
+      width: size(),
+      height: size(),
+      rx: size('corner radius'),
     },
     required: ['x', 'y', 'width', 'height'],
     examples: ['{"op":"addRect","id":"sky","x":0,"y":0,"width":800,"height":600,"fill":"#bfe3ff"}'],
@@ -191,17 +221,17 @@ export const OPS = {
     note: 'Add an ellipse or circle around its centre cx, cy',
     fields: {
       ...placement,
-      cx: num(),
-      cy: num(),
-      rx: num(undefined, { minimum: 0 }),
-      ry: num(undefined, { minimum: 0 }),
+      cx: px(),
+      cy: px(),
+      rx: size(),
+      ry: size(),
     },
     required: ['cx', 'cy', 'rx', 'ry'],
   },
   addLine: {
     group: 'shapes',
     note: 'Add a line from x1, y1 to x2, y2 (stroked, no fill)',
-    fields: { ...placement, x1: num(), y1: num(), x2: num(), y2: num() },
+    fields: { ...placement, x1: px(), y1: px(), x2: px(), y2: px() },
     required: ['x1', 'y1', 'x2', 'y2'],
   },
   addPolygon: {
@@ -217,7 +247,7 @@ export const OPS = {
   addPath: {
     group: 'shapes',
     note: 'Add a path from SVG path data d, placed at x, y',
-    fields: { ...placement, d: text('SVG path data', { minLength: 1 }), x: num(), y: num() },
+    fields: { ...placement, d: text('SVG path data', { minLength: 1 }), x: px(), y: px() },
     required: ['d'],
     examples: [
       '{"op":"addPath","d":"M0 0 C40 -60 120 -60 160 0","x":100,"y":300,"fill":"none","stroke":{"paint":"#222222","width":4}}',
@@ -229,11 +259,11 @@ export const OPS = {
     fields: {
       ...placement,
       text: text('the text'),
-      x: num(),
-      y: num(),
+      x: px(),
+      y: px(),
       fontSize: num('px', { minimum: 1 }),
       fontFamily: text('a CSS font family'),
-      fontWeight: int('100 to 900', { minimum: 1, maximum: 1000 }),
+      fontWeight: int('CSS weight units, 100 to 900', { minimum: 1, maximum: 1000 }),
       align: { enum: ['start', 'middle', 'end'], description: 'where x is on the line' },
     },
     required: ['text', 'x', 'y'],
@@ -246,37 +276,37 @@ export const OPS = {
       href: text('a data:image/png, jpeg, gif, webp or svg+xml URL', {
         pattern: '^data:image/(png|jpeg|gif|webp|svg\\+xml)[;,]',
       }),
-      x: num(),
-      y: num(),
-      width: num(undefined, { minimum: 0 }),
-      height: num(undefined, { minimum: 0 }),
+      x: px(),
+      y: px(),
+      width: size(),
+      height: size(),
     },
     required: ['href', 'x', 'y', 'width', 'height'],
   },
   addGroup: {
     group: 'shapes',
     note: 'Add an empty group at x, y (fill it with moveInto)',
-    fields: { ...placement, x: num(), y: num() },
+    fields: { ...placement, x: px(), y: px() },
   },
   update: {
     group: 'shapes',
     note: 'Change a layer’s geometry or text (the fields of its type)',
     fields: {
       id: ref('layer'),
-      width: num('rectangle, image', { minimum: 0 }),
-      height: num('rectangle, image', { minimum: 0 }),
-      rx: num('rectangle corner radius, ellipse', { minimum: 0 }),
-      ry: num('ellipse', { minimum: 0 }),
-      x1: num('line start'),
-      y1: num('line start'),
-      x2: num('line end'),
-      y2: num('line end'),
+      width: size('rectangle, image'),
+      height: size('rectangle, image'),
+      rx: size('rectangle corner radius, ellipse'),
+      ry: size('ellipse'),
+      x1: px('line start'),
+      y1: px('line start'),
+      x2: px('line end'),
+      y2: px('line end'),
       points: { type: 'array', items: point, minItems: 2, description: 'polygon' },
       closed: bool('polygon'),
       text: text('text'),
-      fontSize: num('text', { minimum: 1 }),
+      fontSize: num('text, px', { minimum: 1 }),
       fontFamily: text('text'),
-      fontWeight: int('text', { minimum: 1, maximum: 1000 }),
+      fontWeight: int('text, CSS weight units, 100 to 900', { minimum: 1, maximum: 1000 }),
       align: { enum: ['start', 'middle', 'end'], description: 'text' },
       href: text('image: a data:image URL', {
         pattern: '^data:image/(png|jpeg|gif|webp|svg\\+xml)[;,]',
@@ -293,7 +323,7 @@ export const OPS = {
   duplicate: {
     group: 'shapes',
     note: 'Copy a layer (a group with its contents) above itself, moved by dx, dy',
-    fields: { id: ref('layer'), newId, dx: num('default 10'), dy: num('default 10') },
+    fields: { id: ref('layer'), newId, dx: px('default 10'), dy: px('default 10') },
     required: ['id'],
   },
   rename: {
@@ -320,7 +350,7 @@ export const OPS = {
     fields: {
       id: ref('layer'),
       to: { enum: ['front', 'back', 'forward', 'backward'] },
-      index: int('place from the back (0 = bottom)', { minimum: 0 }),
+      index: int('0-based index from the back (0 = bottom)', { minimum: 0 }),
     },
     required: ['id'],
   },
@@ -345,7 +375,7 @@ export const OPS = {
         anyOf: [ref('group'), { type: 'null' }],
         description: 'a group id, or null for the top level',
       },
-      index: int('place from the back (0 = bottom); default on top', { minimum: 0 }),
+      index: int('0-based index from the back (0 = bottom); default on top', { minimum: 0 }),
     },
     required: ['ids', 'parent'],
   },
@@ -357,6 +387,7 @@ export const OPS = {
     required: ['ids'],
     examples: [
       '{"op":"setStyle","ids":["sun"],"fill":"#ffcc00","stroke":{"paint":"#aa6600","width":3}}',
+      '{"op":"setStyle","ids":["sun"],"fill":{"type":"radial","center":{"x":0,"y":0},"radius":40,"stops":[{"offset":0,"color":"#ffffff"},{"offset":1,"color":"#ff9900"}]}}',
     ],
   },
   // arrange
@@ -365,15 +396,16 @@ export const OPS = {
     note: 'Set position (x, y or by dx, dy), rotation and scale of layers',
     fields: {
       ids: refs('layer'),
-      x: num(),
-      y: num(),
-      dx: num('move by'),
-      dy: num('move by'),
-      rotation: num('degrees, clockwise'),
-      scaleX: num(),
-      scaleY: num(),
+      x: px(),
+      y: px(),
+      dx: px('move by'),
+      dy: px('move by'),
+      rotation: num('degrees, clockwise, any'),
+      scaleX: scale,
+      scaleY: scale,
     },
     required: ['ids'],
+    examples: ['{"op":"transform","ids":["ball"],"dx":40,"rotation":15,"scaleX":1.5}'],
   },
   align: {
     group: 'arrange',
@@ -444,7 +476,7 @@ export const OPS = {
             value: {
               anyOf: [{ type: 'number' }, { type: 'string' }],
               description:
-                'a number; a colour #rrggbb(aa) for fillColor and strokeColor; path data for pathD',
+                'a number (any: px for x, y, strokeWidth, dashOffset; degrees for rotation; multiple for scaleX, scaleY; 0 to 1 for opacity); a colour #rrggbb(aa) for fillColor and strokeColor; path data for pathD',
             },
             easing,
           },
@@ -489,7 +521,7 @@ export const OPS = {
     },
     required: ['from'],
     examples: [
-      '{"op":"addBone","id":"thigh","parent":"hip","from":{"x":400,"y":300},"to":{"x":400,"y":380}}',
+      '{"op":"addBone","id":"spine","parent":"hip","from":{"x":400,"y":300},"to":{"x":400,"y":200}}',
     ],
   },
   setBone: {
@@ -498,10 +530,10 @@ export const OPS = {
     fields: {
       id: ref('bone'),
       name: text('the bone name'),
-      x: num(),
-      y: num(),
-      rotation: num('degrees, clockwise, relative to the parent bone'),
-      length: num(undefined, { minimum: 0 }),
+      x: px('in the parent bone’s space'),
+      y: px('in the parent bone’s space'),
+      rotation: num('degrees, clockwise, any, relative to the parent bone'),
+      length: size(),
       carry: bool(
         'default true: attached parts and child bones follow; false moves the bone alone',
       ),
@@ -537,7 +569,7 @@ export const OPS = {
   },
   addIk: {
     group: 'bones',
-    note: 'Add IK to a bone and its parent (a limb), with a new target bone at its tip',
+    note: 'Add an IK constraint (id) to a bone and its parent (a limb), with a new target bone (target) at its tip',
     fields: {
       bone: ref('the chain’s last bone'),
       id: newId,
@@ -545,6 +577,7 @@ export const OPS = {
       oneBone: bool('true: the bone alone aims at the target'),
     },
     required: ['bone'],
+    examples: ['{"op":"addIk","bone":"shin","id":"legIk","target":"foot"}'],
   },
   removeIk: {
     group: 'bones',
@@ -567,6 +600,7 @@ export const OPS = {
       height: num('px', { minimum: 1 }),
       background: color,
     },
+    examples: ['{"op":"setArtboard","width":1080,"height":1080,"background":"#fff8ec"}'],
   },
 } satisfies Record<string, OpDef>
 

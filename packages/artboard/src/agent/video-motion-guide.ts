@@ -66,7 +66,7 @@ In keyframes (addAnimation effect keyframes, params.kf), ease eases the segment 
 - overshoot or spring-gentle: a small object landing (a dot, a pin, a cursor click), never a block of text, opacity or colour;
 - linear: only where constant speed is the point (a ticker, a line drawing itself).
 Mirror the eases at a cut (leave out of one shot, reveal into the next) so the speed matches.
-Keyframes extras (guide animation): params.origin turns a lid, a sign or a seesaw about its hinge; an additive step (params.add, noise 4-8, noiseTurn 0.5-1) keeps a held subject or end card alive; a path with params.orient points a rocket or an arrow where it flies; spring(z,w), back(s) and elastic(n) only for the few landings that bounce.
+Keyframes extras (every field, easing and param: guide keyframes): params.origin turns a lid, a sign or a seesaw about its hinge; an additive step (params.add, noise 4-8, noiseTurn 0.5-1) keeps a held subject or end card alive; a path with params.orient points a rocket or an arrow where it flies; spring(z,w), back(s) and elastic(n) only for the few landings that bounce.
 
 ### 5. Density
 

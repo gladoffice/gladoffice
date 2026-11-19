@@ -63,7 +63,7 @@ const columnLabelSchema = z
   .refine(withinGridColumn, 'Column is past the last grid column (XFD)')
 /// 1-based first row of a row-axis span, capped at the last grid row: past it
 /// names no cell the file can hold.
-const rowStartSchema = z.number().int().min(1).max(MAX_GRID_ROWS)
+const rowStartSchema = z.number().int().min(1).max(MAX_GRID_ROWS).describe('1-based row number')
 /// The field caps still admit a span overhanging the edge (row 1048576, count
 /// 5), so the span end is checked across both fields. Zod runs this only once
 /// row and count parse, so the arithmetic below never sees a bad value.
@@ -84,8 +84,11 @@ const styleColorSchema = z
     z.string().regex(THEME_SHORTHAND_PATTERN),
     z
       .object({
-        theme: z.union([z.number().int().min(0).max(11), z.enum(THEME_SLOT_NAMES)]),
-        tint: z.number().min(-1).max(1).optional(),
+        theme: z.union([
+          z.number().int().min(0).max(11).describe('theme colour index'),
+          z.enum(THEME_SLOT_NAMES),
+        ]),
+        tint: z.number().min(-1).max(1).optional().describe('fraction: < 0 darker, > 0 lighter'),
       })
       .strict(),
   ])
@@ -232,7 +235,7 @@ const insertRowsSchema = z
     sheetId: z.string().min(1),
     /** 1-based; new rows are inserted before this row */
     row: rowStartSchema,
-    count: z.number().int().min(1).max(500),
+    count: z.number().int().min(1).max(500).describe('number of rows'),
   })
   .refine(rowSpanFits, ROW_SPAN_ERROR)
 
@@ -242,7 +245,7 @@ const deleteRowsSchema = z
     sheetId: z.string().min(1),
     /** 1-based first row to delete */
     row: rowStartSchema,
-    count: z.number().int().min(1).max(500),
+    count: z.number().int().min(1).max(500).describe('number of rows'),
   })
   .refine(rowSpanFits, ROW_SPAN_ERROR)
 
@@ -251,24 +254,22 @@ const insertColsSchema = z.object({
   sheetId: z.string().min(1),
   /** new columns are inserted before this column */
   column: columnLabelSchema,
-  count: z.number().int().min(1).max(100),
+  count: z.number().int().min(1).max(100).describe('number of columns'),
 })
 
 const deleteColsSchema = z.object({
   op: z.literal('delete_cols'),
   sheetId: z.string().min(1),
   column: columnLabelSchema,
-  count: z.number().int().min(1).max(100),
+  count: z.number().int().min(1).max(100).describe('number of columns'),
 })
 
 const addSheetSchema = z.object({
   op: z.literal('add_sheet'),
   name: sheetNameSchema,
-  /** grid rows for the new sheet (default 1000) — writes and formula spills
-   * beyond the grid are rejected/truncated, so size it to the expected data */
-  rows: z.number().int().min(1).max(1_048_576).optional(),
-  /** grid columns for the new sheet (default 20) */
-  columns: z.number().int().min(1).max(16_384).optional(),
+  /** writes and formula spills beyond the grid are rejected/truncated, so size it to the expected data */
+  rows: z.number().int().min(1).max(1_048_576).optional().describe('number of grid rows, default 1000'),
+  columns: z.number().int().min(1).max(16_384).optional().describe('number of grid columns, default 20'),
 })
 
 const deleteSheetSchema = z.object({
@@ -524,8 +525,12 @@ const addPivotSchema = z.object({
         z.object({
           kind: z.literal('range'),
           field: z.string().min(1).max(255),
-          rangeStep: z.number().positive().finite(),
-          rangeStart: z.number().finite().optional(),
+          rangeStep: z.number().positive().finite().describe("bucket width, in the field's own units"),
+          rangeStart: z
+            .number()
+            .finite()
+            .optional()
+            .describe("first bucket boundary, in the field's own units, any; default 0"),
         }),
       ]),
     )
@@ -553,9 +558,9 @@ const addPivotSchema = z.object({
           /** The data field it measures (values array index, defaults to 0) */
           valueIndex: z.number().int().nonnegative().max(7).default(0),
           op: z.enum(['top', 'greaterThan', 'between']),
-          count: z.number().int().min(1).max(10_000).optional(),
-          from: z.number().finite().optional(),
-          to: z.number().finite().optional(),
+          count: z.number().int().min(1).max(10_000).optional().describe('top: number of members kept'),
+          from: z.number().finite().optional().describe("an aggregate in the measured field's units, any"),
+          to: z.number().finite().optional().describe("between: upper aggregate, in the field's units, any"),
         }),
       ]),
     )
@@ -593,7 +598,7 @@ const setRowsHiddenSchema = z
     sheetId: z.string().min(1),
     /** 1-based first row */
     row: rowStartSchema,
-    count: z.number().int().min(1).max(10000).default(1),
+    count: z.number().int().min(1).max(10000).default(1).describe('number of rows, default 1'),
     hidden: z.boolean(),
   })
   .refine(rowSpanFits, ROW_SPAN_ERROR)
@@ -602,7 +607,7 @@ const setColsHiddenSchema = z.object({
   op: z.literal('set_cols_hidden'),
   sheetId: z.string().min(1),
   column: columnLabelSchema,
-  count: z.number().int().min(1).max(1000).default(1),
+  count: z.number().int().min(1).max(1000).default(1).describe('number of columns, default 1'),
   hidden: z.boolean(),
 })
 
@@ -692,7 +697,7 @@ export const cfRuleSchema = z.discriminatedUnion('kind', [
   }),
   z.object({
     kind: z.literal('top10'),
-    rank: z.number().int().min(1).max(1000),
+    rank: z.number().int().min(1).max(1000).describe('number of items, or a percent with percent: true'),
     percent: z.boolean().optional(),
     bottom: z.boolean().optional(),
     format: cfFormatSchema,
@@ -806,14 +811,16 @@ const setPageSetupSchema = z.object({
   op: z.literal('set_page_setup'),
   sheetId: z.string().min(1),
   orientation: z.enum(['portrait', 'landscape']).optional(),
-  /** OOXML paper-size code: 1 Letter, 8 A3, 9 A4, 11 A5 … */
-  paperSize: z.number().int().min(1).max(118).optional(),
-  /** print scale percent */
-  scale: z.number().int().min(10).max(400).optional(),
-  /** pages wide (0 = automatic) */
-  fitToWidth: z.number().int().min(0).max(1000).optional(),
-  /** pages tall (0 = automatic) */
-  fitToHeight: z.number().int().min(0).max(1000).optional(),
+  paperSize: z
+    .number()
+    .int()
+    .min(1)
+    .max(118)
+    .optional()
+    .describe('OOXML paper size index: 1 Letter, 8 A3, 9 A4, 11 A5 …'),
+  scale: z.number().int().min(10).max(400).optional().describe('print scale, percent'),
+  fitToWidth: z.number().int().min(0).max(1000).optional().describe('pages wide, 0 automatic'),
+  fitToHeight: z.number().int().min(0).max(1000).optional().describe('pages tall, 0 automatic'),
   margins: z.enum(['normal', 'wide', 'narrow']).optional(),
   printGridlines: z.boolean().optional(),
   printHeadings: z.boolean().optional(),
@@ -831,10 +838,16 @@ const setPageSetupSchema = z.object({
   /** printed header / footer sections; text carries Excel codes (&P page, &N pages, &D date, &F file, &A sheet); null clears */
   header: headerFooterPartsSchema.nullable().optional(),
   footer: headerFooterPartsSchema.nullable().optional(),
-  /** manual page breaks: 1-based row numbers after which a new page starts; [] clears */
-  rowBreaks: z.array(z.number().int().min(1).max(1_048_575)).max(1_023).optional(),
-  /** manual page breaks: 1-based column numbers after which a new page starts; [] clears */
-  colBreaks: z.array(z.number().int().min(1).max(16_383)).max(1_023).optional(),
+  /** manual page breaks; [] clears */
+  rowBreaks: z
+    .array(z.number().int().min(1).max(1_048_575).describe('1-based row number a new page follows'))
+    .max(1_023)
+    .optional(),
+  /** manual page breaks; [] clears */
+  colBreaks: z
+    .array(z.number().int().min(1).max(16_383).describe('1-based column number a new page follows'))
+    .max(1_023)
+    .optional(),
 })
 
 // Cell note (legacy comment): text null removes the note.
@@ -856,8 +869,8 @@ const refreshPivotSchema = z.object({
 const setFreezeSchema = z.object({
   op: z.literal('set_freeze'),
   sheetId: z.string().min(1),
-  rows: z.number().int().min(0).max(100),
-  columns: z.number().int().min(0).max(100),
+  rows: z.number().int().min(0).max(100).describe('number of frozen rows, 0 none'),
+  columns: z.number().int().min(0).max(100).describe('number of frozen columns, 0 none'),
 })
 
 const duplicateSheetSchema = z.object({
@@ -875,8 +888,7 @@ const setSheetHiddenSchema = z.object({
 const moveSheetSchema = z.object({
   op: z.literal('move_sheet'),
   sheetId: z.string().min(1),
-  /** 1-based target tab position */
-  position: z.number().int().min(1).max(1000),
+  position: z.number().int().min(1).max(1000).describe('1-based tab position'),
 })
 
 // ref: an A1 reference like "Sheet1!$A$1:$B$10" or a constant/formula body
@@ -907,7 +919,7 @@ const formatPatchSchema = z
     underline: z.boolean().nullable().optional(),
     strikethrough: z.boolean().nullable().optional(),
     fontFamily: z.string().min(1).max(128).nullable().optional(),
-    fontSize: z.number().min(1).max(409).nullable().optional(),
+    fontSize: z.number().min(1).max(409).nullable().optional().describe('pt'),
     fontColor: styleColorSchema.nullable().optional(),
     fillColor: styleColorSchema.nullable().optional(),
     fill: fillPatchSchema.nullable().optional(),
@@ -920,8 +932,15 @@ const formatPatchSchema = z
       .union([z.number().int().min(-90).max(90), z.literal('vertical')])
       .nullable()
       .optional(),
-    /** OOXML indent steps (0 or null clears); renders as left cell padding */
-    indent: z.number().int().min(0).max(250).nullable().optional(),
+    /** renders as left cell padding */
+    indent: z
+      .number()
+      .int()
+      .min(0)
+      .max(250)
+      .nullable()
+      .optional()
+      .describe('OOXML indent steps, 0 or null clears'),
     border: borderPatchSchema.optional(),
   })
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
@@ -962,9 +981,8 @@ const setRowHeightSchema = z
     sheetId: z.string().min(1),
     /** 1-based first row */
     row: rowStartSchema,
-    count: z.number().int().min(1).max(500).default(1),
-    /** Excel points (2–409) */
-    heightPoints: z.number().min(2).max(409),
+    count: z.number().int().min(1).max(500).default(1).describe('number of rows, default 1'),
+    heightPoints: z.number().min(2).max(409).describe('pt'),
   })
   .refine(rowSpanFits, ROW_SPAN_ERROR)
 
@@ -972,8 +990,7 @@ const setColWidthSchema = z.object({
   op: z.literal('set_col_width'),
   sheetId: z.string().min(1),
   column: columnLabelSchema,
-  count: z.number().int().min(1).max(100).default(1),
-  /** pixels (10–2000) */
+  count: z.number().int().min(1).max(100).default(1).describe('number of columns, default 1'),
   widthPx: z.number().min(10).max(2000),
 })
 

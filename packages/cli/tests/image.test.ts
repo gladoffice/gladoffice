@@ -160,8 +160,8 @@ describe('image command', () => {
     for (const group of ['adjust', 'filter', 'size', 'select', 'layer', 'paint', 'picture', 'frames'])
       expect(r.stdout).toMatch(new RegExp(`^ {2}${group}: `, 'm'))
     const filter = await run(['guide', 'image', 'filter'], { cwd: dir, env })
-    expect(filter.stdout).toMatch(/gaussianBlur \{radius\?: n, layer\?: n\}/)
-    expect(filter.stdout).toContain('radius: 0.1 to 250')
+    expect(filter.stdout).toMatch(/gaussianBlur \{radius\?: n\(0\.1\.\.250 px\), layer\?: n\(≥0\)\}/)
+    expect(filter.stdout).toContain('radius: px; 0.1 to 250')
   })
 })
 

@@ -25,14 +25,14 @@ export const MODEL3D_OP_INFO = {
   insertModel3d: {
     name: 'insertModel3d',
     signature:
-      '{ op: "insertModel3d", afterBlockIndex, src: "data:model/gltf-binary;base64,…", view?: "front"|"left"|"top"|"threeQuarter", widthPx?, heightPx? }  // a 3D picture (a picture with its GLB model beside it; Word 365 shows the model, other programs the picture) after that block (-1 = start of document), framed from view (default threeQuarter), 480 × 360 px by default; its picture is drawn when the document opens in GladOffice',
+      '{ op: "insertModel3d", afterBlockIndex: n(0-based, -1 = start), src: "data:model/gltf-binary;base64,…", view?: "front"|"left"|"top"|"threeQuarter", widthPx?, heightPx?: n(px >0) }  // a 3D picture (a picture with its GLB model beside it; Word 365 shows the model, other programs the picture) after that block (-1 = start of document), framed from view (default threeQuarter), 480 × 360 px by default; its picture is drawn when the document opens in GladOffice',
     keys: ['afterBlockIndex', 'src', 'view', 'widthPx', 'heightPx'],
     target: 'none',
   },
   setModel3dCamera: {
     name: 'setModel3dCamera',
     signature:
-      '{ op: "setModel3dCamera", target, view?: "reset"|"front"|"left"|"top"|"threeQuarter", azimuth?, elevation?, distance?, fov?, target3d?: [x, y, z] }  // 3D pictures only (target nodeType "image"): a view frames the model, then the numbers change the orbit camera (degrees: azimuth about +Y, 0 = front; elevation -89..89; fov 5..120; distance and target3d in metres); the picture is drawn again when GladOffice shows the document',
+      '{ op: "setModel3dCamera", target, view?: "reset"|"front"|"left"|"top"|"threeQuarter", azimuth?: n(degrees any), elevation?: n(-89..89 degrees), distance?: n(metres >0), fov?: n(5..120 degrees), target3d?: [x, y, z] }  // 3D pictures only (target nodeType "image"): a view frames the model, then the numbers change the orbit camera (degrees: azimuth about +Y, 0 = front; elevation -89..89; fov 5..120; distance and target3d in metres); the picture is drawn again when GladOffice shows the document',
     keys: ['view', ...NUMBERS, 'target3d'],
     target: 'required',
   },

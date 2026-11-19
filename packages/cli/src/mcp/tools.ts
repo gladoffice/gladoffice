@@ -54,11 +54,12 @@ export const TOOLS: ToolSpec[] = [
     positionals: [
       {
         key: 'domain',
-        description: `slides | docs | sheets | design | text | music${GUIDE_DOMAIN_3D}${GUIDE_DOMAIN_SVG} | audio | image | pdf | viewers`,
+        description: `slides | docs | sheets | design | text | music${GUIDE_DOMAIN_3D}${GUIDE_DOMAIN_SVG} | audio | image | pdf | viewers | export; omitted: every domain with its groups`,
+        optional: true,
       },
       {
         key: 'topic',
-        description: `a group, an op name, for slides: design | spec, for design: design | video-motion | check${GUIDE_TOPICS_3D}`,
+        description: `a group, an op name, for slides: design | spec, for design: design | video-motion | keyframes | check${GUIDE_TOPICS_3D}`,
         optional: true,
       },
     ],

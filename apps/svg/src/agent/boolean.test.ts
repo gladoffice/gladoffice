@@ -117,6 +117,30 @@ describe('boolean ops', () => {
     for (const p of inner) expect(Math.abs(Math.hypot(p.x - 50, p.y - 50) - 20)).toBeLessThan(0.15)
   })
 
+  it('a boolean result keeps a radial gradient in place', async () => {
+    const stops = [
+      { offset: 0, color: '#ffffff' },
+      { offset: 1, color: '#000000' },
+    ]
+    const project = await apply(createBlankProject(), [
+      { op: 'addEllipse', id: 'a', cx: 100, cy: 100, rx: 25, ry: 25 },
+      { op: 'transform', ids: ['a'], scaleX: 2, scaleY: 2 },
+      {
+        op: 'setStyle',
+        ids: ['a'],
+        fill: { type: 'radial', center: { x: 0, y: 0 }, radius: 10, focal: { x: 5, y: 0 }, stops },
+      },
+      { op: 'addEllipse', id: 'b', cx: 160, cy: 100, rx: 50, ry: 50 },
+      { op: 'boolean', ids: ['a', 'b'], mode: 'union', id: 'blob' },
+    ])
+    expect(project.nodes.blob!.fill).toMatchObject({
+      kind: 'radial-gradient',
+      center: { x: 100, y: 100 },
+      radius: 20,
+      focal: { x: 110, y: 100 },
+    })
+  })
+
   it('intersect of shapes that do not meet is refused, and nothing changes', async () => {
     const project = await apply(createBlankProject(), [
       { op: 'addRect', id: 'a', x: 0, y: 0, width: 10, height: 10 },

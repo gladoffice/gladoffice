@@ -60,7 +60,7 @@ interface PdfPageToolDefinition {
 const MAX_PAGE_ARGUMENTS = 1000;
 const pages: Schema = {
   type: 'array',
-  items: { type: 'integer', minimum: 1 },
+  items: { type: 'integer', minimum: 1, description: '1-based page number' },
   minItems: 1,
   maxItems: MAX_PAGE_ARGUMENTS,
   uniqueItems: true,

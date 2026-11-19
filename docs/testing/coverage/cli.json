@@ -227,7 +227,9 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/audio-run.ts",
       "tests": [
-        "packages/cli/tests/audio.test.ts › audio_read describes a WAV"
+        "packages/cli/tests/audio.test.ts › audio_read describes a WAV",
+        "packages/cli/tests/audio.test.ts › audio read decodes the MP3 audio render writes, with the WAV's length and loudness",
+        "packages/cli/tests/audio.test.ts › an MP3 without a browser is refused as unsupported, naming WAV and FLAC and the next step"
       ],
       "status": "covered"
     },
@@ -278,7 +280,21 @@
       "tests": [
         "packages/cli/tests/cli.test.ts › converts csv to xlsx and refuses to overwrite without --force",
         "packages/cli/tests/convert-batch.test.ts › convert takes several paths and globs into an out folder",
-        "packages/cli/tests/conversion-matrix.test.ts"
+        "packages/cli/tests/conversion-matrix.test.ts",
+        "packages/cli/tests/design-exports.test.ts",
+        "packages/cli/tests/office-export.test.ts › convert docx→pdf writes the Docs editor's PDF with its pages and text",
+        "packages/cli/tests/office-export.test.ts › convert xlsx→pdf writes the Sheets editor's PDF with its page size and cells"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "cli.export",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/export.ts",
+      "tests": [
+        "packages/cli/tests/export-front.test.ts › export lists a file's formats with the command that makes each",
+        "packages/cli/tests/export-front.test.ts › the listing reflects an export area added later",
+        "packages/cli/tests/export-front.test.ts › export --to runs convert or the dedicated command"
       ],
       "status": "covered"
     },
@@ -396,7 +412,7 @@
       "defined": "packages/cli/src/commands/docs-run.ts",
       "tests": [
         "packages/cli/tests/docx.test.ts › reads blocks and applies ops plus restricted-HTML tools to an existing document",
-        "packages/cli/tests/batch-modes.test.ts › best effort: applies ops 0 and 2"
+        "packages/cli/tests/batch-modes.test.ts › best-effort: applies ops 0 and 2"
       ],
       "status": "covered"
     },
@@ -478,7 +494,7 @@
       "tests": [
         "packages/cli/tests/batch-domains.test.ts › every MCP apply tool takes ops_file and mode",
         "packages/cli/tests/batch-domains.test.ts › ops and ops_file together are refused before anything runs",
-        "packages/cli/tests/batch-domains.test.ts › a rejection suggests best effort instead of resending the whole batch",
+        "packages/cli/tests/batch-domains.test.ts › a rejection suggests best-effort instead of resending the whole batch",
         "packages/cli/tests/batch-domains.test.ts"
       ],
       "status": "covered",
@@ -535,7 +551,8 @@
       "defined": "packages/cli/src/commands/info.ts",
       "tests": [
         "packages/cli/tests/cli.test.ts › info describes docx, pptx, csv and markdown without any app process",
-        "packages/cli/tests/cli.test.ts › info describes a .gladmusic song and a .glad design"
+        "packages/cli/tests/cli.test.ts › info describes a .gladmusic song and a .glad design",
+        "packages/cli/tests/audio.test.ts › info describes sound files from their headers"
       ],
       "status": "covered"
     },
@@ -749,7 +766,8 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/music-run.ts",
       "tests": [
-        "packages/cli/tests/music.test.ts › music apply runs every op group in one atomic batch"
+        "packages/cli/tests/music.test.ts › music apply runs every op group in one atomic batch",
+        "packages/cli/tests/music-notes.test.ts › music_apply set_bar_notes round-trips the library pieces' bars"
       ],
       "status": "covered"
     },
@@ -859,7 +877,8 @@
       "tests": [
         "packages/cli/tests/render.test.ts › rasterizes a PDF directly, one PNG per page",
         "packages/cli/tests/render.test.ts › render draws a deck and a design with the editor renderer in a local browser",
-        "packages/cli/tests/render.test.ts › builds a contact sheet of every page"
+        "packages/cli/tests/render.test.ts › builds a contact sheet of every page",
+        "packages/cli/tests/office-export.test.ts › render draws a Word and an Excel file through their PDF"
       ],
       "status": "covered"
     },
@@ -886,7 +905,7 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/sheet-run.ts",
       "tests": [
-        "packages/cli/tests/batch-modes.test.ts › best effort: drops the bad op and writes the other two",
+        "packages/cli/tests/batch-modes.test.ts › best-effort: drops the bad op and writes the other two",
         "packages/cli/tests/xlsx.test.ts"
       ],
       "status": "covered"
@@ -959,7 +978,7 @@
       "defined": "packages/cli/src/commands/slides-run.ts",
       "tests": [
         "packages/cli/tests/pptx.test.ts › builds a deck from ops, reads it back, and edits it in place",
-        "packages/cli/tests/batch-modes.test.ts › best effort: applies ops 0 and 2, answers partial"
+        "packages/cli/tests/batch-modes.test.ts › best-effort: applies ops 0 and 2, answers partial"
       ],
       "status": "covered",
       "note": "the command (batch modes, output); each op has its own slides-op.* entry in ai-design.json"
@@ -1036,7 +1055,10 @@
       "defined": "packages/cli/src/commands/svg-run.ts",
       "tests": [
         "packages/cli/tests/svg-export.test.ts › svg export writes Lottie and dotLottie with the export warnings",
-        "packages/cli/tests/svg-export.test.ts › svg export steps the WebP quality down to fit --max-bytes"
+        "packages/cli/tests/svg-export.test.ts › svg export steps the WebP quality down to fit --max-bytes",
+        "packages/cli/tests/svg-export-media.test.ts › svg export writes a vector PDF without a browser",
+        "packages/cli/tests/svg-export-media.test.ts › svg export --format frames writes a folder of PNG frames",
+        "packages/cli/tests/svg-export-media.test.ts › convert routes .svg to pdf and the media formats"
       ],
       "status": "covered"
     },
@@ -1117,7 +1139,8 @@
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-media.ts",
       "tests": [
-        "packages/cli/tests/audio.test.ts › audio_read describes a WAV"
+        "packages/cli/tests/audio.test.ts › audio_read describes a WAV",
+        "packages/cli/tests/audio.test.ts › audio read decodes the MP3 audio render writes, with the WAV's length and loudness"
       ],
       "status": "covered"
     },
@@ -1156,7 +1179,17 @@
       "tests": [
         "packages/cli/tests/mcp-coverage.test.ts › convert takes files and an out folder",
         "packages/cli/tests/mcp.test.ts › the convert tool converts a batch",
-        "packages/cli/tests/mcp-workflows-docs.test.ts › creates, reads, edits, tracks, checks and converts a report"
+        "packages/cli/tests/mcp-workflows-docs.test.ts › creates, reads, edits, tracks, checks and converts a report",
+        "packages/cli/tests/office-export.test.ts › the MCP convert tool writes a PDF from a Word file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.export",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-office.ts",
+      "tests": [
+        "packages/cli/tests/export-front.test.ts › the MCP export tool lists and converts"
       ],
       "status": "covered"
     },
@@ -1214,6 +1247,7 @@
       "defined": "packages/cli/src/mcp/deck.ts",
       "tests": [
         "packages/cli/tests/mcp-workflows-office.test.ts › builds a staged deck page by page and audits it",
+        "packages/cli/tests/mcp-deck-roots.test.ts › deck_page keeps a page with a native chart and deck_build lands it",
         "packages/cli/tests/mcp.test.ts › walks the deck stages in order and refuses to skip one"
       ],
       "status": "covered"

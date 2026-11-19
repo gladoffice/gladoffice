@@ -9,9 +9,9 @@ export const STYLE_PROMPT_CHOICES = [...STYLE_PROMPT_KINDS, 'designmd', 'video']
 export const guideCommand: CommandDef = {
   name: 'guide',
   summary:
-    "Print the op reference and design guides an agent needs before writing ops or specs; `guide style <style-id>` prints a visual style's brief or AI prompt.",
+    "Print the op reference and design guides an agent needs before writing ops or specs; `guide` alone lists every domain with its groups; `guide style <style-id>` prints a visual style's brief or AI prompt. Topics beyond the groups: slides design|spec, design design|video-motion|check, 3d recipe|gallery.",
   usage:
-    'guide <slides|docs|sheets|design|text|music|3d|svg|audio|viewers> [group|op|design|spec|check|recipe|gallery] [--index] [--fingerprint] | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]',
+    'guide [<slides|docs|sheets|design|text|music|svg|audio|image|pdf|viewers|export> [<group>|<op>|<topic>]] [--index] [--fingerprint] | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]',
   options: [
     {
       name: 'prompt',

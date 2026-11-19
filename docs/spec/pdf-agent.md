@@ -313,11 +313,11 @@ on a file:
 | `pages`      | `pdf_pages_rotate`, `pdf_pages_delete`, `pdf_pages_reorder`     | `pages` and `order` are one-based; delete keeps at least one page; reorder is a full permutation                                                                                                                               |
 | `page-files` | `pdf_pages_insert_file`, `pdf_pages_extract`, `pdf_pages_split` | insert takes `file` (a PDF path) where the app takes an attachment; extract and split write new files instead of opening tabs                                                                                                  |
 
-- **Atomic.** Any rejected op writes nothing: exit 1, `detail.failures[0]` with the op's
+- **Strict.** Any rejected op writes nothing: exit 1, `detail.failures[0]` with the op's
   `index`, `op`, `error`, `reason` (`op_rejected`, `out_of_range` for a page outside the
   document, `target_not_found` for a field that is not at that page, index and name,
   `unknown_op` with `did_you_mean`) and `usage`, and `detail.batch` counts. The
-  best-effort and stop-on-error modes come from the shared batch helpers.
+  `--mode best-effort` run comes from the shared batch helpers.
 - **Outputs.** The edited PDF goes to `--out`, else back to the input; a batch of only
   extract and split ops leaves the input alone and writes no main file. Extract writes
   `<name>-pages.pdf` and split `<name>-<first>-<last>.pdf` per part (at most 20 parts),
@@ -340,7 +340,7 @@ Acceptance (`packages/cli/tests/pdf-apply.test.ts`, `apps/pdf/tests/app/pdf-head
 - `pdf apply merges pages of another PDF at a position and deletes, rotates and reorders pages`
 - `pdf apply splits by ranges into files next to the output and leaves the source alone`
 - `pdf apply --dry-run validates the whole batch and writes nothing`
-- `pdf apply reports every rejected op at once and applies around them with --best-effort`
+- `pdf apply reports every rejected op at once and applies around them with --mode best-effort`
 - `pdf_apply over MCP edits a PDF with the same ops`
 - `the headless PDF ops have the in-app tools' names and fields`
 

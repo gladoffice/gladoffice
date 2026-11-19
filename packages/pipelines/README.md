@@ -6,7 +6,8 @@ Generation stages for building a slide deck from specs, and the agent guides tha
 describe the flow. Today only slides, and today only the `gladoffice` CLI imports it
 (`packages/cli`: `slides-run`, `guide-run`, `formats/slide-spec`). It writes PPTX through
 `@gladoffice/pptx-engine` and audits rendered slides from `@gladoffice/pptx-render`; slide
-editing operations are in `@gladoffice/pptx-ops`, not here.
+editing operations are in `@gladoffice/pptx-ops`, not here. A page's native chart and table
+elements are built by running those ops (`src/slides/page-spec-native.ts`).
 
 ## Public API
 
@@ -36,4 +37,5 @@ No E2E spec; the CLI tests (`packages/cli/tests`) cover the deck and audit comma
 - `./slides` is Node only; browser code may import only `./slides/layout-audit`.
 
 Spec: [docs/spec/ai.md](../../docs/spec/ai.md) (Operation catalogs; Outside agents: CLI and MCP);
-[docs/spec/agent-editors.md](../../docs/spec/agent-editors.md) (the staged deck over MCP).
+[docs/spec/agent-editors.md](../../docs/spec/agent-editors.md) (the staged deck over MCP; Slides
+charts and tables for outside agents).

@@ -31,7 +31,7 @@ replaced.
 | find       | non-empty string |                                             |
 | replace    | string           | May be empty to delete the text             |
 | matchCase  | boolean          | Default false                               |
-| slideIndex | integer          | Restrict to one page                        |
+| slideIndex | integer          | Restrict to one page (0-based index)        |
 | elementId  | string           | Restrict to one element (with `slideIndex`) |
 | firstOnly  | boolean          | Replace only the first match                |
 

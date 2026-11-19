@@ -2,7 +2,13 @@
 // The gradient's angle (docs/spec/svg-editor.md, Gradient direction).
 import { describe, expect, it } from 'vitest'
 import type { Paint } from '../../model/types'
-import { defaultGradient, gradientAngle, gradientAtAngle } from './color'
+import {
+  defaultGradient,
+  defaultRadialGradient,
+  gradientAngle,
+  gradientAtAngle,
+  paintPreview,
+} from './color'
 
 type Gradient = Extract<Paint, { kind: 'linear-gradient' }>
 const base = defaultGradient('#4f8cff') as Gradient
@@ -43,5 +49,27 @@ describe('the gradient angle', () => {
     expect(turned.to.x).toBeCloseTo(50)
     expect(turned.to.y).toBeCloseTo(50)
     expect(gradientAngle(gradientAtAngle(base, 225))).toBe(225)
+  })
+})
+
+describe('the radial gradient', () => {
+  it("Radial in the Fill picker centres a gradient in the shape's box", () => {
+    expect(defaultRadialGradient('#336699', { x: 10, y: 20, width: 200, height: 100 })).toEqual({
+      kind: 'radial-gradient',
+      center: { x: 110, y: 70 },
+      radius: 100,
+      stops: [
+        { offset: 0, color: '#336699', opacity: 1 },
+        { offset: 1, color: '#a9d0ff', opacity: 1 },
+      ],
+    })
+    // without a box (the artboard background) it sits on 0 to 100 like the linear one
+    expect(defaultRadialGradient('#336699')).toMatchObject({ center: { x: 50, y: 50 }, radius: 50 })
+  })
+
+  it('previews as a CSS radial gradient', () => {
+    expect(paintPreview(defaultRadialGradient('#336699'))).toBe(
+      'radial-gradient(circle, #336699 0%, #a9d0ff 100%)',
+    )
   })
 })

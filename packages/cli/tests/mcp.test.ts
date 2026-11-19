@@ -14,6 +14,7 @@ import { createContext, disposeContext, runJson, type McpContext } from '../src/
 import { createMcpServer } from '../src/mcp/server'
 import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
 import { VIDEO_MOTION_GUIDE } from '@gladoffice/artboard/agent/video-motion-guide'
+import { keyframesGuide } from '@gladoffice/artboard/agent/keyframes-guide'
 import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
 import {
   buildArgv,
@@ -163,9 +164,9 @@ describe('mcp tool table', () => {
     const best = buildArgv(tools.get('slides_apply')!, {
       file: 'd.pptx',
       ops: [],
-      mode: 'best_effort',
+      mode: 'best-effort',
     })
-    expect(best.argv).toEqual(['slides', 'apply', 'd.pptx', '--mode', 'best_effort'])
+    expect(best.argv).toEqual(['slides', 'apply', 'd.pptx', '--mode', 'best-effort'])
     const fromFile = buildArgv(tools.get('slides_apply')!, { file: 'd.pptx', ops_file: 'ops.json' })
     expect(fromFile.argv).toEqual(['slides', 'apply', 'd.pptx', '--ops', 'ops.json'])
     expect(fromFile.inline).toEqual([])
@@ -383,7 +384,7 @@ describe('mcp server', () => {
     expect(render.inputSchema.required).toEqual(expect.arrayContaining(['file', 'out']))
     const slides = tools.find((t) => t.name === 'slides_apply')!
     const slidesProps = slides.inputSchema.properties as Record<string, { type?: unknown }>
-    expect(slidesProps.mode).toMatchObject({ enum: ['atomic', 'best_effort', 'stop_on_error'] })
+    expect(slidesProps.mode).toMatchObject({ enum: ['strict', 'best-effort'] })
     expect(slidesProps.ops_file?.type).toBe('string')
     const apply = tools.find((t) => t.name === 'docs_apply')!
     const props = apply.inputSchema.properties as Record<
@@ -507,9 +508,23 @@ describe('mcp server', () => {
     // the guide's 3D domain drop out: 76,284 bytes off, 80,765 on (2026-11-13). convert's batch
     // (`files`, a `to` per category) with pdf_read's and render's texts trimmed: 76,369 off,
     // 80,850 on (2026-11-16). The interactive element ops with design_apply's text trimmed:
-    // 76,406 off, 80,887 on (2026-11-17). ops_file and mode on every *_apply, their
-    // "atomic" sentences dropped from the tool texts (agent-editors.md, Op batches), and
-    // pdf_apply with the form fields in pdf_read's text (2026-11-18; the 3D tools are off in Alpha).
+    // 76,406 off, 80,887 on (2026-11-17). convert's MP4 options with render's and convert's
+    // texts trimmed: 76,412 off, 80,893 on with the keyframes guide (2026-11-18). convert's
+    // design and deck exports (scale, quality, html_format; the routes grouped by
+    // target in `to`) with convert's texts trimmed: 76,414 off, 80,895 on (2026-11-18). The
+    // Word, Excel and SVG export routes in `to` with convert's texts trimmed again: 76,410
+    // off, 80,891 on (2026-11-18).
+    // ops_file and mode on every *_apply, their "atomic" sentences dropped from the tool
+    // texts (agent-editors.md, Op batches), and pdf_apply with the form fields in pdf_read's
+    // text (2026-11-18; the 3D tools are off in Alpha). With the export slices merged:
+    // 77,903 off, 82,472 on (2026-11-18).
+    // The export tool, with convert's `to` naming export and guide("export") instead of every
+    // route, so new export routes cost no bytes here (conversions.md, Export front door):
+    // 78,042 off, 82,611 on (2026-11-18). Both merged, with the export slices' convert
+    // options: 78,215 off, 82,784 on; with the shorter audio_* texts 78,173 off, 82,742 on
+    // (2026-11-18).
+    // One quality option (no jpeg_quality) and mode strict|best-effort: 77,926 off, 82,479 on
+    // (2026-11-18).
     expect(bytes).toBeLessThanOrEqual(79 * 1024)
     expect(with3d).toBeLessThanOrEqual(81 * 1024)
     expect(bytes).toBeLessThan(with3d)
@@ -695,7 +710,7 @@ describe('mcp server', () => {
     const r = await call('slides_apply', {
       file: pptx,
       ops: [textbox(0, 'one'), textbox(7, 'nope'), textbox(0, 'three')],
-      mode: 'best_effort',
+      mode: 'best-effort',
     })
     expect(r.isError).toBe(false)
     expect(r.content).toHaveLength(2)
@@ -707,20 +722,21 @@ describe('mcp server', () => {
     expect(envelope.detail.batch).toEqual({ total: 3, applied: 2, failed: 1, skipped: 0 })
     expect(envelope.detail.failures[0].index).toBe(1)
 
-    const stopped = await call('slides_apply', {
-      file: pptx,
-      ops: [textbox(0, 'four'), textbox(7, 'nope'), textbox(0, 'six')],
-      mode: 'stop_on_error',
-    })
-    expect(stopped.isError).toBe(false)
-    expect((stopped.content[0] as { text: string }).text.split('\n')[0]).toBe(
-      'partial: 1 of 3 ops applied, 1 failed, 1 skipped',
-    )
-
     const clean = await call('slides_apply', { file: pptx, ops: [textbox(0, 'seven')] })
     expect(clean.isError).toBe(false)
     expect(clean.content).toHaveLength(1)
   })
+
+  it('the MCP convert tool exports an SVG to PDF', async () => {
+    const svg = join(dir, 'mcp-drawing.svg')
+    writeFileSync(
+      svg,
+      '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><circle cx="50" cy="50" r="40" fill="#ff8800"/></svg>',
+    )
+    const r = await call('convert', { file: svg, to: 'pdf', out: join(dir, 'mcp-drawing.pdf') })
+    expect(r.isError, r.text).toBe(false)
+    expect(readFileSync(join(dir, 'mcp-drawing.pdf')).subarray(0, 5).toString()).toBe('%PDF-')
+  }, 120_000)
 
   it('the convert tool converts a batch', async () => {
     const batch = join(dir, 'batch-in')
@@ -741,7 +757,9 @@ describe('mcp server', () => {
       out,
     })
     expect(r.isError, r.text).toBe(false)
-    const { detail } = r.json()
+    // a skipped file makes the batch partial: its summary first, then the envelope
+    expect(r.text).toMatch(/^partial: /)
+    const { detail } = JSON.parse((r.content as { text: string }[])[1]!.text)
     expect(detail.converted).toHaveLength(2)
     expect(detail.skipped).toEqual([
       expect.objectContaining({ reason: 'no --to for its category sheets' }),
@@ -857,6 +875,11 @@ describe('mcp server', () => {
     expect((motion.contents[0] as { text: string }).text).toBe(VIDEO_MOTION_GUIDE)
     const topic = await call('guide', { domain: 'design', topic: 'video-motion' })
     expect(topic.text).toBe(VIDEO_MOTION_GUIDE)
+    const keyframes = await client.readResource({ uri: 'gladoffice://guide/design/keyframes' })
+    expect((keyframes.contents[0] as { text: string }).text).toBe(keyframesGuide())
+    expect((await call('guide', { domain: 'design', topic: 'keyframes' })).text).toBe(
+      keyframesGuide(),
+    )
   })
 
   it('walks the deck stages in order and refuses to skip one', async () => {

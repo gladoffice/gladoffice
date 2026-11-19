@@ -5,7 +5,13 @@ import { basename, extname, join } from 'node:path'
 import { flagBool, flagString } from '../args'
 import { assertAllowed, resolveInput, writeChecked } from '../fs'
 import { contactSheet } from '../formats/png'
-import { outputDirectory, parseScale, RENDERABLE, renderToPngs } from '../formats/render'
+import {
+  OFFICE_RENDERABLE,
+  outputDirectory,
+  parseScale,
+  RENDERABLE,
+  renderToPngs,
+} from '../formats/render'
 import { DESIGN_RENDERABLE, renderDesignToPngs } from '../formats/design-render'
 import { missingFontWarning } from '../formats/design-fonts'
 import type { CommandDef } from '../registry'
@@ -44,8 +50,12 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   const stem = basename(path, extname(path))
   const detail: Record<string, unknown> = {
     files: files.map((f) => ({ ...f, page: f.page + 1 })),
-    formats: [...RENDERABLE, ...DESIGN_RENDERABLE],
-    via: design ? 'browser' : 'pdfium',
+    formats: [...RENDERABLE, ...OFFICE_RENDERABLE, ...DESIGN_RENDERABLE],
+    // a Word or Excel file: its editor's PDF in the browser, then PDFium
+    via:
+      design || OFFICE_RENDERABLE.includes(extname(path).slice(1).toLowerCase())
+        ? 'browser'
+        : 'pdfium',
     ...(drawn ? { fonts: drawn.fonts } : {}),
   }
   const fontWarning = drawn && missingFontWarning(drawn.fonts)

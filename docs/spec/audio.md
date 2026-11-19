@@ -375,8 +375,22 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   `gain`, `silence`, `delete`, `loudnessMatch` and `noiseReduction` notes and the read's
   tool description point at them.
 - **CLI and MCP**: `audio_read`, `audio_apply`, `audio_check` and `audio_render` (WAV,
-  FLAC, MP3) on WAV and FLAC files in Node (the browser's decoders are not there: other
-  inputs say so), and `guide("audio", <group>)`. `audio render` takes `--bitrate` for
+  FLAC, MP3), and `guide("audio", <group>)`. WAV and FLAC open in Node. Every other sound
+  file (MP3, M4A/AAC, Ogg Vorbis, Opus, the sound of an MP4 or WebM) is decoded by the
+  editor's own `decodeAudio` (`@gladoffice/audio/decode`: the browser's `decodeAudioData`
+  at the rate the header names, the MP3 gapless trim) on the CLI's design page in the local
+  Chrome, Chromium or Edge (the `render` path, `formats/audio-decode.ts`): the file goes in
+  and the samples come back (float32 per channel, the sample rate) in base64 chunks of
+  4 MB, under the DevTools message limit, with the headless export's chunk reader. The
+  same holds for `join` and `addTrack` files. Without a browser the command fails with
+  `unsupported`, names the formats that open without one (WAV, FLAC) and the next step
+  (install Chrome or Chromium or set CHROME_PATH, or convert the file to WAV or FLAC); a
+  file the browser cannot decode fails with `conversion_failed` and the codec the
+  container names. `audio apply` on such a file writes MP3 back in place for an MP3
+  (192 kbit/s) and needs `--out` (`.wav`, `.flac`, `.mp3`) for the others. `info` describes
+  `.wav`, `.flac`, `.mp3`, `.m4a`, `.aac`, `.ogg` and `.opus` from their headers (format,
+  codec, sample rate, bits; seconds for WAV and FLAC) without decoding, and points at
+  `audio read`. `audio render` takes `--bitrate` for
   MP3 (an MPEG-1 rate from 32 to 320 kbit/s, default 192; MCP `bitrate`), the encoder the
   editor's Save As uses. `audio apply` writes the mix back in
   the source's format and bits, or as the `--out` extension says (`.wav`, `.flac`);
@@ -394,7 +408,10 @@ of a track asks first`, `the agent loads on the first call`;
 `packages/cli/tests/audio.test.ts`: `audio_read describes a WAV`, `audio_apply trims and
 normalizes a WAV`, `audio_render writes FLAC and MP3`, `audio_render writes MP3 at the
 bitrate asked, 192 kbit/s by default`, `the audio guide lists every op`,
-`audio_apply inserts a built-in sound effect`;
+`audio_apply inserts a built-in sound effect`, `audio read decodes the MP3 audio render
+writes, with the WAV's length and loudness` (skipped without a local browser), `an MP3
+without a browser is refused as unsupported, naming WAV and FLAC and the next step`,
+`info describes sound files from their headers`;
 `packages/audio-core/tests/ops.test.ts`: `insertSound puts a built-in sound in at the
 cursor as one undo step, or on a new track`; `apps/audio/tests/agent.test.ts`:
 `audio_apply inserts a built-in sound by id through the editor's undo`.

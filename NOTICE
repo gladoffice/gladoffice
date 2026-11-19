@@ -9,6 +9,12 @@ graph at build time.
 
 Bundled fonts and their licenses are documented in
 apps/docs/src/renderer/fonts/README.md.
+The gladoffice npm package (packages/cli) ships the metric-compatible faces Carlito
+GO and Liberation Sans, Serif and Mono (SIL OFL 1.1, text in office-fonts-LICENSE.txt)
+and Caladea (Apache License 2.0, copyright Huerta Tipografica, LICENSE-APACHE) as WOFF2
+for its Word and Excel to PDF pages. Its THIRD-PARTY-LICENSES.txt lists every bundled
+npm package with its licence and the reviewed texts some do not ship, such as HarfBuzz's
+for harfbuzz-subset.wasm.
 
 PDF editor
 

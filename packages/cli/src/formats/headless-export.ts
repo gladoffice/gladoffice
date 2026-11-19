@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * A headless export (docs/spec/video.md, 6, MP4 from the CLI and MCP): one of the app's own
+ * exports run on the CLI's design page (src/design-page.ts) in a local Chrome, Chromium or
+ * Edge, and its file brought back to Node. Not tied to one format: the MP4 export uses it
+ * (design-export.ts), and so can any export the page script exposes.
+ *
+ * The page opens at an https address this process answers itself (`DiagramBrowser` with
+ * `secure`), so it has a secure context (WebCodecs and other APIs need one) and still
+ * fetches nothing. The document (a .glad, or a .pptx through the Slides import) is loaded
+ * as `globalThis.gladofficeDoc` with its fonts declared (GladOffice fonts as data URLs).
+ *
+ * The page-side contract (src/design-page-export.ts): the export function is a global
+ * `fn(doc, args, { fontCss })` that calls `startExport()`, reports `exportProgress(done,
+ * total)` as it goes, keeps its file with `keepExport(bytes)` and resolves to a JSON object
+ * whose `bytes` is the file's size (what `keepExport` returned), plus whatever it wants to
+ * report. The file comes back in base64 chunks of 4 MB, under any DevTools message limit.
+ */
+import type { PathContext } from '../fs'
+import { CliError, EXIT } from '../result'
+import type { FontReport } from './design-fonts'
+import { openBrowser, openDesign } from './design-render'
+import { findBrowser, type DiagramBrowser } from './diagrams'
+
+/** bytes per chunk read back (base64 makes a DevTools message of about 5.6 MB) */
+const CHUNK_BYTES = 4 * 1024 * 1024
+
+export interface PageExportOptions {
+  /** the page's progress, each time it moves */
+  onProgress?: (done: number, total: number) => void
+  /** stop an export whose progress has not moved for this long (default 120 s) */
+  stallMs?: number
+}
+
+interface HeadlessExportOptions extends PageExportOptions {
+  /** the browser to run (default: Chrome, Chromium or Edge found on this machine) */
+  find?: () => string | null
+}
+
+interface HeadlessExport<T> {
+  /** what the page's export function answered */
+  made: T
+  /** the file it kept */
+  bytes: Uint8Array
+  /** where each font family was drawn from (`detail.fonts`) */
+  fonts: FontReport
+}
+
+/**
+ * Runs the page's export function `fn` on the document at `path` with `args` (JSON) and
+ * returns its answer and its file. Without a browser: `unsupported`; an export that throws
+ * or stalls: `conversion_failed`.
+ */
+export async function headlessExport<T extends { bytes: number }>(
+  path: string,
+  ctx: PathContext,
+  fn: string,
+  args: unknown,
+  opts: HeadlessExportOptions = {},
+): Promise<HeadlessExport<T>> {
+  const doc = await openDesign(path)
+  const find = opts.find ?? (() => findBrowser(ctx.env))
+  const { browser, fonts } = await openBrowser(doc, path, ctx, find, true)
+  try {
+    const { made, bytes } = await runPageExport<T>(
+      browser,
+      `${fn}(globalThis.gladofficeDoc, ${JSON.stringify(args)}, ${JSON.stringify({ fontCss: fonts.css })})`,
+      opts,
+    )
+    return { made, bytes, fonts: fonts.report }
+  } finally {
+    await browser.close()
+  }
+}
+
+/**
+ * Runs `call`, an expression calling an export function of the page (the contract above),
+ * on a page already open, and reads its file back (none when the answer has no `bytes`); the
+ * browser stays open. The work of other pages comes in here: the SVG editor's media
+ * (formats/svg-media.ts), the Docs and Sheets PDF (exports/office.ts) and the Audio
+ * editor's decoder (formats/audio-decode.ts).
+ */
+export async function runPageExport<T extends { bytes?: number }>(
+  browser: DiagramBrowser,
+  call: string,
+  opts: PageExportOptions = {},
+): Promise<{ made: T; bytes: Uint8Array }> {
+  const running = browser.evaluate(call) as Promise<T>
+  // a stopped export leaves the call to fail when the browser quits
+  running.catch(() => undefined)
+  const made = await watch(browser, running, opts).catch((err: unknown) => {
+    if (err instanceof CliError) throw err
+    throw new CliError(
+      EXIT.conversion,
+      `the export failed: ${err instanceof Error ? err.message : String(err)}`,
+      undefined,
+      { reason: 'conversion_failed' },
+    )
+  })
+  const parts: Buffer[] = []
+  for (let at = 0; at < (made.bytes ?? 0); at += CHUNK_BYTES)
+    parts.push(
+      Buffer.from(
+        (await browser.limit(
+          browser.evaluate(`gladofficeExportChunk(${at}, ${CHUNK_BYTES})`),
+        )) as string,
+        'base64',
+      ),
+    )
+  return { made, bytes: new Uint8Array(Buffer.concat(parts)) }
+}
+
+/** Waits for the page's export, passing on its progress; refuses one that stalls. */
+async function watch<T>(
+  browser: DiagramBrowser,
+  running: Promise<T>,
+  { onProgress, stallMs = 120_000 }: PageExportOptions,
+): Promise<T> {
+  let last = -1
+  let since = Date.now()
+  for (;;) {
+    const done = await Promise.race([
+      running.then((made) => ({ made })),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 1000)),
+    ])
+    if (done) return done.made
+    const p = (await browser.limit(browser.evaluate('gladofficeExportProgress()'), 10_000)) as {
+      done: number
+      total: number
+    }
+    if (p.done !== last) {
+      last = p.done
+      since = Date.now()
+      if (p.total) onProgress?.(p.done, p.total)
+    } else if (Date.now() - since > stallMs)
+      throw new CliError(
+        EXIT.conversion,
+        `the export made no progress for ${Math.round(stallMs / 1000)} s (at ${p.done} of ${p.total})`,
+        undefined,
+        { reason: 'conversion_failed' },
+      )
+  }
+}

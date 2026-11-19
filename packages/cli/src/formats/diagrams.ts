@@ -5,9 +5,9 @@
 // DevTools pipe (no port, no npm dependency). Without one the diagrams stay code and
 // the result says why. The page loads nothing: the network goes to a dead proxy.
 import { spawn, type ChildProcess } from 'node:child_process'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { extname, isAbsolute, join, relative } from 'node:path'
 import type { Readable, Writable } from 'node:stream'
 import type { DiagramBlock, DiagramRenderer } from '@gladoffice/markdown-docx'
 import type { NewImage } from '@gladoffice/docx-engine'
@@ -15,6 +15,11 @@ import { diagramPageScript } from '../resources'
 
 const LAUNCH_TIMEOUT_MS = 20_000
 const DIAGRAM_TIMEOUT_MS = 30_000
+/**
+ * The address a page that needs a secure context opens at (WebCodecs; the MP4 export of
+ * formats/design-export.ts): its one request is answered by this process, nothing leaves.
+ */
+const SECURE_PAGE = 'https://page.gladoffice.invalid/'
 
 /** Where Chrome, Chromium and Edge usually live; `CHROME_PATH` comes first. */
 export function browserCandidates(
@@ -57,10 +62,48 @@ export function findBrowser(env: NodeJS.ProcessEnv = process.env): string | null
   return browserCandidates(env).find((path) => existsSync(path)) ?? null
 }
 
+/** a file a secure page fetches: its media type and bytes */
+export interface PageFile {
+  type: string
+  bytes: Uint8Array
+}
+
+/** a local file a secure page asks for by its path (`/hosted/inter/faces.json`), or nothing */
+export type PageFiles = (path: string) => PageFile | undefined
+
+const FILE_TYPES: Record<string, string> = {
+  '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.json': 'application/json',
+  '.wasm': 'application/wasm',
+  '.ttf': 'font/ttf',
+  '.otf': 'font/otf',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+}
+
+/** The media type a secure page is given for a file named `name`. */
+export function fileType(name: string): string {
+  return FILE_TYPES[extname(name).toLowerCase()] ?? 'application/octet-stream'
+}
+
+/** The file `rel` inside `dir` for a secure page; nothing outside `dir` or not a file. */
+export function localFile(dir: string | null, rel: string): PageFile | undefined {
+  if (!dir) return undefined
+  const file = join(dir, rel)
+  const inside = relative(dir, file)
+  if (!inside || inside.startsWith('..') || isAbsolute(inside)) return undefined
+  if (!statSync(file, { throwIfNoEntry: false })?.isFile()) return undefined
+  return { type: fileType(file), bytes: readFileSync(file) }
+}
+
 interface CdpReply {
   id?: number
   result?: Record<string, unknown>
   error?: { message: string }
+  /** an event's name and fields */
+  method?: string
+  params?: Record<string, unknown>
 }
 
 /**
@@ -76,6 +119,8 @@ export class DiagramBrowser {
     private readonly child: ChildProcess,
     private readonly profile: string,
     private readonly script: () => Promise<string>,
+    private readonly secure = false,
+    private readonly files?: PageFiles,
   ) {
     let buffer = ''
     ;(child.stdio[4] as Readable).on('data', (chunk: Buffer) => {
@@ -85,6 +130,7 @@ export class DiagramBrowser {
         buffer = buffer.slice(end + 1)
         if (reply.id !== undefined) this.pending.get(reply.id)?.(reply)
         if (reply.id !== undefined) this.pending.delete(reply.id)
+        if (reply.method === 'Fetch.requestPaused') this.answer(reply.params ?? {})
       }
     })
     child.once('exit', () => {
@@ -94,9 +140,20 @@ export class DiagramBrowser {
     })
   }
 
+  /**
+   * `secure`: the page opens at an https address this process answers (SECURE_PAGE), not
+   * about:blank, so it has a secure context and the APIs that need one (WebCodecs).
+   * `files`: what a secure page may fetch from this process (local files, by their path).
+   * `viewport`: the page's size in CSS px.
+   */
   static async launch(
     executable: string,
     script: () => Promise<string> = diagramPageScript,
+    {
+      secure = false,
+      files,
+      viewport,
+    }: { secure?: boolean; files?: PageFiles; viewport?: { width: number; height: number } } = {},
   ): Promise<DiagramBrowser> {
     const profile = mkdtempSync(join(tmpdir(), 'gladoffice-diagrams-'))
     const child = spawn(
@@ -120,13 +177,21 @@ export class DiagramBrowser {
       ],
       { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true },
     )
-    const browser = new DiagramBrowser(child, profile, script)
+    const browser = new DiagramBrowser(child, profile, script, secure, files)
     try {
       await new Promise<void>((resolve, reject) => {
         child.once('error', reject)
         child.once('spawn', resolve)
       })
       await browser.withTimeout(browser.open(), LAUNCH_TIMEOUT_MS)
+      if (viewport) {
+        const sized = await browser.send(
+          'Emulation.setDeviceMetricsOverride',
+          { ...viewport, deviceScaleFactor: 1, mobile: false },
+          true,
+        )
+        if (sized.error) throw new Error(sized.error.message)
+      }
       return browser
     } catch (error) {
       await browser.close()
@@ -176,7 +241,45 @@ export class DiagramBrowser {
     })
     if (attached.error) throw new Error(attached.error.message)
     this.sessionId = String(attached.result?.sessionId)
+    if (this.secure) {
+      await this.send('Fetch.enable', { patterns: [{ urlPattern: '*' }] }, true)
+      const went = await this.send('Page.navigate', { url: SECURE_PAGE }, true)
+      if (went.error) throw new Error(went.error.message)
+      await this.evaluate(
+        "document.readyState === 'complete' || new Promise((r) => addEventListener('load', r))",
+      )
+    }
     await this.evaluate(`${await this.script()};0`)
+  }
+
+  /**
+   * a request of a secure page: the empty page itself, a file `files` gives for its path,
+   * every other address refused
+   */
+  private answer(params: Record<string, unknown>): void {
+    const url = String((params.request as { url?: string } | undefined)?.url ?? '')
+    const requestId = params.requestId
+    const file =
+      url === SECURE_PAGE
+        ? {
+            type: 'text/html; charset=utf-8',
+            bytes: Buffer.from('<!doctype html><meta charset="utf-8"><title>GladOffice</title>'),
+          }
+        : url.startsWith(SECURE_PAGE)
+          ? this.files?.(decodeURIComponent(new URL(url).pathname))
+          : undefined
+    if (file)
+      void this.send(
+        'Fetch.fulfillRequest',
+        {
+          requestId,
+          responseCode: 200,
+          responseHeaders: [{ name: 'Content-Type', value: file.type }],
+          body: Buffer.from(file.bytes).toString('base64'),
+        },
+        true,
+      )
+    else void this.send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }, true)
   }
 
   /** The top-left `width` × `height` CSS px of the page as a PNG, `scale` device px a CSS px. */

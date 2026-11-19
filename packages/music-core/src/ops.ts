@@ -12,6 +12,7 @@ import { barSigs, refillChanged } from './ops/helpers'
 import { applyNoteOp } from './ops/apply-notes'
 import { applyStructureOp } from './ops/apply-structure'
 import { applyEditOp } from './ops/apply-edits'
+import { setBarNotes } from './ops/apply-bar-notes'
 export { MUSIC_OP_NAMES } from './ops/schemas'
 export type { MusicOpName, MusicOp } from './ops/schemas'
 export { musicOpCatalogBody, usageOf } from './ops/catalog'
@@ -21,6 +22,8 @@ export { parseDuration, describeDuration, nudgePitch, chordNote } from './ops/he
 
 function applyOne(doc: MusicDoc, op: MusicOp): string {
   switch (op.op) {
+    case 'set_bar_notes':
+      return setBarNotes(doc, op)
     case 'set_note':
     case 'insert_note':
     case 'delete_note':

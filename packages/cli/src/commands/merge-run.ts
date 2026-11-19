@@ -346,7 +346,7 @@ async function mergeDocx(path: string, values: Values, output: string): Promise<
         ),
       })
     }
-    if (ops.length) await applyDocOps(doc, ops, { mode: 'best_effort' })
+    if (ops.length) await applyDocOps(doc, ops, { mode: 'best-effort' })
     const after = ops.length ? scanDocx(doc).texts : texts
     const bytes = ops.length ? await saveDocument(doc) : source
     return { found, before: texts, after, write: async () => await writeChecked(output, bytes) }

@@ -5,9 +5,13 @@ import { basename, extname, join } from 'node:path'
 import { absolutePath, assertAllowed, readInput, writeChecked, type PathContext } from '../fs'
 import { CliError, EXIT } from '../result'
 import { rasterizePdf } from './slide-spec'
+import { OFFICE_PDF_EDITOR } from '../exports/office-routes'
 
 /** Rasterized directly with PDFium; other formats need the app's page layout. */
 export const RENDERABLE = ['pdf']
+
+/** Laid out by their editor in a local browser into a PDF first (exports/office.ts). */
+export const OFFICE_RENDERABLE = Object.keys(OFFICE_PDF_EDITOR)
 
 export interface RenderOptions {
   outDir: string
@@ -48,30 +52,35 @@ export function outputDirectory(spec: string | undefined, ctx: PathContext): str
   return assertAllowed(dir, ctx.env, 'write')
 }
 
-/** One PNG per page of a PDF, rasterized with PDFium. Files are `<stem>-NN.png`, NN 1-based, in `outDir`. */
+/**
+ * One PNG per page of a PDF, rasterized with PDFium; a Word or Excel file's pages are its
+ * editor's PDF (exports/office.ts). Files are `<stem>-NN.png`, NN 1-based, in `outDir`.
+ */
 export async function renderToPngs(
   path: string,
   ctx: PathContext,
   opts: RenderOptions,
 ): Promise<RenderedFile[]> {
   const ext = extname(path).slice(1).toLowerCase()
-  if (!RENDERABLE.includes(ext)) {
+  const office = OFFICE_RENDERABLE.includes(ext)
+  if (!RENDERABLE.includes(ext) && !office) {
     throw new CliError(
       EXIT.usage,
-      `cannot render .${ext || '?'} outside the GladOffice app: render takes a PDF, a PowerPoint deck (.pptx) or a GladOffice design (.glad)`,
-      { supported: [...RENDERABLE, 'pptx', 'glad'] },
+      `cannot render .${ext || '?'} outside the GladOffice app: render takes a PDF, a Word or Excel file (.docx, .xlsx), a PowerPoint deck (.pptx) or a GladOffice design (.glad)`,
+      { supported: [...RENDERABLE, ...OFFICE_RENDERABLE, 'pptx', 'glad'] },
       {
         reason: 'unsupported',
         suggestion:
-          ext === 'docx' || ext === 'xlsx'
-            ? 'Word and Excel pages are laid out by the GladOffice app: export the document to PDF there, then render the PDF; for the content run `gladoffice docs read` or `gladoffice sheet read`'
-            : ext === 'svg'
-              ? 'an SVG is already a picture: open it in a browser, or run `gladoffice svg read` for its layers'
-              : 'export the document to PDF in the GladOffice app, then render the PDF',
+          ext === 'svg'
+            ? 'an SVG is already a picture: open it in a browser, or run `gladoffice svg read` for its layers'
+            : 'export the document to PDF in the GladOffice app, then render the PDF',
       },
     )
   }
-  const pages = await rasterizePdf(readInput(path), opts.scale, opts.only, opts.range)
+  const pdf = office
+    ? (await (await import('../exports/office')).officePdf(path, ctx)).bytes
+    : readInput(path)
+  const pages = await rasterizePdf(pdf, opts.scale, opts.only, opts.range)
   mkdirSync(opts.outDir, { recursive: true })
   const stem = basename(path, extname(path))
   const written = []
