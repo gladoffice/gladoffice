@@ -366,7 +366,10 @@ const nonNegative = (v) => finite(v) && v >= 0
 /** the built-in sounds' ids (`@gladoffice/music-core/sfx-ids`) and the music library's pieces */
 function soundCatalog() {
   const root = join(here, '..', '..')
-  const ids = readFileSync(join(root, 'music-core', 'src', 'sfx', 'ids.ts'), 'utf8')
+  // the first 22 rows, then the 79 of SFX1 (docs/spec/sound-effects.md, SFX1)
+  const ids = ['ids.ts', join('sfx1', 'ids.ts')]
+    .map((f) => readFileSync(join(root, 'music-core', 'src', 'sfx', f), 'utf8'))
+    .join('\n')
   const catalog = join(root, 'music-library', 'library', 'catalog.json')
   return {
     SFX: new Set([...ids.matchAll(/\bid: '([a-z0-9-]+)'/g)].map((m) => m[1])),
