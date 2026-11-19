@@ -324,6 +324,9 @@ Fixed before the Alpha freeze (API review, 2026-11-19); `packages/cli/src/mcp/to
 - **Writers are not read-only.** `readOnlyHint` is true only for a tool that writes no
   file: `render`, `music_render`, `audio_render` and `design_check` (its `overlay` PNGs)
   are not read-only.
+- **Public text.** Tool descriptions, command help, guides and errors name no repository
+  path, internal package or build step: a missing part is "not in this installation".
+  "Atomic" is gone with the batch modes: a batch is strict by default, or best-effort.
 - **Dry runs.** Besides every `*_apply`, the in-place writers `slides_replace`,
   `design_apply_template` and `design_write` take `dry_run` (CLI `--dry-run`): the same
   checks and report, `summary` starting "dry run:", `detail.dry_run: true`, no
@@ -338,7 +341,8 @@ Fixed before the Alpha freeze (API review, 2026-11-19); `packages/cli/src/mcp/to
   (a `.json` path) and `brief`; a `_dir` folder never does. The upload is `PUT
   /files/<name>`.
 
-Acceptance (`packages/cli/tests/mcp-params.test.ts`): `names every parameter in
+Acceptance (`packages/cli/tests/mcp-params.test.ts`): `public help and tool texts name no repository
+path, internal package or build step`, `names every parameter in
 snake_case; a path to a spec or outline ends in _file or _dir`, `types integers with their
 minimum: 1 for a 1-based number or a count`, `convert takes an image quality as an integer
 and a video quality by name`, `merge says what an unresolved placeholder does with

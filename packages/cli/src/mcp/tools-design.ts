@@ -61,7 +61,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'create',
     description:
-      'Create a .glad design from a template (a library id in a checkout of the GladOffice repository, or a template .json path; images are inlined) or an empty page of a given size. With style, the result carries the prompt of that style (detail.stylePrompt) to design in. Then design_read for the ids and design_apply to fill it.',
+      'Create a .glad design from a template (a library id where the template library is installed, or a template .json path; images are inlined) or an empty page of a given size. With style, the result carries the prompt of that style (detail.stylePrompt) to design in. Then design_read for the ids and design_apply to fill it.',
     options: [
       'template',
       'blank',
@@ -98,7 +98,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     verb: 'search',
     readOnly: true,
     description:
-      'Search the template catalogue (repo checkout; any language): ids, name, category, size, pages, tags; the first with page roles.',
+      'Search the template catalogue (any language): ids, name, category, size, pages, tags; the first with page roles.',
     positionals: [
       {
         key: 'query',
@@ -124,7 +124,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      'Find real pictures in the GladOffice picture library (repository checkout) for a topic in any language: id, description, kind (photo, illustration, cut-out), size, aspect and local path. Give the path to slides_apply addPicture bytes, or the path or id as an image src in design_apply.',
+      'Find real pictures in the GladOffice picture library for a topic in any language: id, description, kind (photo, illustration, cut-out), size, aspect and local path. Give the path to slides_apply addPicture bytes, or the path or id as an image src in design_apply.',
     positionals: [{ key: 'query', description: 'what the picture shows, any language' }],
     options: [
       { key: 'orientation', choices: ['landscape', 'portrait', 'square'] },

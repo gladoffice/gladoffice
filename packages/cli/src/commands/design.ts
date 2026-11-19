@@ -46,7 +46,7 @@ export const designCommand: CommandDef = {
       name: 'template',
       value: 'id|file',
       description:
-        'create/apply-template/write: a template id of the GladOffice library (in a repository checkout) or a template .json file',
+        'create/apply-template/write: a template id of the GladOffice library (where it is installed) or a template .json file',
     },
     {
       name: 'content',

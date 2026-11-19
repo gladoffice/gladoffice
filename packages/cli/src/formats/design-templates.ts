@@ -45,11 +45,11 @@ function libraryDir(): string {
   if (!dir)
     throw new CliError(
       EXIT.file,
-      'the template library is not part of the npm package',
+      'the template library is not in this installation',
       undefined,
       {
         reason: 'file_not_found',
-        suggestion: 'run the CLI from a checkout of the GladOffice repository',
+        suggestion: 'pass a template .json file path where a tool takes a template',
       },
     )
   return dir

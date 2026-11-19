@@ -100,7 +100,7 @@ export function musicOpCatalog(): OpCatalog {
 }
 
 const MUSIC_GUIDE_INTRO = [
-  'Music ops (`gladoffice music apply --ops`): a JSON array; every entry has "op". A batch is atomic.',
+  'Music ops (`gladoffice music apply --ops`): a JSON array; every entry has "op". A batch is strict by default (one rejected op changes nothing); best-effort mode applies the valid ops and reports the rest.',
   'Sections are addressed by id; bars, notes and beats are 1-based; notes count within one voice (1-8, default 1). Every voice of a bar is exactly full: a longer duration consumes the following notes or rests, a shorter one leaves rests.',
   'Pitches are MIDI numbers or names ("F#5", in paste clips too); durations "1" "2" "4" "8" "16" "32" "64" (whole = 1) with "." or ".." for dots, or {base, dots?}. Tracks: notes tracks hold written notes; auto tracks (pad, arp, bass, drums) play patterns from the chord symbols.',
   'Writing a melody: set_bar_notes takes bars in the text `music read` prints for a track ("G4/4 B4/4 D5/2 | C5/2. r/4": | between bars, r a rest, C4+E4 a chord, ~ a tie, (D5)/8 a grace note, marks such as dyn=p after a note); a short bar is filled with rests, an overfull one is refused with the beats still free.',
@@ -346,7 +346,7 @@ async function loadMusicData(doc: MusicDoc): Promise<void> {
         undefined,
         {
           reason: 'file_not_found',
-          suggestion: 'reinstall gladoffice (dist/music-models) or run from a GladOffice checkout',
+          suggestion: 'install the gladoffice package again',
         },
       )
     setDataSource(async (file) => {
@@ -606,10 +606,10 @@ const PIECE_ID = /^[a-z0-9][a-z0-9-]*$/
 function libraryDir(env: NodeJS.ProcessEnv): string {
   const dir = musicLibraryDir(env)
   if (!dir)
-    throw new CliError(EXIT.file, 'the music library is not part of the npm package', undefined, {
+    throw new CliError(EXIT.file, 'the music library is not in this installation', undefined, {
       reason: 'file_not_found',
       suggestion:
-        'set GLADOFFICE_MUSIC_LIBRARY to a folder with the library (catalog.json, search.json, i18n/, pieces/), or run from a GladOffice checkout',
+        'set GLADOFFICE_MUSIC_LIBRARY to a folder with the library (catalog.json, search.json, i18n/, pieces/), or start a song with `gladoffice music create`',
     })
   return resolve(dir)
 }

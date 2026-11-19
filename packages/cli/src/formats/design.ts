@@ -192,12 +192,12 @@ export function loadTemplate(
     if (!dir) {
       throw new CliError(
         EXIT.file,
-        `template "${spec}": the template library is not part of the npm package`,
+        `template "${spec}": the template library is not in this installation`,
         undefined,
         {
           reason: 'file_not_found',
           suggestion:
-            'pass the path of a template .json (packages/templates/templates in the GladOffice repository), or use --blank WxH',
+            'pass the path of a template .json file, or use --blank WxH',
         },
       )
     }
@@ -207,7 +207,9 @@ export function loadTemplate(
       const guess = didYouMean(spec, ids)
       throw new CliError(EXIT.file, `no template "${spec}"`, undefined, {
         reason: 'file_not_found',
-        suggestion: guess ? `did you mean "${guess}"?` : 'check the id in packages/templates',
+        suggestion: guess
+          ? `did you mean "${guess}"?`
+          : 'check the id with `gladoffice design search`',
       })
     }
   } else {

@@ -517,7 +517,7 @@ function pictures(query: string, args: ParsedArgs): CommandResult {
   if (!files)
     throw new CliError(
       EXIT.usage,
-      'this installation has no picture library (it ships in a checkout of the GladOffice repository, after `bun run assets:fetch`)',
+      'the picture library is not in this installation',
       undefined,
       { reason: 'unsupported', suggestion: "use the user's own picture files" },
     )

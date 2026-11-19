@@ -1446,9 +1446,10 @@ path goes into a deck with addPicture and into a design as an image src`).
   - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`. The
     MCP `*_apply` tools name no op (`guide` lists them by group); the model reads a group's
     fields with `guide` before its first op ([agent-editors.md](agent-editors.md#guides-and-the-token-budget)).
-    The list of 45 tools (the live ones come after `live_connect`; `design_pictures` only
-    with the image library) is about 58 KB (about 15k tokens; it was 114 KB with every
-    op's schema advertised).
+    The tool list of the Alpha build (measured 2026-11-19: 62 tools and 71 KB with the
+    libraries, 58 tools and 67 KB without them, as in the npm package; the mirrored live
+    tools come after `live_connect`) stays under the 79 KiB budget of
+    `packages/cli/tests/mcp.test.ts` (it was 114 KB with every op's schema advertised).
   - **The live app** ([browser-bridge.md](browser-bridge.md), CLI): `gladoffice live …`
     commands and the MCP `live_status`, `live_connect` and `live_<tool>` tools work in
     the GladOffice tab the user has open (through the extension) or the desktop app

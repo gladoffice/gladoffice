@@ -79,7 +79,7 @@ function missingLibraries(libraries: Libraries): string[] {
     ...(libraries.templates
       ? []
       : [
-          "This installation has no template library (it ships only in a checkout of the GladOffice repository): there is no design_templates, and design_create, design_apply_template and design_write take a template .json file path, not a library id; design_write without a template lays the content out with the file's own design.",
+          "This installation has no template library: there is no design_templates, and design_create, design_apply_template and design_write take a template .json file path, not a library id; design_write without a template lays the content out with the file's own design.",
         ]),
     ...(libraries.pictures
       ? []

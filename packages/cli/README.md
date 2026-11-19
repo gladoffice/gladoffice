@@ -174,7 +174,7 @@ tracks and auto tracks that play patterns from the chord symbols, synthesized
 instruments, a mix and a master. `music read` prints the score as the in-app AI
 reads it; `music apply` runs every op of the editor (notes, expression marks,
 lyrics, clipboard, harmony, structure, tracks, sound, song; `guide music`) as
-one atomic batch. `set_bar_notes` writes whole bars in the same compact text
+one batch (strict by default; `--mode best-effort`). `set_bar_notes` writes whole bars in the same compact text
 `music read` prints (`"G4/4 B4/4 D5/4 B4/4 | C5/2. r/4"`: `|` between bars, `r` a rest,
 `C4+E4` a chord, `~` a tie, `4.` dotted; a short bar is filled with rests, an overfull
 one is refused with the beats left), and `paste` clips take note names and `"4"`-style
@@ -183,7 +183,7 @@ synthesizer, or the notation as PDF, SVG or PNG as the editor prints it (the PDF
 words in the standard Times faces; PNG drawn in a local Chrome, Chromium or Edge).
 Ogg (WebCodecs) is not available in the CLI. `convert` and `music create --abc`
 take ABC notation. The library (`music search`, `music open`) is read
-from a repository checkout or `GLADOFFICE_MUSIC_LIBRARY`. `music search --sort` accepts
+where it is installed (`GLADOFFICE_MUSIC_LIBRARY`); without it those commands say so. `music search --sort` accepts
 `default` (category order or search relevance), `popularity` (high to low), `name`
 (localized A–Z), `author` (A–Z), `length` (short to long) and `tempo` (slow to fast).
 MCP `music_library_search` accepts the same `sort` values. Classical pieces have
@@ -194,7 +194,7 @@ editorial popularity scores from 0 to 100; generated originals have 0.
 `audio read|apply|check|render` work on sound files with the Audio editor's
 document and ops (`guide audio`: edit, level, repair, time, tracks; times in
 seconds). `audio read` lists the tracks with their loudness, peak and quiet
-stretches, never the samples; `audio apply` runs one atomic batch and writes the
+stretches, never the samples; `audio apply` runs one batch (strict by default; `--mode best-effort`) and writes the
 mix back (in place as WAV, FLAC or MP3, or `--out` with `.wav`, `.flac` or `.mp3`); `audio check` reports clipping,
 loudness against `--target`, silence at the ends and DC offset; `audio render`
 writes the mix as WAV, FLAC or MP3 (`--bitrate`, kbit/s, default 192). WAV and FLAC
@@ -234,7 +234,7 @@ undoable step per batch.
 
 `.glad` is the JSON project the GladOffice Design, Website & App and Slides
 editors save. `design apply` takes a JSON array of ops, run in order on one
-copy of the document (atomic):
+copy of the document (strict by default: one rejected op writes nothing; `--mode best-effort`):
 
 | Op              | Fields                                                                                                                                |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -334,7 +334,8 @@ The tool table is `src/mcp/tools.ts`: one tool per command verb (`docs_read`,
 cell lists, specs and Markdown are passed inline. The apply tools name no op
 (`guide <domain>` lists them by group) and the model reads a group's fields with the `guide` tool
 before its first op (`guide <domain> --json` has each op's JSON schema), so the
-list of 45 tools stays near 58 KB (about 15k tokens); `cells` and `data` keep their
+tool list stays near 70 KB (about 60 tools before `live_connect`, fewer without the
+libraries; measured 2026-11-19); `cells` and `data` keep their
 schemas. Every tool's schema is closed (`additionalProperties: false`): a parameter
 the tool does not have is refused with `unknown_parameter` and the closest name, and
 nothing runs. Two parameters that give the same content (`create_docx` `markdown` and
