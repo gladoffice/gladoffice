@@ -1158,7 +1158,9 @@
         "ttf",
         "otf",
         "woff",
-        "woff2"
+        "woff2",
+        "ttc",
+        "otc"
       ],
       "targets": [
         {
@@ -1168,7 +1170,9 @@
           "from": [
             "ttf",
             "woff",
-            "woff2"
+            "woff2",
+            "ttc",
+            "otc"
           ]
         },
         {
@@ -1183,7 +1187,9 @@
           "from": [
             "otf",
             "woff",
-            "woff2"
+            "woff2",
+            "ttc",
+            "otc"
           ]
         }
       ]
