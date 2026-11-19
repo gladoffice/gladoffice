@@ -18,6 +18,7 @@ import { checkSkin } from './skin.mjs'
 import { checkVehicle } from './vehicle.mjs'
 import { checkStart, liftsOff, movesItself } from './parts.mjs'
 import { checkJointsAndPoses } from './joints.mjs'
+import { checkJointAudit } from './joint-audit.mjs'
 import { checkProportions } from './proportions.mjs'
 import { RIGS, boneTree } from './rig.mjs'
 import { checkPixel, isPixel } from './pixel.mjs'
@@ -610,7 +611,10 @@ export function checkAsset(text, file = 'asset.svg', { partPosition = false, mov
     checkVehicle({ m, shapes, warn, groundLine: !offGround })
     checkStart({ m, shapes, error })
   }
-  if (meta && rig) checkProportions({ m, shapes, warn })
+  if (meta && rig) {
+    checkProportions({ m, shapes, warn })
+    checkJointAudit({ m, shapes, error, warn })
+  }
   result.shapes = shapes
   return result
 }
