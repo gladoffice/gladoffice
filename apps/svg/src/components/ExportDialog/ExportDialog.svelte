@@ -312,6 +312,8 @@
           scale: pngScale,
           fps: frameRate,
           background: pngBackground,
+          // the sprite sheet inside is named after the ZIP
+          name: filenameStem(withoutExtension(filename), t('export.untitledSvg')),
           signal: abort.signal,
           onProgress,
           text: await rasterText(),

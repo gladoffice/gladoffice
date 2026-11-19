@@ -376,7 +376,10 @@ describe('ExportDialog', () => {
       await fireEvent.input(fps, { target: { value: '12' } })
       await fireEvent.click(dialog.button('Download')!)
       await vi.waitFor(() => expect(fakes.settle).not.toBeNull(), WAIT)
-      expect(fakes.calls[0]).toMatchObject({ kind: 'frames', options: { fps: 12, scale: 2 } })
+      expect(fakes.calls[0]).toMatchObject({
+        kind: 'frames',
+        options: { fps: 12, scale: 2, name: 'Logo' },
+      })
       fakes.settle!('done')
       await vi.waitFor(() => expect(dialog.exportFile).toHaveBeenCalledOnce(), WAIT)
       expect(dialog.exportFile.mock.calls[0]).toEqual([

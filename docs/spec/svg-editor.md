@@ -306,6 +306,36 @@ Alpha ships it on, with no Preview label. With it off:
   the animated SVG adds "-animated", so it never replaces the static one. A frame export
   says "Preparing…" until its first frame. The preview frame is sandboxed with no script:
   nothing of the editor runs in it.
+- **Sprite sheet** (owner decisions, 2026-11-19: Alpha adds no UI and no strings; the
+  sheet tab, a frame-size control, pixel-art whole-pixel scaling and the CLI/MCP export are
+  Beta). The **Frame sequence (ZIP)** also holds the same frames as one sheet for games,
+  beside `frame-0001.png …`, named after the ZIP (`<name>.zip` → `<name>.png` and
+  `<name>.json`; `<name>` is the file name's stem):
+  - **Grid:** every cell the frame's exact size (the dialog's Scale), 2 px apart, no outer
+    margin, no trimming, no packing; `ceil(√n)` columns while the sheet fits **4096 px** a
+    side. More frames than fit become pages, each the same column count, the last page
+    only as tall as its rows: `<name>-1.png` + `<name>-1.json`, `<name>-2.png` … (a cell
+    larger than 4096 px gets a page of its own). Background as the frames (transparent by
+    default).
+  - **Atlas JSON:** the common JSON-hash atlas shape that game engines' loaders (Phaser,
+    PixiJS) read: `frames` keyed `<name>-0001` … (the PNG files' numbering) with `frame`
+    `{x, y, w, h}`, `rotated: false`, `trimmed: false`, `spriteSourceSize`, `sourceSize` and
+    `duration` (ms, `round(1000 / fps)`); `animations: { <name>: [frame keys] }`; `meta`:
+    `app: "GladOffice"`, `version: "1"`, `image`, `format: "RGBA8888"`, `size {w, h}`,
+    `scale` (as a string), `fps`, `frameTags: [{ name, from, to, direction: "forward" }]`,
+    `travel: { x }` (px per second at the sheet's scale; 0 when the drawing does not
+    travel) and, on pages, `related_multi_packs` (the other pages' JSON files). A page's
+    JSON names only its own frames (`from`/`to` count within the page). No third-party
+    code; the UI names no engine or tool.
+  - **In place:** a travelling motion (svg-asset-library.md, 10: `walk`, `run`) is drawn in
+    place on the sheet only: each frame shifted as a whole by `−travel(t)`, the rig root's
+    artboard `x` at `t` minus at 0 (`rootTravel`, `library/motion.ts`), so the IK feet stay
+    on the legs and the root stays put; `meta.travel.x` is the drawn speed, so a game moves
+    the sprite at the pace the feet give. Applies when the document comes from an asset
+    with a standard rig and the root has an `x` track. The `frame-NNNN.png` files stay as
+    drawn (they travel, as before).
+  - Same chunk as the frame sequence (`io/frames-export.ts`); each sheet page is one canvas
+    the frame PNGs are drawn into (`createImageBitmap`), encoded when full.
 - **dotLottie** (owner decision, 2026-11-12; the SVG line owns Lottie): the `.lottie`
   container of the public dotLottie format, **version 1** layout, which both the current
   player (dotlottie-web and its runtime) and the older Lottie web players read (version 2
@@ -1091,7 +1121,13 @@ converts text to outlines or keeps font names`
 - `the shortcuts dialog is grouped`
 - `View shows Shift+A once`
 - `an animation exports to MP4, WebM, GIF and a frame sequence with the planned frame
-count`
+count` (E2E: the ZIP also holds the sheet and atlas JSON, and the sheet's cells are the
+  frames)
+- Sprite sheet (`io/frames-export.test.ts`): `a sprite sheet lays frames on an even grid
+with 2 px gaps`, `a sheet over 4096 px splits into pages`, `the atlas JSON names every
+frame with its rect and duration`, `a travelling motion is drawn in place on the sheet with
+its speed in meta`; `library/motion.test.ts`: `a travelling motion shifted by its root
+travel stays in place with its feet on its legs`
 - Artwork in Design and Video (that section names the rest): `an svg file becomes a
 picture with its own bytes and aspect`, `artworkStill takes CSS and SMIL animation out
 of an svg picture`, `a video export draws an SVG editor picture at its clock for every

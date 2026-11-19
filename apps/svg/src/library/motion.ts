@@ -26,6 +26,23 @@ export function motionsFor(project: Project): MotionEntry[] {
     .map(([id, motion]) => ({ id, motion }))
 }
 
+/**
+ * How far a travelling motion has carried the character along x at `timeMs` since time 0:
+ * the standard rig root's artboard x then minus at 0. Null when the document has no standard
+ * rig or its root no `x` track. Shifting a frame by `-travel(t)` as a whole draws it in place
+ * (the sprite sheet, svg-editor.md Export) with the IK targets moved along.
+ */
+export function rootTravel(project: Project): ((timeMs: number) => number) | null {
+  const rig = project.asset && RIGS[project.asset.rig]
+  const bones = project.bones
+  if (!rig || !bones) return null
+  const root = Object.keys(rig.bones).find((id) => rig.bones[id].parent === null && bones[id])
+  if (!root || !project.tracks.some((track) => isTrackOf(track, { boneId: root }, 'x'))) return null
+  const x = (timeMs: number) => boneWorldMatrices(project, poseAt(project, timeMs)).get(root)!.e
+  const start = x(0)
+  return (timeMs) => x(timeMs) - start
+}
+
 interface CycleKey {
   time: number
   values: PoseValues

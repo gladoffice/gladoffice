@@ -809,7 +809,8 @@ with the SVG Vector editor, never in an initial bundle.
   half a duration later with every `-l` and `-r` swapped (bones and contacts).
 - `travel: true`: the character moves forward (the rig's root bone along +x) at the speed
   its planted feet give, measured with this character's own leg lengths, so feet do not
-  slide; otherwise it stays in place.
+  slide; otherwise it stays in place. The sprite sheet of the Frame sequence export draws
+  it in place with the speed in its JSON (svg-editor.md, Export).
 
 The motions (view lists; a motion is offered only for the asset's view):
 
