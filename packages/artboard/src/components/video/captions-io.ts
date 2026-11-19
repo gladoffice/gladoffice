@@ -6,13 +6,8 @@ import { t } from '../../i18n'
 import { editor } from '../../store/editorStore.svelte'
 import { safeFileName } from '../../export/gladoffice-file'
 import { replaceCaptions } from '../../video/ops'
-import {
-  captionsFile,
-  readSubtitles,
-  SUBTITLE_TYPES,
-  type SubtitleCue,
-  type SubtitleFormat,
-} from '../../video/subtitles'
+import { readSubtitles, type SubtitleCue } from '@gladoffice/platform/subtitles'
+import { captionsFile, SUBTITLE_TYPES, type SubtitleFormat } from '../../video/subtitles'
 import { choiceDialog, toast } from '../overlays.svelte'
 
 /** a subtitle file by its name */

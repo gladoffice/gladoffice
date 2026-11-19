@@ -35,7 +35,8 @@
     "./storage": "./src/storage.ts",
     "./platform": "./src/platform.ts",
     "./agent-rpc": "./src/agent-rpc.ts",
-    "./animated-image": "./src/animated-image.ts"
+    "./animated-image": "./src/animated-image.ts",
+    "./subtitles": "./src/subtitles.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
