@@ -68,9 +68,8 @@ const config: KnipConfig = {
         'tools/*/*.mjs',
         // the speech G2P data builders (tools/tts/zh, tools/tts/en)
         'tools/tts/*/build.mjs',
-        // the speech model's WebAssembly check, run by hand (tools/tts/model/README.md), and the
-        // page script it serves to Chromium
-        'tools/tts/model/web/*.mjs',
+        // the speech model's WebAssembly check, run by hand (tools/tts/model/README.md)
+        'tools/tts/model/web/run.mjs',
         'tools/**/tests/*.test.mjs',
         'e2e/web/**/*.spec.ts',
         'e2e/styles-site/*.{spec,config}.ts',
@@ -235,6 +234,9 @@ const config: KnipConfig = {
     'packages/stylepick/tests/snapshots/**',
     // foliate-js, vendored as published (ASSET-MODIFICATIONS.md): its exports are its API.
     'packages/ebook/src/vendor/foliate-js/**',
+    // the browser page of the speech model's WebAssembly check, served by its run.mjs: its
+    // runtime import is a URL of that server, not a module here
+    'tools/tts/model/web/page.mjs',
   ],
 }
 
