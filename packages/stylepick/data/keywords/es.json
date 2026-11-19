@@ -11322,6 +11322,44 @@
       ],
       "extra": []
     },
+    "pixel-overworld": {
+      "tr": [
+        "mapa cenital de RPG",
+        "mapamundi de videojuego",
+        "mapa con teselas de 16 píxeles",
+        "vista cenital ortogonal",
+        "teselas de pueblo",
+        "tejados de tejas rojas",
+        "hierba y caminos de arena",
+        "teselas de orilla",
+        "árboles y vallas",
+        "personajes diminutos en teselas",
+        "cuadro de diálogo de 9 segmentos",
+        "paleta de dieciséis colores",
+        "aventura con teselas",
+        "mapa de juego de rol"
+      ],
+      "extra": []
+    },
+    "pixel-platformer": {
+      "tr": [
+        "nivel de plataformas",
+        "nivel de desplazamiento lateral",
+        "cuadrícula de teselas de 16 píxeles",
+        "teselas de suelo con hierba",
+        "bloques de ladrillo",
+        "plataformas flotantes",
+        "monedas y cofres",
+        "colinas en paralaje",
+        "nubes en paralaje",
+        "cielo diurno luminoso",
+        "contorno oscuro de 1 píxel",
+        "ampliación por factores enteros",
+        "arte de juegos de correr y saltar",
+        "teselas de nivel"
+      ],
+      "extra": []
+    },
     "plakatstil": {
       "tr": [
         "plakatstil",

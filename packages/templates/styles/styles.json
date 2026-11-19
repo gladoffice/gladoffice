@@ -739,6 +739,8 @@
 {"id":"pixacao","group":"world-contemporary","en":"Pixação","zh":"皮夏桑","byeskills":true},
 {"id":"pixel","group":"digital","en":"16-bit pixel art","zh":"16位像素","byeskills":true},
 {"id":"pixel-8bit","group":"digital","en":"8-bit pixel art","zh":"8位像素","byeskills":true},
+{"id":"pixel-overworld","group":"animation","en":"Top-down pixel RPG","zh":"俯视像素RPG","byeskills":true},
+{"id":"pixel-platformer","group":"animation","en":"Pixel platformer","zh":"像素横版跳跃","byeskills":true},
 {"id":"plakatstil","group":"design","en":"Plakatstil","zh":"德国物件海报","byeskills":true},
 {"id":"plotter-art","group":"digital","en":"Pen-plotter drawing","zh":"绘图仪线稿","byeskills":true},
 {"id":"plush","group":"craft","en":"Plush toy","zh":"毛绒玩偶","byeskills":true},

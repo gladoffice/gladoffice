@@ -11318,6 +11318,44 @@
       ],
       "extra": []
     },
+    "pixel-overworld": {
+      "tr": [
+        "mapa de RPG visto de cima",
+        "mapa-múndi do jogo",
+        "mapa com blocos de 16 pixels",
+        "vista ortogonal de cima",
+        "conjunto de blocos de vila",
+        "telhados de telhas vermelhas",
+        "grama e caminhos de areia",
+        "blocos de margem",
+        "árvores e cercas",
+        "personagens pequenos na grade",
+        "caixa de diálogo de 9 partes",
+        "paleta de dezesseis cores",
+        "aventura com blocos",
+        "mapa de jogo de interpretação"
+      ],
+      "extra": []
+    },
+    "pixel-platformer": {
+      "tr": [
+        "fase de jogo de plataforma",
+        "fase com rolagem lateral",
+        "grade de blocos de 16 pixels",
+        "blocos de chão com grama",
+        "blocos de tijolo",
+        "plataformas flutuantes",
+        "moedas e baús",
+        "colinas em paralaxe",
+        "nuvens em paralaxe",
+        "céu claro de dia",
+        "contorno escuro de 1 pixel",
+        "ampliação por fator inteiro",
+        "arte de jogo de correr e pular",
+        "conjunto de blocos de fase"
+      ],
+      "extra": []
+    },
     "plakatstil": {
       "tr": [
         "plakatstil",

@@ -11315,6 +11315,44 @@
       ],
       "extra": []
     },
+    "pixel-overworld": {
+      "tr": [
+        "bản đồ RPG nhìn từ trên xuống",
+        "bản đồ thế giới",
+        "bản đồ ô ghép 16 pixel",
+        "góc nhìn trực giao từ trên xuống",
+        "bộ ô ghép làng",
+        "mái ngói đỏ",
+        "cỏ và đường cát",
+        "ô ghép bờ nước",
+        "cây và hàng rào",
+        "nhân vật tí hon theo ô",
+        "hộp thoại 9 lát cắt",
+        "bảng mười sáu màu",
+        "phiêu lưu theo ô",
+        "bản đồ game nhập vai"
+      ],
+      "extra": []
+    },
+    "pixel-platformer": {
+      "tr": [
+        "màn chơi đi cảnh",
+        "màn chơi cuộn ngang",
+        "lưới ô ghép 16 pixel",
+        "ô nền đất phủ cỏ",
+        "khối gạch",
+        "bệ lơ lửng",
+        "đồng xu và rương",
+        "đồi có hiệu ứng thị sai",
+        "mây có hiệu ứng thị sai",
+        "bầu trời ban ngày trong sáng",
+        "viền đậm 1 pixel",
+        "phóng theo bội số nguyên",
+        "đồ họa game chạy nhảy",
+        "bộ ô ghép màn chơi"
+      ],
+      "extra": []
+    },
     "plakatstil": {
       "tr": [
         "plakatstil",

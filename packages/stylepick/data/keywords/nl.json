@@ -11312,6 +11312,44 @@
       ],
       "extra": []
     },
+    "pixel-overworld": {
+      "tr": [
+        "RPG-kaart in bovenaanzicht",
+        "wereldkaart van een game",
+        "kaart met tegels van 16 pixels",
+        "loodrecht bovenaanzicht",
+        "tegelset voor een dorp",
+        "rode pannendaken",
+        "gras en zandpaden",
+        "oevertegels",
+        "bomen en hekken",
+        "kleine tegelfiguren",
+        "dialoogvenster in 9 delen",
+        "palet met zestien kleuren",
+        "avontuur op een tegelraster",
+        "rollenspelkaart"
+      ],
+      "extra": []
+    },
+    "pixel-platformer": {
+      "tr": [
+        "platformlevel",
+        "zijwaarts scrollend level",
+        "raster met tegels van 16 pixels",
+        "grondtegels met gras",
+        "baksteenblokken",
+        "zwevende platforms",
+        "munten en schatkisten",
+        "heuvels in parallax",
+        "wolken in parallax",
+        "heldere daghemel",
+        "donkere omtrek van 1 pixel",
+        "schalen met een gehele factor",
+        "graphics voor ren-en-springspellen",
+        "tegelset voor levels"
+      ],
+      "extra": []
+    },
     "plakatstil": {
       "tr": [
         "plakatstil",

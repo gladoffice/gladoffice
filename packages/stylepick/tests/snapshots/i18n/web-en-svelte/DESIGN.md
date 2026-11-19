@@ -1,25 +1,25 @@
 ---
-name: "Independent craftsperson"
-description: "Independent craftsperson, with a little Lunarpunk; Two inks; Pixel; Masonry layout, medium density; Sharp."
+name: "Screen-printed gig poster"
+description: "Screen-printed gig poster, with a little Gothic stop-motion; Committed colour; Pixel; Image-led layout, medium density; Glass."
 colors:
-  primary: "#008A4B"
-  secondary: "#8F3434"
-  ground: "#E9E9E5"
-  panel: "#DCDCD8"
-  text: "#8F3434"
-  text-secondary: "#9C524F"
+  primary: "#E159BB"
+  secondary: "#8A2470"
+  ground: "#F2F7FD"
+  panel: "#E3EAF3"
+  text: "#141B24"
+  text-secondary: "#636A73"
 typography:
   display:
     fontFamily: "Silkscreen, sans-serif"
-    fontSize: "67.3px"
+    fontSize: "86.1px"
     lineHeight: 1.05
   body:
     fontFamily: "Pixelify Sans, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "0"
-  control: "0"
+  md: "16px"
+  control: "12px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,22 +37,22 @@ components:
     padding: "16px"
 ---
 
-# Design System: Independent craftsperson
+# Design System: Screen-printed gig poster
 
 ## Overview
 
-**Creative North Star: "Independent craftsperson"**
+**Creative North Star: "Screen-printed gig poster"**
 
-Independent craftsperson, with a little Lunarpunk; Two inks; Pixel; Masonry layout, medium density; Sharp.
+Screen-printed gig poster, with a little Gothic stop-motion; Committed colour; Pixel; Image-led layout, medium density; Glass.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#008A4B): main accent.
-- **Secondary** (#8F3434): second accent.
-- **Ground** (#E9E9E5) and **Panel** (#DCDCD8): surfaces. **Text** (#8F3434), **Secondary text** (#9C524F).
-- Dark mode: ground #0D1610, text #E4EEE7, primary #42B16F.
+- **Primary** (#E159BB): main accent.
+- **Secondary** (#8A2470): second accent.
+- **Ground** (#F2F7FD) and **Panel** (#E3EAF3): surfaces. **Text** (#141B24), **Secondary text** (#636A73).
+- Dark mode: ground #1A1017, text #F3E7EE, primary #E45CBE.
 
 ## Typography
 
@@ -60,27 +60,27 @@ This design system was chosen by the user with the byeskills visual taste test. 
 **Body Font:** Pixelify Sans
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
+Scale ratio 1.4: sm 11.4px, base 16px, lg 22.4px, xl 31.4px, 2xl 43.9px, 3xl 61.5px, 4xl 86.1px.
 
 ## Layout
 
-Layout masonry, density medium. Dials: variance 5, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout gallery, density medium. Dials: variance 7, density 5, energy 7. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-No shadows; depth comes from tone and borders.
+Shadow: `0 8px 32px rgb(0 0 0 / 0.18)`.
 
 ## Shapes
 
-Radius 0 (controls 0); border 1px solid var(--bd-ink).
+Radius 16px (controls 12px); border 1px solid rgb(255 255 255 / 0.35).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 0.
+- **Primary:** primary background, ground-coloured text, radius 12px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 0.
+- **Background:** panel. **Corner Style:** 16px.
 
 ## Do's and Don'ts
 

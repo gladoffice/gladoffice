@@ -1,25 +1,25 @@
 ---
-name: "Public library"
+name: "Symbolism"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#5E93CA"
-  secondary: "#5581AE"
-  ground: "#F1F8FF"
-  panel: "#DFEBF7"
-  text: "#101C28"
-  text-secondary: "#606B77"
+  primary: "#5A9E6A"
+  secondary: "#4E594F"
+  ground: "#F0FAF2"
+  panel: "#E0EEE2"
+  text: "#101F13"
+  text-secondary: "#606E62"
 typography:
   display:
-    fontFamily: "Schibsted Grotesk, sans-serif"
+    fontFamily: "Gloock, serif"
     fontSize: "76.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Hanken Grotesk, sans-serif"
+    fontFamily: "Newsreader, serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "0"
-  control: "0"
+  md: "4px"
+  control: "4px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Public library
+# Design System: Symbolism
 
 ## Overview
 
-**Creative North Star: "Public library"**
+**Creative North Star: "Symbolism"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#5E93CA): main accent.
-- **Secondary** (#5581AE): second accent.
-- **Ground** (#F1F8FF) and **Panel** (#DFEBF7): surfaces. **Text** (#101C28), **Secondary text** (#606B77).
-- Dark mode: ground #0D151C, text #E4ECF5, primary #679DD4.
+- **Primary** (#5A9E6A): main accent.
+- **Secondary** (#4E594F): second accent.
+- **Ground** (#F0FAF2) and **Panel** (#E0EEE2): surfaces. **Text** (#101F13), **Secondary text** (#606E62).
+- Dark mode: ground #0D160F, text #E4EEE6, primary #66AB76.
 
 ## Typography
 
-**Display Font:** Schibsted Grotesk
-**Body Font:** Hanken Grotesk
+**Display Font:** Gloock
+**Body Font:** Newsreader
 **Label/Mono Font:** JetBrains Mono
 
 Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout gallery, density medium. Dials: variance 6, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout gallery, density medium. Dials: variance 7, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-No shadows; depth comes from tone and borders.
+Shadow: `0 1px 2px rgb(0 0 0 / 0.06)`.
 
 ## Shapes
 
-Radius 0 (controls 0); border 1px solid var(--bd-ink).
+Radius 4px (controls 4px); border 1px solid var(--bd-ink-2).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 0.
+- **Primary:** primary background, ground-coloured text, radius 4px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 0.
+- **Background:** panel. **Corner Style:** 4px.
 
 ## Do's and Don'ts
 
