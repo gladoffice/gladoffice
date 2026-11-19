@@ -18,5 +18,5 @@ export default {
   category_people: 'Orang',
   category_music: 'Musik',
   category_cartoon: 'Kartun',
-  category_ambience: 'Ambience',
+  category_ambience: 'Suasana',
 } satisfies Record<keyof typeof en, string>

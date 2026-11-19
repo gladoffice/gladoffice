@@ -18,5 +18,5 @@ export default {
   category_people: 'Người',
   category_music: 'Âm nhạc',
   category_cartoon: 'Hoạt hình',
-  category_ambience: 'Ambience',
+  category_ambience: 'Âm thanh môi trường',
 } satisfies Record<keyof typeof en, string>
