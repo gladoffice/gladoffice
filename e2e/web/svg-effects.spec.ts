@@ -2,7 +2,7 @@
 // SVG Vector effects (docs/spec/svg-effects.md): blur and drop shadow set in Properties ›
 // Effects draw on the canvas and are saved as an SVG filter.
 import { writeFile } from 'node:fs/promises'
-import { expect, test } from '@playwright/test'
+import { expect, type Locator, test } from '@playwright/test'
 import {
   editor,
   fallbackFileApis,
@@ -22,6 +22,16 @@ const drawing = Buffer.from(
     '</svg>\n',
 )
 
+/** the inspector opens on Properties: pick the layers on the Layers tab, then come back */
+async function selectLayers(svg: Locator, ...names: string[]) {
+  await svg.getByRole('tab', { name: 'Layers' }).click()
+  for (const [i, name] of names.entries())
+    await svg
+      .locator('.layer-row', { hasText: name })
+      .click(i ? { modifiers: ['Shift'] } : undefined)
+  await svg.getByRole('tab', { name: 'Properties' }).click()
+}
+
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
 })
@@ -34,7 +44,7 @@ test('blur and drop shadow from the Effects section show on the canvas and in th
   await writeFile(path, drawing)
   await openFile(page, path)
   const svg = await editor(page, 'svg')
-  await svg.locator('.layer-row', { hasText: 'dot' }).click()
+  await selectLayers(svg, 'dot')
 
   const blur = svg.getByRole('spinbutton', { name: 'Blur', exact: true })
   await blur.fill('3')
@@ -70,8 +80,7 @@ test('make clipping mask from the Edit menu cuts the canvas and the saved file',
   )
   await openFile(page, path)
   const svg = await editor(page, 'svg')
-  await svg.locator('.layer-row', { hasText: 'photo' }).click()
-  await svg.locator('.layer-row', { hasText: 'lens' }).click({ modifiers: ['Shift'] })
+  await selectLayers(svg, 'photo', 'lens')
   await svg.getByRole('button', { name: 'Edit', exact: true }).click()
   await svg.getByRole('menuitem', { name: 'Make Clipping Mask' }).click()
 
@@ -96,7 +105,7 @@ test('a blend mode chosen in Effects draws on the canvas and is saved', async ({
   await writeFile(path, drawing)
   await openFile(page, path)
   const svg = await editor(page, 'svg')
-  await svg.locator('.layer-row', { hasText: 'dot' }).click()
+  await selectLayers(svg, 'dot')
   await svg.getByRole('combobox', { name: 'Blend mode' }).selectOption('multiply')
   const shape = svg.locator(
     '.artboard [data-node-id="dot"] ellipse, .artboard [data-node-id="dot"] circle',
@@ -118,7 +127,7 @@ test("Simplify Path from the Edit menu removes the straight run's extra points",
   )
   await openFile(page, path)
   const svg = await editor(page, 'svg')
-  await svg.locator('.layer-row', { hasText: 'zig' }).click()
+  await selectLayers(svg, 'zig')
   await svg.getByRole('button', { name: 'Edit', exact: true }).click()
   await svg.getByRole('menuitem', { name: 'Simplify Path' }).click()
   await expect(svg.locator('.artboard [data-node-id="zig"] path')).toHaveAttribute(
@@ -139,7 +148,7 @@ test('an arrow end chosen in Stroke draws on the canvas and is saved', async ({
   )
   await openFile(page, path)
   const svg = await editor(page, 'svg')
-  await svg.locator('.layer-row', { hasText: 'pointer' }).click()
+  await selectLayers(svg, 'pointer')
   await svg.getByRole('combobox', { name: 'End marker' }).selectOption('arrow')
   const line = svg.locator('.artboard [data-node-id="pointer"] line')
   const markerId = /url\(#([^)]+)\)/.exec((await line.getAttribute('marker-end'))!)![1]
