@@ -710,10 +710,10 @@ play and export as every animated SVG picture does; the AI has `svg_asset_search
   `outer, inner and perspective shadows round-trip through PowerPoint`, `shadow presets
 and distance and angle`, `a perspective shadow draws a transformed silhouette`.
 
-### Text glow (Beta)
+### Text glow
 
 Audit B4 (2026-11-18): neon and poster type need a glow on the letters, not only a shadow.
-Beta: the branch lands after the Alpha release (tmp/PENDING-BETA.md); no feature switch,
+Alpha (owner decision, 2026-11-19); no feature switch,
 since it adds no module and no entry point (it is one more section in the Effects popover).
 
 - **Model:** a text element takes the same `glow` as shapes and pictures (`color`, `size`
@@ -743,11 +743,11 @@ round trip`, `the SVG export draws a text glow`, `a text glow round-trips throug
 PowerPoint as a run glow`; E2E `e2e/web/design-text-glow.spec.ts`
   (`the Effects popover puts a glow on text`).
 
-### Grain and halftone (Beta)
+### Grain and halftone
 
 Audit K2 (2026-11-18): risograph and print looks need grain and halftone dots on static
-designs; `setFilm grain` is for videos only. Beta: the branch lands after the Alpha release
-(tmp/PENDING-BETA.md); no feature switch (no new module in a first-open bundle beyond a
+designs; `setFilm grain` is for videos only. Alpha (owner decision, 2026-11-19);
+no feature switch (no new module in a first-open bundle beyond a
 few lines, no entry point of its own).
 
 - **Model:** `grain` (`textures/grain.ts`, `Grain`) on a picture element and on a page:

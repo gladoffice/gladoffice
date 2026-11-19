@@ -21,7 +21,7 @@ Part of [editors.md](../editors.md).
   one value per line). Radios with the same field name form one native group. A button's
   label is its caption and it exports as `type="button"`. No validation settings, event
   handlers or form JavaScript are added; where a website's forms send is its Website
-  settings' form address (Form submission, Beta, below).
+  settings' form address (Form submission, below).
   Controls start with a 16 px font on website and app canvases; textarea's initial value
   is edited as multiline text.
   - The existing font picker, font size and colour pickers style the control's text.
@@ -535,11 +535,11 @@ shows the insertion line and reorders`, `a layout frame's background is edited t
 frame`, `remove auto layout keeps every child in place`, `editing text in a layout frame
 grows the frame as you type`.
 
-### Website settings (Beta)
+### Website settings
 
-Audit J5 and TODO (owner, 2026-11-10; Beta): an exported website names itself to browsers,
-search engines and link previews. Beta: the branch lands after the Alpha release
-(tmp/PENDING-BETA.md); no feature switch: the entry is one File menu item of website
+Audit J5 and TODO (owner, 2026-11-10): an exported website names itself to browsers,
+search engines and link previews. Alpha (owner decision, 2026-11-19);
+no feature switch: the entry is one File menu item of website
 documents, and its dialog and the share picture's renderer load only when used.
 
 - **Model:** `ArtboardDocument.site` (`site/settings.ts`, `SiteSettings`): `title` (at most
@@ -584,7 +584,7 @@ picture, favicon and language`; E2E `e2e/web/design-site-settings.spec.ts` (`Web
 settings are saved with the website and written into its export`: the site address
 refused, then set, and the exported zip's home page with an absolute `og:image`).
 
-### Form submission (Beta)
+### Form submission
 
 Owner decision (2026-11-18): forms in exported websites send to an address the user sets;
 there is no default service and no built-in endpoint of anyone else. Part of Website settings

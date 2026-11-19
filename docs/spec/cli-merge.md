@@ -4,10 +4,9 @@
 
 `gladoffice merge <template> --data <json> --out <path>` fills `{{key}}` placeholders in a
 .docx, .pptx or .xlsx template (packages/cli/src/commands/merge-run.ts; the MCP tool
-`merge`). This spec covers the mail merge added for Beta (audit D5, 2026-11-18): records and
-repeating table rows. Beta: the branch lands after the Alpha release (tmp/PENDING-BETA.md);
-there is no app part (a MERGEFIELD source picker in Docs is not part of it) and no feature
-switch.
+`merge`). This spec covers the mail merge (audit D5, 2026-11-18): records and repeating
+table rows. Alpha (owner decision, 2026-11-19); there is no app part (a MERGEFIELD source
+picker in Docs is not part of it) and no feature switch.
 
 ## One record (as before)
 

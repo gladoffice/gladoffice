@@ -375,10 +375,10 @@ Browser (`e2e/web/docs-print.spec.ts`, Chromium):
 
 - `Docs preview browser keeps rich page content, exports a PDF and prints`
 
-## Bookmarks (Beta)
+## Bookmarks
 
-Audit D6 (2026-11-18): Word writes a PDF's bookmarks from the headings; so does Docs. Beta:
-the branch lands after the Alpha release (tmp/PENDING-BETA.md); no feature switch (it adds a
+Audit D6 (2026-11-18): Word writes a PDF's bookmarks from the headings; so does Docs. Alpha
+(owner decision, 2026-11-19); no feature switch (it adds a
 small module to the PDF export, which loads only when the user exports).
 
 - Every heading 1 to 6 the PDF's pages show (a heading block, `h1`–`h6` directly in a page's
