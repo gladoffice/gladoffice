@@ -1407,8 +1407,7 @@
         "apps/sheets/tests/bridge-engine.test.ts › an imported ods keeps its formulas in Excel syntax, and they recalculate",
         "packages/platform/tests/text.test.ts › Western (Windows-1252) text with accents inside words is not read as GBK"
       ],
-      "status": "partial",
-      "note": "Known bugs, tests kept as it.fails: an ods or xls opened through the built-in converter (when the office converter is unavailable) keeps ods formulas in OpenFormula syntax (\"of:=[.A1]*3\"); a Windows-1252 CSV with accents inside words decodes as GBK."
+      "status": "covered"
     },
     {
       "id": "file.Save",
@@ -3510,8 +3509,7 @@
         "apps/sheets/tests/ribbon-home-insert.test.ts › import-csv of an empty file says so and writes nothing",
         "packages/platform/tests/text.test.ts › Western (Windows-1252) text with accents inside words is not read as GBK"
       ],
-      "status": "partial",
-      "note": "Known bug, test kept as it.fails: a Windows-1252 CSV with accents inside words (München, Fläche) decodes as GBK."
+      "status": "covered"
     },
     {
       "id": "ribbon.insert-cells",
