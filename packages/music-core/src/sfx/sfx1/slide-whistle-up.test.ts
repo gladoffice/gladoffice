@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import * as sound from './slide-whistle-up'
+import { expectSound } from './expect-sound'
+import { renderSfx1 } from './render'
+
+describe('slide-whistle-up', () => {
+  it('slide-whistle-up passes the common sound checks reproducibly', () => {
+    expectSound(sound)
+  })
+
+  it('slide-whistle-up traces a continuous upward pitch contour of more than an octave', () => {
+    const sr = 44_100
+    const x = renderSfx1(sound, sr)
+    // Hysteresis ignores small crossings made by the breath component.
+    const pitch = (start: number) => {
+      const a = Math.round(start * sr)
+      const n = Math.round(0.06 * sr)
+      let count = 0
+      let armed = false
+      for (let i = a; i < a + n; i++) {
+        if (x[i]! < -0.025) armed = true
+        if (armed && x[i]! > 0.025) {
+          count++
+          armed = false
+        }
+      }
+      return count * sr / n
+    }
+    const early = pitch(0.09)
+    const middle = pitch(0.47)
+    const late = pitch(0.83)
+    expect(late).toBeGreaterThan(2.25 * early)
+    expect(middle).toBeGreaterThan(1.22 * early)
+    expect(late).toBeGreaterThan(1.22 * middle)
+  })
+})

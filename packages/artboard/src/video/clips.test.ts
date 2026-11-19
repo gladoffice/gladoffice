@@ -105,6 +105,20 @@ describe('making clips', () => {
     })
   })
 
+  it("a loop sound becomes a looped clip on a video's sound lane", () => {
+    // docs/spec/sound-effects.md, SFX1: lengthened, it repeats
+    const made = clipFromSound(video(), 'rain-loop', 0)
+    expect(made.ok && made.clip).toMatchObject({
+      track: 'sfx',
+      src: 'rain-loop',
+      name: 'Rain',
+      duration: 8000,
+      loop: true,
+    })
+    const once = clipFromSound(video(), 'whoosh', 0)
+    expect(once.ok && once.clip.loop).toBeFalsy()
+  })
+
   it('a music clip ends with the video, with a short fade out', () => {
     const piece = (o: { seconds: number; loop: boolean; at: number; fadeOut?: number }) =>
       clipFromPiece(video(), {

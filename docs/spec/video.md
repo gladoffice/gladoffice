@@ -484,7 +484,8 @@ changes`; (`components/video/Timeline.test.ts`) `the tracks after the last scene
 dimmed`.
   - Sound effects: a popover of the built-in sounds by the Animate panel's names, sorted in
     the UI language, a ▶ per row (`previewSound`); a click adds the sound's clip as long as
-    the sound. Upload audio adds the file as it is (any lane, as the file's audio type).
+    the sound; a loop sound (sound-effects.md, SFX1) is a looped clip, so lengthening it
+    repeats it. Upload audio adds the file as it is (any lane, as the file's audio type).
   - Voice: Record asks for the microphone (only then), counts 3, 2, 1, then records with
     MediaRecorder (WebM/Opus, else MP4) with a level meter and the elapsed time; the
     timeline is told `onRecordStart(at)` when the recording starts (after the count-in, so
@@ -1388,7 +1389,8 @@ of a video document only`, `guide design video-explainer returns the explainer g
     clicks, which play as such); a loop is refused. `addAudioClip {lane?, sound | piece |
 file, start?, duration?, offset?, volume?, fadeIn?, fadeOut?, loop?, name?, id?}`:
     the lane defaults to sfx, music or voice by source; the duration to the source's
-    length (a loop: to the video's end). A piece in the app is rendered as the background
+    length (a loop: to the video's end; a loop sound, sound-effects.md SFX1, loops unless
+    `loop` is false). A piece in the app is rendered as the background
     music picker renders it (MP3); in the CLI by its synthesizer (`music render`; needs
     the library and the synthesizer's data, a checkout). A file is the CLI's only: WAV is
     measured, other formats need `duration`. Hosts read pieces and files before the batch

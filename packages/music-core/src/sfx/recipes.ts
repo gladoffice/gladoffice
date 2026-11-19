@@ -3,10 +3,13 @@
  * One recipe per sound effect (docs/spec/sound-effects.md): a function of the sample rate
  * and the sound's own seeded randomness that returns the raw signal, exactly the listed
  * length. Everything is in seconds and hertz, so a recipe sounds the same at any rate;
- * `finish` (dsp.ts) then gives every sound the same fades and loudness.
+ * `finish` (dsp.ts) then gives every sound the same fades and loudness. The 79 SFX1 sounds'
+ * recipes are modules of their own (`sfx1/recipes.ts`).
  */
 import type { Random } from '../synth/prng'
 import type { SfxId } from './ids'
+import type { Sfx1Id } from './sfx1/ids'
+import { SFX1_MODULES } from './sfx1/recipes'
 import { renderModel } from './modelled'
 import { MODELS } from './models'
 import {
@@ -62,7 +65,7 @@ const BELL: [number, number, number][] = [
 ]
 
 /** the analysed ones: models measured from reference recordings (modelled.ts) */
-const RECIPES: Record<SfxId, Recipe> = {
+const RECIPES: Record<Exclude<SfxId, Sfx1Id>, Recipe> = {
   applause: (sr, rng) => renderModel(MODELS.applause!, sr, rng),
   camera: (sr, rng) => renderModel(MODELS.camera!, sr, rng),
   'cash-register': (sr, rng) => renderModel(MODELS['cash-register']!, sr, rng),
@@ -392,7 +395,8 @@ const RECIPES: Record<SfxId, Recipe> = {
 
 /** a sound's raw signal, `seconds` long at `sr` */
 export function recipe(id: SfxId, sr: number, rng: Random, seconds: number): Signal {
-  const out = RECIPES[id](sr, rng, seconds)
+  const own = id in RECIPES ? RECIPES[id as keyof typeof RECIPES] : undefined
+  const out = (own ?? SFX1_MODULES[id as Sfx1Id].recipe)(sr, rng, seconds)
   const n = Math.max(1, Math.round(seconds * sr))
   if (out.length === n) return out
   const exact = new Float64Array(n)

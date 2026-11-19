@@ -4,6 +4,7 @@
 import { writeFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import { writeWav } from '../../packages/audio-core/src/wav'
+import { SFX } from '@gladoffice/music-core/sfx-ids'
 import { fallbackFileApis, openFile, saveDownload } from './helpers'
 
 test.setTimeout(120_000)
@@ -37,7 +38,7 @@ test('a built-in sound effect goes in as a clip and undo takes it out', async ({
   await expect(length).toContainText('Length 0:00.000')
   await root.getByRole('button', { name: 'Sound effects', exact: true }).click()
   const pop = root.getByRole('dialog', { name: 'Sound effects' })
-  await expect(pop.locator('[data-sfx]')).toHaveCount(22)
+  await expect(pop.locator('[data-sfx]')).toHaveCount(SFX.length)
   // a preview leaves the document as it is
   await pop.getByRole('button', { name: 'Play Chime', exact: true }).click()
   await expect(root.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled()

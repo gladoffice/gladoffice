@@ -66,6 +66,14 @@ describe('sound and captions in templates', () => {
     ).toHaveLength(1)
   })
 
+  it('the validator knows every built-in sound, the SFX1 ones too', () => {
+    const cat = loadCatalog()
+    const sfx = (src: string) => ({ ...AUDIO[1], src, name: src })
+    expect(soundProblems({ category: 'video', audio: [sfx('rain-loop')] }, cat)).toEqual([])
+    expect(soundProblems({ category: 'video', audio: [sfx('thud')] }, cat)).toEqual([])
+    expect(soundProblems({ category: 'video', audio: [sfx('rain-loops')] }, cat)).toHaveLength(1)
+  })
+
   it('the validator rejects malformed clips and cues', () => {
     const cat = loadCatalog()
     const bad = (audio: unknown[], captions?: unknown) =>

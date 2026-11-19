@@ -221,7 +221,7 @@ the sound on both sides of the point and shortens the track`.
 - **Sound effects** (owner decisions, 2026-11-17): the **Sound effects** library button
   right after Quick access (shell.md, Editor families › Library button: a speaker icon, the
   label hidden at 760 px and narrower, the tooltip and name "Sound effects") opens a small popover (titled Sound effects, below the
-  button; Escape or a click outside closes it, the focus back on the button) with the 22
+  button; Escape or a click outside closes it, the focus back on the button) with the 101
   built-in synthesized sounds (sound-effects.md, Sounds). Import audio stays as it was: one
   click opens the file chooser. Each sound is a row: a play
   button ("Play Applause") that previews it once through its own player (the transport
@@ -237,7 +237,7 @@ the sound on both sides of the point and shortens the track`.
   sound like any other (cut, gain, fades…). The popover's code and the sound names load
   when it first opens; the synthesizer (`@gladoffice/music-core/sfx`) when a sound is
   first previewed or inserted. **From Home** (owner, 2026-11-17): Home's Audio card counts
-  these sounds ("22 sound effects", the length of the same list) and links to
+  these sounds ("101 sound effects", the length of the same list) and links to
   (since 2026-11-18: the sound effects library at `#/sounds`, libraries.md 4; the popover
   links to it) `#/new/audio?sounds`, a new Audio tab whose Sound effects popover is already open (the
   shell's tab template `sounds`; shell.md, Library count buttons and New links); a sound
