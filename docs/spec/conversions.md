@@ -522,12 +522,23 @@ exports all pages as a ZIP of PNG files`, `a design exports as PowerPoint`;
   already reads plain text (`apps/docs/src/web/text-format-adapter.ts`). Like HTML and
   SVG, it has File › Open with and Home's menu, not the strip above the editor.
 
-Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.test.ts`):
+- **Running headers in PDF → Office** (`packages/pdf2docx`, furniture pass): a top or bottom
+  line counts as a running header only when it repeats at the same place on most pages
+  (verbatim, or with the physical page number in it); a single page's first line never does.
+  Word takes such a line as its page header (the number as a PAGE field) and Excel as each
+  sheet's print header (`&P`). PowerPoint has no header seat and a slide is its page, so
+  every slide keeps its page's lines, running headers included (2026-11-19; before, they
+  were removed from every slide and lost).
+
+Acceptance (`apps/pdf/tests/engine/convert.test.ts`, `apps/web/tests/file-kind.test.ts`,
+`packages/pdf2docx/tests/convert-pages.test.ts`):
 
 - `AVIF, TIFF, HEIC and PSD pictures are decoded before they become PDF pages`
 - `the picture decoder loads only for those formats`
 - `a JPEG's EXIF orientation is applied when it becomes a PDF page`
 - `a text file offers Docs under Open with`
+- `a PDF page’s running header stays on its slide in PowerPoint`
+- `Excel carries the running header as each sheet’s print header, page number as &P`
 
 E2E (`e2e/web/pdf-images.spec.ts`): `a TIFF picture becomes a PDF page`.
 

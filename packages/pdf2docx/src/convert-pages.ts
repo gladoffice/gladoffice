@@ -313,13 +313,14 @@ export function analyzeExtractedPages(
 
   // P6: the source document renders its headers/footers/page numbers onto
   // every page — detected across pages and dropped (first occurrence kept)
-  // so they do not repeat through the rebuilt body text
+  // so they do not repeat through the rebuilt body text. Absolute layout
+  // (pptx) has no header seat and a slide is its page: every line stays.
   const furniture = detectFurniture(
     extractedPages.map((p) => ({
       index: p.index,
       heightPt: p.heightPt,
       chars: p.chars,
-      skip: p.scanned || p.degraded,
+      skip: p.scanned || p.degraded || opts.absoluteLayout === true,
     })),
     // cell-data: repeated lines with no header/footer seat keep every
     // occurrence — deleting data breaks the xlsx promise
