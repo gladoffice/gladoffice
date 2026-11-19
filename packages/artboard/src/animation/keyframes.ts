@@ -11,8 +11,11 @@ import { fnv1a } from './random'
 import type { MotionLevel } from './reduce'
 import type { MotionEffect, ParamValue } from './registry'
 
-/** a frame as CSS declarations (the player writes the same, player.ts css) */
-export function frameCss(f: MotionFrame, base = 1): Record<string, string> {
+/**
+ * a frame as CSS declarations (the player writes the same, player.ts css); `boxed`: its clip in
+ * the margin box, for an element with an outset (motion/masks-blend.md 10.2)
+ */
+export function frameCss(f: MotionFrame, base = 1, boxed = false): Record<string, string> {
   const r = (n: number) => Math.round(n * 1e4) / 1e4
   const out: Record<string, string> = {}
   if (f.opacity !== undefined) out.opacity = String(r(f.opacity * base))
@@ -40,7 +43,7 @@ export function frameCss(f: MotionFrame, base = 1): Record<string, string> {
     out.transform = turn ? `${out.transform} ${skew}` : skew
   }
   const clip = frameClip(f)
-  if (clip) out['clip-path'] = clipShapeCss(clip)
+  if (clip) out['clip-path'] = clipShapeCss(clip, boxed)
   // one CSS filter from every field that draws through it (the player writes the same)
   const filter: string[] = []
   // batch 1, part 2's brightness, grayscale and sepia first, as the player writes them (9.12)

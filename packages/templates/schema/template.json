@@ -215,6 +215,23 @@
           "description": "ms into the piece where src begins (the music picker's start trim)",
           "type": "number",
           "exclusiveMinimum": 0
+        },
+        "duck": {
+          "description": "a music clip dips while a voice clip plays: dB down, ms down and back (docs/spec/video.md, 4, Ducking)",
+          "type": "object",
+          "required": ["amount", "attack", "release"],
+          "additionalProperties": false,
+          "properties": {
+            "amount": { "type": "number", "minimum": 1, "maximum": 40 },
+            "attack": { "type": "number", "minimum": 0, "maximum": 2000 },
+            "release": { "type": "number", "minimum": 0, "maximum": 2000 }
+          }
+        },
+        "rate": {
+          "description": "played this many times as fast, the pitch following",
+          "type": "number",
+          "minimum": 0.25,
+          "maximum": 4
         }
       }
     },
@@ -226,7 +243,21 @@
         "id": { "type": "string", "minLength": 1 },
         "start": { "type": "number", "minimum": 0 },
         "end": { "type": "number" },
-        "text": { "type": "string" }
+        "text": { "type": "string" },
+        "words": {
+          "description": "the words' times, ms on the video's clock (docs/spec/video.md, 10)",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["t0", "t1", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "t0": { "type": "number", "minimum": 0 },
+              "t1": { "type": "number" },
+              "text": { "type": "string" }
+            }
+          }
+        }
       }
     },
     "captionStyle": {
@@ -237,7 +268,9 @@
         "size": { "type": "number", "minimum": 0.02, "maximum": 0.12 },
         "color": { "type": "string" },
         "background": { "enum": ["plate", "outline", "none"] },
-        "position": { "enum": ["bottom", "top"] }
+        "position": { "enum": ["bottom", "top"] },
+        "readColor": { "type": "string" },
+        "unreadColor": { "type": "string" }
       }
     },
     "page": {

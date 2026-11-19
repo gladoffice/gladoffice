@@ -8,9 +8,9 @@
 # - After the shards, the load-sensitive specs (e2e/web/ci-specs.ts, LOAD_SENSITIVE) alone,
 #   one worker, on the same systems and browsers (job `load-sensitive`).
 # - The template-site, picture-site and font-site modes, each with its own build and
-#   servers; flow-export, video-glyphs and video-strokes with the artboard render harness;
-#   the visual diff against the baselines of the last green run; the UI sweep; Lighthouse;
-#   the style site.
+#   servers; flow-export, video-glyphs, video-look and video-strokes with the artboard render
+#   harness; the visual diff against the baselines of the last green run; the UI sweep;
+#   Lighthouse; the style site.
 # - On macOS and Windows the static build and the web unit tests; the desktop bundles for
 #   Linux, Windows and macOS (check builds, never released from here).
 # A failed run opens one issue, or comments on the open one (job `notify`).
@@ -366,7 +366,8 @@ jobs:
             for _ in {1..90}; do curl -fsS "$url" > /dev/null && break; sleep 1; done
           done
           bunx playwright test -c e2e/web/playwright.config.ts \
-            e2e/web/flow-export.spec.ts e2e/web/video-glyphs.spec.ts e2e/web/video-strokes.spec.ts \
+            e2e/web/flow-export.spec.ts e2e/web/video-glyphs.spec.ts e2e/web/video-look.spec.ts \
+            e2e/web/video-strokes.spec.ts \
             --reporter=list,html
       - name: Report
         if: ${{ !cancelled() }}

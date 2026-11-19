@@ -55,8 +55,12 @@ export function strokeRoute(el: CanvasElement): string | undefined {
     const y = Math.round(el.height * 50) / 100
     return `M0 ${y}L${Math.round(el.width * 100) / 100} ${y}`
   }
-  // a shape's outline is drawn in a 0–100 box stretched over the element (ShapeBody)
-  if (el.type === 'shape') return scalePath(shapeGeometry(el).d, el.width / 100, el.height / 100)
+  // a shape's stroked outline (a preset's own line, as an arc's) is drawn in a 0–100 box
+  // stretched over the element (ShapeBody)
+  if (el.type === 'shape') {
+    const geometry = shapeGeometry(el)
+    return scalePath(geometry.line ?? geometry.d, el.width / 100, el.height / 100)
+  }
   return undefined
 }
 
@@ -82,7 +86,8 @@ export function outlineClip(el: CanvasElement): { clip?: string } {
     if (el.radius === 'circle') return { clip: 'ellipse(50% 50% at 50% 50%)' }
     return el.radius > 0 ? { clip: `inset(0 round ${el.radius}px)` } : {}
   }
-  const d = el.type === 'shape' ? strokeRoute(el) : undefined
+  const d =
+    el.type === 'shape' ? scalePath(shapeGeometry(el).d, el.width / 100, el.height / 100) : ''
   return d ? { clip: maskClipPath({ d }) } : {}
 }
 

@@ -12,7 +12,8 @@ import type {
 } from '../../types'
 import type { Step } from '../../animation/timeline'
 import { documentSounds, isEffectSound } from '../../sound/sounds'
-import { clipSettings, isVideo } from '../../video/model'
+import { clipSettings, isVideo, validRate } from '../../video/model'
+import { duckEnvelope, type DuckPoints } from '../../video/duck'
 import type { VideoPlan } from './plan'
 
 /** a sound on the video's clock */
@@ -42,9 +43,12 @@ export interface PlannedSound {
   lane?: AudioClip['track']
   /**
    * a video's media clip played faster or slower (docs/spec/video.md, 11): the source is
-   * resampled, so its pitch follows; `offset` is in the source's ms. Absent: 1
+   * resampled, so its pitch follows; `offset` is in the source's ms. Absent: 1. An audio
+   * clip's own `rate` too (docs/spec/video.md, 4, Per-clip rate)
    */
   rate?: number
+  /** a music clip ducking under the voice: its gain envelope on the video's clock (video/duck.ts) */
+  duck?: DuckPoints
 }
 
 const sound = (
@@ -194,6 +198,8 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
   if (clips?.length && playsWholeDocument(doc, plan))
     for (const c of clips) {
       if (!(c.duration > 0) || c.start >= plan.duration) continue
+      const duck = duckEnvelope(c, clips)
+      const rate = validRate(c.rate) ? c.rate : 1
       out.push(
         sound({
           role: 'track',
@@ -207,6 +213,8 @@ export function planAudio(doc: ArtboardDocument, plan: VideoPlan): PlannedSound[
           fadeOut: c.fadeOut ?? 0,
           loop: !!c.loop,
           lane: c.track,
+          ...(duck.length ? { duck } : {}),
+          ...(rate !== 1 ? { rate } : {}),
         }),
       )
     }

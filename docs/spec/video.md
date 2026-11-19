@@ -154,6 +154,10 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
     loop?: boolean
     /** background music from the library: the piece's id (as `MediaElement.music`) */
     piece?: string
+    /** a music clip dips while a voice clip plays (section 4, Ducking); music lane only */
+    duck?: { amount: number; attack: number; release: number }
+    /** played this many times as fast, its pitch following (0.25 to 4, absent 1; section 4) */
+    rate?: number
   }
   ```
 
@@ -712,6 +716,44 @@ sounds.ts`), a video element's own sound staying on its clip.
   video export also loads (`@gladoffice/artboard/video-encoder`) carries neither the sound
   list nor the resampler, and Design's and Slides' first-open helpers stay unsplit (2,
   Budgets).
+- **Ducking** (video gaps item 8, 2026-11-18). A music clip's `duck {amount, attack,
+  release}` (dB 1-40, default 12; ms 0-2000, defaults 150 and 400) takes its level down by
+  `amount` dB while a voice clip plays: the voice clips' spans (every clip of the Voice
+  lane with a volume above 0) are merged where the gap between two is shorter than
+  `attack + release`; over each merged span the music's gain ramps down linearly from
+  `attack` ms before the voice starts (the mix knows what comes: the music is down when
+  the first word is), holds, and ramps back up over `release` ms after the voice ends. One
+  pure envelope (`video/duck.ts`, `duckEnvelope(clip, clips)`: points of ms on the video's
+  clock and a gain factor, linear between) is applied by the export mix (`PlannedSound.
+  duck`, multiplied in `mixWindow`) and by the preview (a second gain node per music clip,
+  scheduled with the same points). Only the music lane ducks (`duck` on another lane is
+  dropped); the timeline has no control for it yet (AI and files only).
+- **Loudness** (video gaps item 8). `film.loudness` (`setFilm {loudness}`, LUFS, -24 to
+  -10; absent: off; the guide recommends -14, the platforms' level) normalises the whole
+  export's mix: the mix is measured (ITU-R BS.1770-4 integrated loudness, K-weighted and
+  gated: `@gladoffice/audio-core`'s meter, streamed a window at a time), one gain brings
+  it to the target, and the limiter's ceiling drops from full scale to -1.5 dBFS so the
+  true peak stays at or under -1 dBTP; a second measuring pass corrects the gain for what
+  the limiter took (`export/video/audio-master.ts`, `masterMix`: the gain folded into
+  each sound's volume, the ceiling on `AudioJob.ceiling`). Off (absent), the mix is as
+  before. The preview plays without it (it is an export setting). A silent mix is left
+  as it is.
+- **Per-clip rate** (video gaps, optional item). `AudioClip.rate` (0.25-4 as a media clip's, absent 1) plays
+  a clip faster or slower with its pitch (the source resampled, as a media clip's rate):
+  a repeated sound effect at 0.94 and 1.06 sounds like two hits, not a machine gun.
+  `duration` stays ms on the video's clock and `offset` ms of the source. The export
+  (`PlannedSound.rate`) and the preview (`playbackRate`) play it; the timeline's waveform
+  draws the source as it is. AI: `addAudioClip`/`setAudioClip {rate}`.
+- Acceptance (`video/duck.test.ts`, `export/video/audio-mix.test.ts`,
+  `export/video/audio-master.test.ts`, `export/video/audio-plan.test.ts`,
+  `video/preview-audio.test.ts`, `agent/video-ops.test.ts`, `packages/audio-core`):
+  `the music is down by amount during the voice and back after release`, `voice clips
+  closer than attack plus release duck as one`, `a normalised mix measures -14 LUFS and
+  peaks at most -1 dBTP` (also measured by ffmpeg's ebur128 where ffmpeg is installed),
+  `a mix without loudness is unchanged`, `the streamed meter reads what the whole-buffer
+  meter reads`, `a clip at rate 2 plays its source twice as fast`, `the preview schedules
+  the duck and the rate`, `the audio ops set duck and rate and refuse them where they do
+  not fit`, `setFilm sets and resets loudness`.
 - **MP4 sound is AAC** (owner decision, 2026-11-18): every MP4 the app writes carries AAC
   (`mp4a.40.2`) whenever the runtime encodes it (`AudioEncoder.isConfigSupported`), and
   Opus only where it does not. This covers the video export here (`chooseAudioCodec`, for
@@ -760,6 +802,17 @@ sounds.ts`), a video element's own sound staying on its clip.
   ignored; the progress row's Cancel is the one way to stop it, and a toast then says
   "Export cancelled".
 - A sound that cannot be decoded is skipped and named in the notice.
+- **Colour of the MP4** (video gaps, 2026-11-18): the encoder gets each frame as
+  limited-range BT.709 I420 (luma 16-235, chroma 16-240; tagged primaries, transfer and
+  matrix BT.709, `fullRange: false`), converted from the canvas's pixels in the worker or on
+  the page where the frames are drawn (`export/video/i420.ts`, `rgbaToI420`), not as the
+  canvas itself: Chrome writes a canvas's frames as full-range sRGB (`yuvj420p`), which some
+  players and platforms show with the wrong contrast and the MP4 delivery check refuses.
+  Every MP4 and WebM is `yuv420p`, the app's Save As MP4 and the CLI's alike
+  (`export/video/i420.test.ts`: `maps known colours to limited-range BT.709 (white 235, black
+  16)`, `averages each 2 × 2 block for the chroma and keeps every pixel in the luma`, `takes an
+  odd size, its edge chroma from the pixels it has`; `packages/cli/tests/video-export.test.ts`
+  with verify-mp4's `one H.264 yuv420p video stream`).
 
 Export dialog (`components/dialogs/ExportDialog.test.ts`): `a video document opens Export on
 Video with all its scenes`, `a design still opens Export on PNG`, `Seconds per page is
@@ -917,6 +970,30 @@ loads only when a composition is opened`.
   draw), the HyperFrames writer (`frameCss` writes skew in `transform`, after a 3-D turn,
   as the player does); the Remotion writer lists an element that blurs, skews or clips as
   lost, as it does every motion beyond opacity, position, scale and rotation (13).
+  - **Keyframes reference** (2026-11-18, the rainbow rebuild): `keyframesGuide()`
+    (`agent/keyframes-guide.ts`) is the agent's full reference of `params.kf` and the
+    step's own params, built from the effect's constants (`KEYFRAME_PROPS`, their limits
+    and rests, the clip kinds, the easing ids and the shaped easings' ranges) so it cannot
+    drift: every animatable field with its unit, range and rest, the clip shapes, `ease`
+    (the named ids, CSS keywords, `cubic-bezier`, `steps`, `spring(z,w)`, `back(s)`,
+    `elastic(n)`), `origin`, `add`, `noise`, `noiseTurn`, `noiseHz`, `seed`, and the `path`
+    effect's `orient` and `facing`, one short example each. It states what the element
+    shows before its step starts: inside its element time, the step's first frame (the
+    values at offset 0; a property first named later is at rest there), as
+    `animation-fill-mode: both`, in the player, the preview and the video export alike;
+    outside its element time nothing. And it states that `at` is on the scene's clock, not
+    counted from the element's `time.start`. It reaches the AI as `guide design
+    keyframes` (CLI), `guide("design", "keyframes")` (MCP), the
+    `gladoffice://guide/design/keyframes` resource and the in-app guide topic `keyframes`
+    (every design document); `addAnimation`'s description and the `guide animation` notes
+    point to it, and the motion guide has one pointer to it. Acceptance
+    (`agent/video-guide-gaps.test.ts`, `packages/cli/tests/guide.test.ts`,
+    `packages/cli/tests/mcp.test.ts`): `the keyframes guide names every field the parser
+    keeps`, `the keyframes guide names every param the effect reads`, `the keyframes guide
+    names every easing id and shaped easing`, `a keyframes step shows its first frame
+    before its at, inside its element time`, `at counts from the scene's start, not the
+    element's`, `the player holds a waiting keyframes step at its first frame`, `guide
+    design keyframes returns the keyframes reference`.
   - **Length** (2026-11-14): the `.glad` parser keeps a parameter string up to 200
     characters, except `kf`, which may be up to `KF_MAX_LENGTH` (131 072 since 2026-11-15,
     motion/masks-blend.md 10.3) characters: 64 keyframes with every property at its longest
@@ -1042,7 +1119,7 @@ initial JS or another kind's first open.
   transition and transition sound; each element with its time (`start`, `end`) and its
   motions (effect, trigger, absolute start on the scene's clock, duration, sound); the
   audio lanes with every clip (id, lane, name, start, duration, offset, volume, fades,
-  loop, library piece or built-in sound id). Bytes are never shown, only names.
+  loop, duck, rate, library piece or built-in sound id). Bytes are never shown, only names.
 - **Ops**, each an undoable operation through the same store operations as the user's
   own edits (one undo step per op batch, as the other design ops):
   - scenes: `addScene`, `removeScene`, `moveScene` (the existing page ops), and
@@ -1055,13 +1132,15 @@ initial JS or another kind's first open.
   - audio: `addAudioClip` (lane `music` with a music library piece id, lane `sfx` with a
     built-in sound id, lane `voice` or any lane with a local audio file path in the CLI;
     the in-app agent may use audio the user attached to the chat), `setAudioClip` (start,
-    duration, offset, volume, fades, loop: move and trim), `removeAudioClip`; no audio
+    duration, offset, volume, fades, loop: move and trim; `duck` on a music clip and
+    `rate`, section 4), `removeAudioClip`; no audio
     bytes from the model;
   - export: in the app, `exportVideo` (format MP4, WebM, GIF or HyperFrames; resolution,
     frame rate, sound) starts the same export the dialog runs and saves through the usual
     save prompt; it is not undoable and counts as an action the user confirms (the
-    surface's rule for exports). The CLI and MCP have no encoder: `render` writes a frame
-    at `--time` (PNG) and `convert` writes a HyperFrames composition from a `.glad` video.
+    surface's rule for exports). The CLI and MCP write a frame at `--time` (`render`, PNG), a
+    HyperFrames composition (`convert --to zip`) and the MP4 itself (`convert --to mp4`,
+    below).
   - An op with an unknown sound id or piece id is rejected with the list; times outside
     the scene or the limits of section 1 are rejected with the allowed range.
 - **Create.** `design_create` and the editor's AI take kind `video` (a size preset of
@@ -1138,6 +1217,28 @@ initial JS or another kind's first open.
     10-20 s social, 15-45 s promo, 45-120 s explainer; Douyin, Xiaohongshu, TikTok, Reels or
     Shorts mean vertical 9:16; sound on unless silence is asked for; user media is looked at
     before it is described (`video-motion-guide.test.ts`: `holds round 2`).
+- **Explainer recipe** (video-gaps item 19, 2026-11-18, the rainbow rebuild: a 6 s
+  explainer of light through a water drop, one diagram built up under narration).
+  `VIDEO_EXPLAINER_GUIDE` (`agent/video-explainer-guide.ts`, English, no imports) is a
+  separate topic for explainer and diagram videos, written from GladOffice's own rules: one
+  point; one running example; one visible change that proves it; positions computed from a
+  formula or the data (a ray's angle from the law it shows, a bar from its value), never
+  placed by eye; one colour per quantity (declared with a `palette spectrum` or `palette
+  data` notes line, so `design_check` does not count them as too many colours); labels that
+  appear on the word that names them, from the narration's word timings; an "illustrative,
+  not to scale" label where the picture exaggerates; and the rules that relax for a
+  single-shot explainer (one diagram and one camera over the whole film: shot length,
+  camera variety and transitions), declared by an `explainer` line in the scene's notes,
+  which `shot-length` honours (motion/checker.md). It ends with a worked mini-example in
+  ops (a beam bent at a surface, its angle computed, its label on the spoken word). It
+  reaches the AI as `guide design video-explainer` (CLI), `guide("design",
+  "video-explainer")` (MCP), the `gladoffice://guide/design/video-explainer` resource and
+  the in-app guide topic `video-explainer` of a video document (the video op group's
+  topics); the motion guide points to it in one line. Acceptance
+  (`agent/video-explainer-guide.test.ts`, `packages/cli/tests/guide.test.ts`,
+  `packages/cli/tests/mcp.test.ts`): `the explainer guide holds the recipe and a worked
+  example in ops`, `the explainer guide's example ops apply to a video`, `is a guide topic
+  of a video document only`, `guide design video-explainer returns the explainer guide`.
 - **Storyboard first** (c1, owner-approved 2026-11-18). Asked for a new video, the in-app agent
   first answers with the treatment and the shot table (the guide's format, with the observe
   column) and waits for the user to confirm or change it; only then does it call the ops. A
@@ -1232,6 +1333,59 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     picture: text segments mid-rise, a count up's number, strokes drawn so far, pieces
     (2026-11-14; before, segments and count ups showed at rest). Transitions show at rest;
     clicks of a page that is not a video's are not played.
+  - **MP4 from the CLI and MCP** (video gaps, 2026-11-18; an outside agent rebuilt a video
+    through the MCP and had no way to deliver the film). `convert clip.glad --to mp4` (the MCP
+    `convert` with `to: "mp4"`) runs the app's own export (`exportVideo`,
+    `export/video/index.ts`: its frame capture, its WebCodecs encoder and MP4 writer, its sound
+    mix and its caption burn-in) in the local Chrome the CLI renders with; there is no second
+    encoder and no ffmpeg. A route of `convert`, not a tool of its own: it writes a file from a
+    file as the other routes do, and its options stay within the MCP budget. The page opens at
+    an `https` address the CLI answers itself (`DiagramBrowser` with `secure`), because
+    WebCodecs needs a secure context and `about:blank` is not one; every other request is
+    refused, so the page still fetches nothing. The plumbing is the shared headless export
+    (`packages/cli/src/formats/headless-export.ts`, `headlessExport(path, ctx, fn, args,
+    opts)`, with the page side `src/design-page-export.ts`): any export the page script
+    exposes runs through it, not only the video. The sound is the document's own: the clips'
+    audio is in the `.glad` as data URLs (`addAudioClip file` reads the file when the op
+    runs), the built-in sounds are synthesized in the page. The bytes come back to Node in
+    chunks of 4 MB (base64), under any DevTools message limit. A frame counter keeps the run
+    alive; an export that draws no new frame for 120 s is stopped (`conversion_failed`).
+    Options, with the Export dialog's start values: `--fps` (30; 1-60), `--resolution` (the
+    short side in px, 1080; or `page`), `--quality` (`medium`, `high`, `very-high`; high),
+    `--no-sound`, `--no-captions` (the sound and the burned captions are on when the document
+    has them, as in the dialog), `--srt` (the captions also as `<name>.srt` beside the MP4, the
+    app's SRT writer `captionsFile`; a warning when there are none). A design or deck that is
+    not a video plays each page 5 s, as the dialog starts. `detail` gives `width`, `height`,
+    `fps`, `frames`, `duration_ms`, `video_codec`, `audio_codec` (null without sound), `notes`
+    (the export's own: `fallback`, `no-sound`, `sound-skipped`, `simplified`, ...), with
+    `skipped` and `simplified` when set, `srt` and `fonts`. Where the browser has no AAC
+    encoder (Chrome on Linux: H.264 yes, AAC no, 2026-11-18) the sound is Opus in the MP4, as
+    in the app, and a warning `audio_opus` says so; where it writes no MP4 at all the export's
+    fallback writes WebM beside it (`<name>.webm`, `fallback` in `notes`, a warning).
+    Without a browser the answer is `unsupported` as for `render`. Acceptance
+    (`packages/cli/tests/video-export.test.ts`, skipped without Chrome or ffmpeg): `convert
+    --to mp4 writes the video with its sound and captions, and verify-mp4 passes it`, `--srt
+    writes the captions beside the MP4`, `--no-sound writes a silent MP4`;
+    (`packages/cli/tests/mcp-workflows-office.test.ts`) `the convert tool writes an MP4 from a
+    video`.
+  - **Frames over time** (video gaps, 2026-11-18; an outside agent rendered one `--time` at a
+    time to check motion). `render clip.glad --every <ms>` draws the video every `ms` from 0
+    to its end (`<stem>-t<ms>.png` each) and a contact sheet of them, `<stem>-every.png`, each
+    tile labelled with its time in seconds (the rulers' digits); `--cols` and `--tile` as for
+    `--grid`. `render clip.glad --around <ms> [--step <ms>] [--span <ms>]` draws an action
+    strip: the frames every `step` (default 100) from `around - span/2` to `around + span/2`
+    (`span` default 600; clipped to the video), the PNGs and one row of them,
+    `<stem>-strip.png`, labelled the same. Times are on the video's clock, or with `--page`
+    on that page's (as `--time`); every frame is drawn in the same browser session as
+    `--time` draws one. At most 240 frames a call (refused above, with the count); `--every`,
+    `--around` and `--time` exclude each other. `detail.files` lists each frame with `time`,
+    `detail.grid` the sheet as `--grid` gives it (path, size, tiles). The MCP `render` has
+    `every`, `around`, `step` and `span` and attaches only the sheet. Acceptance
+    (`packages/cli/tests/render-frames.test.ts`, skipped without Chrome): `render --every
+    draws the video at each step and a labelled contact sheet`, `render --around draws an
+    action strip around a moment`, `render --every refuses more than 240 frames and a design
+    that is not a video without --page`, `the MCP render takes every and attaches only the
+    sheet`.
   - Template search: `design search --kind video` finds the video categories only, and
     `--kind design` finds none of them.
 
@@ -1328,7 +1482,12 @@ background?, position? }`: the font family (absent: the document's body font), t
 - **AI and CLI.** `design read` shows the cues (start, end, text) and the style; ops
   `setCaptions` (replace all cues: the natural way for the model to write or translate
   them), `addCaption`, `setCaption`, `removeCaption`, `setCaptionStyle`; the CLI's
-  `design apply` also takes a subtitle file path in `setCaptions`. `design check` warns
+  `design apply` also takes a subtitle file path in `setCaptions`. `setCaptionStyle`'s
+  `size` is a share of the frame's short side, never px (2026-11-18, the rainbow rebuild
+  passed 50): its schema description and the op's usage say so with an example (0.046 is
+  about 50 px on a 1080 px frame), and a size outside 0.02-0.12 is refused with a message
+  naming the unit and that example (`video-guide-gaps.test.ts`: `setCaptionStyle refuses a
+  px size with the unit and an example`). `design check` warns
   about a cue past the video's end and a cue faster than 25 characters a second (hint).
 - **As built** (`video/captions.ts`, `video/subtitles.ts`, `video/ops.ts`;
   `components/video/CaptionRow.svelte`, `CaptionStyle.svelte`, `CaptionLayer.svelte`,
@@ -1387,9 +1546,50 @@ size?, color? (#RRGGBB), background?, position?}`; `design read` adds
     that moment over the scene (`design-page.ts`, the caption page the preview stage
     draws, laid out with Pretext in the CLI's browser); the caption font is declared with
     the document's fonts.
+- **Word-timed captions** (video gaps item 7, 2026-11-18): a cue may carry its words'
+  times, and the style a read and an unread colour, so the caption lights word by word as
+  it is spoken (karaoke). A text-to-speech step will fill the words later; the shape stays
+  small.
+  - **Model.** `CaptionCue.words?: { t0, t1, text }[]`: ms **on the video's clock** (the
+    clock of the cue's own `start` and `end` and of the audio clips, so a voice clip's
+    word table is moved by one offset), `t0 < t1`, every word inside the cue
+    (`start <= t0`, `t1 <= end`), sorted and never overlapping (`t1` at most the next
+    word's `t0`), at most 500 words; the words joined equal the cue's text when spaces and
+    punctuation (Unicode `P`) are left out on both sides (a speech aligner drops the
+    punctuation; `"Hello" "world"` matches `"Hello, world!"`, and Chinese words match a
+    text with full-width commas and stops). `CaptionStyle` gains `readColor?` and `unreadColor?` (`#RRGGBB`).
+  - **Kept or dropped.** The ops refuse words that break a rule (the op's index and the
+    rule: `word 3 ends after the cue (end 2400 ms)`, `the words do not spell the cue's
+    text`). A file's words that break one are dropped and the cue kept (a malformed word
+    table never breaks a video). A move of a cue moves its words with it; a trim or a cut
+    at the next cue that leaves a word outside, or a new text without new words, drops the
+    words (the cue goes back to one colour).
+  - **Drawing.** A cue with words, in a style with `readColor` or `unreadColor`, draws the
+    words already spoken (a word is spoken from its `t0`) in `readColor` and the rest in
+    `unreadColor`; the one absent is `color`. Punctuation after a word takes that word's
+    colour. Without words, or with neither colour, the cue draws in `color` as before.
+    The colours change only the runs' colours, never the layout (the same weight, so the
+    lines do not move). The preview stage, `render --time` (CLI), and the burned-in
+    captions of the video export (a caption picture per word state: `CaptionSpan.read`,
+    the words spoken; the worker asks for a picture by cue and `read`) all draw it; GIF
+    too. The HyperFrames and Remotion exports draw each cue whole in `color` (no word
+    timing there). SRT keeps the cue text (it has no word timing); VTT too (word timing
+    would need inline timestamp tags: not worth it here).
+  - **AI.** `setCaptions` cues, `addCaption` and `setCaption` take `words` (`setCaption
+    {words: null}` removes them; a `text` without `words` drops them); `setCaptionStyle`
+    takes `readColor` and `unreadColor` (null resets one); `design read` shows a cue's
+    `words` and the style's colours.
+  - Acceptance (`video/caption-words.test.ts`, `video/captions.test.ts`,
+    `export/video/captions.test.ts`, `agent/video-captions.test.ts`):
+    `words must sit inside the cue, sorted and spell its text`, `a moved cue moves its
+    words and a trim that leaves one outside drops them`, `a karaoke cue draws spoken words
+    in the read colour and the rest in the unread colour`, `the burned frame mid-cue has the
+    first word in the read colour and the last in the unread colour`, `a word state is one
+    caption span`, `SRT keeps the cue text of a word-timed cue`, `the caption ops take
+    words and refuse a broken word table`.
 - Not here: speech recognition (a later step may fill captions from the Voice lane with
-  the user's own AI provider), several caption tracks or languages, karaoke-style word
-  highlighting, per-cue styles.
+  the user's own AI provider), several caption tracks or languages, per-cue styles, a word
+  pop or scale (only the colour changes).
 
 Acceptance (`video/captions.test.ts`, `video/subtitles.test.ts`, `export/video/captions.test.ts`,
 `export/hyperframes/write.test.ts`, `agent/video-ops.test.ts`, `components/video/
