@@ -90,7 +90,7 @@ function readCapabilities(): Capability[] {
         if (t.from ? !t.from.includes(from) : !own.has(from)) continue
         // pictures to PDF is the PDF editor's converter, whichever editor lists it
         const kind = t.via === 'pictures-to-pdf' ? 'pdf' : entry.kind
-        for (const to of t.id === 'images' ? [t.ext, 'png'] : [t.ext]) {
+        for (const to of t.id === 'images' ? [t.ext, 'png'] : [t.file ?? t.ext]) {
           if (to === from) continue
           all.push([
             rank(from, kind),
@@ -172,7 +172,7 @@ export function readAppData(
       ...new Set(
         conversions
           .filter((entry) => !entry.feature || ALPHA[entry.feature])
-          .flatMap((entry) => entry.targets.map((t) => t.ext)),
+          .flatMap((entry) => entry.targets.map((t) => t.file ?? t.ext)),
       ),
     ],
   }

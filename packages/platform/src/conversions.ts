@@ -20,6 +20,11 @@ export interface ConversionTarget {
   /** the written file's extension, without the dot; what `?to=` and the target menus name */
   ext: string
   /**
+   * the extension of the file really written, when `ext` names a bundle rather than a file
+   * (`hyperframes` → `zip`, written as `<name>-hyperframes.zip`); the formats maps show it
+   */
+  file?: string
+  /**
    * Save As (`save({ format })`), Export (`exportAs(format)`), a dedicated converter, or `ui`:
    * written only through an editor's own dialog, which nothing can drive; the batch skips it
    */

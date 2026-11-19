@@ -16,6 +16,7 @@ const calls = vi.hoisted(() => ({
   svg: [] as { pages: number[]; zip?: boolean }[],
   html: [] as { kind: string; format?: string }[],
   video: [] as Record<string, unknown>[],
+  bundles: [] as Record<string, unknown>[],
 }))
 
 // drawing pages needs a browser: the pictures stand in for them
@@ -60,9 +61,10 @@ vi.mock('./export/video', () => ({
       hooks.onProgress(1, 2, false)
       hooks.onProgress(2, 2, false)
       // a browser that writes only WebM falls back to it
-      const ext = opts.format === 'mp4' ? 'webm' : opts.format
+      const ext = opts.format === 'mp4' ? 'webm' : opts.format === 'apng' ? 'png' : opts.format
+      const type = { gif: 'image/gif', png: 'image/apng', webp: 'image/webp' }[ext] ?? 'video/webm'
       return {
-        blob: new Blob(['v'], { type: ext === 'gif' ? 'image/gif' : 'video/webm' }),
+        blob: new Blob(['v'], { type }),
         ext,
         notes: [],
         simplified: [],
@@ -70,6 +72,26 @@ vi.mock('./export/video', () => ({
       }
     },
   ),
+}))
+vi.mock('./export/hyperframes', () => ({
+  exportHyperFrames: vi.fn(async (_doc: unknown, opts: { uiLang: string }) => {
+    calls.bundles.push({ id: 'hyperframes', ...opts })
+    return {
+      blob: new Blob(['zip'], { type: 'application/zip' }),
+      missingFonts: ['Lora'],
+      lossy: [{ name: 'Title' }, { name: 'Title' }],
+    }
+  }),
+}))
+vi.mock('./export/remotion', () => ({
+  exportRemotion: vi.fn(async () => {
+    calls.bundles.push({ id: 'remotion' })
+    return {
+      blob: new Blob(['zip'], { type: 'application/zip' }),
+      missingFonts: [],
+      leftOut: [{ name: 'Logo' }],
+    }
+  }),
 }))
 vi.mock('./fonts/loader', async (original) => ({
   ...(await original<typeof import('./fonts/loader')>()),
@@ -105,6 +127,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   document.body.replaceChildren()
   calls.pictures.length = calls.svg.length = calls.html.length = calls.video.length = 0
+  calls.bundles.length = 0
 })
 
 function context(over: Partial<ArtboardEditorContext> = {}) {
@@ -167,7 +190,7 @@ const ids = (kind: Parameters<typeof exportFormats>[0], fromPptx = false) =>
 describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
   it('lists the dialog exports per kind', () => {
     const dialog = ['jpeg', 'svg', 'html']
-    const motion = ['mp4', 'webm', 'gif']
+    const motion = ['mp4', 'webm', 'gif', 'apng', 'webp', 'hyperframes']
     expect(ids('deck')).toEqual(['pdf', 'png', 'zip', 'handouts', 'pptx', ...dialog, ...motion])
     expect(ids('deck', true)).toEqual([
       ...['pdf', 'png', 'zip', 'handouts', 'pptx'],
@@ -176,7 +199,7 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
       'glad',
     ])
     expect(ids('design')).toEqual(['pdf', 'png', 'zip', 'pptx', 'docx', ...dialog, ...motion])
-    expect(ids('video')).toEqual(['pdf', 'png', 'zip', ...dialog, ...motion])
+    expect(ids('video')).toEqual(['pdf', 'png', 'zip', ...dialog, ...motion, 'remotion'])
     expect(ids('site')).toEqual(['pdf', 'png', 'zip', ...dialog])
     expect(ids('app')).toEqual(['pdf', 'png', 'zip', ...dialog])
   })
@@ -267,5 +290,51 @@ describe('the Export dialog without its dialog (conversions.md 10.7)', () => {
     await expect(handle.exportAs!('mp4')).rejects.toThrow('This browser cannot write video')
     expect(calls.video).toHaveLength(2)
     handle.dispose()
+  })
+  it('the artboard exports APNG, animated WebP, HyperFrames and Remotion without its dialog', async () => {
+    const handle = await deck()
+    // APNG and WebP: the Animated GIF's own path, its width and frame rate, never sound
+    const apng = await handle.exportAs!('apng', { settings: { width: 360, fps: 10 } })
+    expect(apng).toMatchObject({ name: 'Talk.png', mimeType: 'image/apng' })
+    expect(calls.video[0]).toMatchObject({
+      format: 'apng',
+      resolution: 203,
+      fps: 10,
+      sound: false,
+      pages: [0, 1, 2],
+    })
+    const webp = await handle.exportAs!('webp')
+    expect(webp).toMatchObject({ name: 'Talk.webp', mimeType: 'image/webp' })
+    expect(calls.video[1]).toMatchObject({ format: 'webp', resolution: 405, fps: 15, sound: false })
+    // HyperFrames: the dialog's call, name and notices (fonts, motion kept at its end state)
+    const frames = (await handle.exportAs!('hyperframes')) as OfficeFile & { notices?: string[] }
+    expect(frames).toMatchObject({ name: 'Talk-hyperframes.zip', mimeType: 'application/zip' })
+    expect(calls.bundles).toEqual([{ id: 'hyperframes', uiLang: 'en-US' }])
+    expect(frames.notices).toEqual([
+      expect.stringContaining('Lora'),
+      'Exported. Some motion stays at its end state: Title',
+    ])
+    // Remotion: a Video document's only
+    await expect(handle.exportAs!('remotion')).rejects.toThrow('Unknown export format: remotion')
+    handle.dispose()
+    const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'video' as const }
+    doc.name = 'Clip'
+    const video = await mountEditor(
+      container(),
+      context({
+        file: {
+          id: 'v',
+          name: 'Clip.glad',
+          bytes: new TextEncoder().encode(JSON.stringify(doc)),
+          mimeType: '',
+          lastModified: 1,
+        },
+      }),
+    )
+    const remotion = (await video.exportAs!('remotion')) as OfficeFile & { notices?: string[] }
+    expect(remotion).toMatchObject({ name: 'Clip-remotion.zip', mimeType: 'application/zip' })
+    expect(calls.bundles.at(-1)).toEqual({ id: 'remotion' })
+    expect(remotion.notices).toEqual(['Exported. Some motion is left out: Logo'])
+    video.dispose()
   })
 })

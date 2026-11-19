@@ -58,9 +58,11 @@ export const htmlOutputFor = (kind: DocKind): 'folder' | 'single' =>
  * the Export dialog's formats (docs/spec/conversions.md, 10.7): PDF (all pages), PNG (the
  * current page), ZIP (every page as PNG), a deck's handouts (Word), PowerPoint (a deck or a
  * design, when the host can write it), Word (a design); then every page as JPEG (one zip),
- * every page as SVG (one zip), HTML, video (MP4, WebM) and animated GIF where the document
- * plays as video, and the Project file (.glad) of a deck opened from PowerPoint
- * (`fromPptx`: a .glad's own save is that file already)
+ * every page as SVG (one zip), HTML, video (MP4, WebM), animated GIF, APNG and animated WebP
+ * and HyperFrames where the document plays as video, a Video document's Remotion project, and
+ * the Project file (.glad) of a deck opened from PowerPoint (`fromPptx`: a .glad's own save is
+ * that file already). An APNG's first extension is `apng` and a bundle's its id: the
+ * conversion table names targets by it, and `png` and `zip` name other exports (10.7).
  */
 export const exportFormats = (kind: DocKind, pptx: boolean, fromPptx = false): SaveFormat[] => [
   { id: 'pdf', extensions: ['pdf'], mimeType: 'application/pdf' },
@@ -79,7 +81,13 @@ export const exportFormats = (kind: DocKind, pptx: boolean, fromPptx = false): S
         { id: 'mp4', extensions: ['mp4'], mimeType: 'video/mp4' },
         { id: 'webm', extensions: ['webm'], mimeType: 'video/webm' },
         { id: 'gif', extensions: ['gif'], mimeType: 'image/gif' },
+        { id: 'apng', extensions: ['apng', 'png'], mimeType: 'image/apng' },
+        { id: 'webp', extensions: ['webp'], mimeType: 'image/webp' },
+        { id: 'hyperframes', extensions: ['hyperframes', 'zip'], mimeType: 'application/zip' },
       ]
+    : []),
+  ...(kind === 'video'
+    ? [{ id: 'remotion', extensions: ['remotion', 'zip'], mimeType: 'application/zip' }]
     : []),
   ...(fromPptx ? [{ id: 'glad', extensions: ['glad'], mimeType: GLADOFFICE_MIME }] : []),
 ]

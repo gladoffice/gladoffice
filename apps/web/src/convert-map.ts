@@ -21,7 +21,8 @@ function collect(sources: Iterable<[string, readonly Choice[]]>): MapPair[] {
   for (const [source, choices] of sources) {
     const from = canonical(source)
     for (const { target } of choices) {
-      const to = canonical(target.ext)
+      // a bundle (HyperFrames, Remotion) is a zip file, not a format of its own
+      const to = canonical(target.file ?? target.ext)
       // a target only an editor's own dialog writes is not the converter's
       if (target.via === 'ui' || to === from || pairs.has(`${from}>${to}`)) continue
       pairs.set(`${from}>${to}`, { from, to, ext: target.ext })

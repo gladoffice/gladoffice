@@ -99,8 +99,11 @@ const pictureTargets = (formats: readonly SaveFormat[]): Offer[] => [
   },
 ]
 
-/** a video export needs the browser's encoder, probed when the batch runs (10.7) */
-const VIDEO = { mp4: 'video-encoder', webm: 'video-encoder' } as const
+/**
+ * a video export needs the browser's encoder, an animated WebP its WebP writer, probed when
+ * the batch runs (10.7)
+ */
+const VIDEO = { mp4: 'video-encoder', webm: 'video-encoder', webp: 'webp' } as const
 /**
  * the option group of each former dialog export (conversions.md 10.7), by kind; the groups'
  * choices and start values are `@gladoffice/platform/export-settings`
@@ -108,8 +111,8 @@ const VIDEO = { mp4: 'video-encoder', webm: 'video-encoder' } as const
 const OPTION_GROUPS: Partial<Record<EditorKind, Record<string, ExportOptionGroup>>> = {
   docs: { epub: 'epub' },
   code: { epub: 'epub' },
-  slides: { jpeg: 'images', mp4: 'video', webm: 'video', gif: 'gif' },
-  design: { jpeg: 'images', mp4: 'video', webm: 'video', gif: 'gif' },
+  slides: { jpeg: 'images', mp4: 'video', webm: 'video', gif: 'gif', apng: 'gif', webp: 'gif' },
+  design: { jpeg: 'images', mp4: 'video', webm: 'video', gif: 'gif', apng: 'gif', webp: 'gif' },
   pdf: { jpeg: 'images' },
   svg: { mp4: 'video', webm: 'video', gif: 'gif' },
 }
@@ -236,11 +239,14 @@ function merge(sources: string[], lists: Lists): ConversionTarget[] {
         const key = keyOf(offer)
         let draft = drafts.get(key)
         if (!draft) {
-          const { id, extensions } = offer.format
+          const { id, extensions, mimeType } = offer.format
+          // a zip bundle named by its id (HyperFrames, Remotion) is written as a .zip
+          const bundle = mimeType === 'application/zip' && extensions[0] === id && extensions[1]
           draft = {
             target: {
               id,
               ext: extensions[0]!,
+              ...(bundle ? { file: extensions[1]! } : {}),
               via: offer.via,
               ...(offer.needs ? { needs: offer.needs } : {}),
             },
