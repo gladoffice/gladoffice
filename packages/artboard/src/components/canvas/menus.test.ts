@@ -301,9 +301,7 @@ describe('the page menu', () => {
     expect(document.querySelector('[role="dialog"] input')).toBeNull()
     await choose(null, 'context.All commands…')
     expect(ui.dialog).toBe('commands')
-    await vi.waitFor(() =>
-      expect(document.querySelector('[role="dialog"] input')).not.toBeNull(),
-    )
+    await vi.waitFor(() => expect(document.querySelector('[role="dialog"] input')).not.toBeNull())
   })
 
   it('Format background… opens the background panel with nothing selected', async () => {
