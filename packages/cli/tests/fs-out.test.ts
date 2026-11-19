@@ -37,7 +37,7 @@ describe('resolveOutput', () => {
     } catch (e) {
       err = e
     }
-    expect(err).toMatchObject({ code: EXIT.usage, reason: 'missing_argument' })
+    expect(err).toMatchObject({ exitCode: EXIT.usage, code: 'missing_argument' })
     expect((err as Error).message).toMatch(/missing --out <path>/)
     // an absent --out still edits in place, and a real one still redirects
     expect(resolveOutput(undefined, ctx, { fallback: input })).toBe(input)

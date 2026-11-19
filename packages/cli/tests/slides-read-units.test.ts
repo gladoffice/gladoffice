@@ -73,7 +73,7 @@ describe('slides read --units', () => {
 
   it('rejects an unknown unit before opening the file', async () => {
     const r = await run(['slides', 'read', '/nonexistent.pptx', '--units', 'mm', '--json'])
-    expect(r.json()).toMatchObject({ code: 1, error: 'invalid_argument' })
+    expect(r.json()).toMatchObject({ exit_code: 1, code: 'invalid_argument' })
     expect(r.json().message).toContain('emu, pt, px, cm, in')
     expect(r.json().detail.valid_values).toEqual(['emu', 'pt', 'px', 'cm', 'in'])
   })

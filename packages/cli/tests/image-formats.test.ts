@@ -95,7 +95,7 @@ describe('image formats on the command line', () => {
       const r = await cli(['image', 'apply', path, ...flags], dir)
       expect(r.code).toBe(1)
       const error = JSON.parse(r.stdout)
-      expect(error.error).toBe('invalid_argument')
+      expect(error.code).toBe('invalid_argument')
       expect(error.message).toMatch(message)
     }
   })
@@ -112,7 +112,7 @@ describe('image formats on the command line', () => {
     expect(plain.code, plain.stdout).toBe(0)
     const empty = await cli(['image', 'apply', join(dir, 'flat.png'), '--ops', ops(dir, [])], dir)
     expect(empty.code).toBe(1)
-    expect(JSON.parse(empty.stdout)).toMatchObject({ error: 'invalid_argument', message: expect.stringMatching(/an empty batch changes nothing/) })
+    expect(JSON.parse(empty.stdout)).toMatchObject({ code: 'invalid_argument', message: expect.stringMatching(/an empty batch changes nothing/) })
   })
 
   it('image read writes a preview PNG and reports its path', async () => {
@@ -132,14 +132,15 @@ describe('image formats on the command line', () => {
     expect(JSON.parse(only.stdout).detail.previews).toEqual([{ path: at }])
   })
 
-  it('JPEG and WebP are refused with unsupported and a next step when no browser is found', async () => {
+  it('JPEG and WebP are refused with unavailable and a next step when no browser is found', async () => {
     const error = await noBrowser.decode(new Uint8Array([0xff, 0xd8]), 'photo.jpg (JPEG)').catch((e: unknown) => e)
     expect(error).toBeInstanceOf(CliError)
-    expect((error as CliError).reason).toBe('unsupported')
+    expect((error as CliError).code).toBe('unavailable')
+    expect((error as CliError).detail).toMatchObject({ needs: 'browser' })
     expect((error as CliError).suggestion).toMatch(/CHROME_PATH/)
     expect((error as CliError).suggestion).toMatch(/--lossless/)
     const doc = new PictureDoc(64, 48, pixels())
-    await expect(encodePicture(doc, 'jpeg', {}, noBrowser)).rejects.toMatchObject({ reason: 'unsupported' })
+    await expect(encodePicture(doc, 'jpeg', {}, noBrowser)).rejects.toMatchObject({ code: 'unavailable' })
   })
 
   it('convert routes pictures between formats', async () => {
@@ -151,7 +152,7 @@ describe('image formats on the command line', () => {
     const tif = await cli(['convert', join(dir, 'grad.gif'), '--to', 'tif'], dir)
     expect(tif.code, tif.stdout).toBe(0)
     const refused = await cli(['convert', png(dir), '--to', 'psd', '--quality', '50', '--out', 'x.psd'], dir)
-    expect(JSON.parse(refused.stdout).error).toBe('invalid_argument')
+    expect(JSON.parse(refused.stdout).code).toBe('invalid_argument')
     const help = await run(['help', 'convert'], { cwd: dir, env })
     expect(help.stdout).toContain('png/jpg/webp/gif/psd/tif/tga/bmp→each other')
   })

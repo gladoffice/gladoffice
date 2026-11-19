@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { runCli } from '../cli'
-import type { JsonError, JsonOk } from '../result'
+import { jsonError, type JsonError, type JsonOk } from '../result'
 import type { FileStore } from './files'
 import type { InlineFile } from './tools'
 
@@ -74,13 +74,11 @@ export async function runJson(argv: string[], ctx: McpContext): Promise<Outcome>
     parsed = JSON.parse(text) as JsonOk | JsonError
   } catch {
     return {
-      error: {
-        status: 'error',
-        command: argv[0] ?? null,
-        code: 3,
-        error: 'conversion_failed',
-        message: `gladoffice printed no JSON: ${text.slice(0, 200)}`,
-      },
+      error: jsonError(
+        argv[0] ?? null,
+        'conversion_failed',
+        `gladoffice printed no JSON: ${text.slice(0, 200)}`,
+      ),
     }
   }
   return parsed.status === 'error' ? { error: parsed } : { ok: parsed }

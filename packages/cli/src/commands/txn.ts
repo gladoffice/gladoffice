@@ -9,17 +9,17 @@ import { slidesFieldError, slidesOpFields } from '../formats/pptx-fields'
 import { withFileOpUsage } from '../formats/pptx-file-ops'
 
 /** Guided op errors go back verbatim: the agent fixes the op and retries. `offset` maps single-op batches back to the caller's list. */
-export function txnFailure(r: TxnResult, offset = 0): CliError {
+export function txnFailure(r: TxnResult, offset = 0, resend?: string): CliError {
   const failures = classifiedFailures(r.failures ?? [], offset)
   const first = failures[0]
   const more = failures.length > 1 ? ` (${failures.length} ops rejected: detail.failures)` : ''
   return new CliError(
     EXIT.usage,
     first
-      ? `op ${first.index} (${first.op}) rejected${more}: ${first.error}`
+      ? `op ${first.index} (${first.op}) rejected${more}: ${first.message}`
       : 'no ops were applied',
     { failures },
-    first ? { reason: first.reason, suggestion: opSuggestion(first, 'slides') } : {},
+    first ? { reason: first.code, suggestion: opSuggestion(first, 'slides', resend) } : {},
   )
 }
 

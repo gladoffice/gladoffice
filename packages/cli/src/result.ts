@@ -1,46 +1,67 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-/** Process exit codes; the JSON error payload carries the same number. */
+/** Process exit codes; the JSON error envelope carries the same number as `exit_code`. */
 export const EXIT = {
   ok: 0,
   usage: 1,
   file: 2,
   conversion: 3,
+  /** needs something this installation lacks: a browser, the app, a model, a library, an add-on */
+  unavailable: 4,
 } as const
 
 export type ExitCode = (typeof EXIT)[keyof typeof EXIT]
 
 /**
- * Machine-readable reason, finer than the exit code: a program branches on
- * `error`, a person reads `message`. Every reason is also documented in the
- * skill, so add sparingly and keep the names stable.
+ * The stable error code, finer than the exit code: a program branches on `code`, a person
+ * reads `message`. Each code has exactly one exit code (EXIT_CODES); the table is the
+ * contract in docs/spec/agent-connector.md (Results and errors), so add sparingly and keep
+ * the names stable.
  */
-export type ErrorReason =
-  | 'unknown_command'
-  | 'unknown_option'
-  | 'unknown_parameter'
-  | 'missing_argument'
-  | 'invalid_argument'
-  | 'invalid_json'
-  | 'unsupported'
-  | 'unknown_op'
-  | 'op_rejected'
-  | 'unresolved_placeholder'
-  | 'target_not_found'
-  | 'out_of_range'
-  | 'sheet_not_found'
-  | 'file_not_found'
-  | 'resource_limit'
-  | 'output_exists'
-  | 'outside_allowed_roots'
-  | 'conversion_failed'
-  | 'live_unavailable'
-  | 'live_refused'
-  | 'file_open_in_app'
-  | 'invalid_usage'
-  | 'setup_failed'
-  | 'restart_required'
-  | 'invalid_file'
+export type ErrorReason = keyof typeof EXIT_CODES
+
+/** Every error code with the one exit code it gives (docs/spec/agent-connector.md, Results and errors). */
+export const EXIT_CODES = {
+  unknown_command: EXIT.usage,
+  unknown_option: EXIT.usage,
+  unknown_parameter: EXIT.usage,
+  missing_argument: EXIT.usage,
+  invalid_argument: EXIT.usage,
+  invalid_json: EXIT.usage,
+  invalid_usage: EXIT.usage,
+  unknown_op: EXIT.usage,
+  unknown_field: EXIT.usage,
+  op_rejected: EXIT.usage,
+  unresolved_placeholder: EXIT.usage,
+  target_not_found: EXIT.usage,
+  out_of_range: EXIT.usage,
+  sheet_not_found: EXIT.usage,
+  unsupported: EXIT.usage,
+  file_open_in_app: EXIT.usage,
+  live_refused: EXIT.usage,
+  setup_failed: EXIT.usage,
+  file_not_found: EXIT.file,
+  invalid_file: EXIT.file,
+  output_exists: EXIT.file,
+  outside_allowed_roots: EXIT.file,
+  resource_limit: EXIT.file,
+  conversion_failed: EXIT.conversion,
+  restart_required: EXIT.conversion,
+  unavailable: EXIT.unavailable,
+  live_unavailable: EXIT.unavailable,
+} as const satisfies Record<string, ExitCode>
+
+/**
+ * What an `unavailable` error needs (docs/spec/agent-connector.md, Results and errors):
+ * a local browser, the GladOffice app, a model, a library, an add-on or a feature switch.
+ */
+export type Needs =
+  | 'browser'
+  | 'app'
+  | 'model'
+  | `library:${'templates' | 'pictures' | 'music' | 'styles' | 'models'}`
+  | `addon:${string}`
+  | `feature:${string}`
 
 export interface ErrorHints {
   reason?: ErrorReason
@@ -53,24 +74,67 @@ const DEFAULT_REASON: Record<ExitCode, ErrorReason> = {
   [EXIT.usage]: 'invalid_usage',
   [EXIT.file]: 'file_not_found',
   [EXIT.conversion]: 'conversion_failed',
+  [EXIT.unavailable]: 'unavailable',
 }
 
 export class CliError extends Error {
   readonly reason: ErrorReason
+  /** the process exit code: always EXIT_CODES[reason] */
+  readonly exitCode: ExitCode
   readonly suggestion?: string
 
+  /**
+   * `exit` only picks the default code when `hints.reason` is missing; with a reason the
+   * exit code comes from EXIT_CODES, so a code never sits under two exit codes.
+   */
   constructor(
-    readonly code: ExitCode,
+    exit: ExitCode,
     message: string,
     readonly detail?: Record<string, unknown>,
     hints: ErrorHints = {},
   ) {
     super(message)
     this.name = 'CliError'
-    this.reason = hints.reason ?? DEFAULT_REASON[code]
+    this.reason = hints.reason ?? DEFAULT_REASON[exit]
+    this.exitCode = EXIT_CODES[this.reason]
     if (hints.suggestion) this.suggestion = hints.suggestion
   }
+
+  /** the error code, as the envelope's `code` says it (the same as `reason`) */
+  get code(): ErrorReason {
+    return this.reason
+  }
 }
+
+/**
+ * The `unavailable` error: what the call needs that this installation lacks, how to get it
+ * (`install_hint`) and, where the open app can do it, `run_in: "live_tab_execute"`.
+ */
+export function unavailable(
+  message: string,
+  needs: Needs,
+  opts: {
+    suggestion?: string
+    install_hint?: string
+    run_in?: 'live_tab_execute'
+    detail?: Record<string, unknown>
+  } = {},
+): CliError {
+  return new CliError(
+    EXIT.unavailable,
+    message,
+    {
+      ...opts.detail,
+      needs,
+      ...(opts.install_hint ? { install_hint: opts.install_hint } : {}),
+      ...(opts.run_in ? { run_in: opts.run_in } : {}),
+    },
+    { reason: 'unavailable', ...(opts.suggestion ? { suggestion: opts.suggestion } : {}) },
+  )
+}
+
+/** How to get a local browser, said the same way by every command that needs one. */
+export const BROWSER_INSTALL_HINT = 'install Chrome, Chromium or Edge, or set CHROME_PATH to one'
 
 /** Something a program should know about a result that still succeeded. */
 export interface Warning {
@@ -88,29 +152,34 @@ export interface CommandResult {
   warnings?: Warning[]
 }
 
+/**
+ * The success envelope (docs/spec/agent-connector.md, Results and errors). `tool` is the
+ * MCP tool's name over MCP and the command path (`slides apply`) on the command line.
+ */
 export interface JsonOk {
   status: 'ok' | 'partial'
-  command: string
+  tool: string
   summary: string
   output_path?: string
   warnings?: Warning[]
   detail?: Record<string, unknown>
 }
 
+/** The error envelope: `code` is the stable string, `exit_code` its number (EXIT_CODES). */
 export interface JsonError {
   status: 'error'
-  command: string | null
-  code: ExitCode
-  error: ErrorReason
+  tool: string | null
+  code: ErrorReason
+  exit_code: ExitCode
   message: string
   suggestion?: string
   detail?: Record<string, unknown>
 }
 
-export function toJsonOk(command: string, r: CommandResult): JsonOk {
+export function toJsonOk(tool: string, r: CommandResult): JsonOk {
   return {
     status: r.status ?? 'ok',
-    command,
+    tool,
     summary: r.summary,
     ...(r.outputPath ? { output_path: r.outputPath } : {}),
     ...(r.warnings?.length ? { warnings: r.warnings } : {}),
@@ -118,20 +187,33 @@ export function toJsonOk(command: string, r: CommandResult): JsonOk {
   }
 }
 
-export function toJsonError(command: string | null, err: CliError): JsonError {
-  return {
-    status: 'error',
-    command,
-    code: err.code,
-    error: err.reason,
-    message: err.message,
+export function toJsonError(tool: string | null, err: CliError): JsonError {
+  return jsonError(tool, err.reason, err.message, {
     ...(err.suggestion ? { suggestion: err.suggestion } : {}),
     ...(err.detail ? { detail: err.detail } : {}),
+  })
+}
+
+/** An error envelope built without a CliError (MCP-side refusals, live app errors). */
+export function jsonError(
+  tool: string | null,
+  code: ErrorReason,
+  message: string,
+  rest: { suggestion?: string; detail?: Record<string, unknown> } = {},
+): JsonError {
+  return {
+    status: 'error',
+    tool,
+    code,
+    exit_code: EXIT_CODES[code],
+    message,
+    ...(rest.suggestion ? { suggestion: rest.suggestion } : {}),
+    ...(rest.detail ? { detail: rest.detail } : {}),
   }
 }
 
 export function formatHuman(r: CommandResult): string {
-  const lines = [r.summary]
+  const lines = [r.status === 'partial' ? `partial: ${r.summary}` : r.summary]
   if (r.outputPath) lines.push(`  output: ${r.outputPath}`)
   for (const w of r.warnings ?? []) {
     lines.push(`  warning: ${w.message}${w.suggestion ? ` (${w.suggestion})` : ''}`)

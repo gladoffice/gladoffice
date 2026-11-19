@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import type { JsonOk } from '../result'
+import { jsonError, type JsonOk } from '../result'
 import { fetchToFile, isHttpUrl, mimeOf } from './files'
 import type { McpContext, Outcome } from './run'
 import { PATH_KEYS, type ResolvedTool } from './tools'
@@ -59,14 +59,14 @@ export function defaultOut(
 
 export function urlErrorOutcome(tool: ResolvedTool, err: unknown): Outcome {
   return {
-    error: {
-      status: 'error',
-      command: tool.command,
-      code: 2,
-      error: 'file_not_found',
-      message: err instanceof Error ? err.message : String(err),
-      suggestion: 'upload the file with POST /files and pass the URL it returns',
-    },
+    error: jsonError(
+      tool.name,
+      'file_not_found',
+      err instanceof Error ? err.message : String(err),
+      {
+        suggestion: 'upload the file with POST /files and pass the URL it returns',
+      },
+    ),
   }
 }
 

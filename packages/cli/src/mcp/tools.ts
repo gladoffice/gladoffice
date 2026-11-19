@@ -18,7 +18,7 @@ import {
   type ToolSpec,
 } from './tool-spec'
 import { BATCH_MODES } from '../batch'
-import { EXIT, type JsonError } from '../result'
+import { jsonError, type JsonError } from '../result'
 import { OFFICE_TOOLS } from './tools-office'
 import { DESIGN_TOOLS } from './tools-design'
 import { MEDIA_TOOLS } from './tools-media'
@@ -160,14 +160,12 @@ export function opsFileRefusal(
   args: Record<string, unknown> | undefined,
 ): JsonError | undefined {
   if (args?.ops_file !== '-' || !tool.params.some((p) => p.key === 'ops_file')) return undefined
-  return {
-    status: 'error',
-    command: tool.name,
-    code: EXIT.usage,
-    error: 'invalid_argument',
-    message: `${tool.name}: ops_file must name a file; "-" (stdin) is the command line's; nothing was run`,
-    suggestion: 'give the path of the ops file, or the ops inline in ops',
-  }
+  return jsonError(
+    tool.name,
+    'invalid_argument',
+    `${tool.name}: ops_file must name a file; "-" (stdin) is the command line's; nothing was run`,
+    { suggestion: 'give the path of the ops file, or the ops inline in ops' },
+  )
 }
 
 function defaultKind(opt: OptionDef): ParamKind {

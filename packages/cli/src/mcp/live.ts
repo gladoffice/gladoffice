@@ -12,13 +12,14 @@ import type { Json, ToolInfo } from '@gladoffice/bridge-protocol'
 import { VERSION } from '../cli'
 import type { PathContext } from '../fs'
 import { CONTROL_UNAVAILABLE } from '../live/client'
-import { CliError, toJsonError } from '../result'
+import { CliError, jsonError, toJsonError } from '../result'
 import { strictInput, unknownParameters } from './strict'
 import {
   exportToPath,
   liveStatus,
   LiveSession,
   openPath,
+  refused,
   saveToPath,
   type JsonObject,
 } from '../live/ops'
@@ -137,9 +138,10 @@ function liveResult(tool: string, value: unknown): CallToolResult {
   return text(value)
 }
 
-function errorResult(error: unknown): CallToolResult {
-  if (error instanceof CliError) return failure(toJsonError(null, error))
-  return failure({ status: 'error', message: (error as Error).message })
+/** Every live error is the CLI's error envelope (docs/spec/agent-connector.md, Results and errors). */
+function errorResult(tool: string, error: unknown): CallToolResult {
+  if (error instanceof CliError) return failure(toJsonError(tool, error))
+  return failure(jsonError(tool, 'conversion_failed', (error as Error).message))
 }
 
 /** Registers `live_pages` and `live_connect`; the mirrored tools follow a connection. */
@@ -203,7 +205,7 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
                 ? unknownParameters(name, args, known)
                 : undefined
             if (unknown) return failure(unknown)
-            return run(tool.name, args as JsonObject, extra.signal)
+            return run(tool.name, args as JsonObject, extra.signal, name)
           },
         ),
       )
@@ -211,7 +213,7 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
     return { session: session!, tools }
   }
 
-  const run = async (tool: string, args: JsonObject, signal: AbortSignal) => {
+  const run = async (tool: string, args: JsonObject, signal: AbortSignal, name: string) => {
     try {
       // the tab closed or reloaded since live_connect: connect again (the user may be asked)
       // (one reconnection for calls that arrive together)
@@ -223,7 +225,7 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
       switch (tool) {
         case 'file_open':
           if (typeof args.path === 'string' && args.recentId !== undefined)
-            return failure({ code: 'invalid', message: 'Give either path or recentId.' })
+            return failure(jsonError(name, 'invalid_argument', 'Give either path or recentId.'))
           if (typeof args.path === 'string')
             return text(
               await openPath(
@@ -267,11 +269,9 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
           )
       }
       const reply = await live.call(tool, args, signal)
-      return reply.ok
-        ? liveResult(tool, reply.value)
-        : failure({ code: reply.code, message: reply.message })
+      return reply.ok ? liveResult(tool, reply.value) : errorResult(name, refused(reply))
     } catch (error) {
-      return errorResult(error)
+      return errorResult(name, error)
     }
   }
 
@@ -296,7 +296,7 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
               : null,
         })
       } catch (error) {
-        return errorResult(error)
+        return errorResult('live_pages', error)
       }
     },
   )
@@ -329,7 +329,7 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
           tools: tools.map((tool) => `live_${tool.name}`),
         })
       } catch (error) {
-        return errorResult(error)
+        return errorResult('live_connect', error)
       }
     },
   )

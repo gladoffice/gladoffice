@@ -30,7 +30,7 @@ import { skillCommand } from './commands/skill'
 import { slidesCommand } from './commands/slides'
 import { textCommand } from './commands/text'
 import { viewerCommands } from './commands/viewers'
-import { CommandRegistry, commandHelp, type CommandContext } from './registry'
+import { CommandRegistry, commandHelp, type CommandContext, type CommandDef } from './registry'
 import {
   CliError,
   EXIT,
@@ -121,19 +121,32 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
     const command = argv.find((a) => !a.startsWith('-')) ?? null
     if (argv.includes('--json')) io.stdout(JSON.stringify(toJsonError(command, err)))
     else io.stderr(formatHumanError(err))
-    return err.code
+    return err.exitCode
   }
   const json = flagBool(args, 'json')
   const name = args.positionals.shift() ?? null
 
+  // the envelope's `tool`: the command path (`slides apply`) once the command is known
+  let tool = name
   const fail = (err: CliError): ExitCode => {
-    if (json) io.stdout(JSON.stringify(toJsonError(name, err)))
+    if (json) io.stdout(JSON.stringify(toJsonError(tool, err)))
     else io.stderr(formatHumanError(err))
-    return err.code
+    return err.exitCode
   }
 
   if (flagBool(args, 'version')) {
-    io.stdout(json ? JSON.stringify({ status: 'ok', version: VERSION }) : `gladoffice ${VERSION}`)
+    // the API version and what this installation has (agent-connector.md, API version and features)
+    const api = await import('./api-version')
+    io.stdout(
+      json
+        ? JSON.stringify({
+            status: 'ok',
+            version: VERSION,
+            api: api.API_VERSION,
+            features: api.features(opts.env ?? process.env),
+          })
+        : `gladoffice ${VERSION} (API ${api.API_VERSION})`,
+    )
     return EXIT.ok
   }
   if (name === null || (name === 'help' && args.positionals.length === 0)) {
@@ -183,6 +196,7 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
     )
   }
 
+  tool = commandPath(def, args.positionals[0])
   const warnings: Warning[] = []
   const ctx: CommandContext = {
     cwd: opts.cwd ?? process.cwd(),
@@ -209,7 +223,7 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
     audit('ok', EXIT.ok, result.outputPath)
     const quiet = typeof def.quiet === 'function' ? def.quiet(args) : def.quiet
     if (!quiet) {
-      io.stdout(json ? JSON.stringify(toJsonOk(def.name, result)) : formatHuman(result))
+      io.stdout(json ? JSON.stringify(toJsonOk(tool, result)) : formatHuman(result))
     }
     return EXIT.ok
   } catch (err) {
@@ -218,7 +232,7 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
         ? err
         : (staleBundle(err) ??
           new CliError(EXIT.conversion, err instanceof Error ? err.message : String(err)))
-    audit('error', error.code)
+    audit('error', error.exitCode)
     return fail(error)
   }
 }
@@ -243,6 +257,13 @@ function staleBundle(err: unknown): CliError | undefined {
         'restart the MCP server (in Claude Code: /mcp, then reconnect gladoffice; elsewhere restart the agent harness that started it), then call again. Meanwhile the same commands run from a shell: `gladoffice <command>` (in a checkout `packages/cli/bin/gladoffice <command>`), e.g. `gladoffice audio read <file>`',
     },
   )
+}
+
+/** `slides apply`: the command and its verb, when the first argument is one of the verbs its usage lists. */
+export function commandPath(def: CommandDef, first: string | undefined): string {
+  if (!first || !/^[a-z][a-z-]*$/.test(first)) return def.name
+  const verb = new RegExp(`(?:^|\\| )${def.name} (?:<[^>]*\\b${first}\\b[^>]*>|${first}\\b)`)
+  return verb.test(def.usage) ? `${def.name} ${first}` : def.name
 }
 
 const SECRET_FLAG = /^--(password|api[-_]?key|token|secret)$/i
@@ -294,8 +315,8 @@ function globalHelp(registry: CommandRegistry): string {
     '  --help     show help for a command',
     '  --version  print the version',
     '',
-    'Exit codes: 0 ok, 1 usage, 2 file, 3 conversion failed',
-    'Errors (--json): { status, code, error, message, suggestion?, detail? }; error is a stable reason such as unknown_op or target_not_found',
+    'Exit codes: 0 ok, 1 usage, 2 file, 3 conversion failed, 4 unavailable here (needs a browser, the app, a model or a library)',
+    'Errors (--json): { status, tool, code, exit_code, message, suggestion?, detail? }; code is a stable string such as unknown_op or target_not_found',
     'Batches (<domain> apply --ops): --mode strict by default (a rejected op writes nothing); --mode best-effort writes what applied and answers status "partial" with detail.batch counts',
   ].join('\n')
 }

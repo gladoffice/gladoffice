@@ -17,7 +17,7 @@ describe('gladoffice cli', () => {
     expect((await run(['help', 'convert'])).stdout).toContain('Usage: gladoffice convert')
     const unknown = await run(['frobnicate', '--json'])
     expect(unknown.code).toBe(1)
-    expect(unknown.json()).toMatchObject({ status: 'error', code: 1, command: 'frobnicate' })
+    expect(unknown.json()).toMatchObject({ status: 'error', exit_code: 1, tool: 'frobnicate' })
     expect((await run(['--version'])).stdout).toMatch(/^gladoffice \d/)
   })
 

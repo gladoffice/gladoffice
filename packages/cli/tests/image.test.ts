@@ -99,7 +99,7 @@ describe('image command', () => {
     writeFileSync(join(dir, 'photo.jpg'), Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0]))
     const jpeg = await cli(['image', 'read', join(dir, 'photo.jpg'), '--preview', join(dir, 'p.png')], dir)
     expect(jpeg.code).not.toBe(0)
-    expect(JSON.parse(jpeg.stdout).error).toMatch(/^(invalid_file|unsupported)$/)
+    expect(JSON.parse(jpeg.stdout).code).toMatch(/^(invalid_file|unsupported)$/)
   })
 
   it('image apply edits and applies a layer mask of a PNG on disk', async () => {
@@ -191,22 +191,23 @@ describe('image command', () => {
     const r = await cli(['image', 'apply', path, '--ops', ops], dir)
     expect(r.code).not.toBe(0)
     const error = JSON.parse(r.stdout || r.stderr)
-    expect(error.detail.failures[0]).toMatchObject({ index: 1, op: 'gaussianBlur', reason: 'op_rejected' })
+    expect(error.detail.failures[0]).toMatchObject({ index: 1, op: 'gaussianBlur', code: 'op_rejected' })
     expect(error.detail.failures[0].usage).toMatch(/^Usage: gaussianBlur/)
     expect(readFileSync(path).equals(before)).toBe(true)
   })
 
-  it('image apply refuses the frames ops: the command line opens and saves no animation', async () => {
+  it('image apply answers unavailable for the frames ops: the command line opens and saves no animation', async () => {
     const dir = tempDir()
     const path = png(dir)
     const before = readFileSync(path)
     const ops = join(dir, 'frames.json')
     writeFileSync(ops, JSON.stringify([{ op: 'invertColors' }, { op: 'makeAnimation' }]))
     const r = await cli(['image', 'apply', path, '--ops', ops], dir)
-    expect(r.code).not.toBe(0)
+    expect(r.code).toBe(4)
     const error = JSON.parse(r.stdout || r.stderr)
-    expect(error.detail.failures[0]).toMatchObject({ index: 1, op: 'makeAnimation', reason: 'op_rejected' })
-    expect(error.detail.failures[0].error).toMatch(/^makeAnimation: the command line opens and saves no animation.*live_connect/)
+    expect(error).toMatchObject({ code: 'unavailable', exit_code: 4 })
+    expect(error.detail.failures[0]).toMatchObject({ index: 1, op: 'makeAnimation', code: 'unavailable', needs: 'app', run_in: 'live_tab_execute' })
+    expect(error.detail.failures[0].message).toMatch(/^makeAnimation: the command line opens and saves no animation.*live_connect/)
     expect(readFileSync(path).equals(before)).toBe(true)
     const guide = await run(['guide', 'image', 'frames'], { cwd: dir, env })
     expect(guide.stdout).toMatch(/^ {2}setFrameDelay — not available headless: the command line opens and saves no animation/m)

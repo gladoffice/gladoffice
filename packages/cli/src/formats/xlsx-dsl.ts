@@ -104,7 +104,7 @@ export function pinned(
   extra?: Record<string, unknown>,
 ): Record<string, unknown> {
   const failure = classifyOpError(index, op, message)
-  if (reason) failure.reason = reason
+  if (reason) failure.code = reason
   return { failures: [failure], ...extra }
 }
 /** The closest op on the failure itself, as the other domains put it. */

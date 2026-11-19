@@ -47,7 +47,7 @@ describe('readOpsInput size cap', () => {
     } catch (e) {
       err = e
     }
-    expect(err).toMatchObject({ code: EXIT.file, reason: 'resource_limit' })
+    expect(err).toMatchObject({ exitCode: EXIT.file, code: 'resource_limit' })
   })
 
   it('stops an oversized stream at the cap while accumulating', () => {

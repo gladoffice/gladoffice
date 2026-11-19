@@ -165,7 +165,7 @@ async function apply(
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}`,
     outputPath: output,
-    detail: { ...detail, next: 'run `gladoffice audio read` to confirm' },
+    detail: { ...detail, hint: 'run `gladoffice audio read` to confirm' },
   })
 }
 

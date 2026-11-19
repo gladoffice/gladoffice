@@ -15,11 +15,11 @@ import {
 } from '../formats/svg'
 import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { findBrowser } from '../formats/diagrams'
-import { opSuggestion } from '../op-errors'
+import { opFailure, opSuggestion } from '../op-errors'
 import { runApplyBatch } from '../batch'
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
-import { CliError, EXIT, type CommandResult } from '../result'
+import { CliError, EXIT, type CommandResult, unavailable, BROWSER_INSTALL_HINT } from '../result'
 import {
   SVG_EXPORT_EXTENSIONS,
   SVG_EXPORT_FORMATS,
@@ -134,15 +134,15 @@ async function read(
 async function applyBatch(project: SvgProject, ops: unknown[]) {
   const result = await applySvgOps(project, ops)
   if ('failure' in result) {
-    const f = result.failure
+    const f = opFailure(result.failure)
     throw new CliError(
       EXIT.usage,
-      `op ${f.index} (${f.op}) rejected: ${f.error}`,
+      `op ${f.index} (${f.op}) rejected: ${f.message}`,
       {
         failures: [f],
         batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
       },
-      { reason: f.reason, suggestion: opSuggestion(f, 'svg') },
+      { reason: f.code, suggestion: opSuggestion(f, 'svg') },
     )
   }
   return {
@@ -184,7 +184,11 @@ async function apply(
   }
   const warned = warnings.length ? { warnings } : {}
   if (flagBool(args, 'dry-run'))
-    return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail, ...warned })
+    return done({
+      summary: `dry run: ${applied} op(s) validated, nothing written`,
+      detail,
+      ...warned,
+    })
   const out = flagString(args, 'out')
   const output = resolveOutput(out, ctx, {
     fallback: path,
@@ -196,7 +200,7 @@ async function apply(
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${created.length ? `; created ${created.join(', ')}` : ''}`,
     outputPath: output,
-    detail: { ...detail, next: 'run `gladoffice svg read` to confirm' },
+    detail: { ...detail, hint: 'run `gladoffice svg read` to confirm' },
     ...warned,
   })
 }
@@ -240,7 +244,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
       width,
       height,
       background: named.background,
-      next: 'read `gladoffice guide svg`, then `gladoffice svg apply`',
+      hint: 'read `gladoffice guide svg`, then `gladoffice svg apply`',
     },
   }
 }
@@ -369,13 +373,12 @@ export async function exportFile(
   }
   const draw = rasterizer()
   if (!draw)
-    throw new CliError(
-      EXIT.usage,
+    throw unavailable(
       `exporting ${format} needs Chrome, Chromium or Edge, and none was found`,
-      undefined,
+      'browser',
       {
-        reason: 'unsupported',
         suggestion: 'install Chrome or Chromium, or export lottie or dotlottie',
+        install_hint: BROWSER_INSTALL_HINT,
       },
     )
   const size = exportSize(project, { width, height, scale })

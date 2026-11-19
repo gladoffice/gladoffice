@@ -69,7 +69,7 @@ describe('design template tools', () => {
     const zh = await run(['design', 'search', '年度报告', '--category', 'presentation', '--json'])
     expect(zh.json().detail.hits.length).toBeGreaterThan(0)
     const none = await run(['design', 'search', '--json'])
-    expect(none.json().error).toBe('missing_argument')
+    expect(none.json().code).toBe('missing_argument')
   })
 
   // showcase 06 (2026-11-05): a SaaS landing page written into a four-page site template
@@ -78,7 +78,7 @@ describe('design template tools', () => {
     expect(r.code, r.stdout).toBe(0)
     expect(r.json().detail.hint).toMatch(/one page.*--blank/)
     const plain = await run(['design', 'search', 'SaaS website', '--kind', 'site', '--json'])
-    expect(plain.json().detail.hint).toBeUndefined()
+    expect(plain.json().detail.hint).not.toMatch(/one page/)
   })
 
   it('design write fills a template with content by role', async () => {

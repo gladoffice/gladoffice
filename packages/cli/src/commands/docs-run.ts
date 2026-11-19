@@ -181,9 +181,9 @@ async function apply(
       const first = failures[0]!
       throw new CliError(
         EXIT.usage,
-        `no ops were applied: op ${first.index} (${first.op}) rejected: ${first.error}`,
+        `no ops were applied: op ${first.index} (${first.op}) rejected: ${first.message}`,
         { failures, batch: counts },
-        { reason: first.reason, suggestion: opSuggestion(first, 'docs') },
+        { reason: first.code, suggestion: opSuggestion(first, 'docs') },
       )
     }
     if (dryRun) {
@@ -196,6 +196,7 @@ async function apply(
         },
         counts,
         failures,
+        true,
       )
     }
     const output = resolveOutput(flagString(args, 'out'), ctx, {

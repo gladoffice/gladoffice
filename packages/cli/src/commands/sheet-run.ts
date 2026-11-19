@@ -208,6 +208,7 @@ async function applyOps(
       { summary: `dry run: ${applied} of ${ops.length} ops validated, nothing written`, detail },
       counts,
       failures,
+      true,
     )
   }
   const output = resolveOutput(flagString(args, 'out'), ctx, {
@@ -275,7 +276,7 @@ async function runBatch(
     )[0]!
     failures.sort((a, b) => a.index - b.index)
     return new CliError(
-      first.code,
+      first.exitCode,
       `${prefix}${first.message}`,
       { ...first.detail, failures, batch: batchCounts(ops.length, 0, failures.length) },
       { reason: first.reason, suggestion: withResend(first.suggestion) },
@@ -300,7 +301,7 @@ async function runBatch(
       failures.push({ ...f, index })
       dropped.push(
         new CliError(
-          err.code,
+          err.exitCode,
           err.message.replace(/^ops\[\d+\]/, `ops[${index}]`),
           { ...err.detail, failures: [{ ...f, index }] },
           { reason: err.reason, suggestion: err.suggestion },

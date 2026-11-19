@@ -143,7 +143,7 @@ describe('gladoffice mcp install', () => {
     const r = await run(['mcp', 'install', 'cursor', '--json'], { env: m.env })
     expect(r.code).toBe(2)
     expect(r.json()).toMatchObject({
-      error: 'output_exists',
+      code: 'output_exists',
       detail: { agent: 'cursor', status: 'occupied', command: 'npx' },
     })
     expect(readFileSync(file, 'utf-8')).toBe(before)
@@ -193,7 +193,7 @@ describe('gladoffice mcp install', () => {
 
     const absent = await run(['mcp', 'install', 'cursor', '--json'], { env: m.env })
     expect(absent.code).toBe(1)
-    expect(absent.json().error).toBe('unsupported')
+    expect(absent.json().code).toBe('unsupported')
     const forced = await run(['mcp', 'install', 'cursor', '--force', '--json'], { env: m.env })
     expect(forced.code).toBe(0)
     expect(existsSync(join(m.home, '.cursor', 'mcp.json'))).toBe(true)
@@ -441,7 +441,7 @@ describe('gladoffice mcp argument parsing', () => {
     expect(typo.json().suggestion).toContain('install')
     const noAgent = await run(['mcp', 'install', '--json'], { env: m.env })
     expect(noAgent.code).toBe(1)
-    expect(noAgent.json().error).toBe('missing_argument')
+    expect(noAgent.json().code).toBe('missing_argument')
     const unknown = await run(['mcp', 'install', 'claud-code', '--json'], { env: m.env })
     expect(unknown.code).toBe(1)
     expect(unknown.json().suggestion).toContain('claude-code')

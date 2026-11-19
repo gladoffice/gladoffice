@@ -3,8 +3,7 @@
 // coverage › Op batches): the op schemas drop fields they do not name, so the op is refused
 // here with the closest field instead; the batch runner (batch.ts runApplyBatch) reports
 // every rejected op at once.
-import type { OpFailure } from '../op-errors'
-import { unknownFieldError } from '../op-errors'
+import { classifyOpError, unknownFieldError, type OpFailure } from '../op-errors'
 import { designOpCatalog } from './design'
 
 let fieldsCache: Map<string, string[]> | undefined
@@ -21,7 +20,7 @@ export function designFieldFailure(ops: readonly unknown[]): OpFailure | undefin
     const op = (raw ?? {}) as Record<string, unknown>
     const name = typeof op.op === 'string' ? op.op : ''
     const error = unknownFieldError(name, op, fields.get(name))
-    if (error) return { index, op: name, error, reason: 'op_rejected' }
+    if (error) return classifyOpError(index, name, error)
   }
   return undefined
 }

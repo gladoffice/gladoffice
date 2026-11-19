@@ -46,7 +46,7 @@ describe('gladoffice pdf read', () => {
     expect(span.json().detail.pages_read.map((p: { page: number }) => p.page)).toEqual([2, 3])
     const both = await run(['pdf', 'read', pdf, '--page', '1', '--range', '1-2', '--json'])
     expect(both.code).toBe(1)
-    expect(both.json().error).toBe('invalid_argument')
+    expect(both.json().code).toBe('invalid_argument')
   })
 
   it('reports out-of-range and malformed spans as usage errors with the valid range', async () => {
@@ -54,13 +54,13 @@ describe('gladoffice pdf read', () => {
     const beyond = await run(['pdf', 'read', pdf, '--page', '9', '--json'])
     expect(beyond.code).toBe(1)
     expect(beyond.json()).toMatchObject({
-      error: 'out_of_range',
+      code: 'out_of_range',
       detail: { valid_range: [1, 2] },
     })
     const zero = await run(['pdf', 'read', pdf, '--range', '0-1', '--json'])
-    expect(zero.json().error).toBe('out_of_range')
+    expect(zero.json().code).toBe('out_of_range')
     const garbage = await run(['pdf', 'read', pdf, '--range', 'a-b', '--json'])
-    expect(garbage.json().error).toBe('invalid_argument')
+    expect(garbage.json().code).toBe('invalid_argument')
   })
 
   it('reads the first 20 pages by default and says how to get the rest', async () => {
@@ -99,12 +99,12 @@ describe('gladoffice pdf read', () => {
   it('needs the right password for an encrypted PDF and reports it as encrypted', async () => {
     const locked = await run(['pdf', 'read', ENCRYPTED, '--json'])
     expect(locked.code).toBe(1)
-    expect(locked.json()).toMatchObject({ error: 'missing_argument' })
+    expect(locked.json()).toMatchObject({ code: 'missing_argument' })
     expect(locked.json().suggestion).toContain('--password')
 
     const wrong = await run(['pdf', 'read', ENCRYPTED, '--password', 'nope', '--json'])
     expect(wrong.code).toBe(1)
-    expect(wrong.json().error).toBe('invalid_argument')
+    expect(wrong.json().code).toBe('invalid_argument')
 
     const ok = await run(['pdf', 'read', ENCRYPTED, '--password', '    ', '--json'])
     expect(ok.code).toBe(0)
@@ -116,24 +116,24 @@ describe('gladoffice pdf read', () => {
     const dir = tempDir()
     const missing = await run(['pdf', 'read', join(dir, 'none.pdf'), '--json'])
     expect(missing.code).toBe(2)
-    expect(missing.json().error).toBe('file_not_found')
+    expect(missing.json().code).toBe('file_not_found')
 
     const txt = join(dir, 'notes.txt')
     writeFileSync(txt, 'plain text')
     const notPdf = await run(['pdf', 'read', txt, '--json'])
     expect(notPdf.code).toBe(1)
-    expect(notPdf.json().error).toBe('unsupported')
+    expect(notPdf.json().code).toBe('unsupported')
 
     const fake = join(dir, 'fake.pdf')
     writeFileSync(fake, 'not really a pdf')
     const corrupt = await run(['pdf', 'read', fake, '--json'])
     expect(corrupt.code).toBe(2)
-    expect(corrupt.json().error).toBe('unsupported')
+    expect(corrupt.json().code).toBe('invalid_file')
 
     const verb = await run(['pdf', 'count', fake, '--json'])
-    expect(verb.json().error).toBe('invalid_argument')
+    expect(verb.json().code).toBe('invalid_argument')
     const none = await run(['pdf', '--json'])
-    expect(none.json().error).toBe('missing_argument')
+    expect(none.json().code).toBe('missing_argument')
   })
 
   it('info shows the same metadata for a PDF', async () => {

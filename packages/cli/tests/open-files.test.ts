@@ -37,7 +37,7 @@ describe('open files', () => {
     app.openTabs = (asked) => (asked === realpathSync(path) ? [tab('t1', true)] : [])
     const r = await applyText(path, app.env)
     expect(r.code).toBe(1)
-    expect(r.json()).toMatchObject({ status: 'error', error: 'file_open_in_app' })
+    expect(r.json()).toMatchObject({ status: 'error', code: 'file_open_in_app' })
     expect(readFileSync(path, 'utf8')).toBe('one\n')
     // an unrelated file is written
     app.openTabs = () => []
@@ -76,7 +76,7 @@ describe('open files', () => {
     app.openTabs = () => [tab('t1'), tab('t9')]
     const other = await run(['live', 'save', 't1', out, '--json'], { env: app.env })
     expect(other.code).toBe(1)
-    expect(other.json()).toMatchObject({ error: 'file_open_in_app', detail: { tabId: 't9' } })
+    expect(other.json()).toMatchObject({ code: 'file_open_in_app', detail: { tabId: 't9' } })
   })
 
   it('live open and live save give the tab its real path', async () => {

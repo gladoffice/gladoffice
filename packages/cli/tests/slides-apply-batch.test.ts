@@ -81,15 +81,15 @@ describe('slides apply batches', () => {
       expect(r.code).toBe(1)
       const [chart, transition, misspelt] = r.json.detail.failures
       expect(chart.index).toBe(0)
-      expect(chart.error).toContain('"gridlines" (set it after adding with setChart patch.gridlines)')
-      expect(chart.error).toContain(
+      expect(chart.message).toContain('"gridlines" (set it after adding with setChart patch.gridlines)')
+      expect(chart.message).toContain(
         '"catAxisTitle" (set it after adding with setChart patch.catAxisTitle)',
       )
-      expect(chart.error).toContain('"fontSise" (did you mean "fontSize"?)')
-      expect(chart.error).not.toContain('"legend"')
+      expect(chart.message).toContain('"fontSise" (did you mean "fontSize"?)')
+      expect(chart.message).not.toContain('"legend"')
       expect(transition).toMatchObject({ index: 1 })
-      expect(transition.error).toMatch(/unknown field "duration"/)
-      expect(misspelt.error).toContain('"colorSheme" (did you mean "colorScheme"?)')
+      expect(transition.message).toMatch(/unknown field "duration"/)
+      expect(misspelt.message).toContain('"colorSheme" (did you mean "colorScheme"?)')
       expect(readFileSync(file).equals(before)).toBe(true)
     },
     T,
@@ -103,7 +103,7 @@ describe('slides apply batches', () => {
         { op: 'setChart', target: { slide: 4, el: 'e_2' }, patch: { legnd: 'none' } },
       ])
       expect(r.code).toBe(1)
-      expect(r.json.detail.failures[0].error).toContain('"legnd" (did you mean "legend"?)')
+      expect(r.json.detail.failures[0].message).toContain('"legnd" (did you mean "legend"?)')
     },
     T,
   )

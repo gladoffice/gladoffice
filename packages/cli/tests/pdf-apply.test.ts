@@ -216,8 +216,8 @@ describe('gladoffice pdf read and apply', () => {
     ])
     expect(wrong.code).toBe(1)
     expect(wrong.json()).toMatchObject({
-      error: 'target_not_found',
-      detail: { failures: [{ index: 1, op: 'pdf_fields_set', reason: 'target_not_found' }] },
+      code: 'target_not_found',
+      detail: { failures: [{ index: 1, op: 'pdf_fields_set', code: 'target_not_found' }] },
     })
     expect(readFileSync(pdf).equals(before)).toBe(true)
     // a value of the wrong kind names the op's usage
@@ -233,7 +233,7 @@ describe('gladoffice pdf read and apply', () => {
       ),
     ])
     expect(kind.code).toBe(1)
-    expect(kind.json().detail.failures[0]).toMatchObject({ reason: 'op_rejected' })
+    expect(kind.json().detail.failures[0]).toMatchObject({ code: 'op_rejected' })
     expect(kind.json().detail.failures[0].usage).toContain(
       'pdf_fields_set {page, fieldIndex, name, value}',
     )
@@ -246,7 +246,7 @@ describe('gladoffice pdf read and apply', () => {
       ops(dir, [{ op: 'pdf_pages_delete', pages: [9] }], 'past.json'),
     ])
     expect(past.json()).toMatchObject({
-      error: 'out_of_range',
+      code: 'out_of_range',
       detail: { failures: [{ valid_range: [1, 4] }] },
     })
     // a typo
@@ -258,7 +258,7 @@ describe('gladoffice pdf read and apply', () => {
       ops(dir, [{ op: 'pdf_fields_flaten' }], 'typo.json'),
     ])
     expect(typo.json().detail.failures[0]).toMatchObject({
-      reason: 'unknown_op',
+      code: 'unknown_op',
       did_you_mean: 'pdf_fields_flatten',
     })
     expect(readFileSync(pdf).equals(before)).toBe(true)
@@ -323,7 +323,7 @@ describe('gladoffice pdf read and apply', () => {
     // an existing part needs --force
     const again = await cli(['pdf', 'apply', pdf, '--ops', split])
     expect(again.code).toBe(2)
-    expect(again.json().error).toBe('output_exists')
+    expect(again.json().code).toBe('output_exists')
     expect((await cli(['pdf', 'apply', pdf, '--ops', split, '--force'])).code).toBe(0)
   })
 

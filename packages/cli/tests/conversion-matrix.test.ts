@@ -625,7 +625,7 @@ describe('conversion matrix (gladoffice convert)', () => {
     const refused = async (source: string, to: string) => {
       const r = await run(['convert', source, '--to', to, '--json'], { cwd: dir })
       expect(r.code).toBe(1)
-      expect(r.json().error).toBe('unsupported')
+      expect(r.json().code).toBe('unsupported')
       return r.json().suggestion as string
     }
     expect(await refused(fx('matrix.html'), 'docx')).toContain(

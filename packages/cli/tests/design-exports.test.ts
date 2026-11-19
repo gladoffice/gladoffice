@@ -176,7 +176,7 @@ describe.skipIf(!browser)('design and deck exports (convert)', () => {
       '--quality',
       '0',
     ])
-    expect(bad.json().error).toBe('invalid_argument')
+    expect(bad.json().code).toBe('invalid_argument')
   }, 180_000)
 
   it('convert glad→pptx writes a slide per page', async () => {
@@ -276,13 +276,13 @@ describe('design and deck exports without the browser', () => {
     const site = await design('refused', 'site', '1440x900', [])
     const r = await convert([site, '--to', 'pptx'])
     expect(r.code).toBe(1)
-    expect(r.json()).toMatchObject({ error: 'unsupported' })
+    expect(r.json()).toMatchObject({ code: 'unsupported' })
     expect(r.json().suggestion).toContain('--to html')
   })
 
   it.skipIf(browser)('every design export without a browser names Chrome', async () => {
     const r = await convert([post, '--to', 'pdf'])
-    expect(r.json().error).toBe('unsupported')
+    expect(r.json().code).toBe('unsupported')
     expect(r.json().message).toMatch(/Chrome, Chromium or Edge/)
   })
 })

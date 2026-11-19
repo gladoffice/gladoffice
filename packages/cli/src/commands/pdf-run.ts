@@ -42,7 +42,8 @@ function pdfPath(file: string | undefined, ctx: CommandContext): string {
   if (extension(path) !== 'pdf') {
     throw new CliError(EXIT.usage, `not a PDF: ${path}`, undefined, {
       reason: 'unsupported',
-      suggestion: 'use docs read, sheet read or slides read for Office files',
+      suggestion:
+        'read an Office file with `gladoffice docs read <file>`, `gladoffice sheet read <file>` or `gladoffice slides read <file>`',
     })
   }
   return path
@@ -195,7 +196,7 @@ async function apply(
       ? `applied ${applied} op(s) to ${basename(main)} (${plural(result.pageCount, 'page')})${made}`
       : `${plural(parts.length, 'file')} written; ${basename(path)} unchanged`,
     ...(main ? { outputPath: main } : {}),
-    detail: { ...detail, next: 'run `gladoffice pdf read` to confirm' },
+    detail: { ...detail, hint: 'run `gladoffice pdf read` to confirm' },
     ...warnings,
   })
 }
@@ -239,7 +240,8 @@ function loadError(err: unknown, password: string | undefined): unknown {
           suggestion: 'check the --password value',
         })
   }
+  // a damaged file is invalid; a security handler PDFium lacks is never readable here
   return new CliError(EXIT.file, `not a readable PDF (${err.code})`, undefined, {
-    reason: 'unsupported',
+    reason: err.code === 'corrupt' ? 'invalid_file' : 'unsupported',
   })
 }

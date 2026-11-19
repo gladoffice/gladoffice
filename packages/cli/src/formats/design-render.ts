@@ -11,7 +11,7 @@ import { mkdirSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
 import { assertAllowed, readInput, writeChecked, type PathContext } from '../fs'
 import { designPageScript, hostedFontsDir, subsetWasmPath } from '../resources'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, unavailable, BROWSER_INSTALL_HINT } from '../result'
 import { codePoints, FONT_FALLBACK, hostedFaceRules, type FontReport } from './design-fonts'
 import { parseDesign } from './design'
 import { frameAt } from './design-video'
@@ -34,7 +34,7 @@ export async function openDesign(path: string) {
       EXIT.file,
       `${basename(path)} could not be opened as a presentation: ${err instanceof Error ? err.message : String(err)}`,
       undefined,
-      { reason: 'invalid_argument' },
+      { reason: 'invalid_file' },
     )
   }
 }
@@ -142,14 +142,13 @@ export async function openBrowser(
 ) {
   const executable = find()
   if (!executable)
-    throw new CliError(
-      EXIT.usage,
+    throw unavailable(
       `rendering .${extname(path).slice(1).toLowerCase()} needs Chrome, Chromium or Edge, and none was found`,
-      undefined,
+      'browser',
       {
-        reason: 'unsupported',
         suggestion:
           'install Chrome or Chromium (or set CHROME_PATH), or export a PDF in the GladOffice app and render that',
+        install_hint: BROWSER_INSTALL_HINT,
       },
     )
   const files = secure ? pageFiles(ctx.env) : undefined

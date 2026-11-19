@@ -4,7 +4,7 @@
 // (docs/spec/ai.md, Outside agents: CLI and MCP). A misspelt `dry_run` must never turn a
 // trial into an edit in place.
 import { z } from 'zod'
-import { EXIT, type JsonError } from '../result'
+import { jsonError, type JsonError } from '../result'
 import { didYouMean } from '../suggest'
 import type { ResolvedTool, ZodShape } from './tools'
 
@@ -32,17 +32,17 @@ export function unknownParameters(
   if (!unknown.length) return undefined
   const guess = didYouMean(unknown[0]!, names)
   const list = names.length ? names.join(', ') : 'none'
-  return {
-    status: 'error',
-    command: tool,
-    code: EXIT.usage,
-    error: 'unknown_parameter',
-    message: `unknown parameter${unknown.length > 1 ? 's' : ''} for ${tool}: ${unknown.join(', ')}; nothing was run`,
-    suggestion: guess
-      ? `did you mean \`${guess}\`? (parameters: ${list})`
-      : `use only the parameters the tool lists: ${list}`,
-    detail: { unknown, parameters: names },
-  }
+  return jsonError(
+    tool,
+    'unknown_parameter',
+    `unknown parameter${unknown.length > 1 ? 's' : ''} for ${tool}: ${unknown.join(', ')}; nothing was run`,
+    {
+      suggestion: guess
+        ? `did you mean \`${guess}\`? (parameters: ${list})`
+        : `use only the parameters the tool lists: ${list}`,
+      detail: { unknown, parameters: names },
+    },
+  )
 }
 
 /**
@@ -59,15 +59,12 @@ export function rivalParameters(
   for (const keys of byOption.values()) {
     const both = keys.filter(given)
     if (both.length < 2) continue
-    return {
-      status: 'error',
-      command: tool.name,
-      code: EXIT.usage,
-      error: 'invalid_argument',
-      message: `${tool.name} takes one of ${keys.join(', ')}; this call gave ${both.join(' and ')}; nothing was run`,
-      suggestion: `send only one of ${keys.join(', ')}`,
-      detail: { given: both },
-    }
+    return jsonError(
+      tool.name,
+      'invalid_argument',
+      `${tool.name} takes one of ${keys.join(', ')}; this call gave ${both.join(' and ')}; nothing was run`,
+      { suggestion: `send only one of ${keys.join(', ')}`, detail: { given: both } },
+    )
   }
   return undefined
 }

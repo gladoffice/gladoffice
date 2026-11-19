@@ -84,7 +84,7 @@ describe('gladoffice render', () => {
       expect(r.code, r.stdout + r.stderr).not.toBe(0)
       expect(r.json()).toMatchObject({
         message: expect.stringContaining('outside GLADOFFICE_ALLOWED_ROOTS'),
-        error: 'outside_allowed_roots',
+        code: 'outside_allowed_roots',
         suggestion: 'use a path under one of detail.allowed_roots',
       })
       expect(readFileSync(outside, 'utf8')).toBe('keep me')
@@ -97,7 +97,7 @@ describe('gladoffice render', () => {
     writeFileSync(odt, 'x')
     const r = await run(['render', odt, '--out', join(dir, 'shots'), '--json'])
     expect(r.code).toBe(1)
-    expect(r.json().error).toBe('unsupported')
+    expect(r.json().code).toBe('unsupported')
     expect(r.json().message).toContain(
       'render takes a PDF, a Word or Excel file (.docx, .xlsx), a PowerPoint deck (.pptx) or a GladOffice design (.glad)',
     )
@@ -135,7 +135,7 @@ describe('gladoffice render', () => {
     if (!findBrowser()) {
       const r = await run(['render', deck, '--out', join(dir, 'shots'), '--json'])
       expect(r.code).toBe(1)
-      expect(r.json().error).toBe('unsupported')
+      expect(r.json().code).toBe('unsupported')
       expect(r.json().message).toMatch(/Chrome, Chromium or Edge/)
       return
     }
@@ -253,7 +253,7 @@ describe('gladoffice render', () => {
     writeFileSync(path, PNG.sync.write(big))
     const { images, scaled } = await imageBlocks({
       status: 'ok',
-      command: 'render',
+      tool: 'render',
       summary: '',
       detail: { files: [{ path }] },
     })

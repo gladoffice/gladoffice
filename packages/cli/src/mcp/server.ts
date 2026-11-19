@@ -22,7 +22,7 @@ import {
   type McpContext,
   type Outcome,
 } from './run'
-import { musicLibraryDir, pictureLibrary, templatesDir } from '../resources'
+import { API_VERSION, features, installedLibraries, type Libraries } from '../api-version'
 import { buildArgv, opsFileRefusal, resolveTools, toolShape, type ResolvedTool } from './tools'
 import { rivalParameters, strictInput, unknownParameters } from './strict'
 import { mcpEnvelope, mcpErrorTerms, mcpWording } from './wording'
@@ -59,15 +59,8 @@ const DESIGN = [
 const REVIEW =
   "Review what you built as the design guide's section 11 says: copy the file, render it with grid (one contact sheet of every page) and look, and run design_check (slides_audit for a .pptx) with brief, the user's words (for an edit, with the file's text from before). Write the one Review line in your answer, fix in one batch only what the review names, check once more, and keep the copy if the measures (badness) or the look got worse. If you cannot see pictures, have a model that can look at the sheet, or keep to the text checks. Two rounds at most."
 
-/** The libraries a checkout has and the npm package does not (docs/spec/ai.md, Outside agents). */
-interface Libraries {
-  templates: boolean
-  music: boolean
-  pictures: boolean
-}
-
 /** The tools that only work with a library, by the library they need. */
-const LIBRARY_TOOLS: Record<keyof Libraries, readonly string[]> = {
+const LIBRARY_TOOLS: Partial<Record<keyof Libraries, readonly string[]>> = {
   templates: ['template_search'],
   pictures: ['picture_search'],
   music: ['music_library_search', 'music_library_open'],
@@ -281,7 +274,7 @@ interface ServerOptions {
   withSvg?: boolean
   registry?: CommandRegistry
   /** which libraries are installed (default: looked up on disk) */
-  libraries?: Libraries
+  libraries?: Partial<Libraries>
 }
 
 let typedSchemas: Promise<TypedSchemas> | undefined
@@ -296,23 +289,28 @@ export async function createMcpServer(
   const registry = opts.registry ?? defaultRegistry(with3d, withSvg)
   const remote = ctx.mode === 'http'
   const typed = await (typedSchemas ??= loadTypedSchemas())
-  const libraries = opts.libraries ?? {
-    templates: templatesDir() !== null,
-    music: musicLibraryDir(ctx.env) !== null,
-    pictures: pictureLibrary() !== null,
-  }
+  const libraries = { ...installedLibraries(ctx.env), ...opts.libraries }
   const server = new McpServer(
     { name: 'gladoffice', version: VERSION },
     {
       instructions: remote
         ? remoteInstructions(ctx.baseUrl ?? '', libraries, parts)
         : localInstructions(libraries, parts),
+      // the API version and what this installation has (agent-connector.md, API version and features)
+      capabilities: {
+        experimental: {
+          gladoffice: {
+            api: API_VERSION,
+            features: { ...features(ctx.env, { with3d, withSvg, libraries }) },
+          },
+        },
+      },
     },
   )
 
   const absent = new Set(
     (Object.keys(LIBRARY_TOOLS) as (keyof Libraries)[]).flatMap((library) =>
-      libraries[library] ? [] : LIBRARY_TOOLS[library],
+      libraries[library] ? [] : (LIBRARY_TOOLS[library] ?? []),
     ),
   )
   const tools = resolveTools(registry, with3d, withSvg).filter((tool) => !absent.has(tool.name))
@@ -334,9 +332,10 @@ export async function createMcpServer(
           unknownParameters(tool.name, args, Object.keys(shape)) ??
           rivalParameters(tool, args) ??
           opsFileRefusal(tool, args)
-        if (refused) return toResult({ error: refused }, { ctx, tools })
+        if (refused) return toResult({ error: refused }, { name: tool.name, ctx, tools })
         const outcome = await runTool(tool, { ...(args as Record<string, unknown>) }, ctx)
         return toResult(outcome, {
+          name: tool.name,
           images: tool.images,
           plainText: tool.plainText,
           ctx,
@@ -357,8 +356,9 @@ export async function createMcpServer(
       },
       async (args) => {
         const unknown = unknownParameters(tool.name, args, Object.keys(tool.shape))
-        if (unknown) return toResult({ error: unknown }, { ctx, tools })
+        if (unknown) return toResult({ error: unknown }, { name: tool.name, ctx, tools })
         return toResult(await runDeckTool(tool, args as Record<string, unknown>, ctx), {
+          name: tool.name,
           ctx,
           tools,
         })
@@ -403,9 +403,16 @@ async function runTool(
   return runWithInline(argv, inline, ctx)
 }
 
+/**
+ * A tool's answer (docs/spec/agent-connector.md, Results and errors): the envelope, with
+ * `tool` the MCP tool's name, is the first content block and the result's
+ * `structuredContent`; prose, links and pictures follow it.
+ */
 async function toResult(
   outcome: Outcome,
   opts: {
+    /** the MCP tool's name, the envelope's `tool` */
+    name: string
     images?: boolean
     plainText?: boolean
     ctx: McpContext
@@ -415,18 +422,22 @@ async function toResult(
   },
 ): Promise<CallToolResult> {
   if (outcome.error) {
-    const worded = mcpEnvelope(outcome.error, opts.tools)
+    const worded = mcpEnvelope({ ...outcome.error, tool: opts.name }, opts.tools)
     const error = opts.tool ? mcpErrorTerms(worded, opts.tool, opts.ctx.scratchDir) : worded
-    return { isError: true, content: [{ type: 'text', text: JSON.stringify(error) }] }
+    return {
+      isError: true,
+      content: [{ type: 'text', text: JSON.stringify(error) }],
+      structuredContent: { ...error },
+    }
   }
   // downloads (they add their URLs to the result) and images come first, from the
   // result's own paths; then the wording
   const raw = outcome.ok
   const outputs = opts.ctx.mode === 'http' ? attachOutputs(raw, opts.ctx) : []
-  const ok = mcpEnvelope(raw, opts.tools)
+  const ok = mcpEnvelope({ ...raw, tool: opts.name }, opts.tools)
   const content: CallToolResult['content'] = [
-    ...(ok.status === 'partial' ? [{ type: 'text' as const, text: partialSummary(ok) }] : []),
     { type: 'text', text: opts.plainText ? ok.summary : JSON.stringify(ok) },
+    ...(ok.status === 'partial' ? [{ type: 'text' as const, text: partialSummary(ok) }] : []),
     ...outputs,
   ]
   if (opts.images) {
@@ -443,17 +454,17 @@ async function toResult(
         text: `${omitted} more page(s) written to disk but not attached; render them one at a time`,
       })
   }
-  return { content }
+  return { content, structuredContent: { ...ok } }
 }
 
-/** A partial batch is not an error, so the model needs the lost ops spelled out ahead of the envelope. */
+/** A partial batch is not an error, so the model reads the lost ops spelled out after the envelope. */
 function partialSummary(ok: JsonOk): string {
   const batch = ok.detail?.batch as BatchCounts | undefined
   const failures = (ok.detail?.failures as OpFailure[] | undefined) ?? []
   const head = batch
     ? `partial: ${batch.applied} of ${batch.total} ops applied, ${batch.failed} failed${batch.skipped ? `, ${batch.skipped} skipped` : ''}`
     : `partial: ${ok.summary}`
-  const lines = failures.map((f) => `  op ${f.index} (${f.op}): ${f.error}`)
+  const lines = failures.map((f) => `  op ${f.index} (${f.op}): ${f.message}`)
   return [head, ...lines].join('\n')
 }
 

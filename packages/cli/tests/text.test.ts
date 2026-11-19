@@ -37,11 +37,11 @@ describe('gladoffice text', () => {
     expect(human.stdout).toContain('2│two')
     const capped = await run(['text', 'read', path, '--max-lines', '1', '--json'])
     expect(capped.json().detail.truncated).toBe(true)
-    expect((await run(['text', 'read', path, '--range', '9', '--json'])).json().error).toBe(
+    expect((await run(['text', 'read', path, '--range', '9', '--json'])).json().code).toBe(
       'out_of_range',
     )
     const binary = file(Buffer.from([0x50, 0x4b, 0x00, 0x01]), 'x.bin')
-    expect((await run(['text', 'read', binary, '--json'])).json().error).toBe('unsupported')
+    expect((await run(['text', 'read', binary, '--json'])).json().code).toBe('unsupported')
   })
 
   it('refuses a file that is not UTF-8 and leaves its bytes alone', async () => {
@@ -50,11 +50,11 @@ describe('gladoffice text', () => {
     const path = file(bytes, 'menu.txt')
     const read = await run(['text', 'read', path, '--json'])
     expect(read.code).not.toBe(0)
-    expect(read.json()).toMatchObject({ error: 'unsupported' })
+    expect(read.json()).toMatchObject({ code: 'unsupported' })
     expect(read.stdout).toContain('not UTF-8')
     const r = await apply(path, [{ op: 'replaceText', find: 'caf', replace: 'CAF' }])
     expect(r.code).not.toBe(0)
-    expect(r.json().error).toBe('unsupported')
+    expect(r.json().code).toBe('unsupported')
     expect(readFileSync(path)).toEqual(bytes)
   })
 
@@ -145,7 +145,7 @@ describe('gladoffice text', () => {
     expect(readFileSync(path, 'utf8')).toBe('x\ny\nalpha\nBETA\ngamma\ndelta\n')
 
     const stale = await apply(path, [{ op: 'applyDiff', diff: '@@ -1,1 +1,1 @@\n-nope\n+yes\n' }])
-    expect(stale.json()).toMatchObject({ error: 'target_not_found' })
+    expect(stale.json()).toMatchObject({ code: 'target_not_found' })
   })
 
   it('is atomic and explains rejected ops', async () => {
@@ -162,7 +162,7 @@ describe('gladoffice text', () => {
     expect(readFileSync(path, 'utf8')).toBe('x\nx\n')
 
     const range = await apply(path, [{ op: 'replaceLines', from: 1, to: 9, text: '' }])
-    expect(range.json()).toMatchObject({ error: 'out_of_range' })
+    expect(range.json()).toMatchObject({ code: 'out_of_range' })
     const unknown = await apply(path, [{ op: 'insrt', line: 1, text: '' }])
     expect(unknown.json().detail.failures[0].did_you_mean).toBe('insert')
     const out = join(tempDir(), 'copy.md')

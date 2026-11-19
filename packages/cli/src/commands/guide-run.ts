@@ -69,7 +69,7 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   if (flagBool(args, 'fingerprint') && (domain === undefined || isDomain(domain))) {
     return fingerprints(domain, json)
   }
-  if (domain === undefined) return guideIndex(json)
+  if (domain === undefined) return guideIndex(json, ctx.env)
   if (!isDomain(domain)) {
     const names = [...GUIDE_DOMAINS, 'viewers'].join('|')
     throw new CliError(
@@ -141,8 +141,12 @@ function isDomain(value: string | undefined): value is GuideDomain {
 }
 
 /** `guide` alone: every domain with its groups and extra topics, the notation and the length rule */
-async function guideIndex(json: boolean): Promise<CommandResult> {
+async function guideIndex(json: boolean, env: NodeJS.ProcessEnv): Promise<CommandResult> {
+  // the API version and what this installation has (agent-connector.md, API version and features)
+  const api = await import('../api-version')
+  const features = api.features(env)
   const lines = [
+    api.featuresLine(features),
     "Guides: `gladoffice guide <domain>` lists a domain's groups and ops; `gladoffice guide <domain> <group>` prints the group's fields and examples; `gladoffice guide <domain> <op>` one op.",
   ]
   const groups: Record<string, string[]> = {}
@@ -158,7 +162,10 @@ async function guideIndex(json: boolean): Promise<CommandResult> {
     '',
     ...GUIDE_CONVENTIONS,
   )
-  return { summary: lines.join('\n'), ...(json ? { detail: { domains: groups } } : {}) }
+  return {
+    summary: lines.join('\n'),
+    ...(json ? { detail: { api: api.API_VERSION, features, domains: groups } } : {}),
+  }
 }
 
 /** said once, in the guide index (docs/spec/agent-editors.md, Guide completeness) */
