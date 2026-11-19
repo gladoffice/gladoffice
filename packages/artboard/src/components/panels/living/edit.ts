@@ -106,7 +106,8 @@ export function setLayerValue(
   editLiving(
     id,
     (living) => {
-      const layer = living.layers.find((l) => l.kind === kind) as Record<string, unknown> | undefined
+      const layer = living.layers.find((l) => l.kind === kind) as
+        Record<string, unknown> | undefined
       if (layer) layer[key] = value
     },
     transient,
@@ -121,7 +122,9 @@ export function setPeriod(id: string, ms: number) {
     if (el.type !== 'image') return
     el.living ??= freshLiving(el.id)
     ensureStep(el, order)
-    const effects = effectsOf(el).map((a) => (a.effect === 'living-photo' ? { ...a, duration: d } : a))
+    const effects = effectsOf(el).map((a) =>
+      a.effect === 'living-photo' ? { ...a, duration: d } : a,
+    )
     setEffects(el, effects)
   })
 }

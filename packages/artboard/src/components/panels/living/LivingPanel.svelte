@@ -214,19 +214,22 @@
           data-living-freeze
           aria-busy={session.busy === 'freeze'}
           disabled={!!session.busy}
-          onclick={() => void session.freezeSubject(el).catch(report)}
-          >{t('Freeze subject')}</button
+          onclick={() => void session.freezeSubject(el).catch(report)}>{t('Freeze subject')}</button
         >
       </div>
       {#if session.download !== null}
         <progress max="100" value={session.download}></progress>
-        <p class="note">{t('Downloading the subject model… {percent}%', { percent: session.download })}</p>
+        <p class="note">
+          {t('Downloading the subject model… {percent}%', { percent: session.download })}
+        </p>
       {/if}
     </section>
 
     <section class="row">
       <h3 class="label">{t('Horizon and sun')}</h3>
-      <p class="note">{t('Drag the horizon line on the picture; click to place the sun, drag to move it.')}</p>
+      <p class="note">
+        {t('Drag the horizon line on the picture; click to place the sun, drag to move it.')}
+      </p>
       {#if living?.sun == null}
         <button
           type="button"
@@ -260,7 +263,7 @@
           command="living.seed"
           value={living?.seed ?? 0}
           min={0}
-          max={2147483647}
+          max={4294967295}
           width={88}
           onCommit={(v) => setSeed(id, v)}
         />
@@ -274,11 +277,8 @@
     </section>
 
     <div class="row buttons end">
-      <button
-        type="button"
-        class="btn"
-        data-living-export
-        onclick={() => exportLivingPicture(id)}>{t('Export as video or animation…')}</button
+      <button type="button" class="btn" data-living-export onclick={() => exportLivingPicture(id)}
+        >{t('Export as video or animation…')}</button
       >
       <button
         type="button"

@@ -103,11 +103,15 @@ describe('the Living Photo panel', () => {
     expect(panel.querySelector('[data-living-layer="glow"] input')!.hasAttribute('disabled')).toBe(
       true,
     )
-    expect(panel.querySelectorAll('[data-living-masks] [data-command="living.channel"]')).toHaveLength(4)
+    expect(
+      panel.querySelectorAll('[data-living-masks] [data-command="living.channel"]'),
+    ).toHaveLength(4)
     expect(panel.querySelector('[data-living-fill]')).not.toBeNull()
     expect(panel.querySelector('[data-living-freeze]')).not.toBeNull()
     expect(
-      [...panel.querySelectorAll<HTMLOptionElement>('[data-living-period] option')].map((o) => o.value),
+      [...panel.querySelectorAll<HTMLOptionElement>('[data-living-period] option')].map(
+        (o) => o.value,
+      ),
     ).toEqual(['8000', '10000', '15000', '20000', '30000'])
     expect(panel.querySelector('[data-living-shuffle]')).not.toBeNull()
     expect(panel.querySelector('[data-living-export]')).not.toBeNull()

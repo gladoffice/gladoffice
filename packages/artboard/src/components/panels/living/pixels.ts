@@ -15,7 +15,10 @@ export interface PhotoPixels {
 }
 
 /** the photo drawn at w × h (or at the masks' size for its own aspect) */
-export async function photoPixels(src: string, size?: { w: number; h: number }): Promise<PhotoPixels> {
+export async function photoPixels(
+  src: string,
+  size?: { w: number; h: number },
+): Promise<PhotoPixels> {
   const img = new Image()
   img.crossOrigin = 'anonymous'
   img.src = src

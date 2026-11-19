@@ -5,7 +5,8 @@ import { detect } from '@gladoffice/living-photo/analyse'
 
 const scope = self as unknown as {
   postMessage(message: unknown, transfer?: Transferable[]): void
-  onmessage: ((event: MessageEvent<{ w: number; h: number; data: Uint8ClampedArray }>) => void) | null
+  onmessage:
+    ((event: MessageEvent<{ w: number; h: number; data: Uint8ClampedArray }>) => void) | null
 }
 
 scope.onmessage = (event) => {

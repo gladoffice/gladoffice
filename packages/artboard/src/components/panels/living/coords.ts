@@ -55,10 +55,7 @@ export function boxToPhoto(el: Framed, bx: number, by: number): [number, number]
 /** a photo point (0–1) as a point of the box (px): the inverse of `boxToPhoto` */
 export function photoToBox(el: Framed, u: number, v: number): [number, number] {
   const g = cropGeometry(el as ImageElement)
-  return [
-    g.left + (el.flipH ? 1 - u : u) * g.imgW,
-    g.top + (el.flipV ? 1 - v : v) * g.imgH,
-  ]
+  return [g.left + (el.flipH ? 1 - u : u) * g.imgW, g.top + (el.flipV ? 1 - v : v) * g.imgH]
 }
 
 /** where the photo lies in the box (px): the tint canvas is placed and flipped as the photo */

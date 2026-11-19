@@ -312,3 +312,48 @@ for (const target of [...cards, ...viewers]) {
 }
 
 // The click-through findings: each test opens its own page.
+
+// Living Photo's panel (docs/spec/living-photo.md, 4.2), with its switch on: its controls
+// show a pointer, and on a phone the picture it edits stays above the sheet, where the brush
+// and the horizon can reach it (the click-through of 2026-11-19 found it under the sheet).
+test.describe('Living Photo panel', () => {
+  test.skip(process.env.GLADOFFICE_FEATURE_LIVING !== 'on', 'Living Photo is off (FEATURE_LIVING)')
+  for (const width of [1280, 390])
+    test(`living photo: its controls show a pointer and the picture stays in view (${width} px)`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 844 })
+      await fallbackFileApis(page)
+      await page.goto('/')
+      await page.getByRole('link', { name: 'New Design', exact: true }).click()
+      const root = await editor(page, 'design')
+      await root.getByRole('button', { name: 'Uploads', exact: true }).first().click()
+      const uploads = root.locator('[aria-label="Uploads"]')
+      await uploads
+        .locator('input[type="file"]')
+        .setInputFiles(resolve(repoRoot, 'packages/templates/assets/img/g31243-jar.webp'))
+      await uploads.locator('[role="button"][draggable="true"]').first().click()
+      const picture = root
+        .locator('[data-artboard-page]:not([data-page-thumb] *) [data-el-type="image"]')
+        .last()
+      await picture.click()
+      if (width > 600) await root.locator('[data-command="image.living"]').click()
+      else {
+        await picture.click({ button: 'right' })
+        await root.getByRole('menuitem', { name: 'Living Photo…' }).click()
+      }
+      const panel = root.locator('[data-living-panel]')
+      await expect(panel.locator('[data-living-detect]')).toBeEnabled({ timeout: 60_000 })
+      for (const control of await panel.locator('button:not([disabled]), select').all())
+        await expect(control).toHaveCSS('cursor', 'pointer')
+      const sheet = root.locator('.artboard-sheet')
+      if (await sheet.count()) {
+        await expect
+          .poll(async () => {
+            const box = (await root.locator('[data-living-overlay]').boundingBox())!
+            return box.y + box.height <= (await sheet.boundingBox())!.y
+          })
+          .toBe(true)
+      }
+    })
+})

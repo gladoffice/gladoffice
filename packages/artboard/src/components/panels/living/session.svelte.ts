@@ -81,7 +81,8 @@ class LivingSession {
   /** the photo at the masks' size (once per picture and photo) */
   pixels(el: ImageElement): Promise<PhotoPixels> {
     if (this.#pixels?.src !== el.src) {
-      const size = this.masks && this.id === el.id ? { w: this.masks.w, h: this.masks.h } : undefined
+      const size =
+        this.masks && this.id === el.id ? { w: this.masks.w, h: this.masks.h } : undefined
       const p = photoPixels(el.src, size)
       this.#pixels = { src: el.src, p }
       p.catch(() => {
@@ -149,7 +150,8 @@ class LivingSession {
       // a mask the detector was not confident of comes back empty: what is there stays
       if (px.w === masks.w && px.h === masks.h)
         for (const channel of ['water', 'sky'] as const)
-          if (found.masks[channel].some((v) => v > 0)) fill(masks, channel, found.masks[channel], false)
+          if (found.masks[channel].some((v) => v > 0))
+            fill(masks, channel, found.masks[channel], false)
       this.dirty = null
       this.version++
       const water = anyIn(masks, 0)

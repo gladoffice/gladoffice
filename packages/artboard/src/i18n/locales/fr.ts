@@ -2882,4 +2882,6 @@ export default {
   'Remove Living Photo': 'Remove Living Photo',
   Horizon: 'Horizon',
   'Sun|Living Photo': 'Sun',
+  'Living photos are shown still: this browser cannot draw them (no WebGL).':
+    'Living photos are shown still: this browser cannot draw them (no WebGL).',
 } satisfies Record<MessageKey, string>

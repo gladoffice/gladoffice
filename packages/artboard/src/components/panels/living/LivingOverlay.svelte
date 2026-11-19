@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { tick } from 'svelte'
   import { editor } from '../../../store/editorStore.svelte'
   import { t } from '../../../i18n'
   import { startDrag } from '../../../utils/drag'
@@ -77,9 +78,10 @@
     }
     if (!image || image.width !== masks.w || image.height !== masks.h)
       image = ctx.createImageData(masks.w, masks.h)
-    const water = rgbOf(canvas, '--color-brand-500')
-    const sky = rgbOf(canvas, '--color-warning')
-    const freeze = rgbOf(canvas, '--color-danger')
+    // colours that stand out on sunsets and seas alike (the brand amber does not)
+    const water = rgbOf(canvas, '--brand-sky')
+    const sky = rgbOf(canvas, '--success')
+    const freeze = rgbOf(canvas, '--kind-music')
     const [x0, y0, x1, y1] = whole ? [0, 0, masks.w, masks.h] : session.dirty!
     const src = masks.data
     const out = image.data
@@ -89,10 +91,10 @@
         const f = src[i + 2]!
         // freeze wins, hatched; else water over sky
         let rgb = sky
-        let a = src[i + 1]! * 0.3
+        let a = src[i + 1]! * 0.35
         if (src[i]! > 0) {
           rgb = water
-          a = src[i]! * 0.4
+          a = src[i]! * 0.45
         }
         if (f > 0) {
           rgb = freeze
@@ -161,6 +163,32 @@
       onEnd: () => editor.endGesture(),
     })
   }
+
+  // phones: the panel's sheet covers the lower canvas, so the picture moves (and shrinks if
+  // need be) into the part above it, once per picture
+  let shown = ''
+  $effect(() => {
+    const pic = el
+    const at = place
+    const node = frame
+    if (!pic || !at || !node || shown === pic.id) return
+    shown = pic.id
+    void tick().then(() => {
+      const sheet = document.querySelector('.artboard-sheet')
+      const viewport = node.offsetParent
+      if (!sheet || !viewport) return
+      const v = viewport.getBoundingClientRect()
+      const room = { w: v.width, h: sheet.getBoundingClientRect().top - v.top }
+      const { zoom, pan } = editor
+      const bottom = v.top + pan.y + (at.y + at.height) * zoom
+      if (room.h <= 0 || bottom <= v.top + room.h) return
+      const z = Math.min(zoom, (0.9 * room.h) / at.height, (0.9 * room.w) / at.width)
+      editor.setViewport(z, {
+        x: room.w / 2 - (at.x + at.width / 2) * z,
+        y: room.h / 2 - (at.y + at.height / 2) * z,
+      })
+    })
+  })
 
   const horizonY = $derived(el?.living ? photoToBox(el, 0.5, el.living.horizon ?? 0.5)[1] : null)
   const sunAt = $derived(el?.living?.sun ? photoToBox(el, ...el.living.sun) : null)
@@ -265,7 +293,8 @@
     left: 0;
     right: 0;
     top: 3px;
-    border-top: 2px dashed var(--color-brand-500);
+    border-top: 2px dashed var(--on-picture-halo);
+    filter: drop-shadow(0 0 1px var(--on-picture-edge));
   }
 
   .sun {
@@ -274,9 +303,11 @@
     height: 18px;
     margin: -9px 0 0 -9px;
     border-radius: 50%;
-    border: 2px solid var(--color-surface);
-    background-color: var(--color-warning);
-    box-shadow: 0 0 0 1px var(--color-ink-700);
+    border: 3px solid var(--on-picture-halo);
+    background-color: transparent;
+    box-shadow:
+      0 0 0 1px var(--on-picture-edge),
+      inset 0 0 0 1px var(--on-picture-edge);
     pointer-events: auto;
     cursor: move;
     touch-action: none;
