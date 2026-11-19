@@ -54,7 +54,7 @@ describe('icon sets and thresholds', () => {
     ).toBe(
       '<cfRule type="iconSet" priority="1"><iconSet iconSet="4Rating" showValue="0" reverse="1">' +
         '<cfvo type="percent" val="0"/><cfvo type="num" val="10"/>' +
-        '<cfvo type="percentile" val="50" gte="0"/><cfvo type="formula" val="=$D$1"/>' +
+        '<cfvo type="percentile" val="50" gte="0"/><cfvo type="formula" val="$D$1"/>' +
         '</iconSet></cfRule>',
     )
   })
@@ -90,7 +90,7 @@ describe('icon sets and thresholds', () => {
         max: { type: 'formula', value: '=MAX($B$2:$B$10)' },
       }),
     ).toContain(
-      '<cfvo type="num" val="0"/><cfvo type="percent" val="40"/><cfvo type="formula" val="=MAX($B$2:$B$10)"/>',
+      '<cfvo type="num" val="0"/><cfvo type="percent" val="40"/><cfvo type="formula" val="MAX($B$2:$B$10)"/>',
     )
     expect(
       save({

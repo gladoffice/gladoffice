@@ -452,7 +452,9 @@ function serializeCfvo(value: unknown, extra = ''): string {
   }
   const raw = config?.value
   if (type === 'formula') {
-    return `<cfvo type="formula" val="${escapeXmlAttribute(String(raw ?? '0'))}"${extra}/>`
+    // The editor keeps formula thresholds "="-prefixed; Excel stores the bare formula.
+    const body = String(raw ?? '0').replace(/^=/, '')
+    return `<cfvo type="formula" val="${escapeXmlAttribute(body)}"${extra}/>`
   }
   // A non-numeric or non-finite threshold stringifies to "NaN"/"Infinity",
   // which Excel cannot evaluate, so the rule silently stops applying. The

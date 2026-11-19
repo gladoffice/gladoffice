@@ -59,24 +59,30 @@ describe('CF threshold finiteness', () => {
     expect(xml).toContain('<cfvo type="min"/>')
   })
 
-  it('still writes a formula threshold verbatim', () => {
-    const xml = applyCfRules(
-      SHEET,
-      [
-        {
-          ranges: [{ startRow: 0, endRow: 4, startColumn: 0, endColumn: 0 }],
-          stopIfTrue: false,
-          rule: {
-            type: 'colorScale',
-            config: [
-              { index: 0, value: { type: 'formula', value: '=A1*2' } },
-              { index: 1, value: { type: 'max' } },
-            ],
+  // Excel stores a formula threshold without "=" (ECMA-376 Part 1, 18.3.1.11 cfvo, e.g.
+  // <cfvo type="formula" val="$A$1"/>); the editor's model keeps it "="-prefixed, and a file
+  // written by an older GladOffice may carry the "=": both save as Excel writes it.
+  it('writes a formula threshold as Excel does, without the leading =', () => {
+    const save = (value: string) =>
+      applyCfRules(
+        SHEET,
+        [
+          {
+            ranges: [{ startRow: 0, endRow: 4, startColumn: 0, endColumn: 0 }],
+            stopIfTrue: false,
+            rule: {
+              type: 'colorScale',
+              config: [
+                { index: 0, value: { type: 'formula', value } },
+                { index: 1, value: { type: 'max' } },
+              ],
+            },
           },
-        },
-      ],
-      dxfs,
-    )
-    expect(xml).toContain('<cfvo type="formula" val="=A1*2"/>')
+        ],
+        dxfs,
+      )
+    expect(save('=A1*2')).toContain('<cfvo type="formula" val="A1*2"/>')
+    expect(save('$A$1')).toContain('<cfvo type="formula" val="$A$1"/>')
+    expect(save('="x"&A1')).toContain('<cfvo type="formula" val="&quot;x&quot;&amp;A1"/>')
   })
 })
