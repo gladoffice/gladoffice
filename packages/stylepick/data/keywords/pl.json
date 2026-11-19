@@ -11324,6 +11324,44 @@
       ],
       "extra": []
     },
+    "pixel-overworld": {
+      "tr": [
+        "mapa RPG z góry",
+        "mapa świata gry",
+        "mapa z kafelków po 16 pikseli",
+        "rzut prostokątny z góry",
+        "zestaw kafelków wioski",
+        "dachy z czerwonej dachówki",
+        "trawa i piaszczyste ścieżki",
+        "kafelki brzegu wody",
+        "drzewa i płoty",
+        "małe postacie na kafelkach",
+        "okno dialogowe z 9 segmentów",
+        "paleta szesnastu kolorów",
+        "przygoda na kafelkach",
+        "mapa gry fabularnej"
+      ],
+      "extra": []
+    },
+    "pixel-platformer": {
+      "tr": [
+        "poziom gry platformowej",
+        "poziom przewijany w bok",
+        "siatka kafelków po 16 pikseli",
+        "kafelki ziemi porośniętej trawą",
+        "ceglane bloki",
+        "unoszące się platformy",
+        "monety i skrzynie",
+        "wzgórza z paralaksą",
+        "chmury z paralaksą",
+        "jasne dzienne niebo",
+        "ciemny obrys o szerokości 1 piksela",
+        "skalowanie całkowitoliczbowe",
+        "grafika do gier z bieganiem i skakaniem",
+        "zestaw kafelków poziomu"
+      ],
+      "extra": []
+    },
     "plakatstil": {
       "tr": [
         "plakatstil",

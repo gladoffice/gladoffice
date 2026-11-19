@@ -11,7 +11,7 @@ source: {"prompt":"bf1a4616"}
 ---
 
 ## Cómo funciona
-Trabaja a una resolución muy baja, unos 160 por 144 píxeles, y usa exactamente cuatro colores, del oliva más oscuro al amarillo verdoso pálido. Construye el escenario con teselas repetidas de 8 píxeles: suelo, pared, árbol, agua. Mantén los sprites pequeños, de unos 16 píxeles de alto, con un contorno oscuro y un solo brillo. No uses antialiasing ni tramados más allá de dameros sencillos. Amplía por factores enteros para que cada píxel siga siendo cuadrado.
+Trabaja a una resolución muy baja, unos 160 por 144 píxeles, y usa exactamente cuatro colores, del oliva más oscuro al amarillo verdoso pálido. Construye el escenario con teselas repetidas de 8 píxeles: suelo, pared, árbol, agua. Mantén los sprites pequeños, de unos 16 píxeles de alto, con un contorno oscuro y un solo brillo. No uses antialiasing ni tramados más allá de dameros sencillos. Amplía por factores enteros para que cada píxel siga siendo cuadrado. Puedes aplicar esta paleta de cuatro tonos a los recursos de píxeles de GladOffice.
 
 ## Como acento
 Toma solo la paleta de verde oliva de cuatro niveles.

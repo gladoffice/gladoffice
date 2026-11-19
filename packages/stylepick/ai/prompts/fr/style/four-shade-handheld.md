@@ -11,7 +11,7 @@ source: {"prompt":"bf1a4616"}
 ---
 
 ## Technique
-Travaillez en très basse résolution, environ 160 sur 144 pixels, avec exactement quatre couleurs, du vert olive le plus sombre au jaune-vert pâle. Construisez le décor en tuiles de 8 pixels qui se répètent : sol, mur, arbre, eau. Gardez des sprites petits, environ 16 pixels de haut, avec un contour sombre et un seul reflet. Pas d’anticrénelage, et pas de tramage au-delà d’un simple damier. Agrandissez par facteurs entiers pour que chaque pixel reste carré.
+Travaillez en très basse résolution, environ 160 sur 144 pixels, avec exactement quatre couleurs, du vert olive le plus sombre au jaune-vert pâle. Construisez le décor en tuiles de 8 pixels qui se répètent : sol, mur, arbre, eau. Gardez des sprites petits, environ 16 pixels de haut, avec un contour sombre et un seul reflet. Pas d’anticrénelage, et pas de tramage au-delà d’un simple damier. Agrandissez par facteurs entiers pour que chaque pixel reste carré. Les ressources en pixels de GladOffice peuvent adopter cette palette de quatre nuances.
 
 ## En appoint
 N’empruntez que la palette olive en quatre paliers.

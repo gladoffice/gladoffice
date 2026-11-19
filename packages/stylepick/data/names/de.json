@@ -739,6 +739,8 @@
 "pixacao":["Pixação", "pichação", "pixacao"],
 "pixel":["16-Bit-Pixelart", "16 bit", "pixelkunst", "pixel art", "Pixelspiel", "Pixelspiel-Look"],
 "pixel-8bit":["8-Bit-Pixelart", "8 bit", "8-bit-grafik", "8bit"],
+"pixel-overworld":["Pixel-Rollenspiel in Draufsicht", "Pixel-RPG", "Rollenspiel aus der Vogelperspektive", "JRPG-Pixelart"],
+"pixel-platformer":["Pixel-Jump-’n’-Run", "Pixel-Plattformer", "Sidescroller", "2D-Jump-’n’-Run"],
 "plakatstil":["Plakatstil", "sachplakat"],
 "plotter-art":["Stiftplotter-Zeichnung", "plotterkunst", "pen plotter", "plotter art"],
 "plush":["Plüschtier", "plüsch", "kuscheltier", "stofftier"],

@@ -49188,6 +49188,7 @@
     "id": "pixel-platformer",
     "family": "animation",
     "name": {
+      "zh": "像素横版跳跃",
       "en": "Pixel platformer"
     },
     "core": false,
@@ -49232,6 +49233,7 @@
     "id": "pixel-overworld",
     "family": "animation",
     "name": {
+      "zh": "俯视像素RPG",
       "en": "Top-down pixel RPG"
     },
     "core": false,

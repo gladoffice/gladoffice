@@ -11310,6 +11310,44 @@
       ],
       "extra": []
     },
+    "pixel-overworld": {
+      "tr": [
+        "peta RPG tampak atas",
+        "peta dunia utama",
+        "peta ubin 16 piksel",
+        "tampak atas ortogonal",
+        "set ubin desa",
+        "atap genting merah",
+        "rumput dan jalan berpasir",
+        "ubin tepian air",
+        "pohon dan pagar",
+        "karakter ubin mungil",
+        "kotak dialog 9 irisan",
+        "palet enam belas warna",
+        "petualangan berbasis ubin",
+        "peta gim peran"
+      ],
+      "extra": []
+    },
+    "pixel-platformer": {
+      "tr": [
+        "level gim platformer",
+        "level gulir samping",
+        "kisi ubin 16 piksel",
+        "ubin tanah berumput",
+        "balok bata",
+        "pijakan melayang",
+        "koin dan peti",
+        "bukit paralaks",
+        "awan paralaks",
+        "langit siang cerah",
+        "garis tepi gelap 1 piksel",
+        "perbesaran kelipatan bulat",
+        "seni gim lari dan lompat",
+        "set ubin level"
+      ],
+      "extra": []
+    },
     "plakatstil": {
       "tr": [
         "plakatstil",
