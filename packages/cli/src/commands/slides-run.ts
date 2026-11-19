@@ -24,7 +24,7 @@ import {
   stageContext,
 } from '../formats/slide-spec'
 import { parseOutline } from '@gladoffice/pipelines/slides'
-import { readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, readOpsInput } from '../ops-input'
 import { slideDurableId, type TxnResult } from '@gladoffice/pptx-ops'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
@@ -147,7 +147,7 @@ async function apply(
   const path = resolveInput(file, ctx, 'pptx')
   const mode = batchMode(args)
   const { text, source } = readOpsInput(args, ctx)
-  const parsed = parseOps(text, source)
+  const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source), 'slides')
   // unknown fields are refused, not dropped: checked on the ops as written
   const fieldErrors = await slidesFieldErrors(parsed)
   const ops = inlineLocalFiles(parsed, ctx)
@@ -161,15 +161,15 @@ async function apply(
   })
   const r: TxnResult = { applied: records.length > 0, records, failures }
   if (mode === 'strict' && failures.length)
-    throw rejectedBatch(
-      classifiedFailures(failures),
-      ops.length,
-      (f) => opSuggestion(f, 'slides'),
-    )
+    throw rejectedBatch(classifiedFailures(failures), ops.length, (f) => opSuggestion(f, 'slides'))
   const counts = batchCounts(ops.length, applied, failures.length)
   const finish = (base: CommandResult): CommandResult => {
     const { failures: classified, ...detail } = txnDetail(r)
-    return batchResult({ ...base, detail }, counts, (classified as OpFailure[] | undefined) ?? [])
+    return batchResult(
+      { ...base, detail: { ...aliasedDetail(aliased), ...detail } },
+      counts,
+      (classified as OpFailure[] | undefined) ?? [],
+    )
   }
   if (!applied) throw failedBatch(txnFailure(r), ops.length)
   if (dryRun) {

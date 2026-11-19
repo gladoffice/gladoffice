@@ -8,9 +8,25 @@
  * Read-only.
  */
 import type { DestructiveNotice } from '@gladoffice/platform'
+import { normalizeOps, opAliasIndex } from '@gladoffice/platform/op-catalog'
 import { sectionRanges } from '../sections/sections'
 import type { ArtboardDocument, CanvasElement } from '../types'
 import { holdsContent } from '../utils/take-template'
+import { designOpCatalogBody } from './design-ops'
+
+/**
+ * A call's input as the surface reads it, for the confirm and the run alike: a design_apply
+ * batch with each op in its canonical form (docs/spec/agent-editors.md, Op aliases), so an
+ * alias (deleteSlide) is asked about and applied as what it stands for (removePage).
+ */
+export function canonicalDesignInput(
+  name: string,
+  input: Record<string, unknown>,
+): Record<string, unknown> {
+  if (name !== 'design_apply' || !Array.isArray(input.ops)) return input
+  const ops = normalizeOps(opAliasIndex(designOpCatalogBody().ops), input.ops)
+  return ops === input.ops ? input : { ...input, ops }
+}
 
 /** Removing this many elements in one batch is confirmed. */
 const LARGE_ELEMENT_COUNT = 10
@@ -68,11 +84,12 @@ function allIds(doc: ArtboardDocument): Set<string> {
  */
 export function destructiveDesignCall(
   name: string,
-  input: Record<string, unknown>,
+  given: Record<string, unknown>,
   doc: ArtboardDocument,
   start: ArtboardDocument = doc,
   templateExists: (id: string) => boolean = () => true,
 ): DestructiveNotice | null {
+  const input = canonicalDesignInput(name, given)
   const startPages = new Set(start.pages.map((page) => page.id))
   /** the user's content from before the run still in the document */
   const userContent = () => {
@@ -84,8 +101,9 @@ export function destructiveDesignCall(
       const ops = (Array.isArray(input.ops) ? input.ops : []).filter(
         (op): op is Op => !!op && typeof op === 'object',
       )
-      const pages = [...removedPages(doc, ops)].filter((i) => startPages.has(doc.pages[i]!.id))
-        .length
+      const pages = [...removedPages(doc, ops)].filter((i) =>
+        startPages.has(doc.pages[i]!.id),
+      ).length
       if (pages)
         return { kind: doc.kind === 'deck' ? 'delete-slides' : 'delete-pages', count: pages }
       // ids that exist now and were there before the run (unknown ids are refused anyway)

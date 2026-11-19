@@ -20,7 +20,7 @@ import {
 import { guideTool, opNamesArray } from '@gladoffice/platform/op-catalog'
 import type { SceneDoc } from '../doc/doc'
 import type { SceneNode } from '../doc/types'
-import { applyOps, type ApplyResult } from './apply'
+import { applyOps, canonicalSceneOps, type ApplyResult } from './apply'
 import { sceneOpCatalogBody } from './catalog'
 import { checkScene } from './check'
 import { defaultRecipes, sceneGuide, sceneGuideTopics, type RecipeLoader } from './guide'
@@ -68,7 +68,7 @@ export function removedNodes(
   const tree = doc.describe()
   const all = total(tree)
   let count = 0
-  for (const op of input.ops as { op?: unknown; id?: unknown }[])
+  for (const op of canonicalSceneOps(input.ops) as { op?: unknown; id?: unknown }[])
     if (op?.op === 'remove' && typeof op.id === 'string') count += subtree(tree, op.id)
   return count >= LARGE_REMOVAL || (count > 0 && count >= all)
     ? { kind: 'delete-content', count: Math.min(count, all), unit: 'elements' }

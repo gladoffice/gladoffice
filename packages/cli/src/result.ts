@@ -24,6 +24,7 @@ export type ErrorReason =
   | 'invalid_json'
   | 'unsupported'
   | 'unknown_op'
+  | 'unknown_field'
   | 'op_rejected'
   | 'unresolved_placeholder'
   | 'target_not_found'

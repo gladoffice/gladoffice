@@ -236,7 +236,7 @@ describe('slides chart ops: legend, labels, text and durable ids', () => {
         { op: 'setChart', target: { slide: 4, el: id }, patch: { legendPos: 'b' } },
       ])
       expect(r.code).not.toBe(0)
-      expect(r.json.message).toContain('"legendPos" unknown')
+      expect(r.json.message).toContain('unknown field "legendPos"')
       expect(r.stdout).toContain('legend')
       expect(r.stdout).not.toContain('edit_chart')
       const short = await applyOps(file, [

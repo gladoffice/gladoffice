@@ -84,7 +84,7 @@ import {
   templateQuestion,
 } from './templates'
 import { artboardGuideTopics, artboardTools } from './tools'
-import { destructiveDesignCall } from './destructive'
+import { canonicalDesignInput, destructiveDesignCall } from './destructive'
 import { checkDesign, fontFamilies } from './validate'
 import { redesignDocument, shareUnchanged } from '../restyle/restyle'
 import { importDesignMdDocument, noTokens } from '../restyle/designmd'
@@ -722,7 +722,7 @@ export function createArtboardAgentSurface(
       )
     },
     async execute(call, run) {
-      const input = call.input
+      const input = canonicalDesignInput(call.name, call.input)
       const edited = (output: unknown, summary: string): ToolExecution => ({
         output: json(withEmptyPages(output)),
         summary,

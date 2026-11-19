@@ -662,7 +662,11 @@ describe('sheet guard rails', () => {
     )
     const r = await run(['sheet', 'apply', xlsx, '--ops', ops, '--json'])
     expect(r.code).toBe(1)
-    expect(r.json().detail.failures[0]).toMatchObject({ index: 0, reason: 'op_rejected' })
+    expect(r.json().detail.failures[0]).toMatchObject({
+      index: 0,
+      reason: 'unknown_field',
+      field: 'colour',
+    })
     expect(r.json().message).toContain('colour')
     const nested = join(dir, 'nested.json')
     writeFileSync(
@@ -674,7 +678,10 @@ describe('sheet guard rails', () => {
     const n = await run(['sheet', 'apply', xlsx, '--ops', nested, '--json'])
     expect(n.code).toBe(1)
     expect(n.json().message).toContain('fontColour')
-    expect(n.json().detail.failures[0].did_you_mean).toBe('fontColor')
+    expect(n.json().detail.failures[0]).toMatchObject({
+      field: 'format.fontColour',
+      did_you_mean: 'format.fontColor',
+    })
   })
 
   it('needs --force to write --out over another existing file, but edits in place freely', async () => {

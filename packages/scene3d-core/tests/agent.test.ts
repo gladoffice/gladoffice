@@ -314,7 +314,12 @@ describe('model3d_read', () => {
       await applyOps(doc, [{ op: 'key', id: 'a', property: 'position', tme: 1 }]),
     ).toMatchObject({
       applied: false,
-      failure: { reason: 'op_rejected', did_you_mean: 'time', usage: `Usage: ${OP_USAGE.key}` },
+      failure: {
+        reason: 'unknown_field',
+        field: 'tme',
+        did_you_mean: 'time',
+        usage: `Usage: ${OP_USAGE.key}`,
+      },
     })
   })
 })
@@ -367,9 +372,10 @@ describe('model3d_apply', () => {
       failure: {
         index: 1,
         op: 'add',
-        error: 'unknown field "node.positon"',
-        reason: 'op_rejected',
-        did_you_mean: 'position',
+        error: expect.stringContaining('unknown field "node.positon"'),
+        reason: 'unknown_field',
+        field: 'node.positon',
+        did_you_mean: 'node.position',
         usage: `Usage: ${OP_USAGE.add}`,
       },
     })

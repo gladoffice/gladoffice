@@ -15,7 +15,7 @@ import {
 } from '../fs'
 import { runApplyBatch } from '../batch'
 import { opSuggestion } from '../op-errors'
-import { parseOpsArray, readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import { previewChars } from '../preview'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
@@ -123,7 +123,7 @@ async function apply(
 ): Promise<CommandResult> {
   const path = pdfPath(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
-  const ops = parseOpsArray(text, source)
+  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'pdf')
   const password = flagString(args, 'password')
   const out = flagString(args, 'out')
   const force = flagBool(args, 'force')
@@ -171,6 +171,7 @@ async function apply(
   }))
   const detail: Record<string, unknown> = {
     ops: ops.length,
+    ...aliasedDetail(aliased),
     records: result.records,
     pages: result.pageCount,
     ...(parts.length ? { outputs: parts.map((p) => ({ path: p.path, pages: p.pages })) } : {}),

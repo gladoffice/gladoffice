@@ -189,12 +189,13 @@ async function applyOps(
   args: Args,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const ops = readJsonList(spec, '--ops', ctx)
+  const { ops, aliased } = await canonicalOps(readJsonList(spec, '--ops', ctx), 'sheets')
   const source = readFileSync(path)
   const mode = batchMode(args)
   const { outcome: r, failures, applied } = await runBatch(source, ops, mode, args, ctx, path)
   const counts = batchCounts(ops.length, applied, failures.length)
   const detail: Record<string, unknown> = {
+    ...aliasedDetail(aliased),
     plan: r.plan,
     cells: r.edits.length,
     structural: r.structuralOps.reduce((n, s) => n + s.ops.length, 0),

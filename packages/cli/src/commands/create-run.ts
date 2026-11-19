@@ -41,7 +41,7 @@ import { markdownToDocx } from '../formats/markdown'
 import { runWorkbookDsl } from '../formats/xlsx-dsl'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { sheetNameFromStem } from '../formats/csv'
-import { readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { runEach, slidesFieldErrors, txnFailure, txnDetail } from './txn'
@@ -139,7 +139,7 @@ async function createPptx(
   ctx: CommandContext,
 ): Promise<{ bytes: Uint8Array; slides: number; detail: CommandResult['detail'] }> {
   const { text, source } = readOpsInput(args, ctx)
-  const parsed = parseOps(text, source)
+  const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source), 'slides')
   const fieldErrors = await slidesFieldErrors(parsed)
   const ops = inlineLocalFiles(parsed, ctx)
   const opened = await blankDeck()
@@ -150,7 +150,7 @@ async function createPptx(
   return {
     bytes: await saveDeck(opened),
     slides: opened.deck.slides.length,
-    detail: txnDetail({ applied: true, records }),
+    detail: { ...aliasedDetail(aliased), ...txnDetail({ applied: true, records }) },
   }
 }
 

@@ -46,9 +46,32 @@ import { imageSize } from '../size/resize'
 import { turnImage } from '../size/turn'
 import type { TextSpec } from '../text/commit'
 import { cropPixels } from '../tools/select/crop-frame'
-import { boxQuad, contentBox, rotate as turnQuad, scale as scaleQuad, transformPixels, type Box, type Point, type Quad } from '../transform'
-import { OpError, type OpFailure } from '@gladoffice/platform/op-catalog'
-import { ANCHORS, FILTERS, needText, usageOf, validateOp, type Need, type OpDef } from './catalog'
+import {
+  boxQuad,
+  contentBox,
+  rotate as turnQuad,
+  scale as scaleQuad,
+  transformPixels,
+  type Box,
+  type Point,
+  type Quad,
+} from '../transform'
+import {
+  normalizeOps,
+  opAliasIndex,
+  OpError,
+  type OpFailure,
+} from '@gladoffice/platform/op-catalog'
+import {
+  ANCHORS,
+  FILTERS,
+  imageOpCatalogBody,
+  needText,
+  usageOf,
+  validateOp,
+  type Need,
+  type OpDef,
+} from './catalog'
 
 /** what the ops that need more than pixels get from where they run */
 export interface ApplyEnv {
@@ -74,7 +97,8 @@ interface ApplyWarning {
   message: string
 }
 
-type ApplyResult = { summary: string[]; changed: boolean; warnings?: ApplyWarning[] } | { failure: OpFailure }
+type ApplyResult =
+  { summary: string[]; changed: boolean; warnings?: ApplyWarning[] } | { failure: OpFailure }
 
 /** shown before a batch's name in the History panel: "AI: Levels" */
 const AI_PREFIX = 'AI' // M: move to the dictionary
@@ -227,7 +251,13 @@ async function subjectIn(
 }
 
 /** one op, applied; its line for the summary */
-async function run(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, warn: (w: ApplyWarning) => void): Promise<string> {
+async function run(
+  doc: PictureDoc,
+  def: OpDef,
+  raw: Raw,
+  env: ApplyEnv,
+  warn: (w: ApplyWarning) => void,
+): Promise<string> {
   const name = (key: Key) => env.name?.(key) ?? en[key]
   const at = () => `#${doc.active}`
   switch (def.group) {
@@ -270,18 +300,24 @@ async function run(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, warn: (
 /** a frames op (the frame strip's actions, src/animation/frames.ts); frames are numbered from 1 */
 function frameOp(doc: PictureDoc, def: OpDef, raw: Raw, name: (key: Key) => string): string {
   if (def.op === 'makeAnimation') {
-    if (isAnimation(doc.layers)) throw fail('the picture is an animation already (image_read lists its frames)', def)
+    if (isAnimation(doc.layers))
+      throw fail('the picture is an animation already (image_read lists its frames)', def)
     if (!doc.layers.some((l) => !l.kind && l.parent === undefined))
       throw fail('no pixel layer at the top level to make frames of', def)
     makeAnimation(doc, name('frames'))
     return `animation made: ${framesOf(doc.layers).length} frame(s)`
   }
   if (!isAnimation(doc.layers))
-    throw fail('the picture is not an animation: run makeAnimation first (it makes frames of the layers)', def)
+    throw fail(
+      'the picture is not an animation: run makeAnimation first (it makes frames of the layers)',
+      def,
+    )
   const frames = framesOf(doc.layers)
   const frame = (n: number) => {
     if (n > frames.length)
-      throw fail(`frame ${n} does not exist`, def, 'target_not_found', { valid_range: [1, frames.length] })
+      throw fail(`frame ${n} does not exist`, def, 'target_not_found', {
+        valid_range: [1, frames.length],
+      })
     return frames[n - 1]!
   }
   switch (def.op) {
@@ -369,9 +405,18 @@ async function other(
     case 'canvasSize': {
       const w = (raw.width as number | undefined) ?? doc.width
       const h = (raw.height as number | undefined) ?? doc.height
-      if (raw.width === undefined && raw.height === undefined) throw fail('give width, height or both', def)
-      const anchor = ANCHORS.indexOf((raw.anchor as (typeof ANCHORS)[number] | undefined) ?? 'center') as Anchor
-      canvasSize(doc, w, h, anchor, raw.fill === undefined ? undefined : rgbOf(env, raw.fill as string))
+      if (raw.width === undefined && raw.height === undefined)
+        throw fail('give width, height or both', def)
+      const anchor = ANCHORS.indexOf(
+        (raw.anchor as (typeof ANCHORS)[number] | undefined) ?? 'center',
+      ) as Anchor
+      canvasSize(
+        doc,
+        w,
+        h,
+        anchor,
+        raw.fill === undefined ? undefined : rgbOf(env, raw.fill as string),
+      )
       return `canvas ${size()}${raw.fill === undefined ? '' : `, new area ${raw.fill as string}`}`
     }
     case 'flip': {
@@ -504,11 +549,17 @@ async function other(
         if (!dx && !dy) throw fail('give dx, dy or both (picture px)', def)
         quad = quad.map(([x, y]) => [x + dx, y + dy]) as Quad
       } else {
-        const sx = ((raw.scaleX as number | undefined) ?? (raw.scaleY as number | undefined) ?? 100) / 100
-        const sy = ((raw.scaleY as number | undefined) ?? (raw.scaleX as number | undefined) ?? 100) / 100
+        const sx =
+          ((raw.scaleX as number | undefined) ?? (raw.scaleY as number | undefined) ?? 100) / 100
+        const sy =
+          ((raw.scaleY as number | undefined) ?? (raw.scaleX as number | undefined) ?? 100) / 100
         const angle = (raw.angle as number | undefined) ?? 0
-        if (sx === 1 && sy === 1 && !(angle % 360)) throw fail('give scaleX, scaleY or angle: this transform changes nothing', def)
-        const about = (raw.center as Point | undefined) ?? [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2]
+        if (sx === 1 && sy === 1 && !(angle % 360))
+          throw fail('give scaleX, scaleY or angle: this transform changes nothing', def)
+        const about = (raw.center as Point | undefined) ?? [
+          (box[0] + box[2]) / 2,
+          (box[1] + box[3]) / 2,
+        ]
         quad = turnQuad(scaleQuad(quad, sx, sy, about), angle, about)
       }
       let moved: Uint8Array | null = null
@@ -524,7 +575,16 @@ async function other(
       const i = pick(doc, def, raw)
       const layer = doc.layers[i]!
       if (raw.visible !== undefined) doc.setLayer(i, { visible: raw.visible as boolean })
-      if (raw.opacity !== undefined) doc.setLayer(i, { opacity: (raw.opacity as number) / 100 })
+      if (raw.opacity !== undefined) {
+        const percent = raw.opacity as number
+        // the other editors take opacity 0..1: 0.5 here is half a percent
+        if (percent > 0 && percent < 1)
+          warn({
+            code: 'opacity_scale',
+            message: `opacity is a percent (0-100): ${percent} is ${percent}%; for ${Math.round(percent * 100)}% give ${Math.round(percent * 100)}`,
+          })
+        doc.setLayer(i, { opacity: percent / 100 })
+      }
       if (raw.blend !== undefined) {
         if (raw.blend === 'passThrough' && layer.kind !== 'group')
           throw fail('passThrough is for groups', def)
@@ -741,9 +801,11 @@ async function other(
 /** checks the whole batch, then applies it as one undo step; nothing changes when an op is rejected */
 export async function applyImageOps(
   doc: PictureDoc,
-  ops: unknown,
+  given: unknown,
   env: ApplyEnv = {},
 ): Promise<ApplyResult> {
+  // another casing or an alias is read as the canonical op (docs/spec/agent-editors.md, Op aliases)
+  const ops = normalizeOps(opAliasIndex(imageOpCatalogBody().ops), given)
   if (!Array.isArray(ops) || !ops.length)
     return {
       failure: {
@@ -783,7 +845,9 @@ export async function applyImageOps(
       labelOf(defs[0]!, ops[0] as Raw),
       async () => {
         for (; index < ops.length; index++)
-          summary.push(await run(doc, defs[index]!, ops[index] as Raw, env, (w) => warnings.push(w)))
+          summary.push(
+            await run(doc, defs[index]!, ops[index] as Raw, env, (w) => warnings.push(w)),
+          )
       },
       AI_PREFIX,
     )
