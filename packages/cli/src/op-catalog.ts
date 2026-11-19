@@ -124,8 +124,7 @@ function numberLabel(schema: JsonSchema, description: string | undefined): strin
           : max !== undefined
             ? `≤${max}`
             : ''
-  const found = UNIT.exec(text)
-  const unit = found?.[1] ?? found?.[2] ?? ''
+  const unit = unitOf(text) ?? ''
   const note = [range, unit].filter(Boolean).join(' ')
   return note ? `n(${note})` : 'n'
 }
@@ -136,6 +135,12 @@ function numberLabel(schema: JsonSchema, description: string | undefined): strin
  */
 const UNIT =
   /(?<![\w'’-])(px|pt|EMU|twips|%|dBFS|dB|LUFS|kHz|Hz|seconds|ms|s|degrees|°|semitones|cents|MIDI|BPM|beats|bars|em|cm|mm|metres|fraction|multiple|[01]-based)(?![\w'’])|(?<=\d ?)(in)(?![\w'’])/
+
+/** The unit a field's description names (`dB`, `px`, `1-based`), or undefined. */
+export function unitOf(description: string): string | undefined {
+  const found = UNIT.exec(description)
+  return found?.[1] ?? found?.[2]
+}
 
 /** a range a description states: "-60 to 12", "0-1", "1..16" */
 const DESCRIBED_RANGE = /(-?\d+(?:\.\d+)?)\s*(?:to|–|\.\.|-)\s*(-?\d+(?:\.\d+)?)(?![\w-])/

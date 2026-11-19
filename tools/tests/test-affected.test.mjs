@@ -125,3 +125,19 @@ test('docs-only changes ask only for the English-comments check', () => {
   assert.deepEqual(plan.commands, ['bun run check:english-comments'])
   assert.deepEqual(plan.e2e, [])
 })
+
+test('planChecks runs the API diff when the public API may have changed', () => {
+  const plan = planChecks({
+    changed: ['packages/music-core/src/ops/catalog.ts'],
+    workspaces,
+    e2eImports,
+    base: 'main',
+  })
+  assert.ok(plan.commands.includes('node tools/api-diff.mjs --base main'))
+  const other = planChecks({
+    changed: ['packages/music-core/src/score.ts'],
+    workspaces,
+    e2eImports,
+  })
+  assert.ok(!other.commands.some((c) => c.includes('api-diff')))
+})

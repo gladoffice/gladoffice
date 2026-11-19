@@ -1,0 +1,574 @@
+{
+  "live_tools": {
+    "live_document_export": {
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deliver": {
+            "enum": [
+              "picker",
+              "bytes"
+            ],
+            "type": "string"
+          },
+          "format": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "live_document_mark_saved": {
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "path": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "revision": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tabId",
+          "name",
+          "revision"
+        ],
+        "type": "object"
+      }
+    },
+    "live_document_new": {
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "activate": {
+            "type": "boolean"
+          },
+          "height": {
+            "maximum": 8000,
+            "minimum": 50,
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "docs",
+              "sheets",
+              "slides",
+              "pdf",
+              "design",
+              "web",
+              "code",
+              "music",
+              "svg"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "template": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "width": {
+            "maximum": 8000,
+            "minimum": 50,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "type": "object"
+      }
+    },
+    "live_document_save": {
+      "destructive": true,
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deliver": {
+            "enum": [
+              "picker",
+              "bytes"
+            ],
+            "type": "string"
+          },
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "live_document_save_as": {
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deliver": {
+            "enum": [
+              "picker",
+              "bytes"
+            ],
+            "type": "string"
+          },
+          "format": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "live_file_open": {
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "activate": {
+            "type": "boolean"
+          },
+          "bytesBase64": {
+            "maxLength": 89478488,
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "path": {
+            "maxLength": 4096,
+            "minLength": 1,
+            "type": "string"
+          },
+          "recentId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "live_music_library_open": {
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "activate": {
+            "type": "boolean"
+          },
+          "id": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    "live_music_library_search": {
+      "effect": "read",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "author": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "collection": {
+            "items": {
+              "enum": [
+                "classical"
+              ],
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "instrument": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "length": {
+            "items": {
+              "enum": [
+                "short",
+                "medium",
+                "long",
+                "extended"
+              ],
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "loop": {
+            "type": "boolean"
+          },
+          "mood": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "place": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "query": {
+            "maxLength": 256,
+            "type": "string"
+          },
+          "sort": {
+            "enum": [
+              "default",
+              "popularity",
+              "name",
+              "author",
+              "length",
+              "tempo"
+            ],
+            "type": "string"
+          },
+          "style": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "tempo": {
+            "items": {
+              "enum": [
+                "slow",
+                "medium",
+                "fast"
+              ],
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "use": {
+            "items": {
+              "maxLength": 64,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "live_navigate": {
+      "effect": "read",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "block": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cell": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "line": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "page": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "slide": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "live_recent_list": {
+      "effect": "read",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "query": {
+            "maxLength": 256,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "live_redo": {
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "live_tab_activate": {
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tabId"
+        ],
+        "type": "object"
+      }
+    },
+    "live_tab_close": {
+      "destructive": true,
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "discard": {
+            "type": "boolean"
+          },
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tabId"
+        ],
+        "type": "object"
+      }
+    },
+    "live_tab_end_run": {
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tabId"
+        ],
+        "type": "object"
+      }
+    },
+    "live_tab_execute": {
+      "destructive": true,
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "type": "object"
+          },
+          "pictures": {
+            "enum": [
+              "compact",
+              "full"
+            ],
+            "type": "string"
+          },
+          "selectionId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "tool": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tabId",
+          "tool",
+          "input"
+        ],
+        "type": "object"
+      }
+    },
+    "live_tab_inspect": {
+      "effect": "read",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "selectionId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tabId"
+        ],
+        "type": "object"
+      }
+    },
+    "live_tab_undo_run": {
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tabId"
+        ],
+        "type": "object"
+      }
+    },
+    "live_tabs_list": {
+      "effect": "read",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      }
+    },
+    "live_templates_search": {
+      "effect": "read",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "query": {
+            "maxLength": 256,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "live_undo": {
+      "effect": "edit",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "tabId": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    }
+  }
+}
