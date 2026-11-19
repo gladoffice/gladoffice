@@ -257,53 +257,45 @@ export function designPageScript(): Promise<string> {
   return designPage
 }
 
-/** An editor's page script for Word and Excel to PDF and the files it fetches by name. */
-interface OfficePage {
-  code: string
+/**
+ * The page modules of Word and Excel to PDF (`office-page-docs.js`, `office-page-sheets.js`),
+ * their chunks and the files they fetch, by name.
+ */
+interface OfficePages {
   file(name: string): Uint8Array | undefined
 }
 
-const officePages = new Map<string, Promise<OfficePage>>()
+let officePages: Promise<OfficePages> | undefined
 
 /**
- * The page script of `kind`'s editor (exports/office.ts): `dist/office-page-<kind>.js` with
- * the files the pages fetch in `dist/office-files/`, or bundled in memory by office-page.mjs in a
- * checkout running the sources.
+ * The Docs and Sheets editors' page files (exports/office.ts): `dist/office-files/` in the
+ * package, or bundled in memory by office-page.mjs in a checkout running the sources.
  */
-export function officePage(kind: 'docs' | 'sheets'): Promise<OfficePage> {
-  let page = officePages.get(kind)
-  if (!page) {
-    page = (async (): Promise<OfficePage> => {
-      const bundled = firstExisting([join(scriptDir(), `office-page-${kind}.js`)])
-      if (bundled) {
-        const dirs = [join(scriptDir(), 'office-files'), scriptDir()]
-        return {
-          code: readFileSync(bundled, 'utf8'),
-          file: (name) => {
-            const path = /^[\w.-]+$/.test(name) && firstExisting(dirs.map((d) => join(d, name)))
-            return path ? readFileSync(path) : undefined
-          },
-        }
-      }
-      const builder = pathToFileURL(join(packageRoot(), 'office-page.mjs')).href
-      const { bundleOfficePage } = (await import(/* @vite-ignore */ builder)) as {
-        bundleOfficePage(kind: string): Promise<{
-          code: string
-          files: Map<string, { path?: string; text?: string }>
-        }>
-      }
-      const { code, files } = await bundleOfficePage(kind)
+export function officePageFiles(): Promise<OfficePages> {
+  officePages ??= (async (): Promise<OfficePages> => {
+    const dir = join(scriptDir(), 'office-files')
+    if (existsSync(join(dir, 'office-page-docs.js'))) {
+      const dirs = [dir, scriptDir()]
       return {
-        code,
         file: (name) => {
-          const found = files.get(name)
-          if (found?.text !== undefined) return new TextEncoder().encode(found.text)
-          return found?.path ? readFileSync(found.path) : undefined
+          const path = /^[\w.-]+$/.test(name) && firstExisting(dirs.map((d) => join(d, name)))
+          return path ? readFileSync(path) : undefined
         },
       }
-    })()
-    page.catch(() => officePages.delete(kind))
-    officePages.set(kind, page)
-  }
-  return page
+    }
+    const builder = pathToFileURL(join(packageRoot(), 'office-page.mjs')).href
+    const { bundleOfficePages } = (await import(/* @vite-ignore */ builder)) as {
+      bundleOfficePages(): Promise<{ files: Map<string, { path?: string; text?: string }> }>
+    }
+    const { files } = await bundleOfficePages()
+    return {
+      file: (name) => {
+        const found = files.get(name)
+        if (found?.text !== undefined) return new TextEncoder().encode(found.text)
+        return found?.path ? readFileSync(found.path) : undefined
+      },
+    }
+  })()
+  officePages.catch(() => (officePages = undefined))
+  return officePages
 }
