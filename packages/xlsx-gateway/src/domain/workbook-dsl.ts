@@ -303,13 +303,20 @@ const editChartSchema = z.object({
       value: z.string().max(255).nullable().optional(),
     })
     .optional(),
-  /** value-axis bounds (axis-based charts); null resets that bound to automatic */
+  /** value-axis bounds and major unit (axis-based charts); null resets one to automatic */
   valueAxis: z
     .object({
       min: z.number().finite().nullable().optional(),
       max: z.number().finite().nullable().optional(),
+      majorUnit: z.number().finite().positive().nullable().optional(),
     })
     .optional(),
+  /** series index ("0"-based, as string) → the value axis it plots on */
+  seriesAxis: z
+    .record(z.string().regex(/^[0-9]{1,3}$/), z.enum(['primary', 'secondary']))
+    .optional(),
+  /** series index → a linear trendline, or "none" to remove it (bar, column, line, scatter) */
+  trendlines: z.record(z.string().regex(/^[0-9]{1,3}$/), z.enum(['linear', 'none'])).optional(),
   /** rename a series and/or repoint its data at new single-row/column ranges */
   seriesData: z
     .array(
@@ -2306,15 +2313,24 @@ export function expandToPrimitiveOps(
         operation.dataLabels === undefined &&
         operation.grouping === undefined &&
         operation.valueAxis === undefined &&
+        (!operation.seriesAxis || Object.keys(operation.seriesAxis).length === 0) &&
+        (!operation.trendlines || Object.keys(operation.trendlines).length === 0) &&
         (!operation.seriesData || operation.seriesData.length === 0)
       ) {
         throw new Error(
-          'edit_chart needs at least one of title / chartType / seriesColors / legend / dataLabels / grouping / axisTitles / valueAxis / seriesData.',
+          'edit_chart needs at least one of title / chartType / seriesColors / legend / dataLabels / grouping / axisTitles / valueAxis / seriesAxis / trendlines / seriesData.',
         )
       }
       const bounds = operation.valueAxis
-      if (bounds && bounds.min === undefined && bounds.max === undefined) {
-        throw new Error('edit_chart valueAxis needs min or max (null resets one to automatic).')
+      if (
+        bounds &&
+        bounds.min === undefined &&
+        bounds.max === undefined &&
+        bounds.majorUnit === undefined
+      ) {
+        throw new Error(
+          'edit_chart valueAxis needs min, max or majorUnit (null resets one to automatic).',
+        )
       }
       if (
         typeof bounds?.min === 'number' &&
@@ -2512,8 +2528,19 @@ export function layoutOpLabel(op: LayoutOperation): string {
           value === undefined ? undefined : value === null ? 'auto' : String(value)
         const min = bound(op.valueAxis.min)
         const max = bound(op.valueAxis.max)
+        const unit = bound(op.valueAxis.majorUnit)
         parts.push(
-          `value axis ${[min === undefined ? '' : `min ${min}`, max === undefined ? '' : `max ${max}`].filter(Boolean).join(', ')}`,
+          `value axis ${[min === undefined ? '' : `min ${min}`, max === undefined ? '' : `max ${max}`, unit === undefined ? '' : `major unit ${unit}`].filter(Boolean).join(', ')}`,
+        )
+      }
+      for (const [index, axis] of Object.entries(op.seriesAxis ?? {})) {
+        parts.push(`series ${index} on the ${axis} axis`)
+      }
+      for (const [index, kind] of Object.entries(op.trendlines ?? {})) {
+        parts.push(
+          kind === 'none'
+            ? `remove series ${index} trendline`
+            : `series ${index} ${kind} trendline`,
         )
       }
       for (const entry of op.seriesData ?? []) {

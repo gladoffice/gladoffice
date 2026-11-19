@@ -245,18 +245,38 @@ Beta (lands after the Alpha release; no feature switch, it widens an existing op
   writes (Axis min/max, `xlsx-chart.ts` `setValueAxisBounds`, `<c:scaling><c:max/><c:min/>`),
   so it renders, saves and reopens as the pane's own; the gateway needed no change.
 - The CLI now runs edit_chart's expansion checks headless (at least one property, the bounds).
-- **Not in this round** (recorded for later): the axis major unit (`<c:majorUnit>`), a series
-  on a secondary axis (a second chart group with its own `valAx`/`catAx` pair) and a linear
-  trendline (`<c:trendline>`). Each needs new writing in the chart part, which lives in the
-  upstream engine (`xlsx-gateway/src/gateway/xlsx-chart.ts`), plus the editor's chart model,
-  renderer and Format Chart pane; the place for GladOffice chart-part writers outside the
-  engine (a `sheets-core` transform the gateway's save calls, or a gateway hook) is a design
-  decision to make first.
+- **valueAxis.majorUnit** (a positive number, null = automatic) writes `<c:majorUnit>` on the
+  first value axis after `crossBetween`.
+- **seriesAxis** `{"<index>": "secondary" | "primary"}` moves a series onto a secondary value
+  axis: it leaves its plot group for a new group of the same type with its own axis pair (a
+  hidden category axis and a value axis on the right, `crosses="max"`), as Excel stores a
+  combo chart; "primary" moves it back into the first group of its type and drops the
+  secondary group and axes once empty. Bar, column, line, area, scatter and radar series; the
+  primary axis keeps at least one series.
+- **trendlines** `{"<index>": "linear" | "none"}` writes `<c:trendline>` (linear, no equation,
+  no R²) in the series before its data, or removes it. Bar, column, line and scatter series.
+- **Where the writers live.** The chart part is the engine's (`xlsx-chart.ts`); the three
+  writers are GladOffice code in `@gladoffice/sheets-core/chart-axes`. The engine's hook is
+  `setChartPartPatch` (marked Modified by GladOffice): `applyChartEdit` runs the installed patch
+  after its own edits when an edit carries one of the three fields, and fails closed without
+  one. The CLI (`xlsx-write.ts`) and the editor's save (`web/save-plan.ts`) install
+  `chartAxesPatch`; the chart edit schema (`shared/edit-schemas.ts`) carries the fields, and
+  the editor's journal merges them per series.
+- **Editor side, not in this round.** The editor saves these edits (from the dock) and keeps
+  them on later saves, but its chart model and renderer (`domain/chart-visual.ts`, engine) and
+  the file reader (the Rust sidecar's chart parser) do not read them yet, so the grid shows the
+  chart without a secondary axis, trendline or the unit, and the Format Chart pane has no
+  fields for them. Reading them back (sidecar parser, then a WASM build) and drawing them is the
+  next step; the model extension belongs in `sheets-core` with a minimal hook in
+  `chart-visual.ts`, as here.
 
 Acceptance (test names):
 
 - `packages/cli/tests/xlsx-gateway-ops.test.ts › edit_chart sets and resets the value-axis
-bounds`.
+bounds`, `edit_chart sets the major unit, a secondary-axis series and a linear trendline`.
+- `packages/sheets-core/tests/chart-axes.test.ts › the major unit sits after crossBetween and
+null removes it`, `a series moves to a secondary axis of its own and back`, `a linear
+trendline goes before the series data and none removes it`.
 
 ### Icon sets and thresholds (Beta)
 

@@ -23,7 +23,12 @@ import {
   nextFreeRelationshipId,
   type SheetEditPlan,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { setChartPartPatch } from '@gladoffice/xlsx-gateway/gateway/xlsx-chart'
+import { chartAxesPatch } from '@gladoffice/sheets-core/chart-axes'
 import { EMPTY_PAYLOADS, type GatewayPayloads } from './xlsx-gateway-ops'
+
+// edit_chart's major unit, secondary axes and trendlines (docs/spec/sheets-agent.md, Chart axes)
+setChartPartPatch(chartAxesPatch)
 import {
   workbookStyleEditSchema,
   type WorkbookStyleEdit,

@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
-  "description": "GladOffice Sheets core: grid-free spreadsheet rules the editor and the CLI share (conditional-format scales and icon sets, outline, subtotal, text to columns)",
+  "description": "GladOffice Sheets core: grid-free spreadsheet rules the editor and the CLI share (conditional-format scales and icon sets, outline, subtotal, text to columns, chart axes)",
   "exports": {
     "./cf-scale-rules": "./src/cf-scale-rules.ts",
-    "./outline-subtotal": "./src/outline-subtotal.ts"
+    "./outline-subtotal": "./src/outline-subtotal.ts",
+    "./chart-axes": "./src/chart-axes.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

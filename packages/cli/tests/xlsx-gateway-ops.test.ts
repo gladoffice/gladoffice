@@ -482,6 +482,45 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(bad.code).toBe(1)
     expect(bad.json().message).toContain('min below max')
   })
+
+  it('edit_chart sets the major unit, a secondary-axis series and a linear trendline', async () => {
+    const out = await book(tempDir())
+    expect(
+      (await apply(out, [{ op: 'add_chart', chartType: 'line', dataRange: 'A1:C4' }])).code,
+    ).toBe(0)
+    const edited = await apply(out, [
+      {
+        op: 'edit_chart',
+        chartPath: 'visual-1',
+        valueAxis: { majorUnit: 50 },
+        seriesAxis: { '1': 'secondary' },
+        trendlines: { '0': 'linear' },
+      },
+    ])
+    expect(edited.code, edited.stdout).toBe(0)
+    expect(edited.json().detail.plan.join('\n')).toContain('series 1 on the secondary axis')
+    const chart = (await parts(out)).get('xl/charts/chart1.xml')!
+    expect(chart).toContain('<c:majorUnit val="50"/>')
+    expect(chart.match(/<c:lineChart>/g)).toHaveLength(2)
+    expect(chart).toMatch(/<c:valAx>(?:(?!<\/c:valAx>)[\s\S])*<c:axPos val="r"\/>/)
+    expect(chart).toContain('<c:trendlineType val="linear"/>')
+    const removed = await apply(out, [
+      {
+        op: 'edit_chart',
+        chartPath: 'visual-1',
+        seriesAxis: { '1': 'primary' },
+        trendlines: { '0': 'none' },
+      },
+    ])
+    expect(removed.code, removed.stdout).toBe(0)
+    const back = (await parts(out)).get('xl/charts/chart1.xml')!
+    expect(back.match(/<c:lineChart>/g)).toHaveLength(1)
+    expect(back).not.toContain('<c:trendline>')
+    const pie = await apply(out, [
+      { op: 'edit_chart', chartPath: 'visual-1', chartType: 'pie', trendlines: { '0': 'linear' } },
+    ])
+    expect(pie.code).not.toBe(0)
+  })
 })
 
 describe('gladoffice sheet read: features and --formats', () => {

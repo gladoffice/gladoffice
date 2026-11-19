@@ -50,6 +50,12 @@ export function recordChartEdit(
     ...(previous?.valueAxis || edit.valueAxis
       ? { valueAxis: { ...previous?.valueAxis, ...edit.valueAxis } }
       : {}),
+    ...(previous?.seriesAxis || edit.seriesAxis
+      ? { seriesAxis: { ...previous?.seriesAxis, ...edit.seriesAxis } }
+      : {}),
+    ...(previous?.trendlines || edit.trendlines
+      ? { trendlines: { ...previous?.trendlines, ...edit.trendlines } }
+      : {}),
     ...(previous?.series || edit.series
       ? { series: mergeSeriesEdits(previous?.series, edit.series) }
       : {}),

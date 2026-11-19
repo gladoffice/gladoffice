@@ -31,6 +31,12 @@ Headless editor ops), used by the editor's Data tools and `sheet apply`:
 from, to)`, `SUBTOTAL_FUNCTION`: where Data › Subtotal puts its total rows and what they hold.
 - `splitFields(text, delimiter, custom?, treatConsecutiveAsOne?)`: Text to Columns on one cell.
 
+`@gladoffice/sheets-core/chart-axes` ([sheets-agent.md](../../docs/spec/sheets-agent.md), Chart
+axes): chart-part writers outside the engine. `chartAxesPatch(chartXml, edit)` applies an
+edit's `valueAxis.majorUnit`, `seriesAxis` and `trendlines` (`setMajorUnit`, `setSeriesAxis`,
+`setTrendline`); the CLI and the editor's save install it with the engine's
+`setChartPartPatch` (`xlsx-gateway/src/gateway/xlsx-chart.ts`). Errors are `ChartAxesError`.
+
 ## Tests
 
 ```bash

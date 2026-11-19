@@ -488,6 +488,8 @@ export async function buildAiChartEdit(
     ...(op.grouping !== undefined ? { grouping: op.grouping } : {}),
     ...(op.axisTitles !== undefined ? { axisTitles: op.axisTitles } : {}),
     ...(op.valueAxis !== undefined ? { valueAxis: op.valueAxis } : {}),
+    ...(op.seriesAxis !== undefined ? { seriesAxis: op.seriesAxis } : {}),
+    ...(op.trendlines !== undefined ? { trendlines: op.trendlines } : {}),
   }
   if (!op.seriesData || op.seriesData.length === 0) return edit
   const runtime = ctx.univerRef.current

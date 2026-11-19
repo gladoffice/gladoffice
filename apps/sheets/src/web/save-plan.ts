@@ -8,6 +8,11 @@ import {
   type SheetStructuralOps,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-core'
 import type { SheetEditPlan } from '@gladoffice/xlsx-gateway/gateway/xlsx-sheets'
+import { setChartPartPatch } from '@gladoffice/xlsx-gateway/gateway/xlsx-chart'
+import { chartAxesPatch } from '@gladoffice/sheets-core/chart-axes'
+
+// Chart edits' major unit, secondary axes and trendlines (docs/spec/sheets-agent.md, Chart axes)
+setChartPartPatch(chartAxesPatch)
 
 export async function planWorkbookChanges(
   source: StreamingEntrySource,

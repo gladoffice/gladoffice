@@ -427,6 +427,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           'grouping',
           'axisTitles',
           'valueAxis',
+          'seriesAxis',
+          'trendlines',
         ] as const) {
           if (op[k] !== undefined) edit[k] = op[k]
         }
