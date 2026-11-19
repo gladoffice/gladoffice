@@ -123,6 +123,30 @@ test('Batch convert turns a DOCX, an XLSX, a PNG and an MP3 into one ZIP and rep
       .toBeLessThan(50 * 2 ** 20)
 })
 
+test('a picture resized by percent and saved as JPEG comes out at that size', async ({ page }) => {
+  await page.goto('/#/convert')
+  // 40 × 30 px
+  await page
+    .locator('[data-convert-input]')
+    .setInputFiles([{ name: 'pic.png', mimeType: 'image/png', buffer: fixture('pic.png') }])
+  await expect(page.locator('[data-convert-files] li')).toHaveCount(1)
+  await page.locator('[data-convert-mode="all"]').check()
+  await pickMenu(page.locator('[data-convert-all-target]'), 'jpg')
+  await page.locator('[data-convert-resize]').selectOption('percent')
+  await page.locator('[data-convert-percent]').fill('50')
+  await page.locator('[data-convert-percent]').dispatchEvent('change')
+  const download = page.waitForEvent('download', { timeout: 120_000 })
+  await page.locator('[data-convert-run]').click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('pic.jpg')
+  const jpeg = readFileSync((await file.path())!)
+  expect(jpeg.subarray(0, 3).toString('hex')).toBe('ffd8ff')
+  // the frame header (SOF0/SOF2) holds the height and width
+  let at = 2
+  while (at < jpeg.length && ![0xc0, 0xc2].includes(jpeg[at + 1]!)) at += 2 + jpeg.readUInt16BE(at + 2)
+  expect([jpeg.readUInt16BE(at + 7), jpeg.readUInt16BE(at + 5)]).toEqual([20, 15])
+})
+
 test('the Home card opens Batch convert at #/convert', async ({ page }) => {
   await page.goto('/')
   const card = page.locator('.create-card.convert')

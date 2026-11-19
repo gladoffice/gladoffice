@@ -44,11 +44,15 @@ function inlineAtomToHtml(node: PmNode): string {
   if (node.type === 'docRuby') return escapeHtml(String(node.attrs?.base ?? ''))
   if (node.type === 'docNoteRef' && noteRefMarkup)
     return noteRefMarkup(String(node.attrs?.kind ?? 'footnote'), String(node.attrs?.id ?? ''))
+  if (node.type === 'docInlineImage' && inlineImageMarkup)
+    return inlineImageMarkup(node.attrs ?? {})
   return ''
 }
 
 /** set for one serializeRangeToHtml call that asked for note reference marks */
 let noteRefMarkup: ((kind: string, id: string) => string) | null = null
+/** set for one serializeRangeToHtml call that asked for in-line pictures (an export) */
+let inlineImageMarkup: ((attrs: Record<string, unknown>) => string) | null = null
 
 /** Character offsets (relative to the block's content start) of the user's selection inside this block */
 export interface InlineSelection {
@@ -193,13 +197,17 @@ export function serializeRangeToHtml(
   opts: {
     /** markup for a footnote / endnote reference mark (an export); the model sees none */
     noteRef?: (kind: string, id: string) => string
+    /** markup for a picture inside a paragraph (an export); the model sees none */
+    inlineImage?: (attrs: Record<string, unknown>) => string
   } = {},
 ): string {
   noteRefMarkup = opts.noteRef ?? null
+  inlineImageMarkup = opts.inlineImage ?? null
   try {
     return serializeRange(editor, startIndex, endIndex, sel)
   } finally {
     noteRefMarkup = null
+    inlineImageMarkup = null
   }
 }
 

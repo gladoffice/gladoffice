@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Batch convert's "Which formats are supported?" map (docs/spec/conversions.md, 10.8): the
 // Knowledge site's conversion map, shared, tied to the converter.
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
+import { repoRoot } from './helpers'
 
 /** a few bytes are enough: the page lists files by their extension */
 const file = (name: string) => ({
@@ -137,6 +140,37 @@ test("a target click sets the converter's target", async ({ page }) => {
   await chip(map, 'png').click()
   await chip(map, 'jpg').click()
   await expect(page.locator('[data-convert-all-target]')).toHaveAttribute('data-value', 'jpg')
+})
+
+test('a target chosen on the map is the format the converted file is written in', async ({
+  page,
+}) => {
+  test.setTimeout(300_000)
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'showSaveFilePicker', { value: undefined, configurable: true })
+  })
+  await page.goto('/#/convert')
+  await page.locator('[data-convert-input]').setInputFiles([
+    {
+      name: 'matrix.docx',
+      mimeType: '',
+      buffer: readFileSync(resolve(repoRoot, 'e2e/fixtures/conversion-matrix/matrix.docx')),
+    },
+  ])
+  await expect(page.locator('[data-convert-files] li')).toHaveCount(1)
+  const map = await openMap(page)
+  // Markdown: written by the Docs editor itself, no office converter (conversions.json)
+  await chip(map, 'docx').click()
+  await chip(map, 'md').click()
+  // the file's row names the format the map chose, and Convert writes it
+  await expect(page.locator('[data-convert-files] li')).toContainText('(.md)')
+  const download = page.waitForEvent('download', { timeout: 240_000 })
+  await page.locator('[data-convert-run]').click()
+  const file = await download
+  expect(file.suggestedFilename()).toBe('matrix.md')
+  const text = readFileSync((await file.path())!, 'utf8')
+  expect(text).toContain('Conversion Matrix')
+  expect(text).toContain('Text on the second page.')
 })
 
 test("the map shows only the added files' formats", async ({ page }) => {
