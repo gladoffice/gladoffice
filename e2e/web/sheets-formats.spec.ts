@@ -93,10 +93,32 @@ test('a CSV longer than a sheet opens its first 1,048,576 rows and says so', asy
   page,
 }, testInfo) => {
   test.setTimeout(120_000)
+  // The notice is a toast that fades after a few seconds, and opening this file can take
+  // longer than that on a loaded machine: record every error toast the editor frame shows
+  // from the moment it loads (init scripts run in every frame, the editor's included), then
+  // check the record and the durable status line (a CSV of values streams; no preload).
+  await page.addInitScript(() => {
+    const seen: string[] = []
+    ;(window.top as Window & { __errorToasts?: string[] }).__errorToasts ??= seen
+    new MutationObserver(() => {
+      const record = (window.top as Window & { __errorToasts?: string[] }).__errorToasts!
+      for (const toast of document.querySelectorAll('.app-toast.error')) {
+        const text = toast.textContent?.trim() ?? ''
+        if (text && !record.includes(text)) record.push(text)
+      }
+    }).observe(document, { childList: true, subtree: true, characterData: true })
+  })
   const path = testInfo.outputPath('long.csv')
   await writeFile(path, '1\n'.repeat(1_048_576 + 5))
   const frame = await openSheet(page, path)
-  await expect(frame.locator('.app-toast.error')).toContainText('Only part of this file was opened')
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        ((window as Window & { __errorToasts?: string[] }).__errorToasts ?? []).join('\n'),
+      ),
+    )
+    .toContain('Only part of this file was opened')
+  await expect(frame.locator('.status-msg')).toContainText('1,048,576 rows available')
   expect(await rowCount(frame)).toBeGreaterThanOrEqual(1_048_576)
   await expect.poll(() => cell(frame, 'A1')).toBe(1)
 })
