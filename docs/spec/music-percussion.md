@@ -21,8 +21,10 @@ decays and contact spectrum are retained. Five pitched modes use ratios 1, 1.50,
 1.98, 2.44 and 2.94; the principal is exactly the played note. Short axisymmetric
 modes retain their measured ratios. `strike` is radius divided by head radius: 0 is
 the measured centre; default 0.75 models the normal playing position. The position
-response is an estimate, not a second measured recording. Report both default and
-centre scores.
+response is an estimate, not a second measured recording. The first overtone has a
+nodal circle about a quarter of the way out; between there and about 0.73 the estimate
+would turn negative, so that mode stays a faint -60 dB instead (every `strike` from 0 to
+0.9 renders finite sound). Report both default and centre scores.
 
 Steelpan uses Jack Learman's real Trinidad pan recordings (Unlicense/public domain).
 Modal envelopes and stick noise are measured across pitch and dynamics; the principal,
@@ -40,6 +42,7 @@ Acceptance tests:
 - `steelpan data decodes and renders deterministically`
 - `timpani strike position changes the centre thud into a pitched edge stroke`
 - `timpani has its five tuned membrane modes`
+- `timpani renders finite sound at every strike position, including halfway to the edge`
 - `steelpan rings with tuned octave and twelfth partials`
 - Existing pitch, level, release, decay, finite-range and 25 ms per note-second checks
   remain in `percussion.test.ts`.

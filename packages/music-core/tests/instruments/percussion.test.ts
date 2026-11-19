@@ -63,6 +63,17 @@ it('timpani strike position changes the centre thud into a pitched edge stroke',
   expect(colour(edge)).toBeGreaterThan(1.2 * colour(centre))
 })
 
+it('timpani renders finite sound at every strike position, including halfway to the edge', () => {
+  for (const strike of [0, 0.27, 0.4, 0.5, 0.51, 0.6, 0.73, 0.75, 0.9]) {
+    const x = render(PERCUSSION.timpani, 45, 1, 0.6, { strike })
+    expect(
+      x.every((s) => Number.isFinite(s)),
+      `strike ${strike}`,
+    ).toBe(true)
+    expect(peak(x), `strike ${strike}`).toBeGreaterThan(0.1)
+  }
+})
+
 /** A fourth-order frequency split, measured after the filter's startup transient. */
 function filtered(x: Float64Array, kind: 'lowpass' | 'highpass', cutoff: number) {
   const band = x.slice()
