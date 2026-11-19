@@ -219,6 +219,40 @@ export async function recalcRange(
   return cells
 }
 
+/** Formulas a read left without a value, and why: the formula engine could not load the workbook. */
+export interface NotEvaluated {
+  cells: number
+  reason: string
+}
+
+/**
+ * recalcRange for a read: when the formula engine cannot load the workbook at all (IronCalc
+ * refuses array formulas and some parts other writers name differently), the read keeps the
+ * file's cached values and reports the formulas it could not evaluate instead of failing.
+ */
+export async function recalcRangeForRead(
+  client: XlsxEngineClient,
+  path: string,
+  sheet: string,
+  bounds: Bounds,
+  count: number,
+): Promise<{ cells: RecalcResult['cells']; notEvaluated?: NotEvaluated }> {
+  try {
+    return { cells: await recalcRange(client, path, sheet, bounds) }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    const loadFailed = /Formula engine import failed: (.*)/.exec(message)
+    if (!loadFailed) throw error
+    return {
+      cells: [],
+      notEvaluated: {
+        cells: count,
+        reason: `the formula engine cannot load this workbook (${loadFailed[1]}); these formulas have no cached value and are left empty; the app or Excel calculates them`,
+      },
+    }
+  }
+}
+
 /** What the workbook engine computes for a range of the file on disk, keyed `row|column` (0-based). */
 export async function computedValues(
   path: string,

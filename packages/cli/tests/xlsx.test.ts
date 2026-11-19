@@ -101,6 +101,59 @@ describe('gladoffice create --type xlsx / sheet', () => {
     expect(stats.code, stats.stdout).toBe(0)
   })
 
+  it.each([
+    [
+      'an array formula',
+      (sheet: string) =>
+        sheet.replace('</sheetData>', '<row r="9"><c r="C9"><f t="array" ref="C9">SUM(A1:A2)</f></c></row></sheetData>'),
+      (rels: string) => rels,
+    ],
+    [
+      'a comments part named by an absolute path (openpyxl)',
+      (sheet: string) =>
+        sheet.replace('</sheetData>', '<row r="9"><c r="C9"><f>1+1</f></c></row></sheetData>'),
+      (rels: string) =>
+        rels.replace(
+          '</Relationships>',
+          '<Relationship Id="rIdC" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="/xl/comments/comment1.xml"/></Relationships>',
+        ),
+    ],
+  ])(
+    'a workbook the formula engine cannot load (%s) still reads and converts, with its cached values',
+    async (_kind, patchSheet, patchRels) => {
+      const dir = tempDir()
+      const table = join(dir, 't.json')
+      writeFileSync(table, JSON.stringify([['n', 'label'], [1, 'one'], [2, 'two']]))
+      const out = join(dir, 'book.xlsx')
+      expect((await run(['create', '--type', 'xlsx', '--from', table, '--out', out])).code).toBe(0)
+      const zip = await JSZip.loadAsync(readFileSync(out))
+      const sheet = await zip.file('xl/worksheets/sheet1.xml')!.async('string')
+      zip.file('xl/worksheets/sheet1.xml', patchSheet(sheet))
+      const relsPath = 'xl/worksheets/_rels/sheet1.xml.rels'
+      const rels =
+        (await zip.file(relsPath)?.async('string')) ??
+        '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>'
+      zip.file(relsPath, patchRels(rels))
+      zip.file(
+        'xl/comments/comment1.xml',
+        '<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><authors><author>a</author></authors><commentList><comment ref="A1" authorId="0"><text><t>note</t></text></comment></commentList></comments>',
+      )
+      writeFileSync(out, await zip.generateAsync({ type: 'nodebuffer' }))
+
+      const read = await run(['sheet', 'read', out, '--json'])
+      expect(read.code, read.stdout).toBe(0)
+      expect(read.json().detail.rows[1]).toEqual([1, 'one', null])
+      expect(read.json().detail.formulas.C9).toMatch(/^=/)
+      // the formula without a cached value is left empty, and the read says why
+      expect(read.json().detail.not_evaluated).toMatchObject({ cells: 1 })
+      const csv = join(dir, 'book.csv')
+      const converted = await run(['convert', out, '--to', 'csv', '--out', csv, '--json'])
+      expect(converted.code, converted.stdout).toBe(0)
+      expect(readFileSync(csv, 'utf8')).toContain('2,two')
+      expect(converted.json().detail.not_evaluated).toMatchObject({ cells: 1 })
+    },
+  )
+
   it('derives a valid sheet name from a file stem Excel would reject', async () => {
     const dir = tempDir()
     const csv = join(dir, "'data[final]:v2'.csv")

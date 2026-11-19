@@ -4,7 +4,7 @@
 import * as numfmt from 'numfmt'
 import { CliError, EXIT } from '../result'
 import { type Scalar, readRangeIndexed, type SheetMeta, pickSheet, withOpenWorkbook } from './xlsx'
-import { boundingBox, recalcBands, recalcRange } from './xlsx-formulas'
+import { type NotEvaluated, boundingBox, recalcBands, recalcRangeForRead } from './xlsx-formulas'
 
 // ── csv ────────────────────────────────────────────────────────────────
 
@@ -19,6 +19,8 @@ interface SheetCsv {
   rows: number
   columns: number
   formulas: number
+  /** formulas left empty because the formula engine could not load the workbook */
+  not_evaluated?: NotEvaluated
   csv: string
 }
 
@@ -52,6 +54,7 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
     const lines: string[] = []
     let chars = 0
     let formulas = 0
+    let notEvaluated: NotEvaluated | undefined
     if (meta.rowCount > 0 && meta.columnCount > 0) {
       const whole = {
         startRow: 0,
@@ -79,7 +82,19 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
           grid[c.row - band.startRow]![c.column] = displayText(c.value, format, date1904)
         }
         if (pending.length) {
-          for (const cell of await recalcRange(client, path, meta.name, boundingBox(pending))) {
+          const evaluated = await recalcRangeForRead(
+            client,
+            path,
+            meta.name,
+            boundingBox(pending),
+            pending.length,
+          )
+          if (evaluated.notEvaluated)
+            notEvaluated = {
+              cells: (notEvaluated?.cells ?? 0) + evaluated.notEvaluated.cells,
+              reason: evaluated.notEvaluated.reason,
+            }
+          for (const cell of evaluated.cells) {
             const row = grid[cell.row - band.startRow]
             if (row && row[cell.column] === '') row[cell.column] = cell.formatted
           }
@@ -102,6 +117,7 @@ export async function sheetToCsv(path: string, opts: { sheet?: string }): Promis
       rows: meta.rowCount,
       columns: meta.columnCount,
       formulas,
+      ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
       csv: lines.join(''),
     }
   })
