@@ -281,7 +281,7 @@ Run it on a branch of its own; one delivery per run, in batch order. It writes i
    picture as a **stand-in**: its brief goes to `../tmp/dot-templates/ai-picture-queue.jsonl` (one JSON object a
    line, keyed `<template>/<slot>`, with the frame, palette and the stand-in) and the stand-in to the tracked
    `tools/dot-templates/ai-stand-ins.json` (template → `<page>/<element>` → picture and slot), so a later
-   generation can replace it. The wired templates are validated again; no placeholder reaches the catalogue.
+   generation can replace it (Dot's picture package TP1: `tools/images/import-slot-pictures.mjs`, IMAGES.md §11b). The wired templates are validated again; no placeholder reaches the catalogue.
 4. **T2, old against new**: the old version (kept in `old/`) and the new one get the same signals: validator
    problems, audit warnings, critic findings (blocking and all), picture frames, and for the new one the fills
    (empty, weak, stand-ins) and the share of the old name's and description's words it still uses (below 20 %

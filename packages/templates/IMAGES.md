@@ -324,6 +324,46 @@ sport, home, industry); each was reviewed by eye before the import.
   `refuses a typical picture whose sidecar does not match its file`
   (`src/typical-pictures.test.ts`).
 
+## 11b. Slot pictures (generated pictures for template frames)
+
+A frame whose template asks for an AI picture holds a library picture as a stand-in until one
+is made (`tools/dot-templates/ai-stand-ins.json`, IMPORT.md, Package T). Dot's picture
+packages (TP1, 2026-11-19: 239 pictures for 134 templates) deliver `<id>.webp` and `<id>.json`
+pairs whose sidecar names the frame (`template`, `page`, `element`) besides `kind`, `styles`,
+`description`, `tags`, `width`, `height`, `textSide`, `ground`, `model`, `prompt`, `license` and
+`sha256`. The WebP already has the frame's aspect (within 1 %) and, for a cut-out original,
+a transparent ground.
+
+- **Files**: `assets/img/img2-<template suffix>-<element>.webp` (the template id's last part,
+  `t010`, and the element id without a leading `img-`: `img2-t010-tray-cover.webp`), byte for
+  byte as delivered.
+- **Records**: the fields of section 9 (`method` `native`, `author` `Dot`, `generator`
+  `Dot: <model>`, the exact `prompt`, `CC0-1.0`, the delivery's `description`), plus `pack`
+  (the package, `TP1`) and `tags`. The label in `packages/stylepick/data/picture-subjects.json`
+  is the reviewer's subject for the picture, else the label of the stand-in it replaces.
+- **Placing**: the frame's `src` becomes the new picture, `naturalAspect` its width / height
+  (four decimals) and `cropX`, `cropY`, `cropScale` go back to `0.5`, `0.5`, `1` (the picture
+  was made for the frame; a crop chosen for the stand-in no longer applies); everything else
+  of the element (mask, radius, filters) stays. The frame's entry leaves `ai-stand-ins.json`.
+- **Import**, idempotent, after the visual review (a rejected picture is left out of the
+  folders, or listed with `--skip`):
+
+  ```bash
+  node tools/images/import-slot-pictures.mjs --pack TP1 --date 2026-11-19 \
+    [--subjects <id→subject json>] [--skip <id,…>] <folder>... [--dry-run]
+  node scripts/build-index.mjs
+  ```
+
+  Every pair is checked first (the sidecar's fields, its SHA-256, byte size at most 400 KB,
+  pixel size, the licence, a frame that exists as an image element, the frame's aspect within
+  1 %, a name no other picture holds); one problem stops the run before anything is written.
+  Then `node scripts/validate.mjs --strict <template>…` on the touched templates (the
+  per-template picture budget).
+
+- Tests (`src/slot-pictures.test.ts`): `places slot pictures in their frames with records and
+labels`, `takes a reviewer subject and leaves skipped pictures out`, `refuses a slot picture
+whose sidecar or frame does not match`.
+
 ## 12. Picture library records
 
 The picture library (`docs/spec/stylepick.md`, Picture library) needs, for every picture, what
