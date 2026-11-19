@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Filter › Median (docs/spec/image-editor.md, More adjustments and filters → Beta filters):
+// Filter › Median (docs/spec/image-editor.md, More adjustments and filters → Further filters):
 // each channel of a pixel the median of that channel in the square of `radius` px round it
 // (a sliding histogram, so the cost grows with the radius, not its square); alpha unchanged.
 import { within } from './blur'

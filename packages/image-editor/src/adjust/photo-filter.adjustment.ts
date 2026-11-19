@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Photo filter (docs/spec/image-editor.md, More adjustments → Beta): the colours seen through a
+// Photo filter (docs/spec/image-editor.md, More adjustments and filters → Further adjustments): the colours seen through a
 // coloured filter: each channel multiplied by the filter's, mixed in by Density (0–100 %);
 // Preserve luminosity keeps each pixel's luma.
 import { clamp, hexRgb, luma } from './maths'

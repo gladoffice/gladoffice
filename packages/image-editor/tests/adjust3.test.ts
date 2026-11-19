@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The Beta adjustments (docs/spec/image-editor.md, More adjustments and filters → Beta
+// The further adjustments (docs/spec/image-editor.md, More adjustments and filters → Further
 // adjustments): photo filter, channel mixer, selective colour, temperature and tint, HSL by
 // colour, with the shared slider dialog, PSD and the agent.
 import { fireEvent, render, waitFor } from '@testing-library/svelte'
@@ -36,7 +36,7 @@ function run(id: string, rgba: number[], change: Values = {}): number[] {
 
 const NEW = ['photoFilter', 'channelMixer', 'selectiveColor', 'temperatureTint', 'hslRanges']
 
-describe('Beta adjustments', () => {
+describe('further adjustments', () => {
   it('photo filter warms the picture and keeps its luma with preserve luminosity', () => {
     const grey = [128, 128, 128, 255]
     expect(run('photoFilter', grey, { density: 0 })).toEqual(grey)

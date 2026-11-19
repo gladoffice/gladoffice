@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Channel mixer (docs/spec/image-editor.md, More adjustments → Beta): each output channel
+// Channel mixer (docs/spec/image-editor.md, More adjustments and filters → Further adjustments): each output channel
 // (red, green, blue) as a mix of the source's red, green and blue (−200 to 200 %) plus a
 // constant (−200 to 200 % of white); Monochrome makes every channel the red output's mix.
 import { clamp } from './maths'

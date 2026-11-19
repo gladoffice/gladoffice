@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Filter › Find edges (docs/spec/image-editor.md, More adjustments and filters → Beta
+// Filter › Find edges (docs/spec/image-editor.md, More adjustments and filters → Further
 // filters): each channel's Sobel gradient, inverted, so flat areas turn white and edges
 // show as dark lines in their colours; alpha unchanged. It has no fields and acts at once.
 import { defineFilter } from './def'

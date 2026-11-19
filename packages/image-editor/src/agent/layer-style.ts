@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * `layerStyle` of `image_apply` (docs/spec/image-editor.md, Layer styles → Agent; Beta): sets
+ * `layerStyle` of `image_apply` (docs/spec/image-editor.md, Layer styles → Agent): sets
  * and removes a pixel layer's drop shadow, stroke, outer glow and colour overlay as one step.
  */
 import type { PictureDoc } from '../doc'

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Filter › Emboss (docs/spec/image-editor.md, More adjustments and filters → Beta filters):
+// Filter › Emboss (docs/spec/image-editor.md, More adjustments and filters → Further filters):
 // the picture as grey relief lit from `angle` degrees: mid grey plus the difference of the
 // lightness `height` px towards the light and away from it, times `amount` %; alpha unchanged.
 import { luma } from '../adjust/maths'

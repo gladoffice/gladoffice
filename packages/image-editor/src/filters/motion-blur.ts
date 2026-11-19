@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Filter › Motion blur (docs/spec/image-editor.md, More adjustments and filters → Beta
+// Filter › Motion blur (docs/spec/image-editor.md, More adjustments and filters → Further
 // filters): each pixel the average of the pixels on a line through it, `distance` px long
 // at `angle` degrees (0 is horizontal, counter-clockwise), colours weighted by alpha; the
 // edges repeat the border pixels.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Filter › High pass (docs/spec/image-editor.md, More adjustments and filters → Beta filters):
+// Filter › High pass (docs/spec/image-editor.md, More adjustments and filters → Further filters):
 // the difference from a Gaussian blur of the radius, around mid grey (128): flat areas turn
 // grey, edges and detail stand out; alpha unchanged.
 import { blank } from '../pixels'

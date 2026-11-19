@@ -95,7 +95,7 @@ const ADJUST_VALUES: Record<string, Record<string, unknown>> = {
   blackAndWhite: { reds: 100, blues: 0 },
   threshold: { level: 100 },
   gradientMap: { colors: 'twoColors', from: '#ff0000', to: '#00ff00' },
-  // Beta adjustments
+  // further adjustments
   photoFilter: { color: '#0066ff', density: 60 },
   channelMixer: { red: { red: 0, green: 100, blue: 0, constant: 0 } },
   selectiveColor: { neutrals: { cyan: 0, magenta: 0, yellow: 0, black: 30 } },
@@ -110,7 +110,7 @@ const FILTER_VALUES: Record<string, Record<string, unknown>> = {
   addNoise: { amount: 40 },
   reduceNoise: { strength: 10 },
   pixelate: { cellSize: 4 },
-  // Beta filters
+  // further filters
   motionBlur: { angle: 30, blurDistance: 6 },
   highPass: { radius: 2 },
   median: { radius: 2 },

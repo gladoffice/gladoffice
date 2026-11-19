@@ -719,11 +719,11 @@ makes sense, and has its shortcut in the tooltip and the shortcuts list.
   result, as before.
 - The compositing of these loads on use (Budgets, below).
 
-### Layer styles (Beta, audit P8)
+### Layer styles (audit P8)
 
 Non-destructive effects on a pixel layer (a text layer is one): the layer's pixels never
 change, the effects are drawn from them each time the picture is composited, and they follow
-every later edit of the layer. No switch: the work lands on `next` after the Alpha release,
+every later edit of the layer. No switch: they ship in Alpha (owner decision, 2026-11-19),
 in the editor's existing Layers panel; the code (`src/layers/style.ts`, the dialog) loads
 when a layer first gets a style or a file with styles opens.
 
@@ -849,13 +849,14 @@ Acceptance (`packages/image-editor/tests/layer-style.test.ts`):
   is drawn back at the layer's size, so a 4000 × 3000 photo follows the slider; OK sets the
   busy state, waits for it to paint, then runs the filter on the full layer.
 
-#### Beta adjustments (audit P10)
+#### Further adjustments (audit P10)
 
-No switch: they land on `next` after the Alpha release. Each is an `src/adjust/<name>.adjustment.ts`
-(a pure function of the pixels or a lookup table), a row of the Image menu, a New adjustment
-layer entry and an `image_apply` op of the adjust group (its fields from the definition), with
-the shared slider dialog (`Sliders.svelte`), which also takes on/off boxes, colour pickers and
-a choice of part (an output channel or a colour range, each part with the same sliders):
+No switch: they ship in Alpha (owner decision, 2026-11-19). Each is an
+`src/adjust/<name>.adjustment.ts` (a pure function of the pixels or a lookup table), a row of
+the Image menu, a New adjustment layer entry and an `image_apply` op of the adjust group (its
+fields from the definition), with the shared slider dialog (`Sliders.svelte`), which also takes
+on/off boxes, colour pickers and a choice of part (an output channel or a colour range, each
+part with the same sliders):
 
 - **Photo filter** `{color, density, preserveLuminosity}`: each channel multiplied by the
   filter colour's (default `#ec8a00`, a warming filter), mixed in by Density 0–100 % (25);
@@ -895,9 +896,9 @@ Acceptance (`packages/image-editor/tests/adjust3.test.ts`):
 - E2E (`e2e/web/image-editor-filters.spec.ts`): `photo filter from the Image menu previews,
   applies and undoes`
 
-#### Beta filters (audit P10)
+#### Further filters (audit P10)
 
-No switch: they land on `next` after the Alpha release. Each is an `src/filters/<name>.ts`
+No switch: they ship in Alpha (owner decision, 2026-11-19). Each is an `src/filters/<name>.ts`
 (a pure function on the page, as the other filters; no worker), a row of the Filter menu with
 the shared filter dialog and its zoomed preview (the px fields scale with it), and an
 `image_apply` op of the filter group:
@@ -924,7 +925,7 @@ Acceptance (`packages/image-editor/tests/filters2.test.ts`):
 - `median removes a speck and keeps an edge`
 - `emboss lights edges from its angle on grey`
 - `find edges makes flat areas white and edges dark`
-- `the Beta filters are Filter menu rows and image_apply ops; find edges acts at once`
+- `the further filters are Filter menu rows and image_apply ops; find edges acts at once`
 - E2E (`e2e/web/image-editor-filters.spec.ts`): `motion blur previews, applies and undoes`
 
 ### Formats
@@ -1331,9 +1332,9 @@ CLI/MCP tool is first called.
   - **frames:** make an animation, a frame's delay, the frames' order, add and delete a
     frame, the loop, flatten frames to layers (Full picture editor → Animation); in the app
     only, since the CLI opens and saves no animation;
-  - **retouch** (Beta): spot healing, healing brush, clone stamp, dodge or burn, blur or
+  - **retouch**: spot healing, healing brush, clone stamp, dodge or burn, blur or
     sharpen brush as strokes along a list of points (Retouch ops, below).
-- **Retouch ops** (Beta, audit P3; no switch: they land on `next` after the Alpha release
+- **Retouch ops** (audit P3; no switch: they ship in Alpha (owner decision, 2026-11-19)
   and reach the agent through the existing `image_apply`). Each op is one stroke of the
   tool of the same name (Paint tools, Retouch tools), run by the tool's own pixel code: the
   same dabs a quarter of the size apart along the path, the same falloff, the same per-dab
@@ -1411,7 +1412,7 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `the preview shows transparency over a checkerboard and says its transparent share`
 - `the guide says fill, gradient and shape paint pixels, never the mask`
 - `remove background that changes nothing is rejected with that reason`
-- Retouch ops (Beta; `packages/image-editor/tests/agent-retouch.test.ts`, CLI
+- Retouch ops (`packages/image-editor/tests/agent-retouch.test.ts`, CLI
   `packages/cli/tests/image.test.ts`): `the retouch ops paint the same pixels as the tools
   for the same stroke`, `clone stamp copies from the source at the first point's offset,
   inside the selection`, `healing brush blends the copied texture into its surroundings`,

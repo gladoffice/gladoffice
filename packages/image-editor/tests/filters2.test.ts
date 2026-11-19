@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The Beta filters (docs/spec/image-editor.md, More adjustments and filters → Beta filters):
+// The further filters (docs/spec/image-editor.md, More adjustments and filters → Further filters):
 // motion blur, high pass, median, emboss and find edges.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { applyImageOps, imageOpCatalogBody } from '../src/agent'
@@ -45,7 +45,7 @@ function halves(w: number, h: number): Pixels {
 
 const NEW = ['motionBlur', 'highPass', 'median', 'emboss', 'findEdges']
 
-describe('Beta filters', () => {
+describe('further filters', () => {
   it('motion blur smears along its angle and not across it', () => {
     const flat = run(motionBlur, dot(21, 21, 10, 10), { angle: 0, blurDistance: 8 })
     // horizontal: the dot spreads along its row, not up or down
@@ -90,7 +90,7 @@ describe('Beta filters', () => {
     expect(findEdges.fields).toEqual([])
   })
 
-  it('the Beta filters are Filter menu rows and image_apply ops; find edges acts at once', async () => {
+  it('the further filters are Filter menu rows and image_apply ops; find edges acts at once', async () => {
     const { $, doc } = mountEditor({ doc: new PictureDoc(20, 9, halves(20, 9)), packs: [filters] })
     await clickMenu($, 'filter')
     for (const id of NEW) expect($(`[data-pe-command-${id}]`), id).not.toBeNull()

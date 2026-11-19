@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// The retouch ops of image_apply (docs/spec/image-editor.md, AI → Retouch ops; Beta): one
+// The retouch ops of image_apply (docs/spec/image-editor.md, AI → Retouch ops): one
 // stroke of a retouch tool along a list of points, run by the tool's own pixel code.
 import { describe, expect, it } from 'vitest'
 import { applyImageOps, imageOpCatalogBody, inProcessFill, type ApplyEnv } from '../src/agent'

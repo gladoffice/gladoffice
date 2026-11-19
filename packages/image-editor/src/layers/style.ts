@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Layer styles (docs/spec/image-editor.md, Layer styles; Beta): a pixel layer's drop shadow,
+// Layer styles (docs/spec/image-editor.md, Layer styles): a pixel layer's drop shadow,
 // outer glow, stroke and colour overlay, drawn from its alpha (times its mask) each time it is
 // composited, only for the box asked for, grown by the effects' reach.
 import { blurValues } from '../filters/blur'

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The retouch ops of `image_apply` (docs/spec/image-editor.md, AI → Retouch ops; Beta): one
+ * The retouch ops of `image_apply` (docs/spec/image-editor.md, AI → Retouch ops): one
  * stroke of spot healing, the healing brush, the clone stamp, dodge or burn (`tone`), the blur
  * or sharpen brush (`focusBrush`) along a list of points, run by the tools' own pixel code (no smoothing,
  * full pen pressure). Nothing here needs a browser: spot healing's content-aware fill runs in

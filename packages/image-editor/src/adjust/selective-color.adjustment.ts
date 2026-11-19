@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Selective colour (docs/spec/image-editor.md, More adjustments → Beta): for each colour range
+// Selective colour (docs/spec/image-editor.md, More adjustments and filters → Further adjustments): for each colour range
 // (reds … magentas, whites, neutrals, blacks) the cyan, magenta, yellow and black inks
 // (−100 to 100 %) changed in the pixels of that range, weighted by how much of the range a
 // pixel is; Relative changes the ink by that share of what is there, Absolute adds it.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Layer styles (docs/spec/image-editor.md, Layer styles; Beta): drop shadow, stroke, outer
+// Layer styles (docs/spec/image-editor.md, Layer styles): drop shadow, stroke, outer
 // glow and colour overlay drawn from a pixel layer when it is composited.
 import { render, waitFor } from '@testing-library/svelte'
 import { describe, expect, it } from 'vitest'

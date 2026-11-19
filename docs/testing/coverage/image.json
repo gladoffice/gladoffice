@@ -831,7 +831,7 @@
       "defined": "packages/image-editor/src/packs/filters.ts",
       "tests": [
         "packages/image-editor/tests/filters2.test.ts › motion blur smears along its angle and not across it",
-        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once",
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once",
         "e2e/web/image-editor-filters.spec.ts › motion blur previews, applies and undoes"
       ],
       "status": "covered"
@@ -843,7 +843,7 @@
       "defined": "packages/image-editor/src/packs/filters.ts",
       "tests": [
         "packages/image-editor/tests/filters2.test.ts › high pass turns flat areas grey and keeps the edges",
-        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
       ],
       "status": "covered"
     },
@@ -854,7 +854,7 @@
       "defined": "packages/image-editor/src/packs/filters.ts",
       "tests": [
         "packages/image-editor/tests/filters2.test.ts › median removes a speck and keeps an edge",
-        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
       ],
       "status": "covered"
     },
@@ -865,7 +865,7 @@
       "defined": "packages/image-editor/src/packs/filters.ts",
       "tests": [
         "packages/image-editor/tests/filters2.test.ts › emboss lights edges from its angle on grey",
-        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
       ],
       "status": "covered"
     },
@@ -876,7 +876,7 @@
       "defined": "packages/image-editor/src/packs/filters.ts",
       "tests": [
         "packages/image-editor/tests/filters2.test.ts › find edges makes flat areas white and edges dark",
-        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
       ],
       "status": "covered"
     },
@@ -2936,7 +2936,7 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
-        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
       ],
       "status": "covered"
     },
@@ -2947,7 +2947,7 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
-        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
       ],
       "status": "covered"
     },
@@ -2958,7 +2958,7 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
-        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
       ],
       "status": "covered"
     },
@@ -2969,7 +2969,7 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
-        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
       ],
       "status": "covered"
     },
@@ -2980,7 +2980,7 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/agent-ops.test.ts › every filter op filters the layer inside the selection",
-        "packages/image-editor/tests/filters2.test.ts › the Beta filters are Filter menu rows and image_apply ops; find edges acts at once"
+        "packages/image-editor/tests/filters2.test.ts › the further filters are Filter menu rows and image_apply ops; find edges acts at once"
       ],
       "status": "covered"
     },

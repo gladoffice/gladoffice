@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// HSL by colour (docs/spec/image-editor.md, More adjustments → Beta): hue (−180° to 180°),
+// HSL by colour (docs/spec/image-editor.md, More adjustments and filters → Further adjustments): hue (−180° to 180°),
 // saturation and lightness (−100 to 100) for the whole picture (Master) and for each colour
 // range (reds, yellows, greens, cyans, blues, magentas: full within 15° of its hue, fading
 // out over the next 30°); a pixel takes Master plus its ranges' shares.
