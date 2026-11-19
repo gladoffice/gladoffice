@@ -153,7 +153,8 @@ test.describe('downloads', () => {
       await expect(button).toHaveAttribute('aria-busy', 'true')
       // seen running above (busy before and after the click)
       await progressUntilDownload(page, frame, /Exporting PDF/, next, 0)
-      await expect(button).not.toHaveAttribute('aria-busy', 'true')
+      // the export opened the preview, so it closes it again when it ends; the join keeps that
+      await expect(frame.locator('.pagination-preview')).toHaveCount(0)
       await page.waitForTimeout(2000)
       expect(downloads).toBe(1)
     })
