@@ -10,8 +10,9 @@ import { builtinLayouts } from '../../layouts/layouts'
 import { overlays, type MenuItem } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import { preview } from '../responsive/preview.svelte'
+import { lazyParts } from '../lazy-parts'
 import { openCanvasMenu, openTextMenu } from './contextMenu'
-import { closeEditor, cmd, elements, openEditor, stubBrowser } from '../test-editor'
+import { closeEditor, cmd, elements, nodeOf, openEditor, stubBrowser } from '../test-editor'
 import type { CanvasElement, GroupElement, Page, ShapeElement, TextElement } from '../../types'
 
 // jsdom draws no pictures: the page a picture is drawn from, and its size
@@ -38,6 +39,8 @@ afterEach(() => {
   ui.ruler = false
   ui.gridlines = false
   ui.guides = false
+  ui.presenting = false
+  ui.dialog = null
   overlays.menu = null
   overlays.toast = null
   closeEditor()
@@ -152,12 +155,32 @@ describe('the element menu', () => {
       ...box('g', 0, 0),
       type: 'group',
       width: 400,
-      children: [box('x', 0, 0), box('y', 200, 0)],
+      height: 140,
+      children: [box('x', 0, 0), box('y', 200, 40)],
     } as unknown as GroupElement
     await openEditor([group], { kind: 'site', width: 1440, height: 900 })
     expect(preview.offered).toBe(true)
+    const before = editor.past.length
+    const plain = JSON.stringify(find('g'))
     await choose('g', 'context.Add auto layout')
-    expect((find('g') as GroupElement).autoLayout).toBeTruthy()
+    const g = find('g') as GroupElement
+    expect(g.autoLayout).toMatchObject({ direction: 'column' })
+    // the side-by-side children become a row, spaced as they were drawn
+    const row = g.children[0] as GroupElement
+    expect(g.children).toHaveLength(1)
+    expect(row.autoLayout).toMatchObject({ direction: 'row', gap: 100 })
+    expect(row.children.map((c) => c.id)).toEqual(['x', 'y'])
+    const [x, y] = row.children
+    expect([x!.x, x!.y, y!.x, y!.y]).toEqual([0, 0, 200, 40])
+    expect(y!.layout?.margin).toMatchObject({ t: 40 })
+    // both are still drawn on the canvas
+    expect(nodeOf('x')).not.toBeNull()
+    expect(nodeOf('y')).not.toBeNull()
+    // one undo step gives the plain group back
+    expect(editor.past.length).toBe(before + 1)
+    editor.undo()
+    flushSync()
+    expect(JSON.stringify(find('g'))).toBe(plain)
   })
 })
 
@@ -263,6 +286,22 @@ describe('the page menu', () => {
     expect({ x: after.x, y: after.y }).toEqual(home)
     editor.undo()
     expect(elements().find((e) => e.id === placeholder.id)).toMatchObject({ x: home.x + 300 })
+  })
+
+  it('Present starts the show', async () => {
+    await openEditor([box('a')])
+    expect(ui.presenting).toBe(false)
+    await choose(null, 'context.Present')
+    expect(ui.presenting).toBe(true)
+  })
+
+  it('All commands… opens the command palette, ready to search', async () => {
+    await lazyParts.commands.load()
+    await openEditor([box('a')])
+    expect(document.querySelector('[role="dialog"] input')).toBeNull()
+    await choose(null, 'context.All commands…')
+    expect(ui.dialog).toBe('commands')
+    await vi.waitFor(() => expect(document.querySelector('[role="dialog"] input')).not.toBeNull())
   })
 
   it('Format background… opens the background panel with nothing selected', async () => {
