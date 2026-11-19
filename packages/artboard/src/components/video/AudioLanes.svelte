@@ -127,6 +127,23 @@
     if (!clip.duck || value.trim() === '' || !Number.isFinite(n)) return
     setAudioClip(clip.id, { duck: fitDuck({ ...clip.duck, [key]: n }) })
   }
+  /**
+   * the popover opens below its clip when the tracks above it have no room for it (a phone's
+   * short sheet): measured whenever its size changes
+   */
+  let below = $state(false)
+  function placePop(node: HTMLElement) {
+    const fit = () => {
+      const scroller = node.closest('.artboard-scroll')
+      const clip = node.previousElementSibling
+      if (!scroller || !clip) return
+      const room = clip.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+      below = node.offsetHeight > room
+    }
+    const watch = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null
+    watch?.observe(node)
+    return { destroy: () => watch?.disconnect() }
+  }
   /** the duck's number fields: key, label, range */
   const DUCK_FIELDS = [
     { key: 'amount', label: 'Duck (dB)', range: DUCK_AMOUNT },
@@ -197,8 +214,10 @@
         {#if on}
           <div
             class="pop"
-            style:left="max(0px, min({px(clip.start)}px, 100% - min(34rem, 100%)))"
-            style:bottom="{HEIGHT - 2}px"
+            style:left="max(0px, min({px(clip.start)}px, 100% - min(34rem, 100%, 100vw - 12rem)))"
+            style:bottom={below ? undefined : `${HEIGHT - 2}px`}
+            style:top={below ? `${HEIGHT - 2}px` : undefined}
+            use:placePop
             role="group"
             aria-label={t('Clip settings')}
             data-clip-popover
@@ -387,12 +406,12 @@
     right: 0;
   }
 
-  /* as wide as the lane allows, up to 34rem, kept inside it; the fields wrap */
+  /* up to 34rem, within the lane and the window beside the lane labels; the fields wrap */
   .pop {
     position: absolute;
     z-index: 5;
     display: flex;
-    width: min(34rem, 100%);
+    width: min(34rem, 100%, 100vw - 12rem);
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
