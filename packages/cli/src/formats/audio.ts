@@ -16,6 +16,7 @@ import { readFlac } from '@gladoffice/audio-core/flac-decode'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
+import { VOICES } from '@gladoffice/tts'
 import type { IssueDraft } from '../check'
 import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } from '../op-catalog'
 import { mp3WasmPath } from '../resources'
@@ -83,7 +84,12 @@ let catalogCache: OpCatalog | undefined
 
 /** `guide audio`: one entry per op with its JSON schema (the editor's catalogue, fingerprinted). */
 export function audioOpCatalog(): OpCatalog {
-  catalogCache ??= withFingerprint(audioOpCatalogBody(SFX_IDS))
+  catalogCache ??= withFingerprint(
+    audioOpCatalogBody(
+      SFX_IDS,
+      VOICES.map((v) => v.id),
+    ),
+  )
   return catalogCache
 }
 

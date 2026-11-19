@@ -110,6 +110,8 @@ async function apply(
       const input = resolveInput(name, ctx)
       return loadForDoc(doc, readInput(input), input)
     },
+    // speech for a tts op, made on use (docs/spec/tts.md, 9)
+    speak: async (request) => (await import('../formats/speech')).speak(request, ctx.env),
   })
   if ('failure' in result) {
     const f = result.failure

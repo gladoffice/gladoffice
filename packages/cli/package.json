@@ -47,6 +47,7 @@
     "@gladoffice/artboard": "*",
     "@gladoffice/audio": "*",
     "@gladoffice/audio-core": "*",
+    "@gladoffice/tts": "*",
     "@gladoffice/bridge-protocol": "*",
     "@gladoffice/code": "*",
     "@gladoffice/djvu": "*",

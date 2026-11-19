@@ -62,6 +62,8 @@
         "@gladoffice/i18n": "*",
         "@gladoffice/music-core": "*",
         "@gladoffice/platform": "*",
+        "@gladoffice/tts": "*",
+        "@gladoffice/tts-ui": "*",
         "@gladoffice/ui": "*",
         "lucide": "^1.48.0",
         "svelte": "^5.57.2",
@@ -529,6 +531,7 @@
         "@gladoffice/pptx-ops": "*",
         "@gladoffice/scene3d": "*",
         "@gladoffice/scene3d-core": "*",
+        "@gladoffice/tts-ui": "*",
         "@gladoffice/ui": "*",
         "@phosphor-icons/core": "2.1.1",
         "fflate": "^0.8.3",
@@ -623,6 +626,7 @@
         "@gladoffice/stylepick": "*",
         "@gladoffice/svg": "*",
         "@gladoffice/templates": "*",
+        "@gladoffice/tts": "*",
         "@gladoffice/viewer-archive": "*",
         "@gladoffice/viewer-cad": "*",
         "@gladoffice/viewer-calendar": "*",
@@ -654,8 +658,8 @@
       "name": "@gladoffice/cutout",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
-        "onnxruntime-web": "1.31.1",
         "svelte": "^5.57.1",
       },
       "devDependencies": {
@@ -795,6 +799,19 @@
         "vite": "^7.3.7",
         "vitest": "^4.1.12",
         "woff2-encoder": "2.0.0",
+      },
+    },
+    "packages/heavy-files": {
+      "name": "@gladoffice/heavy-files",
+      "version": "0.1.0",
+      "dependencies": {
+        "onnxruntime-web": "1.31.1",
+      },
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "typescript": "^5.9.3",
+        "vite": "^7.3.7",
+        "vitest": "^4.1.12",
       },
     },
     "packages/html2docx": {
@@ -1129,6 +1146,42 @@
         "playwright": "^1.61.1",
         "pngjs": "^7.0.0",
         "svelte": "^5.57.1",
+        "svelte-check": "^4.7.6",
+        "typescript": "^5.9.3",
+        "vite": "^7.3.7",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/tts": {
+      "name": "@gladoffice/tts",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/audio-core": "*",
+        "@gladoffice/heavy-files": "*",
+        "onnxruntime-web": "1.31.1",
+      },
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "jsdom": "^28.1.0",
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/tts-ui": {
+      "name": "@gladoffice/tts-ui",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/i18n": "*",
+        "@gladoffice/platform": "*",
+        "@gladoffice/tts": "*",
+        "@gladoffice/ui": "*",
+        "svelte": "^5.57.1",
+      },
+      "devDependencies": {
+        "@sveltejs/vite-plugin-svelte": "^6.2.4",
+        "@testing-library/svelte": "^5.4.2",
+        "@types/node": "^24.10.1",
+        "jsdom": "^28.1.0",
         "svelte-check": "^4.7.6",
         "typescript": "^5.9.3",
         "vite": "^7.3.7",
@@ -1784,6 +1837,8 @@
 
     "@gladoffice/fonts": ["@gladoffice/fonts@workspace:packages/fonts"],
 
+    "@gladoffice/heavy-files": ["@gladoffice/heavy-files@workspace:packages/heavy-files"],
+
     "@gladoffice/html2docx": ["@gladoffice/html2docx@workspace:packages/html2docx"],
 
     "@gladoffice/i18n": ["@gladoffice/i18n@workspace:packages/i18n"],
@@ -1835,6 +1890,10 @@
     "@gladoffice/svg": ["@gladoffice/svg@workspace:apps/svg"],
 
     "@gladoffice/templates": ["@gladoffice/templates@workspace:packages/templates"],
+
+    "@gladoffice/tts": ["@gladoffice/tts@workspace:packages/tts"],
+
+    "@gladoffice/tts-ui": ["@gladoffice/tts-ui@workspace:packages/tts-ui"],
 
     "@gladoffice/ui": ["@gladoffice/ui@workspace:packages/ui"],
 

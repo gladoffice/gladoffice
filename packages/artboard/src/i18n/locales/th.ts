@@ -2571,6 +2571,10 @@ export default {
     'การเข้าถึงไมโครโฟนถูกปฏิเสธ อนุญาตในเบราว์เซอร์เพื่อบันทึกเสียง',
   'The microphone could not be used.': 'ใช้ไมโครโฟนไม่ได้',
   'Nothing was recorded.': 'ไม่ได้บันทึกอะไรเลย',
+  'Generate narration from text…': 'สร้างเสียงบรรยายจากข้อความ…',
+  'Generate narration': 'สร้างเสียงบรรยาย',
+  'Replace the captions under the narration?': 'แทนที่คำบรรยายที่ทับซ้อนกับเสียงบรรยายหรือไม่',
+  'Narration could not be generated.': 'สร้างเสียงบรรยายไม่ได้',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'วิดีโอมีคลิปเสียงได้สูงสุด 64 คลิป',
   'Add scene': 'เพิ่มฉาก',

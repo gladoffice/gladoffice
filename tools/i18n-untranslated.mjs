@@ -83,6 +83,7 @@ export const NAMES = {
 export const SETS = [
   { en: 'apps/web/src/i18n/en.ts', dir: 'apps/web/src/i18n' },
   { en: 'apps/web/site/en.ts', dir: 'apps/web/site' },
+  { en: 'packages/tts-ui/src/locales/en.ts', dir: 'packages/tts-ui/src/locales' },
   { en: 'packages/artboard/src/i18n/en.ts', dir: 'packages/artboard/src/i18n/locales' },
   { en: 'apps/code/src/strings.ts', dir: 'apps/code/src/i18n' },
   { en: 'apps/music/src/strings.ts', dir: 'apps/music/src/i18n' },

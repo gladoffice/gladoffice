@@ -2646,6 +2646,10 @@ export default {
     'Akses mikrofon dinafikan. Benarkannya dalam pelayar untuk merakam.',
   'The microphone could not be used.': 'Mikrofon tidak dapat digunakan.',
   'Nothing was recorded.': 'Tiada yang dirakam.',
+  'Generate narration from text…': 'Jana narasi daripada teks…',
+  'Generate narration': 'Jana narasi',
+  'Replace the captions under the narration?': 'Gantikan sari kata yang bertindih dengan narasi?',
+  'Narration could not be generated.': 'Narasi tidak dapat dijana.',
   // ── the video timeline (docs/spec/video.md, 3; translations follow separately)
   'A video holds at most 64 audio clips.': 'Sebuah video memuatkan paling banyak 64 klip audio.',
   'Add scene': 'Tambah adegan',

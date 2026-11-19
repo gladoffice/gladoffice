@@ -31,12 +31,16 @@ it('an aborted request terminates the worker and rejects as a cancellation', asy
   await expect(job).rejects.toMatchObject({ name: 'AbortError' })
   expect(workers[0]!.terminate).toHaveBeenCalledOnce()
   // a late answer of the stopped worker is dropped; the next request starts a new worker
-  workers[0]!.onmessage?.({ data: { type: 'mask', id: 1, mask: new Uint8ClampedArray(2), backend: 'wasm' } })
+  workers[0]!.onmessage?.({
+    data: { type: 'mask', id: 1, mask: new Uint8ClampedArray(2), backend: 'wasm' },
+  })
   void findSubject(pixels)
   expect(workers).toHaveLength(2)
   // a request whose signal is already aborted sends nothing
   const done = new AbortController()
   done.abort()
-  await expect(findSubject(pixels, undefined, done.signal)).rejects.toMatchObject({ name: 'AbortError' })
+  await expect(findSubject(pixels, undefined, done.signal)).rejects.toMatchObject({
+    name: 'AbortError',
+  })
   expect(workers[1]!.postMessage).toHaveBeenCalledOnce()
 })

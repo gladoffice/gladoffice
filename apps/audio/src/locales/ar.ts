@@ -14,6 +14,8 @@ export default {
   join: 'دمج',
   silence: 'صمت',
   effects: 'المؤثرات',
+  insertSpeech: 'إدراج كلام…',
+  speechTrack: 'كلام',
   record: 'تسجيل',
   stopRecording: 'إيقاف التسجيل',
   recordingLevel: 'مستوى الميكروفون',

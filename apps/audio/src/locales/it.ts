@@ -14,6 +14,8 @@ export default {
   join: 'Unisci',
   silence: 'Silenzio',
   effects: 'Effetti',
+  insertSpeech: 'Inserisci voce sintetica…',
+  speechTrack: 'Voce sintetica',
   record: 'Registra',
   stopRecording: 'Interrompi registrazione',
   recordingLevel: 'Livello del microfono',

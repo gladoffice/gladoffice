@@ -242,6 +242,17 @@
       "note": "through mcp.audio_render, which runs this command"
     },
     {
+      "id": "cli.tts",
+      "surface": "command",
+      "defined": "packages/cli/src/commands/tts-run.ts",
+      "tests": [
+        "packages/cli/tests/tts.test.ts › tts writes a WAV and returns word times",
+        "packages/cli/tests/tts.test.ts › tts writes SRT, VTT and ASS captions",
+        "packages/cli/tests/tts.test.ts › tts refuses an unknown voice"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "cli.bridge-host",
       "surface": "command",
       "defined": "packages/cli/src/commands/bridge-host.ts",
@@ -1107,6 +1118,15 @@
       "tests": [
         "packages/cli/tests/audio.test.ts › audio_render writes FLAC and MP3",
         "packages/cli/tests/audio.test.ts › audio_render writes MP3 at the bitrate asked"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "mcp.tts",
+      "surface": "mcp-tool",
+      "defined": "packages/cli/src/mcp/tools-media.ts",
+      "tests": [
+        "packages/cli/tests/tts.test.ts › the tts tool is called through the MCP server"
       ],
       "status": "covered"
     },

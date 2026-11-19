@@ -14,6 +14,8 @@ export default {
   join: 'Unir',
   silence: 'Silencio',
   effects: 'Efectos',
+  insertSpeech: 'Insertar voz sintetizada…',
+  speechTrack: 'Voz sintetizada',
   record: 'Grabar',
   stopRecording: 'Detener grabación',
   recordingLevel: 'Nivel del micrófono',

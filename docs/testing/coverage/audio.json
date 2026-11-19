@@ -47,6 +47,14 @@
       "pattern": "name: '(audio_\\w+)'",
       "prefix": "agent.",
       "min": 3
+    },
+    {
+      "id": "insert-menu",
+      "files": [
+        "apps/audio/src/AudioEditor.svelte"
+      ],
+      "pattern": "command: '(insert\\.\\w+)'",
+      "min": 1
     }
   ],
   "commands": [
@@ -1020,6 +1028,18 @@
       "status": "covered"
     },
     {
+      "id": "op.tts",
+      "label": "tts",
+      "surface": "ai-op",
+      "defined": "packages/audio-core/src/ops.ts",
+      "tests": [
+        "packages/audio-core/tests/ops-tts.test.ts › tts inserts the speech at the cursor as one undo step",
+        "packages/audio-core/tests/ops-tts.test.ts › tts without a speech engine is refused and changes nothing",
+        "apps/audio/tests/agent.test.ts › audio_apply speaks text through the editor's undo"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "toolbar.sound-effects",
       "label": "Sound effects",
       "surface": "toolbar",
@@ -1050,6 +1070,17 @@
       "manual": true,
       "tests": [
         "apps/audio/tests/editor.test.ts › a preview plays the sound without moving the playhead"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "insert.speech",
+      "surface": "menu",
+      "defined": "apps/audio/src/AudioEditor.svelte",
+      "tests": [
+        "apps/audio/tests/speech.test.ts › insert speech puts the speech in at the cursor as one undo step",
+        "apps/audio/tests/speech.test.ts › cancelling the dialog changes nothing",
+        "e2e/web/tts-insert-speech.spec.ts › insert speech adds speech at the cursor"
       ],
       "status": "covered"
     }

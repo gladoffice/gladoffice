@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: 'Generar narración',
+  titleInsert: 'Insertar voz sintetizada',
+  text: 'Texto',
+  voice: 'Voz',
+  speed: 'Velocidad',
+  speedValue: '{speed}×',
+  chinese: 'Chino',
+  english: 'Inglés',
+  womanN: 'Voz femenina {n}',
+  manN: 'Voz masculina {n}',
+  namedWoman: '{name} (voz femenina)',
+  namedMan: '{name} (voz masculina)',
+  namedWomanBritish: '{name} (voz femenina, británica)',
+  namedManBritish: '{name} (voz masculina, británica)',
+  preview: 'Vista previa',
+  stopPreview: 'Detener',
+  generate: 'Generar',
+  insert: 'Insertar',
+  cancel: 'Cancelar',
+  close: 'Cerrar',
+  retry: 'Reintentar',
+  missing: 'La voz sintetizada no está disponible en esta versión.',
+  download: 'La voz sintetizada necesita una descarga única de {size}.',
+  downloading: 'Descargando… {percent}%',
+  generating: 'Generando voz sintetizada…',
+  downloadFailed: 'La descarga ha fallado. Comprueba la conexión e inténtalo de nuevo.',
+  failed: 'No se pudo generar la voz sintetizada.',
+} satisfies Record<keyof typeof en, string>

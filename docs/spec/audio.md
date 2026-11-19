@@ -126,8 +126,9 @@ on import.
   menus and 28 px icon toolbar buttons (shell.md, Editor families). In order:
   1. **Sound effects**, the shared library button (Sound effects, below).
   2. The menus **Edit** (Cut, Copy, Paste, Delete with their shortcuts; then Trim, Split,
-     Join, Silence) and **Effects** (the effects, each opening its dialog). Trim, Join and
-     Silence have no obvious icon, so they live only in Edit; Effects is a list.
+     Join, Silence; then **Insert speech…**, offline text to speech, [tts.md](tts.md), 8) and
+     **Effects** (the effects, each opening its dialog). Trim, Join and Silence have no
+     obvious icon, so they live only in Edit; Effects is a list.
   3. Icon buttons for the clipboard and the cut: Cut, Copy, Paste, Delete, Split
      (scissors, copy, clipboard, bin, split square).
   4. **Record** (a circle; pressed while recording, its name then "Stop recording"), with
@@ -328,7 +329,9 @@ user's.
   solo, ducking), `select`, `insertSound` (a built-in sound effect by its id from
   sound-effects.md, Sounds, at `at` seconds, by default the cursor, on the track, by
   default the selected one; what follows moves later; in a document without tracks a new
-  track named `name`, by default the sound's English name; owner decision, 2026-11-17).
+  track named `name`, by default the sound's English name; owner decision, 2026-11-17),
+  `tts` (text spoken offline and inserted as `insertSound` inserts a sound, made before the
+  batch by the host's `speak`; [tts.md](tts.md), 9).
   `insertSound` loads the synthesizer with the batch that needs it and renders the sound at
   the document's rate, a mono clip heard on every channel. The op module imports no list of
   sounds, so the Audio editor's first open carries none (the ids chunk is shared with the

@@ -16,6 +16,7 @@ import { musicCommand } from './commands/music'
 import { model3dCommand } from './commands/model3d'
 import { svgCommand } from './commands/svg'
 import { audioCommand } from './commands/audio'
+import { ttsCommand } from './commands/tts'
 import { imageCommand } from './commands/image'
 import { infoCommand } from './commands/info'
 import { mcpCommand } from './commands/mcp'
@@ -77,6 +78,7 @@ export function defaultRegistry(with3d = FEATURE_3D, withSvg = FEATURE_SVG): Com
   if (withSvg) registry.register(svgCommand)
   registry
     .register(audioCommand)
+    .register(ttsCommand)
     .register(imageCommand)
     .register(mergeCommand)
     .register(pdfCommand)

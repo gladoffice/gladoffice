@@ -385,6 +385,38 @@ keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared 
   unmodified into `cutout/<hash>/`, the WebGPU binary cut into two pieces under the
   host's file limit (docs/spec/architecture.md, Heavy files on use).
 
+## Offline speech files (packages/tts/files, the `tts` pack)
+
+- `model.onnx`: Kokoro-82M v1.1-zh (hexgrad, Apache-2.0), from the ONNX export
+  `onnx-community/Kokoro-82M-v1.1-zh-ONNX` at revision
+  `6cc0f0d2ebe369a68b0df87c2b65c1af8c0ac3e3` (`onnx/model.onnx`, 339,369,442 bytes, sha256
+  `94b973941b1852754f979be5d5e20be666d5c81d9bb886b88ae1dc85c9b895ca`); upstream
+  `hexgrad/Kokoro-82M-v1.1-zh` at revision `01e7505bd6a7a2ac4975463114c3a7650a9f7218`.
+  Modified by GladOffice: the node doc strings removed (13.7 MB of exporter stack traces; the
+  computation is unchanged), and the 188 float tensors of at least 4,096 values stored as 4-bit
+  values with one fp16 scale per 32 weights, rebuilt by plain opset-17 ops that onnxruntime
+  folds back into float weights when it opens the model (q4; owner decision, 2026-11-18;
+  `tools/tts/model/build_variants.py q4` rebuilds it byte for byte, sha256
+  `c21ad4b42ac5636afae1154b8813368c560dcfe73fb7dd4d735f2eaaae7da25b`). The
+  model card says the Chinese speakers' data was "freely and permissively granted" by
+  LongMaoData; that statement is all the licence information published for that data, and
+  the owner accepted it (2026-11-18).
+- `voices/<id>.bin`: the model's voice style vectors, unmodified (Apache-2.0); the list and
+  each file's SHA-256 are in `tools/tts/model/install.mjs`. `voices/am_adam.bin` is a
+  Kokoro-82M v1.0 voice (`onnx-community/Kokoro-82M-v1.0-ONNX` at revision
+  `1939ad2a8e416c0acfeecc08a694d14ef25f2231`, upstream `hexgrad/Kokoro-82M`, Apache-2.0),
+  unmodified, used with the v1.1-zh model.
+- `LICENSE-kokoro.txt`: the Apache-2.0 text from hexgrad/kokoro, unmodified.
+- `zh/dict.txt`: the jieba dictionary (v0.42.1, MIT) trimmed to its 100,000 most useful lines;
+  `zh/phrases.txt` and `zh/chars.txt`: pypinyin's default phrase readings and the first
+  reading of each character (v0.55.0, MIT), rewritten in a compact form;
+  `zh/LICENSE-jieba.txt`, `zh/LICENSE-pypinyin.txt` unmodified. Built by
+  `tools/tts/zh/build.mjs` (sources and SHA-256 in its README).
+- `en/lexicon.txt`: the CMU Pronouncing Dictionary (BSD-style) with one pronunciation per word
+  and the regular inflections the runtime rebuilds left out; `en/LICENSE-cmudict.txt`
+  unmodified. Built by `tools/tts/en/build.mjs`.
+- The build gzips every file into `tts/<hash>/` pieces of at most 20 MiB (docs/spec/tts.md, 6).
+
 ## Office test corpora
 
 `fixtures/docs` (32 .docx), `fixtures/sheets` (30 .xlsx) and `fixtures/slides` (12 .pptx)

@@ -58,6 +58,8 @@ const FOLDERS = {
   models: 'packages/model-library/files/',
   // the SVG asset library (docs/spec/svg-asset-library.md, 14. Import into the library)
   'svg-library': 'apps/svg/library/',
+  // offline speech: the model, voices and G2P data (docs/spec/tts.md, 6. Files on use)
+  tts: 'packages/tts/files/',
 }
 const GROUPS = Object.keys(FOLDERS)
 /** Groups whose pack is not published yet (optional.mjs): their files may be missing */

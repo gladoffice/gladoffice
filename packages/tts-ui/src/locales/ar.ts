@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: 'إنشاء تعليق صوتي',
+  titleInsert: 'إدراج كلام',
+  text: 'النص',
+  voice: 'الصوت',
+  speed: 'السرعة',
+  speedValue: '{speed}×',
+  chinese: 'الصينية',
+  english: 'الإنجليزية',
+  womanN: 'صوت أنثوي {n}',
+  manN: 'صوت ذكوري {n}',
+  namedWoman: '{name} (صوت أنثوي)',
+  namedMan: '{name} (صوت ذكوري)',
+  namedWomanBritish: '{name} (صوت أنثوي، بريطاني)',
+  namedManBritish: '{name} (صوت ذكوري، بريطاني)',
+  preview: 'معاينة',
+  stopPreview: 'إيقاف',
+  generate: 'إنشاء',
+  insert: 'إدراج',
+  cancel: 'إلغاء',
+  close: 'إغلاق',
+  retry: 'إعادة المحاولة',
+  missing: 'توليد الكلام غير متاح في هذا الإصدار.',
+  download: 'يتطلب توليد الكلام تنزيلًا لمرة واحدة بحجم {size}.',
+  downloading: 'جارٍ التنزيل… {percent}%',
+  generating: 'جارٍ توليد الكلام…',
+  downloadFailed: 'فشل التنزيل. تحقق من الاتصال وحاول مرة أخرى.',
+  failed: 'تعذّر توليد الكلام.',
+} satisfies Record<keyof typeof en, string>

@@ -14,6 +14,8 @@ export default {
   join: 'Gabungkan',
   silence: 'Senyap',
   effects: 'Kesan',
+  insertSpeech: 'Sisipkan pertuturan…',
+  speechTrack: 'Pertuturan',
   record: 'Rakam',
   stopRecording: 'Henti rakaman',
   recordingLevel: 'Tahap mikrofon',

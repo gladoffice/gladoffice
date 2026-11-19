@@ -14,6 +14,8 @@ export default {
   join: 'Verbinden',
   silence: 'Stille',
   effects: 'Effekte',
+  insertSpeech: 'Sprachausgabe einfügen…',
+  speechTrack: 'Sprachausgabe',
   record: 'Aufnehmen',
   stopRecording: 'Aufnahme beenden',
   recordingLevel: 'Mikrofonpegel',
