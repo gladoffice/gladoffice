@@ -642,15 +642,23 @@ from eight to eighteen takes ceil(n / r) columns for the fewest rows r that fit`
   (`apps/web/tests/home-rows.test.ts`).
 - **Compact create cards on short windows** (owner decision, 2026-11-12). On a desktop-wide window (wider
   than 1050 px) that is at most 760 px tall, the create cards are compact: the
-  description is visually hidden (it stays in the accessibility tree), the card padding
-  is 10 px instead of 14 px and the row gap is 6 px tighter, so that with 14 kinds
+  description shows on exactly one line, a longer one ends in an ellipsis and its full
+  text stays in its title attribute (owner decision, 2026-11-20: it was visually hidden
+  before, and a 1280 × 591 laptop showed only icons and names), the card padding
+  is 9 px instead of 14 px and the row gap is 6 px tighter, so that with 14 kinds
   (5 + 5 + 4 on a 1366 × 657 window) the Templates heading still shows without
-  scrolling. The format bubbles, the template counts and the balanced rows stay as
-  they are. Taller windows and the tablet and phone layouts are unchanged. Pure CSS
+  scrolling. The format bubbles, the template counts, the gaps between cards and the
+  balanced rows stay as they are. The spacing between Home's sections is a little
+  tighter too (owner decision, 2026-11-20, so the Templates heading also shows on a
+  1280 × 591 laptop): top bar to heading 24 px instead of 36 px, heading to cards 23
+  instead of 30, cards to Templates 21 instead of 28, Templates to Music 22 instead of
+  28, Music to Recent files 24 instead of 30 and Recent files to the footer 22 instead
+  of 28. Taller windows and the tablet and phone layouts are unchanged. Pure CSS
   (a width and height media query).
   Acceptance: `create cards are compact on a short desktop window and full on a tall one`
   (`e2e/web/layout.spec.ts`), `the stylesheet makes the create cards compact on short
-desktop windows` (`apps/web/tests/home-compact-cards.test.ts`), `Templates show
+desktop windows`, `the stylesheet tightens Home's section spacing a little on short desktop
+windows` (`apps/web/tests/home-compact-cards.test.ts`), `Templates show
 without scrolling on a laptop window` (`e2e/web/layout.spec.ts`).
 - **Heading:**
   - The slogan as the page heading: "Free office suite in your browser, no account,
