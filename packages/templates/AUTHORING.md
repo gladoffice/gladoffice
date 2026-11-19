@@ -33,9 +33,8 @@ later change to them). Never write or edit `colorScheme.map` by hand.
     without an effort setting is listed in `AUTHOR_NO_EFFORT` (`scripts/validate-core.mjs`) and
     written alone.
   - Only the authoring model: no notes such as "copy reviewed by …" or "(configured)".
-  - Templates made by GladOffice's own video production line (the new-standard video
-    templates from 2026-11-16 on) carry the author `GladOffice`, alone, without an effort
-    (owner decision, 2026-11-16; listed in `AUTHOR_NO_EFFORT`).
+  - Templates from the video production line name their authoring model like any other
+    template (owner decision, 2026-11-18).
   - Templates made before 2026-10-08 20:42 (Europe/Paris; `created` before
     `2026-10-08T18:42:00Z`, when the design editor's templates moved into this project) end
     with ` O` (old, original: made without the design rules of TASTE.md):
