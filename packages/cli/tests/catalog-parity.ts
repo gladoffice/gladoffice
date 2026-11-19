@@ -226,7 +226,8 @@ export function describeCatalogParity(): void {
         arguments: { style: 'missing' },
       })
       expect(missing.isError).toBe(true)
-      expect(JSON.stringify(missing.content)).toContain('GLADOFFICE_STYLEPICK_DATA')
+      expect(JSON.stringify(missing.content)).toContain('in this installation')
+      expect(JSON.stringify(missing.content)).not.toMatch(/stylepick|STYLEPICK|checkout/)
     })
 
     it('the in-app ops schemas list every op of the shared catalogs', () => {

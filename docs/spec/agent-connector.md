@@ -52,6 +52,12 @@ how they are installed and started; their commands, MCP tools, protocol and file
   the npm package's bundle at the same commit and carry its version
   ([architecture.md](architecture.md#releases-and-version-numbers)); the bridge protocol
   version (v1) is what must match between a connector and a page.
+- **What every packaging carries.** The bundle's own data, with no checkout: the style data
+  named styles need (`style_prompt`, `design_create` `style`, `guide style`; the English
+  prompts and briefs, owner decision 2026-11-19, agent-editors.md, Design items and the
+  AI). The template, picture and music libraries are not carried; the tools that need one
+  are left out of the tool list where it is missing, so the tool list depends on what is
+  installed (`tools/list` is authoritative).
 - **One copy is enough.** When the desktop app is installed, its setup registers the
   sidecar as the native host as well, so the browser extension uses the desktop app's
   connector; the standalone connector is not needed beside it.

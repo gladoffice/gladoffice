@@ -933,7 +933,8 @@ every edit is the same undoable operation the Design panel runs.
   `gladoffice guide style <id> --prompt [--kind <kind>] [--lang <lang>]`, which prints
   the AI prompt as Markdown: the style only, the full design guide being `guide design
 design` (ai.md, Design rules). Without `--prompt`, the existing command still prints
-  the brief. Missing data names the checkout build or `GLADOFFICE_STYLEPICK_DATA` fix.
+  the brief. Missing data says the installation has none, naming no internal folder,
+  package or build step.
   CLI acceptance: `guide style prints an AI prompt from the local data`,
   `guide style --kind video prints the video prompt`,
   `MCP style_prompt returns Markdown from the shared local data`.
@@ -958,9 +959,15 @@ text }`, read by `styleBrief(file, id, lang)`; six languages (`en`, `zh`, `fr`, 
   `ja`, `ko`) have their own text, any other reads English with "Answer in the user's
   language." `createBriefs(read)` in `@gladoffice/stylepick/picker/brief` is the one adapter.
   `gladoffice guide style <style-id> [--lang <lang>]` prints that style's brief (useful for
-  prompts); `--lang` (default `en`) is the user's language. The CLI reads stylepick's data
-  in a built checkout (`packages/stylepick/dist/static`) or the folder
-  `GLADOFFICE_STYLEPICK_DATA` names. A style without a brief there is refused with a
+  prompts); `--lang` (default `en`) is the user's language. The CLI reads the style data
+  the npm package carries (owner decision, 2026-11-19: `build.mjs` copies the English
+  prompts and briefs, about 6 MB, into `dist/stylepick/<hash>/`; `resources.ts`
+  `stylepickDataDir()`, `stylesAvailable()`), else a checkout's built data
+  (`packages/stylepick/dist/static`), or the folder `GLADOFFICE_STYLEPICK_DATA` names (a
+  test hook, not documented to users). A language the data has no bucket for reads the
+  English one (`a language without bundled prompts reads the English one; no data names no
+internal folder`; `packages/cli/tests/dist.test.ts`: `the bundle carries the English style
+data: style_prompt works without a checkout`). A style without a brief there is refused with a
   message saying so; an id the data does not know at all is refused with the closest
   ids it does know (`detail.closest`), not with a hint that the data is missing.
 - Acceptance (`packages/artboard/src/agent/surface-styles.test.ts`,
