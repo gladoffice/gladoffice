@@ -67,8 +67,8 @@ clone), from a clean checkout of `main`:
 ```bash
 GLADOFFICE_SITE_URL=https://gladoffice.com/ \
 GLADOFFICE_TEMPLATES_URL=https://tmpl0.gladoffice.com/ \
-GLADOFFICE_IMAGES_URL=https://img0.gladoffice.com/,https://img1.gladoffice.com/ \
-GLADOFFICE_FONTS_URL=https://font0.gladoffice.com/ \
+GLADOFFICE_IMAGES_URL=https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/ \
+GLADOFFICE_FONTS_URL=https://font0.gladoffice.com/,https://font1.gladoffice.com/ \
 GLADOFFICE_STYLES_THUMBS_URL=https://thumb0.gladoffice.com/ \
 GLADOFFICE_STYLES_PREVIEWS_URL=https://preview0.gladoffice.com/ \
   bun run build:site
@@ -90,11 +90,14 @@ site:
 | `dist-tmpl/`           | tmpl0.gladoffice.com                                                   | Pages                                                                   |
 | `dist-img/`            | img0.gladoffice.com                                                    | Pages                                                                   |
 | `dist-img1/`           | img1.gladoffice.com                                                    | Pages                                                                   |
+| `dist-img2/`           | img2.gladoffice.com (new pictures since 2026-11-19)                    | Pages                                                                   |
 | `dist-font/`           | font0.gladoffice.com                                                   | Pages                                                                   |
+| `dist-font1/`          | font1.gladoffice.com (new font families since 2026-11-19)              | Pages                                                                   |
 | `dist-styles-thumb/`   | thumb0.gladoffice.com                                                  | Pages                                                                   |
 | `dist-styles-preview/` | preview0.gladoffice.com                                                | Pages                                                                   |
 
-`check-web-build` must pass. It fails a Pages folder over 20,000 files, and each Worker's
+`check-web-build` must pass. It warns at 90 % of a site's file limit (open the next site
+then) and fails a Pages folder over 20,000 files, and each Worker's
 folder over 99,000 on its own (a Worker version holds at most 100,000 files; on 2026-11-13
 `dist/` held 72,408, `dist-styles/` 48,766 and `dist-knowledge/` 6,220, too many for one
 Worker together). It also fails a file in one Worker's folder at an address another Worker's
@@ -103,7 +106,7 @@ route answers.
 ## 6. The asset sites (Pages, free)
 
 Deploy them in this order, because each site the main site points at must exist first:
-`font0` → `img0` → `img1` → `tmpl0` → `thumb0` → `preview0`. For each one:
+`font0` → `font1` → `img0` → `img1` → `img2` → `tmpl0` → `thumb0` → `preview0`. For each one:
 
 Always upload the `dist-tmpl/` of the build in step 5, from the commit you deploy; never an
 older `dist-tmpl/` left on the machine. A stale one carries template text that the sources
@@ -123,7 +126,10 @@ have since fixed (the release audit of 2026-11-17 found internal names in a buil
 No R2 bucket for Alpha. When Beta brings large videos and 3D models, the owner decides
 between R2 (custom domain, CORS, `Cross-Origin-Resource-Policy: cross-origin`; music-library.md,
 Served files, The bucket) and another host such as release assets of a separate GitHub
-repository (TODO, Beta).
+repository (TODO, Beta). With R2, reads are not free: beyond 10 million a month each costs
+$0.36 a million (Class B), and storage beyond 10 GB $0.015 a GB-month; add a **Cache
+Everything** cache rule on the bucket's custom domain so most reads come from Cloudflare's
+cache, never from the bucket (docs/spec/architecture.md, Build and hosting, Large media).
 
 ## 8. gladoffice.com (three static-assets Workers)
 

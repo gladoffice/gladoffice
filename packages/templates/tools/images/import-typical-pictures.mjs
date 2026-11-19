@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 /**
  * Imports typical pictures (IMAGES.md §11a): Dot's reviewed `<id>.webp` + `<id>.json`
- * pairs become `assets/img/img1-typical-<id>.webp`, a manifest record of origin `typical`
+ * pairs become `assets/img/img2-typical-<id>.webp` (a picture imported before 2026-11-19 keeps
+ * its `img1-typical-<id>.webp`), a manifest record of origin `typical`
  * and the main subject's label in stylepick's `data/picture-subjects.json`. Every pair is
  * checked first; one problem stops the run before anything is written. Idempotent.
  *
@@ -16,11 +17,23 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { writeFileUnshared } from '../../../../tools/packs/unshared.mjs'
 import { ASSETS_ROOT, imageSize } from '../../scripts/assets-core.mjs'
+import { NEW_PICTURE_SITE, newPictureName } from '../../scripts/picture-sites.mjs'
 import { withRecord } from './lib.mjs'
 
 export const TYPICAL_ORIGIN = 'typical'
-/** picture site 1 (docs/spec/architecture.md, Pictures site) */
-export const typicalName = (id) => `img1-typical-${id}.webp`
+/**
+ * A typical picture's name: on the open picture site, `NEW_PICTURE_SITE`, unless `assets` (the
+ * manifest's records) already has it under the name of an earlier site
+ * (docs/spec/architecture.md, Pictures site).
+ * @param {string} id
+ * @param {Record<string, unknown>} [assets]
+ */
+export function typicalName(id, assets = {}) {
+  for (let site = 1; site < NEW_PICTURE_SITE; site++)
+    if (Object.hasOwn(assets, `img${site}-typical-${id}.webp`))
+      return `img${site}-typical-${id}.webp`
+  return newPictureName(`typical-${id}.webp`)
+}
 
 const SIDECAR_FIELDS = [
   'id',
@@ -159,9 +172,10 @@ export function importTypicalPictures({
   const manifestPath = join(assetsRoot, 'manifest.json')
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   for (const { id } of pictures) {
-    const old = manifest.assets[typicalName(id)]
+    const name = typicalName(id, manifest.assets)
+    const old = manifest.assets[name]
     if (old && old.origin !== TYPICAL_ORIGIN)
-      problems.push(`${id}: ${typicalName(id)} belongs to another origin`)
+      problems.push(`${id}: ${name} belongs to another origin`)
   }
   if (problems.length || dryRun) return { written: [], problems, pictures: pictures.length }
 
@@ -169,7 +183,7 @@ export function importTypicalPictures({
   const written = []
   let assets = manifest.assets
   for (const picture of pictures) {
-    const name = typicalName(picture.id)
+    const name = typicalName(picture.id, manifest.assets)
     const record = typicalRecord(picture, { pack, date })
     const file = join(assetsRoot, 'img', name)
     const same =

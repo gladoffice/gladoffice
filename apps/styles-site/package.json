@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@gladoffice/artboard": "*",
+    "@gladoffice/fonts": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/stylepick": "*",

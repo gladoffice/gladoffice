@@ -10,6 +10,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { extname, resolve } from 'node:path'
+import { newPictureName } from '../../scripts/picture-sites.mjs'
 import { assertNewName, encodeWebp, parseArgs, registerAsset, today } from './lib.mjs'
 
 const a = parseArgs(process.argv.slice(2))
@@ -21,7 +22,7 @@ for (const k of ['name', 'kind', 'generator', 'prompt', 'author'])
     )
     process.exit(2)
   }
-const name = `${a.name}.webp`
+const name = newPictureName(`${a.name}.webp`)
 assertNewName(name, { force: !!a.force })
 const mime = {
   '.png': 'image/png',

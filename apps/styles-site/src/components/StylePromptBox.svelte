@@ -32,7 +32,7 @@
     /** the example links for each Made for choice (lib/prompt-examples.ts) */
     examples: Record<PromptKind | 'any', PromptExample[]>
     /** the font site, absolute, for the prompt's Fonts section */
-    fontBase: string
+    fontBase: string | readonly string[]
     /** each prompt language in its own name */
     langNames: Record<string, string>
     strings: {

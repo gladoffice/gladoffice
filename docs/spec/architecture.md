@@ -606,11 +606,35 @@ servers answer 404 and keep running when a page or _headers vanishes during a re
   `tools/serve-static.mjs` behaves the same and starts without a `_headers` file
   (`tools/tests/serve-static.test.mjs`: `serve-static answers 404 and keeps running when a
 file or _headers is missing`).
-- **Asset sites** stay on their subdomains (`tmpl0`, `font0`, `img0`, `img1`, `thumb0`,
-  `preview0`), each a free Pages project under 20,000 files; a site that grows splits again
-  (`img2`, …).
+- **Asset sites** stay on their subdomains (`tmpl0`, `font0`, `font1`, `img0`, `img1`,
+  `img2`, `thumb0`, `preview0`), each a free Pages project under 20,000 files; a site that
+  grows splits again (`img3`, `font2`, …). `check-web-build` fails a site over its limit and
+  warns at 90 % of it (`nearLimitWarnings`, `tools/check-web-build/sites.mjs`; 18,000 files on
+  an asset site, 89,100 in a Worker's folder), the time to open the next site
+  (`tools/tests/check-web-build.test.mjs`: `a site at 90 % of its file limit warns to open the
+next site`). Owner decision, 2026-11-19 (hosting check: `img0` at 19,608 files, 98 %;
+  `img1` at 77.7 %, about 80 % with the pending pack; `font0` at 17,156, 85.8 %): `img2`
+  opens and takes every new picture and thumbnail, `img0` takes nothing more, and the next
+  font family goes to `font1` (Pictures site and Fonts site, below).
 - **Large media** (later videos and 3D models): **Cloudflare R2** with a custom domain, which
   serves Range requests (seeking in Safari), has no file-count limit and no egress fees.
+  R2 is not free per request, though (R2 pricing,
+  https://developers.cloudflare.com/r2/pricing/, read 2026-11-19): each read that reaches the
+  bucket is a Class B operation, free for the first 10 million a month and $0.36 a million
+  after, each write a Class A operation (1 million free, then $4.50 a million), and storage
+  is free for the first 10 GB-month and $0.015 a GB-month after. A custom domain puts the
+  bucket behind Cloudflare's cache, but by default only some file types are cached; a
+  **Cache Everything** cache rule on the media domain caches every file, so most reads never
+  reach R2 (public buckets,
+  https://developers.cloudflare.com/r2/buckets/public-buckets/, read 2026-11-19: "To cache
+  all files in your bucket, you must set a Cache Everything page rule"). Recommended with
+  the bucket: that rule, an edge cache TTL long enough for files whose names change with
+  their content, and never the rate-limited `r2.dev` address in production. Video served
+  this way is the intended route: Cloudflare's terms ask for video and other large files to
+  go through Developer Platform products such as R2, Workers static assets and Pages
+  (Service-Specific Terms,
+  https://www.cloudflare.com/service-specific-terms-application-services/, updated
+  2026-09-28), not through a plain proxied origin.
   Owner decision 2026-11-12: Alpha uses no R2. The music library (1,343 small files, 120 MB)
   stays on the template site `tmpl0` (a build without `GLADOFFICE_MUSIC_URL`), within
   its 20,000-file limit. R2 or another host (for example a separate GitHub repository's
@@ -1113,6 +1137,33 @@ font-<face>.css, the same every time`, `names a face by its weight or weight ran
 style`). Chromium (`e2e/web/font-css.spec.ts`, its own servers on
     4651 and 4652, no app): `a page linking the font site's font.css draws in the font`,
     `a page serving a family's unzipped face downloads draws in the font`.
+  - Further sites (owner decision, 2026-11-19; `font0` then had 17,156 files, 85.8 %, and one
+    CJK family with its weights costs 700 to 1,300). As with pictures, a family's site is
+    given by its slug alone (`fontSite`, `packages/fonts/src/sites.mjs`): a slug that starts
+    with `font<N>-` (N ≥ 1) is on site N, `font<N>.gladoffice.com`; every other family is on
+    `font0`, so no family moves and no table is needed. New families go to `font1`
+    (`NEW_FONT_SITE`): `packages/templates/tools/fonts/fetch.mjs` names a family it has not
+    hosted before `newFontSlug(<slug>)`, `font1-<slug>`, and `packages/fonts/tools/slice.py`
+    does the same (`hosted_slug`); a family already in `manifest.json` keeps its folder.
+    `GLADOFFICE_FONTS_URL` lists the sites in order, comma-separated
+    (`https://font0.gladoffice.com/,https://font1.gladoffice.com/`); the build writes site N
+    to `dist-font<N>/` (site 0 to `dist-font/`, with `manifest.json`), each family's
+    `font.css` and zips with URLs on its own site, the same `_headers` on every site, and every
+    site to the main site's `font-src` and `connect-src`; a build fails when a family's site is
+    not listed (`writeFontSites`, `apps/web/config/font-site.ts`). One entry, such as a
+    build's own `fonts/` folder, serves every family. `fontFileUrl(slug, file)` picks the
+    family's site, the service worker keeps every font site in its font cache, and the style
+    and Knowledge sites fill their `{FONTS}` placeholders per family (`withFontSites`); a style
+    prompt names each family's stylesheet and downloads on its own site (`FONT_SITES`,
+    `packages/stylepick/src/prompt/style-prompt.ts`). The desktop and mobile apps name both
+    sites. Until the first `font1-` family arrives, `dist-font1/` holds only its `_headers`.
+    When `font1` nears 20,000 files, raise `NEW_FONT_SITE` and open `font2` the same way.
+    Acceptance: `a family's slug gives its font site` (`packages/fonts/tests/urls.test.ts`),
+    `puts each family on the font site its slug gives` (`apps/web/tests/font-site.test.ts`),
+    `keeps every font site in the font cache` (`apps/web/tests/service-worker-cache.test.ts`),
+    `every family's font.css and face zips are on the font site, with URLs under it`
+    (`tools/tests/check-web-build.test.mjs`, with a second site), and
+    `test_a_new_family_goes_on_the_open_font_site` (`packages/fonts/tools/test_slice.py`).
   - Browsers load a cross-origin `@font-face` source only with CORS (Chromium and
     Firefox refuse it without `Access-Control-Allow-Origin`; tested 2026-10-15 in all
     three engines), and `fetch()` of font bytes (PDF subsets, export embedding,
@@ -1387,9 +1438,38 @@ outside the fixed shards fail the build check`.
     the showcase replacements (2026-10-31) followed (the 4 of the old g33501 page were
     deleted), then the 111 of 22 more codex-d templates and the 9 of g33848 (2026-10-31)
     and the 361 of the 74 G-row templates (2026-11-01); `img1` now has 9,347 pictures.
+  - `img2` (owner decision, 2026-11-19). `img0` had 19,608 files (14,386 pictures, 2,610
+    style pictures and their 2,610 thumbnails, `_headers`) and `img1` 15,532, about 15,950
+    with the pending typical-picture pack. From now on every new picture and its thumbnail
+    goes to `img2`, and `img0` takes no new picture. The picture tools name new pictures for
+    the open site themselves, so a forgotten move cannot overflow a full site:
+    `NEW_PICTURE_SITE` (2) and `newPictureName` in `scripts/picture-sites.mjs` give
+    `img2-<name>` (a name prefixed for a closed site, `img1-…`, gets the new prefix instead);
+    `gen.mjs`, `import.mjs`, `art.mjs` and `cutout.mjs` name their picture with it,
+    `extract-embedded.mjs` and `move-to-site.mjs` default to `--site 2`, and
+    `import-typical-pictures.mjs` names a new typical picture `img2-typical-<id>.webp` (one
+    imported before keeps its `img1-` name). `assertNewName` (`tools/images/lib.mjs`), which
+    every tool that writes a picture calls, refuses a new picture on a site below
+    `NEW_PICTURE_SITE`; replacing a picture (`--force` on an existing name) keeps its name
+    and site. When `img2` nears 20,000 files, raise `NEW_PICTURE_SITE` to 3 and open `img3`
+    the same way. Style pictures are the exception: their names are fixed
+    (`<style>--<theme>.webp`, which stylepick, the style picker and the style site build
+    from the style's id), so a new style still adds its pictures and thumbnails to `img0`,
+    two files a picture; 392 files were left on 2026-11-19, about 65 styles of three
+    pictures. Before those run out, style pictures need a site prefix in their file names
+    (TODO, Alpha). The deploy build sets
+    `GLADOFFICE_IMAGES_URL=https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/`
+    and deploys `dist-img2/` to `img2` (`docs/deploy-cloudflare.md`); until a template uses
+    an `img2-` picture, `dist-img2/` holds only its `_headers` and the smoke test notes the
+    site as unused.
     Acceptance:
-    `every picture site holds at most 20,000 files`
-    (`packages/templates/src/template-site.test.ts`),
+    `every picture site holds at most 20,000 files` and
+    `img0 takes no new pictures, and every picture site stays under 20,000 files` (counted
+    from the manifest, in git; 14,386 pictures besides the style pictures, at most), `the
+picture tools name new pictures for the open picture site`
+    (`packages/templates/src/template-site.test.ts`), `puts a new picture on the open
+picture site only` (`src/images-lib.test.ts`), `a typical picture imported before keeps
+its img1 name` (`src/typical-pictures.test.ts`),
     `moves pictures to another site, renaming only names` (`src/move-to-site.test.ts`),
     `pictures of a further picture site come from that site`
     (`e2e/web/template-site.spec.ts`, with two picture sites).

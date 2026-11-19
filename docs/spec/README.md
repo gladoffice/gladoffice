@@ -153,6 +153,9 @@ One line each; the details are in the spec named, and the open questions are in
   default, and imports get a default ensemble mix ([music.md](music.md)).
 - 2026-10-24: the template catalogue's per-category cap is 500 KB, not split; a second
   pictures site, `img1`.
+- 2026-11-19: a third pictures site, `img2`, takes every new picture and thumbnail (`img0`
+  is closed at 98 %); the next font family goes to a second fonts site, `font1`
+  ([architecture.md](architecture.md), Pictures site, Fonts site).
 - 2026-10-24: about 500 classical pieces before launch (batch 2 paused 2026-10-25).
 - 2026-10-25: music editing, the music CLI and MCP, and ABC notation are launch
   requirements; one always-editable score; tempo shown in the transport.

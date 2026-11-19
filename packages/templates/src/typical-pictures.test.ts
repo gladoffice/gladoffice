@@ -6,7 +6,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, afterAll } from 'vitest'
-import { importTypicalPictures } from '../tools/images/import-typical-pictures.mjs'
+import { importTypicalPictures, typicalName } from '../tools/images/import-typical-pictures.mjs'
 
 const tempDirs: string[] = []
 afterAll(() => {
@@ -77,7 +77,8 @@ function setup() {
 describe('importing typical pictures', () => {
   it('imports typical pictures with their records and labels', () => {
     const { assets, labelsPath, options, paths } = setup()
-    const name = 'img1-typical-people-work-001.webp'
+    // a new typical picture goes on the open picture site, img2
+    const name = 'img2-typical-people-work-001.webp'
     expect(importTypicalPictures({ ...options, ...paths, dryRun: true }).written).toEqual([])
     const result = importTypicalPictures({ ...options, ...paths })
     expect(result).toMatchObject({ problems: [], written: [name] })
@@ -108,6 +109,19 @@ describe('importing typical pictures', () => {
     const manifest = readFileSync(join(assets, 'manifest.json'), 'utf8')
     expect(importTypicalPictures({ ...options, ...paths }).written).toEqual([])
     expect(readFileSync(join(assets, 'manifest.json'), 'utf8')).toBe(manifest)
+  })
+
+  it('a typical picture imported before keeps its img1 name', () => {
+    const { assets, options, paths } = setup()
+    const old = 'img1-typical-people-work-001.webp'
+    const manifestPath = join(assets, 'manifest.json')
+    writeFileSync(
+      manifestPath,
+      `${JSON.stringify({ version: 1, assets: { [old]: { origin: 'typical', pack: 'PX0' } } }, null, 2)}\n`,
+    )
+    expect(typicalName('people-work-001', {})).toBe('img2-typical-people-work-001.webp')
+    expect(importTypicalPictures({ ...options, ...paths }).written).toEqual([old])
+    expect(Object.keys(JSON.parse(readFileSync(manifestPath, 'utf8')).assets)).toEqual([old])
   })
 
   it('refuses a typical picture whose sidecar does not match its file', () => {

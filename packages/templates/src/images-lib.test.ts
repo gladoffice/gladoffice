@@ -55,10 +55,10 @@ const base = {
 describe('registerAsset', () => {
   it('writes the file and a manifest entry with measured size/bytes, UTF-8 intact', () => {
     const r = root()
-    const e = registerAsset('dot.webp', WEBP_1x1, base, { root: r })
+    const e = registerAsset('img2-dot.webp', WEBP_1x1, base, { root: r })
     expect(e).toMatchObject({ width: 1, height: 1, bytes: WEBP_1x1.length })
     const m = JSON.parse(readFileSync(join(r, 'manifest.json'), 'utf8'))
-    expect(m.assets['dot.webp'].prompt).toBe('潮汐 · 夜明け')
+    expect(m.assets['img2-dot.webp'].prompt).toBe('潮汐 · 夜明け')
   })
   it('keeps every other manifest record in its place, unsorted ones too', () => {
     const r = root()
@@ -66,9 +66,9 @@ describe('registerAsset', () => {
       join(r, 'manifest.json'),
       JSON.stringify({ version: 1, assets: { 'm.webp': {}, 'c.webp': {}, 'x.webp': {} } }),
     )
-    registerAsset('d.webp', WEBP_1x1, base, { root: r })
+    registerAsset('img2-d.webp', WEBP_1x1, base, { root: r })
     const m = JSON.parse(readFileSync(join(r, 'manifest.json'), 'utf8'))
-    expect(Object.keys(m.assets)).toEqual(['d.webp', 'm.webp', 'c.webp', 'x.webp'])
+    expect(Object.keys(m.assets)).toEqual(['img2-d.webp', 'm.webp', 'c.webp', 'x.webp'])
   })
   it('replaces a picture that is a read-only hard link to the fetched store, and leaves the store', () => {
     const r = root()
@@ -82,10 +82,22 @@ describe('registerAsset', () => {
   })
   it('refuses to overwrite without force, and rejects bad names', () => {
     const r = root()
-    registerAsset('dot.webp', WEBP_1x1, base, { root: r })
-    expect(() => assertNewName('dot.webp', { root: r })).toThrow(/exists/)
+    registerAsset('img2-dot.webp', WEBP_1x1, base, { root: r })
+    expect(() => assertNewName('img2-dot.webp', { root: r })).toThrow(/exists/)
     expect(() => assertNewName('Bad Name.webp', { root: r })).toThrow(/name/)
-    expect(() => assertNewName('dot.webp', { root: r, force: true })).not.toThrow()
+    expect(() => assertNewName('img2-dot.webp', { root: r, force: true })).not.toThrow()
+  })
+  it('puts a new picture on the open picture site only', () => {
+    // docs/spec/architecture.md, Pictures site: img0 is full and closed, img1 takes no new batch
+    const r = root()
+    expect(() => assertNewName('sea.webp', { root: r })).toThrow(/img0 takes no new pictures/)
+    expect(() => assertNewName('img1-sea.webp', { root: r })).toThrow(/img1 takes no new/)
+    expect(() => assertNewName('sea.webp', { root: r, force: true })).toThrow(/img0/)
+    expect(() => assertNewName('img2-sea.webp', { root: r })).not.toThrow()
+    expect(() => assertNewName('img3-sea.webp', { root: r })).not.toThrow()
+    // replacing a picture keeps its name and site
+    writeFileSync(join(r, 'img', 'sea.webp'), WEBP_1x1)
+    expect(() => assertNewName('sea.webp', { root: r, force: true })).not.toThrow()
   })
 })
 

@@ -58,13 +58,16 @@ export const svgSamples = resolve(repoRoot, 'apps/svg/samples/files')
 // the SVG asset library (the svg-library pack), copied into the samples' svg/library/
 // (docs/spec/svg-asset-library.md, 14); absent until fetched
 export const svgLibrary = resolve(repoRoot, 'apps/svg/library')
-// The font site, built beside dist (docs/spec/architecture.md, Fonts site); without it a
+// The font sites, in order, built beside dist (docs/spec/architecture.md, Fonts site): site 0
+// in dist-font/, site N in dist-font<N>/, a family on the site its slug gives; without them a
 // build serves the font files from dist/fonts/, and dev servers read the package's own.
-export const fontSiteDir = resolve(repoRoot, 'dist-font')
 export const hostedFonts = resolve(repoRoot, 'packages/fonts/hosted')
-export const fontsUrl = process.env.GLADOFFICE_FONTS_URL
-  ? templateSiteBase(process.env.GLADOFFICE_FONTS_URL)
+export const fontsUrls = process.env.GLADOFFICE_FONTS_URL
+  ? process.env.GLADOFFICE_FONTS_URL.split(',').map((url) => templateSiteBase(url.trim()))
   : undefined
+export const fontSiteDirs = (fontsUrls ?? []).map((_, n) =>
+  resolve(repoRoot, n ? `dist-font${n}` : 'dist-font'),
+)
 export const ownFonts = 'fonts/'
 // stylepick's style data, made before the engine is bundled, served beside the template
 // files (config/stylepick-data.ts)

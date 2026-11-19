@@ -8,10 +8,16 @@ import zipfile
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
-from slice import HOSTED, ROOT, build_family, codepoints, complete_ranges, slice_font, unshare, verified_download
+from slice import HOSTED, ROOT, build_family, codepoints, hosted_slug, complete_ranges, slice_font, unshare, verified_download
 
 
 class SliceTests(unittest.TestCase):
+    def test_a_new_family_goes_on_the_open_font_site(self):
+        # docs/spec/architecture.md, Fonts site: font0 keeps its families, new ones go to font1
+        self.assertEqual(hosted_slug('wenkaitc'), 'font1-wenkaitc')
+        self.assertEqual(hosted_slug('font1-wenkaitc'), 'font1-wenkaitc')
+        self.assertEqual(hosted_slug('xiaolaisc', {'slug': 'xiaolaisc'}), 'xiaolaisc')
+
     def test_simplified_chinese_slices_preserve_pinned_cmaps(self):
         # SHA-256 of sorted, big-endian uint32 code points from the pinned
         # original TTF cmaps. Both weights of each multi-weight family agree.

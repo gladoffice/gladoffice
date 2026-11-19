@@ -17,7 +17,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { unzipSync } from 'fflate'
-import { writeFontSite } from '../../apps/web/config/font-site'
+import { writeFontSites } from '../../apps/web/config/font-site'
 import { repoRoot } from './helpers'
 
 const FONT_PORT = 4651
@@ -74,7 +74,7 @@ test.beforeAll(async () => {
   writeFileSync(join(mini, 'manifest.json'), JSON.stringify({ version: 1, families }))
   for (const f of Object.keys(FAMILIES))
     cpSync(join(hosted, slug(f)), join(mini, slug(f)), { recursive: true })
-  writeFontSite(mini, join(root, 'font-site'), fontSite)
+  writeFontSites(mini, [join(root, 'font-site')], [fontSite])
   // the page's own site: linked, and downloaded (every face's zip unzipped into fonts/<slug>/)
   const site = join(root, 'page-site')
   mkdirSync(site)

@@ -3,6 +3,7 @@
 // of tools/check-web-build.mjs.
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
 import { resolve, relative } from 'node:path'
+import { fontSite } from '../../packages/fonts/src/sites.mjs'
 import { pictureSite } from '../../packages/templates/scripts/picture-sites.mjs'
 import { HOST_FILE_BYTES, HOST_FILES, WORKER_FILES } from './graph.mjs'
 
@@ -19,6 +20,28 @@ export function hostLimitErrors(site, files, limit = HOST_FILES) {
   for (const file of files)
     if (file.size > HOST_FILE_BYTES) errors.push(`${site}/${file.path} is over 25 MiB.`)
   return errors
+}
+
+/** a site at this share of its file limit gets a warning: time to open the next site */
+export const NEAR_LIMIT = 0.9
+
+/**
+ * Warnings for the sites at 90 % of their file limit or more (`counts`: files per site, as
+ * the check prints them; `workers`: the names counted against a Worker's 99,000, every
+ * other site against an asset site's 20,000), so the next site (`img<N+1>`, `font<N+1>`) is
+ * opened before a deploy fails (docs/spec/architecture.md, Build and hosting).
+ * @param {Record<string, number>} counts
+ * @param {string[]} workers
+ */
+export function nearLimitWarnings(counts, workers = []) {
+  return Object.entries(counts).flatMap(([site, count]) => {
+    const limit = workers.includes(site) ? WORKER_FILES : HOST_FILES
+    return count >= NEAR_LIMIT * limit && count <= limit
+      ? [
+          `${site} has ${count.toLocaleString('en')} files, ${Math.floor((count / limit) * 100)} % of ${limit.toLocaleString('en')}: open the next site for new files.`,
+        ]
+      : []
+  })
 }
 
 /**
@@ -228,12 +251,19 @@ export function trueTypeFaceErrors(sheets) {
  * Fonts site, Stylesheets and downloads), `name` in messages: `<slug>/font.css` for every family of its
  * manifest, each file's URL under `base` on the font site (and beside it a
  * `<slug>-<face>.zip` for every face of its `faces.json`, no `<slug>.zip`), or relative
- * without one.
+ * without one. With font sites, `manifest` is font site 0's catalogue and `number` the
+ * site `site` is: only the families its slug puts there (`fontSite`).
  */
-export function fontStylesheetErrors(name, site, base) {
-  const manifest = JSON.parse(readFileSync(resolve(site, 'manifest.json'), 'utf8'))
+export function fontStylesheetErrors(
+  name,
+  site,
+  base,
+  { manifest: catalogue = resolve(site, 'manifest.json'), number = undefined } = {},
+) {
+  const manifest = JSON.parse(readFileSync(catalogue, 'utf8'))
   const errors = []
   for (const [family, { slug }] of Object.entries(manifest.families)) {
+    if (number !== undefined && fontSite(slug) !== number) continue
     const css = resolve(site, slug, 'font.css')
     if (!existsSync(css)) {
       errors.push(`${name}/${slug}/font.css is missing (${family})`)

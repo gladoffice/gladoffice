@@ -3,6 +3,7 @@
  * A style's prompt for an AI that makes something in the style (docs/spec/stylepick.md 8.1): a
  * reference, never a rigid spec. Composed from one style's prompt data in one language.
  */
+import { fontSiteBase } from '@gladoffice/fonts/sites'
 
 export type PromptPurpose = 'template' | 'user' | 'ai'
 export type PromptKind =
@@ -444,20 +445,30 @@ export const guideSection = (g: PromptGuide) => `## ${g.title}\n\n${g.text.trim(
 
 export interface PromptFontOptions {
   source: FontSource
-  /** the font site, absolute, ending in `/` */
-  base?: string
+  /**
+   * the font sites, absolute, ending in `/`, in order (a family's slug gives its site:
+   * `fontSite`), or one base for every family (a placeholder the page fills in per family)
+   */
+  base?: string | readonly string[]
   /** the CJK scripts whose faces to name; default none */
   scripts?: readonly PromptScript[]
 }
 
-/** the GladOffice font site, the default source of a prompt's fonts */
-export const FONT_SITE = 'https://font0.gladoffice.com/'
+/** the GladOffice font sites, in order, the default source of a prompt's fonts */
+const FONT_SITES: readonly string[] = [
+  'https://font0.gladoffice.com/',
+  'https://font1.gladoffice.com/',
+]
 
+/** the folder of the family `slug` on its font site */
+export const fontFolderUrl = (slug: string, base: string | readonly string[] = FONT_SITES) =>
+  `${typeof base === 'string' ? base : fontSiteBase(base, slug)}${slug}/`
 /** a family's stylesheet on the font site */
-const fontCssUrl = (slug: string, base = FONT_SITE) => `${base}${slug}/font.css`
+const fontCssUrl = (slug: string, base?: string | readonly string[]) =>
+  `${fontFolderUrl(slug, base)}font.css`
 /** one face of a family: its files, licence and relative stylesheet, as a zip on the font site */
-const fontZipUrl = (slug: string, face: string, base = FONT_SITE) =>
-  `${base}${slug}/${slug}-${face}.zip`
+const fontZipUrl = (slug: string, face: string, base?: string | readonly string[]) =>
+  `${fontFolderUrl(slug, base)}${slug}-${face}.zip`
 
 /** the weights to ask Google for: each one used, else the nearest Google serves */
 function googleWeights(f: PromptFont): number[] {
@@ -497,7 +508,7 @@ export function fontLines(
   const t = s.fonts
   const all = d.fonts.faces ?? []
   if (!t || !all.length) return { title: '', lines: [] }
-  const base = o.base ?? FONT_SITE
+  const base = o.base ?? FONT_SITES
   const scripts = o.scripts ?? []
   const wanted = all
     .map((f) => ({
