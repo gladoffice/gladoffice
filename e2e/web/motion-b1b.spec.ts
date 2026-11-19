@@ -297,12 +297,12 @@ test('a shader background plays live in present mode', async ({ page }) => {
   doc.pages[0]!.elements = [sky]
   const frame = await openDoc(page, doc)
   await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
-  const canvas = frame.locator(`.artboard-tr [data-el-id="${sky.id}"] canvas[data-motion-shader]`)
-  await expect(canvas).toHaveCount(1)
-  // its frames move with the loop's clock
-  const first = await canvas.screenshot()
+  const shape = frame.locator(`.artboard-tr [data-el-id="${sky.id}"]`)
+  await expect(shape.locator('canvas[data-motion-shader]')).toHaveCount(1)
+  // its frames move with the loop's clock (the player may mount a fresh canvas meanwhile)
+  const first = await shape.screenshot()
   await page.waitForTimeout(600)
-  expect((await canvas.screenshot()).equals(first)).toBe(false)
+  expect((await shape.screenshot()).equals(first)).toBe(false)
 })
 
 test('thirty elements with the new effects animate without layout', async ({
