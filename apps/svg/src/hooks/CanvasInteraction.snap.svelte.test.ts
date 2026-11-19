@@ -169,16 +169,6 @@ describe('move modifiers', () => {
     expect([rect(editor, 'a').transform.x, rect(editor, 'a').transform.y]).toEqual([100, 100])
   })
 
-  // BUG (tmp/test-depth/image/findings-svg.md): a Shift-press on a shape that is already
-  // selected takes it out of the selection and starts no move, so a second Shift-drag does nothing.
-  it.fails('Shift-dragging a shape that is already selected moves it along its axis', () => {
-    const editor = editorOf(square('a', 100, 100))
-    editor.selection.select(['a'])
-    drag(editor, shape('a'), [150, 150], [160, 250], { shiftKey: true })
-    expect([rect(editor, 'a').transform.x, rect(editor, 'a').transform.y]).toEqual([100, 200])
-    expect(editor.selection.selectedIds).toEqual(['a'])
-  })
-
   it('Shift-dragging a shape that is already selected moves it along its axis', () => {
     const editor = editorOf(square('a', 100, 100))
     editor.selection.select(['a'])

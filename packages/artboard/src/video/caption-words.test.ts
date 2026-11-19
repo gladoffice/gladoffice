@@ -8,7 +8,7 @@ import { createDocument } from '../utils/factory'
 import type { LineMeasurer } from '../keep/fit'
 import { captionLayout, replaceCues, sanitizeCaptions, setCaptionStyle, setCue } from './captions'
 import { readChars, wordsProblem, wordsRead } from './caption-words'
-import { writeSrt, writeVtt } from './subtitles'
+import { writeSrt, writeVtt } from '@gladoffice/platform/subtitles'
 
 const w = (text: string, t0: number, t1: number): CaptionWord => ({ text, t0, t1 })
 const hello: CaptionCue = {

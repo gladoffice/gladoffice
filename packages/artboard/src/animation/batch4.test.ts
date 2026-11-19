@@ -12,7 +12,7 @@ import { HOOKS_SOURCE } from './hooks'
 import { artboardLens, LENS_SOURCE } from './lens'
 import { MATERIAL_SOURCE } from './material'
 import { artboardPieces, PIECES_SOURCE, piecesNeeded, type PieceStep } from './pieces'
-import { PLAYER_SOURCE } from './player'
+import { artboardPlayer, PLAYER_SOURCE } from './player'
 import { reduceTimeline, REDUCE_SOURCE } from './reduce'
 import { samplePage } from './sample'
 import { segmentText, SEGMENT_SOURCE } from './segment'
@@ -362,6 +362,27 @@ describe('shader-bg', () => {
     expect(piecesNeeded(steps([backdrop()]))).toMatchObject({ pieces: true, gl: true, lens: false })
     const title = { ...createText({ text: 'Hi' }), animation: anim({ effect: 'rise' }) }
     expect(piecesNeeded(steps([title]))).toMatchObject({ gl: false, lens: false })
+  })
+
+  it("the player mounts a loop's shader and its drifting lens as pieces", () => {
+    const text = {
+      ...createText({ text: 'Letters' }),
+      id: 't',
+      animation: anim({ effect: 'axis-lens', trigger: 'loop', duration: 8000 }),
+    }
+    const root = document.createElement('div')
+    root.innerHTML = '<div data-el-id="sky"></div><div data-el-id="t"></div>'
+    const mounted: { id: string | null; s: PieceStep }[] = []
+    const player = artboardPlayer(root, buildTimeline(page([backdrop(), text]), CTX), () => ({
+      mount: (el, s) => (mounted.push({ id: el.getAttribute('data-el-id'), s }), []),
+      restore: () => undefined,
+      restoreAll: () => undefined,
+    }))
+    player.reset()
+    void player.playAuto()
+    expect(mounted.find((m) => m.id === 'sky')?.s.gl).toBeDefined()
+    expect(mounted.find((m) => m.id === 't')?.s.lens).toBeDefined()
+    player.cancel()
   })
 })
 

@@ -3,8 +3,9 @@
 // registry, opened once and measured in light and dark at 1280 px, then at 390 px. The test
 // names are the acceptance list there. The click-through findings are in
 // ui-consistency-clickthrough.nightly.spec.ts (full tier).
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import {
   homeCardRegistry,
   kindRegistry,
@@ -312,3 +313,50 @@ for (const target of [...cards, ...viewers]) {
 }
 
 // The click-through findings: each test opens its own page.
+
+// docs/spec/shell.md › Menus stay in the window: a dropdown list keeps the 8 px margin at a
+// phone's width; its long rows ("PowerPoint 97–2003 Presentation (.ppt)") wrap
+test('a format menu stays inside the viewport at phone width', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('./#/convert')
+  await page.locator('[data-convert-input]').setInputFiles([
+    {
+      name: 'blank.pptx',
+      mimeType: '',
+      buffer: readFileSync(resolve(repoRoot, 'fixtures/blank/blank.pptx')),
+    },
+    { name: 'matrix.docx', mimeType: '', buffer: readFileSync(resolve(samples, 'matrix.docx')) },
+  ])
+  await expect(page.locator('[data-convert-files] li')).toHaveCount(2)
+  const inside = async (trigger: Locator) => {
+    await trigger.click()
+    const drop = page.locator('.menu-select-drop')
+    await drop.locator('[role="option"]').first().waitFor()
+    const box = await drop.evaluate((menu) => {
+      const rect = menu.getBoundingClientRect()
+      const rows = [...menu.querySelectorAll('[role="option"]')]
+      return {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        width: window.innerWidth,
+        height: window.innerHeight,
+        clipped: rows
+          .filter((row) => row.scrollWidth > row.clientWidth + 1)
+          .map((row) => row.textContent?.trim()),
+      }
+    })
+    await trigger.click()
+    expect(box.left).toBeGreaterThanOrEqual(7.5)
+    expect(box.top).toBeGreaterThanOrEqual(7.5)
+    expect(box.right).toBeLessThanOrEqual(box.width - 7.5)
+    expect(box.bottom).toBeLessThanOrEqual(box.height - 7.5)
+    expect(box.clipped).toEqual([])
+  }
+  await page.locator('[data-convert-mode="per-type"]').check()
+  for (const category of ['docs', 'slides'])
+    await inside(page.locator(`[data-convert-target="${category}"] .menu-select > button`))
+  await page.locator('[data-convert-mode="all"]').check()
+  await inside(page.locator('[data-convert-all-target] .menu-select > button'))
+})

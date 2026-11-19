@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Score assembly: source-order parts, staff-local voices and shared bar context. */
 import {
-  PRESETS,
   barTicks,
   defaultMaster,
   defaultMix,
@@ -11,21 +10,19 @@ import {
   voiceEvents,
   voicesIn,
   type Bar,
-  type InstrumentPreset,
   type MusicDoc,
   isAccentDynamic,
   type Dynamic,
   type Pedal,
   type TimeSig,
   type Track,
-  type TrackClef,
   type VoiceNo,
 } from '../model'
 import { parseMusicFile, serialize } from '../file'
 import { applyImportMix } from './import-mix'
 import { trackClef } from '../tracks'
 import type { ImportOptions, ImportResult, InterchangeNote } from './report'
-import { percussionPreset, presetForProgram } from './gm'
+import { percussionPreset } from './gm'
 import { child, children, descendants, number, value, type Xml } from './musicxml-xml'
 import {
   appendChord,
@@ -47,110 +44,21 @@ import {
   type DirectionMark,
   type DirectionResult,
 } from './musicxml-directions'
+import {
+  WOODBLOCK_KEY,
+  firstClefs,
+  laneInstrument,
+  percussionOf,
+  presetForPart,
+  type SourcePart,
+} from './musicxml-parts'
 
-/** our presets longest first, so a name finds the most specific one */
-const PRESET_NAMES = Object.keys(PRESETS).sort((a, b) => b.length - a.length)
-
-/**
- * A part's preset: our own preset name (as our export writes it), else its General MIDI
- * program (MusicXML counts programs and channels from 1), else a preset its instrument or
- * part name names as a word ("Piano", "Violin I"), else General MIDI's default program,
- * the acoustic piano.
- */
-function presetForPart(definition: Xml | undefined): InstrumentPreset {
-  const name = value(child(definition, 'score-instrument'), 'instrument-name')
-  if (Object.hasOwn(PRESETS, name)) return name as InstrumentPreset
-  const midi = child(definition, 'midi-instrument')
-  const program = number(midi, 'midi-program', 0)
-  if (program >= 1 && program <= 128)
-    return presetForProgram(program - 1, number(midi, 'midi-channel', 1) - 1)
-  const words = `${name} ${value(definition, 'part-name')}`.toLowerCase()
-  const named = PRESET_NAMES.find((preset) =>
-    new RegExp(`\\b${preset.toLowerCase()}\\b`).test(words),
-  )
-  return (named as InstrumentPreset | undefined) ?? presetForProgram(0, 0)
-}
-/** The key an unpitched instrument without a General MIDI key plays (a woodblock). */
-const WOODBLOCK_KEY = 76
-/** An unpitched instrument of a part: its name and General MIDI percussion key (0-based). */
-interface Percussion {
-  name: string
-  key?: number
-}
-interface SourcePart {
-  name: string
-  preset: InstrumentPreset
-  measures: Xml[]
-  staves: string[]
-  /**
-   * Lanes by staff: the staff itself for pitched notes, `staff|instrument` for each
-   * unpitched instrument written on it (docs/spec/music.md, MusicXML › Percussion).
-   */
-  lanes: Map<string, string[]>
-  percussion: Map<string, Percussion>
-  tracks: Map<string, Track>
-  /** the source voice → our voice of each lane in the measures so far */
-  voices: Map<string, Map<string, number>>
-  /** the lane each source voice (`staff:voice`) last wrote to */
-  lastLane: Map<string, string>
-  /** each staff's first clef, when it is one a track can have (Tracks › Clef) */
-  clefs: Map<string, TrackClef>
-}
-
-/** A MusicXML clef's sign and line as a track's clef: G2, F4, C3, C4; others none. */
-const CLEFS: Record<string, TrackClef> = { G2: 'treble', F4: 'bass', C3: 'alto', C4: 'tenor' }
-
-/** Each staff's first clef in the part (later clef changes are not read). */
-function firstClefs(measures: Xml[]): Map<string, TrackClef> {
-  const seen = new Set<string>()
-  const clefs = new Map<string, TrackClef>()
-  for (const m of measures)
-    for (const clef of descendants(m, 'clef')) {
-      const staff = clef.attrs.number || '1'
-      if (seen.has(staff)) continue
-      seen.add(staff)
-      const read = CLEFS[`${value(clef, 'sign')}${value(clef, 'line')}`]
-      if (read && !child(clef, 'clef-octave-change')) clefs.set(staff, read)
-    }
-  return clefs
-}
 interface MeasureData {
   notes: Map<string, Map<number, RawNote[]>>
   directions: DirectionMark[]
   report: Report
   /** the source voice → our voice of each lane in this measure */
   voices: Map<string, Map<string, number>>
-}
-/** The unpitched instruments of a part definition, by id. */
-function percussionOf(definition: Xml): Map<string, Percussion> {
-  const out = new Map<string, Percussion>()
-  const names = new Map(
-    children(definition, 'score-instrument').map((s) => [
-      s.attrs.id ?? '',
-      value(s, 'instrument-name').replace(/\s+/g, ' ').trim(),
-    ]),
-  )
-  for (const midi of children(definition, 'midi-instrument')) {
-    const id = midi.attrs.id ?? ''
-    const unpitched = number(midi, 'midi-unpitched', 0)
-    out.set(id, {
-      name: names.get(id) || id,
-      ...(unpitched >= 1 && unpitched <= 128 ? { key: unpitched - 1 } : {}),
-    })
-  }
-  for (const [id, name] of names) if (!out.has(id)) out.set(id, { name: name || id })
-  return out
-}
-/**
- * A lane's instrument: the one its notes name, else the part's only (or first) unpitched
- * instrument with a General MIDI key.
- */
-function laneInstrument(part: SourcePart, lane: string): Percussion {
-  const id = lane.slice(lane.indexOf('|') + 1)
-  const named = part.percussion.get(id)
-  if (named?.key !== undefined) return named
-  const keyed = [...part.percussion.values()].find((p) => p.key !== undefined)
-  return keyed ?? named ?? { name: '' }
 }
 /**
  * Each note's lane, and our voice for each source voice of each lane in this measure

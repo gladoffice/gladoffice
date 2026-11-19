@@ -200,7 +200,7 @@ export function recalcBands(bounds: Bounds, cap = RECALC_CELL_CAP): Bounds[] {
   return bands
 }
 
-export async function recalcRange(
+async function recalcRange(
   client: XlsxEngineClient,
   path: string,
   sheet: string,

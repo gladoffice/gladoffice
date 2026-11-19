@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { CanvasElement, GradientFill, GroupElement, ShapeElement } from '../types'
+import { pageToSvg } from '../export/svg'
+import { createDocument } from '../utils/factory'
 import { assetElements } from './svg-asset-native'
 
 // vitest runs in packages/artboard
@@ -125,6 +127,27 @@ describe('native insert', () => {
       ],
     })
     expect((lid.children[0] as ShapeElement).swatch).toEqual({ stops: ['wood', 'wood.shade'] })
+  })
+
+  it('two assets with the same gradient id keep their own colours', () => {
+    // ids are file-local (svg-asset-library.md, 1): the library reuses g-1, neck… across assets
+    const green = CRATE.replaceAll('#A0522D', '#00AA00').replaceAll('#6B3410', '#0000AA')
+    const doc = createDocument({ width: 2000, height: 1000 })
+    const [wood, leaf] = [CRATE, green].map((svg) => assetElements(svg, { width: 800 }).group)
+    leaf!.x += 1000
+    doc.pages[0]!.elements.push(wood!, leaf!)
+    const lidFill = (asset: GroupElement) =>
+      ((asset.children[1] as GroupElement).children[0] as ShapeElement).fill as GradientFill
+    expect(lidFill(wood!).stops.map((s) => s.color)).toEqual(['#A0522D', '#6B341080'])
+    expect(lidFill(leaf!).stops.map((s) => s.color)).toEqual(['#00AA00', '#0000AA80'])
+    // the exported page gives each asset's gradient its own id, with its own stops
+    const svg = pageToSvg(doc, 0)
+    const gradients = [...svg.matchAll(/<linearGradient id="([^"]+)"[\s\S]*?<\/linearGradient>/g)]
+    const ids = gradients.map((m) => m[1])
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(svg).not.toContain('wood-fall')
+    for (const colour of ['#A0522D', '#00AA00'])
+      expect(gradients.filter((m) => m[0].includes(colour))).toHaveLength(1)
   })
 
   it('a gradient running past the box is cut at its ends', () => {

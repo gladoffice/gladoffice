@@ -72,6 +72,13 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   a gradient (its stops name their own swatches) names its stroke's swatch, or may stroke
   in an `outline` tone under any swatch name (P1 review, 2026-11-16).
 - **Ids** are unique, lower-case kebab-case; only gradients need one.
+- **Ids are file-local** (library review, 2026-11-19): two assets may use the same id
+  (`g-1`, `neck`), so no host puts two assets' markup into one document as it is. A host
+  reads the gradients into its own model, under its own ids (the SVG Vector editor's open
+  and insert, section 11; the native insert, section 13), or shows the file on its own (an
+  `<img>` or `<image>`: thumbnails, pictures, Docs). A tool that draws several assets on one
+  page (a review sheet) prefixes each asset's ids first (the SVG Vector editor's
+  `scopeMarkupIds`, `apps/svg/src/io/render-ids.ts`, does it for markup).
 - **No text, no external references, no fonts.** Words, numbers and logos are drawn as
   shapes, never as letters a user would expect to edit; no real brand, logo, flag of a
   real organisation or person's likeness.
@@ -1202,6 +1209,10 @@ The importer (`apps/svg/src/library/asset-import.test.ts`):
 - `an asset framed by a wider viewBox keeps its bones on its parts`
 - `an opened asset saves as the editor's own file and keeps its swatches`
 
+Insert into a drawing (`apps/svg/src/store/insert-asset.test.ts`):
+
+- `two inserted assets with the same gradient id keep their own colours`
+
 The motion library (`apps/svg/src/library/motion.test.ts`,
 `apps/svg/src/components/BonesPanel/BonesPanel.test.ts`):
 
@@ -1233,7 +1244,8 @@ the selected placeholder as one undo step`, `an editor-file SVG asset is still p
 picture`, `recolouring a swatch in the properties panel recolours every shape that names
 it`, `a colour set by hand drops the shape's swatch reference`, `a part keeps its pivot and a
 Custom motion step turns it about the pivot`, `the asset group keeps the rig with each
-bone's parent, pivot and end`, `the converter loads only when an asset is inserted`
+bone's parent, pivot and end`, `two assets with the same gradient id keep their own
+colours`, `the converter loads only when an asset is inserted`
 (check-web-build budgets unchanged); (`packages/pptx-artboard/tests`) `an inserted asset
 exports as freeforms in draw order`; E2E
 `e2e/web/svg-assets.spec.ts`: `a library asset inserts as native shapes and recolours by

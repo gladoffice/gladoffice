@@ -9,10 +9,10 @@
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { basename, delimiter, extname, join } from 'node:path'
 import { importPptx } from '@gladoffice/pptx-artboard'
-import type { ArtboardDocument, CanvasElement } from '../types'
-import { createDocument, createImage } from '../utils/factory'
-import { forEachElement } from '../utils/pages'
-import { parseGladOfficeFile, serializeDoc } from './gladoffice-file'
+import type { ArtboardDocument, CanvasElement } from '../src/types'
+import { createDocument, createImage } from '../src/utils/factory'
+import { forEachElement } from '../src/utils/pages'
+import { parseGladOfficeFile, serializeDoc } from '../src/export/gladoffice-file'
 
 export const corpusDirs = (process.env.CORPUS_DIRS ?? '').split(delimiter).filter(Boolean)
 
@@ -83,7 +83,7 @@ export async function timed<T>(
   }
 }
 
-export interface Opened {
+interface Opened {
   row: Row
   doc: ArtboardDocument
   /** the .glad's own text, for the save checks */
