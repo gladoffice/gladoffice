@@ -151,7 +151,7 @@ describe('design template tools', () => {
       ]),
     )
     expect((await run(['design', 'apply', file, '--ops', ops, '--json'])).code).toBe(0)
-    // design items chosen for the old design (docs/spec/ai.md, apply_template)
+    // design items chosen for the old design (docs/spec/ai.md, design_apply_template)
     const withItems = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>
     writeFileSync(
       file,
@@ -317,7 +317,7 @@ describe('design template tools', () => {
   it('the template tools are MCP tools with typed content', async () => {
     const names = TOOLS.map((t) => t.name)
     expect(names).toEqual(
-      expect.arrayContaining(['template_search', 'apply_template', 'write_content']),
+      expect.arrayContaining(['design_templates', 'design_apply_template', 'design_write']),
     )
     const typed = await loadTypedSchemas()
     expect(typed['content-pages']).toMatchObject({ type: 'array' })

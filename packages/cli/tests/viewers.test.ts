@@ -402,36 +402,36 @@ describe('viewer read tools', () => {
     })
   })
 
-  it('archive_list lists a zip and a tar.gz', async () => {
+  it('archive_read lists a zip and a tar.gz', async () => {
     const zip = file(
       'bundle.zip',
       zipSync({ 'notes.txt': strToU8('zip text'), 'pics/dot.png': new Uint8Array(PNG) }),
     )
-    const listed = (await ok('archive_list', { file: zip })).detail
+    const listed = (await ok('archive_read', { file: zip })).detail
     expect(listed).toMatchObject({ format: 'zip', files: 2 })
     expect(listed.data.map((e: { path: string }) => e.path)).toEqual(
       expect.arrayContaining(['notes.txt', 'pics/dot.png']),
     )
-    const entry = (await ok('archive_list', { file: zip, part: 'entry:notes.txt' })).detail
+    const entry = (await ok('archive_read', { file: zip, part: 'entry:notes.txt' })).detail
     expect(entry.text).toBe('zip text')
-    const binary = await call('archive_list', { file: zip, part: 'entry:pics/dot.png' })
+    const binary = await call('archive_read', { file: zip, part: 'entry:pics/dot.png' })
     expect(binary.isError).toBe(true)
 
     const tgz = file('src.tar.gz', gzipSync(tar({ 'src/a.txt': 'alpha', 'src/b.txt': 'beta' })))
-    const tarred = (await ok('archive_list', { file: tgz })).detail
+    const tarred = (await ok('archive_read', { file: tgz })).detail
     expect(tarred.format).toBe('tar')
     expect(tarred.data.map((e: { path: string }) => e.path)).toEqual(['src/a.txt', 'src/b.txt'])
-    expect((await ok('archive_list', { file: tgz, part: 'entry:src/b.txt' })).detail.text).toBe(
+    expect((await ok('archive_read', { file: tgz, part: 'entry:src/b.txt' })).detail.text).toBe(
       'beta',
     )
   })
 
-  it('font_info gives the names and the glyph count', async () => {
-    const detail = (await ok('font_info', { file: FONT })).detail
+  it('font_read gives the names and the glyph count', async () => {
+    const detail = (await ok('font_read', { file: FONT })).detail
     expect(detail).toMatchObject({ family: 'Carlito GO', style: 'Regular', format: 'sfnt' })
     expect(detail.glyphs).toBeGreaterThan(1000)
     expect(detail.scripts).toContain('Latin')
-    const coverage = (await ok('font_info', { file: FONT, part: 'coverage' })).detail
+    const coverage = (await ok('font_read', { file: FONT, part: 'coverage' })).detail
     expect(coverage.data[0]).toMatchObject({ block: 'Basic Latin' })
   })
 })
@@ -607,8 +607,8 @@ describe('viewer conversions', () => {
       'email_read',
       'notebook_read',
       'calendar_read',
-      'archive_list',
-      'font_info',
+      'archive_read',
+      'font_read',
       'paged_read',
       'cad_read',
     ])
@@ -616,5 +616,18 @@ describe('viewer conversions', () => {
     expect(r.text).not.toMatch(/`gladoffice /)
     const cli = await run(['guide', 'viewers'], { cwd: dir })
     expect(cli.stdout).toContain('gladoffice ebook read')
+  })
+
+  it('every viewer reads with read; archive list and font info stay as the same reads', async () => {
+    const zip = join(dir, 'verbs.zip')
+    writeFileSync(zip, zipSync({ 'a.txt': strToU8('a') }))
+    for (const verb of ['read', 'list']) {
+      const r = await run(['archive', verb, zip, '--json'], { cwd: dir })
+      expect(r.code).toBe(0)
+      expect(r.json().detail).toMatchObject({ format: 'zip', files: 1 })
+    }
+    for (const verb of ['read', 'info'])
+      expect((await run(['font', verb, FONT, '--json'], { cwd: dir })).code).toBe(0)
+    expect((await run(['help', 'archive'], { cwd: dir })).stdout).toContain('archive read <file>')
   })
 })

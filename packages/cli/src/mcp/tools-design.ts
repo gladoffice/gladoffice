@@ -94,7 +94,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     options: [{ key: 'kind', choices: STYLE_PROMPT_CHOICES }, 'lang'],
   },
   {
-    name: 'template_search',
+    name: 'design_templates',
     command: 'design',
     verb: 'search',
     readOnly: true,
@@ -119,7 +119,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     ],
   },
   {
-    name: 'picture_search',
+    name: 'design_pictures',
     command: 'design',
     verb: 'pictures',
     readOnly: true,
@@ -141,7 +141,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     ],
   },
   {
-    name: 'apply_template',
+    name: 'design_apply_template',
     command: 'design',
     verb: 'apply-template',
     description:
@@ -151,7 +151,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
       {
         key: 'id',
         option: 'template',
-        description: 'a template id from template_search (or a template .json path)',
+        description: 'a template id from design_templates (or a template .json path)',
         required: true,
       },
       { key: 'sampleContent', option: 'sample-content' },
@@ -160,11 +160,11 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     ],
   },
   {
-    name: 'write_content',
+    name: 'design_write',
     command: 'design',
     verb: 'write',
     description:
-      "Write a whole presentation, website, app or design as content by role, never layout: one entry per page (outline first) with its role and its title, body, bullets, cta, stats, items or people. Laid out with template (from template_search, of the file's kind), else the file's own design. Pages without a role get one by the rules. Replaces every page.",
+      "Write a whole presentation, website, app or design as content by role, never layout: one entry per page (outline first) with its role and its title, body, bullets, cta, stats, items or people. Laid out with template (from design_templates, of the file's kind), else the file's own design. Pages without a role get one by the rules. Replaces every page.",
     positionals: [{ key: 'file', description: 'path of the .glad document' }],
     options: [
       {
@@ -177,7 +177,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
       },
       {
         key: 'template',
-        description: 'a template id from template_search (or a template .json path)',
+        description: 'a template id from design_templates (or a template .json path)',
       },
       'out',
       'force',

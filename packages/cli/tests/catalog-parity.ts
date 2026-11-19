@@ -37,7 +37,7 @@ const MCP_ONLY = {
   design: ['design_create'],
   text: [] as string[],
   // the library tools are the workspace control's in the app (apps/web/src/control.ts)
-  music: ['create_music', 'music_render', 'music_library_search', 'music_library_open'],
+  music: ['music_create', 'music_render', 'music_library_search', 'music_library_open'],
   model3d: ['model3d_create'],
   svg: ['svg_create'],
   audio: ['audio_render'],
@@ -64,21 +64,33 @@ const IN_APP_ONLY = {
   svg: [] as string[],
   audio: [] as string[],
 }
-/** shared tools without the domain's prefix: the template tools (docs/spec/ai.md) */
+/** shared tools without the domain's prefix: the style tool (docs/spec/ai.md) */
 const UNPREFIXED = {
-  design: ['template_search', 'apply_template', 'write_content', 'style_prompt'],
+  design: ['style_prompt'],
   text: [] as string[],
   music: [] as string[],
   model3d: [] as string[],
   svg: [] as string[],
   audio: [] as string[],
 }
-/** shared tools that read the catalogue, not a file */
-const NO_FILE = ['template_search', 'style_prompt', 'model3d_library_search']
 /**
- * same name, own input: the in-app guide reads the open editor's topics, the MCP guide takes a
- * domain; the in-app picture_search ranks for a frame of the open document, the MCP one keeps an
- * orientation and returns file paths (docs/spec/ai.md, Outside agents, Library pictures)
+ * The template and picture tools keep their in-app names; their MCP names follow the
+ * command (docs/spec/agent-editors.md, Shared catalogs).
+ */
+const MCP_NAME: Record<string, string> = {
+  template_search: 'design_templates',
+  apply_template: 'design_apply_template',
+  write_content: 'design_write',
+  picture_search: 'design_pictures',
+}
+const mcpName = (inApp: string) => MCP_NAME[inApp] ?? inApp
+/** shared tools that read the catalogue, not a file */
+const NO_FILE = ['design_templates', 'style_prompt', 'model3d_library_search']
+/**
+ * same tool, own input: the in-app guide reads the open editor's topics, the MCP guide takes a
+ * domain; the in-app picture_search ranks for a frame of the open document, the MCP
+ * design_pictures keeps an orientation and returns file paths (docs/spec/ai.md, Outside
+ * agents, Library pictures)
  */
 const OWN_INPUT = ['guide', 'picture_search']
 
@@ -143,11 +155,14 @@ export function describeCatalogParity(): void {
       for (const [domain, { prefix, tools }] of Object.entries(domains)) {
         const key = domain as keyof typeof IN_APP_ONLY
         const inApp = tools.map((t) => t.tool.name)
-        const shared = inApp.filter(
-          (name) => !IN_APP_ONLY[key].includes(name) && !OWN_INPUT.includes(name),
-        )
+        const shared = inApp
+          .filter((name) => !IN_APP_ONLY[key].includes(name) && !OWN_INPUT.includes(name))
+          .map(mcpName)
+        const ownInput = inApp.filter((name) => OWN_INPUT.includes(name)).map(mcpName)
         const mcpNames = [...mcp.keys()].filter(
-          (name) => name.startsWith(prefix) || UNPREFIXED[key].includes(name),
+          (name) =>
+            (name.startsWith(prefix) || UNPREFIXED[key].includes(name)) &&
+            !ownInput.includes(name),
         )
         // every shared in-app tool is an MCP tool, and every MCP tool of the domain is
         // in the app unless it only makes sense on files
@@ -156,10 +171,10 @@ export function describeCatalogParity(): void {
         for (const name of MCP_ONLY[key]) expect(mcp.has(name)).toBe(true)
         for (const tool of tools) {
           const own = tool.tool.inputSchema as Schema
-          const remote = mcp.get(tool.tool.name)
+          const remote = mcp.get(mcpName(tool.tool.name))
           if (!remote || OWN_INPUT.includes(tool.tool.name)) continue
           // the MCP tools take the file path where the in-app tools act on the open document
-          if (!NO_FILE.includes(tool.tool.name)) expect(remote.properties?.file).toBeDefined()
+          if (!NO_FILE.includes(mcpName(tool.tool.name))) expect(remote.properties?.file).toBeDefined()
           expect(own.properties?.file).toBeUndefined()
           if (own.properties?.ops) {
             // the MCP apply tools name no op (agent-editors.md, Guides and the token budget);

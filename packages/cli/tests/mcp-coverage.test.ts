@@ -57,10 +57,10 @@ const COVERED: Record<string, string> = {
   design_check: 'mcp-workflows-office.test.ts',
   design_create: 'mcp-workflows-office.test.ts',
   style_prompt: 'catalog-parity.ts',
-  template_search: 'mcp-workflows-office.test.ts',
-  picture_search: 'mcp-workflows-office.test.ts',
-  apply_template: 'mcp-workflows-office.test.ts',
-  write_content: 'mcp-workflows-office.test.ts',
+  design_templates: 'mcp-workflows-office.test.ts',
+  design_pictures: 'mcp-workflows-office.test.ts',
+  design_apply_template: 'mcp-workflows-office.test.ts',
+  design_write: 'mcp-workflows-office.test.ts',
   text_read: 'mcp-coverage.test.ts',
   text_apply: 'mcp-coverage.test.ts',
   music_read: 'mcp-workflows-music.test.ts',
@@ -69,7 +69,7 @@ const COVERED: Record<string, string> = {
   image_apply: 'image.test.ts',
   pdf_apply: 'pdf-apply.test.ts',
   music_check: 'mcp-workflows-music.test.ts',
-  create_music: 'mcp-workflows-music.test.ts',
+  music_create: 'mcp-workflows-music.test.ts',
   music_render: 'mcp-workflows-music.test.ts',
   music_harmonize: 'mcp-workflows-music.test.ts',
   music_library_search: 'mcp-workflows-music.test.ts',
@@ -91,14 +91,14 @@ const COVERED: Record<string, string> = {
   deck_page: 'mcp-workflows-office.test.ts',
   deck_build: 'mcp-workflows-office.test.ts',
   deck_replace: 'mcp.test.ts',
-  live_pages: 'live.test.ts',
+  live_status: 'live.test.ts',
   live_connect: 'live.test.ts',
   ebook_read: 'viewers.test.ts',
   email_read: 'viewers.test.ts',
   notebook_read: 'viewers.test.ts',
   calendar_read: 'viewers.test.ts',
-  archive_list: 'viewers.test.ts',
-  font_info: 'viewers.test.ts',
+  archive_read: 'viewers.test.ts',
+  font_read: 'viewers.test.ts',
   paged_read: 'viewers.test.ts',
   cad_read: 'viewers.test.ts',
 }
@@ -165,8 +165,8 @@ const pngSize = (bytes: Buffer) => ({
 describe('MCP coverage guard', () => {
   it('every registered tool is called through the server by a test', async () => {
     const registered = (await client.listTools()).tools.map((t) => t.name).sort()
-    // the picture library comes with `bun run assets:fetch`: without it there is no picture_search
-    const expected = Object.keys(COVERED).filter((t) => t !== 'picture_search' || pictureLibrary())
+    // the picture library comes with `bun run assets:fetch`: without it there is no design_pictures
+    const expected = Object.keys(COVERED).filter((t) => t !== 'design_pictures' || pictureLibrary())
     expect(registered).toEqual(expected.sort())
     for (const [tool, file] of Object.entries(COVERED))
       expect(calledIn(file, tool), `${tool} is not called in ${file}`).toBe(true)
@@ -431,7 +431,7 @@ describe('op-batch tools refuse a bad op through MCP and write nothing', () => {
       tool: 'music_apply',
       setup: async () => {
         const f = join(dir, 'bad.gladmusic')
-        await ok('create_music', { out: f, title: 'Bad', chords: 'C G' })
+        await ok('music_create', { out: f, title: 'Bad', chords: 'C G' })
         return f
       },
       unknown: { op: 'set_chrd', section: 'a', bar: 1, beat: 1, symbol: 'F' },
@@ -577,7 +577,7 @@ describe('render outputs through MCP', () => {
 
   it('music_render writes WAV, MP3, FLAC, PDF, SVG and PNG with their own headers', async () => {
     const song = join(dir, 'render.gladmusic')
-    await ok('create_music', { out: song, title: 'Render', bpm: 120, chords: 'C G' })
+    await ok('music_create', { out: song, title: 'Render', bpm: 120, chords: 'C G' })
     const out = (ext: string) => join(dir, `render.${ext}`)
 
     // 2 s of 44.1 kHz stereo 16-bit: the data chunk says how long it is
@@ -647,10 +647,10 @@ describe('live tools over MCP', () => {
     }
   }
 
-  it('live_pages and live_connect say clearly that no app is running', async () => {
+  it('live_status and live_connect say clearly that no app is running', async () => {
     const { client: c, close } = await liveClient(liveEnv(shortHome()))
     try {
-      const pages = await call('live_pages', {}, c)
+      const pages = await call('live_status', {}, c)
       expect(pages.isError, pages.text).toBe(false)
       expect(pages.json()).toMatchObject({ endpoints: [], connected: null })
       const connect = await call('live_connect', {}, c)

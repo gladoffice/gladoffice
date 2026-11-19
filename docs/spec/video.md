@@ -235,7 +235,7 @@ Owner decision, 2026-11-13 (Alpha scope): making new videos sits behind `FEATURE
     own audio and captions stay; the template's are not added.
   - The in-app agent's `apply_template` (taking the template whole) and the CLI's
     `design create --template` and `design apply-template` (MCP `design_create`,
-    `apply_template`) take a template's sound effects and captions the same way, and its
+    `design_apply_template`) take a template's sound effects and captions the same way, and its
     library music too (2026-11-12): the agent through the editor's own path above (the
     template is applied in one undoable step, the music joins when it is rendered, without
     an undo step of its own); the CLI renders each piece with its music renderer (the one

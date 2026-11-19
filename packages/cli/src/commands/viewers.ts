@@ -11,6 +11,8 @@ interface ViewerTool {
   tool: string
   command: string
   verb: string
+  /** older verbs the command still takes for the same read */
+  aliases?: readonly string[]
   summary: string
   /** what the reader opens */
   opens: string
@@ -52,17 +54,19 @@ export const VIEWER_TOOLS: readonly ViewerTool[] = [
     parts: 'entries (offset: first entry)',
   },
   {
-    tool: 'archive_list',
+    tool: 'archive_read',
     command: 'archive',
-    verb: 'list',
+    verb: 'read',
+    aliases: ['list'],
     summary: "An archive's entries with sizes, or a text entry's content.",
     opens: 'ZIP, 7z, TAR, TGZ, GZ',
     parts: 'entries (offset: first entry) | entry:<path> (UTF-8 text, up to 4 MB)',
   },
   {
-    tool: 'font_info',
+    tool: 'font_read',
     command: 'font',
-    verb: 'info',
+    verb: 'read',
+    aliases: ['info'],
     summary: "A font's names, glyph count, scripts and axes, or its Unicode coverage.",
     opens: 'TTF, OTF, WOFF, WOFF2',
     parts: 'info | coverage',
@@ -105,7 +109,8 @@ function viewerCommand(t: ViewerTool): CommandDef {
     summary: `${t.summary} Reads ${t.opens}; changes nothing.`,
     usage: `${t.command} ${t.verb} <file> [--part <part>] [--offset n] [--limit n]`,
     options: READ_OPTIONS,
-    run: (args, ctx) => import('./viewers-run').then((m) => m.run(t.command, t.verb, args, ctx)),
+    run: (args, ctx) =>
+      import('./viewers-run').then((m) => m.run(t.command, t.verb, args, ctx, t.aliases)),
   }
 }
 

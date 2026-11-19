@@ -104,7 +104,7 @@ describe('mcp op names', () => {
       },
       music: async () => {
         const out = join(dir, 'names.gladmusic')
-        expect((await call('create_music', { out })).isError).toBe(false)
+        expect((await call('music_create', { out })).isError).toBe(false)
         return out
       },
       svg: async () => {

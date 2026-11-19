@@ -60,7 +60,7 @@ describe('mcp music workflow', () => {
 
   it('mcp music workflow: write, harmonize, check, hear, engrave and exchange a song', async () => {
     const song = join(dir, 'tune.gladmusic')
-    await ok('create_music', {
+    await ok('music_create', {
       out: song,
       title: 'Lantern Song',
       key: 'D major',

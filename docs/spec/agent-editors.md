@@ -57,7 +57,15 @@ editor yet" state disappears for these editors because the handle now has a surf
   brief, Design items and the AI below). The template tools `template_search`, `apply_template` and
   `write_content` ([ai.md](ai.md), Content first and template tools) are in both
   with the same input; the MCP `apply_template` and `write_content` add `file`
-  (`template_search` reads the catalogue, not a file).
+  (`template_search` reads the catalogue, not a file). Over MCP they are named after the
+  command, as every tool is (`<command>_<verb>`; 2026-11-19, before the Alpha freeze):
+  `design_templates`, `design_apply_template` and `design_write`, and the picture search
+  is `design_pictures`; the in-app tools keep their names, and the MCP server rewords an
+  in-app name a shared guide text uses to the MCP one. The MCP tool names' only
+  exceptions to `<command>_<verb>` are `create_docx`, `create_xlsx` and `create_pptx`
+  (`create --type …`), `style_prompt` (`guide style --prompt`), the
+  `music_library_search`/`music_library_open` pair (`music search|open`) and the MCP-only
+  `deck_*` tools.
 
 ## Guides and the token budget
 
@@ -290,7 +298,7 @@ back, structure, or a clear error for a bad input); a CLI test of the same comma
 not count (owner request, 2026-10-28). `packages/cli/tests/mcp-coverage.test.ts` keeps an
 explicit list of tool → test file and fails when a registered tool is missing from it or
 its file does not call it, so a new tool cannot land untested. The `live_*` tools count
-too: `live_pages` and `live_connect` without an app, and the mirrored tools against the
+too: `live_status` and `live_connect` without an app, and the mirrored tools against the
 fake app of `tests/live-helpers.ts` (each tool `live.ts` handles itself must be listed).
 
 - **Op batches**: every op-batch tool (`docs_apply`, `sheet_apply`, `slides_apply`,

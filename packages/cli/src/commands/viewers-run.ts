@@ -34,10 +34,11 @@ export async function run(
   verb: string,
   args: ParsedArgs,
   ctx: CommandContext,
+  aliases: readonly string[] = [],
 ): Promise<CommandResult> {
   const kind = command as ViewerKind
   const [given, file] = args.positionals
-  if (given !== verb)
+  if (given !== verb && !aliases.includes(given ?? ''))
     throw new CliError(EXIT.usage, `expected "${command} ${verb} <file>"`, undefined, {
       reason: given === undefined ? 'missing_argument' : 'invalid_argument',
       suggestion: `run \`gladoffice help ${command}\``,

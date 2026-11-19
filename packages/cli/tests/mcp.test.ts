@@ -281,21 +281,21 @@ describe('mcp server without the libraries (the npm package)', () => {
     try {
       const names = (await client.listTools()).tools.map((t) => t.name)
       for (const hidden of [
-        'template_search',
-        'picture_search',
+        'design_templates',
+        'design_pictures',
         'music_library_search',
         'music_library_open',
       ])
         expect(names).not.toContain(hidden)
       expect(names).toEqual(
-        expect.arrayContaining(['apply_template', 'write_content', 'create_music']),
+        expect.arrayContaining(['design_apply_template', 'design_write', 'music_create']),
       )
       const instructions = client.getInstructions() ?? ''
       expect(instructions).toContain('no template library')
       expect(instructions).toContain('no music library')
       expect(instructions).toContain('no picture library')
       expect(instructions).not.toContain('music_library_search +')
-      expect(instructions).not.toContain('use picture_search')
+      expect(instructions).not.toContain('use design_pictures')
     } finally {
       await client.close()
       disposeContext(ctx)
@@ -317,9 +317,9 @@ describe('mcp server without the libraries (the npm package)', () => {
     const client = new Client({ name: 'test', version: '0' })
     await client.connect(b)
     try {
-      expect((await client.listTools()).tools.map((t) => t.name)).toContain('picture_search')
+      expect((await client.listTools()).tools.map((t) => t.name)).toContain('design_pictures')
       const lines = (client.getInstructions() ?? '').split('\n')
-      expect(lines.filter((line) => line.includes('use picture_search'))).toHaveLength(1)
+      expect(lines.filter((line) => line.includes('use design_pictures'))).toHaveLength(1)
       expect(client.getInstructions()).not.toContain('no picture library')
     } finally {
       await client.close()
@@ -478,7 +478,7 @@ describe('mcp server', () => {
       await fullClient.connect(b)
       const list = await fullClient.listTools().finally(() => fullClient.close())
       expect(list.tools.map((t) => t.name)).toEqual(
-        expect.arrayContaining(['template_search', 'picture_search', 'music_library_search']),
+        expect.arrayContaining(['design_templates', 'design_pictures', 'music_library_search']),
       )
       for (const tool of list.tools) {
         const { $schema: _draft, ...schema } = tool.inputSchema as Record<string, unknown>
@@ -493,14 +493,14 @@ describe('mcp server', () => {
     // down from 114 KB when every op's schema was advertised (2026-10-17). The eight music
     // tools add 7.6 KB (2026-10-25: 55.0 KB); every schema closed with
     // additionalProperties: false adds 1.4 KB (2026-11-05: 44 tools, 56.6 KB);
-    // picture_search, where there is a picture library, about 1.3 KB (2026-11-09: 58.3 KB);
+    // design_pictures, where there is a picture library, about 1.3 KB (2026-11-09: 58.3 KB);
     // the four 3D scene tools about 3 KB (2026-11-12: 61.3 KB); the 3D library search, keys and
     // animation about 1.3 KB (2026-11-12: 62.6 KB); the three SVG tools about 3 KB (2026-11-12:
     // 68.6 KB with the template, picture and music libraries, 66.4 KB without the first two);
     // the four audio tools about 3.4 KB (2026-11-12: 61.0 KB); the six viewer read tools about
-    // 5.1 KB (2026-11-12: 66.0 KB without picture_search, about 67.3 KB with it); image_read and
+    // 5.1 KB (2026-11-12: 66.0 KB without design_pictures, about 67.3 KB with it); image_read and
     // image_apply 2.2 KB (2026-11-12); beta's 3D and SVG tools beside next's audio, viewer and
-    // picture tools (2026-11-12: 78.0 KB without picture_search; measured 80,208 bytes with
+    // picture tools (2026-11-12: 78.0 KB without design_pictures; measured 80,208 bytes with
     // the template, picture and music libraries). Measured here with every library present
     // (2026-11-13): 82,544 bytes over the cap, 80,655 after the beta tool texts were trimmed
     // and the apply tools share one shorter wording (an atomic batch writes nothing). With
@@ -643,7 +643,7 @@ describe('mcp server', () => {
     const deck = await call('deck_build', { dir: join(dir, 'nodeck'), outt: 'x.pptx' })
     expect(deck.json()).toMatchObject({ error: 'unknown_parameter' })
     expect(deck.json().suggestion).toContain('`out`')
-    const live = await call('live_pages', { ap: 'web' })
+    const live = await call('live_status', { ap: 'web' })
     expect(live.json()).toMatchObject({ error: 'unknown_parameter' })
   })
 
@@ -782,7 +782,7 @@ describe('mcp server', () => {
       'music_read',
       'music_apply',
       'music_check',
-      'create_music',
+      'music_create',
       'music_render',
       'music_harmonize',
       'music_library_search',
@@ -790,14 +790,14 @@ describe('mcp server', () => {
     ])
       expect(tools.map((t) => t.name)).toContain(name)
     const song = join(dir, 'mcp-song.gladmusic')
-    const created = await call('create_music', {
+    const created = await call('music_create', {
       out: song,
       key: 'G major',
       bpm: 90,
       style: 'ballad',
     })
     expect(created.isError, created.text).toBe(false)
-    const fromAbc = await call('create_music', {
+    const fromAbc = await call('music_create', {
       out: join(dir, 'mcp-abc.gladmusic'),
       abc: 'X:1\nT:Scale\nM:4/4\nL:1/4\nK:C\nC D E F | G A B c |\n',
     })

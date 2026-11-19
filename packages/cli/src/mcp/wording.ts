@@ -33,7 +33,15 @@ const IN_APP_RESULT: [RegExp, string][] = [
   [/\bread_blocks\b/g, 'docs_read'],
   [/\bread_revisions\b/g, 'docs_read with revisions'],
   [/\bread_notes\b/g, 'docs_read with notes'],
+  // the shared template and picture tools keep their in-app names (agent-editors.md, Shared catalogs)
+  [/\btemplate_search\b/g, 'design_templates'],
+  [/\bapply_template\b/g, 'design_apply_template'],
+  [/\bwrite_content\b/g, 'design_write'],
+  [/\bpicture_search\b/g, 'design_pictures'],
 ]
+
+const IN_APP_NAME =
+  /_context|read_(?:blocks|revisions|notes)|template_search|apply_template|write_content|picture_search/
 
 /** Placeholders for inline JSON and text, written `[…]` and `"…"` (callText). */
 const INLINE_JSON = '\u0000json\u0000'
@@ -159,7 +167,7 @@ export function mcpEnvelope<T>(value: T, tools: ResolvedTool[], key = ''): T {
   if (CONTENT_KEYS.has(key)) return value
   if (typeof value === 'string')
     return (
-      value.includes('gladoffice') || /_context|read_(?:blocks|revisions|notes)/.test(value)
+      value.includes('gladoffice') || IN_APP_NAME.test(value)
         ? mcpWording(value, tools)
         : value
     ) as T

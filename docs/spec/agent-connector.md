@@ -237,7 +237,7 @@ exactly this command.
 3. The user runs the installer (or the command). Its last step is `gladoffice setup`:
    the browsers, the harnesses and the skill are registered at once. The popup's Try
    again, or the next focus of a GladOffice tab, then connects.
-4. The harness, asked to work in the open document, calls `live_pages` and
+4. The harness, asked to work in the open document, calls `live_status` and
    `live_connect` (or `gladoffice live …`).
 5. The page asks the user once per page load to allow the harness (existing:
    [browser-bridge.md](browser-bridge.md#sessions-and-pages), Approval).
@@ -260,7 +260,7 @@ installer's report says so.
    endpoint, `app: "desktop"`); the user allows the harness once per page load as in a
    browser.
 4. **Without the app**, the MCP server still starts (the sidecar is a program of its
-   own) and the file tools work headless on files on disk; `live_pages` lists no
+   own) and the file tools work headless on files on disk; `live_status` lists no
    endpoint, and the skill tells the agent to work on the file or ask the user to open
    GladOffice.
 
@@ -334,7 +334,7 @@ Working in the open app section and its error table:
 
 - install with `gladoffice setup` (or the connector from `gladoffice.com/connector`),
   not `mcp install`;
-- before editing a file the user may have open, check `live_pages` / `gladoffice live
+- before editing a file the user may have open, check `live_status` / `gladoffice live
 status`; on `file_open_in_app`, connect and edit the tab with the live tools, then
   save with `live save` to the same path, or ask the user to close the tab;
 - on `open_in_app_unsaved`, read the tab, not the file;

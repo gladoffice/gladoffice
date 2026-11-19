@@ -81,7 +81,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
   },
   {
-    name: 'create_music',
+    name: 'music_create',
     command: 'music',
     verb: 'create',
     description:

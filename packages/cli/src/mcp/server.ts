@@ -41,7 +41,7 @@ const WORKFLOW_SVG =
 const ABOUT = `GladOffice: create, read, convert and edit documents locally (docx, xlsx, pptx, pdf, md, html, csv, GladOffice designs .glad, GladOffice music .gladmusic,${ABOUT_3D}${ABOUT_SVG} sound files .wav and .flac, plain text), and reads e-books, email, notebooks, calendars and contacts, archives and fonts (guide("viewers")). Everything runs in this process; nothing is sent anywhere.`
 const WORKFLOW = [
   'Editing: read the file with the *_read tool; guide(<domain>) lists the ops of the *_apply tools by group; read guide(<domain>, <group>) for the fields of a group before its first op (also the gladoffice://guide/* resources); then *_apply. A rejected op names its index, reason and usage, and every rejection of a batch comes in one answer; fix them and resend, or pass mode "best-effort" to apply the valid ops and get back only the rejected ones (ops_file reads the ops from a file).',
-  'Music (.gladmusic): music_read → guide("music", <group>) → music_apply → music_check → music_render (WAV, MP3 or FLAC; the score as PDF, SVG or PNG). A new song is create_music (a starter with chords and a band, the melody left to write) or music_library_search + music_library_open (a copy of a ready-made piece); music_harmonize suggests chords from a melody; convert turns MusicXML, MIDI and ABC notation into .gladmusic and back; a score from a music model the user runs locally (e.g. YuE2 writes ABC) comes in the same way.',
+  'Music (.gladmusic): music_read → guide("music", <group>) → music_apply → music_check → music_render (WAV, MP3 or FLAC; the score as PDF, SVG or PNG). A new song is music_create (a starter with chords and a band, the melody left to write) or music_library_search + music_library_open (a copy of a ready-made piece); music_harmonize suggests chords from a melody; convert turns MusicXML, MIDI and ABC notation into .gladmusic and back; a score from a music model the user runs locally (e.g. YuE2 writes ABC) comes in the same way.',
   WORKFLOW_3D,
   WORKFLOW_SVG,
   'Sound (.wav, .flac; .mp3, .m4a, .ogg with a local Chrome): audio_read → guide("audio", <group>) → audio_apply (times in seconds) → audio_check → audio_render (WAV, FLAC or MP3).',
@@ -68,8 +68,8 @@ interface Libraries {
 
 /** The tools that only work with a library, by the library they need. */
 const LIBRARY_TOOLS: Record<keyof Libraries, readonly string[]> = {
-  templates: ['template_search'],
-  pictures: ['picture_search'],
+  templates: ['design_templates'],
+  pictures: ['design_pictures'],
   music: ['music_library_search', 'music_library_open'],
 }
 
@@ -79,18 +79,17 @@ function missingLibraries(libraries: Libraries): string[] {
     ...(libraries.templates
       ? []
       : [
-          "This installation has no template library (it ships only in a checkout of the GladOffice repository): there is no template_search, and design_create, apply_template and write_content take a template .json file path, not a library id; write_content without a template lays the content out with the file's own design.",
+          "This installation has no template library (it ships only in a checkout of the GladOffice repository): there is no design_templates, and design_create, design_apply_template and design_write take a template .json file path, not a library id; design_write without a template lays the content out with the file's own design.",
         ]),
     ...(libraries.pictures
       ? []
       : [
-          // the tool is not named: the app's own assistant has one of that name
           "This installation has no picture library: pictures come from the user's own files.",
         ]),
     ...(libraries.music
       ? []
       : [
-          'This installation has no music library: there is no music_library_search or music_library_open; start a song with create_music.',
+          'This installation has no music library: there is no music_library_search or music_library_open; start a song with music_create.',
         ]),
   ]
 }
@@ -127,7 +126,7 @@ function design(libraries: Libraries): string[] {
   return libraries.pictures
     ? [
         ...DESIGN.slice(0, -1),
-        'For a picture, use picture_search for a real GladOffice library picture before leaving a frame empty; pass its path to slides_apply addPicture or as an image src in design_apply.',
+        'For a picture, use design_pictures for a real GladOffice library picture before leaving a frame empty; pass its path to slides_apply addPicture or as an image src in design_apply.',
         ...DESIGN.slice(-1),
       ]
     : DESIGN

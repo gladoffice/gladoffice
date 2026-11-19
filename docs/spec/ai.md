@@ -1155,7 +1155,10 @@ label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers
 slots`, `write_content fills a template page's collection with the page's items`, `write_content lists the text that found no slot`, `write_content gives
 Chinese text a font that draws it`, `write_content grows a long body upward under its
 title` (`packages/artboard/src/agent/content.test.ts`).
-- **Tools** (in the artboard agent when the editor has a template library, and in MCP):
+- **Tools** (in the artboard agent when the editor has a template library, and in MCP,
+  where they are named after the command: `design_templates`, `design_apply_template` and
+  `design_write`, with `template` and `sample_content` for `id` and `sampleContent`;
+  agent-editors.md, Shared catalogs):
   - `template_search {query, category?, kind?, limit?}`: the catalogue search the
     gallery uses (multilingual, every UI language), narrowed to a category or a kind
     (`deck`, `design`, `site`, `app`, `video`; a video's categories belong to `video`
@@ -1168,7 +1171,7 @@ title` (`packages/artboard/src/agent/content.test.ts`).
     common words) answers without `recommended` and with a `hint`: the website templates
     are multi-page sites, so a landing page is written with `write_design` as one page
     (`a landing-page search steers to write_design instead of a multi-page site
-template`); `gladoffice design search` and MCP `template_search` give the same hint,
+template`); `gladoffice design search` and MCP `design_templates` give the same hint,
     naming one blank page (`design create --blank`) and `design apply` (`a landing-page
 search steers to one blank page instead of a multi-page site template`; deepseek-v4-pro wrote a SaaS landing page into the four-page colour-band
     template website-local1000-saas-landing-hero-g20270, six mostly empty 4,324 px pages,
@@ -1222,7 +1225,7 @@ apply_template leaves no sample text`). `unplaced` keeps listing what found no
     document's kind (for a design, those of the design's shape first), the top five, one
     decision; with no library, plain pages. One undo step.
   - The MCP tools act on a file and take the same input (`file` added, `out` and
-    `force`); `write_content` takes no `topic` (the outside agent picks the template) and
+    `force`); `design_write` takes no `topic` (the outside agent picks the template) and
     without `template` uses the file's own design when it holds content, otherwise
     asks for a template. Templates are in a repository
     checkout only, like `design create --template`.
@@ -1333,8 +1336,8 @@ by its margin`).
   - `design search <query> [--category c] [--kind k] [--limit n]`,
     `design apply-template <file> --template <id|file.json> [--sample-content]` and
     `design write <file> --content <file|-> [--template <id|file.json>]`: the template
-    tools above (Content first and template tools); MCP `template_search`,
-    `apply_template` and `write_content`. Outside a browser text is measured with
+    tools above (Content first and template tools); MCP `design_templates`,
+    `design_apply_template` and `design_write`. Outside a browser text is measured with
     an estimate (per-script average advances, like the validator's overflow check)
     instead of Pretext; a box that does not fit becomes a shrinking box at the step
     the estimate gives, and the editor fits it again when its text changes. The
@@ -1350,7 +1353,7 @@ file does not validate`). Text that found no slot (`detail.unplaced`) makes the
 apply-template report partial when content found no slot`).
   - **Library pictures** (owner request, 2026-11-09): `design pictures <query>
 [--orientation landscape|portrait|square] [--aspect r] [--limit n] [--previews]` and
-    MCP `picture_search {query, orientation?, aspect?, limit?, previews?}` search the
+    MCP `design_pictures {query, orientation?, aspect?, limit?, previews?}` search the
     GladOffice image library the in-app agent's `picture_search` searches
     ([agent-editors.md](agent-editors.md), Library pictures), with the same ranking
     (`searchPictures`, `packages/templates/src/picture-search.ts`: subject words first,
@@ -1388,24 +1391,24 @@ path goes into a deck with addPicture and into a design as an image src`).
     with a hint.
   - **Without the picture library** (the npm package, a sparse checkout, a checkout before
     `bun run assets:fetch`; `pictureLibrary()` is null) nothing names it: there is no MCP
-    `picture_search`, the server's instructions say only that pictures come from the
+    `design_pictures`, the server's instructions say only that pictures come from the
     user's own files, the design guide's `src` line names only a local image file path,
     and the image guide leaves out `insertPicture` (a library picture by name). With the
-    library the guides name `design pictures` (`picture_search` over MCP) as above (test
+    library the guides name `design pictures` (`design_pictures` over MCP) as above (test
     `the design and image guides name the picture library only where there is one`).
   - `music read|apply|check|create|render|harmonize|search|open` for `.gladmusic` and
     the music library, and `convert` between `.gladmusic`, MusicXML and MIDI; MCP
-    `music_read`, `music_apply`, `music_check`, `create_music`, `music_render`,
+    `music_read`, `music_apply`, `music_check`, `music_create`, `music_render`,
     `music_harmonize`, `music_library_search`, `music_library_open` and
     `guide("music", <group>)` (music/cli-and-acceptance.md › Command line and MCP).
   - `audio read|apply|check|render` for WAV and FLAC files (Node has no other decoder;
     other inputs say so); MCP `audio_read`, `audio_apply`, `audio_check`,
     `audio_render` (WAV, FLAC, MP3) and `guide("audio", <group>)` (audio.md › AI).
   - **Viewers** (read-only; [viewers.md](viewers.md), AI): `ebook read`, `email read`,
-    `notebook read`, `calendar read`, `archive list`, `font info`, and in Beta `paged read`
+    `notebook read`, `calendar read`, `archive read`, `font read`, and in Beta `paged read`
     (DjVu, XPS) and `cad read` (DXF) on a file path, with `--part`, `--offset` and
     `--limit` (20 000 characters by default; a cut read gives `next`); MCP `ebook_read`,
-    `email_read`, `notebook_read`, `calendar_read`, `archive_list`, `font_info`,
+    `email_read`, `notebook_read`, `calendar_read`, `archive_read`, `font_read`,
     `paged_read`, `cad_read` and `guide("viewers")`. `convert` adds `epub→azw3`,
     `md/docx→epub`, `msg→eml`, `ics/vcf→csv`, `ipynb→py/html`, `7z/tar/tgz/gz→zip` and
     `dxf→svg` (`packages/cli/tests/viewers.test.ts`).
@@ -1418,12 +1421,12 @@ path goes into a deck with addPicture and into a design as an image src`).
   - **Libraries.** The template library, the image library (its pictures come with
     `bun run assets:fetch`) and the music library ship in a checkout, not in the npm
     package. Where one is missing the MCP server lists no tool that needs it
-    (`template_search`; `picture_search`; `music_library_search`, `music_library_open`) and
+    (`design_templates`; `design_pictures`; `music_library_search`, `music_library_open`) and
     its instructions say so once: the template tools take a template `.json` path,
-    pictures come from the user's own files, a new song starts with `create_music`
+    pictures come from the user's own files, a new song starts with `music_create`
     (`hides the library tools and says so in the instructions`); `design pictures` answers
     `unsupported`. No downloader yet. With the image library the instructions say, in
-    one line, to look for a real picture with `picture_search` before leaving a picture
+    one line, to look for a real picture with `design_pictures` before leaving a picture
     frame empty.
   - **Decisions** (In-app agent, Decisions) by the rules only: `design write` gives a
     page without a role the rules' role, `design search` recommends no hit, and no
@@ -1442,11 +1445,11 @@ path goes into a deck with addPicture and into a design as an image src`).
   - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`. The
     MCP `*_apply` tools name no op (`guide` lists them by group); the model reads a group's
     fields with `guide` before its first op ([agent-editors.md](agent-editors.md#guides-and-the-token-budget)).
-    The list of 45 tools (the live ones come after `live_connect`; `picture_search` only
+    The list of 45 tools (the live ones come after `live_connect`; `design_pictures` only
     with the image library) is about 58 KB (about 15k tokens; it was 114 KB with every
     op's schema advertised).
   - **The live app** ([browser-bridge.md](browser-bridge.md), CLI): `gladoffice live …`
-    commands and the MCP `live_pages`, `live_connect` and `live_<tool>` tools work in
+    commands and the MCP `live_status`, `live_connect` and `live_<tool>` tools work in
     the GladOffice tab the user has open (through the extension) or the desktop app
     (its own endpoint, browser-bridge.md → Desktop endpoint),
     through the workspace control ([agent-rpc.md](agent-rpc.md#workspace-control)); the
@@ -1470,7 +1473,7 @@ path goes into a deck with addPicture and into a design as an image src`).
   (`skills/gladoffice-design`, Design rules, The design skill) is bundled and installed
   with it.
 - **Strict inputs.** Every MCP tool's input schema says `additionalProperties: false`
-  (the command tools, the deck tools, `live_pages`, `live_connect` and the mirrored
+  (the command tools, the deck tools, `live_status`, `live_connect` and the mirrored
   `live_*` tools), and a call with a parameter the tool does not have runs nothing: it
   answers `unknown_parameter` with the closest name (`did you mean`) and the tool's
   parameters in `detail.parameters`, so a misspelt `dry_run` never edits a file in place

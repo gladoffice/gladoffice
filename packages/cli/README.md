@@ -131,8 +131,8 @@ gladoffice ebook read novel.epub [--part toc | --part chapter:3] [--offset 20000
 gladoffice email read message.eml --part body               # .eml or .msg: headers, body, attachments (names, sizes)
 gladoffice notebook read analysis.ipynb [--part cells --offset 10]   # cells with source and text outputs
 gladoffice calendar read team.ics                           # events (.ics) or contacts (.vcf) as JSON
-gladoffice archive list bundle.zip [--part entry:docs/readme.txt]   # .zip .7z .tar .tgz .gz; a text entry up to 4 MB
-gladoffice font info Font.woff2 [--part coverage]           # names, glyph count, scripts, axes; Unicode blocks
+gladoffice archive read bundle.zip [--part entry:docs/readme.txt]   # .zip .7z .tar .tgz .gz; a text entry up to 4 MB
+gladoffice font read Font.woff2 [--part coverage]           # names, glyph count, scripts, axes; Unicode blocks
 gladoffice paged read scan.djvu [--part page:2]             # .djvu .djv .xps .oxps: pages and sizes, a page's text
 gladoffice cad read plan.dxf [--part texts]                 # version, units, extent, counts; layers; texts with positions
 gladoffice guide viewers                                    # the viewer tools
@@ -211,7 +211,7 @@ claude mcp add --transport stdio gladoffice -- npx -y gladoffice mcp   # or: gla
 ```
 
 Then ask, for example: _"Write a calm waltz in D for my video, 16 bars, and
-give me an MP3."_ The agent calls `create_music` (`key: "D major"`,
+give me an MP3."_ The agent calls `music_create` (`key: "D major"`,
 `meter: "3/4"`, `style: "ballad"`, `chords`), `music_read` for the section ids,
 `guide("music", "notes")` for the fields, `music_apply` with the melody
 (`paste` a notes clip, `set_lyrics`, `harmonize`), `music_check`, and
@@ -341,15 +341,15 @@ schemas. Every tool's schema is closed (`additionalProperties: false`): a parame
 the tool does not have is refused with `unknown_parameter` and the closest name, and
 nothing runs. Two parameters that give the same content (`create_docx` `markdown` and
 `html`; `create_pptx` `ops` and `spec`) are refused together. In the npm package,
-which carries no library, `template_search`, `picture_search` and the `music_library_*`
-tools are not listed and the server's instructions say so. `picture_search` finds real
+which carries no library, `design_templates`, `design_pictures` and the `music_library_*`
+tools are not listed and the server's instructions say so. `design_pictures` finds real
 pictures of the GladOffice picture library (a checkout after `bun run assets:fetch`) with
 their local paths, for `slides_apply` `addPicture` or an image `src` in `design_apply`,
 which also takes a path or a picture id and embeds the file. The op
 references are also resources (`gladoffice://guide/docs`, `…/sheets`,
 `…/slides`, `…/design`, `…/music`, `…/audio`, `…/text`, `…/slides/design`, `…/slides/spec`). A new
 deck goes through `deck_start`, `deck_page`, `deck_build` and `deck_replace`
-(`src/mcp/deck.ts`). `template_search`, `apply_template` and `write_content`
+(`src/mcp/deck.ts`). `design_templates`, `design_apply_template` and `design_write`
 are the template tools: write a presentation as content by role and lay it out
 with a template from the catalogue (`docs/spec/ai.md`).
 
@@ -381,7 +381,7 @@ gladoffice live run t1 apply_ops '{"ops":[]}'           # one of the tab's tools
 gladoffice live save t1 ~/Reports/Q3.docx               # write it; the tab is saved
 gladoffice live save t1 ~/Reports/Q3.odt --format odt   # a copy in another format
 gladoffice live export t1 pdf ~/Reports/Q3.pdf
-gladoffice live call tab_undo_run '{"tabId":"t1"}' --app web --page 1234
+gladoffice live call tab_undo_run '{"tabId":"t1"}' --app web --page-id 1234
 gladoffice bridge-host                                  # started by the browser, not by you
 ```
 
@@ -391,8 +391,8 @@ control's code in `detail.code`; no running app, a declined connection or a clos
 tab is `live_unavailable`. Each command is one connection, so each `live run` is its
 own undo group (`tab_undo_run`).
 
-Over MCP, `live_pages` lists the apps and tabs without asking the user and
-`live_connect [app] [pageId]` connects, then adds one `live_<tool>` per control tool
+Over MCP, `live_status` lists the apps and tabs without asking the user and
+`live_connect [app] [page_id]` connects, then adds one `live_<tool>` per control tool
 (the live catalog, announced with `tools/list_changed`): `live_tabs_list`,
 `live_tab_activate`, `live_tab_close`, `live_recent_list`, `live_templates_search`,
 `live_music_library_search`, `live_music_library_open`, `live_document_new`,
