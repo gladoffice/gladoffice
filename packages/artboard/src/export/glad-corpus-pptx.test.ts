@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Opt-in sweep over local designs (glad-corpus-sweep.ts; docs/spec/architecture.md, Corpus round trips):
+// Opt-in sweep over local designs (tests/glad-corpus-sweep.ts; docs/spec/architecture.md, Corpus round trips):
 // every design and deck the Export dialog offers PowerPoint for, every imported deck and
 // every placed picture exports .pptx, which reimports with one slide per page and its text.
 // Node's environment: the PowerPoint writer's zip refuses jsdom's typed arrays.
@@ -15,7 +15,7 @@ import {
   timed,
   words,
   type Row,
-} from './glad-corpus-sweep'
+} from '../../tests/glad-corpus-sweep'
 
 describe.skipIf(!corpusDirs.length)('glad corpus as PowerPoint', () => {
   it(

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// Opt-in sweep over local designs (glad-corpus-sweep.ts; docs/spec/architecture.md, Corpus round trips).
+// Opt-in sweep over local designs (tests/glad-corpus-sweep.ts; docs/spec/architecture.md, Corpus round trips).
 // Every .glad saves the same twice (the file is stable) and takes an edit that survives a
 // save and reopen; every design, imported deck and placed picture exports SVG (each page)
 // and HTML (the website folder or the single file its kind writes) with its text and no
@@ -20,7 +20,7 @@ import {
   timed,
   words,
   type Row,
-} from './glad-corpus-sweep'
+} from '../../tests/glad-corpus-sweep'
 import { forEachElement } from '../utils/pages'
 
 const MARK = 'EDITED-ÄÖ-编辑'
