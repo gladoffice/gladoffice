@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** WAV, FLAC and MP3: the encoders that need only the CPU (in the Worker, or inline). */
 import type { Channels } from '@gladoffice/audio-core'
+import { encodeAudio } from '@gladoffice/audio-core/encoders/encode'
 import type { FormatId } from '../formats'
-
-const bitsOf = (id: FormatId): 16 | 24 => (id.endsWith('24') ? 24 : 16)
 
 export async function encodePcm(
   id: FormatId,
@@ -14,20 +13,8 @@ export async function encodePcm(
   /** MP3: the bitrate, kbit/s (default 192) */
   kbps?: number,
 ): Promise<Uint8Array> {
-  if (id === 'wav' || id === 'wav24')
-    return (await import('@gladoffice/audio-core')).writeWav(channels, rate, bitsOf(id))
-  if (id === 'flac' || id === 'flac24')
-    return (await import('@gladoffice/audio-core/flac')).encodeFlacFile(
-      channels,
-      rate,
-      bitsOf(id),
-      progress,
-    )
-  if (id === 'mp3') {
-    // the MPEG-1 layer III rates; others are resampled to 48 kHz
-    const { stereo } = await import('./stereo')
-    const { encodeMp3 } = await import('@gladoffice/audio-core/encoders/mp3')
-    return encodeMp3(stereo(channels, rate, [32000, 44100, 48000]), undefined, kbps)
-  }
-  throw new Error(`Unsupported format ${id}`)
+  const format = id === 'wav24' ? 'wav' : id === 'flac24' ? 'flac' : id
+  if (format !== 'wav' && format !== 'flac' && format !== 'mp3')
+    throw new Error(`Unsupported format ${id}`)
+  return encodeAudio(channels, rate, format, { bits: id.endsWith('24') ? 24 : 16, kbps, progress })
 }

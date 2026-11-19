@@ -16,7 +16,11 @@ addEventListener(
         throw new Error('There is no audio to export. Add notes and try again.')
       const bytes =
         format === 'mp3'
-          ? await (await import('@gladoffice/audio-core/encoders/mp3')).encodeMp3(buffer)
+          ? await (await import('@gladoffice/audio-core/encoders/encode')).encodeAudio(
+              [buffer.left, buffer.right],
+              buffer.sampleRate,
+              'mp3',
+            )
           : format === 'm4a'
             ? await (await import('./aac-encode')).encodeM4a(buffer, progress)
             : format === 'flac'
