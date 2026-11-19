@@ -2086,6 +2086,7 @@
   "packages/artboard/src/i18n/locales|Gear": ["ms"],
   "packages/artboard/src/i18n/locales|Glitter": ["pt", "it", "nl", "id", "ms"],
   "packages/artboard/src/i18n/locales|gradient": ["pl"],
+  "packages/artboard/src/i18n/locales|Grain": ["fr"],
   "packages/artboard/src/i18n/locales|H": ["fr", "de", "nl"],
   "packages/artboard/src/i18n/locales|Halftone": ["id", "ms"],
   "packages/artboard/src/i18n/locales|Handouts (Word)": ["nl"],
@@ -2101,6 +2102,7 @@
     "ms"
   ],
   "packages/artboard/src/i18n/locales|Heptagon": ["ms"],
+  "packages/artboard/src/i18n/locales|Horizon": ["fr", "nl"],
   "packages/artboard/src/i18n/locales|Horizontal": ["fr", "de", "es", "pt", "id"],
   "packages/artboard/src/i18n/locales|Humor": ["de", "es", "pt", "nl", "pl", "cs", "id", "ms"],
   "packages/artboard/src/i18n/locales|Image": ["fr"],
@@ -2291,8 +2293,10 @@
   ],
   "packages/artboard/src/i18n/locales|Vertical": ["fr", "es", "pt"],
   "packages/artboard/src/i18n/locales|Video": ["de", "it", "nl", "cs", "vi", "id", "ms"],
+  "packages/artboard/src/i18n/locales|Vignette": ["de"],
   "packages/artboard/src/i18n/locales|Volume": ["fr", "pt", "it", "nl", "id"],
   "packages/artboard/src/i18n/locales|Warm": ["de", "nl"],
+  "packages/artboard/src/i18n/locales|Water": ["nl"],
   "packages/artboard/src/i18n/locales|Website": ["de", "nl"],
   "packages/artboard/src/i18n/locales|Whiteboard": ["de", "nl"],
   "packages/artboard/src/i18n/locales|WordArt": [
