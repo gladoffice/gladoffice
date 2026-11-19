@@ -43,6 +43,11 @@ export interface ArrangedEvent {
   pizz?: true
   /** schema 3: slurred from this previous pitch */
   from?: number
+  /**
+   * the beats the sustain pedal adds to `dur` (`dur` includes them): MIDI export writes the
+   * note at `dur - held` and the pedal as CC64 (docs/spec/music/interchange.md, MIDI)
+   */
+  held?: number
 }
 export interface TimelineBar {
   section: Section
@@ -579,8 +584,10 @@ function notesEvents(
           ? n.dur / 2
           : n.dur
       const stop = n.start + dur
-      const held = heldAt(stop)
-      if (held) dur = held[1] - n.start
+      const span = heldAt(stop)
+      const written = dur
+      if (span) dur = span[1] - n.start
+      const held = dur - written
       const marcato = inSpan(words.marcato, n.start)
       const accent = art?.includes('marcato')
         ? MARCATO
@@ -604,6 +611,7 @@ function notesEvents(
         vel: n.vel * level * accent * boost,
         bar: n.bar,
         ...(recover !== undefined ? { recover } : {}),
+        ...(held > 0 ? { held } : {}),
         ...(pizzAt(n.start) ? { pizz: true as const } : {}),
         note: n,
       }
@@ -766,7 +774,8 @@ function realise(events: Pending[], tempo: TempoSegment[]): ArrangedEvent[] {
   const out: ArrangedEvent[] = []
   const consumed = new Set<Pending>()
   const piece = (n: Pending, [offset, length, pitch]: Piece, first: boolean): ArrangedEvent => {
-    const { note: _note, from, recover, ...rest } = n
+    // a tremolo or ornament piece is played at its own length, never held
+    const { note: _note, from, recover, held: _held, ...rest } = n
     return {
       ...rest,
       start: n.start + offset,
