@@ -125,7 +125,7 @@ export default {
   lowPass: 'ตัวกรองผ่านความถี่ต่ำ',
   declick: 'ลบเสียงคลิก',
   cutoffHz: 'ความถี่ตัด (Hz)',
-  slope: 'Slope (dB/octave)',
+  slope: 'ความชัน (dB/octave)',
   clickThreshold: 'ความไว (จำนวนเท่าของระดับสัญญาณช่วงข้างเคียง)',
   maxClickMs: 'ความยาวสูงสุดของเสียงคลิก (ms)',
   toMono: 'แปลงสเตอริโอเป็นโมโน',
@@ -141,6 +141,6 @@ export default {
   labelText: 'ข้อความป้ายกำกับ',
   addLabel: 'เพิ่มป้ายกำกับ',
   exportLabels: 'ส่งออกช่วงที่ติดป้ายกำกับ',
-  labelsExported: '{count, plural, one {# label range} other {# label ranges}} exported.',
+  labelsExported: '{count, plural, other {ส่งออกช่วงที่ติดป้ายกำกับแล้ว # ช่วง}}',
   labelsNotKept: 'เก็บป้ายกำกับได้เฉพาะในไฟล์ WAV เท่านั้น ไฟล์นี้บันทึกโดยไม่มีป้ายกำกับ',
 } satisfies Record<keyof typeof en, string>

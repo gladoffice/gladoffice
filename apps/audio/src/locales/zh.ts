@@ -122,7 +122,7 @@ export default {
   lowPass: '低通滤波器',
   declick: '去除咔嗒声',
   cutoffHz: '截止频率（Hz）',
-  slope: 'Slope (dB/octave)',
+  slope: '斜率（dB/octave）',
   clickThreshold: '灵敏度（相对于周围电平的倍数）',
   maxClickMs: '咔嗒声最大时长（ms）',
   toMono: '立体声转单声道',
@@ -138,6 +138,6 @@ export default {
   labelText: '标记文本',
   addLabel: '添加标记',
   exportLabels: '导出标记区间',
-  labelsExported: '{count, plural, one {# label range} other {# label ranges}} exported.',
+  labelsExported: '已导出{count, plural, other {#个标记区间}}。',
   labelsNotKept: '只有WAV文件可保留标记。此文件已保存，未包含标记。',
 } satisfies Record<keyof typeof en, string>

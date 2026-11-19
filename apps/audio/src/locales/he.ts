@@ -126,7 +126,7 @@ export default {
   lowPass: 'מסנן מעביר נמוכים',
   declick: 'הסרת נקישות',
   cutoffHz: 'תדר חיתוך (Hz)',
-  slope: 'Slope (dB/octave)',
+  slope: 'שיפוע (dB/octave)',
   clickThreshold: 'רגישות (בכפולות של עוצמת האות סביב הנקישה)',
   maxClickMs: 'משך נקישה מרבי (ms)',
   toMono: 'המרת סטריאו למונו',
@@ -142,6 +142,7 @@ export default {
   labelText: 'טקסט התווית',
   addLabel: 'הוספת תווית',
   exportLabels: 'ייצוא טווחי תוויות',
-  labelsExported: '{count, plural, one {# label range} other {# label ranges}} exported.',
+  labelsExported:
+    '{count, plural, one {מספר הטווחים המתויגים שיוצאו: #.} two {יוצאו # טווחים מתויגים.} other {יוצאו # טווחים מתויגים.}}',
   labelsNotKept: 'תוויות נשמרות רק בקובצי WAV. הקובץ הזה נשמר בלעדיהן.',
 } satisfies Record<keyof typeof en, string>

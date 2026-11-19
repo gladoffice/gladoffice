@@ -126,7 +126,7 @@ export default {
   lowPass: 'लो-पास फ़िल्टर',
   declick: 'क्लिक की आवाज़ें हटाएँ',
   cutoffHz: 'कटऑफ़ आवृत्ति (Hz)',
-  slope: 'Slope (dB/octave)',
+  slope: 'ढलान (dB/octave)',
   clickThreshold: 'संवेदनशीलता (आसपास की ध्वनि के स्तर का गुणक)',
   maxClickMs: 'क्लिक की अधिकतम अवधि (ms)',
   toMono: 'स्टीरियो से मोनो',
@@ -142,7 +142,8 @@ export default {
   labelText: 'लेबल का टेक्स्ट',
   addLabel: 'लेबल जोड़ें',
   exportLabels: 'लेबल वाले हिस्से निर्यात करें',
-  labelsExported: '{count, plural, one {# label range} other {# label ranges}} exported.',
+  labelsExported:
+    '{count, plural, one {लेबल वाला # हिस्सा निर्यात किया गया।} other {लेबल वाले # हिस्से निर्यात किए गए।}}',
   labelsNotKept:
     'लेबल सिर्फ़ WAV फ़ाइलों में सुरक्षित रहते हैं। यह फ़ाइल बिना लेबल के सहेजी गई है।',
 } satisfies Record<keyof typeof en, string>

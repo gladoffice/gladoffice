@@ -126,7 +126,7 @@ export default {
   lowPass: 'مرشح تمرير الترددات المنخفضة',
   declick: 'إزالة الطقطقة',
   cutoffHz: 'تردد القطع (Hz)',
-  slope: 'Slope (dB/octave)',
+  slope: 'ميل المرشح (dB/octave)',
   clickThreshold: 'الحساسية (مضاعفات مستوى الإشارة المحيطة)',
   maxClickMs: 'أقصى مدة للطقطقة (ms)',
   toMono: 'تحويل من ستيريو إلى أحادي',
@@ -142,6 +142,7 @@ export default {
   labelText: 'نص الوسم',
   addLabel: 'إضافة وسم',
   exportLabels: 'تصدير النطاقات الموسومة',
-  labelsExported: '{count, plural, one {# label range} other {# label ranges}} exported.',
+  labelsExported:
+    '{count, plural, zero {عدد النطاقات الموسومة المُصدَّرة: #} one {عدد النطاقات الموسومة المُصدَّرة: #} two {عدد النطاقات الموسومة المُصدَّرة: #} few {صُدِّرت # نطاقات موسومة.} many {صُدِّر # نطاقًا موسومًا.} other {عدد النطاقات الموسومة المُصدَّرة: #}}',
   labelsNotKept: 'لا تُحفظ الوسوم إلا في ملفات WAV. حُفظ هذا الملف من دونها.',
 } satisfies Record<keyof typeof en, string>

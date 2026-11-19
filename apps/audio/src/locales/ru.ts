@@ -126,7 +126,7 @@ export default {
   lowPass: 'Фильтр нижних частот',
   declick: 'Удаление щелчков',
   cutoffHz: 'Частота среза (Hz)',
-  slope: 'Slope (dB/octave)',
+  slope: 'Крутизна спада (dB/octave)',
   clickThreshold: 'Чувствительность (во сколько раз выше местного уровня)',
   maxClickMs: 'Максимальная длительность щелчка (ms)',
   toMono: 'Преобразовать стерео в моно',
@@ -142,6 +142,7 @@ export default {
   labelText: 'Текст метки',
   addLabel: 'Добавить метку',
   exportLabels: 'Экспортировать отмеченные интервалы',
-  labelsExported: '{count, plural, one {# label range} other {# label ranges}} exported.',
+  labelsExported:
+    '{count, plural, one {Экспортирован # отмеченный интервал} few {Экспортировано # отмеченных интервала} many {Экспортировано # отмеченных интервалов} other {Экспортировано # отмеченного интервала}}.',
   labelsNotKept: 'Метки сохраняются только в файлах WAV. Этот файл сохранён без меток.',
 } satisfies Record<keyof typeof en, string>

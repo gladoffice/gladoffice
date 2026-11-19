@@ -125,7 +125,7 @@ export default {
   lowPass: '저역 통과 필터',
   declick: '클릭 잡음 제거',
   cutoffHz: '차단 주파수 (Hz)',
-  slope: 'Slope (dB/octave)',
+  slope: '기울기 (dB/octave)',
   clickThreshold: '감도 (주변 신호 레벨의 배수)',
   maxClickMs: '최대 클릭 잡음 길이 (ms)',
   toMono: '스테레오를 모노로 변환',
@@ -141,6 +141,6 @@ export default {
   labelText: '레이블 텍스트',
   addLabel: '레이블 추가',
   exportLabels: '레이블 구간 내보내기',
-  labelsExported: '{count, plural, one {# label range} other {# label ranges}} exported.',
+  labelsExported: '레이블 구간 {count, plural, other {#개}}를 내보냈습니다.',
   labelsNotKept: '레이블은 WAV 파일에서만 유지됩니다. 이 파일은 레이블 없이 저장했습니다.',
 } satisfies Record<keyof typeof en, string>

@@ -127,7 +127,7 @@ export default {
   lowPass: 'ローパスフィルター',
   declick: 'クリックノイズ除去',
   cutoffHz: 'カットオフ周波数（Hz）',
-  slope: 'Slope (dB/octave)',
+  slope: '減衰傾度（dB/octave）',
   clickThreshold: '感度（前後のレベルに対する倍率）',
   maxClickMs: 'クリックノイズの最大長（ms）',
   toMono: 'ステレオをモノラルに変換',
@@ -143,7 +143,7 @@ export default {
   labelText: 'ラベルのテキスト',
   addLabel: 'ラベルを追加',
   exportLabels: 'ラベルの範囲を書き出し',
-  labelsExported: '{count, plural, one {# label range} other {# label ranges}} exported.',
+  labelsExported: '{count, plural, other {#件のラベル範囲を書き出しました。}}',
   labelsNotKept:
     'ラベルを保存できるのはWAVファイルのみです。このファイルはラベルなしで保存しました。',
 } satisfies Record<keyof typeof en, string>
