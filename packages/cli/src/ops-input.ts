@@ -89,7 +89,7 @@ export function parseOpsArray(text: string, source: string): unknown[] {
 }
 
 /** An op sent under another name, as the answer reports it: its index, the name sent and the canonical one. */
-export interface AliasedOp {
+interface AliasedOp {
   index: number
   sent: string
   op: string
