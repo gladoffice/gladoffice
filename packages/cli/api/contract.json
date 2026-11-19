@@ -313,17 +313,21 @@
     },
     "render": {
       "options": {
+        "around": "value",
         "cols": "value",
+        "every": "value",
         "grid": "switch",
         "out": "value",
         "page": "value",
         "ruler-grid": "switch",
         "rulers": "switch",
         "scale": "value",
+        "span": "value",
+        "step": "value",
         "tile": "value",
         "time": "value"
       },
-      "usage": "render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]]"
+      "usage": "render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]]"
     },
     "setup": {
       "options": {
@@ -407,6 +411,18 @@
         "range": "value"
       },
       "usage": "text read <file> [--range a-b] [--max-lines n] | text apply <file> --ops <file|-> [--dry-run] [--out <path>] [--force]"
+    },
+    "tts": {
+      "options": {
+        "captions": "value",
+        "force": "switch",
+        "lang": "value",
+        "out": "value",
+        "speed": "value",
+        "text": "value",
+        "voice": "value"
+      },
+      "usage": "tts --text <text> --out <file.wav> [--voice id] [--speed 0.5-2] [--lang zh|en] [--captions <file.srt|vtt|ass>] [--force]"
     }
   },
   "errors": {
@@ -751,9 +767,19 @@
       }
     },
     "render": {
+      "around": {
+        "maximum": 9007199254740991,
+        "minimum": 0,
+        "type": "integer"
+      },
       "cols": {
         "maximum": 9007199254740991,
         "minimum": 1,
+        "type": "integer"
+      },
+      "every": {
+        "maximum": 9007199254740991,
+        "minimum": 0,
         "type": "integer"
       },
       "file": {
@@ -779,6 +805,16 @@
       },
       "scale": {
         "type": "number"
+      },
+      "span": {
+        "maximum": 9007199254740991,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "step": {
+        "maximum": 9007199254740991,
+        "minimum": 0,
+        "type": "integer"
       },
       "tile": {
         "maximum": 9007199254740991,
@@ -806,6 +842,34 @@
       "width": {
         "required": true,
         "type": "number"
+      }
+    },
+    "tts": {
+      "captions": {
+        "type": "string"
+      },
+      "force": {
+        "type": "boolean"
+      },
+      "lang": {
+        "enum": [
+          "zh",
+          "en"
+        ],
+        "type": "string"
+      },
+      "out": {
+        "type": "string"
+      },
+      "speed": {
+        "type": "number"
+      },
+      "text": {
+        "required": true,
+        "type": "string"
+      },
+      "voice": {
+        "type": "string"
       }
     }
   },
@@ -1467,6 +1531,55 @@
           }
         },
         "group": "edit"
+      },
+      "tts": {
+        "fields": {
+          "at": {
+            "minimum": 0,
+            "type": "number",
+            "unit": "seconds"
+          },
+          "lang": {
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "speed": {
+            "maximum": 2,
+            "minimum": 0.5,
+            "type": "number"
+          },
+          "text": {
+            "required": true,
+            "type": "string"
+          },
+          "track": {
+            "type": "string"
+          },
+          "voice": {
+            "enum": [
+              "zf_044",
+              "zf_040",
+              "zf_043",
+              "zf_072",
+              "zm_095",
+              "zm_033",
+              "zm_025",
+              "zm_096",
+              "af_maple",
+              "af_sol",
+              "bf_vale",
+              "am_adam"
+            ],
+            "type": "string"
+          }
+        },
+        "group": "edit"
       }
     },
     "design": {
@@ -1532,7 +1645,8 @@
               "text-blur",
               "text-pop",
               "word-swap",
-              "keyframes"
+              "keyframes",
+              "draw-on"
             ],
             "required": true,
             "type": "string"
@@ -1594,6 +1708,33 @@
       },
       "addAudioClip": {
         "fields": {
+          "duck": {
+            "anyOf": [
+              {
+                "properties": {
+                  "amount": {
+                    "maximum": 40,
+                    "minimum": 1,
+                    "type": "number"
+                  },
+                  "attack": {
+                    "maximum": 2000,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "release": {
+                    "maximum": 2000,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "duration": {
             "type": "number",
             "unit": "ms"
@@ -1635,6 +1776,19 @@
           "piece": {
             "type": "string"
           },
+          "rate": {
+            "anyOf": [
+              {
+                "maximum": 4,
+                "minimum": 0.25,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "multiple"
+          },
           "sound": {
             "type": "string"
           },
@@ -1667,6 +1821,27 @@
           "text": {
             "required": true,
             "type": "string"
+          },
+          "words": {
+            "items": {
+              "properties": {
+                "t0": {
+                  "required": true,
+                  "type": "number"
+                },
+                "t1": {
+                  "required": true,
+                  "type": "number"
+                },
+                "text": {
+                  "required": true,
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "maxItems": 500,
+            "type": "array"
           }
         },
         "group": "video"
@@ -2881,7 +3056,8 @@
               "text-blur",
               "text-pop",
               "word-swap",
-              "keyframes"
+              "keyframes",
+              "draw-on"
             ],
             "type": "string"
           },
@@ -2949,6 +3125,33 @@
       },
       "setAudioClip": {
         "fields": {
+          "duck": {
+            "anyOf": [
+              {
+                "properties": {
+                  "amount": {
+                    "maximum": 40,
+                    "minimum": 1,
+                    "type": "number"
+                  },
+                  "attack": {
+                    "maximum": 2000,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "release": {
+                    "maximum": 2000,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "duration": {
             "type": "number",
             "unit": "ms"
@@ -2973,6 +3176,19 @@
           "offset": {
             "type": "number",
             "unit": "ms"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "maximum": 4,
+                "minimum": 0.25,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "multiple"
           },
           "start": {
             "type": "number",
@@ -3102,6 +3318,34 @@
           },
           "text": {
             "type": "string"
+          },
+          "words": {
+            "anyOf": [
+              {
+                "items": {
+                  "properties": {
+                    "t0": {
+                      "required": true,
+                      "type": "number"
+                    },
+                    "t1": {
+                      "required": true,
+                      "type": "number"
+                    },
+                    "text": {
+                      "required": true,
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "maxItems": 500,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "group": "video"
@@ -3129,11 +3373,31 @@
             ],
             "type": "string"
           },
+          "readColor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "size": {
             "maximum": 0.12,
             "minimum": 0.02,
             "type": "number",
             "unit": "px"
+          },
+          "unreadColor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "group": "video"
@@ -3154,6 +3418,27 @@
                 "text": {
                   "required": true,
                   "type": "string"
+                },
+                "words": {
+                  "items": {
+                    "properties": {
+                      "t0": {
+                        "required": true,
+                        "type": "number"
+                      },
+                      "t1": {
+                        "required": true,
+                        "type": "number"
+                      },
+                      "text": {
+                        "required": true,
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "maxItems": 500,
+                  "type": "array"
                 }
               },
               "type": "object"
@@ -3570,6 +3855,19 @@
               }
             ]
           },
+          "loudness": {
+            "anyOf": [
+              {
+                "maximum": -10,
+                "minimum": -24,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "unit": "LUFS"
+          },
           "motionBlur": {
             "type": [
               "boolean",
@@ -3928,6 +4226,29 @@
           }
         },
         "group": "elements"
+      },
+      "setNotes": {
+        "fields": {
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "required": true,
+            "unit": "0-based"
+          },
+          "text": {
+            "required": true,
+            "type": "string"
+          }
+        },
+        "group": "pages"
       },
       "setRichText": {
         "fields": {
@@ -4343,6 +4664,36 @@
           }
         },
         "group": "tables"
+      },
+      "tts": {
+        "fields": {
+          "at": {
+            "maximum": 1800000,
+            "minimum": 0,
+            "type": "integer",
+            "unit": "ms"
+          },
+          "lang": {
+            "enum": [
+              "zh",
+              "en"
+            ],
+            "type": "string"
+          },
+          "speed": {
+            "maximum": 2,
+            "minimum": 0.5,
+            "type": "number"
+          },
+          "text": {
+            "required": true,
+            "type": "string"
+          },
+          "voice": {
+            "type": "string"
+          }
+        },
+        "group": "video"
       },
       "ungroupElement": {
         "fields": {
@@ -18065,6 +18416,10 @@
     },
     {
       "mimeType": "text/plain",
+      "uri": "gladoffice://guide/design/video-explainer"
+    },
+    {
+      "mimeType": "text/plain",
       "uri": "gladoffice://guide/design/video-motion"
     },
     {
@@ -19720,9 +20075,19 @@
         "readOnlyHint": false
       },
       "params": {
+        "around": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
         "cols": {
           "maximum": 9007199254740991,
           "minimum": 1,
+          "type": "integer"
+        },
+        "every": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
           "type": "integer"
         },
         "file": {
@@ -19749,6 +20114,16 @@
         },
         "scale": {
           "type": "number"
+        },
+        "span": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "step": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
         },
         "tile": {
           "maximum": 9007199254740991,
@@ -20304,6 +20679,41 @@
           "type": "integer"
         },
         "range": {
+          "type": "string"
+        }
+      }
+    },
+    "tts": {
+      "annotations": {
+        "openWorldHint": false,
+        "readOnlyHint": false
+      },
+      "params": {
+        "captions": {
+          "type": "string"
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "lang": {
+          "enum": [
+            "zh",
+            "en"
+          ],
+          "type": "string"
+        },
+        "out": {
+          "required": true,
+          "type": "string"
+        },
+        "speed": {
+          "type": "number"
+        },
+        "text": {
+          "required": true,
+          "type": "string"
+        },
+        "voice": {
           "type": "string"
         }
       }
