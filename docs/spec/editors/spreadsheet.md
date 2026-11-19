@@ -357,6 +357,25 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       `an ods whose content.xml is indented opens in Sheets`; Rust (`convert.rs`):
       `indented_ods_reads_like_unindented_ods`,
       `an_ods_without_content_xml_names_the_missing_part`.
+    - Formulas and dates the converter carries over (2026-11-19, found by the Sheets
+      corpus; `convert_formula.rs`). An ods formula is OpenFormula (`of:=[.A1]*3`,
+      `;` between arguments, `[$'Sheet'.A1:.B2]`, `{1;2|3;4}`); it is written in Excel
+      A1 syntax (`A1*3`, `'Sheet'!A1:B2`, `{1,2;3,4}`, `COM.MICROSOFT.X` as `_xlfn.X`).
+      A formula with no faithful Excel form (an ODF-only function such as
+      `ORG.OPENOFFICE.WEEKS`, a range across sheets, the `~` and `!` reference
+      operators, a deleted reference, another dialect such as `oooc:`) is left out and
+      the cell keeps its value. An xls formula calamine decodes only partly (an unknown
+      function as `User(...)`, a reference past IV65536) is left out the same way. An
+      ods date, date-time, time or duration is a serial number counted from 1899-12-30,
+      as LibreOffice's own xlsx export writes it, with a date (numFmt 14), date-time
+      (22) or `[h]:mm:ss` (46) style, not ISO text. Acceptance: Rust (`convert.rs`):
+      `ods_formulas_are_written_in_excel_syntax`,
+      `ods_dates_and_times_become_serial_numbers_with_a_date_style`,
+      `xls_formulas_with_unknown_functions_or_references_past_iv65536_are_dropped`;
+      `apps/sheets/tests/bridge-engine.test.ts`: `an imported ods keeps its formulas in
+      Excel syntax, and they recalculate`. Left for Beta: xls formulas calamine does not
+      expose at all (most of them; values only), and ods number formats beyond dates
+      and times.
     - A chart sheet (`xl/chartsheets/`) opens as a tab showing its chart, marked
       `chartSheet` in the sheet metadata. It has no cells: the grid refuses to edit
       one ("This is a chart sheet — its cells cannot be edited."), the save plan refuses

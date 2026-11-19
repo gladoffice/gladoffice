@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Modified by GladOffice.
 #![allow(clippy::unwrap_used)]
 
 use ironcalc_base::expressions::parser::{
@@ -533,6 +535,8 @@ fn load_sheet_rels<R: Read + std::io::Seek>(
         .first_child()
         .ok_or_else(|| XlsxError::Xml("Corrupt XML structure".to_string()))?
         .children()
+        // whitespace between the elements (LibreOffice writes a newline) is a text node
+        .filter(|node| node.is_element())
         .collect::<Vec<Node>>();
     for rel in rels {
         let t = get_attribute(&rel, "Type")?.to_string();

@@ -442,10 +442,10 @@
       "defined": "apps/sheets/src/renderer/workbook-visuals/chart-visual.tsx",
       "tests": [
         "apps/sheets/tests/chart-context-menu.test.ts › Delete Chart removes the chart through the frame",
-        "apps/sheets/tests/ribbon-chart-design.test.ts › chart-delete removes the selected file chart, drops its pending edits and undoes"
+        "apps/sheets/tests/ribbon-chart-design.test.ts › chart-delete removes the selected file chart, drops its pending edits and undoes",
+        "apps/sheets/tests/chart-context-menu.test.ts › Delete Chart in the editable frame sends the remove edit for that chart"
       ],
-      "status": "partial",
-      "note": "The menu item calls the frame onRemove; that remove edit ({remove: true}) and its journal/undo are covered through chart-delete. The one-line editable-frame wiring (onRemove -> onEdit(id, {remove: true})) is not rendered in a test."
+      "status": "covered"
     },
     {
       "id": "context.appDeleteDataLabels",
@@ -807,7 +807,8 @@
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
         "apps/sheets/tests/editor-ops-layout.test.ts › add_defined_name and delete_defined_name change the workbook names and mark the save",
-        "apps/sheets/tests/editor-ops-layout.test.ts › add_defined_name refuses a name that is a function name"
+        "apps/sheets/tests/editor-ops-layout.test.ts › add_defined_name refuses a name that is a function name",
+        "apps/sheets/tests/editor-ops-layout.test.ts › Undo after add_defined_name removes the name from the workbook and the save"
       ],
       "status": "covered"
     },
@@ -1044,7 +1045,8 @@
       "surface": "ai-op",
       "defined": "apps/sheets/src/renderer/op-executor/execute-op.ts",
       "tests": [
-        "apps/sheets/tests/editor-ops-layout.test.ts › duplicate_sheet copies cells under the given name and journals a duplicate"
+        "apps/sheets/tests/editor-ops-layout.test.ts › duplicate_sheet copies cells under the given name and journals a duplicate",
+        "apps/sheets/tests/editor-ops-layout.test.ts › Undo after duplicate_sheet removes the copy from the grid and the save"
       ],
       "status": "covered"
     },
@@ -1401,10 +1403,11 @@
       "surface": "file",
       "defined": "apps/sheets/src/chrome/Chrome.svelte",
       "tests": [
-        "e2e/web/file-menu-actions.spec.ts › does what its spec says"
+        "e2e/web/file-menu-actions.spec.ts › does what its spec says",
+        "apps/sheets/tests/bridge-engine.test.ts › an imported ods keeps its formulas in Excel syntax, and they recalculate",
+        "packages/platform/tests/text.test.ts › Western (Windows-1252) text with accents inside words is not read as GBK"
       ],
-      "status": "covered",
-      "note": "Asserts the file picker opens from the Sheets File menu."
+      "status": "covered"
     },
     {
       "id": "file.Save",
@@ -1628,7 +1631,8 @@
       "tests": [
         "apps/sheets/tests/excel-format-shortcuts.test.ts › Ctrl+Shift+%s and Cmd+Shift+%s map to %s",
         "apps/sheets/tests/excel-format-shortcuts.test.ts › accepts the Excel for Mac border variants Cmd+Opt+0 and Cmd+Opt+-",
-        "apps/sheets/tests/ribbon-home-edit.test.ts › border:none removes every border in the selection, and undo brings them back"
+        "apps/sheets/tests/ribbon-home-edit.test.ts › border:none removes every border in the selection, and undo brings them back",
+        "apps/sheets/tests/chrome-registry.test.ts › Delete on the grid runs clear-contents and Ctrl+Shift+- on the grid runs border:none"
       ],
       "status": "covered"
     },
@@ -2776,7 +2780,8 @@
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
         "apps/sheets/tests/calc-options.test.ts › manual mode cancels the recalc without stranding a stack entry",
-        "apps/sheets/tests/calc-options.test.ts › lets forced recalculation through in manual mode"
+        "apps/sheets/tests/calc-options.test.ts › lets forced recalculation through in manual mode",
+        "apps/sheets/tests/ribbon-home-formulas.test.ts › calc-mode:manual stops edits from recalculating"
       ],
       "status": "covered"
     },
@@ -2796,7 +2801,8 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "apps/sheets/tests/calc-options.test.ts › calculate-sheet marks the whole sheet dirty and bypasses the veto"
+        "apps/sheets/tests/calc-options.test.ts › calculate-sheet marks the whole sheet dirty and bypasses the veto",
+        "apps/sheets/tests/ribbon-home-formulas.test.ts › calculate-sheet recomputes the active sheet in manual mode and stays manual"
       ],
       "status": "covered"
     },
@@ -3062,7 +3068,8 @@
         "apps/sheets/tests/xlsx-chart.test.ts › moves the legend to the bottom",
         "apps/sheets/tests/xlsx-chart.test.ts › removes the legend on none",
         "apps/sheets/tests/ribbon-chart-design.test.ts › places the legend",
-        "apps/sheets/tests/ribbon-chart-design.test.ts › chart-legend:none removes the legend"
+        "apps/sheets/tests/ribbon-chart-design.test.ts › chart-legend:none removes the legend",
+        "apps/sheets/tests/ribbon-chart-design.test.ts › Undo after chart-legend restores the saved legend and Redo places it again"
       ],
       "status": "covered"
     },
@@ -3296,7 +3303,8 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "apps/sheets/tests/ribbon-home-filter.test.ts › filter-clear shows every row again and keeps the filter"
+        "apps/sheets/tests/ribbon-home-filter.test.ts › filter-clear shows every row again and keeps the filter",
+        "apps/sheets/tests/ribbon-home-filter.test.ts › Undo after filter-clear brings the criteria and the hidden rows back"
       ],
       "status": "covered"
     },
@@ -3498,7 +3506,8 @@
       "tests": [
         "apps/sheets/tests/csv-import.test.ts › reads UTF-8 with and without a BOM",
         "apps/sheets/tests/ribbon-home-insert.test.ts › import-csv writes the picked file at the active cell, numbers as numbers, and undoes",
-        "apps/sheets/tests/ribbon-home-insert.test.ts › import-csv of an empty file says so and writes nothing"
+        "apps/sheets/tests/ribbon-home-insert.test.ts › import-csv of an empty file says so and writes nothing",
+        "packages/platform/tests/text.test.ts › Western (Windows-1252) text with accents inside words is not read as GBK"
       ],
       "status": "covered"
     },
@@ -3605,7 +3614,8 @@
         "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range",
         "apps/sheets/tests/ribbon-home-insert.test.ts › charts the pivot under the cursor without its grand total",
         "apps/sheets/tests/ribbon-home-insert.test.ts › insert-pivot-chart outside a pivot says so and inserts nothing",
-        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes"
+        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › saves a chart part of that type over the pivot output"
       ],
       "status": "covered"
     },
@@ -3619,7 +3629,8 @@
         "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range",
         "apps/sheets/tests/ribbon-home-insert.test.ts › charts the pivot under the cursor without its grand total",
         "apps/sheets/tests/ribbon-home-insert.test.ts › insert-pivot-chart outside a pivot says so and inserts nothing",
-        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes"
+        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › saves a chart part of that type over the pivot output"
       ],
       "status": "covered"
     },
@@ -3633,7 +3644,8 @@
         "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range",
         "apps/sheets/tests/ribbon-home-insert.test.ts › charts the pivot under the cursor without its grand total",
         "apps/sheets/tests/ribbon-home-insert.test.ts › insert-pivot-chart outside a pivot says so and inserts nothing",
-        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes"
+        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › saves a chart part of that type over the pivot output"
       ],
       "status": "covered"
     },
@@ -3647,7 +3659,8 @@
         "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range",
         "apps/sheets/tests/ribbon-home-insert.test.ts › charts the pivot under the cursor without its grand total",
         "apps/sheets/tests/ribbon-home-insert.test.ts › insert-pivot-chart outside a pivot says so and inserts nothing",
-        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes"
+        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › saves a chart part of that type over the pivot output"
       ],
       "status": "covered"
     },
@@ -3661,7 +3674,8 @@
         "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range",
         "apps/sheets/tests/ribbon-home-insert.test.ts › charts the pivot under the cursor without its grand total",
         "apps/sheets/tests/ribbon-home-insert.test.ts › insert-pivot-chart outside a pivot says so and inserts nothing",
-        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes"
+        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › saves a chart part of that type over the pivot output"
       ],
       "status": "covered"
     },
@@ -3675,7 +3689,8 @@
         "apps/sheets/tests/pivot-chart.test.ts › writes a chart part whose series/cat reference the pivot output range",
         "apps/sheets/tests/ribbon-home-insert.test.ts › charts the pivot under the cursor without its grand total",
         "apps/sheets/tests/ribbon-home-insert.test.ts › insert-pivot-chart outside a pivot says so and inserts nothing",
-        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes"
+        "apps/sheets/tests/ribbon-home-insert.test.ts › an inserted PivotChart undoes",
+        "apps/sheets/tests/ribbon-home-insert.test.ts › saves a chart part of that type over the pivot output"
       ],
       "status": "covered"
     },
@@ -3861,7 +3876,7 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "apps/sheets/tests/data-tools-parity.test.ts › hides and shows"
+        "apps/sheets/tests/data-tools-parity.test.ts › outline-hide-detail and outline-show-detail on"
       ],
       "status": "covered"
     },
@@ -3870,7 +3885,7 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "apps/sheets/tests/data-tools-parity.test.ts › hides and shows"
+        "apps/sheets/tests/data-tools-parity.test.ts › outline-hide-detail and outline-show-detail on"
       ],
       "status": "covered"
     },
@@ -3879,7 +3894,7 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "apps/sheets/tests/data-tools-parity.test.ts › hides and shows"
+        "apps/sheets/tests/data-tools-parity.test.ts › outline-hide-detail and outline-show-detail on"
       ],
       "status": "covered"
     },
@@ -3888,7 +3903,7 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "apps/sheets/tests/data-tools-parity.test.ts › hides and shows"
+        "apps/sheets/tests/data-tools-parity.test.ts › outline-hide-detail and outline-show-detail on"
       ],
       "status": "covered"
     },
@@ -3972,7 +3987,8 @@
       "surface": "ribbon",
       "defined": "apps/sheets/src/chrome/ribbon/layout-to-view.ts",
       "tests": [
-        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone page setup print and exports retain real workbook content"
+        "e2e/web/narrow-sheets-dialogs.spec.ts › Sheets phone page setup print and exports retain real workbook content",
+        "apps/sheets/tests/ribbon-layout-page-setup.test.ts › page-layout:orientation:portrait and landscape journal the orientation"
       ],
       "status": "covered"
     },
@@ -4757,7 +4773,8 @@
       "tests": [
         "apps/sheets/tests/clear-selection-keyboard.test.ts › matches unmodified Delete and Backspace",
         "apps/sheets/tests/clear-selection-keyboard.test.ts › intercepts grid-hosted contenteditable (Univer hidden editor)",
-        "apps/sheets/tests/ribbon-home-edit.test.ts › clear-contents empties the values but keeps the formats, and undo restores them"
+        "apps/sheets/tests/ribbon-home-edit.test.ts › clear-contents empties the values but keeps the formats, and undo restores them",
+        "apps/sheets/tests/chrome-registry.test.ts › Delete on the grid runs clear-contents and Ctrl+Shift+- on the grid runs border:none"
       ],
       "status": "covered"
     },
@@ -4915,7 +4932,8 @@
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
         "apps/sheets/tests/global-shortcuts.test.ts › Sheets Alt+PgUp and Alt+PgDn switch sheets in a browser and scroll a screen sideways in the app",
-        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel",
+        "apps/sheets/tests/page-navigation.test.ts › Alt+PageDown and Alt+PageUp in the app move the active cell one screen right and left"
       ],
       "status": "covered",
       "note": "Same caveat as page-col:1"
@@ -4926,7 +4944,8 @@
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
         "apps/sheets/tests/global-shortcuts.test.ts › Sheets Alt+PgUp and Alt+PgDn switch sheets in a browser and scroll a screen sideways in the app",
-        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel",
+        "apps/sheets/tests/page-navigation.test.ts › Alt+PageDown and Alt+PageUp in the app move the active cell one screen right and left"
       ],
       "status": "covered",
       "note": "Alt+PageDown checked only when the viewport moves; the browser may take Alt+PgDn for sheet-step"
@@ -4937,7 +4956,8 @@
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
         "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
-        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel",
+        "apps/sheets/tests/page-navigation.test.ts › PageDown and PageUp move the active cell one screen down and up"
       ],
       "status": "covered"
     },
@@ -4947,7 +4967,8 @@
       "defined": "apps/sheets/src/renderer/global-shortcuts.ts",
       "tests": [
         "apps/sheets/tests/global-shortcuts.test.ts › maps Excel chords onto ribbon commands with Ctrl or Cmd",
-        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel"
+        "e2e/web/sheets-keys.nightly.spec.ts › Sheets navigation keys move the selection like Excel",
+        "apps/sheets/tests/page-navigation.test.ts › PageDown and PageUp move the active cell one screen down and up"
       ],
       "status": "covered"
     },
