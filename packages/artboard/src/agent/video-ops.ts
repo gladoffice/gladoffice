@@ -116,7 +116,7 @@ const clipFields = {
     .nullable()
     .optional()
     .describe(
-      `playback speed, ${RATE_MIN} to ${RATE_MAX}, the pitch following (vary repeated sounds 0.9-1.1; null: 1)`,
+      `playback speed multiple, ${RATE_MIN} to ${RATE_MAX}, the pitch following (vary repeated sounds 0.9-1.1; null: 1)`,
     ),
 }
 
