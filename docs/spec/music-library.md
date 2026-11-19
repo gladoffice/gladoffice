@@ -430,9 +430,11 @@ of its own, loaded on first open; nothing of it is in the initial shell.
   names and descriptions of its names file, and a composer's full and short names and
   aliases). Every word must match: a Latin word matches the start of a word, a word in a
   script without spaces (Chinese, Japanese, Thai) matches anywhere. A run of such a script
-  is first split into the words of the library's styles and tags, longest first ("游戏战斗"
-  is 游戏 and 战斗, "boss战" is boss and 战); what no word covers stays together. Filler
-  words ("music", "for", "the", 音乐, 的, …) are dropped while another word is left.
+  is first split into the words of the library's styles and tags, longest first (Chinese
+  "game battle" written as one run is "game" and "battle"; "boss" followed by the Chinese
+  for "battle" is "boss" and "battle"); what no word covers stays together. Filler words
+  ("music", "for", "the", and their Chinese counterparts, …) are dropped while another
+  word is left.
   Results are ranked: name before style and place, before tags, before description, and a
   query of several words that a field says together, as whole words, ranks first ("game
   over" before "game overworld"); ties keep the catalogue order.

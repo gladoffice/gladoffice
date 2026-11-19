@@ -53,7 +53,7 @@ const NO_SPACES =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u
 const NO_SPACES_RUN = new RegExp(`${NO_SPACES.source}+`, 'gu')
 
-/** Words a query may carry that name no piece ("sad piano music", "婚礼音乐"). */
+/** Words a query may carry that name no piece ("sad piano music", or "wedding music" in Chinese). */
 const FILLER = new Set([
   ...['music', 'musical', 'song', 'songs', 'track', 'tracks', 'tune', 'tunes', 'instrumental'],
   ...['a', 'an', 'the', 'for', 'with', 'and', 'of', 'in', 'to', 'some', 'my'],
@@ -119,8 +119,9 @@ export function buildSearchIndex(catalog: LibraryCatalog, texts: SearchTexts): S
 
 /**
  * A query word in a script without spaces, split into the words the library knows, longest
- * first ("游戏战斗" → 游戏, 战斗); what no known word covers stays together. A Latin part
- * of the word is a word of its own ("boss战" → boss, 战).
+ * first (Chinese "game battle" written without a space → "game", "battle"); what no known
+ * word covers stays together. A Latin part of the word is a word of its own ("boss" followed
+ * by the Chinese for "battle" → "boss", "battle").
  */
 export function splitWord(term: string, known: ReadonlySet<string>): string[] {
   if (!NO_SPACES.test(term) || known.has(term)) return [term]
