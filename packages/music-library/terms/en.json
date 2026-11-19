@@ -227,6 +227,28 @@
   "style_game-puzzle": ["puzzle", "casual game"],
   "style_game-cozy": ["life sim", "cozy game"],
   "style_game-adventure": ["adventure", "rpg", "fantasy"],
+  "style_documentary": ["documentary score", "narration bed", "nature film", "science film"],
+  "style_inspirational": ["award ceremony", "emotional build"],
+  "style_presentation-underscore": [
+    "webinar",
+    "e-learning",
+    "voice-over bed",
+    "voiceover bed",
+    "talk background"
+  ],
+  "style_upbeat-pop": [
+    "happy pop",
+    "bright pop",
+    "feel-good",
+    "vlog music",
+    "youtube pop",
+    "unboxing music"
+  ],
+  "style_game-town": ["rpg town", "village theme", "tavern music", "shop theme", "fantasy town"],
+  "style_game-dungeon": ["dungeon crawl", "rpg dungeon", "cave theme"],
+  "style_game-space": ["space shooter", "starfighter", "space level", "sci-fi level"],
+  "style_game-racing": ["racing game", "arcade racer", "kart race", "race track"],
+  "style_game-romance": ["otome game", "love theme", "confession scene", "romantic scene"],
   "style_game-jingles": ["jingle", "stinger", "sound effect", "sfx"],
   "style_game-menu": ["menu", "title screen", "idle"],
   "style_chinese-festive": ["chinese new year", "spring festival", "lunar new year"],

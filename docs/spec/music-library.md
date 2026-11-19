@@ -2,8 +2,8 @@
 
 # Music library
 
-A searchable, playable library of ready-made `.gladmusic` pieces: 1,102 originals
-and 232 classical imports (2026-10-26). A reader finds a piece by words or tags, listens to it in the
+A searchable, playable library of ready-made `.gladmusic` pieces: 1,135 originals
+and 232 classical imports (2026-11-19). A reader finds a piece by words or tags, listens to it in the
 browser and opens a copy in the music editor ([music.md](music.md)). The pieces were
 composed by models; each names its author as templates do. Classical pieces restored
 from public-domain sources name their composer (Classical pieces, below).
@@ -76,6 +76,15 @@ also gets an orchestration palette (Re-orchestration), as every style has one.
 The first added pieces (owner request, 2026-10-26) are original pieces by Claude Opus 5.5
 in two styles the library lacked, both under Genres (`styles-4.json`): Rock and indie pop
 (`rock-indie`, job `rock-indie-a`) and Children's (`kids`, job `kids-a`).
+
+The next 33 (owner approval after listening, 2026-11-19) are new pieces by Fable 5.2 (author
+"Fable 5.2", jobs `fable-pilot` and `fable-r3`), one per style, ids `<style>-f1` (`lofi-f2`,
+`kids-f2`), beside the styles' existing pieces: the five pilot pieces (lo-fi, cinematic, jazz
+lounge, baroque, synthwave) and 28 of the third round. Their moods and tags were chosen in the
+vocabulary (Moods; Tags and search words). Nine styles are new: Background › Documentary,
+Inspirational and Presentation underscore; Genres › Upbeat pop; Games › Dungeon, Racing,
+Romance, Space shooter and Town and tavern. Their labels are English in every language until
+translated. `light-electronic-f1` was renamed "Glass Lift", as `house-02` is "Glass Elevator".
 
 ### Classical pieces
 
