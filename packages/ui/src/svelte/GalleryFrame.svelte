@@ -108,6 +108,7 @@
   }
 </script>
 
+<!-- eslint-disable svelte/no-useless-mustaches -- {' '} keeps the space before the count, which Svelte trims at the start of an {#if} block -->
 {#snippet entryContent(label: string, kind: 'link' | 'chip', count?: number, icon?: string)}
   {#if kind === 'link'}<span class="category-name">{label}</span>{#if icon}<span
         class="category-icon"
@@ -116,6 +117,7 @@
       >{count.toLocaleString(lang)}</span
     >{/if}
 {/snippet}
+<!-- eslint-enable svelte/no-useless-mustaches -->
 
 {#snippet entry(
   id: string | undefined,

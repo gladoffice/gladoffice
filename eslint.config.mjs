@@ -201,6 +201,11 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.browser } },
   },
   {
+    // the conversion map runs in the page: the Knowledge site inlines it, the app imports it
+    files: ['packages/ui/src/convert-map-core.js'],
+    languageOptions: { globals: { ...globals.browser } },
+  },
+  {
     // the office-format converter's frame and LibreOffice worker scripts run in a browser
     files: ['tools/lo-wasm/runtime/**/*.js'],
     languageOptions: { globals: { ...globals.browser, ...globals.worker } },
