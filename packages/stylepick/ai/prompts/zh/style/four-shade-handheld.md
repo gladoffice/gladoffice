@@ -3,7 +3,7 @@ id: four-shade-handheld
 dimension: style
 name: "四色掌机像素"
 summary: "极小的低分辨率屏幕，正好四档橄榄绿，像素锐利，图块拼成的场景，小而好认的角色。"
-swatch: ["#0F380F", "#306230", "#8BAC0F", "#9BBC0F"]
+swatch: ["#1F2E1B", "#4D6A39", "#97AD60", "#DAE4AE"]
 winsBack: []
 finish: [matte]
 tier: short
