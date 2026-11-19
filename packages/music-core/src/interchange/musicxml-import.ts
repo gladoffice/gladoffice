@@ -48,9 +48,14 @@ import {
   type DirectionResult,
 } from './musicxml-directions'
 
+/** our presets longest first, so a name finds the most specific one */
+const PRESET_NAMES = Object.keys(PRESETS).sort((a, b) => b.length - a.length)
+
 /**
  * A part's preset: our own preset name (as our export writes it), else its General MIDI
- * program (MusicXML counts programs and channels from 1), else a piano.
+ * program (MusicXML counts programs and channels from 1), else a preset its instrument or
+ * part name names as a word ("Piano", "Violin I"), else General MIDI's default program,
+ * the acoustic piano.
  */
 function presetForPart(definition: Xml | undefined): InstrumentPreset {
   const name = value(child(definition, 'score-instrument'), 'instrument-name')
@@ -59,7 +64,11 @@ function presetForPart(definition: Xml | undefined): InstrumentPreset {
   const program = number(midi, 'midi-program', 0)
   if (program >= 1 && program <= 128)
     return presetForProgram(program - 1, number(midi, 'midi-channel', 1) - 1)
-  return 'epiano'
+  const words = `${name} ${value(definition, 'part-name')}`.toLowerCase()
+  const named = PRESET_NAMES.find((preset) =>
+    new RegExp(`\\b${preset.toLowerCase()}\\b`).test(words),
+  )
+  return (named as InstrumentPreset | undefined) ?? presetForProgram(0, 0)
 }
 /** The key an unpitched instrument without a General MIDI key plays (a woodblock). */
 const WOODBLOCK_KEY = 76
