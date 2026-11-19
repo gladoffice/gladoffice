@@ -540,6 +540,7 @@
       "surface": "toolbar",
       "defined": "apps/svg/src/components/Toolbar/Toolbar.svelte",
       "tests": [
+        "apps/svg/src/hooks/tools-and-keys.test.ts › the toolbar Bone button picks the bone tool, a drag makes a bone, and Undo removes it",
         "apps/svg/src/components/CanvasStage/BoneOverlay.test.ts › the bone tool makes a root bone, a child at the tip and a zero-length bone"
       ],
       "status": "covered"
@@ -884,9 +885,11 @@
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
       "tests": [
-        "apps/svg/src/hooks/CanvasInteraction.snap.svelte.test.ts › Shift constrains a move to its axis"
+        "apps/svg/src/hooks/CanvasInteraction.snap.svelte.test.ts › Shift constrains a move to its axis",
+        "apps/svg/src/hooks/CanvasInteraction.snap.svelte.test.ts › Shift-dragging a shape that is already selected moves it along its axis"
       ],
-      "status": "covered"
+      "status": "partial",
+      "note": "BUG: a Shift-press on a shape that is already selected deselects it and starts no move, so Shift-dragging the selected shape does nothing (it.fails test); a Shift-drag that starts on an unselected shape is covered"
     },
     {
       "id": "shortcut.duplicateDrag",
@@ -1526,6 +1529,7 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › each align button lines up two layers of different sizes on its edge or centre, one undo step",
         "apps/svg/src/hooks/edit-commands.test.ts › the align buttons line up the selection and the distribute buttons space it",
         "apps/svg/src/model/align.test.ts › one layer aligns to the artboard"
       ],
@@ -1537,6 +1541,7 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › each align button lines up two layers of different sizes on its edge or centre, one undo step",
         "apps/svg/src/hooks/edit-commands.test.ts › the align buttons line up the selection and the distribute buttons space it",
         "apps/svg/src/model/align.test.ts › one layer aligns to the artboard"
       ],
@@ -1548,6 +1553,7 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › each align button lines up two layers of different sizes on its edge or centre, one undo step",
         "apps/svg/src/hooks/edit-commands.test.ts › the align buttons line up the selection and the distribute buttons space it",
         "apps/svg/src/model/align.test.ts › one layer aligns to the artboard"
       ],
@@ -1559,6 +1565,7 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › each align button lines up two layers of different sizes on its edge or centre, one undo step",
         "apps/svg/src/hooks/edit-commands.test.ts › the align buttons line up the selection and the distribute buttons space it",
         "apps/svg/src/model/align.test.ts › one layer aligns to the artboard"
       ],
@@ -1570,6 +1577,7 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › each align button lines up two layers of different sizes on its edge or centre, one undo step",
         "apps/svg/src/hooks/edit-commands.test.ts › the align buttons line up the selection and the distribute buttons space it",
         "apps/svg/src/model/align.test.ts › one layer aligns to the artboard"
       ],
@@ -1581,6 +1589,7 @@
       "surface": "panel",
       "defined": "apps/svg/src/components/PropertiesPanel/PropertiesPanel.svelte",
       "tests": [
+        "apps/svg/src/hooks/edit-commands.test.ts › each align button lines up two layers of different sizes on its edge or centre, one undo step",
         "apps/svg/src/hooks/edit-commands.test.ts › the align buttons line up the selection and the distribute buttons space it",
         "apps/svg/src/model/align.test.ts › one layer aligns to the artboard"
       ],
@@ -2125,6 +2134,7 @@
       "surface": "dialog",
       "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
       "tests": [
+        "apps/svg/src/components/ExportDialog/ExportDialog.options.test.ts › Static SVG saves the frame at the playhead without animation, and it reopens",
         "apps/svg/src/io/svg-export.test.ts › static SVG and PNG export the pose at the playhead",
         "apps/svg/src/components/ExportDialog/ExportDialog.test.ts › saves an export through the shell"
       ],
@@ -2136,6 +2146,7 @@
       "surface": "dialog",
       "defined": "apps/svg/src/components/ExportDialog/ExportDialog.svelte",
       "tests": [
+        "apps/svg/src/components/ExportDialog/ExportDialog.options.test.ts › PNG takes the chosen scale and the project, transparent or a custom background",
         "apps/svg/src/io/svg-export.test.ts › static SVG and PNG export the pose at the playhead",
         "apps/svg/src/io/png-export.test.ts › rasterizes the drawing at the playhead and the scaled size"
       ],

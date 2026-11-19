@@ -47,6 +47,33 @@ describe('formats', () => {
     expect([...other.data.subarray(0, 4)]).toEqual([255, 0, 0, 255])
   })
 
+  it('a TIFF says its alpha is unassociated, so other programs read the same colours', async () => {
+    const { encodeTiff } = await import('../src/formats/tiff')
+    const UTIF = (await import('utif2')).default
+    const p = pattern(6, 5, 128)
+    for (const compression of ['none', 'lzw', 'deflate'] as const) {
+      const [page] = UTIF.decode(new Uint8Array(encodeTiff(p, compression)).buffer)
+      expect(page!.t338, compression).toEqual([2])
+    }
+  })
+
+  it('a CMYK TIFF opens without a browser window, as RGB', async () => {
+    const { decodeTiff } = await import('../src/formats/tiff')
+    const UTIF = (await import('utif2')).default
+    expect(typeof (globalThis as { window?: unknown }).window).toBe('undefined')
+    // 2 × 1: pure cyan (C 255) and 50 % black (K 128), uncompressed, 4 samples
+    const cmyk = new Uint8Array([255, 0, 0, 0, 0, 0, 0, 128])
+    const ifd = { t256: [2], t257: [1], t258: [8, 8, 8, 8], t259: [1], t262: [5], t273: [1000], t277: [4], t278: [1], t279: [8], t284: [1] }
+    const head = new Uint8Array(UTIF.encode([ifd as never]))
+    const file = new Uint8Array(1008)
+    file.set(head)
+    file.set(cmyk, 1000)
+    const back = decodeTiff(file)
+    expect([back.width, back.height]).toEqual([2, 1])
+    expect([...back.data.subarray(0, 4)]).toEqual([0, 255, 255, 255])
+    expect([...back.data.subarray(4, 8)]).toEqual([127, 127, 127, 255])
+  })
+
   it('a hostile TIFF is refused before UTIF.js reads it: directory loops, huge counts, huge sizes', async () => {
     const { decodeTiff } = await import('../src/formats/tiff')
     const good = fixture('tiny-lzw.tif')

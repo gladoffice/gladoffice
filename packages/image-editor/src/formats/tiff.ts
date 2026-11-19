@@ -30,7 +30,7 @@ export function decodeTiff(bytes: Uint8Array): Pixels {
   )
   if (!page) throw new Error('not a TIFF picture')
   UTIF.decodeImage(buffer, page)
-  const rgba = UTIF.toRGBA8(page)
+  const rgba = Number((page.t262 as number[] | undefined)?.[0]) === 5 ? cmykToRgba(page) : UTIF.toRGBA8(page)
   const pixels = {
     width: page.width,
     height: page.height,
@@ -40,10 +40,33 @@ export function decodeTiff(bytes: Uint8Array): Pixels {
   return orient(pixels, Number((page.t274 as number[] | undefined)?.[0] ?? 1))
 }
 
+/**
+ * a CMYK page (Photometric 5, 8 bits a sample) as RGBA, by the simple formula UTIF.js uses
+ * without a colour library: UTIF.js reads `window` there, which a worker and Node lack
+ */
+function cmykToRgba(page: { width: number; height: number; data: Uint8Array; [tag: string]: unknown }): Uint8Array {
+  const samples = Number((page.t277 as number[] | undefined)?.[0] ?? 4)
+  if (Number((page.t258 as number[] | undefined)?.[0] ?? 8) !== 8 || samples < 4)
+    throw new Error('not a readable CMYK TIFF: only 8 bits a sample')
+  const area = page.width * page.height
+  const out = new Uint8Array(area * 4)
+  const data = page.data
+  for (let i = 0; i < area; i++) {
+    const s = i * samples
+    const k = (255 - data[s + 3]!) / 255
+    out[i * 4] = Math.floor((255 - data[s]!) * k + 0.5)
+    out[i * 4 + 1] = Math.floor((255 - data[s + 1]!) * k + 0.5)
+    out[i * 4 + 2] = Math.floor((255 - data[s + 2]!) * k + 0.5)
+    out[i * 4 + 3] = samples > 4 ? data[s + 4]! : 255
+  }
+  return out
+}
+
 /** an RGBA TIFF, uncompressed or with LZW or Deflate strips and the horizontal predictor */
 export function encodeTiff(p: Pixels, compression: TiffCompression = 'none'): Uint8Array {
   const rgba = new Uint8Array(p.data.buffer, p.data.byteOffset, p.data.length)
-  if (compression === 'none') return new Uint8Array(UTIF.encodeImage(rgba, p.width, p.height))
+  // ExtraSamples 2: the alpha is unassociated (UTIF.js says 1, premultiplied, which it is not)
+  if (compression === 'none') return new Uint8Array(UTIF.encodeImage(rgba, p.width, p.height, { t338: [2] } as never))
   const row = p.width * 4
   // strips of about 128 KB before compression
   const rows = Math.max(1, Math.min(p.height, Math.floor((128 * 1024) / row)))
@@ -74,7 +97,7 @@ export function encodeTiff(p: Pixels, compression: TiffCompression = 'none'): Ui
     t287: [[0, 1]],
     t296: [1],
     t317: [2],
-    t338: [1],
+    t338: [2],
   }) as unknown as Parameters<typeof UTIF.encode>[0][number]
   // the directory's size does not depend on the offsets' values: measured once, then written with them
   const head = UTIF.encode([ifd(strips.map(() => 0))]).byteLength

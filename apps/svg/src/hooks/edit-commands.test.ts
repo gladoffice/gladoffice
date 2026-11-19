@@ -5,6 +5,7 @@ import { flushSync } from 'svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { group, rect } from '../bones/testing'
 import { createEllipse, createRect } from '../model/factories'
+import { getNodeWorldBBox } from '../model/geometry'
 import { mountApp, stubCanvasLayout } from './test/app-testing'
 
 beforeEach(stubCanvasLayout)
@@ -161,6 +162,26 @@ describe('Edit commands', { timeout: 30_000 }, () => {
     expect(project().rootIds).toEqual(['a', 'c', 'b'])
     contextMenu('c', 'Send Backward')
     expect(project().rootIds).toEqual(['c', 'a', 'b'])
+    // each reorder is one undo step, and the canvas paints in the new order (bottom first)
+    const painted = () => [
+      ...new Set(
+        [...document.querySelectorAll<SVGElement>('.canvas-viewport [data-node-id]')].map(
+          (shape) => shape.dataset.nodeId,
+        ),
+      ),
+    ]
+    expect(painted()).toEqual(['c', 'a', 'b'])
+    editor.document.undo()
+    flushSync()
+    expect(project().rootIds).toEqual(['a', 'c', 'b'])
+    editor.document.undo()
+    expect(project().rootIds).toEqual(['c', 'a', 'b'])
+    editor.document.undo()
+    expect(project().rootIds).toEqual(['a', 'b', 'c'])
+    editor.document.redo()
+    flushSync()
+    expect(project().rootIds).toEqual(['c', 'a', 'b'])
+    expect(painted()).toEqual(['c', 'a', 'b'])
     contextMenu('a', 'Delete')
     expect(project().nodes.a).toBeUndefined()
     expect(editor.selection.selectedIds).toEqual([])
@@ -180,6 +201,13 @@ describe('Edit commands', { timeout: 30_000 }, () => {
     editor.selection.select(['c'])
     menu('Edit', 'Send to Back')
     expect(project().rootIds).toEqual(['c', 'a', 'b'])
+    // one undo step each, and Redo puts it back
+    menu('Edit', 'Undo')
+    expect(project().rootIds).toEqual(['a', 'b', 'c'])
+    menu('Edit', 'Undo')
+    expect(project().rootIds).toEqual(['b', 'a', 'c'])
+    menu('Edit', 'Redo')
+    expect(project().rootIds).toEqual(['a', 'b', 'c'])
   })
 
   it('Convert to Path turns the selected shapes into paths in one undo step', () => {
@@ -227,6 +255,11 @@ describe('Edit commands', { timeout: 30_000 }, () => {
       const local = ([px, py]: readonly [number, number]) => [px - x, py - y] as const
       expect(path.contains(local(inside)), `${mode} keeps ${inside}`).toBe(true)
       expect(path.contains(local(outside)), `${mode} drops ${outside}`).toBe(false)
+      // one undo step brings both shapes back, Redo the combined path
+      editor.document.undo()
+      expect(project().rootIds).toEqual(['low', 'high'])
+      editor.document.redo()
+      expect(project().rootIds).toEqual([id])
       document.body.replaceChildren()
     }
   })
@@ -268,6 +301,42 @@ describe('panel buttons and menus that open things', { timeout: 30_000 }, () => 
     expect(y('a')).toBe(y('c'))
     editor.document.undo()
     expect(y('a')).toBe(0)
+  })
+
+  it('each align button lines up two layers of different sizes on its edge or centre, one undo step', () => {
+    // a 40 × 20 at (0, 0) and a 100 × 60 at (400, 200): the selection spans 0–500 by 0–260
+    const { editor, view, project } = mountApp([
+      createRect({ id: 'a', name: 'a', width: 40, height: 20, transform: { x: 0, y: 0 } }),
+      createRect({ id: 'c', name: 'c', width: 100, height: 60, transform: { x: 400, y: 200 } }),
+    ])
+    editor.selection.select(['a', 'c'])
+    flushSync()
+    const box = (id: string) => getNodeWorldBBox(project(), id)
+    const start = project()
+    for (const [name, expected] of [
+      ['Align left', { a: { x: 0 }, c: { x: 0 } }],
+      ['Align horizontal centers', { a: { x: 230 }, c: { x: 200 } }],
+      ['Align right', { a: { x: 460 }, c: { x: 400 } }],
+      ['Align top', { a: { y: 0 }, c: { y: 0 } }],
+      ['Align vertical centers', { a: { y: 120 }, c: { y: 100 } }],
+      ['Align bottom', { a: { y: 240 }, c: { y: 200 } }],
+    ] as const) {
+      view.getByRole('button', { name }).click()
+      flushSync()
+      expect(box('a'), name).toMatchObject(expected.a)
+      expect(box('c'), name).toMatchObject(expected.c)
+      // the canvas draws the moved layer where the model has it
+      const drawn = view.container.querySelector('.canvas-viewport [data-node-id="a"]')!
+      const { x, y } = box('a')
+      expect(drawn.getAttribute('transform'), name).toMatch(new RegExp(`^translate\\(${x} ${y}\\)`))
+      editor.document.undo()
+      expect(project(), `${name} undoes`).toBe(start)
+    }
+    view.getByRole('button', { name: 'Align bottom' }).click()
+    flushSync()
+    editor.document.undo()
+    editor.document.redo()
+    expect(box('a').y).toBe(240)
   })
 
   it('the Properties boolean buttons combine the selection like the Edit menu', async () => {

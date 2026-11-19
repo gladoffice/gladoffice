@@ -20,6 +20,53 @@ const nameButton = (root: HTMLElement, i: number) =>
   root.querySelector<HTMLButtonElement>(`[data-pe-layer="${i}"] .pe-layer-name`)!
 
 describe('layers', () => {
+  it("the layer's eye hides it from the picture in one undo step, in the simple and the full Layers panel", async () => {
+    for (const full of [false, true]) {
+      const doc = new PictureDoc(40, 30, solid(40, 30, [0, 0, 255, 255]))
+      if (full) {
+        model.install(doc)
+        model.addMask(doc)
+      }
+      doc.addLayer(solid(40, 30, [255, 0, 0, 255]), 'Red')
+      const { root, unmount } = mountEditor({ doc })
+      const eye = () => root.querySelector<HTMLButtonElement>(`[data-pe-layer="1"] [aria-label="Hide layer"], [data-pe-layer="1"] [aria-label="Show layer"]`)!
+      await waitFor(() => expect(eye(), `full ${full}`).not.toBeNull(), { timeout: 10_000 })
+      const steps = doc.history.steps.length
+      expect(doc.flatten().data.subarray(0, 4)).toEqual(new Uint8ClampedArray([255, 0, 0, 255]))
+      await fireEvent.click(eye())
+      expect(doc.layers[1]!.visible).toBe(false)
+      expect(doc.flatten().data.subarray(0, 4)).toEqual(new Uint8ClampedArray([0, 0, 255, 255]))
+      expect(doc.history.steps).toHaveLength(steps + 1)
+      expect(doc.history.steps.at(-1)!.label).toBe('stepLayerVisibility')
+      await waitFor(() => expect(eye().getAttribute('aria-label')).toBe('Show layer'))
+      doc.undo()
+      expect(doc.layers[1]!.visible).toBe(true)
+      await waitFor(() => expect(eye().getAttribute('aria-label')).toBe('Hide layer'))
+      doc.redo()
+      expect(doc.flatten().data.subarray(0, 4)).toEqual(new Uint8ClampedArray([0, 0, 255, 255]))
+      unmount()
+      document.body.innerHTML = ''
+    }
+  })
+
+  it('the Merge down button merges the active layer into the one below, keeping the look, in one undo step', async () => {
+    const doc = new PictureDoc(40, 30, solid(40, 30, [0, 0, 255, 255]))
+    const top = doc.addLayer(solid(40, 30, [255, 0, 0, 255]), 'Red')
+    top.opacity = 0.5
+    const look = [...doc.flatten().data]
+    const { root } = mountEditor({ doc })
+    const merge = root.querySelector<HTMLButtonElement>('button[aria-label="Merge down"]')!
+    expect(merge.disabled).toBe(false)
+    await fireEvent.click(merge)
+    expect(doc.layers).toHaveLength(1)
+    expect([...doc.flatten().data]).toEqual(look)
+    expect(doc.history.steps.at(-1)!.label).toBe('mergeDown')
+    await waitFor(() => expect(root.querySelectorAll('[data-pe-layer]')).toHaveLength(1))
+    doc.undo()
+    expect(doc.layers.map((l) => l.name)).toEqual(['Background', 'Red'])
+    await waitFor(() => expect(root.querySelectorAll('[data-pe-layer]')).toHaveLength(2))
+  })
+
   it("a double-click on a layer's name renames it in one undo step and Escape keeps the name", async () => {
     const { doc, root, $ } = mountEditor()
     doc.addLayer(solid(40, 30, [0, 0, 0, 0]), 'Layer 2')

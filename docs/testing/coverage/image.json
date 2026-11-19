@@ -2494,7 +2494,8 @@
       "surface": "file",
       "defined": "packages/image-editor/src/save-formats.ts",
       "tests": [
-        "packages/image-editor/tests/formats.test.ts › animated GIF has one frame per visible layer"
+        "packages/image-editor/tests/formats.test.ts › animated GIF has one frame per visible layer",
+        "packages/image-editor/tests/animation-formats.test.ts › GIF delays and loop survive open, save and open"
       ],
       "status": "covered"
     },

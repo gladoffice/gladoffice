@@ -3,6 +3,7 @@
 // the clipboard or the host (docs/spec/svg-editor.md, Export; docs/testing/coverage/svg.json).
 import { fireEvent, render } from '@testing-library/svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { readSvgFile } from '../../io/svg-file'
 import { createDefaultProject } from '../../model/factories'
 import type { Project } from '../../model/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
@@ -42,7 +43,7 @@ function animated(): Project {
   }
 }
 
-function open(project = animated()) {
+function open(project = animated(), currentTime = 0) {
   const exportFile = vi.fn(async (_file: { name: string; bytes: Uint8Array }) => true)
   const onClose = vi.fn()
   const editor = new Editor({
@@ -54,7 +55,7 @@ function open(project = animated()) {
     },
   })
   const view = render(ExportDialog, {
-    props: { project, currentTime: 0, onClose },
+    props: { project, currentTime, onClose },
     context: editorContext(editor),
   })
   const tab = (label: string) =>
@@ -86,10 +87,31 @@ describe('Export dialog options', { timeout: 30_000 }, () => {
     const [markup] = writeText.mock.calls[0] as unknown as [string]
     expect(markup).toMatch(/^<svg[\s>]/)
     await vi.waitFor(() => expect(dialog.status()).toBe('Copied to clipboard.'))
+    // the copy is the file Download saves, and it opens as the same drawing
+    await fireEvent.click(dialog.button('Download'))
+    expect((await dialog.saved()).text).toBe(markup)
+    expect(readSvgFile(markup, 'Logo.svg').project.rootIds).toHaveLength(
+      animated().rootIds.length,
+    )
     // a refused clipboard says so
     writeText.mockRejectedValueOnce(new Error('denied'))
     await fireEvent.click(dialog.button('Copy to clipboard'))
     await vi.waitFor(() => expect(dialog.status()).toBe('Unable to copy.'))
+  })
+
+  it('Static SVG saves the frame at the playhead without animation, and it reopens', async () => {
+    // halfway through the fade the first layer is at half opacity
+    const dialog = open(animated(), 500)
+    await fireEvent.click(dialog.tab('Static SVG'))
+    await fireEvent.click(dialog.button('Download'))
+    const file = await dialog.saved()
+    expect(file.name).toBe('Logo.svg')
+    expect(file.text).toMatch(/^<svg[\s>]/)
+    expect(file.text).not.toMatch(/@keyframes|<animate/)
+    const reopened = readSvgFile(file.text, file.name).project
+    expect(reopened.rootIds).toHaveLength(animated().rootIds.length)
+    expect(reopened.tracks).toEqual([])
+    expect(reopened.nodes[reopened.rootIds[0]!]!.opacity).toBeCloseTo(0.5, 6)
   })
 
   it('a typed file name is the saved name, with the extension added', async () => {

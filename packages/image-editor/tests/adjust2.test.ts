@@ -144,6 +144,48 @@ describe('more adjustments', () => {
     }
   })
 
+  it('Image › Brightness/Contrast and Colour balance apply what their dialog shows as one step that undoes and redoes', async () => {
+    const grey = [128, 128, 128, 255]
+    const { $, doc } = mountEditor({ doc: new PictureDoc(40, 30, solid(40, 30, grey)), packs: [adjust] })
+    doc.selection = boxMask(40, 30, [0, 0, 10, 10])
+    const bc = adjustmentDef('brightnessContrast')!
+    const before = [...doc.layer.pixels.data]
+    await clickMenu($, 'image')
+    await fireEvent.click($('[data-pe-command-brightnessContrast]')!)
+    await waitFor(() => expect($('[data-pe-dialog] [data-pe-slider="brightness"]')).not.toBeNull())
+    await fireEvent.input($('[data-pe-dialog] [data-pe-slider="brightness"]')!, { target: { value: '40' } })
+    await fireEvent.input($('[data-pe-dialog] [data-pe-slider="contrast"]')!, { target: { value: '20' } })
+    await fireEvent.click($('[data-pe-dialog] [data-pe-adjust-ok]')!)
+    expect($('[data-pe-dialog]')).toBeNull()
+    const want = blank(40, 30)
+    renderOf(bc, { brightness: 40, contrast: 20 } as Values)(solid(40, 30, grey), want)
+    expect(at(doc.layer.pixels, 5, 5)).toEqual(at(want, 5, 5))
+    expect(at(doc.layer.pixels, 5, 5)[0]).toBeGreaterThan(128)
+    expect(at(doc.layer.pixels, 20, 20)).toEqual(grey)
+    expect(doc.history.steps.map((s) => s.label)).toEqual(['brightnessContrast'])
+
+    // Ctrl+B on another part, the midtones towards red: a reddened grey inside the selection only
+    doc.selection = boxMask(40, 30, [20, 0, 30, 10])
+    await press('b', { ctrlKey: true })
+    await waitFor(() => expect($('[data-pe-dialog] [data-pe-slider="cyanRed"]')).not.toBeNull())
+    await fireEvent.input($('[data-pe-dialog] [data-pe-slider="cyanRed"]')!, { target: { value: '80' } })
+    await fireEvent.click($('[data-pe-dialog] [data-pe-adjust-ok]')!)
+    expect(doc.history.steps.map((s) => s.label)).toEqual(['brightnessContrast', 'colorBalance'])
+    const [r, g, b] = at(doc.layer.pixels, 25, 5)
+    expect(r).toBeGreaterThan(g!)
+    expect(g).toBe(b)
+    expect(at(doc.layer.pixels, 5, 5)).toEqual(at(want, 5, 5))
+    expect(at(doc.layer.pixels, 20, 20)).toEqual(grey)
+    const balanced = [...doc.layer.pixels.data]
+    doc.undo()
+    expect(at(doc.layer.pixels, 5, 5)).toEqual(at(want, 5, 5))
+    doc.undo()
+    expect([...doc.layer.pixels.data]).toEqual(before)
+    doc.redo()
+    doc.redo()
+    expect([...doc.layer.pixels.data]).toEqual(balanced)
+  })
+
   it('the Image menu lists them, Ctrl+L opens Levels and Ctrl+B Colour balance', async () => {
     const { $, doc } = mountEditor({ doc: new PictureDoc(40, 30, solid(40, 30, [200, 200, 200, 255])), packs: [adjust] })
     await clickMenu($, 'image')
