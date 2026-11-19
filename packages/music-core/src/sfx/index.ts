@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Sound effects for slides (docs/spec/sound-effects.md): 22 sounds made by recipes,
- * rendered on demand, cached per id and rate, and written as WAV files that say which
+ * Sound effects for slides (docs/spec/sound-effects.md): 101 sounds made by recipes,
+ * rendered on demand (a loop finished as a loop, `loop.ts`), cached per id and rate, and written as WAV files that say which
  * sound they are. No DOM, no Web Audio: the editor plays what this renders.
  */
 import { hash32, mulberry32 } from '../synth/prng'
 import { encodeWav, wavInfo } from '../wav'
 import { CEILING, TARGET_LUFS, finish, laptopLoudness, loudness } from './dsp'
 import { SFX_FILE_RATE, isSfxId, sfxInfo, type SfxId } from './ids'
+import { finishLoop } from './loop'
 import { recipe } from './recipes'
 
 export { SFX, SFX_FILE_RATE, SFX_IDS, isSfxId, sfxInfo, type SfxId, type SfxInfo } from './ids'
@@ -30,7 +31,9 @@ export function renderSfx(
   const kept = options.cache === false ? undefined : cache.get(key)
   if (kept) return kept
   const rng = mulberry32(hash32(`sfx:${id}`))
-  const out = finish(recipe(id, sampleRate, rng, sfxInfo(id).seconds), sampleRate)
+  const info = sfxInfo(id)
+  const raw = recipe(id, sampleRate, rng, info.seconds)
+  const out = info.loop ? finishLoop(raw, sampleRate) : finish(raw, sampleRate)
   if (options.cache !== false) cache.set(key, out)
   return out
 }

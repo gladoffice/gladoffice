@@ -9,8 +9,8 @@ nothing is fetched. A deck keeps its sounds through PowerPoint, the HTML export 
 
 ## Sounds
 
-22 sounds: the useful ones of PowerPoint's built-in list, a few modern interface sounds and
-three for the humour motion families (docs/spec/motion/families-and-choreographies.md, 3.12). `id` is what files and the
+101 sounds: the first 22 below, the useful ones of PowerPoint's built-in list, a few modern
+interface sounds and three for the humour motion families (docs/spec/motion/families-and-choreographies.md, 3.12). `id` is what files and the
 AI use; the label's artboard dictionary key is the label with the `|sound` context
 (`Push|sound`: "Push" is also a transition), listed in `sound/labels.ts` `SOUND_LABELS`; the file name is the name
 written into a PowerPoint file (PowerPoint's own for its built-ins, so PowerPoint's Sound
@@ -46,6 +46,8 @@ Every sound is synthesized; five are analysed from reference recordings (Analyse
 Left out: PowerPoint's Bomb, Explosion, Suction and Voltage (rarely wanted, and loud), a
 "tap" (the same as Click) and a "ding" (the same as Chime).
 
+The other 79 are the SFX1 set (SFX1 below), listed after these 22.
+
 Since 2026-11-18 the sounds are also a library with categories, search and an address of
 its own, `#/sounds` (libraries.md, 4).
 
@@ -60,8 +62,8 @@ its own, `#/sounds` (libraries.md, 4).
   `Float32Array`), `sfxWav(id)` and `sfxFromWav(bytes)`; the editor imports it lazily.
 - **Deterministic:** each recipe's randomness comes from `mulberry32(hash32('sfx:' + id))`;
   a sound renders the same every time at a given rate. Renders are cached per id and rate.
-- **Lengths:** under 2.5 s, except Applause and Drum roll (at most 3.5 s).
-- **Finishing**, the same for every sound: a DC blocker (one-pole high-pass at 20 Hz), a
+- **Lengths** (the first 22): under 2.5 s, except Applause and Drum roll (at most 3.5 s).
+- **Finishing**, the same for every sound but a loop (SFX1, Loops): a DC blocker (one-pole high-pass at 20 Hz), a
   2 ms raised-cosine fade-in and a 30 ms fade-out (15 ms for sounds under 0.2 s), then
   loudness normalisation: K-weighting as in ITU-R BS.1770 (its two filters, from the RBJ
   formulas at any rate), the loudest 400 ms window brought to −16 LUFS, with the peak held
@@ -183,6 +185,145 @@ onset counts (the detector segments about 2.5 actual claps/s):
 | `clap` (nine varied claps) | 5.00 / 26.10 / 2.33                             | -                                  |
 | `page-turn`                | 4.64 / 19.81 / 1.72 (against the new reference) | 16.7 / 63.4 / 12.9 (old reference) |
 
+## SFX1: 79 more sounds
+
+Owner approval, 2026-11-19: the package SFX1 (made by Dot, 2026-11-18) adds 79 synthesized
+sounds for videos, slides and audio documents. Like the first 22 they are our own recipes,
+pure TypeScript DSP on `dsp.ts` and the sound's seeded PRNG (Apache-2.0; no recording, sample, impulse
+response or wavetable is used); author "GPT 6.2 Astra xhigh".
+
+- **Where:** one module per sound, `packages/music-core/src/sfx/sfx1/<id>.ts` (it exports
+  `info`, its row, and `recipe(sr, rng, seconds)`, the signature of `recipes.ts`), each with its
+  unit test `<id>.test.ts`. The package's kit sits beside them unchanged: `sfx1/types.ts`,
+  `sfx1/render.ts` (`renderSfx1`, the product's rendering), `sfx1/measure.ts` (the package's
+  checks) and `sfx1/expect-sound.ts` (the tests' common expectations), and `sfx/loop.ts`.
+- **The list:** `sfx1/ids.ts` holds the 79 rows (id, category, label, file name, length,
+  `loop`, tags, author) with no signal code; `ids.ts` appends them to `SFX`, so every
+  consumer of the list (the library, the Animate panel's menu, the Audio editor, the video
+  sound lanes, the AI's ids, PowerPoint and HTML export) has them. A test keeps each module's
+  `info` equal to its row. Ids, labels and file names are unique across all 101.
+- **Rendering:** `renderSfx` takes an SFX1 sound's recipe from `sfx1/recipes.ts` (a map of the
+  79 modules); the seed is `sfx:<id>` as for every sound. The recipes are in the same lazy
+  `@gladoffice/music-core/sfx` module as the first 22, so nothing loads before a sound is
+  previewed, inserted or played; `sfx-ids` stays data only.
+- **Lengths:** a one-shot is at most 3.5 s; a loop 4 to 10 s.
+- **Loops** (12, ids ending in `-loop`; `loop: true` in the row): `clock-tick-loop`,
+  `rain-loop`, `wind-loop`, `waves-loop`, `stream-loop`, `crickets-loop`, `fire-loop`,
+  `room-tone-loop`, `crowd-loop`, `cafe-loop`, `office-loop`, `city-loop`. A loop's recipe
+  renders `seconds + LOOP_FADE` (0.25 s) and `seamless` folds the extra into the start with
+  an equal-power crossfade, so its last sample runs on into the first. It is finished with
+  `finishLoop` (`loop.ts`) instead of `finish`: the mean removed instead of the DC blocker,
+  no fades, then the same −16 LUFS target and −1 dBFS ceiling, measured on the loop played
+  twice. The seam check (`measure.ts` `loopSeam`): the step from the last sample to the first
+  under 1.5 × the loop's own 99th-percentile step, the 50 ms either side of the join within
+  6 dB in level and brightness, and neither end more than 12 dB under the loop.
+- **Where a loop loops:** a loop sound added to a video's sound lane is a looped clip
+  (`loop: true`): lengthened, it repeats (video.md, Audio tracks); the AI's `addAudioClip`
+  makes it a loop too unless the op says `loop: false`, so it fills the video (video.md, AI). Elsewhere it plays once,
+  at its length: the library's ▶ preview, a slide's transition or effect sound (PowerPoint's
+  `stSnd loop` is not modelled, PowerPoint above), the Audio editor's insert (plain samples)
+  and a new Audio document from the library. Not built: looping a slide sound until the next
+  sound, or repeating a loop to a chosen length when inserting it into an Audio document.
+- **New category `ambience`** (room tone, crowd murmur, café, office, city traffic), last in
+  the library's rail (libraries.md, 4).
+- **Names:** each label is an artboard dictionary key `<Label>|sound`, as for the first 22, in
+  English; the other dictionaries hold the English text until a translation package
+  replaces it (i18n.md, `tools/i18n-untranslated.mjs`). So does the category's name,
+  `category_ambience`, in the library's own dictionary.
+
+| `id` | Label | Category | Length |
+| --- | --- | --- | --- |
+| `click-soft` | Soft click | interface | 0.06 s |
+| `button-press` | Button press | interface | 0.14 s |
+| `toggle-on` | Toggle on | interface | 0.12 s |
+| `toggle-off` | Toggle off | interface | 0.12 s |
+| `notification` | Notification | interface | 0.7 s |
+| `message` | Message | interface | 0.4 s |
+| `alert` | Alert | interface | 0.9 s |
+| `confirm` | Confirm | interface | 0.35 s |
+| `error` | Error | interface | 0.45 s |
+| `warning` | Warning | interface | 0.75 s |
+| `typing` | Typing | interface | 2.5 s |
+| `key-press` | Key press | interface | 0.1 s |
+| `swipe` | Swipe | interface | 0.25 s |
+| `hover` | Hover | interface | 0.08 s |
+| `level-up` | Level up | interface | 1 s |
+| `delete` | Delete | interface | 0.4 s |
+| `send` | Send | interface | 0.45 s |
+| `whoosh-short` | Short whoosh | transitions | 0.4 s |
+| `whoosh-long` | Long whoosh | transitions | 1.6 s |
+| `whoosh-deep` | Deep whoosh | transitions | 1 s |
+| `swoosh` | Swoosh | transitions | 0.5 s |
+| `swish` | Swish | transitions | 0.25 s |
+| `rise` | Rise | transitions | 1.5 s |
+| `riser` | Riser | transitions | 3 s |
+| `drop` | Drop | transitions | 1.2 s |
+| `downlifter` | Downlifter | transitions | 2 s |
+| `impact` | Impact | transitions | 1.6 s |
+| `hit` | Hit | transitions | 0.5 s |
+| `reverse-swell` | Reverse swell | transitions | 1.5 s |
+| `glitch` | Glitch | transitions | 0.6 s |
+| `jingle-success` | Success jingle | music | 1.6 s |
+| `fail-sting` | Fail | music | 1.8 s |
+| `ta-da` | Ta-da | music | 1.8 s |
+| `win` | Win | music | 2 s |
+| `suspense-sting` | Suspense | music | 2.5 s |
+| `harp-gliss` | Harp glissando | music | 1.6 s |
+| `gong` | Gong | music | 3.5 s |
+| `rimshot` | Rimshot | music | 1.2 s |
+| `slide-whistle-up` | Slide whistle up | cartoon | 1 s |
+| `slide-whistle-down` | Slide whistle down | cartoon | 1 s |
+| `bonk` | Bonk | cartoon | 0.4 s |
+| `zip-away` | Zip away | cartoon | 0.5 s |
+| `wobble` | Wobble | cartoon | 1 s |
+| `paper-crumple` | Paper crumple | objects | 1 s |
+| `paper-rustle` | Paper rustle | objects | 1.2 s |
+| `page-flip` | Page flip | objects | 0.635 s |
+| `pen-click` | Pen click | objects | 0.15 s |
+| `scribble` | Scribble | objects | 1.4 s |
+| `bubble` | Bubble | objects | 0.25 s |
+| `bubbles` | Bubbles | objects | 1.5 s |
+| `cork-pop` | Cork pop | objects | 0.5 s |
+| `coin-drop` | Coin drop | objects | 1.4 s |
+| `coins` | Coins | objects | 1 s |
+| `desk-bell` | Desk bell | objects | 2 s |
+| `doorbell` | Doorbell | objects | 2 s |
+| `door-knock` | Door knock | objects | 0.9 s |
+| `door-close` | Door close | objects | 0.9 s |
+| `footsteps` | Footsteps | objects | 3 s |
+| `clock-tick-loop` | Clock ticking | objects | 4 s (loop) |
+| `phone-vibrate` | Phone vibrate | objects | 1.4 s |
+| `zipper` | Zipper | objects | 0.7 s |
+| `glass-clink` | Glass clink | objects | 1.2 s |
+| `rain-loop` | Rain | nature | 8 s (loop) |
+| `wind-loop` | Wind loop | nature | 8 s (loop) |
+| `waves-loop` | Waves | nature | 8 s (loop) |
+| `wave-crash` | Wave crash | nature | 3.5 s |
+| `stream-loop` | Stream | nature | 6 s (loop) |
+| `birdsong` | Birdsong | nature | 3 s |
+| `bird-chirp` | Bird chirp | nature | 0.6 s |
+| `crickets-loop` | Crickets | nature | 6 s (loop) |
+| `thunder` | Thunder | nature | 3.5 s |
+| `thunder-distant` | Distant thunder | nature | 3.5 s |
+| `fire-loop` | Fire | nature | 6 s (loop) |
+| `heartbeat` | Heartbeat | people | 2.4 s |
+| `room-tone-loop` | Room tone | ambience | 6 s (loop) |
+| `crowd-loop` | Crowd murmur | ambience | 8 s (loop) |
+| `cafe-loop` | Café | ambience | 8 s (loop) |
+| `office-loop` | Office | ambience | 8 s (loop) |
+| `city-loop` | City traffic | ambience | 8 s (loop) |
+
+Acceptance (test names, music-core):
+
+- `<id> passes the common sound checks and renders the same every time` (each of the 79
+  recipe tests, with one check of the sound's own kind)
+- `every SFX1 module's info is its row of the list`
+- `ids, labels and file names are unique across the library`
+- `every SFX1 sound renders through renderSfx with its length and a category of the library`
+- `every loop is seamless and keeps its level across the join`
+- `the loops are the twelve -loop sounds`
+- `a loop sound becomes a looped clip on a video's sound lane` (artboard)
+
 ## Model
 
 ```ts
@@ -210,7 +351,7 @@ interface ElementAnimation {
 ## UI (Animate panel)
 
 - **Page transition** section, under the transition's options: a **Sound** row: a dropdown
-  with None (the default), then the 22 sounds sorted by their label in the UI language, and,
+  with None (the default), then the 101 sounds sorted by their label in the UI language, and,
   when the page has an imported sound, that sound as "{name} (from the file)"; next to it a
   ▶ button that plays the chosen sound once (disabled for None). The row shows whether or
   not the page has a transition, in presentations (the document category of the Animate
@@ -359,7 +500,7 @@ Owner decision (2026-10-24), after launch, not built:
   band envelopes, filters, envelopes, repeats with seeded randomness, and reverb.
 - **No executable code.** A `.gladsound` holds data only, never JavaScript: opening
   someone else's script would run arbitrary code.
-- The 22 built-in recipes are rewritten in this form. Users open one, tweak it, save it
+- The built-in recipes are rewritten in this form. Users open one, tweak it, save it
   as their own sound and use it in Slides.
 - The music editor opens a `.gladsound` in a sound view (waveform, layer list,
   parameter sliders, play, export WAV), not on a staff. Later still: an effects track in
