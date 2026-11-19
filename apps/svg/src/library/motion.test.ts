@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/svg-asset-library.md, 10 (Motion library).
 import { describe, expect, it } from 'vitest'
-import { boneWorldMatrices, poseAt } from '../bones/pose'
+import { boneWorldMatrices, poseAt, setupPose } from '../bones/pose'
+import { applyMatrix, invertMatrix, multiplyMatrices } from '../model/geometry'
 import { readSvgFile } from '../io/svg-file'
 import type { Project } from '../model/types'
 import { ApplyMotionCommand } from '../store/bone-commands'
 import { Editor } from '../store/editor.svelte'
-import { MOTIONS } from './index'
-import { applyMotion, motionsFor } from './motion'
-import { DOG, PERSON } from './testing'
+import { MOTIONS, type Motion } from './index'
+import { applyMotion, drawnOutline, motionsFor } from './motion'
+import { ACCOUNTANT, CAT, DOG, FOX, GOBLIN, PERSON } from './testing'
 
 const open = (text: string) => readSvgFile(text, 'asset.svg').project
 
@@ -43,6 +44,58 @@ const DOG_SIT = {
   'paw-hind-l': -136,
   'paw-hind-r': -136,
   neck: 10,
+}
+
+const FEET = ['foot-l', 'foot-r']
+const PAWS = ['paw-front-l', 'paw-front-r', 'paw-hind-l', 'paw-hind-r']
+
+/** One cycle (or the whole once motion) of `motionId`, sampled at the document's fps. */
+function cycle(project: Project, motionId: string) {
+  const motion = MOTIONS[project.asset!.rig].motions[motionId]
+  const result = applied({ ...project, duration: motion.duration }, motionId)
+  const step = 1000 / result.fps
+  const times = Array.from({ length: Math.round(motion.duration / step) + 1 }, (_, i) =>
+    Math.min(motion.duration, i * step),
+  )
+  return { motion, result, times }
+}
+
+/** The lowest drawn point of a foot at `time` (the drawing moves with its bone). */
+function drawnLowest(project: Project, foot: string, time: number) {
+  const { points, pad } = drawnOutline(project, foot)
+  const setup = boneWorldMatrices(project, setupPose(project)).get(foot)!
+  const now = boneWorldMatrices(project, poseAt(project, time)).get(foot)!
+  const inverse = invertMatrix(setup)!
+  const delta = multiplyMatrices(now, inverse)
+  return Math.max(...points.map((point) => applyMatrix(delta, point).y)) + pad
+}
+
+/** The ground a foot stands on (the root's pivot), or its drawn sole when drawn below it. */
+const floorOf = (project: Project, foot: string) =>
+  Math.max(
+    pointAt({ ...project, tracks: [] }, 'root', 0).y,
+    drawnLowest({ ...project, tracks: [] }, foot, 0),
+  )
+
+/** Feet planted at `time`: listed by the keys on both sides, and not at a key itself. */
+function plantedAt(motion: Motion, time: number): Set<string> {
+  const keys = motion.keys.flatMap((key) => {
+    const contact = key.contact ?? []
+    const swap = (id: string) => id.replace(/-([lr])$/, (_, s) => (s === 'l' ? '-r' : '-l'))
+    return motion.mirror
+      ? [
+          { time: key.time, contact },
+          { time: key.time + motion.duration / 2, contact: contact.map(swap) },
+        ]
+      : [{ time: key.time, contact }]
+  })
+  keys.sort((a, b) => a.time - b.time)
+  if (motion.loop) keys.push({ ...keys[0], time: keys[0].time + motion.duration })
+  const index = keys.findIndex((key, i) => i + 1 < keys.length && keys[i + 1].time > time)
+  if (index < 0) return new Set()
+  const [from, to] = [keys[index], keys[index + 1]]
+  if (time - from.time < 1 || to.time - time < 1) return new Set()
+  return new Set(from.contact.filter((foot) => to.contact.includes(foot)))
 }
 
 describe('motion library', () => {
@@ -107,6 +160,79 @@ describe('motion library', () => {
       }
     }
     expect(Object.keys(MOTIONS['humanoid-v1'].motions)).toHaveLength(7)
+  })
+
+  it("a humanoid's drawn feet never go below the ground (toe-off rolls over the drawn toe)", () => {
+    for (const text of [PERSON, GOBLIN, ACCOUNTANT]) {
+      const project = open(text)
+      for (const id of ['walk', 'run', 'jump']) {
+        const { result, times } = cycle(project, id)
+        for (const foot of FEET) {
+          const floor = floorOf(project, foot)
+          const worst = Math.max(...times.map((t) => drawnLowest(result, foot, t) - floor))
+          expect.soft(worst, `${project.asset!.id} ${id} ${foot}`).toBeLessThan(1.5)
+        }
+      }
+    }
+  })
+
+  it("a quadruped's planted paws stand on the ground (the body lowers to the reach of its legs)", () => {
+    for (const text of [DOG, CAT, FOX]) {
+      const project = open(text)
+      for (const id of ['walk', 'run']) {
+        const { motion, result, times } = cycle(project, id)
+        let floats = 0
+        let sinks = 0
+        let short = 0
+        for (const t of times) {
+          for (const paw of plantedAt(motion, t)) {
+            const gap = floorOf(project, paw) - drawnLowest(result, paw, t)
+            floats = Math.max(floats, gap)
+            sinks = Math.max(sinks, -gap)
+          }
+          // each leg reaches its target: no straight leg left short of the ground
+          for (const constraint of result.ik ?? []) {
+            if (!PAWS.some((paw) => result.bones![paw].parentId === constraint.boneIds[1])) continue
+            const last = constraint.boneIds.at(-1)!
+            const tip = pointAt(result, last, t, true)
+            const target = pointAt(result, constraint.targetId, t)
+            const planted = PAWS.some(
+              (paw) => result.bones![paw].parentId === last && plantedAt(motion, t).has(paw),
+            )
+            if (planted) short = Math.max(short, Math.hypot(tip.x - target.x, tip.y - target.y))
+          }
+        }
+        const name = `${project.asset!.id} ${id}`
+        expect.soft(floats, `${name}: a planted paw floats`).toBeLessThan(2)
+        expect.soft(sinks, `${name}: a planted paw sinks`).toBeLessThan(1.5)
+        expect.soft(short, `${name}: a planted leg falls short of its target`).toBeLessThan(1)
+      }
+    }
+  })
+
+  it("a loop's last frame meets its first, moved on by its travel", () => {
+    for (const [text, ids] of [
+      [PERSON, ['walk', 'run', 'idle']],
+      [GOBLIN, ['walk', 'run']],
+      [DOG, ['walk', 'run']],
+      [CAT, ['walk', 'run']],
+      [ACCOUNTANT, ['walk', 'run']],
+      [FOX, ['walk', 'run']],
+    ] as const) {
+      const project = open(text)
+      for (const id of ids) {
+        const { motion, result } = cycle(project, id)
+        const first = boneWorldMatrices(result, poseAt(result, 0))
+        const last = boneWorldMatrices(result, poseAt(result, motion.duration))
+        const travel = last.get('root')!.e - first.get('root')!.e
+        let worst = 0
+        for (const [bone, a] of first) {
+          const b = last.get(bone)!
+          worst = Math.max(worst, Math.hypot(b.e - travel - a.e, b.f - a.f))
+        }
+        expect.soft(worst, `${project.asset!.id} ${id}`).toBeLessThan(1)
+      }
+    }
   })
 
   it("sit keeps the dog's paws planted with its own values", () => {

@@ -15,7 +15,8 @@ import {
 } from '../model/factories'
 import type { PathNode, Project } from '../model/types'
 import { booleanShapeIds } from '../store/boolean-actions'
-import { booleanRefusal, FLATTEN_TOLERANCE, flattenPathData } from './boolean'
+import { FLATTEN_TOLERANCE, flattenPathData } from '../engine/flatten'
+import { booleanRefusal } from './boolean'
 import { applySvgOps, applySvgOpsWith } from './svg-ops'
 
 const IDENTITY = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 }

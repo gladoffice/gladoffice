@@ -836,11 +836,24 @@ document opened from an asset (section 11):
 - The keys are sampled once per frame (the document's fps) with forward kinematics on
   this character's own bones: rotations added to the setup pose, lifts and shifts times
   its leg length (the rig's root pivot is on the ground).
-- **Planted feet stay put.** Each foot has a sole on the ground in the setup pose: the toe
-  under its tip and the heel behind its ankle by 0.3 of the ankle-to-tip distance. While
-  planted, whichever of heel and toe is lower stays where the foot landed (a heel strike
-  rolls over the heel, a push-off over the toe). Between plants the correction fades from
-  one to the next, and no foot or paw (its sole or tip) goes below the ground.
+- **Planted feet stay put.** Each foot has a sole on the ground in the setup pose, taken
+  from its drawing (the shapes attached to the foot or paw bone): the heel and the toe are
+  the back-most and front-most points of the drawn bottom edge, so a shoe that reaches past
+  the bone's tip rolls over its own toe (joint audit, 2026-11-19: drawn toes went 10–20
+  units below the ground at toe-off). A foot with nothing drawn on it has its toe under its
+  tip and its heel behind its ankle by 0.3 of the ankle-to-tip distance. While planted,
+  whichever of heel and toe is lower stays where the foot landed (a heel strike rolls over
+  the heel, a push-off over the toe). Between plants the correction fades from one to the
+  next, and no point of a foot's or paw's drawing (or, with nothing drawn, its sole or tip)
+  goes below the ground, or below its own sole where the setup draws it lower.
+- **The body comes down to its legs.** Where a planted leg cannot reach its foot (a
+  straight leg swung forward, a trot key that lifts the body), the bone the legs hang from
+  (`hips`, `body`) goes down until every planted leg reaches its foot at 99 % of its length
+  at most; the drop eases in and out over 15 % of the cycle around such frames. A planted
+  paw never floats under a stretched leg, and the knee does not snap straight.
+- **A loop closes.** A loop is worked out with one cycle before and one after the span it
+  writes, so a plant or a fade that crosses the cycle's seam continues across it: the last
+  frame of each cycle meets the first of the next, moved on by the travel.
 - **IK.** A limb with IK (the standard rig's are made on opening) is moved through its
   target: the target is keyed at the limb's tip as forward kinematics puts it with this
   character's bone lengths (a planted foot's corrected), so the solved limb matches the
@@ -850,7 +863,7 @@ document opened from an asset (section 11):
   other way from its constraint (a wave in the front view), the constraint's bend is
   flipped in the same step.
 - Written: a rotation track per rig bone outside the IK chains, `y` (and `x`) tracks of
-  lifted bones, `x` and `y` tracks of the IK targets, and the root's `x` when it travels;
+  lifted bones (and of the bone the legs hang from when it comes down), `x` and `y` tracks of the IK targets, and the root's `x` when it travels;
   extra bones (`x-…`) are left alone. Keys in the motion's time span on those tracks are
   replaced; samples a straight line between neighbours reproduces within 0.1° or 0.1
   units are dropped. Linear easing between the kept keys.
