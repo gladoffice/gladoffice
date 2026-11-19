@@ -84,8 +84,9 @@ test('make clipping mask from the Edit menu cuts the canvas and the saved file',
   await svg.getByRole('button', { name: 'Edit', exact: true }).click()
   await svg.getByRole('menuitem', { name: 'Make Clipping Mask' }).click()
 
-  // the canvas cuts the photo with the lens and does not draw the lens
-  const group = svg.locator('.artboard g[clip-path]')
+  // the canvas cuts the photo with the lens and does not draw the lens (the outer
+  // g[clip-path] is the artboard's own clip)
+  const group = svg.locator('.artboard g[clip-path] g[clip-path]')
   await expect(group).toHaveCount(1)
   await expect(group.locator('[data-node-id="photo"]')).toHaveCount(1)
   await expect(svg.locator('.artboard [data-node-id="lens"]')).toHaveCount(0)
