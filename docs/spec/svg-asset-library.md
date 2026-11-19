@@ -530,7 +530,13 @@ setup. The standard poses are in the rig files (`poses`); an asset's `poses` ent
 the ones it ships and overrides single values when its build needs it. The checker's
 `--pose <id>` writes the posed drawing for review, standing on its lowest foot or paw as
 the motion library plants it (forward kinematics, then the whole pose moved so the lowest
-foot touches the ground; P1 review: previews no longer float). **Feet on the ground in
+foot touches the ground; P1 review: previews no longer float). A pose is only for the
+views its rig entry lists (`views`; the walk keys and `sit` are side and three-quarter):
+`--pose` refuses one whose views leave out the asset's view with a clear error, and
+review tooling poses an asset only in the poses it ships for its view (`posesFor` in
+`tools/svg-assets/lib/pose.mjs`), never in a default it does not declare (a front view
+posed with side-view walk keys shows false crossed legs; joint audit, owner, 2026-11-19).
+**Feet on the ground in
 every shipped pose** (checker `pose-ground`): once the lowest foot or paw stands on the
 ground, no other part of the drawing (a tail, a sword, a cape, the body of a sitting
 figure) goes more than 3 units below it, in each walk key and in its mirror (`-l` and `-r`
@@ -710,7 +716,8 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
 checks each asset against sections 1–6 and prints one short report per asset: `PASS`,
 `PASS with warnings` or `FAIL`, then the problems, each with the rule and where. The exit
 code is 1 when any asset fails. `--pose` writes the asset in a standard pose (its
-overrides applied) for review in a browser.
+overrides applied) for review in a browser; a pose that is not for the asset's view
+(section 6, Poses) is refused with exit code 2 and no file written.
 
 Part positions (section 2) of a `parts` asset:
 
@@ -1170,6 +1177,8 @@ library names get zh-TW once translated, git-ignored`.
 - `an outline that rings a limb joint fails as an exposed joint cap`
 - `in a shipped pose nothing but a foot goes below the ground`
 - `a posed preview stands on its lowest foot`
+- `a pose whose views leave out the asset view is refused`
+- `posing helpers use only the poses an asset declares for its view`
 - `a gradient-filled shape may have an outline stroke`
 - `a drawing that spans less than 80 % of its box on both axes fails`
 - `a long prop held in a hand warns unless it points down in setup and the walk poses`
