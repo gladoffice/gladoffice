@@ -21,9 +21,9 @@ export default {
   saveFrame: 'Zapisz klatkę jako PNG',
   editFrame: 'Edytuj klatkę w edytorze obrazów',
   cannotPlay: 'Ten film nie może być odtworzony w tej przeglądarce',
-  damaged: 'This file looks damaged or is not a video',
-  noPicture: "This browser cannot show this video's picture; the sound still plays",
-  noPictureSilent: "This browser cannot show this video's picture",
+  damaged: 'Ten plik wygląda na uszkodzony lub nie jest plikiem wideo.',
+  noPicture: 'Ta przeglądarka nie może wyświetlić obrazu z tego filmu, ale nadal odtwarza dźwięk.',
+  noPictureSilent: 'Ta przeglądarka nie może wyświetlić obrazu z tego filmu.',
   saveFailed: 'Nie można zapisać tego filmu w tym formacie',
   noSound:
     'Ta przeglądarka nie może zakodować dźwięku dla formatu {format}: zapisany film nie ma dźwięku',

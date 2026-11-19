@@ -21,9 +21,9 @@ export default {
   saveFrame: 'บันทึกเฟรมเป็น PNG',
   editFrame: 'แก้ไขเฟรมในรูปภาพ',
   cannotPlay: 'เบราว์เซอร์นี้ไม่สามารถเล่นวิดีโอนี้ได้',
-  damaged: 'This file looks damaged or is not a video',
-  noPicture: "This browser cannot show this video's picture; the sound still plays",
-  noPictureSilent: "This browser cannot show this video's picture",
+  damaged: 'ไฟล์นี้อาจเสียหายหรือไม่ใช่ไฟล์วิดีโอ',
+  noPicture: 'เบราว์เซอร์นี้แสดงภาพของวิดีโอนี้ไม่ได้ แต่ยังเล่นเสียงได้',
+  noPictureSilent: 'เบราว์เซอร์นี้แสดงภาพของวิดีโอนี้ไม่ได้',
   saveFailed: 'ไม่สามารถบันทึกวิดีโอนี้ในรูปแบบนี้ได้',
   noSound: 'เบราว์เซอร์นี้ไม่สามารถเข้ารหัสเสียงสำหรับ {format} ได้ วิดีโอที่บันทึกจะไม่มีเสียง',
   scaledDown:
