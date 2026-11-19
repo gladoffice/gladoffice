@@ -34,7 +34,7 @@ import { extension, readInput, resolveInput, resolveOutput, writeChecked } from 
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
 import { describeRoutes, ROUTES } from './convert'
-import { escapeHtml } from '../escape-html'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 import { isBatch, runBatch } from './convert-batch'
 
@@ -203,7 +203,7 @@ async function produce(
       const body = await renderMathInHtml(exported.html + notesHtml(exported.notes))
       const html =
         '<!doctype html>\n<html><head><meta charset="utf-8">' +
-        `<title>${escapeHtml(title)}</title></head>\n<body>\n${body}\n</body></html>\n`
+        `<title>${escapeMarkup(title)}</title></head>\n<body>\n${body}\n</body></html>\n`
       if (exported.skipped.images > 0) {
         ctx.warn({
           code: 'images_dropped',

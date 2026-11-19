@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { encodeText, type EditorContext, type OfficeFile } from '@gladoffice/platform'
 import { convertText } from '../src/convert/data'
-import { srtToVtt, vttToSrt } from '../src/convert/subtitles'
 import { codeSaveFormats } from '../src/save-formats'
 import { mountEditor } from '../src/index'
 
@@ -125,20 +124,34 @@ describe('data conversions', () => {
     expect(await convertText('a\tb\n1\tx\n2\ty\n', 'tsv', 'xml')).toBe(recordsXml)
   })
 
-  it('SRT becomes WebVTT and back', () => {
+  it('SRT becomes WebVTT and back', async () => {
     const srt =
       '1\r\n00:00:01,000 --> 00:00:02,500\r\n<i>Hello</i> <font color="red">there</font>\r\n\r\n' +
       '2\r\n00:00:03,000 --> 00:00:04,000\r\nTwo\r\nlines\r\n'
-    const vtt = srtToVtt(srt)
+    const vtt = await convertText(srt, 'srt', 'vtt')
     expect(vtt).toBe(
       'WEBVTT\n\n00:00:01.000 --> 00:00:02.500\n<i>Hello</i> there\n\n00:00:03.000 --> 00:00:04.000\nTwo\nlines\n',
     )
-    expect(vttToSrt(vtt)).toBe(
+    expect(await convertText(vtt, 'vtt', 'srt')).toBe(
       '1\n00:00:01,000 --> 00:00:02,500\n<i>Hello</i> there\n\n2\n00:00:03,000 --> 00:00:04,000\nTwo\nlines\n',
     )
     const withExtras =
       'WEBVTT - title\n\nNOTE a comment\n\nintro\n01:02.000 --> 01:03.000 align:start line:0\n<v Ann>Hi <b>you</b> &amp; me\n'
-    expect(vttToSrt(withExtras)).toBe('1\n00:01:02,000 --> 00:01:03,000\nHi <b>you</b> & me\n')
+    expect(await convertText(withExtras, 'vtt', 'srt')).toBe('1\n00:01:02,000 --> 00:01:03,000\nHi <b>you</b> & me\n')
+  })
+
+  it('Save As writes the matrix subtitles as the CLI convert does', async () => {
+    // the CLI's conversion matrix checks the same files for the same output
+    const fixture = (name: string) =>
+      readFileSync(resolve(__dirname, '../../../e2e/fixtures/conversion-matrix', name), 'utf8')
+    expect(await convertText(fixture('matrix.srt'), 'srt', 'vtt')).toBe(
+      'WEBVTT\n\n00:00:01.000 --> 00:00:03.500\n<i>Conversion Matrix</i> &amp; subtitles\n\n' +
+        '00:00:04.000 --> 00:01:02.250\nSecond cue,\ntwo lines\n',
+    )
+    expect(await convertText(fixture('matrix.vtt'), 'vtt', 'srt')).toBe(
+      '1\n00:00:01,000 --> 00:00:03,500\n<b>Conversion Matrix</b> & subtitles\n\n' +
+        '2\n01:00:04,000 --> 01:00:06,000\nPast an hour\n',
+    )
   })
 })
 

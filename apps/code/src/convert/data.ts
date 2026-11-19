@@ -4,7 +4,7 @@
 // and the YAML and TOML libraries load only when a conversion runs.
 import { csvToValue, isObject, valueToCsv } from './csv'
 import { ConvertError } from './error'
-import { srtToVtt, vttToSrt } from './subtitles'
+import { srtToVtt, vttToSrt } from '@gladoffice/platform/subtitles'
 import { valueToXml, xmlToValue } from './xml'
 
 /** The open file's text in another format; throws a ConvertError when it cannot be made. */

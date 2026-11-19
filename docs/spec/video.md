@@ -1502,10 +1502,11 @@ background?, position? }`: the font family (absent: the document's body font), t
   `Spoken words and Words to come set readColor and unreadColor`,
   `components/video/CaptionRow-menu.test.ts`), Remove all captions. Every change is one
   undo step.
-- **Subtitle files** (`video/subtitles.ts`, pure): reads and writes SubRip (`.srt`) and
+- **Subtitle files** (`@gladoffice/platform/subtitles`, pure; `video/subtitles.ts` keeps
+  only the document's captions as a file): reads and writes SubRip (`.srt`) and
   WebVTT (`.vtt`): times, text, line breaks; inline tags and cue settings are dropped on
-  reading; a byte-order mark, CRLF and comma or dot decimals are accepted. The conversion
-  spec's SRT↔VTT (conversions.md) may reuse it. Dropping an `.srt` or `.vtt` on a video
+  reading; a byte-order mark, CRLF and comma or dot decimals are accepted. Code & Text's
+  and the CLI's SRT↔VTT (conversions.md, 5) read and write through the same module. Dropping an `.srt` or `.vtt` on a video
   document imports it (replacing the captions after a confirmation when there are any).
 - **Export.** The Export dialog's Video format has **Captions** (on by default when the
   video has any): burned into the frames. **Subtitle file** (off by default) also saves
@@ -1623,7 +1624,7 @@ size?, color? (#RRGGBB), background?, position?}`; `design read` adds
   the user's own AI provider), several caption tracks or languages, per-cue styles, a word
   pop or scale (only the colour changes).
 
-Acceptance (`video/captions.test.ts`, `video/subtitles.test.ts`, `export/video/captions.test.ts`,
+Acceptance (`video/captions.test.ts`, `packages/platform/tests/subtitles.test.ts`, `export/video/captions.test.ts`,
 `export/hyperframes/write.test.ts`, `agent/video-ops.test.ts`, `components/video/
 CaptionRow.test.ts`, `video/ops.test.ts`, `packages/cli/tests/design-video.test.ts`, E2E
 `e2e/web/video-captions.spec.ts`): `cues stay sorted and never overlap`, `a cue added at a

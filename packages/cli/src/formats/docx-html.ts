@@ -3,7 +3,7 @@
 // The Word document as HTML and Markdown for export and preview, and filling it from HTML (docx.ts).
 import type { NoteKind } from '@gladoffice/docs-core/ai/note-ops'
 import { CliError, EXIT } from '../result'
-import { escapeHtml } from '../escape-html'
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import type { OpenDocument } from './docx'
 
 interface ExportHtml {
@@ -104,17 +104,17 @@ export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): E
     const formula = node.attrs.formulaDisplay as { tokens?: string[]; latex?: string } | null
     const picture = node.attrs.imageDataUrl as string | null
     if (formula?.latex) {
-      parts.push(`<div data-type="block-math" data-latex="${escapeHtml(formula.latex)}"></div>`)
+      parts.push(`<div data-type="block-math" data-latex="${escapeMarkup(formula.latex)}"></div>`)
     } else if (formula?.tokens?.length) {
       formulasAsText++
-      parts.push(`<p>${escapeHtml(formula.tokens.join(' '))}</p>`)
+      parts.push(`<p>${escapeMarkup(formula.tokens.join(' '))}</p>`)
     } else if (node.attrs.blockType === 'image') {
       if (opts.images && picture?.startsWith('data:image/')) {
         const width = Number(node.attrs.imageWidthPx) || 0
         const height = Number(node.attrs.imageHeightPx) || 0
         const alt = String(node.attrs.previewText ?? '')
         parts.push(
-          `<p><img src="${escapeHtml(picture)}" alt="${escapeHtml(alt)}"` +
+          `<p><img src="${escapeMarkup(picture)}" alt="${escapeMarkup(alt)}"` +
             (width && height
               ? ` width="${Math.round(width)}" height="${Math.round(height)}"`
               : '') +
@@ -125,7 +125,7 @@ export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): E
       const preview = String(node.attrs.previewText ?? '')
         .replace(/\s+/g, ' ')
         .trim()
-      if (preview) parts.push(`<p>${escapeHtml(preview)}</p>`)
+      if (preview) parts.push(`<p>${escapeMarkup(preview)}</p>`)
       else skipped.fields++
     }
   })
@@ -161,7 +161,7 @@ export function notesHtml(notes: ExportHtml['notes']): string {
   const items = notes.map(
     (n) =>
       `<li id="note-${n.label}">` +
-      `<a href="#ref-${n.label}">${n.label}</a>. ${escapeHtml(n.text).replace(/\n/g, '<br>')}</li>`,
+      `<a href="#ref-${n.label}">${n.label}</a>. ${escapeMarkup(n.text).replace(/\n/g, '<br>')}</li>`,
   )
   return `\n<hr>\n<ol class="notes" style="list-style:none;padding-left:0">\n${items.join('\n')}\n</ol>`
 }

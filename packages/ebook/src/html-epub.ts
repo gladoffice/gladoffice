@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { fromBase64 } from '@gladoffice/platform/base64'
 import { trustedHtml } from '@gladoffice/platform/trusted-types'
 /**
  * Docs' and Code & Text's EPUB export (docs/spec/viewers.md, E-book › Docs and Markdown
@@ -25,6 +26,15 @@ export interface HtmlEpubOptions {
   identifier?: string
 }
 
+/**
+ * The first heading's text, '' when there is none: a book converted without a dialog takes it
+ * as its title, else the file name (docs/spec/conversions.md, 10.7). Needs a DOM.
+ */
+export function firstHeading(html: string): string {
+  const doc = new DOMParser().parseFromString(trustedHtml(html), 'text/html')
+  return doc.querySelector('h1, h2, h3, h4, h5, h6')?.textContent?.trim() ?? ''
+}
+
 const XHTML = 'http://www.w3.org/1999/xhtml'
 const DROP =
   'script,noscript,iframe,frame,object,embed,form,input,button,select,textarea,video,audio,style,link,meta,base'
@@ -39,8 +49,7 @@ function dataUrlBytes(src: string): Uint8Array {
   const head = src.slice(5, comma)
   const body = src.slice(comma + 1)
   if (/;base64$/i.test(head)) {
-    const binary = atob(body.replace(/\s+/g, ''))
-    return Uint8Array.from(binary, (ch) => ch.charCodeAt(0))
+    return fromBase64(body.replace(/\s+/g, ''))
   }
   return new TextEncoder().encode(decodeURIComponent(body))
 }
@@ -61,8 +70,16 @@ async function picture(src: string): Promise<{ bytes: Uint8Array; mediaType: str
   }
 }
 
+interface BookOptions extends HtmlEpubOptions {
+  /** the first heading's text is the title, `title` only without one (conversions.md 10.7) */
+  headingTitle?: boolean
+  /** false: the navigation lists only the chapters, not the headings */
+  toc?: boolean
+}
+
 /** The book an HTML body makes. */
-export async function htmlToBook(html: string, options: HtmlEpubOptions): Promise<Book> {
+export async function htmlToBook(html: string, options: BookOptions): Promise<Book> {
+  const title = (options.headingTitle ? firstHeading(html) : '') || options.title
   const doc = new DOMParser().parseFromString(
     trustedHtml(`<!doctype html><body>${html}</body>`),
     'text/html',
@@ -118,14 +135,14 @@ export async function htmlToBook(html: string, options: HtmlEpubOptions): Promis
     .filter((g) =>
       g.nodes.some((n) => n.textContent?.trim() || (n as Element).querySelector?.('img')),
     )
-    .map((g, i) => ({ ...g, href: `chapter-${i + 1}.xhtml`, title: g.title || options.title }))
+    .map((g, i) => ({ ...g, href: `chapter-${i + 1}.xhtml`, title: g.title || title }))
 
   let ids = 0
   const toc: TocEntry[] = []
   const serializer = new XMLSerializer()
   const book: Book = {
     metadata: {
-      title: options.title,
+      title,
       authors: options.authors ?? [],
       language: options.language || 'en',
       identifier: options.identifier ?? `urn:uuid:${crypto.randomUUID()}`,
@@ -161,13 +178,35 @@ export async function htmlToBook(html: string, options: HtmlEpubOptions): Promis
   if (!book.chapters.length)
     book.chapters.push({
       href: 'chapter-1.xhtml',
-      title: options.title,
-      xhtml: xhtmlDocument(options.title, '', { lang: options.language }),
+      title,
+      xhtml: xhtmlDocument(title, '', { lang: options.language }),
     })
+  // without the headings' contents the book's navigation lists its chapters
+  if (options.toc === false) book.toc = []
   return book
 }
 
 /** An HTML body as EPUB bytes. */
-export async function htmlToEpub(html: string, options: HtmlEpubOptions): Promise<Uint8Array> {
+export async function htmlToEpub(html: string, options: BookOptions): Promise<Uint8Array> {
   return writeEpub(await htmlToBook(html, options))
+}
+
+interface MarkdownEpubOptions extends BookOptions {
+  /** the page body before the book reads it (the CLI makes pictures beside the file `data:` URLs) */
+  images?: (html: string) => Promise<string>
+}
+
+/**
+ * Markdown as an EPUB, the one path Code & Text and the CLI share (docs/spec/conversions.md,
+ * 10.7): its HTML through the Markdown pipeline, then the book. Needs a DOM.
+ */
+export async function markdownToEpub(
+  markdown: string,
+  options: MarkdownEpubOptions,
+): Promise<{ book: Book; bytes: Uint8Array }> {
+  const { markdownToHtml } = await import('@gladoffice/markdown-docx')
+  const page = await markdownToHtml(markdown, options.title)
+  const body = /<body>([\s\S]*)<\/body>/.exec(page)?.[1] ?? page
+  const book = await htmlToBook(options.images ? await options.images(body) : body, options)
+  return { book, bytes: writeEpub(book) }
 }

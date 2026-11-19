@@ -1403,8 +1403,9 @@ path goes into a deck with addPicture and into a design as an image src`).
     `--limit` (20 000 characters by default; a cut read gives `next`); MCP `ebook_read`,
     `email_read`, `notebook_read`, `calendar_read`, `archive_list`, `font_info`,
     `paged_read`, `cad_read` and `guide("viewers")`. `convert` adds `epub→azw3`,
-    `md/docx→epub`, `msg→eml`, `ics/vcf→csv`, `ipynb→py/html`, `7z/tar/tgz/gz→zip` and
-    `dxf→svg` (`packages/cli/tests/viewers.test.ts`).
+    `md/docx→epub`, `msg→eml`, `ics/vcf→csv`, `ipynb→py/html`, `7z/tar/tgz/gz→zip`,
+    `dxf→svg` (`packages/cli/tests/viewers.test.ts`) and Code & Text's `srt↔vtt`
+    (conversions.md, 5).
   - **Fonts for a script.** When `design apply` refuses ops because a font cannot draw a
     script ("cannot render Han text"), its suggestion names the GladOffice families that
     draw it: the script's fallback first, then by the script's first catalogue tag

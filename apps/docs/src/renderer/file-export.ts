@@ -342,19 +342,15 @@ export async function exportEpub(
   const title = heading || stem
   const name = `${stem}.epub`
   try {
-    const [{ htmlToBook }, { writeEpub }, { documentLanguage }] = await Promise.all([
+    const [{ htmlToEpub }, { documentLanguage }] = await Promise.all([
       import('@gladoffice/ebook/html-epub'),
-      import('@gladoffice/ebook/epub-write'),
       import('@gladoffice/templates/detect-lang'),
     ])
     const { lang } = documentLanguage(
       editor.state.doc.textBetween(0, editor.state.doc.content.size, '\n'),
       getLang(),
     )
-    const book = await htmlToBook(html, { title, language: lang })
-    // without the headings' contents the book's navigation lists its chapters
-    if (options.toc === false) book.toc = []
-    const bytes = writeEpub(book)
+    const bytes = await htmlToEpub(html, { title, language: lang, toc: options.toc })
     if (!isCurrent()) return false
     const ok = await (take ?? ctx.host.exportFile)({
       name,

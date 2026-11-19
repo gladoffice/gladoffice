@@ -470,6 +470,29 @@ const ROWS: Row[] = [
       expect(detail.layers).toBe(2)
     },
   },
+  // the same files and the same output as Code & Text's Save As (apps/code/tests/convert.test.ts)
+  {
+    source: fx('matrix.srt'),
+    to: 'vtt',
+    check: (out, detail) => {
+      expect(text(out)).toBe(
+        'WEBVTT\n\n00:00:01.000 --> 00:00:03.500\n<i>Conversion Matrix</i> &amp; subtitles\n\n' +
+          '00:00:04.000 --> 00:01:02.250\nSecond cue,\ntwo lines\n',
+      )
+      expect(detail.cues).toBe(2)
+    },
+  },
+  {
+    source: fx('matrix.vtt'),
+    to: 'srt',
+    check: (out, detail) => {
+      expect(text(out)).toBe(
+        '1\n00:00:01,000 --> 00:00:03,500\n<b>Conversion Matrix</b> & subtitles\n\n' +
+          '2\n01:00:04,000 --> 01:00:06,000\nPast an hour\n',
+      )
+      expect(detail.cues).toBe(2)
+    },
+  },
   {
     // the app's video export in the local browser (docs/spec/video.md, 6)
     source: fx('matrix.glad'),

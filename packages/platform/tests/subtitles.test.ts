@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { readSubtitles, writeSrt, writeVtt, type SubtitleCue } from './subtitles'
+import { readSubtitles, srtToVtt, vttToSrt, writeSrt, writeVtt, type SubtitleCue } from '../src/subtitles'
 
 const CUES: SubtitleCue[] = [
   { start: 1000, end: 3500, text: 'Hello & welcome' },
@@ -54,5 +54,39 @@ describe('subtitle files', () => {
       { start: 1000, end: 2500, text: 'Hi there\u00a0\u263a' },
       { start: 3000, end: 4000, text: '<b> stays text' },
     ])
+  })
+
+  it('with basic tags, <i>, <b> and <u> stay and the text around them is escaped', () => {
+    const srt =
+      '1\r\n00:00:01,000 --> 00:00:02,500\r\n<I class="x">Tom</I> &amp; <font color="red">AT&T</font> {\\an8}<u.loud>a < b</u>\r\n'
+    const cues = readSubtitles(srt, { basicTags: true })
+    expect(cues).toEqual([
+      { start: 1000, end: 2500, text: '<i>Tom</i> &amp; AT&amp;T <u>a &lt; b</u>' },
+    ])
+    expect(writeVtt(cues, { basicTags: true })).toBe(
+      'WEBVTT\n\n00:00:01.000 --> 00:00:02.500\n<i>Tom</i> &amp; AT&amp;T <u>a &lt; b</u>\n',
+    )
+    expect(writeSrt(cues, { basicTags: true, lineEnd: '\n' })).toBe(
+      '1\n00:00:01,000 --> 00:00:02,500\n<i>Tom</i> & AT&T <u>a < b</u>\n',
+    )
+    // an escaped tag is text, not a tag
+    expect(readSubtitles('WEBVTT\n\n00:01.000 --> 00:02.000\n&lt;b&gt; text\n', { basicTags: true })).toEqual(
+      [{ start: 1000, end: 2000, text: '&lt;b&gt; text' }],
+    )
+  })
+
+  it('SRT to WebVTT and back keep basic tags and write LF', () => {
+    const srt =
+      '1\r\n00:00:01,000 --> 00:00:02,500\r\n<i>Hello</i> <font color="red">there</font>\r\n\r\n' +
+      '2\r\n00:00:03,000 --> 00:00:04,000\r\nTwo\r\nlines\r\n'
+    const vtt = srtToVtt(srt)
+    expect(vtt).toBe(
+      'WEBVTT\n\n00:00:01.000 --> 00:00:02.500\n<i>Hello</i> there\n\n00:00:03.000 --> 00:00:04.000\nTwo\nlines\n',
+    )
+    expect(vttToSrt(vtt)).toBe(
+      '1\n00:00:01,000 --> 00:00:02,500\n<i>Hello</i> there\n\n2\n00:00:03,000 --> 00:00:04,000\nTwo\nlines\n',
+    )
+    expect(srtToVtt('')).toBe('WEBVTT\n\n')
+    expect(vttToSrt('WEBVTT\n')).toBe('')
   })
 })

@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument } from '../../packages/artboard/src/types'
-import { readSubtitles } from '../../packages/artboard/src/video/subtitles'
+import { readSubtitles } from '@gladoffice/platform/subtitles'
 import {
   dropFile,
   editor,
