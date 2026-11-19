@@ -24054,6 +24054,100 @@
         "to": "diamond",
         "why": "Sharp diamond geometry matches bead panels without adding offset shadows."
       }
+    },
+    "pixel-platformer": {
+      "charts": {
+        "to": "bold",
+        "why": "Square bars and markers follow the tile grid."
+      },
+      "fonts": {
+        "to": "press-start-2p-inter",
+        "why": "Pixel headings fit the game screen; Inter keeps body text readable in the sky."
+      },
+      "icons": {
+        "to": "ph-fill",
+        "why": "Filled silhouettes read like small sprites."
+      },
+      "layout": {
+        "to": "picture-led",
+        "alts": [
+          "airy-left",
+          "gallery",
+          "strict-grid"
+        ],
+        "why": "A full-width level with open sky above for text."
+      },
+      "lines": {
+        "to": "pixel",
+        "why": "Stepped pixel borders match the tiles."
+      },
+      "motion": {
+        "to": "none",
+        "why": "No smooth zooming or rotation that would blur square pixels."
+      },
+      "ornaments": {
+        "to": "set-digital-internet-pixel-retro-computing",
+        "why": "Pixel-art corners and dividers drawn on the same square grid."
+      },
+      "photos": {
+        "to": "frame-only",
+        "why": "Keeps the authored palette without filters adding shades."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Square corners follow the 16-pixel tiles."
+      },
+      "texture": {
+        "to": "none",
+        "why": "The bright sky stays a flat ground."
+      }
+    },
+    "pixel-overworld": {
+      "charts": {
+        "to": "bold",
+        "why": "Square bars and markers follow the tile grid."
+      },
+      "fonts": {
+        "to": "pixelify-sans-inter",
+        "why": "Pixel headings for names and titles; Inter keeps dialogue text readable."
+      },
+      "icons": {
+        "to": "ph-fill",
+        "why": "Filled silhouettes read like small map sprites."
+      },
+      "layout": {
+        "to": "strict-grid",
+        "alts": [
+          "picture-led",
+          "gallery",
+          "dense-info"
+        ],
+        "why": "Modules aligned like map tiles, with a framed text box."
+      },
+      "lines": {
+        "to": "pixel",
+        "why": "Stepped pixel borders like the dialogue box frame."
+      },
+      "motion": {
+        "to": "none",
+        "why": "No smooth zooming or rotation that would blur square pixels."
+      },
+      "ornaments": {
+        "to": "set-digital-internet-pixel-retro-computing",
+        "why": "Pixel-art corners and dividers drawn on the same square grid."
+      },
+      "photos": {
+        "to": "frame-only",
+        "why": "Keeps the sixteen-colour palette without filters adding shades."
+      },
+      "shapes": {
+        "to": "square",
+        "why": "Square corners follow the tile grid and the framed box."
+      },
+      "texture": {
+        "to": "square-grid",
+        "why": "A faint tile grid under the map."
+      }
     }
   }
 }

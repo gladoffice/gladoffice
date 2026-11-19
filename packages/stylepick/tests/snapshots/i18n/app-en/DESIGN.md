@@ -1,25 +1,25 @@
 ---
-name: "Ashcan school"
-description: "Ashcan school, with a little Literary naturalism; From the illustration; Retro display; Full bleed layout, medium density; Neo-brutal; overall nostalgic, mature."
+name: "Ukhamba pottery"
+description: "Ukhamba pottery, with a little Kintsugi; Monochromatic; Humanist sans; Split layout, medium density; Ink outline; overall mature, dark."
 colors:
-  primary: "#6B3FA0"
-  secondary: "#3F8F4A"
-  ground: "#F2EDE4"
-  panel: "#E5E0D7"
-  text: "#1E1C1A"
-  text-secondary: "#696765"
+  primary: "#8E96BA"
+  secondary: "#8F96B7"
+  ground: "#11131D"
+  panel: "#1F212B"
+  text: "#E8EBF6"
+  text-secondary: "#7F8189"
 typography:
   display:
-    fontFamily: "Shrikhand, serif"
-    fontSize: "67.3px"
+    fontFamily: "Alegreya Sans, sans-serif"
+    fontSize: "59.4px"
     lineHeight: 1.05
   body:
-    fontFamily: "Hanken Grotesk, sans-serif"
+    fontFamily: "Source Sans 3, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "2px"
-  control: "2px"
+  md: "6px"
+  control: "6px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,50 +37,50 @@ components:
     padding: "16px"
 ---
 
-# Design System: Ashcan school
+# Design System: Ukhamba pottery
 
 ## Overview
 
-**Creative North Star: "Ashcan school"**
+**Creative North Star: "Ukhamba pottery"**
 
-Ashcan school, with a little Literary naturalism; From the illustration; Retro display; Full bleed layout, medium density; Neo-brutal; overall nostalgic, mature.
+Ukhamba pottery, with a little Kintsugi; Monochromatic; Humanist sans; Split layout, medium density; Ink outline; overall mature, dark.
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#6B3FA0): main accent.
-- **Secondary** (#3F8F4A): second accent.
-- **Ground** (#F2EDE4) and **Panel** (#E5E0D7): surfaces. **Text** (#1E1C1A), **Secondary text** (#696765).
-- Dark mode: ground #15121B, text #EDE9F4, primary #AA7FE6.
+- **Primary** (#8E96BA): main accent.
+- **Secondary** (#8F96B7): second accent.
+- **Ground** (#11131D) and **Panel** (#1F212B): surfaces. **Text** (#E8EBF6), **Secondary text** (#7F8189).
+- Dark mode: ground #11131D, text #E8EBF6, primary #8E96BA.
 
 ## Typography
 
-**Display Font:** Shrikhand
-**Body Font:** Hanken Grotesk
+**Display Font:** Alegreya Sans
+**Body Font:** Source Sans 3
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
+Scale ratio 1.3: sm 12.3px, base 16px, lg 20.8px, xl 27px, 2xl 35.2px, 3xl 45.7px, 4xl 59.4px.
 
 ## Layout
 
-Layout bleed, density medium. Dials: variance 6, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout split, density medium. Dials: variance 4, density 5, energy 4. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `4px 4px 0 var(--bd-ink)`.
+No shadows; depth comes from tone and borders.
 
 ## Shapes
 
-Radius 2px (controls 2px); border 3px solid var(--bd-ink).
+Radius 6px (controls 6px); border 2.5px solid var(--bd-ink).
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 2px.
+- **Primary:** primary background, ground-coloured text, radius 6px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 2px.
+- **Background:** panel. **Corner Style:** 6px.
 
 ## Do's and Don'ts
 

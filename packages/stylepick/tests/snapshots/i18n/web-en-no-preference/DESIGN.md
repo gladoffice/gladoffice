@@ -11,7 +11,7 @@ colors:
 typography:
   display:
     fontFamily: "serif"
-    fontSize: "67.3px"
+    fontSize: "76.4px"
     lineHeight: 1.05
   body:
     fontFamily: "sans-serif"
@@ -60,11 +60,11 @@ This design system was chosen by the user with the byeskills visual taste test. 
 **Body Font:** see STYLE.md
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
+Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
 
 ## Layout
 
-Layout dense, density medium. Dials: variance 4, density 6, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout dense, density medium. Dials: variance 4, density 6, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 

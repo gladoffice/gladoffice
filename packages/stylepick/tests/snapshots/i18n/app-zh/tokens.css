@@ -1,37 +1,37 @@
 /* byeskills design tokens. Generated from profile.json; do not edit by hand. */
 :root {
-	--bd-ground: #12150B;
-	--bd-panel: #1F2319;
-	--bd-ink: #E9EDE2;
-	--bd-ink-2: #7F827A;
-	--bd-accent: #8BA361;
-	--bd-accent-2: #8CA265;
-	--bd-success: #4D8C50;
-	--bd-warning: #A17739;
-	--bd-error: #BC6761;
-	--bd-info: #4681BC;
-	--bd-chart-1: #5D7231;
-	--bd-chart-2: #56B8AC;
-	--bd-chart-3: #346E9B;
-	--bd-chart-4: #B296D4;
-	--bd-chart-5: #965062;
-	--bd-chart-6: #CE9864;
-	--bd-seq-1: #E3ECD6;
-	--bd-seq-2: #C0CDAA;
-	--bd-seq-3: #9EB07F;
-	--bd-seq-4: #7D9355;
-	--bd-seq-5: #5E7626;
-	--bd-seq-6: #435900;
-	--bd-seq-7: #2C3C00;
-	--bd-div-1: #3C500A;
-	--bd-div-2: #657B3A;
-	--bd-div-3: #9CAB85;
-	--bd-div-4: #E6E9E2;
-	--bd-div-5: #AC9CC2;
-	--bd-div-6: #7E639E;
-	--bd-div-7: #533970;
-	--bd-font-display: "Zilla Slab", "Source Han Serif SC Bold", serif;
-	--bd-font-body: "Source Sans 3", "Source Han Sans SC", sans-serif;
+	--bd-ground: #1C110D;
+	--bd-panel: #2A1F1A;
+	--bd-ink: #F5E8E4;
+	--bd-ink-2: #887F7C;
+	--bd-accent: #E0764F;
+	--bd-accent-2: #C68670;
+	--bd-success: #419547;
+	--bd-warning: #AC7300;
+	--bd-error: #C95C57;
+	--bd-info: #3284D0;
+	--bd-chart-1: #AA451C;
+	--bd-chart-2: #B9A620;
+	--bd-chart-3: #007D52;
+	--bd-chart-4: #00B7DE;
+	--bd-chart-5: #5C5BB8;
+	--bd-chart-6: #DF7FC0;
+	--bd-seq-1: #FBE2D9;
+	--bd-seq-2: #E5BDAF;
+	--bd-seq-3: #CF9986;
+	--bd-seq-4: #B8765F;
+	--bd-seq-5: #A05337;
+	--bd-seq-6: #872F04;
+	--bd-seq-7: #5E1D00;
+	--bd-div-1: #7C2800;
+	--bd-div-2: #B44F27;
+	--bd-div-3: #D3937C;
+	--bd-div-4: #EEE6E3;
+	--bd-div-5: #63B1CA;
+	--bd-div-6: #007E9A;
+	--bd-div-7: #005063;
+	--bd-font-display: "Schibsted Grotesk", "Source Han Sans SC Heavy", sans-serif;
+	--bd-font-body: "Hanken Grotesk", "Source Han Sans SC", sans-serif;
 	--bd-font-mono: "JetBrains Mono", "Sarasa Mono SC", monospace;
 	--bd-scale: 1.367;
 	--bd-text-sm: 11.7px;
@@ -50,43 +50,43 @@
 	--bd-space-6: 32px;
 	--bd-space-7: 48px;
 	--bd-space-8: 64px;
-	--bd-radius: 14px;
-	--bd-radius-control: 12px;
+	--bd-radius: 20px;
+	--bd-radius-control: 999px;
 	--bd-border: none;
-	--bd-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+	--bd-shadow: 0 2px 6px rgb(0 0 0 / 0.08);
 	--bd-surface: none;
-	--bd-motion-duration: 320ms;
-	--bd-motion-easing: cubic-bezier(0.22, 1, 0.36, 1);
+	--bd-motion-duration: 400ms;
+	--bd-motion-easing: steps(4);
 	--bd-image: none;
-	--bd-image-filter: none;
+	--bd-image-filter: url(#bd-ink-map);
 }
 
 @media (prefers-color-scheme: light) {
 	:root:not([data-theme="dark"]) {
-		--bd-ground: #F4F9EE;
-		--bd-panel: #E6ECDD;
-		--bd-ink: #171D0D;
-		--bd-ink-2: #666C5D;
-		--bd-accent: #364900;
-		--bd-accent-2: #73884C;
-		--bd-success: #26652B;
-		--bd-warning: #734C00;
-		--bd-error: #883835;
-		--bd-info: #1A588F;
+		--bd-ground: #E9E9E5;
+		--bd-panel: #DCDCD8;
+		--bd-ink: #30343A;
+		--bd-ink-2: #62656B;
+		--bd-accent: #C65F38;
+		--bd-accent-2: #5F2915;
+		--bd-success: #1E7629;
+		--bd-warning: #8E5E00;
+		--bd-error: #AE4440;
+		--bd-info: #0B69B2;
 	}
 }
 
 :root[data-theme="light"] {
-	--bd-ground: #F4F9EE;
-	--bd-panel: #E6ECDD;
-	--bd-ink: #171D0D;
-	--bd-ink-2: #666C5D;
-	--bd-accent: #364900;
-	--bd-accent-2: #73884C;
-	--bd-success: #26652B;
-	--bd-warning: #734C00;
-	--bd-error: #883835;
-	--bd-info: #1A588F;
+	--bd-ground: #E9E9E5;
+	--bd-panel: #DCDCD8;
+	--bd-ink: #30343A;
+	--bd-ink-2: #62656B;
+	--bd-accent: #C65F38;
+	--bd-accent-2: #5F2915;
+	--bd-success: #1E7629;
+	--bd-warning: #8E5E00;
+	--bd-error: #AE4440;
+	--bd-info: #0B69B2;
 }
 
 @media (prefers-reduced-motion: reduce) {

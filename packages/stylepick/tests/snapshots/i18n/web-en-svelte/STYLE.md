@@ -2,7 +2,7 @@
 
 ## Direction
 
-Independent craftsperson, with a little Lunarpunk; Two inks; Pixel; Masonry layout, medium density; Sharp.
+Screen-printed gig poster, with a little Gothic stop-motion; Committed colour; Pixel; Image-led layout, medium density; Glass.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
@@ -14,27 +14,29 @@ The user chose this style themselves. Do not pick a different visual world, and 
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Independent craftsperson
+### Screen-printed gig poster
 
-**How it works.** Show the making: hands, tools and half-finished pieces on the workbench in raking daylight, with sawdust, clay or thread left in frame. Colours come from the materials, unbleached paper, wood, clay, plant dyes, with dark ink for text. Use a sturdy serif or humanist sans plus one handmade mark, a stamp or a drawn line. Layouts are calm and image-led, with a short note on material and hours beside each piece.
+**How it works.** Draw the subject as a bold, slightly strange illustration and separate it into three or four flat ink layers, each one spot colour. Let colours overprint so a third colour appears where two overlap, and shift one layer a millimetre or two out of register. Add a coarse halftone or grain texture to one layer only. Ink coverage is uneven, with tiny gaps and specks. Leave room for lettering in the layout, but none in the image.
 
-**As an accent.** Borrow only a raking-light process photograph with a small stamped mark.
+**As an accent.** Borrow only two overprinted spot colours with a slight registration offset.
 
-**Avoid.** Kraft paper and twine on everything, fake handwriting fonts, glass jars, arrow-and-laurel badges, weathered planks behind every product.
+**Avoid.** Gradients, photographic detail, perfect digital registration, more than four inks, lettering in the image.
 
 Image prompt template (replace {subject}):
 
-`Independent-maker visual style showing {subject}: hands and tools at a workbench in raking daylight, wood, clay, linen and unbleached paper, natural undyed palette, visible process marks, quiet honest composition. No text, no logos, no faces.`
+`Hand-pulled screen-print gig poster illustration of {subject}: three or four flat opaque inks, overprinted colors, bold slightly strange illustrative shapes, slight registration offset, coarse halftone texture in one layer, visible paper grain. No text, no lettering, no logos, no faces.`
 
-### Accent style: Lunarpunk
+### Accent style: Gothic stop-motion
 
-Borrow only this from the accent style: Borrow only small clusters of teal bioluminescent glow in a navy field.
+Borrow only this from the accent style: Borrow only a striped pattern or one crooked silhouette.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
 ## Colour
 
-**Two inks.** Give the main ink 70 to 85 percent of the printed area, illustrations and headings, and keep the second ink for dates, labels or one chosen object. Where they overlap, multiply them into a darker colour; that overprint is not a new ink. Keep paper visible across the page. Avoid: Using both inks equally, a third colour appearing, body text in a light ink.
+**Committed colour.** Choose where the colour lives, a hero band, a sidebar or a full section, and paint that region solidly in the main colour. Everything else stays neutral and quiet. Text on the coloured field uses a deep or pale tint of the same hue, never generic grey or black. Avoid: Spreading the colour thinly in small accents everywhere, gradients across the coloured field, competing second fields of another colour.
+
+**Vivid.** Use vivid colours in clear blocks and accents where energy is wanted: calls to action, illustrations, section bands. Pair them with plenty of neutral ground or white so they stay powerful. Check contrast on every text pairing. Avoid: Vivid colour behind long body text, several vivid colours touching everywhere, gradients between vivid hues.
 
 Default mode: light. Ship both sets.
 
@@ -42,57 +44,44 @@ Default mode: light. Ship both sets.
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#E9E9E5` | `oklch(0.933 0.005 107)` | 60% |
-| Panel | `#DCDCD8` | `oklch(0.893 0.005 107)` | 20% |
-| Text | `#8F3434` | `oklch(0.455 0.124 23)` | — |
-| Secondary text | `#9C524F` | `oklch(0.527 0.099 23)` | — |
-| Accent | `#008A4B` | `oklch(0.556 0.14 154)` | 10% |
-| Second accent | `#8F3434` | `oklch(0.455 0.124 23)` | 5% |
+| Ground | `#F2F7FD` | `oklch(0.974 0.01 253)` | 60% |
+| Panel | `#E3EAF3` | `oklch(0.934 0.014 255)` | 20% |
+| Text | `#141B24` | `oklch(0.219 0.021 255)` | — |
+| Secondary text | `#636A73` | `oklch(0.521 0.017 255)` | — |
+| Accent | `#E159BB` | `oklch(0.67 0.2 340)` | 10% |
+| Second accent | `#8A2470` | `oklch(0.449 0.16 340)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#0D1610` | `oklch(0.189 0.018 155)` | 60% |
-| Panel | `#1A251D` | `oklch(0.251 0.022 153)` | 20% |
-| Text | `#E4EEE7` | `oklch(0.94 0.014 156)` | — |
-| Secondary text | `#7C837E` | `oklch(0.603 0.011 155)` | — |
-| Accent | `#42B16F` | `oklch(0.68 0.141 154)` | 10% |
-| Second accent | `#DA7773` | `oklch(0.679 0.124 23)` | 5% |
+| Ground | `#1A1017` | `oklch(0.189 0.021 338)` | 60% |
+| Panel | `#281E25` | `oklch(0.25 0.02 337)` | 20% |
+| Text | `#F3E7EE` | `oklch(0.939 0.016 341)` | — |
+| Secondary text | `#867E83` | `oklch(0.602 0.012 340)` | — |
+| Accent | `#E45CBE` | `oklch(0.679 0.2 340)` | 10% |
+| Second accent | `#D76CB7` | `oklch(0.68 0.161 340)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 6.37 | 15.52 |
-| ink / panel | 5.64 | 13.33 |
-| ink2 / ground | 4.62 | 4.74 |
-| accent / ground | 3.64 | 6.80 |
-| accent2 / ground | 6.37 | 6.03 |
-
-Ink roles: the main ink carries illustration and headings; the second ink only marks dates, notes or one chosen object. Paper always shows; overlaps use multiply.
-
-```html
-<svg width="0" height="0" aria-hidden="true"><filter id="bd-ink-map" color-interpolation-filters="sRGB">
-  <feColorMatrix type="saturate" values="0"/>
-  <feComponentTransfer>
-    <feFuncR type="table" tableValues="0.000 0.914"/>
-    <feFuncG type="table" tableValues="0.541 0.914"/>
-    <feFuncB type="table" tableValues="0.294 0.898"/>
-  </feComponentTransfer>
-</filter></svg>
-```
+| ink / ground | 16.09 | 15.46 |
+| ink / panel | 14.30 | 13.42 |
+| ink2 / ground | 5.08 | 4.71 |
+| accent / ground | 3.07 | 5.81 |
+| accent2 / ground | 7.60 | 5.94 |
 
 ### Status colours
 
-- Success: `#1E7629` / `#419547`
-- Warning: `#8E5E00` / `#AC7300`
-- Error: `#AE4440` / `#C95C57`
-- Info: `#0B69B2` / `#3284D0`
+- Success: `#008320` / `#20B339`
+- Warning: `#986600` / `#C78600`
+- Error: `#D42F34` / `#F85452`
+- Info: `#0074C8` / `#1999FF`
 
 ### Chart colours
 
-- Categorical: `#007E44` `#00B8D5` `#515FB8` `#D981C9` `#AA432D` `#C2A21F`
-- Sequential: `#D9EEDF` `#AFD1B9` `#85B594` `#5B9970` `#2C7E4D` `#006033` `#004120`
-- Diverging: `#00572D` `#00884A` `#7AB48D` `#E3EAE5` `#C591BB` `#A14E93` `#712166`
+- Categorical: `#A43687` `#FB794A` `#786A00` `#00C381` `#00758F` `#9498FF`
+- Sequential: `#F7E1EE` `#DFBBD2` `#C697B6` `#AE739A` `#955080` `#7C2C66` `#60004C`
+- Diverging: `#7D0563` `#AE4090` `#D08BB9` `#EDE5EA` `#67B88F` `#008758` `#005636`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
@@ -105,25 +94,25 @@ Colour-vision check: neighbouring categorical colours stay distinct for protanop
 - Chinese pairing: Tong Pixel Sans 14 Large / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Retro display may appear in one supporting role.
+A little of Grotesque sans may appear in one supporting role.
 
-Type scale (base 16 px, ratio 1.333):
+Type scale (base 16 px, ratio 1.4):
 
-sm 12 · base 16 · lg 21.3 · xl 28.4 · 2xl 37.9 · 3xl 50.5 · 4xl 67.3
+sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
 
 ## Layout and spacing
 
-**Masonry.** Set pictures and short cards in two to five equal-width columns with one fixed gutter. Each item keeps its own height and the next one drops into the shortest column, so rows never line up. Keep the heading above the wall, captions short and the key items at the top left; phones get one or two columns. It suits portfolios, mood boards, galleries and collections. Avoid: Uneven gutters, items that break the columns, long text in cards, a wall of only two or three items.
+**Image-led.** Lead with images in large frames or a grid of a few pieces, and gather text into a small, well-aligned group in a corner or under the images. Captions are short. The layout suits portfolios, products with strong visuals and showcases. Avoid: Tiny unreadable text, too many images of equal size, decoration competing with the images.
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 5/10, density 5/10, energy 5/10. Use these values; do not re-derive them.
+Dials: variance 7/10, density 5/10, energy 7/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Sharp.** Use zero radius on cards, buttons and inputs, one-pixel borders in the ink colour and no shadows. Separation comes from lines and spacing. The look is precise, editorial and architectural. Focus states use a solid two-pixel outline in the accent, and dividers replace cards wherever grouping by spacing is not enough. Avoid: Mixing in rounded buttons, soft shadows, thick borders.
+**Glass.** Use semi-transparent panels with backdrop blur, a 16 px radius, a one-pixel light border and a soft shadow. Glass needs a colourful or image background behind it to show. Check contrast of text on the blurred background. Avoid: Glass on plain white backgrounds, unreadable text over busy blur, glass on every element.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -132,11 +121,11 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## Motion
 
-**Stop-motion.** Animate with steps(4) timing so movement looks frame by frame, and add a tiny seeded rotation of about one degree on entry. It feels handmade, like paper or clay animation. Keep it to entrances and small accents. Avoid: Smooth tweening that breaks the effect, random rotation on every render, long sequences.
+**Spring.** Let elements and pressed buttons settle with a small springy overshoot, scaling from 0.96 to 1 over about 450 ms. Keep the overshoot subtle. It feels lively and playful without being chaotic. Use the spring for entrances and presses only; hovers stay simple. Avoid: Big bounces, wobbling text, springs on every hover.
 
-- duration: 400ms
-- easing: `steps(4)`
-- enter: opacity, rotate(±1deg) seeded
+- duration: 450ms
+- easing: `cubic-bezier(0.34, 1.56, 0.64, 1)`
+- enter: opacity, scale(0.96)
 
 Under prefers-reduced-motion, keep only opacity changes; a signature element becomes a designed still frame.
 
@@ -247,7 +236,6 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Glowing halos and zero-offset coloured rings
 - The default purple-to-blue gradient (does not apply to the colours chosen above)
 - Cyan or neon on a near-black ground (does not apply to the colours chosen above)
-- Frosted glass as decoration
 - A pure #000000 ground (does not apply to the colours chosen above)
 - The so-called tasteful AI palette: cream or beige ground, high-contrast serif, terracotta, brass or oxblood accent (does not apply to the colours chosen above)
 - Reflex display faces: Inter, Roboto, Fraunces, Playfair Display, Cormorant, Instrument Serif, Space Grotesk, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins
@@ -255,7 +243,6 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Clip art assembled from basic shapes passed off as illustration
 - Gradients, colour blocks or icon tiles standing in for an image
 - Prefer asymmetry; centre only manifestos, invitations and certificates
-- Keep saturation below about 80%
 - One dominant move per view
 
 Never, whatever the style:
@@ -268,10 +255,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/lunarpunk--scene.webp` https://byeskills.com/design/stimuli/img/lunarpunk--scene.webp: Lunarpunk (scene)
-- `refs/fashion-flat--scene.webp` https://byeskills.com/design/stimuli/img/fashion-flat--scene.webp: Fashion technical flat (scene)
-- `refs/photo-xray--still.webp` https://byeskills.com/design/stimuli/img/photo-xray--still.webp: X-ray radiograph (still)
-- `refs/pastel--still.webp` https://byeskills.com/design/stimuli/img/pastel--still.webp: Soft pastel (still)
+- `refs/gothic-stopmotion--scene.webp` https://byeskills.com/design/stimuli/img/gothic-stopmotion--scene.webp: Gothic stop-motion (scene)
+- `refs/gulf-futurism--scene.webp` https://byeskills.com/design/stimuli/img/gulf-futurism--scene.webp: Gulf futurism (scene)
+- `refs/gig-poster--still.webp` https://byeskills.com/design/stimuli/img/gig-poster--still.webp: Screen-printed gig poster (still)
+- `refs/dada--still.webp` https://byeskills.com/design/stimuli/img/dada--still.webp: Dada (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 

@@ -49183,5 +49183,92 @@
       "personal"
     ],
     "complexity": 3
+  },
+  {
+    "id": "pixel-platformer",
+    "family": "animation",
+    "name": {
+      "en": "Pixel platformer"
+    },
+    "core": false,
+    "tags": [
+      "nature-artificial",
+      "era-nostalgic",
+      "maturity-childlike"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 1,
+      "maturity": 2,
+      "boldness": 1,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Pixel platformer: a side-view game level on a 16-pixel tile grid, grass-topped soil and brick ground, floating platforms, coins and chests, three or four parallax layers of hills and clouds under a bright daytime sky, crisp square pixels with 1-pixel dark coloured outlines and light from the upper left.",
+    "avoid": null,
+    "note": "Added 2026-11-19 at the owner's request (the pixel game family, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 6,
+    "category": "animation-comics-games/game-art",
+    "era": [
+      "1980s",
+      "1990s"
+    ],
+    "uses": [
+      "children",
+      "technology",
+      "personal",
+      "sports"
+    ],
+    "complexity": 3
+  },
+  {
+    "id": "pixel-overworld",
+    "family": "animation",
+    "name": {
+      "en": "Top-down pixel RPG"
+    },
+    "core": false,
+    "tags": [
+      "nature-artificial",
+      "era-nostalgic"
+    ],
+    "temperament": {
+      "luminance": 1,
+      "nature": 2,
+      "fidelity": 1,
+      "intensity": 0,
+      "maturity": 1,
+      "boldness": 0,
+      "sweetness": -1,
+      "era": -2
+    },
+    "temperamentStatus": "draft-scored",
+    "prompt": "Top-down pixel RPG: an orthogonal top-down map on a 16-pixel tile grid, grass, sandy paths and a shoreline, small cottages with red tile roofs and doors facing down, trees and fences, little characters on the grid and a framed dialogue box at the bottom, at most sixteen colours.",
+    "avoid": null,
+    "note": "Added 2026-11-19 at the owner's request (the pixel game family, docs/spec/stylepick.md).",
+    "method": "image",
+    "regions": [],
+    "breadth": "general",
+    "stimulus": true,
+    "batch": 6,
+    "category": "animation-comics-games/game-art",
+    "era": [
+      "1980s",
+      "1990s"
+    ],
+    "uses": [
+      "children",
+      "technology",
+      "personal",
+      "sports"
+    ],
+    "complexity": 3
   }
 ]

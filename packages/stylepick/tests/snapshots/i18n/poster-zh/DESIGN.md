@@ -1,25 +1,25 @@
 ---
-name: "Vintage circus"
+name: "Famille rose porcelain"
 description: "Design profile from the byeskills visual taste test"
 colors:
-  primary: "#C27B53"
-  secondary: "#5F524C"
+  primary: "#7E8AC9"
+  secondary: "#BB8144"
   ground: "#F2F7FD"
   panel: "#E3EAF3"
   text: "#141B24"
   text-secondary: "#636A73"
 typography:
   display:
-    fontFamily: "Sora, sans-serif"
-    fontSize: "76.4px"
+    fontFamily: "Alegreya Sans, sans-serif"
+    fontSize: "67.3px"
     lineHeight: 1.05
   body:
-    fontFamily: "Figtree, sans-serif"
+    fontFamily: "Source Sans 3, sans-serif"
     fontSize: "16px"
     lineHeight: 1.55
 rounded:
-  md: "4px"
-  control: "4px"
+  md: "20px"
+  control: "999px"
 spacing:
   sm: "8px"
   md: "16px"
@@ -37,48 +37,48 @@ components:
     padding: "16px"
 ---
 
-# Design System: Vintage circus
+# Design System: Famille rose porcelain
 
 ## Overview
 
-**Creative North Star: "Vintage circus"**
+**Creative North Star: "Famille rose porcelain"**
 
 This design system was chosen by the user with the byeskills visual taste test. STYLE.md next to this file holds the full rules; follow it where this summary is shorter.
 
 ## Colors
 
-- **Primary** (#C27B53): main accent.
-- **Secondary** (#5F524C): second accent.
+- **Primary** (#7E8AC9): main accent.
+- **Secondary** (#BB8144): second accent.
 - **Ground** (#F2F7FD) and **Panel** (#E3EAF3): surfaces. **Text** (#141B24), **Secondary text** (#636A73).
-- Dark mode: ground #1B110C, text #F4E9E2, primary #CC845C.
+- Dark mode: ground #11131D, text #E8EBF6, primary #8793D3.
 
 ## Typography
 
-**Display Font:** Sora
-**Body Font:** Figtree
+**Display Font:** Alegreya Sans
+**Body Font:** Source Sans 3
 **Label/Mono Font:** JetBrains Mono
 
-Scale ratio 1.367: sm 11.7px, base 16px, lg 21.9px, xl 29.9px, 2xl 40.9px, 3xl 55.9px, 4xl 76.4px.
+Scale ratio 1.333: sm 12px, base 16px, lg 21.3px, xl 28.4px, 2xl 37.9px, 3xl 50.5px, 4xl 67.3px.
 
 ## Layout
 
-Layout editorial, density medium. Dials: variance 8, density 5, energy 6. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
+Layout editorial, density medium. Dials: variance 8, density 5, energy 5. Spacing 4, 8, 12, 16, 24, 32, 48, 64 px.
 
 ## Elevation & Depth
 
-Shadow: `0 1px 2px rgb(0 0 0 / 0.06)`.
+Shadow: `0 2px 6px rgb(0 0 0 / 0.08)`.
 
 ## Shapes
 
-Radius 4px (controls 4px); border 1px solid var(--bd-ink-2).
+Radius 20px (controls 999px); border none.
 
 ## Components
 
 ### Buttons
-- **Primary:** primary background, ground-coloured text, radius 4px.
+- **Primary:** primary background, ground-coloured text, radius 999px.
 
 ### Cards / Containers
-- **Background:** panel. **Corner Style:** 4px.
+- **Background:** panel. **Corner Style:** 20px.
 
 ## Do's and Don'ts
 

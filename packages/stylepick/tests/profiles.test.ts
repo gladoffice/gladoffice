@@ -35,7 +35,7 @@ interface Case {
 
 const CASES: Case[] = [
   // seeds are re-picked when the catalogue grows, so the cases keep covering every scheme kind
-  { name: 'web-en-showcase', seed: 4 * 7919, user: 4, opening: {} },
+  { name: 'web-en-showcase', seed: 25 * 7919, user: 25, opening: {} },
   {
     name: 'app-zh',
     seed: 5 * 7919,
@@ -62,7 +62,7 @@ const CASES: Case[] = [
     opening: { stack: 'svelte', industry: 'prof-craftsperson' },
   },
   { name: 'web-fr', seed: 42 * 7919, user: 42, opening: { lang: 'fr' } },
-  { name: 'app-en', seed: 15 * 7919, user: 15, opening: { format: 'app' } },
+  { name: 'app-en', seed: 22 * 7919, user: 22, opening: { format: 'app' } },
   { name: 'poster-zh', seed: 50 * 7919, user: 50, opening: { format: 'poster', lang: 'zh' } },
   { name: 'web-en-no-preference', seed: 41 * 7919, user: 41, opening: {}, skip: ['7', '9', '10'] },
 ]

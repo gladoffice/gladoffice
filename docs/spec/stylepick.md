@@ -142,6 +142,26 @@ option `masonry` in `data/items/layout.json` (4.2; it leans to the `masonry` arc
 prompts), and the template look `masonry-layout` (group `layout`, template-semantics.md, Styles and
 looks) with names in every language in `data/look-labels.json` and `packages/templates/looks/`.
 
+**The pixel game family** (owner, 2026-11-19; the pixel assets of `svg-asset-library.md` section
+15). The existing pixel styles describe a technique (`pixel`, `pixel-8bit`) or a device
+(`four-shade-handheld`); two new styles describe the game scene, so templates and search can
+name it. The catalogue grows to 1,113 styles:
+
+| id                 | English name       | Category                        | Swatch (palette)                                        | Not to be confused with                                                                                               |
+| ------------------ | ------------------ | ------------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `pixel-platformer` | Pixel platformer   | animation-comics-games/game-art | `#86CCF5 #43A84B #9C5E36 #C2553D #F2C24A` (`meadow-24`) | `pixel`, `pixel-8bit` (techniques), `casual-game` (smooth 3D)                                                         |
+| `pixel-overworld`  | Top-down pixel RPG | animation-comics-games/game-art | `#4F9A48 #E9C47C #4D93D0 #C3473F #3D3654` (`hearth-16`) | `four-shade-handheld` (four greens, screen look), `vga-adventure` (side-on painted backdrops), isometric styles (45°) |
+
+Both are era 1980s–1990s, uses children, technology, personal and sports, family `animation`,
+stimulus batch 6 with no pictures yet (the picker lists them without pictures, as above).
+`four-shade-handheld` keeps its id and name; its swatch is our own `moss-4` (`#1F2E1B #4D6A39
+#97AD60 #DAE4AE`) instead of the classic handheld's four greens, so its own colour
+(`from-style:four-shade-handheld`) is built from `moss-4`, and its definition says that the
+pixel assets can be switched to this palette. Templates that already use the old colours keep
+them. Their names, keywords, descriptions and prompt data in the other languages come from a
+translation package. Test: `the pixel game family: two scene styles and the moss-4 swatch
+(owner, 2026-11-19)` (`packages/stylepick/tests/vocabulary.test.ts`).
+
 ## 4. Item libraries
 
 Every option has an id, names in the 21 interface languages, the temperament and tags it

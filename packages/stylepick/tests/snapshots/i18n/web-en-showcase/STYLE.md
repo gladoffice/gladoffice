@@ -2,40 +2,35 @@
 
 ## Direction
 
-Soft 3D, with a little Voxel; Three-ink overprint; Slab serif; Editorial layout, medium density; Ink outline; overall artificial, light.
+Beirut vintage signage, with a little Asmara modernist architecture; Three-ink overprint; Retro display; Dense layout, medium density; Neo-brutal; overall light, nostalgic.
 
 The user chose this style themselves. Do not pick a different visual world, and do not rewrite it toward your own taste.
 
 ## Temperament
 
-- **Artificial** (+1.5): Controlled light: studio, screen glow or neon. Surfaces are smooth, coated or printed, and colours can be synthetic and saturated. Reflections and sheen are allowed where materials justify them. Grids, repetition and exact alignment. Shapes are geometric and edges crisp; patterns repeat cleanly. Use clean alignment and consistent spacing so the made quality shows.
-- **Light** (+1.33): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
-- **Childlike** (+1.33): Bright, cheerful light and clear primary or candy colours, with soft shadows. Shadows are soft and short, never dramatic. Big simple shapes, rounded forms, generous scale. Objects can have faces; details stay few. Interactive elements can wobble or bounce slightly.
-- **Sweet** (-1.33): Soft warm light and gentle colour: pinks, creams, pastels and light florals. Highlights are soft and creamy rather than sharp. Rounded, delicate forms and decorative touches such as small flowers or ribbons, used with care. Keep decoration small and occasional so it stays charming.
+- **Light** (+1.67): Most of the frame is light: pale grounds, daylight, soft shadows that never go deep. Colours stay clear and fresh rather than heavy. Shadows lean toward the ground hue rather than grey. Plenty of open space around the subject. Separation comes from colour and spacing rather than dark frames or heavy rules. Keep contrast on text strong even though the page is pale.
+- **Nostalgic** (-1.5): Warm, slightly faded light, as in old photographs or printed matter. Colours age gently. Avoid pure digital white; let grounds warm slightly. Period details, analog textures such as print grain, paper and patina. Classic proportions. Use period type and ornaments sparingly, as a seasoning.
+- **Bold** (+1): High contrast, saturated colour and strong shapes. Light is decisive. Pick two or three strong colours and use them at full strength in large areas. Big type, heavy weights, strong blocks of colour and clear focal points. Commit to one direction. Let one oversized element anchor each view, and keep the rest firmly aligned to it.
 
 ## Imagery and illustration
 
 Images must use the chosen style’s medium and technique. Use photographs only when the style itself is photography; do not drift toward realistic, corporate imagery because the project is commercial.
 
-### Soft 3D
+### Beirut vintage signage
 
-**How it works.** Model every object as a soft 3D form with rounded, slightly inflated volumes and generous bevels, as if made of matte clay or soft plastic. Colours are pastel and uniform, with no texture maps. Lighting is soft global illumination with gentle ambient occlusion where objects meet the ground, so everything feels light and touchable. Give each object one or two colours at most and keep proportions short and chubby, so the scene reads as a set of toys.
+**How it works.** Show old street fronts as layered, sun-worn surfaces: pastel stucco in apricot, mint, ochre and faded pink, tall triple-arched windows, wooden shutters, curling iron balconies, and hand-painted shop signs on metal or plaster, their lettering faded to colour bands and border shapes. Let paint flake to show older colours beneath. Light is warm afternoon light with soft shadows. Frame straight-on, like a façade elevation.
 
-**Texture and composition.** Surfaces are smooth and matte with a faint sheen at most. Place objects on a simple seamless ground in a pale tint of the palette. Simplify shapes like toys: a chunky teapot, a cushion-like roof. Keep the camera slightly above the scene with a long lens so perspective is gentle. Leave the left of the frame as empty pastel ground for text.
+**As an accent.** Borrow only a faded painted sign panel with a thin border on pastel stucco.
 
-**As an accent.** Borrow only one small soft-3D object as a spot illustration.
-
-**Avoid.** Mirror chrome, hard reflections, mascot faces on objects, realistic materials, dark dramatic lighting, cluttered scenes.
-
-**Code notes.** Images must be generated rasters (or real 3D renders); do not fake volume with CSS. Use a pale pastel ground, deep violet-grey text, rounded type and pill-shaped components with soft, short shadows.
+**Avoid.** Readable lettering or pseudo-Arabic, war ruins as decoration, flags or party symbols, glossy restoration, generic bazaar clichés.
 
 Image prompt template (replace {subject}):
 
-`Soft 3D render of {subject} with rounded inflated forms, matte clay-like materials, pastel colours, soft global illumination and gentle ambient occlusion, toy-like charm, seamless pale background. No text, no logos, no people, no faces.`
+`Beirut vintage signage style showing {subject}: sun-worn pastel stucco façades in apricot, mint and faded pink, triple-arched windows, wooden shutters, curling wrought-iron balconies, hand-painted shop sign panels faded to colour bands and borders, flaking paint, warm afternoon light, straight-on façade view. No text, no readable lettering, no logos, no flags, no faces.`
 
-### Accent style: Voxel
+### Accent style: Asmara modernist architecture
 
-Borrow only this from the accent style: Borrow only one small voxel object or a stepped cube border.
+Borrow only this from the accent style: Borrow only a rounded corner with horizontal ribbon bands.
 
 Do not draw illustrations in SVG; use raster images in the chosen style.
 
@@ -51,41 +46,41 @@ Default mode: light. Ship both sets.
 | --- | --- | --- | --- |
 | Ground | `#FAFAF7` | `oklch(0.984 0.004 106)` | 60% |
 | Panel | `#EDEDEA` | `oklch(0.945 0.004 106)` | 20% |
-| Text | `#231F20` | `oklch(0.244 0.006 1)` | — |
-| Secondary text | `#716D6E` | `oklch(0.539 0.005 0)` | — |
-| Accent | `#009AD4` | `oklch(0.647 0.136 234)` | 10% |
-| Second accent | `#EC008C` | `oklch(0.616 0.253 355)` | 5% |
+| Text | `#3657A8` | `oklch(0.476 0.136 265)` | — |
+| Secondary text | `#5370B2` | `oklch(0.553 0.109 265)` | — |
+| Accent | `#FB4BA5` | `oklch(0.686 0.225 353)` | 10% |
+| Second accent | `#3657A8` | `oklch(0.476 0.136 265)` | 5% |
 
 ### Dark
 
 | Role | Hex | OKLCH | Use |
 | --- | --- | --- | --- |
-| Ground | `#0B151B` | `oklch(0.189 0.019 235)` | 60% |
-| Panel | `#18232A` | `oklch(0.249 0.02 237)` | 20% |
-| Text | `#E2EDF4` | `oklch(0.94 0.015 235)` | — |
-| Secondary text | `#7A8287` | `oklch(0.602 0.012 235)` | — |
-| Accent | `#1FA4DF` | `oklch(0.679 0.136 235)` | 10% |
-| Second accent | `#FF3E9F` | `oklch(0.68 0.239 355)` | 5% |
+| Ground | `#1B1014` | `oklch(0.19 0.02 356)` | 60% |
+| Panel | `#2A1E22` | `oklch(0.251 0.02 357)` | 20% |
+| Text | `#F4E7EC` | `oklch(0.94 0.016 352)` | — |
+| Secondary text | `#877E81` | `oklch(0.602 0.012 355)` | — |
+| Accent | `#FB4BA5` | `oklch(0.686 0.225 353)` | 10% |
+| Second accent | `#6F95EC` | `oklch(0.68 0.136 265)` | 5% |
 
 | Pair | Light | Dark |
 | --- | ---: | ---: |
-| ink / ground | 15.59 | 15.52 |
-| ink / panel | 13.90 | 13.45 |
-| ink2 / ground | 4.88 | 4.72 |
-| accent / ground | 3.06 | 6.54 |
-| accent2 / ground | 4.06 | 5.66 |
+| ink / ground | 6.51 | 15.47 |
+| ink / panel | 5.80 | 13.38 |
+| ink2 / ground | 4.64 | 4.71 |
+| accent / ground | 3.02 | 5.88 |
+| accent2 / ground | 6.51 | 6.35 |
 
 Ink roles: the main ink carries illustration and headings; the second ink only marks dates, notes or one chosen object. Paper always shows; overlaps use multiply.
 
-`#FFF200`, `#231F20`
+`#FFE14D`
 
 ```html
 <svg width="0" height="0" aria-hidden="true"><filter id="bd-ink-map" color-interpolation-filters="sRGB">
   <feColorMatrix type="saturate" values="0"/>
   <feComponentTransfer>
-    <feFuncR type="table" tableValues="0.000 0.980"/>
-    <feFuncG type="table" tableValues="0.604 0.980"/>
-    <feFuncB type="table" tableValues="0.831 0.969"/>
+    <feFuncR type="table" tableValues="0.984 0.980"/>
+    <feFuncG type="table" tableValues="0.294 0.980"/>
+    <feFuncB type="table" tableValues="0.647 0.969"/>
   </feComponentTransfer>
 </filter></svg>
 ```
@@ -99,40 +94,40 @@ Ink roles: the main ink carries illustration and headings; the second ink only m
 
 ### Chart colours
 
-- Categorical: `#00729E` `#939AF8` `#8E4994` `#EC7E92` `#A05000` `#BAA52B` `#2B7C31` `#00BDB5`
-- Sequential: `#D5ECF9` `#A8CDE3` `#7CAFCD` `#4D92B8` `#0575A1` `#00577A` `#003A53`
-- Diverging: `#004E6E` `#007BAA` `#70ADD0` `#E2E9EE` `#CD9773` `#AC5704` `#6F3600`
+- Categorical: `#AD3171` `#FB794E` `#866200` `#84B82F` `#007B64` `#00B7DB` `#3261C9` `#C384F5`
+- Sequential: `#F9E0E9` `#E3BBCA` `#CC96AB` `#B4728D` `#9B4E71` `#822955` `#64003B`
+- Diverging: `#83004F` `#B73B79` `#D789AA` `#EEE5E8` `#56B99F` `#00856C` `#005544`
 
 Colour-vision check: neighbouring categorical colours stay distinct for protanopia, deuteranopia and tritanopia.
 
 ## Typography
 
-**Slab serif.** Set headings in Zilla Slab and body text in Source Sans 3, with Source Han Serif Bold for Chinese headings. Slabs feel sturdy, honest and a little industrial or retro. Use bold weights for headings and let the serifs carry the character. Avoid: Slab for long body text, very light slab weights, combining with another serif.
+**Retro display.** Use Shrikhand for short, punchy headings and Hanken Grotesk for text, with ZCOOL QingKe HuangYou for Chinese display. Retro faces carry a lot of personality, so use them for one or two headings per view and let a neutral sans do the rest. Avoid: Retro display for long headings or paragraphs, several retro faces together, distorting the letters.
 
-- Display: Zilla Slab
-- Body: Source Sans 3
-- Chinese pairing: Source Han Serif SC Bold / Source Han Sans SC
+- Display: Shrikhand
+- Body: Hanken Grotesk
+- Chinese pairing: ZCOOL QingKe HuangYou / Source Han Sans SC
 - Code and data only: JetBrains Mono / Sarasa Mono SC
 
-A little of Pixel may appear in one supporting role.
+A little of High-contrast serif may appear in one supporting role.
 
-Type scale (base 16 px, ratio 1.367):
+Type scale (base 16 px, ratio 1.4):
 
-sm 11.7 · base 16 · lg 21.9 · xl 29.9 · 2xl 40.9 · 3xl 55.9 · 4xl 76.4
+sm 11.4 · base 16 · lg 22.4 · xl 31.4 · 2xl 43.9 · 3xl 61.5 · 4xl 86.1
 
 ## Layout and spacing
 
-**Editorial.** Let the headline take most of the space, set very large, and place the image smaller and slightly off the grid, overlapping the headline or a margin. Use asymmetric columns and generous white space. Body text sits in a narrow column with clear rhythm. Avoid: Breaking the grid everywhere, overlaps that hide text, small headlines that lose the editorial tension.
+**Dense.** Organise content in clear columns, lists and cards with a sidebar or top navigation. Use tight but consistent spacing and strong typographic hierarchy so dense information stays scannable. Images are small and supporting. Use sticky headers for long tables. Avoid: Cramped text without hierarchy, decorative empty space, nested cards inside cards.
 
 **Medium.** Use the base spacing scale, lists of about five items and a clear but not extreme headline step. Group related items tightly and separate groups generously. This density suits most product and content pages. Avoid: Equal spacing everywhere, which flattens hierarchy, or sudden switches to very tight sections.
 
-Dials: variance 8/10, density 5/10, energy 6/10. Use these values; do not re-derive them.
+Dials: variance 4/10, density 6/10, energy 7/10. Use these values; do not re-derive them.
 
 Spacing steps (px): 4 8 12 16 24 32 48 64
 
 ## Components and materials
 
-**Ink outline.** Outline cards, buttons and inputs with a dark border of 2 to 3 px and a radius around 6 px. No shadows. The outline gives a printed, illustrated feel and works with flat colour fills. Avoid: Thin grey borders that look weak, mixing outlined and borderless components, adding shadows.
+**Neo-brutal.** Use 3 px dark borders, little or no radius and a hard 4 px offset shadow in the ink colour. Fill blocks with flat saturated colour. Keep the offset direction and size identical everywhere so it reads as a system. Avoid: Blurred shadows, inconsistent offsets, pastel softness that weakens the impact.
 
 ```css
 .card { border-radius: var(--bd-radius); border: var(--bd-border); box-shadow: var(--bd-shadow); background: var(--bd-panel); }
@@ -141,20 +136,19 @@ button, input { border-radius: var(--bd-radius-control); }
 
 ## Motion
 
-**Stop-motion.** Animate with steps(4) timing so movement looks frame by frame, and add a tiny seeded rotation of about one degree on entry. It feels handmade, like paper or clay animation. Keep it to entrances and small accents. Avoid: Smooth tweening that breaks the effect, random rotation on every render, long sequences.
+**Spring.** Let elements and pressed buttons settle with a small springy overshoot, scaling from 0.96 to 1 over about 450 ms. Keep the overshoot subtle. It feels lively and playful without being chaotic. Use the spring for entrances and presses only; hovers stay simple. Avoid: Big bounces, wobbling text, springs on every hover.
 
-- duration: 400ms
-- easing: `steps(4)`
-- enter: opacity, rotate(±1deg) seeded
+- duration: 450ms
+- easing: `cubic-bezier(0.34, 1.56, 0.64, 1)`
+- enter: opacity, scale(0.96)
 
 Under prefers-reduced-motion, keep only opacity changes; a signature element becomes a designed still frame.
 
 ## Copy voice
 
-- Precise and modern. Specific nouns, numbers where they are true, no folksy warmth.
 - Warm, plain and welcoming. Short sentences with an easy rhythm; friendly without exclamation marks everywhere.
-- Simple words, short sentences, warmth and a little humour. Speak plainly, never condescend.
-- Warm and affectionate. Gentle humour, soft adjectives, no sarcasm.
+- Warm, storytelling tone. Concrete memories and period-appropriate words, without parody.
+- Direct and confident. Active verbs, short sentences, no hedging.
 
 ## Baseline rules
 
@@ -241,7 +235,6 @@ Where any of these conflict with the style chosen above, the chosen style wins.
 - Rotated vertical side text and decorative word strips
 - Pills or tags laid over images, and fake photo credits as decoration
 - Rows of coloured blocks with nothing in them
-- Hard, zero-blur offset shadows
 - A thick coloured stripe down one side of a card or callout
 - Emoji or Unicode glyphs standing in for icons
 - Cards inside cards
@@ -272,10 +265,10 @@ Never, whatever the style:
 
 ## Reference images
 
-- `refs/soft-3d--scene.webp` https://byeskills.com/design/stimuli/img/soft-3d--scene.webp: Soft 3D (scene)
-- `refs/dymkovo--scene.webp` https://byeskills.com/design/stimuli/img/dymkovo--scene.webp: Dymkovo clay toys (scene)
-- `refs/casual-game--still.webp` https://byeskills.com/design/stimuli/img/casual-game--still.webp: Casual mobile game (still)
-- `refs/photo-tiltshift--still.webp` https://byeskills.com/design/stimuli/img/photo-tiltshift--still.webp: Tilt-shift miniature (still)
+- `refs/outback-vernacular--scene.webp` https://byeskills.com/design/stimuli/img/outback-vernacular--scene.webp: Outback vernacular (scene)
+- `refs/petrykivka--scene.webp` https://byeskills.com/design/stimuli/img/petrykivka--scene.webp: Petrykivka (scene)
+- `refs/italian-riviera--still.webp` https://byeskills.com/design/stimuli/img/italian-riviera--still.webp: Italian Riviera (still)
+- `refs/true-view-landscape--still.webp` https://byeskills.com/design/stimuli/img/true-view-landscape--still.webp: True-view landscape (still)
 
 Use the reference images only to understand technique, texture and colour. Do not copy their subject matter (the teapot, the cottage and so on).
 
