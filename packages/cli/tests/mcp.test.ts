@@ -432,7 +432,7 @@ describe('mcp server', () => {
     return props.ops!
   }
 
-  it('ops are advertised by name and their fields are in the guide', async () => {
+  it('ops are advertised without their names and the guide lists them', async () => {
     for (const [tool, domain] of Object.entries(OPS_TOOLS)) {
       const ops = await opsParam(tool)
       expect(ops.type).toBe('array')
@@ -440,7 +440,7 @@ describe('mcp server', () => {
       const guide = await runJson(['guide', domain, '--json'], ctx)
       const listed = guide.ok!.detail!.ops as { op: string; available?: false }[]
       const callable = listed.filter((o) => o.available !== false).map((o) => o.op)
-      expect(ops.items!.properties!.op!.enum).toEqual(callable)
+      expect(ops.items!.properties!.op).toEqual({ type: 'string' })
       expect(callable).toEqual(
         (await loadCatalog(domain)).ops.filter((o) => o.available !== false).map((o) => o.op),
       )
@@ -513,9 +513,11 @@ describe('mcp server', () => {
     // 76,406 off, 80,887 on (2026-11-17). convert's MP4 options with render's and convert's
     // texts trimmed: 76,412 off, 80,893 on with the keyframes guide; render every, around,
     // step and span with the brief, merge and render texts trimmed: 76,413 off, 80,894 on
-    // (2026-11-18). setGrain and setSiteSettings with design_apply's text shortened ("first",
-    // the check and dry_run wording), and merge's records with its text shortened: 80,883 on
-    // (2026-11-19).
+    // (2026-11-18).
+    // The apply tools' `ops` without the op names (`{op: string}`; guide(<domain>) lists them,
+    // owner decision 2026-11-19; mcp-op-names.test.ts): 70,023 off, 74,205 on (2026-11-19).
+    // Beside next's video gaps, setGrain, setSiteSettings and merge's records: 70,124 off,
+    // 74,306 on (2026-11-19).
     expect(bytes).toBeLessThanOrEqual(79 * 1024)
     expect(with3d).toBeLessThanOrEqual(79 * 1024)
     expect(bytes).toBeLessThan(with3d)
