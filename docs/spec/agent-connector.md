@@ -455,6 +455,41 @@ snake_case`, `every literal warning or issue code in the source is in its module
 audio and music checkers' kebab-case codes (`leading-silence`, `bar-underfull`) are the
 exception for now: the music library's repair files and the Music editor store them.
 
+### Contract snapshot
+
+`packages/cli/api/contract.json` is the public API as data, generated and checked in (not in
+the npm package yet). It holds no descriptions, so a wording edit changes nothing, and its keys
+are sorted: `api`; `tools` of the default build with their annotations and each parameter's
+type, enum, bounds and `required`; `tools_by_feature` (3D, SVG, Beta formats) and
+`tools_by_library` (templates, pictures, music, styles); `http_deltas`, the parameters that
+differ over HTTP; `resources`; `ops` per domain with each op's group, `aliases`,
+`field_aliases`, `needs` and fields (type, enum, bounds, `required`, the unit or index base a
+field's description names); `errors`, each code with its exit code; `warning_codes` and
+`issue_codes` from the modules' static lists; `cli`, each command's usage and its options
+(`value` or `switch`). `live-tools.json` beside it holds the app control's tools as
+`live_connect` mirrors them (`live_<name>`), from `apps/web/src/control-catalog.ts`.
+
+- `packages/cli/tests/api-contract.test.ts` builds the contract in process (the MCP server
+  over an in-memory transport, the op catalogues, the registry) and
+  `apps/web/tests/control-contract.test.ts` the live tools; each fails when its file differs.
+  `bun run api:snapshot` writes both files again.
+- `node tools/api-diff.mjs [--base next] [--released <ref>]` classifies the change between
+  the base's files and the working copy by the compatibility rule: a removed or renamed
+  tool, parameter, op, field, alias, enum value, error, warning or issue code, command or
+  option, a changed type, unit or exit code, a tightened bound, an input that becomes
+  required and an op that comes to need the app are **breaking**, and need `api` above the
+  release's (`--released`, by default the base) and a new "Breaking" line in the
+  CHANGELOG's Unreleased section; anything new that nothing has to send is **additive** and
+  needs an "Added" line; a name moved to `aliases` or `field_aliases`, annotations and the
+  derived sections need nothing. It exits 1 with the reasons. `test:affected` runs it when
+  the CLI, the op catalogues, the alias layer, the bridge protocol or the app control's
+  catalogue change (`CONTRACT_SOURCES` in `tools/test-affected.mjs`).
+
+Acceptance: `the public API matches api/contract.json`, `the app control tools match
+api/live-tools.json`, and `tools/tests/api-diff.test.mjs` (`a name moved to aliases is
+neither breaking nor additive`, `a breaking change needs an api bump and a Breaking line; an
+addition an Added line`).
+
 ## Alpha scope
 
 New work for the Alpha release (each a TODO.md line):

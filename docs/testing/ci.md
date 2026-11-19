@@ -29,7 +29,11 @@ can:
 - `ci.yml` › `test` ×4: `test:all` (every workspace, cutout and the web unit tests) split into
   four shards by `node tools/ci/test-shard.mjs <i>/4`, which reads test:all's commands from
   the root `package.json` and spreads them by their measured durations; shard 1 also runs the
-  MP3 wrapper's `cargo test` and the sheets compatibility gate.
+  MP3 wrapper's `cargo test` and the sheets compatibility gate. The API contract tests
+  (`packages/cli/tests/api-contract.test.ts`, `apps/web/tests/control-contract.test.ts`)
+  run there and fail when the public API differs from `packages/cli/api/`; the classifier
+  `node tools/api-diff.mjs` runs from `test:affected` (docs/spec/agent-connector.md, Contract
+  snapshot).
 - `web.yml` › `build`: one sparse `build:web` (`GLADOFFICE_SPARSE_BUILD=1`, the hosted fonts
   only) and `check-web-build`, uploaded with the sheets fixtures for the shards.
 - `web.yml` › `e2e`: the `push` set (`e2e/web/ci-specs.ts`) on Chromium in sixteen shards
