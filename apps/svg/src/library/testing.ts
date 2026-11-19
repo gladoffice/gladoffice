@@ -12,3 +12,4 @@ const FIXTURES = resolve(
 export const fixture = (name: string) => readFileSync(resolve(FIXTURES, name), 'utf8')
 export const PERSON = fixture('people-walker-jacket-flat-cut.svg')
 export const DOG = fixture('animals-dog-trot-flat-cut.svg')
+export const COIN = fixture('objects-pf-coin-pixel.svg')

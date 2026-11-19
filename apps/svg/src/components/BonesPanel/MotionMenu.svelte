@@ -9,8 +9,8 @@
 
   /**
    * The Bones panel's Motion menu (docs/spec/svg-asset-library.md, 11): the motions of the
-   * document's standard rig for its view; one applies at the playhead as one undo step and
-   * shows the result in Animate mode.
+   * document's standard rig for its view, or a pixel asset's clips (15); one applies at the
+   * playhead as one undo step and shows the result in Animate mode.
    */
   let { motions }: { motions: MotionEntry[] } = $props()
 
@@ -77,9 +77,9 @@
     {@attach portal}
     {@attach menuAt(open)}
   >
-    {#each motions as { id } (id)}
+    {#each motions as { id, label } (id)}
       <button type="button" role="menuitem" data-motion={id} onclick={() => apply(id)}
-        >{t(`bones.motion.${id}`)}</button
+        >{label ?? t(`bones.motion.${id}`)}</button
       >
     {/each}
   </div>

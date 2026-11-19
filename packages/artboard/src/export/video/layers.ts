@@ -313,6 +313,12 @@ export async function openPage(
     const nodesOf = (m: { id: string; index?: number; part?: string }) =>
       m.part !== undefined ? partNodes(m.id, m.part) : paraNodes(m.id, m.index!)
 
+    // a pixel asset's frame groups are captured at full opacity: the compositor draws each
+    // at its rest opacity or its steps' own (scene.ts, TargetGeom.rest)
+    for (const [id, g] of Object.entries(meta.targets)) {
+      const n = elNodes.get(id)
+      if (n && g.rest !== undefined) n.style.opacity = '1'
+    }
     // colours (a glow, pieces) as the page computes them
     for (const [id, g] of Object.entries(meta.targets)) {
       const n = elNodes.get(id)

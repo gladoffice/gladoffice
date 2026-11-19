@@ -632,7 +632,7 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
   always). A motion that takes it off the ground is declared in the hint of the bone it
   moves, by one of the words `retract` (`retracts`), `take-off` (`takeoff`), `flight` or
   `lift off` (`lift-off`, a rocket): `"scaleY 1..0.1 (retract)"`, `"rotate 0..90 retract
-  into bay"`, `"translateY -40..0 (take-off)"`. No new field: the hint is the declaration,
+into bay"`, `"translateY -40..0 (take-off)"`. No new field: the hint is the declaration,
   in the asset's own metadata. In a part position that moves such a bone, the wheels and
   gear are exempt from ground contact: `ground` and `vehicle-view`'s one ground line are
   not checked there (`--part-position --moved <bone>`, section 9), and a bone moved by a
@@ -1088,15 +1088,16 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   and any id or tag the file lacks). `searchSvgAssets` is unchanged (every query word in
   the names or tags, the reader's language or English).
 - **The picker** (`AssetPicker.svelte`, every host): above the grid, two compact selects,
-  **Style** (All styles, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game) and
-  **Category** (All categories and the seven categories), shown only when library assets are present, filtering
+  **Style** (All styles, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game, Pixel
+  art, section 15) and **Category** (All categories and the eight categories, Tiles
+  included), shown only when library assets are present, filtering
   together with the search field; the tile shows the name and the tags as today. Nothing
   else changes: choosing an asset fetches it and the host places it as today (an asset in
   this format is inserted natively, section 13; the SVG Vector editor opens it rigged,
   section 11). The picker shows a library tile's SVG itself (`loadSvgAssetThumbs`), and
   asks only for the tiles it shows: the page of tiles on screen, so a category or a search
   loads the bundles of the assets it shows, never the others. New strings: the two labels, the two "All" options (two strings: a language may
-  inflect "all" by the noun) and the eleven option names (four styles, seven categories),
+  inflect "all" by the noun) and the thirteen option names (five styles, eight categories),
   in every language; every host passes them with its other picker strings (`labels.style`,
   `labels.category`, `labels.allStyles`, `labels.allCategories`, `labels.styles[style]`,
   `labels.categories[category]`). A sample has no style or category: choosing one hides
@@ -1106,13 +1107,13 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   assets; the first-open budgets of every editor are unchanged
   (`tools/check-web-build.mjs`).
 - **Where an asset is used** (owner, 2026-11-18): `node tools/svg-assets/usage.mjs <id>
-  [--json] [--templates <dir>] [--gen <dir>]` lists every template in
+[--json] [--templates <dir>] [--gen <dir>]` lists every template in
   `packages/templates/templates` with an element whose `assetId` is `<id>` (section 13),
   one line each: template id, English title and how many elements carry it. `--gen <dir>`
   also lists the template generators under `<dir>` (any `gen*.mjs`, at any depth) whose
   text calls `asset('<id>'` (either quote); generators live outside the repository, so it is an option and
   never a default. `--json` prints `{ id, templates: [{ id, title, elements }], generators:
-  [path] }`. It only reads; a template made before provenance existed carries no
+[path] }`. It only reads; a template made before provenance existed carries no
   `assetId` and is not listed.
 - **Acceptance** (`tools/svg-assets/tests/import.test.mjs`, `apps/svg/src/samples.test.ts`,
   the picker's component test; E2E `e2e/web/svg-assets.spec.ts`): `import puts approved
@@ -1167,7 +1168,7 @@ sections 1–6 for `style: "pixel"` where it says so; everything it does not men
   pixel of the first frame for a side-view person, animal or vehicle, else `null`; the
   swatches are the palette's swatches the asset uses (any number; section 3's four to six
   does not apply); `bones` is `{}`, or `{ "sprite": { "parent": null, "pivot": [W/2,
-  ground or H] } }` for `frames`; `poses` is `{}`. One more field, required for pixel and
+ground or H] } }` for `frames`; `poses` is `{}`. One more field, required for pixel and
   only for pixel: `pixel: { grid: [W, H], zoom: k, palette, tile?, frames? }`, `tile` being
   `{ kind, set?, piece? }` and `frames` `{ fps, clips: { <clip>: [<frame>…] } }`.
 - **Palettes** (`tools/svg-assets/pixel/palettes/`): `meadow-24` (platformer), `hearth-16`
@@ -1189,7 +1190,7 @@ sections 1–6 for `style: "pixel"` where it says so; everything it does not men
   fails blur and foreign colours`.
 - **Frames** (the swappable parts of section 8, used now): an animated asset has one
   `<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite"
-  data-gladoffice-skin="<frame>">` per frame, the first without `opacity`, every other one
+data-gladoffice-skin="<frame>">` per frame, the first without `opacity`, every other one
   `opacity="0"`, so a browser, a thumbnail and a plain insert show the first frame. Clips
   name frames in play order at the asset's `fps`. Pixel art moves by frames, never by
   rotating parts; a character faces right and hosts mirror it.
@@ -1220,35 +1221,47 @@ sections 1–6 for `style: "pixel"` where it says so; everything it does not men
   multiples of its grid so every art pixel stays square:
   - **Picker** (section 14): the Style select gains **Pixel art** and the Category select
     **Tiles** (two new strings in every host's picker strings; translated as interface
-    strings). A pixel tile is drawn at the whole scale that fits the tile
-    (`image-rendering: pixelated`), never 7.5×.
+    strings, English until then). A pixel tile is drawn at the largest whole scale that
+    fits the tile, `max(1, floor(min(tile width / W, tile height / H)))` (the index's
+    `width` and `height` are the grid), centred, `image-rendering: pixelated`; never 7.5×.
   - **Native insert** (section 13): a pixel asset is placed at 4× its grid (a 16 × 24
-    character is 64 × 96), sized from the grid, not the viewBox's 1000; its paths are
-    shapes as usual. A `frames` asset becomes one part group per frame (the first shown,
-    the others at opacity 0) and plays its first clip, looping, as a Custom motion step of
-    hold opacity keyframes at the asset's fps (each frame group shown for its slots of the
-    clip, `steps` easing); the user changes or removes it with the existing motion
-    controls. The asset group records `assetFrames: { fps, clips }`.
+    character is 64 × 96), sized from the grid, not the viewBox's 1000; into a placeholder
+    at the largest whole multiple of the grid that fits its box (at least 1×). Its paths
+    are shapes as usual. A `frames` asset becomes one part group per frame, named after
+    the frame and recording it (`assetFrame: "<frame>"`), the first shown, the others at
+    opacity 0 (what every still view and export shows); the asset group records
+    `assetFrames: { fps, clips }`. It plays its first clip, looping, as Custom motion
+    steps of hold opacity keyframes: one `loop` step on each frame group the clip names
+    and on the first frame, the clip's slots long at the asset's fps (`slots × 1000 /
+fps` ms), each slot's frame at opacity 1 and the others at 0, every keyframe eased
+    `steps(1)` and the step `steps(<slots>)` (a sampled effect eased `steps(n)` is stepped
+    at its n frames exactly, as `on-twos` is at 12 fps), the last slot held to the end. On a frame group a step's opacity is the
+    frame's opacity itself, not a factor of its rest opacity (its compiled `base` is 1;
+    the video export captures it at full opacity), so a hold key can show a frame that
+    rests hidden. The user changes or removes the steps with the existing motion controls.
   - **SVG Vector editor** (section 11): a `frames` asset opens with one group per frame
-    named after it, the first frame shown and the others hidden, and the Bones panel's
-    Motion menu lists the asset's clips; choosing one writes hold opacity keyframes for the
-    frame groups at the playhead (one undo step) and shows Animate mode, as a standard rig's
-    motion does. The animated SVG, Lottie and video exports play them as they play hold keys.
+    named after it, the first frame shown and the others at opacity 0, the clips and fps
+    kept in the project's `asset` (`frames: { fps, clips }`), and the Bones panel's Motion
+    menu lists the asset's clips (each by its id, as the asset names it: asset data, like
+    the frame names); choosing one writes hold opacity keyframes for the frame groups at
+    the playhead, the clip repeated to the document's end (at least once; the document
+    grows to fit), one undo step, and shows Animate mode, as a standard rig's motion does.
+    The animated SVG, Lottie and video exports play them as they play hold keys.
 - **Originality.** Our own designs only: no known game's characters, items, blocks, pipes,
   HUD layouts, level layouts or console palettes (the plan's not-like list, carried in each
   Dot package and in each list row's `not_like`).
 - **Acceptance** (`tools/svg-assets/tests/pixel.test.mjs`, `node --test`): `a pixel asset
-  built by the converter passes the checker`, `a pixel SVG that is not the converter's
-  build fails pixel-source`, `a pixel colour outside its palette fails`, `tile pieces of a
-  set whose facing edges differ fail tile-seam`, `a lone fill tile whose opposite edges
-  differ warns`, `two touching materials that fall to one moss shade warn`, `pixel bundles
-  and the tiles category raise the library to 58 files`, `import requires the .px beside a
-  pixel SVG, refuses a mismatch and copies the .px to the sources`;
+built by the converter passes the checker`, `a pixel SVG that is not the converter's
+build fails pixel-source`, `a pixel colour outside its palette fails`, `tile pieces of a
+set whose facing edges differ fail tile-seam`, `a lone fill tile whose opposite edges
+differ warns`, `two touching materials that fall to one moss shade warn`, `pixel bundles
+and the tiles category raise the library to 58 files`, `import requires the .px beside a
+pixel SVG, refuses a mismatch and copies the .px to the sources`;
   (`tools/svg-assets/pixel/tests/*.test.mjs`) the `.px` format, the converter, the editor's
   round trip; hosts: `a pixel asset inserts at 4× its grid with one part group per frame`,
   `an animated pixel asset plays its first clip as hold opacity keyframes`, `a frames asset
-  opens in the SVG Vector editor with its clips in the Motion menu`, `the picker draws a
-  pixel tile at a whole scale`.
+opens in the SVG Vector editor with its clips in the Motion menu`, `the picker draws a
+pixel tile at a whole scale`.
 
 ## Acceptance
 

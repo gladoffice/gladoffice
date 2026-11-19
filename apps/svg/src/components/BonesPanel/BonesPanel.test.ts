@@ -5,7 +5,7 @@ import { flushSync, tick } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { bone, makeProject, rect } from '../../bones/testing'
 import { readSvgFile } from '../../io/svg-file'
-import { PERSON } from '../../library/testing'
+import { COIN, PERSON } from '../../library/testing'
 import type { Project } from '../../model/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
 import { enterMode } from '../../store/mode'
@@ -189,6 +189,32 @@ describe('Bones panel', () => {
       track.keyframes.map((k) => k.time),
     )
     expect(Math.min(...times)).toBe(250)
+    editor.document.undo()
+    expect(editor.document.project.tracks).toEqual([])
+  })
+
+  it('a frames asset opens in the SVG Vector editor with its clips in the Motion menu', () => {
+    const { editor, view } = setup(readSvgFile(COIN, 'coin.svg').project)
+    // one group per frame, named after it, the first shown and the others hidden
+    const { project } = editor.document
+    expect(
+      project.rootIds.map((id) => [project.nodes[id].name, project.nodes[id].opacity]),
+    ).toEqual([
+      ['spin-1', 1],
+      ['spin-2', 0],
+      ['spin-3', 0],
+      ['spin-4', 0],
+    ])
+    editor.playback.seek(250)
+    view.getByRole('button', { name: 'Motion' }).click()
+    flushSync()
+    expect(view.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['spin'])
+    view.getByRole('menuitem', { name: 'spin' }).click()
+    flushSync()
+    expect(editor.mode.mode).toBe('animate')
+    const tracks = editor.document.project.tracks
+    expect(tracks.map((track) => track.property)).toEqual(Array(4).fill('opacity'))
+    expect(Math.min(...tracks.flatMap((track) => track.keyframes.map((k) => k.time)))).toBe(250)
     editor.document.undo()
     expect(editor.document.project.tracks).toEqual([])
   })
