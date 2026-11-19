@@ -119,6 +119,21 @@ test('a readable video the browser cannot play fails as a browser limit', async 
   )
 })
 
+test('the frame grab is off while the picture cannot be decoded, on when it shows', async () => {
+  const grabs = () =>
+    ['Save frame as PNG', 'Edit frame in Image'].map(
+      (label) => container.querySelector<HTMLButtonElement>(`[aria-label="${label}"]`)!.disabled,
+    )
+  reader.tracks = [{ type: 'video' }, { type: 'audio' }]
+  video = stubVideo('load', 0)
+  await open()
+  expect(grabs()).toEqual([true, true])
+  container.remove()
+  video = stubVideo('load', 64)
+  await open()
+  expect(grabs()).toEqual([false, false])
+})
+
 test('a video whose picture the browser cannot decode opens with a note on the stage and its controls', async () => {
   const note = () => container.querySelector('[data-vv-note]')?.textContent?.trim()
   // HEVC with sound: the sound still plays

@@ -618,7 +618,9 @@ the tab closes); a file the browser cannot decode says so.
   the metadata loads but the video has no width. When the reader finds a video track, the
   stage says so and the controls stay: "This browser cannot show this video's picture; the
   sound still plays" (with a sound track), else "This browser cannot show this video's
-  picture". A file with no video track (sound in an MP4) shows no note.
+  picture". A file with no video track (sound in an MP4) shows no note. The frame grab
+  (Save frame as PNG, Edit frame in Image) is disabled, with the shared disabled look,
+  while the video has no picture; the viewer gives no reasons for disabled controls.
 
 - Play and pause, seek, speed, volume, full screen; step one frame back and forward (the
   frame length is learned from `requestVideoFrameCallback` where present, else 1/30 s).
@@ -659,7 +661,8 @@ Format ids: `webm`, `mp4`, `gif`.
 Acceptance (`packages/viewer-video/tests/`): `a file the reader cannot read or that has no
 track fails as damaged, not as a browser limit`, `a readable video the browser cannot play
 fails as a browser limit`, `a video whose picture the browser cannot decode opens with a
-note on the stage and its controls`, `the cut range clamps to the video and keeps
+note on the stage and its controls`, `the frame grab is off while the picture cannot be
+decoded, on when it shows`, `the cut range clamps to the video and keeps
 start before end`, `Save As lists only the formats this browser encodes`, `a GIF of a cut
 has the frames of that range`, `an MP4 holds H.264 and AAC (Opus where AAC is not encoded),
 a WebM VP9 or VP8 and Opus or Vorbis`, `MP4 sound is AAC where the browser encodes it, else
