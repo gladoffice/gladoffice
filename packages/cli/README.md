@@ -58,6 +58,7 @@ gladoffice slides replace deck.pptx --slide 2 --spec deck/pages/03.json
 gladoffice create --type xlsx --from table.json --out book.xlsx   # 2-D array or {sheets:[{name,rows}]}; "=..." cells are formulas
 gladoffice create --type xlsx --from data.csv --out data.xlsx --header --decimal ,
 gladoffice sheet read book.xlsx [--sheet Data] [--range A1:D20] [--cols A,C:E] [--formats] --json
+gladoffice sheet read data.csv --json                       # a CSV or TSV opens as the app opens it: one sheet named after the file
 gladoffice sheet apply book.xlsx --cells cells.json         # [{cell:"B2", value|formula, style?, sheet?}]
 gladoffice sheet apply book.xlsx --ops ops.json [--dry-run] # workbook DSL (`gladoffice guide sheets`)
 gladoffice sheet check book.xlsx --json

@@ -82,6 +82,25 @@ describe('gladoffice create --type xlsx / sheet', () => {
     expect(await part(csvOut, 'xl/worksheets/sheet1.xml')).toContain('<v>10.5</v>')
   })
 
+  it('sheet read opens a CSV as the app does: quotes, line breaks in a cell, scripts and numbers', async () => {
+    const dir = tempDir()
+    const csv = join(dir, 'contacts.csv')
+    const before = 'id,name,city,amount\n1,"O\'Brien, Pat",北京,12.5\n2,"two\nlines",القاهرة,-3\n'
+    writeFileSync(csv, before)
+    const r = await run(['sheet', 'read', csv, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail.sheet).toBe('contacts')
+    expect(r.json().detail.rows).toEqual([
+      ['id', 'name', 'city', 'amount'],
+      [1, "O'Brien, Pat", '北京', 12.5],
+      [2, 'two\nlines', 'القاهرة', -3],
+    ])
+    // reading never rewrites the CSV
+    expect(readFileSync(csv, 'utf8')).toBe(before)
+    const stats = await run(['sheet', 'read', csv, '--stats', '--json'])
+    expect(stats.code, stats.stdout).toBe(0)
+  })
+
   it('derives a valid sheet name from a file stem Excel would reject', async () => {
     const dir = tempDir()
     const csv = join(dir, "'data[final]:v2'.csv")
