@@ -179,7 +179,7 @@
     {@render picture(t('Favicon'), 'favicon', favicon, (s) => (favicon = s))}
     <label class="field">
       <span class="label">{t('Language')}</span>
-      <select bind:value={lang} data-site-lang>
+      <select class="artboard-select" bind:value={lang} data-site-lang>
         <option value="">{t('Automatic')}</option>
         {#each languages as l (l.tag)}<option value={l.tag}>{l.name}</option>{/each}
         {#if lang && !languages.some((l) => l.tag === lang)}<option value={lang}>{lang}</option
@@ -199,6 +199,7 @@
           data-site-form-action
         />
         <select
+          class="artboard-select"
           bind:value={formMethod}
           disabled={mail || !formAction.trim()}
           aria-label={t('Method')}
@@ -244,8 +245,7 @@
   }
 
   input:not(.file),
-  textarea,
-  select {
+  textarea {
     border-radius: 0.5rem;
     border: 1px solid var(--color-ink-200);
     background-color: var(--color-surface);
@@ -253,10 +253,6 @@
     padding: 0.375rem 0.5rem;
     font: inherit;
     font-size: 0.875rem;
-  }
-
-  select {
-    cursor: pointer;
   }
 
   textarea {
