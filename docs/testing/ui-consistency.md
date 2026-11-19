@@ -65,6 +65,10 @@ Per kind:
   on a phone), and no control of the chrome lies partly or wholly outside the viewport unless
   it is inside a horizontal scroller (a control parked far off screen, a closed menu's row,
   is not counted).
+- `a format menu stays inside the viewport at phone width`: on Batch convert at 390 × 844,
+  with a deck and a document, each "A format per type" menu and the "One format for all" menu
+  keeps the 8 px margin on every side and no row is cut off (shell.md, Menus stay in the
+  window).
 
 ## Click-through findings
 
