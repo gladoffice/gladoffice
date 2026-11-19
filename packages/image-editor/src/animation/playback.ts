@@ -13,6 +13,9 @@ export interface Shot {
   picture: HTMLCanvasElement
 }
 
+/** browsers play a GIF frame of under 20 ms (0 or 1 hundredth) for 100 ms; the frame keeps its delay */
+const playDelay = (ms: number): number => (ms < 20 ? 100 : ms)
+
 /** the frames as they play: each frame not skipped, composed with the shared layers */
 export function compose(doc: PictureDoc): Shot[] {
   const { width, height } = doc
@@ -30,7 +33,7 @@ export function compose(doc: PictureDoc): Shot[] {
           0,
           0,
         )
-      return { frame, delay: delayOf(frame), picture }
+      return { frame, delay: playDelay(delayOf(frame)), picture }
     })
 }
 

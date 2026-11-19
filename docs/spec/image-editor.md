@@ -989,7 +989,11 @@ tweening, no per-frame layers of their own; the frame strip is the only new surf
     row with the transport at its left and the actions at its right, which scrolls
     sideways too (eleven 44 px touch targets do not fit in 390 px).
 - **Playback** on the canvas: the frames shown in turn, each composed with the shared layers,
-  for its delay divided by the speed, as many times as Loop says, skipping hidden frames;
+  for its delay divided by the speed, as many times as Loop says, skipping hidden frames; a
+  frame of under 20 ms (a GIF's 0 or 1 hundredth) plays for 100 ms, as browsers play a
+  GIF, while the frame keeps its own delay for the strip and every saved file (acceptance:
+  `a frame of under 20 ms plays for 100 ms and is saved with its own delay`; test depth,
+  2026-11-19);
   the frame being shown is marked in the strip. It stops (Pause) at the first edit: a
   pointer press on the canvas, a key that runs a command, or any change of the picture; the
   canvas then shows the current frame again. Opening an animation starts playback once the
