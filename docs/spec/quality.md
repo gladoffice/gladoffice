@@ -1245,8 +1245,9 @@ the reader's data URL`, `blobToDataUrl rejects with the reader's error`
   `&`, `<`, `>`, `"` and `'` become `&amp;`, `&lt;`, `&gt;`, `&quot;` and `&#39;` (the
   numeric reference is valid in HTML and in XML alike, where `&apos;` is not HTML 4's). The
   former copies differed and some left `"` alone, which let an attribute value end early.
-  Escaping meant for another syntax stays where it is: CSS inside `<style>`, WebVTT cues,
-  Markdown, and the CLI, which does not depend on the platform package. Acceptance:
+  Escaping meant for another syntax stays where it is: CSS inside `<style>`, WebVTT cues
+  (`@gladoffice/platform/subtitles`) and Markdown. The CLI uses `escapeMarkup` too (its own
+  `escape-html.ts`, which left `'` alone, was removed on 2026-11-18). Acceptance:
   `escapeMarkup escapes the five markup characters`, `escapeMarkup keeps an attribute value
 inside its quotes`, `escapeMarkup takes numbers` (`packages/platform/tests/escape.test.ts`).
 

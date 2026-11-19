@@ -4,6 +4,7 @@
  * encoded words and RFC 2231 parameters, nested multiparts, base64 and quoted-printable,
  * charsets through `TextDecoder`. DOM-free.
  */
+import { fromBase64 } from '@gladoffice/platform/base64'
 import {
   binaryString,
   decodeCharset,
@@ -154,11 +155,12 @@ function splitOutsideQuotes(text: string): string[] {
   return out
 }
 
+/** base64 read leniently, as mail holds it: line breaks, stray characters and missing padding */
 function base64Bytes(text: string): Uint8Array {
   const clean = text.replace(/[^A-Za-z0-9+/]/g, '')
   const padded = clean.length % 4 === 1 ? clean.slice(0, -1) : clean
   try {
-    return stringBytes(atob(padded + '='.repeat((4 - (padded.length % 4)) % 4)))
+    return fromBase64(padded + '='.repeat((4 - (padded.length % 4)) % 4))
   } catch {
     return new Uint8Array()
   }
