@@ -49,11 +49,35 @@ export const SWEEP = {
   },
 }
 
-/** The pose's rotations for this asset: the rig's values, then the asset's overrides. */
+/** The standard pose and whether it is for the asset's view (a pose lists its `views`). */
+const standardPose = (meta, poseId) =>
+  poseId === 'sweep' ? SWEEP[meta.rig] : RIGS[meta.rig]?.poses?.[poseId]
+const forView = (standard, view) => !standard?.views || standard.views.includes(view)
+
+/**
+ * The poses this asset may be posed in for review: the ones it ships (`poses`) whose views
+ * include its view. Never a default the asset does not declare: a front view posed with
+ * side-view walk keys shows false crossed legs (joint audit, 2026-11-19).
+ */
+export function posesFor(meta) {
+  return Object.keys(meta.poses ?? {}).filter((poseId) => {
+    const standard = poseId !== 'sweep' && standardPose(meta, poseId)
+    return Boolean(standard) && forView(standard, meta.view)
+  })
+}
+
+/**
+ * The pose's rotations for this asset: the rig's values, then the asset's overrides.
+ * Throws when the rig has no such pose or the pose's views leave out the asset's view.
+ */
 export function poseValues(meta, poseId) {
   const rig = RIGS[meta.rig]
-  const standard = poseId === 'sweep' ? SWEEP[meta.rig] : rig?.poses?.[poseId]
+  const standard = standardPose(meta, poseId)
   if (rig && !standard) throw new Error(`${poseId} is not a pose of ${meta.rig}`)
+  if (standard && !forView(standard, meta.view))
+    throw new Error(
+      `${poseId} is not for the ${meta.view} view of ${meta.rig} (it is for ${standard.views.join(', ')})`,
+    )
   const base = standard
     ? { ...(meta.view === 'front' && standard.bonesFront ? standard.bonesFront : standard.bones) }
     : {}
