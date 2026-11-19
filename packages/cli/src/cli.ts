@@ -30,7 +30,12 @@ import { skillCommand } from './commands/skill'
 import { slidesCommand } from './commands/slides'
 import { textCommand } from './commands/text'
 import { viewerCommands } from './commands/viewers'
-import { CommandRegistry, commandHelp, type CommandContext } from './registry'
+import {
+  CommandRegistry,
+  commandHelp,
+  type CommandContext,
+  type CommandDef,
+} from './registry'
 import {
   CliError,
   EXIT,
@@ -114,7 +119,7 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
   }
   let args: ParsedArgs
   try {
-    args = parseArgs(argv, booleanFlags(registry))
+    args = parseCliArgs(argv, registry)
   } catch (err) {
     // a usage error from the parser itself (`--force=true`): there are no parsed flags yet
     if (!(err instanceof CliError)) throw err
@@ -266,9 +271,24 @@ export function redactArgv(argv: readonly string[]): string[] {
   return out
 }
 
-function booleanFlags(registry: CommandRegistry): Set<string> {
-  const names = new Set(['json', 'help', 'version'])
-  for (const def of registry.list()) {
+const GLOBAL_BOOLEANS = ['json', 'help', 'version']
+
+/**
+ * The argv of one invocation. A flag is boolean only in the command that declares it so
+ * (docs takes a bare `--track`, music harmonize `--track <id>`); the command is found
+ * first with the global switches alone, and an argv whose command that does not find
+ * (a command's own switch before its name) falls back to every command's switches.
+ */
+export function parseCliArgs(argv: readonly string[], registry: CommandRegistry): ParsedArgs {
+  const first = parseArgs(argv, new Set(GLOBAL_BOOLEANS))
+  const [name, sub] = first.positionals
+  const def = registry.get(name === 'help' ? (sub ?? '') : (name ?? ''))
+  return parseArgs(argv, booleanFlags(def ? [def] : registry.list()))
+}
+
+function booleanFlags(defs: readonly CommandDef[]): Set<string> {
+  const names = new Set(GLOBAL_BOOLEANS)
+  for (const def of defs) {
     for (const o of def.options ?? []) if (!o.value) names.add(o.name)
   }
   return names
