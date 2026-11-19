@@ -2852,4 +2852,6 @@ export default {
   'Method': 'Method',
   'Enter an https:// or mailto: address': 'Enter an https:// or mailto: address',
   'Without an address the forms send nothing': 'Without an address the forms send nothing',
+  'Site address': 'Site address',
+  'Enter an https:// or http:// address': 'Enter an https:// or http:// address',
 } satisfies Record<MessageKey, string>

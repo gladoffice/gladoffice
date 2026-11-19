@@ -433,7 +433,7 @@ keeps the flow order`).
     document never saved, the file name of its first save (`<name>.glad`, or the Save
     As format's extension); a saved document keeps its file name until Save As
     (`renameDocument renames the document and its first save`).
-  - `setSiteSettings {title?, description?, shareImage?, favicon?, lang?, form?}`: a
+  - `setSiteSettings {title?, description?, shareImage?, favicon?, lang?, url?, form?}`: a
     website's settings, which its HTML export writes into every page's head, and where its
     forms send (editors/website-app.md › Website settings, Form submission).
   - `importDesignMd {markdown}`: a project's DESIGN.md as the design (colour, fonts and

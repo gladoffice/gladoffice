@@ -545,11 +545,15 @@ documents, and its dialog and the share picture's renderer load only when used.
 - **Model:** `ArtboardDocument.site` (`site/settings.ts`, `SiteSettings`): `title` (at most
   120 characters; absent: the document's name), `description` (at most 300), `shareImage`
   (a data URL; absent: the first page), `favicon` (a data URL: PNG, SVG, ICO, WebP, JPEG
-  or GIF) and `lang` (a BCP 47 tag; absent: detected from the text). Spaces are collapsed;
-  a malformed field is dropped when the file opens; no keywords, canonical address or
-  analytics.
+  or GIF), `lang` (a BCP 47 tag; absent: detected from the text) and `url`, the site
+  address (owner, 2026-11-19): an `https:` or `http:` address with no user name,
+  password, query or fragment, kept as its origin and path ending in one slash
+  (`https://example.com` → `https://example.com/`; a folder such as
+  `https://example.com/bakery/` is allowed). Spaces are collapsed; a malformed field is
+  dropped when the file opens; no keywords or analytics.
 - **File › Website settings…** (website documents only) opens a dialog with Site title (the
-  document's name as its placeholder), Description, Share picture (First page, or a picture
+  document's name as its placeholder), Site address (refused with a note under the field
+  when it is not one), Description, Share picture (First page, or a picture
   chosen from a file or the selected picture element, with Remove), Favicon (a file, with
   Remove) and Language (Automatic, then the interface languages by name). Save is one undo
   step; Cancel and Esc leave the document as it was.
@@ -558,20 +562,27 @@ documents, and its dialog and the share picture's renderer load only when used.
   lang>` (and `dir` from it), `<meta name="description">`, `og:type` `website`,
   `og:title`, `og:description`, `og:image`, `twitter:card` (`summary_large_image` with a
   picture, else `summary`) and `<link rel="icon">`. The pictures are files beside the pages
-  (`share.<ext>`, `favicon.<ext>`), named relatively: a crawler that needs an absolute
-  `og:image` needs the site's address, which GladOffice does not ask for. The default share
+  (`share.<ext>`, `favicon.<ext>`). Without a site address they are named relatively, and
+  there is no `og:url` or canonical link. With one, `og:image` and the favicon link are
+  absolute (the address plus the file), and every page adds `og:url` and `<link
+  rel="canonical">` with its own absolute address (the home page: the site address
+  itself; another page: the address plus its file name). The default share
   picture is the first shown page's top at 1200 × 630 as a JPEG, drawn when the site is
   exported (not when presented); where it cannot be drawn there is no `og:image`. Decks,
   designs, apps and videos export none of these tags.
-- **Agent:** `setSiteSettings {title?, description?, shareImage?, favicon?, lang?}` (the
-  document group; pictures as `setImageFill` takes them: a data URL or an image element's
-  picture; null clears a field; a language that is not a tag is refused). It is taken on any
+- **Agent:** `setSiteSettings {title?, description?, shareImage?, favicon?, lang?, url?}`
+  (the document group; pictures as `setImageFill` takes them: a data URL or an image
+  element's picture; null clears a field; a language that is not a tag, or an address that
+  is not one, is refused). It is taken on any
   document; only a website's export writes it.
-- **Acceptance:** `cleanSite keeps well-formed settings and drops the rest`,
+- **Acceptance:** `cleanSite keeps well-formed settings and drops the rest`, `a site
+  address is an http(s) address that ends in a slash`, `with a site address the head links
+  are absolute, with og:url and a canonical link`,
   `setSiteSettings writes the settings and refuses a malformed language`, `site settings
 survive a .glad round trip`, `the exported site carries its title, description, share
 picture, favicon and language`; E2E `e2e/web/design-site-settings.spec.ts` (`Website
-settings are saved with the website`).
+settings are saved with the website and written into its export`: the site address
+refused, then set, and the exported zip's home page with an absolute `og:image`).
 
 ### Form submission (Beta)
 
