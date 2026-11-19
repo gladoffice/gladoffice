@@ -350,19 +350,5 @@ export const PROMPT_IT: PromptStrings = {
       profession: 'un solo strumento o prodotto del mestiere',
       'world-contemporary': 'un solo oggetto delle strade e degli schermi di quella cultura',
     },
-    phrase:
-      'Una sola frase di 1–5 parole alla volta, in un’unica dimensione; nessun titolo con riga di supporto prima della schermata finale, e la schermata finale continua a muoversi (il soggetto si sposta dell’1–2 % o ruota di 1–3°).',
-    cuts: 'Ogni taglio ha una causa sullo schermo (un oggetto sfiora l’obiettivo, cresce oltre il quadro o viene attraversato); da 3 a 5 tipi di transizione, al massimo un terzo di tagli netti, nessuna dissolvenza incrociata.',
-    density:
-      'Un solo movimento protagonista per inquadratura, al massimo un terzo degli elementi in movimento contemporaneamente; niente resta fermo per più di 1.5 s tranne l’ultimo fotogramma; un titolo già atterrato resta fermo.',
-    read: 'Dopo che una riga è atterrata, tienila 0.5 s più 0.3 s per parola; in cinese, giapponese o coreano, 1.5 s più 1 s ogni 4.5 caratteri.',
-    photos:
-      'Foto: un luogo in cui entrare, non una diapositiva da ingrandire: avanza verso il dettaglio che le parole nominano, scivola per rivelare o attraversa una finestra al suo interno. Uno zoom lento (Ken Burns) è texture, mai l’idea di un’inquadratura, e resta sotto circa 1.15×. Un titolo può stare dietro al soggetto, sotto un suo ritaglio che si muove di non più di 3–4 px rispetto alla foto.',
-    realism:
-      'Realismo: un’unica color correction e un’unica grana per tutto il film; nessuna forma vettoriale nitida sopra una foto morbida; le cose pesanti si muovono lentamente; un movimento rapido richiede il motion blur.',
-    captions:
-      'Sottotitoli: in basso al centro, nell’area di sicurezza, al massimo due righe e mai più veloci di 25 caratteri al secondo; su un’immagine movimentata, su una base scura traslucida. Spostali in alto solo quando la parte bassa deve restare libera.',
-    beat: 'Con la musica, taglia a tempo e fai cadere sul beat le entrate chiave; senza musica, taglia quando l’ultimo testo è stato letto.',
-    loop: 'Una clip di meno di 15 s per un feed social va in loop: il suo ultimo fotogramma riporta al primo. Un video più lungo termina con un fotogramma finale tenuto per almeno 2 s.',
   },
 }

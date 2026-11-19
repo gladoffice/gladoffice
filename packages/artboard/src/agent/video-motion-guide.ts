@@ -2,7 +2,8 @@
 /**
  * The motion craft guide for a video (docs/spec/video.md, 6, Motion guide): the CLI and MCP
  * server give it as `guide design video-motion`, the in-app agent of a video document as its
- * guide topic `video-motion`. The short form of packages/templates/TASTE.md 15 for any AI,
+ * guide topic `video-motion`; a style's video prompt ends with it (the styles site, the CLI and
+ * MCP `style_prompt`; stylepick.md 8.1, Video). The short form of packages/templates/TASTE.md 15 for any AI,
  * in the ops it has today. The pointer drawings are the SVG assets `svg-cursor-arrow` and
  * `svg-cursor-hand` (apps/svg/samples), here as plain SVG for an image `src`.
  * No imports: the CLI bundles this file as it is.
@@ -23,7 +24,11 @@ const dataUrl = (svg: string) => `data:image/svg+xml;base64,${btoa(svg)}`
 export const ARROW_POINTER_SRC = dataUrl(POINTER(ARROW_POINTER_PATH))
 export const HAND_POINTER_SRC = dataUrl(POINTER(HAND_POINTER_PATH))
 
-export const VIDEO_MOTION_GUIDE = `Motion for a video: read this before you make or rework a video's motion. A video moves like a film when a camera travels through one world and every cut has a cause; it reads as slides when each scene is a layout that fills, holds and gets replaced. The recipes below are a vocabulary to mix, not a formula: pick the subject, camera language, transitions, palette and pacing from this video's own style and brief. Ops and fields: guide video and guide animation.
+/**
+ * The guide with `{arrowSrc}` and `{handSrc}` where the pointer pictures go: the English a
+ * translation is made from (the styles site's guide files, styles-site.md, Prompt).
+ */
+export const VIDEO_MOTION_SOURCE = `Motion for a video: read this before you make or rework a video's motion. A video moves like a film when a camera travels through one world and every cut has a cause; it reads as slides when each scene is a layout that fills, holds and gets replaced. The recipes below are a vocabulary to mix, not a formula: pick the subject, camera language, transitions, palette and pacing from this video's own style and brief. Ops and fields: guide video and guide animation.
 
 ### 1. Treatment, before any op
 
@@ -113,8 +118,8 @@ Name every property a keyframes step animates in its first keyframe: one named l
 
 1. The screenshot fills most of the frame inside a camera group (with a device frame, optional). Each shot explains one area: the camera pushes to it (scale up to the screenshot's own pixels, at most 1.5 screen px per screenshot px), glide, then holds while the cursor works.
 2. The cursor is a picture of a pointer inside the same group, so it stays on the screen while the camera moves: in the app, the SVG asset svg-cursor-arrow or svg-cursor-hand (search the SVG assets for cursor); anywhere else an image 32 × 43 px with one of these src values (the tip at 15 % across, 8 % down for the arrow; the fingertip at 44 %, 7 % for the hand):
-   arrow: ${ARROW_POINTER_SRC}
-   hand: ${HAND_POINTER_SRC}
+   arrow: {arrowSrc}
+   hand: {handSrc}
 3. One keyframes step moves the cursor along its path: a glide between stops, a reveal into each target, a short hold (200-400 ms) before each click, never a straight constant-speed slide across the screen. At a click its scale dips to 0.85 and back in 150 ms.
 4. Each click gets a ripple: a circle shape with an outline and no fill, centred on the tip, with keyframes from scale 0.2 and opacity 0, to opacity 1 at offset 0.05, to scale 2.4 and opacity 0 at the end (reveal, 500-600 ms), its at the click's time.
 5. The interface reacts on the next frame (a menu opens, a value changes: a new picture or text shown with setElementTime), and a caption or a label of a few words names what just happened.
@@ -130,3 +135,9 @@ Name every property a keyframes step animates in its first keyframe: one named l
 
 design check reports motion problems for videos; read its findings before you call the video done. Then look at the frames, one per shot at its observe moment: read each cold first (what a stranger sees: the subject and its size, the brightest thing, what can be read), then compare it with the brief. Report each must-have with a time and what the frame shows there ("4.2 s: the kettle tips, about 40 % of the frame tall"), or FAIL when it is not seen. When you report, give each check as passed, failed or not_run: design check, the rendered frames you looked at, the exported MP4 watched and heard. Never call a check you did not run "looks good".
 `
+
+/** a text of the guide, English or translated, with its pointer pictures in place */
+export const withPointers = (text: string) =>
+  text.replace(/\{arrowSrc\}/g, ARROW_POINTER_SRC).replace(/\{handSrc\}/g, HAND_POINTER_SRC)
+
+export const VIDEO_MOTION_GUIDE = withPointers(VIDEO_MOTION_SOURCE)

@@ -340,19 +340,5 @@ export const PROMPT_CS: PromptStrings = {
       profession: 'jeden nástroj nebo výrobek daného řemesla',
       'world-contemporary': 'jeden předmět z ulic a obrazovek dané kultury',
     },
-    phrase:
-      'Vždy jedna fráze o 1–5 slovech, v jedné velikosti; před závěrečnou plansou žádný nadpis s podřádkem a závěrečná plansa se dál hýbe (objekt se posune o 1–2 % nebo pootočí o 1–3°).',
-    cuts: 'Každý střih má na obrazovce příčinu (předmět se otře o objektiv, naroste přes okraj záběru nebo jím projede kamera); 3–5 druhů přechodů, nejvýše třetina z nich prosté střihy, žádné prolnutí.',
-    density:
-      'Jeden hlavní pohyb na záběr, nejvýše třetina prvků se hýbe zároveň; nic nestojí déle než 1.5 s kromě posledního snímku; titulek, který už dosedl, zůstane stát.',
-    read: 'Když řádek dosedne, držte ho 0.5 s plus 0.3 s na slovo; u čínštiny, japonštiny nebo korejštiny 1.5 s plus 1 s na každých 4.5 znaku.',
-    photos:
-      'Fotografie: místo, do kterého se vchází, ne statický snímek k přibližování: najeďte na detail, který slova jmenují, klouzejte a odkrývejte, nebo projděte oknem v ní. Pomalé přiblížení (Ken Burns) je textura, nikdy nápad záběru, a zůstává pod zhruba 1.15×. Titulek může stát za objektem, pod jeho vystřiženou kopií, která se vůči fotografii pohne nejvýše o 3–4 px.',
-    realism:
-      'Realismus: jedno barevné ladění a jedno zrno pro celý film; žádný ostrý vektorový tvar nad měkkou fotografií; těžké věci se pohybují pomalu; rychlý pohyb potřebuje pohybové rozmazání.',
-    captions:
-      'Titulky: dole uprostřed v bezpečné oblasti, nejvýše dva řádky, nikdy rychleji než 25 znaků za sekundu; přes rušný obrázek na tmavé průsvitné podložce. Nahoru je přesuňte jen tehdy, když musí spodní část zůstat volná.',
-    beat: 'S hudbou stříhejte v rytmu a klíčové nástupy umisťujte na úder; bez hudby stříhejte, jakmile je přečten poslední text.',
-    loop: 'Klip kratší než 15 s pro sociální sítě se opakuje ve smyčce: jeho poslední snímek navazuje na první. Delší video končí závěrečným snímkem, který zůstane na obrazovce nejméně 2 s.',
   },
 }

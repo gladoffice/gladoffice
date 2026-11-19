@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { promptPath } from '@gladoffice/stylepick/prompt'
 import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
 import { briefPath } from '@gladoffice/stylepick/picker/brief'
+import { VIDEO_MOTION_GUIDE } from '@gladoffice/artboard/agent/video-motion-guide'
 import { run, tempDir } from './helpers'
 
 function setup() {
@@ -59,6 +60,9 @@ describe('gladoffice guide style', () => {
     expect(result.stdout).toContain('## Motion')
     expect(result.stdout).toContain('## Video')
     expect(result.stdout).toContain('30 fps')
+    // it ends with the latest motion guide (owner decision, 2026-11-18)
+    expect(result.stdout.trimEnd().endsWith(VIDEO_MOTION_GUIDE.trim())).toBe(true)
+    expect(result.stdout).toContain('## Video motion guide\n')
   })
 
   it('guide style --kind designmd prints the style as a DESIGN.md', async () => {

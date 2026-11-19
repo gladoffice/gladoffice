@@ -13,6 +13,7 @@ import { FEATURE_3D } from '@gladoffice/platform/features'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { textTools } from '@gladoffice/code/agent/tools'
 import { artboardTools } from '@gladoffice/artboard/agent/tools'
+import { VIDEO_MOTION_GUIDE } from '@gladoffice/artboard/agent/video-motion-guide'
 import { musicTools } from '@gladoffice/music/agent/surface'
 import { sceneTools } from '@gladoffice/scene3d-core/agent'
 import type { AgentContext } from '@gladoffice/platform'
@@ -195,6 +196,16 @@ export function describeCatalogParity(): void {
       const kinds = (listed.inputSchema as unknown as { properties: { kind: { enum: string[] } } })
         .properties
       expect(kinds.kind.enum).toContain('video')
+      // a video prompt ends with the latest motion guide (stylepick.md 8.1, Video)
+      const video = await client.callTool({
+        name: 'style_prompt',
+        arguments: { style: 'woodcut', kind: 'video' },
+      })
+      const film = (video.content as { type: string; text?: string }[]).find(
+        (c) => c.type === 'text',
+      )?.text
+      expect(film).toContain('Make a video in the Linocut and woodcut style.')
+      expect(film?.trimEnd().endsWith(VIDEO_MOTION_GUIDE.trim())).toBe(true)
       const missing = await client.callTool({
         name: 'style_prompt',
         arguments: { style: 'missing' },

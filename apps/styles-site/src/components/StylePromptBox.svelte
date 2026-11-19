@@ -4,8 +4,8 @@
   // prompt in an editable textarea, readable without JavaScript. Once running: Copy, Restore,
   // the text's size and estimated tokens, and the prompt in another language or made for a
   // kind, ending with the full design guide (added when the box runs) or the short rules in the
-  // prompt's language where translated, composed here from the style's prompt data (one bucket
-  // per language, fetched on the first change).
+  // prompt's language where translated (a video also with the motion guide), composed here from
+  // the style's prompt data (one bucket per language, fetched on the first change).
   import { onMount } from 'svelte'
   import { briefBucket } from '@gladoffice/stylepick/picker/brief'
   import {
@@ -17,7 +17,7 @@
     type PromptKind,
     type StylePromptData,
   } from '@gladoffice/stylepick/prompt'
-  import { promptGuide } from '../lib/prompt-guide'
+  import { promptGuide, videoGuides } from '../lib/prompt-guide'
   import { promptSizeLabel } from '../lib/prompt-size'
   import { SITE_LANGS } from '../lib/types'
 
@@ -157,7 +157,10 @@
       purpose: 'user',
       ...(kind === 'any' ? {} : { kind, plan: true }),
       ...(withLinks ? { examples: examples[kind] } : {}),
-      guide: await promptGuide(withShortGuide, promptLang),
+      // a video ends with the design guide, then the motion guide (styles-site.md, Prompt)
+      ...(kind === 'video'
+        ? await videoGuides(withShortGuide, promptLang)
+        : { guide: await promptGuide(withShortGuide, promptLang) }),
       fonts: { source: fontSource, base: fontBase },
     })
     if (mine !== request || !next) return

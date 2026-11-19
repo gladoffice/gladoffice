@@ -349,19 +349,5 @@ export const PROMPT_ID: PromptStrings = {
       profession: 'satu alat atau produk profesi itu',
       'world-contemporary': 'satu objek dari jalanan dan layar budaya itu',
     },
-    phrase:
-      'Satu frasa berisi 1–5 kata dalam satu waktu, dengan satu ukuran; tidak ada judul dengan subjudul sebelum kartu penutup, dan kartu penutup tetap bergerak (subjek bergeser 1–2 % atau berputar 1–3°).',
-    cuts: 'Setiap potongan punya sebab di layar (objek melintas dekat lensa, membesar melewati bingkai, atau ditembus); 3–5 jenis transisi, paling banyak sepertiganya potongan langsung, tanpa pudar silang.',
-    density:
-      'Satu gerakan utama per shot, paling banyak sepertiga elemen bergerak sekaligus; tidak ada yang diam lebih dari 1.5 s kecuali frame terakhir; judul yang sudah mendarat tetap diam.',
-    read: 'Setelah satu baris mendarat, tahan 0.5 s ditambah 0.3 s per kata; untuk bahasa Mandarin, Jepang, atau Korea, 1.5 s ditambah 1 s per 4.5 karakter.',
-    photos:
-      'Foto: tempat untuk dimasuki, bukan slide untuk di-zoom: dorong ke detail yang disebut kata-kata, luncur untuk mengungkap, atau menembus jendela di dalamnya. Zoom lambat (Ken Burns) adalah tekstur, bukan ide sebuah shot, dan tetap di bawah sekitar 1.15×. Judul boleh berada di belakang subjek, di bawah potongan subjek yang bergeser tidak lebih dari 3–4 px terhadap fotonya.',
-    realism:
-      'Realisme: satu color grade dan satu grain untuk seluruh film; tidak ada bentuk vektor tajam di atas foto yang lembut; benda berat bergerak lambat; gerakan cepat memerlukan motion blur.',
-    captions:
-      'Takarir: tengah bawah di area aman, paling banyak dua baris, tidak pernah lebih cepat dari 25 karakter per detik; di atas gambar yang ramai, taruh pada pelat gelap tembus pandang. Pindahkan ke atas hanya jika bagian bawah harus tetap kosong.',
-    beat: 'Dengan musik, potong tepat pada ketukan dan buat kemunculan utama jatuh pada ketukan itu; tanpa musik, potong begitu teks terakhir selesai dibaca.',
-    loop: 'Klip di bawah 15 s untuk feed media sosial dibuat berulang: frame terakhirnya menyambung kembali ke frame pertamanya. Video yang lebih panjang diakhiri dengan frame terakhir yang ditahan minimal 2 s.',
   },
 }

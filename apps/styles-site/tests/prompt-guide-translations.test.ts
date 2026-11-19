@@ -7,7 +7,12 @@ import { sourceHash } from '../../../packages/stylepick/tools/prompts/translate-
 import { guideEnglish, staleGuides } from '../../../packages/stylepick/tools/prompts/translate'
 import en from '../src/i18n/en'
 import { GUIDE_KEYS, REVIEW_REQUEST, rulesText } from '@gladoffice/stylepick/prompt/guide-source'
-import { guideFrom, promptGuide } from '../src/lib/prompt-guide'
+import { guideFrom, motionFrom, promptGuide } from '../src/lib/prompt-guide'
+import {
+  VIDEO_MOTION_GUIDE,
+  VIDEO_MOTION_SOURCE,
+  ARROW_POINTER_SRC,
+} from '@gladoffice/artboard/agent/video-motion-guide'
 
 it('the guide and rules follow the prompt language where translated, else English', async () => {
   const own = {
@@ -39,6 +44,31 @@ it('the guide and rules follow the prompt language where translated, else Englis
     title: 'Design rules',
     text: `${rulesText(DESIGN_RULES)}\n\n${REVIEW_REQUEST}`,
   })
+})
+
+it('the motion guide follows the prompt language where translated, else English', async () => {
+  // styles-site.md, Prompt, Video motion guide
+  const own = { source: {}, review: 'Prüfe es.' }
+  const motion = {
+    source: { motionTitle: 'a', motion: 'b' },
+    motionTitle: 'Bewegung',
+    motion: 'Der Leitfaden.\n   Pfeil: {arrowSrc}',
+  }
+  expect(await motionFrom(own, motion)).toEqual({
+    title: 'Bewegung',
+    text: `Der Leitfaden.\n   Pfeil: ${ARROW_POINTER_SRC}\n\nPrüfe es.`,
+  })
+  // without its translation, the English guide under the English heading
+  expect(await motionFrom(undefined, { source: {}, motionTitle: 'Bewegung' })).toEqual({
+    title: 'Video motion guide',
+    text: `${VIDEO_MOTION_GUIDE.trim()}\n\n${REVIEW_REQUEST}`,
+  })
+  // the translators get the guide with its pointer pictures as placeholders
+  const english = guideEnglish()
+  expect(english.motion).toBe(VIDEO_MOTION_SOURCE)
+  expect(english.motion).toContain('{arrowSrc}')
+  expect(english.motion).toContain('{handSrc}')
+  expect(english.motion).not.toContain('data:image')
 })
 
 it('every design guide translation was made from the English as it is now', () => {

@@ -1159,7 +1159,8 @@ initial JS or another kind's first open.
 - **Motion guide** (motion craft round, 2026-11-15; owner feedback on the trial films). A
   user's AI had no guidance on making a video move like a film: the design guide's only motion
   rule is the website one. `VIDEO_MOTION_GUIDE` (`agent/video-motion-guide.ts`, English, no
-  imports) is the short form of `packages/templates/TASTE.md` 15 in the ops the AI has today,
+  imports; a style's video prompt ends with it on the styles site, in the CLI and in MCP
+  `style_prompt`, owner decision 2026-11-18, stylepick.md 8.1, Video) is the short form of `packages/templates/TASTE.md` 15 in the ops the AI has today,
   led by the Remotion study's four rules (film a subject, not a page; no slide stacks;
   something turns; cross, then land), a living end card and recipes for a subject that acts
   (travel with a follower, tilted arrivals, a pivot by compensating keys, overshoot keys):
