@@ -15,6 +15,7 @@ node tools/svg-assets/pixel/build.mjs <file.px | folder>... [--out dir]         
 node tools/svg-assets/pixel/validate.mjs <file.px | folder>... [--list list.json] [--report r.md]
 node tools/svg-assets/pixel/preview.mjs <file.px | folder>... [--map m.pxmap]... --out sheet.html
 node tools/svg-assets/pixel/seams.mjs <file.px | folder>... [--report r.md]       # tile seams across a set
+node tools/svg-assets/pixel/check-picture.mjs <file.png>... --scale k --palette id[,id] [--max-kb 400]
 node tools/svg-assets/pixel/compose.mjs <map.pxmap> <folder>... --out m.svg|m.png [--scale k] [--frame f] [--palette moss-4]
 node tools/svg-assets/pixel/editor.mjs <folder> [--port 4190]                    # the editor, served
 node tools/svg-assets/pixel/editor.mjs --standalone editor.html                  # the editor, one file

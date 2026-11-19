@@ -1182,6 +1182,11 @@ sections 1–6 for `style: "pixel"` where it says so; everything it does not men
   tiles, so no hairline seams appear at fractional zoom. Acceptance
   (`tools/svg-assets/pixel/tests/pixel.test.mjs`): `compose draws a map as one crisp SVG and a
   whole-scale PNG, optionally in moss-4`.
+- **Pictures** (`tools/svg-assets/pixel/check-picture.mjs`): a pixel-art picture (a composed
+  map, or an image post-processed to the grid) passes only when every scale × scale block is
+  one colour, every colour belongs to the declared palettes, its size divides by the scale and
+  it is at most 400 KB. Acceptance: `check-picture passes a composed whole-scale picture and
+  fails blur and foreign colours`.
 - **Frames** (the swappable parts of section 8, used now): an animated asset has one
   `<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite"
   data-gladoffice-skin="<frame>">` per frame, the first without `opacity`, every other one

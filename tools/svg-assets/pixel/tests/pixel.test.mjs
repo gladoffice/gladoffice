@@ -11,6 +11,7 @@ import {
   loadPalettes,
   mergeRects,
   mossLevel,
+  paletteColours,
   parsePxmap,
   zoomFor,
 } from '../px.mjs'
@@ -227,4 +228,20 @@ test('compose draws a map as one crisp SVG and a whole-scale PNG, optionally in 
     ...Object.values(palettes['moss-4'].swatches[0].tones),
   ])
   assert.ok([...moss].every((c) => shades.has(c)))
+})
+
+test('check-picture passes a composed whole-scale picture and fails blur and foreign colours', async () => {
+  const { composeMap, composedPng, loadAssets } = await import('../compose.mjs')
+  const { checkPicture, decodePng } = await import('../check-picture.mjs')
+  const assets = loadAssets([GOLDEN], palettes)
+  const map = parsePxmap('cell: 16x16\nlegend:\n  s = tiles-pf-stone-top-pixel\nrows:\nss\n')
+  const pic = decodePng(composedPng(composeMap(map, assets), 4))
+  const colours = new Set(paletteColours(palettes['meadow-24']).values())
+  assert.deepEqual(checkPicture(pic, { scale: 4, colours }), [])
+  assert.match(checkPicture(pic, { scale: 3, colours })[0], /not a whole number/)
+  const blurred = { ...pic, rgba: Buffer.from(pic.rgba) }
+  blurred.rgba.set([1, 2, 3, 255], 4)
+  const problems = checkPicture(blurred, { scale: 4, colours })
+  assert.ok(problems.some((p) => /not one colour/.test(p)))
+  assert.ok(problems.some((p) => /outside the palette/.test(p)))
 })
