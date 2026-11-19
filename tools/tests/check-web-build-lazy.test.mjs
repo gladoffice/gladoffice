@@ -610,6 +610,30 @@ test("the picture editor's first open keeps its cap and the whole editor 260 KiB
   assert.match(big.errors.join(), /over its budget of 260 KiB/)
 })
 
+test("the picture editor's whole total counts one locale chunk, the largest", () => {
+  const report = {
+    sizes: [
+      { file: 'assets/picture.js', brotli: 200 * 1024 },
+      { file: 'assets/i18n.js', brotli: 10 * 1024 },
+      { file: 'assets/de.js', brotli: 11 * 1024 },
+      { file: 'assets/ja.js', brotli: 12 * 1024 },
+      { file: 'assets/zh.js', brotli: 9 * 1024 },
+    ],
+    modules: {
+      'assets/picture.js': ['/r/packages/image-editor/src/ImageEditor.svelte'],
+      // English loads with the editor's own code and is always counted
+      'assets/i18n.js': [
+        '/r/packages/image-editor/src/i18n.ts',
+        '/r/packages/image-editor/src/locales/en.ts',
+      ],
+      'assets/de.js': ['/r/packages/image-editor/src/locales/de.ts'],
+      'assets/ja.js': ['/r/packages/image-editor/src/locales/ja.ts'],
+      'assets/zh.js': ['C:\\r\\packages\\image-editor\\src\\locales\\zh.ts'],
+    },
+  }
+  assert.equal(imageEditorChecks(report).sizes.editor, (200 + 10 + 12) * 1024)
+})
+
 test("three.js and the 3D model element's lazy parts stay out of Design's and Slides' first open", () => {
   const report = {
     initialJavaScript: [{ file: 'assets/shell.js' }],
