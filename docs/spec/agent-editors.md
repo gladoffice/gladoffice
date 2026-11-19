@@ -439,8 +439,9 @@ keeps the flow order`).
   - Format: `setEffects {id, shadow?, glow?, softEdge?, reflection?}` (null removes
     one; shadow presets are the Shadow gallery's, sized to the page; text takes a
     shadow and a glow, not soft edges or reflection; `glow.opacity` 0 to 1 sets the
-    glow colour's alpha; editors/design-styles.md › Text glow), `setImageFill {id, picture}` and `setLink {id, link}` (a URL is
-    normalized as the Link box does; `{page}` links a page by index or id).
+    glow colour's alpha; editors/design-styles.md › Text glow),
+    `setImageFill {id, picture}` and `setLink {id, link}` (a URL is normalized as the
+    Link box does; `{page}` links a page by index or id).
   - Pictures (`setImageFill`, `setBackground.picture`) are an embedded `data:image`
     URL or the picture of an image element already in the document; nothing is fetched.
   - Tables and charts (`utils/table.ts`, `chart/data.ts`): `addTable` (Insert ›
