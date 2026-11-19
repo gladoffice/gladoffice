@@ -553,7 +553,12 @@ export async function openPage(
           src: blobUrl(lp.src, urls),
           ...(lp.m ? { m: blobUrl(lp.m, urls) } : {}),
         }
-        clipList.push({ id: el.id, blob: new Blob(), loop: true, living: livingClip(el, plan, opts.scale) })
+        clipList.push({
+          id: el.id,
+          blob: new Blob(),
+          loop: true,
+          living: livingClip(el, plan, opts.scale),
+        })
         continue
       }
       if (el?.type === 'model3d') {

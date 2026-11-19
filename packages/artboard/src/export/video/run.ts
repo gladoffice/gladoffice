@@ -233,8 +233,8 @@ export async function runFrames(
                       )
                     : null))
                 : c.model3d
-                ? await model3dReader(c.blob, c.model3d)
-                : await clipReader(c.blob, c.loop),
+                  ? await model3dReader(c.blob, c.model3d)
+                  : await clipReader(c.blob, c.loop),
           )
         const page: Loaded = {
           drawn: {

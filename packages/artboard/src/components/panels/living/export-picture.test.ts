@@ -5,14 +5,14 @@
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync, tick } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
-import type { ArtboardDocument, ImageElement } from '../../types'
-import { editor } from '../../store/editorStore.svelte'
-import { createDocument, createImage, createPage, createShape } from '../../utils/factory'
-import { ui } from '../uiState.svelte'
-import ExportDialog from './ExportDialog.svelte'
-import { exportLivingPicture } from './export-living'
+import type { ArtboardDocument, ImageElement } from '../../../types'
+import { editor } from '../../../store/editorStore.svelte'
+import { createDocument, createImage, createPage, createShape } from '../../../utils/factory'
+import { ui } from '../../uiState.svelte'
+import ExportDialog from '../../dialogs/ExportDialog.svelte'
+import { exportLivingPicture } from './export-picture'
 
-vi.mock('../config', () => ({ getEditorConfig: () => ({ saveExport: vi.fn(async () => true) }) }))
+vi.mock('../../config', () => ({ getEditorConfig: () => ({ saveExport: vi.fn(async () => true) }) }))
 const calls = vi.hoisted(
   () =>
     [] as {
@@ -20,7 +20,7 @@ const calls = vi.hoisted(
       opts: { format: string; fps: number; resolution: unknown; pages: number[] }
     }[],
 )
-vi.mock('../../export/video', () => ({
+vi.mock('../../../export/video', () => ({
   exportVideo: async (doc: ArtboardDocument, opts: (typeof calls)[number]['opts']) => {
     calls.push({ doc, opts })
     return { blob: new Blob(), ext: 'mp4', notes: [], simplified: [], skipped: [] }
@@ -52,10 +52,10 @@ it('the export of one picture opens the Export dialog on its frame with MP4 chos
     },
   }
   const doc = { ...createDocument({ width: 1920, height: 1080 }), kind: 'deck' as const }
-  doc.pages = [createPage(), { ...createPage(), elements: [createShape(), el] }]
+  doc.pages = [{ ...createPage(), elements: [createShape(), el] }, createPage()]
   editor.loadDoc(doc)
   render(ExportDialog)
-  exportLivingPicture(el)
+  exportLivingPicture('sea')
   flushSync()
   await tick()
   const { doc: out, opts } = await exportNow()
@@ -65,10 +65,13 @@ it('the export of one picture opens the Export dialog on its frame with MP4 chos
   // the open document is the editor's again once the dialog closes
   await vi.waitFor(() => expect(ui.exportDoc).toBeNull())
   expect(editor.doc.pages).toHaveLength(2)
+  // an id that is not a picture opens nothing
+  exportLivingPicture('none')
+  expect(ui.exportDoc).toBeNull()
 
   // GIF: smaller (its long side at most 640 px) and smoother
   calls.length = 0
-  exportLivingPicture(el)
+  exportLivingPicture('sea')
   flushSync()
   await tick()
   await fireEvent.click(document.querySelector('[title="Export as Animated GIF"]')!)

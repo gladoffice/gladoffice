@@ -112,7 +112,9 @@ describe('Living Photo in the video export', () => {
     const step = allSteps(plan.pages[0]!.timeline).find((s) => s.id === 'sea')!
     expect(sampledStep(step)).toBe(false)
     // the frames' clock: ms into the loop, from the step's start
-    const op = sampleAt(plan, 0, { meta }, 2500).ops.find((o) => o.layer === meta.layers.indexOf(layer))!
+    const op = sampleAt(plan, 0, { meta }, 2500).ops.find(
+      (o) => o.layer === meta.layers.indexOf(layer),
+    )!
     expect(op.clip).toBe(2.5)
     expect(op.clipBox).toMatchObject({ w: 400, h: 300 })
     // with the switch's step gone (reduced motion), the picture is a plain one: its still

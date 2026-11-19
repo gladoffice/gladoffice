@@ -327,8 +327,8 @@ and `LivingLayers` (the rows), `LivingOverlay` (the canvas marks, mounted by
 `session.svelte.ts` (the masks in memory, the tools, Detect, Fill, Freeze subject),
 `pixels.ts` and `detect.worker.ts` (the photo at the masks' size; Detect in a module
 worker), `coords.ts` (a pointer through rotation, zoom, crop and flips to photo
-coordinates), `export-picture.ts` (`exportLivingPicture(id)`: the Export button's action,
-which the video export completes). Always bundled and light: `panels/living-open.ts`
+coordinates), `export-picture.ts` (`exportLivingPicture(id)`: the Export button's action, the
+one-picture export of section 5). Always bundled and light: `panels/living-open.ts`
 (`openLivingPanel(id)`, the entry points' call).
 
 Acceptance (`packages/artboard/src/components/panels/living/LivingPanel.test.ts`, switch on;
@@ -461,11 +461,11 @@ and WebP writers; nothing new. Progress shows at once and the export can be canc
   effect, and a pan or zoom inside its frame (a picture with picture parts stays a plain
   layer with its still).
 
-**One picture** (`export/video/living-picture.ts`, `components/dialogs/export-living.ts`):
+**One picture** (`export/video/living-picture.ts`, `components/panels/living/export-picture.ts`):
 
 ```ts
-/** opens the Export dialog on picture `el` alone (the panel's button calls this) */
-exportLivingPicture(el: ImageElement, periods = LIVING_EXPORT_PERIODS /* 2 */): void
+/** opens the Export dialog on picture `id` alone (the panel's button) */
+exportLivingPicture(id: string, periods = LIVING_EXPORT_PERIODS /* 2 */): void
 /** the pure part: the temporary document */
 livingPictureDocument(source: ArtboardDocument, el: ImageElement, periods?: number): ArtboardDocument
 ```
@@ -481,7 +481,7 @@ open document is not changed. The Export dialog shows it while it is open
 the long side more than 640 px.
 
 Acceptance (`packages/artboard/src/export/video/living.test.ts`,
-`packages/artboard/src/components/dialogs/export-living.test.ts`, E2E
+`packages/artboard/src/components/panels/living/export-picture.test.ts`, E2E
 `e2e/web/living-photo.spec.ts`): `split marks a living picture as a clip that draws its own
 frames`, `a living picture's frames come from the runtime at the output size`, `the frame at
 t and at t + period are drawn from the same phase`, `the export of one picture makes a
