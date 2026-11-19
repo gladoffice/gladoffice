@@ -21,6 +21,9 @@ export default {
   saveFrame: 'Lưu khung hình dưới dạng PNG',
   editFrame: 'Chỉnh sửa khung hình trong Hình ảnh',
   cannotPlay: 'Trình duyệt này không thể phát video này',
+  damaged: 'This file looks damaged or is not a video',
+  noPicture: "This browser cannot show this video's picture; the sound still plays",
+  noPictureSilent: "This browser cannot show this video's picture",
   saveFailed: 'Không thể lưu video này ở định dạng này',
   noSound: 'Trình duyệt này không thể mã hóa âm thanh cho {format}: video đã lưu không có âm thanh',
   scaledDown:

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The video viewer (docs/spec/viewers.md, Video): the file in the browser's own <video>. */
 import { mount, unmount } from 'svelte'
-import type { EditorContext, OfficeFile } from '@gladoffice/platform'
+import { BrowserLimitError, type EditorContext, type OfficeFile } from '@gladoffice/platform'
 import { baseName, type Converter, type Viewer } from '@gladoffice/viewer-kit'
 import { rangeOf, type Cut } from './cut'
 import { browserEnv, videoFormats } from './formats'
-import { stringsFor, text, uiLang, type Strings } from './i18n'
+import { stringsFor, text, uiLang, type Key, type Strings } from './i18n'
 import VideoView from './VideoView.svelte'
 
 /** what the view and Save As share */
@@ -14,6 +14,8 @@ export interface VideoUi {
   lang: ReturnType<typeof uiLang>
   /** the marked part; null is the whole video */
   cut: Cut | null
+  /** the stage's note: a picture this browser cannot decode */
+  note: Key | null
 }
 
 const TYPES: Record<string, string> = {
@@ -44,7 +46,7 @@ async function loaded(video: HTMLVideoElement): Promise<void> {
 
 export async function openVideo(file: OfficeFile, context: EditorContext): Promise<Viewer> {
   const lang = uiLang(context.lang)
-  const ui: VideoUi = $state({ strings: await stringsFor(lang), lang, cut: null })
+  const ui: VideoUi = $state({ strings: await stringsFor(lang), lang, cut: null, note: null })
   const ext = /\.([^.]+)$/.exec(file.name)?.[1]?.toLowerCase() ?? ''
   const blob = new Blob([file.bytes.slice()], { type: TYPES[ext] ?? file.mimeType })
   const url = URL.createObjectURL(blob)
@@ -56,8 +58,17 @@ export async function openVideo(file: OfficeFile, context: EditorContext): Promi
     await loaded(video)
   } catch (error) {
     URL.revokeObjectURL(url)
-    throw new Error(text(ui.strings, ui.lang, 'cannotPlay'), { cause: error })
+    // the container says why: damaged, or a known limit of this browser
+    const { openFailure, readTracks } = await import('./failure')
+    if (openFailure(await readTracks(blob)) === 'damaged')
+      throw new Error(text(ui.strings, ui.lang, 'damaged'), { cause: error })
+    throw new BrowserLimitError(text(ui.strings, ui.lang, 'cannotPlay'), { cause: error })
   }
+  // no width: a picture this browser cannot decode, or no picture at all (sound in an MP4)
+  if (!video.videoWidth)
+    void import('./failure').then(async ({ pictureNote, readTracks }) => {
+      ui.note = pictureNote(await readTracks(blob))
+    })
 
   const playing = () =>
     context.onPlaying?.(!video.paused && !video.ended && !video.muted && video.volume > 0)

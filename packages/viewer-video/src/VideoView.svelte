@@ -123,6 +123,9 @@
         node.append(video)
       }}
     ></div>
+    {#if ui.note}
+      <p class="vv-note" role="status" data-vv-note>{t(ui.note)}</p>
+    {/if}
   </div>
   <!-- the seek and volume ranges and the speed select take the shared form look -->
   <div class="vv-bar gladoffice-form">
@@ -275,10 +278,25 @@
     flex-direction: column;
   }
   .vv-stage {
+    position: relative;
     flex: 1;
     min-height: 0;
     display: flex;
     background: var(--canvas);
+  }
+  .vv-note {
+    position: absolute;
+    inset: 50% var(--space-3) auto;
+    transform: translateY(-50%);
+    margin: 0 auto;
+    max-width: 32rem;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    text-align: center;
+    pointer-events: none;
   }
   .vv-video {
     flex: 1;
