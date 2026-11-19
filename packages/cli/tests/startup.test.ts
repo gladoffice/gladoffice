@@ -199,7 +199,7 @@ describe('startup', () => {
     expect(tools.length).toBeGreaterThan(20)
     // the typed op schemas come from dist/mcp-schemas.json
     const docsApply = tools.find((t) => t.name === 'docs_apply')
-    expect(JSON.stringify(docsApply?.inputSchema)).toContain('"enum"')
+    expect(JSON.stringify(docsApply?.inputSchema)).toContain('"required":["op"]')
     const engines = engineChunksOf(s)
     expect(engines, describeEngines(engines)).toEqual([])
     expect(s.rssMb).toBeLessThan(ENTRY_RSS_MB)
