@@ -185,7 +185,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'docs',
     verb: 'apply',
     description:
-      'Edit a .docx with a batch of ops, listed by name: read guide("docs", <group>) for their fields first. ' +
+      'Edit a .docx with a batch of ops, listed in guide("docs"): read guide("docs", <group>) for their fields first. ' +
       READ_THEN_APPLY +
       'Block indexes inside one batch are live: after an insert adds two blocks, later indexes shift by two.',
     positionals: [{ key: 'file', description: 'path of the .docx' }],
@@ -248,7 +248,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'pdf',
     verb: 'apply',
     description:
-      'Edit a PDF with a batch of the PDF editor\'s ops, listed by name: read guide("pdf", <group>) for their fields first. Fill and flatten form fields (pdf_read lists them), merge another PDF, rotate, delete, reorder, extract and split pages. Atomic: a rejected op writes nothing.',
+      'Edit a PDF with a batch of the PDF editor\'s ops, listed in guide("pdf"): read guide("pdf", <group>) for their fields first. Fill and flatten form fields (pdf_read lists them), merge another PDF, rotate, delete, reorder, extract and split pages. Atomic: a rejected op writes nothing.',
     positionals: [{ key: 'file', description: 'path of the .pdf' }],
     options: [
       {
@@ -279,7 +279,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'sheet',
     verb: 'apply',
     description:
-      'Edit an .xlsx: cells sets values, formulas and styles by address; ops runs the workbook DSL (formatting, charts, images, tables, filters, validation, page setup, protection, names, sheets), listed by name: read guide("sheets", <group>) for their fields first. Give exactly one of cells or ops. ' +
+      'Edit an .xlsx: cells sets values, formulas and styles by address; ops runs the workbook DSL (formatting, charts, images, tables, filters, validation, page setup, protection, names, sheets), listed in guide("sheets"): read guide("sheets", <group>) for their fields first. Give exactly one of cells or ops. ' +
       READ_THEN_APPLY +
       'Ops run in order, each seeing the previous result; structural ops (rows, columns, sheets) need their own batch.',
     positionals: [{ key: 'file', description: 'path of the .xlsx' }],
@@ -327,7 +327,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'slides',
     verb: 'apply',
     description:
-      'Edit a .pptx with a batch of ops, listed by name: read guide("slides", <group>) for their fields first. ' +
+      'Edit a .pptx with a batch of ops, listed in guide("slides"): read guide("slides", <group>) for their fields first. ' +
       READ_THEN_APPLY +
       "setText runs inherit the element's first run style unless a field is set. addPicture takes a local image path in bytes. Ops run in order; a later op may target a slide an earlier op added. After the edit, slides_audit for overflow, then slides_read to confirm.",
     positionals: [{ key: 'file', description: 'path of the .pptx' }],

@@ -162,7 +162,17 @@ export function describeCatalogParity(): void {
           if (!NO_FILE.includes(tool.tool.name)) expect(remote.properties?.file).toBeDefined()
           expect(own.properties?.file).toBeUndefined()
           if (own.properties?.ops) {
-            expect(own.properties.ops.items).toEqual(remote.properties?.ops?.items)
+            // the MCP apply tools name no op (agent-editors.md, Guides and the token budget);
+            // the text ops stay typed on both sides
+            const remoteItems = remote.properties?.ops?.items
+            if (own.properties.ops.items?.anyOf)
+              expect(own.properties.ops.items).toEqual(remoteItems)
+            else
+              expect(remoteItems).toEqual({
+                type: 'object',
+                properties: { op: { type: 'string' } },
+                required: ['op'],
+              })
             expect(own.required).toContain('ops')
             // an MCP apply takes the ops inline or as ops_file (agent-editors.md, Op batches)
             expect(remote.properties?.ops_file).toBeDefined()

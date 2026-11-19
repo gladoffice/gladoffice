@@ -119,7 +119,7 @@ const AUDIO_GUIDE_INTRO = [
   FIELD_NOTATION,
 ]
 
-/** The guide prints each op's typed fields: the MCP tools advertise the ops by name only. */
+/** The guide prints each op's typed fields: the MCP tools advertise no op names. */
 export function audioGuideText(group?: string): string {
   const catalog = audioOpCatalog()
   const typed = {

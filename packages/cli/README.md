@@ -333,8 +333,8 @@ program is reported as `occupied` and left alone unless `--force`.
 The tool table is `src/mcp/tools.ts`: one tool per command verb (`docs_read`,
 `docs_apply`, `sheet_apply`, `slides_audit`, `design_apply`, `music_apply`, `text_apply`,
 `convert`, …), each parameter taken from the command's own option list. Ops,
-cell lists, specs and Markdown are passed inline. The apply tools list their
-ops by name only and the model reads a group's fields with the `guide` tool
+cell lists, specs and Markdown are passed inline. The apply tools name no op
+(`guide <domain>` lists them by group) and the model reads a group's fields with the `guide` tool
 before its first op (`guide <domain> --json` has each op's JSON schema), so the
 list of 45 tools stays near 58 KB (about 15k tokens); `cells` and `data` keep their
 schemas. Every tool's schema is closed (`additionalProperties: false`): a parameter

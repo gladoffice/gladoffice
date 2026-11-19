@@ -1440,8 +1440,8 @@ path goes into a deck with addPicture and into a design as an image src`).
     `decodeText`); UTF-16, binary and other encodings answer `unsupported` and the
     file is left alone (`refuses a file that is not UTF-8 and leaves its bytes alone`).
   - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`. The
-    MCP `*_apply` tools list their ops by name; the model reads a group's fields with
-    `guide` before its first op ([agent-editors.md](agent-editors.md#guides-and-the-token-budget)).
+    MCP `*_apply` tools name no op (`guide` lists them by group); the model reads a group's
+    fields with `guide` before its first op ([agent-editors.md](agent-editors.md#guides-and-the-token-budget)).
     The list of 45 tools (the live ones come after `live_connect`; `picture_search` only
     with the image library) is about 58 KB (about 15k tokens; it was 114 KB with every
     op's schema advertised).

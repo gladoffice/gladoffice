@@ -103,12 +103,9 @@ describe('gladoffice mcp --http', () => {
     expect(infoProps.file?.description).toContain('http(s) URL')
     const apply = tools.find((t) => t.name === 'docs_apply')!
     const ops = (
-      apply.inputSchema.properties as Record<
-        string,
-        { items?: { properties?: { op?: { enum?: unknown[] } } } }
-      >
+      apply.inputSchema.properties as Record<string, { items?: { required?: string[] } }>
     ).ops!
-    expect(ops.items?.properties?.op?.enum?.length).toBeGreaterThan(40)
+    expect(ops.items?.required).toEqual(['op'])
   })
 
   it('reads an uploaded file through its URL', async () => {

@@ -47,7 +47,7 @@ function fieldLine(key: string, field: JsonSchema): string | undefined {
   return text ? `      ${key}: ${text}` : undefined
 }
 
-/** The guide prints each op's fields with their ranges: the MCP tool lists the ops by name only. */
+/** The guide prints each op's fields with their ranges: the MCP tool's ops name no op (guide("pdf") lists them). */
 export function pdfGuideText(group?: string): string {
   const all = pdfOpCatalog()
   const lines = [...INTRO, '']

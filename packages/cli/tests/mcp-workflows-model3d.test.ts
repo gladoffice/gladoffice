@@ -152,7 +152,7 @@ describe('mcp scene workflow', () => {
     expect(JSON.stringify(resource.contents)).toContain('material')
   })
 
-  it('model3d_apply advertises its ops by name and their fields are in the guide', async () => {
+  it('model3d_apply advertises its ops without their names and the guide lists them', async () => {
     const tool = (await client.listTools()).tools.find((t) => t.name === 'model3d_apply')!
     const ops = (tool.inputSchema.properties as Record<string, Record<string, any>>).ops!
     expect(ops.type).toBe('array')
@@ -160,7 +160,7 @@ describe('mcp scene workflow', () => {
     const guide = await runJson(['guide', '3d', '--json'], ctx)
     const listed = guide.ok!.detail!.ops as { op: string; available?: false }[]
     const callable = listed.filter((o) => o.available !== false).map((o) => o.op)
-    expect(ops.items.properties.op.enum).toEqual(callable)
+    expect(ops.items.properties.op).toEqual({ type: 'string' })
     expect(callable).toEqual(
       (await loadCatalog('3d')).ops.filter((o) => o.available !== false).map((o) => o.op),
     )

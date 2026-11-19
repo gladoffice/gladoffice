@@ -319,7 +319,7 @@ export function designOpCatalog(): OpCatalog {
 }
 
 /**
- * The guide prints each op's typed fields: the MCP tools advertise the ops by name only.
+ * The guide prints each op's typed fields: the MCP tools advertise no op names.
  * `pictures`: whether the picture library is here (docs/spec/ai.md, Without the picture
  * library); without it the src line names only a local file.
  */

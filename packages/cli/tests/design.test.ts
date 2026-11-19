@@ -672,9 +672,10 @@ describe('gladoffice design', () => {
       expect.arrayContaining(['design_read', 'design_apply', 'design_check', 'design_create']),
     )
     const typed = await loadTypedSchemas()
-    expect(
-      (typed['design-ops'].items as { properties: { op: { enum: unknown[] } } }).properties.op.enum,
-    ).toHaveLength(ops.length)
+    // the MCP schema names no op; the guide lists them (agent-editors.md, Guides and the token budget)
+    expect((typed['design-ops'].items as { properties: { op: unknown } }).properties.op).toEqual({
+      type: 'string',
+    })
   })
 })
 
