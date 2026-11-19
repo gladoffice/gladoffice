@@ -6,7 +6,7 @@
  * server give it as `guide design keyframes`, the in-app agent as its guide topic `keyframes`.
  */
 import { POLYGON_POINTS, ROUND_MAX } from '../template-rules/composite-rules.mjs'
-import { EASING_IDS, SHAPED_EASINGS } from '../animation/easing'
+import { EASING_IDS, SHAPED_EASINGS, STEPPED_FPS } from '../animation/easing'
 import {
   KEYFRAME_CLIP_RANGES,
   KEYFRAME_LIMITS,
@@ -35,6 +35,9 @@ const FIELDS: Record<KeyframeProp, [string, string]> = {
   saturate: ['its own grade, CSS saturate() (0 grey)', '{"offset":0,"saturate":0}'],
 }
 
+const stepped = (id: keyof typeof STEPPED_FPS) =>
+  `a step's own easing, the whole step held at ${STEPPED_FPS[id]} fps; refused as a keyframe ease (it would play linear there): use steps(n)`
+
 /** what each named easing is for */
 const EASES: Record<(typeof EASING_IDS)[number], string> = {
   settle: 'fast, then a soft landing (the general arrival)',
@@ -48,8 +51,9 @@ const EASES: Record<(typeof EASING_IDS)[number], string> = {
   'spring-gentle': 'a damped spring, barely bounces',
   'spring-bouncy': 'a spring with a visible bounce',
   'spring-snappy': 'a quick, stiff spring',
-  'on-twos': 'a whole step held at 12 fps; as a keyframe ease it plays linear (use steps(n))',
-  'on-threes': 'a whole step held at 8 fps; as a keyframe ease it plays linear',
+  // a step's own easing only: refused as a keyframe ease (kf-step-ease.ts)
+  'on-twos': stepped('on-twos'),
+  'on-threes': stepped('on-threes'),
   flicker: 'an irregular flicker (a lamp, a glitch)',
 }
 

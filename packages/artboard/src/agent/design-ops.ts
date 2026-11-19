@@ -1178,7 +1178,7 @@ function applyOne(doc: ArtboardDocument, op: Op, context: OpContext): DesignOpRe
       if (op.op in TABLE_OP_SCHEMAS) return applyTableOp(doc, op as never) as DesignOpRecord
       if (op.op in interactive.INTERACTIVE_OP_SCHEMAS)
         return interactive.applyInteractiveOp(doc, op as never, newElementOf) as DesignOpRecord
-      return applySlideOp(doc, op as never) as DesignOpRecord
+      return applySlideOp(doc, op as never, context) as DesignOpRecord
   }
 }
 
