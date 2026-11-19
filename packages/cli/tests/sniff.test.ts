@@ -2,6 +2,7 @@
 // Broken and wrong-kind Office inputs say what is wrong (docs/spec/ai.md, Outside agents).
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { makeWorkbook, run, tempDir } from './helpers'
 
@@ -41,6 +42,42 @@ describe('Office inputs', () => {
     expect(wrongExt.message).toBe('wrong.xlsx is a Word document named .xlsx, not an Excel workbook')
     // the right file still reads
     expect((await run(['slides', 'read', PPTX, '--json'])).json().status).toBe('ok')
+  })
+
+  it('opens a Word document whose main part is not word/document.xml, found through _rels/.rels', async () => {
+    const dir = tempDir()
+    // valid OOXML: the package relationship names the main part (LibreOffice's trial.xml, others)
+    const zip = await JSZip.loadAsync(readFileSync(DOCX))
+    const rename = async (from: string, to: string) => {
+      zip.file(to, await zip.file(from)!.async('uint8array'))
+      zip.remove(from)
+    }
+    await rename('word/document.xml', 'word/main-body.xml')
+    await rename('word/_rels/document.xml.rels', 'word/_rels/main-body.xml.rels')
+    const patch = async (name: string) =>
+      zip.file(name, (await zip.file(name)!.async('string')).replace(/\/?word\/document\.xml/g, (m) => m.replace('document.xml', 'main-body.xml')))
+    await patch('_rels/.rels')
+    await patch('[Content_Types].xml')
+    const file = join(dir, 'renamed-main.docx')
+    writeFileSync(file, await zip.generateAsync({ type: 'nodebuffer' }))
+    expect(Object.keys(zip.files)).not.toContain('word/document.xml')
+
+    const info = (await run(['info', file, '--json'])).json()
+    expect(info.status, info.message).toBe('ok')
+    expect(info.detail).toMatchObject({ format: 'docx' })
+    const read = (await run(['docs', 'read', file, '--json'])).json()
+    expect(read.status, read.message).toBe('ok')
+    expect(read.detail.blocks).toBeGreaterThan(5)
+    const md = await run(['convert', file, '--to', 'md', '--out', join(dir, 'out.md'), '--json'])
+    expect(md.code, md.stdout).toBe(0)
+    expect(readFileSync(join(dir, 'out.md'), 'utf8').length).toBeGreaterThan(100)
+    // a ZIP that names no Office main part is still refused
+    const bare = new JSZip()
+    bare.file('notes.txt', 'x')
+    writeFileSync(join(dir, 'bare.docx'), await bare.generateAsync({ type: 'nodebuffer' }))
+    expect((await run(['docs', 'read', join(dir, 'bare.docx'), '--json'])).json()).toMatchObject({
+      error: 'invalid_file',
+    })
   })
 
   it('info describes a file by its bytes when its extension says another kind', async () => {
