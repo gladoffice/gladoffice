@@ -42,6 +42,9 @@ import { inlineBlobImages } from './html/bundle'
 import { chartSvgNow, hasChart, loadChartRenderer } from '../chart/render'
 import { connectorSvg, lineCapSvg } from '../utils/connectors'
 import { scalePath } from '../utils/pathCommands'
+import { strokeFadeOf } from '../utils/stroke-fade'
+import { fadeMaskSvg } from '../utils/fade-cuts'
+import { pathLength } from '../animation/effects/path'
 import { maskOutline } from '../utils/mask'
 import { drawnGeometry, drawnSvg } from '../utils/drawn'
 import { embedPlaceholderSvg } from '../embed/embed'
@@ -296,7 +299,20 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
             `<path d="${scalePath(s.d, el.width / 100, el.height / 100)}" fill="${SHADES[s.shade].color}" fill-opacity="${SHADES[s.shade].opacity}"/>`,
         )
         .join('')
-  const own = outline !== d && stroke ? `<path d="${outline}" fill="none"${stroke}/>` : ''
+  // a stroke fading out at its end: masked apart from the fill (utils/stroke-fade.ts)
+  const share = stroke ? strokeFadeOf(el) : 0
+  let faded = ''
+  if (share) {
+    const mask = defs.id()
+    const box = [-el.width, -el.height, el.width * 3, el.height * 3] as const
+    const cap = strokeLinecap(el)
+    const cuts = fadeMaskSvg(outline, pathLength(outline), share, el.strokeWidth, cap, [...box])
+    defs.add(
+      `<mask id="${mask}" maskUnits="userSpaceOnUse" x="${n(box[0])}" y="${n(box[1])}" width="${n(box[2])}" height="${n(box[3])}">${cuts}</mask>`,
+    )
+    faded = `<path d="${outline}" fill="none"${stroke} mask="url(#${mask})"/>`
+  }
+  const own = outline !== d && stroke && !share ? `<path d="${outline}" fill="none"${stroke}/>` : ''
   // PowerPoint's top bevel, approximated: a lit band inside the edge
   let bevel = ''
   if (el.bevel && !/^(transparent|none)$/i.test(fillPaint)) {
@@ -307,7 +323,7 @@ function shapeSvg(el: ShapeElement, defs: Defs): string {
     )
     bevel = `<path d="${d}" fill="none" stroke="url(#${light})" stroke-width="${n(el.bevel.width * 2)}" stroke-linejoin="round" clip-path="url(#${clip})"/>`
   }
-  return `${shadow.under}<g${shadow.filter}${flip(el)}><path d="${d}" fill="${fillPaint}"${rule}${outline === d ? stroke : ''}/>${shades}${bevel}${own}${compound}${drawn}</g>${shadow.over}`
+  return `${shadow.under}<g${shadow.filter}${flip(el)}><path d="${d}" fill="${fillPaint}"${rule}${outline === d && !share ? stroke : ''}/>${shades}${bevel}${own}${faded}${compound}${drawn}</g>${shadow.over}`
 }
 
 function filterCss(el: ImageElement): string {

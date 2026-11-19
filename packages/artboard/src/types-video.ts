@@ -29,6 +29,17 @@ export interface AudioClip {
   beatsPerBar?: number
   /** ms into the piece where `src` begins (the music picker's start trim, absent 0): the beat grid's origin */
   pieceStart?: number
+  /** a music clip dips while a voice clip plays (docs/spec/video.md, 4, Ducking) */
+  duck?: AudioDuck
+  /** played this many times as fast, the pitch following: 0.25 to 4, absent 1 */
+  rate?: number
+}
+
+/** how a music clip ducks under the voice: dB down, ms to go down and to come back */
+export interface AudioDuck {
+  amount: number
+  attack: number
+  release: number
 }
 
 /** a caption on a video's clock, ms (docs/spec/video.md, 10) */
@@ -38,6 +49,20 @@ export interface CaptionCue {
   /** after `start`, at least 200 ms */
   end: number
   /** at most 500 characters; \n breaks a line */
+  text: string
+  /**
+   * the words' times, ms on the video's clock: inside the cue, sorted, never overlapping,
+   * spelling `text` (spaces and punctuation aside); karaoke colours (docs/spec/video.md, 10)
+   */
+  words?: CaptionWord[]
+}
+
+/** one spoken word of a cue (docs/spec/video.md, 10, Word-timed captions) */
+export interface CaptionWord {
+  /** ms on the video's clock: spoken from */
+  t0: number
+  /** spoken until, after `t0` */
+  t1: number
   text: string
 }
 
@@ -53,6 +78,10 @@ export interface CaptionStyle {
   background?: 'plate' | 'outline' | 'none'
   /** where the captions sit; absent bottom */
   position?: 'bottom' | 'top'
+  /** a word-timed cue's words already spoken; absent `color` */
+  readColor?: string
+  /** a word-timed cue's words still to come; absent `color` */
+  unreadColor?: string
 }
 
 /** a video's one caption track, sorted by start and never overlapping (docs/spec/video.md, 10) */

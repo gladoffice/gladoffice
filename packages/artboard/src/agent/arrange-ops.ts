@@ -121,7 +121,7 @@ export const ARRANGE_OP_SCHEMAS = {
         .strict()
         .nullable()
         .optional()
-        .describe('a halo size px wide (shapes and pictures)'),
+        .describe('a halo size px wide (not on text)'),
       softEdge: z
         .number()
         .positive()
@@ -245,6 +245,14 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
       const { el } = element(doc, op.id)
       const fx = el as unknown as { shadow?: Shadow } & Record<string, unknown>
       const effects = el.type === 'shape' || el.type === 'image'
+      // a line takes a glow only (a light ray; video gaps, 2026-11-18)
+      if (el.type === 'line') {
+        const other = [op.shadow, op.softEdge, op.reflection].some((v) => v !== undefined)
+        if (op.glow === undefined || other) throw new OpError('a line takes a glow only')
+        if (op.glow === null) delete fx.glow
+        else fx.glow = op.glow
+        return { op: op.op, id: el.id }
+      }
       if (!effects && el.type !== 'text') throw new OpError(`a ${el.type} element takes no effects`)
       if (
         !effects &&

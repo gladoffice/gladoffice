@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { PNG } from 'pngjs'
+import { drawText, fillRect, textHeight, textWidth } from '@gladoffice/platform/rulers'
 
 interface GridTile {
   page: number
@@ -21,13 +22,20 @@ interface GridSheet {
 
 const GUTTER = 8
 
-/** Pages downscaled to `tileWidth` and laid out row-major on white, `cols` per row. */
+const LABEL_PAD = 3
+const LABEL_INK = [16, 24, 40] as const
+const LABEL_BOX = [255, 255, 255] as const
+
+/**
+ * Pages downscaled to `tileWidth` and laid out row-major on white, `cols` per row; a page's
+ * `label` (digits, such as a frame's seconds) on a white box at its tile's bottom left.
+ */
 export function contactSheet(
-  pages: { page: number; png: Buffer }[],
+  pages: { page: number; png: Buffer; label?: string }[],
   cols: number,
   tileWidth: number,
 ): GridSheet {
-  const decoded = pages.map((p) => ({ page: p.page, img: PNG.sync.read(p.png) }))
+  const decoded = pages.map((p) => ({ page: p.page, label: p.label, img: PNG.sync.read(p.png) }))
   const tileHeight = Math.max(
     1,
     ...decoded.map((d) => Math.round((d.img.height * tileWidth) / d.img.width)),
@@ -46,6 +54,12 @@ export function contactSheet(
     const x = GUTTER + col * (tileWidth + GUTTER)
     const y = GUTTER + row * (tileHeight + GUTTER)
     downscaleInto(d.img, sheet, x, y, w, h)
+    if (d.label) {
+      const lw = textWidth(d.label) + 2 * LABEL_PAD
+      const lh = textHeight() + 2 * LABEL_PAD
+      fillRect(sheet, x, y + h - lh, lw, lh, LABEL_BOX)
+      drawText(sheet, x + LABEL_PAD, y + h - lh + LABEL_PAD, d.label, LABEL_INK)
+    }
     tiles.push({ page: d.page, x, y, w, h })
   })
   return { png: PNG.sync.write(sheet), width, height, cols, rows, tiles }

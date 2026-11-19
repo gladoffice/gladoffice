@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { brotliCompress, constants } from 'node:zlib'
@@ -78,8 +78,12 @@ describe('category catalogue', () => {
       readdirSync(dir)
         .filter((f) => f.endsWith('.json'))
         .map((f) => {
-          // the time is right after the id, near the top of the file
-          const head = readFileSync(new URL(f, dir), 'utf8').slice(0, 4096)
+          // the time is right after the id, near the top of the file: read only the head
+          // (the templates hold about 1.5 GB)
+          const fd = openSync(new URL(f, dir), 'r')
+          const buf = Buffer.alloc(4096)
+          const head = buf.toString('utf8', 0, readSync(fd, buf, 0, 4096, 0))
+          closeSync(fd)
           return [f.replace(/\.json$/, ''), /"created":\s*"([^"]+)"/.exec(head)?.[1] ?? '']
         }),
     )

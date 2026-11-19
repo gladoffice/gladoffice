@@ -38,6 +38,8 @@ import { filmCss, filmOf, hasLook, previewGrainFrame } from '@gladoffice/artboar
 import { grainTileUrl } from '@gladoffice/artboard/export/video/look'
 import { pretextMeasurer } from '@gladoffice/artboard/keep/measure'
 import { fontStack } from '@gladoffice/fonts/fallback'
+// the MP4 export (convert --to mp4) adds its own functions to the page
+import './design-page-video'
 
 // the chart renderer is the only capability these pages reach (docs/spec/architecture.md,
 // Artboard capabilities); the others would put whole editors into this script
@@ -177,7 +179,8 @@ async function drawCaption(doc: ArtboardDocument, index: number, t: number): Pro
   await document.fonts
     .load(`600 16px ${fontStack(captionStyle(doc).font)}`, cue.text)
     .catch(() => [])
-  const page = captionPage(doc, cue.start, await pretextMeasurer().catch(() => undefined))
+  // at the moment itself: a word-timed cue is lit to the words spoken by then
+  const page = captionPage(doc, block!.start + t, await pretextMeasurer().catch(() => undefined))
   if (!page) return
   const target = document.createElement('div')
   target.style.cssText = 'position:absolute;left:0;top:0'

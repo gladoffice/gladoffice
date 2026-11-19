@@ -151,6 +151,8 @@ export function sceneMotion(
     name: string
     clicks?: number[]
     texts?: Map<string, string>
+    /** the elements with an outset: their clips in the margin box (masks-blend.md 10.2) */
+    boxed?: ReadonlySet<string>
     sceneWindow: ElementWindow
     windowOf?: (id: string) => ElementWindow | undefined
   },
@@ -191,6 +193,8 @@ export function sceneMotion(
       p === 'opacity' ? v === String(base) : REST[p] === v,
     )
     if (atRest && frames.every((f) => JSON.stringify(f.css) === first)) continue
+    if (para === undefined && opts.boxed?.has(id))
+      for (const f of frames) f.css['clip-path'] &&= `${f.css['clip-path']} margin-box`
     const name = `${opts.name}-${++n}`
     css.push(keyframesRule(name, frames))
     const target =

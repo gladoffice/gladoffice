@@ -122,6 +122,26 @@ describe('connectors', () => {
     })
   })
 
+  it('a line between two points keeps its ends through PowerPoint', async () => {
+    // up and to the right, as design ops x1, y1, x2, y2 write it (agent-editors.md, Fields)
+    const doc = createDocument({ width: 1920, height: 1080, name: 'Ray' })
+    const ray = createLine({
+      x: 1400,
+      y: 100,
+      width: 400,
+      height: 300,
+      connector: { kind: 'straight', flipV: true },
+    })
+    doc.pages[0]!.elements.push(ray)
+    const back = (await importPptx((await exportPptx(doc)).bytes)).doc.pages[0]!.elements[0]!
+    // an unglued straight connector opens as a plain line turned between the same ends
+    const a = (back.rotation * Math.PI) / 180
+    const [cx, cy] = [back.x + back.width / 2, back.y + back.height / 2]
+    const [dx, dy] = [(Math.cos(a) * back.width) / 2, (Math.sin(a) * back.width) / 2]
+    expect(round({ x: cx - dx, y: cy - dy })).toEqual({ x: 1400, y: 400 })
+    expect(round({ x: cx + dx, y: cy + dy })).toEqual({ x: 1800, y: 100 })
+  })
+
   describe('saving onto the original keeps the glue', () => {
     it('when only the connector changed', async () => {
       const { doc, base, line } = await glued()
