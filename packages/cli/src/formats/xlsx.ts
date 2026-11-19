@@ -15,7 +15,7 @@ export {
   cellEditsFromInputs,
   writeWorkbook,
 } from './xlsx-write'
-export type { CellInput, TableInput, CsvTableOptions } from './xlsx-write'
+export type { CellInput, TableInput } from './xlsx-write'
 export { RECALC_CELL_CAP, recalcBands, computedValues, additionPlan } from './xlsx-formulas'
 
 export type Scalar = string | number | boolean | null

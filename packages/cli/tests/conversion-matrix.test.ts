@@ -12,7 +12,7 @@ import { ROUTES } from '../src/commands/convert'
 import { DESIGN_EXPORTS } from '../src/exports/design-routes'
 import { ensureDom } from '../src/dom'
 import { findBrowser } from '../src/formats/diagrams'
-import { run, tempDir } from './helpers'
+import { deckAs, run, tempDir } from './helpers'
 
 const REPO = resolve(__dirname, '../../..')
 const FX = join(REPO, 'e2e/fixtures/conversion-matrix')
@@ -165,6 +165,8 @@ interface Row {
   to: string
   /** the route draws in a local browser: skipped where none is installed */
   browser?: true
+  /** `alias` is a PowerPoint form: the source is that real form of the deck (helpers deckAs) */
+  deckForm?: true
   check: (out: string, detail: Record<string, any>, warnings: { code: string }[]) => unknown
 }
 
@@ -605,6 +607,19 @@ const ROWS: Row[] = [
     browser: true,
     check: (out) => isJpeg(out.replace(/\.jpg$/, '-01.jpg')),
   },
+  // Slides' project file, in Node (conversions.md, Headless exports, Designs and decks)
+  ...(['pptx', 'pptm', 'ppsx', 'potx'] as const).map(
+    (form): Row => ({
+      source: DECK,
+      ...(form === 'pptx' ? {} : { alias: form, deckForm: true as const }),
+      to: 'glad',
+      check: (out, detail) => {
+        const doc = JSON.parse(text(out)) as { kind: string; pages: unknown[] }
+        expect([doc.kind, doc.pages.length]).toEqual(['deck', 5])
+        expect(detail).toMatchObject({ format: 'glad', pages: 5 })
+      },
+    }),
+  ),
 ]
 
 const routeOf = (row: { source: string; alias?: string; to: string }) =>
@@ -631,7 +646,9 @@ describe('conversion matrix (gladoffice convert)', () => {
     async (route, row) => {
       if (row.browser && !findBrowser()) return
       let source = row.source
-      if (row.alias) {
+      if (row.deckForm)
+        source = deckAs(row.alias as Parameters<typeof deckAs>[0], dir, route.replace('→', '-to-'))
+      else if (row.alias) {
         source = join(dir, `${route.replace('→', '-to-')}.${row.alias}`)
         copyFileSync(row.source, source)
       }

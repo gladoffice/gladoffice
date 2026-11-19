@@ -18,6 +18,13 @@ Run this before the Vite web build. Generated glue and binaries under `generated
 
 `bun run --filter @gladoffice/xlsx-wasm build:profiles` builds size (`s`), minimum-size (`z`), and speed (`3`) profiles, all with LTO, one codegen unit, aborting panics, and stripped output. Optional `WASM_OPT=/path/to/wasm-opt` writes comparison variants to separate profile directories; the Rust-only build has no Binaryen prerequisite. The default is `speed`. Set `XLSX_WASM_PROFILE=small` or `release` to choose a size-oriented Rust profile. The default selection and measurements are explained in the repository `PERF.md`.
 
+## Exports
+
+`.` (the worker client), `./worker` (the worker module) and `./engine`, the generated
+wasm-bindgen module itself (`generated/gladoffice_xlsx_wasm.js`: `XlsxEngine`, the default
+`init` and `initSync`) for code that runs the engine in its own thread: the CLI
+(`packages/cli/src/formats/xlsx-engine.ts`) and Node tests. Its `.wasm` is read by path.
+
 ## Client API
 
 `new XlsxWorkerClient({ timeoutMs?, onFatalError?, workerFactory? })` exposes:

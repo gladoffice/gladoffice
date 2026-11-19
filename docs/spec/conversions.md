@@ -935,7 +935,9 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
   in a browser and stays app-only: the CLI's refusal for them points to the app's Batch
   convert (`#/convert?to=<ext>`) (`packages/cli/tests/conversion-matrix.test.ts`: `an app-only
 dialog export points to the app's Batch convert`). Except `.glad` → MP4 (2026-11-18): the
-  CLI runs the app's video export in its local Chrome (video.md, 6, MP4 from the CLI and MCP).
+  CLI runs the app's video export in its local Chrome (video.md, 6, MP4 from the CLI and MCP),
+  and Slides' Project file (`.pptx` → `.glad`, 2026-11-18, parity audit), which needs no
+  browser (Headless exports, Designs and decks).
 
 Acceptance:
 
@@ -1098,6 +1100,35 @@ of the text, else English` (`packages/cli/tests/viewers.test.ts`). The subtitle 
 The `--to` help lists the routes with sources of the same targets together
 (`csv/xls/xlsb/ods→xlsx`).
 
+### CSV to a workbook in the CLI (parity audit, 2026-11-18)
+
+`gladoffice convert data.csv --to xlsx` writes the workbook Sheets opens a CSV as, with the
+app's code: the text decoded as the app decodes it (`decodeCsvBuffer`), then the
+spreadsheet engine's `open_csv` (`packages/xlsx-wasm`, the CLI runs it in-process) on the
+blank one-sheet package (`blankXlsxBuffer`), in English (`en`, the CLI's locale throughout),
+with no short date format, as `apps/sheets/src/web/bridge.ts` opens it; the CLI's Office
+repair is the last step, as the app's save. The CLI's own TypeScript conversion
+(`csvToXlsxBuffer`) is no longer used. On the comparison set (numbers with exponents, signs
+and leading zeros, long IDs, quotes, a BOM, a `sep=` line, comma decimals, CRLF inside
+quotes, prose with semicolons) both wrote the same cells. Two differences the user sees,
+where the app's behaviour is now the CLI's: an empty CSV becomes an empty sheet (it was
+refused with "The CSV file has no data rows"), and rows past row 1,048,576 or columns past
+XFD are left out with a `csv_truncated` warning (they were refused).
+
+`gladoffice create --type xlsx --from data.csv` starts from the same workbook and then
+writes only what the command adds on top of a plain open, as cell edits: an ISO date or
+date-time becomes a date with a `yyyy-mm-dd` format, a cell starting with `=` a formula, and
+with `--decimal ,` comma decimals (`1.234,5` is 1234.5, and a dot number such as `3.5` stays
+text). The rows split as the open splits them (its delimiter rules, the prose guard
+included: a single-column note whose lines hold semicolons stays one column, where `create`
+used to split it). The sheet is named after the file as before (`sheetNameFromStem`).
+
+Acceptance (`packages/cli/tests/csv-open.test.ts`): `convert csv→xlsx writes the cells Sheets
+opens from the CSV`, `convert csv→xlsx writes an empty CSV as an empty sheet`, `create
+--from csv splits the rows as Sheets opens them and adds its dates and formulas`; the
+existing `types ISO dates, honours sep= and --decimal, and --header freezes and filters`
+keeps passing (`xlsx.test.ts`).
+
 ### Headless exports (owner, 2026-11-18, Alpha)
 
 `convert` (and the MCP `convert`) also writes finished work with the app's own exporters,
@@ -1113,6 +1144,7 @@ routes (`audio-routes.ts`, `music-routes.ts`) run in Node with the dedicated com
 | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `.glad`, `.pptx` → `pdf`                                                                | the Export dialog's PDF: one PDF page per page, the page picture with its uncovered text as real, selectable text in the faces it uses; links stay clickable. Text in a family with no bytes stays in the picture and warns `fonts_in_picture` naming the families                                                                                                                                                                                                                                                                                                                                                                                      | `--scale 1\|2\|3` (picture density, × 144 dpi; default 2)                                                                                        |
 | `.glad`, `.pptx` → `png`, `jpg`                                                         | the dialog's page pictures (`pagesZip`): one file per page. One page: the output file itself (default `<stem>.png`). Several: `<stem>-NN.<ext>` (NN 1-based, as the dialog's ZIP numbers them) beside it. An `--out` folder (existing, or ending in `/`) is the batch's: the pictures go into it, like `render`; a new `--out` without a picture extension is made a folder                                                                                                                                                                                                                                                                             | `--scale 1\|2\|3` (default 2); `jpg`: `--quality 1-100` (default 92)                                                                        |
+| `.pptx`, `.pptm`, `.ppsx`, `.potx` → `glad`                                             | the deck as Slides' Project file, in Node (Designs and decks below)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |                                                                                                                                                  |
 | `.glad` → `pptx`                                                                        | the dialog's PowerPoint export (a deck's or a design's pages, one slide size); `detail.skipped` counts elements PowerPoint cannot hold. A website, app or video refuses with `unsupported` (the app offers PowerPoint only for decks and designs)                                                                                                                                                                                                                                                                                                                                                                                                       |                                                                                                                                                  |
 | `.glad` → `html`                                                                        | the dialog's HTML export (`htmlExport`): a website or app as its **website folder in a zip** (the pages with their `<title>`, `lang` and viewport `<meta>`, `css/` with the `@media` rules of the pages' breakpoints and auto layout, `js/site.js` with the scripts that recompute calculated results and play forms and motion, `fonts/` with the fonts' licences; the app's export writes no description or Open Graph tags, and a page laid out at a fixed size scales by CSS container units, not `@media`), written as `<stem>-html.zip` when the output is the default `<stem>.html`; a deck, design or video as **one self-contained HTML file** | `--html-format folder\|single` (default as the dialog: website and app folder, the rest single); `--exact` (pages with auto layout export fixed) |
 | `.glad` → `hyperframes` (alias `zip`)                                                   | the HyperFrames **video composition** (section video.md 5 and 6): `index.html` sized to the page with timed clips and `media/`, for HyperFrames' renderer. It is not a website: no `@media`, no scripts. Written as `<stem>-hyperframes.zip` when the output is the default                                                                                                                                                                                                                                                                                                                                                                             |                                                                                                                                                  |
@@ -1153,6 +1185,23 @@ file: the GladOffice fonts (`/hosted/<family>/<file>` from `packages/fonts/hoste
 `GLADOFFICE_FONTS_DIR`), so the PDF embeds real text and the website carries its fonts as
 the app's do, and the font subsetter (`harfbuzz-subset.wasm`, copied beside the published
 bundle).
+
+**A deck as a project file** (2026-11-18, parity audit). `.pptx`, `.pptm`, `.ppsx` and
+`.potx` → `glad` writes what Slides' Export › Project file (`exportAs('glad')` of a deck
+opened from PowerPoint) writes, in Node with no browser: the deck through the same Slides
+import (`importPptx`, named after the file), the same decoration inference the editor runs
+on opening (`fillDeco`), and the same writer (`serializeDoc`). Two steps of the app's import
+need a browser and are not run: a WMF, EMF or TIFF picture is not turned into a PNG, so it
+stays an empty picture (as in the app when that step fails), and the deck's embedded fonts
+are not decoded (they are never part of the .glad). Such pictures warn
+`pictures_not_converted` with their count (the import report's `picture.metafile` and
+`fill.picture` items) and suggest opening the deck in the GladOffice app and saving it as a
+project file there; `detail` gives `pages` and `kind` (`deck`).
+
+Acceptance (`packages/cli/tests/design-glad.test.ts`): `convert pptx→glad writes the deck the
+Slides import makes, with its decorations inferred`, `convert pptm, ppsx and potx→glad open
+as a pptx`, `convert pptx→glad warns about a metafile picture it cannot convert`; a row per
+route in `conversion-matrix.test.ts`.
 
 Decision (2026-11-18): the website is `html`, as in the Export dialog and Batch convert, and
 a site's default is the folder the dialog writes, so the zip it makes is named as the

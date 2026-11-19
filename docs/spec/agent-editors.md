@@ -331,7 +331,7 @@ with its index`).
   `slides_read` computes it (`e_95295372`), not the executor's parse-time id (`chart_x`,
   `spnew_1_…`) that no read lists (`created ids are the durable ids slides read shows,
 and later batches target them`, `packages/cli/tests/slides-apply-batch.test.ts`).
-- **Render outputs**: `render` (PDF; `.pptx`, `.glad`, `.docx` and `.xlsx` when a local browser is found) and
+- **Render outputs**: `render` (PDF; `.pptx` and its `.pptm`, `.ppsx` and `.potx` forms, `.glad`, `.docx` and `.xlsx` when a local browser is found) and
   `music_render` (WAV, MP3, FLAC, PDF, SVG, PNG) are checked by magic bytes, page or
   image count, pixel size, and audio length from the WAV and FLAC headers.
 
@@ -983,7 +983,8 @@ its own file.
 **The command line and MCP** (`gladoffice render`, the MCP `render`; 2026-10-28, MCP test
 pass: an outside agent could not see its own decks and designs). A PDF is rasterized with
 PDFium as before, as a reader shows it: annotations and form fields with their values are
-drawn, like the app's `pdf_render` (2026-11-19; before, the CLI drew the page content only). A PowerPoint deck (`.pptx`, through the Slides editor's import,
+drawn, like the app's `pdf_render` (2026-11-19; before, the CLI drew the page content only). A PowerPoint deck (`.pptx`, and the `.pptm`, `.ppsx` and `.potx` the
+Slides editor opens, 2026-11-18, parity audit; through the Slides editor's import,
 `packages/pptx-artboard`) or a GladOffice design (`.glad`) is drawn by the canvas's own
 `PageRenderer` in a local Chrome, Chromium or Edge, started headless over its DevTools pipe
 as the diagram renderer is (`packages/cli/src/formats/design-render.ts`, the page script
@@ -1024,6 +1025,7 @@ result then attaches only that sheet.
   `render draws GladOffice fonts from their files and warns of a family the machine lacks`,
   `mcp render attaches only the contact sheet when there is one`,
   `answers unsupported for a format it does not draw with what it renders, and needs --out`
+  `render draws a .pptm, .ppsx and .potx deck as the Slides editor opens it`,
   (`packages/cli/tests/render.test.ts`), `render draws a Word and an Excel file through
   their PDF` (`packages/cli/tests/office-export.test.ts`),
   `render draws a PDF’s annotations and filled form fields as a reader sees them`

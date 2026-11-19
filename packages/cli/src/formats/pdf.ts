@@ -10,10 +10,10 @@ import {
   type OcrEngine,
   type PdfiumModule,
 } from '@gladoffice/pdf2docx'
-import { createVisionOcrEngine, createWindowsOcrEngine } from '../../../pdf2docx/src/ocr-vision'
 import { clipText } from '../preview'
 import { CliError, EXIT } from '../result'
 import { ocrHelperPath, pdfiumWasmPath } from '../resources'
+import { systemOcrEngine } from './ocr-system'
 
 let pdfiumPromise: Promise<PdfiumModule> | null = null
 
@@ -37,8 +37,7 @@ let ocrEngine: OcrEngine | null | undefined
 function ocr(): OcrEngine | null {
   if (ocrEngine !== undefined) return ocrEngine
   const helper = ocrHelperPath()
-  const create = process.platform === 'darwin' ? createVisionOcrEngine : createWindowsOcrEngine
-  ocrEngine = helper ? create(helper) : null
+  ocrEngine = helper ? systemOcrEngine(helper) : null
   return ocrEngine
 }
 

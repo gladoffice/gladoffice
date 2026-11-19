@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync, writeFileSync } from 'node:fs'
 import { basename, extname } from 'node:path'
-import initXlsxWasm, { XlsxEngine } from '../../../xlsx-wasm/generated/gladoffice_xlsx_wasm.js'
+import initXlsxWasm, { XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
 import { xlsxWasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
 import { csvToXlsx, sheetNameFromStem } from './csv'
@@ -67,6 +67,27 @@ export class XlsxEngineClient {
       name = `${stem}.xlsx`
     }
     return engine.open(bytes, name, locale, shortDateFormat)
+  }
+
+  /**
+   * CSV text (UTF-8) as a one-sheet workbook on `skeleton` (the blank package), as Sheets
+   * opens a .csv (its delimiter resolved as the text import does); the session is closed again.
+   */
+  async openCsv(
+    csv: Uint8Array,
+    skeleton: Uint8Array,
+    name: string,
+  ): Promise<{ bytes: Uint8Array; truncatedRows: number; truncatedColumns: boolean }> {
+    const engine = await this.instance()
+    const opened = engine.open_csv(csv, skeleton, name, 'en', undefined, undefined) as {
+      metadata: { sessionId: string }
+      bytes: Uint8Array
+      truncatedRows: number
+      truncatedColumns: boolean
+    }
+    engine.close(opened.metadata.sessionId)
+    const { bytes, truncatedRows, truncatedColumns } = opened
+    return { bytes, truncatedRows, truncatedColumns }
   }
 
   async readRange(input: { sessionId: string; sheetId: string; range: CellRange }) {

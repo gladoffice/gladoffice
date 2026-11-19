@@ -9,9 +9,7 @@ import {
   type ArchiveEntry,
   type StreamingSaveRequest,
 } from '@gladoffice/xlsx-gateway/gateway/xlsx-package-io'
-import initXlsxWasm, {
-  XlsxEngine,
-} from '../../../packages/xlsx-wasm/generated/gladoffice_xlsx_wasm.js'
+import initXlsxWasm, { XlsxEngine } from '@gladoffice/xlsx-wasm/engine'
 import { applyBrowserPlan, browserEntrySource } from '../src/web/archive-source'
 
 let ready: Promise<unknown> | undefined

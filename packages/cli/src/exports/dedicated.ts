@@ -28,7 +28,7 @@ const ALL: readonly DedicatedCommand[] = [
   {
     command: 'render',
     tool: 'render',
-    sources: ['pdf', 'pptx', 'glad', 'docx', 'xlsx'],
+    sources: ['pdf', 'pptx', 'pptm', 'ppsx', 'potx', 'glad', 'docx', 'xlsx'],
     targets: ['png'],
     note: 'one PNG per page, in a folder',
     folder: true,

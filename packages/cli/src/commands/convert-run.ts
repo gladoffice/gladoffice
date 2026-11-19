@@ -128,9 +128,11 @@ function refusalSuggestion(from: string, to: string, input: string): string {
  */
 const DRAWN = ['jpg', 'svg', 'html', 'mp4', 'webm', 'gif']
 const APP_ONLY: Record<string, readonly string[]> = {
-  pptx: [...DRAWN, 'glad'],
-  pptm: [...DRAWN, 'glad'],
-  ppsx: [...DRAWN, 'glad'],
+  // a .pptx's project file is the design area's (exports/design-routes.ts); an .odp's needs
+  // the app's office converter
+  pptx: DRAWN,
+  pptm: DRAWN,
+  ppsx: DRAWN,
   odp: [...DRAWN, 'glad'],
   // the CLI writes a .glad's MP4 itself (glad→mp4)
   glad: DRAWN.filter((to) => to !== 'mp4'),
@@ -184,7 +186,7 @@ async function produce(
   }
   if (from === 'csv') {
     const sheet = sheetNameFromStem(basename(input, extname(input)))
-    return { bytes: await csvToXlsx(readInput(input), sheet), detail: { sheet } }
+    return { bytes: await csvToXlsx(readInput(input), sheet, ctx.warn), detail: { sheet } }
   }
   if (to === 'csv') {
     const { csv, ...detail } = await sheetToCsv(input, { sheet: flagString(args, 'sheet') })
