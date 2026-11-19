@@ -101,7 +101,7 @@ gladoffice music render song.gladmusic --out score.pdf [--format pdf|svg|png] [-
 gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--voice 1] --json   # chord suggestions, nothing written
 gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--sort popularity] [--limit 5] [--lang fr]
 gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a library piece (repository checkout or GLADOFFICE_MUSIC_LIBRARY)
-gladoffice image read photo.webp [--section layers|selection|history|pixels|preview] [--preview seen.png]   # as the picture editor's AI reads it, with a preview PNG to open
+gladoffice image read photo.webp [--part layers|selection|history|pixels|preview] [--preview seen.png]   # as the picture editor's AI reads it, with a preview PNG to open
 gladoffice image apply photo.png --ops ops.json [--out edited.psd]   # its ops (`gladoffice guide image`) as one batch
 gladoffice image apply photo.webp --ops resize.json --out web.jpg --quality 85   # PNG JPEG WebP GIF TIFF PSD TGA BMP; JPEG, lossy WebP and BMP via a local Chrome
 gladoffice image apply logo.psd --out logo.png --colors 64 --dither   # no ops: only converts; --lossless for WebP

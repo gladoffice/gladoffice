@@ -64,12 +64,12 @@ async function read(
 ): Promise<CommandResult> {
   const path = resolveInput(file, ctx)
   const { READ_SECTIONS, readImage } = await import('@gladoffice/image-editor/agent')
-  const section = flagString(args, 'section')
+  const section = flagString(args, 'part')
   const sections = [...READ_SECTIONS, PREVIEW]
   if (section !== undefined && !sections.includes(section))
     throw new CliError(
       EXIT.usage,
-      `--section must be one of ${sections.join(', ')}`,
+      `--part must be one of ${sections.join(', ')}`,
       { supported: sections },
       {
         reason: 'invalid_argument',

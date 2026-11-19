@@ -1144,7 +1144,7 @@ undoable operations as the user's own. Nothing of this is in the editor's first 
 agent surface (`src/agent/`) loads when the assistant first talks to an Image tab or the
 CLI/MCP tool is first called.
 
-- **Read** (`image_read {section?}`; over MCP `{part?}`, as the viewers name it): the picture as compact text: its size, the layers
+- **Read** (`image_read {section?}` in the app; `{part?}` over MCP and `--part` on the command line, as the viewers name it): the picture as compact text: its size, the layers
   top first (index, name, kind: pixels, group, adjustment with its values; visibility,
   opacity, blend mode, mask, the active one), the selection (none, or its box and the share
   of the picture it covers), the history (step names, the current position), the
@@ -1253,7 +1253,7 @@ CLI/MCP tool is first called.
     open (`previewOf` above: at most 1024 px on the longer side, transparency over the
     light checkerboard) to `--preview <path.png>`, or by default to a file in the system's
     temporary folder named after the picture; the text ends with its path and scale, and
-    `detail.preview` carries `{ path, width, height, scale }`. `--section preview` (also on
+    `detail.preview` carries `{ path, width, height, scale }`. `--part preview` (also on
     MCP `image_read`) returns only the preview line, and MCP attaches the PNG as an image
     content block (agent-rpc.md, Images in tool results), as the app's `section:
     "preview"` hands it to a model that reads pictures. The `selectDescription` op's note

@@ -64,7 +64,7 @@ describe('image command', () => {
     expect(r.stdout).toMatch(/#1 "Ink", pixels, multiply, opacity 50%/)
     expect(r.stdout).toMatch(/#0 \* "Paper", pixels/)
     expect(r.stdout).toContain('selection: none')
-    const colours = await cli(['image', 'read', join(dir, 'layers.psd'), '--section', 'pixels'], dir)
+    const colours = await cli(['image', 'read', join(dir, 'layers.psd'), '--part', 'pixels'], dir)
     expect(JSON.parse(colours.stdout).detail.text).toMatch(/main colours: #ffffff/)
   })
 
@@ -167,7 +167,7 @@ describe('image command', () => {
     const saved = await cli(['image', 'apply', path, '--ops', ops, '--out', 'active.psd'], dir)
     expect(saved.code, saved.stdout + saved.stderr).toBe(0)
     const psdPath = join(dir, 'active.psd')
-    const read = await run(['image', 'read', psdPath, '--section', 'layers'], { cwd: dir, env })
+    const read = await run(['image', 'read', psdPath, '--part', 'layers'], { cwd: dir, env })
     expect(read.stdout).toMatch(/#1 \* "Top"/)
     // a batch without layer paints the active layer
     writeFileSync(ops, JSON.stringify([{ op: 'fill', color: '#00ff00' }]))

@@ -127,7 +127,7 @@ describe('image formats on the command line', () => {
     const seen = PNG.sync.read(readFileSync(at))
     expect([...seen.data.subarray(0, 4)]).toEqual([255, 255, 255, 255])
     // the preview section alone
-    const only = await cli(['image', 'read', png(dir), '--section', 'preview', '--preview', at], dir)
+    const only = await cli(['image', 'read', png(dir), '--part', 'preview', '--preview', at], dir)
     expect(JSON.parse(only.stdout).detail.text).toMatch(/^preview: /)
     expect(JSON.parse(only.stdout).detail.previews).toEqual([{ path: at }])
   })
@@ -171,7 +171,7 @@ describe('image formats on the command line', () => {
     const dir = tempDir()
     const jpg = await cli(['convert', png(dir, 'g.png', false), '--to', 'jpg'], dir)
     expect(jpg.code, jpg.stdout).toBe(0)
-    const read = await cli(['image', 'read', join(dir, 'g.jpg'), '--section', 'pixels', '--preview', join(dir, 'p.png')], dir)
+    const read = await cli(['image', 'read', join(dir, 'g.jpg'), '--part', 'pixels', '--preview', join(dir, 'p.png')], dir)
     expect(JSON.parse(read.stdout).detail).toMatchObject({ format: 'jpeg', width: 64, height: 48 })
     const r = await cli(['image', 'apply', join(dir, 'g.jpg'), '--out', 'g.webp', '--quality', '60'], dir)
     expect(r.code, r.stdout).toBe(0)

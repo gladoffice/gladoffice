@@ -49,7 +49,6 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     options: [
       {
         key: 'part',
-        option: 'section',
         choices: ['layers', 'selection', 'history', 'pixels', 'preview'],
       },
     ],
