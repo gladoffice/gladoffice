@@ -1,0 +1,12 @@
+{
+  "id": "moss-4",
+  "name": "Moss 4: four-shade handheld green (our own values)",
+  "license": "CC0-1.0",
+  "swatches": [
+    {
+      "id": "moss",
+      "color": "#97AD60",
+      "tones": { "deep": "#1F2E1B", "shade": "#4D6A39", "light": "#DAE4AE" }
+    }
+  ]
+}

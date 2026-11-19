@@ -1,0 +1,45 @@
+# Golden sample 5: a UI 9-slice sheet, 24x24 = 3x3 pieces of 8x8. Corners stay as drawn;
+# the middle row and column of pieces repeat (or stretch), so every edge piece is the same
+# all along its length. Rounded outer corner (one transparent pixel), bevel lit from the
+# upper left, a calm light fill for text.
+id: symbols-ui-panel-frame-stone-pixel
+name: Stone panel frame (9-slice sheet)
+tags: panel, frame, ui, stone, dialog, window
+category: symbols
+view: icon
+grid: 24x24
+palette: meadow-24
+tile: slice9 set ui-panel-stone piece sheet
+author: Opus 5.5 (golden sample)
+legend:
+  . = none
+  K = ink
+  L = stone.light
+  S = stone
+  D = stone.shade
+  W = cloud
+pixels
+.KKKKKKKKKKKKKKKKKKKKKK.
+KLLLLLLLLLLLLLLLLLLLLLSK
+KLLSSSSSSSSSSSSSSSSSSLDK
+KLSKKKKKKKKKKKKKKKKKKSDK
+KLSKWWWWWWWWWWWWWWWWKSDK
+KLSKWWWWWWWWWWWWWWWWKSDK
+KLSKWWWWWWWWWWWWWWWWKSDK
+KLSKWWWWWWWWWWWWWWWWKSDK
+KLSKWWWWWWWWWWWWWWWWKSDK
+KLSKWWWWWWWWWWWWWWWWKSDK
+KLSKWWWWWWWWWWWWWWWWKSDK
+KLSKWWWWWWWWWWWWWWWWKSDK
+KLSKWWWWWWWWWWWWWWWWKSDK
+KLSKWWWWWWWWWWWWWWWWKSDK
+KLSKWWWWWWWWWWWWWWWWKSDK
+KLSKWWWWWWWWWWWWWWWWKSDK
+KLSKWWWWWWWWWWWWWWWWKSDK
+KLSKWWWWWWWWWWWWWWWWKSDK
+KLSKWWWWWWWWWWWWWWWWKSDK
+KLSKWWWWWWWWWWWWWWWWKSDK
+KLSKKKKKKKKKKKKKKKKKKSDK
+KLLSSSSSSSSSSSSSSSSSSLDK
+KSDDDDDDDDDDDDDDDDDDDDDK
+.KKKKKKKKKKKKKKKKKKKKKK.

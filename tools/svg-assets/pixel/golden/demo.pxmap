@@ -1,0 +1,12 @@
+# A row of the golden stone top tile, then the bakery on the next row.
+cell: 16x16
+zoom: 3
+legend:
+  s = tiles-pf-stone-top-pixel
+  b = buildings-td-shop-bakery-pixel
+  . = none
+rows:
+b..ssss
+.......
+.......
+sssssss

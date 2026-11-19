@@ -1,0 +1,17 @@
+{
+  "id": "hearth-16",
+  "name": "Hearth 16: top-down RPG palette",
+  "license": "CC0-1.0",
+  "swatches": [
+    { "id": "ink", "color": "#1D1B27" },
+    { "id": "dusk", "color": "#3D3654" },
+    { "id": "stone", "color": "#6E6B86", "tones": { "light": "#B4B1C5" } },
+    { "id": "paper", "color": "#F3EFE0" },
+    { "id": "wood", "color": "#7B4C2F", "tones": { "light": "#BA834B" } },
+    { "id": "sand", "color": "#E9C47C" },
+    { "id": "leaf", "color": "#4F9A48", "tones": { "shade": "#2F5D3B", "light": "#9CD16B" } },
+    { "id": "water", "color": "#4D93D0", "tones": { "shade": "#2C4D8B", "light": "#A0D8E7" } },
+    { "id": "roof", "color": "#C3473F" },
+    { "id": "clay", "color": "#DA8C60" }
+  ]
+}
