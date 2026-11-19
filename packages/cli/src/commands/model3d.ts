@@ -37,7 +37,7 @@ export const model3dCommand: CommandDef = {
       description:
         'apply: write here instead of in place (a file that is not GLB needs one); create: the new .glb (required)',
     },
-    { name: 'force', description: 'overwrite an existing output file' },
+    { name: 'force', description: 'overwrite the output file' },
   ],
   run: (args, ctx) => import('./model3d-run').then((m) => m.run(args, ctx)),
 }

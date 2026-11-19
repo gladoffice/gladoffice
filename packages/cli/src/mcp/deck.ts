@@ -67,7 +67,7 @@ export const DECK_TOOLS: DeckTool[] = [
   {
     name: 'deck_start',
     description:
-      'Stage 1 of a staged deck, for a longer or design-sensitive presentation a person will present (a short deck of up to about 5 slides with concrete content is one create_pptx call instead): write the style sheet and the outline, check the outline, and get the design and spec guides back in one call. Call once per deck, before any deck_page. Fix every outline error it reports (call again with the corrected outline) before writing pages. The result lists the pages to write, one deck_page call each.',
+      'Stage 1 of a staged deck (longer or design-sensitive; a short deck is one create_pptx call): write the style sheet and the outline, check the outline, and get the design and spec guides back. Call once per deck, before any deck_page; fix every outline error it reports (call again) before writing pages. The result lists the pages to write, one deck_page call each.',
     shape: {
       dir: DIR,
       style: z
@@ -130,7 +130,7 @@ export const DECK_TOOLS: DeckTool[] = [
   {
     name: 'deck_page',
     description:
-      'Stage 2: one page spec for outline entry `index`, checked against that entry and the style sheet before it is kept; a page that fails the check is not written. Exactly one page per call, in outline order (the next missing page, or an earlier one to rewrite). The result lists audit, outline and off-palette findings: fix them (call again with the same index) until all three are empty, then the next page. Refuses to run before deck_start.',
+      'Stage 2: one page spec for outline entry `index`, checked against that entry and the style sheet; a failing page is not written. One page per call, in outline order (the next missing page, or an earlier one to rewrite). Fix the audit, outline and off-palette findings it lists (call again with the same index) until all are empty. Refuses to run before deck_start.',
     shape: {
       dir: DIR,
       index: z.number().int().nonnegative().describe('0-based outline page index'),
@@ -195,7 +195,7 @@ export const DECK_TOOLS: DeckTool[] = [
   {
     name: 'deck_build',
     description:
-      'Stage 3: build the .pptx from the checked pages. Refuses while an outline page has no file or a page disagrees with its entry. Then check the result with slides_audit and slides_read; fix a page with deck_replace. At most two fix rounds.',
+      'Stage 3: build the .pptx from the checked pages. Refuses while an outline page has no file or a page disagrees with its entry. Then check it with slides_audit and slides_read; fix a page with deck_replace. At most two fix rounds.',
     shape: {
       dir: DIR,
       out: z
@@ -248,7 +248,7 @@ export const DECK_TOOLS: DeckTool[] = [
   {
     name: 'deck_replace',
     description:
-      'Fix round: rewrite one page spec, check it against its outline entry and the style sheet, and rebuild only that slide of the built deck; the other slides keep their ids and content, the rebuilt slide gets a new id (detail.id). When the check fails, the previous page file and the deck stay as they were.',
+      'Fix round: rewrite one page spec, check it against its outline entry and the style sheet, and rebuild only that slide of the built deck; other slides keep their ids and content, the rebuilt one gets a new id (detail.id). A failed check leaves the page file and the deck as they were.',
     shape: {
       dir: DIR,
       index: z.number().int().nonnegative().describe('0-based page (slide) to rebuild'),
