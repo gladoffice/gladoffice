@@ -716,7 +716,8 @@ its own file.
 
 **The command line and MCP** (`gladoffice render`, the MCP `render`; 2026-10-28, MCP test
 pass: an outside agent could not see its own decks and designs). A PDF is rasterized with
-PDFium as before. A PowerPoint deck (`.pptx`, through the Slides editor's import,
+PDFium as before, as a reader shows it: annotations and form fields with their values are
+drawn, like the app's `pdf_render` (2026-11-19; before, the CLI drew the page content only). A PowerPoint deck (`.pptx`, through the Slides editor's import,
 `packages/pptx-artboard`) or a GladOffice design (`.glad`) is drawn by the canvas's own
 `PageRenderer` in a local Chrome, Chromium or Edge, started headless over its DevTools pipe
 as the diagram renderer is (`packages/cli/src/formats/design-render.ts`, the page script
@@ -750,7 +751,9 @@ result then attaches only that sheet.
   `render draws GladOffice fonts from their files and warns of a family the machine lacks`,
   `mcp render attaches only the contact sheet when there is one`,
   `answers unsupported for Word and Excel with what it renders, and needs --out`
-  (`packages/cli/tests/render.test.ts`)
+  (`packages/cli/tests/render.test.ts`),
+  `render draws a PDF’s annotations and filled form fields as a reader sees them`
+  (`packages/cli/tests/render-pdf-annotations.test.ts`)
 
 **Rulers.** A picture for an AI carries coordinate rulers it can read (after vex's
 previews "with coordinate rulers that an AI agent can read"): a band along the top and

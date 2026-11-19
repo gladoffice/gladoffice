@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Emscripten module surface this package calls into (raw FPDF_* exports +
  * heap access). Same pattern as apps/pdf/src/main/text-edit.ts: the wasm is
@@ -189,6 +191,18 @@ export interface PdfiumModule {
   _FPDFBitmap_GetWidth(bitmap: number): number
   _FPDFBitmap_GetHeight(bitmap: number): number
   _FPDFBitmap_GetStride(bitmap: number): number
+  /** draws the form fields of a page bound to `form` (FPDF_ANNOT flags as for the page) */
+  _FPDF_FFLDraw?(
+    form: number,
+    bitmap: number,
+    page: number,
+    startX: number,
+    startY: number,
+    sizeX: number,
+    sizeY: number,
+    rotate: number,
+    flags: number,
+  ): void
   _FPDF_RenderPageBitmap(
     bitmap: number,
     page: number,
