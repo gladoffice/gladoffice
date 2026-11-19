@@ -21,9 +21,9 @@ export default {
   saveFrame: 'Simpan frame sebagai PNG',
   editFrame: 'Edit frame di Gambar',
   cannotPlay: 'Video ini tidak dapat diputar di browser ini',
-  damaged: 'This file looks damaged or is not a video',
-  noPicture: "This browser cannot show this video's picture; the sound still plays",
-  noPictureSilent: "This browser cannot show this video's picture",
+  damaged: 'Berkas ini tampaknya rusak atau bukan video',
+  noPicture: 'Peramban ini tidak dapat menampilkan gambar video, tetapi suaranya tetap diputar',
+  noPictureSilent: 'Peramban ini tidak dapat menampilkan gambar video ini',
   saveFailed: 'Video ini tidak dapat disimpan dalam format ini',
   noSound:
     'Browser ini tidak dapat mengenkode audio untuk {format}: video yang disimpan tidak memiliki audio',
