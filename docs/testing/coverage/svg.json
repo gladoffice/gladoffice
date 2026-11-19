@@ -884,7 +884,9 @@
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
       "tests": [
-        "apps/svg/src/hooks/CanvasInteraction.snap.svelte.test.ts › Shift constrains a move to its axis"
+        "apps/svg/src/hooks/CanvasInteraction.snap.svelte.test.ts › Shift constrains a move to its axis",
+        "apps/svg/src/hooks/CanvasInteraction.snap.svelte.test.ts › Shift-dragging a shape that is already selected moves it along its axis",
+        "apps/svg/src/hooks/tools-and-keys.test.ts › Shift-click adds a layer to the selection and takes it out again"
       ],
       "status": "covered"
     },

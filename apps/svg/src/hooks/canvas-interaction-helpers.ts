@@ -46,6 +46,8 @@ export type Gesture =
       duplicate: boolean
       /** Computed on the first snapping move (after an Alt-drag's copy exists). */
       targets: SnapTargets | null
+      /** A Shift-press on a selected layer: taken out of the selection on release unless dragged. */
+      deselect?: NodeId
     }
   | {
       kind: 'scale'

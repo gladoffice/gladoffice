@@ -502,10 +502,9 @@ export class CanvasInteraction {
     const nodeElement = target?.closest<SVGGElement>('[data-node-id]')
     const nodeId = nodeElement?.dataset.nodeId
     if (nodeId && currentProject.nodes[nodeId]) {
-      if (event.shiftKey && currentSelection.includes(nodeId)) {
-        this.#editor.selection.select(currentSelection.filter((id) => id !== nodeId))
-        return
-      }
+      // Shift on a selected layer: a drag moves the selection along one axis; a click
+      // without a drag takes the layer out of it (on release)
+      const deselect = event.shiftKey && currentSelection.includes(nodeId) ? nodeId : undefined
       const nextSelection = event.shiftKey
         ? [...new Set([...currentSelection, nodeId])]
         : currentSelection.includes(nodeId)
@@ -523,6 +522,7 @@ export class CanvasInteraction {
         box: unionBBoxes(nodes.map((snapshot) => getNodeWorldBBox(displayProject, snapshot.id))),
         duplicate: event.altKey,
         targets: null,
+        ...(deselect ? { deselect } : {}),
       }
       return
     }
@@ -604,6 +604,11 @@ export class CanvasInteraction {
     const threshold = SNAP_PX / (this.#editor.viewport.zoom || 1)
     if (current.kind === 'move') {
       const worldDelta = { x: point.x - current.start.x, y: point.y - current.start.y }
+      // a Shift-click on a selected layer becomes a move only once the pointer really moves
+      if (current.deselect) {
+        if (Math.hypot(worldDelta.x, worldDelta.y) < threshold / 3) return
+        delete current.deselect
+      }
       // Alt-drag: the copies appear once the pointer really moves, in place, and move;
       // the copy and the move share the move's undo step.
       if (current.duplicate) {
@@ -709,7 +714,10 @@ export class CanvasInteraction {
     const current = this.#gesture
     if (!current || current.pointerId !== event.pointerId) return
 
-    if (current.kind === 'marquee') {
+    if (current.kind === 'move' && current.deselect) {
+      const id = current.deselect
+      this.#editor.selection.select(this.#editor.selection.selectedIds.filter((selected) => selected !== id))
+    } else if (current.kind === 'marquee') {
       const box = normalizedBox(current.start, current.current)
       const threshold = 2 / this.#editor.viewport.zoom
       const displayProject = this.#displayProject()
