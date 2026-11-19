@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 //! Legacy-format import: reads an .xls (or anything calamine understands)
-//! and writes a minimal .xlsx with values, formulas, and date number formats.
+//! and writes a minimal .xlsx with values, formulas (in Excel syntax; convert_formula.rs),
+//! and date and time number formats.
 //! Styles beyond date formats are not carried over — the converted file is a
 //! fresh workbook, not a byte-preserving edit.
 
@@ -16,6 +17,9 @@ use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
 use crate::SidecarError;
+#[cfg(test)]
+use crate::convert_formula::xls_formula;
+use crate::convert_formula::{FormulaSource, duration_days, excel_formula, iso_serial};
 
 pub fn convert_to_xlsx_bytes(source: &[u8]) -> Result<Vec<u8>, SidecarError> {
     if source.len() > crate::browser::MAX_WORKBOOK_BYTES {
@@ -121,6 +125,11 @@ fn convert_workbook<R: Read + Seek, W: Write + Seek>(
     workbook: &mut Sheets<R>,
     target: W,
 ) -> Result<W, SidecarError> {
+    let source = match workbook {
+        Sheets::Ods(_) => FormulaSource::Ods,
+        Sheets::Xls(_) => FormulaSource::Xls,
+        _ => FormulaSource::Excel,
+    };
     let names: Vec<String> = workbook.sheet_names().to_vec();
     if names.is_empty() {
         return Err(SidecarError::Workbook("The workbook has no sheets.".into()));
@@ -136,11 +145,13 @@ fn convert_workbook<R: Read + Seek, W: Write + Seek>(
         if let Some(formula_range) = formulas {
             let (start_row, start_col) = formula_range.start().unwrap_or((0, 0));
             for (row, column, formula) in formula_range.used_cells() {
-                if !formula.is_empty() {
-                    formula_map.insert(
-                        (start_row + row as u32, start_col + column as u32),
-                        formula.clone(),
-                    );
+                // a formula with no faithful Excel form is left out: the cell keeps its value
+                if let Some(formula) = (!formula.is_empty())
+                    .then(|| excel_formula(source, formula))
+                    .flatten()
+                {
+                    formula_map
+                        .insert((start_row + row as u32, start_col + column as u32), formula);
                 }
             }
         }
@@ -254,12 +265,26 @@ fn cell_xml(position: (u32, u32), value: &Data, formula: Option<&str>) -> Option
             r#"<c r="{reference}" t="e">{formula_xml}<v>{}</v></c>"#,
             escape_xml(&error.to_string()),
         ),
+        // ods dates and times: Excel's serial number with a date or time style, as
+        // LibreOffice's own xlsx export writes them
+        Data::DateTimeIso(_) | Data::DurationIso(_) if iso_or_duration(value).is_some() => {
+            let (serial, style) = iso_or_duration(value)?;
+            format!(r#"<c r="{reference}" s="{style}">{formula_xml}<v>{serial}</v></c>"#)
+        }
         Data::DateTimeIso(text) | Data::DurationIso(text) => format!(
             r#"<c r="{reference}" t="inlineStr">{formula_xml}<is><t xml:space="preserve">{}</t></is></c>"#,
             escape_xml(text),
         ),
     };
     Some(cell)
+}
+
+fn iso_or_duration(value: &Data) -> Option<(f64, u32)> {
+    match value {
+        Data::DateTimeIso(text) => iso_serial(text),
+        Data::DurationIso(text) => duration_days(text).map(|days| (days, 3)),
+        _ => None,
+    }
 }
 
 fn cell_reference(row: u32, column: u32) -> String {
@@ -330,9 +355,10 @@ fn workbook_rels_xml(sheet_count: usize) -> String {
     )
 }
 
-/// xf 1 = short date (numFmt 14), xf 2 = date+time (numFmt 22).
+/// xf 1 = short date (numFmt 14), xf 2 = date+time (numFmt 22), xf 3 = time (numFmt 46,
+/// `[h]:mm:ss`, so a duration over a day shows its hours).
 const STYLES_XML: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="22" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>"#;
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="22" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="46" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>"#;
 
 #[cfg(test)]
 mod tests {
@@ -419,6 +445,118 @@ mod tests {
         assert!(
             sheet.contains(r#"<row r="1"><c r="A1" t="inlineStr"><is><t xml:space="preserve">A1</t></is></c><c r="B1"><v>2</v></c><c r="C1" t="inlineStr"><is><t xml:space="preserve">a b</t></is></c></row>"#),
             "{sheet}"
+        );
+    }
+
+    fn one_sheet_ods(cells: &str) -> Vec<u8> {
+        let content = format!(
+            r#"<?xml version="1.0" encoding="UTF-8"?><office:document-content {ODS_NS} xmlns:of="urn:oasis:names:tc:opendocument:xmlns:of:1.2" office:version="1.2"><office:body><office:spreadsheet><table:table table:name="Sheet1">{cells}</table:table><table:table table:name="Other sheet"><table:table-row><table:table-cell office:value-type="float" office:value="10"><text:p>10</text:p></table:table-cell></table:table-row></table:table></office:spreadsheet></office:body></office:document-content>"#
+        );
+        ods(&[("content.xml", &content)])
+    }
+
+    fn formula_cell(formula: &str, value: &str) -> String {
+        format!(
+            r#"<table:table-cell table:formula="{formula}" office:value-type="float" office:value="{value}"><text:p>{value}</text:p></table:table-cell>"#
+        )
+    }
+
+    #[test]
+    fn ods_formulas_are_written_in_excel_syntax() {
+        let cells = [
+            formula_cell("of:=[.A1]*3", "6"),
+            formula_cell("of:=SUM([.$A$1:.B1];1)", "9"),
+            formula_cell("of:=[$&apos;Other sheet&apos;.A1]+1", "11"),
+            formula_cell("of:=SUMPRODUCT({1;2|3;4};{5;6|7;8})", "70"),
+            formula_cell("of:=COM.MICROSOFT.SEQUENCE(1)", "1"),
+            formula_cell("of:=IF([.A1]&gt;1;&quot;a;b&quot;;&quot;c&quot;)", "0"),
+            formula_cell("of:=ORG.OPENOFFICE.WEEKS([.A1];[.A1];0)", "4"),
+            formula_cell("of:=SUM([.A1:Other.B2])", "5"),
+        ]
+        .concat();
+        let row = format!(
+            r#"<table:table-row><table:table-cell office:value-type="float" office:value="2"><text:p>2</text:p></table:table-cell>{cells}</table:table-row>"#
+        );
+        let target = convert_to_xlsx_bytes(&one_sheet_ods(&row)).unwrap();
+        let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
+        for (cell, formula) in [
+            ("B1", "A1*3"),
+            ("C1", "SUM($A$1:B1,1)"),
+            ("D1", "'Other sheet'!A1+1"),
+            ("E1", "SUMPRODUCT({1,2;3,4},{5,6;7,8})"),
+            ("F1", "_xlfn.SEQUENCE(1)"),
+            ("G1", "IF(A1&gt;1,&quot;a;b&quot;,&quot;c&quot;)"),
+        ] {
+            assert!(
+                sheet.contains(&format!(r#"<c r="{cell}"><f>{formula}</f>"#)),
+                "{cell}: {sheet}"
+            );
+        }
+        // an ODF-only function and a range across sheets keep their value, without a formula
+        assert!(sheet.contains(r#"<c r="H1"><v>4</v></c>"#), "{sheet}");
+        assert!(sheet.contains(r#"<c r="I1"><v>5</v></c>"#), "{sheet}");
+        assert!(!sheet.contains("of:"), "{sheet}");
+    }
+
+    #[test]
+    fn ods_dates_and_times_become_serial_numbers_with_a_date_style() {
+        let row = r#"<table:table-row><table:table-cell office:value-type="date" office:date-value="2025-01-07"><text:p>07/01/25</text:p></table:table-cell><table:table-cell office:value-type="date" office:date-value="2024-02-29T13:45:30"><text:p>x</text:p></table:table-cell><table:table-cell office:value-type="date" office:date-value="1896-08-12T10:22:22.08"><text:p>x</text:p></table:table-cell><table:table-cell office:value-type="time" office:time-value="PT13H45M30S"><text:p>13:45:30</text:p></table:table-cell></table:table-row>"#;
+        let target = convert_to_xlsx_bytes(&one_sheet_ods(row)).unwrap();
+        let sheet = read_entry(&target, "xl/worksheets/sheet1.xml");
+        assert!(
+            sheet.contains(r#"<c r="A1" s="1"><v>45664</v></c>"#),
+            "{sheet}"
+        );
+        let serial = |cell: &str| -> (String, f64) {
+            let start = sheet.find(&format!(r#"<c r="{cell}" s=""#)).unwrap();
+            let style = sheet[start..].split('"').nth(3).unwrap().to_string();
+            let value = sheet[start..]
+                .split("<v>")
+                .nth(1)
+                .unwrap()
+                .split('<')
+                .next()
+                .unwrap();
+            (style, value.parse().unwrap())
+        };
+        let (style, value) = serial("B1");
+        assert_eq!(style, "2");
+        assert!(
+            (value - (45351.0 + 49530.0 / 86400.0)).abs() < 1e-9,
+            "{value}"
+        );
+        // before 1899-12-30: a negative serial, as LibreOffice and Excel's own number
+        let (_, value) = serial("C1");
+        assert!((value - -1234.5678).abs() < 1e-9, "{value}");
+        let (style, value) = serial("D1");
+        assert_eq!(style, "3");
+        assert!((value - 49530.0 / 86400.0).abs() < 1e-9, "{value}");
+        let styles = read_entry(&target, "xl/styles.xml");
+        assert!(styles.contains(r#"<cellXfs count="4">"#), "{styles}");
+        assert!(styles.contains(r#"numFmtId="46""#), "{styles}");
+    }
+
+    #[test]
+    fn xls_formulas_with_unknown_functions_or_references_past_iv65536_are_dropped() {
+        assert_eq!(
+            xls_formula("SUM(A1:B2)*IV65536").as_deref(),
+            Some("SUM(A1:B2)*IV65536")
+        );
+        assert_eq!(
+            xls_formula("'My sheet'!$C$3+LOG10(A1)").as_deref(),
+            Some("'My sheet'!$C$3+LOG10(A1)")
+        );
+        assert_eq!(
+            xls_formula("SUMPRODUCT($USN$1:$USN$20,$USO$1:$USO$20)"),
+            None
+        );
+        assert_eq!(xls_formula("User(_xlfn.SEQUENCE,5)"), None);
+        assert_eq!(xls_formula("A65537"), None);
+        assert_eq!(xls_formula("'Q XFD1'!A1").as_deref(), Some("'Q XFD1'!A1"));
+        // non-ASCII text and sheet names around references (a CJK workbook panicked here)
+        assert_eq!(
+            xls_formula("'多语言'!C2+LEN(\"straße 多\")").as_deref(),
+            Some("'多语言'!C2+LEN(\"straße 多\")")
         );
     }
 
