@@ -61,20 +61,26 @@ function arc(
 }
 
 /**
- * the path as polylines (curves and arcs flattened), one per subpath; M, L, H, V, C, Q, A,
- * Z, either case
+ * the path as polylines (curves and arcs flattened), one per subpath; M, L, H, V, C, S, Q,
+ * T, A, Z, either case (S and T mirror the last control point, as SVG does)
  */
 function polylines(d: string): Point[][] {
-  const tokens = d.match(/[MLHVCQAZmlhvcqaz]|-?\d*\.?\d+(?:e-?\d+)?/gi) ?? []
+  const tokens = d.match(/[MLHVCSQTAZmlhvcsqtaz]|-?\d*\.?\d+(?:e-?\d+)?/gi) ?? []
   const lines: Point[][] = []
   let line: Point[] = []
   let at: Point = { x: 0, y: 0 }
   let start: Point = at
   let cmd = ''
+  // the last cubic's (C, S) or quadratic's (Q, T) last control point, which S or T mirrors
+  let ctrl: { kind: 'C' | 'Q'; at: Point } | null = null
   let i = 0
+  const mirror = (kind: 'C' | 'Q') =>
+    ctrl?.kind === kind ? { x: 2 * at.x - ctrl.at.x, y: 2 * at.y - ctrl.at.y } : at
   const num = () => Number(tokens[i++])
   while (i < tokens.length) {
     if (/[a-z]/i.test(tokens[i]!)) cmd = tokens[i++]!
+    const was = ctrl
+    ctrl = null
     const rel = cmd === cmd.toLowerCase()
     const pt = (): Point => {
       const x = num()
@@ -92,9 +98,12 @@ function polylines(d: string): Point[][] {
         at = pt()
         line.push(at)
         break
-      case 'C': {
+      case 'C':
+      case 'S': {
         const p0 = at
-        const c1 = pt()
+        const smooth = cmd.toUpperCase() === 'S'
+        ctrl = was
+        const c1 = smooth ? mirror('C') : pt()
         const c2 = pt()
         const p3 = pt()
         for (let k = 1; k <= 24; k++) {
@@ -106,6 +115,7 @@ function polylines(d: string): Point[][] {
           })
         }
         at = p3
+        ctrl = { kind: 'C', at: c2 }
         break
       }
       case 'H':
@@ -116,9 +126,12 @@ function polylines(d: string): Point[][] {
         at = { x: at.x, y: rel ? at.y + num() : num() }
         line.push(at)
         break
-      case 'Q': {
+      case 'Q':
+      case 'T': {
         const p0 = at
-        const c = pt()
+        const smooth = cmd.toUpperCase() === 'T'
+        ctrl = was
+        const c = smooth ? mirror('Q') : pt()
         const p2 = pt()
         for (let k = 1; k <= 16; k++) {
           const t = k / 16
@@ -129,6 +142,7 @@ function polylines(d: string): Point[][] {
           })
         }
         at = p2
+        ctrl = { kind: 'Q', at: c }
         break
       }
       case 'A': {
