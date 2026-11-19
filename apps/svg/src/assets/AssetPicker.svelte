@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   // The SVG assets picker (docs/spec/gallery-frame.md, The SVG assets picker): the template
-  // gallery's frame with the seven categories and their counts as its rail, the search, a
+  // gallery's frame with the eight categories and their counts as its rail, the search, a
   // Style select and an Animated or rigged toggle on top, and the tiles in the gallery's
   // grid, 60 at a time. Shared by the artboard editors, Docs and the shell; the host passes
   // its strings. The manifest and the library's index load when it mounts, never before; a

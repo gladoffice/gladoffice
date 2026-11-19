@@ -1088,15 +1088,16 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   and any id or tag the file lacks). `searchSvgAssets` is unchanged (every query word in
   the names or tags, the reader's language or English).
 - **The picker** (`AssetPicker.svelte`, every host): above the grid, two compact selects,
-  **Style** (All styles, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game) and
-  **Category** (All categories and the seven categories), shown only when library assets are present, filtering
+  **Style** (All styles, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game, Pixel
+  art, section 15) and **Category** (All categories and the eight categories, Tiles
+  included), shown only when library assets are present, filtering
   together with the search field; the tile shows the name and the tags as today. Nothing
   else changes: choosing an asset fetches it and the host places it as today (an asset in
   this format is inserted natively, section 13; the SVG Vector editor opens it rigged,
   section 11). The picker shows a library tile's SVG itself (`loadSvgAssetThumbs`), and
   asks only for the tiles it shows: the page of tiles on screen, so a category or a search
   loads the bundles of the assets it shows, never the others. New strings: the two labels, the two "All" options (two strings: a language may
-  inflect "all" by the noun) and the eleven option names (four styles, seven categories),
+  inflect "all" by the noun) and the thirteen option names (five styles, eight categories),
   in every language; every host passes them with its other picker strings (`labels.style`,
   `labels.category`, `labels.allStyles`, `labels.allCategories`, `labels.styles[style]`,
   `labels.categories[category]`). A sample has no style or category: choosing one hides

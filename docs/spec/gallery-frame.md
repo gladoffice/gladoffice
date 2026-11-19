@@ -108,9 +108,9 @@ svg-editor.md, SVG assets, and svg-asset-library.md, 14, change as follows.
   characters → animals; human and robot characters → people; transport → vehicles;
   maps, rooms and camp scenes → buildings; weather, plants, flowers and snow → nature;
   the rest → objects. The samples contract checks it.
-- **The rail:** the seven categories (people, animals, objects, vehicles, buildings,
-  nature, symbols), each with its count; All first.
-- **The top bar:** the search box, then **Style** (a select: All styles and the four
+- **The rail:** the eight categories (people, animals, objects, vehicles, buildings,
+  nature, symbols, tiles), each with its count; All first.
+- **The top bar:** the search box, then **Style** (a select: All styles and the five
   styles; shown when any asset has a style) and **Animated or rigged** (a toggle: the
   assets that move or stand on a rig, `animated` or `rig` other than `none`).
 - **Search:** every word of the query in the names or tags, in the interface language
