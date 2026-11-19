@@ -6,9 +6,9 @@ import { expect, it } from 'vitest'
 
 const css = readFileSync(fileURLToPath(new URL('../src/home.css', import.meta.url)), 'utf8')
 
-/** the body of the media block that starts with `query`, braces balanced */
-function media(query: string): string {
-  const start = css.indexOf(query)
+/** the body of the (first or last) media block that starts with `query`, braces balanced */
+function media(query: string, last = false): string {
+  const start = last ? css.lastIndexOf(query) : css.indexOf(query)
   if (start < 0) throw new Error(`no ${query}`)
   const open = css.indexOf('{', start)
   let depth = 0
@@ -40,10 +40,33 @@ it('the stylesheet makes the create cards compact on short desktop windows', () 
   expect(description).not.toMatch(/display:\s*none/)
   expect(description).not.toMatch(/visibility:\s*hidden/)
   // tighter padding and row gap; the balanced-rows custom properties are untouched
-  expect(rule(compact, '.create-card')).toMatch(/--card-padding:\s*10px/)
+  expect(rule(compact, '.create-card')).toMatch(/--card-padding:\s*9px/)
   const grid = rule(compact, '.create-grid')
   expect(grid).toMatch(/row-gap:/)
   expect(grid).not.toMatch(/--(room|rows|columns|cards):/)
+})
+
+it("the stylesheet tightens Home's section spacing a little on short desktop windows", () => {
+  const compact = media('@media (min-width: 1051px) and (max-height: 760px)', true)
+  const px = (selector: string, property: string) => {
+    const value = new RegExp(`${property}:\\s*(\\d+)px`).exec(rule(compact, selector))
+    if (!value) throw new Error(`no ${property} in ${selector}`)
+    return Number(value[1])
+  }
+  // [selector, property, the value on taller windows]: each gap shrinks, none collapses
+  const gaps: [string, string, number, number][] = [
+    ['#home-panel', 'padding-top', 36, 0.35],
+    ['#home-panel > .home-heading', 'margin-bottom', 30, 0.25],
+    ['#home-panel > :is(.templates-section, .templates-placeholder)', 'margin-top', 28, 0.25],
+    ['#home-panel > .home-music-section', 'margin-top', 28, 0.25],
+    ['#home-panel > .recent-section', 'margin-top', 30, 0.25],
+    ['#home-panel > .site-footer', 'margin-top', 28, 0.25],
+  ]
+  for (const [selector, property, tall, most] of gaps) {
+    const short = px(selector, property)
+    expect(short, selector).toBeLessThan(tall)
+    expect(short, selector).toBeGreaterThanOrEqual(Math.floor(tall * (1 - most)))
+  }
 })
 
 it('every create card has one height: two description lines, ellipsis, equal rows', () => {
