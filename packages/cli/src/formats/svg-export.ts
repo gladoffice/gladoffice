@@ -139,16 +139,3 @@ export function browserFrameRasterizer(
     }
   }
 }
-
-/** The animation as Lottie JSON or a dotLottie file, with the exporter's warnings. */
-export async function animationFile(
-  project: Project,
-  format: 'lottie' | 'dotlottie',
-): Promise<{ bytes: Uint8Array | string; warnings: string[] }> {
-  const { exportLottie } = await import('@gladoffice/svg/io/lottie-export')
-  const { lottie, warnings } = exportLottie(project)
-  if (format === 'lottie') return { bytes: `${JSON.stringify(lottie)}\n`, warnings }
-  const { dotLottieId, toDotLottie } = await import('@gladoffice/svg/dotlottie')
-  const animation = { id: dotLottieId(project.name), json: lottie, loop: project.loop !== false }
-  return { bytes: toDotLottie([animation]), warnings }
-}

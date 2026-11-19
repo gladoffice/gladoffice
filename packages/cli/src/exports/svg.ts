@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The svg area's headless exports (exports/types.ts): loaded on first use. Each route is
 // `svg export` with its defaults (docs/spec/svg-editor.md, Samples, (f)).
+import { basename } from 'node:path'
 import { flagString } from '../args'
 import { findBrowser } from '../formats/diagrams'
 import { openDrawing } from '../formats/svg'
@@ -36,13 +37,14 @@ export async function produce(call: ExportCall): Promise<Produced> {
     return { bytes, detail: { time } }
   }
   if (call.to === 'lottie') {
-    const { animationFile } = await import('../formats/svg-export')
-    const { bytes, warnings } = await animationFile(project, 'dotlottie')
+    // the app's headless export, as `svg export --format dotlottie` (svg-editor.md, (f))
+    const { exportSvgAs } = await import('@gladoffice/svg/io/headless-export')
+    const { bytes, warnings = [] } = await exportSvgAs(project, 'dotlottie', {
+      name: basename(call.input).replace(/\.svg$/i, ''),
+      t: (key) => key,
+    })
     for (const message of warnings) call.ctx.warn({ code: 'lottie_export', message })
-    return {
-      bytes: typeof bytes === 'string' ? new TextEncoder().encode(bytes) : bytes,
-      detail: {},
-    }
+    return { bytes, detail: {} }
   }
   if (call.to === 'png') {
     const { browserFrameRasterizer, frameMarkup, WEBP_QUALITY } =

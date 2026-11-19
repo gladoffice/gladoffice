@@ -982,9 +982,16 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
     warning. A drawing that does not move is refused (`invalid_argument`, "add animation
     first: svg apply setKeys"), as the dialog disables those tabs; no browser: exit code 1,
     reason `unsupported`.
-  - `lottie`: the editor's Lottie JSON (`exportLottie`); `dotlottie`: the `.lottie`
-    container (`toDotLottie`). Each export warning is a result warning (code
-    `lottie_export`), listed under `warnings` with `--json`; the exit code stays 0.
+  - `lottie`: the editor's Lottie JSON; `dotlottie`: the `.lottie` container. Both are the
+    app's headless export (`exportSvgAs` in `apps/svg/src/io/headless-export.ts`, the
+    Export dialog's `lottieText` and `dotLottieBytes`), the one path for `svg export` and
+    the `convert` route, so the files are the app's byte for byte: the JSON indented by two
+    spaces, the dotLottie's animation id from the input file's name without `.svg`, as the
+    editor names it from the tab (parity, 2026-11-18; before, the CLI wrote compact JSON
+    and took the id from the drawing's title). Each export warning is a result warning
+    (code `lottie_export`), listed under `warnings` with `--json`; the exit code stays 0.
+    Acceptance (`packages/cli/tests/svg-export.test.ts`): `svg export writes Lottie and
+dotLottie as the app's headless export`.
   - The input must be an SVG editor file or an SVG the editor imports (a notice as for
     `svg read`); the output's extension must match the format; an existing output needs
     `--force`.

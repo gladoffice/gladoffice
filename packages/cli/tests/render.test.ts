@@ -259,6 +259,48 @@ describe('gladoffice render', () => {
     },
   )
 
+  it.skipIf(!findBrowser())(
+    'render draws an animated SVG picture as its still drawing, as every web export',
+    async () => {
+      const dir = tempDir()
+      const glad = join(dir, 'still.glad')
+      const made = await run(['design', 'create', '--blank', '200x200', '--out', glad, '--json'])
+      expect(made.code, made.stdout).toBe(0)
+      // red at rest; its animation turns it blue at once and keeps it blue
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">' +
+        '<rect width="200" height="200" fill="#ff0000">' +
+        '<animate attributeName="fill" to="#0000ff" dur="0.01s" fill="freeze"/></rect></svg>'
+      const ops = join(dir, 'ops.json')
+      writeFileSync(
+        ops,
+        JSON.stringify([
+          {
+            op: 'addElement',
+            page: 0,
+            element: {
+              type: 'image',
+              id: 'art',
+              x: 0,
+              y: 0,
+              width: 200,
+              height: 200,
+              src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
+            },
+          },
+        ]),
+      )
+      const applied = await run(['design', 'apply', glad, '--ops', ops, '--json'])
+      expect(applied.code, applied.stdout).toBe(0)
+      const r = await run(['render', glad, '--out', join(dir, 'shots'), '--json'])
+      expect(r.code, r.stdout).toBe(0)
+      const png = PNG.sync.read(readFileSync(r.json().detail.files[0].path))
+      const at = ((png.height >> 1) * png.width + (png.width >> 1)) * 4
+      // the still drawing: red, never the animation's blue
+      expect([png.data[at], png.data[at + 1], png.data[at + 2]]).toEqual([255, 0, 0])
+    },
+  )
+
   it('mcp render attaches only the contact sheet when there is one', async () => {
     const dir = tempDir()
     const pdf = writeMinimalPdf(join(dir, 'deck.pdf'), ['one', 'two'])

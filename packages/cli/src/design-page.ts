@@ -8,6 +8,7 @@
 import { flushSync, mount, unmount } from 'svelte'
 import PageRenderer from '@gladoffice/artboard/PageRenderer.svelte'
 import { hasChart, loadChartRenderer } from '@gladoffice/artboard/chart/render'
+import { mountRenderedPage } from '@gladoffice/artboard/export/rasterize'
 import { registerArtboardCapabilities } from '@gladoffice/artboard/capabilities'
 import type { ArtboardDocument } from '@gladoffice/artboard/types'
 import { pageHeight } from '@gladoffice/artboard/utils/pages'
@@ -52,9 +53,16 @@ registerArtboardCapabilities({
   pptx: () => import('@gladoffice/pptx-artboard'),
 })
 
-let shown: { apps: ReturnType<typeof mount>[]; host: HTMLElement; player?: Player } | undefined
+let shown:
+  | { dispose(): void; apps: ReturnType<typeof mount>[]; host: HTMLElement; player?: Player }
+  | undefined
 
-/** Shows page `index` of `doc` at the top-left of the page; its size in CSS px. */
+/**
+ * Shows page `index` of `doc` at the top-left of the page; its size in CSS px. The page is
+ * mounted as every web export mounts it (`mountRenderedPage`: an animated SVG picture as its
+ * still drawing, an SVG picture's text with its fonts, media still), then moved from its
+ * offscreen place to the top-left corner, where the CLI's screenshot takes it.
+ */
 async function renderPage(
   doc: ArtboardDocument,
   index: number,
@@ -63,35 +71,16 @@ async function renderPage(
   if (shown) {
     shown.player?.cancel()
     for (const app of shown.apps) void unmount(app)
-    shown.host.remove()
+    shown.dispose()
     shown = undefined
   }
   const page = doc.pages[index]!
-  if (hasChart(page.elements)) await loadChartRenderer()
   const width = doc.width
   const height = pageHeight(doc, page)
-  const host = document.createElement('div')
-  host.className = 'gladoffice-artboard'
+  const { node, dispose } = await mountRenderedPage(page, width, height, index + 1)
+  const host = node.parentElement!
   host.style.cssText = `position:absolute;left:0;top:0;width:${width}px;height:${height}px;overflow:hidden`
-  document.body.append(host)
-  const app = mount(PageRenderer, {
-    target: host,
-    props: { page, width, height, number: index + 1 },
-  })
-  shown = { apps: [app], host }
-  flushSync()
-  await document.fonts.ready
-  await Promise.all(
-    Array.from(host.querySelectorAll('img')).map((img) =>
-      img.complete
-        ? undefined
-        : new Promise<void>((resolve) => {
-            img.addEventListener('load', () => resolve(), { once: true })
-            img.addEventListener('error', () => resolve(), { once: true })
-          }),
-    ),
-  )
-  await new Promise((resolve) => setTimeout(resolve, 50))
+  shown = { dispose, apps: [], host }
   return { width, height }
 }
 
