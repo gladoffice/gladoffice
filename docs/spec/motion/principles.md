@@ -170,6 +170,13 @@ the shop shows at once and its links still answer hover`.
   (2,837 effects; websites 265 of 2,413, decks 653 of 2,819) have loops, most of them Ken
   Burns (1,007), falling sprites (350), float (330), twinkle (242) and wiggle (221).
   PowerPoint export writes no loop effects (Exports, below); clips keep their own loop.
+- **Living Photo is the exception** (owner decision, 2026-11-19): a `living-photo` loop is
+  not bounded. In Present, the show and every other live player it loops for as long as its
+  page is shown; other loops on the same page keep the 5 s rule. Since it never ends, an
+  exported page that plays it live counts as endless motion and gets the "Pause motion"
+  toggle (WCAG 2.2.2); reduced motion still shows its still. Acceptance
+  (`animation/bounded.test.ts`): `a living photo loops as long as its page shows while
+other loops rest after five seconds`.
 - Exported HTML carries the same rule as CSS and runtime checks. A small "Pause motion"
   toggle (a 44 px tap target, keyboard reachable, remembered per site; WCAG 2.2.2) is written
   only where motion never ends (an endless animation, as a step with no bound: none in the

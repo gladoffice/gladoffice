@@ -189,14 +189,14 @@ which the artboard takes from `fnv1a` of the element's id). The types are in
 
 ### 3.2 Where it plays
 
-| Where                                                                  | What shows                                                                                 |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Editor canvas, panel closed                                            | the still (an `<img>` over the photo in the crop box; until the still is ready, the photo) |
-| Living Photo panel open and Preview on, or the Animate panel's preview | that one picture live                                                                      |
-| Present, the Video stage, the presenter view                           | live                                                                                       |
-| Thumbnails, page strip, slide sorter, PNG, JPEG, PDF, print            | the still                                                                                  |
-| Reduced motion (`reduce.ts`) or `doc.motion.policy`                    | the still                                                                                  |
-| No WebGL, a shader that does not compile, a lost context               | the photo                                                                                  |
+| Where                                                                  | What shows                                                                                                                       |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Editor canvas, panel closed                                            | the still (an `<img>` over the photo in the crop box; until the still is ready, the photo)                                       |
+| Living Photo panel open and Preview on, or the Animate panel's preview | that one picture live                                                                                                            |
+| Present, the Video stage, the presenter view                           | live, for as long as its page shows: not bounded to 5 s like other loops (owner decision, 2026-11-19; motion/principles.md, 1.5) |
+| Thumbnails, page strip, slide sorter, PNG, JPEG, PDF, print            | the still                                                                                                                        |
+| Reduced motion (`reduce.ts`) or `doc.motion.policy`                    | the still                                                                                                                        |
+| No WebGL, a shader that does not compile, a lost context               | the photo                                                                                                                        |
 
 - One WebGL context per runtime, shared by every living picture of the frame (drawn on an
   OffscreenCanvas or a hidden canvas, handed to each picture's own `bitmaprenderer` canvas).
