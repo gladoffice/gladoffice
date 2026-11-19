@@ -56,6 +56,48 @@ const pixel = (path: string, x: number, y: number) => {
 }
 
 describe('image command', () => {
+  it('image read and apply scale a picture over 4096 px down as the app does', async () => {
+    const dir = tempDir()
+    // 5000 × 10: red left half, blue right half
+    const wide = new PNG({ width: 5000, height: 10 })
+    for (let y = 0; y < 10; y++)
+      for (let x = 0; x < 5000; x++) wide.data.set(x < 2500 ? [255, 0, 0, 255] : [0, 0, 255, 255], (y * 5000 + x) * 4)
+    writeFileSync(join(dir, 'wide.png'), PNG.sync.write(wide))
+    const r = await cli(['image', 'read', join(dir, 'wide.png')], dir)
+    expect(r.code, r.stdout + r.stderr).toBe(0)
+    const body = JSON.parse(r.stdout)
+    expect(body.detail).toMatchObject({ width: 4096, height: 8 })
+    expect(body.warnings.map((w: { code: string }) => w.code)).toContain('scaled_down')
+    expect(JSON.stringify(body.warnings)).toMatch(/5000 × 10.*4096 × 8/)
+    const ops = join(dir, 'ops.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'flip', direction: 'horizontal' }]))
+    const applied = await cli(['image', 'apply', join(dir, 'wide.png'), '--ops', ops, '--out', 'small.png'], dir)
+    expect(applied.code, applied.stdout + applied.stderr).toBe(0)
+    const out = PNG.sync.read(readFileSync(join(dir, 'small.png')))
+    expect([out.width, out.height]).toEqual([4096, 8])
+    expect(pixel(join(dir, 'small.png'), 0, 4)).toEqual([0, 0, 255, 255])
+    expect(pixel(join(dir, 'small.png'), 4095, 4)).toEqual([255, 0, 0, 255])
+    // a layered PSD: every layer scaled together
+    const big = solid(4100, 20, [255, 255, 255, 255])
+    const dot = solid(4100, 20, [0, 0, 0, 0])
+    dot.data.set([0, 0, 0, 255], 0)
+    writeFileSync(
+      join(dir, 'big.psd'),
+      encodePsd(
+        [
+          { name: 'Paper', visible: true, opacity: 1, pixels: big },
+          { name: 'Ink', visible: true, opacity: 1, pixels: dot },
+        ],
+        4100,
+        20,
+        big,
+      ),
+    )
+    const layered = await cli(['image', 'read', join(dir, 'big.psd')], dir)
+    expect(layered.code, layered.stdout + layered.stderr).toBe(0)
+    expect(JSON.parse(layered.stdout).detail).toMatchObject({ width: 4096, height: 20, layers: 2 })
+  })
+
   it('image read prints the layers of a PSD', async () => {
     const dir = tempDir()
     const r = await run(['image', 'read', psd(dir)], { cwd: dir, env })

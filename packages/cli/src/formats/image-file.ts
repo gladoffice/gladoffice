@@ -41,9 +41,6 @@ export const WRITES: Readonly<Record<string, Writable>> = {
 }
 /** the formats read without a browser */
 const PLAIN = new Set<PictureFormat>(['png', 'psd', 'tiff', 'tga', 'gif'])
-/** the editor's largest side (src/doc.ts MAX_SIDE) */
-const MAX_SIDE = 4096
-
 const NAMES: Record<PictureFormat, string> = {
   png: 'PNG',
   psd: 'PSD',
@@ -88,7 +85,10 @@ export async function loadPicture(path: string, browser: PictureBrowser, ctx: Co
       suggestion:
         'open the picture in the GladOffice app (Image tab); the command line reads PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP and AVIF',
     })
-  const [{ docFrom }, { blank }] = await Promise.all([import('@gladoffice/image-editor/doc'), import('@gladoffice/image-editor/pixels')])
+  const [{ docFrom, fitLayersToEditor, fitToEditor, MAX_SIDE }, { blank }] = await Promise.all([
+    import('@gladoffice/image-editor/doc'),
+    import('@gladoffice/image-editor/pixels'),
+  ])
   let layers: LayerData[] | undefined
   let pixels: Pixels
   if (!PLAIN.has(format)) pixels = await browser.decode(bytes, `${basename(path)} (${NAMES[format]})`)
@@ -121,11 +121,18 @@ export async function loadPicture(path: string, browser: PictureBrowser, ctx: Co
         reason: 'invalid_file',
       })
     }
+  // larger than the editor's largest side: scaled down as the app opens it (src/doc.ts)
   const { width, height } = pixels
-  if (width > MAX_SIDE || height > MAX_SIDE)
-    throw new CliError(EXIT.usage, `${basename(path)} is ${width} × ${height} px: the picture editor takes at most ${MAX_SIDE} px a side`, undefined, {
-      reason: 'invalid_argument',
-      suggestion: 'scale the picture down first',
+  if (layers) {
+    const fitted = fitLayersToEditor(width, height, layers)
+    layers = fitted.layers
+    pixels = blank(fitted.width, fitted.height)
+  } else pixels = fitToEditor(pixels)
+  if (pixels.width !== width || pixels.height !== height)
+    ctx.warn({
+      code: 'scaled_down',
+      message: `${basename(path)} is ${width} × ${height} px: opened scaled down to ${pixels.width} × ${pixels.height} px, as the app opens it (at most ${MAX_SIDE} px a side)`,
+      suggestion: 'a file written from it has the smaller size',
     })
   return { doc: docFrom({ pixels, type: format, ...(layers ? { layers } : {}) }, 'Background'), format }
 }
