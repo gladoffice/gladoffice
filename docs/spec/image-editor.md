@@ -751,7 +751,8 @@ when a layer first gets a style or a file with styles opens.
   numbers, the stroke's Position select), Preview (on), Reset, Cancel and OK, as the
   adjustment dialogs. With Preview on the canvas follows the values; OK is one undo step
   named Layer style (nothing when the values did not change); Cancel or Escape leaves the
-  layer as it was.
+  layer as it was. On a phone, opening it (as any dialog beside the canvas) closes the Layers
+  sheet, which would cover it.
 - **Other operations:** Duplicate copies the style; Merge down draws the upper layer's
   effects into the layer below (the result keeps the look); Apply mask keeps the style; the
   thumbnails show the layer's own pixels.
@@ -778,6 +779,7 @@ Acceptance (`packages/image-editor/tests/layer-style.test.ts`):
 - `an outer glow lies round the shape and a colour overlay recolours it, keeping its alpha`
 - `the style follows a later edit of the layer and composites with the layer's opacity and mask`
 - `the layer style dialog previews, applies as one step and cancels`
+- `the Layer style button opens the dialog and closes the Layers sheet over it`
 - `duplicate keeps the style and merge down bakes it`
 - `PSD keeps drop shadow, stroke, outer glow and colour overlay`
 - `layerStyle sets and removes effects through the agent, and image_read lists them`
