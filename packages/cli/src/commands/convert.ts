@@ -73,7 +73,7 @@ export const convertCommand: CommandDef = {
       value: 'path',
       description: 'output file, or the folder for several (default: beside it, new extension)',
     },
-    { name: 'force', description: 'overwrite an existing output file' },
+    { name: 'force', description: 'overwrite the output file' },
     { name: 'password', value: 'pw', description: 'password for an encrypted PDF' },
     {
       name: 'sheet',

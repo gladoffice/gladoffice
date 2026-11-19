@@ -54,7 +54,7 @@ export const createCommand: CommandDef = {
         "pptx, docx: a project's DESIGN.md; its colours and fonts and, for docx, heading sizes become the new file's theme. Only its tokens are read",
     },
     { name: 'out', value: 'path', description: 'output file (required)' },
-    { name: 'force', description: 'overwrite an existing output file' },
+    { name: 'force', description: 'overwrite the output file' },
     {
       name: 'audit',
       description:

@@ -13,8 +13,12 @@ export const imageCommand: CommandDef = {
     { name: 'section', value: 'name', description: 'read: one part (pixels: the main colours)' },
     { name: 'ops', value: 'file', description: 'apply: JSON ops file, or "-" for stdin' },
     { name: 'dry-run', description: 'apply: run the ops without writing' },
-    { name: 'out', value: 'path', description: 'apply: write here (.png .psd .tif .tga .bmp) instead of in place' },
-    { name: 'force', description: 'overwrite an existing output file' },
+    {
+      name: 'out',
+      value: 'path',
+      description: 'apply: write here (.png .psd .tif .tga .bmp) instead of in place',
+    },
+    { name: 'force', description: 'overwrite the output file' },
   ],
   run: (args, ctx) => import('./image-run').then((m) => m.run(args, ctx)),
 }

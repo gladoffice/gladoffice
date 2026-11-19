@@ -16,7 +16,7 @@ export const audioCommand: CommandDef = {
       description:
         'apply: write here (.wav or .flac) instead of in place; render: the sound file (required)',
     },
-    { name: 'force', description: 'overwrite an existing output file' },
+    { name: 'force', description: 'overwrite the output file' },
     {
       name: 'target',
       value: 'lufs',

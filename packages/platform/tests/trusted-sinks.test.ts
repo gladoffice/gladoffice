@@ -37,6 +37,9 @@ const HTML_SINKS = [
   /\bsetHTMLUnsafe\(\s*/g,
 ]
 
+/** A word every pattern above (and the service worker check) contains. */
+const SINK_WORDS = /@html|HTML|srcdoc|\.write|parseFromString|createContextualFragment|serviceWorker/
+
 function ownFiles(): string[] {
   return execFileSync('git', ['ls-files', 'apps/*/src/*', 'packages/*/src/*'], {
     cwd: root,
@@ -54,7 +57,11 @@ const code = (source: string) =>
 it('every HTML sink in our code goes through the svelte-html policy', () => {
   const bare: string[] = []
   for (const file of ownFiles()) {
-    const source = code(readFileSync(resolve(root, file), 'utf8'))
+    const raw = readFileSync(resolve(root, file), 'utf8')
+    // Most files name no sink at all; skip them before the comment strip (the scan covers
+    // thousands of files and timed out under load).
+    if (!SINK_WORDS.test(raw)) continue
+    const source = code(raw)
     for (const sink of HTML_SINKS)
       for (const match of source.matchAll(sink)) {
         const after = source.slice(match.index! + match[0].length)
@@ -95,7 +102,9 @@ it('no tiptap editor writes its own stylesheet; Docs ships it as a file', () => 
   // come from apps/docs/src/renderer/tiptap.css
   const missing: string[] = []
   for (const file of ownFiles()) {
-    const source = code(readFileSync(resolve(root, file), 'utf8'))
+    const raw = readFileSync(resolve(root, file), 'utf8')
+    if (!raw.includes('Editor({')) continue
+    const source = code(raw)
     for (const match of source.matchAll(/new\s+(?:\w+\.)?Editor\(\{/g)) {
       let depth = 0
       let end = match.index! + match[0].length - 1
