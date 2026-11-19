@@ -27,8 +27,9 @@ export const ROUTES: Record<string, readonly string[]> = {
   xml: ['gladmusic'],
   mid: ['gladmusic'],
   midi: ['gladmusic'],
-  // a design or video as a HyperFrames composition (docs/spec/video.md, 6), drawn in a local browser
-  glad: ['zip'],
+  // a design or video as a HyperFrames composition, or as an MP4 by the app's video export
+  // (docs/spec/video.md, 6), in a local browser
+  glad: ['zip', 'mp4'],
   // the viewers' Save As (docs/spec/viewers.md, AI › CLI and MCP; formats/viewer-convert.ts)
   epub: ['azw3'],
   msg: ['eml'],
@@ -52,7 +53,7 @@ export const convertCommand: CommandDef = {
   name: 'convert',
   summary: 'Convert a document to another format using the GladOffice engines.',
   usage:
-    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>]',
+    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt]',
   options: [
     {
       name: 'to',
@@ -72,6 +73,21 @@ export const convertCommand: CommandDef = {
       value: 'name',
       description: 'xlsx→csv: worksheet to export (default: the active one)',
     },
+    // glad→mp4 (docs/spec/video.md, 6, MP4 from the CLI and MCP)
+    { name: 'fps', value: 'n', description: 'mp4: frames a second, 1-60 (default 30)' },
+    {
+      name: 'resolution',
+      value: 'px|page',
+      description: "mp4: the frame's short side in px (default 1080), or page",
+    },
+    {
+      name: 'quality',
+      value: 'medium|high|very-high',
+      description: 'mp4: encoder quality (default high)',
+    },
+    { name: 'no-sound', description: 'mp4: leave the sound out' },
+    { name: 'no-captions', description: 'mp4: do not burn the captions in' },
+    { name: 'srt', description: 'mp4: also write the captions as <name>.srt beside it' },
   ],
   run: (args, ctx) => import('./convert-run').then((m) => m.run(args, ctx)),
 }

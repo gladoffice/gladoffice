@@ -66,6 +66,25 @@ const noNode = {
   },
 }
 
+/**
+ * Vite's worker imports (`?worker`, `?worker&url`): the page starts no worker of ours (the
+ * video export draws its frames on the page when its worker cannot start), so an empty
+ * address; a 3-D clip's viewer is the one that names one.
+ */
+const noWorker = {
+  name: 'no-worker',
+  setup(b) {
+    b.onResolve({ filter: /\?worker(&url)?$/ }, (args) => ({
+      path: args.path,
+      namespace: 'no-worker',
+    }))
+    b.onLoad({ filter: /.*/, namespace: 'no-worker' }, () => ({
+      contents: "export default ''",
+      loader: 'js',
+    }))
+  },
+}
+
 /** @returns {Promise<{ code: string, metafile: import('esbuild').Metafile }>} */
 export async function bundleDesignPage() {
   const { outputFiles, metafile } = await build({
@@ -100,7 +119,7 @@ export async function bundleDesignPage() {
       '.png': 'empty',
       '.svg': 'text',
     },
-    plugins: [rawText, svelte, noNode],
+    plugins: [rawText, svelte, noNode, noWorker],
   })
   return { code: outputFiles[0].text, metafile }
 }

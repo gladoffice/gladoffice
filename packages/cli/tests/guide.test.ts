@@ -9,6 +9,8 @@ import { REFUSED_DSL_OPS } from '../src/formats/xlsx-gateway-ops'
 import { FILE_OPS } from '../src/formats/pptx-file-ops'
 import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
 import { VIDEO_MOTION_GUIDE } from '@gladoffice/artboard/agent/video-motion-guide'
+import { keyframesGuide } from '@gladoffice/artboard/agent/keyframes-guide'
+import { VIDEO_EXPLAINER_GUIDE } from '@gladoffice/artboard/agent/video-explainer-guide'
 import { run } from './helpers'
 
 describe('op catalogs', () => {
@@ -178,6 +180,8 @@ describe('guides on the command line', () => {
       ['design', 'check'],
       ['design', 'design'],
       ['design', 'video-motion'],
+      ['design', 'keyframes'],
+      ['design', 'video-explainer'],
     ]
     const missing: string[] = []
     for (const guide of guides) {
@@ -204,6 +208,17 @@ describe('the full design guide', () => {
     expect((await run(['guide', 'design'])).stdout).toContain(
       '`gladoffice guide design video-motion`',
     )
+  })
+
+  it('guide design video-explainer returns the explainer guide', async () => {
+    const r = await run(['guide', 'design', 'video-explainer', '--json'])
+    expect(r.json().summary).toBe(VIDEO_EXPLAINER_GUIDE)
+  })
+
+  it('guide design keyframes returns the keyframes reference', async () => {
+    const r = await run(['guide', 'design', 'keyframes', '--json'])
+    expect(r.json().summary).toBe(keyframesGuide())
+    expect((await run(['guide', 'design'])).stdout).toContain('`gladoffice guide design keyframes`')
   })
 
   it('guide slides design points to the full design guide first', async () => {

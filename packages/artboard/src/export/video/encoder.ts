@@ -10,6 +10,7 @@ import { GIFEncoder, applyPalette, quantize } from 'gifenc'
 
 import { RATE, mixWindow, type AudioJob } from './audio-mix'
 import type { VideoQuality } from '@gladoffice/platform/export-settings'
+import { BT709_LIMITED, rgbaToI420 } from './i420'
 
 export type Container = 'mp4' | 'webm'
 export type VideoCodecId = 'avc' | 'vp9' | 'av1' | 'vp8'
@@ -165,12 +166,13 @@ export async function webCodecsSink(
     AudioSample,
     AudioSampleSource,
     BufferTarget,
-    CanvasSource,
     Mp4OutputFormat,
     Output,
     QUALITY_HIGH,
     QUALITY_MEDIUM,
     QUALITY_VERY_HIGH,
+    VideoSample,
+    VideoSampleSource,
     WebMOutputFormat,
   } = await import('./media')
   const bitrate = { medium: QUALITY_MEDIUM, high: QUALITY_HIGH, 'very-high': QUALITY_VERY_HIGH }[
@@ -182,7 +184,11 @@ export async function webCodecsSink(
       : new WebMOutputFormat()
   const target = new BufferTarget()
   const output = new Output({ format, target })
-  const source = new CanvasSource(canvas, {
+  // the canvas's full-range sRGB pixels handed over as limited-range BT.709 I420, so the
+  // file is yuv420p as every player expects, not the yuvj420p Chrome writes from a canvas
+  // (docs/spec/video.md, 4, Colour of the MP4)
+  const pixels = (canvas as OffscreenCanvas).getContext('2d') as OffscreenCanvasRenderingContext2D
+  const source = new VideoSampleSource({
     codec: choice.codec,
     bitrate,
     // a key frame a second: players seek quickly, the file grows a little
@@ -201,7 +207,7 @@ export async function webCodecsSink(
     const end = Math.min(until, audio.frames)
     while (sent < end) {
       const n = Math.min(RATE, end - sent)
-      const [left, right] = mixWindow(audio.sounds, sources, sent, n, audio.frames)
+      const [left, right] = mixWindow(audio.sounds, sources, sent, n, audio.frames, audio.ceiling)
       const data = new Float32Array(2 * n)
       data.set(left)
       data.set(right, n)
@@ -220,7 +226,21 @@ export async function webCodecsSink(
   await output.start()
   return {
     add: async (n) => {
-      await source.add(n / fps, 1 / fps)
+      const { width, height } = canvas
+      const planes = rgbaToI420(pixels.getImageData(0, 0, width, height).data, width, height)
+      const sample = new VideoSample(planes, {
+        format: 'I420',
+        codedWidth: width,
+        codedHeight: height,
+        timestamp: n / fps,
+        duration: 1 / fps,
+        colorSpace: BT709_LIMITED,
+      })
+      try {
+        await source.add(sample)
+      } finally {
+        sample.close()
+      }
       const due = Math.round(((n + 1) * RATE) / fps)
       if (due > sent) await feed(due + RATE)
     },
