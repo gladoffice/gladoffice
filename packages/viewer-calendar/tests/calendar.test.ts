@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // The Calendar and contacts viewer (docs/spec/viewers.md, Calendar and contacts).
 import { unzipSync } from 'fflate'
-import { expect, test } from 'vitest'
+import type { Platform } from '@gladoffice/platform'
+import { expect, test, vi } from 'vitest'
+import { mountEditor } from '../src/index'
 import { expand, parseIcs } from '../src/ics'
 import { parseVcf } from '../src/vcard'
 import { contactRows, eventRows, writeCsv } from '../src/table'
@@ -250,4 +252,46 @@ test('contacts save as an XLSX that opens with the same rows', () => {
   const rows = contactRows(contacts, en)
   expect(rows).toHaveLength(3)
   expect(readXlsx(writeXlsx(rows, 'Contacts'))).toEqual(rows)
+})
+
+test('Save As XLSX in the viewer writes the contacts it shows, in a sheet named Contacts', async () => {
+  HTMLElement.prototype.showPopover ??= () => {}
+  HTMLElement.prototype.hidePopover ??= () => {}
+  const vcf = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    'FN:Ann',
+    'TEL:+1 555 0100',
+    'END:VCARD',
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    'FN:Bo',
+    'EMAIL:bo@example.org',
+    'END:VCARD',
+  ].join('\r\n')
+  const root = document.body.appendChild(document.createElement('div'))
+  const handle = await mountEditor(root, {
+    file: {
+      id: 'f',
+      name: 'people.vcf',
+      bytes: new TextEncoder().encode(vcf),
+      mimeType: 'text/vcard',
+      lastModified: 1,
+    },
+    platform: {} as Platform,
+    lang: 'en',
+    onDirty: vi.fn(),
+    onTitle: vi.fn(),
+    request: vi.fn(),
+    exportFile: vi.fn(async () => true),
+    onOpenFailed: vi.fn(),
+  })
+  const saved = await handle.save({ format: 'xlsx' })
+  expect(saved.name).toBe('people.xlsx')
+  expect(readXlsx(saved.bytes)).toEqual(contactRows(parseVcf(vcf), en))
+  expect(readXlsx(saved.bytes).slice(1).map((row) => row[0])).toEqual(['Ann', 'Bo'])
+  const workbook = new TextDecoder().decode(unzipSync(saved.bytes)['xl/workbook.xml'])
+  expect(workbook).toContain('name="Contacts"')
+  handle.dispose()
+  root.remove()
 })

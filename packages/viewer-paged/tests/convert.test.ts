@@ -2,6 +2,7 @@
 // Save As PDF and PNG (docs/spec/viewers.md, Fixed-page documents › Save As).
 import { PDFDocument } from 'pdf-lib'
 import { unzlibSync } from 'fflate'
+import { tick } from 'svelte'
 import { describe, expect, it, vi } from 'vitest'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { pagePng, twoColours } from '../src/convert'
@@ -36,8 +37,9 @@ function context(): EditorContext {
   } as unknown as EditorContext
 }
 
+let container: HTMLElement
 async function open() {
-  const container = document.createElement('div')
+  container = document.createElement('div')
   document.body.append(container)
   return mountEditor(container, context())
 }
@@ -86,6 +88,14 @@ describe('Save As', () => {
     // the current page is the first: the fake colours page n with red n × 40
     expect(readPng(saved.bytes)).toEqual({ width: 20, height: 25, first: [0, 100, 200, 255] })
     expect(readPng(await pagePng(fake, 2)).first).toEqual([80, 100, 200, 255])
+    // turned to the third page with the toolbar, Save As writes that page
+    const next = container.querySelector<HTMLButtonElement>('[data-pv-next]')!
+    next.click()
+    await tick()
+    next.click()
+    await tick()
+    expect(container.querySelector<HTMLInputElement>('[data-pv-page]')!.value).toBe('3')
+    expect(readPng((await handle.save({ format: 'png' })).bytes).first).toEqual([80, 100, 200, 255])
     handle.dispose()
   })
 

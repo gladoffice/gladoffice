@@ -11,6 +11,7 @@ import DrawLayer from '@/app/components/stage/DrawLayer.svelte';
 import TextLayer from '@/app/components/stage/TextLayer.svelte';
 import AnnotLayer from '@/app/components/stage/AnnotLayer.svelte';
 import CommentsPanel from '@/app/components/panels/CommentsPanel.svelte';
+import ReviewTab from '@/app/components/ribbon/tabs/ReviewTab.svelte';
 import { makeFixture } from '../engine/helpers/fixtures';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { ANNOT, readAnnotations, type AnnotationInfo } from '@/engine/pdfium/annots';
@@ -304,4 +305,30 @@ it('comments panel deletes a reply and a root comment with its replies, with und
   expect(await undoDocumentOp()).toBe(true);
   expect(roots().map((a) => a.contents)).toEqual(['Root note', 'Other']);
   expect(replies().map((a) => a.contents)).toEqual(['Second reply']);
+});
+
+it('Comment tool from the Review tab places a sticky note where clicked, opens the comments panel, saves and undoes', async () => {
+  await open('blank');
+  viewStore.getState().setLeftPanel(null);
+  renderSvelte(ReviewTab, {});
+  flushSync();
+  const button = command('tool.note');
+  flushSync(() => fireEvent.click(button));
+  expect(viewStore.getState().tool).toBe('note');
+  expect(button).toHaveAttribute('aria-pressed', 'true');
+  const layer = renderSvelte(DrawLayer, { pageIndex: 0, zoom: 1 }).getByTestId('draw-layer-0');
+  pointer(layer, 'pointerdown', 100, 100);
+  pointer(layer, 'pointerup', 100, 100);
+  await committed(1);
+  const [note] = live();
+  expect(note!.subtype).toBe(ANNOT.TEXT);
+  expect(note!.rect.left).toBeCloseTo(100, 0);
+  expect(note!.rect.top).toBeCloseTo(H - 100, 0);
+  expect(viewStore.getState().leftPanel).toBe('comments');
+  const [stored] = await saved();
+  expect(stored).toMatchObject({ subtype: ANNOT.TEXT, name: note!.name });
+  expect(stored!.rect.left).toBeCloseTo(100, 0);
+  expect(await undoDocumentOp()).toBe(true);
+  expect(live()).toHaveLength(0);
+  expect(await saved()).toHaveLength(0);
 });
