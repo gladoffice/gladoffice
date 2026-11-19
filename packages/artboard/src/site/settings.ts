@@ -71,7 +71,7 @@ export function cleanForm(raw: unknown): SiteForm | undefined {
 }
 
 /** `text` as a form's address (http, https or mailto, normalized), or null */
-export function formAddress(text: string): string | null {
+function formAddress(text: string): string | null {
   let url: URL
   try {
     url = new URL(text.trim())
