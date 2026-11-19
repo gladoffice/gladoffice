@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { LANGS, htmlLang } from '@gladoffice/i18n'
+  import { LANGS } from '@gladoffice/i18n'
   import { blobToDataUrl } from '@gladoffice/platform/base64'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -55,9 +55,7 @@
   })
 
   const names = $derived(new Intl.DisplayNames([locale.current], { type: 'language' }))
-  const languages = $derived(
-    LANGS.map((l) => htmlLang(l)).map((tag) => ({ tag, name: names.of(tag) ?? tag })),
-  )
+  const languages = $derived(LANGS.map((tag) => ({ tag, name: names.of(tag) ?? tag })))
 
   async function choose(input: HTMLInputElement, set: (src: string) => void) {
     const file = input.files?.[0]
