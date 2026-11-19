@@ -7,9 +7,10 @@ sparkles ride the water, while the subject stays still. User-facing name: **Livi
 (its Chinese name is set in the dictionaries); "cinemagraph" is only a search alias. Code says `living`. Never "Live
 Photo" (Apple's name).
 
-Owner decisions, 2026-11-18: a **Beta** feature, built on the branch `beta/living-photo`
-behind the feature switch `FEATURE_LIVING` (off by default) and not merged into `next`
-before Alpha ships. Phase 1 uses no AI model beyond the one already shipped (U²-Net,
+Owner decisions, 2026-11-18, and 2026-11-19: built on the branch `beta/living-photo`
+behind the feature switch `FEATURE_LIVING`; it goes into **Alpha** (2026-11-19) with the
+switch off by default until the translations have landed and the owner has tried it, then
+a small commit turns it on. Phase 1 uses no AI model beyond the one already shipped (U²-Net,
 `packages/cutout`). SegFormer and every ADE20K-trained weight are not usable (non-commercial
 licences); COCO-Stuff-trained and SA-1B-trained weights wait for the owner and are not used.
 Depth (phase 2) may only use Depth Anything V2 **Small** (Apache-2.0). Every model or data
