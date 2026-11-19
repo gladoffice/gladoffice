@@ -87,10 +87,11 @@ sites`). Thumbnails and previews remain on their existing projects.
     sitemap and JSON-LD addresses (`https://gladoffice.com/styles/…`), and the origin the live
     previews may be framed by. Links into the app are same-origin paths (`/new?template=…`,
     `/?lang=…#/templates/…`, `/about`), never absolute.
-  - `GLADOFFICE_IMAGES_URL`, `https://img0.gladoffice.com/,https://img1.gladoffice.com/`: the
+  - `GLADOFFICE_IMAGES_URL`, `https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/`: the
     picture sites (architecture.md, Pictures site); a picture's site follows its name
     (`pictureSite`), its thumbnail is `<site>thumb/<name>`.
-  - `GLADOFFICE_FONTS_URL`, `https://font0.gladoffice.com/`: the font site.
+  - `GLADOFFICE_FONTS_URL`, `https://font0.gladoffice.com/,https://font1.gladoffice.com/`: the font sites, in order;
+    a family's site follows its slug (`fontSite`, architecture.md, Fonts site).
   - `GLADOFFICE_STYLES_THUMBS_URL`: where the template thumbnails are served. Unset (local
     and test builds), they are in the site's own `/styles/thumb/` folder. A deploy sets it to
     `https://thumb0.gladoffice.com/` and publishes `dist-styles-thumb/` there, with a
@@ -574,9 +575,9 @@ only once the prompt carries the guide, and an earlier edit is kept`. _Short des
     - _Fonts_ (owner decision, 2026-11-02): a select beside Made for, "Link GladOffice fonts"
       (the default; the page's own text has it), "Link Google Fonts" or "Download font
       files". It adds the prompt's Fonts section (stylepick.md 8.1, Fonts) after Type, with
-      the font site as an absolute address (`PROMPT_FONTS_URL`, `src/lib/data.ts`:
-      `GLADOFFICE_FONTS_URL`, else `https://font0.gladoffice.com/`; the built prompts hold
-      `{FONTS}` until `promptOf` puts it in). The labels are translated by Sol (2026-11-03).
+      each family's font site as an absolute address (`PROMPT_FONT_SITES`, `src/lib/data.ts`:
+      `GLADOFFICE_FONTS_URL`, else `https://font0.gladoffice.com/,https://font1.gladoffice.com/`; the built prompts hold
+      `{FONTS}` until `promptOf` puts each family's site in, `withFontSites`). The labels are translated by Sol (2026-11-03).
       Acceptance (`tests/style-extras.test.ts`): `a style page's prompt is
 the picker's and its similar styles the picker's` (with the default Fonts section).
     - A new choice replaces the text, edits included. The island composes it in the browser

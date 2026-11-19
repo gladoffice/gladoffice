@@ -12,3 +12,22 @@ export function pictureSite(name) {
   const match = /^img([1-9]\d*)-/.exec(name)
   return match ? Number(match[1]) : 0
 }
+
+/**
+ * The picture site new pictures and their thumbnails go to (2026-11-19: `img0` is full and
+ * closed, `img1` takes no new batch). Raise it when this site nears 20,000 files.
+ */
+export const NEW_PICTURE_SITE = 2
+
+/**
+ * `name` as a new picture's name: on `NEW_PICTURE_SITE` (`img2-<name>`) unless it already
+ * names that site or a later one. A name prefixed for a closed site (`img1-…`) gets the new
+ * prefix in place of the old one.
+ * @param {string} name
+ * @param {number} [site]
+ * @returns {string}
+ */
+export function newPictureName(name, site = NEW_PICTURE_SITE) {
+  if (pictureSite(name) >= site) return name
+  return `img${site}-${name.replace(/^img[1-9]\d*-/, '')}`
+}

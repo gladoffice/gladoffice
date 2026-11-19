@@ -16,6 +16,7 @@
  * pictures and fonts come from the repository through links in dist-styles/styles/_img and
  * _font, on the site's own origin.
  */
+import { withFontSites } from '@gladoffice/fonts/sites'
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
@@ -60,11 +61,17 @@ const env = (name, fallback) => process.env[name]?.trim() || fallback
 const slash = (url) => (url.endsWith('/') ? url : `${url}/`)
 const PICTURE_SITES = env(
   'GLADOFFICE_IMAGES_URL',
-  'https://img0.gladoffice.com/,https://img1.gladoffice.com/',
+  'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/',
 )
   .split(',')
   .map((s) => slash(s.trim()))
-const FONTS_URL = slash(env('GLADOFFICE_FONTS_URL', 'https://font0.gladoffice.com/'))
+/** the font sites, in order: a family's slug gives its site (`fontSite`) */
+const FONT_SITES = env(
+  'GLADOFFICE_FONTS_URL',
+  'https://font0.gladoffice.com/,https://font1.gladoffice.com/',
+)
+  .split(',')
+  .map((s) => slash(s.trim()))
 const THUMBS_SITE = process.env.GLADOFFICE_STYLES_THUMBS_URL?.trim()
 const PREVIEWS_SITE = process.env.GLADOFFICE_STYLES_PREVIEWS_URL?.trim() || undefined
 /** the main site, which the style site is part of */
@@ -123,11 +130,10 @@ for (const [id, langs] of siteHeroes)
       missing.push(`preview ${id} ${lang}`)
       continue
     }
-    const html = withPreviewBar(readFileSync(source, 'utf8'))
+    const html = withFontSites(withPreviewBar(readFileSync(source, 'utf8')), FONT_TOKEN, FONT_SITES)
       .replace(/https:\/\/gladoffice-picture\.invalid\/([^"'\s)&]+)/g, (_, name) =>
         pictureUrl(name),
       )
-      .replaceAll(FONT_TOKEN, FONTS_URL)
       // the frame is sandboxed (an opaque origin): pictures load with CORS, as the app's do
       .replace(/<img (?![^>]*crossorigin)/g, '<img crossorigin="anonymous" ')
     if (html.includes(PICTURE_TOKEN)) throw new Error(`preview ${id} still names the placeholder`)
@@ -225,7 +231,7 @@ const origins = (urls) => [
   ...new Set(urls.map((u) => new URL(u, 'https://styles.invalid/').origin)),
 ]
 const pictureOrigins = origins(PICTURE_SITES).filter((o) => o !== 'https://styles.invalid')
-const fontOrigin = origins([FONTS_URL]).filter((o) => o !== 'https://styles.invalid')
+const fontOrigin = origins(FONT_SITES).filter((o) => o !== 'https://styles.invalid')
 const thumbOrigin = THUMBS_SITE ? origins([THUMBS_SITE]) : []
 const previewOrigin = PREVIEWS_SITE ? origins([PREVIEWS_SITE]) : []
 const csp = [

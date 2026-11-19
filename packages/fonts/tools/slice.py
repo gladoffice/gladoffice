@@ -17,6 +17,19 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parents[3]
 HOSTED = ROOT / 'packages/fonts/hosted'
 CACHE = Path.home() / '.cache/gladoffice-fonts/sources'
+# the font site new families go to: NEW_FONT_SITE in packages/fonts/src/sites.mjs
+# (docs/spec/architecture.md, Fonts site)
+NEW_FONT_SITE = 1
+
+
+def hosted_slug(slug, existing=None):
+    """A family's folder: the one it has (`existing`, its manifest record), else `slug` on the
+    open font site, `font<N>-<slug>`, so a new family never lands on a full site."""
+    if existing:
+        return existing['slug']
+    if slug.startswith(f'font{NEW_FONT_SITE}-'):
+        return slug
+    return f'font{NEW_FONT_SITE}-{slug}'
 
 
 def unshare(path):
@@ -189,8 +202,9 @@ def main():
     manifest = json.loads(manifest_path.read_text()) if manifest_path.exists() else {
         'version': 1, 'families': {}}
     for family in profile['families']:
+        slug = hosted_slug(family['slug'], manifest['families'].get(family['name']))
         manifest['families'][family['name']] = build_family(
-            profile, family, reference, args.output, args.jobs)
+            profile, {**family, 'slug': slug}, reference, args.output, args.jobs)
     # Preserve other families' order and compact, one-family-per-line formatting.
     lines = [json.dumps(name) + ':' + json.dumps(info, separators=(',', ':'))
              for name, info in manifest['families'].items()]

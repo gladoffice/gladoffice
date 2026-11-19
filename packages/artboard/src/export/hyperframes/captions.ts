@@ -42,7 +42,7 @@ export function captionClips(
 ): string[] {
   const s = (ms: number) => String(Math.round(ms) / 1000)
   return clips.flatMap((c, i) => {
-    const page = captionPage(doc, c.cue.start, measurer)
+    const page = captionPage(doc, c.cue.start, measurer, false)
     if (!page) return []
     return [
       `<div id="caption-${i + 1}" class="clip caption" data-start="${s(c.start)}"` +

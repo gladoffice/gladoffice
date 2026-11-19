@@ -15,7 +15,7 @@ type Env = Record<string, string | boolean | undefined>
 export function connectSources(env: Env, page: string, added: readonly string[]): string[] {
   const self = new URL(page).origin
   const sites = [
-    env.GLADOFFICE_FONTS_URL,
+    ...String(env.GLADOFFICE_FONTS_URL ?? '').split(','),
     env.GLADOFFICE_TEMPLATES_URL,
     env.GLADOFFICE_MUSIC_URL,
     ...String(env.GLADOFFICE_IMAGES_URL ?? '').split(','),

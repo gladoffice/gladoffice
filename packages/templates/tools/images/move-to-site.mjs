@@ -8,15 +8,16 @@
  * `asset:` reference. Nothing else changes: the rewritten files parse to the same values
  * with the names replaced. The mapping, old name → new, is added to `--map`.
  *
- *   node tools/images/move-to-site.mjs --site <N> --map <mapping.json> [--write] <name…|@list>
+ *   node tools/images/move-to-site.mjs [--site <N>] --map <mapping.json> [--write] <name…|@list>
  *
+ * `--site` defaults to the open site, `NEW_PICTURE_SITE` (2).
  * `@list` is a file with one picture name per line. Without --write: what would move.
  * Rebuild the index afterwards (`node scripts/build-index.mjs`).
  */
 import { existsSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { pictureSite } from '../../scripts/picture-sites.mjs'
+import { NEW_PICTURE_SITE, pictureSite } from '../../scripts/picture-sites.mjs'
 
 const PKG = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
@@ -68,7 +69,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const i = args.indexOf(flag)
     return i >= 0 ? args.splice(i, 2)[1] : undefined
   }
-  const site = Number(take('--site'))
+  const site = Number(take('--site') ?? NEW_PICTURE_SITE)
   const mapPath = take('--map')
   const write = args.includes('--write')
   const names = args
@@ -77,7 +78,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       a.startsWith('@') ? readFileSync(a.slice(1), 'utf8').split('\n').filter(Boolean) : [a],
     )
   if (!mapPath || !names.length) {
-    console.error('usage: move-to-site.mjs --site <N> --map <mapping.json> [--write] <name…|@list>')
+    console.error('usage: move-to-site.mjs [--site <N>] --map <mapping.json> [--write] <name…|@list>')
     process.exit(2)
   }
   const img = join(PKG, 'assets', 'img')

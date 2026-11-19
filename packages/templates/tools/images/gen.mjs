@@ -25,6 +25,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { newPictureName } from '../../scripts/picture-sites.mjs'
 import { TEMPLATES_ROOT } from '../lib/browser.mjs'
 import {
   assertNewName,
@@ -61,7 +62,7 @@ if (!key) {
   )
   process.exit(2)
 }
-const name = `${a.name}.webp`
+const name = newPictureName(`${a.name}.webp`)
 assertNewName(name, { force: !!a.force }) // before spending money
 const model = a.model ?? process.env.GLADOFFICE_IMAGE_MODEL ?? provider.model
 const [w, h] = String(a.size ?? '1536x1024')

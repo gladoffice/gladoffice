@@ -286,8 +286,9 @@ backgrounds, abstract backgrounds, everyday people, secular celebrations, 13 ind
 education levels, cuisines, weather and seasons, life events); each was reviewed by eye
 before the import.
 
-- **Files**: `assets/img/img1-typical-<id>.webp` on picture site 1 (`<id>` is the package's
-  item id, `people-work-001`), byte for byte as delivered (WebP, at most 400 KB, longest side
+- **Files**: `assets/img/img2-typical-<id>.webp` on picture site 2, the open site (`<id>` is
+  the package's item id, `people-work-001`; a picture imported before 2026-11-19 keeps its
+  `img1-typical-<id>.webp`), byte for byte as delivered (WebP, at most 400 KB, longest side
   at most 2400 px). No thumbnail.
 - **Records**: `assets/manifest.json` with the fields of section 9 (`kind` `photo` or
   `illustration`, `method` `native`, `author` `Dot`, `generator` `Dot: <model>`, the exact
@@ -788,8 +789,8 @@ node scripts/build-index.mjs                                                # li
   larger one (an SVG wrapping a big raster in a clip path) is drawn as WebP at the scale of its
   sharpest embedded raster, at most twice its size (sharp on a 2× screen). `--quality` lowers
   the WebP quality for a template that would go over the per-template budget.
-- New pictures go on picture site 1 (`--site`), named `img1-texture-<kind>-<hash>.webp` for a
-  texture tile and `img1-<template short id>-<element id>.<ext>` otherwise (`page-<n>-background`
+- New pictures go on the open picture site, 2 (`--site`), named `img2-texture-<kind>-<hash>.webp`
+  for a texture tile and `img2-<template short id>-<element id>.<ext>` otherwise (`page-<n>-background`
   for a page background; the hash is added when the name is taken).
 - Each gets a manifest record: `method: extracted`, `extractedFrom` (the first template),
   `generator` "extracted from the template's embedded data", the template's `author` and

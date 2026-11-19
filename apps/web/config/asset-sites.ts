@@ -16,14 +16,14 @@ import {
   writeTemplateFiles,
   writeTemplateSite,
 } from './template-site'
-import { allowFontSite, writeFontFiles, writeFontSite } from './font-site'
+import { allowFontSite, writeFontFiles, writeFontSites } from './font-site'
 import { allowPictureSite, writePictureSites } from './picture-site'
 import { writeStylepickData } from './stylepick-data'
 import { writeConverterFiles } from './convert-files'
 import { cutoutFolder, writeCutoutFiles } from '../../../packages/cutout/files'
 import {
-  fontSiteDir,
-  fontsUrl,
+  fontSiteDirs,
+  fontsUrls,
   hostedFonts,
   imagesUrls,
   musicLibrary,
@@ -79,11 +79,15 @@ export function writeAssetSites(): void {
       console.log(`\nPicture site for ${imagesUrls![n]}: ${count} files in ${pictureSiteDirs[n]}`),
     )
   }
-  if (fontsUrl) {
+  if (fontsUrls) {
+    const sites = fontsUrls
     const headers = resolve(outDir, '_headers')
-    writeFileSync(headers, allowFontSite(readFileSync(headers, 'utf8'), fontsUrl))
-    const count = writeFontSite(hostedFonts, fontSiteDir, fontsUrl)
-    console.log(`\nFont site for ${fontsUrl}: ${count} files in ${fontSiteDir}`)
+    let next = readFileSync(headers, 'utf8')
+    for (const url of sites) next = allowFontSite(next, url)
+    writeFileSync(headers, next)
+    writeFontSites(hostedFonts, fontSiteDirs, sites).forEach((count, n) =>
+      console.log(`\nFont site for ${sites[n]}: ${count} files in ${fontSiteDirs[n]}`),
+    )
   }
 }
 
@@ -114,7 +118,7 @@ export function writeLastFiles(): void {
     )
   }
   // The font files, when there is no font site: written last for the same reasons.
-  if (!fontsUrl) {
+  if (!fontsUrls) {
     const count = writeFontFiles(hostedFonts, resolve(outDir, ownFonts))
     console.log(`Fonts: ${count} files in ${resolve(outDir, ownFonts)}`)
   }

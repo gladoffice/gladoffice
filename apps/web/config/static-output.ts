@@ -23,7 +23,7 @@ import {
   feature3d,
   featureSvg,
   featureVideo,
-  fontsUrl,
+  fontsUrls,
   imagesUrls,
   musicUrl,
   outDir,
@@ -147,7 +147,7 @@ export function staticOutput(): Plugin {
           shellFiles,
           allAssets,
           templatesUrl ?? ownTemplates,
-          fontsUrl ?? ownFonts,
+          fontsUrls ?? [ownFonts],
           // the music library's own origin shares the template cache with the picture sites
           [...(imagesUrls ?? []), ...(musicUrl ? [musicUrl] : [])],
           {
@@ -181,7 +181,8 @@ export function staticOutput(): Plugin {
         license: 'SPDX-License-Identifier: Apache-2.0',
         version: hash,
         templateSite: templatesUrl ?? null,
-        fontSite: fontsUrl ?? null,
+        fontSite: fontsUrls?.[0] ?? null,
+        fontSites: fontsUrls ?? null,
         pictureSites: imagesUrls ?? null,
         sparse,
         feature3d,

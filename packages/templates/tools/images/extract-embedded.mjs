@@ -9,11 +9,11 @@
  * pixel size kept, the longest side at most 2400 px); a WebP within the limits is kept as
  * it is; an SVG stays an SVG unless it is over the SVG limit or not safe (`svgProblems`), when
  * it is drawn as WebP at the scale of its sharpest embedded raster, at most twice its size.
- * New pictures go on picture site `--site` (default 1) with manifest records
+ * New pictures go on picture site `--site` (default `NEW_PICTURE_SITE`, 2) with manifest records
  * (`method: extracted`) and picture subjects; the templates' data URLs become
  * `asset:<file>`, and nothing else in their files changes.
  *
- *   node tools/images/extract-embedded.mjs (--all | <id…>) [--site 1] [--plan <dir>]
+ *   node tools/images/extract-embedded.mjs (--all | <id…>) [--site 2] [--plan <dir>]
  *     [--labels <labels.json>] [--quality 0.86] [--write]
  *
  * --plan writes `<dir>/plan.json` and, for every new picture that is not a texture, its
@@ -29,6 +29,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { ASSETS_ROOT, ASSET_LIMITS, imageSize, svgProblems } from '../../scripts/assets-core.mjs'
 import { withBrowser } from '../lib/browser.mjs'
+import { NEW_PICTURE_SITE } from '../../scripts/picture-sites.mjs'
 import { renameStrings } from './move-to-site.mjs'
 import { encodeWebp, parseArgs } from './lib.mjs'
 import {
@@ -45,7 +46,7 @@ const SUBJECTS = join(PKG, '..', 'stylepick', 'data', 'picture-subjects.json')
 const TEXTURE_SUBJECT = 'abstract/texture-pattern'
 
 const a = parseArgs(process.argv.slice(2))
-const site = Number(a.site ?? 1)
+const site = Number(a.site ?? NEW_PICTURE_SITE)
 // the WebP quality: the usual 0.86, lower for a template over the per-template budget
 const quality = Number(a.quality ?? 0.86)
 const ids = a.all
@@ -56,7 +57,7 @@ const ids = a.all
   : a._
 if (!ids.length) {
   console.error(
-    'usage: extract-embedded.mjs (--all | <id…>) [--site 1] [--plan <dir>] [--labels <json>] [--write]',
+    'usage: extract-embedded.mjs (--all | <id…>) [--site 2] [--plan <dir>] [--labels <json>] [--write]',
   )
   process.exit(2)
 }

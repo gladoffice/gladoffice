@@ -43,8 +43,8 @@ style pages' CSP then frames it. Without the variable the previews are in
 
 **Variables** (build time, production defaults): `GLADOFFICE_SITE_URL` (`https://gladoffice.com/`,
 the origin of canonical, sitemap and JSON-LD addresses; links into the app are same-origin paths),
-`GLADOFFICE_IMAGES_URL` (`https://img0.gladoffice.com/,https://img1.gladoffice.com/`),
-`GLADOFFICE_FONTS_URL` (`https://font0.gladoffice.com/`), `GLADOFFICE_STYLES_THUMBS_URL`,
+`GLADOFFICE_IMAGES_URL` (`https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/`),
+`GLADOFFICE_FONTS_URL` (`https://font0.gladoffice.com/,https://font1.gladoffice.com/`), `GLADOFFICE_STYLES_THUMBS_URL`,
 `GLADOFFICE_STYLES_PREVIEWS_URL`. Deploy the picture and font sites first: the pages name their
 files.
 

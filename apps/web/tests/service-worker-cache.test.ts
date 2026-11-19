@@ -36,7 +36,7 @@ function worker(
   assets: string[],
   stores: Map<string, MemoryCache>,
   templates = '',
-  fonts = '',
+  fonts: string | string[] = '',
   pictures: string[] = [],
   script = 'sw.js',
   onUse: { converter: string[]; ocr: string; cutout?: string } = { converter: [], ocr: '' },
@@ -77,7 +77,15 @@ function worker(
     skipWaiting: vi.fn(),
   }
   runInNewContext(
-    serviceWorkerSource(version, ['index.html'], assets, templates, fonts, pictures, onUse),
+    serviceWorkerSource(
+      version,
+      ['index.html'],
+      assets,
+      templates,
+      typeof fonts === 'string' ? [fonts].filter(Boolean) : fonts,
+      pictures,
+      onUse,
+    ),
     {
       self,
       caches,
@@ -353,6 +361,21 @@ describe('service worker across a release', () => {
     )
     await next.get(`${site}inter/gone.woff2`)
     expect(stores.get('gladoffice-fonts')?.entries.size ?? 0).toBe(0)
+  })
+
+  it('keeps every font site in the font cache', async () => {
+    // docs/spec/architecture.md, Fonts site: a family on font1 is cached like one on font0
+    const stores = new Map<string, MemoryCache>()
+    const sites = ['https://font0.gladoffice.test/', 'https://font1.gladoffice.test/']
+    const next = worker('v2', ['assets/sheets-NEW2.js'], stores, 'templates/', sites)
+    await next.activate()
+    next.network.mockImplementation(async (request: Request | string) => {
+      const url = typeof request === 'string' ? request : request.url
+      return Object.defineProperty(new Response(`network ${url}`), 'type', { value: 'cors' })
+    })
+    const slice = `${sites[1]}font1-wenkai/0123456789abcdef.woff2`
+    expect(await next.get(slice)).toBe(`network ${slice}`)
+    expect(stores.get('gladoffice-fonts')?.entries.has(slice)).toBe(true)
   })
 
   it("keeps the build's own fonts folder in the font cache", async () => {

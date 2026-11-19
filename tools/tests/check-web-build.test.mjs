@@ -14,6 +14,7 @@ import {
   rasterFormatErrors,
   headerFileErrors,
   hostLimitErrors,
+  nearLimitWarnings,
   WORKER_FILES,
   workerSiteErrors,
   picturesInSiteErrors,
@@ -319,6 +320,21 @@ test("a site over the host's file limits fails the build check", () => {
       /big\.webp is over 25 MiB/,
     )
   assert.deepEqual(hostLimitErrors('dist', [{ path: 'max.bin', size: 25 * 1024 * 1024 }]), [])
+})
+
+test('a site at 90 % of its file limit warns to open the next site', () => {
+  // docs/spec/architecture.md, Build and hosting: an asset site (20,000) or a Worker (99,000)
+  assert.deepEqual(nearLimitWarnings({ 'dist-img2': 17_999, dist: 89_099 }, ['dist']), [])
+  const warnings = nearLimitWarnings(
+    { 'dist-img': 19_608, 'dist-img2': 1, 'dist-font': 18_000, dist: 89_100 },
+    ['dist'],
+  )
+  assert.equal(warnings.length, 3)
+  assert.match(warnings[0], /dist-img has 19,608 files, 98 % of 20,000: open the next site/)
+  assert.match(warnings[1], /dist-font has 18,000 files, 90 % of 20,000/)
+  assert.match(warnings[2], /dist has 89,100 files, 90 % of 99,000/)
+  // over the limit is an error, not a warning
+  assert.deepEqual(nearLimitWarnings({ 'dist-img2': 20_001 }), [])
 })
 
 test("the main site's _headers stays within the static-assets limits", () => {
@@ -1105,4 +1121,27 @@ test("every family's font.css and face zips are on the font site, with URLs unde
   // the main site's folder: relative URLs only
   assert.deepEqual(fontStylesheetErrors('dist/fonts', folder('fonts', '')), [])
   assert.match(fontStylesheetErrors('dist/fonts', site).join(), /not relative/)
+  // font sites: font1 holds the font1- families, checked against font site 0's catalogue
+  const catalogue = join(root, 'catalogue.json')
+  writeFileSync(catalogue, '{"families":{"Inter":{"slug":"inter"},"WenKai":{"slug":"font1-wk"}}}')
+  const font1 = 'https://font1.gladoffice.com/'
+  const second = join(root, 'dist-font1')
+  mkdirSync(join(second, 'font1-wk'), { recursive: true })
+  writeFileSync(
+    join(second, 'font1-wk', 'faces.json'),
+    JSON.stringify({ ranges: [], faces: [{ weight: [400, 400], file: 'c.woff2' }] }),
+  )
+  writeFileSync(
+    join(second, 'font1-wk', 'font.css'),
+    `@font-face{font-family:"WenKai";src:url("${font1}font1-wk/c.woff2") format("woff2");}`,
+  )
+  writeFileSync(join(second, 'font1-wk', 'font1-wk-400.zip'), 'PK')
+  const options = (number) => ({ manifest: catalogue, number })
+  assert.deepEqual(fontStylesheetErrors('dist-font', site, base, options(0)), [])
+  assert.deepEqual(fontStylesheetErrors('dist-font1', second, font1, options(1)), [])
+  // a font1 family left on font0 is missing from font1
+  assert.match(
+    fontStylesheetErrors('dist-font1', site, font1, options(1)).join(),
+    /dist-font1\/font1-wk\/font\.css is missing \(WenKai\)/,
+  )
 })

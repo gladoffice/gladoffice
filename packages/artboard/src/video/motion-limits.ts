@@ -65,8 +65,10 @@ export const MOTION_LIMITS = {
   stillWarn: 1000,
   /** a marked breath (`breath <from>-<to>` in the scene's notes) is excused up to this, ms */
   breathMax: 3000,
-  /** the end hold after the last arrival, ms: fail under */
-  endHoldMin: 2000,
+  /** the end hold after the last arrival: fail under this share of the film's length, asked at least `endHoldFloor` and at most `endHoldCap` ms */
+  endHoldShare: 0.1,
+  endHoldFloor: 1000,
+  endHoldCap: 2000,
   /** a text's read time: this, plus `readPerWord` for each word, ms; a one-word line `readWord` */
   readBase: 500,
   readPerWord: 300,

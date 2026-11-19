@@ -369,15 +369,20 @@ docs/spec/template-semantics.md, Visual styles).
 ### Picture sites
 
 A picture site holds at most 20,000 files (docs/spec/architecture.md, Pictures site);
-`img0` is full since package B. Before committing, move the batch's new pictures to the
-open site, `img1`, and keep the mapping beside the import's report (outside the repository):
+`img0` is full and closed, and since 2026-11-19 new pictures go to the open site, `img2`. The
+picture tools (`gen.mjs`, `import.mjs`, `art.mjs`, `cutout.mjs`, `extract-embedded.mjs`, the
+typical-picture import) name new pictures `img2-…` themselves and refuse a new picture on a
+closed site. A delivery imported with plain names is moved before it is committed, and the
+mapping kept beside the import's report (outside the repository):
 
 ```bash
-node tools/images/move-to-site.mjs --site 1 --map ../tmp/<import>/picture-renames.json --write @<new pictures>
+node tools/images/move-to-site.mjs --map ../tmp/<import>/picture-renames.json --write @<new pictures>
 node scripts/build-index.mjs
 ```
 
-The test `every picture site holds at most 20,000 files` fails while a site is over.
+(`--site` defaults to the open site.) The tests `every picture site holds at most 20,000
+files` and `img0 takes no new pictures, and every picture site stays under 20,000 files` fail
+while a site is over or `img0` grew; the build check warns at 90 % of a site.
 
 ### Commit the mechanical import
 
