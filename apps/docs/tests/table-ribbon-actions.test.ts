@@ -4,6 +4,7 @@ import { Editor, type JSONContent } from '@tiptap/core'
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import { CellSelection, setCellAttr } from '@tiptap/pm/tables'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { saveEditorDocx } from './helpers/save-editor'
 import { setActiveSubEditor } from '@gladoffice/docs-core/editor/active-editor'
 import {
   createTableRibbonActions,
@@ -129,3 +130,31 @@ it('Table ribbon dimensions clamp selected rows and columns without changing oth
   expect(actions.run(setTableColumnWidth(0, 600))).toBe(false)
   expect(editor.state.doc).toBe(before)
 })
+it('Table ribbon column width 1.5 in saves w:gridCol and w:tcW 2160 and undo restores the old width', async () => {
+  const { editor, actions } = setup()
+  const before = editor.state.doc.toJSON()
+  // the ribbon field parses "1.5 in" to 2160 twips and runs this command (TableLayout.svelte)
+  expect(actions.run(setTableColumnWidth(2160, 600))).toBe(true)
+  expect(editor.state.doc.child(0).child(0).child(0).attrs.colwidth).toEqual([144])
+  expect(editor.state.doc.child(0).child(1).child(0).attrs.colwidth).toEqual([144])
+  expect(editor.state.doc.child(0).child(0).child(1).attrs.colwidth).toEqual([100])
+  const xml = (await savedTables(editor))[0]!
+  expect(xml.match(/<w:gridCol w:w="\d+"\/>/g)).toEqual([
+    '<w:gridCol w:w="2160"/>',
+    '<w:gridCol w:w="1500"/>',
+  ])
+  const rows = xml.match(/<w:tr[ >][\s\S]*?<\/w:tr>/g)!
+  expect(rows).toHaveLength(2)
+  for (const row of rows)
+    expect(row.match(/<w:tcW [^>]*\/>/g)).toEqual([
+      '<w:tcW w:w="2160" w:type="dxa"/>',
+      '<w:tcW w:w="1500" w:type="dxa"/>',
+    ])
+  // the second table was not touched
+  expect((await savedTables(editor))[1]).not.toContain('2160')
+  editor.commands.undo()
+  expect(editor.state.doc.toJSON()).toEqual(before)
+  expect((await savedTables(editor))[0]).not.toContain('2160')
+})
+/** the tables of the editor saved the way the app saves it */
+const savedTables = async (editor: Editor) => (await saveEditorDocx(editor)).tables

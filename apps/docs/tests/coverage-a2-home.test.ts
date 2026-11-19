@@ -143,6 +143,42 @@ it('a2 Decrease Font Size steps the selection down one size through the ribbon b
   expect(editor.getAttributes('docTextStyle').sizeHalfPoints).toBe(22)
 })
 
+it('a2 Increase Font Size steps 11 -> 12 -> 14 pt through the ribbon button, and undo walks back to 11 pt', async () => {
+  const { editor, button, click, save } = await docs('Bigger')
+  // 11 pt outside the undo history, so undo only sees the two steps
+  editor.view.dispatch(
+    editor.state.tr
+      .addMark(1, 7, editor.schema.marks.docTextStyle!.create({ sizeHalfPoints: 22 }))
+      .setMeta('addToHistory', false),
+  )
+  flushSync()
+  await tick()
+  const size = () => editor.getAttributes('docTextStyle').sizeHalfPoints
+  expect(size()).toBe(22)
+  await click(button('home.grow-font'))
+  // the first press applies at once, the next sizes in the list (stepFontSize)
+  expect(size()).toBe(Math.round(stepFontSize(11, 1, 'en') * 2))
+  expect(size()).toBe(24)
+  await click(button('home.grow-font'))
+  // a burst lands its last size after the stepper's trailing delay
+  await vi.waitFor(() => expect(size()).toBe(28))
+  expect(stepFontSize(12, 1, 'en')).toBe(14)
+  expect(editor.state.selection.from).toBe(1)
+  expect(editor.state.selection.to).toBe(7)
+  const { zip } = await save()
+  expect(await zip.file('word/document.xml')!.async('string')).toMatch(
+    /<w:sz w:val="28"\/>(?:(?!<\/w:r>)[\s\S])*Bigger/,
+  )
+  // each landed size is its own undo step, as in Word: 14 -> 12 -> 11 pt
+  editor.commands.undo()
+  flushSync()
+  expect(size()).toBe(24)
+  editor.commands.undo()
+  flushSync()
+  expect(size()).toBe(22)
+  expect(editor.state.doc.textContent).toBe('Bigger')
+})
+
 it('a2 Multilevel list gallery turns the paragraph into a list whose saved definition is the preset', async () => {
   const { target, editor, button, click, save } = await docs('Multilevel item')
   await click(target.querySelector<HTMLButtonElement>('[data-paragraph-menu="multiLib"]')!)

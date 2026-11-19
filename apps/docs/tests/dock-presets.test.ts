@@ -4,6 +4,7 @@
 // -> real Docs editor operations, against a mocked provider.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
+import { undoDepth } from '@tiptap/pm/history'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import { loadDocsAgentPresets } from '@gladoffice/docs-core/ai/agent-presets'
 import type { AgentHostPort, AgentLaunchRequest, EditorContext } from '@gladoffice/platform'
@@ -246,4 +247,56 @@ it('the Docs Home AI Panel button opens the dock composer without sending anythi
   expect(f.opens).toHaveBeenCalled()
   expect(f.fetch).not.toHaveBeenCalled()
   expect(texts(f)).toEqual(['Original selected words remain.', 'Another paragraph stays intact.'])
+})
+
+it('Docs ribbon, review and context menu AI actions launch trusted presets: Translate selection replaces only the frozen selection and undoes', async () => {
+  const f = await fixture([
+    response([{ name: 'replace_selection', input: { html: 'mots choisis' } }]),
+  ])
+  f.controller.editor.commands.setTextSelection({ from: 10, to: 24 })
+  // Review > Translate with a range selection launches the selection preset
+  f.controller.ribbonActions.onAiPreset('docs.translate-selection:fr')
+  expect(f.launches.at(-1)).toMatchObject({
+    intent: 'send-preset',
+    presetId: 'docs.translate-selection:fr',
+    selectionId: expect.any(String),
+  })
+  // the caret moves before the run starts; the captured range is what changes
+  f.controller.editor.commands.setTextSelection(f.controller.editor.state.doc.content.size - 2)
+  const reply = await f.dispatch()
+  expect(reply).toMatchObject({ ok: true, value: { kind: 'sent' } })
+  const prompt = t('ribbonTranslateSelectionPrompt', { lang: t('ribbonLangFrench') })
+  expect(f.userText()).toContain(JSON.stringify(prompt).slice(1, -1))
+  expect(f.userText()).toContain('selected words')
+  expect(texts(f)).toEqual(['Original mots choisis remain.', 'Another paragraph stays intact.'])
+  if (!reply.ok || reply.value.kind !== 'sent') throw new Error('not sent')
+  expect(await f.session.undo(reply.value.run.runId)).toEqual({ ok: true, value: 'undone' })
+  expect(texts(f)).toEqual(['Original selected words remain.', 'Another paragraph stays intact.'])
+})
+
+it('Docs ribbon, review and context menu AI actions launch trusted presets: Translate applies the whole-document translation as one undoable step', async () => {
+  const f = await fixture([
+    response([
+      {
+        name: 'replace_blocks',
+        input: {
+          startBlockIndex: 0,
+          endBlockIndex: 1,
+          html: '<p>Les mots choisis restent.</p><p>Un autre paragraphe reste intact.</p>',
+        },
+      },
+    ]),
+  ])
+  const depth = undoDepth(f.controller.editor.state)
+  // Review > Translate with no selection launches the whole-document preset
+  f.controller.ribbonActions.onAiPreset('docs.translate:fr')
+  const reply = await f.dispatch()
+  expect(reply).toMatchObject({ ok: true, value: { kind: 'sent' } })
+  expect(texts(f)).toEqual(['Les mots choisis restent.', 'Un autre paragraphe reste intact.'])
+  expect(f.controller.editor.state.doc.childCount).toBe(2)
+  expect(undoDepth(f.controller.editor.state)).toBe(depth + 1)
+  if (!reply.ok || reply.value.kind !== 'sent') throw new Error('not sent')
+  expect(await f.session.undo(reply.value.run.runId)).toEqual({ ok: true, value: 'undone' })
+  expect(texts(f)).toEqual(['Original selected words remain.', 'Another paragraph stays intact.'])
+  expect(undoDepth(f.controller.editor.state)).toBe(depth)
 })

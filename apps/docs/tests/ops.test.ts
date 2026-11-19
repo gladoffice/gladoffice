@@ -3,6 +3,10 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { blocksToPmDoc, pmDocToSavePlan, type PmNode } from '@gladoffice/docs-core/editor/convert'
+import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
+import { strFromU8, unzipSync } from 'fflate'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { executeOps } from '@gladoffice/docs-core/ai/ops'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 
@@ -437,6 +441,42 @@ describe('deleteBlocks', () => {
     expect(editor.state.doc.child(1).textContent).toBe('Risk Notes')
     expect(editor.state.doc.child(2).textContent).toBe('List item')
     expect(editor.state.doc.child(3).type.name).toBe('docProtected')
+  })
+
+  it('deleted blocks are gone from the saved DOCX and one undo restores both', async () => {
+    const texts = ['Keep one', 'Drop two', 'Keep three', 'Drop four', 'Keep five']
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml: texts.map((t) => `<w:p><w:r><w:t>${t}</w:t></w:r></w:p>`).join(''),
+      }),
+    )
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    editors.add(editor)
+    const saved = async () => {
+      const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
+      const bytes = await saveDocx(parsed, plan.saveBlocks)
+      const xml = strFromU8(unzipSync(bytes)['word/document.xml']!)
+      return { bytes, texts: [...xml.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map((m) => m[1]) }
+    }
+    const before = editor.state.doc.toJSON()
+    expect((await saved()).texts).toEqual(texts)
+    const outcome = executeOps(editor, [{ op: 'deleteBlocks', target: { blockIndexes: [1, 3] } }])
+    expect(outcome.ok).toBe(true)
+    const after = await saved()
+    expect(after.texts).toEqual(['Keep one', 'Keep three', 'Keep five'])
+    const reopened = (await parseDocx(after.bytes)).blocks.filter((block) => !block.hidden)
+    expect(reopened.map((block) => block.runs?.map((run) => run.text).join(''))).toEqual([
+      'Keep one',
+      'Keep three',
+      'Keep five',
+    ])
+    editor.commands.undo()
+    expect(editor.state.doc.toJSON()).toEqual(before)
+    expect((await saved()).texts).toEqual(texts)
   })
 
   it('deleting every block leaves one empty paragraph', () => {

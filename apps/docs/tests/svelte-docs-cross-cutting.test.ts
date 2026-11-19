@@ -281,6 +281,53 @@ it.each([
   },
 )
 
+it('Docs native Ctrl+K opens Insert Hyperlink on the selection, and OK links exactly that selection, undoable and saved', async () => {
+  const view = await ui()
+  view.content()
+  const editor = view.controller.editor
+  const before = editor.state.doc
+  const linked = () => {
+    const found: { text: string; href: unknown }[] = []
+    editor.state.doc.descendants((node) => {
+      const mark = node.marks.find((m) => m.type.name === 'link')
+      if (node.isText && mark) found.push({ text: node.text!, href: mark.attrs.href })
+    })
+    return found
+  }
+  expect(view.key('KeyK', 'k', { ctrlKey: true }).defaultPrevented).toBe(true)
+  await settle()
+  const dialog = view.dialog()!
+  expect(dialog.getAttribute('aria-label')).toBe(translate('en', 'ribbonLinkInsertTitle'))
+  const [text, address] = dialog.querySelectorAll<HTMLInputElement>('input')
+  // the text to display is the selection the shortcut was pressed on
+  expect(text!.value).toBe('Authored')
+  address!.value = 'https://example.test/linked'
+  address!.dispatchEvent(new Event('input', { bubbles: true }))
+  flushSync()
+  const ok = dialog.querySelector<HTMLButtonElement>('[data-command="dialog.insert-link"]')!
+  expect(ok.textContent).toBe(translate('en', 'ribbonInsert'))
+  ok.click()
+  await settle()
+  expect(view.dialog()).toBeNull()
+  expect(linked()).toEqual([{ text: 'Authored', href: 'https://example.test/linked' }])
+  expect(editor.state.doc.textContent).toBe('Authored document color')
+  const parts = unzipSync((await view.controller.serializeDocument()).bytes)
+  const documentXml = new TextDecoder().decode(parts['word/document.xml'])
+  const rId = /<w:hyperlink [^>]*r:id="([^"]+)"[^>]*>(?:(?!<\/w:hyperlink>)[\s\S])*Authored/.exec(
+    documentXml,
+  )?.[1]
+  expect(rId).toBeTruthy()
+  expect(documentXml).not.toMatch(/<w:hyperlink [^>]*>(?:(?!<\/w:hyperlink>)[\s\S])*document color/)
+  const rels = new TextDecoder().decode(parts['word/_rels/document.xml.rels'])
+  expect(rels).toMatch(
+    new RegExp(`<Relationship [^>]*Id="${rId}"[^>]*Target="https://example.test/linked"`),
+  )
+  editor.commands.undo()
+  flushSync()
+  expect(linked()).toEqual([])
+  expect(editor.state.doc.eq(before)).toBe(true)
+})
+
 it('Docs native editing shortcuts ignore composition form fields and read mode', async () => {
   const view = await ui()
   view.content()
