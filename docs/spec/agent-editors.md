@@ -353,12 +353,16 @@ added later). The shared code is `packages/cli/src/batch.ts`.
     `status: "partial"` with the rejected ops.
   - Any mode where no op applied is an error, and nothing is written.
 - **One shape.** Every rejected op is an entry of `detail.failures`:
-  `{ index, op, error, reason, usage?, valid_range?, available?, supported?, did_you_mean? }`
-  (`index` is the op's place in the batch as sent, `error` the message). `detail.batch`
+  `{ index, op, code, message, usage?, did_you_mean?, field?, valid_range?, available?,
+  supported?, needs?, run_in? }` (`index` is the op's place in the batch as sent, `code`
+  the error code, `message` the sentence; agent-connector.md, Results and errors). The
+  engines shared with the in-app agent keep their own `error` + `reason`; the batch runner
+  turns them into this shape (`opFailure`, `packages/cli/src/op-errors.ts`). `detail.batch`
   is `{ total, applied, failed, skipped }`. A partial answer also carries
   `detail.retry: { indexes, note }`: the ops that were not applied, so the agent fixes and
   resends only those. Ids and
-  block indexes the applied ops changed must be read again before the resend.
+  block indexes the applied ops changed must be read again before the resend; after a dry
+  run the note says that nothing was written.
 - **All errors at once.** A strict batch and a `--dry-run` / `dry_run` validate every
   op and report all rejections in one answer, not just the first. The ops run in order
   against the simulated state: a rejected op is left out and the run goes on with the
@@ -970,7 +974,7 @@ machine too, and warns the same way when it lacks them.
 The page script adds those rules itself (`gladofficeUseFonts`); `render --time` draws
 with the same page, so its type is the MP4's (2026-11-15: from 2026-11-14 the rules were
 replaced by the stylesheets by mistake and every render drew a fallback face).
-Without a browser the answer is `unsupported` naming Chrome, Chromium or Edge. Word and
+Without a browser the answer is `unavailable` (`detail.needs: "browser"`, exit 4; agent-connector.md, Results and errors) naming Chrome, Chromium or Edge. Word and
 Excel files (2026-11-18, agent Alpha pack) are laid out by their own editors in the same
 local browser: the Docs pagination or the Sheets print layout writes the PDF the app's
 Export PDF writes (conversions.md, Word and Excel to PDF), and its pages are rasterized

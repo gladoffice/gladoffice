@@ -310,7 +310,7 @@ file and may run the viewer's Save As conversions; it never changes the file.
   description and the first page of its main part (an email's body, a notebook's cells,
   the entries of a calendar or an archive). Chapters are numbered from 1; a chapter reads
   as Markdown (the CLI's headless editor). foliate-js's MOBI module needs `DOMParser`,
-  `XMLSerializer` and `document`, so `.mobi`, `.azw3` and `.azw` answer `unsupported`. An
+  `XMLSerializer` and `document`, so `.mobi`, `.azw3` and `.azw` answer `unavailable` (`detail.needs: "app"`). An
   archive entry over 4 MB is never unpacked for reading. EML → EML is a copy, so `convert`
   offers MSG → EML only; MSG reads with `cfb`, the HTML export of a notebook and the EPUB
   export of Markdown and DOCX run under the CLI's jsdom (a picture beside the source file is

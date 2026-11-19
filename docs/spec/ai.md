@@ -1422,7 +1422,8 @@ path goes into a deck with addPicture and into a design as an image src`).
     its instructions say so once: the template tools take a template `.json` path,
     pictures come from the user's own files, a new song starts with `create_music`
     (`hides the library tools and says so in the instructions`); `design pictures` answers
-    `unsupported`. No downloader yet. With the image library the instructions say, in
+    `unavailable` with `detail.needs: "library:pictures"` (exit 4), as the template and music
+    commands do for theirs. No downloader yet. With the image library the instructions say, in
     one line, to look for a real picture with `picture_search` before leaving a picture
     frame empty.
   - **Decisions** (In-app agent, Decisions) by the rules only: `design write` gives a
