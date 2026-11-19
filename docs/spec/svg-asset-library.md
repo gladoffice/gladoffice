@@ -1175,6 +1175,13 @@ sections 1–6 for `style: "pixel"` where it says so; everything it does not men
   colour of its palette (`pixel-palette`). The four-shade version of any asset is a swatch
   swap by lightness (`shadeOf`, `px-core.mjs`), never drawn apart; `pixel-moss` warns when
   two touching materials fall to one shade.
+- **Compose** (`tools/svg-assets/pixel/compose.mjs`): a `.pxmap` of assets becomes ONE
+  picture, a crisp SVG in art pixels (one path per colour) or a PNG scaled by a whole number
+  with nearest-neighbour pixels, at one frame (default the first) and optionally in a
+  four-shade palette. Templates and pictures place a composed map rather than many single
+  tiles, so no hairline seams appear at fractional zoom. Acceptance
+  (`tools/svg-assets/pixel/tests/pixel.test.mjs`): `compose draws a map as one crisp SVG and a
+  whole-scale PNG, optionally in moss-4`.
 - **Frames** (the swappable parts of section 8, used now): an animated asset has one
   `<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite"
   data-gladoffice-skin="<frame>">` per frame, the first without `opacity`, every other one

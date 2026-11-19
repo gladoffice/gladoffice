@@ -201,3 +201,30 @@ test('seams flags pieces of one set whose facing edges differ, and passes matchi
   assert.deepEqual([...found.keys()], ['tiles-l-pixel', 'tiles-m-pixel'])
   assert.match(found.get('tiles-l-pixel').errors[0].message, /differ in 1 pixels/)
 })
+
+test('compose draws a map as one crisp SVG and a whole-scale PNG, optionally in moss-4', async () => {
+  const { composeMap, composedSvg, composedPng, loadAssets } = await import('../compose.mjs')
+  const assets = loadAssets([GOLDEN], palettes)
+  const map = parsePxmap(
+    'cell: 16x16\nlegend:\n  s = tiles-pf-stone-top-pixel\n  x = no-such-pixel\n  . = none\nrows:\nss\n.x\n',
+  )
+  const grid = composeMap(map, assets)
+  assert.deepEqual([grid.width, grid.height, grid.missing], [32, 32, ['no-such-pixel']])
+  const stone = assets.get('tiles-pf-stone-top-pixel')
+  const first = stone.colours.get(stone.asset.frames[0].pixels[0][0])
+  assert.equal(grid.pixels[0][16], first)
+  assert.equal(grid.pixels[20][0], null)
+  const svg = composedSvg(grid)
+  assert.match(svg, /viewBox="0 0 32 32" width="992" height="992" shape-rendering="crispEdges"/)
+  const png = composedPng(grid, 3)
+  assert.equal(png.readUInt32BE(16), 96)
+  assert.equal(png.readUInt32BE(20), 96)
+  const moss = new Set(
+    composeMap(map, assets, { palette: palettes['moss-4'] }).pixels.flat().filter(Boolean),
+  )
+  const shades = new Set([
+    palettes['moss-4'].swatches[0].color,
+    ...Object.values(palettes['moss-4'].swatches[0].tones),
+  ])
+  assert.ok([...moss].every((c) => shades.has(c)))
+})
