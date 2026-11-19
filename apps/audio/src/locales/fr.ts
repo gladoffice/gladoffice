@@ -14,7 +14,6 @@ export default {
   join: 'Fusionner',
   silence: 'Silence',
   effects: 'Effets',
-  insert: 'Insérer',
   insertSpeech: 'Insérer une synthèse vocale…',
   speechTrack: 'Synthèse vocale',
   record: 'Enregistrer',

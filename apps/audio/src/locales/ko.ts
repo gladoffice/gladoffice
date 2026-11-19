@@ -14,7 +14,6 @@ export default {
   join: '합치기',
   silence: '무음',
   effects: '효과',
-  insert: '삽입',
   insertSpeech: '합성 음성 삽입…',
   speechTrack: '합성 음성',
   record: '녹음',

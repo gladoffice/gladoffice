@@ -14,7 +14,6 @@ export default {
   join: 'जोड़ें',
   silence: 'मौन',
   effects: 'इफ़ेक्ट',
-  insert: 'सम्मिलित करें',
   insertSpeech: 'स्पीच डालें…',
   speechTrack: 'स्पीच',
   record: 'रिकॉर्ड करें',

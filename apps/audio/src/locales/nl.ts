@@ -14,7 +14,6 @@ export default {
   join: 'Samenvoegen',
   silence: 'Stilte',
   effects: 'Effecten',
-  insert: 'Invoegen',
   insertSpeech: 'Spraak invoegen…',
   speechTrack: 'Spraak',
   record: 'Opnemen',

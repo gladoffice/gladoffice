@@ -14,7 +14,6 @@ export default {
   join: 'Gabungkan',
   silence: 'Senyap',
   effects: 'Kesan',
-  insert: 'Sisip',
   insertSpeech: 'Sisipkan pertuturan…',
   speechTrack: 'Pertuturan',
   record: 'Rakam',

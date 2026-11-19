@@ -14,7 +14,6 @@ export default {
   join: 'Unisci',
   silence: 'Silenzio',
   effects: 'Effetti',
-  insert: 'Inserisci',
   insertSpeech: 'Inserisci voce sintetica…',
   speechTrack: 'Voce sintetica',
   record: 'Registra',

@@ -296,6 +296,8 @@
     ...edits.slice(0, 4).map(editEntry),
     'separator',
     ...edits.slice(4).map(editEntry),
+    'separator',
+    ...speechEntries(),
   ]
   /** Effects: each opens its dialog; none while a command runs */
   const effectEntries = (): MenuBarEntry[] =>
@@ -305,8 +307,8 @@
       command: `effect.${entry.id}`,
       run: () => openEffect(entry),
     }))
-  /** Insert: speech from text (docs/spec/tts.md, 8); the dialog loads on click */
-  const insertEntries = (): MenuBarEntry[] => [
+  /** Edit's last row: speech from text at the cursor (docs/spec/tts.md, 8); the dialog loads on click */
+  const speechEntries = (): MenuBarEntry[] => [
     {
       label: t('insertSpeech'),
       disabled: c.busy,
@@ -330,13 +332,7 @@
     {
       id: 'menus',
       content: menus,
-      items: () => [
-        ...editEntries(),
-        'separator',
-        ...effectEntries(),
-        'separator',
-        ...insertEntries(),
-      ],
+      items: () => [...editEntries(), 'separator', ...effectEntries()],
     },
     {
       id: 'edit',
@@ -404,13 +400,6 @@
           entries: effectEntries,
           data: 'au-effects',
           command: 'menu.effects',
-        },
-        {
-          id: 'insert',
-          label: t('insert'),
-          entries: insertEntries,
-          data: 'au-insert',
-          command: 'menu.insert',
         },
       ]}
     />

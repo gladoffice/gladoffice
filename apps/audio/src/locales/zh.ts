@@ -14,7 +14,6 @@ export default {
   join: '合并',
   silence: '静音段',
   effects: '效果',
-  insert: '插入',
   insertSpeech: '插入语音…',
   speechTrack: '语音',
   record: '录音',

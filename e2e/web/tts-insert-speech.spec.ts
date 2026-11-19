@@ -23,7 +23,7 @@ test('insert speech adds speech at the cursor', async ({ page }) => {
   const root = await audioEditor(page)
   const length = root.getByRole('toolbar', { name: 'Playback' })
   await expect(length).toContainText('Length 0:00.000')
-  await root.locator('[data-command="menu.insert"]').click()
+  await root.locator('[data-command="menu.edit"]').click()
   await root.locator('[data-command="insert.speech"]').click()
   const dialog = page.locator('[data-speech-dialog="insert"]')
   await expect(dialog).toBeVisible()

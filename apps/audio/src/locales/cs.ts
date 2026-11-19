@@ -14,7 +14,6 @@ export default {
   join: 'Spojit',
   silence: 'Ticho',
   effects: 'Efekty',
-  insert: 'Vložit',
   insertSpeech: 'Vložit řeč…',
   speechTrack: 'Řeč',
   record: 'Nahrávat',

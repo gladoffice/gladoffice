@@ -289,8 +289,9 @@ narration adds a voice clip and word-timed captions`.
 
 ## 8. Audio editor
 
-- **Insert speech…** (a new **Insert** menu after Effects, its one row; in More with the
-  menus group): opens the dialog in mode `insert` (the module imported on click; nothing
+- **Insert speech…** (Edit's last row, after a separator, beside Paste; lead, 2026-11-19: a
+  menu of its own widened the menus group so that at 390 px the Edit and Effects menus folded
+  into More, `e2e/web/toolbar-family.spec.ts`): opens the dialog in mode `insert` (the module imported on click; nothing
   of `@gladoffice/tts-ui` or `@gladoffice/tts/client` in the editor's first-open bundle,
   `node tools/check-web-build.mjs`), prefilled with nothing. Its result goes in through the
   `tts` op (9) with the speech already made: resampled to the document's rate, a mono clip

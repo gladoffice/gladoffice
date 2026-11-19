@@ -16,7 +16,7 @@ async function openSpeechDialog(page: Page) {
   await page.getByRole('link', { name: 'New Audio', exact: true }).click()
   const root = page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="audio"]')
   await expect(root.locator('.gladoffice-file-menu-trigger')).toBeVisible()
-  await root.locator('[data-command="menu.insert"]').click()
+  await root.locator('[data-command="menu.edit"]').click()
   await root.locator('[data-command="insert.speech"]').click()
   const dialog = page.locator('[data-speech-dialog="insert"]')
   await expect(dialog.locator('[data-speech-generate], [data-speech-missing]')).toBeVisible()
@@ -41,10 +41,12 @@ test('the speech download can be cancelled and retried', async ({ page }) => {
   await expect(dialog.locator('[data-speech-download]')).toBeVisible()
 
   // a failed download says so; Retry tries again and finishes
-  await page.route('**/tts/**', (route) => route.abort())
+  // offline: the speech worker's requests (through the service worker) fail too, which a
+  // page route would not catch
+  await page.context().setOffline(true)
   await dialog.locator('[data-speech-generate]').click()
   await expect(dialog.locator('[data-speech-failure="download"]')).toBeVisible({ timeout: 60_000 })
-  await page.unroute('**/tts/**')
+  await page.context().setOffline(false)
   await dialog.locator('[data-speech-retry]').click()
   await expect(dialog.locator('[data-speech-progress]')).toBeVisible()
   await expect(dialog).toHaveCount(0, { timeout: 240_000 })

@@ -14,7 +14,6 @@ export default {
   join: 'חיבור',
   silence: 'שקט',
   effects: 'אפקטים',
-  insert: 'הוספה',
   insertSpeech: 'הוספת דיבור…',
   speechTrack: 'דיבור',
   record: 'הקלטה',

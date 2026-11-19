@@ -14,7 +14,6 @@ export default {
   join: 'Объединить',
   silence: 'Тишина',
   effects: 'Эффекты',
-  insert: 'Вставка',
   insertSpeech: 'Вставить речь…',
   speechTrack: 'Речь',
   record: 'Запись',

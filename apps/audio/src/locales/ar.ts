@@ -14,7 +14,6 @@ export default {
   join: 'دمج',
   silence: 'صمت',
   effects: 'المؤثرات',
-  insert: 'إدراج',
   insertSpeech: 'إدراج كلام…',
   speechTrack: 'كلام',
   record: 'تسجيل',

@@ -123,9 +123,9 @@ on import.
   menus and 28 px icon toolbar buttons (shell.md, Editor families). In order:
   1. **Sound effects**, the shared library button (Sound effects, below).
   2. The menus **Edit** (Cut, Copy, Paste, Delete with their shortcuts; then Trim, Split,
-     Join, Silence) and **Effects** (the effects, each opening its dialog). Trim, Join and
-     Silence have no obvious icon, so they live only in Edit; Effects is a list; then
-     **Insert** with **Insert speech…** (offline text to speech, [tts.md](tts.md), 8).
+     Join, Silence; then **Insert speech…**, offline text to speech, [tts.md](tts.md), 8) and
+     **Effects** (the effects, each opening its dialog). Trim, Join and Silence have no
+     obvious icon, so they live only in Edit; Effects is a list.
   3. Icon buttons for the clipboard and the cut: Cut, Copy, Paste, Delete, Split
      (scissors, copy, clipboard, bin, split square).
   4. **Record** (a circle; pressed while recording, its name then "Stop recording"), with

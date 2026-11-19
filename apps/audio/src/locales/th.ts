@@ -14,7 +14,6 @@ export default {
   join: 'รวม',
   silence: 'ความเงียบ',
   effects: 'เอฟเฟกต์',
-  insert: 'แทรก',
   insertSpeech: 'แทรกเสียงพูด…',
   speechTrack: 'เสียงพูด',
   record: 'บันทึกเสียง',

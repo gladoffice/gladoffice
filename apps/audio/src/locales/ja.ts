@@ -14,7 +14,6 @@ export default {
   join: '結合',
   silence: '無音',
   effects: 'エフェクト',
-  insert: '挿入',
   insertSpeech: '合成音声を挿入…',
   speechTrack: '合成音声',
   record: '録音',
