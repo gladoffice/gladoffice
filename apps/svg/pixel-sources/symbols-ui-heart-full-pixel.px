@@ -1,0 +1,24 @@
+id: symbols-ui-heart-full-pixel
+name: Heart, full
+tags: heart, health, life, icon
+category: symbols
+view: icon
+grid: 8x8
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  B = brick
+  L = brick.light
+  D = brick.shade
+
+pixels
+.KK..KK.
+KLLKKBBK
+KBBBBBBK
+KBBBBBDK
+KBBBBDDK
+.KBBBDK.
+..KBDK..
+...KK...

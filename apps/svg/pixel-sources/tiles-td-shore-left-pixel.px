@@ -1,0 +1,57 @@
+# Original GladOffice pixel art. CC0-1.0.
+id: tiles-td-shore-left-pixel
+name: Water and shore, left
+tags: pond, shoreline, sand, waves, west
+category: tiles
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: edge13 set td-shore piece left
+fps: 2
+clip: waves = wave-1 wave-2
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  G = leaf
+  d = leaf.shade
+  S = sand
+  W = water
+  r = water.shade
+  f = water.light
+  s = wood.light
+
+frame wave-1
+GGGGGSSfWWWWWWWW
+GGGGGSSfWWWWWWWW
+GGGGGSSfWWWWWWWW
+GGGGGSSfWWWWWWWW
+GGGGGSSWWWfffWWW
+GGdGGSSWWWWWWWWW
+GGdGGSsfWWWWWWWW
+GGGGGSsfWWWWWWWW
+GGGGGSSfWWWWWWWW
+dGGGGSSfWWWWrrWW
+GGGGGSSWWWWWWrrW
+GGGGGSSWWWWWWWWW
+GGGGGSSfWWWWWWWW
+GGGGGSSfWWWWWWWW
+GGGGGSSfWWWWWWWW
+GGGGGSSfWWWWWWWW
+
+frame wave-2
+GGGGGSSfWWWWWWWW
+GGGGGSSfWWWWWWWW
+GGGGGSSfWWWWWWWW
+GGGGGSSfWWWWWWWW
+GGGGGSSfWWWWWWWW
+GGdGGSSfWWWWWWWW
+GGdGGSsWWWfffWWW
+GGGGGSsWWWWWWWWW
+GGGGGSSfWWWWWWWW
+dGGGGSSfWWWWrrWW
+GGGGGSSfWWWWWrrW
+GGGGGSSfWWWWWWWW
+GGGGGSSWWWWWWWWW
+GGGGGSSWWWWWWWWW
+GGGGGSSfWWWWWWWW
+GGGGGSSfWWWWWWWW

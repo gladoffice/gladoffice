@@ -1,0 +1,25 @@
+id: symbols-ui-dialog-box-top-left-pixel
+name: Dialogue box, top left
+tags: dialogue, frame, panel, corner, interface
+category: symbols
+view: icon
+grid: 8x8
+palette: meadow-24
+tile: slice9 set ui-dialog piece top-left
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  D = water.shade
+  W = water
+  C = cloud
+
+pixels
+.KKKKKKK
+KDDDDDDD
+KDDDDDDD
+KDDDDWWW
+KDDDWWCC
+KDDWWCCC
+KDDWCCCC
+KDDWCCCC

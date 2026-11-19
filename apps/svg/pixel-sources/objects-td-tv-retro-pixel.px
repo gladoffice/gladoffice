@@ -1,0 +1,57 @@
+# Original art for GladOffice. SPDX-License-Identifier: CC0-1.0
+id: objects-td-tv-retro-pixel
+name: Retro TV set
+tags: television, screen, crt, furniture, broadcast
+category: objects
+view: top-down
+grid: 16x16
+palette: hearth-16
+fps: 4
+clip: on = on-1 on-2
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  t = wood.light
+  w = wood
+  D = dusk
+  L = water.light
+  b = water.shade
+  o = stone
+  O = stone.light
+
+frame on-1
+................
+...KKKKKKKKKKK..
+..KttttttttttwK.
+.KtttttttttttwwK
+KttttttttttttwwK
+KttKKKKKKKKwwwwK
+KwKKDLLDDDKKOowK
+KwKLDDDDDDDKoowK
+KwKDDbbbDDDKwwwK
+KwKDDDDDDDDKOowK
+KwKDbbbbbDDKoowK
+KwKKDDDDDDKKwwwK
+.KwwKKKKKKwwwwK.
+..KKtKKKKKKwKK..
+..KwwK....KwwK..
+..KKK......KKK..
+
+frame on-2
+................
+...KKKKKKKKKKK..
+..KttttttttttwK.
+.KtttttttttttwwK
+KttttttttttttwwK
+KttKKKKKKKKwwwwK
+KwKKDLLDDDKKOowK
+KwKLDDDDDDDKoowK
+KwKDDDDDDDDKwwwK
+KwKDDbbbbDDKOowK
+KwKDDDDDbbDKoowK
+KwKKDDDDDDKKwwwK
+.KwwKKKKKKwwwwK.
+..KKtKKKKKKwKK..
+..KwwK....KwwK..
+..KKK......KKK..
