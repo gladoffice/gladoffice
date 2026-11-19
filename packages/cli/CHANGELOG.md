@@ -41,10 +41,12 @@
 - Audio ops for the More effects (`compressor`, `limiter`, `reverb`, `echo`, `highPass`, `lowPass`, `declick`, `channels`, `speed`, `envelope`) and labels (`addLabel`, `setLabel`, `removeLabel`); a WAV keeps its labels as cue points, and `audio render --labels` (MCP `audio_render.labels`) writes one file per range label.
 - SVG ops `clip`, `releaseClip`, `reversePath`, `simplifyPath`, `breakPath`, `joinPath` and `offsetPath`, and `setStyle` fields `blur`, `shadow`, `blend`, `markerStart` and `markerEnd`.
 - `tts` (CLI and MCP) and the audio and design `tts` ops: offline speech with word times; `render --every`, `--around`, `--step` and `--span` (MCP `render.every`, `around`, `step`, `span`) for video frames; design `setNotes`, caption `words` and read/unread colours, audio clip `duck` and `rate`, `setFilm.loudness` and the `draw-on` animation effect.
+- 79 more built-in sound effects (101 in all, 12 of them seamless `-loop` sounds) for audio `insertSound.sound` and the design `sound` fields of `addAnimation`, `setAnimation` and `setTransition`.
 
 ### Changed
 
 - The `audio`, `music` and `render` usage lines gain their new optional flags (`--labels`; `--tag`; `--every`, `--around`, `--step`, `--span`); no flag was removed or changed.
+- The design `sound` fields (`addAnimation`, `setAnimation`, `setTransition`) list the 101 sounds; their choice list only grew, no sound was removed.
 
 ### Deprecated
 
