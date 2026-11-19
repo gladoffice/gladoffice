@@ -299,7 +299,7 @@ const AFTER_EFFECTS =
   /<a:(highlight|uLnTx|uLn|uFillTx|uFill|latin|ea|cs|sym|hlinkClick|hlinkMouseOver|rtl|extLst)\b/
 
 /** every run's `<a:rPr>` with `<a:effectLst>` holding `effects`, in schema order */
-export function withRunEffects(xml: string, effects: string): string {
+function withRunEffects(xml: string, effects: string): string {
   const list = `<a:effectLst>${effects}</a:effectLst>`
   return xml.replace(
     /<a:rPr\b([^>]*?)(\/>|>([\s\S]*?)<\/a:rPr>)/g,
