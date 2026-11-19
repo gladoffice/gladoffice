@@ -2,10 +2,10 @@
 // Opening and saving pictures (docs/spec/image-editor.md, Formats): the browser's own
 // codecs; TIFF, PSD, animated GIF in and out and AVIF out in a worker started the first time
 // such a file opens or saves; HEIC on the page (it needs the browser's video decoder).
-import { MAX_SIDE } from './doc'
+import { fitLayersToEditor, fitToEditor, MAX_SIDE } from './doc'
 import { canvasEncode, drawnPixels } from './formats/canvas-codec'
 import type { SaveOptions } from './formats/save-options'
-import { blank, fitInto, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
+import { blank, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
 // the save formats' small facts live with the format list, which the tab loads at once
 export { canvasWrites, QUALITY_START, typeFor } from './save-formats'
 
@@ -101,12 +101,6 @@ function animated(b: Uint8Array): 'image/png' | 'image/webp' | null {
   return text(0) === 'RIFF' && text(8) === 'WEBP' && text(12) === 'VP8X' && b[20]! & 0x02 ? 'image/webp' : null
 }
 
-/** `p` scaled down to at most MAX_SIDE on the longer side */
-function capSize(p: Pixels): Pixels {
-  const k = Math.min(1, MAX_SIDE / Math.max(p.width, p.height, 1))
-  if (k === 1) return p
-  return fitInto(p, Math.max(1, Math.round(p.width * k)), Math.max(1, Math.round(p.height * k)))
-}
 
 /**
  * The bytes of a picture source. A data: URL is decoded here: the app's
@@ -130,15 +124,9 @@ export async function readSource(src: string): Promise<Blob> {
 
 /** a layered file's layers, scaled down together to at most MAX_SIDE, and their picture */
 async function layered(width: number, height: number, layers: LayerData[], type: string): Promise<Decoded> {
-  const k = Math.min(1, MAX_SIDE / Math.max(width, height, 1))
-  const w = Math.max(1, Math.round(width * k))
-  const h = Math.max(1, Math.round(height * k))
-  const fit = (p: Pixels) => (k < 1 && p.width ? fitInto(p, w, h) : p)
-  let sized = layers.map((l) => ({
-    ...l,
-    pixels: fit(l.pixels),
-    ...(l.mask ? { mask: { ...l.mask, pixels: fit(l.mask.pixels) } } : {}),
-  }))
+  const fitted = fitLayersToEditor(width, height, layers)
+  const [w, h] = [fitted.width, fitted.height]
+  let sized = fitted.layers
   // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
   if (sized.some((l) => l.psd)) sized = (await import('./layers/psd')).fromPsd(sized)
   return { pixels: await flatLayers(sized, w, h), type, layers: sized, ...scaledFrom(width, height) }
@@ -155,7 +143,7 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   const extra = (await import('./formats/sniff')).sniffExtra(all, (blob as Partial<File>).name)
   if (extra === 'tga') {
     const pixels = (await import('./formats/tga')).decodeTga(all)
-    return { pixels: capSize(pixels), type: 'image/x-tga', ...scaledFrom(pixels.width, pixels.height) }
+    return { pixels: fitToEditor(pixels), type: 'image/x-tga', ...scaledFrom(pixels.width, pixels.height) }
   }
   if (extra === 'pdf') {
     const pages = await (await import('./formats/pdf-page')).openPdf(all)
@@ -179,7 +167,7 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
     const { runFormat } = await import('./formats/run')
     const bytes = new Uint8Array(await blob.arrayBuffer())
     const { pixels } = await runFormat<{ pixels: Pixels }>({ op: 'decode-tiff', bytes })
-    return { pixels: capSize(pixels), type: 'image/tiff', ...scaledFrom(pixels.width, pixels.height) }
+    return { pixels: fitToEditor(pixels), type: 'image/tiff', ...scaledFrom(pixels.width, pixels.height) }
   }
   if (kind === 'psd') {
     const { runFormat } = await import('./formats/run')

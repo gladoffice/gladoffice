@@ -107,7 +107,11 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
 - Pictures larger than 4096 px on the longer side are scaled down when they open. The Image
   tab says so once in its notice, with both sizes, and the tab counts as unsaved from the
   start (as a converted file does), so a Save writes the smaller image only as a change the
-  tab shows (usability review, 2026-11-13).
+  tab shows (usability review, 2026-11-13). The command line and MCP (`image read|apply`)
+  open such a picture the same way, by the same code (`fitToEditor` and
+  `fitLayersToEditor`, `src/doc.ts`), with a `scaled_down` warning naming both sizes,
+  instead of refusing it (acceptance: `image read and apply scale a picture over 4096 px
+  down as the app does`; test depth, 2026-11-19).
 - A file the browser cannot decode as an image fails with the editor's own message ("This
   image cannot be opened here.", in the UI language), not the browser's English; a PNG
   without its IEND chunk or a JPEG without its end marker opens as far as it decodes and
