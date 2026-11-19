@@ -163,7 +163,7 @@ const VERB_CLAUSE = /^(create|open|render|replace|read|apply|check|audit|search|
  * flag is the parameter that sets it, "(required)" is the schema's, and a clause for
  * another verb of the command ("; create: the new .glad") is not this tool's.
  */
-export function mcpTerms(description: string, params: readonly ResolvedParam[]): string {
+function mcpTerms(description: string, params: readonly ResolvedParam[]): string {
   const key = (option: string) => params.find((p) => p.option === option)?.key ?? option
   return description
     .split('; ')
