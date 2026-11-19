@@ -3,7 +3,7 @@ id: four-shade-handheld
 dimension: style
 name: "Pixel art de console portable à quatre tons"
 summary: "Un minuscule écran basse résolution en exactement quatre verts olive, pixels nets, décors en tuiles et petits sprites iconiques."
-swatch: ["#0F380F", "#306230", "#8BAC0F", "#9BBC0F"]
+swatch: ["#1F2E1B", "#4D6A39", "#97AD60", "#DAE4AE"]
 winsBack: []
 finish: [matte]
 tier: short
