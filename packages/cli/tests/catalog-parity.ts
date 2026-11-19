@@ -13,7 +13,7 @@ import { FEATURE_3D } from '@gladoffice/platform/features'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { textTools } from '@gladoffice/code/agent/tools'
 import { artboardTools } from '@gladoffice/artboard/agent/tools'
-import { VIDEO_MOTION_GUIDE } from '@gladoffice/artboard/agent/video-motion-guide'
+import { VIDEO_MOTION_NEUTRAL } from '@gladoffice/artboard/agent/video-motion-guide'
 import { musicTools } from '@gladoffice/music/agent/surface'
 import { sceneTools } from '@gladoffice/scene3d-core/agent'
 import type { AgentContext } from '@gladoffice/platform'
@@ -205,7 +205,7 @@ export function describeCatalogParity(): void {
         (c) => c.type === 'text',
       )?.text
       expect(film).toContain('Make a video in the Linocut and woodcut style.')
-      expect(film?.trimEnd().endsWith(VIDEO_MOTION_GUIDE.trim())).toBe(true)
+      expect(film?.trimEnd().endsWith(VIDEO_MOTION_NEUTRAL.trim())).toBe(true)
       const missing = await client.callTool({
         name: 'style_prompt',
         arguments: { style: 'missing' },

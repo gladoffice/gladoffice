@@ -92,7 +92,7 @@ export async function stylePrompt(
     fonts?: PromptFontOptions
     /** the design text a full user prompt ends with, in English (DESIGN_GUIDE or DESIGN_RULES) */
     guide?: PromptGuide
-    /** the video motion guide a video prompt ends with (VIDEO_MOTION_GUIDE; 8.1, Video) */
+    /** the video motion guide a video prompt ends with (VIDEO_MOTION_NEUTRAL; 8.1, Video) */
     motion?: PromptGuide
   },
 ): Promise<string> {

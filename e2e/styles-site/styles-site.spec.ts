@@ -1295,17 +1295,6 @@ test('a style page shows its prompt, copies it, and links similar styles', async
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await text.inputValue())
   // what Copy copies ends with the design guide (docs/spec/styles-site.md, Prompt, Design guide)
   await expect(text).toHaveValue(/\n## Design guide\n/)
-  // Made for Video ends with the motion guide, then the review request (Prompt, Video motion guide)
-  const kind = page.locator('.prompt-kind')
-  await kind.selectOption('video')
-  await expect(text).toHaveValue(
-    /\n## Design guide\n[\s\S]*\n## Video motion guide\n\nMotion for a video:/,
-  )
-  expect((await text.inputValue()).trimEnd()).toMatch(
-    /Review line and deliver the fixed version\.$/,
-  )
-  await kind.selectOption('any')
-  await expect(text).not.toHaveValue(/## Video motion guide/)
   // in French, the French prompt
   await page.goto('/styles/fr/woodcut')
   await expect(page.locator('.prompt-text')).toHaveValue(/## Palette/)

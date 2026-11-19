@@ -15,7 +15,7 @@ import {
   type StylePromptData,
   type VideoStrings,
 } from '../src/prompt/style-prompt'
-import { VIDEO_MOTION_GUIDE } from '@gladoffice/artboard/agent/video-motion-guide'
+import { VIDEO_MOTION_NEUTRAL } from '@gladoffice/artboard/agent/video-motion-guide'
 import { readJson } from '../tools/lib/data'
 import { promptData } from '../tools/prompts/data'
 
@@ -162,9 +162,9 @@ describe('video prompts', () => {
 
   it('a video prompt ends with the motion guide and repeats none of its rules', () => {
     // owner decision, 2026-11-18: every video uses the latest motion guide
-    const motion = { title: 'Video motion guide', text: VIDEO_MOTION_GUIDE }
+    const motion = { title: 'Video motion guide', text: VIDEO_MOTION_NEUTRAL }
     const guide = { title: 'Design guide', text: 'The design guide.' }
-    const ending = `## Video motion guide\n\n${VIDEO_MOTION_GUIDE.trim()}\n`
+    const ending = `## Video motion guide\n\n${VIDEO_MOTION_NEUTRAL.trim()}\n`
     const d = promptData('photo-golden-hour', 'en')
     for (const purpose of ['template', 'user', 'ai'] as const)
       for (const length of ['short', 'full'] as const) {
