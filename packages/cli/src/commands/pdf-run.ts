@@ -3,7 +3,7 @@
 import { basename, dirname, join } from 'node:path'
 import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { flagBool, flagString } from '../args'
-import { loadPdfium, pdfText } from '../formats/pdf'
+import { loadPdfium, pdfLoadCliError, pdfText } from '../formats/pdf'
 import { PDF_DEFAULT_PAGES, PDF_PAGE_PREVIEW_CHARS } from './pdf'
 import {
   absolutePath,
@@ -82,7 +82,7 @@ async function read(
       select,
     })
   } catch (err) {
-    throw loadError(err, password)
+    throw pdfLoadCliError(err, password)
   }
   const { formPages, ...text } = doc
   const first = doc.pages_read[0]?.page
@@ -156,7 +156,7 @@ async function apply(
       try {
         r = await applyPdfOps(bytes, some, env)
       } catch (err) {
-        throw loadError(engineLoadError(err), password)
+        throw pdfLoadCliError(engineLoadError(err), password)
       }
       return r.ok ? { ok: r } : { failure: r.failure }
     },
@@ -226,20 +226,3 @@ function parseSpan(spec: string, count: number, usage: string): [number, number]
   return [start, end]
 }
 
-function loadError(err: unknown, password: string | undefined): unknown {
-  if (!(err instanceof PdfLoadError)) return err
-  if (err.code === 'password-required') {
-    return password === undefined
-      ? new CliError(EXIT.usage, 'the PDF is encrypted', undefined, {
-          reason: 'missing_argument',
-          suggestion: 'pass --password <pw>',
-        })
-      : new CliError(EXIT.usage, 'wrong password for this PDF', undefined, {
-          reason: 'invalid_argument',
-          suggestion: 'check the --password value',
-        })
-  }
-  return new CliError(EXIT.file, `not a readable PDF (${err.code})`, undefined, {
-    reason: 'unsupported',
-  })
-}

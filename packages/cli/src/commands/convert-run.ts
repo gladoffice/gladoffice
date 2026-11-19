@@ -4,7 +4,7 @@ import { basename, dirname, extname, join } from 'node:path'
 import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { csvToXlsx, sheetNameFromStem } from '../formats/csv'
-import { convertPdf, type PdfTarget } from '../formats/pdf'
+import { convertPdf, pdfLoadCliError, type PdfTarget } from '../formats/pdf'
 import { convertLegacyWorkbook, sheetToCsv } from '../formats/xlsx'
 import {
   htmlToMarkdown,
@@ -163,10 +163,10 @@ async function produce(
       })
       return { bytes: r.bytes, detail: { pages: r.pages, warnings: r.warnings } }
     } catch (err) {
-      if (err instanceof PdfLoadError) {
-        const code = err.code === 'password-required' ? EXIT.file : EXIT.conversion
-        throw new CliError(code, err.message, { reason: err.code })
-      }
+      if (err instanceof PdfLoadError && err.code === 'password-required')
+        throw pdfLoadCliError(err, password)
+      if (err instanceof PdfLoadError)
+        throw new CliError(EXIT.conversion, err.message, { reason: err.code })
       throw err
     }
   }
