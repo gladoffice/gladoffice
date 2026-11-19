@@ -8,7 +8,7 @@
 
 - API version 1. The error envelope is `{ status, tool, code, exit_code, message, suggestion?, detail? }`: `code` is the stable string (was `error`), `exit_code` the number (was `code`), and `tool` names the MCP tool or the CLI command path (was `command`). The success envelope says `tool` too.
 - A rejected op in `detail.failures` says `code` and `message` (was `reason` and `error`); `available` lists ids only.
-- Missing in this installation (a local browser, the app, a model, a library) is the new code `unavailable` with exit code 4 and `detail.needs`, `detail.install_hint` and, where the open app can do it, `detail.run_in: "live_tab_execute"`. It replaces `unsupported` (Chrome not found, library not installed, MOBI books), `file_not_found` (template and music libraries), and the sheets and image editor-only refusals (`not_available`, `app_only`).
+- Missing in this installation (a local browser, the app, a model, a library) is the new code `unavailable` with exit code 4 and `detail.needs`, `detail.install_hint` and, where the open app can do it, `detail.run_in: "live_tab_execute"`. It replaces `unsupported` (Chrome not found, library not installed, MOBI books), `file_not_found` (template and music libraries, style data), and the sheets and image editor-only refusals (`not_available`, `app_only`).
 - Each error code has one exit code (`invalid_file`, `resource_limit` and `output_exists` exit 2; `unsupported` and `live_refused` exit 1; `live_unavailable` exits 4).
 - `slides check` exits 0 with its findings and `detail.counts`, like every other checker.
 - Prose next steps moved from `detail.next` to `detail.hint`; `detail.next` is only a pagination offset.

@@ -157,7 +157,9 @@ describe('gladoffice guide style', () => {
       cwd: dir,
       env: { ...env, GLADOFFICE_STYLEPICK_DATA: empty },
     })
-    expect(none.code).toBe(2)
+    // the style data is a library: unavailable, exit 4 (docs/spec/agent-editors.md)
+    expect(none.code).toBe(4)
+    expect(none.json()).toMatchObject({ code: 'unavailable', detail: { needs: 'library:styles' } })
     const text = JSON.stringify(none.json())
     expect(text).toContain('in this installation')
     expect(text).not.toMatch(/stylepick|STYLEPICK|checkout|web build|packages\//)

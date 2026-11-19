@@ -23,7 +23,7 @@ import {
   type OpCatalog,
   type OpEntry,
 } from '../op-catalog'
-import { CliError, EXIT, type CommandResult } from '../result'
+import { CliError, EXIT, unavailable, type CommandResult } from '../result'
 import { didYouMean } from '../suggest'
 import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
 import { stylepickDataDir } from '../resources'
@@ -374,14 +374,12 @@ export async function styleText(
         },
       )
     }
-    throw new CliError(
-      EXIT.file,
+    throw unavailable(
       data
         ? `no ${label} for the style ${style} (${locale}) in this installation`
         : `no ${label} for the style ${style}: this installation has no style data`,
-      undefined,
+      'library:styles',
       {
-        reason: 'file_not_found',
         suggestion: data
           ? 'use a style id from gladoffice.com/styles (the page name, such as risograph)'
           : 'design without a named style, or install the gladoffice package again',

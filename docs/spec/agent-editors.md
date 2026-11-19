@@ -957,8 +957,8 @@ every edit is the same undoable operation the Design panel runs.
   `gladoffice guide style <id> --prompt [--kind <kind>] [--lang <lang>]`, which prints
   the AI prompt as Markdown: the style only, the full design guide being `guide design
 design` (ai.md, Design rules). Without `--prompt`, the existing command still prints
-  the brief. Missing data says the installation has none, naming no internal folder,
-  package or build step.
+  the brief. Missing data, or a style it lacks, is `unavailable` with `detail.needs:
+  "library:styles"` (exit 4), naming no internal folder, package or build step.
   CLI acceptance: `guide style prints an AI prompt from the local data`,
   `guide style --kind video prints the video prompt`,
   `MCP style_prompt returns Markdown from the shared local data`.
