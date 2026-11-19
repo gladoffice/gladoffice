@@ -310,9 +310,9 @@ height; a click on the ruler seeks; Zoom to fit shows it all`.
     with that sentence and Try again, which decodes the file again, as a cancelled Docs
     conversion does (docs-format-entry.md). Nothing is saved or recovered for that tab.
 
-## More effects (Beta)
+## More effects
 
-Beta (owner-approved plan, 2026-11-18; audit row A2). No feature switch: the entry point is
+Alpha (owner decision, 2026-11-19: finished Beta-gap features ship in Alpha; plan 2026-11-18, audit row A2). No feature switch: the entry point is
 the Effects menu, where each effect is one more row after Reverse, in the order below, and
 its dialog is the same modal effect dialog as Gain's (Preview, Cancel, Apply; on the
 selection or the whole track; one undo step; values clamped to their ranges). Each effect is
