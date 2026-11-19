@@ -1,0 +1,17 @@
+{
+  "id": "meadow-24",
+  "name": "Meadow 24: bright side-view platformer palette",
+  "license": "CC0-1.0",
+  "swatches": [
+    { "id": "ink", "color": "#2A1F33" },
+    { "id": "sky", "color": "#86CCF5", "tones": { "light": "#C4E8FB" } },
+    { "id": "cloud", "color": "#F6F8FB" },
+    { "id": "grass", "color": "#43A84B", "tones": { "light": "#82D45C", "shade": "#26763C" } },
+    { "id": "soil", "color": "#9C5E36", "tones": { "light": "#C4834C", "shade": "#6C3C25" } },
+    { "id": "brick", "color": "#C2553D", "tones": { "light": "#E07E52", "shade": "#8A332A" } },
+    { "id": "stone", "color": "#8E91A3", "tones": { "light": "#BCC0CC", "shade": "#5F6274" } },
+    { "id": "gold", "color": "#F2C24A", "tones": { "light": "#FFE591", "shade": "#C7882E" } },
+    { "id": "water", "color": "#3C8EDA", "tones": { "light": "#92D2F0", "shade": "#255AA6" } },
+    { "id": "skin", "color": "#F2B48C", "tones": { "shade": "#C97F5E" } }
+  ]
+}
