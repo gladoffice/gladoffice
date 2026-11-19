@@ -1085,7 +1085,10 @@ with its alt text and a `pictures_dropped` warning naming it. A route the CLI re
 the command that makes it in its suggestion: HTML → Word is `create --type docx --from`,
 PDF → PNG pages is `render` (any dedicated command, Export front door below); other PDF
 targets point to the app. `.gladmusic` → WAV, MP3, FLAC, PDF, SVG and PNG are routes since
-2026-11-18 (Export front door).
+2026-11-18 (Export front door). An encrypted PDF converted without `--password` answers
+`missing_argument` with the suggestion to pass it, and a wrong one `invalid_argument`, as
+`pdf read` does (`convert of an encrypted PDF asks for the password as pdf read does`,
+`packages/cli/tests/pdf-read.test.ts`).
 
 Acceptance: `every ROUTES pair has a row`, one test per route named `<from>→<to>`, `a
 refused route names the command that makes it`; `convert md→epub embeds a picture beside

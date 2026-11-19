@@ -12,6 +12,7 @@ import {
 } from '@gladoffice/pdf2docx'
 import { createVisionOcrEngine, createWindowsOcrEngine } from '../../../pdf2docx/src/ocr-vision'
 import { clipText } from '../preview'
+import { CliError, EXIT } from '../result'
 import { ocrHelperPath, pdfiumWasmPath } from '../resources'
 
 let pdfiumPromise: Promise<PdfiumModule> | null = null
@@ -264,4 +265,23 @@ export async function convertPdf(
       return { bytes: r.xlsx, pages: r.pages, warnings: r.warnings }
     }
   }
+}
+
+/** A PDF that will not load, as the CLI answers it: a password to give or to check, or an unreadable file. */
+export function pdfLoadCliError(err: unknown, password: string | undefined): unknown {
+  if (!(err instanceof PdfLoadError)) return err
+  if (err.code === 'password-required') {
+    return password === undefined
+      ? new CliError(EXIT.usage, 'the PDF is encrypted', undefined, {
+          reason: 'missing_argument',
+          suggestion: 'pass --password <pw>',
+        })
+      : new CliError(EXIT.usage, 'wrong password for this PDF', undefined, {
+          reason: 'invalid_argument',
+          suggestion: 'check the --password value',
+        })
+  }
+  return new CliError(EXIT.file, `not a readable PDF (${err.code})`, undefined, {
+    reason: 'unsupported',
+  })
 }

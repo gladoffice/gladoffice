@@ -112,6 +112,21 @@ describe('gladoffice pdf read', () => {
     expect(ok.json().detail.pages).toBeGreaterThan(0)
   })
 
+  it('convert of an encrypted PDF asks for the password as pdf read does', async () => {
+    const dir = tempDir()
+    for (const to of ['docx', 'pptx', 'xlsx']) {
+      const out = join(dir, `locked.${to}`)
+      const locked = await run(['convert', ENCRYPTED, '--to', to, '--out', out, '--json'])
+      expect(locked.code, to).toBe(1)
+      expect(locked.json(), to).toMatchObject({ error: 'missing_argument' })
+      expect(locked.json().suggestion, to).toContain('--password')
+    }
+    const wrong = await run(['convert', ENCRYPTED, '--to', 'docx', '--out', join(dir, 'w.docx'), '--password', 'nope', '--json'])
+    expect(wrong.json()).toMatchObject({ error: 'invalid_argument' })
+    const ok = await run(['convert', ENCRYPTED, '--to', 'docx', '--out', join(dir, 'ok.docx'), '--password', '    ', '--json'])
+    expect(ok.code, ok.stdout).toBe(0)
+  })
+
   it('rejects a missing file, a non-PDF and an unknown verb with the documented reasons', async () => {
     const dir = tempDir()
     const missing = await run(['pdf', 'read', join(dir, 'none.pdf'), '--json'])
