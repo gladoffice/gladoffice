@@ -216,29 +216,21 @@ describe('formula results in the saved file', () => {
     expect(await cacheFormulaResults(client, garbage, { name: 'x.xlsx' })).toBe(garbage)
   }, 60_000)
 
-  // Known bug (findings: IronCalc import and whitespace in worksheet relationships): the
-  // engine reads every child of <Relationships>, whitespace text included, and refuses a
-  // LibreOffice workbook with a table, comments or a drawing ("Missing Type"), so its
-  // formula results are not written and a streamed workbook's recalculation is off.
-  it.fails(
-    'a worksheet relationships part with whitespace between its elements, as LibreOffice writes it, still evaluates',
-    async () => {
-      const name = '17-tables.xlsx'
-      const original = fixture(name)
-      const files = unzipSync(original)
-      const rels = 'xl/worksheets/_rels/sheet1.xml.rels'
-      files[rels] = strToU8(
-        strFromU8(files[rels]!)
-          .replace(/></g, '>\n<')
-          .replace('</Relationships>', '\n</Relationships>'),
-      )
-      const spaced = zipSync(files)
-      expect(await computeFormulaResults(client, spaced, { name })).toEqual(
-        await computeFormulaResults(client, original, { name }),
-      )
-    },
-    60_000,
-  )
+  it('a worksheet relationships part with whitespace between its elements, as LibreOffice writes it, still evaluates', async () => {
+    const name = '17-tables.xlsx'
+    const original = fixture(name)
+    const files = unzipSync(original)
+    const rels = 'xl/worksheets/_rels/sheet1.xml.rels'
+    files[rels] = strToU8(
+      strFromU8(files[rels]!)
+        .replace(/></g, '>\n<')
+        .replace('</Relationships>', '\n</Relationships>'),
+    )
+    const spaced = zipSync(files)
+    expect(await computeFormulaResults(client, spaced, { name })).toEqual(
+      await computeFormulaResults(client, original, { name }),
+    )
+  }, 60_000)
 })
 
 describe('arrayFormulasAsValues', () => {
