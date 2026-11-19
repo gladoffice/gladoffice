@@ -4,7 +4,7 @@
 // Animated or rigged toggle on top, the tiles in the gallery's grid.
 import { fireEvent, render } from '@testing-library/svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { SvgAsset } from '../samples'
+import { pixelTileScale, type SvgAsset } from '../samples'
 
 const loaded = vi.hoisted(() => ({ assets: [] as SvgAsset[], bundles: [] as string[] }))
 vi.mock('../samples', async (importOriginal) => ({
@@ -88,6 +88,7 @@ const labels = {
     'mono-line': 'Mono-line',
     'rounded-cartoon': 'Rounded cartoon',
     'shaded-game': 'Shaded game',
+    pixel: 'Pixel art',
   },
   categories: {
     people: 'People',
@@ -97,6 +98,7 @@ const labels = {
     buildings: 'Buildings',
     nature: 'Nature',
     symbols: 'Symbols',
+    tiles: 'Tiles',
   },
 }
 const NAMES = ['All', ...Object.values(labels.categories)]
@@ -149,7 +151,7 @@ describe('the SVG assets picker', () => {
     const { view, rail, entries } = await picker([ball, bell, worker, dog, lamp])
     expect(view.getByText('Categories')).toBeTruthy()
     expect(rail()).not.toBeNull()
-    // All first, then the seven categories in the library's order, each with its count
+    // All first, then the eight categories in the library's order, each with its count
     expect(entries(rail()!)).toEqual({
       All: 5,
       People: 1,
@@ -159,6 +161,7 @@ describe('the SVG assets picker', () => {
       Buildings: 0,
       Nature: 0,
       Symbols: 1,
+      Tiles: 0,
     })
     expect(Object.keys(entries(rail()!))).toEqual(NAMES)
     expect(view.getByText('5 assets')).toBeTruthy()
@@ -191,6 +194,7 @@ describe('the SVG assets picker', () => {
       'Mono-line',
       'Rounded cartoon',
       'Shaded game',
+      'Pixel art',
     ])
     // a style hides the samples, which have none
     await fireEvent.change(style, { target: { value: 'flat-cut' } })
@@ -305,9 +309,16 @@ describe('the SVG assets picker', () => {
     const links = [...rail()!.querySelectorAll('a')]
     expect(links.map((a) => a.getAttribute('href'))).toEqual([
       '#/svg-assets',
-      ...['people', 'animals', 'objects', 'vehicles', 'buildings', 'nature', 'symbols'].map(
-        (id) => `#/svg-assets?category=${id}`,
-      ),
+      ...[
+        'people',
+        'animals',
+        'objects',
+        'vehicles',
+        'buildings',
+        'nature',
+        'symbols',
+        'tiles',
+      ].map((id) => `#/svg-assets?category=${id}`),
     ])
     // the user's changes are reported
     await fireEvent.click(links[1]!)
@@ -321,5 +332,35 @@ describe('the SVG assets picker', () => {
     expect(search().value).toBe('alert')
     await view.rerender({ category: 'nonsense', query: '' })
     expect(shown()).toEqual([ball.id, bell.id, worker.id, dog.id, lamp.id])
+  })
+
+  it('the picker draws a pixel tile at a whole scale', async () => {
+    // a 16 × 24 character in a 240 × 180 tile: 15× would not fit the height, 7.5× is not whole
+    expect(pixelTileScale({ width: 16, height: 24 }, 240, 180)).toBe(7)
+    expect(pixelTileScale({ width: 16, height: 16 }, 240, 180)).toBe(11)
+    expect(pixelTileScale({ width: 256, height: 16 }, 240, 180)).toBe(1)
+    const size = (name: 'clientWidth' | 'clientHeight', px: number) =>
+      vi.spyOn(HTMLElement.prototype, name, 'get').mockImplementation(function (this: HTMLElement) {
+        return this.classList.contains('thumb') ? px : 0
+      })
+    size('clientWidth', 240)
+    size('clientHeight', 180)
+    const courier = asset('people-pf-courier-pixel', 'Courier', 'people', {
+      width: 16,
+      height: 24,
+      thumb: '',
+      bundle: 'https://x/bundles/people--pixel.json',
+      library: true,
+      style: 'pixel',
+      rig: 'frames',
+    })
+    const { container } = (await picker([courier, lamp])).view
+    await vi.waitFor(() => expect(container.querySelector('[data-pixel-tile]')).not.toBeNull())
+    const img = container.querySelector<HTMLImageElement>('[data-pixel-tile]')!
+    expect([img.style.width, img.style.height]).toEqual(['112px', '168px'])
+    expect(img.closest('.thumb')!.classList.contains('pixel')).toBe(true)
+    // other library tiles fill their tile as before
+    expect(container.querySelectorAll('[data-pixel-tile]')).toHaveLength(1)
+    vi.restoreAllMocks()
   })
 })
