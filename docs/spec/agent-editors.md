@@ -999,7 +999,14 @@ its own file.
 | Code & Text                   | nothing                                                                | the preview pane in view (Markdown, HTML, CSV: the frame through modern-screenshot's foreignObject SVG decoded in the editor's document; SVG: the picture). Offered only for a file type with a preview (`apps/code/src/agent/render.ts`)                                                                                                                                                                                                                    |
 
 **The command line and MCP** (`gladoffice render`, the MCP `render`; 2026-10-28, MCP test
-pass: an outside agent could not see its own decks and designs). A PDF is rasterized with
+pass: an outside agent could not see its own decks and designs). **Page numbers** (owner
+decision, 2026-11-19): `--page` / `page` and `detail.files[].page` (and the contact
+sheet's `tiles[].page`) follow the file's own read tool, as the in-app render does: 0-based
+for a `.pptx` or `.glad` (as `slides_read` and `design_read` number them), 1-based for a
+PDF (as `pdf_read`), a `.docx` and an `.xlsx` (their printed pages). The PNG names stay
+`<stem>-NN.png` with NN 1-based. The schema's minimum is 0; a PDF's page 0 is
+`invalid_argument` (`render page follows the format's read tool: 0-based for a .glad or
+.pptx, 1-based for a PDF`, `packages/cli/tests/render.test.ts`). A PDF is rasterized with
 PDFium as before. A PowerPoint deck (`.pptx`, through the Slides editor's import,
 `packages/pptx-artboard`) or a GladOffice design (`.glad`) is drawn by the canvas's own
 `PageRenderer` in a local Chrome, Chromium or Edge, started headless over its DevTools pipe

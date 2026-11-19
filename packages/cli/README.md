@@ -138,7 +138,7 @@ gladoffice cad read plan.dxf [--part texts]                 # version, units, ex
 gladoffice guide viewers                                    # the viewer tools
 gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, ics/vcf→csv, ipynb→py/html, 7z/tar/tgz/gz→zip, dxf→svg
 gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages (PDFium)
-gladoffice render deck.pptx --out shots/   # slides or .glad pages, drawn in a local Chrome
+gladoffice render deck.pptx --out shots/ [--page 0]   # slides or .glad pages (0-based, as slides read), drawn in a local Chrome
 gladoffice convert report.docx --to pdf     # and xlsx→pdf: the editor's Export PDF in a local Chrome
 gladoffice render report.docx --out shots/ # Word or Excel pages, through that PDF
 gladoffice render scan.pdf --out shots/ --rulers [--ruler-grid]   # coordinate rulers in points for an AI

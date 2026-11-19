@@ -10,6 +10,7 @@
 - MCP parameters: `designMd` → `design_md`, `sampleContent` → `sample_content`, `design_apply_template.id` → `template`, `image_read.section` → `part`; paths to a spec or outline end in `_file` (`create_pptx.outline_file`, `slides_check.outline_file`, `slides_replace.spec_file` and `outline_file`).
 - MCP `convert.quality` is an integer (1-100, JPEG/WebP); the MP4 quality is `video_quality` (`medium`, `high`, `very-high`).
 - `merge --strict` (MCP `strict`) is `--on-missing keep|error` (MCP `on_missing`), default `keep`.
+- `render --page` (MCP `render.page`) follows the file's own read tool: 0-based for a .pptx or .glad (as `slides_read` and `design_read`), 1-based for a PDF, .docx or .xlsx (as `pdf_read`); `detail.files[].page` and the contact sheet's tiles use the same numbers.
 - MCP integers advertise their real minimum (1 for counts and 1-based numbers), and `text_read.max_lines` is an integer.
 
 ### Added
