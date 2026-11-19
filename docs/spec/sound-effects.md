@@ -231,87 +231,87 @@ response or wavetable is used); author "GPT 6.2 Astra xhigh".
   replaces it (i18n.md, `tools/i18n-untranslated.mjs`). So does the category's name,
   `category_ambience`, in the library's own dictionary.
 
-| `id` | Label | Category | Length |
-| --- | --- | --- | --- |
-| `click-soft` | Soft click | interface | 0.06 s |
-| `button-press` | Button press | interface | 0.14 s |
-| `toggle-on` | Toggle on | interface | 0.12 s |
-| `toggle-off` | Toggle off | interface | 0.12 s |
-| `notification` | Notification | interface | 0.7 s |
-| `message` | Message | interface | 0.4 s |
-| `alert` | Alert | interface | 0.9 s |
-| `confirm` | Confirm | interface | 0.35 s |
-| `error` | Error | interface | 0.45 s |
-| `warning` | Warning | interface | 0.75 s |
-| `typing` | Typing | interface | 2.5 s |
-| `key-press` | Key press | interface | 0.1 s |
-| `swipe` | Swipe | interface | 0.25 s |
-| `hover` | Hover | interface | 0.08 s |
-| `level-up` | Level up | interface | 1 s |
-| `delete` | Delete | interface | 0.4 s |
-| `send` | Send | interface | 0.45 s |
-| `whoosh-short` | Short whoosh | transitions | 0.4 s |
-| `whoosh-long` | Long whoosh | transitions | 1.6 s |
-| `whoosh-deep` | Deep whoosh | transitions | 1 s |
-| `swoosh` | Swoosh | transitions | 0.5 s |
-| `swish` | Swish | transitions | 0.25 s |
-| `rise` | Rise | transitions | 1.5 s |
-| `riser` | Riser | transitions | 3 s |
-| `drop` | Drop | transitions | 1.2 s |
-| `downlifter` | Downlifter | transitions | 2 s |
-| `impact` | Impact | transitions | 1.6 s |
-| `hit` | Hit | transitions | 0.5 s |
-| `reverse-swell` | Reverse swell | transitions | 1.5 s |
-| `glitch` | Glitch | transitions | 0.6 s |
-| `jingle-success` | Success jingle | music | 1.6 s |
-| `fail-sting` | Fail | music | 1.8 s |
-| `ta-da` | Ta-da | music | 1.8 s |
-| `win` | Win | music | 2 s |
-| `suspense-sting` | Suspense | music | 2.5 s |
-| `harp-gliss` | Harp glissando | music | 1.6 s |
-| `gong` | Gong | music | 3.5 s |
-| `rimshot` | Rimshot | music | 1.2 s |
-| `slide-whistle-up` | Slide whistle up | cartoon | 1 s |
-| `slide-whistle-down` | Slide whistle down | cartoon | 1 s |
-| `bonk` | Bonk | cartoon | 0.4 s |
-| `zip-away` | Zip away | cartoon | 0.5 s |
-| `wobble` | Wobble | cartoon | 1 s |
-| `paper-crumple` | Paper crumple | objects | 1 s |
-| `paper-rustle` | Paper rustle | objects | 1.2 s |
-| `page-flip` | Page flip | objects | 0.635 s |
-| `pen-click` | Pen click | objects | 0.15 s |
-| `scribble` | Scribble | objects | 1.4 s |
-| `bubble` | Bubble | objects | 0.25 s |
-| `bubbles` | Bubbles | objects | 1.5 s |
-| `cork-pop` | Cork pop | objects | 0.5 s |
-| `coin-drop` | Coin drop | objects | 1.4 s |
-| `coins` | Coins | objects | 1 s |
-| `desk-bell` | Desk bell | objects | 2 s |
-| `doorbell` | Doorbell | objects | 2 s |
-| `door-knock` | Door knock | objects | 0.9 s |
-| `door-close` | Door close | objects | 0.9 s |
-| `footsteps` | Footsteps | objects | 3 s |
-| `clock-tick-loop` | Clock ticking | objects | 4 s (loop) |
-| `phone-vibrate` | Phone vibrate | objects | 1.4 s |
-| `zipper` | Zipper | objects | 0.7 s |
-| `glass-clink` | Glass clink | objects | 1.2 s |
-| `rain-loop` | Rain | nature | 8 s (loop) |
-| `wind-loop` | Wind loop | nature | 8 s (loop) |
-| `waves-loop` | Waves | nature | 8 s (loop) |
-| `wave-crash` | Wave crash | nature | 3.5 s |
-| `stream-loop` | Stream | nature | 6 s (loop) |
-| `birdsong` | Birdsong | nature | 3 s |
-| `bird-chirp` | Bird chirp | nature | 0.6 s |
-| `crickets-loop` | Crickets | nature | 6 s (loop) |
-| `thunder` | Thunder | nature | 3.5 s |
-| `thunder-distant` | Distant thunder | nature | 3.5 s |
-| `fire-loop` | Fire | nature | 6 s (loop) |
-| `heartbeat` | Heartbeat | people | 2.4 s |
-| `room-tone-loop` | Room tone | ambience | 6 s (loop) |
-| `crowd-loop` | Crowd murmur | ambience | 8 s (loop) |
-| `cafe-loop` | Café | ambience | 8 s (loop) |
-| `office-loop` | Office | ambience | 8 s (loop) |
-| `city-loop` | City traffic | ambience | 8 s (loop) |
+| `id`                 | Label              | Category    | Length     |
+| -------------------- | ------------------ | ----------- | ---------- |
+| `click-soft`         | Soft click         | interface   | 0.06 s     |
+| `button-press`       | Button press       | interface   | 0.14 s     |
+| `toggle-on`          | Toggle on          | interface   | 0.12 s     |
+| `toggle-off`         | Toggle off         | interface   | 0.12 s     |
+| `notification`       | Notification       | interface   | 0.7 s      |
+| `message`            | Message            | interface   | 0.4 s      |
+| `alert`              | Alert              | interface   | 0.9 s      |
+| `confirm`            | Confirm            | interface   | 0.35 s     |
+| `error`              | Error              | interface   | 0.45 s     |
+| `warning`            | Warning            | interface   | 0.75 s     |
+| `typing`             | Typing             | interface   | 2.5 s      |
+| `key-press`          | Key press          | interface   | 0.1 s      |
+| `swipe`              | Swipe              | interface   | 0.25 s     |
+| `hover`              | Hover              | interface   | 0.08 s     |
+| `level-up`           | Level up           | interface   | 1 s        |
+| `delete`             | Delete             | interface   | 0.4 s      |
+| `send`               | Send               | interface   | 0.45 s     |
+| `whoosh-short`       | Short whoosh       | transitions | 0.4 s      |
+| `whoosh-long`        | Long whoosh        | transitions | 1.6 s      |
+| `whoosh-deep`        | Deep whoosh        | transitions | 1 s        |
+| `swoosh`             | Swoosh             | transitions | 0.5 s      |
+| `swish`              | Swish              | transitions | 0.25 s     |
+| `rise`               | Rise               | transitions | 1.5 s      |
+| `riser`              | Riser              | transitions | 3 s        |
+| `drop`               | Drop               | transitions | 1.2 s      |
+| `downlifter`         | Downlifter         | transitions | 2 s        |
+| `impact`             | Impact             | transitions | 1.6 s      |
+| `hit`                | Hit                | transitions | 0.5 s      |
+| `reverse-swell`      | Reverse swell      | transitions | 1.5 s      |
+| `glitch`             | Glitch             | transitions | 0.6 s      |
+| `jingle-success`     | Success jingle     | music       | 1.6 s      |
+| `fail-sting`         | Fail               | music       | 1.8 s      |
+| `ta-da`              | Ta-da              | music       | 1.8 s      |
+| `win`                | Win                | music       | 2 s        |
+| `suspense-sting`     | Suspense           | music       | 2.5 s      |
+| `harp-gliss`         | Harp glissando     | music       | 1.6 s      |
+| `gong`               | Gong               | music       | 3.5 s      |
+| `rimshot`            | Rimshot            | music       | 1.2 s      |
+| `slide-whistle-up`   | Slide whistle up   | cartoon     | 1 s        |
+| `slide-whistle-down` | Slide whistle down | cartoon     | 1 s        |
+| `bonk`               | Bonk               | cartoon     | 0.4 s      |
+| `zip-away`           | Zip away           | cartoon     | 0.5 s      |
+| `wobble`             | Wobble             | cartoon     | 1 s        |
+| `paper-crumple`      | Paper crumple      | objects     | 1 s        |
+| `paper-rustle`       | Paper rustle       | objects     | 1.2 s      |
+| `page-flip`          | Page flip          | objects     | 0.635 s    |
+| `pen-click`          | Pen click          | objects     | 0.15 s     |
+| `scribble`           | Scribble           | objects     | 1.4 s      |
+| `bubble`             | Bubble             | objects     | 0.25 s     |
+| `bubbles`            | Bubbles            | objects     | 1.5 s      |
+| `cork-pop`           | Cork pop           | objects     | 0.5 s      |
+| `coin-drop`          | Coin drop          | objects     | 1.4 s      |
+| `coins`              | Coins              | objects     | 1 s        |
+| `desk-bell`          | Desk bell          | objects     | 2 s        |
+| `doorbell`           | Doorbell           | objects     | 2 s        |
+| `door-knock`         | Door knock         | objects     | 0.9 s      |
+| `door-close`         | Door close         | objects     | 0.9 s      |
+| `footsteps`          | Footsteps          | objects     | 3 s        |
+| `clock-tick-loop`    | Clock ticking      | objects     | 4 s (loop) |
+| `phone-vibrate`      | Phone vibrate      | objects     | 1.4 s      |
+| `zipper`             | Zipper             | objects     | 0.7 s      |
+| `glass-clink`        | Glass clink        | objects     | 1.2 s      |
+| `rain-loop`          | Rain               | nature      | 8 s (loop) |
+| `wind-loop`          | Wind loop          | nature      | 8 s (loop) |
+| `waves-loop`         | Waves              | nature      | 8 s (loop) |
+| `wave-crash`         | Wave crash         | nature      | 3.5 s      |
+| `stream-loop`        | Stream             | nature      | 6 s (loop) |
+| `birdsong`           | Birdsong           | nature      | 3 s        |
+| `bird-chirp`         | Bird chirp         | nature      | 0.6 s      |
+| `crickets-loop`      | Crickets           | nature      | 6 s (loop) |
+| `thunder`            | Thunder            | nature      | 3.5 s      |
+| `thunder-distant`    | Distant thunder    | nature      | 3.5 s      |
+| `fire-loop`          | Fire               | nature      | 6 s (loop) |
+| `heartbeat`          | Heartbeat          | people      | 2.4 s      |
+| `room-tone-loop`     | Room tone          | ambience    | 6 s (loop) |
+| `crowd-loop`         | Crowd murmur       | ambience    | 8 s (loop) |
+| `cafe-loop`          | Café               | ambience    | 8 s (loop) |
+| `office-loop`        | Office             | ambience    | 8 s (loop) |
+| `city-loop`          | City traffic       | ambience    | 8 s (loop) |
 
 Acceptance (test names, music-core):
 
