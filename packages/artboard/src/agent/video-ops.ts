@@ -165,7 +165,7 @@ const SCHEMAS = {
     })
     .strict()
     .describe(
-      "Put a sound on an audio lane: give one of sound, piece or file. Default start 0, duration the source's (a loop: to the video's end). Returns the clip id",
+      "Put a sound on an audio lane: give one of sound, piece or file. Default start 0, duration the source's (a loop, and a -loop sound, which loops unless loop is false: to the video's end). Returns the clip id",
     ),
   setAudioClip: z
     .object({ op: z.literal('setAudioClip'), id: z.string().describe('a clip id'), ...clipFields })
@@ -273,6 +273,8 @@ function addAudioClip(
   const known = op.sound !== undefined ? sfxInfo(op.sound).seconds * 1000 : read!.duration
   if (known !== undefined) inRange(offset, 0, Math.max(0, known - 1), 'offset')
   const rate = op.rate ?? 1
+  // a loop sound loops unless the op says otherwise (docs/spec/sound-effects.md, SFX1)
+  const loop = op.loop ?? (op.sound !== undefined && sfxInfo(op.sound).loop === true)
   if (op.duck && laneOf(op) !== 'music') throw new OpError('only a music clip ducks under the voice')
   // ms on the video's clock the source lasts at its rate
   const playable = known === undefined ? undefined : (known - offset) / rate
@@ -280,16 +282,16 @@ function addAudioClip(
     inRange(
       op.duration,
       CLIP_MIN,
-      op.loop || playable === undefined ? VIDEO_MAX : Math.max(CLIP_MIN, playable),
+      loop || playable === undefined ? VIDEO_MAX : Math.max(CLIP_MIN, playable),
       'duration',
     )
-  else if (playable === undefined && !op.loop)
+  else if (playable === undefined && !loop)
     throw new OpError(
       'give duration (ms): the length of this audio is not known here (WAV files are measured)',
     )
   const rest = Math.max(CLIP_MIN, length - start)
   const duration =
-    op.duration ?? (op.loop || playable === undefined ? rest : Math.min(playable, rest))
+    op.duration ?? (loop || playable === undefined ? rest : Math.min(playable, rest))
   const track = laneOf(op)
   // the clip as the timeline's pickers make it (video/clips.ts), then the op's own fields
   const seconds = (known ?? duration) / 1000
@@ -320,7 +322,7 @@ function addAudioClip(
     volume: op.volume,
     fadeIn: op.fadeIn,
     fadeOut: op.fadeOut,
-    loop: op.loop,
+    loop: loop || undefined,
     ...(op.duck ? { duck: fitDuck(op.duck) } : {}),
     ...(op.rate != null ? { rate: op.rate } : {}),
   })

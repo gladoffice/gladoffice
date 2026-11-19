@@ -197,6 +197,16 @@ describe('video ops', () => {
     expect(describeDesign(createDocument({ width: 100, height: 100 })).video).toBeUndefined()
   })
 
+  it('a loop sound added by an op is a looped clip to the end of the video', () => {
+    const result = applyDesignOps(video(), [{ op: 'addAudioClip', sound: 'rain-loop', id: 'r' }])
+    if (!('doc' in result)) throw new Error('refused')
+    expect(result.doc.audio!.find((c) => c.id === 'r')).toMatchObject({
+      src: 'rain-loop',
+      loop: true,
+      duration: 9000,
+    })
+  })
+
   it('an op with an unknown sound id is rejected with the list', () => {
     const result = applyDesignOps(video(), [{ op: 'addAudioClip', sound: 'chimes' }])
     expect(result).toMatchObject({
