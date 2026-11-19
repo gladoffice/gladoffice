@@ -3,7 +3,7 @@
 // The retouch ops of image_apply (docs/spec/image-editor.md, AI → Retouch ops; Beta): one
 // stroke of a retouch tool along a list of points, run by the tool's own pixel code.
 import { describe, expect, it } from 'vitest'
-import { applyImageOps, imageOpCatalogBody, type ApplyEnv } from '../src/agent'
+import { applyImageOps, imageOpCatalogBody, inProcessFill, type ApplyEnv } from '../src/agent'
 import { PictureDoc } from '../src/doc'
 import { inpaint } from '../src/patchmatch'
 import { blank, type Pixels } from '../src/pixels'
@@ -26,7 +26,7 @@ function pattern(w = 40, h = 30): Pixels {
 }
 const picture = () => new PictureDoc(40, 30, pattern())
 
-const ok = async (doc: PictureDoc, ops: unknown[], env?: ApplyEnv) => {
+const ok = async (doc: PictureDoc, ops: unknown[], env: ApplyEnv = { fill: inProcessFill }) => {
   const result = await applyImageOps(doc, ops, env)
   if ('failure' in result) throw new Error(JSON.stringify(result.failure))
   return result

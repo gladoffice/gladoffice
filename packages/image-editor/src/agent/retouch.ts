@@ -3,8 +3,9 @@
  * The retouch ops of `image_apply` (docs/spec/image-editor.md, AI → Retouch ops; Beta): one
  * stroke of spot healing, the healing brush, the clone stamp, dodge or burn (`tone`), the blur
  * or sharpen brush (`focusBrush`) along a list of points, run by the tools' own pixel code (no smoothing,
- * full pen pressure). Nothing here needs a browser: where there is no `Worker` (the command
- * line), spot healing's content-aware fill runs in-process.
+ * full pen pressure). Nothing here needs a browser: spot healing's content-aware fill runs in
+ * the patch worker, or in-process where the caller gives `fill` (the command line has no
+ * `Worker`; `inProcessFill` in ./index.ts), so the fill's code never joins the page.
  */
 import type { PictureDoc } from '../doc'
 import type { Key } from '../i18n'
@@ -94,14 +95,10 @@ interface RetouchHelpers {
   /** rejects a layer without pixels */
   needPixels(): void
   fail(message: string, reason?: 'out_of_range'): OpError
+  /** the content-aware fill in this thread, where there is no Worker */
+  fill?: Fill
 }
 
-/** the content-aware fill in this thread (no Worker: the command line) */
-const inProcess: Fill = async (picture, hole) => {
-  const { inpaint } = await import('../patchmatch')
-  inpaint(picture, hole, 1)
-  return picture.data
-}
 
 /** one retouch op, applied as its own history step inside the batch; its summary line */
 export async function retouchOp(doc: PictureDoc, def: OpDef, raw: Record<string, unknown>, h: RetouchHelpers): Promise<string> {
@@ -129,7 +126,7 @@ export async function retouchOp(doc: PictureDoc, def: OpDef, raw: Record<string,
       box = bounds(marks.coverage, W, H)
       if (box) {
         edit.touch(box[0]!, box[1]!, box[2]!, box[3]!)
-        await fillSelection(pixels, marks.coverage, typeof Worker === 'undefined' ? inProcess : undefined, spotHealMargin(size))
+        await fillSelection(pixels, marks.coverage, h.fill, spotHealMargin(size))
       }
       break
     }
