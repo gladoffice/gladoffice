@@ -46,6 +46,8 @@ describe("the editors' shared helpers", () => {
       // artboard editor) that reports to it: each a chunk of its own otherwise
       'packages/ui/src/toast-bus.ts',
       'packages/ui/src/svelte/lazy-part.svelte.ts',
+      // the one-time stylesheet helper of the menu bar and the dialog frame styles
+      'packages/ui/src/styles-once.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)
