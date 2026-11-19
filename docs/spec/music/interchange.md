@@ -27,6 +27,9 @@ shows where it deviates. Exporters write auto tracks out as notes (the arranger'
 | `encodeAudio(rendered, 'm4a')`                           | `.m4a` (AAC-LC), app only   |
 | `exportScore(doc, format, { accompaniment })`            | `.pdf`, `.svg`, `.png`      |
 
+A MusicXML file (or an `.mxl`'s root file) is read as UTF-8, or as UTF-8 or UTF-16 when it starts
+with a byte order mark, as XML allows (2026-11-18, found by the test-depth corpus).
+
 Every File › Export item puts "Exporting MP3…" (the format's menu name: MusicXML, MIDI,
 ABC, WAV, MP3, Ogg, M4A, FLAC, PDF, SVG, PNG) in the status line at once and lets it
 paint before the score is rendered, encoded or laid out (shell.md, Long actions give

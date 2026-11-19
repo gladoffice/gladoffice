@@ -4,7 +4,14 @@
 // (docs/spec/music.md, Note entry and editing, Bars, Chords, Transport).
 import { describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
-import { barEvents, voiceEvents, type MusicDoc } from '@gladoffice/music-core'
+import {
+  arrange,
+  barEvents,
+  exportMidi,
+  importMidi,
+  voiceEvents,
+  type MusicDoc,
+} from '@gladoffice/music-core'
 import { Player } from '../src/player.svelte'
 import { en } from '../src/strings'
 import { open, setup } from './harness'
@@ -16,6 +23,22 @@ vi.mock('../src/notation', async (original) => ({
 setup()
 
 const bars = (doc: MusicDoc) => doc.sections[0]!.bars
+/** the melody as the player and the exports play it, in beats */
+const played = (doc: MusicDoc) =>
+  arrange(doc)
+    .tracks.find((t) => t.track.id === 'melody')!
+    .events.map(({ start, dur, pitches }) => ({ start, dur, pitches }))
+const eventsIn = (doc: MusicDoc, track: string, bar: number) =>
+  arrange(doc)
+    .tracks.find((t) => t.track.id === track)!
+    .events.filter((e) => e.bar === bar)
+/** the pitch classes an accompaniment track plays in a bar (0-based), sorted */
+const band = (doc: MusicDoc, track: string, bar: number) =>
+  [...new Set(eventsIn(doc, track, bar).flatMap((e) => e.pitches.map((p) => p % 12)))].sort(
+    (a, b) => a - b,
+  )
+const lowest = (doc: MusicDoc, track: string, bar: number) =>
+  Math.min(...eventsIn(doc, track, bar).flatMap((e) => e.pitches))
 const melody = (doc: MusicDoc, bar = 1, voice: 1 | 2 = 1) =>
   voiceEvents(barEvents(doc, bars(doc)[bar - 1]!, 'melody'), voice)
 
@@ -93,6 +116,36 @@ describe('music chord editor', () => {
     expect(bars(await ui.saved())[1]!.chords).toEqual([{ beat: 1, symbol: 'Dm' }])
   })
 
+  it('K writes the typed chord at the selected beat: drawn, saved, played by the band, one undo step', async () => {
+    const ui = await open()
+    flushSync(() => ui.barNumbers()[1]!.click())
+    ui.key('ArrowRight')
+    ui.key('k')
+    const input = ui.host.querySelector<HTMLInputElement>('.music-popover input')!
+    expect(input.value).toBe('G')
+    input.value = 'Dm'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    flushSync(() =>
+      ui.host
+        .querySelector('.music-popover form')!
+        .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })),
+    )
+    const drawn = () =>
+      [...ui.host.querySelectorAll('.music-chord')].map((c) => c.textContent?.trim())
+    expect(drawn().slice(0, 3)).toEqual(['C', 'Dm', 'Am'])
+    const saved = await ui.saved()
+    expect(bars(saved)[1]!.chords).toEqual([{ beat: 1, symbol: 'Dm' }])
+    // the pad and the bass play D minor in bar 2
+    expect(band(saved, 'pad', 1)).toEqual([2, 5, 9])
+    expect(lowest(saved, 'bass', 1) % 12).toBe(2)
+    await ui.handle.undo!()
+    const undone = await ui.saved()
+    expect(bars(undone)[1]!.chords).toEqual([{ beat: 1, symbol: 'G' }])
+    expect(band(undone, 'pad', 1)).toEqual([2, 7, 11])
+    expect(lowest(undone, 'bass', 1) % 12).toBe(7)
+    expect(drawn().slice(0, 3)).toEqual(['C', 'G', 'Am'])
+  })
+
   it('Remove clears the chord at the beat', async () => {
     const { ui, popover } = await editorAt()
     flushSync(() =>
@@ -121,7 +174,7 @@ describe('music palette buttons', () => {
     expect(first.pitch).toBeNull()
   })
 
-  it('Tie ties the selected note to the next', async () => {
+  it('Tie ties the selected note to the next: drawn, played as one note, one undo step', async () => {
     const ui = await open()
     flushSync(() => ui.barNumbers()[0]!.click())
     ui.key('ArrowRight')
@@ -130,9 +183,32 @@ describe('music palette buttons', () => {
     ui.key('e')
     ui.key('ArrowLeft')
     ui.key('ArrowLeft')
+    const untied = await ui.saved()
+    const ties = () => ui.host.querySelectorAll('.vf-stavetie').length
+    const tiesBefore = ties()
     ui.click(en.tie)
-    const notes = melody(await ui.saved())
+    const saved = await ui.saved()
+    const notes = melody(saved)
     expect(notes[0]!.tie).toBe(true)
+    expect(notes.slice(0, 2).map((e) => e.pitch)).toEqual([64, 64])
+    // the score redraws after the edit
+    await vi.waitFor(() => expect(ties()).toBe(tiesBefore + 1), { timeout: 5_000 })
+    // playback and the MIDI export play the two quarters as one half note
+    expect(played(untied).slice(0, 2)).toEqual([
+      { start: 0, dur: 1, pitches: [64] },
+      { start: 1, dur: 1, pitches: [64] },
+    ])
+    expect(played(saved)[0]).toEqual({ start: 0, dur: 2, pitches: [64] })
+    expect(played(saved)[1]!.start).toBe(2)
+    const midi = importMidi(exportMidi(saved).bytes).doc
+    const first = Object.values(midi.sections[0]!.bars[0]!.notes)
+      .flat()
+      .find((e) => e.pitch !== null)!
+    expect(first).toMatchObject({ pitch: 64, dur: { base: 2 } })
+    await ui.handle.undo!()
+    expect(melody(await ui.saved())[0]!.tie).toBeUndefined()
+    expect(played(await ui.saved()).slice(0, 2)).toEqual(played(untied).slice(0, 2))
+    await vi.waitFor(() => expect(ties()).toBe(tiesBefore), { timeout: 5_000 })
   })
 
   it('Triplet, R and Ctrl+3 make the selected note a triplet and take it back', async () => {

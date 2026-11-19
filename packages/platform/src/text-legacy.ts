@@ -108,6 +108,9 @@ function score(text: string): number {
     // half-width katakana is the signature of double-byte text misread as
     // Shift_JIS, and near-absent from real text: never a good sign
     else if (code >= 0xff61 && code <= 0xff9f) value -= 2
+    // bopomofo is how Big5 reads GBK's full-width punctuation (，：；), and rare in real
+    // text: without this GBK dialogue (“” —— ……) scored higher as Big5
+    else if (code >= 0x3105 && code <= 0x312f) value -= 2
     // hiragana and katakana: Japanese text, which GB18030 reads as rare ideographs
     else if (code >= 0x3041 && code <= 0x30ff) value += 3
     else if (code >= 0xac00 && code <= 0xd7af) value += COMMON_HANGUL.has(character) ? 3 : 1

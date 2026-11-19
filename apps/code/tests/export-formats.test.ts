@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/conversions.md 10.7: Export to Word and Export to EPUB without a dialog
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { strFromU8, unzipSync } from 'fflate'
 import type { writeEpub } from '@gladoffice/ebook/epub-write'
 import type { EditorContext, OfficeFile } from '@gladoffice/platform'
 import { codeExportFormats } from '../src/export-formats'
@@ -53,7 +54,9 @@ describe('Code & Text export formats', () => {
   })
 
   it('Code & Text exports Word and EPUB without a dialog', async () => {
-    const ctx = context(file('notes.md', 'Intro line.\n\n# The river\n\nText.\n\n## Banks\n\nMore.\n'))
+    const ctx = context(
+      file('notes.md', 'Intro line.\n\n# The river\n\nText.\n\n## Banks\n\nMore.\n'),
+    )
     const host = document.body.appendChild(document.createElement('div'))
     const handle = await mountEditor(host, ctx)
     expect(handle.exportFormats!().map((format) => format.id)).toEqual(['docx', 'epub'])
@@ -64,6 +67,12 @@ describe('Code & Text export formats', () => {
       mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     })
     expect([...word.bytes.slice(0, 2)]).toEqual([0x50, 0x4b])
+    // the Word file holds the text: the headings as heading styles, the paragraphs as text
+    const documentXml = strFromU8(unzipSync(word.bytes)['word/document.xml']!)
+    for (const text of ['Intro line.', 'The river', 'Text.', 'Banks', 'More.'])
+      expect(documentXml).toContain(`>${text}<`)
+    expect(documentXml).toMatch(/<w:pStyle w:val="Heading1"\/>[\s\S]*?The river/)
+    expect(documentXml).toMatch(/<w:pStyle w:val="Heading2"\/>[\s\S]*?Banks/)
 
     books.length = 0
     const epub = await handle.exportAs!('epub')
@@ -72,6 +81,14 @@ describe('Code & Text export formats', () => {
     expect(books[0]!.metadata.title).toBe('The river')
     expect(books[0]!.toc.map((entry) => entry.label)).toEqual(['The river'])
     expect(books[0]!.toc[0]!.children?.map((entry) => entry.label)).toEqual(['Banks'])
+    // the book's own files carry the text of every chapter
+    const parts = unzipSync(epub.bytes)
+    const chapters = Object.keys(parts)
+      .filter((path) => /chapter-\d+\.xhtml$/.test(path))
+      .map((path) => strFromU8(parts[path]!))
+      .join('\n')
+    for (const text of ['Intro line.', 'The river', 'Text.', 'Banks', 'More.'])
+      expect(chapters).toContain(text)
     // the option group's table of contents off
     await handle.exportAs!('epub', { settings: { toc: false } })
     expect(books[1]!.toc).toEqual([])

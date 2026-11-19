@@ -3,7 +3,14 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
 import { createClassComponent } from 'svelte/legacy'
-import { CLIP_MIME, MUSICXML_CLIP_MIME, newScore, type MusicDoc } from '@gladoffice/music-core'
+import {
+  CLIP_MIME,
+  MUSICXML_CLIP_MIME,
+  clipFromMusicXml,
+  newScore,
+  parseClip,
+  type MusicDoc,
+} from '@gladoffice/music-core'
 import MusicEditor from '../src/MusicEditor.svelte'
 import { MusicController } from '../src/controller.svelte'
 import { Player } from '../src/player.svelte'
@@ -971,9 +978,9 @@ describe('music editor interaction fixes', () => {
       .querySelectorAll<HTMLElement>('.music-bar-number')[0]!
       .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
     flushSync()
-    const item = [...host.querySelectorAll<HTMLButtonElement>('.music-menu [role="menuitem"]')].find(
-      (button) => button.textContent === en.pasteAsNewBars,
-    )!
+    const item = [
+      ...host.querySelectorAll<HTMLButtonElement>('.music-menu [role="menuitem"]'),
+    ].find((button) => button.textContent === en.pasteAsNewBars)!
     item.click()
     await vi.waitFor(() => expect(bars()).toHaveLength(5))
     expect(bars()[1]!.notes.melody!.map((e) => e.pitch)).toEqual([60, 61, 62, 63])
@@ -1116,6 +1123,55 @@ describe('music editor interaction fixes', () => {
     controller.undo()
     expect(pitches(2)).toEqual([64, 65, 60, 61])
     void host
+  })
+
+  it('cut puts the cut notes on both clipboard types and leaves rests; a paste brings them back; one undo each', async () => {
+    const { controller, surface } = await open()
+    const section = controller.doc.sections[0]!.id
+    const pitches = (bar: number) =>
+      controller.doc.sections[0]!.bars[bar - 1]!.notes.melody!.map((e) => e.pitch)
+    const store = new Map<string, string>()
+    const data = {
+      setData: (type: string, value: string) => void store.set(type, value),
+      getData: (type: string) => store.get(type) ?? '',
+    }
+    // Ctrl/Command+X: the browser fires cut on the focused score
+    const fire = (type: 'cut' | 'paste') => {
+      const event = new Event(type, { bubbles: true, cancelable: true })
+      Object.defineProperty(event, 'clipboardData', { value: data })
+      surface.dispatchEvent(event)
+      flushSync()
+      return event
+    }
+    controller.select({ section, bar: 1, note: 2 })
+    controller.select({ section, bar: 1, note: 3 }, true)
+    flushSync()
+    expect(fire('cut').defaultPrevented).toBe(true)
+    // the notes are gone: rests in their place, the bar still full
+    expect(pitches(1)).toEqual([60, null, null, 63])
+    // the clip holds the two cut notes, as GladOffice JSON and as MusicXML
+    const clip = parseClip(store.get(CLIP_MIME)!)!
+    expect(clip.kind).toBe('notes')
+    expect(clip.kind === 'notes' && clip.events.map((e) => [e.pitch, e.dur.base])).toEqual([
+      [61, 4],
+      [62, 4],
+    ])
+    const xml = clipFromMusicXml(store.get(MUSICXML_CLIP_MIME)!)
+    expect(
+      xml.bars
+        .flatMap((b) => b.notes.flat())
+        .filter((e) => e.pitch !== null)
+        .map((e) => e.pitch),
+    ).toEqual([61, 62])
+    // a paste at bar 3 writes the cut notes there
+    controller.select({ section, bar: 3, note: 1 })
+    flushSync()
+    fire('paste')
+    expect(pitches(3)).toEqual([61, 62, 69, 70])
+    controller.undo()
+    expect(pitches(3)).toEqual([67, 68, 69, 70])
+    controller.undo()
+    expect(pitches(1)).toEqual([60, 61, 62, 63])
   })
 
   it('a paste cut at the end of the section says what was left out', async () => {
