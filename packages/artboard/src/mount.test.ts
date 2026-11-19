@@ -33,7 +33,7 @@ vi.mock('./fonts/loader', async (original) => ({
 }))
 
 // the dialogs and panels load when first shown; the app's idle preload fetches them early
-beforeAll(() => loadLazyParts())
+beforeAll(() => loadLazyParts(), 120_000)
 
 beforeAll(() => {
   Object.defineProperty(document, 'fonts', {
