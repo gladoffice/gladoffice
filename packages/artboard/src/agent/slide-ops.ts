@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import { OpError, type GuideTopic } from '@gladoffice/platform/op-catalog'
 import { keyframesGuide } from './keyframes-guide'
+import { checkSteppedEases } from './kf-step-ease'
 import {
   ANIMATION_EFFECTS,
   MEDIA_EFFECTS,
@@ -45,6 +46,7 @@ import {
   picture,
   pictureOf,
   styleValue,
+  type OpContext,
   type OpRecord,
 } from './op-common'
 
@@ -301,7 +303,13 @@ type Timing = Partial<Pick<ElementAnimation, 'trigger' | 'duration' | 'delay' | 
 }
 
 /** an effect with its timing changed, checked against its element */
-function timed(a: ElementAnimation, t: Timing, type: string, text: boolean): ElementAnimation {
+function timed(
+  a: ElementAnimation,
+  t: Timing,
+  type: string,
+  text: boolean,
+  lenient: { bestEffort: boolean; warnings: string[] },
+): ElementAnimation {
   const next: ElementAnimation = { ...a }
   if (t.trigger !== undefined) next.trigger = t.trigger
   if (t.duration !== undefined) next.duration = t.duration
@@ -323,6 +331,9 @@ function timed(a: ElementAnimation, t: Timing, type: string, text: boolean): Ele
     if (Object.keys(t.params).length) next.params = { ...t.params }
     else delete next.params
   }
+  // a stepped ease plays a whole step, never a keyframe's segment (video.md, 5)
+  if (next.effect === 'keyframes' && next.params && t.params !== undefined)
+    next.params = checkSteppedEases(next.params, lenient.bestEffort, lenient.warnings)
   if (t.at === null) delete next.at
   else if (t.at !== undefined) next.at = t.at
   if (next.at !== undefined && next.trigger !== 'auto')
@@ -345,7 +356,14 @@ function sectionIndex(doc: ArtboardDocument, id: string): number {
   return k
 }
 
-export function applySlideOp(doc: ArtboardDocument, op: SlideOp): OpRecord {
+export function applySlideOp(
+  doc: ArtboardDocument,
+  op: SlideOp,
+  context: OpContext = {},
+): OpRecord {
+  const lenient = { bestEffort: !!context.bestEffort, warnings: [] as string[] }
+  const warned = (r: OpRecord): OpRecord =>
+    lenient.warnings.length ? { ...r, warnings: lenient.warnings } : r
   switch (op.op) {
     case 'setTransition': {
       const page = doc.pages[pageIndex(doc, op.page)]!
@@ -367,8 +385,8 @@ export function applySlideOp(doc: ArtboardDocument, op: SlideOp): OpRecord {
         effects.length ? 'click' : 'auto',
       )
       const { op: _op, id: _id, effect: _effect, ...timing } = op
-      setEffects(el, [...effects, timed(fresh, timing, el.type, el.type === 'text')])
-      return { op: op.op, id: el.id, index: effects.length }
+      setEffects(el, [...effects, timed(fresh, timing, el.type, el.type === 'text', lenient)])
+      return warned({ op: op.op, id: el.id, index: effects.length })
     }
     case 'setAnimation': {
       const { el } = element(doc, op.id)
@@ -385,9 +403,9 @@ export function applySlideOp(doc: ArtboardDocument, op: SlideOp): OpRecord {
         kind && kind !== was.effect
           ? { ...freshEffect(kind, was.order, was.trigger), delay: was.delay }
           : was
-      effects[op.index] = timed(base, timing, el.type, el.type === 'text')
+      effects[op.index] = timed(base, timing, el.type, el.type === 'text', lenient)
       setEffects(el, effects)
-      return { op: op.op, id: el.id }
+      return warned({ op: op.op, id: el.id })
     }
     case 'removeAnimation': {
       const { el } = element(doc, op.id)

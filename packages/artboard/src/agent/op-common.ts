@@ -102,6 +102,8 @@ export interface OpRecord {
   duration?: number
   /** addPage with duplicate: each original element id with its copy's id */
   copies?: Record<string, string>
+  /** best effort: what the op dropped to apply (kf-step-ease.ts) */
+  warnings?: string[]
 }
 
 /** audio a host read for an op before the batch runs (video-ops.ts addAudioClip) */
@@ -124,6 +126,11 @@ export interface OpContext {
    * by a host that has the engine (the CLI); the in-app agent runs the op on its own instead
    */
   designMd?: (doc: ArtboardDocument, markdown: string) => ArtboardDocument
+  /**
+   * the batch runs in best-effort mode: an op drops what it can drop and applies, with a
+   * record warning, instead of being refused (a stepped keyframe ease, kf-step-ease.ts)
+   */
+  bestEffort?: boolean
 }
 
 interface Located {

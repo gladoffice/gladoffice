@@ -994,6 +994,27 @@ loads only when a composition is opened`.
     before its at, inside its element time`, `at counts from the scene's start, not the
     element's`, `the player holds a waiting keyframes step at its first frame`, `guide
     design keyframes returns the keyframes reference`.
+  - **Stepped eases in a keyframe** (owner decision, 2026-11-19): `on-twos` and
+    `on-threes` step a whole effect's time (12 and 8 fps, `STEPPED_FPS` in
+    `animation/easing.ts`); as a keyframe's `ease` they would play linear. `addAnimation`
+    and `setAnimation` refuse a `params.kf` keyframe naming one, in the default (atomic)
+    mode, with an error naming the keyframe's index as written and pointing to `steps(n)`
+    (`params.kf keyframe 2: ease "on-twos" steps a whole effect at 12 fps, not a keyframe's
+    segment (it would play linear); use steps(n) for n held values over the segment`).
+    Best effort: when the host runs the batch in best-effort mode (`OpContext.bestEffort`;
+    the CLI's and MCP's `best_effort` mode passes it once design apply has the modes,
+    agent-editors.md, Op batches) the op applies with that keyframe's `ease` dropped (the
+    segment plays linear, as it would have) and the op's record carries
+    `warnings: ["params.kf keyframe 2: ease \"on-twos\" dropped ..."]`. A step's own
+    `easing` `on-twos` or `on-threes` (outside `params.kf`) stays valid. Reading a file is
+    unchanged: a `.glad` or template holding such an ease inside `kf` opens and plays the
+    segment linear; the template validator still accepts it (no template uses one). The
+    keyframes guide says they are refused, from the same constants. Acceptance
+    (`agent/kf-step-ease.test.ts`): `addAnimation refuses on-twos as a keyframe ease, naming
+    the keyframe and steps(n)`, `setAnimation refuses on-threes as a keyframe ease`, `a
+    step's own easing on-twos is still accepted`, `best effort drops the stepped keyframe
+    ease with a warning`, `a file with on-twos inside kf still opens and plays linear`, `the
+    keyframes guide says stepped eases are refused in a keyframe`.
   - **Length** (2026-11-14): the `.glad` parser keeps a parameter string up to 200
     characters, except `kf`, which may be up to `KF_MAX_LENGTH` (131 072 since 2026-11-15,
     motion/masks-blend.md 10.3) characters: 64 keyframes with every property at its longest
