@@ -29,6 +29,8 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
 </svg>
 ```
 
+- **Pixel assets** (`style: "pixel"`) follow section 15 where it differs (a viewBox in art
+  pixels, frames, palettes, tiles).
 - **Root:** `xmlns="http://www.w3.org/2000/svg"`, `viewBox="0 0 W H"` with `width="W"`
   and `height="H"`; W and H whole numbers, the longer side exactly 1000, the shorter 250–1000.
   No other root attribute.
@@ -123,8 +125,8 @@ that every browser draws as it is (no editor needed), plus a small JSON block of
   Names and tags are translated later by Codex `gpt-6.1-sol` at xhigh (Sonnet only if Codex
   refuses; owner decision, 2026-11-17), never by the drawer.
 - `category`: `people`, `animals`, `objects`, `vehicles`, `buildings`, `nature`,
-  `symbols` (section 5). `style`: `flat-cut`, `mono-line`, `rounded-cartoon`,
-  `shaded-game` (section 4).
+  `symbols` (section 5), and `tiles` for pixel assets only. `style`: `flat-cut`,
+  `mono-line`, `rounded-cartoon`, `shaded-game` (section 4), or `pixel` (section 15).
 - `view`: `side` (side elevation; a character faces right, toward +x), `front` (faces
   the viewer), `three-quarter`, `top` (plan view, symbols and maps), `icon` (no
   perspective: symbols and badges). A left-facing variant is never drawn: hosts mirror.
@@ -191,7 +193,7 @@ draws correctly anywhere without any tooling.
 
 ## 4. Styles
 
-Four styles; one asset is in exactly one. Every style follows the drawing craft of
+Four styles, and the pixel style of section 15; one asset is in exactly one. Every style follows the drawing craft of
 packages/templates/AUTHORING.md (recipe 28): real proportions, one view per drawing,
 verticals vertical, the two or three features that make a subject recognisable drawn so
 they read at 240 px, clean arcs and smooth Béziers, every line landing on another line or
@@ -1018,8 +1020,8 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
   git; optional, as the model library's, until its first pack is published):
   `bundles/<category>--<style>.json`, `index.json` and `translations/<lang>.json` plus
   `translations/pending.json`. Nothing else: no file per asset and no thumbnails (owner,
-  2026-11-17), so the folder holds at most 7 × 4 bundles, the index and the 21 translation
-  files (50 files), however many assets it has; the template site's file cap
+  2026-11-17), so the folder holds at most 7 × 4 bundles, the pixel style's 8 (section 15),
+  the index and the 21 translation files (58 files), however many assets it has; the template site's file cap
   (`tools/check-web-build.mjs`) never grows with the library.
 - **A bundle** holds one category's assets in one style: `{ "version": 1, "assets": {
 "<id>": "<the SVG text>" } }`, ids in code-point order, each text the asset as approved,
@@ -1115,7 +1117,7 @@ open (svg-editor.md, SVG assets). Video templates from batch 6 on use them.
 - **Acceptance** (`tools/svg-assets/tests/import.test.mjs`, `apps/svg/src/samples.test.ts`,
   the picker's component test; E2E `e2e/web/svg-assets.spec.ts`): `import puts approved
 assets into their bundles and rebuilds the index`, `a new batch adds to the existing
-bundles`, `the library adds at most 50 files, whatever its size`, `import refuses an asset with checker
+bundles`, `the library adds at most 58 files, whatever its size`, `import refuses an asset with checker
 errors`, `a later folder overrides an earlier one`, `import is idempotent`, `the index
 holds exactly its fields, sorted`, `the library index declares CC0-1.0`, `a dry run writes nothing`, `import reads metadata stored
 with entities`, `import keeps a declared start: "empty" and refuses it where nothing opens from
@@ -1132,6 +1134,109 @@ opens` (check-web-build), `a library asset inserts natively and opens rigged` (E
   `tools/model-library/tests/translate.test.mjs`: `--svg-library exports, merges and checks
 the library's names and tags like the samples'`; `tools/tests/zh-tw.test.mjs`: `the SVG
 library names get zh-TW once translated, git-ignored`.
+
+## 15. Pixel assets (owner, 2026-11-19)
+
+A family of pixel-game assets in a fifth style, `pixel`: side-view platformer pieces (`pf`
+in the id: `tiles-pf-grass-top-pixel`), top-down RPG pieces (`td`), and shared UI (`ui`) and
+effects (`fx`), about 400 assets (owner, 2026-11-19: the whole list, no cut). Pixel art does
+not survive rotation, smooth scaling or the 1000-unit box, so this section replaces
+sections 1–6 for `style: "pixel"` where it says so; everything it does not mention holds.
+
+- **Drawn as text, built by the converter.** The drawer writes a `.px` text grid (one
+  palette letter per art pixel; the format is `tools/svg-assets/pixel/README.md`) and
+  `tools/svg-assets/pixel/build.mjs` makes the SVG. A pixel asset's SVG is **exactly what
+  the converter makes of its pixels**, byte for byte; the checker reads the pixels back from
+  the SVG, rebuilds it and fails anything else (`pixel-source`), so every rule of the `.px`
+  format holds for the SVG too. The `.px` sources are kept in git,
+  `apps/svg/pixel-sources/<id>.px` (CC0 1.0 like the assets; text, a few KB each), and the
+  import tool copies each one there (section 14).
+- **Root** (replaces section 1, Root): `viewBox="0 0 W H"` in art pixels (W × H is the
+  grid, 1–256 each), `width` and `height` the grid times `k`, the largest whole number that
+  keeps the longer side at most 1000 (16 → 62, 24 → 41, 48 → 20, 128 → 7), and
+  `shape-rendering="crispEdges"`. Elements: `svg`, `metadata`, `gladoffice:asset`, `g`
+  (frames only) and `path`; each path is one colour, `fill` and `data-gladoffice-swatch`,
+  its `d` whole-pixel rectangles (`M x y h w v h h -w z`). No stroke, gradient, curve or
+  transparency (a frame group's `opacity="0"` aside).
+- **Metadata** (section 2): the usual fields with `style: "pixel"`; `category` adds
+  **`tiles`** (terrain and other pieces that fit together; pixel only); `view` is `side`,
+  **`top-down`** (pixel only: the ground seen from above, standing things showing their
+  front) or `icon`; `rig` is **`frames`** (pixel only) or `none`; `size` is `null` (one art
+  pixel is the same size in every pixel asset, a 16-pixel cell about one metre, so pixel
+  assets fit together without the scale chart); `ground` is the row under the lowest painted
+  pixel of the first frame for a side-view person, animal or vehicle, else `null`; the
+  swatches are the palette's swatches the asset uses (any number; section 3's four to six
+  does not apply); `bones` is `{}`, or `{ "sprite": { "parent": null, "pivot": [W/2,
+  ground or H] } }` for `frames`; `poses` is `{}`. One more field, required for pixel and
+  only for pixel: `pixel: { grid: [W, H], zoom: k, palette, tile?, frames? }`, `tile` being
+  `{ kind, set?, piece? }` and `frames` `{ fps, clips: { <clip>: [<frame>…] } }`.
+- **Palettes** (`tools/svg-assets/pixel/palettes/`): `meadow-24` (platformer), `hearth-16`
+  (RPG) and the four-shade `moss-4`, our own values (CC0 1.0). Every colour of an asset is a
+  colour of its palette (`pixel-palette`). The four-shade version of any asset is a swatch
+  swap by lightness (`shadeOf`, `px-core.mjs`), never drawn apart; `pixel-moss` warns when
+  two touching materials fall to one shade.
+- **Frames** (the swappable parts of section 8, used now): an animated asset has one
+  `<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite"
+  data-gladoffice-skin="<frame>">` per frame, the first without `opacity`, every other one
+  `opacity="0"`, so a browser, a thumbnail and a plain insert show the first frame. Clips
+  name frames in play order at the asset's `fps`. Pixel art moves by frames, never by
+  rotating parts; a character faces right and hosts mirror it.
+- **Tiles**: `tile.kind` is `fill` (repeats both ways), `wrap-x` (sideways: parallax
+  layers), `strip-y`, `slice9` (pieces `top-left`, `top`, `top-right`, `left`, `fill`,
+  `right`, `bottom-left`, `bottom`, `bottom-right`, inner corners), `slice3` (`left`,
+  `middle`, `right`) or `edge13` (the 9 pieces of `slice9` plus four inner corners). Where
+  two pieces of one `set` can sit side by side, the facing edges are the same pixels: A's
+  right column is B's left column, A's bottom row is B's top row, a repeating piece's
+  left column its right column (`tile-seam`, checked across the assets checked together;
+  inner corners are judged on the review map). A lone `fill` or `wrap-x` tile whose
+  opposite edges differ warns (`tile-seam`).
+- **Checker** (section 9): for pixel, the rules of sections 1–6 that need vector drawing
+  (the 1000 box, decimals, swatch counts, scale, padding, rigs, poses, strokes, craft) do
+  not apply. Errors: `pixel-source` (the root, the elements, a path that is not whole
+  rectangles, or a file that is not what the converter makes of its pixels), the `.px`
+  format's rules on the pixels read back (`header`, `palette`, `rows`, `frames`, `clip`,
+  `fps`, `size`), the `pixel` field, `tile-seam` between pieces of a set. Warnings:
+  `ground` (a grounded frame whose feet leave the first frame's ground line), `clip` (a
+  frame in no clip), `size` (over 24 KB; 40 KB fails), `pixel-moss`, `tile-seam` on a lone
+  `fill` or `wrap-x` tile.
+- **Library** (section 14): pixel assets go into `<category>--pixel.json` bundles like any
+  style; `tiles` exists only in pixel, so the library holds at most 7 × 5 + 1 bundles, the
+  index and the translations: 58 files. The import tool also requires `<id>.px` beside
+  `<id>.svg`, refuses an SVG that is not the build of that `.px`, and copies the `.px` to
+  `apps/svg/pixel-sources/`.
+- **Hosts.** No new control anywhere (owner, 2026-11-19); a pixel asset is placed at whole
+  multiples of its grid so every art pixel stays square:
+  - **Picker** (section 14): the Style select gains **Pixel art** and the Category select
+    **Tiles** (two new strings in every host's picker strings; translated as interface
+    strings). A pixel tile is drawn at the whole scale that fits the tile
+    (`image-rendering: pixelated`), never 7.5×.
+  - **Native insert** (section 13): a pixel asset is placed at 4× its grid (a 16 × 24
+    character is 64 × 96), sized from the grid, not the viewBox's 1000; its paths are
+    shapes as usual. A `frames` asset becomes one part group per frame (the first shown,
+    the others at opacity 0) and plays its first clip, looping, as a Custom motion step of
+    hold opacity keyframes at the asset's fps (each frame group shown for its slots of the
+    clip, `steps` easing); the user changes or removes it with the existing motion
+    controls. The asset group records `assetFrames: { fps, clips }`.
+  - **SVG Vector editor** (section 11): a `frames` asset opens with one group per frame
+    named after it, the first frame shown and the others hidden, and the Bones panel's
+    Motion menu lists the asset's clips; choosing one writes hold opacity keyframes for the
+    frame groups at the playhead (one undo step) and shows Animate mode, as a standard rig's
+    motion does. The animated SVG, Lottie and video exports play them as they play hold keys.
+- **Originality.** Our own designs only: no known game's characters, items, blocks, pipes,
+  HUD layouts, level layouts or console palettes (the plan's not-like list, carried in each
+  Dot package and in each list row's `not_like`).
+- **Acceptance** (`tools/svg-assets/tests/pixel.test.mjs`, `node --test`): `a pixel asset
+  built by the converter passes the checker`, `a pixel SVG that is not the converter's
+  build fails pixel-source`, `a pixel colour outside its palette fails`, `tile pieces of a
+  set whose facing edges differ fail tile-seam`, `a lone fill tile whose opposite edges
+  differ warns`, `two touching materials that fall to one moss shade warn`, `pixel bundles
+  and the tiles category raise the library to 58 files`, `import requires the .px beside a
+  pixel SVG, refuses a mismatch and copies the .px to the sources`;
+  (`tools/svg-assets/pixel/tests/*.test.mjs`) the `.px` format, the converter, the editor's
+  round trip; hosts: `a pixel asset inserts at 4× its grid with one part group per frame`,
+  `an animated pixel asset plays its first clip as hold opacity keyframes`, `a frames asset
+  opens in the SVG Vector editor with its clips in the Motion menu`, `the picker draws a
+  pixel tile at a whole scale`.
 
 ## Acceptance
 
