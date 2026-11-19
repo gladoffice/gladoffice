@@ -99,12 +99,20 @@ const COMMON_HANGUL = new Set(
  */
 function score(text: string): number {
   let value = 0
+  let index = 0
   for (const character of text) {
     const code = character.codePointAt(0) ?? 0
+    const at = index
+    index += character.length
     if (character === '\uFFFD') value -= 20
     else if (code < 0x20 && character !== '\n' && character !== '\r' && character !== '\t')
       value -= 10
     else if (code < 0x7f) value += 1
+    // an accented Latin letter inside a word (München, Fläche, Ação): the signature of
+    // Windows-1252 text. Its byte and the letter after it also form a valid GBK or Big5
+    // pair, which read as one ideograph would otherwise outscore it; double-byte text
+    // read as Windows-1252 seldom puts such a letter inside an ASCII word.
+    else if (isLatinLetter(code) && insideLatinWord(text, at)) value += 3
     // half-width katakana is the signature of double-byte text misread as
     // Shift_JIS, and near-absent from real text: never a good sign
     else if (code >= 0xff61 && code <= 0xff9f) value -= 2
@@ -121,6 +129,23 @@ function score(text: string): number {
       value += 2
   }
   return value
+}
+
+function isAsciiLetter(code: number): boolean {
+  return (code >= 0x41 && code <= 0x5a) || (code >= 0x61 && code <= 0x7a)
+}
+
+/** À-ÿ without × and ÷: the accented letters of Windows-1252. */
+function isLatinLetter(code: number): boolean {
+  return code >= 0xc0 && code <= 0xff && code !== 0xd7 && code !== 0xf7
+}
+
+/** Letters on both sides of `at`, at least one of them ASCII. */
+function insideLatinWord(text: string, at: number): boolean {
+  const before = text.charCodeAt(at - 1)
+  const after = text.charCodeAt(at + 1)
+  const letter = (code: number) => isAsciiLetter(code) || isLatinLetter(code)
+  return letter(before) && letter(after) && (isAsciiLetter(before) || isAsciiLetter(after))
 }
 
 /**

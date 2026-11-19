@@ -87,6 +87,43 @@ describe('text files', () => {
     }
   })
 
+  it('Western (Windows-1252) text with accents inside words is not read as GBK or Big5, with or without a CJK hint', () => {
+    const samples = [
+      // the corpus CSVs (test depth, 2026-11-18): Latin-1 German with ; and decimal commas
+      'Stadt;Einwohner;Fläche\nMünchen;1.512.491;310,7\nKöln;1.084.831;405,0\nDüsseldorf;629.047;217,4\n',
+      'name;price\nCafé;3,50\nCrème brûlée;7,25\nNaïve – “quoted”;1,00\n',
+      'Le château était très élégant; la forêt près du lac reçoit beaucoup de visiteurs.\n',
+      'El niño comió una piña en Málaga; mañana el señor viajará a Cádiz.\n',
+      'Größe,Straße,Übergabe,Bestätigung\nKühlschrank,Öffnungszeiten,Gebühren,Aufzüge\n',
+      'Ação,Coração,Informação\nSão Paulo,Brasília,Belém\n',
+    ]
+    for (const text of samples) {
+      const encoded = encodeText(text, 'windows-1252', false)!
+      for (const hint of [undefined, 'gb18030', 'big5', 'shift_jis', 'euc-kr']) {
+        expect(decodeText(encoded, hint), `${hint}: ${text}`).toEqual({
+          text,
+          encoding: 'windows-1252',
+          bom: false,
+        })
+      }
+    }
+  })
+
+  it('CJK text mixed with Latin words is still read in its own encoding', () => {
+    const samples = [
+      ['gb18030', 'Excel表格的使用方法：打开Windows系统的设置，选择Office软件。\n'],
+      ['gb18030', '姓名,城市,金额\n张三,北京,100\n李四,上海,200.5\n'],
+      ['big5', '使用Windows系統的設定，選擇Office軟體與Excel表格。\n'],
+      ['shift_jis', 'WindowsのPC設定でExcelを開きます。名前,都市\n'],
+      ['euc-kr', 'Windows에서 Excel 파일을 엽니다. 이름,도시\n'],
+    ] as const
+    for (const [encoding, text] of samples) {
+      const encoded = encodeText(text, encoding, false)!
+      const decoded = decodeText(encoded, LEGACY_ENCODING_BY_LANG[langOf(encoding)])
+      expect(decoded, text).toEqual({ text, encoding, bom: false })
+    }
+  })
+
   it('GBK text with curly quotes, dashes and ellipses is not read as Big5', () => {
     // GBK's full-width punctuation (，：) reads as Big5 bopomofo, and its “” —— ……
     // as ideographs there: dialogue in Chinese prose went to Big5 even with a zh hint
