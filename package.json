@@ -108,6 +108,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@gladoffice/artboard": "*",
+    "@gladoffice/audio-core": "*",
     "@gladoffice/bridge-protocol": "*",
     "@gladoffice/docs-core": "*",
     "@gladoffice/docx-engine": "*",

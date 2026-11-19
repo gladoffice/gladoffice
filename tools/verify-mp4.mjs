@@ -5,7 +5,7 @@
  *
  *   node tools/verify-mp4.mjs <file.mp4> --glad <file.glad|template.json> [--fps 30]
  *     [--size <w>x<h>] [--audio auto|required|silent|any] [--audio-codec aac]
- *     [--max-silence 3] [--max-freeze 1.5] [--sync] [--json]
+ *     [--max-silence 3] [--max-freeze 1.5] [--sync] [--events <list.json>] [--json]
  *
  * The expected values come from the document (its size, its length by the editor's own
  * `videoLength`, sound required when it has audio clips) or from the flags, never from the MP4.
@@ -13,15 +13,16 @@
  * max(0.1 s, one frame); a full decode without errors; a seek to the first, middle and last frame
  * that decodes; the audio policy (AAC when present, or the codec `--audio-codec` names); the
  * signal checks of mp4-signal.mjs (loudness, true peak, clipping, silences, the audio's length,
- * black and frozen stretches); with `--sync`, each sound event's onset within one frame
- * (av-sync.mjs). Prints each check as passed, warning or failed and the file's SHA-256; exits 1
- * when a check fails (a warning does not), 2 on a usage error.
+ * black and frozen stretches); with `--sync`, each sound event within one frame, found by its
+ * own waveform (av-sync.mjs; `--events` times a list made elsewhere). Prints each check as
+ * passed, warning or failed and the file's SHA-256; exits 1 when a check fails (a warning does
+ * not), 2 on a usage error.
  */
 import '../packages/templates/tools/lib/ts-imports.mjs'
 import { createHash } from 'node:crypto'
 import { createReadStream, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { SYNC_RATE, soundEvents, syncOffsets } from './av-sync.mjs'
+import { SYNC_RATE, listedEvents, soundEvents, syncOffsets } from './av-sync.mjs'
 import { decodeAudio, hasFfmpeg, run, signalChecks } from './mp4-signal.mjs'
 
 export { hasFfmpeg }
@@ -78,7 +79,7 @@ function decodesAt(file, seconds) {
  * the offset of each sound event (soundEvents) when `options.events` is given.
  * @param {string} file
  * @param {ReturnType<typeof expectedFromDocument>} expected
- * @param {{ maxSilence?: number, maxFreeze?: number, events?: ReturnType<typeof soundEvents> }} [options]
+ * @param {{ maxSilence?: number, maxFreeze?: number, events?: Parameters<typeof syncOffsets>[0] }} [options]
  */
 export async function verifyMp4(file, expected, { maxSilence = 3, maxFreeze = 1.5, events } = {}) {
   /** @type {{ name: string, status: 'passed' | 'warning' | 'failed', detail: string }[]} */
@@ -127,7 +128,7 @@ export async function verifyMp4(file, expected, { maxSilence = 3, maxFreeze = 1.
     check(
       `A/V sync within one frame (${events.length} event(s))`,
       !late.length && (a || !events.length),
-      !events.length ? 'no sound events' : !a ? 'no audio stream' : late.length ? late.map((e) => `${(e.time / 1000).toFixed(3)} s ${e.name}: ${e.offset === undefined ? 'no onset' : `${e.offset > 0 ? '+' : ''}${e.offset} ms`}`).join(', ') : `worst ${Math.max(...sync.map((e) => Math.abs(e.offset ?? 0)))} ms`,
+      !events.length ? 'no sound events' : !a ? 'no audio stream' : late.length ? late.map((e) => `${(e.time / 1000).toFixed(3)} s ${e.name}: ${e.offset === undefined ? 'not found' : `${e.offset > 0 ? '+' : ''}${e.offset} ms`}`).join(', ') : `worst ${Math.max(...sync.map((e) => Math.abs(e.offset ?? 0)))} ms`,
     )
   }
   return { file, sha256: await sha256(file), expected, checks, ...(sync ? { sync } : {}), ok: checks.every((c) => c.status !== 'failed') }
@@ -138,7 +139,7 @@ export function formatVerify(report) {
   return [
     report.file,
     ...report.checks.map((c) => `  ${c.status === 'failed' ? 'FAILED ' : c.status === 'warning' ? 'warning' : 'passed '}  ${c.name}: ${c.detail}`),
-    ...(report.sync ?? []).map((e) => `    ${(e.time / 1000).toFixed(3)} s  ${e.name}: ${e.timed === false ? 'not timed' : e.offset === undefined ? 'no onset' : `${e.offset > 0 ? '+' : ''}${e.offset} ms`}`),
+    ...(report.sync ?? []).map((e) => `    ${(e.time / 1000).toFixed(3)} s  ${e.name}: ${e.offset === undefined ? 'not found' : `${e.offset > 0 ? '+' : ''}${e.offset} ms`} (${e.method}${e.score === undefined ? '' : ` ${e.score}`})`),
     `  sha256 ${report.sha256}`,
   ].join('\n')
 }
@@ -157,10 +158,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const maxSilence = Number(opt('--max-silence') ?? 3)
   const maxFreeze = Number(opt('--max-freeze') ?? 1.5)
   const json = args.includes('--json')
-  const sync = args.includes('--sync')
+  const listed = opt('--events')
+  const sync = args.includes('--sync') || listed !== undefined
   const [file] = args.filter((a) => !a.startsWith('--'))
   if (!file || !glad || !['auto', 'required', 'silent', 'any'].includes(audio) || (size && !/^\d+x\d+$/.test(size)) || !(maxSilence > 0) || !(maxFreeze > 0)) {
-    console.error('usage: node tools/verify-mp4.mjs <file.mp4> --glad <file.glad|template.json> [--fps 30] [--size <w>x<h>] [--audio auto|required|silent|any] [--audio-codec aac] [--max-silence 3] [--max-freeze 1.5] [--sync] [--json]')
+    console.error('usage: node tools/verify-mp4.mjs <file.mp4> --glad <file.glad|template.json> [--fps 30] [--size <w>x<h>] [--audio auto|required|silent|any] [--audio-codec aac] [--max-silence 3] [--max-freeze 1.5] [--sync] [--events <list.json>] [--json]')
     process.exit(2)
   }
   if (!hasFfmpeg()) {
@@ -169,7 +171,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   const data = JSON.parse(readFileSync(glad, 'utf8'))
   const expected = expectedFromDocument(data, { fps, size, audio, audioCodec })
-  const report = await verifyMp4(file, expected, { maxSilence, maxFreeze, ...(sync ? { events: soundEvents(data) } : {}) })
+  const report = await verifyMp4(file, expected, { maxSilence, maxFreeze, ...(sync ? { events: listed ? listedEvents(JSON.parse(readFileSync(listed, 'utf8'))) : soundEvents(data) } : {}) })
   console.log(json ? JSON.stringify(report, null, 2) : formatVerify(report))
   process.exit(report.ok ? 0 : 1)
 }
