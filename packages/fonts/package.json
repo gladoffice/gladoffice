@@ -18,7 +18,8 @@
     "./hosted/manifest.json": "./hosted/manifest.json",
     "./face-rule": "./src/face-rule.ts",
     "./hosted": "./src/hosted.ts",
-    "./scripts": "./src/scripts.mjs"
+    "./scripts": "./src/scripts.mjs",
+    "./sites": "./src/sites.mjs"
   },
   "scripts": {
     "test": "vitest run",

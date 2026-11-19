@@ -19,7 +19,7 @@ import {
   familyCss,
   faceZips,
   writeFontFiles,
-  writeFontSite,
+  writeFontSites,
 } from '../config/font-site'
 import { faceKey } from '@gladoffice/fonts/face-rule'
 import { parseStaticHeaders, headersForPath } from '../config/static-headers'
@@ -62,7 +62,7 @@ describe('font site build', () => {
     const root = tempDir('gladoffice-font-site-')
     const out = join(root, 'dist-font')
     // 3 slices, faces, licence, manifest; font.css, a zip per face and _headers
-    expect(writeFontSite(hosted(root), out, 'https://font0.gladoffice.com/')).toBe(10)
+    expect(writeFontSites(hosted(root), [out], ['https://font0.gladoffice.com/'])).toEqual([10])
     expect(readdirSync(out).sort()).toEqual(['_headers', 'inter', 'manifest.json'])
     expect(readdirSync(join(out, 'inter')).sort()).toEqual([
       '0123456789abcdef.woff2',
@@ -104,6 +104,32 @@ describe('font site build', () => {
     expect(at('/inter/font.css')['Cache-Control']).toBe('no-cache')
     expect(at('/inter/inter-100-900.zip')['Cache-Control']).toBe('no-cache')
     expect(at('/manifest.json')['Cache-Control']).toBe('no-cache')
+  })
+
+  it('puts each family on the font site its slug gives', () => {
+    // docs/spec/architecture.md, Fonts site: a font1- family on font1, the others on font0
+    const root = tempDir('gladoffice-font-site-')
+    const dir = hosted(root)
+    cpSync(join(dir, 'inter'), join(dir, 'font1-wenkai'), { recursive: true })
+    writeFileSync(
+      join(dir, 'manifest.json'),
+      '{"version":1,"families":{"Inter":{"slug":"inter"},"WenKai":{"slug":"font1-wenkai"}}}',
+    )
+    const sites = ['https://font0.gladoffice.com/', 'https://font1.gladoffice.com/']
+    const outs = [join(root, 'dist-font'), join(root, 'dist-font1')]
+    expect(writeFontSites(dir, outs, sites)).toEqual([10, 9])
+    expect(readdirSync(outs[0]!).sort()).toEqual(['_headers', 'inter', 'manifest.json'])
+    expect(readdirSync(outs[1]!).sort()).toEqual(['_headers', 'font1-wenkai'])
+    expect(readFileSync(join(outs[1]!, 'font1-wenkai', 'font.css'), 'utf8')).toContain(
+      'src:url("https://font1.gladoffice.com/font1-wenkai/0123456789abcdef.woff2")',
+    )
+    expect(readFileSync(join(outs[1]!, '_headers'), 'utf8')).toBe(
+      readFileSync(join(outs[0]!, '_headers'), 'utf8'),
+    )
+    // a family whose site the build does not list fails it
+    expect(() => writeFontSites(dir, outs.slice(0, 1), sites.slice(0, 1))).toThrow(
+      /font1-wenkai belongs on font site 1/,
+    )
   })
 
   it("writes the main site's fonts folder without headers of its own", () => {
@@ -178,7 +204,7 @@ describe('font site build', () => {
     )
     const out = join(root, 'dist-font')
     // the face, faces.json, licence, manifest; font.css, one zip and _headers
-    expect(writeFontSite(dir, out, 'https://font0.gladoffice.com/')).toBe(7)
+    expect(writeFontSites(dir, [out], ['https://font0.gladoffice.com/'])).toEqual([7])
     expect(readdirSync(join(out, 'stixtwomath')).sort()).toEqual([
       '094191335def3f04.woff2',
       'OFL.txt',

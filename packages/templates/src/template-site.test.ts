@@ -3,7 +3,7 @@
 // template site or from its own templates/ folder.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { loadTemplate, pictureUrl } from './index'
-import { pictureSite } from '../scripts/picture-sites.mjs'
+import { NEW_PICTURE_SITE, newPictureName, pictureSite } from '../scripts/picture-sites.mjs'
 import { templateShardFile } from '../scripts/shards.mjs'
 
 const site = 'https://tmpl.example.test/'
@@ -231,6 +231,17 @@ it("a picture's name gives its picture site", () => {
   expect(pictureSite('img01-sea.webp')).toBe(0)
 })
 
+it('the picture tools name new pictures for the open picture site', () => {
+  // docs/spec/architecture.md, Pictures site: new pictures and their thumbnails go to img2
+  expect(NEW_PICTURE_SITE).toBe(2)
+  expect(newPictureName('sea.webp')).toBe('img2-sea.webp')
+  expect(newPictureName('img1-sea.webp')).toBe('img2-sea.webp')
+  expect(newPictureName('img2-sea.webp')).toBe('img2-sea.webp')
+  expect(newPictureName('img3-sea.webp')).toBe('img3-sea.webp')
+  expect(newPictureName('image-sea.webp')).toBe('img2-image-sea.webp')
+  expect(pictureSite(newPictureName('typical-a.webp'))).toBe(NEW_PICTURE_SITE)
+})
+
 it('every picture site holds at most 20,000 files', async () => {
   // docs/spec/architecture.md, Pictures site: a Cloudflare Pages project per site, each
   // its pictures, their thumbnails and _headers
@@ -246,6 +257,29 @@ it('every picture site holds at most 20,000 files', async () => {
     counts[pictureSite(name)] = (counts[pictureSite(name)] ?? 1) + 1
   expect(counts.length).toBeGreaterThan(0)
   counts.forEach((count, site) => expect(count, `img${site}`).toBeLessThanOrEqual(20_000))
+})
+
+it('img0 takes no new pictures, and every picture site stays under 20,000 files', async () => {
+  // docs/spec/architecture.md, Pictures site: counted from the manifest (in git), so the check
+  // runs without the pictures: each record is a file, and a style picture's thumbnail another
+  const { readFileSync } = await import('node:fs')
+  const manifest = JSON.parse(
+    readFileSync(new URL('../assets/manifest.json', import.meta.url), 'utf8'),
+  ) as { assets: Record<string, { origin?: string; thumb?: unknown }> }
+  const counts: number[] = []
+  let img0Pictures = 0
+  for (const [name, record] of Object.entries(manifest.assets)) {
+    const site = pictureSite(name)
+    counts[site] = (counts[site] ?? 1) + (record.thumb ? 2 : 1)
+    if (site === 0 && record.origin !== 'stylepick') img0Pictures++
+  }
+  // img0 was closed on 2026-11-19 at 14,386 pictures besides the style pictures; it may shrink
+  expect(img0Pictures).toBeLessThanOrEqual(14_386)
+  counts.forEach((count, site) => {
+    expect(count, `img${site}`).toBeLessThanOrEqual(20_000)
+    if (count >= 18_000 && site >= NEW_PICTURE_SITE)
+      console.warn(`img${site} has ${count} files, 90 % of 20,000: open img${site + 1}`)
+  })
 })
 
 it('picture URLs resolve in dev servers', async () => {

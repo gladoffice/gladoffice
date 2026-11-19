@@ -15,6 +15,7 @@ import { copyFileSync, readFileSync } from 'node:fs'
 import { basename, extname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { ASSETS_ROOT } from '../../scripts/assets-core.mjs'
+import { newPictureName } from '../../scripts/picture-sites.mjs'
 import { withBrowser } from '../lib/browser.mjs'
 import {
   assertNewName,
@@ -37,9 +38,9 @@ const [w, h] = String(a.size).split('x').map(Number)
 const scale = Number(a.scale ?? 1)
 const ext = extname(src).slice(1)
 const keepSvg = ext === 'svg' && a['keep-svg']
-const name = `${a.name}.${keepSvg ? 'svg' : 'webp'}`
+const name = newPictureName(`${a.name}.${keepSvg ? 'svg' : 'webp'}`)
 assertNewName(name, { force: !!a.force })
-const sourceRel = `src/${a.name}.${ext}`
+const sourceRel = `src/${name.replace(/\.[a-z]+$/, '')}.${ext}`
 assertNewSource(sourceRel, { force: !!a.force })
 copyFileSync(resolve(src), join(ASSETS_ROOT, sourceRel))
 

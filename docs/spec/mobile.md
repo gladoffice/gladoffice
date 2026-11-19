@@ -61,8 +61,8 @@ site), our own domains, and keeps what it loaded for offline use:
   (`apps/desktop/scripts/app-web.mjs`; the desktop runs it with `--desktop`, which adds
   the office converter, [desktop.md](desktop.md)), which runs `bun run build:web` with
   `GLADOFFICE_TEMPLATES_URL=https://tmpl0.gladoffice.com/`,
-  `GLADOFFICE_IMAGES_URL=https://img0.gladoffice.com/,https://img1.gladoffice.com/` and
-  `GLADOFFICE_FONTS_URL=https://font0.gladoffice.com/`, unless the environment already
+  `GLADOFFICE_IMAGES_URL=https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/` and
+  `GLADOFFICE_FONTS_URL=https://font0.gladoffice.com/,https://font1.gladoffice.com/`, unless the environment already
   names other sites (a local test). `dist` then has no `templates/` and no `fonts/`
   folder, `check-web-build` confirms it as for a deploy, and the app embeds the rest
   (about 130 MB: editors, WASM, PDF and OCR data). The `dist-tmpl`, `dist-img` and

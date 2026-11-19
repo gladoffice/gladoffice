@@ -14,9 +14,10 @@ import {
 import { connectSources, installConnectMeta, narrows } from '../src/connect-meta'
 
 const SITES = {
-  GLADOFFICE_FONTS_URL: 'https://font0.gladoffice.com/',
+  GLADOFFICE_FONTS_URL: 'https://font0.gladoffice.com/,https://font1.gladoffice.com/',
   GLADOFFICE_TEMPLATES_URL: 'https://tmpl0.gladoffice.com/',
-  GLADOFFICE_IMAGES_URL: 'https://img0.gladoffice.com/,https://img1.gladoffice.com/',
+  GLADOFFICE_IMAGES_URL:
+    'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/',
   GLADOFFICE_MUSIC_URL: '',
 }
 type Host = typeof globalThis & { [APPLIED_SOURCES_KEY]?: string[]; __TAURI_INTERNALS__?: unknown }
@@ -34,9 +35,11 @@ describe('connections narrowed at startup', () => {
     expect(sources.slice(0, 2)).toEqual(["'self'", 'blob:'])
     for (const site of [
       'https://font0.gladoffice.com',
+      'https://font1.gladoffice.com',
       'https://tmpl0.gladoffice.com',
       'https://img0.gladoffice.com',
       'https://img1.gladoffice.com',
+      'https://img2.gladoffice.com',
       ...PROVIDER_API_ORIGINS,
       ...CONNECT_LOOPBACK,
       'https://llm.example.net',

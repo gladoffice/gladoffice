@@ -31,7 +31,7 @@ import {
   feature3d,
   featureSvg,
   featureVideo,
-  fontsUrl,
+  fontsUrls,
   imagesUrls,
   musicUrl,
   outDir,
@@ -110,8 +110,9 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.GLADOFFICE_IMAGES_URL': JSON.stringify(imagesUrls?.join(',') ?? ''),
     // the music library's own origin; empty: it is with the template files
     'import.meta.env.GLADOFFICE_MUSIC_URL': JSON.stringify(musicUrl ?? ''),
+    // the font sites, comma-separated; a build without them serves its own fonts/ folder
     'import.meta.env.GLADOFFICE_FONTS_URL': JSON.stringify(
-      fontsUrl ?? (command === 'build' ? ownFonts : ''),
+      fontsUrls?.join(',') ?? (command === 'build' ? ownFonts : ''),
     ),
     // the 3D editor's switch (docs/spec/architecture.md, Feature switches)
     __GLADOFFICE_FEATURE_3D__: JSON.stringify(feature3d ? 'on' : 'off'),

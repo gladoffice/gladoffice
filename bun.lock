@@ -369,6 +369,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/artboard": "*",
+        "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/stylepick": "*",
@@ -1120,12 +1121,12 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/artboard": "*",
+        "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
         "iso-3166": "^4.4.0",
         "yaml": "^2.9.1",
       },
       "devDependencies": {
-        "@gladoffice/fonts": "*",
         "@phosphor-icons/core": "2.1.1",
         "@types/node": "^24.10.1",
         "esbuild": "^0.25.12",

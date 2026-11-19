@@ -22,8 +22,9 @@ const NO_CONVERTER = { GLADOFFICE_CONVERT_DIR: '' }
 test('the apps load templates, pictures and fonts from our own sites', () => {
   assert.deepEqual(OWN_SITES, {
     templates: 'https://tmpl0.gladoffice.com/',
-    images: 'https://img0.gladoffice.com/,https://img1.gladoffice.com/',
-    fonts: 'https://font0.gladoffice.com/',
+    images:
+      'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/',
+    fonts: 'https://font0.gladoffice.com/,https://font1.gladoffice.com/',
   })
   for (const desktop of [false, true]) {
     const env = appBuildEnv({ PATH: '/bin', ...NO_CONVERTER }, { desktop })
@@ -31,11 +32,18 @@ test('the apps load templates, pictures and fonts from our own sites', () => {
     assert.equal(env.GLADOFFICE_TEMPLATES_URL, 'https://tmpl0.gladoffice.com/')
     assert.equal(
       env.GLADOFFICE_IMAGES_URL,
-      'https://img0.gladoffice.com/,https://img1.gladoffice.com/',
+      'https://img0.gladoffice.com/,https://img1.gladoffice.com/,https://img2.gladoffice.com/',
     )
-    assert.equal(env.GLADOFFICE_FONTS_URL, 'https://font0.gladoffice.com/')
+    assert.equal(
+      env.GLADOFFICE_FONTS_URL,
+      'https://font0.gladoffice.com/,https://font1.gladoffice.com/',
+    )
   }
-  for (const url of [OWN_SITES.templates, ...OWN_SITES.images.split(','), OWN_SITES.fonts])
+  for (const url of [
+    OWN_SITES.templates,
+    ...OWN_SITES.images.split(','),
+    ...OWN_SITES.fonts.split(','),
+  ])
     assert.match(url, /^https:\/\/[a-z]+\d+\.gladoffice\.com\/$/)
 })
 
@@ -110,13 +118,22 @@ test('the desktop and mobile apps build with the sites and allow only them in th
     if (!['img-src', 'font-src', 'connect-src'].includes(directive))
       assert.deepEqual(added[directive], [], directive)
   // the template site holds no pictures when picture sites serve them
-  assert.deepEqual(added['img-src'], ['https://img0.gladoffice.com', 'https://img1.gladoffice.com'])
-  assert.deepEqual(added['font-src'], ['https://font0.gladoffice.com'])
+  assert.deepEqual(added['img-src'], [
+    'https://img0.gladoffice.com',
+    'https://img1.gladoffice.com',
+    'https://img2.gladoffice.com',
+  ])
+  assert.deepEqual(added['font-src'], [
+    'https://font0.gladoffice.com',
+    'https://font1.gladoffice.com',
+  ])
   assert.deepEqual(added['connect-src'], [
     'https://tmpl0.gladoffice.com',
     'https://img0.gladoffice.com',
     'https://img1.gladoffice.com',
+    'https://img2.gladoffice.com',
     'https://font0.gladoffice.com',
+    'https://font1.gladoffice.com',
   ])
 })
 

@@ -40,6 +40,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { writeFileUnshared } from '../../../../tools/packs/unshared.mjs'
+import { newFontSlug } from '@gladoffice/fonts/sites'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const TEMPLATES = join(here, '..', '..', 'templates')
@@ -566,7 +567,8 @@ async function main() {
   let bytes = 0
   let files = 0
   for (const p of plan) {
-    const slug = slugOf(p.family)
+    // a family keeps its folder; a new one goes on the open font site (newFontSlug)
+    const slug = manifest.families[p.family]?.slug ?? newFontSlug(slugOf(p.family))
     const dir = join(OUT, slug)
     mkdirSync(dir, { recursive: true })
     const lic = await license(p.family)

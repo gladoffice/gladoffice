@@ -4,6 +4,7 @@
  * the main site's chrome that scripts/knowledge-data.ts gathered into .cache/knowledge.json,
  * and the addresses of this build (build-time variables, production defaults).
  */
+import { withFontSites } from '@gladoffice/fonts/sites'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { AppData } from './app-data'
@@ -33,7 +34,10 @@ const slash = (url: string) => (url.endsWith('/') ? url : `${url}/`)
 export const SITE_URL = slash(env('GLADOFFICE_SITE_URL', 'https://gladoffice.com/'))
 /** a path of this origin as a production address */
 export const absolute = (path: string) => new URL(path, SITE_URL).href
-const FONTS_URL = slash(env('GLADOFFICE_FONTS_URL', 'https://font0.gladoffice.com/'))
+/** the font sites, in order: a family's slug gives its site (`fontSite`) */
+const FONT_SITES = env('GLADOFFICE_FONTS_URL', 'https://font0.gladoffice.com/,https://font1.gladoffice.com/')
+  .split(',')
+  .map((s) => slash(s.trim()))
 
 export { CONTENT }
 export const APPS = makeApps(cache.app)
@@ -59,7 +63,7 @@ export const CHROME_SCRIPT_SRC = chromeScriptPath(cache.chrome.script)
 /** today's head script (the style site's), when this build has the style site's data */
 export const TODAY_HEAD = cache.today
 /** the heading face's @font-face rules, from the font site */
-export const FONT_FACES = cache.fonts.replaceAll('{FONTS}', FONTS_URL)
+export const FONT_FACES = withFontSites(cache.fonts, '{FONTS}', FONT_SITES)
 
 /** the main site's share picture (site-pages.ts OG_IMAGE) until the site draws its own */
 export const OG_IMAGE = { url: absolute('og-image.png'), ...cache.og }
