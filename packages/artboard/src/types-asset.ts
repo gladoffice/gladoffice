@@ -41,3 +41,13 @@ export interface AssetProvenance {
   assetId?: string
   assetPack?: string
 }
+
+/**
+ * an asset group's own fields: its provenance and, for a pixel `frames` asset
+ * (svg-asset-library.md, 15 Hosts), the asset group's clips and a frame group's frame, whose
+ * step opacity is its own, not a factor of its rest opacity
+ */
+export interface AssetGroup extends AssetProvenance {
+  assetFrames?: AssetFrames
+  assetFrame?: string
+}

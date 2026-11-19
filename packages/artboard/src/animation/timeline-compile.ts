@@ -207,6 +207,8 @@ export function compileEffect(
     depth?: number | null
     /** a native SVG asset's part: its bone pivot, % of its box */
     pivot?: [number, number]
+    /** a pixel asset's frame group: its frame (svg-asset-library.md, 15) */
+    assetFrame?: string
   },
   ctx: TimelineContext,
   extra: {
@@ -291,8 +293,7 @@ export function compileEffect(
     }))
   // a pixel asset's frame group: a step's opacity is the frame's own, not a factor of its
   // rest opacity (svg-asset-library.md, 15 Hosts), so a hold key shows a frame that rests hidden
-  const assetFrame = el.type === 'group' && !!el.assetFrame
-  if (el.opacity !== undefined && el.opacity !== 1 && !assetFrame) out.base = el.opacity
+  if (el.opacity !== undefined && el.opacity !== 1 && !el.assetFrame) out.base = el.opacity
   if (effect.runtime) {
     ectx.ease = runtimeEasing(spec, a.duration, fps)
     Object.assign(out, effect.runtime(ectx))

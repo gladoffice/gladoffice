@@ -7,9 +7,9 @@
  * its own small reader of the asset format (sections 1–2), no DOM.
  */
 import { swatchColor } from '@gladoffice/ui/swatches'
+import type { AssetFrames } from '../types-asset'
 import type {
   AssetBone,
-  AssetFrames,
   AssetRig,
   AssetSwatch,
   CanvasElement,
