@@ -37,6 +37,11 @@
 - The warning `opacity_scale` when image `setLayer.opacity` (a percent) is between 0 and 1.
 - The README's Stability section: the `api` version, the prerelease and 1.0.0 rules, closed inputs and open outputs, the promised `detail` fields, and how to read `api` and `features`. The skill (4.0.0) names the `api` it is written for (`metadata.api`) in place of the stale `cli` range.
 
+- `music search --tag` (MCP `music_library_search.tag`, also on the live tool): filter the music library by its tags (game-battle, wedding, christmas…); search words match tags too.
+- Audio ops for the More effects (`compressor`, `limiter`, `reverb`, `echo`, `highPass`, `lowPass`, `declick`, `channels`, `speed`, `envelope`) and labels (`addLabel`, `setLabel`, `removeLabel`); a WAV keeps its labels as cue points, and `audio render --labels` (MCP `audio_render.labels`) writes one file per range label.
+- SVG ops `clip`, `releaseClip`, `reversePath`, `simplifyPath`, `breakPath`, `joinPath` and `offsetPath`, and `setStyle` fields `blur`, `shadow`, `blend`, `markerStart` and `markerEnd`.
+- `tts` (CLI and MCP) and the audio and design `tts` ops: offline speech with word times; `render --every`, `--around`, `--step` and `--span` (MCP `render.every`, `around`, `step`, `span`) for video frames; design `setNotes`, caption `words` and read/unread colours, audio clip `duck` and `rate`, `setFilm.loudness` and the `draw-on` animation effect.
+
 ### Deprecated
 
 - CLI `archive list` and `font info`: use `archive read` and `font read` (the old verbs still work).
