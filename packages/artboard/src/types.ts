@@ -1106,8 +1106,7 @@ export interface ShapeElement extends ElementBase, Effects {
   fillImage?: BackgroundImage
   /** a pattern fill (schema 3), drawn instead of `fill`, which keeps its foreground */
   fillPattern?: PatternFill
-  /** PowerPoint's top bevel (schema 3; `a:sp3d/a:bevelT`), its size in px: drawn as a
-   * lighting gradient round the edge (approx) */
+  /** PowerPoint's top bevel (schema 3; `a:sp3d/a:bevelT`) in px: a lighting gradient round the edge (approx) */
   bevel?: { width: number; height: number; preset: string }
   stroke?: string
   strokeWidth: number
@@ -1124,6 +1123,8 @@ export interface ShapeElement extends ElementBase, Effects {
   /** a drawn line instead of a plain stroke (the dash pattern stays in `strokeStyle`) */
   strokeKind?: StrokeKind
   strokeParams?: StrokeParams
+  /** 0–1: the stroke fades out over this share of its length at its end (utils/stroke-fade.ts) */
+  strokeFade?: number
   shadow?: Shadow
   flipH?: boolean
   flipV?: boolean
@@ -1173,11 +1174,10 @@ export interface Connector {
   end?: ConnectorEnd
 }
 
-export interface LineElement extends ElementBase {
+export interface LineElement extends ElementBase, Pick<Effects, 'glow'> {
   type: 'line'
-  /** a connector, drawn between its box's corners; otherwise (below) a plain line */
+  /** a line between its box's corners (any two points); else horizontal through the box centre, turned by rotation */
   connector?: Connector
-  /** the segment runs horizontally through the box center; rotate to angle it */
   stroke: string
   strokeWidth: number
   strokeStyle: 'solid' | 'dashed' | 'dotted' | 'dash-dot'

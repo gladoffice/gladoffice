@@ -139,9 +139,22 @@ export function framingChecks(
       const k = frameAt(scene, t)
       const f = scene.frames[k]!
       const c = f.corners
+      // what its clips leave visible (its groups' and its own), cut to the frame
+      const clipOf = (j: number): Box => [
+        f.clip[j * 4]!,
+        f.clip[j * 4 + 1]!,
+        f.clip[j * 4 + 2]!,
+        f.clip[j * 4 + 3]!,
+      ]
+      const seen = (j: number, b: Box): Box => meet(meet(b, clipOf(j)), frame)
       const shown = scene.leaves
         .map((leaf, j) => ({ leaf, j }))
-        .filter(({ j }) => f.alpha[j]! >= L.keyVisible && onScreen(c, j * 8, W, H))
+        .filter(
+          ({ leaf, j }) =>
+            f.alpha[j]! >= L.keyVisible &&
+            onScreen(c, j * 8, W, H) &&
+            area(seen(j, partBox(c, j, leaf.el, [0, 0, leaf.el.width, leaf.el.height]))) > 0,
+        )
       // the things on screen that can be a subject or a labelled element
       const things = shown.flatMap(({ leaf, j }) => {
         if (
@@ -151,7 +164,7 @@ export function framingChecks(
           scene.cameras.has(leaf.id)
         )
           return []
-        const b = meet(partBox(c, j, leaf.el, [0, 0, leaf.el.width, leaf.el.height]), frame)
+        const b = seen(j, partBox(c, j, leaf.el, [0, 0, leaf.el.width, leaf.el.height]))
         return area(b) >= L.worldCover * W * H || !area(b) ? [] : [{ leaf, box: b }]
       })
 
@@ -196,12 +209,12 @@ export function framingChecks(
           return {
             leaf,
             el,
-            ink: partBox(c, j, el, inkOf(el)),
+            ink: meet(partBox(c, j, el, inkOf(el)), clipOf(j)),
             px: el.fontSize * (el.fontScale ?? 1) * scale * to1080,
           }
         })
-        // shrunk to nothing it is not shown
-        .filter(({ px }) => px >= 1)
+        // shrunk to nothing, or its ink clipped away, it is not shown
+        .filter(({ px, ink }) => px >= 1 && area(ink) > 0)
       for (const { leaf, px } of inks) {
         const was = smallest.get(leaf.id)
         if (!was || px < was.px) smallest.set(leaf.id, { px, t: f.t })

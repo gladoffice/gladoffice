@@ -56,7 +56,7 @@ export interface PageSource {
   sample(planIndex: number, layer: number, local: number): Promise<Picture | null>
   release(planIndex: number): void
   /** a caption's picture over the whole frame, output px (docs/spec/video.md, 10) */
-  caption?(cue: number): Promise<Picture | null>
+  caption?(cue: number, read?: number): Promise<Picture | null>
   /** an SVG editor picture `id` drawn at `ms` on its own clock (docs/spec/svg-editor.md) */
   artwork?(planIndex: number, id: string, ms: number): Promise<Picture | null>
 }
@@ -271,7 +271,7 @@ export async function runFrames(
 
   const captions =
     job.captions?.length && source.caption
-      ? captionFrames(job.captions, (cue) => source.caption!(cue))
+      ? captionFrames(job.captions, (cue, read) => source.caption!(cue, read))
       : null
   const total = frameCount(job.plan, job.fps)
   const film = job.film

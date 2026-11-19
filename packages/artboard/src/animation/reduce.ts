@@ -79,8 +79,8 @@ export function motionLevel(): MotionLevel {
   } catch {
     // storage blocked: follow the system
   }
-  const media = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
-  return media?.matches ? 'reduced' : 'full'
+  if (typeof matchMedia !== 'function') return 'full'
+  return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full'
 }
 
 /**

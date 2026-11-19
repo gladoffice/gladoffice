@@ -14,7 +14,7 @@ import {
   STEPPED_FPS,
   type Ease,
 } from './easing'
-import { filled, frameAt, withEnds, type MotionKeyframe } from './frame'
+import { filled, frameAt, withEnds, type MotionFrame, type MotionKeyframe } from './frame'
 import type { EffectContext, Kid, Member, RuntimePlan } from './registry'
 import { effectOf } from './effects/index'
 import { seedOf } from './random'
@@ -272,7 +272,7 @@ export function compileEffect(
   const css = cssEasing(spec)
   const out: ReturnType<typeof compileEffect> = { kind: effect.kind, rm: effect.reduced }
   if (period) out.duration = period
-  if (effect.holds) out.hold = true
+  if (effect.holds === true || (effect.holds && effect.holds(ectx))) out.hold = true
   if (effect.drag) out.drag = true
   if (effect.adds?.(ectx)) out.add = true
   // a loop that stops after `stop` ms plays the whole periods that fit (docs/spec/motion.md, 9.8)
@@ -313,7 +313,8 @@ export function compileEffect(
     }) as MotionKeyframe[]
   /** keyframes as the browser plays them: as written where CSS has the easing, else sampled */
   const play = (kf: MotionKeyframe[]): Pick<Step, 'kf' | 'ease' | 'curve'> => {
-    if (css && !fps)
+    // a draw range's undrawn first frame is not of its dash's form: sampled (Draw range)
+    if (css && !fps && !kf.some((f) => f.drawFrom !== undefined))
       return effect.curve
         ? { kf: filled(kf, segment), curve: css, ease: 'linear' }
         : { kf: filled(kf, segment), ease: css }
@@ -322,17 +323,27 @@ export function compileEffect(
       ease: fps ? 'steps(1,end)' : 'linear',
     }
   }
-  // a shape's stroke draws by its length on the page (StepPart.len)
-  const len = el.type === 'shape' && ectx.route ? Math.round(pathLength(ectx.route)) : 0
+  // a shape's stroke draws by its length on the page (StepPart.len); a line without end caps
+  // too, which the video compositor strokes itself (its caps keep their own lengths)
+  const ends = el as { startCap?: string; endCap?: string }
+  const capless = el.type === 'line' && ends.startCap === 'none' && ends.endCap === 'none'
+  const len =
+    (el.type === 'shape' || capless) && ectx.route ? Math.round(pathLength(ectx.route)) : 0
   // a shape's outline of several pieces: ShapeBody draws each as `piece-k` (StepPart.len)
   const subpaths = len ? splitSubpaths(ectx.route!) : []
   const parts = Object.entries(effect.parts?.(ectx) ?? {}).flatMap(([part, kf]): StepPart[] => {
     if (!kf.length) return []
     if (part === 'stroke' && subpaths.length > 1) {
       const track = withEnds(kf)
-      const draw = (q: number) =>
-        frameAt(track, fps ? stepped(q, a.duration, fps) : q, segment, whole).draw ?? 0
-      return pieceParts(draw, subpaths.map(pathLength), fps ? 'steps(1,end)' : 'linear')
+      const at = (q: number) =>
+        frameAt(track, fps ? stepped(q, a.duration, fps) : q, segment, whole)
+      if (track.some((f) => f.drawFrom !== undefined))
+        return rangedPieces(at, subpaths.map(pathLength), fps ? 'steps(1,end)' : 'linear')
+      return pieceParts(
+        (q) => at(q).draw ?? 0,
+        subpaths.map(pathLength),
+        fps ? 'steps(1,end)' : 'linear',
+      )
     }
     return [
       {
@@ -389,6 +400,30 @@ function pieceParts(draw: (q: number) => number, lens: number[], ease: string): 
       kf.push({ o: r(q), draw: r(Math.min(1, Math.max(0, d))) })
     }
     kf.push({ o: 1, draw: 1 })
+    start += l
+    return { part: `piece-${k}`, kf, ease, len: Math.round(l) }
+  })
+}
+
+/**
+ * A draw range over a stroke of several pieces (motion/build-foundation.md, Draw range): the
+ * whole stroke's stretch at the share `q` of the run, `at(q)`, cut to each piece, sampled
+ * 48 times over the run.
+ */
+function rangedPieces(at: (q: number) => MotionFrame, lens: number[], ease: string): StepPart[] {
+  const total = lens.reduce((s, l) => s + l, 0) || 1
+  const r = (n: number) => Math.round(n * 1e4) / 1e4
+  const n = 48
+  let start = 0
+  return lens.map((l, k): StepPart => {
+    const kf: MotionKeyframe[] = []
+    for (let i = 0; i <= n; i++) {
+      const f = at(i / n)
+      const cut = (v: number) => (l > 0 ? Math.min(1, Math.max(0, (v * total - start) / l)) : 0)
+      const a = cut(f.drawFrom ?? 0)
+      const b = cut(f.draw ?? 1)
+      kf.push({ o: r(i / n), drawFrom: r(a), draw: r(Math.max(a, b)) })
+    }
     start += l
     return { part: `piece-${k}`, kf, ease, len: Math.round(l) }
   })

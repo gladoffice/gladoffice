@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { z } from 'zod'
-import { OpError } from '@gladoffice/platform/op-catalog'
+import { OpError, type GuideTopic } from '@gladoffice/platform/op-catalog'
+import { keyframesGuide } from './keyframes-guide'
 import {
   ANIMATION_EFFECTS,
   MEDIA_EFFECTS,
@@ -72,12 +73,12 @@ const TRANSITIONS = [
 /** the text effects with their own parameters (docs/spec/motion.md, 9.35) */
 const TEXT_EFFECTS = ['text-rise', 'text-blur', 'text-pop', 'word-swap'] as const
 const effect = z
-  .enum([...ANIMATION_EFFECTS, ...TEXT_EFFECTS, 'keyframes'] as AnimationEffect[] as [
+  .enum([...ANIMATION_EFFECTS, ...TEXT_EFFECTS, 'keyframes', 'draw-on'] as AnimationEffect[] as [
     AnimationEffect,
     ...AnimationEffect[],
   ])
   .describe(
-    'entrance: fade, fly-up/down/left/right, zoom, wipe, typewriter, count-up (a figure counts up from 0); emphasis: pulse, spin, grow, teeter; exit: disappear, fade-out, fly-out-*, wipe-out (its params.to, as read shows it, is the side the edge starts from), zoom-out, shrink-turn; path (with path); media only: play, pause, stop',
+    'entrance: fade, fly-up/down/left/right, zoom, wipe, typewriter, count-up (a figure counts from 0), draw-on (a stroke draws); emphasis: pulse, spin, grow, teeter; exit: disappear, fade-out, fly-out-*, wipe-out (its params.to, as read shows it, is the side the edge starts from), zoom-out, shrink-turn; path (with path); media only: play, pause, stop',
   )
 const motionPath = z
   .string()
@@ -113,15 +114,23 @@ const timing = {
 }
 const themeColor = z.string().regex(/^#[0-9a-f]{6}$/i)
 
+/** the `guide keyframes` topic: the full reference of the keyframes effect (keyframes-guide.ts) */
+export const KEYFRAMES_TOPIC: GuideTopic = {
+  name: 'keyframes',
+  summary: 'keyframes effect fields, easings, params',
+  text: keyframesGuide,
+}
+
 /** the `guide animation` lines after its ops: what `params` and `at` take */
 export const ANIMATION_NOTES = [
   "params (addAnimation, setAnimation): an effect's own settings, as design read shows them; given, they replace the effect's others. At most 16 names, each a number, true or false, or text of up to 200 characters.",
   "text-rise, text-blur, text-pop: params.stagger (ms between segments, 0-500), params.distance (how far each segment travels, % of its height, 0-300), params.blur (px each segment starts blurred, 0-40); absent: the effect's own look.",
   'word-swap (text boxes): one text shows other words in turn in its place, then its own text. params.words: those words, separated by | (at most 12 words, 200 characters); a text "Stories" with words "Ideas|Brands" shows Ideas, Brands, Stories. params.swap: ms each change takes (100-1000, default 300); params.split: none or grapheme (each letter params.stagger ms after the one before). Default duration 2400 ms.',
-  "keyframes (Custom motion): params.kf is JSON text of a list of 1-64 keyframes {offset 0-1, x, y (px), scale, rotate (degrees), opacity 0-1, blur (px, 0-200), skewX, skewY (degrees, -89-89), brightness and saturate (0-4, rest 1: its own grade), a clip, ease}, up to 131072 characters. The clip is one shape for the whole list, as clipShape (guide elements): inset [top, right, bottom, left] (%) with round (corner px), circle [r, cx, cy], ellipse [rx, ry, cx, cy] or polygon [x, y, …] (every polygon of the list with as many points). It replaces the element's clipShape; on a group the children move under it, so moving circle cx, cy slides a window over a still scene and growing r opens an iris. circle, ellipse, polygon and round hold their nearest keyframe before the first and after the last.",
+  "keyframes (Custom motion): params.kf is JSON text of a list of 1-64 keyframes {offset 0-1, x, y (px), scale, rotate (degrees), opacity 0-1, blur (px, 0-200), skewX, skewY (degrees, -89-89), brightness and saturate (0-4, rest 1: its own grade), a clip, ease}, up to 131072 characters (every field, easing and param with an example: guide keyframes). The clip is one shape for the whole list, as clipShape (guide elements): inset [top, right, bottom, left] (%) with round (corner px), circle [r, cx, cy], ellipse [rx, ry, cx, cy] or polygon [x, y, …] (every polygon of the list with as many points). It replaces the element's clipShape; on a group the children move under it, so moving circle cx, cy slides a window over a still scene and growing r opens an iris. circle, ellipse, polygon and round hold their nearest keyframe before the first and after the last.",
   'keyframes extras: keyframes may also name rx, ry (a 3-D turn, degrees, -3600-3600) and sx, sy (width or height alone, 0-100); ease may also be spring(z,w) (damping 0.05-4, frequency 1-100), back(s) (0-10; 1.7 overshoots about 10 %) or elastic(n) (0.5-20 wobbles). params.origin "x y" (% of the box, -1000-1000) is the point turns and scales keep still ("0 100" the bottom-left corner, "50 -40" a hook above). params.noise (px, 0-1000), noiseTurn (degrees, 0-180), noiseHz (0.05-10, default 0.7) and seed add a smooth seeded drift that eases in and out. params.add true adds the step to the element\'s other steps (x, y and rotate add, scale multiplies; it names nothing else): a handheld or floating hold is kf [{"offset":0}], add true, noise 6, noiseTurn 0.6 over the whole scene.',
+  'draw-on (lines and shape strokes): params.direction forward (default), reverse (from the end) or center (from the middle out); params.from, params.to (0-1, default 0 and 1): the stretch of the stroke drawn, kept once drawn. A ray drawn from its far end: {"effect": "draw-on", "params": {"direction": "reverse"}}; the middle 60 % of a band: {"params": {"from": 0.2, "to": 0.8, "direction": "center"}}.',
   'path: params.orient true turns the element along its path; params.facing is the way the drawing points at rest, degrees (0 right, -90 up).',
-  "at: the ms on the scene's clock an automatic step starts at, whatever its order, delay and element time (videos); later steps without one count their delays from it. null removes it.",
+  "at: the ms on the scene's clock an automatic step starts at, whatever its order, delay and element time (videos): it counts from the scene's start, not from the element's time start. Later steps without one count their delays from it. null removes it. Before its step starts, a keyframes element shows its first keyframe (guide keyframes).",
 ]
 
 export const SLIDE_OP_SCHEMAS = {
@@ -149,7 +158,7 @@ export const SLIDE_OP_SCHEMAS = {
   addAnimation: z
     .object({ op: z.literal('addAnimation'), id: elementId, effect, ...timing })
     .describe(
-      'Add an animation effect to an element, after everything on its page (trigger default: auto for its first effect, else click). Returns its index on the element',
+      'Add an animation effect to an element, after everything on its page (trigger default: auto for its first effect, else click). Returns its index on the element. keyframes: guide keyframes',
     ),
   setAnimation: z
     .object({
@@ -194,6 +203,11 @@ export const SLIDE_OP_SCHEMAS = {
   setHidden: z
     .object({ op: z.literal('setHidden'), page: pageRef, hidden: z.boolean() })
     .describe('Hide a slide from the show (it stays in the deck) or show it again'),
+  setNotes: z
+    .object({ op: z.literal('setNotes'), page: pageRef, text: z.string().max(20000) })
+    .describe(
+      "Set a page's notes (\"\" removes them): a slide's speaker notes; a video scene's notes, read by design check: lines key <ms>, breath <from>-<to>, explainer, and palette spectrum or palette data (a page whose colours each stand for a quantity)",
+    ),
   setBackground: z
     .object({
       op: z.literal('setBackground'),
@@ -424,6 +438,12 @@ export function applySlideOp(doc: ArtboardDocument, op: SlideOp): OpRecord {
       const page = doc.pages[pageIndex(doc, op.page)]!
       if (op.hidden) page.hidden = true
       else delete page.hidden
+      return { op: op.op, page: page.id }
+    }
+    case 'setNotes': {
+      const page = doc.pages[pageIndex(doc, op.page)]!
+      if (op.text) page.notes = op.text
+      else delete page.notes
       return { op: op.op, page: page.id }
     }
     case 'setBackground': {
