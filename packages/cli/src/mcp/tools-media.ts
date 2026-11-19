@@ -194,10 +194,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'open',
     description: 'Copy a music library piece into a new .gladmusic file.',
     positionals: [{ key: 'id', description: 'a piece id from music_library_search' }],
-    options: [
-      { key: 'out', description: 'output .gladmusic path', required: true },
-      'force',
-    ],
+    options: [{ key: 'out', description: 'output .gladmusic path', required: true }, 'force'],
   },
   {
     name: 'model3d_read',

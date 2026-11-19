@@ -83,9 +83,7 @@ function missingLibraries(libraries: Libraries): string[] {
         ]),
     ...(libraries.pictures
       ? []
-      : [
-          "This installation has no picture library: pictures come from the user's own files.",
-        ]),
+      : ["This installation has no picture library: pictures come from the user's own files."]),
     ...(libraries.music
       ? []
       : [

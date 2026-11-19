@@ -35,9 +35,7 @@ export async function materializeInputs(
     const value = args[key]
     if (value === undefined) continue
     // convert's files: each URL of the list
-    args[key] = Array.isArray(value)
-      ? await Promise.all(value.map(local))
-      : await local(value)
+    args[key] = Array.isArray(value) ? await Promise.all(value.map(local)) : await local(value)
   }
 }
 
@@ -56,7 +54,10 @@ export function defaultOut(
   }
   // music_render, audio_render: the format comes from out's extension
   if (tool.verb === 'render') {
-    args.out = join(ctx.scratchDir, `render-${id}.${typeof args.format === 'string' ? args.format : 'wav'}`)
+    args.out = join(
+      ctx.scratchDir,
+      `render-${id}.${typeof args.format === 'string' ? args.format : 'wav'}`,
+    )
     return
   }
   const name = CREATED[tool.name]?.(args)

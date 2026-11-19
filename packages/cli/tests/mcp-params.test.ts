@@ -137,7 +137,16 @@ describe('mcp tool parameters', () => {
       expect(prop(name, 'dry_run')?.type, name).toBe('boolean')
     const dir = tempDir()
     const file = join(dir, 'site.glad')
-    const made = await run(['design', 'create', '--blank', '1920x1080', '--kind', 'deck', '--out', file])
+    const made = await run([
+      'design',
+      'create',
+      '--blank',
+      '1920x1080',
+      '--kind',
+      'deck',
+      '--out',
+      file,
+    ])
     expect(made.code).toBe(0)
     const before = readFileSync(file)
     const content = join(dir, 'content.json')
@@ -168,7 +177,9 @@ describe('mcp tool parameters', () => {
         expect(p.description ?? '', `${name}.${key}`).not.toMatch(leak)
     }
     for (const def of defaultRegistry().list())
-      expect(commandHelp(def), def.name).not.toMatch(/checkout|repository|bun run|packages\/|docs\/spec/i)
+      expect(commandHelp(def), def.name).not.toMatch(
+        /checkout|repository|bun run|packages\/|docs\/spec/i,
+      )
   })
 
   it('marks every tool that writes a file as not read-only', () => {

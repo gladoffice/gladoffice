@@ -515,12 +515,10 @@ async function search(
 function pictures(query: string, args: ParsedArgs): CommandResult {
   const files = pictureLibrary()
   if (!files)
-    throw new CliError(
-      EXIT.usage,
-      'the picture library is not in this installation',
-      undefined,
-      { reason: 'unsupported', suggestion: "use the user's own picture files" },
-    )
+    throw new CliError(EXIT.usage, 'the picture library is not in this installation', undefined, {
+      reason: 'unsupported',
+      suggestion: "use the user's own picture files",
+    })
   if (!query.trim())
     throw new CliError(EXIT.usage, 'give a topic to search pictures for', undefined, {
       reason: 'missing_argument',

@@ -43,15 +43,10 @@ import { designFromTemplate, type LoadedTemplate } from './design'
 function libraryDir(): string {
   const dir = templatesDir()
   if (!dir)
-    throw new CliError(
-      EXIT.file,
-      'the template library is not in this installation',
-      undefined,
-      {
-        reason: 'file_not_found',
-        suggestion: 'pass a template .json file path where a tool takes a template',
-      },
-    )
+    throw new CliError(EXIT.file, 'the template library is not in this installation', undefined, {
+      reason: 'file_not_found',
+      suggestion: 'pass a template .json file path where a tool takes a template',
+    })
   return dir
 }
 

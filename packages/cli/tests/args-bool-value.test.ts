@@ -56,9 +56,7 @@ describe('boolean flags are per command', () => {
     )
     expect(music.flags.track).toBe('t1')
     expect(music.positionals).toEqual(['music', 'harmonize', 'x.gladmusic'])
-    expect(parseCliArgs(['music', 'harmonize', 'x', '--track=t1'], registry).flags.track).toBe(
-      't1',
-    )
+    expect(parseCliArgs(['music', 'harmonize', 'x', '--track=t1'], registry).flags.track).toBe('t1')
     const docs = parseCliArgs(['docs', 'apply', 'a.docx', '--track', 'b.docx'], registry)
     expect(docs.flags.track).toBe(true)
     expect(docs.positionals).toEqual(['docs', 'apply', 'a.docx', 'b.docx'])

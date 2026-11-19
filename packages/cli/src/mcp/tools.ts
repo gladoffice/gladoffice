@@ -40,7 +40,15 @@ const INTEGER_OPTIONS = new Set([
   'max-lines',
 ])
 /** integer options that count something: at least 1 */
-const COUNT_OPTIONS = new Set(['max', 'max-chars', 'max-rows', 'max-lines', 'cols', 'tile', 'limit'])
+const COUNT_OPTIONS = new Set([
+  'max',
+  'max-chars',
+  'max-rows',
+  'max-lines',
+  'cols',
+  'tile',
+  'limit',
+])
 const NUMBER_OPTIONS = new Set(['scale', 'time'])
 
 export const TOOLS: ToolSpec[] = [
@@ -141,7 +149,10 @@ export function resolveTool(tool: ToolSpec, registry: CommandRegistry): Resolved
       ...(spec.stem ? { stem: spec.stem } : {}),
     }
   })
-  return { ...tool, params: params.map((p) => ({ ...p, description: mcpTerms(p.description, params) })) }
+  return {
+    ...tool,
+    params: params.map((p) => ({ ...p, description: mcpTerms(p.description, params) })),
+  }
 }
 
 /** the words of a command's verbs, for the clauses an option's help gives another verb */
@@ -160,7 +171,10 @@ export function mcpTerms(description: string, params: readonly ResolvedParam[]):
     .join('; ')
     .replace(/ ?\(required\)/g, '')
     .replace(/^--([a-z][a-z-]*): /, (_, option: string) => `with ${key(option)}: `)
-    .replace(/(^|[\s(])--([a-z][a-z-]*)\b/g, (_, lead: string, option: string) => lead + key(option))
+    .replace(
+      /(^|[\s(])--([a-z][a-z-]*)\b/g,
+      (_, lead: string, option: string) => lead + key(option),
+    )
 }
 
 /**
@@ -180,7 +194,8 @@ function batchParams(tool: ToolSpec): ParamSpec[] {
     {
       key: 'mode',
       choices: BATCH_MODES,
-      description: 'strict (default): a rejected op writes nothing; best-effort: writes the valid ops, answers partial',
+      description:
+        'strict (default): a rejected op writes nothing; best-effort: writes the valid ops, answers partial',
     },
   ]
 }
@@ -220,13 +235,23 @@ export type ZodShape = Record<string, z.ZodTypeAny>
  * Parameters that name a file on disk (by positional key or option); a remote client passes
  * URLs here instead. A `_dir` parameter names a folder and takes no URL.
  */
-export const PATH_KEYS = new Set(['file', 'files', 'from', 'outline', 'ops', 'spec', 'template', 'brief'])
+export const PATH_KEYS = new Set([
+  'file',
+  'files',
+  'from',
+  'outline',
+  'ops',
+  'spec',
+  'template',
+  'brief',
+])
 
 /** whether a parameter takes a path, so a remote client may give a URL for it */
 export const takesPath = (p: ResolvedParam): boolean =>
   p.kind === 'string' && PATH_KEYS.has(p.option) && !p.key.endsWith('_dir')
 
-const REMOTE_PATH_NOTE = '; or an http(s) URL, such as the one PUT /files/<name> returned for an upload'
+const REMOTE_PATH_NOTE =
+  '; or an http(s) URL, such as the one PUT /files/<name> returned for an upload'
 const REMOTE_OUT_NOTE = '; omit it and the file comes back in the result as a download URL'
 
 /**

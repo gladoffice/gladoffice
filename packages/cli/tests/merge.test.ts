@@ -221,7 +221,17 @@ describe('gladoffice merge', () => {
     expect((await run(['create', '--type', 'docx', '--from', md, '--out', template])).code).toBe(0)
     const out = join(dir, 'addr-out.docx')
     const data = JSON.stringify({ addr: 'Line 1\nLine 2', ref: 'A\u0000B' })
-    const r = await run(['merge', template, '--data', data, '--out', out, '--on-missing', 'error', '--json'])
+    const r = await run([
+      'merge',
+      template,
+      '--data',
+      data,
+      '--out',
+      out,
+      '--on-missing',
+      'error',
+      '--json',
+    ])
     expect(r.code).toBe(0)
     expect(r.json().summary).toBe('2 placeholders filled, 0 unresolved')
     const read = await run(['docs', 'read', out, '--full', '--json'])
@@ -242,7 +252,17 @@ describe('gladoffice merge', () => {
     expect((await run(['create', '--type', 'docx', '--from', md, '--out', template])).code).toBe(0)
     const out = join(dir, 'routes-out.docx')
     const data = JSON.stringify({ addr: 'A\nB {{name}}', name: 'X' })
-    const r = await run(['merge', template, '--data', data, '--out', out, '--on-missing', 'error', '--json'])
+    const r = await run([
+      'merge',
+      template,
+      '--data',
+      data,
+      '--out',
+      out,
+      '--on-missing',
+      'error',
+      '--json',
+    ])
     expect(r.code).toBe(0)
     expect(r.json().summary).toBe('2 placeholders filled, 0 unresolved')
     expect(r.json().detail.used_keys).toEqual(['addr', 'name'])
@@ -282,7 +302,17 @@ describe('gladoffice merge', () => {
     const data = JSON.stringify({ a: '{{b}}', b: 'X' })
     for (const template of [docx, pptx, xlsx]) {
       const out = template.replace('pass.', 'pass-out.')
-      const r = await run(['merge', template, '--data', data, '--out', out, '--on-missing', 'error', '--json'])
+      const r = await run([
+        'merge',
+        template,
+        '--data',
+        data,
+        '--out',
+        out,
+        '--on-missing',
+        'error',
+        '--json',
+      ])
       expect(r.code, template).toBe(0)
       expect(r.json().summary, template).toBe('2 placeholders filled, 0 unresolved')
       expect(r.json().detail.used_keys, template).toEqual(['a', 'b'])

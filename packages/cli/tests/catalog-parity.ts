@@ -161,8 +161,7 @@ export function describeCatalogParity(): void {
         const ownInput = inApp.filter((name) => OWN_INPUT.includes(name)).map(mcpName)
         const mcpNames = [...mcp.keys()].filter(
           (name) =>
-            (name.startsWith(prefix) || UNPREFIXED[key].includes(name)) &&
-            !ownInput.includes(name),
+            (name.startsWith(prefix) || UNPREFIXED[key].includes(name)) && !ownInput.includes(name),
         )
         // every shared in-app tool is an MCP tool, and every MCP tool of the domain is
         // in the app unless it only makes sense on files
@@ -174,7 +173,8 @@ export function describeCatalogParity(): void {
           const remote = mcp.get(mcpName(tool.tool.name))
           if (!remote || OWN_INPUT.includes(tool.tool.name)) continue
           // the MCP tools take the file path where the in-app tools act on the open document
-          if (!NO_FILE.includes(mcpName(tool.tool.name))) expect(remote.properties?.file).toBeDefined()
+          if (!NO_FILE.includes(mcpName(tool.tool.name)))
+            expect(remote.properties?.file).toBeDefined()
           expect(own.properties?.file).toBeUndefined()
           if (own.properties?.ops) {
             // the MCP apply tools name no op (agent-editors.md, Guides and the token budget);

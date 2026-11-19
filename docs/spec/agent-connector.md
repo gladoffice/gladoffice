@@ -193,7 +193,7 @@ exactly this command.
    (`gladoffice@1`, API review 2026-11-19), so a later major never replaces it unasked; a
    prerelease names its exact version (`gladoffice@1.0.0-alpha.1`), because an npm range of
    a major leaves prereleases out and a prerelease may break the next (`pins the major of a
-   stable version and the exact version of a prerelease`,
+stable version and the exact version of a prerelease`,
    `packages/cli/tests/mcp-install.test.ts`).
    A shim directory that is not on `PATH` is reported as the warning
    `command_not_on_path`; on Windows setup does not edit the user's `Path` yet.

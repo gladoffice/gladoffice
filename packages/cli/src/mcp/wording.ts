@@ -167,9 +167,7 @@ export function mcpEnvelope<T>(value: T, tools: ResolvedTool[], key = ''): T {
   if (CONTENT_KEYS.has(key)) return value
   if (typeof value === 'string')
     return (
-      value.includes('gladoffice') || IN_APP_NAME.test(value)
-        ? mcpWording(value, tools)
-        : value
+      value.includes('gladoffice') || IN_APP_NAME.test(value) ? mcpWording(value, tools) : value
     ) as T
   if (Array.isArray(value)) return value.map((v) => mcpEnvelope(v, tools, key)) as T
   if (value && typeof value === 'object')

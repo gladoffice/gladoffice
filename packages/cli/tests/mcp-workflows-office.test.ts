@@ -464,7 +464,8 @@ describe.skipIf(!pictureLibrary())('Library pictures over MCP', () => {
     expect(decorations.length).toBeGreaterThan(0)
     expect(decorations.every((h) => h.kind === 'decoration')).toBe(true)
     // without a kind: pictures of a subject, as before
-    const plain: Hit[] = (await ok('design_pictures', { query: 'paper', limit: 20 })).detail.pictures
+    const plain: Hit[] = (await ok('design_pictures', { query: 'paper', limit: 20 })).detail
+      .pictures
     expect(plain.every((h) => ['photo', 'illustration', 'cut-out'].includes(h.kind))).toBe(true)
     const any: Hit[] = (
       await ok('design_pictures', { query: 'paper texture', kind: 'any', limit: 20 })

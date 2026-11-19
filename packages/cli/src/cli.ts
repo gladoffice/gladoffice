@@ -30,12 +30,7 @@ import { skillCommand } from './commands/skill'
 import { slidesCommand } from './commands/slides'
 import { textCommand } from './commands/text'
 import { viewerCommands } from './commands/viewers'
-import {
-  CommandRegistry,
-  commandHelp,
-  type CommandContext,
-  type CommandDef,
-} from './registry'
+import { CommandRegistry, commandHelp, type CommandContext, type CommandDef } from './registry'
 import {
   CliError,
   EXIT,

@@ -196,8 +196,7 @@ export function loadTemplate(
         undefined,
         {
           reason: 'file_not_found',
-          suggestion:
-            'pass the path of a template .json file, or use --blank WxH',
+          suggestion: 'pass the path of a template .json file, or use --blank WxH',
         },
       )
     }
