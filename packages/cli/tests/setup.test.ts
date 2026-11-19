@@ -367,7 +367,7 @@ describe('setup command shim', () => {
     const env = { PATH: bin }
     const shim = commandShim('npm', 'linux', env, home)!
     expect(shim.path).toBe(join(bin, 'gladoffice'))
-    expect(shim.text).toContain('npx -y gladoffice "$@"')
+    expect(shim.text).toMatch(/exec npx -y gladoffice@\S+ "\$@"/)
     const first = setupCommandItem({ shim, asked: true, env, remove: false })
     expect(first.status).toBe('registered')
     expect(statSync(shim.path).mode & 0o111).not.toBe(0)

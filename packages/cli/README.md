@@ -320,8 +320,9 @@ claude mcp add --transport stdio gladoffice -- npx -y gladoffice mcp
 
 `gladoffice mcp install <agent|all> [--dir <path>] [--force]` writes that entry
 for you: the absolute `bin/gladoffice` of this installation (through `node` on
-Windows, whose MCP clients spawn without a shell), or `npx -y gladoffice mcp`
-when it runs from the npx cache. Config files: `~/.claude.json` (Claude Code;
+Windows, whose MCP clients spawn without a shell), or `npx -y gladoffice@1 mcp`
+when it runs from the npx cache (the major is pinned; a prerelease such as
+`1.0.0-alpha.1` pins its exact version, which a major's range leaves out). Config files: `~/.claude.json` (Claude Code;
 `CLAUDE_CONFIG_DIR` honoured), `~/.codex/config.toml` (`CODEX_HOME`),
 `~/.cursor/mcp.json`, `~/.gemini/settings.json`, `~/.copilot/mcp-config.json`,
 `~/.config/opencode/opencode.json` and `~/.codeium/windsurf/mcp_config.json`.

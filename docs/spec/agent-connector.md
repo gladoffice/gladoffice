@@ -186,9 +186,15 @@ exactly this command.
 4. **Command.** Write the `gladoffice` shim where a packaging asks for one (above). The
    npm package asks for one when it runs from the npx cache (the Alpha install command,
    [Alpha scope](#alpha-scope)): `~/.local/bin/gladoffice` (Windows:
-   `%LOCALAPPDATA%\GladOffice\bin\gladoffice.cmd`) running `npx -y gladoffice`, under the
+   `%LOCALAPPDATA%\GladOffice\bin\gladoffice.cmd`) running `npx -y gladoffice@<major>`, under the
    same condition (no other `gladoffice` on `PATH`), so the skill's commands work after
    `npx gladoffice setup`. A global npm install is on `PATH` already and asks for none.
+   An MCP entry or shim that runs npx names the package with its major pinned
+   (`gladoffice@1`, API review 2026-11-19), so a later major never replaces it unasked; a
+   prerelease names its exact version (`gladoffice@1.0.0-alpha.1`), because an npm range of
+   a major leaves prereleases out and a prerelease may break the next (`pins the major of a
+   stable version and the exact version of a prerelease`,
+   `packages/cli/tests/mcp-install.test.ts`).
    A shim directory that is not on `PATH` is reported as the warning
    `command_not_on_path`; on Windows setup does not edit the user's `Path` yet.
 
