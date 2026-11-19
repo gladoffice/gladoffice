@@ -206,7 +206,10 @@ describe('TemplateGallery on the real catalog', () => {
         'zh-TW': (await import('./catalog/poster.zh-TW.json')).default as Record<string, string>,
       }
       // every card with a name in that language shows it (a design written in Japanese
-      // has no Japanese name: it keeps its own)
+      // has no Japanese name: it keeps its own). The card's text is the template id, which
+      // is also the key of the names file. A names file is a lazy module whose first
+      // import is transformed on demand, so it can arrive long after the default 1 s
+      // waitFor on a busy machine: wait as long as the other lazy loads here do
       const showsNames = (table: Record<string, string>) => {
         const named = cards().filter((card) => table[card.textContent!.trim()])
         expect(named.length).toBeGreaterThan(0)
@@ -216,10 +219,10 @@ describe('TemplateGallery on the real catalog', () => {
       try {
         await renderGallery('poster')
         await setLang('ja')
-        await waitFor(() => showsNames(names.ja))
+        await waitFor(() => showsNames(names.ja), { timeout: 20_000 })
         // a language switch fetches that language's names for the categories loaded
         await setLang('zh-TW')
-        await waitFor(() => showsNames(names['zh-TW']))
+        await waitFor(() => showsNames(names['zh-TW']), { timeout: 20_000 })
       } finally {
         await setLang('en')
       }
