@@ -3,7 +3,7 @@
 // Imports approved SVG assets into the library folder's bundles (docs/spec/svg-asset-library.md,
 // 14. Import into the library). Run by a developer, never at runtime.
 //   node tools/svg-assets/import.mjs --approved <file> --from <folder>... --batch <P2>
-//     [--out apps/svg/library] [--dry-run]
+//     [--out apps/svg/library] [--sources apps/svg/pixel-sources] [--dry-run]
 // Delivered files are data: they are parsed and checked, never run. Exit code 1 when an
 // approved id was refused.
 
@@ -14,15 +14,21 @@ import { TARGETS } from '../model-library/translate.mjs'
 import { writeFileUnshared } from '../packs/unshared.mjs'
 import { collectFiles } from './check.mjs'
 import { CATEGORIES, STYLES, checkAsset } from './lib/rules.mjs'
+import { PIXEL_CATEGORIES } from './lib/pixel.mjs'
+import { compilePx, loadPalettes } from './pixel/px.mjs'
 import { parseXml } from './lib/xml.mjs'
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const DEFAULT_OUT = join(REPO_ROOT, 'apps/svg/library')
+/** Where the `.px` sources of pixel assets are kept, in git (section 15). */
+const DEFAULT_SOURCES = join(REPO_ROOT, 'apps/svg/pixel-sources')
 /**
  * The most files the library folder holds, whatever its size: a bundle per category and
- * style, the index, and the translations (the translated languages, zh-TW and pending).
+ * style (the pixel style's categories included, section 15), the index, and the
+ * translations (the translated languages, zh-TW and pending).
  */
-export const MAX_LIBRARY_FILES = CATEGORIES.length * STYLES.length + 1 + TARGETS.length + 2
+export const MAX_LIBRARY_FILES =
+  CATEGORIES.length * STYLES.length + PIXEL_CATEGORIES.length + 1 + TARGETS.length + 2
 /** the library's licence (owner, 2026-11-17), in its index and translations */
 const LICENSE = 'CC0-1.0'
 const PENDING_COMMENT = `SPDX-License-Identifier: ${LICENSE}. Languages whose SVG library names and tags are not translated yet (docs/spec/svg-asset-library.md, 14); tools/model-library/translate.mjs merge takes a language off once it is complete.`
@@ -142,6 +148,7 @@ export async function importAssets({
   approved,
   from,
   out = DEFAULT_OUT,
+  sources = DEFAULT_SOURCES,
   batch,
   dryRun = false,
   log = console.log,
@@ -158,6 +165,7 @@ export async function importAssets({
   const batches = new Map(previous.assets.map((entry) => [entry.id, entry.batch]))
   const result = { added: [], replaced: [], unchanged: [], refused: [], pending: [] }
   const texts = readBundles(bundlesDir)
+  const pixelSources = new Map()
   const refuse = (id, reasons) => {
     result.refused.push({ id, reasons })
     log(`refused ${id}:\n  ${reasons.join('\n  ')}`)
@@ -177,6 +185,21 @@ export async function importAssets({
         check.errors.map((e) => `[${e.rule}]${e.line ? ` line ${e.line}` : ''}: ${e.message}`),
       )
       continue
+    }
+    let px = null
+    if (check.meta?.style === 'pixel') {
+      const pxFile = join(dirname(source), `${id}.px`)
+      px = existsSync(pxFile) ? readFileSync(pxFile, 'utf8') : null
+      const built = px === null ? null : compilePx(px, loadPalettes(), { expectId: id }).svg
+      if (built !== text) {
+        refuse(id, [
+          px === null
+            ? `[pixel-source]: ${id}.px is not beside the SVG`
+            : `[pixel-source]: the SVG is not the build of ${id}.px`,
+        ])
+        continue
+      }
+      pixelSources.set(id, px)
     }
     const exists = texts.has(id)
     if (texts.get(id) === text) {
@@ -200,6 +223,8 @@ export async function importAssets({
     log(`would write an index of ${index.assets.length} assets`)
     return result
   }
+  for (const [id, px] of pixelSources)
+    if (writeIfChanged(join(sources, `${id}.px`), px)) log(`wrote the source ${id}.px`)
   if (index.assets.length || existsSync(bundlesDir)) {
     for (const name of writeBundles(bundlesDir, texts)) log(`wrote bundles/${name}`)
     if (writeIfChanged(join(out, 'index.json'), json(index)))
@@ -227,9 +252,10 @@ async function main(argv) {
   const from = takeAll('--from')
   const out = takeAll('--out').at(-1)
   const batch = takeAll('--batch').at(-1)
+  const sources = takeAll('--sources').at(-1)
   if (!approvedFile || !from.length || !batch || args.length) {
     console.error(
-      'usage: import.mjs --approved <file> --from <folder>... --batch <P2> [--out apps/svg/library] [--dry-run]',
+      'usage: import.mjs --approved <file> --from <folder>... --batch <P2> [--out apps/svg/library] [--sources apps/svg/pixel-sources] [--dry-run]',
     )
     return 2
   }
@@ -237,6 +263,7 @@ async function main(argv) {
     approved: readApproved(readFileSync(approvedFile, 'utf8')),
     from: from.map((folder) => resolve(folder)),
     out: out ? resolve(out) : DEFAULT_OUT,
+    sources: sources ? resolve(sources) : DEFAULT_SOURCES,
     batch,
     dryRun,
   })

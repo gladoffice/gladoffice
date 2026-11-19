@@ -405,7 +405,10 @@ function isBoneWrapper(element: Element): boolean {
   return isSvgElement(element, 'g') && element.hasAttribute('data-gladoffice-bone')
 }
 
-/** An asset's bone group: attached to its bone, named after it unless it has its own name. */
+/**
+ * An asset's bone group: attached to its bone, named after it (a pixel asset's frame group
+ * after its frame, svg-asset-library.md 15) unless it has its own name.
+ */
 function attachBoneGroup(element: Element, id: string, context: ImportContext): void {
   const node = context.nodes[id]
   const boneId = element.getAttribute('data-gladoffice-bone')!
@@ -414,7 +417,7 @@ function attachBoneGroup(element: Element, id: string, context: ImportContext): 
   context.nodes[id] = {
     ...node,
     boneId,
-    ...(named ? {} : { name: boneId }),
+    ...(named ? {} : { name: element.getAttribute('data-gladoffice-skin') || boneId }),
     attrs: Object.keys(attrs).length ? attrs : undefined,
   }
   if (!context.nodes[id].attrs) delete context.nodes[id].attrs

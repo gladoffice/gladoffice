@@ -278,12 +278,22 @@ export interface Swatch {
 /** What an opened library asset was (docs/spec/svg-asset-library.md, 11). */
 export interface AssetInfo {
   id: string
-  /** `humanoid-v1`, `quadruped-v1`, `parts` or `none` */
+  /** `humanoid-v1`, `quadruped-v1`, `parts`, `frames` or `none` */
   rig: string
-  /** `side`, `front`, `three-quarter`, `top` or `icon` */
+  /** `side`, `front`, `three-quarter`, `top`, `top-down` or `icon` */
   view: string
   /** the asset's own values for the rig's standard poses */
   poses?: Record<string, Record<string, number>>
+  /**
+   * a pixel `frames` asset's clips (svg-asset-library.md, 15): frame names in play order at
+   * `fps`; a frame is the group whose `data-gladoffice-skin` names it
+   */
+  frames?: AssetFrames
+}
+
+export interface AssetFrames {
+  fps: number
+  clips: Record<string, string[]>
 }
 
 export interface Project {

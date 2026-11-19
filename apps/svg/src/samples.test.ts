@@ -287,7 +287,7 @@ describe('samples contract checks', () => {
       'samples[4] svg-test-card: id used twice',
       'samples[4] svg-test-card: unknown style not-a-style',
       'samples[5] svg-test-card: id used twice',
-      'samples[5] svg-test-card: category must be one of people, animals, objects, vehicles, buildings, nature, symbols',
+      'samples[5] svg-test-card: category must be one of people, animals, objects, vehicles, buildings, nature, symbols, tiles',
     ])
   })
 
@@ -440,7 +440,7 @@ describe('sample files and gallery entries', () => {
     expect(new Set(manifest.samples.map((s) => s.category)).size).toBeGreaterThan(1)
     const { category: _, ...without } = sample()
     expect(manifestProblems({ version: 1, samples: [without] }, vocab)).toEqual([
-      'samples[0] svg-test-card: category must be one of people, animals, objects, vehicles, buildings, nature, symbols',
+      'samples[0] svg-test-card: category must be one of people, animals, objects, vehicles, buildings, nature, symbols, tiles',
     ])
   })
 

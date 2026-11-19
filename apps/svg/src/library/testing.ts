@@ -17,3 +17,4 @@ export const GOBLIN = fixture('people-goblin-scout-shaded-game.svg')
 // Fable's redraws (2026-11-19 joint audit): a drawn shoe past the foot bone's tip, round paws
 export const ACCOUNTANT = fixture('motion/people-accountant-rounded-cartoon.svg')
 export const FOX = fixture('motion/animals-fox-rounded-cartoon.svg')
+export const COIN = fixture('objects-pf-coin-pixel.svg')

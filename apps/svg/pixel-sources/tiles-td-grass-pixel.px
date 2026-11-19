@@ -1,0 +1,33 @@
+# Original GladOffice pixel art. CC0-1.0.
+id: tiles-td-grass-pixel
+name: Grass tile
+tags: grass, blades, meadow, ground, seamless
+category: tiles
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: fill set td-grass
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  G = leaf
+  d = leaf.shade
+  h = leaf.light
+
+pixels
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGhGhGGGGGG
+GGGGGGGGhGGGGGGG
+GGGGGGGGGGGGGGGG
+GGdGGGGGGGGGGGGG
+GGdGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG
+dGGGGGGGGGGGGGGd
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGhGGG
+GGGGGGGGGGdhhGGG
+GGGGGGGGGGGddGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG

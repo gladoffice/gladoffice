@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-pf-chest-wood-pixel
+name: Wooden chest
+tags: chest, wood, lock, loot, hinged
+category: objects
+view: side
+grid: 16x16
+palette: meadow-24
+fps: 8
+clip: idle = closed
+clip: open = closed opening open
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  B = soil
+  b = soil.light
+  d = soil.shade
+  G = gold
+  g = gold.light
+  H = gold.shade
+frame closed
+................
+................
+................
+................
+................
+....KKKKKKKKKK..
+...KbbggbbbggbK.
+..KbbGGbbbGGbbdK
+.KbbGGbbbGGbbddK
+.KBbGbBBHHHGBddK
+.KbGbBBGGGBGbBdK
+.KBGbBBGdGBGBddK
+.KBGbbbHHHBGbddK
+.KdHBddBdBdHBdK.
+.KdHBBBBBBBHBdK.
+.KKKKKKKKKKKKKK.
+frame opening
+................
+................
+................
+...KKKKKKKKKK...
+..KbgGbbbGGbbK..
+.KbGGbbbGGbbbKK.
+.KHHddddHHdddKdK
+..KddBBBBBBBdKdK
+...KKKKKKKKKKddK
+.KgggggggggggddK
+.KbGbBBGGGBGbBdK
+.KBGbBBGdGBGBddK
+.KBGbbbHHHBGbddK
+.KdHBddBdBdHBdK.
+.KdHBBBBBBBHBdK.
+.KKKKKKKKKKKKKK.
+frame open
+................
+...KKKKKKKKKKK..
+..KHBBbbBBBHddK.
+..KGdbbbbbbHddK.
+..KGdBBBBBbHddK.
+..KGdBBBBBbHddK.
+..KHHddddddHddK.
+...KKHHHHHHHHHK.
+..KHgggggggHgHK.
+.KgggggggggggddK
+.KbGbBBGGGBGbBdK
+.KBGbBBGdGBGBddK
+.KBGbbbHHHBGbddK
+.KdHBddBdBdHBdK.
+.KdHBBBBBBBHBdK.
+.KKKKKKKKKKKKKK.

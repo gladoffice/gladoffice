@@ -2,6 +2,7 @@
 import { readEffects } from '../model/effects'
 import type {
   AnimTrack,
+  AssetFrames,
   AssetInfo,
   Bone,
   BoneId,
@@ -596,6 +597,20 @@ export function readSwatches(value: unknown): Swatch[] {
   })
 }
 
+/**
+ * A pixel asset's clips (svg-asset-library.md, 15), well formed: fps 1–30, each clip a
+ * non-empty list of frame names; undefined when none is left.
+ */
+export function readAssetFrames(value: unknown): AssetFrames | undefined {
+  if (!isObject(value) || !isFiniteNumber(value.fps) || !isObject(value.clips)) return undefined
+  const clips: Record<string, string[]> = {}
+  for (const [id, list] of Object.entries(value.clips))
+    if (Array.isArray(list) && list.length && list.every((f) => typeof f === 'string'))
+      clips[id] = list as string[]
+  if (!Object.keys(clips).length) return undefined
+  return { fps: Math.min(30, Math.max(1, value.fps)), clips }
+}
+
 function readAsset(value: unknown): AssetInfo | undefined {
   if (!isObject(value) || typeof value.id !== 'string' || typeof value.rig !== 'string')
     return undefined
@@ -613,6 +628,7 @@ function readAsset(value: unknown): AssetInfo | undefined {
     rig: value.rig,
     view: typeof value.view === 'string' ? value.view : 'side',
     ...(Object.keys(poses).length ? { poses } : {}),
+    ...(readAssetFrames(value.frames) ? { frames: readAssetFrames(value.frames) } : {}),
   }
 }
 

@@ -13,6 +13,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { posedSvg } from './lib/pose.mjs'
 import { checkAsset } from './lib/rules.mjs'
+import { checkTileSeams } from './lib/pixel.mjs'
 import { parsePartSpec, partSvg } from './lib/parts.mjs'
 
 /** Every .svg file under the given paths, sorted. */
@@ -47,6 +48,19 @@ export function collectAssets(paths) {
   }
   for (const path of paths) walk(path)
   return assets
+}
+
+/**
+ * Adds the cross-asset tile-seam problems (svg-asset-library.md, 15) to the results of
+ * the pixel assets checked together. Returns the results.
+ */
+export function addTileSeams(results) {
+  const seams = checkTileSeams(results.filter((r) => r.pixel).map((r) => r.pixel))
+  for (const r of results) {
+    const found = r.pixel && seams.get(r.pixel.id)
+    if (found) (r.errors.push(...found.errors), r.warnings.push(...found.warnings))
+  }
+  return results
 }
 
 export function verdict(result) {
@@ -105,7 +119,9 @@ function main(argv) {
     return 2
   }
   const assets = collectAssets(args)
-  const results = assets.map(({ file, text }) => checkAsset(text, file, { partPosition, moved }))
+  const results = addTileSeams(
+    assets.map(({ file, text }) => checkAsset(text, file, { partPosition, moved })),
+  )
   if (part) {
     if (assets.length !== 1 || !out) throw new Error('--part needs one asset and --out')
     const meta = results[0].meta
@@ -125,7 +141,10 @@ function main(argv) {
   if (json)
     console.log(
       JSON.stringify(
-        results.map(({ meta: _meta, shapes: _shapes, ...r }) => ({ ...r, verdict: verdict(r) })),
+        results.map(({ meta: _meta, shapes: _shapes, pixel: _pixel, ...r }) => ({
+          ...r,
+          verdict: verdict(r),
+        })),
         null,
         2,
       ),

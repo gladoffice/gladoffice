@@ -1,0 +1,20 @@
+id: symbols-ui-digit-0-pixel
+name: Pixel digit 0
+tags: zero, numeral, counter, interface
+category: symbols
+view: icon
+grid: 5x7
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+
+pixels
+.KKK.
+K...K
+K...K
+K...K
+K...K
+K...K
+.KKK.

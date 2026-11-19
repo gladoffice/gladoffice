@@ -335,6 +335,7 @@ export function splitLayers(
           ...(clip ? { clip } : {}),
           ...(el.blend ? { blend: el.blend } : {}),
           ...(outset ? { outset } : {}),
+          ...(el.type === 'group' && el.assetFrame ? { rest: el.opacity } : {}),
         }
       const own = targets.has(el.id) ? [...chain, el.id] : chain
       if (el.type === 'group') {

@@ -90,6 +90,19 @@ describe('pageOps', () => {
     expect(pageOps(meta, states).map((o) => o.layer)).toEqual([0])
   })
 
+  it("a pixel asset's frame group draws at its rest opacity, or at its steps' own", () => {
+    // captured at full opacity (layers.ts): hidden at rest (not drawn), shown when a hold key says so
+    const frames: PageMeta = {
+      ...meta,
+      targets: { a: { ...geom(0, 0, 100, 100), rest: 0 }, b: geom(10, 10, 50, 50) },
+    }
+    const alpha = (states: Map<string, { visible: boolean; base: number; opacity?: number }>) =>
+      pageOps(frames, states).find((o) => o.layer === 1)?.alpha ?? 0
+    expect(alpha(new Map())).toBe(0)
+    expect(alpha(new Map([['a', { visible: true, base: 1 }]]))).toBe(0)
+    expect(alpha(new Map([['a', { visible: true, base: 1, opacity: 1 }]]))).toBe(1)
+  })
+
   it('clips in the target box: inset and circle', () => {
     const wipe = new Map([
       ['a', { visible: true, base: 1, inset: [0, 50, 0, 0] as [number, number, number, number] }],

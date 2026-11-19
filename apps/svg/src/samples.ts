@@ -118,7 +118,13 @@ const own = (record: Record<string, string> | undefined, key: string) =>
   record && Object.hasOwn(record, key) && record[key] ? record[key] : undefined
 
 /** The library's styles, in the picker's order (svg-asset-library.md, Styles) */
-export const SVG_ASSET_STYLES = ['flat-cut', 'mono-line', 'rounded-cartoon', 'shaded-game'] as const
+export const SVG_ASSET_STYLES = [
+  'flat-cut',
+  'mono-line',
+  'rounded-cartoon',
+  'shaded-game',
+  'pixel',
+] as const
 export type SvgAssetStyle = (typeof SVG_ASSET_STYLES)[number]
 
 /** The library's categories, in the picker's order (svg-asset-library.md, Categories) */
@@ -130,8 +136,24 @@ export const SVG_ASSET_CATEGORIES = [
   'buildings',
   'nature',
   'symbols',
+  'tiles',
 ] as const
 export type SvgAssetCategory = (typeof SVG_ASSET_CATEGORIES)[number]
+
+/**
+ * The whole scale a pixel asset's tile draws it at (svg-asset-library.md, 15 Hosts): the
+ * largest that fits the tile (`width` × `height` px), at least 1, so every art pixel stays
+ * square. A pixel asset's `width` and `height` are its grid.
+ */
+export const pixelTileScale = (
+  asset: Pick<SvgAsset, 'width' | 'height'>,
+  width: number,
+  height: number,
+): number =>
+  Math.max(
+    1,
+    Math.floor(Math.min(width / Math.max(1, asset.width), height / Math.max(1, asset.height))),
+  )
 
 /** One entry of the library's `index.json` */
 export interface SvgLibraryEntry {
@@ -143,11 +165,11 @@ export interface SvgLibraryEntry {
   category: SvgAssetCategory
   style: SvgAssetStyle
   view: string
-  /** `humanoid-v1`, `quadruped-v1`, `parts` or `none` */
+  /** `humanoid-v1`, `quadruped-v1`, `parts`, `frames` (pixel) or `none` */
   rig: string
   author: string
   size: { class: string; height: number } | null
-  /** the viewBox */
+  /** the viewBox (a pixel asset's: its grid) */
   width: number
   height: number
   /** how many swatches */

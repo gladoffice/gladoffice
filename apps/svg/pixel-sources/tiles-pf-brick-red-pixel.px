@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-brick-red-pixel
+name: Red brick
+tags: brick, wall, masonry, mortar, platformer, terrain
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: fill
+author: GPT-6.2 Astra xhigh
+legend:
+  L = brick.light
+  B = brick
+  M = brick.shade
+pixels
+BBMLLLBBBBMLLBBB
+BMMBBBBBMMMBBBBB
+MMMMMMMMMMMMMMMM
+LLLBBBMLLLLLBBML
+BBBBBBMLBBBBBBMB
+BBBBMMMBBBBBBMMB
+MMMMMMMMMMMMMMMM
+BBMLLLLBBBMLLLLB
+BBMLBBBBBBMLBBBB
+BMMBBBBBBMMBBBBB
+MMMMMMMMMMMMMMMM
+LLLLLBMLLLLBBBML
+LBBBBBMLBBBBBBML
+BBBBBMMBBBBBMMMB
+MMMMMMMMMMMMMMMM
+BBMLLLBBBBMLLBBB

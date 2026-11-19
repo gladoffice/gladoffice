@@ -191,7 +191,7 @@ describe('motion library', () => {
       const project = open(text)
       for (const { id, motion } of motionsFor(project)) {
         const result = applied(project, id, 500)
-        expect(result.duration).toBeGreaterThanOrEqual(500 + motion.duration)
+        expect(result.duration).toBeGreaterThanOrEqual(500 + motion!.duration)
         expect(Math.min(...result.tracks.flatMap((t) => t.keyframes.map((k) => k.time)))).toBe(500)
         for (let t = 500; t <= result.duration; t += 100) {
           for (const local of Object.values(poseAt(result, t)))

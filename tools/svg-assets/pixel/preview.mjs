@@ -11,36 +11,10 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { collectPx, compilePx, loadPalettes, mossLevel, paletteColours, parseGrid } from './px.mjs'
+import { collectPx, compilePx, loadPalettes, paletteColours, parsePxmap, shadeOf } from './px.mjs'
 import { takeFlag } from './build.mjs'
 
-const MOSS = paletteColours(loadPalettes()['moss-4'])
-
-/** Parses a `.pxmap`: `cell: WxH`, `zoom: n`, `legend:` (`  a = <asset id>`), `rows:` and the rows. */
-export function parsePxmap(text, name = 'map') {
-  const map = { name, cell: [16, 16], zoom: 3, legend: {}, rows: [] }
-  let mode = 'header'
-  for (const raw of text.replace(/\r\n?/g, '\n').split('\n')) {
-    const line = raw.replace(/\s+$/, '')
-    if (!line.trim() || line.trimStart().startsWith('#')) continue
-    if (line === 'legend:' || line === 'rows:') {
-      mode = line.slice(0, -1)
-      continue
-    }
-    if (mode === 'rows') map.rows.push(line.trim())
-    else if (mode === 'legend') {
-      const m = /^\s+(\S)\s*=\s*(\S+)$/.exec(raw)
-      if (!m) throw new Error(`${name}: bad legend line "${line}"`)
-      map.legend[m[1]] = m[2] === 'none' ? null : m[2]
-    } else {
-      const m = /^(cell|zoom):\s*(\S+)$/.exec(line)
-      if (!m) throw new Error(`${name}: expected cell:, zoom:, legend: or rows:, not "${line}"`)
-      if (m[1] === 'cell') map.cell = parseGrid(m[2]) ?? map.cell
-      else map.zoom = Math.max(1, Number(m[2]) || 3)
-    }
-  }
-  return map
-}
+const MOSS = loadPalettes()['moss-4']
 
 /** The data the page draws: assets with their frames as colour grids, and the maps. */
 export function sheetData(files, mapFiles, palettes) {
@@ -89,11 +63,7 @@ export function sheetData(files, mapFiles, palettes) {
   return { assets, failed, maps }
 }
 
-function mossHex(hex) {
-  return [MOSS.get('moss.deep'), MOSS.get('moss.shade'), MOSS.get('moss'), MOSS.get('moss.light')][
-    mossLevel(hex)
-  ]
-}
+const mossHex = (hex) => shadeOf(hex, MOSS)
 
 const PAGE = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
