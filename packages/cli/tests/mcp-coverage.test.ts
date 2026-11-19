@@ -9,6 +9,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { PNG } from 'pngjs'
 import { defaultRegistry } from '../src/cli'
+import { FEATURE_BETA_FORMATS } from '@gladoffice/platform/features'
 import { findBrowser } from '../src/formats/diagrams'
 import { LIVE_STATIC_TOOLS } from '../src/mcp/live'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
@@ -22,6 +23,7 @@ vi.mock('@gladoffice/platform/features', () => ({
   FEATURE_3D: true,
   FEATURE_SVG: true,
   FEATURE_VIDEO: true,
+  FEATURE_BETA_FORMATS: false,
 }))
 
 const REPO = resolve(__dirname, '../../..')
@@ -166,7 +168,12 @@ describe('MCP coverage guard', () => {
   it('every registered tool is called through the server by a test', async () => {
     const registered = (await client.listTools()).tools.map((t) => t.name).sort()
     // the picture library comes with `bun run assets:fetch`: without it there is no design_pictures
-    const expected = Object.keys(COVERED).filter((t) => t !== 'design_pictures' || pictureLibrary())
+    // the Beta formats' read tools only with that switch on (tests/beta-formats.test.ts)
+    const expected = Object.keys(COVERED).filter(
+      (t) =>
+        (t !== 'design_pictures' || pictureLibrary()) &&
+        (FEATURE_BETA_FORMATS || !['paged_read', 'cad_read'].includes(t)),
+    )
     expect(registered).toEqual(expected.sort())
     for (const [tool, file] of Object.entries(COVERED))
       expect(calledIn(file, tool), `${tool} is not called in ${file}`).toBe(true)

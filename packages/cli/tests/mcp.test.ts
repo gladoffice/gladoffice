@@ -33,7 +33,7 @@ const registry = defaultRegistry()
 
 describe('mcp tool table', () => {
   it('names every command option it exposes and builds a schema for each tool', () => {
-    const tools = resolveTools(defaultRegistry(true), true)
+    const tools = resolveTools(defaultRegistry(true, true, true), true, true, true)
     expect(tools.length).toBe(TOOLS.length)
     const names = [...tools.map((t) => t.name), ...DECK_TOOLS.map((t) => t.name)]
     expect(new Set(names).size).toBe(names.length)
@@ -48,7 +48,10 @@ describe('mcp tool table', () => {
   it('tool list excludes model3d_* and the 3D guide domain when off', () => {
     const tools = resolveTools(defaultRegistry(false), false)
     expect(tools.filter((t) => t.name.startsWith('model3d_'))).toEqual([])
-    expect(tools.length).toBe(TOOLS.filter((t) => t.command !== 'model3d').length)
+    // nor the Beta formats' read tools (tests/beta-formats.test.ts)
+    expect(tools.length).toBe(
+      TOOLS.filter((t) => t.command !== 'model3d' && !['paged', 'cad'].includes(t.command)).length,
+    )
     expect(JSON.stringify(tools)).not.toMatch(/model3d|\b3d\b|\.glb/)
     // the build's switch, off under Vitest
     expect(resolveTools(registry).map((t) => t.name)).toEqual(tools.map((t) => t.name))

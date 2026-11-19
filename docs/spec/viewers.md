@@ -705,6 +705,10 @@ and saves as STL`.
 
 ## Fixed-page documents (`paged`): DjVu and XPS (Beta; owner, 2026-11-11)
 
+The CLI's `paged read` and the MCP `paged_read` exist only with `FEATURE_BETA_FORMATS` on
+([architecture.md](architecture.md#feature-switches), Beta formats); so do `cad read`,
+`cad_read` and `convert` DXF → SVG.
+
 One viewer, **DjVu & XPS**, for the two page formats that are not PDF: `djvu`, `djv`
 (`image/vnd.djvu`) and `xps`, `oxps` (`application/vnd.ms-xpsdocument`, `application/oxps`).
 `packages/viewer-paged` holds the shared page view; each format's reader loads when a file of

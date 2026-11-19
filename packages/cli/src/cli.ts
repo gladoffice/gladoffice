@@ -47,7 +47,8 @@ import {
   type Warning,
 } from './result'
 import { didYouMean } from './suggest'
-import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
+import { FEATURE_3D, FEATURE_BETA_FORMATS, FEATURE_SVG } from '@gladoffice/platform/features'
+import { BETA_COMMANDS } from './beta-formats'
 
 declare const __GLADOFFICE_VERSION__: string | undefined
 
@@ -66,9 +67,14 @@ function devVersion(): string {
 
 /**
  * Every command; `model3d` only with the 3D switch on (docs/spec/scene3d.md, Feature switch),
- * `svg` only with the SVG switch on (docs/spec/svg-editor.md, Feature switch).
+ * `svg` only with the SVG switch on (docs/spec/svg-editor.md, Feature switch), `paged` and
+ * `cad` only with the Beta formats switch on (docs/spec/architecture.md, Feature switches).
  */
-export function defaultRegistry(with3d = FEATURE_3D, withSvg = FEATURE_SVG): CommandRegistry {
+export function defaultRegistry(
+  with3d = FEATURE_3D,
+  withSvg = FEATURE_SVG,
+  withBeta = FEATURE_BETA_FORMATS,
+): CommandRegistry {
   const registry = new CommandRegistry()
     .register(infoCommand)
     .register(convertCommand)
@@ -94,7 +100,8 @@ export function defaultRegistry(with3d = FEATURE_3D, withSvg = FEATURE_SVG): Com
     .register(bridgeHostCommand)
     .register(skillCommand)
     .register(setupCommand)
-  for (const command of viewerCommands) registry.register(command)
+  for (const command of viewerCommands)
+    if (withBeta || !BETA_COMMANDS.includes(command.name)) registry.register(command)
   return registry
 }
 

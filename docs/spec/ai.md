@@ -1406,7 +1406,8 @@ path goes into a deck with addPicture and into a design as an image src`).
     `audio_render` (WAV, FLAC, MP3) and `guide("audio", <group>)` (audio.md › AI).
   - **Viewers** (read-only; [viewers.md](viewers.md), AI): `ebook read`, `email read`,
     `notebook read`, `calendar read`, `archive read`, `font read`, and in Beta `paged read`
-    (DjVu, XPS) and `cad read` (DXF) on a file path, with `--part`, `--offset` and
+    (DjVu, XPS) and `cad read` (DXF; only with `FEATURE_BETA_FORMATS` on,
+    architecture.md, Feature switches) on a file path, with `--part`, `--offset` and
     `--limit` (20 000 characters by default; a cut read gives `next`); MCP `ebook_read`,
     `email_read`, `notebook_read`, `calendar_read`, `archive_read`, `font_read`,
     `paged_read`, `cad_read` and `guide("viewers")`. `convert` adds `epub→azw3`,

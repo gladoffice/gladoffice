@@ -6,7 +6,8 @@ import type { CommandRegistry, OptionDef } from '../registry'
 import type { McpMode } from './run'
 import type { JsonSchema } from '../op-catalog'
 import type { TypedSchemas } from './op-schemas'
-import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
+import { FEATURE_3D, FEATURE_BETA_FORMATS, FEATURE_SVG } from '@gladoffice/platform/features'
+import { BETA_COMMANDS } from '../beta-formats'
 import {
   GUIDE_DOMAIN_3D,
   GUIDE_DOMAIN_SVG,
@@ -83,15 +84,20 @@ export const TOOLS: ToolSpec[] = [
 /**
  * The tools of the table; the `model3d_*` tools and the guide's 3D domain only with the 3D
  * switch on (docs/spec/scene3d.md, Feature switch), the `svg_*` tools and the guide's SVG
- * domain only with the SVG switch on (docs/spec/svg-editor.md, Feature switch).
+ * domain only with the SVG switch on (docs/spec/svg-editor.md, Feature switch), the Beta
+ * formats' read tools only with that switch on (docs/spec/architecture.md, Feature switches).
  */
 export function resolveTools(
   registry: CommandRegistry,
   with3d = FEATURE_3D,
   withSvg = FEATURE_SVG,
+  withBeta = FEATURE_BETA_FORMATS,
 ): ResolvedTool[] {
   return TOOLS.filter(
-    (tool) => (with3d || tool.command !== 'model3d') && (withSvg || tool.command !== 'svg'),
+    (tool) =>
+      (with3d || tool.command !== 'model3d') &&
+      (withSvg || tool.command !== 'svg') &&
+      (withBeta || !BETA_COMMANDS.includes(tool.command)),
   ).map((tool) => resolveTool(without(tool, with3d, withSvg), registry))
 }
 

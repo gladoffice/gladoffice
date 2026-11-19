@@ -26,7 +26,7 @@ import { musicLibraryDir, pictureLibrary, templatesDir } from '../resources'
 import { buildArgv, opsFileRefusal, resolveTools, toolShape, type ResolvedTool } from './tools'
 import { rivalParameters, strictInput, unknownParameters } from './strict'
 import { mcpEnvelope, mcpErrorTerms, mcpWording } from './wording'
-import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
+import { FEATURE_3D, FEATURE_BETA_FORMATS, FEATURE_SVG } from '@gladoffice/platform/features'
 
 // the 3D parts of the instructions, only with the 3D switch on (docs/spec/scene3d.md, Feature switch)
 const ABOUT_3D = ' 3D scenes .glb,'
@@ -278,6 +278,8 @@ interface ServerOptions {
   with3d?: boolean
   /** the SVG switch (default: the build's; docs/spec/svg-editor.md, Feature switch) */
   withSvg?: boolean
+  /** the Beta formats switch (default: the build's; docs/spec/architecture.md, Feature switches) */
+  withBetaFormats?: boolean
   registry?: CommandRegistry
   /** which libraries are installed (default: looked up on disk) */
   libraries?: Libraries
@@ -292,7 +294,8 @@ export async function createMcpServer(
   const with3d = opts.with3d ?? FEATURE_3D
   const withSvg = opts.withSvg ?? FEATURE_SVG
   const parts = { with3d, withSvg }
-  const registry = opts.registry ?? defaultRegistry(with3d, withSvg)
+  const withBeta = opts.withBetaFormats ?? FEATURE_BETA_FORMATS
+  const registry = opts.registry ?? defaultRegistry(with3d, withSvg, withBeta)
   const remote = ctx.mode === 'http'
   const typed = await (typedSchemas ??= loadTypedSchemas())
   const libraries = opts.libraries ?? {
@@ -314,7 +317,9 @@ export async function createMcpServer(
       libraries[library] ? [] : LIBRARY_TOOLS[library],
     ),
   )
-  const tools = resolveTools(registry, with3d, withSvg).filter((tool) => !absent.has(tool.name))
+  const tools = resolveTools(registry, with3d, withSvg, withBeta).filter(
+    (tool) => !absent.has(tool.name),
+  )
   for (const tool of tools) {
     const shape = toolShape(tool, ctx.mode, typed)
     // there is no GladOffice window in front of a remote client

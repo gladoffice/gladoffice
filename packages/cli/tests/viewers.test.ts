@@ -1,19 +1,25 @@
 // SPDX-License-Identifier: Apache-2.0
 // The viewers' read tools and conversions in the CLI and MCP server (docs/spec/viewers.md, AI ›
 // CLI and MCP). Every fixture is made here; the font is one the repository ships, the DjVu
-// file one of the decoder's own fixtures.
+// file one of the decoder's own fixtures. Built with the Beta formats switch on, so DjVu, XPS
+// and DXF are read too (tests/beta-formats.test.ts checks the Alpha build without them).
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { strToU8, unzipSync, zipSync } from 'fflate'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { writeEpub, xhtmlDocument, type Book } from '@gladoffice/ebook/epub-write'
 import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { run, tempDir } from './helpers'
+
+vi.mock(import('@gladoffice/platform/features'), async (original) => ({
+  ...(await original()),
+  FEATURE_BETA_FORMATS: true,
+}))
 
 const REPO = resolve(__dirname, '../../..')
 const FONT = join(REPO, 'packages/ui/src/fonts/Carlito-Regular.ttf')

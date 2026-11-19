@@ -133,10 +133,8 @@ gladoffice notebook read analysis.ipynb [--part cells --offset 10]   # cells wit
 gladoffice calendar read team.ics                           # events (.ics) or contacts (.vcf) as JSON
 gladoffice archive read bundle.zip [--part entry:docs/readme.txt]   # .zip .7z .tar .tgz .gz; a text entry up to 4 MB
 gladoffice font read Font.woff2 [--part coverage]           # names, glyph count, scripts, axes; Unicode blocks
-gladoffice paged read scan.djvu [--part page:2]             # .djvu .djv .xps .oxps: pages and sizes, a page's text
-gladoffice cad read plan.dxf [--part texts]                 # version, units, extent, counts; layers; texts with positions
 gladoffice guide viewers                                    # the viewer tools
-gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, ics/vcf→csv, ipynb→py/html, 7z/tar/tgz/gz→zip, dxf→svg
+gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, ics/vcf→csv, ipynb→py/html, 7z/tar/tgz/gz→zip
 gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages (PDFium)
 gladoffice render deck.pptx --out shots/ [--page 0]   # slides or .glad pages (0-based, as slides read), drawn in a local Chrome
 gladoffice convert report.docx --to pdf     # and xlsx→pdf: the editor's Export PDF in a local Chrome

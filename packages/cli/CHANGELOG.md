@@ -13,6 +13,8 @@
 - `render --page` (MCP `render.page`) follows the file's own read tool: 0-based for a .pptx or .glad (as `slides_read` and `design_read`), 1-based for a PDF, .docx or .xlsx (as `pdf_read`); `detail.files[].page` and the contact sheet's tiles use the same numbers.
 - MCP integers advertise their real minimum (1 for counts and 1-based numbers), and `text_read.max_lines` is an integer.
 
+- The Beta formats are left out of the default build (`GLADOFFICE_FEATURE_BETA_FORMATS=on` brings them back): no `paged read` / `cad read` (MCP `paged_read`, `cad_read`), no DXF → SVG route, and no Pages, Numbers, Keynote, Visio, Publisher, DjVu, XPS or DXF in the export guide's categories; the `model` category only with 3D.
+
 ### Added
 
 ### Deprecated
