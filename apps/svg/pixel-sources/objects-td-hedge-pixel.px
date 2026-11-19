@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-td-hedge-pixel
+name: Hedge
+tags: hedge, clipped, boxwood, garden, border
+category: objects
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: wrap-x
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  G = leaf
+  h = leaf.light
+  d = leaf.shade
+pixels
+KKKKKKKKKKKKKKKK
+GGGGGGGGGGGGGGGG
+GGhhhGGGGGGGdddG
+GhhGGGGGGGGGGGGG
+GGGGGGGGGhhhGGGG
+GGGGGGGGhhGGGGGG
+GGGGGddGGGGGGGGG
+GGGddGGGGGGGGGGG
+ddddddddddddhGGd
+dhGGdddddddddGGd
+ddGGGddddddddddd
+dddddddddddddddd
+ddddddddhGGddddd
+dddddddddGGddddd
+dddddddddddddddd
+KKKKKKKKKKKKKKKK

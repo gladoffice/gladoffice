@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-platform-wood-right-pixel
+name: Wooden plank platform, right
+tags: wood, plank, platform, beam, nail
+category: tiles
+view: side
+grid: 16x8
+palette: meadow-24
+tile: slice3 set pf-plank piece right
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  S = stone
+  p = soil.light
+  s = soil
+  d = soil.shade
+pixels
+ppppppppppppppp.
+sssdddsssssssSss
+ssssssdddssssdsd
+dddddddddddddd..
+dddddddddddddd..
+................
+................
+................

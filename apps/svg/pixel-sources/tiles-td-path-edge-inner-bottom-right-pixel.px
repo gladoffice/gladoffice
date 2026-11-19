@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-td-path-edge-inner-bottom-right-pixel
+name: Path edge on grass, inner bottom right
+tags: path, dirt, grass, inside, corner
+category: tiles
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: edge13 set td-path piece inner-bottom-right
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  A = wood.light
+  w = wood
+  s = sand
+  G = leaf
+  d = leaf.shade
+  h = leaf.light
+pixels
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA
+AAAAAAswAAAAAAAA
+AAAAAAAwwAAAsAAA
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA
+AAsAAAAAAAAAAAAA
+AAAAAAAAAAAAwwwA
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAwww
+AAswAAAAAAAAwGGG
+AAAwAAAAAAAwhGGG
+AAAAAAAAAswddGGG
+AAAAAAAAAAwGGGGG
+AAAAAAAAAAwGGGGG

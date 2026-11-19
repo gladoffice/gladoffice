@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-brick-dark-pixel
+name: Dungeon brick
+tags: dungeon, masonry, damp, brick, moss, wall
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: fill
+author: GPT-6.2 Astra xhigh
+legend:
+  D = stone.shade
+  S = stone
+  I = ink
+  g = grass
+  m = grass.shade
+pixels
+DDDISDDDDDDDDDDD
+DDDISDDDDDDDDDDD
+DDDISDDDggmDDDDD
+DDIISDDmmmmDDDDD
+DIIIIIIIIIIIIIID
+SSSSSSSSISSSSSSS
+DDDDDDDDISDDDDDD
+DDDDDDDDISDDDDDD
+DDDDDDDIISDDDDDD
+DIIIIIIIIIIIIIID
+SSSSISSSSSSSISSS
+DDDDISDDDDDDISDD
+DDDIISDDDDDDISDD
+DIIIIIIIIIIIIIID
+SSSISSSSSSSSSSSS
+DDDISDDDDDDDDDDD

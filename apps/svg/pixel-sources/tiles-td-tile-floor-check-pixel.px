@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-td-tile-floor-check-pixel
+name: Checked tile floor tile
+tags: tile, floor, checker, clay, interior, grout
+category: tiles
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: fill
+author: GPT-6.2 Astra xhigh
+legend:
+  S = stone
+  s = stone.light
+  P = paper
+  A = sand
+  C = clay
+pixels
+SSSSSSSSSSSSSSSS
+SPPPPPPSSACCCCCS
+SPPPPPPSSCCCCCCS
+SPPPPPPSSCCCCCCS
+SPPPPPPSSCCCCCCS
+SPPPPPPSSCCCCCCS
+SPPPPPsSSCCCCCCS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SACCCCCSSPPPPPPS
+SCCCCCCSSPPPPPPS
+SCCCCCCSSPPPPPPS
+SCCCCCCSSPPPPPPS
+SCCCCCCSSPPPPPPS
+SCCCCCCSSPPPPPsS
+SSSSSSSSSSSSSSSS

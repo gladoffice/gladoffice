@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: CC0-1.0
+id: buildings-td-roof-blue-edge-pixel
+name: Blue roof edge
+tags: eave, slate, roof, blue, shadow
+category: buildings
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: wrap-x
+author: GPT-6.2 Astra xhigh
+legend:
+  D = dusk
+  B = water.shade
+  W = water
+  L = water.light
+  K = ink
+pixels
+DDDDDDDDDDDDDDDD
+WWDLLWWWDWWWWDWW
+BBDWBBBBDWBBBDWB
+BBDWBBBBDWBBBDWB
+BBDWBBBBDWBBBDWB
+DDDDDDDDDDDDDDDD
+DWWWWDLLWWWDWWWD
+DWBBBDWBBBBDWBBD
+DWBBBDWBBBBDWBBD
+DWBBBDWBBBBDWBBD
+DDDDDDDDDDDDDDDD
+WWWDWWWWWDLLWWDW
+WBBDWBBBBDWBBBDW
+KKKKKKKKKKKKKKKK
+DDDDDDDDDDDDDDDD
+DDDDDDDDDDDDDDDD

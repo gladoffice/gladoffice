@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: CC0-1.0
+id: symbols-ui-health-bar-fill-pixel
+name: Health bar fill (stretch)
+tags: health, bar, fill, green, meter
+category: symbols
+view: icon
+grid: 8x8
+palette: meadow-24
+tile: wrap-x
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  l = grass.light
+  G = grass
+  v = grass.shade
+pixels
+........
+........
+llllllll
+GGGGGGGG
+GGGGGGGG
+vvvvvvvv
+........
+........

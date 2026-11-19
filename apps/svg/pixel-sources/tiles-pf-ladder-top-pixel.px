@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-ladder-top-pixel
+name: Ladder top
+tags: ladder, wood, cap, rung, climb
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  P = soil.light
+  S = soil
+  D = soil.shade
+  N = stone
+pixels
+................
+...PS......PD...
+..PSD......PSD..
+..PNDPPPPPPPND..
+..PSDDDDDDDPSD..
+..PSD......PSD..
+..PSD......PSD..
+..PSD......PSD..
+..PSD......PSD..
+..PSD......PSD..
+..PSD......PSD..
+..PNDPPPPPPPND..
+..PSDDDDDDDPSD..
+..PSD......PSD..
+..PSD......PSD..
+..PSD......PSD..

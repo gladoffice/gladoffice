@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-td-stove-pixel
+name: Cast-iron stove
+tags: stove, iron, hotplate, firebox, kitchen
+category: objects
+view: top-down
+grid: 16x32
+palette: hearth-16
+fps: 6
+clip: burn = fire-1 fire-2
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  S = stone
+  L = stone.light
+  D = dusk
+  w = wood.light
+  R = roof
+  c = clay
+  y = sand
+frame fire-1
+.........KKKK...
+.........KLSK...
+.........KLSK...
+.........KLSK...
+.........KLSK...
+.........KLSK...
+.........KLSK...
+..KKKKKKKKKKKK..
+..KLDDLLLDDLLK..
+..KDSLDLDSLDLK..
+.KKKDDKKKDDKKKK.
+.KLLLLLLLLLLLLK.
+.KSSSSSSSSSSSSK.
+.KKKKKKKKKKKKKK.
+..KKKKKKKKKKKK..
+..KLDDDDDDDDDK..
+..KLKKKKKKKKDK..
+..KLKKKKKKKKDK..
+..KLKKDDDDKKDK..
+..KLKKDRDDKKDK..
+..KLKKRccRKwDK..
+..KLKKRycRKKDK..
+..KLKKRyyRKKDK..
+..KLKKKKKKKKDK..
+..KLKKKKKKKKDK..
+..KLDDSSSSDDDK..
+..KLDDDDDDDDDK..
+..KDDDDDDDDDDK..
+..KKKKKKKKKKKK..
+..SK.SK..SK.SK..
+..KK.KK..KK.KK..
+..KK.KK..KK.KK..
+frame fire-2
+.........KKKK...
+.........KLSK...
+.........KLSK...
+.........KLSK...
+.........KLSK...
+.........KLSK...
+.........KLSK...
+..KKKKKKKKKKKK..
+..KLDDLLLDDLLK..
+..KDSLDLDSLDLK..
+.KKKDDKKKDDKKKK.
+.KLLLLLLLLLLLLK.
+.KSSSSSSSSSSSSK.
+.KKKKKKKKKKKKKK.
+..KKKKKKKKKKKK..
+..KLDDDDDDDDDK..
+..KLKKKKKKKKDK..
+..KLKKKKKKKKDK..
+..KLKKDDDDKKDK..
+..KLKKDDRDKKDK..
+..KLKKRDcRKwDK..
+..KLKKccyRKKDK..
+..KLKKRyyRKKDK..
+..KLKKKKKKKKDK..
+..KLKKKKKKKKDK..
+..KLDDSSSSDDDK..
+..KLDDDDDDDDDK..
+..KDDDDDDDDDDK..
+..KKKKKKKKKKKK..
+..SK.SK..SK.SK..
+..KK.KK..KK.KK..
+..KK.KK..KK.KK..

@@ -1,0 +1,330 @@
+# SPDX-License-Identifier: CC0-1.0
+id: people-pf-inventor-wheelchair-pixel
+name: Inventor in a wheelchair, side view
+tags: inventor, wheelchair, goggles, engineer, roll, side
+category: people
+view: side
+grid: 16x24
+palette: meadow-24
+fps: 8
+clip: idle = idle-1 idle-2
+clip: walk = walk-1 walk-2 walk-3 walk-4
+clip: run = run-1 run-2
+clip: jump = jump fall
+clip: hurt = hurt
+clip: climb = climb
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  H = soil.shade
+  b = soil
+  a = soil.light
+  R = brick
+  T = brick.shade
+  O = gold.shade
+  I = gold.light
+  B = sky.light
+  L = stone.light
+  S = stone
+  D = stone.shade
+frame idle-1
+....KKKK........
+...KHHHHKKKKKK..
+..KHHHHHOOOBBK..
+..KHHHHHaaaBBK..
+...KHHHHaaaaaK..
+....KKKKaaaKaK..
+.......KaaaaaaK.
+.......KbbbbaK..
+.......KKKKKK...
+KKK...KRRRTK....
+..D.KRRKRRTK....
+..DKRRRKRRTK....
+..DKTTKIRRTK....
+..KKKaKLKKTKK...
+.KKDKabKHKKHK...
+.KK.KKKKKKKKKK..
+KL....S...LKHK..
+KLSSSSSSSSLKHK..
+KL....S...LKHK..
+KL....S...LKKKKK
+.KK...S..KK..DK.
+.KK...S..KK..KKK
+..KKLLLLKK...KSK
+....KKKK.....KKK
+frame idle-2
+................
+....KKKK........
+...KHHHHKKKKKK..
+..KHHHHHOOOBBK..
+..KHHHHHaaaBBK..
+...KHHHHaaaaaK..
+....KKKKaaaKaK..
+.......KaaaaaaK.
+.......KbbbbaK..
+KKK....KKKKKK...
+..D...KRRRTK....
+..D.KRRKRRTK....
+..DKRRKIRRTK....
+..KKKTKLKKTKK...
+.KKDKaKTTKKKK...
+.KK.KKabKKKHKK..
+KL....KKKKLKKK..
+KLSSSSSSSSLKHK..
+KL....S...LKHK..
+KL....S...LKKKKK
+.KK...S..KK..DK.
+.KK...S..KK..KKK
+..KKLLLLKK...KSK
+....KKKK.....KKK
+frame walk-1
+....KKKK........
+...KHHHHKKKKKK..
+..KHHHHHOOOBBK..
+..KHHHHHaaaBBK..
+...KHHHHaaaaaK..
+....KKKKaaaKaK..
+.......KaaaaaaK.
+.......KbbbbaK..
+.......KKKKKK...
+KKK...KRRRTK....
+..D.KRRKRRTK....
+..D.KRRKRRTK....
+..D.KKTIRRTK....
+..KKLKaaKKTKK...
+.KKDDDKaaKKHK...
+.KK.KKSKKKKKKK..
+KL....S...LKHK..
+KLSSSSSSSSLKHK..
+KL....S...LKHK..
+KL....S...LKKKKK
+.KK...S..KK..DK.
+.KK...S..KK..KKK
+..KKLLLLKK...KSK
+....KKKK.....KKK
+frame walk-2
+....KKKK........
+...KHHHHKKKKKK..
+..KHHHHHOOOBBK..
+..KHHHHHaaaBBK..
+...KHHHHaaaaaK..
+....KKKKaaaKaK..
+.......KaaaaaaK.
+.......KbbbbaK..
+.......KKKKKK...
+KKK...KRRRTK....
+..D.KRRKRRTK....
+..D.KRRRKRTK....
+..D.KKTTKRTK....
+..KKLLKaaKKKK...
+.KKDDDKKaaKHK...
+.KKSKKKKKKKKKK..
+KL..S..S..LKHK..
+KL...SS...LIHK..
+KL...SS...LKHK..
+KL..S..S..LKKKKK
+.KKS....SKK..DK.
+.KK......KK..KKK
+..KKLLLLKK...KSK
+....KKKK.....KKK
+frame walk-3
+....KKKK........
+...KHHHHKKKKKK..
+..KHHHHHOOOBBK..
+..KHHHHHaaaBBK..
+...KHHHHaaaaaK..
+....KKKKaaaKaK..
+.......KaaaaaaK.
+.......KbbbbaK..
+.......KKKKKK...
+KKK...KRRRTK....
+..D.KRRKRRTK....
+..D.KRRKRRTK....
+..D.KTKKRRTK....
+..KKKaKLKKTKK...
+.KKDKaKHHKKHK...
+.KK.KabKKKKKKK..
+KL...KKK..LKHK..
+KLSSSSSSSSLKHK..
+KL....S...LKHK..
+KL....S...LKKKKK
+.KK...S..KK..DK.
+.KK...S..KK..KKK
+..KKLLLLKK...KSK
+....KKIK.....KKK
+frame walk-4
+....KKKK........
+...KHHHHKKKKKK..
+..KHHHHHOOOBBK..
+..KHHHHHaaaBBK..
+...KHHHHaaaaaK..
+....KKKKaaaKaK..
+.......KaaaaaaK.
+.......KbbbbaK..
+.......KKKKKK...
+KKK...KRRRTK....
+..D.KRRKRRTK....
+..DKRRKRRRTK....
+..KTTKKKRRTK....
+..KaKLLLKKTKK...
+.KKaaKKHHKKHK...
+.KKKKKKKSKKKKK..
+KL..S..S..LKHK..
+KL...SS...LKHK..
+IL...SS...LKHK..
+KL..S..S..LKKKKK
+.KKS....SKK..DK.
+.KK......KK..KKK
+..KKLLLLKK...KSK
+....KKKK.....KKK
+frame run-1
+.....KKKK.......
+....KHHHHKKKKKK.
+...KHHHHHOOOBBK.
+...KHHHHHaaaBBK.
+....KHHHHaaaaaK.
+.....KKKKaaaKaK.
+........KaaaaaaK
+........KbbbbaK.
+........KKKKKK..
+KKK....KRRRTK...
+..D..KRRKRRTK...
+..D..KRRRKRTK...
+..D.KKKITKRTK...
+..KKLLLKaaaKK...
+.KKDDDSKKKKKHK..
+.KK.KKSKKKKKKK..
+KL....S...LKHK..
+KLSSSSSSSSLKHK..
+KL....S...LKHK..
+KL....S...LKKKKK
+.KK...S..KK..DK.
+.KK...S..KK..KKK
+..KKLLLLKK...KSK
+....KKKK.....KKK
+frame run-2
+.....KKKK.......
+....KHHHHKKKKKK.
+...KHHHHHOOOBBK.
+...KHHHHHaaaBBK.
+....KHHHHaaaaaK.
+.....KKKKaaaKaK.
+........KaaaaaaK
+........KbbbbaK.
+........KKKKKK..
+KKK....KRRRTK...
+..D..KRRKRRTK...
+..D.KRRKRRRTK...
+..DKTTKKRRRTK...
+..KaaKLLKKTTK...
+.KKabKSKHKKHHK..
+.KKKKKSKKKKKKK..
+KL....S...LKHK..
+KLSSSSSSSSLKHK..
+KL....S...LKHK..
+KL....S...LKKKKK
+.KK...S..KK..DK.
+.KK...S..KK..KKK
+..KKLLLLKK...KSK
+....KKIK.....KKK
+frame jump
+....KKKK........
+...KHHHHKKKKKK..
+..KHHHHHOOOBBK..
+..KHHHHHaaaBBK..
+...KHHHHaaaaaK..
+....KKKKaaaKaK..
+KKK...KKaaaaaaK.
+..D.KRRKbbbbaK..
+..DKRRKRKKKKK...
+..DKTKKKRRTK....
+..KKaKLLKKTKHK..
+.KKKabKHHKKHKK..
+.KKSKKKKSKKKKK..
+KL..S..S..LKHK..
+KL...SS...LIKKKK
+KL...SS...LK.DK.
+KL..S..S..LK.KKK
+.KKS....SKK..KSK
+.KK......KK..KKK
+..KKLLLLKK......
+....KKKK........
+................
+................
+................
+frame fall
+....KKKK........
+...KHHHHKKKKKK..
+..KHHHHHOOOBBK..
+..KHHHHHaaaBBK..
+...KHHHHaaaaaK..
+....KKKKaaaKaK..
+...KaaKKaaaaaaK.
+...KaaKKbbbbaK..
+KKKKbaKRKKKKK...
+..D.KTKRRRTK....
+..D.KRKKRRTK....
+..D.KKRTKRTK....
+..KKLLKKKKTKK...
+.KKDDDKHHKKHK...
+.KKSKKKKSKKKKK..
+KL..S..S..LKHK..
+KL...SS...LIHK..
+KL...SS...LKHK..
+KL..S..S..LKKKKK
+.KKS....SKK..DK.
+.KK......KK..KKK
+..KKLLLLKK...KSK
+....KKKK.....KKK
+................
+frame hurt
+...KKKK.........
+..KHHHHKKKKKK...
+.KHHHHHOOOBBK...
+.KHHHHHaaaBBK...
+..KHHHHaaaaaK...
+...KKKKaaaKaK...
+......KaaaaaaK..
+..KaaKKbbbbaK...
+..KaaKKKKKKK....
+KKKbaKRRRTK.....
+..DKTKRRRTK.....
+..DKRKKRRTK.....
+..D.KRTIRTK.....
+..KKLKKKKKKSK...
+.KKDDKSHHKKKK...
+.KK.KKSKKKKKHK..
+KL....S...LKHK..
+KLSSSSSSSSLKHK..
+KL....S...LKHK..
+KL....S...LKKKKK
+.KK...S..KK..DK.
+.KK...S..KK..KKK
+..KKLLLLKK...KSK
+....KKKK.....KKK
+frame climb
+.....KKKK.......
+....KHHHHKKKKKK.
+...KHHHHHOOOBBK.
+...KHHHHHaaaBBK.
+....KHHHHaaaaaK.
+.....KKKKaaaKaK.
+........KaaaaaaK
+KKK....KKbbbbaK.
+..D..KRRKKKKKK..
+..D.KRRRKRRTK...
+..D.KTTKRRRTK...
+..KKLKaaKKTTKK..
+.KKDDDKaaKKHHK..
+.KKSKKKKKKKKKK..
+KL..S..S..LKHK..
+KL...SS...LKKKKK
+IL...SS...LK.DK.
+KL..S..S..LK.KKK
+.KKS....SKK..KSK
+.KK......KK..KKK
+..KKLLLLKK..aaaa
+....KKKKaaaaHHHH
+....aaaaHHHHHHHH
+aaaaHHHHHHHHHHHH

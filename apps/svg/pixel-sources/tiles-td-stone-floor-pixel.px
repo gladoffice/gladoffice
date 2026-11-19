@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-td-stone-floor-pixel
+name: Stone floor tile
+tags: stone, floor, slabs, masonry, indoor, tile
+category: tiles
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: fill
+author: GPT-6.2 Astra xhigh
+legend:
+  D = dusk
+  A = stone.light
+  T = stone
+pixels
+TTTTTDATTTTTTDAT
+TTTTTDATTDDTTDAT
+TTTTTDATTTDDTDAT
+DDDDDDDDDDDDDDDD
+ADAAAAAAADAAAAAA
+TDAAATTTTDATTTTT
+TDATTTTTTDATTTTT
+TDATDDTTTDATTTTT
+TDATTDDTTDATTTTT
+TDATTTTTTDATTTTT
+TDATTTTTTDATTTTT
+DDDDDDDDDDDDDDDD
+AAAAADAAAAAAADAA
+TTTTTDATTTAATDAT
+TTTTTDATTTTTTDAT
+TTTTTDATTTTTTDAT

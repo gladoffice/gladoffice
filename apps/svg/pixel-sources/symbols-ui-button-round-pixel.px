@@ -1,0 +1,52 @@
+# SPDX-License-Identifier: CC0-1.0
+id: symbols-ui-button-round-pixel
+name: Round button
+tags: button, press, circle, blank, control
+category: symbols
+view: icon
+grid: 16x16
+palette: meadow-24
+fps: 4
+clip: idle = up
+clip: press = up pressed
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  L = grass.light
+  G = grass
+  D = grass.shade
+frame up
+.....KKKKKK.....
+...KKLLLLLLKK...
+..KLLLGGGGGGLK..
+.KLLGGGGGGGGGDK.
+.KLGGGGGGGGGGGK.
+KLLGGGGGGGGGGGDK
+KLGGGGGGGGGGGGDK
+KLGGGGGGGGGGGGDK
+KLGGGGGGGGGGGGDK
+KLGGGGGGGGGGGGDK
+KLGGGGGGGGGGGDDK
+.KGGGGGGGGGGGDK.
+.KLGGGGGGGGGDDK.
+..KDGGGGGGDDDK..
+...KKDDDDDDKK...
+.....KKKKKK.....
+frame pressed
+................
+.....KKKKKK.....
+...KKGGGGGGKK...
+..KGGGDDDDDDGK..
+.KGGDDDDDDDDDDK.
+.KGDDDDDDDDDDDK.
+KGGDDDDDDDDDDDDK
+KGDDDDDDDDDDDDDK
+KGDDDDDDDDDDDDDK
+KGDDDDDDDDDDDDDK
+KGDDDDDDDDDDDDDK
+.KDDDDDDDDDDDDK.
+.KGDDDDDDDDDDDK.
+..KDDDDDDDDDDK..
+...KKDDDDDDKK...
+.....KKKKKK.....

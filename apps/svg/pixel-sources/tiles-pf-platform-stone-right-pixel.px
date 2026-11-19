@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-platform-stone-right-pixel
+name: Stone ledge platform, right
+tags: stone, ledge, chipped, slab, platform
+category: tiles
+view: side
+grid: 16x8
+palette: meadow-24
+tile: slice3 set pf-ledge piece right
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  L = stone.light
+  S = stone
+  D = stone.shade
+pixels
+LLLLLLLLLLLLLLL.
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSD
+DDDDDDDDDDDDDDDD
+................
+................
+................

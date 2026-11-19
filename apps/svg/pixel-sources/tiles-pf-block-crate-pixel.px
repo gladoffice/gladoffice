@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-block-crate-pixel
+name: Wooden crate block
+tags: crate, wood, brace, plank, freight
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: fill
+author: GPT-6.2 Astra xhigh
+legend:
+  S = soil
+  D = soil.shade
+  L = soil.light
+  N = stone
+pixels
+DDDDDDDDDDDDDDDD
+DLLLLLLLLLLLLLLD
+DLNLLLLLLLLLLNLD
+DLLSLDDDDDDDDDSD
+DLLDSLSSSDSSDDSD
+DLLDSSLSSDSSDDSD
+DLLDSDSLSDSSDDSD
+DLLDSDSSLDSSDDSD
+DLLDSDSSSLSSDDSD
+DLLDSDSSSSLSDDSD
+DLLDSDSSSDSLDDSD
+DLLDSDSSSDSSLDSD
+DLLDSDSSSDSSSDSD
+DLNDDDDDDDDDDNSD
+DLLSSSSSSSSSSSSD
+DDDDDDDDDDDDDDDD

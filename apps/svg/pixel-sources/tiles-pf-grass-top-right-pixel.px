@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-grass-top-right-pixel
+name: Grass-topped soil tile, top right
+tags: grass, soil, sod, corner, platformer
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: slice9 set pf-grass piece top-right
+author: GPT-6.2 Astra xhigh
+legend:
+  L = grass.light
+  G = grass
+  V = grass.shade
+  S = soil
+  P = soil.light
+  D = soil.shade
+  . = none
+pixels
+LLGGLLLLLGGLLLL.
+GLGGGGLLLGGGGLLL
+GGGVGGGGGGVVGGGL
+VVVVVGGGGVVVGGGG
+SSSSSSSSSSSSSVVG
+SSSPPSSSSSSSSSVG
+SSSPSSSSSSSSSSVV
+SSSSSSSSSSSSSSDD
+DDSSSSSDDSSSSSDD
+SSSSSSSSDDSSSSDD
+SSSSSSSSSSSSDDDD
+SSSSSSSSSSSSSDDD
+SSSSPPSSSSSSSSDD
+SSSPPSSSSSSSSSDD
+SSSSSSSSSSSSDDDD
+DSSSSSSSSSSSSSDD

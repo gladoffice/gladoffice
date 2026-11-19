@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-lava-surface-pixel
+name: Lava surface
+tags: lava, molten, pool, bubble, crust, hazard
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: wrap-x
+fps: 4
+clip: bubble = bubble-1 bubble-2 bubble-3 bubble-4
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  B = brick.light
+  G = gold
+  h = gold.light
+  R = brick
+frame bubble-1
+................
+................
+................
+................
+GGGGGGGGGGGGGGGG
+BBhhBBBBBBBBBBBB
+BBBBBBBBBBBhhBBB
+BBBBBBGGGBBBBBBB
+BBBBGGBBBBBBBBBB
+BBBBBBBBBRRBBBBB
+BBBBBBBBBBRRBBBB
+BBRRRBBBBBBBBBBB
+BBBRRBBBBBBGGGBB
+BBBBBBBBGGGBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+frame bubble-2
+................
+................
+................
+......GG........
+GGGGGGGGGGGGGGGG
+BBhhBBBBBBBBBBBB
+BBBBBBBBBBBhhBBB
+BBBBBBGGGBBBBBBB
+BBBBGGBBBBBBBBBB
+BBBBBBBBBRRBBBBB
+BBBBBBBBBBRRBBBB
+BBRRRBBBBBBBBBBB
+BBBRRBBBBBBGGGBB
+BBBBBBBBGGGBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+frame bubble-3
+................
+................
+......hG........
+.....GGGG.......
+GGGGGGGGGGGGGGGG
+BBhhBBBBBBBBBBBB
+BBBBBBBBBBBhhBBB
+BBBBBBGGGBBBBBBB
+BBBBGGBBBBBBBBBB
+BBBBBBBBBRRBBBBB
+BBBBBBBBBBRRBBBB
+BBRRRBBBBBBBBBBB
+BBBRRBBBBBBGGGBB
+BBBBBBBBGGGBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB
+frame bubble-4
+................
+....h....h......
+................
+................
+GGGGGGGGGGGGGGGG
+BBhhBBBBBBBBBBBB
+BBBBBBBBBBBhhBBB
+BBBBBBGGGBBBBBBB
+BBBBGGBBBBBBBBBB
+BBBBBBBBBRRBBBBB
+BBBBBBBBBBRRBBBB
+BBRRRBBBBBBBBBBB
+BBBRRBBBBBBGGGBB
+BBBBBBBBGGGBBBBB
+BBBBBBBBBBBBBBBB
+BBBBBBBBBBBBBBBB

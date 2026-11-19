@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-td-crates-int-pixel
+name: Stacked crates
+tags: crates, apples, straw, storage, timber
+category: objects
+view: top-down
+grid: 16x32
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  D = dusk
+  t = stone.light
+  S = wood
+  P = wood.light
+  H = sand
+  R = roof
+pixels
+................
+................
+................
+................
+................
+.KKKKKKKKKKKKKK.
+.KPPPRRPPPPPPPK.
+.KPHHRRHHHRRHPK.
+.KPHHHHHHHRRHPK.
+.KPPPPPPPPPPPPK.
+.KPPPPPPPPPPPPK.
+.KSPSSSSSSSSPSK.
+.KSPSSSSSSSSPSK.
+.KDPDDDDDDDDPDK.
+.KSPSSSSSSSSPSK.
+.KSPSSSSSSSSPSK.
+.KKKKKKKKKKKKKK.
+KKKKKKKKKKKKKKKK
+KSSSSSSSSSSSSSSK
+KPtPPPPPPPPPPtPK
+KSSDSSSSSSSSDSSK
+KSSSDSSSSSSDSSSK
+KSSSSDSSSSDSSSSK
+KPPPPPDPPDPPPPPK
+KSSSSSSDDSSSSSSK
+KSSSSSDSSDSSSSSK
+KSSSSDSSSSDSSSSK
+KPPPDPPPPPPDPPPK
+KSSDSSSSSSSSDSSK
+KStSSSSSSSSSStSK
+KSSSSSSSSSSSSSSK
+KKKKKKKKKKKKKKKK

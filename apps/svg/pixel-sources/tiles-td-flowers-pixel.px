@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-td-flowers-pixel
+name: Flower meadow tile
+tags: flowers, meadow, wildflower, grass, petals
+category: tiles
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: fill
+author: GPT-6.2 Astra xhigh
+legend:
+  G = leaf
+  h = leaf.light
+  d = leaf.shade
+  W = paper
+  r = roof
+  b = water.light
+  s = sand
+pixels
+GGGGGGGGGGGGGGGG
+GGGWsWGGGGGGrGGG
+GGGhhGGGhGGrsGGG
+GGGGGGGGGGGGGGGG
+GGGbGGGGGGGGGhGG
+GGbsGGGGhhGGGGGG
+GGGGGGrsrGGGGGGG
+GGGGGGGGGGGWsWGG
+GGGGddGGGGGGGGGG
+dGGGGWGGGGGhGGGd
+GGGGWsGGGGGbGGGG
+GGGGGGGGGGbsGGGG
+GGhGGGhhGGGGGGGG
+GGGGGGGGGGGddGGG
+GGGGGGrsrGGGGGGG
+GGGGGGGGGGGGGGGG

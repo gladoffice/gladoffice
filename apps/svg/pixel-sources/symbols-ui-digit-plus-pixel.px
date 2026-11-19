@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: CC0-1.0
+id: symbols-ui-digit-plus-pixel
+name: Pixel plus
+tags: plus, operator, punctuation, interface
+category: symbols
+view: icon
+grid: 5x7
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+pixels
+.....
+.....
+..K..
+.KKK.
+..K..
+.....
+.....

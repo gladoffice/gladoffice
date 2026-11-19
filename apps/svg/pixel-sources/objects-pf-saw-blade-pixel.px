@@ -1,0 +1,88 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-pf-saw-blade-pixel
+name: Spinning saw hazard
+tags: saw, blade, hazard, spin, steel, teeth
+category: objects
+view: side
+grid: 16x16
+palette: meadow-24
+fps: 12
+clip: spin = spin-1 spin-2 spin-3 spin-4
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  J = stone.shade
+  T = stone
+  A = stone.light
+  L = gold.light
+  Y = gold
+  H = gold.shade
+frame spin-1
+.......KA..K....
+...KA..TA..T....
+...TAKAATTKA....
+...KAAATTTTTKTK.
+KTAAAATTTTTTTAA.
+..KAATTJJTTTTK..
+..AATTJLLYJTTJ..
+AAATTJLYHYJTJJTK
+KTTTTJYKYYJJJJAA
+..TTTTJYYJJJJJ..
+..KTTTTJJJJJJK..
+.AATTTTTJJJJJATK
+.KTKTTTJJJJJK...
+....AKJJJJKAT...
+....T..AT..AK...
+....K..AK.......
+frame spin-2
+........KA......
+....KA.KTA.KA...
+....TAAATTTA....
+.A.KAAATTTTTK...
+.KAAAATTTTTTTTK.
+..TAATTJJTTTTAA.
+AAAATTJLLYJTTJ..
+KTATTJLYHYJTJJK.
+.KTTTJYKYYJJJJTK
+..TTTTJYYJJJJJAA
+.AATTTTJJJJJJT..
+.KTTTTTTJJJJJAK.
+...KTTTJJJJJK.A.
+....ATJJJJAT....
+...AK.ATK.AK....
+......AK........
+frame spin-3
+......A..KA.....
+.....KAKKTA.K...
+..A.KTAATTKT.A..
+.K.AAAATTTTTA...
+..TAAATTTTTTTK..
+AAKAATTJJTTTTTK.
+KTAATTJLLYJTTJAA
+.KATTJLYHYJTJJK.
+.KTTTJYKYYJJJJK.
+AATTTTJYYJJJJJTK
+.KTTTTTJJJJJJKAA
+..KTTTTTJJJJJT..
+...ATTTJJJJJA.K.
+..A.TKJJJJTK.A..
+...K.ATKKAK.....
+.....AK..A......
+frame spin-4
+......KA..KA....
+...A..TAK.TA....
+..K.AKAATTKK.K..
+...TAAATTTTTT.A.
+AAKAAATTTTTTTA..
+KTKAATTJJTTTTK..
+..AATTJLLYJTTJTK
+.KATTJLYHYJTJJAA
+AATTTJYKYYJJJJK.
+KTTTTTJYYJJJJJ..
+..KTTTTJJJJJJKTK
+..ATTTTTJJJJJKAA
+.A.TTTTJJJJJT...
+..K.KKJJJJKA.K..
+....AT.KAT..A...
+....AK..AK......

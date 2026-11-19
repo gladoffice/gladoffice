@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: CC0-1.0
+id: nature-pf-flower-tuft-pixel
+name: Flower tuft
+tags: flowers, meadow, tuft, stems, blossoms
+category: nature
+view: side
+grid: 16x16
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  W = cloud
+  H = gold
+  G = grass
+  g = grass.light
+  V = grass.shade
+  R = brick
+pixels
+................
+................
+.......KK.......
+......KHHK......
+......KHHK......
+...KK..KK.......
+..KRRK..V...KK..
+..KRRK..V..KWWK.
+..KKK...K..KWWK.
+.KgKV..KGK..KK..
+..KgK.KGGK.KVK..
+...KggKGKGKVKV..
+.K..KgGGGVVK.V..
+.KgKGGGGGVKVK...
+..KgGGGGGVVKK...
+...KKKKKKKKK....

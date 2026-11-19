@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-brick-sandstone-pixel
+name: Sandstone brick
+tags: sandstone, blocks, masonry, wall, mortar, desert
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: fill
+author: GPT-6.2 Astra xhigh
+legend:
+  L = gold.light
+  B = gold
+  M = gold.shade
+pixels
+LLLLLLLLLLBMLLLL
+LLLLLLBBLLBMLLLL
+BBBBBBBBBBBMBBBB
+MMMMMMMMMMMMMMMM
+LLLLBMLLLLLLLLLL
+LLLLBMLLLLLLLLLL
+LLLLBMLLLBBLLLLL
+LLLLBMLLLLLLLLLL
+LLLLBMLLLLLLLLLL
+LLLLBMLLLLLLLLLL
+BBBBBMBBBBBBBBBB
+MMMMMMMMMMMMMMMM
+LLLBBLLLLLBMLLLL
+LLLLLLLLLLBMLLLL
+LLLLLLLLLLBMLLLL
+LLLLLLLLLLBMLLLL

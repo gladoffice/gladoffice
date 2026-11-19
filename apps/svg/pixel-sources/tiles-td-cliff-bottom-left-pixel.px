@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-td-cliff-bottom-left-pixel
+name: Cliff edge, bottom left
+tags: cliff, plateau, grass, escarpment, corner
+category: tiles
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: edge13 set td-cliff piece bottom-left
+author: GPT-6.2 Astra xhigh
+legend:
+  G = leaf
+  d = leaf.shade
+  h = leaf.light
+  T = stone
+  L = stone.light
+  D = dusk
+pixels
+GGGGDTLGGGGGGGGG
+GGGGDTLGGGGGGGGG
+GGGGDTLLGhGGGGGG
+GGGGDTTLhGGGGGGG
+GGGGDTTLLLGGGGGG
+GGdGDTTTTLLLLLLL
+GGdGDTTDTTTTTTTT
+GGGGDTTDTTTTTTTT
+GGGGDTTTDTTTTTTT
+dGGGGDTTDTTTTTTT
+GGGGGGDTTTTTTTTT
+GGGGGGGDDDDDDDDD
+GGGGGGGGGDDDDDDD
+GGGGGGGGGGGddGGG
+GGGGGGGGGGGGGGGG
+GGGGGGGGGGGGGGGG

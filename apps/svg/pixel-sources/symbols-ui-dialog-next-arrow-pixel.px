@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: CC0-1.0
+id: symbols-ui-dialog-next-arrow-pixel
+name: Dialogue next arrow
+tags: dialog, next, prompt, down, indicator
+category: symbols
+view: icon
+grid: 8x8
+palette: meadow-24
+fps: 4
+clip: bob = bob-1 bob-2
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  W = water
+  w = water.light
+  N = water.shade
+
+frame bob-1
+........
+.KKKKKK.
+.KwWWNK.
+..KWNK..
+...KK...
+........
+........
+........
+
+frame bob-2
+........
+........
+.KKKKKK.
+.KwWWNK.
+..KWNK..
+...KK...
+........
+........

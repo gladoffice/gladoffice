@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: CC0-1.0
+id: nature-pf-mushroom-cluster-pixel
+name: Mushroom cluster
+tags: mushrooms, fungi, cluster, cap, woodland
+category: nature
+view: side
+grid: 16x16
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  B = soil
+  b = soil.light
+  R = brick
+  r = brick.light
+  D = brick.shade
+  F = skin
+  f = skin.shade
+  Y = gold.light
+pixels
+................
+................
+................
+................
+................
+................
+.....KKK........
+....KrrRK.......
+...KrrRRRK.KK...
+..KrRRRRRDKYYK..
+.KKKDDDDDKbbbbK.
+KYYbKFfKKbbbbbK.
+bbbbKFfKKBBBBBK.
+BBBBKFfK.KKFfK..
+KFfKFFfK..KFfK..
+.KK.KKK....KK...

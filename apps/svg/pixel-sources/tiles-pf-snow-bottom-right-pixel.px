@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-snow-bottom-right-pixel
+name: Snow-topped soil tile, bottom right
+tags: snow, frost, soil, terrain, corner
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: slice9 set pf-snow piece bottom-right
+author: GPT-6.2 Astra xhigh
+legend:
+  B = sky.light
+  S = soil
+  D = soil.shade
+  . = none
+pixels
+DSSSSSSSSSSSSSDD
+SSSSSSSSSSSSSSDD
+SSSSSDDSSSSSSSDD
+SSSSSSDSSSSSSSDD
+SSSSSSSSSSSSSSDD
+SSSSSSSSSSSSDDDD
+SSSSSSSSSSSSSSDD
+SSSSSSSSSSBSSSDD
+SSSSSSSSSBBSSSDD
+SSSSSSSSSSSSSSDD
+SSSSSSSSSSSSSSDD
+SSSSSSSSSSSSSSDD
+SSBBSSSSSSSSSSDD
+SSSSSSSDDDSSDDDD
+DDDDDDDDDDDDDDDD
+DDDDDDDDDDDDDDD.

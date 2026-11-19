@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-td-farm-soil-pixel
+name: Tilled farm soil tile
+tags: soil, furrow, field, ridge, tilled
+category: tiles
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: fill
+author: GPT-6.2 Astra xhigh
+legend:
+  w = wood
+  d = dusk
+  l = wood.light
+pixels
+wwwwwwwwwwwwwwww
+wwwwwwwwwwwwwwww
+dddddddddddddddd
+llllllwwwllllwll
+wwllwwwwwwwwwwww
+wwwwwwwwwwllwwww
+wwwwwwwwwwwwwwww
+dddddddddddddddd
+llwwllllllwdwlll
+wwwwwwwllwwwwwww
+wwwwwwwwwwwwwllw
+wwwwwwwwwwwwwwww
+dddddddddddddddd
+llllwdllllwwllll
+wwlllwwwwwwllwww
+wwwwwwwwwwwwwwww

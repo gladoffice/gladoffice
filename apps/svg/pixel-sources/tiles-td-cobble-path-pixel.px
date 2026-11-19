@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-td-cobble-path-pixel
+name: Cobblestone path tile
+tags: cobble, paving, stones, moss, walkway
+category: tiles
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: fill
+author: GPT-6.2 Astra xhigh
+legend:
+  S = stone
+  L = stone.light
+  D = dusk
+  m = leaf.shade
+pixels
+SSSDLSLDDLSSSDLS
+SSSDLSSSDLSSSDLS
+LSSDLSSSDLSSDDDL
+DDDDDLSDDmmDLLDD
+SDLLDDDLLSDLSSLS
+DLSSSDLSSSDDLSSD
+DLSSSDLSSDLDDLSD
+DDLSSDLSDLSLDDDD
+LDDDDDDDDLSSSDLL
+SLSDLLSDDLSSSDLS
+LSDLSSSDDDDDDDDL
+DLDLSSSDLLSDLLDD
+DDDLSSDLSSSDLSLD
+DDDDLDDLSSDDDLSD
+LLSDDLDDLDLLDDDL
+SSSDLSLDDLSSSDLS

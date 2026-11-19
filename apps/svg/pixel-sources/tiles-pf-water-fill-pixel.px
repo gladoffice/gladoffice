@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-water-fill-pixel
+name: Water fill
+tags: pool, water, deep, ripples, hazard, seamless
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: fill
+author: GPT-6.2 Astra xhigh
+legend:
+  W = water
+  D = water.shade
+  L = water.light
+pixels
+WWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWW
+WWWWWWWDDDWWWWWW
+WWWWWWWWWWWWWWWW
+WWWWWWWWWWWLLWWW
+WWDDDWWWWWWWWWWW
+WWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWW
+WWWWWWWWWWDDDWWW
+WWWWWWLLWWWWWWWW
+WLWLWWWWWWWWWWWW
+WWLWLWWWWWWWWWWW
+WWWWWWWWWWWWWWWW
+WWWWDDDWWWWWWWWW
+WWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWW

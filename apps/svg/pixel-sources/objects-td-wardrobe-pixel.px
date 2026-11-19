@@ -1,0 +1,49 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-td-wardrobe-pixel
+name: Wardrobe
+tags: wardrobe, cabinet, panel, armoire, bedroom
+category: objects
+view: top-down
+grid: 16x32
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  l = wood.light
+  w = wood
+  L = stone.light
+  D = dusk
+pixels
+..KKKKKKKKKKKK..
+.KllllllllllllK.
+.KllllllllllllK.
+.KllllllllllllK.
+.wwwwwwwwwwwwww.
+.wwwwwwwwwwwwww.
+.KKKKKKKKKKKKKK.
+.KwwwwwKwwwwwwK.
+.KlllllKwlllllK.
+.KlwwwlKwlwwwlK.
+.KlwwwlKwlwwwlK.
+.KlwwwlKwlwwwlK.
+.KlwwwlKwlwwwlK.
+.KlwwwlKwlwwwlK.
+.KlwwwlKwlwwwlK.
+.KlwwwlKwlwwwlK.
+.KlwwwLKLlwwwlK.
+.KlwwwlKwlwwwlK.
+.KlwwwlKwlwwwlK.
+.KlwwwlKwlwwwlK.
+.KlwwwlKwlwwwlK.
+.KlwwwlKwlwwwlK.
+.KlwwwlKwlwwwlK.
+.KlllllKwlllllK.
+.KwwwwwKwwwwwwK.
+.KwwwwwKwwwwwwK.
+.KwwwwwKwwwwwwK.
+.KKKKKKKKKKKKKK.
+.KDDDDDDDDDDDDK.
+.KKwKKKKKKKKwKK.
+..KKK......KKK..
+..KKK......KKK..

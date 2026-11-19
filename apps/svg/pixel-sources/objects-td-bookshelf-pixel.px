@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: CC0-1.0
+id: objects-td-bookshelf-pixel
+name: Bookshelf
+tags: bookshelf, cupboard, books, plant, furniture, shelves
+category: objects
+view: top-down
+grid: 32x32
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  D = dusk
+  s = stone.light
+  P = paper
+  H = wood
+  h = wood.light
+  A = sand
+  G = leaf
+  g = leaf.light
+  W = water
+  N = water.shade
+  R = roof
+  C = clay
+pixels
+..KKKKKKKKKKKKKKKKKKKKKKKKKKKK..
+..KhhhhhhhhhhhhhhhhhhhhhhhhhhK..
+..KhhhhhhhhhhhhhhhhhhhhhhhhhhK..
+..KHDDDDWWDDDDDDDNNDDDgDDGDDHK..
+..KHDRRDWWDDDDDCCNNDDDDgGDDDHK..
+..KHDRRDWWDAAADCCNNDDDDGDDDDHK..
+..KHDRRDWWDAAADCCNNDDDHHHDDDHK..
+..KHDRRDWWDAAADCCNNDDDDHHDDDHK..
+..KhhhhhhhhhhhhhhhhhhhhhhhhhhK..
+..KHHHHHHHHHHHHHHHHHHHHHHHHHHK..
+..KHDDDDDDGGGDDDDDDDRRAADDDDHK..
+..KHDPPDDDGGGDDDDCCCRRRADDDDHK..
+..KHDPPRRDGGGDDWWCCCRRRADNNDHK..
+..KHDPPRRDGGGDDWWCCCDRRRDNNDHK..
+..KHDPPRRDGGGDDWWCCCDRRRDNNDHK..
+..KhhhhhhhhhhhhhhhhhhhhhhhhhhK..
+..KHHHHHHHHHHHHHHHHHHHHHHHHHHK..
+..KHDDDDDDDDDDDNNDDDDDDDDDDDHK..
+..KHDWWWDAADDDDNNDGGDDRRRDDDHK..
+..KHDWWWDAADCCDNNDGGDDRRRDDDHK..
+..KHDWWWDAADCCDNNDGGDDRRRDDDHK..
+..KHDWWWDAADCCDNNDGGDDRRRDDDHK..
+..KhhhhhhhhhhhhhhhhhhhhhhhhhhK..
+..KHHHHHHHHHHHHHHHHHHHHHHHHHHK..
+..KHhhhhhhhhhhhDDhhhhhhhhhhhHK..
+..KHhHHHHHHHHHHDDHHHHHHHHHHhHK..
+..KHhHHHHHHHHsHDDHsHHHHHHHHhHK..
+..KHhHHHHHHHHHHDDHHHHHHHHHHhHK..
+..KHhHHHHHHHHHHDDHHHHHHHHHHhHK..
+..KHHHHHHHHHHHHDDHHHHHHHHHHHHK..
+..KKKKKKKKKKKKKKKKKKKKKKKKKKKK..
+...KKKK..................KKKK...

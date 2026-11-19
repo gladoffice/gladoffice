@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-td-shore-right-pixel
+name: Water and shore, right
+tags: water, shore, pond, sand, bank
+category: tiles
+view: top-down
+grid: 16x16
+palette: hearth-16
+tile: edge13 set td-shore piece right
+fps: 2
+clip: waves = wave-1 wave-2
+author: GPT-6.2 Astra xhigh
+legend:
+  G = leaf
+  h = leaf.light
+  d = leaf.shade
+  S = sand
+  s = wood.light
+  W = water
+  f = water.light
+frame wave-1
+WWWWWWWWfSSGGGGG
+WWWWWWWWfSSGGGGG
+WWWWWWWWfSSGGGGG
+WWWWWWWWfSSGGGGG
+WWWWWWWWWSSGGGGG
+WWWWWWWWWSSGGGGG
+WWWWWWWWfsSGGGGG
+WWWWWWWWfsSGGGGG
+WWWWWWWWfSSGGGGG
+WWWWWWWWfSSGGGGd
+WWWWWWWWWSSGGGGG
+WWWWWWWWWSSGhGGG
+WWWWffWWfSShhGGG
+WWffWWWWfSSddGGG
+WWWWWWWWfSSGGGGG
+WWWWWWWWfSSGGGGG
+frame wave-2
+WWWWWWWWfSSGGGGG
+WWWWWWWWfSSGGGGG
+WWWWWWWWfSSGGGGG
+WWWWWWWWfSSGGGGG
+WWWWWWWWfSSGGGGG
+WWWWWWWWfSSGGGGG
+WWWWWWWWWsSGGGGG
+WWWWWWWWWsSGGGGG
+WWWWWWWWfSSGGGGG
+WWWWWWWWfSSGGGGd
+WWWWWWWWfSSGGGGG
+WWWWWWWWfSSGhGGG
+WWWWWWffWSShhGGG
+WWWWffWWWSSddGGG
+WWWWWWWWfSSGGGGG
+WWWWWWWWfSSGGGGG

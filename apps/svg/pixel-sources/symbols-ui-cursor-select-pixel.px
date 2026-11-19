@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: CC0-1.0
+id: symbols-ui-cursor-select-pixel
+name: Selection brackets
+tags: selection, brackets, focus, highlight, cursor
+category: symbols
+view: icon
+grid: 16x16
+palette: meadow-24
+fps: 4
+clip: pulse = select-1 select-2
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  L = gold.light
+  H = gold.shade
+frame select-1
+KKKKK......KKKKK
+KLLLK......KLLLK
+KLKKK......KKKHK
+KLK..........KHK
+KKK..........KKK
+................
+................
+................
+................
+................
+................
+KKK..........KKK
+KLK..........KHK
+KLKKK......KKKHK
+KLHHK......KHHHK
+KKKKK......KKKKK
+frame select-2
+................
+.KKKKK....KKKKK.
+.KLLLK....KLLLK.
+.KLKKK....KKKHK.
+.KLK........KHK.
+.KKK........KKK.
+................
+................
+................
+................
+.KKK........KKK.
+.KLK........KHK.
+.KLKKK....KKKHK.
+.KLHHK....KHHHK.
+.KKKKK....KKKKK.
+................

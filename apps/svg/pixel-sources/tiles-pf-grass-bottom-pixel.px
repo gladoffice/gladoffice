@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-grass-bottom-pixel
+name: Grass-topped soil tile, bottom
+tags: soil, base, ground, terrain, platformer
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: slice9 set pf-grass piece bottom
+author: GPT-6.2 Astra xhigh
+legend:
+  S = soil
+  P = soil.light
+  D = soil.shade
+pixels
+DDSSSSSSSSSSSSSD
+SSDDSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSPPSSSSSSSSS
+SSSSSPSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSSSSSSS
+SSSSSSSSSSDDDSSS
+SSSSSSSSSSSSDSSS
+SSSSSSSSSSSSSSSS
+SSSDDDSSSSSSSSSS
+DDDDDDDDDDDDDDDD
+DDDDDDDDDDDDDDDD

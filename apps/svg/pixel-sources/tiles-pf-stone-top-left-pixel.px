@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: CC0-1.0
+id: tiles-pf-stone-top-left-pixel
+name: Stone tile, top left
+tags: masonry, stone, corner, ledge, terrain, platformer
+category: tiles
+view: side
+grid: 16x16
+palette: meadow-24
+tile: slice9 set pf-stone piece top-left
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  L = stone.light
+  S = stone
+  D = stone.shade
+pixels
+.LLLLLLLLLLLLLLL
+LLLSLLLLLLLLLSLL
+LSSSSSSSSSSSSSSS
+DDDDDDDDDDDDDDDD
+LLLLLLDLLLLLLLLL
+LSSSSSDLSSSSSSSS
+LSSSSSDLSSSDSSSS
+LSSSSSDLSSSSDSSS
+LSSSSSDSSSSSSSSS
+DDDDDDDDDDDDDDDD
+LSDLLLLLLLLLDLLS
+LSDLSSSSSSSSDLSS
+LSDLSSSSDSSSDLSS
+LSDLSSSSSSSSDLSS
+LSDSSSSSSSSSDSSS
+DDDDDDDDDDDDDDDD

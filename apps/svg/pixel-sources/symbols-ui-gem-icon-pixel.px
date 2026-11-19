@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: CC0-1.0
+id: symbols-ui-gem-icon-pixel
+name: Gem icon
+tags: gem, facet, jewel, blue, brilliant
+category: symbols
+view: icon
+grid: 8x8
+palette: meadow-24
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  L = water.light
+  B = water
+  D = water.shade
+  C = cloud
+pixels
+..KKKK..
+.KCLBBK.
+KLLLBDDK
+KKKKKKKK
+KLBLBDDK
+.KLBBDK.
+..KBDK..
+...KK...

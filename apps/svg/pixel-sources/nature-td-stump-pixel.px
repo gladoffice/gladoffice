@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: CC0-1.0
+id: nature-td-stump-pixel
+name: Tree stump
+tags: stump, timber, bark, rings, roots, moss
+category: nature
+view: top-down
+grid: 16x16
+palette: hearth-16
+author: GPT-6.2 Astra xhigh
+legend:
+  . = none
+  K = ink
+  D = dusk
+  H = wood
+  h = wood.light
+  V = leaf.shade
+pixels
+................
+................
+................
+................
+.....KKKKKK.....
+...KKhhhhhhKK...
+..KhhHHHHHHhhK..
+..KhHhhDDhhHhK..
+..KhhhHHHHhhhK..
+...KHHhhhhHHK...
+...KhHHHDHHHK...
+...KhDHHHDHVK...
+...KhDHHHDVVK...
+..KhHDHHHDHHHK..
+.KhHHDHHHDHHHHK.
+.KKKKKKKKKKKKKK.
