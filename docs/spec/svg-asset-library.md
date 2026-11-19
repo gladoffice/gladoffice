@@ -1182,12 +1182,43 @@ ground or H] } }` for `frames`; `poses` is `{}`. One more field, required for pi
   four-shade palette. Templates and pictures place a composed map rather than many single
   tiles, so no hairline seams appear at fractional zoom. Acceptance
   (`tools/svg-assets/pixel/tests/pixel.test.mjs`): `compose draws a map as one crisp SVG and a
-  whole-scale PNG, optionally in moss-4`.
+whole-scale PNG, optionally in moss-4`.
 - **Pictures** (`tools/svg-assets/pixel/check-picture.mjs`): a pixel-art picture (a composed
   map, or an image post-processed to the grid) passes only when every scale × scale block is
   one colour, every colour belongs to the declared palettes, its size divides by the scale and
   it is at most 400 KB. Acceptance: `check-picture passes a composed whole-scale picture and
-  fails blur and foreign colours`.
+fails blur and foreign colours`.
+- **Insert for templates** (`tools/svg-assets/pixel/insert.mjs`, Node 22.18 or later: it
+  loads the app's own converter, `svg-asset-native.ts`, through Node's type stripping and a
+  small resolve hook, no dependency): prints the native elements a template places (one
+  element, JSON, to stdout or `--out file.json`) exactly as the host's insert makes them
+  (section 13 and Hosts below). Ids are deterministic: `--prefix p` (default the asset id
+  or the map's file name) gives the outer group `p` and the elements inside `p-1`, `p-2`, …
+  in document order. `--scale k` (a whole number, default 4; anything else is refused) sets
+  page px per art pixel; `--x`/`--y` place the top left of the grid and are **snapped** to
+  the nearest multiple of k (a note on stderr says so), so pieces placed on one grid line
+  up.
+  - **An asset** by id, read from the library's bundles (`apps/svg/library`), else from its
+    `.px` (`apps/svg/pixel-sources`, or the folders given; the SVG is the same build). It
+    records `assetId`, and `assetPack` when it was read from a bundle that `packs.json` pins
+    (as the picker does). `--clip <name>` plays that clip instead of the first (it becomes
+    the first of `assetFrames.clips`); `--flip` mirrors the asset (a character faces right;
+    every box, path, pivot and rig point is mirrored in place, since a group has no flip);
+    `--palette moss-4` recolours every fill and the asset's swatches by lightness, as
+    `compose.mjs` does.
+  - **A `.pxmap`**, composed as `compose.mjs` does (`--frame`, `--palette`), becomes ONE
+    plain group named after the map, one shape per colour (no seams between tiles). A map
+    is not one asset, so it records no `assetId` and no swatches; it records `assetIds`,
+    the sorted ids it draws, which `usage.mjs` counts as a use of each (no host reads the
+    field; it is kept like any other).
+  - The template checker does not warn on a non-whole scale yet: it would need the grid on
+    the element (later).
+  - Acceptance (`tools/svg-assets/pixel/tests/insert.test.mjs`): `insert places a library
+pixel asset at a whole scale with assetId, assetPack and snapped position`, `insert
+refuses a scale that is not a whole number`, `insert plays the chosen clip and mirrors
+with --flip`, `insert recolours to moss-4 as compose does`, `insert places a composed map
+as one group with the ids it uses`, `insert ids are deterministic with a prefix`;
+    (`tools/svg-assets/tests/usage.test.mjs`) `usage counts a composed map's assetIds`.
 - **Frames** (the swappable parts of section 8, used now): an animated asset has one
   `<g data-gladoffice-bone="sprite" data-gladoffice-slot="sprite"
 data-gladoffice-skin="<frame>">` per frame, the first without `opacity`, every other one

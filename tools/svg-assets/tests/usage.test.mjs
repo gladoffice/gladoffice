@@ -74,3 +74,13 @@ test('usage --gen lists the generators that call asset with the id', () => {
   const plain = run([FOX, '--templates', templates(), '--gen', gen]).text.split('\n')
   assert.equal(plain.at(-1), `2 generator(s) call asset('${FOX}')`)
 })
+
+test("usage counts a composed map's assetIds", () => {
+  const dir = tempDir('gladoffice-svg-usage-map-')
+  const map = { type: 'group', id: 'm', assetIds: ['tiles-pf-grass-top-pixel', FOX], children: [] }
+  writeFileSync(
+    join(dir, 'poster-level.json'),
+    JSON.stringify({ id: 'poster-level', name: 'Level', pages: [{ elements: [map] }] }),
+  )
+  assert.equal(run([FOX, '--templates', dir]).text.split('\n')[0], 'poster-level\tLevel\t1')
+})
