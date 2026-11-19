@@ -56,8 +56,8 @@ editor yet" state disappears for these editors because the handle now has a surf
   design items stay in the app; `gladoffice guide style <style-id>` prints a style's
   brief, Design items and the AI below). The template tools `template_search`, `apply_template` and
   `write_content` ([ai.md](ai.md), Content first and template tools) are in both
-  with the same input; the MCP `apply_template` and `write_content` add `file`
-  (`template_search` reads the catalogue, not a file). Over MCP they are named after the
+  with the same input; their MCP forms add `file` (the template search reads the
+  catalogue, not a file). Over MCP they are named after the
   command, as every tool is (`<command>_<verb>`; 2026-11-19, before the Alpha freeze):
   `design_templates`, `design_apply_template` and `design_write`, and the picture search
   is `design_pictures`; the in-app tools keep their names, and the MCP server rewords an
@@ -184,7 +184,7 @@ gets only names it can call (2026-10-28, MCP test pass: the MCP guides named
   `--index`, and named by a rejected op's usage line. The design critic's colour advice
   names the `applyTheme` op instead of the app's `restyle_design` in `design check`.
 - **MCP wording** (`packages/cli/src/mcp/wording.ts`): every result (summary, hints such
-  as `next` and `suggestion`, errors) and guide the server returns has each backticked
+  as `hint` and `suggestion`, errors) and guide the server returns has each backticked
   `gladoffice …` command turned into its tool call, found from the tool table
   (`slides_check {"file":"deck/outline.json"}`; inline ops and specs as `[…]`), and the
   Docs assistant's `get_document_context` named `docs_read`. Document content (text,
@@ -441,7 +441,7 @@ added later). The shared code is `packages/cli/src/batch.ts`.
   against the simulated state: a rejected op is left out and the run goes on with the
   rest (the same pass best-effort makes), so ids created earlier in the batch exist for
   later ops. An op that depends on a rejected one (it targets an id the rejected op
-  would have created, or an index it would have shifted) is reported with its own reason
+  would have created, or an index it would have shifted) is reported with its own code
   (usually `target_not_found` or `out_of_range`); fixing the first op fixes it. Checks
   that judge the whole batch (a design left invalid, a mix of sheet ops that cannot share
   a batch) stay one batch-level error. A strict batch still writes nothing.
@@ -503,8 +503,8 @@ The first aliases (API review, 2026-11-19):
 | design | `setMediaClip.muted`                                                                         | `mute`                                                      |
 | audio  | `gain.db`                                                                                    | `gainDb`                                                    |
 
-Unknown fields: every domain refuses an op field it does not take, with `reason:
-"unknown_field"`, `field` (the first unknown one, with its path for a nested field) and
+Unknown fields: every domain refuses an op field it does not take, with the failure
+`code: "unknown_field"`, `field` (the first unknown one, with its path for a nested field) and
 `did_you_mean` (the closest allowed field, or the one it shortens), after field aliases are
 resolved. One helper builds the refusal (`unknownFieldError` in
 `packages/platform/src/op-catalog.ts`; the CLI's checks for slides, docs and design use it

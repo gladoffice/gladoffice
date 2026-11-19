@@ -1160,7 +1160,7 @@ browser): `convert docx→pdf writes the Docs editor's PDF with its pages and te
 `convert xlsx→pdf writes the Sheets editor's PDF with its page size and cells`,
 `render draws a Word and an Excel file through their PDF`, `the MCP convert tool writes
 a PDF from a Word file`; without a browser: `docx→pdf without a browser answers
-unsupported naming Chrome`. (`packages/cli/tests/office-page.test.ts`, no browser): `office pages are one ES
+unavailable, needing a browser, naming Chrome`. (`packages/cli/tests/office-page.test.ts`, no browser): `office pages are one ES
 module per editor importing shared chunks`, `office pages leave out pdf.js, other languages'
 hyphenation and the Markdown worker`, `office pages ship each metric-compatible face once, as
 WOFF2`, `a TrueType face the PDF asks for is unpacked from its WOFF2`, `office pages stay

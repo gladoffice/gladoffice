@@ -1050,7 +1050,7 @@ tweening, no per-frame layers of their own; the frame strip is the only new surf
   are unchanged: no GIF, APNG or animated WebP), so its catalogue marks the frames ops not
   available headless and `image apply` rejects them, naming `live_connect` (a live Image tab
   runs them).
-  (`packages/cli/tests/image.test.ts`: `image apply refuses the frames ops: the command line
+  (`packages/cli/tests/image.test.ts`: `image apply answers unavailable for the frames ops: the command line
   opens and saves no animation`.)
 
 Acceptance (`packages/image-editor/tests/animation.test.ts`): `Make animation puts the
@@ -1295,13 +1295,13 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
   `a PSD keeps its active layer, so the next batch changes the same layer`
   (and `PSD keeps the active layer, inside a group too`, `formats.test.ts`),
   `image_apply over MCP rejects an op that needs a browser`, `guide image lists the op groups`,
-  `image apply refuses the frames ops: the command line opens and saves no animation`
+  `image apply answers unavailable for the frames ops: the command line opens and saves no animation`
 - CLI (2026-11-18, `packages/cli/tests/image-formats.test.ts`): `image apply writes a
   palette PNG with --colors and --dither`, `image apply writes a lossless WebP without a
   browser`, `image apply writes a GIF and reads a still GIF back`, `a flag the target
   format does not take is refused`, `an empty batch with --out converts and without --out is
   refused`, `image read writes a preview PNG and reports its path`, `image_read part
-  preview attaches the PNG over MCP`, `JPEG and WebP are refused with unsupported and a next
+  preview attaches the PNG over MCP`, `JPEG and WebP are refused with unavailable and a next
   step when no browser is found`, `convert routes pictures between formats`; with a local
   browser: `image apply reads a WebP and writes a JPEG with --quality`, `image apply reads a
   JPEG and writes a lossy WebP`

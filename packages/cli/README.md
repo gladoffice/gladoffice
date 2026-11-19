@@ -79,15 +79,15 @@ gladoffice docs check report.docx --json
 
 gladoffice design create --blank 1080x1080 --name Launch --kind design --out launch.glad
 gladoffice design create --kind video --blank 9:16 --out clip.glad   # a video (default 16:9); guide design video
-gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --out app.glad   # a library id (repository checkout) or a template .json
+gladoffice design create --template mobile-app-marigold-harbor-kitchen-g13102 --out app.glad   # a library id (with the template library) or a template .json
 gladoffice design create --blank 1920x1080 --kind deck --design-md DESIGN.md --out deck.glad   # a project's DESIGN.md as the theme (also create --type pptx|docx)
 gladoffice design read launch.glad [--page 0] --json         # pages, elements with ids, geometry, text, fills, {{fields}}
 gladoffice design apply launch.glad --ops ops.json [--dry-run] [--out copy.glad]
 gladoffice design check launch.glad --json                   # the template validator CI runs, and layout findings
 gladoffice design check launch.glad --page 0 --overlay shots/  # a schematic of the page with the findings boxed
 gladoffice design check launch.glad --brief brief.txt --json   # the design review's fact check against the user's words, and its measures
-gladoffice design search "annual report" --kind deck [--category presentation] [--limit 8] --json   # template ids with page roles (repository checkout)
-gladoffice design pictures "coffee cup" [--orientation landscape] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (checkout after assets:fetch)
+gladoffice design search "annual report" --kind deck [--category presentation] [--limit 8] --json   # template ids with page roles (with the template library)
+gladoffice design pictures "coffee cup" [--orientation landscape] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (with the picture library)
 gladoffice design apply-template deck.glad --template <id> [--sample-content]   # keeps the content (a template of its kind)
 gladoffice design write deck.glad --content slides.json [--template <id>]       # pages by role, laid out with a template
 
@@ -100,7 +100,7 @@ gladoffice music render song.gladmusic --out song.mp3 [--format wav|mp3|flac] [-
 gladoffice music render song.gladmusic --out score.pdf [--format pdf|svg|png] [--no-accompaniment]   # the notation; png needs a local Chrome
 gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--voice 1] --json   # chord suggestions, nothing written
 gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--sort popularity] [--limit 5] [--lang fr]
-gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a library piece (repository checkout or GLADOFFICE_MUSIC_LIBRARY)
+gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a library piece (with the music library: GLADOFFICE_MUSIC_LIBRARY)
 gladoffice image read photo.webp [--part layers|selection|history|pixels|preview] [--preview seen.png]   # as the picture editor's AI reads it, with a preview PNG to open
 gladoffice image apply photo.png --ops ops.json [--out edited.psd]   # its ops (`gladoffice guide image`) as one batch
 gladoffice image apply photo.webp --ops resize.json --out web.jpg --quality 85   # PNG JPEG WebP GIF TIFF PSD TGA BMP; JPEG, lossy WebP and BMP via a local Chrome
@@ -150,22 +150,44 @@ gladoffice mcp install all                                  # or one agent: clau
 gladoffice mcp list                                         # `mcp uninstall <agent>` removes the entry
 ```
 
-The Alpha build has no 3D commands: `model3d` and its MCP tools exist only in a CLI built
-with `GLADOFFICE_FEATURE_3D=on` (docs/spec/scene3d.md, Feature switch; `gladoffice help`
-lists what a build has).
+This release has no 3D commands: `model3d` and its MCP tools exist only in a CLI built
+with `GLADOFFICE_FEATURE_3D=on` (`gladoffice help` lists what a build has).
+
+### Results and errors
 
 Every command prints a short human summary, or one JSON object with `--json`:
-`{ status, command, summary, output_path?, warnings?, detail? }`. Errors are
-`{ status: "error", code, error, message, suggestion?, detail? }`: `error` is a
-stable reason (`unknown_op`, `target_not_found`, `out_of_range`,
-`sheet_not_found`, `unsupported`, …), `suggestion` the next step (with
-`did you mean …?` for one-typo mistakes), and the facts needed to retry
-(valid ranges, available ids, usage lines) are fields in `detail`. Exit codes:
-`0` ok, `1` usage or rejected ops, `2` file, `3` conversion failed. Every `apply`
-batch is strict by default (`--mode strict`: a rejected op writes nothing) and then
-reports every rejected op at once (as `--dry-run` does); `--mode best-effort` writes
+`{ status, tool, summary, output_path?, warnings?, detail? }`, where `status` is `ok` or
+`partial` and `tool` is the command path (`slides apply`; over MCP the tool's name). Errors
+are `{ status: "error", tool, code, exit_code, message, suggestion?, detail? }`: `code` is
+a stable string (`unknown_op`, `unknown_field`, `target_not_found`, `out_of_range`,
+`unsupported`, `unavailable`, …), `suggestion` the next step (with `did you mean …?` for
+one-typo mistakes), and the facts needed to retry are fields in `detail`: each rejected op
+is an entry of `detail.failures` (`{ index, op, code, message, usage?, did_you_mean?,
+field?, valid_range?, available?, needs?, run_in? }`). Never parse `message`.
+
+| Exit | Codes                                                                                                                                                                                                                                                                                                                                                       |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0`  | ok, `partial` included                                                                                                                                                                                                                                                                                                                                      |
+| `1`  | usage and rejected ops: `unknown_command`, `unknown_option`, `unknown_parameter`, `missing_argument`, `invalid_argument`, `invalid_json`, `invalid_usage`, `unknown_op`, `unknown_field`, `op_rejected`, `unresolved_placeholder`, `target_not_found`, `out_of_range`, `sheet_not_found`, `unsupported`, `file_open_in_app`, `live_refused`, `setup_failed` |
+| `2`  | files: `file_not_found`, `invalid_file`, `output_exists`, `outside_allowed_roots`, `resource_limit`                                                                                                                                                                                                                                                         |
+| `3`  | `conversion_failed`, `restart_required`                                                                                                                                                                                                                                                                                                                     |
+| `4`  | not available in this installation: `unavailable`, `live_unavailable`                                                                                                                                                                                                                                                                                       |
+
+`unavailable` says what is missing in `detail.needs`: `browser` (a local Chrome, Chromium
+or Edge), `app` (only the GladOffice app does it; `detail.run_in: "live_tab_execute"` when
+the open app can), `model`, or `library:<templates|pictures|music|styles|models>`, with
+`detail.install_hint` where there is one. `unsupported` is for what is never possible here
+(a wrong file type, a route that does not exist). Checkers (`check`, `slides audit`) exit
+0 with their findings and `detail.counts`. A prose next step is `detail.hint`;
+`detail.next` is only ever a number, the offset of the rest of a capped read.
+
+Every `apply` batch is strict by default (`--mode strict`: a rejected op writes nothing)
+and reports every rejected op at once (as `--dry-run` does); `--mode best-effort` writes
 what applied and answers `status: "partial"` with `detail.retry.indexes`, the ops to fix
-and resend. MCP `*_apply` tools take `mode: "strict" | "best-effort"`, and the ops inline (`ops`) or from a file (`ops_file`).
+and resend. MCP `*_apply` tools take `mode: "strict" | "best-effort"`, and the ops inline
+(`ops`) or from a file (`ops_file`). An op name in the other casing (`setCell` for
+`set_cell`) or an alias is accepted; the answer lists it in `detail.aliased` with the
+canonical name.
 
 ### Music (`.gladmusic`)
 
@@ -199,7 +221,7 @@ mix back (in place as WAV, FLAC or MP3, or `--out` with `.wav`, `.flac` or `.mp3
 loudness against `--target`, silence at the ends and DC offset; `audio render`
 writes the mix as WAV, FLAC or MP3 (`--bitrate`, kbit/s, default 192). WAV and FLAC
 open in Node; MP3, M4A/AAC, Ogg and Opus are decoded by the editor's own decoder in a
-local Chrome, Chromium or Edge (without one: `unsupported`, convert to WAV or FLAC
+local Chrome, Chromium or Edge (without one: `unavailable`, convert to WAV or FLAC
 first). `info` describes these files from their headers. MCP: `audio_read`, `audio_apply`, `audio_check`, `audio_render`.
 
 #### Music with Claude Code or Codex
@@ -257,15 +279,14 @@ with their fields.
 `page` is a 0-based index or a page id; an op given an element `id` and a `page` the element
 is not on is refused with the element's look-alikes on that page, and `addPage` with
 `duplicate` returns `copies` (original id → copy id). `resizeDocument` sets the page size. `design check` runs
-`validateDocument` from `packages/templates/scripts/validate-core.mjs`, the
-validator the template library runs in CI (a font that is not a GladOffice font,
+the validator the GladOffice template library is held to (a font that is not a GladOffice font,
 such as a device font, text overflow and off-page elements are warnings), then the
 layout critic (overflow, overlap, contrast, small text, alignment, gaps, orphans,
 pictures; `gladoffice guide design check`), its text measured with estimates. Before a new
 design, page or deck, `gladoffice guide design design` prints the full design guide (brief,
-colour, type, composition, pictures, copy, review). Template ids resolve inside
-a checkout of the GladOffice repository; the npm package does not carry the
-library (about 80 MB), so pass a template `.json` path elsewhere.
+colour, type, composition, pictures, copy, review). Template ids need the template
+library, which the npm package does not carry (about 80 MB): there, pass a template
+`.json` path, or start from `--blank`.
 
 `design read` includes styled `paragraphs`. `setText` replaces them with text in
 the box's base style; `setRichText` synchronizes styled runs and the plain-text
@@ -290,11 +311,12 @@ binary and UTF-16 files are refused.
 
 HTML→Word, and PDF output from sources other than Word, Excel, designs, decks and SVG
 drawings, need the GladOffice app's layout engine. They answer `unsupported` with the
-routes that exist. A design's or deck's PDF, pictures, PowerPoint and website are the
-app's own exports run in a local Chrome, Chromium or Edge (`convert`;
-docs/spec/conversions.md, Headless exports). `render` rasterizes PDF pages with PDFium,
-and draws PowerPoint slides and GladOffice design pages with the editor's own renderer in
-a local Chrome, Chromium or Edge (with the machine's fonts).
+routes that exist (`gladoffice guide export`). A design's or deck's PDF, pictures,
+PowerPoint and website are the app's own exports run in a local Chrome, Chromium or Edge
+(`convert`). `render` rasterizes PDF pages with PDFium, and draws PowerPoint slides and
+GladOffice design pages with the editor's own renderer in a local Chrome, Chromium or Edge
+(with the machine's fonts). A route that needs the browser and finds none answers
+`unavailable` with `detail.needs: "browser"` (`CHROME_PATH` picks one).
 
 ### Word and Excel to PDF
 
@@ -302,9 +324,7 @@ a local Chrome, Chromium or Edge (with the machine's fonts).
 GladOffice Docs or Sheets editor in a local Chrome, Chromium or Edge and write that
 editor's Export PDF (the Docs pagination, the Sheets print layout); `render` of a .docx
 or .xlsx rasterizes that PDF's pages. The page fetches nothing from the network: the
-editor's files and the GladOffice fonts come from the package (`office-page.mjs`,
-`src/office-page.ts`, `src/exports/office.ts`; docs/spec/conversions.md, Word and Excel
-to PDF).
+editor's files and the GladOffice fonts come from the package.
 
 ## MCP server
 
@@ -329,29 +349,35 @@ when it runs from the npx cache (the major is pinned; a prerelease such as
 Only the `gladoffice` key is touched; an entry of that name starting another
 program is reported as `occupied` and left alone unless `--force`.
 
-The tool table is `src/mcp/tools.ts`: one tool per command verb (`docs_read`,
-`docs_apply`, `sheet_apply`, `slides_audit`, `design_apply`, `music_apply`, `text_apply`,
-`convert`, …), each parameter taken from the command's own option list. Ops,
-cell lists, specs and Markdown are passed inline. The apply tools name no op
-(`guide <domain>` lists them by group) and the model reads a group's fields with the `guide` tool
-before its first op (`guide <domain> --json` has each op's JSON schema), so the
-tool list stays near 70 KB (about 60 tools before `live_connect`, fewer without the
-libraries; measured 2026-11-19); `cells` and `data` keep their
-schemas. Every tool's schema is closed (`additionalProperties: false`): a parameter
-the tool does not have is refused with `unknown_parameter` and the closest name, and
-nothing runs. Two parameters that give the same content (`create_docx` `markdown` and
-`html`; `create_pptx` `ops` and `spec`) are refused together. In the npm package,
-which carries no library, `design_templates`, `design_pictures` and the `music_library_*`
-tools are not listed and the server's instructions say so. `design_pictures` finds real
-pictures of the GladOffice picture library (a checkout after `bun run assets:fetch`) with
-their local paths, for `slides_apply` `addPicture` or an image `src` in `design_apply`,
-which also takes a path or a picture id and embeds the file. The op
-references are also resources (`gladoffice://guide/docs`, `…/sheets`,
-`…/slides`, `…/design`, `…/music`, `…/audio`, `…/text`, `…/slides/design`, `…/slides/spec`). A new
-deck goes through `deck_start`, `deck_page`, `deck_build` and `deck_replace`
-(`src/mcp/deck.ts`). `design_templates`, `design_apply_template` and `design_write`
-are the template tools: write a presentation as content by role and lay it out
-with a template from the catalogue (`docs/spec/ai.md`).
+There is one tool per command verb, named `<command>_<verb>` (`docs_read`, `docs_apply`,
+`sheet_apply`, `slides_audit`, `design_apply`, `design_templates`, `music_create`,
+`text_apply`, `archive_read`, …), plus `info`, `convert`, `export`, `merge`, `render`,
+`guide`, `style_prompt`, `create_docx` / `create_xlsx` / `create_pptx` (`create --type`),
+the deck tools and `live_status` / `live_connect`; each parameter comes from the command's
+own option list. Ops, cell lists, specs and Markdown are passed inline. The apply tools
+name no op (`guide <domain>` lists them by group) and the model reads a group's fields
+with the `guide` tool before its first op, so the tool list stays small: 62 tools and about
+71 KB with every library, 58 tools and about 67 KB in the npm package, which carries no
+template, picture or music library (measured 2026-11-19, before `live_connect`). Without a
+library its tools (`design_templates`, `design_pictures`, `music_library_search`,
+`music_library_open`) are not listed and the server's instructions say so;
+`features.libraries` tells which are installed (Stability, below). Every tool's schema is
+closed (`additionalProperties: false`): a parameter the tool does not have is refused
+with `unknown_parameter` and the closest name, and nothing runs. Two parameters that give
+the same content (`create_docx` `markdown` and `html`; `create_pptx` `ops` and `spec`)
+are refused together. `design_pictures` finds real pictures of the GladOffice picture
+library with their local paths, for `slides_apply` `addPicture` or an image `src` in
+`design_apply`, which also takes a path or a picture id and embeds the file.
+
+Each result is the JSON envelope as the first content block and as `structuredContent`
+(a partial batch's summary, download links and pictures follow it). The op references
+are also resources: `gladoffice://guide/docs`, `…/sheets`, `…/slides`, `…/design`,
+`…/text`, `…/music`, `…/svg`, `…/audio`, `…/image`, `…/pdf`, `…/export`,
+`…/slides/design`, `…/slides/spec`, `…/design/design`, `…/design/video-motion`,
+`…/design/keyframes` and `…/viewers`. A longer deck goes through `deck_start`,
+`deck_page`, `deck_build` and `deck_replace`. `design_templates`, `design_apply_template`
+and `design_write` are the template tools: write a presentation as content by role and
+lay it out with a template from the catalogue.
 
 `gladoffice mcp --http <port> [--host <addr>] [--token <secret>]` serves the same
 tools over Streamable HTTP for clients on other machines: `PUT /files/<name>`
@@ -386,9 +412,9 @@ gladoffice bridge-host                                  # started by the browser
 ```
 
 Answers are JSON (`--json` wraps them in the usual envelope under `detail`); JSON
-arguments may be `@file`. A refused call exits with error `live_refused` and the
-control's code in `detail.code`; no running app, a declined connection or a closed
-tab is `live_unavailable`. Each command is one connection, so each `live run` is its
+arguments may be `@file`. A refused call exits 1 with code `live_refused` and the
+app's own code in `detail.app_code`; no running app, a declined connection or a closed
+tab is `live_unavailable` (exit 4). The MCP `live_*` tools answer the same envelope. Each command is one connection, so each `live run` is its
 own undo group (`tab_undo_run`).
 
 Over MCP, `live_status` lists the apps and tabs without asking the user and
@@ -446,49 +472,36 @@ files. `gladoffice setup` installs both as well, and `setup --remove` removes bo
   folder (the one `GLADOFFICE_CONFIG_DIR` overrides; rotated at 2 MB); `GLADOFFICE_AUDIT_LOG=<path>` moves it, `GLADOFFICE_AUDIT_LOG=off`
   disables it.
 
-## Building from the repository
+## Stability
 
-```bash
-bun install
-bun run build:wasm                 # the spreadsheet engine (Rust → WASM), once
-node packages/cli/bin/gladoffice info file.docx   # builds dist/ on first run and when sources change
-bun run --filter gladoffice build     # or build explicitly
-bun run --filter gladoffice test
-cd packages/cli && bun pm pack --dry-run
-```
+- **API version.** `api` is an integer, separate from the package version: 1 since
+  2026-11-19. It goes up with every breaking change to the tools, parameters, ops, fields,
+  error and issue codes or result shapes listed below.
+- **Before 1.0.0** (the `1.0.0-alpha` and `-beta` prereleases) a breaking change is
+  allowed, but only with an `api` bump and a "Breaking" line in `CHANGELOG.md`.
+- **From 1.0.0** changes are additive only. A rename goes through an alias: the old name
+  keeps working and answers a `deprecated` warning for at least one release before it
+  goes.
+- **Inputs are closed, outputs are open.** An unknown parameter, option, op or field is
+  refused (a typo never runs silently); a client must ignore result fields, warning codes,
+  issue codes and error codes it does not know.
+- **Promised in `detail`:** `failures`, `batch`, `retry`, `issues`, `counts`, `created`,
+  `aliased`, `truncated` / `next`, `needs` / `install_hint` / `run_in`, and the envelope's
+  `output_path`. Every other `detail` field is information that may change.
+- **Breaking:** removing or renaming a tool, parameter, command, option, op, field, enum
+  value, or error or issue code; changing a type, an index base or a unit; making an
+  optional input required; changing a default so that something else is written; removing
+  a promised result field.
+- **Not breaking:** a new tool, command, optional parameter or field, a new input enum
+  value, a new result field, a new warning code, a new alias, wording.
+- **Reading it.** MCP `initialize` answers
+  `capabilities.experimental.gladoffice = { api, features }`; `gladoffice --version
+--json` gives `{ status, version, api, features }`; `guide` without arguments starts
+  with the same facts (`detail.api` and `detail.features` with `--json`). `features` is
+  `{ svg, model3d, video, browser, libraries: { templates, pictures, music, styles },
+addons }`: the parts this build has, whether a local browser was found, the installed
+  libraries and add-ons. A client built for a newer `api` checks it first: an older
+  server refuses what it does not know.
 
-`build.mjs` bundles the CLI and every workspace engine it uses
-(`docx-engine`, `pptx-engine`, `pptx-ops`, `xlsx-gateway`, `pdf2docx`,
-`pipelines`, the docs editor's Tiptap modules, the artboard document model)
-into ES module chunks in `dist/` and copies the runtime assets beside them. The entry
-`dist/gladoffice.mjs` starts `--version`, `bridge-host`, `live`, `skill` and the MCP server's
-tool list without loading an engine; every other command loads its engine chunks on first
-use, and `dist/mcp-schemas.json` holds the MCP tools' op schemas computed at build time.
-The assets are `pdfium.wasm`,
-the spreadsheet engine `gladoffice_xlsx_wasm_bg.wasm`, the skill, the design
-validator's catalog (`design-catalog.json`), the licenses and
-`THIRD-PARTY-LICENSES.txt`. jsdom (needed for Word and Markdown) is the only
-runtime dependency. Mermaid and WaveDrom fences in Markdown become pictures in Word
-(SVG with a PNG fallback): Mermaid needs a browser's text layout and the PNG a canvas, so
-they are drawn by `dist/diagram-page.js` in a local Chrome, Chromium or Edge, started
-headless over its DevTools pipe with every request sent to a dead proxy (`CHROME_PATH`
-picks the browser). Without one they stay code blocks and the result carries the
-`diagrams_kept_as_code` warning. `GLADOFFICE_PDFIUM_WASM` and `GLADOFFICE_XLSX_WASM` point at
-other engine binaries; `GLADOFFICE_OCR_HELPER` at a native OCR helper built from
-`packages/pdf2docx/ocr-helper` for scanned PDFs.
-
-## Layout
-
-- `src/cli.ts` — argv parsing, dispatch, output; `runCli()` is embeddable.
-- `src/registry.ts` — the `CommandDef` table every entry point (CLI, MCP) dispatches through.
-- `src/commands/` — one module per command.
-- `src/formats/` — adapters over the engines: `docx.ts` (the docs editor under
-  jsdom), `xlsx*.ts` (`@gladoffice/xlsx-gateway` plus the in-process WASM engine in
-  `xlsx-engine.ts`), `pptx.ts` / `slide-spec.ts`, `pdf.ts`, `markdown.ts`,
-  `design.ts`, `text.ts`.
-- `src/mcp/` — the MCP server, tool table, parameter schemas and HTTP transport;
-  `live.ts` the `live_*` tools.
-- `src/live/` — the browser bridge: `relay.ts` (`bridge-host`), `client.ts` (endpoint
-  discovery and protocol v1 over the local socket), `ops.ts` (what `live` and
-  `live_*` share). `src/native-host.ts` registers the native messaging host.
-- `src/resources.ts` — finds the WASM binaries and the skill beside the bundle or in the checkout.
+Changes are listed in `CHANGELOG.md`. Building and testing the CLI from the GladOffice
+repository is described in `packages/cli/DEVELOPING.md` there.
