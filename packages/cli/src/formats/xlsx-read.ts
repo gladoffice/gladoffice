@@ -31,7 +31,7 @@ import {
   pickSheet,
   withOpenWorkbook,
 } from './xlsx'
-import { type Bounds, boundingBox, recalcRange } from './xlsx-formulas'
+import { type Bounds, type NotEvaluated, boundingBox, recalcRangeForRead } from './xlsx-formulas'
 
 // ── reading ────────────────────────────────────────────────────────────
 
@@ -154,6 +154,8 @@ interface SheetRead {
   columnWidths?: Record<string, number>
   /** with `formats`: row heights in points for rows the file sizes */
   rowHeights?: Record<string, number>
+  /** formulas left empty because the formula engine could not load the workbook */
+  not_evaluated?: NotEvaluated
 }
 
 /** Excel's sheet limits; the gateway would write anything beyond them into a file no reader accepts. */
@@ -280,9 +282,12 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
       }
     }
     // formulas written without a cached value (e.g. by gladoffice itself) are evaluated on the fly
+    let notEvaluated: NotEvaluated | undefined
     if (pending.length) {
       const box = boundingBox(pending)
-      const cells = await recalcRange(client, path, meta.name, box)
+      const evaluated = await recalcRangeForRead(client, path, meta.name, box, pending.length)
+      notEvaluated = evaluated.notEvaluated
+      const cells = evaluated.cells
       for (const cell of cells) {
         const r = cell.row - bounds.startRow
         const k = cell.column - bounds.startColumn
@@ -327,6 +332,7 @@ export async function readSheet(path: string, opts: ReadOptions): Promise<SheetR
       rowsTotal,
       ...(keptColumns ? { columns: keptColumns.map(columnLabel) } : {}),
       features: sheetFeatures(wb, meta, result),
+      ...(notEvaluated ? { not_evaluated: notEvaluated } : {}),
     }
     if (opts.where) {
       const cells: MatchedCell[] = []
