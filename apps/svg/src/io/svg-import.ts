@@ -734,6 +734,16 @@ function importElement(
   return register(node, context)
 }
 
+/** CSS px per physical unit, 96 to the inch, as a browser draws them */
+const PX_PER_UNIT: Record<string, number> = { in: 96, cm: 96 / 2.54, mm: 96 / 25.4, pt: 96 / 72, pc: 16 }
+
+/** the root's width or height in CSS px: physical units converted, px and plain numbers as they are */
+function rootLength(value: string | null, fallback: number, warnings: WarningList, label: string): number {
+  const unit = value?.trim().match(/(in|cm|mm|pt|pc)$/i)?.[1]?.toLowerCase()
+  const n = numeric(value, fallback, warnings, label)
+  return unit && Number.isFinite(Number.parseFloat(value!)) ? n * PX_PER_UNIT[unit]! : n
+}
+
 function readSize(root: Element, warnings: WarningList) {
   const viewBoxValues = (root.getAttribute('viewBox')?.match(NUMBER_PATTERN) ?? []).map(Number)
   if (viewBoxValues.length === 4 && viewBoxValues[2] > 0 && viewBoxValues[3] > 0) {
@@ -750,8 +760,8 @@ function readSize(root: Element, warnings: WarningList) {
       'Invalid SVG viewBox; used width and height instead.',
       'io.svg.invalidViewBox',
     )
-  const width = numeric(root.getAttribute('width'), 800, warnings, '<svg> width')
-  const height = numeric(root.getAttribute('height'), 600, warnings, '<svg> height')
+  const width = rootLength(root.getAttribute('width'), 800, warnings, '<svg> width')
+  const height = rootLength(root.getAttribute('height'), 600, warnings, '<svg> height')
   return {
     width: width > 0 ? width : 800,
     height: height > 0 ? height : 600,

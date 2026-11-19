@@ -109,6 +109,33 @@ describe('importSvg', () => {
     expect(warnings).toEqual([])
   })
 
+  it('width and height in physical units become CSS px when there is no viewBox', () => {
+    const size = (width: string, height: string) => {
+      const { project, warnings } = importSvg(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="4" height="4" /></svg>`,
+      )
+      expect(warnings, `${width} ${height}`).toEqual([])
+      return [project.width, project.height]
+    }
+    const near = (got: number[], want: number[]) => got.forEach((v, i) => expect(v).toBeCloseTo(want[i]!, 2))
+    near(size('1in', '2in'), [96, 192])
+    near(size('2.54cm', '5.08cm'), [96, 192])
+    near(size('100mm', '50mm'), [377.95, 188.98])
+    near(size('72pt', '36pt'), [96, 48])
+    near(size('6pc', '3pc'), [96, 48])
+    near(size('800mm', '600MM'), [3023.62, 2267.72])
+    near(size('640px', '360'), [640, 360])
+    // the content keeps its user units: the rect is still 4 px wide
+    const { project } = importSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="50mm"><rect id="r" width="4" height="4" /></svg>',
+    )
+    const rect = project.nodes[project.rootIds[0]!] as { width?: number }
+    expect(rect.width).toBe(4)
+    // a viewBox wins: its size is the artboard's
+    const boxed = importSvg('<svg xmlns="http://www.w3.org/2000/svg" width="100mm" height="50mm" viewBox="0 0 200 100" />')
+    expect([boxed.project.width, boxed.project.height]).toEqual([200, 100])
+  })
+
   it('falls back to width and height and keeps what it cannot map', () => {
     const { project, warnings } = importSvg(`
       <svg xmlns="http://www.w3.org/2000/svg" width="640px" height="360px">
