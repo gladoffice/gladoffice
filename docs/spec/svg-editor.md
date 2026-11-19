@@ -111,6 +111,11 @@ Alpha ships it on, with no Preview label. With it off:
   it imports the markup, keeping what the editor does not model, so changes made in
   another app win over a stale model (a notice says when timeline animation was dropped).
   An opened file saved without edits returns its original bytes.
+- **Imported size:** the artboard takes the `viewBox`'s size; without one, the root's
+  `width` and `height` in CSS px, with physical units converted as a browser does (96 px
+  to the inch: `in`, `cm`, `mm`, `pt`, `pc`), so a drawing of `width="100mm"` keeps its
+  look. Acceptance (`io/svg-import.test.ts`): `width and height in physical units become
+  CSS px when there is no viewBox` (test depth, 2026-11-19).
 - **Library assets:** an SVG with `<gladoffice:asset>` metadata and no editor metadata
   opens rigged (bones, IK, swatches; svg-asset-library.md, 11); the model keeps the
   optional `swatches` and `asset` fields, and the Bones panel offers the rig's motions.
