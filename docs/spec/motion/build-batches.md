@@ -559,7 +559,8 @@ phase and starts at the still`, `every preset's fragment source declares what it
 fits 2 KB`, `without WebGL the shader mounts nothing and the shape keeps its designed
 gradient`, `the shader runtime draws on the step's clock and pauses with it`, `static
 exports get the still frame as a picture fill, else the designed gradient`, `the exported
-page carries the shader runtime only when a page uses it`, `turntable swings in
+page carries the shader runtime only when a page uses it`, `the player mounts a loop's
+shader and its drifting lens as pieces`, `turntable swings in
 perspective, starts and ends each period at rest`, `the glint is hidden at rest and
 brightest at the swing's ends`, `axis-morph moves the axes from from to the text's own
 while fading in`, `axis-morph as a loop breathes and rests at the text's own`, `axis-lens
@@ -567,7 +568,8 @@ swells the letters near the lens by a Gaussian of their distance`, `the drifting
 pure function of time and seed`, `reduced: the batch-4 loops and the lens do not play;
 axis-morph fades`, `batch 4 effects export to PowerPoint as listed`, `shader-bg is a loop
 on shapes with a known preset; axis effects are on text` (validator), `the runtime fits
-the 14 KB budget; the shader and the lens have their own`.
+the 14 KB budget; the shader and the lens have their own`. In the browser
+(`e2e/web/motion-b1b.spec.ts`): `a shader background plays live in present mode`.
 
 ### 9.15 The motion showcase (2026-10-22)
 

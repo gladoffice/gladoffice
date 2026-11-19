@@ -452,9 +452,10 @@ export function artboardPlayer(
       const done = local >= end
       const list: Animation[] = []
       const moving = !done || s.hold
-      // segments, masks and overlays first: the element's own animation steps the mask
-      // (and a living picture's live canvas, docs/spec/living-photo.md, 3.2)
-      if (moving && P && (s.seg || s.mask || s.ov || s.sty || s.lp))
+      // segments, masks, overlays, a shader's canvas, a drifting lens and a living picture's
+      // live canvas (docs/spec/living-photo.md, 3.2) first: the element's own animation steps
+      // the mask
+      if (moving && P && (s.seg || s.mask || s.ov || s.sty || s.gl || s.lens || s.lp))
         list.push(...P.mount(el, s, local))
       const a = moving ? animate(el, s, local) : null
       if (a) list.push(a)
