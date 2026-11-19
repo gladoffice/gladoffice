@@ -1345,8 +1345,9 @@ CLI/MCP tool is first called.
     has none: its marks are hard, as the tool's are); `layer` as for the other ops.
   - `spotHeal {points, size?}`: the painted area is filled from the pixels round it by the
     content-aware fill, searching only within max(24, size) px of the stroke (the tool's
-    margin). In the app the fill runs in the patch worker; where there is no `Worker`
-    (the CLI and MCP) the same `inpaint` runs in-process.
+    margin). In the app the fill runs in the patch worker; the CLI and MCP, which have no
+    `Worker`, hand the ops the same `inpaint` to run in-process (`ApplyEnv.fill`,
+    `inProcessFill`), so the fill's code never joins the page.
   - `cloneStamp {source, points, size?, hardness?, opacity?, sampleAll?}`: `source` (`[x, y]`,
     required) is where the first point copies from (the Alt-click); every point copies the
     pixel at the same offset, read from the picture as it was before the stroke.

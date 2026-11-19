@@ -49,6 +49,7 @@ import { OpError, type OpFailure } from '@gladoffice/platform/op-catalog'
 import { FILTERS, needText, usageOf, validateOp, type Need, type OpDef } from './catalog'
 import { retouchOp } from './retouch'
 import { layerStyleOp } from './layer-style'
+import type { Fill } from '../patch'
 
 /** what the ops that need more than pixels get from where they run */
 export interface ApplyEnv {
@@ -64,6 +65,8 @@ export interface ApplyEnv {
   text?(doc: PictureDoc, spec: TextSpec): Promise<void>
   /** a library picture by its name from picture_search; null when there is none */
   library?(name: string): Promise<{ pixels: Pixels; title: string } | null>
+  /** the content-aware fill in this thread (spot healing where there is no Worker: `inProcessFill`) */
+  fill?: Fill
   /** why an op of this need cannot run here (the catalogue's reason without it) */
   unavailable?(need: Need): string
 }
@@ -262,6 +265,7 @@ async function run(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv): Promis
         pick: () => pick(doc, def, raw),
         needPixels: () => needPixels(doc, def),
         fail: (message, reason) => fail(message, def, reason),
+        ...(env.fill ? { fill: env.fill } : {}),
       })
     case 'layer':
       if (def.op === 'layerStyle')

@@ -183,7 +183,7 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
       })
     target = wanted
   }
-  const [{ applyImageOps, needText }, { imageOpCatalog }] = await Promise.all([
+  const [{ applyImageOps, needText, inProcessFill }, { imageOpCatalog }] = await Promise.all([
     import('@gladoffice/image-editor/agent'),
     import('../formats/image'),
   ])
@@ -194,7 +194,7 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
   const result =
     index >= 0
       ? { failure: { index, op: names[index]!, error: `${names[index]}: ${refusedOps.get(names[index]!)}`, reason: 'op_rejected' as const } }
-      : await applyImageOps(doc, ops, { unavailable: (need) => elsewhere(need, needText) })
+      : await applyImageOps(doc, ops, { unavailable: (need) => elsewhere(need, needText), fill: inProcessFill })
   if ('failure' in result) {
     const f = result.failure
     throw new CliError(
