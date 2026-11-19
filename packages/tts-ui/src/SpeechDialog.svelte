@@ -20,12 +20,15 @@
     lang,
     text: initial = '',
     returnFocus,
+    colours = '',
     onDone,
   }: {
     mode: 'narration' | 'insert'
     lang: string
     text?: string
     returnFocus?: HTMLElement | undefined
+    /** the editor's kind colour as custom properties (index.ts, kindColours) */
+    colours?: string
     onDone: (result: SpeechDialogResult | null) => void
   } = $props()
 
@@ -217,6 +220,7 @@
   aria-labelledby={headingId}
   tabindex="-1"
   class="gladoffice-dialog gladoffice-form tts-dialog"
+  style={colours || undefined}
   data-speech-dialog={mode}
   onpointerdown={(event) => {
     if (onBackdrop(event.currentTarget, event)) cancel()

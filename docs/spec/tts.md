@@ -192,7 +192,9 @@ the host already unpacked (Content-Encoding: gzip) as it is`.
   so and offers Retry.
 - **The speech dialog** (`@gladoffice/tts-ui`, `openSpeechDialog`, 11; Svelte 5, loaded
   only when opened, bringing the shared dialog frame and form styles into its document when that
-  document lacks them (`@gladoffice/ui/dialog-frame-styles`: the artboard island loads neither), English strings bundled and the other languages fetched on use, as the
+  document lacks them (`@gladoffice/ui/dialog-frame-styles`: the artboard island loads neither),
+  and the editor's kind colour (`--accent`, read from the editor root around `target`, which
+  the dialog on the document's body would not inherit there), English strings bundled and the other languages fetched on use, as the
   cut-out's dialog): a native modal `<dialog>` (`@gladoffice/ui/modal`) titled "Generate
   narration" (mode `narration`) or "Insert speech" (mode `insert`), with
   - the **text** (a text area, prefilled from `text`);

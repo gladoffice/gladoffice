@@ -27,6 +27,22 @@ export interface SpeechDialogResult {
   speechLang: TtsLang
 }
 
+/**
+ * The editor's kind colour (`--accent` and its pair), set on the editor's root (shell.md, UI
+ * consistency), which the dialog on the document's body does not inherit inside the artboard
+ * island: read from the root around `target` and handed to the dialog.
+ */
+function kindColours(target: HTMLElement | undefined): string {
+  const root = target?.closest<HTMLElement>('[data-kind]')
+  if (!root) return ''
+  const style = getComputedStyle(root)
+  return ['--accent', '--accent-dark', '--on-accent']
+    .map((name) => [name, style.getPropertyValue(name).trim()] as const)
+    .filter(([, value]) => value)
+    .map(([name, value]) => `${name}: ${value}`)
+    .join('; ')
+}
+
 /** opens the dialog; resolves with the result on Generate/Insert, `null` on Cancel */
 export async function openSpeechDialog(
   options: SpeechDialogOptions,
@@ -50,6 +66,7 @@ export async function openSpeechDialog(
     app = mount(Dialog, {
       target: document.body,
       props: {
+        colours: kindColours(options.target),
         mode: options.mode,
         lang: options.lang,
         ...(options.text !== undefined ? { text: options.text } : {}),

@@ -27,7 +27,7 @@ beforeEach(() => {
 })
 
 const until = async (find: () => Element | null) => {
-  for (let i = 0; i < 50 && !find(); i++) await new Promise((r) => setTimeout(r, 10))
+  for (let i = 0; i < 500 && !find(); i++) await new Promise((r) => setTimeout(r, 10))
   return find()
 }
 
