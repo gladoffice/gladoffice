@@ -330,7 +330,12 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   reported). A voice that moves between staves (cross-staff notes) is a voice of each
   staff it writes on.
   A part's preset is its `instrument-name` when that is one of ours (our export writes
-  it), else its `midi-program` through `gm.ts`, else epiano. One section `score`, form
+  it), else its `midi-program` through `gm.ts`, else a preset its instrument or part name
+  names as a word ("Piano", "Violin I"), else General MIDI's default program, the acoustic
+  piano (2026-11-19: a two-staff "Piano" part without a MIDI program came in as an electric
+  piano). A grand staff stays the model's form: one track per staff, both with the part's
+  preset. Acceptance: `musicxml plays a piano grand staff without a MIDI program as one
+  piano, on two staves`. One section `score`, form
   `["score"]`; title comes from work-title, movement-title, supplied title or `Score`.
 - Written type, dots and time-modification determine duration; duration is checked.
   Missing types use duration. Chords share a stem when timing agrees. Ties are kept
