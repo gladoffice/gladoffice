@@ -6,6 +6,7 @@
      pressed while an IME composes are left to the IME. -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
+  import { dropdownOf } from '../menu-position'
   import { dismissPopover } from '../popover-dismiss'
   import { CARET_SVG, type EditableMenuOption } from './menu'
 
@@ -104,7 +105,7 @@
     </button>
   </span>
   {#if open}
-    <div class="menu-select-drop" role="listbox" aria-label={label}>
+    <div class="menu-select-drop" role="listbox" aria-label={label} {@attach dropdownOf(wrap)}>
       {#each options as option (option.value)}
         <button
           type="button"

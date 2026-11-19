@@ -268,3 +268,56 @@ it('a File row without its own colour draws its line in the border token', () =>
   expect(rule).not.toContain('border-bottom-color')
   expect(rule).not.toMatch(/border-bottom\s*:/)
 })
+
+it('File menu and its submenu keep the 8 px margin at phone width', () => {
+  // docs/spec/shell.md, Menus stay in the window: the submenu sat flush with the right edge
+  Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {}, togglePopover() {} })
+  const width = window.innerWidth
+  const height = window.innerHeight
+  Object.assign(window, { innerWidth: 390, innerHeight: 844 })
+  const size = Object.getOwnPropertyDescriptors(HTMLElement.prototype)
+  Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+    configurable: true,
+    get: () => 230,
+  })
+  Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+    configurable: true,
+    get: () => 100,
+  })
+  globalThis.gladofficeFileMenu = { app: false, fromTemplate: false, openWith: [] }
+  const target = document.createElement('div')
+  document.body.append(target)
+  const menu = mount(FileMenu, {
+    target,
+    props: {
+      lang: 'en',
+      onOpen() {},
+      onSave() {},
+      onSaveAs() {},
+      extraItems: [
+        { label: 'Export', onSelect() {}, children: [{ label: 'HTML', onSelect() {} }] },
+      ],
+    },
+  })
+  flushSync()
+  const trigger = target.querySelector<HTMLElement>('.gladoffice-file-menu-trigger')!
+  trigger.getBoundingClientRect = () => new DOMRect(8, 6, 60, 30)
+  trigger.click()
+  flushSync()
+  const [panel, child] = target.querySelectorAll<HTMLElement>('.gladoffice-file-menu-panel')
+  const owner = target.querySelector<HTMLElement>('[data-submenu]')!
+  owner.getBoundingClientRect = () => new DOMRect(8, 317, 230, 32)
+  owner.click()
+  flushSync()
+  expect(parseFloat(panel!.style.left)).toBeGreaterThanOrEqual(8)
+  const left = parseFloat(child!.style.left)
+  expect(left).toBeGreaterThanOrEqual(8)
+  expect(left + 230).toBeLessThanOrEqual(390 - 8)
+  expect(parseFloat(child!.style.top) + 100).toBeLessThanOrEqual(844 - 8)
+  unmount(menu)
+  target.remove()
+  globalThis.gladofficeFileMenu = undefined
+  Object.defineProperty(HTMLElement.prototype, 'offsetWidth', size.offsetWidth!)
+  Object.defineProperty(HTMLElement.prototype, 'offsetHeight', size.offsetHeight!)
+  Object.assign(window, { innerWidth: width, innerHeight: height })
+})

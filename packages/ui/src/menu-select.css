@@ -3,17 +3,15 @@
    (docs/spec/shell.md, UI consistency: long lists are menus). The trigger looks like the
    closed select of form-controls.css; the open list is the suite's menu (radius 8,
    padding 4, 29 px rows, --shadow-menu, 1 px --border, neutral hover). Zero specificity,
-   like form-controls.css, so a component's own styles win. Where the browser has anchor
-   positioning the list is fixed to its trigger, so no dialog or scrolling page cuts it
-   off; elsewhere it opens below the trigger inside the page. */
+   like form-controls.css, so a component's own styles win. The component fixes the list to
+   its trigger and keeps it inside the window (dropdownOf, ../menu-position.ts), so no
+   dialog, scrolling page or phone-wide window cuts it off; a long row wraps. */
 
 :where(.gladoffice-form) :where(.menu-select) {
   position: relative;
   display: inline-flex;
   min-width: 0;
   max-width: 100%;
-  anchor-name: --gladoffice-menu-select;
-  anchor-scope: --gladoffice-menu-select;
 }
 
 :where(.gladoffice-form) :where(.menu-select > button[aria-haspopup]) {
@@ -54,7 +52,6 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  min-width: 100%;
   max-height: min(320px, 60vh);
   overflow-y: auto;
   padding: 4px;
@@ -63,22 +60,6 @@
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow-menu);
-}
-
-@supports (top: anchor(bottom)) {
-  :where(.gladoffice-form) :where(.menu-select-drop) {
-    position: fixed;
-    position-anchor: --gladoffice-menu-select;
-    top: calc(anchor(bottom) + 4px);
-    left: anchor(left);
-    min-width: anchor-size(width);
-    position-try-fallbacks: flip-block;
-  }
-
-  :where(.gladoffice-form) :where(.menu-select-drop:dir(rtl)) {
-    left: auto;
-    right: anchor(right);
-  }
 }
 
 :where(.gladoffice-form) :where(.menu-select-drop > [role='option']) {
@@ -94,7 +75,7 @@
   font: inherit;
   line-height: 15px;
   text-align: start;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   cursor: pointer;
 }
 

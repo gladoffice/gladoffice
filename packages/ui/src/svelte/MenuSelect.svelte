@@ -5,10 +5,12 @@
      OS-drawn popup would cover ribbon content). In `cover` mode the trigger is an
      invisible button stretched over the host tool. Arrow keys, Home and End move focus
      through the list (ArrowDown or ArrowUp on the trigger opens it), Enter picks the
-     focused entry and Escape closes the list, both returning focus to the trigger. -->
+     focused entry and Escape closes the list, both returning focus to the trigger. The list
+     stays inside the window (dropdownOf, docs/spec/shell.md › Menus stay in the window). -->
 <script lang="ts">
   import { trustedHtml } from '@gladoffice/platform/trusted-types'
   import { tick, type Snippet } from 'svelte'
+  import { dropdownOf } from '../menu-position'
   import { closeOnEscape, dismissPopover } from '../popover-dismiss'
   import { CARET_SVG, nextEnabledIndex, type MenuOption } from './menu'
 
@@ -109,7 +111,7 @@
     {/if}
   </button>
   {#if open}
-    <div class="menu-select-drop" role="listbox" aria-label={label}>
+    <div class="menu-select-drop" role="listbox" aria-label={label} {@attach dropdownOf(trigger)}>
       {#each shown as option (option.value)}
         {@const on = value !== '' && option.value === value}
         <button
