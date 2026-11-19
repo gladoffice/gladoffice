@@ -324,6 +324,19 @@ Fixed before the Alpha freeze (API review, 2026-11-19); `packages/cli/src/mcp/to
 - **Writers are not read-only.** `readOnlyHint` is true only for a tool that writes no
   file: `render`, `music_render`, `audio_render` and `design_check` (its `overlay` PNGs)
   are not read-only.
+- **Dry runs.** Besides every `*_apply`, the in-place writers `slides_replace`,
+  `design_apply_template` and `design_write` take `dry_run` (CLI `--dry-run`): the same
+  checks and report, `summary` starting "dry run:", `detail.dry_run: true`, no
+  `output_path`, nothing written.
+- **Over HTTP** (`gladoffice mcp --http`): every tool whose `out` is required on stdio
+  gets one in the session's scratch folder when the client leaves it out, with the
+  extension the tool writes (`merge` keeps the template's name, `music_render` and
+  `audio_render` take `format`'s extension, WAV by default; `music_create`,
+  `music_library_open`, `svg_create`, `design_create`, `model3d_create` their own type).
+  Every parameter that names a file takes an http(s) URL instead: `file`, convert's
+  `files` (each entry), `from`, `ops_file`, `outline_file`, `spec_file`, `template`
+  (a `.json` path) and `brief`; a `_dir` folder never does. The upload is `PUT
+  /files/<name>`.
 
 Acceptance (`packages/cli/tests/mcp-params.test.ts`): `names every parameter in
 snake_case; a path to a spec or outline ends in _file or _dir`, `types integers with their
@@ -331,7 +344,10 @@ minimum: 1 for a 1-based number or a count`, `convert takes an image quality as 
 and a video quality by name`, `merge says what an unresolved placeholder does with
 on_missing`, `every apply describes its mode`, `describes parameters in MCP terms: no
 flags, no "(required)", no other verb's clause`, `marks every tool that writes a file as
-not read-only`; `packages/cli/tests/args-bool-value.test.ts`: `a flag that is boolean in
+not read-only`, `the in-place writers take dry_run; design write --dry-run leaves the file
+alone`; `packages/cli/tests/mcp-http.test.ts`: `fills out for every tool that writes PNGs or
+creates a file`, `takes a URL for every parameter that names a file, a list too, never for
+a folder`; `packages/cli/tests/args-bool-value.test.ts`: `a flag that is boolean in
 one command takes a value in another (music harmonize --track)`.
 
 ## MCP coverage

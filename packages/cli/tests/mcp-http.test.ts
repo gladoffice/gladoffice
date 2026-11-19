@@ -9,8 +9,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { defaultRegistry } from '../src/cli'
 import { fetchToFile, FileStore, safeName } from '../src/mcp/files'
 import { startHttp, type HttpHandle } from '../src/mcp/http'
-import { defaultOut } from '../src/mcp/remote'
-import { createContext, disposeContext } from '../src/mcp/run'
+import { defaultOut, materializeInputs } from '../src/mcp/remote'
+import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { resolveTools } from '../src/mcp/tools'
 import { tempDir } from './helpers'
 
@@ -286,6 +286,61 @@ describe('remote defaults', () => {
       const inPlace: Record<string, unknown> = { file: 'a.docx' }
       defaultOut(tools.get('docs_apply')!, inPlace, ctx)
       expect(inPlace.out).toBeUndefined()
+      // every tool whose out is required on stdio gets one, with the extension it writes
+      for (const tool of tools.values()) {
+        if (!tool.params.some((p) => p.key === 'out' && p.required)) continue
+        const given: Record<string, unknown> = { file: 'letter.docx', id: 'minuet' }
+        defaultOut(tool, given, ctx)
+        expect(given.out, tool.name).toBeDefined()
+      }
+      const merged: Record<string, unknown> = { file: 'letter.docx' }
+      defaultOut(tools.get('merge')!, merged, ctx)
+      expect(String(merged.out)).toMatch(/\/letter\.docx$/)
+      const song: Record<string, unknown> = {}
+      defaultOut(tools.get('music_create')!, song, ctx)
+      expect(String(song.out)).toMatch(/\.gladmusic$/)
+      const opened: Record<string, unknown> = { id: 'minuet' }
+      defaultOut(tools.get('music_library_open')!, opened, ctx)
+      expect(String(opened.out)).toMatch(/\/minuet\.gladmusic$/)
+      const drawing: Record<string, unknown> = { width: 10, height: 10 }
+      defaultOut(tools.get('svg_create')!, drawing, ctx)
+      expect(String(drawing.out)).toMatch(/\.svg$/)
+      const mix: Record<string, unknown> = { file: 'a.wav' }
+      defaultOut(tools.get('audio_render')!, mix, ctx)
+      expect(String(mix.out)).toMatch(/\.wav$/)
+      const score: Record<string, unknown> = { file: 's.gladmusic', format: 'pdf' }
+      defaultOut(tools.get('music_render')!, score, ctx)
+      expect(String(score.out)).toMatch(/\.pdf$/)
+    } finally {
+      disposeContext(ctx)
+    }
+  })
+})
+
+describe('remote inputs', () => {
+  it('takes a URL for every parameter that names a file, a list too, never for a folder', async () => {
+    const ctx = createContext({ cwd: tempDir(), env: process.env, log: () => {}, mode: 'http' })
+    const local = (url: string) => `/uploads/${url.split('/').pop()}`
+    const own = { ...ctx, files: { resolveOwnUrl: local } as unknown as McpContext['files'] }
+    try {
+      const tools = new Map(resolveTools(registry).map((t) => [t.name, t]))
+      const u = (name: string) => `http://h:1/files/abc/${name}`
+      const convert: Record<string, unknown> = { files: [u('a.docx'), u('b.docx')], to: 'pdf' }
+      await materializeInputs(tools.get('convert')!, convert, own)
+      expect(convert.files).toEqual(['/uploads/a.docx', '/uploads/b.docx'])
+      const replace: Record<string, unknown> = { file: u('d.pptx'), spec_file: u('p.json') }
+      await materializeInputs(tools.get('slides_replace')!, replace, own)
+      expect(replace.spec_file).toBe('/uploads/p.json')
+      const design: Record<string, unknown> = { template: u('t.json'), out: 'x.glad' }
+      await materializeInputs(tools.get('design_create')!, design, own)
+      expect(design.template).toBe('/uploads/t.json')
+      const check: Record<string, unknown> = { file: u('x.glad'), brief: u('brief.txt') }
+      await materializeInputs(tools.get('design_check')!, check, own)
+      expect(check.brief).toBe('/uploads/brief.txt')
+      // a folder is never a URL: spec_dir stays as given
+      const deck: Record<string, unknown> = { spec_dir: u('pages'), out: 'd.pptx' }
+      await materializeInputs(tools.get('create_pptx')!, deck, own)
+      expect(deck.spec_dir).toBe(u('pages'))
     } finally {
       disposeContext(ctx)
     }

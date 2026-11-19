@@ -5,9 +5,9 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import type { JsonOk } from '../result'
-import { fetchToFile, isHttpUrl, mimeOf } from './files'
+import { fetchToFile, isHttpUrl, mimeOf, safeName } from './files'
 import type { McpContext, Outcome } from './run'
-import { PATH_KEYS, type ResolvedTool } from './tools'
+import { PATH_KEYS, takesPath, type ResolvedTool } from './tools'
 
 /**
  * What changes when the client is on another machine (http mode): URL inputs
@@ -25,12 +25,19 @@ export async function materializeInputs(
 ): Promise<void> {
   const keys = [
     ...(tool.positionals ?? []).filter((p) => PATH_KEYS.has(p.key)).map((p) => p.key),
-    ...tool.params.filter((p) => p.kind === 'string' && PATH_KEYS.has(p.option)).map((p) => p.key),
+    ...tool.params.filter(takesPath).map((p) => p.key),
   ]
+  const local = async (value: unknown): Promise<unknown> =>
+    isHttpUrl(value)
+      ? (ctx.files?.resolveOwnUrl(value) ?? (await fetchToFile(value, ctx.scratchDir)))
+      : value
   for (const key of keys) {
     const value = args[key]
-    if (!isHttpUrl(value)) continue
-    args[key] = ctx.files?.resolveOwnUrl(value) ?? (await fetchToFile(value, ctx.scratchDir))
+    if (value === undefined) continue
+    // convert's files: each URL of the list
+    args[key] = Array.isArray(value)
+      ? await Promise.all(value.map(local))
+      : await local(value)
   }
 }
 
@@ -43,18 +50,35 @@ export function defaultOut(
   if (!tool.params.some((p) => p.key === 'out')) return
   if (args.out !== undefined && args.out !== null && args.out !== '') return
   const id = randomBytes(4).toString('hex')
-  if (tool.command === 'render' || tool.verb === 'render') {
+  if (tool.command === 'render') {
     args.out = join(ctx.scratchDir, `render-${id}`)
     return
   }
-  if (tool.command === 'design' && tool.verb === 'create') {
-    args.out = join(ctx.scratchDir, `out-${id}`, 'design.glad')
+  // music_render, audio_render: the format comes from out's extension
+  if (tool.verb === 'render') {
+    args.out = join(ctx.scratchDir, `render-${id}.${typeof args.format === 'string' ? args.format : 'wav'}`)
+    return
+  }
+  const name = CREATED[tool.name]?.(args)
+  if (name !== undefined) {
+    args.out = join(ctx.scratchDir, `out-${id}`, safeName(name, 'document'))
     return
   }
   if (tool.command !== 'create') return
   const type = tool.fixed?.[tool.fixed.indexOf('--type') + 1] ?? 'docx'
   const from = typeof args.from === 'string' ? basename(args.from, extname(args.from)) : ''
   args.out = join(ctx.scratchDir, `out-${id}`, `${from || 'document'}.${type}`)
+}
+
+/** the file name a creating tool writes when a remote client gives no out */
+const CREATED: Record<string, (args: Record<string, unknown>) => string> = {
+  design_create: () => 'design.glad',
+  svg_create: () => 'drawing.svg',
+  music_create: () => 'song.gladmusic',
+  music_library_open: (args) => `${String(args.id ?? 'piece')}.gladmusic`,
+  model3d_create: () => 'scene.glb',
+  // the merged copy keeps the template's name and type
+  merge: (args) => basename(String(args.file ?? 'merged.docx')),
 }
 
 export function urlErrorOutcome(tool: ResolvedTool, err: unknown): Outcome {

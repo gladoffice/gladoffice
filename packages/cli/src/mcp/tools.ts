@@ -216,10 +216,17 @@ export function stripVerbPrefix(description: string): string {
 
 export type ZodShape = Record<string, z.ZodTypeAny>
 
-/** Parameters that name a document on disk; a remote client passes URLs here instead. */
-export const PATH_KEYS = new Set(['file', 'from', 'outline', 'ops'])
+/**
+ * Parameters that name a file on disk (by positional key or option); a remote client passes
+ * URLs here instead. A `_dir` parameter names a folder and takes no URL.
+ */
+export const PATH_KEYS = new Set(['file', 'files', 'from', 'outline', 'ops', 'spec', 'template', 'brief'])
 
-const REMOTE_PATH_NOTE = '; or an http(s) URL, such as the one POST /files returned for an upload'
+/** whether a parameter takes a path, so a remote client may give a URL for it */
+export const takesPath = (p: ResolvedParam): boolean =>
+  p.kind === 'string' && PATH_KEYS.has(p.option) && !p.key.endsWith('_dir')
+
+const REMOTE_PATH_NOTE = '; or an http(s) URL, such as the one PUT /files/<name> returned for an upload'
 const REMOTE_OUT_NOTE = '; omit it and the file comes back in the result as a download URL'
 
 /**
@@ -245,7 +252,7 @@ export function toolShape(
     if (remote && p.key === 'out') {
       description = description.replace(/ \(required\)$/, '') + REMOTE_OUT_NOTE
       required = false
-    } else if (remote && p.kind === 'string' && PATH_KEYS.has(p.option)) {
+    } else if (remote && takesPath(p)) {
       description += REMOTE_PATH_NOTE
     }
     const typedSchema = typed && p.typed ? typed[p.typed] : undefined

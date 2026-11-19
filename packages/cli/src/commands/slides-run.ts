@@ -383,11 +383,15 @@ async function replace(
     force: flagBool(args, 'force'),
     fresh: flagString(args, 'out') !== undefined,
   })
-  await writeChecked(output, await saveDeck(opened))
+  const dry = flagBool(args, 'dry-run')
+  if (!dry) await writeChecked(output, await saveDeck(opened))
   return {
-    summary: `replaced slide ${index} of ${basename(output)} from ${basename(specPath)}`,
-    outputPath: output,
+    summary: dry
+      ? `dry run: slide ${index} of ${basename(output)} would be rebuilt from ${basename(specPath)}, nothing written`
+      : `replaced slide ${index} of ${basename(output)} from ${basename(specPath)}`,
+    ...(dry ? {} : { outputPath: output }),
     detail: {
+      ...(dry ? { dry_run: true } : {}),
       slide: index,
       // the slide is a new part: its id changes, the other slides keep theirs
       id: slideDurableId(opened.deck.slides[index]!),

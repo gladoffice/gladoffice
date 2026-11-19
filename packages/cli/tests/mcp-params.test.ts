@@ -9,7 +9,9 @@ import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
 import { buildArgv, resolveTools } from '../src/mcp/tools'
-import { tempDir } from './helpers'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { run, tempDir } from './helpers'
 
 interface Prop {
   type?: string
@@ -127,6 +129,34 @@ describe('mcp tool parameters', () => {
         expect(text, `${name}.${key}`).not.toMatch(/; (create|open|render|replace)(\/\w+)?: /)
       }
     }
+  })
+
+  it('the in-place writers take dry_run; design write --dry-run leaves the file alone', async () => {
+    for (const name of ['slides_replace', 'design_apply_template', 'design_write'])
+      expect(prop(name, 'dry_run')?.type, name).toBe('boolean')
+    const dir = tempDir()
+    const file = join(dir, 'site.glad')
+    const made = await run(['design', 'create', '--blank', '1920x1080', '--kind', 'deck', '--out', file])
+    expect(made.code).toBe(0)
+    const before = readFileSync(file)
+    const content = join(dir, 'content.json')
+    writeFileSync(content, JSON.stringify([{ role: 'cover', title: 'Hello' }]))
+    const template = 'presentation-alberta-living-ornament-g7026'
+    const r = await run([
+      'design',
+      'write',
+      file,
+      '--content',
+      content,
+      '--template',
+      template,
+      '--dry-run',
+      '--json',
+    ])
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail.dry_run).toBe(true)
+    expect(r.json().summary).toMatch(/^dry run: /)
+    expect(readFileSync(file)).toEqual(before)
   })
 
   it('marks every tool that writes a file as not read-only', () => {

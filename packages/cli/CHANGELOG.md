@@ -17,10 +17,13 @@
 
 ### Added
 
+- `dry_run` (CLI `--dry-run`) on `slides_replace`, `design_apply_template` and `design_write`.
+
 ### Deprecated
 
 ### Fixed
 
+- HTTP mode: `merge`, `svg_create`, `music_create` and `music_library_open` get a default `out` like the other creating tools; `music_render` and `audio_render` default to a file with the format's extension. URLs are fetched for every file parameter (`convert.files`, `spec_file`, `outline_file`, `template`, `brief`), not only `file`, `from`, `outline` and `ops`.
 - Named styles work in the npm package: it carries the English style prompts and briefs, so `style_prompt`, `design create --style` and `guide style` no longer need a checkout; a missing style says so without naming internal folders.
 - `readOnlyHint` is false on `render`, `music_render`, `audio_render` and `design_check`, which write files.
 - MCP parameter descriptions no longer carry command-line terms (`--out`, `(required)`, other verbs' clauses); every `*_apply` describes `mode`.

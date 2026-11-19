@@ -419,7 +419,7 @@ function templateFlag(args: ParsedArgs, ctx: CommandContext) {
       )
 }
 
-/** write the changed design in place or to --out */
+/** write the changed design in place or to --out; with --dry-run nothing is written */
 async function save(path: string, doc: ArtboardDocument, args: ParsedArgs, ctx: CommandContext) {
   const out = flagString(args, 'out')
   const output = resolveOutput(out, ctx, {
@@ -428,8 +428,20 @@ async function save(path: string, doc: ArtboardDocument, args: ParsedArgs, ctx: 
     fresh: out !== undefined,
   })
   const errors = checkDesign(doc).filter((i) => i.level === 'error')
-  await writeChecked(output, serializeDesign(doc))
-  return { output, errors: errors.length, check: checkReport(errors) }
+  const dry = flagBool(args, 'dry-run')
+  if (!dry) await writeChecked(output, serializeDesign(doc))
+  return { output, dry, errors: errors.length, check: checkReport(errors) }
+}
+
+/** a template tool's answer under --dry-run: the same report, nothing written */
+function dryRun(result: CommandResult, dry: boolean): CommandResult {
+  if (!dry) return result
+  const { outputPath: _written, ...rest } = result
+  return {
+    ...rest,
+    summary: `dry run: ${result.summary}, nothing written`,
+    detail: { ...result.detail, dry_run: true },
+  }
 }
 
 /** The written file's check errors: a template tool whose result does not validate is partial, not ok. */
@@ -603,14 +615,17 @@ async function applyTemplate(
     })
   const result = applyTemplateTo(doc, template, flagBool(args, 'sample-content'))
   await withTemplateMusic(result.doc, result.music ?? [], result.detail, ctx)
-  const { output, errors, check } = await save(path, result.doc, args, ctx)
+  const { output, dry, errors, check } = await save(path, result.doc, args, ctx)
   const outcome = checkOutcome(errors, result.detail)
-  return {
-    status: outcome.status,
-    summary: `applied the template ${template.id ?? template.name} to ${basename(output)}${result.detail.keptContent ? ', keeping its content' : ''}${outcome.note}`,
-    outputPath: output,
-    detail: { template: template.id, ...result.detail, check },
-  }
+  return dryRun(
+    {
+      status: outcome.status,
+      summary: `applied the template ${template.id ?? template.name} to ${basename(output)}${result.detail.keptContent ? ', keeping its content' : ''}${outcome.note}`,
+      outputPath: output,
+      detail: { template: template.id, ...result.detail, check },
+    },
+    dry,
+  )
 }
 
 async function write(
@@ -632,20 +647,23 @@ async function write(
     )
   }
   const result = writeContentTo(doc, input, templateFlag(args, ctx))
-  const { output, errors, check } = await save(path, result.doc, args, ctx)
+  const { output, dry, errors, check } = await save(path, result.doc, args, ctx)
   const outcome = checkOutcome(errors, result.detail)
   const deck = typeof result.detail.slides === 'number'
   const count = deck ? result.detail.slides : result.detail.pages
-  return {
-    status: outcome.status,
-    summary: `wrote ${String(count)} ${deck ? 'slide' : 'page'}(s) to ${basename(output)}${outcome.note}`,
-    outputPath: output,
-    detail: {
-      ...result.detail,
-      check,
-      next: 'run `gladoffice design read` to see the slides; text that did not fit is in the notes',
+  return dryRun(
+    {
+      status: outcome.status,
+      summary: `wrote ${String(count)} ${deck ? 'slide' : 'page'}(s) to ${basename(output)}${outcome.note}`,
+      outputPath: output,
+      detail: {
+        ...result.detail,
+        check,
+        next: 'run `gladoffice design read` to see the slides; text that did not fit is in the notes',
+      },
     },
-  }
+    dry,
+  )
 }
 
 /** A finding of a font that cannot draw a script names the families that can (set fontFamily). */

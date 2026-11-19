@@ -399,6 +399,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         required: true,
       },
       { key: 'outline_file', option: 'outline' },
+      'dry-run',
       'out',
       'force',
     ],
