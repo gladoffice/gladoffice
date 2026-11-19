@@ -1,5 +1,5 @@
 # Golden sample 1: a 9-slice terrain piece. No outer outline on terrain; light from the
-# upper left; the left and right columns continue each other, so the piece repeats sideways.
+# upper left; the left and right columns are the same pixels, so the piece repeats sideways.
 id: tiles-pf-stone-top-pixel
 name: Stone tile, top
 tags: stone, ground, tile, platformer, terrain
@@ -19,13 +19,13 @@ LLLLLLLLLLLLLLLL
 LLLSLLLLLLLLLSLL
 SSSSSSSSSSSSSSSS
 DDDDDDDDDDDDDDDD
-LLLLLLDLLLLLLLLD
-LSSSSSDLSSSSSSSD
-LSSSSSDLSSSDSSSD
-LSSSSSDLSSSSDSSD
-SSSSSSDSSSSSSSSD
+LLLLLLDLLLLLLLLL
+SSSSSSDLSSSSSSSS
+SSSSSSDLSSSDSSSS
+SSSSSSDLSSSSDSSS
+SSSSSSDSSSSSSSSS
 DDDDDDDDDDDDDDDD
-SSDLLLLLLLLLDLLL
+SSDLLLLLLLLLDLLS
 SSDLSSSSSSSSDLSS
 SSDLSSSSDSSSDLSS
 SSDLSSSSSSSSDLSS

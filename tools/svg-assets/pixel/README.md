@@ -14,6 +14,7 @@ Node 20 or later, no dependencies, no network.
 node tools/svg-assets/pixel/build.mjs <file.px | folder>... [--out dir]          # .px → <id>.svg
 node tools/svg-assets/pixel/validate.mjs <file.px | folder>... [--list list.json] [--report r.md]
 node tools/svg-assets/pixel/preview.mjs <file.px | folder>... [--map m.pxmap]... --out sheet.html
+node tools/svg-assets/pixel/seams.mjs <file.px | folder>... [--report r.md]       # tile seams across a set
 node tools/svg-assets/pixel/editor.mjs <folder> [--port 4190]                    # the editor, served
 node tools/svg-assets/pixel/editor.mjs --standalone editor.html                  # the editor, one file
 node --test tools/svg-assets/pixel/tests/*.test.mjs
@@ -68,7 +69,11 @@ gggGgggGggGgggGg
   `bottom`, `bottom-right`, `inner-top-left`, `inner-top-right`, …, or `sheet` for a 3×3
   sheet), `slice3` (`left`, `middle`, `right`), `edge13` (the 13-piece edge set: four outer
   corners, four edges, the fill, four inner corners). Neighbouring pieces of one set share
-  their common edge pixel for pixel.
+  their common edge pixel for pixel: the right column of a piece equals the left column of
+  the piece to its right (so a repeating piece's left and right columns are the same
+  pixels), and likewise bottom row and top row. `seams.mjs` checks this across every piece
+  it is given (errors) and warns when a lone `fill` or `wrap-x` tile's opposite edges differ;
+  give it the folders of the approved pieces too.
 
 ## The SVG it makes
 

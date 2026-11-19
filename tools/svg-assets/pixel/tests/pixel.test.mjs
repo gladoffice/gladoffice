@@ -185,3 +185,19 @@ test('the contact sheet holds every asset and map, and lists failures', () => {
   assert.ok(!html.includes('__DATA__'))
   assert.deepEqual(parsePxmap('cell: 8x8\nlegend:\n  a = x-pixel\nrows:\naa\n').cell, [8, 8])
 })
+
+test('seams flags pieces of one set whose facing edges differ, and passes matching ones', async () => {
+  const { checkTileSeams } = await import('../seams.mjs')
+  const piece = (id, piece, rows) =>
+    compilePx(
+      px(rows, { id, category: 'tiles', grid: '2x2', tile: `slice3 set t piece ${piece}` }),
+      palettes,
+    ).asset
+  const left = piece('tiles-l-pixel', 'left', 'pixels\nKG\nKG\n')
+  const good = piece('tiles-m-pixel', 'middle', 'pixels\nGG\nGG\n')
+  const bad = piece('tiles-m-pixel', 'middle', 'pixels\nKG\nGG\n')
+  assert.equal(checkTileSeams([left, good]).size, 0)
+  const found = checkTileSeams([left, bad])
+  assert.deepEqual([...found.keys()], ['tiles-l-pixel', 'tiles-m-pixel'])
+  assert.match(found.get('tiles-l-pixel').errors[0].message, /differ in 1 pixels/)
+})
