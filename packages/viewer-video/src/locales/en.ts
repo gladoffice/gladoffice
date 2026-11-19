@@ -21,6 +21,9 @@ export const en = {
   saveFrame: 'Save frame as PNG',
   editFrame: 'Edit frame in Image',
   cannotPlay: 'This video cannot be played in this browser',
+  damaged: 'This file looks damaged or is not a video',
+  noPicture: "This browser cannot show this video's picture; the sound still plays",
+  noPictureSilent: "This browser cannot show this video's picture",
   saveFailed: 'This video could not be saved in this format',
   noSound: 'This browser cannot encode the sound for {format}: the saved video has no sound',
   scaledDown:

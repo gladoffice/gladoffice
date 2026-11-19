@@ -21,6 +21,9 @@ export default {
   saveFrame: 'Сохранить кадр как PNG',
   editFrame: 'Править кадр в редакторе изображений',
   cannotPlay: 'Это видео нельзя воспроизвести в этом браузере',
+  damaged: 'This file looks damaged or is not a video',
+  noPicture: "This browser cannot show this video's picture; the sound still plays",
+  noPictureSilent: "This browser cannot show this video's picture",
   saveFailed: 'Не удалось сохранить это видео в таком формате',
   noSound:
     'Этот браузер не может закодировать звук для {format}: в сохранённом видео не будет звука',

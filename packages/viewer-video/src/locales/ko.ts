@@ -21,6 +21,9 @@ export default {
   saveFrame: '프레임을 PNG로 저장',
   editFrame: '이미지에서 프레임 편집',
   cannotPlay: '이 브라우저에서는 이 동영상을 재생할 수 없습니다',
+  damaged: 'This file looks damaged or is not a video',
+  noPicture: "This browser cannot show this video's picture; the sound still plays",
+  noPictureSilent: "This browser cannot show this video's picture",
   saveFailed: '이 동영상을 이 형식으로 저장할 수 없습니다',
   noSound:
     '이 브라우저에서는 {format}의 오디오를 인코딩할 수 없습니다. 저장된 동영상에는 오디오가 없습니다',

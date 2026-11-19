@@ -21,6 +21,9 @@ export default {
   saveFrame: 'Uložit snímek jako PNG',
   editFrame: 'Upravit snímek v editoru obrázků',
   cannotPlay: 'Toto video nelze v tomto prohlížeči přehrát',
+  damaged: 'This file looks damaged or is not a video',
+  noPicture: "This browser cannot show this video's picture; the sound still plays",
+  noPictureSilent: "This browser cannot show this video's picture",
   saveFailed: 'Toto video se nepodařilo uložit v tomto formátu',
   noSound: 'Tento prohlížeč nedokáže zakódovat zvuk pro {format}: uložené video nemá zvuk',
   scaledDown:
