@@ -14,6 +14,8 @@ export default {
   join: '합치기',
   silence: '무음',
   effects: '효과',
+  insertSpeech: '합성 음성 삽입…',
+  speechTrack: '합성 음성',
   record: '녹음',
   stopRecording: '녹음 중지',
   recordingLevel: '마이크 레벨',

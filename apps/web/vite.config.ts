@@ -48,7 +48,7 @@ import { svgLibraryCount, svgLibraryPacks } from './config/music-library'
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own engine resolution and OCR language files.
 import { gladofficePdf, pdfResolve, tessdataFolder } from '../pdf/vite.gladoffice'
-import { cutoutDevFiles, cutoutFolder } from '../../packages/cutout/files'
+import { cutoutFiles, heavyFilesDev, ortFiles, speechFiles } from './config/heavy-files'
 
 const require = createRequire(import.meta.url)
 // a dynamic import's preload list without what its importer already loaded (config/preload-deps.ts)
@@ -67,7 +67,7 @@ export default defineConfig(({ command }) => ({
     translationsPlugin(),
     svelte(),
     ...gladofficePdf(),
-    cutoutDevFiles(),
+    heavyFilesDev(),
     mediabunnyWithoutNode(),
     dracoGltfOnly(),
     ownLucideIcons(),
@@ -120,8 +120,11 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion(repoRoot)),
     // the OCR language files' content-named folder (apps/pdf/vite.gladoffice.ts)
     'import.meta.env.GLADOFFICE_TESSDATA': JSON.stringify(tessdataFolder()),
-    // Remove Background's model and runtime folder (packages/cutout/files.ts)
-    'import.meta.env.GLADOFFICE_CUTOUT': JSON.stringify(cutoutFolder()),
+    // the heavy files' folders (config/heavy-files.ts): Remove Background's model, the one
+    // onnxruntime-web runtime and speech's files ('' when the build ships none)
+    'import.meta.env.GLADOFFICE_CUTOUT': JSON.stringify(cutoutFiles.folder()),
+    'import.meta.env.GLADOFFICE_ORT': JSON.stringify(ortFiles.folder()),
+    'import.meta.env.GLADOFFICE_TTS': JSON.stringify(speechFiles.folder()),
     'import.meta.env.GLADOFFICE_SITE_LANGS': JSON.stringify(siteLangs()),
     // the SVG asset library's size, for Home's SVG Vector count (svg-editor.md, SVG assets)
     'import.meta.env.GLADOFFICE_SVG_LIBRARY_COUNT': JSON.stringify(svgLibraryCount(svgLibrary)),

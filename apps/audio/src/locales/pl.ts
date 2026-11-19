@@ -14,6 +14,8 @@ export default {
   join: 'Połącz',
   silence: 'Cisza',
   effects: 'Efekty',
+  insertSpeech: 'Wstaw mowę…',
+  speechTrack: 'Mowa',
   record: 'Nagrywaj',
   stopRecording: 'Zatrzymaj nagrywanie',
   recordingLevel: 'Poziom mikrofonu',

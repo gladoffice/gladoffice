@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: 'สร้างเสียงบรรยาย',
+  titleInsert: 'แทรกเสียงพูด',
+  text: 'ข้อความ',
+  voice: 'เสียง',
+  speed: 'ความเร็ว',
+  speedValue: '{speed}×',
+  chinese: 'ภาษาจีน',
+  english: 'ภาษาอังกฤษ',
+  womanN: 'เสียงผู้หญิง {n}',
+  manN: 'เสียงผู้ชาย {n}',
+  namedWoman: '{name} (เสียงผู้หญิง)',
+  namedMan: '{name} (เสียงผู้ชาย)',
+  namedWomanBritish: '{name} (เสียงผู้หญิง, สำเนียงอังกฤษ)',
+  namedManBritish: '{name} (เสียงผู้ชาย, สำเนียงอังกฤษ)',
+  preview: 'ตัวอย่าง',
+  stopPreview: 'หยุด',
+  generate: 'สร้าง',
+  insert: 'แทรก',
+  cancel: 'ยกเลิก',
+  close: 'ปิด',
+  retry: 'ลองอีกครั้ง',
+  missing: 'ใช้เสียงพูดไม่ได้ในเวอร์ชันนี้',
+  download: 'เสียงพูดต้องดาวน์โหลดไฟล์ขนาด {size} เพียงครั้งเดียว',
+  downloading: 'กำลังดาวน์โหลด… {percent}%',
+  generating: 'กำลังสร้างเสียงพูด…',
+  downloadFailed: 'ดาวน์โหลดไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง',
+  failed: 'สร้างเสียงพูดไม่ได้',
+} satisfies Record<keyof typeof en, string>

@@ -4,10 +4,15 @@
  * outside git): files of these folders may be missing. `assets:fetch` says so in one line
  * and goes on, and the build warns instead of refusing. The model library stays here until
  * the owner uploads its pack (docs/spec/scene3d.md, Model library), the SVG asset library
- * until its first pack is published (docs/spec/svg-asset-library.md, 14); then remove its
+ * until its first pack is published (docs/spec/svg-asset-library.md, 14), and the speech files
+ * until their pack is published (docs/spec/tts.md, 6); then remove its
  * folder.
  */
-export const OPTIONAL_FOLDERS = ['packages/model-library/files/', 'apps/svg/library/']
+export const OPTIONAL_FOLDERS = [
+  'packages/model-library/files/',
+  'apps/svg/library/',
+  'packages/tts/files/',
+]
 
 /** Whether a repository-relative path is in an optional packed folder. */
 export const isOptional = (rel) => OPTIONAL_FOLDERS.some((folder) => rel.startsWith(folder))

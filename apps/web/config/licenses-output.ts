@@ -65,6 +65,7 @@ export async function writeLicenses(moduleGraph: Record<string, string[]>): Prom
       dist: string
       fonts?: string
       cutout?: boolean
+      speech?: boolean
     }): unknown
   }
   const noticeGraphPath = resolve(outDir, '.gladoffice-notice-graph.json')
@@ -81,6 +82,8 @@ export async function writeLicenses(moduleGraph: Record<string, string[]>): Prom
     fonts: hostedFonts,
     // Remove Background's runtime and model, written after the notices
     cutout: true,
+    // speech's model, voices and data, when the build ships them
+    speech: true,
   })
   rmSync(noticeGraphPath)
 }

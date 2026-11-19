@@ -54,6 +54,17 @@
       "note": "registered only for a video document (registerVideoOps)"
     },
     {
+      "id": "op.tts",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/video-speech.ts",
+      "status": "covered",
+      "tests": [
+        "packages/artboard/src/agent/video-speech.test.ts › tts puts the speech on the Voice lane with word-timed captions",
+        "packages/artboard/src/agent/video-speech.test.ts › tts without the speech made is refused and a design refuses it"
+      ],
+      "note": "registered only for a video document (registerVideoOps)"
+    },
+    {
       "id": "op.addCaption",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/video-captions.ts",

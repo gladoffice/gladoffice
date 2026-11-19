@@ -55,6 +55,7 @@ import {
   isCaptionOp,
   type CaptionOp,
 } from './video-captions'
+import { SPEECH_SCHEMAS, applySpeechOp, isSpeechOp, type SpeechOp } from './video-speech'
 import {
   FILM_NOTES,
   FILM_SCHEMAS,
@@ -181,11 +182,13 @@ const SCHEMAS = {
   ...CLIP_SCHEMAS,
   // the film post (docs/spec/motion/film-post.md, 11.5)
   ...FILM_SCHEMAS,
+  // speech on the Voice lane (docs/spec/tts.md, 9)
+  ...SPEECH_SCHEMAS,
 }
 
 type VideoOp = Exclude<
   { [K in keyof typeof SCHEMAS]: z.infer<(typeof SCHEMAS)[K]> }[keyof typeof SCHEMAS],
-  CaptionOp | ClipOp | FilmOp
+  CaptionOp | ClipOp | FilmOp | SpeechOp
 >
 
 /** a value outside its range: the op is refused naming the range */
@@ -273,7 +276,8 @@ function addAudioClip(
   const known = op.sound !== undefined ? sfxInfo(op.sound).seconds * 1000 : read!.duration
   if (known !== undefined) inRange(offset, 0, Math.max(0, known - 1), 'offset')
   const rate = op.rate ?? 1
-  if (op.duck && laneOf(op) !== 'music') throw new OpError('only a music clip ducks under the voice')
+  if (op.duck && laneOf(op) !== 'music')
+    throw new OpError('only a music clip ducks under the voice')
   // ms on the video's clock the source lasts at its rate
   const playable = known === undefined ? undefined : (known - offset) / rate
   if (op.duration !== undefined)
@@ -341,9 +345,10 @@ function clipOf(doc: ArtboardDocument, id: string): AudioClip {
 
 function applyVideoOp(
   doc: ArtboardDocument,
-  op: VideoOp | CaptionOp | ClipOp | FilmOp,
+  op: VideoOp | CaptionOp | ClipOp | FilmOp | SpeechOp,
   context: OpContext,
 ): OpRecord {
+  if (isSpeechOp(op)) return applySpeechOp(doc, op, context)
   if (isCaptionOp(op)) return applyCaptionOp(doc, op)
   if (isFilmOp(op)) return applyFilmOp(doc, op)
   if (isClipOp(op)) return applyClipOp(doc, op)
@@ -550,6 +555,7 @@ const NOTES = [
   "Times are ms. An element shows from start to end on its scene's clock (setElementTime); its effects without at count from its start; an effect's at is on the scene's clock, not the element's (guide keyframes).",
   "Triggers: With the page (auto) and loop only; a click step plays as an automatic one. retimeAnimation sets one step's absolute start; addAnimation, setAnimation and setTransition: guide animation.",
   'Audio lanes music, sfx and voice on the video clock: addAudioClip with sound (built-in), piece (music library) or file (a local audio file, the CLI); setAudioClip; removeAudioClip. Audio bytes never come from you. A music clip under a voice: duck {} (12 dB down while the voice plays). A sound repeated several times: a rate per repeat (0.94, 1.06) so it never sounds like a machine gun. setFilm loudness -14 normalises the export to -14 LUFS with the true peak at most -1 dBTP.',
+  'Narration: tts speaks text offline (Chinese and English) onto the Voice lane at `at` ms with word-timed captions, replacing the captions under it.',
   'A Music clip of a library piece has the tempo: design read shows video.beats { bpm, beatsPerBar, firstBeat } when one has; beat n is at firstBeat + n × 60000 / bpm ms on the video clock, so place cuts and hits on beats.',
   'design read shows video: { length, scenes: [{ page, start, length, transition, elements: [{ id, start, end, motions: [{ index, effect, trigger, start, duration }] }] }], audio: { music, sfx, voice }, captions? }.',
   ...CAPTION_NOTES,
@@ -569,7 +575,7 @@ const VIDEO_OPS: DesignOpGroup = {
   accepts: isVideo,
   refusal: 'this op works on a video document only (kind video)',
   apply: (doc, op, context) =>
-    applyVideoOp(doc, op as VideoOp | CaptionOp | ClipOp | FilmOp, context),
+    applyVideoOp(doc, op as VideoOp | CaptionOp | ClipOp | FilmOp | SpeechOp, context),
   describe: describeVideo,
   notes: NOTES,
   topics: [

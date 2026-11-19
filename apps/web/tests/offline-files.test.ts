@@ -65,6 +65,21 @@ describe('offline files', () => {
     expect(await offlineFilesSize(undefined)).toBe(0)
   })
 
+  it('measures and removes the speech cache', async () => {
+    const sized = (bytes: number) =>
+      new Response('x', { headers: { 'Content-Length': String(bytes) } })
+    const store = storage({
+      'gladoffice-tts': { 'https://gladoffice.test/tts/a/model.onnx.0.gz': sized(20_000_000) },
+      'gladoffice-ort': { 'https://gladoffice.test/ort/b/ort-wasm-simd-threaded.wasm': sized(12) },
+    })
+    const caches = store as unknown as CacheStorage
+    expect(await offlineFilesSize(caches)).toBe(20_000_012)
+    await removeOfflineFiles(caches)
+    expect(store.has('gladoffice-tts')).toBe(false)
+    expect(store.has('gladoffice-ort')).toBe(false)
+    expect(await offlineFilesSize(caches)).toBe(0)
+  })
+
   it("clearing offline downloads deletes every cache but the shell's and nothing else", async () => {
     const sized = (bytes: number) =>
       new Response('x', { headers: { 'Content-Length': String(bytes) } })

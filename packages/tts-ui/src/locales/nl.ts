@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { en } from './en'
+
+export default {
+  titleNarration: 'Voice-over genereren',
+  titleInsert: 'Spraak invoegen',
+  text: 'Tekst',
+  voice: 'Stem',
+  speed: 'Snelheid',
+  speedValue: '{speed}×',
+  chinese: 'Chinees',
+  english: 'Engels',
+  womanN: 'Vrouwenstem {n}',
+  manN: 'Mannenstem {n}',
+  namedWoman: '{name} (vrouwenstem)',
+  namedMan: '{name} (mannenstem)',
+  namedWomanBritish: '{name} (vrouwenstem, Brits)',
+  namedManBritish: '{name} (mannenstem, Brits)',
+  preview: 'Voorbeeld',
+  stopPreview: 'Stoppen',
+  generate: 'Genereren',
+  insert: 'Invoegen',
+  cancel: 'Annuleren',
+  close: 'Sluiten',
+  retry: 'Opnieuw proberen',
+  missing: 'Spraak is niet beschikbaar in deze versie.',
+  download: 'Voor spraak is eenmalig een download van {size} nodig.',
+  downloading: 'Downloaden… {percent}%',
+  generating: 'Spraak genereren…',
+  downloadFailed: 'Het downloaden is mislukt. Controleer de verbinding en probeer het opnieuw.',
+  failed: 'De spraak kon niet worden gemaakt.',
+} satisfies Record<keyof typeof en, string>

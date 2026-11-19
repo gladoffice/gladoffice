@@ -14,6 +14,8 @@ export default {
   join: 'जोड़ें',
   silence: 'मौन',
   effects: 'इफ़ेक्ट',
+  insertSpeech: 'स्पीच डालें…',
+  speechTrack: 'स्पीच',
   record: 'रिकॉर्ड करें',
   stopRecording: 'रिकॉर्डिंग रोकें',
   recordingLevel: 'माइक्रोफ़ोन स्तर',

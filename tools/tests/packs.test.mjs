@@ -269,7 +269,7 @@ describe('fetching', () => {
       'fonts-1-01.tar',
       'models-1-01.tar',
     ])
-    assert.deepEqual(OPTIONAL_GROUPS, ['models', 'svg-library'])
+    assert.deepEqual(OPTIONAL_GROUPS, ['models', 'svg-library', 'tts'])
     const clone = tree({})
     writeLock(clone, lock)
     // the models pack is missing at the source: pictures and fonts come, models wait
@@ -365,7 +365,7 @@ describe('fetching', () => {
     assert.deepEqual(got, { packs: 1, files: 2, unpublished: [] })
     assert.deepEqual(readdirSync(cacheDir), ['fonts-1-01.tar'])
     assert.ok(status(clone, lock).missing.every((rel) => rel.startsWith(IMG)))
-    assert.deepEqual(groupsOption(''), ['img', 'fonts', 'models', 'svg-library'])
+    assert.deepEqual(groupsOption(''), ['img', 'fonts', 'models', 'svg-library', 'tts'])
     assert.throws(() => groupsOption('pictures'), /--only takes img or fonts/)
   })
 

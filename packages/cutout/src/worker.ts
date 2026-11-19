@@ -2,61 +2,36 @@
 /**
  * The one-click cut-out's worker (docs/spec/editors.md, Remove Background): U²-Net small
  * (fp16 weights) in onnxruntime-web, on WebGPU when the device has a real adapter, else
- * WebAssembly. Model and runtime come from our own origin's versioned folder
- * (docs/spec/architecture.md, Heavy files on use); the model file is data, read only by
- * onnxruntime.
+ * WebAssembly. The model comes from our own origin's versioned folder and the runtime from the
+ * build's one runtime folder (docs/spec/architecture.md, Heavy files on use); the model file is
+ * data, read only by onnxruntime.
  */
-import type * as Ort from 'onnxruntime-web'
+import { downloadBytes, loadFile, readList, type FileSizes } from '@gladoffice/heavy-files'
 import {
-  cutoutHandler,
-  download,
-  LIST_FILE,
-  MODEL_FILE,
-  pieceUrls,
-  RUNTIMES,
-  type CutRequest,
-  type FileSizes,
-  type Runtime,
-} from './protocol'
-
-type Backend = keyof typeof RUNTIMES
-
-/** a hardware WebGPU adapter; a software fallback is slower than WebAssembly */
-async function hasGpu(): Promise<boolean> {
-  const gpu = (
-    navigator as Navigator & {
-      gpu?: { requestAdapter(): Promise<{ info?: { isFallbackAdapter?: boolean } } | null> }
-    }
-  ).gpu
-  if (!gpu) return false
-  try {
-    const adapter = await gpu.requestAdapter()
-    return Boolean(adapter && !adapter.info?.isFallbackAdapter)
-  } catch {
-    return false
-  }
-}
+  hasGpu,
+  openOrt,
+  readOrt,
+  runtimeBytes,
+  type Backend,
+  type OrtFolder,
+} from '@gladoffice/heavy-files/ort'
+import { cutoutHandler, MODEL_FILE, type CutRequest, type Runtime } from './protocol'
 
 async function openWith(
   backend: Backend,
   folder: string,
   sizes: FileSizes,
+  runtime: OrtFolder,
   progress: (loaded: number, total: number) => void,
 ): Promise<Runtime> {
   // hosts compress the files on the way; the counts are the files' own bytes
-  const { script, binary } = RUNTIMES[backend]
-  const sum = (name: string) => (sizes[name] ?? [0]).reduce((n, s) => n + s, 0)
-  const total = sum(MODEL_FILE) + sum(binary)
+  const total = downloadBytes(sizes, [MODEL_FILE]) + runtimeBytes(runtime, backend)
   let loaded = 0
   const onBytes = (count: number) => progress((loaded += count), Math.max(total, loaded))
-  const [model, wasm] = await Promise.all([
-    download(pieceUrls(folder, MODEL_FILE, sizes), onBytes),
-    download(pieceUrls(folder, binary, sizes), onBytes),
+  const [model, ort] = await Promise.all([
+    loadFile(folder, MODEL_FILE, sizes, onBytes),
+    openOrt(runtime, backend, onBytes),
   ])
-  const ort = (await import(/* @vite-ignore */ folder + script)) as typeof Ort
-  ort.env.wasm.wasmPaths = folder
-  ort.env.wasm.wasmBinary = wasm
-  ort.env.wasm.proxy = false
   const session = await ort.InferenceSession.create(model, {
     executionProviders: [backend],
     graphOptimizationLevel: 'all',
@@ -71,18 +46,19 @@ async function openWith(
   }
 }
 
-async function open(folder: string, progress: (loaded: number, total: number) => void) {
-  const sizes = JSON.parse(
-    new TextDecoder().decode(await download([folder + LIST_FILE], () => {})),
-  ) as FileSizes
+async function open(
+  { folder, ort }: { folder: string; ort: string },
+  progress: (loaded: number, total: number) => void,
+) {
+  const [sizes, runtime] = await Promise.all([readList(folder), readOrt(ort)])
   if (await hasGpu()) {
     try {
-      return await openWith('webgpu', folder, sizes, progress)
+      return await openWith('webgpu', folder, sizes, runtime, progress)
     } catch {
       // a GPU the runtime cannot use: WebAssembly instead
     }
   }
-  return openWith('wasm', folder, sizes, progress)
+  return openWith('wasm', folder, sizes, runtime, progress)
 }
 
 const handle = cutoutHandler(open, (reply, transfer) => self.postMessage(reply, { transfer }))

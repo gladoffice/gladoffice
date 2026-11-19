@@ -1,0 +1,321 @@
+# SPDX-License-Identifier: Apache-2.0
+# The English G2P golden set (docs/spec/tts.md, 4): one sentence per line; lines starting
+# with '#' are comments. golden.py runs misaki on each and writes
+# packages/tts/tests/fixtures/g2p-en.json.
+# -- everyday prose
+The old lighthouse keeper climbed the stairs one last time, watching the storm roll in from the sea.
+Have you saved the presentation, or would you like me to read it aloud first?
+Please open the door and let the cat out.
+She sells sea shells by the sea shore.
+The quick brown fox jumps over the lazy dog.
+I think we should leave before it starts to rain.
+Could you send me the report by the end of the day?
+My brother bought a new bicycle last week.
+We walked along the river until the sun went down.
+The children were laughing in the garden.
+It is important to drink enough water every day.
+He turned off the lights and went to bed.
+They have lived in this town for many years.
+The meeting has been moved to next Tuesday afternoon.
+Our team finished the project ahead of schedule.
+What time does the train leave for the city?
+The library is closed on Sundays and public holidays.
+I would rather stay at home and read a book.
+The weather was cold, but the sky was clear and blue.
+Thank you very much for your help yesterday.
+Where did you put the keys to the car?
+She is learning to play the piano and the violin.
+The museum has a large collection of ancient coins.
+A small bird landed on the window sill.
+The doctor told him to get some rest.
+We need to buy milk, eggs, bread and butter.
+This chapter explains how the engine works.
+Nobody knows exactly what happened that night.
+The garden looks beautiful in the early morning light.
+Every student must hand in the homework on time.
+He was born in a little village near the mountains.
+The company announced a new product this morning.
+Can you hear the music coming from upstairs?
+The teacher asked the class to open their books.
+I forgot to water the plants while you were away.
+The coffee is too hot to drink right now.
+Let's meet at the station at half past nine.
+The film was longer than I had expected.
+Our neighbours are very friendly and helpful.
+He apologised for being late again.
+Would you like another cup of tea?
+The road was blocked because of the accident.
+She wrote a letter to her grandmother.
+The river flows quietly through the valley.
+We are planning a trip to the mountains this summer.
+The computer suddenly stopped working.
+Please turn the volume down a little.
+The shop around the corner sells fresh fruit.
+I can't believe how fast the year has gone.
+It's a beautiful day, isn't it?
+They didn't know what to say.
+We'll see you tomorrow morning.
+You've done a wonderful job.
+He's been waiting for over an hour.
+The kitten was sleeping under the warm blanket.
+Reading is one of my favourite hobbies.
+The answer to the question is surprisingly simple.
+An apple a day keeps the doctor away.
+The orchestra played a beautiful symphony.
+Our flight was delayed by the heavy fog.
+The baby smiled at her mother.
+Turn left at the second traffic light.
+The cake needs to bake for forty minutes.
+Everyone enjoyed the party last night.
+The mountain path was steep and narrow.
+I usually walk to work when the weather is nice.
+The printer is out of paper again.
+He carefully folded the map and put it away.
+Write your name at the top of the page.
+The audience applauded loudly at the end of the show.
+Spring is my favourite season of the year.
+The new bridge will connect the two villages.
+She opened the window to let in some fresh air.
+The soup tastes better with a little salt.
+They built a sandcastle on the beach.
+The hotel room had a view of the ocean.
+This software makes it easy to edit documents offline.
+Click the button to export the slides as a video.
+The spreadsheet calculates the totals automatically.
+Save your work often to avoid losing changes.
+The narrator speaks slowly and clearly.
+Add a caption under each picture.
+The table of contents updates when you add a heading.
+Choose a voice and press generate.
+Subtitles help viewers who cannot hear the audio.
+The file is too large to send by email.
+Our designers chose a calm and simple colour palette.
+The animation starts when the slide appears.
+Every chapter begins with a short summary.
+The weather forecast predicts thunderstorms tonight.
+The parade marched through the centre of town.
+Honesty is the best policy.
+Knowledge is power.
+The early bird catches the worm.
+Actions speak louder than words.
+Practice makes perfect.
+The archaeologists discovered an underground tunnel.
+Photosynthesis converts sunlight into chemical energy.
+The government introduced a new environmental policy.
+Unfortunately, the experiment produced unexpected results.
+The committee will vote on the proposal tomorrow.
+Psychology is the scientific study of the mind.
+# -- numbers, currency, dates, ordinals, percentages
+On March 3, 2026, sales rose by 42.5% to $1.2 million, up from 980,000 dollars in 2025.
+There are 7 days in a week and 12 months in a year.
+The population reached 8,100,000 last year.
+He scored 99 points in the final game.
+The temperature dropped to -5 degrees overnight.
+Pi is approximately 3.14159.
+The book costs $12.50 at the store.
+She paid $3 for a coffee.
+The house sold for $450,000.
+The company earned $2.5 billion in revenue.
+Tickets cost £20 each.
+The fine was €150.
+Prices rose by 3.7% this quarter.
+Only 15% of the votes were counted.
+Unemployment fell to 4%.
+The war ended in 1945.
+The building was completed in 1999.
+She was born in 1987.
+The company was founded in 2005.
+The Olympics were held in 2000.
+The bridge opened in 1906.
+We moved here in 2010.
+The 21st century began in 2001.
+He finished 1st in the race and his brother came 2nd.
+This is the 3rd time I have called.
+Turn right at the 4th street.
+The 100th anniversary is next year.
+Her birthday is on May 21.
+The deadline is June 30, 2027.
+The concert is on Friday, October 13.
+Room 214 is on the second floor.
+Call me at 555 0123.
+The score was 3 to 2.
+Add 2 cups of flour and 1 egg.
+The car can reach 120 miles per hour.
+The marathon is 42 kilometres long.
+About 70 percent of the Earth is covered by water.
+He has 1,000 followers.
+There were 13 people at the meeting.
+The recipe serves 4 to 6 people.
+The answer is 0.5.
+The shop opens at 9 o'clock.
+In the 1990s, the internet changed everything.
+The jacket is 30% off.
+The gap is 0.25 millimetres.
+The stadium holds 60,000 fans.
+The price fell from $80 to $65.
+It happened on December 25, 1990.
+The 2024 report is ready.
+She ran 5 kilometres in 25 minutes.
+The team won 3 of their last 4 games.
+There are 365 days in a year.
+The flight takes 11 hours.
+I have told you 100 times.
+Chapter 12 starts on page 304.
+The budget is $1.5 trillion.
+His salary is $85,000 a year.
+The year 1066 is famous in English history.
+Water boils at 100 degrees.
+The project took 18 months.
+The two of them shared 50% of the profits.
+The museum has over 2 million visitors a year.
+The meeting starts at 3 pm.
+The movie lasted 2 hours and 15 minutes.
+She is 34 years old.
+Version 2 is faster than version 1.
+The 3 little pigs built 3 houses.
+# -- abbreviations and units
+Mr. Smith met Dr. Jones at the hospital.
+Mrs. Brown lives on Baker St.
+Bring fruit, e.g. apples or pears.
+We need paper, pens, etc.
+The parcel weighs 5 kg.
+The room is 4 m wide.
+The bottle holds 500 ml of water.
+The road is 12 km long.
+Prof. Lee teaches physics.
+The meeting ended at 5 p.m.
+The office opens at 8 a.m.
+The ship sailed at 20 knots.
+The file is 25 MB in size.
+Use a 2 GB memory card.
+St. Patrick's Day is in March.
+The answer, i.e. the final one, is correct.
+Ms. Taylor is our new manager.
+Jr. and Sr. are written after names.
+The box measures 30 cm by 20 cm.
+The engine produces 300 hp.
+The fridge keeps food at 4 °C.
+Lt. Harris gave the order.
+Gen. Grant led the army.
+The flight leaves from Terminal 2, Gate 15.
+Vol. 3 of the series is out.
+Approx. 50 people came.
+The meeting is at 10 a.m. sharp.
+Fig. 4 shows the results.
+# -- acronyms
+The FBI and the CIA are American agencies.
+NASA launched a new satellite.
+I sent the PDF to the HR department.
+The USA and the UK signed the agreement.
+Please reply ASAP.
+The CEO spoke at the AI conference.
+The BBC reported the news.
+Save the file as a PNG or a JPEG.
+The DNA test confirmed the result.
+The NATO summit was held in Brussels.
+He works for the UN in New York.
+The HTML page loads a CSS file.
+Our VPN uses a secure protocol.
+The GPS showed the wrong road.
+The TV was too loud.
+Connect the USB cable to the PC.
+The URL starts with HTTPS.
+The EU passed a new law.
+The ATM was out of cash.
+The NBA season starts in October.
+Use the API to read the JSON data.
+The SQL query returned no rows.
+The IT team fixed the bug.
+The CPU and the GPU share the memory.
+The FAQ answers most questions.
+# -- out-of-vocabulary names, brands and compounds
+GladOffice works offline on your own computer.
+Open GladOffice and create a new document.
+The Kokoro model runs in the browser.
+Misaki turns text into phonemes.
+We tested the app on Ubuntu and Windows.
+The YouTube video has subtitles.
+She bought a new iPhone yesterday.
+The PowerPoint deck has ten slides.
+Our JavaScript code runs in a WebWorker.
+The TypeScript compiler found an error.
+The Svelte component renders a toolbar.
+The startup was founded by Zhang Wei and Priya Natarajan.
+Dmitri and Siobhan travelled to Reykjavik.
+The Okonkwo family lives in Lagos.
+Grzegorz moved to Wroclaw last spring.
+The town of Llanfair is in Wales.
+Our new mascot is called Blipster.
+The gizmotron prints colourful flibbets.
+The unhelpfulness of the reply surprised everyone.
+She was reorganising the bookshelves.
+The preloaded templates are customisable.
+The snowboarders raced downhill.
+The rebranding of the website was unremarkable.
+The superfast downloader finished early.
+The playlist includes songs by Beyoncé.
+The Spotify app was updated.
+The chatbot answered in seconds.
+He uploaded the screenshots to the cloud.
+The firmware update fixed the touchscreen.
+The cyberattack disrupted the network.
+The smartwatch counts your steps.
+The microservices communicate over HTTP.
+The livestream started at noon.
+The e-book reader has a backlight.
+The Bluetooth headphones are wireless.
+Our open-source project welcomes contributors.
+The well-known author signed copies.
+The state-of-the-art lab opened today.
+The anti-inflammatory drug worked well.
+The co-founder resigned last week.
+# -- heteronyms and context-dependent words
+I read the newspaper every morning.
+Yesterday I read the whole book.
+I have read that article before.
+They live in a small apartment.
+The band played a live concert.
+The pipes were made of lead.
+She will lead the team to victory.
+Please record the meeting.
+He broke the world record.
+The wind blew the leaves away.
+Remember to wind the clock.
+A tear rolled down her cheek.
+Don't tear the paper.
+Close the door, please.
+The shop is close to the station.
+We use the same tools.
+The use of phones is not allowed.
+He refused to present the award.
+She gave me a present.
+I object to that proposal.
+The object was found in the garden.
+The bass guitar was too loud.
+He caught a large bass in the lake.
+The dove flew over the field.
+He dove into the pool.
+The farm used to produce wheat.
+The produce at the market was fresh.
+They will desert the town.
+The desert is hot and dry.
+The nurse wound the bandage around the wound.
+Please read the instructions carefully.
+They lived in the city.
+Live and let live.
+The articles were read aloud.
+The apple is red, and the orange is round.
+The idea was the best one.
+The end of the story was sad.
+The hour has come.
+A university and an umbrella.
+A one-way street and an honest man.
+I am going to the office to work.
+He went to Italy in August.
+Who is to blame?
+What did you come here for?
+The thing that I want is this.
+That's what I said.
+He was there when it happened.
+We were in the house, not outside.
+Some of them can swim, but not all.

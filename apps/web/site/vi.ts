@@ -96,6 +96,8 @@ export default {
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz và Mediabunny (bố cục, phông chữ và video).',
   builtOn3d: 'three.js (mô hình và cảnh 3D).',
   builtOnPictures: 'ONNX Runtime và U²-Net (xóa nền ảnh).',
+  builtOnSpeech:
+    'Kokoro, CMUdict, jieba và pypinyin (chuyển văn bản thành giọng nói ngoại tuyến; dữ liệu huấn luyện cho các giọng tiếng Trung của Kokoro được cấp phép từ LongMaoData).',
   enginesText:
     'Giấy phép và thông tin ghi công của các thành phần này có trong {notices}; các lời cảm ơn bổ sung có trong {notice}.',
   mtxText:

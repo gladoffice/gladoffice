@@ -59,6 +59,12 @@ editor yet" state disappears for these editors because the handle now has a surf
   with the same input; the MCP `apply_template` and `write_content` add `file`
   (`template_search` reads the catalogue, not a file).
 
+- Speech (`tts`, [tts.md](tts.md), 9): an op of the audio catalogue (`audio_apply` in the
+  app, the CLI and MCP) and of the in-app video op group; the MCP tool `tts` (the CLI's
+  `gladoffice tts`) writes a WAV and, on request, SRT, VTT or ASS captions and returns the
+  word times. The speech is made by the host before the batch runs (`@gladoffice/tts/client`
+  in the app, `@gladoffice/tts/node` in the CLI), so the op catalogues stay synchronous.
+
 ## Guides and the token budget
 
 Every dock request carries the tab's tool definitions and system prompt, and every

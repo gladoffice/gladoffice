@@ -95,6 +95,8 @@ export const en = {
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz and Mediabunny (layout, fonts and video);',
   builtOn3d: 'three.js (3D models and scenes);',
   builtOnPictures: 'ONNX Runtime and U²-Net (removing image backgrounds);',
+  builtOnSpeech:
+    "Kokoro, CMUdict, jieba and pypinyin (offline text to speech; the training data of Kokoro's Chinese voices was licensed from LongMaoData);",
   enginesText:
     'Their licences and credits are in {notices}; further acknowledgements are in {notice}.',
   mtxText:

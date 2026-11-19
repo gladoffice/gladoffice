@@ -14,6 +14,8 @@ export default {
   join: 'Spojit',
   silence: 'Ticho',
   effects: 'Efekty',
+  insertSpeech: 'Vložit řeč…',
+  speechTrack: 'Řeč',
   record: 'Nahrávat',
   stopRecording: 'Zastavit nahrávání',
   recordingLevel: 'Úroveň mikrofonu',

@@ -18,7 +18,7 @@ import { editorPreload } from './editor-preload'
 import { writeAssetSites, writeLastFiles } from './asset-sites'
 import { writeLicenses } from './licenses-output'
 import { tessdataFolder } from '../../pdf/vite.gladoffice'
-import { cutoutFolder } from '../../../packages/cutout/files'
+import { cutoutFiles, ortFiles, speechFiles } from './heavy-files'
 import {
   feature3d,
   featureSvg,
@@ -153,7 +153,10 @@ export function staticOutput(): Plugin {
           {
             converter: converterFolders(process.env.GLADOFFICE_CONVERT_DIR),
             ocr: tessdataFolder(),
-            cutout: cutoutFolder(),
+            heavy: [cutoutFiles, ortFiles, speechFiles].map((files) => ({
+              path: files.path,
+              folder: files.folder(),
+            })),
           },
         ),
       )
@@ -212,7 +215,8 @@ export function staticOutput(): Plugin {
       const plan = writeOfflinePlan(outDir, {
         light: [...shellFiles, ...Object.values(editorAssets).flat()],
         ocr: tessdataFolder(),
-        cutout: cutoutFolder(),
+        cutout: cutoutFiles.folder(),
+        ort: ortFiles.folder(),
       })
       console.log(`Offline plan: light ${plan.light} bytes, full adds ${plan.files.length} files`)
     },

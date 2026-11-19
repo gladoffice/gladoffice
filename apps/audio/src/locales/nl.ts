@@ -14,6 +14,8 @@ export default {
   join: 'Samenvoegen',
   silence: 'Stilte',
   effects: 'Effecten',
+  insertSpeech: 'Spraak invoegen…',
+  speechTrack: 'Spraak',
   record: 'Opnemen',
   stopRecording: 'Opname stoppen',
   recordingLevel: 'Microfoonniveau',
