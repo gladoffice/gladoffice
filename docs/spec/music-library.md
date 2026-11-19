@@ -112,6 +112,20 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
   No notes, instruments or mix are changed. Source lists have no mood tags: broad moods
   use their tempo (calm below 80 BPM, flowing below 120, energetic otherwise) and mode
   (reflective in minor, bright otherwise). Uses are background and study. Scores remain CC0 under `LICENSE-CONTENT`.
+- **Descriptions (owner, 2026-11-19).** The listener's description (`description`, shown
+  under the name and searched) says in one or two English sentences what the piece is (its
+  form and instrumentation), its character and typical uses, grounded only in the
+  metadata: work and movement, composer, period, key, meter, tempo, length, instruments,
+  moods, uses and the scoring and section of the source note; no history, dates, anecdotes
+  or praise. The encoding's source note (scoring, selection, edition and licence) moves to
+  `sourceNote` beside it, and the repair record keeps the full provenance.
+  `scripts/classical-batches.ts` keeps a curated description on a rerun and rewrites only
+  `sourceNote`. The first descriptions were written by the bulk labeller (Codex, AGENTS.md)
+  under a validator that refuses archive words, years and numbers not in the metadata, and a
+  sample of 30 was reviewed against the metadata. A translation whose English name is
+  unchanged keeps serving its name (`nameSource`, the name's own hash) with the English
+  description until the translators return the new description; `translations.ts extract`
+  offers such a piece with its name filled in.
 - **Popularity (owner, 2026-10-26).** Every classical metadata file has an explicit integer
   `popularity` from 0 to 100, carried into the catalogue. It estimates worldwide public
   familiarity today: recognisable melodies, recordings/streaming, concert programming,
@@ -257,7 +271,7 @@ the browser uses:
 | author           | `not-ai` for human composers (classical imports); otherwise the catalogue author's model name, discovered from the data |
 | region           | the style's region as a slug (`east-asia`, `europe`, …), world and game styles only                                     |
 | place            | countries and cultures of a style (`src/places.ts`), for world styles and a few others                                  |
-| mood             | the meta's moods, lower case                                                                                            |
+| mood             | the meta's moods through the mood vocabulary (Moods): old words become their mood, words of a tag that tag              |
 | use              | the meta's uses as slugs; `social` → `social-media`, `product` and `demo` → `product-demo`, `work` → `study`            |
 | instrument       | the presets of the score's tracks; `kick`, `snare` and `hat` are one value, `drums`                                     |
 | loop             | the meta's `loopable`                                                                                                   |
@@ -630,6 +644,52 @@ Acceptance (`packages/music-library/tests/tags.test.ts`):
 - `a run of Chinese is split into the words the library knows`
 - `the agent search filters by tag and answers with the tags`
 
+## Moods
+
+Owner decision, 2026-11-19 (Alpha): the generator wrote 98 mood words, half of them used
+by one to five pieces (`cozy relaxed warm` alone on 67), so the Mood filter was a long list
+of near-synonyms. The library keeps 35 moods (`src/moods.ts`, MIT), by family:
+
+- calm: `calm`, `relaxed`, `gentle`, `dreamy`, `reflective`, `focused`, `steady`, `flowing`;
+- warm: `warm`, `cozy`, `tender`, `nostalgic`, `wistful`, `elegant`;
+- light and happy: `light`, `bright`, `happy`, `playful`, `quirky`, `lively`, `curious`,
+  `hopeful`, `uplifting`, `festive`, `groovy`, `cool`, `retro`;
+- energetic: `energetic`, `driving`, `confident`, `determined`, `epic`;
+- dark: `mysterious`, `tense`, `dark`.
+
+Sadness, romance, humour and inspiration are tags (`sad`, `romantic`, `funny`,
+`inspiring`), not moods. Every old word has a fixed place (`MOOD_ALIASES`), a synonym or
+the nearest kind of it: peaceful, serene, settled, patient, unhurried → calm; mellow,
+easygoing → relaxed; soft, delicate, quiet → gentle; floating, spacious, enchanted,
+wonder → dreamy; thoughtful → reflective; clear, ordered → focused; grounded → steady;
+lyrical → flowing; welcoming, friendly, content, contented, soulful → warm; intimate →
+tender; bittersweet → wistful; graceful, poised, polished → elegant; airy, breezy → light;
+luminous, radiant, sunny → bright; cheerful, joyful → happy; fun, jaunty, charming →
+playful; cheeky → quirky; buoyant, nimble, bouncy, spirited, sociable → lively; open →
+hopeful; soaring → uplifting; smooth, sleek → cool; exciting → energetic; bold, assertive
+→ confident; resolute → determined; heroic, triumphant, adventurous → epic; intriguing →
+mysterious; alert, restless, dramatic → tense; brooding → dark. Two old words name a tag
+(`MOOD_TAGS`): wintry → `winter`, nocturnal → `night`.
+
+- The import (`pieceEntry`) and `writeIndex` pass a piece's moods through the vocabulary,
+  so a re-import or a new job's old words land on the same 35; a word of a tag adds the
+  tag. The classical meta files use the 35 directly.
+- Old words keep working: each is a search word of its mood or tag in `terms/en.json`; in
+  the other languages the old mood's interface label moved to
+  `translations/terms/<lang>.json` under its new mood (a word another value or tag of that
+  language already has is left out). An address or an agent filter with an old word
+  (`mood=peaceful`, `mood: ["wintry"]`) filters by its mood (or tag).
+- The 35 labels are the existing `mood_<id>` dictionary keys, so no label is new; the 63
+  removed keys left every dictionary.
+
+Acceptance (`packages/music-library/tests/moods.test.ts`):
+
+- `every old mood word has a place and the catalogue uses only the vocabulary`
+- `a piece's moods map to the vocabulary in order, each once, and old words of a tag become the tag`
+- `every mood has a dictionary label and no other mood key is left`
+- `an old mood word finds the pieces of its mood`
+- `an old mood in the address or the agent filter names its mood or tag`
+
 ## Translations
 
 Nobody translates in the coordinating session (AGENTS.md). Prepared for the translators:
@@ -824,6 +884,7 @@ Classical pieces (`packages/music-library/tests/classical.test.ts`):
 - `the Canon parses, names its sources and licences, and has no unexplained deviation`
 - `a classical piece with an unexplained deviation or a non-free source is refused`
 - `classical pieces are in the catalogue with their composer as author`
+- `a classical description is the listener's, with the source note kept beside it`
 - `import measures length through the tempo map and names the main tempo`
 - `music search with no match lists the values the other filters allow`
 - `classical key corrections are listed in the record and change no notes`
@@ -880,6 +941,7 @@ Files (`packages/music-library/tests/catalog.test.ts`):
 Translations (`packages/music-library/tests/translations.test.ts`):
 
 - `a translation is served only for the English it was made from, and zh-TW is generated`
+- `a translated name is still served when only its description changed`
 - `a finished batch entry is checked before it is applied`
 - `classical translations accept established original titles with movement and catalogue information`
 - `every classical piece has current names and descriptions in all six served languages`

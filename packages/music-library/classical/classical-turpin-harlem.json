@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-turpin-harlem",
+  "name": "Harlem Rag",
+  "popularity": 21,
+  "work": "Harlem Rag",
+  "composer": "Tom Turpin",
+  "description": "This C major piano rag takes its two-beat rhythm at an easy pace. It makes cheerful background music for a podcast or a lighthearted game.",
+  "sourceNote": "Harlem Rag. piano; complete original piano rag. From Jos. Stern & Co.; Mutopia-2015/01/17-443; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/turpin-harlem.gladmusic"
+}

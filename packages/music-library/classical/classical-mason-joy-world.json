@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mason-joy-world",
+  "name": "Joy to the World (ANTIOCH)",
+  "popularity": 85,
+  "work": "Joy to the World (ANTIOCH, Lowell Mason 1836)",
+  "composer": "Lowell Mason",
+  "description": "A short setting of the Antioch tune for unaccompanied four-part choir. Its bright D major sound and calm pace suit the opening of an event or children's video.",
+  "sourceNote": "Joy to the World (ANTIOCH, Lowell Mason 1836). voices; complete individual piece. From www.cyberhymnal.org; Mutopia Mutopia-2008/01/13-1223; Voice (SATB) (public-domain).",
+  "style": "folk-traditional",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "trackNames": {
+    "midi-2-2": "Soprano and alto",
+    "midi-3-3": "Tenor and bass"
+  },
+  "from": "top200/mason-joy-world.gladmusic"
+}

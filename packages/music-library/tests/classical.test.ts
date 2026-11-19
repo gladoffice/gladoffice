@@ -419,6 +419,19 @@ describe('classical pieces', () => {
     expect(classicalStyles(catalog.styles, metas)).toEqual(catalog.styles)
   })
 
+  it("a classical description is the listener's, with the source note kept beside it", () => {
+    const { descriptions } = JSON.parse(
+      readFileSync(join(PACKAGE, 'library', 'search.json'), 'utf8'),
+    ) as { descriptions: Record<string, string> }
+    const archive = /PDMX|MuseScore|Mutopia|OpenScore|measure ordinals|\(CC0\)|public-domain\)/
+    for (const meta of classicalMetas()) {
+      expect(meta.sourceNote?.trim(), meta.id).toBeTruthy()
+      expect(meta.description, meta.id).not.toMatch(archive)
+      expect(meta.description.length, meta.id).toBeLessThanOrEqual(240)
+      expect(descriptions[meta.id], meta.id).toBe(meta.description)
+    }
+  })
+
   it('classical key corrections are listed in the record and change no notes', () => {
     const catalog = JSON.parse(
       readFileSync(join(PACKAGE, 'library', 'catalog.json'), 'utf8'),

@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-offenbach-can-can",
+  "name": "Can-can — Orpheus in the Underworld, Galop infernal",
+  "popularity": 96,
+  "work": "Orphée aux enfers — Galop infernal Can-can — piano version (anonymous, 1862)",
+  "composer": "Jacques Offenbach",
+  "description": "This piano version of the orchestral galop moves from an introduction into a brisk can-can and finishes in octaves. Its bright two-beat drive suits games and animation.",
+  "sourceNote": "Orphée aux enfers — Galop infernal Can-can — piano version (anonymous, 1862). orchestra; Whole 116-bar ready encoding, unchanged bytes; introduction, galop, can-can theme and octave ending; all source repeats/voltas retained.. From Noctave CC0 encoding; piano version (anonymous, 1862); Paris: Heugel et Cie, au Ménestrel, plate H.3781, No.28, pp.80–83 (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/offenbach-can-can.gladmusic"
+}

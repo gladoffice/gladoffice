@@ -1,0 +1,19 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-saint-saens-danse-macabre",
+  "name": "Danse macabre, Op. 40",
+  "popularity": 84,
+  "work": "Danse macabre, Op.40",
+  "composer": "Camille Saint-Saëns",
+  "description": "Violin and xylophone color this fast orchestral dance in G minor. The swirling three-beat rhythm lends a macabre energy to an animation or game trailer.",
+  "sourceNote": "Danse macabre, Op.40. orchestra; whole source movement/piece: measure ordinals 1-477 of 477; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 5917154; Saint-Saëns - Danse Macabre Op. 40; original archive mxl/15/7/QmX8oVe72VH9p23s5CgRA7cKpFHFLrWrzxnbtxQENvvDNN.mxl; source measure ordinals 1-477 of 477 (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "trackNames": {
+    "track13": "Triangle"
+  },
+  "from": "top200/saint-saens-danse-macabre.gladmusic",
+  "key": "G minor"
+}

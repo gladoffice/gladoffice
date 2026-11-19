@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-hungarian-dance-5",
+  "name": "Hungarian Dance No. 5, WoO 1",
+  "popularity": 92,
+  "work": "Hungarian Dances, WoO 1 — No.5 (original piano duet)",
+  "composer": "Johannes Brahms",
+  "description": "Two players share one piano in this Hungarian dance in F-sharp minor. Its brisk two-beat rhythm gives a short animation or ad a lively sense of motion.",
+  "sourceNote": "Hungarian Dances, WoO 1 — No.5 (original piano duet). piano four hands; whole source movement/piece: measure ordinals 1-110 of 110; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 4712421; Hungarian Dance No. 5 in F minor; original archive mxl/5/34/QmfNdH4KtqmK36J8E3oQ6n38Y12apY6bmgaYUC3QDwfXgs.mxl; source measure ordinals 1-110 of 110 (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/brahms-hungarian-dance-5.gladmusic",
+  "key": "F# minor"
+}

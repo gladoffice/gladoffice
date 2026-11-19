@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-requiem-lacrimosa",
+  "name": "Lacrimosa — Requiem, K. 626",
+  "popularity": 85,
+  "work": "Requiem, K.626 — Lacrimosa (Süssmayr completion)",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "Choir, organ and orchestra give this D minor requiem movement a solemn sound. Its slow 12/8 pulse suits a moment of reflection at an event or the close of a video.",
+  "sourceNote": "Requiem, K.626 — Lacrimosa (Süssmayr completion). choir orchestra; whole source movement/piece: measure ordinals 1-30 of 30; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 2918781; Requiem in D Minor K. 626 III. Sequentia: Lacrimosa By W. A. Mozart; original archive mxl/16/54/QmYyNzGvQ3GLKXeE3DBMyDYvPhotZHY8N6SBGTCW6UCiAY.mxl; source measure ordinals 1-30 of 30 (public-domain).",
+  "style": "classical-era",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/mozart-requiem-lacrimosa.gladmusic",
+  "key": "D minor"
+}

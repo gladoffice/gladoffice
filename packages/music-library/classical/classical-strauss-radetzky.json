@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-strauss-radetzky",
+  "name": "Radetzky March, Op. 228",
+  "popularity": 88,
+  "work": "Radetzky March, Op.228 — composer’s piano version — piano version (Johann Strauss I, Tobias Haslinger, T.H.10996, 1848)",
+  "composer": "Johann Strauss I",
+  "description": "Strauss's own piano version of the orchestral march moves with a steady four-beat stride in D major. It makes a bright send-off for an event or video.",
+  "sourceNote": "Radetzky March, Op.228 — composer’s piano version — piano version (Johann Strauss I, Tobias Haslinger, T.H.10996, 1848). orchestra; Whole ready encoding, unchanged bytes; no note, rest, repeat, tempo or mark corrections.. From Noctave CC0 encoding; piano version (Johann Strauss I, Tobias Haslinger, T.H.10996, 1848) (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/strauss-radetzky.gladmusic"
+}

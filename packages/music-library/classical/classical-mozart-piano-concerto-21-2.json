@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-piano-concerto-21-2",
+  "name": "Elvira Madigan — Piano Concerto No. 21, K. 467, II Andante",
+  "popularity": 86,
+  "work": "Piano Concerto No.21, K.467 — II Andante",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "Solo piano, strings, flute, clarinet and horn share this concerto's F major Andante. The calm pace and bright tone suit a slideshow or a quiet moment at an event.",
+  "sourceNote": "Piano Concerto No.21, K.467 — II Andante. piano orchestra; whole source movement/piece: measure ordinals 1-104 of 104; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 5173092; Mozart: Piano Concerto No. 21 in C Major K. 467 - II. Andante; original archive mxl/16/35/QmYoSb5q8XUyPXGaizifu1QRsVLToY1aCQV5gDrMUa99vw.mxl; source measure ordinals 1-104 of 104 (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/mozart-piano-concerto-21-2.gladmusic"
+}

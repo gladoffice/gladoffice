@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-verdi-rigoletto",
+  "name": "La donna è mobile — Rigoletto",
+  "popularity": 92,
+  "work": "Rigoletto — La donna è mobile",
+  "composer": "Giuseppe Verdi",
+  "description": "An instrumental version of Verdi's tenor aria pairs woodwinds and brass with strings. Its easy 3/8 lilt in B major suits light animation or an event video.",
+  "sourceNote": "Rigoletto — La donna è mobile. tenor orchestra; whole source movement/piece: measure ordinals 1-89 of 89; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 5664313; La donna è mobile (from Rigoletto); original archive mxl/11/9/QmTa8epLaUjVkEcV7ZzYbazW6fxEgvwLMC5AuG5uqBKyJ6.mxl; source measure ordinals 1-89 of 89 (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/verdi-rigoletto.gladmusic"
+}

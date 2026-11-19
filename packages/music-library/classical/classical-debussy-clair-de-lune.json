@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-clair-de-lune",
+  "name": "Clair de lune — Suite bergamasque, III",
+  "popularity": 94,
+  "work": "Suite bergamasque — III Clair de lune",
+  "composer": "Claude Debussy",
+  "description": "The third movement of Debussy's suite is a calm piano piece in D-flat major. Its slow 9/8 lilt makes a gentle backdrop for study or an evening event.",
+  "sourceNote": "Suite bergamasque — III Clair de lune. piano; complete individual piece. From E. Fromont (1905); Mutopia Mutopia-2010/12/21-1778; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/debussy-clair-de-lune.gladmusic"
+}

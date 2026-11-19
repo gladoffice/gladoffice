@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mussorgsky-promenade",
+  "name": "Promenade — Pictures at an Exhibition",
+  "popularity": 79,
+  "work": "Pictures at an Exhibition — opening Promenade (original piano)",
+  "composer": "Modest Mussorgsky",
+  "description": "Five beats to the bar give this opening promenade its walking pace. The bright sound of solo piano in B-flat major suits the start of a video or slide presentation.",
+  "sourceNote": "Pictures at an Exhibition — opening Promenade (original piano). piano; whole source movement/piece: measure ordinals 1-24 of 24; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 5842273; Mussorgsky - Promenade; original archive mxl/4/46/QmeuSz4HZeVJRVVXDSX76KvuCgxJ7yh8qECmVmxtADpVwc.mxl; source measure ordinals 1-24 of 24 (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/mussorgsky-promenade.gladmusic"
+}

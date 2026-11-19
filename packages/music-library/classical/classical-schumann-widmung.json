@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-widmung",
+  "name": "Widmung — Myrthen, Op. 25, I",
+  "popularity": 58,
+  "work": "Myrthen, Op.25 — I Widmung",
+  "composer": "Robert Schumann",
+  "description": "The opening song of Myrthen pairs choir and piano in A-flat major. Its bright sound and energetic triple pulse suit an event or an upbeat slideshow.",
+  "sourceNote": "Myrthen, Op.25 — I Widmung. voice, piano; I Widmung, original song. From scores/Schumann,_Robert/Myrthen,_Op.25/01_Widmung/lc6885211.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/schumann-widmung.gladmusic"
+}

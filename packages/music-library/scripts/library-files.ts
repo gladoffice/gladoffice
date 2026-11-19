@@ -13,6 +13,7 @@ import {
   type LibraryPiece,
   type LibrarySearchData,
 } from '../src/catalog'
+import { moodTags, pieceMoods } from '../src/moods'
 import { pieceTags } from '../src/tags'
 import { LICENSE, PACKAGE, namesFiles } from './names'
 import { writeTerms } from './terms'
@@ -45,13 +46,16 @@ export interface IndexSizes {
   names: { lang: string; pieces: number; brotli: number }[]
 }
 
-/** A piece with its tags (its own and its style's) after its uses, or none when it has none. */
+/**
+ * A piece with its moods in the vocabulary (Moods) and its tags (its own, its style's and
+ * those old mood words name) after its uses, or none when it has none.
+ */
 export function withTags(piece: LibraryPiece): LibraryPiece {
-  const tags = pieceTags(piece.style, piece.tags)
+  const tags = pieceTags(piece.style, [...(piece.tags ?? []), ...moodTags(piece.moods)])
   const entry: Record<string, unknown> = {}
   for (const [key, value] of Object.entries(piece)) {
     if (key === 'tags') continue
-    entry[key] = value
+    entry[key] = key === 'moods' ? pieceMoods(piece.moods) : value
     if (key === 'uses' && tags.length) entry.tags = tags
   }
   return entry as unknown as LibraryPiece

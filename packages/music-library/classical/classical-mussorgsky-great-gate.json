@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mussorgsky-great-gate",
+  "name": "The Great Gate of Kiev — Pictures at an Exhibition",
+  "popularity": 75,
+  "work": "Pictures at an Exhibition — The Great Gate of Kiev (original piano)",
+  "composer": "Modest Mussorgsky",
+  "description": "In the original solo piano finale to Pictures at an Exhibition, a strong pulse in two gives the music a bright E-flat major stride. It suits a closing slide or the end of an event.",
+  "sourceNote": "Pictures at an Exhibition — The Great Gate of Kiev (original piano). piano; Whole source section, measure ordinals 754-927 of 927; retained note XML unchanged; inherited attributes copied at the section boundary only.. From PDMX v9 / MuseScore 5952494; Pictures at an Exhibition; archive mxl/11/49/QmTV1L2x37h7VPCZNdqXCuAJq2ykz61ZxfpmnWUoWG8qLF.mxl; source measure ordinals 754-927 of 927 (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/mussorgsky-great-gate.gladmusic"
+}

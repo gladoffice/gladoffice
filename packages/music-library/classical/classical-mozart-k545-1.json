@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-k545-1",
+  "name": "Sonata facile — Piano Sonata No. 16, K. 545, I",
+  "popularity": 89,
+  "work": "Piano Sonata No.16, K.545 — I",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "This piano sonata opens at a lively pace in C major. Its bright four-beat pulse fits a children's game or a playful animated scene.",
+  "sourceNote": "Piano Sonata No.16, K.545 — I. piano; whole source movement/piece: measure ordinals 1-73 of 73; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 539; Mozart - Piano Sonata No. 16 - Allegro; original archive mxl/15/9/QmXaLndsVZvGL5n1saWern2cbW1Ze1kEKpeUofRBBmhT1D.mxl; source measure ordinals 1-73 of 73 (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/mozart-k545-1.gladmusic"
+}

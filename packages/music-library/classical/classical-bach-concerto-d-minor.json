@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-concerto-d-minor",
+  "name": "Harpsichord Concerto in D minor, BWV 1052, I",
+  "popularity": 52,
+  "work": "Harpsichord Concerto, BWV 1052 — I",
+  "composer": "Johann Sebastian Bach",
+  "description": "Harpsichord and strings open this D minor concerto with a flowing Allegro in cut time. Its steady motion suits a game scene with a reflective mood.",
+  "sourceNote": "Harpsichord Concerto, BWV 1052 — I. harpsichord, strings, continuo; I Allegro. From PDMX per-score 5994893 (CC0).",
+  "style": "baroque",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/bach-concerto-d-minor.gladmusic",
+  "key": "D minor"
+}

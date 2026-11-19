@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-borodin-nocturne",
+  "name": "Nocturne — String Quartet No. 2, III",
+  "popularity": 72,
+  "work": "String Quartet No.2 — III Notturno",
+  "composer": "Alexander Borodin",
+  "description": "Two violins, viola and cello move at a gentle pace in this string quartet nocturne. Its bright A major sound and slow lilt in three suit a slideshow or a quiet event.",
+  "sourceNote": "String Quartet No.2 — III Notturno. 2 violins, viola, cello; III Notturno. From scores/Borodin,_Alexander/String_Quartet_No.2/sq10675759.mxl (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/borodin-nocturne.gladmusic"
+}

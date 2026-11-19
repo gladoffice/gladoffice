@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-girl-flaxen-hair",
+  "name": "The Girl with the Flaxen Hair — Préludes I, VIII",
+  "popularity": 73,
+  "work": "Préludes I — VIII La fille aux cheveux de lin",
+  "composer": "Claude Debussy",
+  "description": "This solo piano prelude has a gentle lilt in three. Its slow pace and bright G-flat major sound make a calm backdrop for study or meditation.",
+  "sourceNote": "Préludes I — VIII La fille aux cheveux de lin. piano; whole source movement/piece: measure ordinals 1-39 of 39; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 5125937; Debussy - La fille aux cheveux de lin; original archive mxl/15/25/QmXiANoF15wqxY1T8hka5xUpgtC7ZNWWHciJ5qJe9mEgXf.mxl; source measure ordinals 1-39 of 39 (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/debussy-girl-flaxen-hair.gladmusic"
+}

@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-nocturne-op9-1",
+  "name": "Nocturne in B-flat minor, Op. 9 No. 1",
+  "popularity": 68,
+  "work": "Nocturne in B-flat minor, Op.9 No.1",
+  "composer": "Frédéric Chopin",
+  "description": "A broad 6/4 sway carries this solo piano nocturne in B-flat minor. Its flowing pace and introspective mood suit a slideshow or a stretch of quiet study.",
+  "sourceNote": "Nocturne in B-flat minor, Op.9 No.1. piano; whole source movement/piece: measure ordinals 1-86 of 86; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 3705461; Nocturne (F.Chopin Op.9. No.1); original archive mxl/1/3/Qmb4mZdUo5xKRvq6GdCM9c3WRqi5txGt6CjzeyNRsfDXHh.mxl; source measure ordinals 1-86 of 86 (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/chopin-nocturne-op9-1.gladmusic",
+  "key": "Bb minor"
+}

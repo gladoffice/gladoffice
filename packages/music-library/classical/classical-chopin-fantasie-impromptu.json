@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-fantasie-impromptu",
+  "name": "Fantaisie-Impromptu, Op. 66",
+  "popularity": 89,
+  "work": "Fantaisie-Impromptu, Op.66",
+  "composer": "Frédéric Chopin",
+  "description": "This impromptu for solo piano pairs a racing pulse with a pensive C-sharp minor mood. It suits a game or animated scene that needs both motion and reflection.",
+  "sourceNote": "Fantaisie-Impromptu, Op.66. piano; complete individual piece. From Herrmann Scholtz (1845-1918); Mutopia Mutopia-2009/09/05-1693; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/chopin-fantasie-impromptu.gladmusic"
+}

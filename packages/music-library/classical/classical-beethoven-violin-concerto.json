@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-violin-concerto",
+  "name": "Violin Concerto, Op. 61, I",
+  "popularity": 66,
+  "work": "Violin Concerto, Op.61 — I",
+  "composer": "Ludwig van Beethoven",
+  "description": "Solo violin leads this bright D major concerto movement in a version with orchestra and choir. Its flowing pace suits a long slideshow or an event.",
+  "sourceNote": "Violin Concerto, Op.61 — I. violin, orchestra; I Allegro ma non troppo. From PDMX per-score 4062681 (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/beethoven-violin-concerto.gladmusic"
+}

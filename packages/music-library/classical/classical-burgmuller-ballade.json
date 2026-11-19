@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-burgmuller-ballade",
+  "name": "Ballade — Op. 100 No. 15",
+  "popularity": 30,
+  "work": "25 Études faciles, Op.100 — No.15 Ballade",
+  "composer": "Friedrich Burgmüller",
+  "description": "A piano ballade in C minor moves with a lilting 3/8 pulse. Its thoughtful mood suits a reflective scene in a game or an animated video.",
+  "sourceNote": "25 Études faciles, Op.100 — No.15 Ballade. piano; No.15 Ballade. From Collection Litolff, 19th Century; Mutopia-2013/01/12-227; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/burgmuller-ballade.gladmusic"
+}

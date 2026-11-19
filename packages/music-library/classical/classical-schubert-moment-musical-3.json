@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-moment-musical-3",
+  "name": "Moment musical No. 3, D. 780",
+  "popularity": 74,
+  "work": "Moments musicaux, D.780 — No.3",
+  "composer": "Franz Schubert",
+  "description": "Piano and choir share a flowing two-beat rhythm in this F minor miniature. Its reflective mood suits a quieter passage in a vlog or game.",
+  "sourceNote": "Moments musicaux, D.780 — No.3. piano; complete individual piece. From Sauer & Leidersdorf, Wien, 1827; Mutopia Mutopia-2007/08/11-1023; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/schubert-moment-musical-3.gladmusic",
+  "key": "F minor"
+}

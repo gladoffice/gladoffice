@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grieg-arietta",
+  "name": "Arietta — Lyric Pieces, Op. 12 No. 1",
+  "popularity": 45,
+  "work": "Lyric Pieces, Op.12 No.1 Arietta",
+  "composer": "Edvard Grieg",
+  "description": "This E-flat major arietta for solo piano flows with an easy two-beat pulse. In less than half a minute, it brings a slideshow to a bright close.",
+  "sourceNote": "Lyric Pieces, Op.12 No.1 Arietta. piano; whole source movement/piece: measure ordinals 1-23 of 23; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 5595942; Arietta from Lyric Pieces. Op. 12 No. 1 by Edvard Grieg; original archive mxl/0/42/QmasAcd9tbsewBQFVVbZNZGg35JCV94UF42JFrqCNngLdM.mxl; source measure ordinals 1-23 of 23 (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/grieg-arietta.gladmusic"
+}

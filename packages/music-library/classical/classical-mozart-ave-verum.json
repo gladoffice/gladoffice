@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-ave-verum",
+  "name": "Ave verum corpus, K. 618",
+  "popularity": 75,
+  "work": "Ave verum corpus, K.618",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "Choir, strings and organ move together at an easy pace in this D major choral piece. Its bright, flowing sound suits meditation or a reflective moment at an event.",
+  "sourceNote": "Ave verum corpus, K.618. choir strings organ; whole source movement/piece: measure ordinals 1-46 of 46; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 3313146; Mozart: Ave Verum Corpus K. 618; original archive mxl/2/43/QmcSozJ8xenR5xdnLbxbxi5FZvxr5EWLG7KK8R5XJGbHGH.mxl; source measure ordinals 1-46 of 46 (CC0).",
+  "style": "classical-era",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/mozart-ave-verum.gladmusic"
+}

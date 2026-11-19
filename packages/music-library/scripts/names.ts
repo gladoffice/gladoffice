@@ -26,6 +26,11 @@ export interface Translation {
   description: string
   /** `sourceHash` of the English it was made from */
   source: string
+  /**
+   * `nameHash` of the English name, when only the description changed since (the classical
+   * descriptions, Classical pieces): the name is still served, with the English description
+   */
+  nameSource?: string
 }
 export interface TranslationFile {
   license: string
@@ -35,6 +40,9 @@ export interface TranslationFile {
 export function sourceHash(name: string, description: string): string {
   return createHash('sha256').update(`${name}\n${description}`).digest('hex').slice(0, 12)
 }
+
+/** The hash of an English name alone (`Translation.nameSource`). */
+export const nameHash = (name: string): string => sourceHash(name, '')
 
 export function translationPath(lang: string, root = PACKAGE): string {
   return join(root, 'translations', `${lang}.json`)
@@ -48,7 +56,8 @@ export function readTranslations(lang: string, root = PACKAGE): TranslationFile 
 
 /**
  * The served names files: per language, the translations still current for the English
- * given; zh-TW converted from zh. Languages without one are left out.
+ * given (a name whose description changed since with the English description); zh-TW
+ * converted from zh. Languages without one are left out.
  */
 export function namesFiles(
   english: ReadonlyMap<string, { name: string; description: string }>,
@@ -62,6 +71,8 @@ export function namesFiles(
       const entry = pieces[id]
       if (entry && entry.source === sourceHash(source.name, source.description))
         current[id] = [entry.name, entry.description]
+      else if (entry?.nameSource === nameHash(source.name))
+        current[id] = [entry.name, source.description]
     }
     if (!Object.keys(current).length) continue
     files.set(lang, { license: LICENSE, pieces: current })

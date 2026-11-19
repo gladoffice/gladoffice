@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-pathetique-2",
+  "name": "Pathétique Sonata — Piano Sonata No. 8, Op. 13, II",
+  "popularity": 88,
+  "work": "Piano Sonata No.8 Pathétique, Op.13 — II",
+  "composer": "Ludwig van Beethoven",
+  "description": "A gentle second movement for solo piano, with a slow pulse in two and a warm A-flat major sound. It sets a calm mood for an event or a slideshow.",
+  "sourceNote": "Piano Sonata No.8 Pathétique, Op.13 — II. piano; complete individual piece. From Berners, 1908 (edited by A. Winterberger); Peters, 1910; Mutopia Mutopia-2011/10/25-295; Piano (public-domain).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/beethoven-pathetique-2.gladmusic"
+}

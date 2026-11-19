@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-satie-gymnopedie-2",
+  "name": "Gymnopédie No. 2",
+  "popularity": 44,
+  "work": "Gymnopédie No.2",
+  "composer": "Erik Satie",
+  "description": "The second gymnopédie pairs piano with choir in C major. Its leisurely triple rhythm sets a calm mood for a podcast or a study session.",
+  "sourceNote": "Gymnopédie No.2. piano; complete individual piece. From Dover Edition; Mutopia Mutopia-2012/12/23-38; Piano (public-domain).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/satie-gymnopedie-2.gladmusic",
+  "key": "C major"
+}

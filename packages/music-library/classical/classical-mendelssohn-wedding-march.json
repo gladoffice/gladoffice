@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mendelssohn-wedding-march",
+  "name": "Wedding March — A Midsummer Night's Dream, Op. 61",
+  "popularity": 96,
+  "work": "A Midsummer Night's Dream, Op.61 — Wedding March — piano version (Felix Mendelssohn, Breitkopf & Härtel, plates6819/7253, ca.1850 reprint of composer piano version)",
+  "composer": "Felix Mendelssohn",
+  "description": "In this piano version of the orchestral wedding march, a bright C major sound and a steady stride suit a wedding procession or the close of a ceremony.",
+  "sourceNote": "A Midsummer Night's Dream, Op.61 — Wedding March — piano version (Felix Mendelssohn, Breitkopf & Härtel, plates6819/7253, ca.1850 reprint of composer piano version). orchestra; Whole ready encoding, unchanged bytes; no note, rest, repeat, tempo or mark corrections.. From Noctave CC0 encoding; piano version (Felix Mendelssohn, Breitkopf & Härtel, plates6819/7253, ca.1850 reprint of composer piano version) (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/mendelssohn-wedding-march.gladmusic"
+}

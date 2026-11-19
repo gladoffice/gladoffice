@@ -6,6 +6,7 @@
 import type { LibraryPiece } from './catalog'
 import { loadComposerNames } from './load-composers'
 import { filterPieces, resolveStyles, type Selection } from './facets'
+import { MOOD_TAGS, canonicalMood } from './moods'
 import type { LibraryFiles } from './files'
 import { buildSearchIndex, searchPieces } from './search'
 import { pieceTags } from './tags'
@@ -85,13 +86,19 @@ export async function queryLibrary(
         words,
       ).map((id) => byId.get(id)!)
     : catalog.pieces
+  // an old mood word names its mood, or its tag (Moods)
+  const lower = (values: readonly string[] = []) => values.map((value) => value.toLowerCase())
+  const moods = lower(request.mood)
+    .filter((word) => !MOOD_TAGS[word])
+    .map((word) => canonicalMood(word) ?? word)
+  const tags = [...lower(request.tag), ...lower(request.mood).flatMap((w) => MOOD_TAGS[w] ?? [])]
   const selection: Selection = {
     ...(request.style?.length ? { style: resolveStyles(catalog, request.style) } : {}),
     ...(request.collection ? { collection: request.collection } : {}),
     ...(request.author ? { author: request.author } : {}),
-    ...(request.mood ? { mood: request.mood.map((v) => v.toLowerCase()) } : {}),
+    ...(moods.length ? { mood: moods } : {}),
     ...(request.use ? { use: request.use } : {}),
-    ...(request.tag ? { tag: request.tag.map((v) => v.toLowerCase()) } : {}),
+    ...(tags.length ? { tag: tags } : {}),
     ...(request.instrument ? { instrument: request.instrument } : {}),
     ...(request.place ? { place: request.place } : {}),
     ...(request.tempo ? { tempo: request.tempo } : {}),

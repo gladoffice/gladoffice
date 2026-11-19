@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-clarinet-concerto-2",
+  "name": "Clarinet Concerto, K. 622, II Adagio",
+  "popularity": 83,
+  "work": "Clarinet Concerto, K.622 — II Adagio",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A solo clarinet has room to sing over three slow beats in this D major concerto movement. Flute, horn and strings round out the calm sound for meditation or slides.",
+  "sourceNote": "Clarinet Concerto, K.622 — II Adagio. clarinet orchestra; whole source movement/piece: measure ordinals 1-98 of 98; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 5486316; Clarinet Concerto in A major K.622 - II. Adagio; original archive mxl/1/47/QmbUn1kSCXgwKEBqk8w4AjF6X1yUnNfzzLEedyvE4HAGUN.mxl; source measure ordinals 1-98 of 98 (CC0).",
+  "style": "classical-era",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/mozart-clarinet-concerto-2.gladmusic"
+}

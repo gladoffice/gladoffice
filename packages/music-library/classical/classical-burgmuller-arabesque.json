@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-burgmuller-arabesque",
+  "name": "Arabesque — Op. 100 No. 2",
+  "popularity": 45,
+  "work": "25 Études faciles, Op.100 — No.2 Arabesque",
+  "composer": "Friedrich Burgmüller",
+  "description": "This brief piano étude pairs a brisk two-beat pulse with the more pensive color of A minor. It fits a quick game sequence or a short animation.",
+  "sourceNote": "25 Études faciles, Op.100 — No.2 Arabesque. piano; No.2 L'Arabesque. From PDMX per-score 5849868 (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/burgmuller-arabesque.gladmusic",
+  "key": "A minor"
+}

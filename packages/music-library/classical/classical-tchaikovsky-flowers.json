@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-tchaikovsky-flowers",
+  "name": "Waltz of the Flowers — The Nutcracker Suite, Op. 71a",
+  "popularity": 90,
+  "work": "The Nutcracker Suite, Op.71a — Waltz of the Flowers — piano version (Eduard Langer, Jurgenson plate 17670, ca.1892)",
+  "composer": "Pyotr Ilyich Tchaikovsky",
+  "description": "Four hands at one piano give this waltz from The Nutcracker Suite a bright D major sound. Its quick three-beat sweep suits dance animations and children's games.",
+  "sourceNote": "The Nutcracker Suite, Op.71a — Waltz of the Flowers — piano version (Eduard Langer, Jurgenson plate 17670, ca.1892). orchestra; Whole source section, measure ordinals 1-339 of 339; retained note XML unchanged; inherited attributes copied at the section boundary only.. From piano version (Eduard Langer, Jurgenson plate 17670, ca.1892); PDMX v9 / MuseScore 1460071; Tchaikovsky Waltz of the Flowers from The Nutcracker (Piano 4 hands); archive mxl/0/12/QmaBEqUAYrb8T967PxcF6T2fDMvEfhqjxPGrZf86mH4czy.mxl; source measure ordinals 1-339 of 339 (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/tchaikovsky-flowers.gladmusic"
+}

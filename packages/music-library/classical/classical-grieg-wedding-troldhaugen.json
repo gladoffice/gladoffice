@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grieg-wedding-troldhaugen",
+  "name": "Wedding Day at Troldhaugen — Lyric Pieces, Op. 65 No. 6",
+  "popularity": 56,
+  "work": "Lyric Pieces, Op.65 No.6 Wedding Day at Troldhaugen",
+  "composer": "Edvard Grieg",
+  "description": "A lively piano piece from Grieg's Lyric Pieces, with a bright D major sound and a buoyant four-beat pulse. Its festive character suits a wedding slideshow or reception.",
+  "sourceNote": "Lyric Pieces, Op.65 No.6 Wedding Day at Troldhaugen. piano; Complete source MIDI; original piano instrumentation; Schirmer1903 edition, Oesterle died1932. No notes or repeats manually changed.. From Schirmer, 1903; Mutopia Mutopia-2006/06/17-781; Piano; Louis Oesterle (1854–1932) (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/grieg-wedding-troldhaugen.gladmusic"
+}

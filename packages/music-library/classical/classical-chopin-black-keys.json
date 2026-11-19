@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-black-keys",
+  "name": "Black Key Étude — Op. 10 No. 5",
+  "popularity": 62,
+  "work": "Étude Black Keys, Op.10 No.5",
+  "composer": "Frédéric Chopin",
+  "description": "A light, quick pulse in two gives this G-flat major piano étude its lift. Its bright tone fits a playful animation or a short ad.",
+  "sourceNote": "Étude Black Keys, Op.10 No.5. piano; complete individual piece. From Peters, Herrmann Scholtz, 1900b; Mutopia Mutopia-2007/02/11-926; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/chopin-black-keys.gladmusic"
+}

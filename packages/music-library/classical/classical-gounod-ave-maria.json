@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gounod-ave-maria",
+  "name": "Ave Maria (Méditation)",
+  "popularity": 87,
+  "work": "Ave Maria (Méditation sur le premier prélude de Bach)",
+  "composer": "Charles Gounod",
+  "description": "Cello and piano play Gounod's meditation on Bach's first prelude. Its unhurried pulse and warm G major sound suit a quiet gathering or guided meditation.",
+  "sourceNote": "Ave Maria (Méditation sur le premier prélude de Bach). voice piano; whole source movement/piece: measure ordinals 1-41 of 41; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 4809685; Ave Maria; original archive mxl/17/49/QmZVhfXtqtjgk9W4G6R83wRyycvtZcGuLi5oo8S83iEfV3.mxl; source measure ordinals 1-41 of 41 (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/gounod-ave-maria.gladmusic"
+}

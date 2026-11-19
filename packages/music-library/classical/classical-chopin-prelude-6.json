@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-prelude-6",
+  "name": "Prelude in B minor, Op. 28 No. 6",
+  "popularity": 34,
+  "work": "Prelude in B minor, Op.28 No.6",
+  "composer": "Frédéric Chopin",
+  "description": "Three slow beats to the bar give this B minor piano prelude a gentle sway. It fits a pensive game scene or a quiet stretch of study.",
+  "sourceNote": "Prelude in B minor, Op.28 No.6. piano; No.6 Lento assai. From Edition Peters; Mutopia-2015/01/17-469; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/chopin-prelude-6.gladmusic"
+}

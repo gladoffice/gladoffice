@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-standchen",
+  "name": "Ständchen — Schwanengesang, D. 957, IV",
+  "popularity": 86,
+  "work": "Schwanengesang, D.957 — IV Ständchen",
+  "composer": "Franz Schubert",
+  "description": "This D minor serenade from Schwanengesang pairs choir and piano in a slow triple meter. Its gentle sway suits a reflective slideshow or a quiet moment at an event.",
+  "sourceNote": "Schwanengesang, D.957 — IV Ständchen. voice piano; source measure ordinals 1-59 of 59; retained measure XML verified unchanged. From OpenScore Lieder; scores/Schubert,_Franz/Schwanengesang,_D.957/04_Ständchen/lc5004835.mxl; source measure ordinals 1-59 of 59 (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/schubert-standchen.gladmusic",
+  "key": "D minor"
+}
