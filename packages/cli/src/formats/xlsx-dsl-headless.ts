@@ -94,7 +94,7 @@ export function expandSubtotal(op: NormalizedOp, current: WorkbookSnapshot): Nor
   }
   const fn = SUBTOTAL_FUNCTION[data.function]
   const rows = subtotalRows(bounds.startRow, groups)
-  const at = (fields: Record<string, unknown>): NormalizedOp =>
+  const at = (fields: Record<string, unknown> & { op: string }): NormalizedOp =>
     ({
       ...fields,
       sheetId: data.sheetId,
