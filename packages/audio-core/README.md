@@ -16,6 +16,7 @@ is `apps/audio`; decoding compressed formats is the browser's job there.
 - `./inspect`: `describeAudio` (for `audio_read`) and `checkAudio` (for `audio_check`).
 - `./flac`, `./flac-decode`: the FLAC encoder, and a minimal decoder for the CLI and tests.
 - `./noise` (noise reduction), `./stretch` (tempo and pitch): loaded on use.
+- `./fft`: an in-place radix-2 complex FFT (also used by `tools/av-sync.mjs`).
 - `./encoders/*`: browser encoders (MP3 via WebAssembly, Opus, the Ogg muxer).
 
 ## Layout

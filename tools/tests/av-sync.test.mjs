@@ -3,11 +3,12 @@
 // verify-mp4 --sync on tiny MP4s made by ffmpeg, skipped where ffmpeg (with libx264) is missing.
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, test } from 'node:test'
-import { onsetNear, soundEvents, syncOffsets } from '../av-sync.mjs'
+import '../../packages/templates/tools/lib/ts-imports.mjs'
+import { SYNC_RATE, onsetNear, soundEvents, syncOffsets } from '../av-sync.mjs'
 import { expectedFromDocument, hasFfmpeg, verifyMp4 } from '../verify-mp4.mjs'
 
 const usable =
@@ -16,6 +17,7 @@ const usable =
     spawnSync('ffmpeg', ['-hide_banner', '-encoders'], { encoding: 'utf8' }).stdout ?? '',
   )
 const skip = usable ? false : 'ffmpeg with libx264 is not on PATH'
+const { renderSfx } = await import('@gladoffice/music-core/sfx')
 
 const shape = (id, animation) => ({
   id,
@@ -83,23 +85,22 @@ test("the event table holds the sound effects, transition sounds and sfx clips o
     transitionSound: 'whoosh',
   })
   const events = soundEvents({ doc })
+  // at their starts; the music is no event, and a clip 20 ms after another is the same event
   assert.deepEqual(
-    events.map((e) => [e.role, e.name, e.start]),
+    events.map((e) => [e.role, e.name, e.time, e.sounds.length]),
     [
-      ['effect', 'pop', 300],
-      ['transition', 'whoosh', 1000],
-      ['sfx clip', 'Thud', 1500],
+      ['effect', 'pop', 300, 1],
+      ['transition', 'whoosh', 1000, 1],
+      ['sfx clip', 'Thud', 1500, 2],
     ],
   )
-  // heard at or after its start (a built-in sound's own onset); the music is no event, and a
-  // clip 20 ms after another is the same event
-  for (const e of events) assert.ok(e.time >= e.start && e.time - e.start < 100, JSON.stringify(e))
-  // a whoosh swells in: listed, not timed
   assert.deepEqual(
-    events.map((e) => e.timed),
-    [true, false, true],
+    events[2].sounds.map((s) => [s.src.slice(0, 5), s.start, s.volume]),
+    [
+      ['thud', 1500, 1],
+      ['data:', 1520, 1],
+    ],
   )
-  assert.equal(syncOffsets(events, new Float32Array(48_000 * 2), 48_000, 30)[1].ok, true)
 })
 
 test('onsets found in a mix within a frame of their events', () => {
@@ -131,11 +132,142 @@ after(() => {
   if (dir) rmSync(dir, { recursive: true, force: true })
 })
 
+/** a working folder for the MP4s of these tests */
+const work = () => (dir ??= mkdtempSync(join(tmpdir(), 'gladoffice-av-sync-')))
+
+/** the sound effects of the waveform tests: [id, start ms, volume], all under the bed */
+const PLACED = [
+  ['thud', 400, 0.3],
+  ['chime', 1000, 0.25],
+  ['pop', 1700, 0.3],
+  ['click', 2300, 0.3],
+  ['whoosh', 2700, 0.3],
+]
+const SECONDS = 6
+
+/**
+ * A louder music-like bed: a sustained C major chord and a kick on every beat, two of them
+ * 50 ms from an event (the rise an onset detector would take).
+ */
+function musicBed() {
+  const rate = SYNC_RATE
+  const out = new Float32Array(SECONDS * rate)
+  let seed = 11
+  const noise = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5
+  for (let i = 0; i < out.length; i++) {
+    const t = i / rate
+    for (const f of [261.63, 329.63, 392, 523.25]) out[i] += 0.08 * Math.sin(2 * Math.PI * f * t)
+    const beat = (t - 0.25) % 0.5
+    if (t >= 0.25)
+      out[i] +=
+        0.5 * Math.sin(2 * Math.PI * 55 * beat) * Math.exp(-beat / 0.08) +
+        0.4 * noise() * Math.exp(-beat / 0.01)
+  }
+  return out
+}
+
+/** a 6 s MP4 (AAC) of the bed with the sound effects at their times, moved by `shift` ms */
+function mixMp4(name, shift = {}) {
+  const rate = SYNC_RATE
+  const mix = musicBed()
+  for (const [id, start, volume] of PLACED) {
+    if (shift[id] === null) continue
+    const sound = renderSfx(id, rate)
+    const at = Math.round(((start + (shift[id] ?? 0)) * rate) / 1000)
+    for (let i = 0; i < sound.length && at + i < mix.length; i++) mix[at + i] += volume * sound[i]
+  }
+  const raw = join(work(), `${name}.f32`)
+  writeFileSync(raw, Buffer.from(mix.buffer))
+  const out = join(work(), `${name}.mp4`)
+  const r = spawnSync('ffmpeg', [
+    '-v',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    `testsrc=size=64x48:rate=30:duration=${SECONDS}`,
+    '-f',
+    'f32le',
+    '-ar',
+    String(rate),
+    '-ac',
+    '1',
+    '-i',
+    raw,
+    '-c:v',
+    'libx264',
+    '-pix_fmt',
+    'yuv420p',
+    '-c:a',
+    'aac',
+    '-shortest',
+    '-y',
+    out,
+  ])
+  assert.equal(r.status, 0, String(r.stderr))
+  return out
+}
+
+/** the video of the waveform tests: its sound effects as clips of the sfx lane */
+const placedVideo = () =>
+  video(
+    [SECONDS * 1000],
+    PLACED.map(([id, start, volume]) => ({
+      id,
+      track: 'sfx',
+      src: id,
+      name: id,
+      start,
+      duration: Math.round((renderSfx(id, SYNC_RATE).length * 1000) / SYNC_RATE),
+      volume,
+    })),
+  )
+
+/** verify-mp4 --sync on an MP4 of the waveform tests: the sync check and the offset per sound */
+async function syncOf(file) {
+  const doc = placedVideo()
+  const report = await verifyMp4(file, expectedFromDocument(doc), { events: soundEvents(doc) })
+  return {
+    check: report.checks.find((c) => c.name.startsWith('A/V sync')),
+    by: Object.fromEntries(report.sync.map((e) => [e.name, e])),
+  }
+}
+
+test(
+  'sounds under a louder music bed are found by their waveform within a frame',
+  { skip },
+  async () => {
+    const { check, by } = await syncOf(mixMp4('placed'))
+    assert.equal(check.status, 'passed', check.detail)
+    for (const [id] of PLACED) {
+      assert.equal(by[id].method, 'waveform', id)
+      assert.ok(Math.abs(by[id].offset) <= 2, `${id}: ${by[id].offset} ms`)
+    }
+  },
+)
+
+test('a sound shifted by 80 ms is reported 80 ms late', { skip }, async () => {
+  const { check, by } = await syncOf(mixMp4('shifted', { pop: 80 }))
+  assert.equal(check.status, 'failed')
+  assert.match(check.detail, /pop: \+(7[89]|8[012]) ms/)
+  assert.ok(Math.abs(by.pop.offset - 80) <= 2, `pop: ${by.pop.offset} ms`)
+  for (const [id] of PLACED.filter(([id]) => id !== 'pop'))
+    assert.ok(Math.abs(by[id].offset) <= 2, `${id}: ${by[id].offset} ms`)
+})
+
+test('a sound missing from the mix is reported not found', { skip }, async () => {
+  const { check, by } = await syncOf(mixMp4('missing', { pop: null }))
+  assert.equal(check.status, 'failed')
+  assert.match(check.detail, /pop: not found/)
+  assert.equal(by.pop.offset, undefined)
+  for (const [id] of PLACED.filter(([id]) => id !== 'pop'))
+    assert.ok(Math.abs(by[id].offset) <= 2, `${id}: ${by[id].offset} ms`)
+})
+
 test('an MP4 whose sound is late fails the sync check', { skip }, async () => {
-  dir = mkdtempSync(join(tmpdir(), 'gladoffice-av-sync-'))
   /** a 2 s MP4 with hits at `times` (s) */
   const make = (name, times) => {
-    const out = join(dir, name)
+    const out = join(work(), name)
     const gate = times.map((t) => `between(t\\,${t}\\,${t + 0.08})`).join('+')
     const r = spawnSync('ffmpeg', [
       '-v',

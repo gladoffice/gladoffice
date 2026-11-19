@@ -1169,17 +1169,39 @@ initial JS or another kind's first open.
   (`tools/tests/verify-mp4.test.mjs`: `a matching MP4 passes every check and reports its
   SHA-256`, `a peaking or clipped mix fails`, `a long silence warns, and the limit is an
   option`, `black and frozen stretches warn`, `an audio track shorter than the video fails`.)
-- **A/V sync** (motion round 2): `node tools/av-sync.mjs <file.glad|template.json>` prints
-  the video's sound events: every sound effect, transition sound and clip of the sfx lane on
-  the video's clock, from the export's own sound plan (`planAudio`), each with the moment its
-  sound starts to be heard (a built-in sound's own onset, measured on its rendered samples);
-  events closer than 60 ms are one, and a built-in sound that swells in with no onset (a
-  whoosh, a riser) is listed but not timed. `verify-mp4 --sync` finds the onset of each event in the
-  MP4's decoded mix (the rise of a 5 ms energy over the 40 ms before it, within 250 ms of the
-  event) and reports the offset per event, passed within **one frame** (`--fps`); an event
-  with no onset fails. Tooling only (`tools/tests/av-sync.test.mjs`: `the event table holds
-  the sound effects, transition sounds and sfx clips on the video's clock`, `onsets found in a
-  mix within a frame of their events`, `an MP4 whose sound is late fails the sync check`).
+- **A/V sync** (motion round 2, measured by waveform since 2026-11-19):
+  `node tools/av-sync.mjs <file.glad|template.json>` prints the video's sound events: every
+  sound effect, transition sound and clip of the sfx lane at its start on the video's clock,
+  from the export's own sound plan (`planAudio`); events closer than 60 ms are one.
+  `verify-mp4 --sync` finds each event in the MP4's decoded mix by its **own waveform**: the
+  event's sounds (a built-in sound rendered at the export's 48 kHz, a clip's own file decoded
+  by ffmpeg) are laid on a silent track at their planned times and volumes, trimmed, cut and
+  looped as the export mixes them, together with the same sound wherever it plays within
+  500 ms (so that an event is not taken for its twin, a train of pops included; other sounds
+  are left out, so that a neighbour moved on its own does not move it). The first second of
+  that track is cross-correlated with the mix within 250 ms of the event, half whitened (each
+  frequency weighted by the inverse square root of its cross power, so that a sustained tone
+  the music shares counts less than the sound's own attacks). The offset is the lag of the
+  peak; the sound is **found** when the peak is at least 6 times the correlation's RMS across
+  the lags (about 4 where the sound is not there). An onset detector picks a rise of the mix,
+  which under music is often a beat, and a sound's onset differs from its start (a chime of
+  three strikes, a whoosh that swells in); the waveform has neither problem. AAC or Opus
+  priming is no concern: ffmpeg decodes the MP4 on its edit list, so the mix starts at the
+  video's zero. An event whose sound cannot be read (a blob URL), or an event list without
+  sounds (`verify-mp4 --events <file.json>`, `[{ "t": seconds, "name" }]`, for an MP4 made
+  elsewhere), falls back to the onset nearest the event: among the rises of a 5 ms energy
+  over the 40 ms before it that reach a quarter of the largest one within 250 ms, the one
+  nearest the event, timed where it first rises 3 dB over that baseline. Each event reports
+  its offset, how it was measured and its score, passed within **one frame** (`--fps`); an
+  event not found fails. Limits: a sound far under the music (a chime at a tenth of the
+  music's level scores about 7) may be reported not found; a short click is any transient's
+  twin, so a louder transient of the music within 250 ms can win; an onset found without the
+  sound is only as good as the rise it picks. Tooling only (`tools/tests/av-sync.test.mjs`:
+  `the event table holds the sound effects, transition sounds and sfx clips on the video's
+  clock`, `onsets found in a mix within a frame of their events`, `sounds under a louder
+  music bed are found by their waveform within a frame`, `a sound shifted by 80 ms is
+  reported 80 ms late`, `a sound missing from the mix is reported not found`, `an MP4 whose
+  sound is late fails the sync check`).
 
 - **Pointers.** The software demo's pointer is our own drawing in two forms, an arrow and a
   hand (96 × 128, white with a dark outline, transparent ground): the SVG assets
