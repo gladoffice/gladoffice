@@ -132,7 +132,9 @@ server for every session, so neither may wait for the engines (owner decision,
 ([architecture.md](architecture.md#build-and-hosting)): the entry chunk holds
 `--version`, `--help`, `bridge-host`, `live`, `mcp install`, `skill` and `setup` once it
 exists; `mcp` adds the server's own chunk (the MCP SDK and zod) and answers up to
-`tools/list` with the typed op schemas written at build time to `dist/mcp-schemas.json`.
+`tools/list` with the typed op schemas written at build time to `dist/mcp-schemas.json`
+(an apply tool's `ops` name no op since 2026-11-19: `guide(<domain>)` lists them, so a new
+op adds no bytes to the tool list; agent-editors.md, Guides and the token budget).
 Every other command, and every MCP tool call that runs one, loads its engine chunks on
 first use. An engine constant the entry needs (the package size limits) is copied into
 the CLI, with a test that keeps it equal to the engine's.

@@ -20,7 +20,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'music',
     verb: 'apply',
     description:
-      'Edit a .gladmusic score with a batch of ops, listed by name: read guide("music", <group>) for their fields first. ' +
+      'Edit a .gladmusic score with a batch of ops, listed in guide("music"): read guide("music", <group>) for their fields first. ' +
       READ_THEN_APPLY +
       'Atomic: a rejected op writes nothing. detail.check counts the checker findings.',
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
@@ -52,7 +52,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'image',
     verb: 'apply',
     description:
-      'Edit a picture with a batch of ops, listed by name: read guide("image", <group>) for their fields first. Atomic: a rejected op writes nothing. Ops needing a browser or a model are refused here.',
+      'Edit a picture with a batch of ops, listed in guide("image"): read guide("image", <group>) for their fields first. Atomic: a rejected op writes nothing. Ops needing a browser or a model are refused here.',
     positionals: [{ key: 'file', description: 'path of the picture' }],
     options: [
       {
@@ -209,7 +209,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'model3d',
     verb: 'apply',
     description:
-      'Edit a 3D scene (.glb) with a batch of ops, listed by name: read guide("3d", <group>) for their fields first (gallery, recipe: parametric objects; animation: keys and clips). ' +
+      'Edit a 3D scene (.glb) with a batch of ops, listed in guide("3d"): read guide("3d", <group>) for their fields first (gallery, recipe: parametric objects; animation: keys and clips). ' +
       READ_THEN_APPLY +
       'Atomic: a rejected op writes nothing. Writes GLB; detail.check counts checker findings.',
     positionals: [{ key: 'file', description: 'path of the .glb' }],
@@ -293,7 +293,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'svg',
     verb: 'apply',
     description:
-      'Edit an SVG drawing (.svg) with a batch of ops, listed by name: read guide("svg", <group>) for their fields first. ' +
+      'Edit an SVG drawing (.svg) with a batch of ops, listed in guide("svg"): read guide("svg", <group>) for their fields first. ' +
       READ_THEN_APPLY +
       "Atomic: a rejected op writes nothing. Writes an SVG any browser plays, the editor's model inside.",
     positionals: [{ key: 'file', description: 'path of the .svg' }],
@@ -337,7 +337,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'audio',
     verb: 'apply',
     description:
-      'Edit a WAV or FLAC file with a batch of ops (seconds), listed by name: read guide("audio", <group>) for their fields first. ' +
+      'Edit a WAV or FLAC file with a batch of ops (seconds), listed in guide("audio"): read guide("audio", <group>) for their fields first. ' +
       READ_THEN_APPLY +
       'Atomic: a rejected op writes nothing. Saves the mix.',
     positionals: [{ key: 'file', description: 'path of the .wav or .flac' }],
