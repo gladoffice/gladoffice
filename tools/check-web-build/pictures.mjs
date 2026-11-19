@@ -16,16 +16,19 @@ export const PICTURE_FIRST_OPEN_BROTLI = 93 * 1024
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/
+const localeModule = /packages\/image-editor\/src\/locales\/[\w-]+\.ts$/
 
 /**
  * The picture editor (image-editor.md, Budgets): its own page chunks together within
- * 120 KiB Brotli, the patch worker within 20 KiB; `sizes` for the build's summary.
+ * 260 KiB Brotli, counting one locale chunk, the largest, since only one loads (owner
+ * decision, 2026-11-19); the patch worker within 20 KiB; `sizes` for the build's summary.
  */
 export function imageEditorChecks(report) {
   const errors = []
   const size = new Map((report.sizes ?? []).map((entry) => [entry.file, entry]))
   let editor = 0
   let patch = 0
+  let locale = 0
   for (const [chunk, modules] of Object.entries(report.modules)) {
     const ids = modules.map((id) => id.replaceAll('\\', '/'))
     if (!ids.some((id) => pictureModule.test(id))) continue
@@ -37,9 +40,12 @@ export function imageEditorChecks(report) {
     }
     if (ids.some((id) => patchModule.test(id)))
       errors.push(`${chunk} bundles the patch fill on the page; it belongs in its worker`)
+    // a chunk of one language's strings: only one of them loads
+    if (ids.every((id) => localeModule.test(id))) locale = Math.max(locale, brotli)
     // the editor's own chunks: mostly its modules (a shared chunk is counted elsewhere)
-    if (ids.filter((id) => pictureModule.test(id)).length * 2 >= ids.length) editor += brotli
+    else if (ids.filter((id) => pictureModule.test(id)).length * 2 >= ids.length) editor += brotli
   }
+  editor += locale
   if (editor > IMAGE_EDITOR_BROTLI)
     errors.push(
       `The picture editor is ${(editor / 1024).toFixed(1)} KiB Brotli, over its budget of ${IMAGE_EDITOR_BROTLI / 1024} KiB.`,
