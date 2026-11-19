@@ -178,8 +178,30 @@ export function withDependents(dirs, workspaces) {
   return [...result].sort()
 }
 
+/**
+ * What the public API is made of (docs/spec/agent-connector.md, Contract snapshot): a change
+ * here runs tools/api-diff.mjs, which says what the CHANGELOG and `api` need.
+ */
+export const CONTRACT_SOURCES = [
+  'packages/cli/',
+  'packages/platform/src/op-catalog.ts',
+  'packages/platform/src/op-alias.ts',
+  'packages/artboard/src/agent/',
+  'packages/docs-core/src/ai/',
+  'apps/sheets/src/renderer/ai/',
+  'packages/xlsx-gateway/src/domain/workbook-dsl.ts',
+  'packages/pptx-ops/',
+  'packages/music-core/src/ops',
+  'apps/svg/src/agent/',
+  'packages/audio-core/src/ops.ts',
+  'packages/image-editor/src/agent/',
+  'apps/pdf/src/headless/',
+  'packages/bridge-protocol/',
+  'apps/web/src/control-catalog.ts',
+]
+
 /** The plan for a list of changed paths. Pure: everything it reads is passed in. */
-export function planChecks({ changed, workspaces, e2eImports, toolTests = [] }) {
+export function planChecks({ changed, workspaces, e2eImports, toolTests = [], base = 'next' }) {
   // a README or other Markdown file in a workspace needs no unit run
   const code = changed.filter((f) => !f.endsWith('.md'))
   const touched = [...new Set(code.map((f) => workspaceOf(f, workspaces)).filter(Boolean))].sort()
@@ -205,6 +227,8 @@ export function planChecks({ changed, workspaces, e2eImports, toolTests = [] }) 
     if (nested && toolTests.includes(nested)) tools.add(nested)
   }
   if (tools.size) commands.push(`node --test ${[...tools].sort().join(' ')}`)
+  if (code.some((f) => CONTRACT_SOURCES.some((source) => f.startsWith(source))))
+    commands.push(`node tools/api-diff.mjs --base ${base}`)
   if (changed.some(isCss)) commands.push('bun run check:theme-colors')
   if (changed.some(isSource)) commands.push('bun run check:english-comments')
   if (changed.some(isOwnCode)) commands.push('bun run check:duplicates')
@@ -251,6 +275,7 @@ function main(argv) {
     workspaces: readWorkspaces(),
     e2eImports: readE2eImports(),
     toolTests: toolTestFiles(),
+    base,
   })
   if (argv.includes('--json')) {
     console.log(JSON.stringify({ base, changed, ...plan }, null, 2))
