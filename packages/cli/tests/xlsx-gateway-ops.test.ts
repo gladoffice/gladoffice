@@ -455,6 +455,33 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(unknown.code).toBe(1)
     expect(unknown.json().message).toContain('visual-1')
   })
+
+  // docs/spec/sheets-agent.md, Chart axes (Beta)
+  it('edit_chart sets and resets the value-axis bounds', async () => {
+    const out = await book(tempDir())
+    expect(
+      (await apply(out, [{ op: 'add_chart', chartType: 'line', dataRange: 'A1:C4' }])).code,
+    ).toBe(0)
+    const set = await apply(out, [
+      { op: 'edit_chart', chartPath: 'visual-1', valueAxis: { min: 0, max: 250 } },
+    ])
+    expect(set.code, set.stdout).toBe(0)
+    expect(set.json().detail.plan.join('\n')).toContain('value axis min 0, max 250')
+    let chart = (await parts(out)).get('xl/charts/chart1.xml')!
+    expect(chart).toMatch(/<c:valAx>[\s\S]*<c:scaling>[\s\S]*<c:max val="250"\/><c:min val="0"\/>/)
+    const reset = await apply(out, [
+      { op: 'edit_chart', chartPath: 'visual-1', valueAxis: { max: null } },
+    ])
+    expect(reset.code, reset.stdout).toBe(0)
+    chart = (await parts(out)).get('xl/charts/chart1.xml')!
+    expect(chart).not.toContain('<c:max val=')
+    expect(chart).toContain('<c:min val="0"/>')
+    const bad = await apply(out, [
+      { op: 'edit_chart', chartPath: 'visual-1', valueAxis: { min: 5, max: 1 } },
+    ])
+    expect(bad.code).toBe(1)
+    expect(bad.json().message).toContain('min below max')
+  })
 })
 
 describe('gladoffice sheet read: features and --formats', () => {

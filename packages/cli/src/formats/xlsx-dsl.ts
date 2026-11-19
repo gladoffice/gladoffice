@@ -317,7 +317,11 @@ export async function runWorkbookDsl(
         Object.assign(op, parsed.data)
         const typed = parsed.data
         // the checks the schema cannot express (pivot layout, rule thresholds)
-        if (typed.op === 'add_pivot' || typed.op === 'add_conditional_format') {
+        if (
+          typed.op === 'add_pivot' ||
+          typed.op === 'add_conditional_format' ||
+          typed.op === 'edit_chart'
+        ) {
           try {
             expandToPrimitiveOps([typed])
           } catch (err) {

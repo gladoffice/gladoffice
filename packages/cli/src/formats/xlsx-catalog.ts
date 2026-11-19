@@ -121,7 +121,7 @@ const NOTES: Record<string, string> = {
   add_chart:
     'header row and a leading category column are detected; the chart lands two columns right of the data unless anchorCell',
   edit_chart:
-    'chartPath: a chart id from sheet read (features.charts, visual-1) or its part (xl/charts/chart1.xml); repointing a series at other cells needs the app',
+    'chartPath: a chart id from sheet read (features.charts, visual-1) or its part (xl/charts/chart1.xml); repointing a series at other cells needs the app; valueAxis {min?, max?} sets the value-axis bounds, null resets one to automatic',
   add_image: 'path is a local file (absolute or relative) or an https URL',
   add_shape: 'shapeType "textbox" for a text box',
   sort_range:

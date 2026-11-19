@@ -303,6 +303,13 @@ const editChartSchema = z.object({
       value: z.string().max(255).nullable().optional(),
     })
     .optional(),
+  /** value-axis bounds (axis-based charts); null resets that bound to automatic */
+  valueAxis: z
+    .object({
+      min: z.number().finite().nullable().optional(),
+      max: z.number().finite().nullable().optional(),
+    })
+    .optional(),
   /** rename a series and/or repoint its data at new single-row/column ranges */
   seriesData: z
     .array(
@@ -2298,11 +2305,23 @@ export function expandToPrimitiveOps(
         operation.axisTitles === undefined &&
         operation.dataLabels === undefined &&
         operation.grouping === undefined &&
+        operation.valueAxis === undefined &&
         (!operation.seriesData || operation.seriesData.length === 0)
       ) {
         throw new Error(
-          'edit_chart needs at least one of title / chartType / seriesColors / legend / dataLabels / grouping / axisTitles / seriesData.',
+          'edit_chart needs at least one of title / chartType / seriesColors / legend / dataLabels / grouping / axisTitles / valueAxis / seriesData.',
         )
+      }
+      const bounds = operation.valueAxis
+      if (bounds && bounds.min === undefined && bounds.max === undefined) {
+        throw new Error('edit_chart valueAxis needs min or max (null resets one to automatic).')
+      }
+      if (
+        typeof bounds?.min === 'number' &&
+        typeof bounds.max === 'number' &&
+        bounds.min >= bounds.max
+      ) {
+        throw new Error('edit_chart valueAxis needs min below max.')
       }
       for (const entry of operation.seriesData ?? []) {
         if (
@@ -2486,6 +2505,15 @@ export function layoutOpLabel(op: LayoutOperation): string {
           op.axisTitles.value === null
             ? 'clear value-axis title'
             : `value axis "${op.axisTitles.value}"`,
+        )
+      }
+      if (op.valueAxis !== undefined) {
+        const bound = (value: number | null | undefined) =>
+          value === undefined ? undefined : value === null ? 'auto' : String(value)
+        const min = bound(op.valueAxis.min)
+        const max = bound(op.valueAxis.max)
+        parts.push(
+          `value axis ${[min === undefined ? '' : `min ${min}`, max === undefined ? '' : `max ${max}`].filter(Boolean).join(', ')}`,
         )
       }
       for (const entry of op.seriesData ?? []) {

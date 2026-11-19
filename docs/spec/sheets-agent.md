@@ -235,6 +235,29 @@ and columns`.
 - `apps/sheets/tests/shared-agent-ops.test.ts` (the editor's outline and subtotal ops, now on
   the shared rules).
 
+### Chart axes (Beta)
+
+Beta (lands after the Alpha release; no feature switch, it widens an existing op).
+
+- **edit_chart** takes `valueAxis {min?, max?}` (CLI, MCP and the dock): the bounds of the
+  chart's first value axis, a number or null to reset that bound to automatic; min must be
+  below max when both are numbers. It is the same chart edit the editor's Format Chart pane
+  writes (Axis min/max, `xlsx-chart.ts` `setValueAxisBounds`, `<c:scaling><c:max/><c:min/>`),
+  so it renders, saves and reopens as the pane's own; the gateway needed no change.
+- The CLI now runs edit_chart's expansion checks headless (at least one property, the bounds).
+- **Not in this round** (recorded for later): the axis major unit (`<c:majorUnit>`), a series
+  on a secondary axis (a second chart group with its own `valAx`/`catAx` pair) and a linear
+  trendline (`<c:trendline>`). Each needs new writing in the chart part, which lives in the
+  upstream engine (`xlsx-gateway/src/gateway/xlsx-chart.ts`), plus the editor's chart model,
+  renderer and Format Chart pane; the place for GladOffice chart-part writers outside the
+  engine (a `sheets-core` transform the gateway's save calls, or a gateway hook) is a design
+  decision to make first.
+
+Acceptance (test names):
+
+- `packages/cli/tests/xlsx-gateway-ops.test.ts › edit_chart sets and resets the value-axis
+bounds`.
+
 ### Icon sets and thresholds (Beta)
 
 Beta (lands after the Alpha release; no feature switch, it extends an existing op).
