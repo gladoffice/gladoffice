@@ -532,6 +532,11 @@ const CASES: [string, unknown[], () => void][] = [
     () => expect(doc().pages[1]!.hidden).toBe(true),
   ],
   [
+    'setNotes',
+    [{ op: 'setNotes', page: 1, text: 'palette spectrum\nexplainer' }],
+    () => expect(doc().pages[1]!.notes).toBe('palette spectrum\nexplainer'),
+  ],
+  [
     'setBackground',
     [
       {

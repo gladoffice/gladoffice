@@ -17,6 +17,7 @@ import {
 import { registerVideoOps } from '@gladoffice/artboard/agent/video-ops'
 import { loadCatalog, validateDocument } from '@gladoffice/templates/validate-core'
 import { SCRIPTS } from '@gladoffice/fonts/scripts'
+import { SHAPES } from '@gladoffice/artboard/data/shapes'
 import type { IssueDraft } from '../check'
 import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } from '../op-catalog'
 import { pictureLibrary, templatesDir } from '../resources'
@@ -102,6 +103,8 @@ function designCatalog(): Catalog {
   } else {
     catalog = loadCatalog() as Catalog
   }
+  // the PowerPoint presets (prst:arc …) the editor draws, which the sources' scan misses
+  for (const shape of SHAPES) catalog.SHAPE_IDS.add(shape.id)
   return catalog
 }
 
@@ -338,6 +341,7 @@ export function designGuideText(group?: string, pictures = pictureLibrary() !== 
       : [
           'Before a new design, page or deck, read the full design guide (`gladoffice guide design design`): brief, colour, type, composition, pictures, copy and review.',
           'For a video, also read `gladoffice guide design video-motion`: shots, beats, easing, cuts, photos, footage and a software demo.',
+          'Custom motion (effect keyframes, params.kf): `gladoffice guide design keyframes` lists every field, easing and param.',
         ]),
   ].join('\n')
 }

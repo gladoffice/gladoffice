@@ -868,7 +868,8 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
   here draws pages (the artboard renderer, PDFium, the SVG editor's player) or encodes video
   in a browser and stays app-only: the CLI's refusal for them points to the app's Batch
   convert (`#/convert?to=<ext>`) (`packages/cli/tests/conversion-matrix.test.ts`: `an app-only
-  dialog export points to the app's Batch convert`).
+  dialog export points to the app's Batch convert`). Except `.glad` → MP4 (2026-11-18): the
+  CLI runs the app's video export in its local Chrome (video.md, 6, MP4 from the CLI and MCP).
 
 Acceptance:
 

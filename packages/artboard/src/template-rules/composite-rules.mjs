@@ -5,7 +5,10 @@
 // template validator (validate-rules.mjs) runs it in Node, the editor (animation/clip-shape.ts,
 // the .glad reader, the ops) bundles it.
 
-/** the blend modes CSS `mix-blend-mode` and canvas `globalCompositeOperation` share by name */
+/**
+ * the blend modes CSS `mix-blend-mode` and canvas `globalCompositeOperation` share by name, and
+ * additive `plus-lighter` (canvas `lighter`)
+ */
 export const BLEND_MODES = [
   'multiply',
   'screen',
@@ -22,6 +25,7 @@ export const BLEND_MODES = [
   'saturation',
   'color',
   'luminosity',
+  'plus-lighter',
 ]
 const BLENDS = new Set(BLEND_MODES)
 

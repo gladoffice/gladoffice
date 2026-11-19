@@ -44,6 +44,8 @@ export interface MotionFrame {
   plates?: [number, number]
   /** a part's stroke drawn so far, along its length (0–1) */
   draw?: number
+  /** where its drawn stretch starts (0–1; `draw` its end): a draw range (build-foundation.md) */
+  drawFrom?: number
   /** a text mark (highlight, underline) shown so far, in reading order (0–1) */
   mark?: number
   /** a factor on a part's fill opacity */
@@ -133,6 +135,7 @@ const REST: Required<
   lift: 0,
   plates: [0, 0],
   draw: 1,
+  drawFrom: 0,
   mark: 1,
   fill: 1,
   boil: -1,
@@ -182,6 +185,7 @@ const PROPS: FrameProp[] = [
   'lift',
   'plates',
   'draw',
+  'drawFrom',
   'mark',
   'fill',
   'boil',
@@ -293,6 +297,7 @@ const CSS_GROUPS: FrameProp[][] = [
   ['x', 'y', 'xp', 'yp'],
   ['scale', 'squash', 'sy', 'sx'],
   ['rx', 'ry', 'pz'],
+  ['draw', 'drawFrom'],
   [
     'bright',
     'gray',

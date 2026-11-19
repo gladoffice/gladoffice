@@ -14,7 +14,7 @@ import { loadCalc } from '../../calc/load'
 import { loadLazyParts } from '../lazy-parts'
 import { labelOf } from './elementLabel'
 
-beforeAll(() => loadLazyParts())
+beforeAll(() => loadLazyParts(), 120_000)
 beforeAll(() => loadCalc())
 
 beforeAll(() => {

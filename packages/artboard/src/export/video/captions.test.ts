@@ -18,6 +18,9 @@ import { runFrames, type PageSource } from './run'
 import type { CapturedPage } from './layers'
 import type { Picture } from './draw'
 import { captionPage, captionSpans } from './captions'
+import { captionFrames } from './caption-frames'
+import { readTime } from '../../video/caption-words'
+import type { TextElement } from '../../types'
 
 const scene = (extra: Partial<Page> = {}): Page => ({
   ...createPage(),
@@ -140,5 +143,60 @@ describe('captions in the video export', () => {
     expect(frames[10]).toBe('frame:0+1 caption:1')
     // each cue pictured once
     expect(asked).toEqual([0, 1])
+  })
+
+  it('a word state is one caption span', async () => {
+    const doc = video()
+    doc.captions!.cues[1]!.words = [
+      { t0: 900, t1: 1000, text: 'Across' },
+      { t0: 1000, t1: 1100, text: 'the' },
+      { t0: 1200, t1: 1400, text: 'cut' },
+    ]
+    const plan = planVideo(doc, { pages: [0, 1, 2], perPage: 1000 })
+    // no karaoke colours: one span a cue, as before
+    expect(captionSpans(doc, plan).filter((s) => s.cue === 1)).toEqual([
+      { start: 800, end: 1000, cue: 1 },
+      { start: 1000, end: 1500, cue: 1 },
+    ])
+    doc.captions!.style = { readColor: '#FFD400', unreadColor: '#FFFFFF' }
+    expect(captionSpans(doc, plan).filter((s) => s.cue === 1)).toEqual([
+      { start: 800, end: 900, cue: 1, read: 0 },
+      { start: 900, end: 1000, cue: 1, read: 1 },
+      // the cut splits the cue's span on the scene boundary
+      { start: 1000, end: 1200, cue: 1, read: 2 },
+      { start: 1200, end: 1500, cue: 1, read: 3 },
+    ])
+    // the frames ask for one picture a word state, never one a frame
+    const asked: string[] = []
+    const frames = captionFrames(captionSpans(doc, plan), async (cue, read) => {
+      asked.push(`${cue}:${read}`)
+      return null
+    })
+    for (let t = 0; t < 1600; t += 50) await frames.at(t)
+    expect(asked).toEqual(['0:undefined', '1:0', '1:1', '1:2', '1:3'])
+  })
+
+  it('the burned frame mid-cue has the first word in the read colour and the last in the unread colour', () => {
+    const doc = video()
+    doc.captions!.cues[1]!.words = [
+      { t0: 900, t1: 1000, text: 'Across' },
+      { t0: 1000, t1: 1100, text: 'the' },
+      { t0: 1200, t1: 1400, text: 'cut' },
+    ]
+    doc.captions!.style = { readColor: '#FFD400', unreadColor: '#FFFFFF' }
+    const plan = planVideo(doc, { pages: [0, 1, 2], perPage: 1000 })
+    // the span holding 1100 ms on the export's clock: two words spoken
+    const span = captionSpans(doc, plan).find((s) => s.start <= 1100 && 1100 < s.end)!
+    expect(span.read).toBe(2)
+    // the picture of that span is the caption page lit to two words (captionPicture's page)
+    const cue = doc.captions!.cues[span.cue]!
+    const page = captionPage(doc, readTime(cue, span.read!))!
+    const runs = (page.elements[0] as TextElement).paragraphs!.flatMap((p) => p.runs)
+    expect(runs[0]).toMatchObject({ color: '#FFD400' })
+    expect(runs[0]!.text.startsWith('Across')).toBe(true)
+    expect(runs.at(-1)).toMatchObject({ color: '#FFFFFF' })
+    expect(runs.at(-1)!.text.trim().endsWith('cut')).toBe(true)
+    // the HyperFrames export draws the cue whole in one colour
+    expect((captionPage(doc, 1100, undefined, false)!.elements[0] as TextElement).paragraphs).toBeUndefined()
   })
 })

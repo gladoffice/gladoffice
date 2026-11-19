@@ -133,9 +133,19 @@ const AUDIO_KEYS = [
   'bpm',
   'beatsPerBar',
   'pieceStart',
+  'duck',
+  'rate',
 ] as const
-const CUE_KEYS = ['id', 'start', 'end', 'text'] as const
-const CAPTION_STYLE_KEYS = ['font', 'size', 'color', 'background', 'position'] as const
+const CUE_KEYS = ['id', 'start', 'end', 'text', 'words'] as const
+const CAPTION_STYLE_KEYS = [
+  'font',
+  'size',
+  'color',
+  'background',
+  'position',
+  'readColor',
+  'unreadColor',
+] as const
 
 // each list is exactly its type's keys (plus the fields the types lack, named above)
 const typesMatch: [
