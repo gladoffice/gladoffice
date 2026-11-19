@@ -78,4 +78,58 @@ describe('preview audio', () => {
     expect(starts[0]![1]).toBe(0)
     audio.close()
   })
+
+  it('the preview schedules the duck and the rate', async () => {
+    const ramps: [number, number][] = []
+    const starts: number[][] = []
+    const rates: number[] = []
+    const param = () => ({
+      value: 1,
+      setValueAtTime() {},
+      linearRampToValueAtTime: (g: number, at: number) => ramps.push([g, at]),
+    })
+    class FakeContext {
+      currentTime = 10
+      state = 'running'
+      destination = {}
+      createBuffer = () => ({ copyToChannel() {} })
+      createGain = () => ({ gain: param(), connect: (n: unknown) => n, disconnect() {} })
+      createBufferSource = () => {
+        const playbackRate = { value: 1 }
+        return {
+          playbackRate,
+          connect: (n: unknown) => n,
+          disconnect() {},
+          stop() {},
+          start: (...a: number[]) => {
+            starts.push(a)
+            rates.push(playbackRate.value)
+          },
+        }
+      }
+      close = async () => {}
+    }
+    vi.stubGlobal('AudioContext', FakeContext)
+    vi.spyOn(performance, 'now').mockImplementation(() => 0)
+    const audio = previewAudio()
+    await audio.start(
+      [
+        clip({ id: 'm', src: 'pop', start: 0, duration: 5000, duck: { amount: 12, attack: 100, release: 400 } }),
+        clip({ id: 'v', src: 'chime', track: 'voice', start: 2000, duration: 1000, rate: 2 }),
+      ],
+      0,
+    )
+    // the music dips from 1.9 s to 2 s and is back at 3.4 s (on the context's clock, from 10 s)
+    const low = 10 ** (-12 / 20)
+    expect(ramps.filter(([, at]) => at > 10)).toEqual([
+      [1, 11.9],
+      [low, 12],
+      [low, 13],
+      [1, 13.4],
+    ])
+    // the voice at rate 2: twice as fast, 1 s of the clock takes 2 s of its source
+    expect(rates).toEqual([1, 2])
+    expect(starts[1]![2]).toBeCloseTo(2)
+    audio.close()
+  })
 })

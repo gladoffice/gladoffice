@@ -141,7 +141,7 @@ const isCubicBezier = (id: string): boolean => {
  * the custom forms of motion/custom-motion-extras.md 12.6 and their ranges:
  * `spring(ζ,ω)`, `back(s)`, `elastic(n)` (template-rules/motion-rules.mjs has the same)
  */
-const SHAPED: Record<string, [number, number][]> = {
+export const SHAPED_EASINGS: Record<string, [number, number][]> = {
   spring: [
     [0.05, 4],
     [1, 100],
@@ -156,7 +156,7 @@ function shaped(id: string): { name: string; n: number[] } | null {
   const m = id.length <= 80 ? SHAPED_RE.exec(id) : null
   if (!m) return null
   const n = [m[2], m[3]].filter((v) => v !== undefined).map(Number)
-  const ranges = SHAPED[m[1]!]!
+  const ranges = SHAPED_EASINGS[m[1]!]!
   return n.length === ranges.length && n.every((v, i) => v >= ranges[i]![0] && v <= ranges[i]![1])
     ? { name: m[1]!, n }
     : null

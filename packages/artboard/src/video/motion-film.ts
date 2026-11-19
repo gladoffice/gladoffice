@@ -8,6 +8,10 @@ import { sampleTimeline, stepRuns, type ElementState } from '../animation/sample
 import type { Step } from '../animation/timeline'
 import { planVideo, videoAt, type PlannedPage } from '../export/video/plan'
 import { autoplays } from './model'
+import { clipOutline } from '../utils/polygon'
+import { clipOutset } from '../animation/clip-shape'
+import type { MotionFrame } from '../animation/frame'
+import { clipOf } from '../export/video/scene'
 
 /** a 2-D affine map [a, b, c, d, e, f]: (x, y) → (a·x + c·y + e, b·x + d·y + f) */
 type Affine = [number, number, number, number, number, number]
@@ -38,6 +42,11 @@ export interface FilmFrame {
   corners: Float64Array
   alpha: Float64Array
   blur: Float64Array
+  /**
+   * per leaf: the box on screen its clips leave visible, its groups' and its own (x0, y0, x1,
+   * y1; infinite without a clip, empty when they hide it all): video-gaps item 16
+   */
+  clip: Float64Array
   rest: string[]
   /**
    * per element id (groups too): its own motion without its groups' and the page camera's,
@@ -383,8 +392,38 @@ function frameOf(
     })
     return out
   }
+  // each element's clip on screen as a box: its state's clip while a step has one, else its clipShape
+  const clips = new Map<string, number[] | null>()
+  const clipped = (id: string): number[] | null => {
+    if (clips.has(id)) return clips.get(id)!
+    const { el, parent } = scene.elements.get(id)!
+    const up = parent ? clipped(parent) : null
+    const st = states.get(id)
+    const g = clipOutset(el)
+    const shape = st && clipOf(st, 1, 1) ? st : (el.clipShape as MotionFrame | undefined)
+    const pts = clipOutline(shape, el.width + 2 * g, el.height + 2 * g)
+    let box = up
+    if (pts) {
+      const m = place(id).m
+      const xs = pts.map(([x, y]) => m[0] * (x - g) + m[2] * (y - g) + m[4])
+      const ys = pts.map(([x, y]) => m[1] * (x - g) + m[3] * (y - g) + m[5])
+      const own = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]
+      box = up
+        ? [
+            Math.max(up[0]!, own[0]!),
+            Math.max(up[1]!, own[1]!),
+            Math.min(up[2]!, own[2]!),
+            Math.min(up[3]!, own[3]!),
+          ]
+        : own
+    }
+    clips.set(id, box)
+    return box
+  }
+  const clip = new Float64Array(n * 4)
   scene.leaves.forEach((leaf, i) => {
     const p = place(leaf.id)
+    clip.set(clipped(leaf.id) ?? [-Infinity, -Infinity, Infinity, Infinity], i * 4)
     corners.set(cornersOf(p.m, leaf.el.width, leaf.el.height), i * 8)
     alpha[i] = Math.max(0, Math.min(1, p.alpha))
     blur[i] = p.blur
@@ -392,7 +431,7 @@ function frameOf(
     if (p.alpha > 0.02 && autoplays(leaf.el)) playing = true
   })
   for (const id of scene.elements.keys()) place(id)
-  return { t, vt, transition, corners, alpha, blur, rest, own, playing }
+  return { t, vt, transition, corners, alpha, blur, clip, rest, own, playing }
 }
 
 /** the largest distance one of a box's corners moved between two frames, px */

@@ -5,6 +5,7 @@
   import type { ArtboardDocument } from '../../types'
   import { captionMeasurer, captionPage } from '../../export/video/captions'
   import { captionAt, captionStyle } from '../../video/captions'
+  import { readTime, wordsRead } from '../../video/caption-words'
   import PageRenderer from '../canvas/PageRenderer.svelte'
 
   /**
@@ -30,9 +31,13 @@
     }
   })
 
-  /** the cue showing (the same object while it shows, so the page is made once a cue) */
+  /**
+   * the cue showing (the same object while it shows) and its words spoken (a word-timed cue),
+   * so the page is made once a cue and word, not once a frame
+   */
   const cue = $derived(captionAt(doc, time))
-  const page = $derived(cue ? captionPage(doc, cue.start, measurer) : null)
+  const read = $derived(cue?.words?.length ? wordsRead(cue, time) : 0)
+  const page = $derived(cue ? captionPage(doc, readTime(cue, read), measurer) : null)
 </script>
 
 {#if page}

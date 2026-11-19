@@ -46,6 +46,7 @@ One row per shot: time range in beats, the object (a noun you can point at, neve
 - at least 3 kinds of camera move, never the same move on 3 shots in a row; neighbours differ in direction, light or geometry;
 - at most a third of the shots led by text, and neither the first nor the last (the end card excepted);
 - 3-5 kinds of transition, at most a third plain cuts, no fade or dissolve between two shots.
+An explainer or diagram video (one point proven by one diagram) follows guide video-explainer; built as a single shot, it is exempt from these shot rules.
 
 Content right, motion still weak (rework these): a move in and out of equal size and length, so nothing lands; only a thumbnail or an icon moves while the frame stays a layout; the main action ends early and a slow push fills the rest of the shot.
 
@@ -66,7 +67,7 @@ In keyframes (addAnimation effect keyframes, params.kf), ease eases the segment 
 - overshoot or spring-gentle: a small object landing (a dot, a pin, a cursor click), never a block of text, opacity or colour;
 - linear: only where constant speed is the point (a ticker, a line drawing itself).
 Mirror the eases at a cut (leave out of one shot, reveal into the next) so the speed matches.
-Keyframes extras (guide animation): params.origin turns a lid, a sign or a seesaw about its hinge; an additive step (params.add, noise 4-8, noiseTurn 0.5-1) keeps a held subject or end card alive; a path with params.orient points a rocket or an arrow where it flies; spring(z,w), back(s) and elastic(n) only for the few landings that bounce.
+Keyframes extras (every field, easing and param: guide keyframes): params.origin turns a lid, a sign or a seesaw about its hinge; an additive step (params.add, noise 4-8, noiseTurn 0.5-1) keeps a held subject or end card alive; a path with params.orient points a rocket or an arrow where it flies; spring(z,w), back(s) and elastic(n) only for the few landings that bounce.
 
 ### 5. Density
 
@@ -81,7 +82,7 @@ Keyframes extras (guide animation): params.origin turns a lid, a sign or a seesa
 - setTransition push, wipe, circle (an iris from the middle), zoom, cover or uncover, each where something on screen already moves that way. Use fade and dissolve only into the end card or not at all.
 - A fast move is a blur: give its middle keyframe a blur of 8-16 px.
 - Masks: an element's clipShape (circle [r,cx,cy], ellipse [rx,ry,cx,cy], polygon, inset with round, in % of its box) animates in keyframes; on a full-frame group holding the next shot, a circle growing from r 0 to 142 is an iris from any point, moving cx and cy slides a window, a slanted polygon is a split screen.
-- Blend: screen for light leaks and glows, multiply for duotones, overlay or soft-light for washes; on elements, never inside a clipped or animated group.
+- Blend: screen for light leaks and glows, plus-lighter for additive light (overlapping beams and rays), multiply for duotones, overlay or soft-light for washes; on elements, never inside a clipped or animated group.
 
 ### 7. Type as motion
 

@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { OpError } from '@gladoffice/platform/op-catalog'
 import type { ArtboardDocument, FilmSettings } from '../types'
 import { FILM_RANGES, type FilmNumber } from '../video/film'
+import { LOUDNESS_MAX, LOUDNESS_MIN } from '../video/duck'
 import { forEachElement } from '../utils/pages'
 import { element, elementId, type OpRecord } from './op-common'
 
@@ -45,6 +46,15 @@ export const FILM_SCHEMAS = {
       ...(Object.fromEntries(
         (Object.keys(FILM_RANGES) as FilmNumber[]).map((k) => [k, number(k)]),
       ) as Record<FilmNumber, ReturnType<typeof number>>),
+      loudness: z
+        .number()
+        .min(LOUDNESS_MIN)
+        .max(LOUDNESS_MAX)
+        .nullable()
+        .optional()
+        .describe(
+          `the export's mix normalised to this LUFS (${LOUDNESS_MIN} to ${LOUDNESS_MAX}; -14 for the platforms), true peak at most -1 dBTP; null: off`,
+        ),
       sharp: z
         .array(elementId)
         .optional()
@@ -52,7 +62,7 @@ export const FILM_SCHEMAS = {
     })
     .strict()
     .describe(
-      'The whole film: motion blur, one grade (brightness, contrast, saturation, temperature), vignette and grain over every frame; null resets a field',
+      'The whole film: motion blur, one grade (brightness, contrast, saturation, temperature), vignette and grain over every frame, the loudness of its sound; null resets a field',
     ),
 }
 

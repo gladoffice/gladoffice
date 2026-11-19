@@ -471,6 +471,16 @@ const ROWS: Row[] = [
     },
   },
   {
+    // the app's video export in the local browser (docs/spec/video.md, 6)
+    source: fx('matrix.glad'),
+    to: 'mp4',
+    browser: true,
+    check: (out, detail) => {
+      expect(text(out).slice(4, 8)).toBe('ftyp')
+      expect(detail).toMatchObject({ format: 'mp4', video_codec: expect.stringMatching(/^avc/) })
+    },
+  },
+  {
     source: fx('matrix.glad'),
     to: 'zip',
     browser: true,
@@ -548,7 +558,7 @@ describe('conversion matrix (gladoffice convert)', () => {
   it("an app-only dialog export points to the app's Batch convert", async () => {
     // conversions.md 10.7: drawn pages and video are app-only
     for (const [source, to] of [
-      ['matrix.glad', 'mp4'],
+      ['matrix.glad', 'webm'],
       ['matrix.glad', 'jpg'],
       ['matrix.pdf', 'jpg'],
     ] as const) {
