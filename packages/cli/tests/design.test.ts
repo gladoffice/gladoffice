@@ -257,6 +257,43 @@ describe('gladoffice design', () => {
     expect(readFileSync(out, 'utf8')).toContain('"width":640')
   })
 
+  it("design apply grows a website's page to hold what it places below its end", async () => {
+    const file = join(tempDir(), 'site.glad')
+    const made = await run([
+      'design',
+      'create',
+      '--blank',
+      '1440x900',
+      '--kind',
+      'site',
+      '--out',
+      file,
+    ])
+    expect(made.code, made.stdout).toBe(0)
+    // 25 sections of 360 px, down to 9,000 px: a site built element by element
+    const ops = Array.from({ length: 25 }, (_, i) => ({
+      op: 'addElement',
+      page: 0,
+      element: { type: 'shape', id: `band${i}`, x: 0, y: i * 360, width: 1440, height: 360 },
+    }))
+    const r = await apply(file, ops)
+    expect(r.code, r.stdout).toBe(0)
+    const saved = JSON.parse(readFileSync(file, 'utf8')) as { pages: { height?: number }[] }
+    expect(saved.pages[0]!.height).toBe(9000)
+    const check = await run(['design', 'check', file, '--json'])
+    const issues = check.json().detail.issues as { code: string }[]
+    expect(issues.filter((issue) => issue.code === 'off-page')).toEqual([])
+    // a design keeps its page size: only a website's fixed page grows
+    const poster = await blank(tempDir())
+    expect(
+      (await apply(poster, [{ ...ops[24]!, element: { ...ops[24]!.element, y: 2000 } }])).code,
+    ).toBe(0)
+    expect(
+      (JSON.parse(readFileSync(poster, 'utf8')) as { pages: { height?: number }[] }).pages[0]!
+        .height,
+    ).toBeUndefined()
+  })
+
   it('rejects a batch atomically with the failing index, reason and suggestion', async () => {
     const file = await blank(tempDir())
     const before = readFileSync(file, 'utf8')

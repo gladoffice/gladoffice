@@ -489,7 +489,10 @@ left`).
   On a website, a fixed page (not laid out automatically) grows to hold what a batch
   places below its end (`design_apply grows a website's page to hold what it places below
 its end`; a site built element by element on a blank page ran off its 1024 px and the
-  model tried to resize the page as an element, 2026-11-05).
+  model tried to resize the page as an element, 2026-11-05). Every batch takes this step,
+  in the app, the bridge and the CLI's `design apply` alike (`design apply grows a
+  website's page to hold what it places below its end`; the CLI left 25 elements below a
+  900 px page, 2026-11-19).
   On a page laid out automatically (every template website page), the elements a batch
   adds at the page's top level become one section in reading order instead of one
   layout item each: when they all fall inside one section's box they join that section
