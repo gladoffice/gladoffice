@@ -26,6 +26,7 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'sort_range',
     'convert_to_values',
     'remove_duplicates',
+    'text_to_columns',
   ],
   format: [
     'format_range',
@@ -41,6 +42,8 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'set_col_width',
     'set_rows_hidden',
     'set_cols_hidden',
+    'group_rows',
+    'group_cols',
     'set_freeze',
     'set_filter',
     'set_filter_criteria',
@@ -57,6 +60,7 @@ export const SHEET_OP_GROUPS: Record<string, readonly string[]> = {
     'delete_defined_name',
     'add_table',
     'add_pivot',
+    'subtotal',
   ],
   visuals: ['add_chart', 'edit_chart', 'add_image', 'add_shape', 'add_sparkline'],
   structure: [
@@ -123,6 +127,12 @@ const NOTES: Record<string, string> = {
   sort_range:
     'hasHeader keeps the first row in place; formulas that stay in their own row (a row total =SUM(B2:D2)) move with their rows, one that refers to another row of the block is refused',
   remove_duplicates: 'keeps each first row (columns: which decide); kept rows move up as values',
+  text_to_columns:
+    'splits one column at the delimiter into the cells to its right (overwritten); numeric fields become numbers',
+  subtotal:
+    'range starts with its header row; inserts a "<value> Total" row after each group and a Grand Total row, so later ops address the shifted grid',
+  group_rows:
+    'group/ungroup move the outline level by one (0-7); hide_detail/show_detail hide or show the span and mark the next row as its summary',
   copy_range: 'paste values|formulas|formats and transpose are Paste Special; formats need the app',
   duplicate_sheet: 'the copy is cloned from the file; cell edits of the same batch are not in it',
 }

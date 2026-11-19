@@ -8,6 +8,7 @@ import {
   type RangeBounds,
 } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { outlineLevelRuns } from '@gladoffice/sheets-core/outline-subtotal'
 import type {
   WorkbookSnapshot,
   WorksheetState,
@@ -103,6 +104,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       dataValidations: 0,
       autoFilter: null,
       hiddenRows: [],
+      rowOutline: new Map(),
+      colOutline: new Map(),
       notes: [],
       pivots: [],
     }
@@ -132,6 +135,8 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
   const protections = new Map<string, boolean>()
   let workbookProtection: { lockStructure: boolean } | null = null
   const hidden = new Map<string, SheetStructuralOps['ops'][number][]>()
+  /** `r:` / `c:` + sheet name → outline levels as the batch's group ops have left them */
+  const outlines = new Map<string, Map<number, number>>()
   const tables: SheetTableAddition[] = []
   const visuals: SheetVisualAddition[] = []
   const chartEdits: WorkbookChartEdit[] = []
@@ -232,6 +237,55 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
           end: start + (op.count ?? 1) - 1,
           hidden: op.hidden,
         })
+        break
+      }
+      case 'group_rows':
+      case 'group_cols': {
+        // Data › Outline as the editor runs it (applyOutline): levels start from the file's
+        // and follow earlier group ops of the batch.
+        const sheet = name(op.sheetId)
+        const rows = op.op === 'group_rows'
+        const start = op.op === 'group_rows' ? op.row - 1 : columnIndex(op.column)
+        const end = start + op.count - 1
+        const key = `${rows ? 'r' : 'c'}:${sheet}`
+        const levels =
+          outlines.get(key) ??
+          new Map(rows ? fileState(sheet).rowOutline : fileState(sheet).colOutline)
+        outlines.set(key, levels)
+        const kind = rows ? ('set-rows-outline' as const) : ('set-cols-outline' as const)
+        const action = op.action ?? 'group'
+        if (action === 'group' || action === 'ungroup') {
+          const runs = outlineLevelRuns((index) => levels.get(index) ?? 0, start, end, action)
+          if (runs.length === 0) {
+            reject(
+              i,
+              op.op,
+              action === 'group'
+                ? 'the span is already at the deepest outline level (7)'
+                : 'nothing in the span is grouped',
+            )
+          }
+          for (const run of runs) {
+            for (let index = run.start; index <= run.end; index += 1) levels.set(index, run.level)
+            pushHidden(hidden, sheet, { kind, start: run.start, end: run.end, level: run.level })
+          }
+        } else {
+          // the summary row/column is the one right after the span (summaryBelow/Right)
+          const collapsed = action === 'hide_detail'
+          pushHidden(hidden, sheet, {
+            kind: rows ? 'set-rows-hidden' : 'set-cols-hidden',
+            start,
+            end,
+            hidden: collapsed,
+          })
+          pushHidden(hidden, sheet, {
+            kind,
+            start: end + 1,
+            end: end + 1,
+            level: levels.get(end + 1) ?? 0,
+            collapsed,
+          })
+        }
         break
       }
       case 'set_sheet_hidden':

@@ -47,6 +47,7 @@ import {
   type NormalizedOp,
   normalizeOp,
 } from './xlsx-dsl-expand'
+import { expandSubtotal, expandTextToColumns } from './xlsx-dsl-headless'
 import {
   readWorkbookMeta,
   diffCells,
@@ -158,6 +159,9 @@ const ADAPTER_DSL_OPS = [
   'convert_to_values',
   'remove_duplicates',
   'apply_cell_style',
+  // expand into the ops above (xlsx-dsl-headless.ts)
+  'text_to_columns',
+  'subtotal',
 ] as const
 
 export const SUPPORTED_DSL_OPS = [...ADAPTER_DSL_OPS, ...GATEWAY_DSL_OPS] as const
@@ -288,7 +292,11 @@ export async function runWorkbookDsl(
               convertWarnings,
               frozen,
             )
-          : [normalized]
+          : normalized.op === 'text_to_columns'
+            ? expandTextToColumns(normalized, adapter.getSnapshot())
+            : normalized.op === 'subtotal'
+              ? expandSubtotal(normalized, adapter.getSnapshot())
+              : [normalized]
     const labelsBefore = labels.length
     for (const op of expanded) {
       ops.push(op)

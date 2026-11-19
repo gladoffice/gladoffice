@@ -23,6 +23,14 @@ Icon sets and thresholds):
 The op schema and its threshold checks (`cfThresholdProblem`, `iconCount`) stay with the op
 catalog in `xlsx-gateway/src/domain/workbook-dsl.ts`.
 
+`@gladoffice/sheets-core/outline-subtotal` ([sheets-agent.md](../../docs/spec/sheets-agent.md),
+Headless editor ops), used by the editor's Data tools and `sheet apply`:
+
+- `outlineLevelRuns(levelAt, start, end, action)`: Group/Ungroup as runs of new levels (0-7).
+- `subtotalGroups(values)`, `subtotalRows(headerRow, groups)`, `subtotalFormula(fn, column,
+from, to)`, `SUBTOTAL_FUNCTION`: where Data › Subtotal puts its total rows and what they hold.
+- `splitFields(text, delimiter, custom?, treatConsecutiveAsOne?)`: Text to Columns on one cell.
+
 ## Tests
 
 ```bash

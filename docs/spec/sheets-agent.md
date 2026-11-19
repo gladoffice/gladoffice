@@ -152,14 +152,15 @@ answer "not available headless … use the GladOffice app".
   `{sheetId, range, shift}` run Univer's range-shift commands as Home › Insert/Delete Cells
   does (the op's sheet becomes active first; they journal as a move-range, like a drag-move). All three carry the
   App's command gates (the full load with live formulas; range shifts refuse pivot sheets), and
-  the range shifts are structural (own batch). Headless they are refused.
+  the range shifts are structural (own batch). Headless, text_to_columns runs (see Headless
+  editor ops below); the range shifts are refused.
 - **group_rows** / **group_cols** `{sheetId, row|column, count, action?}` run the ribbon's
   Data › Outline core (`applyOutline`): group/ungroup shift outline levels (0-7), hide/show
   detail hide the span and mark the summary row/column collapsed. The outline is recorded as
   journal outline ops with one undo step. **subtotal**
   `{sheetId, range, groupBy, columns, function}` runs the Subtotal dialog's core (`insertSubtotals`, now with several value
   columns); it inserts rows, so it is structural and carries the full-load and pivot-sheet
-  gates. Headless all three are refused.
+  gates. Headless all three run (see Headless editor ops below).
 - **protect_workbook** `{protected}` and **set_allow_edit_ranges** `{sheetId, ranges}` run the
   Review › Protection cores (`protection-actions.ts`) the ribbon and the Allow Edit Ranges
   dialog use: the structure lock and the sheet's range list are save payloads in the journal;
@@ -197,6 +198,42 @@ answer "not available headless … use the GladOffice app".
   the plan applies, `ai/attachment-images.ts`); the insert is the picture insert's journal path
   and frame size. Local paths and URLs are refused. Headless, `path` stays a local file or an
   https URL.
+
+### Headless editor ops (Beta)
+
+Beta (lands after the Alpha release; no feature switch, it widens an existing op set).
+`gladoffice sheet apply` runs these editor ops, which it used to refuse, with the editor's
+own rules. The grid-free parts live in `@gladoffice/sheets-core/outline-subtotal`, which the
+editor's Data tools (`data-tools-actions.ts`) use too.
+
+- **text_to_columns** expands into one `set_range` per cell of the column that holds the
+  delimiter, read from the workbook as the batch has left it: the fields overwrite the cells to
+  the right, numeric fields are numbers, empty fields clear their cell, and a cell without the
+  delimiter or with a formula is left alone (`splitFields`, the editor split's rules).
+- **subtotal** expands into `insert_rows` for every total row (top to bottom, at their final
+  places), then each total row's label (`<value> Total`, `Grand Total`), its
+  `=SUBTOTAL(9|3|1,$C$a:$C$b)` formulas and bold, as `insertSubtotals` writes them; the batch's
+  later ops address the shifted grid. At most 200 groups, as in the editor.
+- **group_rows** / **group_cols** become the gateway's outline ops (`set-rows-outline`,
+  `set-cols-outline`): levels start from the file's `outlineLevel` attributes and follow the
+  batch's earlier group ops; group/ungroup move each run by one (0-7, `outlineLevelRuns`),
+  hide/show detail hides or shows the span and marks the next row or column collapsed or not.
+  A group at level 7 or an ungroup with nothing grouped is rejected.
+- Still refused headless: **insert_cells** / **delete_cells** (shifting part of a row or
+  column needs the reference updates Univer makes) and the table row/column ops (they target a
+  table created in the same editor session; a file's tables are not addressable yet). Left for
+  a later round.
+
+Acceptance (test names):
+
+- `packages/sheets-core/tests/outline-subtotal.test.ts › group and ungroup move each run of
+equal levels by one within 0-7`, `subtotal rows land below each group and a Grand Total
+closes the range`, `text to columns splits as the editor does`.
+- `packages/cli/tests/xlsx-headless-ops.test.ts › sheet apply runs subtotal as the editor
+does`, `sheet apply splits text to columns`, `sheet apply groups, ungroups and collapses rows
+and columns`.
+- `apps/sheets/tests/shared-agent-ops.test.ts` (the editor's outline and subtotal ops, now on
+  the shared rules).
 
 ### Icon sets and thresholds (Beta)
 
