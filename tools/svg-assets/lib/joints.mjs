@@ -22,7 +22,7 @@ const SLACK = 3
 const PROP_DOWN = [60, 120]
 
 /** A pose's values with the -l and -r bones swapped (the other half of a walk cycle). */
-function mirror(values) {
+export function mirror(values) {
   const out = {}
   for (const [key, value] of Object.entries(values)) {
     const swapped = key.replace(

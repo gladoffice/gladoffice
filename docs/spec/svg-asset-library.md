@@ -666,6 +666,46 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
   | spine, chest         | ±10         |                       |            |
   | neck, head           | ±30         |                       |            |
 
+- **The joint audit's static rules** (owner, 2026-11-19; the strict screen of every rigged
+  library drawing in the editor's own motions, `tmp/svg-assets-lib/joint-audit`). Measured
+  on the geometry of the setup, a shipped pose or one test bend, never by rendering
+  (`lib/joint-audit.mjs`):
+  - **A held prop hangs from the hand** (`held-prop-on-body`): an extra bone whose paint
+    shares at least 24 units² with a hand's paint in the setup (within 2 units) is held, and
+    it hangs from that hand, its forearm or upper arm; hung from a body bone, every motion
+    that moves the arm leaves it behind (a warning), and when a shipped pose already takes
+    the hand off it, an error. Worn pieces are not held, whatever touches them: an extra bone
+    named for a cape, cloak, scarf, bag, backpack, satchel, purse, apron, hair, belt, quiver,
+    sheath, hat, helmet, hood, robe, coat, strap, glasses, mask, towel, sash, shawl, poncho,
+    tabard, pouch, vest and the like, and a weapon, coil or instrument (sword, dagger, axe,
+    rope, whip, bow, shield, guitar, lute, horn) hung on the torso (root, hips, spine, chest,
+    neck): a sheathed sword, a rope on the belt, a slung guitar.
+  - **No knee drawn bent backward** (`knee-bent-backward`, error; humanoid side and
+    three-quarter views): the editor keeps a drawn bend unless the leg is straight, the knee
+    within 2 % of the leg off the hip–ankle line (`asset-import.ts`, `isStraight`), so a knee
+    drawn even 3° backward bends backward in every motion and the IK grows it (13° in idle).
+    Draw the knee on the line or ahead of it. Bends over 10° stay with `bend-side`.
+  - **No ring at a bent joint** (`wide-joint-disc`, `hem-on-joint`, warnings; the humanoid
+    elbow, knee and ankle, the quadruped's lower legs and paws): the child is turned about
+    its pivot to test bends within its range (elbow −30, −60, −90°; knee 30, 60, 90°; ankle
+    −30, +20°; a quadruped's lower leg 30, 60°, paw −30, +26°), and the audit's ring is
+    measured round the pivot: the 10° bins, 13–39 units out, where the topmost paint is the
+    joint's outline (a stroke, or a fill in the `outline` swatch, of the child or the parent).
+    A bend that reaches 320° rings the joint when it is 40° more than the setup, or when the
+    setup already reaches 320° (a ring made by fills, which the stroke-only `joint` rule
+    does not count). Calibrated on the audit: Fable's references stay at 310° or less. When an
+    `outline`-swatch disc sits on the pivot wider than the limb's half-width, it is
+    `wide-joint-disc` (shrink the disc to the half-width); otherwise `hem-on-joint`: a
+    sleeve or trouser hem, a cuff or a boot top on the joint (move it 0.2 × the segment from
+    the pivot, or draw the end open).
+  - **Hair under the hat** (`hair-above-hat`, error; humanoid): with a worn hat (an extra
+    bone named hat, cap, helmet, hood, beanie, turban, bandana, beret, cowl or hard hat whose
+    fill overlaps the top half of the face: the head's `skin` fills), hair that is the
+    topmost fill above the hat's crown (the top of its fills, column by column, every 2
+    units) covers at most 100 units². Hair is a fill in the `hair` swatch, a hair, bun,
+    ponytail, braid, pigtail, fringe or locks bone, or another head fill that reaches above
+    the face. A hat held in the hand or worn low is not judged.
+
 - Later, for review: joint width, round ends, the side-view draw order, the sole against
   the motion engine, seam bands, gradient axes, the value plan, subpaths near a joint, the
   smallest detail, balance and hidden shapes stay with the pose sheet until the checker
@@ -747,7 +787,9 @@ exposed joint caps (section 6, 300° or more), parts below the ground in a shipp
 (section 6, Poses); from the asset-craft study (section 6, Construction): a foot or paw
 off the ground in the setup pose (`foot-ground`), a humanoid limb drawn bent the wrong way
 (`bend-side`), an uncovered shoulder, elbow, hip or knee (`joint-disc`), a gradient shared
-by two bones (`gradient-scope`); a `start` field that is not `"empty"`, not on a `parts`
+by two bones (`gradient-scope`); from the joint audit (section 6, Construction): a held prop
+that a shipped pose takes the hand off (`held-prop-on-body`), a knee drawn bent backward
+(`knee-bent-backward`), hair above a worn hat (`hair-above-hat`); a `start` field that is not `"empty"`, not on a `parts`
 asset, or with a painted shape on a bone that does not open from nothing (`start`).
 
 Warnings: proportions by style (head ÷ height, legs ÷ height), limb pair lengths, a
@@ -757,7 +799,8 @@ way (`bend-side`), leg length against hip height (`leg-fit`), a limb's child dra
 its parent (`limb-order`), an uncovered wrist, ankle, paw or tail joint
 (`joint-disc`), a grip outside the hand (`prop-grip`), a tone that does not ramp
 (`tone-ramp`), far limbs not darker (`far-tone`), a ring or open joint in the `sweep`
-pose (`rom-sweep`).
+pose (`rom-sweep`); from the joint audit: a held prop hung from a body bone
+(`held-prop-on-body`), a ring at a bent joint (`wide-joint-disc`, `hem-on-joint`).
 
 Severities were set on the P1 delivery, the fixtures and Fable's references
 (calibration of 2026-11-17): a rule that failed a good
@@ -1194,6 +1237,18 @@ library names get zh-TW once translated, git-ignored`.
 - `an aircraft may leave the ground only in a part position its hints declare as take-off, flight or retract`
 - `a grounded root may leave or rock on the ground only in a part position that moves it by its own translateY or rotate hint`
 - `a joint hidden at rest but open at the range extremes warns (rom-sweep)`
+
+`tools/svg-assets/tests/joint-audit.test.mjs` (`node --test`; fixtures in
+`tests/fixtures/joint-audit/`: library drawings before and after the 2026-11-19 joint fixes,
+a current library drawing and Fable's redraws):
+
+- `a prop the hand holds but a body bone carries warns, and fails when a shipped pose takes the hand off it (held-prop-on-body)`
+- `worn pieces and props slung on the torso are not held props (held-prop-on-body)`
+- `a knee drawn a few degrees backward fails, the same knee on the hip–ankle line passes (knee-bent-backward)`
+- `an outline disc wider than the limb that rings the bent elbow warns, the shrunk disc passes (wide-joint-disc)`
+- `a shoe top on the ankle that rings it warns (hem-on-joint)`
+- `hair above the crown of a worn hat fails, the redraw with the hair under the hat passes (hair-above-hat)`
+- `the joint-recipe references pass the joint-audit rules`
 
 The importer (`apps/svg/src/library/asset-import.test.ts`):
 
