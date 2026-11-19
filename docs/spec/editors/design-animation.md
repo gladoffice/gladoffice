@@ -521,7 +521,7 @@ stroke-draw.ts`; motion craft round 2, 2026-11-16). A Draw on or Route draw step
     follower is a layer of its own and is fine), not the ground of a button's hover fill,
     and not inside a group with a draw scale. The step's parts other than the compositor's
     own are `stroke` (only `draw`), `fill` (only `fill`) and `piece-k` (only `draw`), each
-    stroked part with its length (a line's measured from its route). Since 2026-11-18
+    stroked part with its length (a line without end caps carries its route's length like a shape; a part without a length, such as a route the renderer cannot measure, stays captured). Since 2026-11-18
     (video gaps) also a line or straight connector with a solid colour, a plain solid
     stroke (no dash style, compound or drawn kind), no end caps and nothing above around
     it (a plain line at least its stroke width plus 2 px high, as LineBody draws it
