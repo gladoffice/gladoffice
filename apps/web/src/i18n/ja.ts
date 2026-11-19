@@ -131,7 +131,7 @@ export default {
   convertScale: '倍率',
   convertToc: '目次',
   convertPdf: 'PDF',
-  convertBookmarks: 'Bookmarks from headings',
+  convertBookmarks: '見出しからしおりを作成',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'どの形式に対応していますか？',
   convertMapMore: 'その他のカテゴリ',

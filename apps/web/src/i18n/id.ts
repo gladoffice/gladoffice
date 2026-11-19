@@ -132,7 +132,7 @@ export default {
   convertScale: 'Skala',
   convertToc: 'Daftar isi',
   convertPdf: 'PDF',
-  convertBookmarks: 'Bookmarks from headings',
+  convertBookmarks: 'Buat markah buku dari judul bagian',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'Format apa saja yang didukung?',
   convertMapMore: 'Kategori lainnya',

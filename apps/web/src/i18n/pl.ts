@@ -131,7 +131,7 @@ export default {
   convertScale: 'Skala',
   convertToc: 'Spis treści',
   convertPdf: 'PDF',
-  convertBookmarks: 'Bookmarks from headings',
+  convertBookmarks: 'Zakładki z nagłówków',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'Jakie formaty są obsługiwane?',
   convertMapMore: 'Więcej kategorii',

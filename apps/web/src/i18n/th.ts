@@ -130,7 +130,7 @@ export default {
   convertScale: 'มาตราส่วน',
   convertToc: 'สารบัญ',
   convertPdf: 'PDF',
-  convertBookmarks: 'Bookmarks from headings',
+  convertBookmarks: 'สร้างบุ๊กมาร์กจากหัวเรื่อง',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'รองรับรูปแบบใดบ้าง?',
   convertMapMore: 'หมวดหมู่เพิ่มเติม',

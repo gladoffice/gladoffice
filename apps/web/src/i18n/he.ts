@@ -130,7 +130,7 @@ export default {
   convertScale: 'קנה מידה',
   convertToc: 'תוכן עניינים',
   convertPdf: 'PDF',
-  convertBookmarks: 'Bookmarks from headings',
+  convertBookmarks: 'יצירת סימניות מהכותרות',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'אילו פורמטים נתמכים?',
   convertMapMore: 'קטגוריות נוספות',

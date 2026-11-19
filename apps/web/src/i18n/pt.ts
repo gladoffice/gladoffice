@@ -132,7 +132,7 @@ export default {
   convertScale: 'Escala',
   convertToc: 'Sumário',
   convertPdf: 'PDF',
-  convertBookmarks: 'Bookmarks from headings',
+  convertBookmarks: 'Criar marcadores a partir dos títulos',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'Quais formatos são compatíveis?',
   convertMapMore: 'Mais categorias',

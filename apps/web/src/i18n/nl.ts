@@ -132,7 +132,7 @@ export default {
   convertScale: 'Schaal',
   convertToc: 'Inhoudsopgave',
   convertPdf: 'PDF',
-  convertBookmarks: 'Bookmarks from headings',
+  convertBookmarks: 'Bladwijzers maken van koppen',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'Welke indelingen worden ondersteund?',
   convertMapMore: 'Meer categorieën',

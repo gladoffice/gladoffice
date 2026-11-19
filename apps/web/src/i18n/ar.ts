@@ -131,7 +131,7 @@ export default {
   convertScale: 'المقياس',
   convertToc: 'جدول المحتويات',
   convertPdf: 'PDF',
-  convertBookmarks: 'Bookmarks from headings',
+  convertBookmarks: 'إنشاء إشارات مرجعية من العناوين',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'ما التنسيقات المدعومة؟',
   convertMapMore: 'المزيد من الفئات',

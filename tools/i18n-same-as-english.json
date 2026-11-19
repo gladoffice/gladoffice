@@ -1803,6 +1803,7 @@
     "id",
     "ms"
   ],
+  "apps/web/src/i18n|convertPdf": "*",
   "apps/web/src/i18n|footerStyles": ["fr"],
   "apps/web/src/i18n|guideTitle_android": "*",
   "apps/web/src/i18n|home": ["it"],
@@ -2049,6 +2050,7 @@
   ],
   "packages/artboard/src/i18n/locales|Deep fry": ["id", "ms"],
   "packages/artboard/src/i18n/locales|Denim": ["fr", "de", "it", "nl", "id", "ms"],
+  "packages/artboard/src/i18n/locales|Description": ["fr"],
   "packages/artboard/src/i18n/locales|Design": ["fr", "de", "pt", "it"],
   "packages/artboard/src/i18n/locales|Desktop": ["de", "it", "nl", "id", "ms"],
   "packages/artboard/src/i18n/locales|Details": ["de", "nl"],
@@ -2077,6 +2079,7 @@
     "id",
     "ms"
   ],
+  "packages/artboard/src/i18n/locales|Favicon": ["de", "it", "nl"],
   "packages/artboard/src/i18n/locales|Filters": ["nl"],
   "packages/artboard/src/i18n/locales|Flyer": ["fr", "de", "nl"],
   "packages/artboard/src/i18n/locales|Footer": ["id"],

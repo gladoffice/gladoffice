@@ -131,7 +131,7 @@ export default {
   convertScale: 'Měřítko',
   convertToc: 'Obsah',
   convertPdf: 'PDF',
-  convertBookmarks: 'Bookmarks from headings',
+  convertBookmarks: 'Záložky z nadpisů',
   convertFilePercent: '{percent} %',
   convertMapToggle: 'Které formáty jsou podporovány?',
   convertMapMore: 'Další kategorie',

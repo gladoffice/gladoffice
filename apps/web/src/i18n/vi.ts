@@ -131,7 +131,7 @@ export default {
   convertScale: 'Tỷ lệ',
   convertToc: 'Mục lục',
   convertPdf: 'PDF',
-  convertBookmarks: 'Bookmarks from headings',
+  convertBookmarks: 'Tạo dấu trang từ đề mục',
   convertFilePercent: '{percent}%',
   convertMapToggle: 'Hỗ trợ những định dạng nào?',
   convertMapMore: 'Thêm danh mục',

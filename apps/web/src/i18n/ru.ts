@@ -131,7 +131,7 @@ export default {
   convertScale: 'Масштаб',
   convertToc: 'Оглавление',
   convertPdf: 'PDF',
-  convertBookmarks: 'Bookmarks from headings',
+  convertBookmarks: 'Создать закладки из заголовков',
   convertFilePercent: '{percent} %',
   convertMapToggle: 'Какие форматы поддерживаются?',
   convertMapMore: 'Другие категории',
