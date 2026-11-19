@@ -311,7 +311,8 @@ Code & Text gets `saveFormats()`: the file's own format, plus:
 | `vtt`                  | SRT                  |
 
 - `apps/code/src/convert/` holds the mapping (own code): `data.ts` (text → value →
-  text), `xml.ts`, `csv.ts`, `subtitles.ts`. `yaml` (ISC) and `smol-toml` (BSD-3-Clause)
+  text), `xml.ts`, `csv.ts`; subtitles go through `@gladoffice/platform/subtitles`
+  (`srtToVtt`, `vttToSrt`), the reader and writers the video editor uses too. `yaml` (ISC) and `smol-toml` (BSD-3-Clause)
   parse and write YAML and TOML; both load only when a conversion needs them. XML reads
   through `DOMParser` and writes through our own serializer.
 - **Value rules.** JSON output is indented by two spaces. CSV out needs a list of records
@@ -328,8 +329,14 @@ Code & Text gets `saveFormats()`: the file's own format, plus:
   settings and `NOTE` blocks dropped towards SRT; text and basic tags (`<i>`, `<b>`,
   `<u>`) kept. As built: towards WebVTT the cue numbers are dropped too (they are
   optional there); towards SRT, cue identifiers, `STYLE` and `REGION` blocks go as well,
-  times gain their hours, and `&amp;`, `&lt;`, `&gt;` and `&nbsp;` become characters;
-  other tags (voices, classes, `<font>`) are dropped both ways.
+  times gain their hours, and character references (`&amp;`, `&lt;`, `&gt;`, `&nbsp;`,
+  numeric ones) become characters; other tags (voices, classes, `<font>`) and `{\an8}`
+  overrides are dropped both ways. Since 2026-11-18 (one subtitle module, audit D1) towards
+  WebVTT `&`, `<` and `>` in the text are escaped (an SRT's bare `&` used to stay bare,
+  which WebVTT does not allow), `&nbsp;` becomes a no-break space (it was a space), a cue
+  whose end is not after its start is left out, and blank lines inside a cue go. The CLI's
+  `convert` has the same two routes on the same functions (`srt→vtt`, `vtt→srt`): the same
+  file gives the same bytes.
 - As built: the file's own format is first and stays the default (a `.yml` file keeps
   `.yml`); a file outside the table offers no Save As formats. Converted files are UTF-8
   without a BOM with LF line endings; CSV out uses commas. The status line reads "Not
@@ -354,6 +361,11 @@ Acceptance (`apps/code/tests/convert.test.ts`):
 - `a list of records becomes CSV with the union of keys, and CSV becomes typed records`
 - `data that does not fit CSV or TOML is refused with a reason`
 - `SRT becomes WebVTT and back`
+- `Save As writes the matrix subtitles as the CLI convert does` (on
+  `e2e/fixtures/conversion-matrix/matrix.srt` and `matrix.vtt`; the CLI matrix rows
+  `srt→vtt` and `vtt→srt` expect the same text)
+- `packages/platform/tests/subtitles.test.ts`: `with basic tags, <i>, <b> and <u> stay and
+  the text around them is escaped`, `SRT to WebVTT and back keep basic tags and write LF`
 - `Save As offers the conversions of the open file's format`
 - `only JSON to YAML is a lossless conversion; every other one writes a copy`
 - `the YAML and TOML libraries load only on a conversion`
@@ -533,6 +545,16 @@ with their alt text. A `data:` URL is decoded in place, never fetched: the app's
 in a line and in table cells are embedded like block pictures. The title is the file name without its extension. The language is the
 document's (Docs detects it from the text, falling back to the UI language); a Markdown
 file's is the UI language.
+
+One path makes the book (audit D15, 2026-11-18): `htmlToBook` takes the title (with
+`headingTitle`, the first heading's text, else the given title) and `toc` (false: the
+navigation lists only the chapters) for Docs, Code & Text and the CLI, and
+`markdownToEpub(markdown, { title, language, headingTitle, toc, images })` in
+`@gladoffice/ebook/html-epub` is the Markdown path Code & Text and the CLI share (`images`
+lets the CLI embed pictures beside the file). The CLI's `convert` to EPUB (Markdown and
+Word) has no UI language and no language option: the language is the one the text is
+written in (`documentLanguage`, as Docs detects it), else `en`; until 2026-11-18 it was
+always `en`.
 
 Acceptance: `a document with headings saves as an EPUB with a table of contents`
 (`apps/docs/tests/epub-export.test.ts`), `Markdown exports as EPUB`
@@ -1019,7 +1041,11 @@ the app.
 
 Acceptance: `every ROUTES pair has a row`, one test per route named `<from>→<to>`, `a
 refused route names the command that makes it`; `convert md→epub embeds a picture beside
-the Markdown file and warns about one it cannot read` (`packages/cli/tests/viewers.test.ts`).
+the Markdown file and warns about one it cannot read`, `convert md→epub writes the language
+of the text, else English` (`packages/cli/tests/viewers.test.ts`). The subtitle rows run on
+`matrix.srt` and `matrix.vtt` and expect the text Code & Text's Save As writes (section 5).
+The `--to` help lists the routes with sources of the same targets together
+(`csv/xls/xlsb/ods→xlsx`).
 
 ### Batch convert in the CLI and MCP (owner, 2026-11-16)
 

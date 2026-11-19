@@ -13,7 +13,9 @@ Exports `.`, `./epub-write`, `./fbz`, `./html-epub`, `./kf8-write`:
 
 - `mountEditor`, `EXTENSIONS` (`.`): the shell imports this dynamically.
 - `writeEpub` (`./epub-write`), `writeKf8` (`./kf8-write`): DOM-free writers.
-- `htmlToEpub`, `htmlToBook` (`./html-epub`): an HTML body as an EPUB (needs a DOM).
+- `htmlToEpub`, `htmlToBook` (`./html-epub`): an HTML body as an EPUB (needs a DOM); `headingTitle`
+  takes the first heading as the title (`firstHeading`), `toc: false` lists only the chapters.
+- `markdownToEpub` (`./html-epub`): Markdown as an EPUB, the one path Code & Text and the CLI share.
 - `unpackFbz` (`./fbz`): the FB2 inside an FBZ.
 
 ## Layout

@@ -2,7 +2,8 @@
 /**
  * The viewers' Save As conversions that run in Node (docs/spec/viewers.md, AI › CLI and
  * MCP), on the viewers' own writers: EPUB → AZW3, MSG → EML, ICS and VCF → CSV, IPYNB → PY
- * and HTML, archives → ZIP, Markdown and DOCX → EPUB, DXF → SVG. Each loads only on its route.
+ * and HTML, archives → ZIP, Markdown and DOCX → EPUB, DXF → SVG, and Code & Text's SRT ↔
+ * WebVTT. Each loads only on its route.
  */
 import { basename, extname } from 'node:path'
 import { ensureDom } from '../dom'
@@ -21,6 +22,8 @@ const VIEWER_SOURCES = new Set([
   'tgz',
   'gz',
   'dxf',
+  'srt',
+  'vtt',
 ])
 
 /** a route of `convert` (commands/convert.ts, ROUTES) this module makes */
@@ -98,6 +101,15 @@ async function produce(
         : table.contactRows((await import('@gladoffice/viewer-calendar/vcard')).parseVcf(text), en)
     return { bytes: table.writeCsv(rows), detail: { rows: rows.length - 1 } }
   }
+  if (from === 'srt' || from === 'vtt') {
+    // the same writer as Code & Text's Save As, so both give the same file
+    const { readSubtitles, srtToVtt, vttToSrt } = await import('@gladoffice/platform/subtitles')
+    const text = new TextDecoder().decode(bytes)
+    return {
+      bytes: utf8(from === 'srt' ? srtToVtt(text) : vttToSrt(text)),
+      detail: { cues: readSubtitles(text).length },
+    }
+  }
   if (from === 'dxf') {
     const { parseDxf } = await import('@gladoffice/viewer-cad/parse')
     const { drawingToSvg } = await import('@gladoffice/viewer-cad/svg')
@@ -144,41 +156,60 @@ async function produce(
   }
 }
 
-/** Markdown and Word documents as EPUB: their HTML through the e-book package's EPUB export */
+/**
+ * Markdown and Word documents as EPUB through the e-book package, as the app's conversion
+ * without a dialog: the first heading is the title, else the file name; the language is the
+ * one the text is written in, else English (docs/spec/conversions.md, 10.7).
+ */
 async function toEpub(
   input: string,
   from: string,
   title: string,
   ctx: CommandContext,
 ): Promise<Converted> {
-  let html: string
+  // the EPUB embeds only data: and blob: pictures: files beside the source become data URLs
+  const { inlineLocalImages } = await import('./markdown')
+  const images = async (html: string) => {
+    const inlined = await inlineLocalImages(html, { file: input, ctx })
+    if (inlined.dropped.length)
+      ctx.warn({
+        code: 'pictures_dropped',
+        message: `${inlined.dropped.length} picture(s) could not be read and are left out with their alt text: ${inlined.dropped.slice(0, 3).join(', ')}${inlined.dropped.length > 3 ? ', …' : ''}`,
+        suggestion: 'put the pictures next to the source file, or embed them as data: URLs',
+      })
+    return inlined.html
+  }
+  await ensureDom()
+  const [{ htmlToBook, markdownToEpub }, { writeEpub }, { documentLanguage }] = await Promise.all([
+    import('@gladoffice/ebook/html-epub'),
+    import('@gladoffice/ebook/epub-write'),
+    import('@gladoffice/templates/detect-lang'),
+  ])
+  const language = (text: string) => documentLanguage(text, 'en').lang
   if (from === 'docx') {
     const { openDocument, closeDocument, documentHtml, notesHtml } = await import('./docx')
     const doc = await openDocument(readInput(input))
+    let html: string
     try {
       const exported = documentHtml(doc, { notes: 'html', images: true })
       html = exported.html + notesHtml(exported.notes)
     } finally {
       closeDocument(doc)
     }
-  } else {
-    const { markdownToHtml } = await import('./markdown')
-    const page = await markdownToHtml(new TextDecoder().decode(readInput(input)), title)
-    html = /<body>([\s\S]*)<\/body>/.exec(page)?.[1] ?? page
-  }
-  // the EPUB embeds only data: and blob: pictures: files beside the source become data URLs
-  const { inlineLocalImages } = await import('./markdown')
-  const inlined = await inlineLocalImages(html, { file: input, ctx })
-  html = inlined.html
-  if (inlined.dropped.length)
-    ctx.warn({
-      code: 'pictures_dropped',
-      message: `${inlined.dropped.length} picture(s) could not be read and are left out with their alt text: ${inlined.dropped.slice(0, 3).join(', ')}${inlined.dropped.length > 3 ? ', …' : ''}`,
-      suggestion: 'put the pictures next to the source file, or embed them as data: URLs',
+    const text = new DOMParser().parseFromString(html, 'text/html').body.textContent ?? ''
+    const book = await htmlToBook(await images(html), {
+      title,
+      language: language(text),
+      headingTitle: true,
     })
-  await ensureDom()
-  const { htmlToBook } = await import('@gladoffice/ebook/html-epub')
-  const { writeEpub } = await import('@gladoffice/ebook/epub-write')
-  const book = await htmlToBook(html, { title, language: 'en' })
-  return { bytes: writeEpub(book), detail: { chapters: book.chapters.length } }
+    return { bytes: writeEpub(book), detail: { chapters: book.chapters.length } }
+  }
+  const markdown = new TextDecoder().decode(readInput(input))
+  const { book, bytes } = await markdownToEpub(markdown, {
+    title,
+    language: language(markdown),
+    headingTitle: true,
+    images,
+  })
+  return { bytes, detail: { chapters: book.chapters.length } }
 }

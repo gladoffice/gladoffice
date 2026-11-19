@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { strFromU8, unzipSync } from 'fflate'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { htmlToBook, htmlToEpub } from '../src/html-epub'
+import { htmlToBook, htmlToEpub, markdownToEpub } from '../src/html-epub'
 import { PNG } from './fixtures'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -64,5 +64,41 @@ describe('html-epub', () => {
     const files = unzipSync(await htmlToEpub('<h1>A</h1><p>b</p>', { title: 'T', language: 'en' }))
     expect(strFromU8(files.mimetype!)).toBe('application/epub+zip')
     expect(strFromU8(files['OEBPS/chapter-1.xhtml']!)).toContain('<h1 id="h-1">A</h1>')
+  })
+
+  it('markdownToEpub titles the book with the first heading, else the file name, and can drop the headings from the navigation', async () => {
+    const md = 'Intro line.\n\n# The river\n\nText.\n\n## Banks\n\nMore.\n'
+    const { book, bytes } = await markdownToEpub(md, {
+      title: 'notes',
+      language: 'de',
+      headingTitle: true,
+    })
+    expect(book.metadata).toMatchObject({ title: 'The river', language: 'de' })
+    expect(book.toc.map((entry) => entry.label)).toEqual(['The river'])
+    expect(book.toc[0]!.children?.map((entry) => entry.label)).toEqual(['Banks'])
+    expect(strFromU8(unzipSync(bytes).mimetype!)).toBe('application/epub+zip')
+    // the menu's book keeps the file name; no heading falls back to it as well
+    expect((await markdownToEpub(md, { title: 'notes', language: 'en' })).book.metadata.title).toBe(
+      'notes',
+    )
+    const plain = await markdownToEpub('No heading.\n', {
+      title: 'plain',
+      language: 'en',
+      headingTitle: true,
+    })
+    expect(plain.book.metadata.title).toBe('plain')
+    const flat = await markdownToEpub(md, { title: 'notes', language: 'en', toc: false })
+    expect(flat.book.toc).toEqual([])
+  })
+
+  it('markdownToEpub hands the page body to images before the book reads it', async () => {
+    const images = vi.fn(async (html: string) => html.replace('beside.png', dataUrl))
+    const { book } = await markdownToEpub('# Pics\n\n![A dot](beside.png)\n', {
+      title: 'pics',
+      language: 'en',
+      images,
+    })
+    expect(images).toHaveBeenCalledOnce()
+    expect(book.files.map((f) => f.mediaType)).toEqual(['image/png'])
   })
 })

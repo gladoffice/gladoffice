@@ -585,6 +585,24 @@ describe('viewer conversions', () => {
     )
   })
 
+  it('convert md→epub writes the language of the text, else English', async () => {
+    const opf = (out: string) => {
+      const zip = unzipSync(readFileSync(out))
+      return new TextDecoder().decode(zip[Object.keys(zip).find((n) => n.endsWith('.opf'))!])
+    }
+    const german = file(
+      'haus.md',
+      'Vorwort.\n\n# Das Haus am Fluss\n\nDas Haus steht seit vielen Jahren am Ufer des Flusses, und die Kinder spielen jeden Tag auf der Wiese hinter dem Garten.\n',
+    )
+    const book = opf((await ok('convert', { file: german, to: 'epub' })).output_path)
+    expect(book).toContain('<dc:language>de</dc:language>')
+    expect(book).toMatch(/<dc:title[^>]*>Das Haus am Fluss</)
+    const short = file('short.md', 'Hi.\n')
+    expect(opf((await ok('convert', { file: short, to: 'epub' })).output_path)).toContain(
+      '<dc:language>en</dc:language>',
+    )
+  })
+
   it('the viewers guide lists every viewer tool', async () => {
     const r = await call('guide', { domain: 'viewers' })
     expect(r.isError).toBe(false)
