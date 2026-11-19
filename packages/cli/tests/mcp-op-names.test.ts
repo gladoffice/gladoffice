@@ -30,7 +30,7 @@ async function call(name: string, args: Record<string, unknown>): Promise<Result
     content: { type: string; text: string }[]
   }
   const text = r.content.map((c) => c.text).join('\n')
-  const envelope = r.content.at(-1)?.text ?? ''
+  const envelope = r.content[0]?.text ?? ''
   return { isError: r.isError === true, text, json: () => JSON.parse(envelope) }
 }
 
@@ -104,7 +104,7 @@ describe('mcp op names', () => {
       },
       music: async () => {
         const out = join(dir, 'names.gladmusic')
-        expect((await call('create_music', { out })).isError).toBe(false)
+        expect((await call('music_create', { out })).isError).toBe(false)
         return out
       },
       svg: async () => {
@@ -160,7 +160,7 @@ describe('mcp op names', () => {
       expect(r.json().detail.failures[0], tool).toMatchObject({
         index: 0,
         op: `${name}x`,
-        reason: 'unknown_op',
+        code: 'unknown_op',
         did_you_mean: name,
       })
     }
@@ -171,7 +171,7 @@ describe('mcp op names', () => {
     })
     expect(created.isError).toBe(true)
     expect(created.json().detail.failures[0]).toMatchObject({
-      reason: 'unknown_op',
+      code: 'unknown_op',
       did_you_mean: typos.slides,
     })
   }, 120_000)

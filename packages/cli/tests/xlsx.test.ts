@@ -460,10 +460,10 @@ describe('gladoffice sheet read: --cols, --max-rows, --where, --stats', () => {
     expect(d.range).toBe('A1:D5')
     const outside = await run(['sheet', 'read', xlsx, '--range', 'A1:B5', '--cols', 'D', '--json'])
     expect(outside.code).toBe(1)
-    expect(outside.json().error).toBe('out_of_range')
+    expect(outside.json().code).toBe('out_of_range')
     const bad = await run(['sheet', 'read', xlsx, '--cols', 'A;B', '--json'])
     expect(bad.code).toBe(1)
-    expect(bad.json().error).toBe('invalid_argument')
+    expect(bad.json().code).toBe('invalid_argument')
   })
 
   it('--max-rows stops early and says how to continue', async () => {
@@ -513,7 +513,7 @@ describe('gladoffice sheet read: --cols, --max-rows, --where, --stats', () => {
     const typo = await run(['sheet', 'read', xlsx, '--where', 'formlua', '--json'])
     expect(typo.code).toBe(1)
     expect(typo.json()).toMatchObject({
-      error: 'invalid_argument',
+      code: 'invalid_argument',
       suggestion: 'did you mean --where formula',
     })
   })
@@ -735,7 +735,11 @@ describe('sheet guard rails', () => {
     )
     const r = await run(['sheet', 'apply', xlsx, '--ops', ops, '--json'])
     expect(r.code).toBe(1)
-    expect(r.json().detail.failures[0]).toMatchObject({ index: 0, reason: 'op_rejected' })
+    expect(r.json().detail.failures[0]).toMatchObject({
+      index: 0,
+      code: 'unknown_field',
+      field: 'colour',
+    })
     expect(r.json().message).toContain('colour')
     const nested = join(dir, 'nested.json')
     writeFileSync(
@@ -747,7 +751,10 @@ describe('sheet guard rails', () => {
     const n = await run(['sheet', 'apply', xlsx, '--ops', nested, '--json'])
     expect(n.code).toBe(1)
     expect(n.json().message).toContain('fontColour')
-    expect(n.json().detail.failures[0].did_you_mean).toBe('fontColor')
+    expect(n.json().detail.failures[0]).toMatchObject({
+      field: 'format.fontColour',
+      did_you_mean: 'format.fontColor',
+    })
   })
 
   it('needs --force to write --out over another existing file, but edits in place freely', async () => {

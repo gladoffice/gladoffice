@@ -12,6 +12,7 @@ import { flagString, flagStrings, type ParsedArgs } from '../args'
 import { assertAllowed, resolveInput } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT, type CommandResult, type ErrorReason } from '../result'
+import { categoryShown } from '../beta-formats'
 
 type ConvertFile = (
   input: string,
@@ -76,7 +77,9 @@ export function expandGlob(pattern: string, cwd: string): string[] {
 
 /** `--to pdf`, `--to docs=pdf --to sheets=csv` or `--to docs=pdf,sheets=csv` */
 function parseTargets(values: string[]): { all?: string; byCategory: Map<string, string> } {
-  const categories = new Set(conversions.map((entry) => entry.category))
+  const categories = new Set(
+    conversions.map((entry) => entry.category).filter((category) => categoryShown(category)),
+  )
   const byCategory = new Map<string, string>()
   let all: string | undefined
   for (const item of values.flatMap((value) => value.split(','))) {
@@ -102,10 +105,11 @@ function parseTargets(values: string[]): { all?: string; byCategory: Map<string,
   return { ...(all ? { all } : {}), byCategory }
 }
 
+/** A file the batch did not convert: its error code and message, as an error envelope says them. */
 interface Skipped {
   input: string
-  reason: string
-  error?: ErrorReason
+  code: ErrorReason
+  message: string
   suggestion?: string
 }
 
@@ -143,7 +147,7 @@ export async function runBatch(
   for (const spec of args.positionals) {
     const matches = GLOB.test(spec) ? expandGlob(spec, ctx.cwd) : [resolve(ctx.cwd, spec)]
     if (!matches.length)
-      skipped.push({ input: spec, reason: 'no file matches', error: 'file_not_found' })
+      skipped.push({ input: spec, code: 'file_not_found', message: 'no file matches' })
     for (const path of matches) if (!inputs.includes(path)) inputs.push(path)
   }
   if (!inputs.length && !skipped.length)
@@ -160,8 +164,8 @@ export async function runBatch(
     if (!to) {
       skipped.push({
         input,
-        reason: category ? `no --to for its category ${category}` : 'no GladOffice kind opens it',
-        error: 'unsupported',
+        code: 'unsupported',
+        message: category ? `no --to for its category ${category}` : 'no GladOffice kind opens it',
       })
       continue
     }
@@ -183,16 +187,15 @@ export async function runBatch(
       first ??= failure
       skipped.push({
         input,
-        reason: failure.message,
-        error: failure.reason,
+        code: failure.reason,
+        message: failure.message,
         ...(failure.suggestion ? { suggestion: failure.suggestion } : {}),
       })
     }
   }
   const detail = { converted, skipped }
   if (!converted.length) {
-    const code = first?.code ?? EXIT.usage
-    throw new CliError(code, `nothing converted: ${skipped.length} file(s) skipped`, detail, {
+    throw new CliError(EXIT.usage, `nothing converted: ${skipped.length} file(s) skipped`, detail, {
       reason: first?.reason ?? 'unsupported',
       suggestion: 'see detail.skipped for the reason of each file',
     })
@@ -210,3 +213,6 @@ export async function runBatch(
     detail,
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const CONVERT_BATCH_WARNING_CODES = ['files_skipped'] as const

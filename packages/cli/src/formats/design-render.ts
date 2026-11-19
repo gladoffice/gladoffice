@@ -11,7 +11,7 @@ import { mkdirSync } from 'node:fs'
 import { basename, dirname, extname, join } from 'node:path'
 import { assertAllowed, readInput, writeChecked, type PathContext } from '../fs'
 import { designPageScript, hostedFontsDir, subsetWasmPath } from '../resources'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, unavailable, BROWSER_INSTALL_HINT } from '../result'
 import { codePoints, FONT_FALLBACK, hostedFaceRules, type FontReport } from './design-fonts'
 import { parseDesign } from './design'
 import { frameAt, frameTimes } from './design-video'
@@ -43,7 +43,7 @@ export async function openPresentation(path: string) {
       EXIT.file,
       `${basename(path)} could not be opened as a presentation: ${err instanceof Error ? err.message : String(err)}`,
       undefined,
-      { reason: 'invalid_argument' },
+      { reason: 'invalid_file' },
     )
   }
 }
@@ -62,11 +62,15 @@ export async function renderDesignToPngs(
   const count = doc.pages.length
   if (opts.only !== undefined && (opts.only < 0 || opts.only >= count)) {
     const flag = opts.range?.flag ?? 'page'
+    const base = opts.range?.oneBased === false ? 0 : 1
     throw new CliError(
       EXIT.usage,
-      `--${flag} ${opts.only + 1} is out of range: the document has ${count} page(s)`,
+      `--${flag} ${opts.only + base} is out of range: the document has ${count} page(s)`,
       undefined,
-      { reason: 'invalid_argument', suggestion: `pass --${flag} 1 to ${count}` },
+      {
+        reason: 'invalid_argument',
+        suggestion: `pass --${flag} ${base} to ${count - 1 + base}${base ? '' : ' (0-based)'}`,
+      },
     )
   }
   const { browser, fonts } = await openBrowser(doc, path, ctx, find)
@@ -157,14 +161,13 @@ export async function openBrowser(
 ) {
   const executable = find()
   if (!executable)
-    throw new CliError(
-      EXIT.usage,
+    throw unavailable(
       `rendering .${extname(path).slice(1).toLowerCase()} needs Chrome, Chromium or Edge, and none was found`,
-      undefined,
+      'browser',
       {
-        reason: 'unsupported',
         suggestion:
           'install Chrome or Chromium (or set CHROME_PATH), or export a PDF in the GladOffice app and render that',
+        install_hint: BROWSER_INSTALL_HINT,
       },
     )
   const files = secure ? pageFiles(ctx.env) : undefined

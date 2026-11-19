@@ -1058,7 +1058,7 @@ tweening, no per-frame layers of their own; the frame strip is the only new surf
   are unchanged: no GIF, APNG or animated WebP), so its catalogue marks the frames ops not
   available headless and `image apply` rejects them, naming `live_connect` (a live Image tab
   runs them).
-  (`packages/cli/tests/image.test.ts`: `image apply refuses the frames ops: the command line
+  (`packages/cli/tests/image.test.ts`: `image apply answers unavailable for the frames ops: the command line
   opens and saves no animation`.)
 
 Acceptance (`packages/image-editor/tests/animation.test.ts`): `Make animation puts the
@@ -1152,7 +1152,7 @@ undoable operations as the user's own. Nothing of this is in the editor's first 
 agent surface (`src/agent/`) loads when the assistant first talks to an Image tab or the
 CLI/MCP tool is first called.
 
-- **Read** (`image_read {section?}`): the picture as compact text: its size, the layers
+- **Read** (`image_read {section?}` in the app; `{part?}` over MCP and `--part` on the command line, as the viewers name it): the picture as compact text: its size, the layers
   top first (index, name, kind: pixels, group, adjustment with its values; visibility,
   opacity, blend mode, mask, the active one), the selection (none, or its box and the share
   of the picture it covers), the history (step names, the current position), the
@@ -1236,7 +1236,7 @@ CLI/MCP tool is first called.
     animation) in plain JavaScript; JPEG, WebP (lossy and lossless), BMP and AVIF through
     the browser's own decoder in the local Chrome, Chromium or Edge the `render` path uses
     (formats/diagrams.ts), as the app decodes them. Without such a browser these files are
-    refused with `unsupported` and the next step (install Chrome or set `CHROME_PATH`, or
+    refused with `unavailable` (`detail.needs: "browser"`, exit 4) and the next step (install Chrome or set `CHROME_PATH`, or
     open the picture in the app). The first bytes decide, not the name.
   - **Out:** the file's own format, or `--out` by its extension: PNG, JPEG, WebP, GIF,
     TIFF, PSD (the layers), TGA, BMP. The app's save options (Save options above) are flags
@@ -1261,7 +1261,7 @@ CLI/MCP tool is first called.
     open (`previewOf` above: at most 1024 px on the longer side, transparency over the
     light checkerboard) to `--preview <path.png>`, or by default to a file in the system's
     temporary folder named after the picture; the text ends with its path and scale, and
-    `detail.preview` carries `{ path, width, height, scale }`. `--section preview` (also on
+    `detail.preview` carries `{ path, width, height, scale }`. `--part preview` (also on
     MCP `image_read`) returns only the preview line, and MCP attaches the PNG as an image
     content block (agent-rpc.md, Images in tool results), as the app's `section:
     "preview"` hands it to a model that reads pictures. The `selectDescription` op's note
@@ -1303,13 +1303,13 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
   `a PSD keeps its active layer, so the next batch changes the same layer`
   (and `PSD keeps the active layer, inside a group too`, `formats.test.ts`),
   `image_apply over MCP rejects an op that needs a browser`, `guide image lists the op groups`,
-  `image apply refuses the frames ops: the command line opens and saves no animation`
+  `image apply answers unavailable for the frames ops: the command line opens and saves no animation`
 - CLI (2026-11-18, `packages/cli/tests/image-formats.test.ts`): `image apply writes a
   palette PNG with --colors and --dither`, `image apply writes a lossless WebP without a
   browser`, `image apply writes a GIF and reads a still GIF back`, `a flag the target
   format does not take is refused`, `an empty batch with --out converts and without --out is
-  refused`, `image read writes a preview PNG and reports its path`, `image_read section
-  preview attaches the PNG over MCP`, `JPEG and WebP are refused with unsupported and a next
+  refused`, `image read writes a preview PNG and reports its path`, `image_read part
+  preview attaches the PNG over MCP`, `JPEG and WebP are refused with unavailable and a next
   step when no browser is found`, `convert routes pictures between formats`; with a local
   browser: `image apply reads a WebP and writes a JPEG with --quality`, `image apply reads a
   JPEG and writes a lossy WebP`

@@ -15,6 +15,7 @@
 import { build } from 'esbuild'
 import {
   copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -288,6 +289,26 @@ export function esbuildOptions() {
   }
 }
 
+/**
+ * The style data named styles need (style_prompt, design create --style, guide style;
+ * docs/spec/agent-connector.md, What the package carries): stylepick's static data, made by
+ * its own build when no web build has made it (as apps/web/config/stylepick-data.ts does).
+ * The package carries the English prompts and briefs only (about 6 MB).
+ */
+function styleData() {
+  const stylepick = join(repo, 'packages/stylepick')
+  const hash = () =>
+    /DATA_HASH = '(\w+)'/.exec(readFileSync(join(stylepick, 'src/engine/data-hash.ts'), 'utf8'))[1]
+  if (!existsSync(join(stylepick, 'dist/static', hash(), 'prompt', 'en'))) {
+    const made = spawnSync('bun', ['tools/engine/build-static.ts'], {
+      cwd: stylepick,
+      stdio: ['ignore', 'ignore', 'inherit'],
+    })
+    if (made.status !== 0) throw new Error("stylepick's tools/engine/build-static.ts failed")
+  }
+  return { hash: hash(), dir: join(stylepick, 'dist/static', hash()) }
+}
+
 async function bundle() {
   const missing = assets().filter(([from]) => !existsSync(from))
   if (missing.length) {
@@ -296,6 +317,8 @@ async function bundle() {
         'run `bun run build:wasm` at the repository root for the spreadsheet engine',
     )
   }
+  // before the bundle: stylepick's build may write the data hash the bundle inlines
+  const styles = styleData()
   // a checkout's bin/gladoffice may be running the old bundle: only a release build (prepack) starts clean
   if (process.argv.includes('--clean')) rmSync(dist, { recursive: true, force: true })
   const previous = previousOutputs()
@@ -314,6 +337,11 @@ async function bundle() {
     copyFileSync(from, join(dist, to))
   }
   writeFileSync(join(dist, 'design-catalog.json'), JSON.stringify(designCatalog()))
+  rmSync(join(dist, 'stylepick'), { recursive: true, force: true })
+  for (const kind of ['prompt', 'brief'])
+    cpSync(join(styles.dir, kind, 'en'), join(dist, 'stylepick', styles.hash, kind, 'en'), {
+      recursive: true,
+    })
   // Mermaid and WaveDrom for the headless browser that draws diagrams (src/formats/diagrams.ts)
   const page = await bundleDiagramPage()
   writeFileSync(join(dist, 'diagram-page.js'), page.code)

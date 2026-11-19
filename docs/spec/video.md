@@ -239,7 +239,7 @@ video finds only them` (`agent/templates.test.ts`), `every video template has mo
     own audio and captions stay; the template's are not added.
   - The in-app agent's `apply_template` (taking the template whole) and the CLI's
     `design create --template` and `design apply-template` (MCP `design_create`,
-    `apply_template`) take a template's sound effects and captions the same way, and its
+    `design_apply_template`) take a template's sound effects and captions the same way, and its
     library music too (2026-11-12): the agent through the editor's own path above (the
     template is applied in one undoable step, the music joins when it is rendered, without
     an undo step of its own); the CLI renders each piece with its music renderer (the one
@@ -1402,8 +1402,8 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     set as asked (`ui.exportPreset`), the whole video chosen; the user presses Export and
     picks where to save. Nothing is written by the AI.
   - CLI: `design create --kind video` is 16:9 unless `--blank` gives 9:16, 1:1, 4:5,
-    4:3, 21:9 or WxH. `design check` adds `video-time` and `video-audio` (warnings) and
-    `video-silent` (info). `convert clip.glad --to hyperframes` (alias `--to zip`; a video composition, not the
+    4:3, 21:9 or WxH. `design check` adds `video_time` and `video_audio` (warnings) and
+    `video_silent` (info). `convert clip.glad --to hyperframes` (alias `--to zip`; a video composition, not the
     website, which is `--to html`) and `render --time <ms>` run in
     the local Chrome the CLI renders with: the composition is the editor's writer with
     the HTML export's markup, the GladOffice fonts inline in `index.html` as data URLs
@@ -1442,7 +1442,7 @@ opts)`, with the page side `src/design-page-export.ts`): any export the page scr
     encoder (Chrome on Linux: H.264 yes, AAC no, 2026-11-18) the sound is Opus in the MP4, as
     in the app, and a warning `audio_opus` says so; where it writes no MP4 at all the export's
     fallback writes WebM beside it (`<name>.webm`, `fallback` in `notes`, a warning).
-    Without a browser the answer is `unsupported` as for `render`. Acceptance
+    Without a browser the answer is `unavailable` as for `render`. Acceptance
     (`packages/cli/tests/video-export.test.ts`, skipped without Chrome or ffmpeg): `convert
 --to mp4 writes the video with its sound and captions, and verify-mp4 passes it`, `--srt
 writes the captions beside the MP4`, `--no-sound writes a silent MP4`;
@@ -1626,8 +1626,8 @@ toast`). A move or a trim stops at the neighbouring cues (never
     batch), `addCaption {start, end?, text, id?}` (refused when it overlaps a cue),
     `setCaption {id, start?, end?, text?}`, `removeCaption {id}`, `setCaptionStyle {font?,
 size?, color? (#RRGGBB), background?, position?}`; `design read` adds
-    `video.captions: { cues, style? }`. `design check`: `video-caption` (warning) and
-    `video-caption-fast` (info). The CLI's `render --time` frame draws the cue showing at
+    `video.captions: { cues, style? }`. `design check`: `video_caption` (warning) and
+    `video_caption_fast` (info). The CLI's `render --time` frame draws the cue showing at
     that moment over the scene (`design-page.ts`, the caption page the preview stage
     draws, laid out with Pretext in the CLI's browser); the caption font is declared with
     the document's fonts.
@@ -1788,7 +1788,7 @@ edge stops at the scene end while its source goes on is cut by the scene`). **Sp
   - AI: `setMediaClip {id, offset?, rate?, muted?, fadeIn?, fadeOut?, volume?, loop?}`
     and `splitElement {id, at, newId?}` (video and audio elements only; `at` at least
     100 ms inside the element's time); `design read` adds `kind`, `source` (the length)
-    and `clip` to a media element's entry; `design check` warns `video-clip`.
+    and `clip` to a media element's entry; `design check` warns `video_clip`.
   - HTML export: a clip's fades ramp its volume in the page's media script (`shells.ts`,
     outside the player runtime): `data-fade-in`/`-out` in seconds of the clip, and
     `data-media-end` (seconds into the source) when the element's time has an end. While

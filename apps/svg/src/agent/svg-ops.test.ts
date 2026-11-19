@@ -65,7 +65,8 @@ describe('svg op catalog', () => {
       failure: expect.objectContaining({
         index: 1,
         op: 'addRect',
-        reason: 'op_rejected',
+        reason: 'unknown_field',
+        field: 'widht',
         did_you_mean: 'width',
         usage: expect.stringMatching(/^Usage: addRect \{.*width.*\} \(fields: guide shapes\)$/),
       }),
@@ -274,7 +275,7 @@ describe('svg op catalog', () => {
         fill: { type: 'radial', centre: { x: 0, y: 0 }, radius: 5, stops },
       },
     ])
-    expect('failure' in misspelt && misspelt.failure.error).toMatch(/did you mean "center"/)
+    expect('failure' in misspelt && misspelt.failure.error).toMatch(/did you mean "fill.center"/)
   })
 
   it('a linear gradient may carry type linear', () => {
@@ -457,7 +458,15 @@ describe('svg op catalog', () => {
   it('transform of a keyed property is rejected, naming setKeys', () => {
     const project = run(blank(), [
       { op: 'addRect', id: 'box', x: 10, y: 10, width: 20, height: 20 },
-      { op: 'setKeys', node: 'box', property: 'scaleX', keys: [{ time: 0, value: 1 }, { time: 500, value: 2 }] },
+      {
+        op: 'setKeys',
+        node: 'box',
+        property: 'scaleX',
+        keys: [
+          { time: 0, value: 1 },
+          { time: 500, value: 2 },
+        ],
+      },
     ])
     const result = applySvgOpsWith(project, [{ op: 'transform', ids: ['box'], scaleX: 2 }])
     expect(result).toEqual({
@@ -468,24 +477,52 @@ describe('svg op catalog', () => {
       }),
     })
     // a property without keys still changes
-    expect(run(project, [{ op: 'transform', ids: ['box'], scaleY: 2 }]).nodes.box!.transform.scaleY).toBe(2)
+    expect(
+      run(project, [{ op: 'transform', ids: ['box'], scaleY: 2 }]).nodes.box!.transform.scaleY,
+    ).toBe(2)
   })
 
   it('addIk warns about the rotation keys its chain ignores', () => {
     const rig = [
       { op: 'addBone', id: 'thigh', from: { x: 100, y: 100 }, to: { x: 100, y: 150 } },
-      { op: 'addBone', id: 'shin', parent: 'thigh', from: { x: 100, y: 150 }, to: { x: 100, y: 200 } },
+      {
+        op: 'addBone',
+        id: 'shin',
+        parent: 'thigh',
+        from: { x: 100, y: 150 },
+        to: { x: 100, y: 200 },
+      },
     ]
-    const keyed = { op: 'setKeys', bone: 'thigh', property: 'rotation', keys: [{ time: 0, value: 0 }, { time: 500, value: 30 }] }
-    const result = applySvgOpsWith(blank(), [...rig, keyed, { op: 'addIk', bone: 'shin', id: 'legIk', target: 'foot' }])
+    const keyed = {
+      op: 'setKeys',
+      bone: 'thigh',
+      property: 'rotation',
+      keys: [
+        { time: 0, value: 0 },
+        { time: 500, value: 30 },
+      ],
+    }
+    const result = applySvgOpsWith(blank(), [
+      ...rig,
+      keyed,
+      { op: 'addIk', bone: 'shin', id: 'legIk', target: 'foot' },
+    ])
     if ('failure' in result) throw new Error(JSON.stringify(result.failure))
     expect(result.records.at(-1)!.warnings).toEqual([
-      expect.objectContaining({ code: 'ik_ignores_keys', message: expect.stringMatching(/thigh rotation/) }),
+      expect.objectContaining({
+        code: 'ik_ignores_keys',
+        message: expect.stringMatching(/thigh rotation/),
+      }),
     ])
     // the keys stay: removing the IK brings them back
-    expect(result.project.tracks.some((t) => t.boneId === 'thigh' && t.property === 'rotation')).toBe(true)
+    expect(
+      result.project.tracks.some((t) => t.boneId === 'thigh' && t.property === 'rotation'),
+    ).toBe(true)
     // no keys, no warning
-    const clean = applySvgOpsWith(blank(), [...rig, { op: 'addIk', bone: 'shin', id: 'legIk', target: 'foot' }])
+    const clean = applySvgOpsWith(blank(), [
+      ...rig,
+      { op: 'addIk', bone: 'shin', id: 'legIk', target: 'foot' },
+    ])
     expect('records' in clean && clean.records.at(-1)!.warnings).toBeFalsy()
     // the guide shows the target field
     expect(readGuide(svgGuide(), { topic: 'bones' }).output).toContain(

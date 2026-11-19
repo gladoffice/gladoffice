@@ -30,9 +30,10 @@ import {
   type BatchMode,
 } from '../batch'
 import { RESEND, type OpFailure } from '../op-errors'
+import { aliasedDetail, canonicalOps } from '../ops-input'
 
 const FORMULAS_NOT_CACHED = (message: string): Warning => ({ code: 'formulas_not_cached', message })
-const FORMULA_ERRORS = (message: string): Warning => ({ code: 'formula_errors', message })
+const FORMULA_ERRORS = (message: string): Warning => ({ code: 'formula_error', message })
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -188,12 +189,13 @@ async function applyOps(
   args: Args,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const ops = readJsonList(spec, '--ops', ctx)
+  const { ops, aliased } = await canonicalOps(readJsonList(spec, '--ops', ctx), 'sheets')
   const source = readFileSync(path)
   const mode = batchMode(args)
   const { outcome: r, failures, applied } = await runBatch(source, ops, mode, args, ctx, path)
   const counts = batchCounts(ops.length, applied, failures.length)
   const detail: Record<string, unknown> = {
+    ...aliasedDetail(aliased),
     plan: r.plan,
     cells: r.edits.length,
     structural: r.structuralOps.reduce((n, s) => n + s.ops.length, 0),
@@ -208,6 +210,7 @@ async function applyOps(
       { summary: `dry run: ${applied} of ${ops.length} ops validated, nothing written`, detail },
       counts,
       failures,
+      true,
     )
   }
   const output = resolveOutput(flagString(args, 'out'), ctx, {
@@ -275,7 +278,7 @@ async function runBatch(
     )[0]!
     failures.sort((a, b) => a.index - b.index)
     return new CliError(
-      first.code,
+      first.exitCode,
       `${prefix}${first.message}`,
       { ...first.detail, failures, batch: batchCounts(ops.length, 0, failures.length) },
       { reason: first.reason, suggestion: withResend(first.suggestion) },
@@ -300,7 +303,7 @@ async function runBatch(
       failures.push({ ...f, index })
       dropped.push(
         new CliError(
-          err.code,
+          err.exitCode,
           err.message.replace(/^ops\[\d+\]/, `ops[${index}]`),
           { ...err.detail, failures: [{ ...f, index }] },
           { reason: err.reason, suggestion: err.suggestion },
@@ -407,3 +410,6 @@ function writeWarnings(w: { warning?: string; formulaError?: string; notes?: War
   ]
   return warnings.length ? { warnings } : {}
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const SHEET_WARNING_CODES = ['formula_error', 'formulas_not_cached', 'op_warning'] as const

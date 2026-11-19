@@ -1734,13 +1734,14 @@ before the packages that use them`.
 Owner decisions, 2026-11-13 (`TODO.md`, Alpha scope) and 2026-11-14: there is no `beta`
 branch any more. Beta work lands on `next` behind a build-time switch, so the code stays on
 the branch, stays lazy, and turning a part on is one flag. A part not yet released is off by
-default until it is released. Three switches:
+default until it is released. Four switches:
 
-| Switch          | Environment variable       | Default                | Part                                                            |
-| --------------- | -------------------------- | ---------------------- | --------------------------------------------------------------- |
-| `FEATURE_3D`    | `GLADOFFICE_FEATURE_3D`    | off; `on` turns it on  | the 3D editor ([scene3d.md](scene3d.md), Feature switch)        |
-| `FEATURE_SVG`   | `GLADOFFICE_FEATURE_SVG`   | on; `off` turns it off | the SVG editor ([svg-editor.md](svg-editor.md), Feature switch) |
-| `FEATURE_VIDEO` | `GLADOFFICE_FEATURE_VIDEO` | on; `off` turns it off | new Video documents ([video.md](video.md), Feature switch)      |
+| Switch                 | Environment variable              | Default                | Part                                                             |
+| ---------------------- | --------------------------------- | ---------------------- | ---------------------------------------------------------------- |
+| `FEATURE_3D`           | `GLADOFFICE_FEATURE_3D`           | off; `on` turns it on  | the 3D editor ([scene3d.md](scene3d.md), Feature switch)         |
+| `FEATURE_SVG`          | `GLADOFFICE_FEATURE_SVG`          | on; `off` turns it off | the SVG editor ([svg-editor.md](svg-editor.md), Feature switch)  |
+| `FEATURE_VIDEO`        | `GLADOFFICE_FEATURE_VIDEO`        | on; `off` turns it off | new Video documents ([video.md](video.md), Feature switch)       |
+| `FEATURE_BETA_FORMATS` | `GLADOFFICE_FEATURE_BETA_FORMATS` | off; `on` turns it on  | the Beta formats in the CLI and MCP server (below, Beta formats) |
 
 - **Builds.** Alpha (the deploy, `main`): 3D off, SVG on, Video on. The dev
   preview (port 4180) builds `next` with every switch on (`GLADOFFICE_FEATURE_3D=on`; SVG
@@ -1783,6 +1784,20 @@ default until it is released. Three switches:
   `newKinds` of the workspace control, `designKinds` of the CLI) take `with3d`, `withSvg`
   and `withVideo` arguments, in that order, that default to the constants, so unit tests
   check both states.
+- **Beta formats** (owner decision, 2026-11-19, API review before the Alpha freeze).
+  `FEATURE_BETA_FORMATS` hides the formats that ship in Beta from the CLI and the MCP
+  server (`packages/cli/src/beta-formats.ts`): with it off there is no `paged` or `cad`
+  command and no `paged_read` or `cad_read` tool (DjVu, XPS, DXF), `guide viewers` names
+  neither, `convert` has no DXF route, and `guide export` and `convert --to
+<category>=<format>` list no `paged` or `cad` category and none of the extensions
+  `pages`, `numbers`, `key`, `vsdx`, `vsd`, `pub`, `djvu`, `djv`, `xps`, `oxps`, `dxf`.
+  The `model` category follows `FEATURE_3D`. Nothing is deleted; `on` brings all of it
+  back. The web app's viewers and imports are out of this switch's scope (the web build
+  defines the constant so it exists, and nothing there reads it) unless the owner extends
+  it. Acceptance (`packages/cli/tests/beta-formats.test.ts`): `is off by default, as in the
+Alpha build`, `off: no DjVu, XPS or DXF tool, command, guide line, category or route`,
+  `on: the read tools, guide lines, categories and routes come back`;
+  `packages/cli/tests/viewers.test.ts` runs with the switch on.
 - **E2E.** Specs for a hidden part run only when its switch is on for the test run as for
   the build (`e2e/web/helpers.ts`: `feature3d`, `featureSvg`, `featureVideo`);
   `e2e/web/feature-3d-off.spec.ts` and `e2e/web/feature-off.spec.ts` check the off builds.

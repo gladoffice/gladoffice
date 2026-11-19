@@ -8,6 +8,7 @@ import { promptPath } from '@gladoffice/stylepick/prompt'
 import { promptData } from '@gladoffice/stylepick/tools/prompts/data'
 import { briefPath } from '@gladoffice/stylepick/picker/brief'
 import { VIDEO_MOTION_GUIDE } from '@gladoffice/artboard/agent/video-motion-guide'
+import { stylesAvailable } from '../src/resources'
 import { run, tempDir } from './helpers'
 
 function setup() {
@@ -142,6 +143,30 @@ describe('gladoffice guide style', () => {
     expect(detail.brief).toBe(
       "Plain, carved copy. Avoid gradients.\n\nAnswer in the user's language.",
     )
+  })
+
+  it('a language without bundled prompts reads the English one; no data names no internal folder', async () => {
+    const { dir, env } = setup()
+    const de = await run(['guide', 'style', 'woodcut', '--prompt', '--lang', 'de'], {
+      cwd: dir,
+      env,
+    })
+    expect(de.code, de.stderr).toBe(0)
+    // the style's own words in English, the prompt's frame in German
+    expect(de.stdout).toContain('# Linocut and woodcut')
+    // features.libraries.styles reads the same answer
+    expect(stylesAvailable(env)).toBe(true)
+    const empty = tempDir()
+    const none = await run(['guide', 'style', 'woodcut', '--prompt', '--json'], {
+      cwd: dir,
+      env: { ...env, GLADOFFICE_STYLEPICK_DATA: empty },
+    })
+    // the style data is a library: unavailable, exit 4 (docs/spec/agent-editors.md)
+    expect(none.code).toBe(4)
+    expect(none.json()).toMatchObject({ code: 'unavailable', detail: { needs: 'library:styles' } })
+    const text = JSON.stringify(none.json())
+    expect(text).toContain('in this installation')
+    expect(text).not.toMatch(/stylepick|STYLEPICK|checkout|web build|packages\//)
   })
 
   it('guide style refuses a style without a brief', async () => {

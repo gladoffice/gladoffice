@@ -42,7 +42,6 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     name: 'design_check',
     command: 'design',
     verb: 'check',
-    readOnly: true,
     images: true,
     description:
       'Check a .glad design: the template validator (errors, warnings), layout and type issues (overflow, overlap, contrast, size, alignment, spacing, orphans, pictures) and video motion, each with page px, ids and a fix (guide design check). Run it before a page is done. overlay draws each page with the issues boxed and numbered.',
@@ -62,14 +61,14 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'create',
     description:
-      'Create a .glad design from a template (a library id in a checkout of the GladOffice repository, or a template .json path; images are inlined) or an empty page of a given size. With style, the result carries the prompt of that style (detail.stylePrompt) to design in. Then design_read for the ids and design_apply to fill it.',
+      'Create a .glad design from a template (a library id where the template library is installed, or a template .json path; images are inlined) or an empty page of a given size. With style, the result carries the prompt of that style (detail.stylePrompt) to design in. Then design_read for the ids and design_apply to fill it.',
     options: [
       'template',
       'blank',
       'name',
       { key: 'kind', choices: [...KINDS] },
       {
-        key: 'designMd',
+        key: 'design_md',
         option: 'design-md',
         kind: 'inline-md',
         stem: 'DESIGN',
@@ -77,7 +76,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
           "a project's DESIGN.md text: its tokens (colours, fonts, corners) become the theme",
       },
       'style',
-      { key: 'out', description: 'output .glad path (required)', required: true },
+      { key: 'out', description: 'output .glad path', required: true },
       'force',
     ],
   },
@@ -89,17 +88,17 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     readOnly: true,
     plainText: true,
     description:
-      'Read a visual style reference as Markdown before designing in that style. Uses local stylepick data from a built checkout or GLADOFFICE_STYLEPICK_DATA. An unknown id answers with the closest ids (detail.closest). Does not change any file.',
+      'Read a visual style reference as Markdown (English) before designing in that style. An unknown id answers with the closest ids (detail.closest). Does not change any file.',
     positionals: [{ key: 'style', description: 'the style id, for example woodcut' }],
     options: [{ key: 'kind', choices: STYLE_PROMPT_CHOICES }, 'lang'],
   },
   {
-    name: 'template_search',
+    name: 'design_templates',
     command: 'design',
     verb: 'search',
     readOnly: true,
     description:
-      'Search the template catalogue (repo checkout; any language): ids, name, category, size, pages, tags; the first with page roles.',
+      'Search the template catalogue (any language): ids, name, category, size, pages, tags; the first with page roles.',
     positionals: [
       {
         key: 'query',
@@ -119,13 +118,13 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     ],
   },
   {
-    name: 'picture_search',
+    name: 'design_pictures',
     command: 'design',
     verb: 'pictures',
     readOnly: true,
     images: true,
     description:
-      'Find real pictures in the GladOffice picture library (repository checkout) for a topic in any language: id, description, kind (photo, illustration, cut-out), size, aspect and local path. Give the path to slides_apply addPicture bytes, or the path or id as an image src in design_apply.',
+      'Find real pictures in the GladOffice picture library for a topic in any language: id, description, kind (photo, illustration, cut-out), size, aspect and local path. Give the path to slides_apply addPicture bytes, or the path or id as an image src in design_apply.',
     positionals: [{ key: 'query', description: 'what the picture shows, any language' }],
     options: [
       { key: 'orientation', choices: ['landscape', 'portrait', 'square'] },
@@ -141,30 +140,30 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     ],
   },
   {
-    name: 'apply_template',
+    name: 'design_apply_template',
     command: 'design',
     verb: 'apply-template',
     description:
-      'Apply a library template to a .glad design. A document with content keeps it when the template is of its kind (deck, design, site, app), each text in a template slot of its role (no slot: the notes in a deck, a new page elsewhere). sampleContent, or an empty design, takes the template whole.',
+      'Apply a library template to a .glad design. A document with content keeps it when the template is of its kind (deck, design, site, app), each text in a template slot of its role (no slot: the notes in a deck, a new page elsewhere). sample_content, or an empty design, takes the template whole.',
     positionals: [{ key: 'file', description: 'path of the .glad' }],
     options: [
       {
-        key: 'id',
-        option: 'template',
-        description: 'a template id from template_search (or a template .json path)',
+        key: 'template',
+        description: 'a template id from design_templates (or a template .json path)',
         required: true,
       },
-      { key: 'sampleContent', option: 'sample-content' },
+      'sample-content',
+      'dry-run',
       'out',
       'force',
     ],
   },
   {
-    name: 'write_content',
+    name: 'design_write',
     command: 'design',
     verb: 'write',
     description:
-      "Write a whole presentation, website, app or design as content by role, never layout: one entry per page (outline first) with its role and its title, body, bullets, cta, stats, items or people. Laid out with template (from template_search, of the file's kind), else the file's own design. Pages without a role get one by the rules. Replaces every page.",
+      "Write a whole presentation, website, app or design as content by role, never layout: one entry per page (outline first) with its role and its title, body, bullets, cta, stats, items or people. Laid out with template (from design_templates, of the file's kind), else the file's own design. Pages without a role get one by the rules. Replaces every page.",
     positionals: [{ key: 'file', description: 'path of the .glad document' }],
     options: [
       {
@@ -177,8 +176,9 @@ export const DESIGN_TOOLS: ToolSpec[] = [
       },
       {
         key: 'template',
-        description: 'a template id from template_search (or a template .json path)',
+        description: 'a template id from design_templates (or a template .json path)',
       },
+      'dry-run',
       'out',
       'force',
     ],

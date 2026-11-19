@@ -5,7 +5,7 @@ import { applyTextOps, decodeText, encodeText } from '../formats/text'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion } from '../op-errors'
 import { runApplyBatch } from '../batch'
-import { parseOpsArray, readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { DEFAULT_MAX_LINES } from './text'
@@ -98,7 +98,7 @@ async function apply(
   const path = resolveInput(file, ctx)
   const text = decodeText(readInput(path), path)
   const { text: opsText, source } = readOpsInput(args, ctx)
-  const ops = parseOpsArray(opsText, source)
+  const { ops, aliased } = await canonicalOps(parseOpsArray(opsText, source), 'text')
   const {
     outcome: result,
     applied,
@@ -112,7 +112,12 @@ async function apply(
     },
     (f) => opSuggestion(f, 'text'),
   )
-  const detail = { ops: ops.length, records: result.records, lines: result.file.lines.length }
+  const detail = {
+    ops: ops.length,
+    ...aliasedDetail(aliased),
+    records: result.records,
+    lines: result.file.lines.length,
+  }
   if (flagBool(args, 'dry-run')) {
     return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail })
   }

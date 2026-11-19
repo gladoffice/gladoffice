@@ -31,7 +31,7 @@ import { skillCommand } from './commands/skill'
 import { slidesCommand } from './commands/slides'
 import { textCommand } from './commands/text'
 import { viewerCommands } from './commands/viewers'
-import { CommandRegistry, commandHelp, type CommandContext } from './registry'
+import { CommandRegistry, commandHelp, type CommandContext, type CommandDef } from './registry'
 import {
   CliError,
   EXIT,
@@ -43,7 +43,8 @@ import {
   type Warning,
 } from './result'
 import { didYouMean } from './suggest'
-import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
+import { FEATURE_3D, FEATURE_BETA_FORMATS, FEATURE_SVG } from '@gladoffice/platform/features'
+import { BETA_COMMANDS } from './beta-formats'
 
 declare const __GLADOFFICE_VERSION__: string | undefined
 
@@ -62,9 +63,14 @@ function devVersion(): string {
 
 /**
  * Every command; `model3d` only with the 3D switch on (docs/spec/scene3d.md, Feature switch),
- * `svg` only with the SVG switch on (docs/spec/svg-editor.md, Feature switch).
+ * `svg` only with the SVG switch on (docs/spec/svg-editor.md, Feature switch), `paged` and
+ * `cad` only with the Beta formats switch on (docs/spec/architecture.md, Feature switches).
  */
-export function defaultRegistry(with3d = FEATURE_3D, withSvg = FEATURE_SVG): CommandRegistry {
+export function defaultRegistry(
+  with3d = FEATURE_3D,
+  withSvg = FEATURE_SVG,
+  withBeta = FEATURE_BETA_FORMATS,
+): CommandRegistry {
   const registry = new CommandRegistry()
     .register(infoCommand)
     .register(convertCommand)
@@ -91,7 +97,8 @@ export function defaultRegistry(with3d = FEATURE_3D, withSvg = FEATURE_SVG): Com
     .register(bridgeHostCommand)
     .register(skillCommand)
     .register(setupCommand)
-  for (const command of viewerCommands) registry.register(command)
+  for (const command of viewerCommands)
+    if (withBeta || !BETA_COMMANDS.includes(command.name)) registry.register(command)
   return registry
 }
 
@@ -116,26 +123,39 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
   }
   let args: ParsedArgs
   try {
-    args = parseArgs(argv, booleanFlags(registry))
+    args = parseCliArgs(argv, registry)
   } catch (err) {
     // a usage error from the parser itself (`--force=true`): there are no parsed flags yet
     if (!(err instanceof CliError)) throw err
     const command = argv.find((a) => !a.startsWith('-')) ?? null
     if (argv.includes('--json')) io.stdout(JSON.stringify(toJsonError(command, err)))
     else io.stderr(formatHumanError(err))
-    return err.code
+    return err.exitCode
   }
   const json = flagBool(args, 'json')
   const name = args.positionals.shift() ?? null
 
+  // the envelope's `tool`: the command path (`slides apply`) once the command is known
+  let tool = name
   const fail = (err: CliError): ExitCode => {
-    if (json) io.stdout(JSON.stringify(toJsonError(name, err)))
+    if (json) io.stdout(JSON.stringify(toJsonError(tool, err)))
     else io.stderr(formatHumanError(err))
-    return err.code
+    return err.exitCode
   }
 
   if (flagBool(args, 'version')) {
-    io.stdout(json ? JSON.stringify({ status: 'ok', version: VERSION }) : `gladoffice ${VERSION}`)
+    // the API version and what this installation has (agent-connector.md, API version and features)
+    const api = await import('./api-version')
+    io.stdout(
+      json
+        ? JSON.stringify({
+            status: 'ok',
+            version: VERSION,
+            api: api.API_VERSION,
+            features: api.features(opts.env ?? process.env),
+          })
+        : `gladoffice ${VERSION} (API ${api.API_VERSION})`,
+    )
     return EXIT.ok
   }
   if (name === null || (name === 'help' && args.positionals.length === 0)) {
@@ -185,6 +205,7 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
     )
   }
 
+  tool = commandPath(def, args.positionals[0])
   const warnings: Warning[] = []
   const ctx: CommandContext = {
     cwd: opts.cwd ?? process.cwd(),
@@ -211,7 +232,7 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
     audit('ok', EXIT.ok, result.outputPath)
     const quiet = typeof def.quiet === 'function' ? def.quiet(args) : def.quiet
     if (!quiet) {
-      io.stdout(json ? JSON.stringify(toJsonOk(def.name, result)) : formatHuman(result))
+      io.stdout(json ? JSON.stringify(toJsonOk(tool, result)) : formatHuman(result))
     }
     return EXIT.ok
   } catch (err) {
@@ -220,7 +241,7 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
         ? err
         : (staleBundle(err) ??
           new CliError(EXIT.conversion, err instanceof Error ? err.message : String(err)))
-    audit('error', error.code)
+    audit('error', error.exitCode)
     return fail(error)
   }
 }
@@ -247,6 +268,13 @@ function staleBundle(err: unknown): CliError | undefined {
   )
 }
 
+/** `slides apply`: the command and its verb, when the first argument is one of the verbs its usage lists. */
+export function commandPath(def: CommandDef, first: string | undefined): string {
+  if (!first || !/^[a-z][a-z-]*$/.test(first)) return def.name
+  const verb = new RegExp(`(?:^|\\| )${def.name} (?:<[^>]*\\b${first}\\b[^>]*>|${first}\\b)`)
+  return verb.test(def.usage) ? `${def.name} ${first}` : def.name
+}
+
 const SECRET_FLAG = /^--(password|api[-_]?key|token|secret)$/i
 
 /** Secrets never reach the audit log; the flag stays so the call is still recognizable. */
@@ -268,9 +296,24 @@ export function redactArgv(argv: readonly string[]): string[] {
   return out
 }
 
-function booleanFlags(registry: CommandRegistry): Set<string> {
-  const names = new Set(['json', 'help', 'version'])
-  for (const def of registry.list()) {
+const GLOBAL_BOOLEANS = ['json', 'help', 'version']
+
+/**
+ * The argv of one invocation. A flag is boolean only in the command that declares it so
+ * (docs takes a bare `--track`, music harmonize `--track <id>`); the command is found
+ * first with the global switches alone, and an argv whose command that does not find
+ * (a command's own switch before its name) falls back to every command's switches.
+ */
+export function parseCliArgs(argv: readonly string[], registry: CommandRegistry): ParsedArgs {
+  const first = parseArgs(argv, new Set(GLOBAL_BOOLEANS))
+  const [name, sub] = first.positionals
+  const def = registry.get(name === 'help' ? (sub ?? '') : (name ?? ''))
+  return parseArgs(argv, booleanFlags(def ? [def] : registry.list()))
+}
+
+function booleanFlags(defs: readonly CommandDef[]): Set<string> {
+  const names = new Set(GLOBAL_BOOLEANS)
+  for (const def of defs) {
     for (const o of def.options ?? []) if (!o.value) names.add(o.name)
   }
   return names
@@ -296,8 +339,8 @@ function globalHelp(registry: CommandRegistry): string {
     '  --help     show help for a command',
     '  --version  print the version',
     '',
-    'Exit codes: 0 ok, 1 usage, 2 file, 3 conversion failed',
-    'Errors (--json): { status, code, error, message, suggestion?, detail? }; error is a stable reason such as unknown_op or target_not_found',
+    'Exit codes: 0 ok, 1 usage, 2 file, 3 conversion failed, 4 unavailable here (needs a browser, the app, a model or a library)',
+    'Errors (--json): { status, tool, code, exit_code, message, suggestion?, detail? }; code is a stable string such as unknown_op or target_not_found',
     'Batches (<domain> apply --ops): --mode strict by default (a rejected op writes nothing); --mode best-effort writes what applied and answers status "partial" with detail.batch counts',
   ].join('\n')
 }

@@ -24,11 +24,14 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   const path = resolveInput(args.positionals[0], ctx)
   const outDir = outputDirectory(flagString(args, 'out'), ctx)
   const design = DESIGN_RENDERABLE.includes(extname(path).slice(1).toLowerCase())
+  // page numbers follow the file's read tool (agent-editors.md, Render): design_read and
+  // slides_read count from 0, pdf_read from 1
+  const base = design ? 0 : 1
   const options = {
     outDir,
     scale: parseScale(flagString(args, 'scale')),
-    only: pageIndex(flagString(args, 'page')),
-    range: { flag: 'page', oneBased: true },
+    only: pageIndex(flagString(args, 'page'), base),
+    range: { flag: 'page', oneBased: base === 1 },
     ...timeFlag(flagString(args, 'time'), design),
     ...framesFlag(args, design),
     log: ctx.log,
@@ -50,7 +53,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     }
   const stem = basename(path, extname(path))
   const detail: Record<string, unknown> = {
-    files: files.map((f) => ({ ...f, page: f.page + 1 })),
+    files: files.map((f) => ({ ...f, page: f.page + base })),
     formats: [...RENDERABLE, ...OFFICE_RENDERABLE, ...DESIGN_RENDERABLE],
     // a Word or Excel file: its editor's PDF in the browser, then PDFium
     via:
@@ -67,7 +70,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   if (flagBool(args, 'grid') || frames) {
     const sheet = contactSheet(
       files.map((f) => ({
-        page: f.page + 1,
+        page: f.page + base,
         png: readFileSync(f.path),
         ...(frames ? { label: seconds(f.at ?? 0) } : {}),
       })),
@@ -167,15 +170,19 @@ function framesFlag(
 /** ms as seconds for a label: 2.6, 0, 12.25 */
 const seconds = (ms: number) => String(Math.round(ms / 10) / 100)
 
-function pageIndex(raw: string | undefined): number | undefined {
+/** `--page` as a 0-based index, from the file's own base */
+function pageIndex(raw: string | undefined, base: 0 | 1): number | undefined {
   if (raw === undefined) return undefined
   const n = Number(raw)
-  if (!Number.isInteger(n) || n < 1) {
-    throw new CliError(EXIT.usage, '--page must be 1 or more', undefined, {
-      reason: 'invalid_argument',
-    })
+  if (!Number.isInteger(n) || n < base) {
+    throw new CliError(
+      EXIT.usage,
+      `--page must be ${base} or more (${base ? '1-based for this file' : '0-based for a .pptx or .glad'})`,
+      undefined,
+      { reason: 'invalid_argument' },
+    )
   }
-  return n - 1
+  return n - base
 }
 
 function positive(raw: string | undefined, fallback: number, flag: string): number {

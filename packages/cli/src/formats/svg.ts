@@ -57,7 +57,7 @@ export async function openDrawing(bytes: Uint8Array, path: string): Promise<Open
   }
   if (!/<svg[\s>]/.test(text))
     throw new CliError(EXIT.file, `${basename(path)}: no <svg> element`, undefined, {
-      reason: 'invalid_argument',
+      reason: 'invalid_file',
       suggestion: 'pass an SVG file',
     })
   await ensureDom()
@@ -76,7 +76,7 @@ export async function openDrawing(bytes: Uint8Array, path: string): Promise<Open
       EXIT.file,
       `${basename(path)}: the SVG could not be read (${err instanceof Error ? err.message : String(err)})`,
       undefined,
-      { reason: 'invalid_argument', suggestion: 'pass a well-formed SVG file' },
+      { reason: 'invalid_file', suggestion: 'pass a well-formed SVG file' },
     )
   }
 }

@@ -167,7 +167,7 @@ const FOOTER = [
   'visuals must come after any row/column op of their sheet; defined-name ops cannot share a batch with sheet',
   'or row/column ops. Formulas written by a batch are evaluated by the workbook engine and stored',
   'with their results; functions the engine lacks are left for Excel to compute on open (warning formulas_not_cached),',
-  'and a formula the engine cannot parse is reported separately (warning formula_errors) so a bad reference is not',
+  'and a formula the engine cannot parse is reported separately (warning formula_error) so a bad reference is not',
   'mistaken for a missing function.',
 ]
 

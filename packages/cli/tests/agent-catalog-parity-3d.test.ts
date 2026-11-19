@@ -4,6 +4,11 @@
 import { vi } from 'vitest'
 import { describeCatalogParity } from './catalog-parity'
 
-vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
+vi.mock('@gladoffice/platform/features', () => ({
+  FEATURE_3D: true,
+  FEATURE_SVG: true,
+  FEATURE_VIDEO: true,
+  FEATURE_BETA_FORMATS: false,
+}))
 
 describeCatalogParity()

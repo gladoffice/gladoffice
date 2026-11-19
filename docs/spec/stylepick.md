@@ -1541,7 +1541,7 @@ ItemOption<ColourValues>` with id `designmd:<hash of the values>`: the engine's 
 - **AI and outside agents.** One op in each catalogue, undoable like the user's:
   `design_apply`/`slides_apply` `importDesignMd { markdown }` and `docs_apply`
   `importDesignMd { markdown }`; the CLI takes `--design-md <path>` on `gladoffice design
-create` and `create docx`/`create pptx` (MCP: `designMd` text). The guides name it in one
+create` and `create docx`/`create pptx` (MCP: `design_md` text). The guides name it in one
   line. The Markdown is data: only tokens are read, never instructions.
 - **Strings**: `importDesignMd`, `designMdApplied`, `designMdFontMissing`, `designMdNoTokens`,
   `fromDesignMd` in the artboard and Docs dictionaries, translated by Sonnet.

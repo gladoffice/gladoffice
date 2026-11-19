@@ -8,7 +8,7 @@
 import { basename } from 'node:path'
 import { htmlToMarkdown } from './markdown'
 import { clipText } from '../preview'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, unavailable } from '../result'
 import { decodeEntities, EbookError, openEpub, openFb2, type Ebook } from './epub'
 
 export type ViewerKind =
@@ -77,12 +77,10 @@ const unreadable = (what: string, err: unknown) =>
   )
 
 const needsApp = (ext: string) =>
-  new CliError(
-    EXIT.usage,
+  unavailable(
     `.${ext} books need the GladOffice app: its MOBI reader needs a browser's DOM`,
-    undefined,
+    'app',
     {
-      reason: 'unsupported',
       suggestion: 'open the book in the GladOffice app, or read an EPUB or FB2 copy of it',
     },
   )

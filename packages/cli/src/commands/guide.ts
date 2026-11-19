@@ -46,7 +46,7 @@ export const guideCommand: CommandDef = {
       name: 'lang',
       value: 'lang',
       description:
-        "guide style: the user's language (default en); stylepick writes briefs in en, zh, fr, es, ja and ko, other languages get English with an answer-in-the-user's-language line",
+        "guide style: the user's language (default en); briefs are written in en, zh, fr, es, ja and ko, other languages get English with an answer-in-the-user's-language line",
     },
   ],
   run: (args, ctx) => import('./guide-run').then((m) => m.run(args, ctx)),

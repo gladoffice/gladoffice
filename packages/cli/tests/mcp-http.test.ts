@@ -9,8 +9,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { defaultRegistry } from '../src/cli'
 import { fetchToFile, FileStore, safeName } from '../src/mcp/files'
 import { startHttp, type HttpHandle } from '../src/mcp/http'
-import { defaultOut } from '../src/mcp/remote'
-import { createContext, disposeContext } from '../src/mcp/run'
+import { defaultOut, materializeInputs } from '../src/mcp/remote'
+import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { resolveTools } from '../src/mcp/tools'
 import { tempDir } from './helpers'
 
@@ -113,7 +113,7 @@ describe('gladoffice mcp --http', () => {
     expect(url).toMatch(new RegExp(`^${handle.url}/files/[a-f0-9]{16}/report\\.docx$`))
     const r = await call('info', { file: url })
     expect(r.isError).toBe(false)
-    expect(r.json()).toMatchObject({ status: 'ok', command: 'info', detail: { format: 'docx' } })
+    expect(r.json()).toMatchObject({ status: 'ok', tool: 'info', detail: { format: 'docx' } })
   })
 
   it('edits an uploaded file and hands the result back as a download and a resource', async () => {
@@ -140,7 +140,7 @@ describe('gladoffice mcp --http', () => {
     writeFileSync(local, bytes)
     const check = await call('docs_read', { file: local, range: '0', full: true })
     expect(check.isError).toBe(true)
-    expect(check.json().error).toBe('outside_allowed_roots')
+    expect(check.json().code).toBe('outside_allowed_roots')
   })
 
   it('creates a document without an out path and returns the file', async () => {
@@ -157,7 +157,7 @@ describe('gladoffice mcp --http', () => {
   it('reports an unreachable URL as a file error', async () => {
     const r = await call('info', { file: `${handle.url}/files/0123456789abcdef/gone.docx` })
     expect(r.isError).toBe(true)
-    expect(r.json()).toMatchObject({ error: 'file_not_found' })
+    expect(r.json()).toMatchObject({ code: 'file_not_found' })
   })
 
   it('keeps sessions apart: a relative deck folder is private to its session', async () => {
@@ -192,7 +192,7 @@ describe('gladoffice mcp --http', () => {
       expect(JSON.parse(startText).status).not.toBe('error')
       const peek = await other.callTool({ name: 'deck_build', arguments: { dir: 'deck' } })
       const peekText = (peek.content as Content[])[0]!.text!
-      expect(JSON.parse(peekText)).toMatchObject({ status: 'error', error: 'missing_argument' })
+      expect(JSON.parse(peekText)).toMatchObject({ status: 'error', code: 'missing_argument' })
     } finally {
       await other.close()
     }
@@ -213,7 +213,7 @@ describe('gladoffice mcp --http', () => {
       })
       const text = (peek.content as Content[])[0]!.text!
       expect(peek.isError).toBe(true)
-      expect(JSON.parse(text).error).toBe('outside_allowed_roots')
+      expect(JSON.parse(text).code).toBe('outside_allowed_roots')
       const plant = await other.callTool({
         name: 'create_docx',
         arguments: {
@@ -222,7 +222,7 @@ describe('gladoffice mcp --http', () => {
         },
       })
       expect(plant.isError).toBe(true)
-      expect(JSON.parse((plant.content as Content[])[0]!.text!).error).toBe('outside_allowed_roots')
+      expect(JSON.parse((plant.content as Content[])[0]!.text!).code).toBe('outside_allowed_roots')
       // this session still reads its own output
       const own = await call('docs_read', { file: mine.output_path, range: '0', full: true })
       expect(own.json().detail.items[0].text).toContain('Private')
@@ -286,6 +286,61 @@ describe('remote defaults', () => {
       const inPlace: Record<string, unknown> = { file: 'a.docx' }
       defaultOut(tools.get('docs_apply')!, inPlace, ctx)
       expect(inPlace.out).toBeUndefined()
+      // every tool whose out is required on stdio gets one, with the extension it writes
+      for (const tool of tools.values()) {
+        if (!tool.params.some((p) => p.key === 'out' && p.required)) continue
+        const given: Record<string, unknown> = { file: 'letter.docx', id: 'minuet' }
+        defaultOut(tool, given, ctx)
+        expect(given.out, tool.name).toBeDefined()
+      }
+      const merged: Record<string, unknown> = { file: 'letter.docx' }
+      defaultOut(tools.get('merge')!, merged, ctx)
+      expect(String(merged.out)).toMatch(/\/letter\.docx$/)
+      const song: Record<string, unknown> = {}
+      defaultOut(tools.get('music_create')!, song, ctx)
+      expect(String(song.out)).toMatch(/\.gladmusic$/)
+      const opened: Record<string, unknown> = { id: 'minuet' }
+      defaultOut(tools.get('music_library_open')!, opened, ctx)
+      expect(String(opened.out)).toMatch(/\/minuet\.gladmusic$/)
+      const drawing: Record<string, unknown> = { width: 10, height: 10 }
+      defaultOut(tools.get('svg_create')!, drawing, ctx)
+      expect(String(drawing.out)).toMatch(/\.svg$/)
+      const mix: Record<string, unknown> = { file: 'a.wav' }
+      defaultOut(tools.get('audio_render')!, mix, ctx)
+      expect(String(mix.out)).toMatch(/\.wav$/)
+      const score: Record<string, unknown> = { file: 's.gladmusic', format: 'pdf' }
+      defaultOut(tools.get('music_render')!, score, ctx)
+      expect(String(score.out)).toMatch(/\.pdf$/)
+    } finally {
+      disposeContext(ctx)
+    }
+  })
+})
+
+describe('remote inputs', () => {
+  it('takes a URL for every parameter that names a file, a list too, never for a folder', async () => {
+    const ctx = createContext({ cwd: tempDir(), env: process.env, log: () => {}, mode: 'http' })
+    const local = (url: string) => `/uploads/${url.split('/').pop()}`
+    const own = { ...ctx, files: { resolveOwnUrl: local } as unknown as McpContext['files'] }
+    try {
+      const tools = new Map(resolveTools(registry).map((t) => [t.name, t]))
+      const u = (name: string) => `http://h:1/files/abc/${name}`
+      const convert: Record<string, unknown> = { files: [u('a.docx'), u('b.docx')], to: 'pdf' }
+      await materializeInputs(tools.get('convert')!, convert, own)
+      expect(convert.files).toEqual(['/uploads/a.docx', '/uploads/b.docx'])
+      const replace: Record<string, unknown> = { file: u('d.pptx'), spec_file: u('p.json') }
+      await materializeInputs(tools.get('slides_replace')!, replace, own)
+      expect(replace.spec_file).toBe('/uploads/p.json')
+      const design: Record<string, unknown> = { template: u('t.json'), out: 'x.glad' }
+      await materializeInputs(tools.get('design_create')!, design, own)
+      expect(design.template).toBe('/uploads/t.json')
+      const check: Record<string, unknown> = { file: u('x.glad'), brief: u('brief.txt') }
+      await materializeInputs(tools.get('design_check')!, check, own)
+      expect(check.brief).toBe('/uploads/brief.txt')
+      // a folder is never a URL: spec_dir stays as given
+      const deck: Record<string, unknown> = { spec_dir: u('pages'), out: 'd.pptx' }
+      await materializeInputs(tools.get('create_pptx')!, deck, own)
+      expect(deck.spec_dir).toBe(u('pages'))
     } finally {
       disposeContext(ctx)
     }

@@ -216,10 +216,22 @@ export function musicLibraryDir(env: NodeJS.ProcessEnv): string | null {
   return firstExisting([root ? join(root, 'packages', 'music-library', 'library') : null])
 }
 
-/** stylepick's static data (`packages/stylepick/dist/static`, written by the web build), in a checkout. */
+/**
+ * The style data `style_prompt`, `design create --style` and `guide style` read: the English
+ * prompts and briefs the package carries (dist/stylepick, build.mjs), else in a checkout
+ * stylepick's static data (`packages/stylepick/dist/static`, written by the web build).
+ */
 export function stylepickDataDir(): string | null {
   const root = workspaceRoot()
-  return firstExisting([root ? join(root, 'packages', 'stylepick', 'dist', 'static') : null])
+  return firstExisting([
+    join(scriptDir(), 'stylepick'),
+    root ? join(root, 'packages', 'stylepick', 'dist', 'static') : null,
+  ])
+}
+
+/** whether this installation has the style data (named styles; features.libraries.styles) */
+export function stylesAvailable(env: NodeJS.ProcessEnv): boolean {
+  return !!(env.GLADOFFICE_STYLEPICK_DATA || stylepickDataDir())
 }
 
 /**

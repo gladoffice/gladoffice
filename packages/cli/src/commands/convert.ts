@@ -5,6 +5,8 @@ import { AUDIO_OPTIONS } from '../exports/audio-routes'
 import { MUSIC_OPTIONS } from '../exports/music-routes'
 import { EXPORT_AREAS } from '../exports/routes'
 import type { CommandDef } from '../registry'
+import { FEATURE_BETA_FORMATS } from '@gladoffice/platform/features'
+import { formatShown } from '../beta-formats'
 
 /**
  * Conversions that run in this process. The app's own exports (PDF, pictures, video
@@ -52,11 +54,11 @@ export const ROUTES: Record<string, readonly string[]> = {
 }
 
 /** every route: the in-process conversions plus the headless exports (exports/routes.ts) */
-export function allRoutes(): Record<string, readonly string[]> {
+export function allRoutes(withBeta = FEATURE_BETA_FORMATS): Record<string, readonly string[]> {
   const all: Record<string, string[]> = {}
   for (const table of [ROUTES, ...EXPORT_AREAS.map((a) => a.routes)])
     for (const [from, tos] of Object.entries(table))
-      all[from] = [...new Set([...(all[from] ?? []), ...tos])]
+      if (formatShown(from, withBeta)) all[from] = [...new Set([...(all[from] ?? []), ...tos])]
   return all
 }
 

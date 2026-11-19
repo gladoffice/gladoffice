@@ -27,10 +27,10 @@ describe('didYouMean', () => {
 describe('did-you-mean in errors', () => {
   it('names the closest command and option', async () => {
     const cmd = (await run(['covnert', '--json'])).json()
-    expect(cmd.error).toBe('unknown_command')
+    expect(cmd.code).toBe('unknown_command')
     expect(cmd.suggestion).toContain('did you mean `convert`?')
     const opt = (await run(['info', 'x.docx', '--pasword', 'p', '--json'])).json()
-    expect(opt.error).toBe('unknown_option')
+    expect(opt.code).toBe('unknown_option')
     expect(opt.suggestion).toContain('did you mean `--password`?')
   })
 })

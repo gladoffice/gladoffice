@@ -146,7 +146,9 @@ describe('svg command', () => {
     expect(error.detail.failures[0]).toMatchObject({
       index: 1,
       op: 'addRect',
-      reason: 'op_rejected',
+      code: 'unknown_field',
+      field: 'widht',
+      did_you_mean: 'width',
       usage: expect.stringContaining('Usage: addRect'),
     })
     expect(error.detail.batch).toMatchObject({ total: 2, applied: 0, failed: 1 })
@@ -154,22 +156,35 @@ describe('svg command', () => {
     expect(readFileSync(file).equals(before)).toBe(true)
     // an unknown layer in read is refused with the ids to use
     const read = await cli(['svg', 'read', file, '--ids', 'nope'], dir)
-    expect(read.json().error).toBe('target_not_found')
+    expect(read.json().code).toBe('target_not_found')
   })
 
   it('svg apply warns when addIk ignores rotation keys of its chain', async () => {
     const dir = tempDir()
     const file = join(dir, 'leg.svg')
-    expect((await cli(['svg', 'create', '--out', file, '--width', '800', '--height', '600'], dir)).code).toBe(0)
+    expect(
+      (await cli(['svg', 'create', '--out', file, '--width', '800', '--height', '600'], dir)).code,
+    ).toBe(0)
     const ops = [
       ...LEG.slice(0, 5),
-      { op: 'setKeys', bone: 'shin', property: 'rotation', keys: [{ time: 0, value: 0 }, { time: 500, value: 20 }] },
+      {
+        op: 'setKeys',
+        bone: 'shin',
+        property: 'rotation',
+        keys: [
+          { time: 0, value: 0 },
+          { time: 500, value: 20 },
+        ],
+      },
       LEG[7],
     ]
     const r = await cli(['svg', 'apply', file, '--ops', writeOps(dir, ops)], dir)
     expect(r.code, r.stdout).toBe(0)
     expect(r.json().warnings).toEqual([
-      expect.objectContaining({ code: 'ik_ignores_keys', message: expect.stringContaining('shin rotation') }),
+      expect.objectContaining({
+        code: 'ik_ignores_keys',
+        message: expect.stringContaining('shin rotation'),
+      }),
     ])
   })
 
@@ -208,7 +223,7 @@ describe('svg command', () => {
     // no overwrite without --force, and a bad size or colour is refused
     expect(
       (await cli(['svg', 'create', '--out', file, '--width', '10', '--height', '10'], dir)).json()
-        .error,
+        .code,
     ).toBe('output_exists')
     const red = await cli(
       [
@@ -225,12 +240,12 @@ describe('svg command', () => {
       ],
       dir,
     )
-    expect(red.json().error).toBe('invalid_argument')
+    expect(red.json().code).toBe('invalid_argument')
     const zero = await cli(
       ['svg', 'create', '--out', join(dir, 'y.svg'), '--width', '0', '--height', '10'],
       dir,
     )
-    expect(zero.json().error).toBe('invalid_argument')
+    expect(zero.json().code).toBe('invalid_argument')
     // info describes the drawing
     const info = await cli(['info', file], dir)
     expect(info.json().detail).toMatchObject({
@@ -305,7 +320,7 @@ describe('svg command', () => {
     expect(readFileSync(file, 'utf8')).toContain('#00aa00')
     // a file that is not an SVG is refused
     writeFileSync(join(dir, 'not.svg'), 'hello')
-    expect((await cli(['svg', 'read', 'not.svg'], dir)).json().error).toBe('invalid_argument')
+    expect((await cli(['svg', 'read', 'not.svg'], dir)).json().code).toBe('invalid_file')
   })
 })
 
@@ -371,6 +386,6 @@ describe('svg over MCP', () => {
 
     const bad = await call('svg_apply', { file, ops: [{ op: 'flipBend', id: 'nope' }] })
     expect(bad.isError).toBe(true)
-    expect(bad.json().detail.failures[0]).toMatchObject({ index: 0, reason: 'target_not_found' })
+    expect(bad.json().detail.failures[0]).toMatchObject({ index: 0, code: 'target_not_found' })
   })
 })

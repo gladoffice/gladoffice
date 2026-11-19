@@ -40,9 +40,10 @@ import { markdownToDocx } from '../formats/markdown'
 import { runWorkbookDsl } from '../formats/xlsx-dsl'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { csvToXlsx, sheetNameFromStem } from '../formats/csv'
-import { readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
+import { RESEND_ALL } from '../op-errors'
 import { runEach, slidesFieldErrors, txnFailure, txnDetail } from './txn'
 import { TYPES } from './create'
 
@@ -138,18 +139,19 @@ async function createPptx(
   ctx: CommandContext,
 ): Promise<{ bytes: Uint8Array; slides: number; detail: CommandResult['detail'] }> {
   const { text, source } = readOpsInput(args, ctx)
-  const parsed = parseOps(text, source)
+  const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source), 'slides')
   const fieldErrors = await slidesFieldErrors(parsed)
   const ops = inlineLocalFiles(parsed, ctx)
   const opened = await blankDeck()
   // one transaction per op (runEach); nothing is written unless every op applies, and
   // every rejected op comes back at once
   const { records, failures } = runEach(opened, ops, fieldErrors, { isolation: 'atomic' })
-  if (failures.length) throw txnFailure({ applied: false, failures })
+  // create has no modes: the suggestion names no --mode
+  if (failures.length) throw txnFailure({ applied: false, failures }, 0, RESEND_ALL)
   return {
     bytes: await saveDeck(opened),
     slides: opened.deck.slides.length,
-    detail: txnDetail({ applied: true, records }),
+    detail: { ...aliasedDetail(aliased), ...txnDetail({ applied: true, records }) },
   }
 }
 
@@ -261,7 +263,7 @@ async function createXlsx(
   }
 
   if (r.warning) ctx.warn({ code: 'formulas_not_cached', message: r.warning })
-  if (r.formulaError) ctx.warn({ code: 'formula_errors', message: r.formulaError })
+  if (r.formulaError) ctx.warn({ code: 'formula_error', message: r.formulaError })
   return {
     sheets: tables.length,
     cells: csv?.cells ?? r.cells,
@@ -360,7 +362,7 @@ async function themeDeck(bytes: Uint8Array, markdown: string): Promise<Uint8Arra
   }
   const opened = await openDeck(bytes)
   const r = applyOps(opened, [op as never], { isolation: 'atomic' })
-  if (!r.applied) throw txnFailure(r, 0)
+  if (!r.applied) throw txnFailure(r, 0, RESEND_ALL)
   return saveDeck(opened)
 }
 
@@ -382,3 +384,10 @@ async function themeDocx(bytes: Uint8Array, markdown: string): Promise<Uint8Arra
 function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err)
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const CREATE_WARNING_CODES = [
+  'audit_failed',
+  'formula_error',
+  'formulas_not_cached',
+] as const

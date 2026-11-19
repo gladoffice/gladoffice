@@ -7,12 +7,20 @@
  * edits (factories, align, structure, path, track and bone commands). A batch applies
  * whole or not at all; a rejected op names its index, reason and usage.
  */
-import { didYouMean, OpError, signatureOf, type OpFailure } from '@gladoffice/platform/op-catalog'
+import {
+  didYouMean,
+  normalizeOps,
+  opAliasIndex,
+  OpError,
+  type OpFailure,
+  rejectedOp,
+  signatureOf,
+} from '@gladoffice/platform/op-catalog'
 import type { Project } from '../model/types'
 import { loadClipper, type Clipper } from './boolean'
 import { SVG_GUIDE_INTRO, svgGuideHowTo, svgGuideTopics } from './guide'
 import { schemaError } from './schema'
-import { OPS, type SvgOpName, SVG_OP_NAMES, opSchema } from './svg-ops-catalog'
+import { OPS, type SvgOpName, SVG_OP_NAMES, opSchema, svgOpCatalogBody } from './svg-ops-catalog'
 import { type Context, type Op, defined, APPLY } from './svg-ops-apply'
 export { SVG_OP_NAMES, svgOpCatalogBody, svgGuide } from './svg-ops-catalog'
 export type { SvgOpGroup, SvgOpName } from './svg-ops-catalog'
@@ -42,18 +50,27 @@ function parseOp(raw: unknown): Op {
     )
   }
   const error = schemaError(opSchema(name as SvgOpName), raw)
-  if (error) {
-    const guess = /did you mean "([^"]+)"/.exec(error)?.[1]
-    throw new OpError(`${name}: ${error}`, 'op_rejected', {
-      usage: usage(name as SvgOpName),
-      ...(guess ? { did_you_mean: guess } : {}),
-    })
-  }
+  if (error) throw rejectedOp(`${name}: ${error}`, { usage: usage(name as SvgOpName) })
   return raw as Op
 }
 
 function usage(name: SvgOpName): string {
   return `Usage: ${name} ${signatureOf(opSchema(name))} (fields: guide ${OPS[name].group})`
+}
+
+/**
+ * Another casing or an alias read as the canonical op, and null for a fill or stroke as
+ * "none", as the other editors clear them (docs/spec/agent-editors.md, Op aliases).
+ */
+const canonical = (ops: unknown[]) =>
+  normalizeOps(opAliasIndex(svgOpCatalogBody().ops), ops).map(noneForNull)
+
+function noneForNull(raw: unknown): unknown {
+  const op = raw as Record<string, unknown> | null
+  if (!op || typeof op !== 'object' || !(String(op.op) in OPS)) return raw
+  const fields = opSchema(op.op as SvgOpName).properties ?? {}
+  const cleared = (['fill', 'stroke'] as const).filter((k) => op[k] === null && k in fields)
+  return cleared.length ? { ...op, ...Object.fromEntries(cleared.map((k) => [k, 'none'])) } : raw
 }
 
 /** The ops that need `polygon-clipping`, which loads only when a batch has one. */
@@ -64,14 +81,16 @@ const needsClipper = (ops: unknown[]) =>
  * Applies a batch to a copy of `project`: all of it, or nothing and the first failure.
  * Async only because a boolean op loads its clipper on first use.
  */
-export async function applySvgOps(project: Project, ops: unknown[]): Promise<SvgOpsResult> {
+export async function applySvgOps(project: Project, given: unknown[]): Promise<SvgOpsResult> {
+  const ops = canonical(given)
   let clip: Clipper | undefined
   if (needsClipper(ops)) clip = await loadClipper()
   return applySvgOpsWith(project, ops, clip)
 }
 
 /** The same, synchronous, with the clipper already loaded (or no boolean op in the batch). */
-export function applySvgOpsWith(project: Project, ops: unknown[], clip?: Clipper): SvgOpsResult {
+export function applySvgOpsWith(project: Project, given: unknown[], clip?: Clipper): SvgOpsResult {
+  const ops = canonical(given)
   let next = project
   const records: SvgOpRecord[] = []
   for (let index = 0; index < ops.length; index++) {

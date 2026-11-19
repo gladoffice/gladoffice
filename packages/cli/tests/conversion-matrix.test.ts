@@ -7,12 +7,18 @@
 import { copyFileSync, existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { strFromU8, unzipSync } from 'fflate'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { ROUTES } from '../src/commands/convert'
 import { DESIGN_EXPORTS } from '../src/exports/design-routes'
 import { ensureDom } from '../src/dom'
 import { findBrowser } from '../src/formats/diagrams'
 import { deckAs, run, tempDir } from './helpers'
+
+// every route, the Beta formats' too (docs/spec/architecture.md, Feature switches)
+vi.mock(import('@gladoffice/platform/features'), async (original) => ({
+  ...(await original()),
+  FEATURE_BETA_FORMATS: true,
+}))
 
 const REPO = resolve(__dirname, '../../..')
 const FX = join(REPO, 'e2e/fixtures/conversion-matrix')
@@ -665,7 +671,7 @@ describe('conversion matrix (gladoffice convert)', () => {
     const refused = async (source: string, to: string) => {
       const r = await run(['convert', source, '--to', to, '--json'], { cwd: dir })
       expect(r.code).toBe(1)
-      expect(r.json().error).toBe('unsupported')
+      expect(r.json().code).toBe('unsupported')
       return r.json().suggestion as string
     }
     expect(await refused(fx('matrix.html'), 'docx')).toContain(

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { flagString, type ParsedArgs } from './args'
-import type { OpFailure } from './op-errors'
+import { flagBool, flagString, type ParsedArgs } from './args'
+import { opFailure, type EngineFailure, type OpFailure } from './op-errors'
 import { CliError, EXIT, type CommandResult } from './result'
 
 /**
@@ -48,12 +48,7 @@ export function batchMode(args: ParsedArgs): BatchMode {
   return named as BatchMode
 }
 
-export function batchCounts(
-  total: number,
-  applied: number,
-  failed: number,
-  noop = 0,
-): BatchCounts {
+export function batchCounts(total: number, applied: number, failed: number, noop = 0): BatchCounts {
   return {
     total,
     applied,
@@ -76,16 +71,21 @@ function retryIndexes(failures: OpFailure[]): number[] {
 }
 
 const RETRY_NOTE =
-  'fix these ops and resend only them; the other ops were written, so read the file again first when ids or indexes changed'
+  'fix these ops and resend only them; the other ops were applied, so read the file again first when ids or indexes changed'
+const DRY_RUN_RETRY_NOTE = 'fix these ops before the real run; a dry run writes nothing'
 
 /** A result that ran as a batch: counts always, `partial` once any op was lost. */
 export function batchResult(
   r: CommandResult,
   counts: BatchCounts,
   failures: OpFailure[],
+  dryRun = false,
 ): CommandResult {
   const lost = failures.length
-    ? { failures, retry: { indexes: retryIndexes(failures), note: RETRY_NOTE } }
+    ? {
+        failures,
+        retry: { indexes: retryIndexes(failures), note: dryRun ? DRY_RUN_RETRY_NOTE : RETRY_NOTE },
+      }
     : {}
   const detail = { ...r.detail, batch: counts, ...lost }
   const noop = counts.noop ? `; ${counts.noop} changed nothing` : ''
@@ -103,7 +103,7 @@ export function batchResult(
 export function failedBatch(err: CliError, total: number): CliError {
   const failed = (err.detail?.failures as unknown[] | undefined)?.length ?? 1
   return new CliError(
-    err.code,
+    err.exitCode,
     err.message,
     { ...err.detail, batch: batchCounts(total, 0, failed) },
     { reason: err.reason, suggestion: err.suggestion },
@@ -111,7 +111,8 @@ export function failedBatch(err: CliError, total: number): CliError {
 }
 
 /** One run of a domain's executor over some ops: its outcome, or the op (an index into those ops) that stopped it. */
-type OpAttempt<R> = { ok: R; failure?: undefined } | { ok?: undefined; failure: OpFailure }
+type OpAttempt<R> =
+  { ok: R; failure?: undefined } | { ok?: undefined; failure: OpFailure | EngineFailure }
 
 interface OpBatchRun<R> {
   /** the outcome of the run that applied `applied`; undefined when no op applied */
@@ -144,11 +145,12 @@ async function runOpBatch<R>(
       outcome = r.ok
       break
     }
-    const at = r.failure.index
+    const failure = opFailure(r.failure)
+    const at = failure.index
     const index = pending[at]
     // a rejection the executor could not pin to one of these ops ends the batch as it is
-    if (index === undefined || !Number.isInteger(at)) throw unpinned(r.failure, ops.length)
-    failures.push(reindex(r.failure, at, index))
+    if (index === undefined || !Number.isInteger(at)) throw unpinned(failure, ops.length)
+    failures.push(reindex(failure, at, index))
     pending = pending.filter((_, i) => i !== at)
   }
   failures.sort((a, b) => a.index - b.index)
@@ -164,16 +166,16 @@ async function runOpBatch<R>(
 /** the failure with the caller's index, also where its message names the op by place */
 function reindex(f: OpFailure, from: number, to: number): OpFailure {
   if (from === to) return f
-  const error = f.error.replace(new RegExp(`^(ops?\\[?\\s?)${from}\\b`), `$1${to}`)
-  return { ...f, index: to, error }
+  const message = f.message.replace(new RegExp(`^(ops?\\[?\\s?)${from}\\b`), `$1${to}`)
+  return { ...f, index: to, message }
 }
 
 function unpinned(f: OpFailure, total: number): CliError {
   return new CliError(
     EXIT.usage,
-    `the batch was rejected: ${f.error}`,
+    `the batch was rejected: ${f.message}`,
     { failures: [f], batch: batchCounts(total, 0, 1) },
-    { reason: f.reason },
+    { reason: f.code },
   )
 }
 
@@ -189,7 +191,7 @@ export function rejectedBatch(
   extra: Record<string, unknown> = {},
 ): CliError {
   const first = failures[0]!
-  const head = `op ${first.index} (${first.op}) rejected: ${first.error}`
+  const head = `op ${first.index} (${first.op}) rejected: ${first.message}`
   const others = failures.slice(1).map((f) => `op ${f.index} (${f.op})`)
   const message = others.length
     ? `${failures.length} ops rejected, nothing written; ${head}\nalso rejected: ${others.join(', ')} (detail.failures)`
@@ -201,7 +203,7 @@ export function rejectedBatch(
     EXIT.usage,
     message,
     { ...extra, failures, batch: batchCounts(total, 0, failures.length) },
-    { reason: first.reason, suggestion },
+    { reason: first.code, suggestion },
   )
 }
 
@@ -236,6 +238,6 @@ export async function runApplyBatch<R>(
   return {
     outcome,
     applied: run.counts.applied,
-    done: (r) => batchResult(r, run.counts, run.failures),
+    done: (r) => batchResult(r, run.counts, run.failures, flagBool(args, 'dry-run')),
   }
 }

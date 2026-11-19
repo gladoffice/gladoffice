@@ -23,35 +23,35 @@ function copyOf(src: string, name: string): { dir: string; file: string } {
 describe('structured errors', () => {
   it('names the reason for command-line mistakes', async () => {
     const unknown = (await run(['frobnicate', '--json'])).json()
-    expect(unknown).toMatchObject({ status: 'error', code: 1, error: 'unknown_command' })
+    expect(unknown).toMatchObject({ status: 'error', exit_code: 1, code: 'unknown_command' })
     expect(unknown.suggestion).toContain('gladoffice help')
     expect(unknown.detail.commands).toContain('info')
 
     const option = (await run(['info', DOCX, '--dry-run', '--json'])).json()
-    expect(option).toMatchObject({ error: 'unknown_option' })
+    expect(option).toMatchObject({ code: 'unknown_option' })
     expect(option.suggestion).toContain('gladoffice help info')
 
-    expect((await run(['info', '--json'])).json().error).toBe('missing_argument')
-    expect((await run(['convert', DOCX, '--json'])).json().error).toBe('missing_argument')
+    expect((await run(['info', '--json'])).json().code).toBe('missing_argument')
+    expect((await run(['convert', DOCX, '--json'])).json().code).toBe('missing_argument')
     expect((await run(['convert', DOCX, '--to', 'pptx', '--json'])).json()).toMatchObject({
-      error: 'unsupported',
+      code: 'unsupported',
     })
-    expect((await run(['guide', 'foo', '--json'])).json().error).toBe('invalid_argument')
-    expect((await run(['docs', 'reed', DOCX, '--json'])).json().error).toBe('invalid_argument')
-    expect((await run(['docs', '--json'])).json().error).toBe('missing_argument')
-    expect((await run(['sheet', '--json'])).json().error).toBe('missing_argument')
+    expect((await run(['guide', 'foo', '--json'])).json().code).toBe('invalid_argument')
+    expect((await run(['docs', 'reed', DOCX, '--json'])).json().code).toBe('invalid_argument')
+    expect((await run(['docs', '--json'])).json().code).toBe('missing_argument')
+    expect((await run(['sheet', '--json'])).json().code).toBe('missing_argument')
   })
 
   it('separates file errors that share exit code 2', async () => {
     const missing = (await run(['info', '/nonexistent/x.docx', '--json'])).json()
-    expect(missing).toMatchObject({ code: 2, error: 'file_not_found' })
+    expect(missing).toMatchObject({ exit_code: 2, code: 'file_not_found' })
 
     const { dir } = copyOf(DOCX, 'in.docx')
     const csv = join(dir, 'd.csv')
     writeFileSync(csv, 'a,b\n1,2\n')
     expect((await run(['convert', csv, '--to', 'xlsx', '--json'])).code).toBe(0)
     const exists = (await run(['convert', csv, '--to', 'xlsx', '--json'])).json()
-    expect(exists).toMatchObject({ code: 2, error: 'output_exists' })
+    expect(exists).toMatchObject({ exit_code: 2, code: 'output_exists' })
     expect(exists.suggestion).toContain('--force')
   })
 
@@ -68,32 +68,47 @@ describe('structured errors', () => {
       'setText',
       'op "setText": slide index 99 is out of range (0-4).',
     )
-    expect(range).toMatchObject({ reason: 'out_of_range', valid_range: [0, 4] })
+    expect(range).toMatchObject({ code: 'out_of_range', valid_range: [0, 4] })
 
     const target = classifyOpError(
       2,
       'setText',
       'op "setText": no element "e_999" on slide 0. Available: [sp_0 (e_2), sp_1 (e_3)].\nUsage: setText {target, text} Nothing was applied (atomic) — fix this op and resend the whole transaction.',
     )
+    // ids only, the durable ones a read lists; the executor's transaction prose is gone
     expect(target).toMatchObject({
-      reason: 'target_not_found',
-      available: ['sp_0 (e_2)', 'sp_1 (e_3)'],
+      code: 'target_not_found',
+      available: ['e_2', 'e_3'],
       usage: 'Usage: setText {target, text}',
     })
+    expect(target.message).not.toContain('Nothing was applied')
+    const typo = classifyOpError(
+      0,
+      'setText',
+      'op "setText": no element "sp_1x" on slide 0. Available: [sp_0 (e_2), sp_1 (e_3)].',
+    )
+    expect(typo.did_you_mean).toBe('e_3')
+
+    const field = classifyOpError(
+      0,
+      'setFill',
+      'setFill: unknown field "colour" (did you mean "color"?); allowed: target, color',
+    )
+    expect(field).toMatchObject({ code: 'unknown_field', field: 'colour', did_you_mean: 'color' })
 
     const unknown = classifyOpError(
       1,
       'frob',
       'unknown op "frob". Supported ops: [setText, addElement].',
     )
-    expect(unknown).toMatchObject({ reason: 'unknown_op', supported: ['setText', 'addElement'] })
+    expect(unknown).toMatchObject({ code: 'unknown_op', supported: ['setText', 'addElement'] })
 
-    expect(classifyOpError(0, 'delete_blocks', 'No matching blocks for the target.').reason).toBe(
+    expect(classifyOpError(0, 'delete_blocks', 'No matching blocks for the target.').code).toBe(
       'target_not_found',
     )
     expect(
       classifyOpError(0, 'delete_blocks', 'No matching paragraphs; the document was not changed.')
-        .reason,
+        .code,
     ).toBe('target_not_found')
     expect(
       classifyOpError(
@@ -101,9 +116,9 @@ describe('structured errors', () => {
         'replace_blocks',
         'block index invalid or out of range (the document has 41 blocks); call get_document_context',
       ),
-    ).toMatchObject({ reason: 'out_of_range', valid_range: [0, 40] })
+    ).toMatchObject({ code: 'out_of_range', valid_range: [0, 40] })
 
-    expect(classifyOpError(0, 'setFill', 'op "setFill": "color" must be a hex color.').reason).toBe(
+    expect(classifyOpError(0, 'setFill', 'op "setFill": "color" must be a hex color.').code).toBe(
       'op_rejected',
     )
 
@@ -112,7 +127,7 @@ describe('structured errors', () => {
       'ungroup',
       'op "ungroup": no group "g_9" on slide 1. Available groups: [g_1, g_2].',
     )
-    expect(group).toMatchObject({ reason: 'target_not_found', available: ['g_1', 'g_2'] })
+    expect(group).toMatchObject({ code: 'target_not_found', available: ['g_1', 'g_2'] })
     expect(group.did_you_mean).toBe('g_1')
   })
 
@@ -125,11 +140,11 @@ describe('structured errors', () => {
       JSON.stringify([{ op: 'setText', target: { slide: 99, el: 'e_1' }, paragraphs: TEXT }]),
     )
     const range = (await run(['slides', 'apply', file, '--ops', ops, '--json'])).json()
-    expect(range).toMatchObject({ code: 1, error: 'out_of_range' })
+    expect(range).toMatchObject({ exit_code: 1, code: 'out_of_range' })
     expect(range.detail.failures[0]).toMatchObject({
       index: 0,
       op: 'setText',
-      reason: 'out_of_range',
+      code: 'out_of_range',
     })
     expect(range.detail.failures[0].valid_range[0]).toBe(0)
     expect(range.suggestion).toContain('between 0 and')
@@ -139,17 +154,17 @@ describe('structured errors', () => {
       JSON.stringify([{ op: 'setText', target: { slide: 0, el: 'e_nope' }, paragraphs: TEXT }]),
     )
     const target = (await run(['slides', 'apply', file, '--ops', ops, '--json'])).json()
-    expect(target).toMatchObject({ error: 'target_not_found' })
+    expect(target).toMatchObject({ code: 'target_not_found' })
     expect(target.detail.failures[0].available.length).toBeGreaterThan(0)
     expect(target.suggestion).toContain('gladoffice slides read')
 
     writeFileSync(ops, JSON.stringify([{ op: 'frobnicate', target: { slide: 0 } }]))
     const unknown = (await run(['slides', 'apply', file, '--ops', ops, '--json'])).json()
-    expect(unknown).toMatchObject({ error: 'unknown_op' })
+    expect(unknown).toMatchObject({ code: 'unknown_op' })
     expect(unknown.detail.failures[0].supported).toContain('setText')
 
     const flag = (await run(['slides', 'read', file, '--slide', '99', '--json'])).json()
-    expect(flag).toMatchObject({ error: 'out_of_range' })
+    expect(flag).toMatchObject({ code: 'out_of_range' })
     expect(flag.detail.valid_range[0]).toBe(0)
     expect(readFileSync(file).equals(readFileSync(PPTX))).toBe(true)
   })
@@ -159,7 +174,7 @@ describe('structured errors', () => {
     const ops = join(dir, 'ops.json')
     writeFileSync(ops, JSON.stringify([{ op: 'frobnicate', target: { blockIndexes: [0] } }]))
     const unknown = (await run(['docs', 'apply', file, '--ops', ops, '--json'])).json()
-    expect(unknown).toMatchObject({ code: 1, error: 'unknown_op' })
+    expect(unknown).toMatchObject({ exit_code: 1, code: 'unknown_op' })
     expect(unknown.suggestion).toContain('gladoffice guide docs')
 
     writeFileSync(
@@ -169,17 +184,17 @@ describe('structured errors', () => {
       ]),
     )
     const blocks = (await run(['docs', 'apply', file, '--ops', ops, '--json'])).json()
-    expect(blocks.error).toBe('out_of_range')
+    expect(blocks.code).toBe('out_of_range')
     expect(blocks.detail.failures[0]).toMatchObject({
-      reason: 'out_of_range',
+      code: 'out_of_range',
       valid_range: [0, 40],
     })
     expect(blocks.suggestion).toContain('gladoffice docs read')
 
     const range = (await run(['docs', 'read', file, '--range', '5000-6000', '--json'])).json()
-    expect(range).toMatchObject({ error: 'out_of_range' })
+    expect(range).toMatchObject({ code: 'out_of_range' })
     expect(range.detail.valid_range[0]).toBe(0)
-    expect((await run(['docs', 'read', file, '--range', 'abc', '--json'])).json().error).toBe(
+    expect((await run(['docs', 'read', file, '--range', 'abc', '--json'])).json().code).toBe(
       'invalid_argument',
     )
   })
@@ -188,13 +203,13 @@ describe('structured errors', () => {
     const dir = tempDir()
     const file = await makeWorkbook(dir)
     const missing = (await run(['sheet', 'read', file, '--sheet', 'Nope', '--json'])).json()
-    expect(missing).toMatchObject({ error: 'sheet_not_found' })
+    expect(missing).toMatchObject({ code: 'sheet_not_found' })
     expect(missing.detail.sheets.length).toBeGreaterThan(0)
 
     const ops = join(dir, 'ops.json')
     writeFileSync(ops, JSON.stringify([{ op: 'frobnicate' }]))
     const unknown = (await run(['sheet', 'apply', file, '--ops', ops, '--json'])).json()
-    expect(unknown).toMatchObject({ error: 'unknown_op' })
+    expect(unknown).toMatchObject({ code: 'unknown_op' })
     expect(unknown.detail.supported).toContain('set_cell')
     expect(unknown.suggestion).toContain('gladoffice guide sheets')
   })
@@ -234,7 +249,7 @@ describe('a bundle replaced under a running process', () => {
       },
     })
     const j = (await run(['lazy', '--json'], { registry })).json()
-    expect(j).toMatchObject({ status: 'error', error: 'restart_required' })
+    expect(j).toMatchObject({ status: 'error', code: 'restart_required' })
     expect(j.message).toBe('gladoffice was updated while running; restart the MCP server')
   })
 
@@ -253,7 +268,7 @@ describe('a bundle replaced under a running process', () => {
       },
     })
     const j = (await run(['lazy', '--json'], { registry })).json()
-    expect(j).toMatchObject({ status: 'error', error: 'restart_required' })
+    expect(j).toMatchObject({ status: 'error', code: 'restart_required' })
     expect(j.suggestion).toContain('packages/cli/bin/gladoffice <command>')
   })
 })

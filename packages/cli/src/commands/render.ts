@@ -14,7 +14,12 @@ export const renderCommand: CommandDef = {
     'render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]]',
   options: [
     { name: 'out', value: 'dir', description: 'directory for the PNGs (<stem>-NN.png; required)' },
-    { name: 'page', value: 'n', description: 'only this 1-based page (default: every page)' },
+    {
+      name: 'page',
+      value: 'n',
+      description:
+        'only this page (default: every page): 0-based for a .pptx or .glad, as slides read and design read count; 1-based for a PDF, .docx or .xlsx, as pdf read counts',
+    },
     {
       name: 'time',
       value: 'ms',

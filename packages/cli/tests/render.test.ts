@@ -37,6 +37,26 @@ describe('gladoffice render', () => {
     expect(zero.json().message).toContain('1 or more')
   })
 
+  it("render page follows the format's read tool: 0-based for a .glad or .pptx, 1-based for a PDF", async () => {
+    const dir = tempDir()
+    const glad = join(dir, 'one.glad')
+    const made = await run(['design', 'create', '--blank', '400x300', '--out', glad, '--json'])
+    expect(made.code, made.stdout).toBe(0)
+    // one page: index 0, as design_read numbers it
+    const beyond = await run(['render', glad, '--out', join(dir, 's'), '--page', '1', '--json'])
+    expect(beyond.code).toBe(1)
+    expect(beyond.json().message).toContain('--page 1 is out of range')
+    expect(beyond.json().suggestion).toContain('0 to 0')
+    if (findBrowser()) {
+      const first = await run(['render', glad, '--out', join(dir, 's'), '--page', '0', '--json'])
+      expect(first.code, first.stdout).toBe(0)
+      expect(first.json().detail.files).toMatchObject([{ page: 0 }])
+    }
+    expect(renderCommand.options?.find((o) => o.name === 'page')?.description).toMatch(
+      /0-based.*\.pptx.*1-based.*PDF/,
+    )
+  })
+
   it('render adds rulers to the PNGs on request', async () => {
     const dir = tempDir()
     const pdf = writeMinimalPdf(join(dir, 'report.pdf'))
@@ -84,7 +104,7 @@ describe('gladoffice render', () => {
       expect(r.code, r.stdout + r.stderr).not.toBe(0)
       expect(r.json()).toMatchObject({
         message: expect.stringContaining('outside GLADOFFICE_ALLOWED_ROOTS'),
-        error: 'outside_allowed_roots',
+        code: 'outside_allowed_roots',
         suggestion: 'use a path under one of detail.allowed_roots',
       })
       expect(readFileSync(outside, 'utf8')).toBe('keep me')
@@ -97,7 +117,7 @@ describe('gladoffice render', () => {
     writeFileSync(odt, 'x')
     const r = await run(['render', odt, '--out', join(dir, 'shots'), '--json'])
     expect(r.code).toBe(1)
-    expect(r.json().error).toBe('unsupported')
+    expect(r.json().code).toBe('unsupported')
     expect(r.json().message).toContain(
       'render takes a PDF, a Word or Excel file (.docx, .xlsx), a PowerPoint deck (.pptx, .pptm, .ppsx, .potx) or a GladOffice design (.glad)',
     )
@@ -163,7 +183,7 @@ describe('gladoffice render', () => {
     if (!findBrowser()) {
       const r = await run(['render', deck, '--out', join(dir, 'shots'), '--json'])
       expect(r.code).toBe(1)
-      expect(r.json().error).toBe('unsupported')
+      expect(r.json().code).toBe('unsupported')
       expect(r.json().message).toMatch(/Chrome, Chromium or Edge/)
       return
     }
@@ -176,7 +196,7 @@ describe('gladoffice render', () => {
     expect(files.length).toBeGreaterThan(1)
     // a 16:9 slide (1920 px wide in this deck) plus the ruler bands, with ink on it
     expect(files[0]).toMatchObject({
-      page: 1,
+      page: 0,
       width: 1920 + rulers.left,
       height: 1080 + rulers.top,
     })
@@ -184,7 +204,7 @@ describe('gladoffice render', () => {
     const colours = new Set<number>()
     for (let i = 0; i < png.data.length; i += 4 * 97) colours.add(png.data.readUInt32BE(i))
     expect(colours.size).toBeGreaterThan(3)
-    const one = await run(['render', glad, '--out', join(dir, 'design'), '--page', '1', '--json'])
+    const one = await run(['render', glad, '--out', join(dir, 'design'), '--page', '0', '--json'])
     expect(one.code, one.stdout).toBe(0)
     expect(one.json().detail.files).toHaveLength(1)
     const beyond = await run([
@@ -323,7 +343,7 @@ describe('gladoffice render', () => {
     writeFileSync(path, PNG.sync.write(big))
     const { images, scaled } = await imageBlocks({
       status: 'ok',
-      command: 'render',
+      tool: 'render',
       summary: '',
       detail: { files: [{ path }] },
     })

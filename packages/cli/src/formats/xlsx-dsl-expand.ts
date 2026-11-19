@@ -241,6 +241,18 @@ export function mergePlans(plans: ChangePlan[]): ChangePlan {
 /** Accepts `sheet` (a name) as well as the DSL's `sheetId`; a missing sheet means the default one. */
 export type NormalizedOp = Record<string, unknown> & { op: string; __index: number }
 
+/**
+ * An op only the GladOffice app runs: `unavailable`, needing the app, runnable in the open
+ * tab with live_tab_execute (docs/spec/agent-connector.md, Results and errors).
+ */
+function appOnly(detail: Record<string, unknown>, refused = true): Record<string, unknown> {
+  if (!refused) return detail
+  const where = { needs: 'app', run_in: 'live_tab_execute' }
+  const [failure] = detail.failures as Record<string, unknown>[]
+  if (failure) Object.assign(failure, where)
+  return { ...detail, ...where }
+}
+
 export function normalizeOp(
   raw: unknown,
   index: number,
@@ -265,14 +277,17 @@ export function normalizeOp(
       EXIT.usage,
       `ops[${index}]: ${message}`,
       withGuess(
-        pinned(index, op.op, message, reason ? 'unsupported' : 'unknown_op', {
-          supported: [...SUPPORTED_DSL_OPS],
-          not_available: Object.keys(REFUSED_DSL_OPS),
-        }),
+        appOnly(
+          pinned(index, op.op, message, reason ? 'unavailable' : 'unknown_op', {
+            supported: [...SUPPORTED_DSL_OPS],
+            not_available: Object.keys(REFUSED_DSL_OPS),
+          }),
+          !!reason,
+        ),
         reason ? undefined : didYouMean(op.op, SUPPORTED_DSL_OPS),
       ),
       {
-        reason: reason ? 'unsupported' : 'unknown_op',
+        reason: reason ? 'unavailable' : 'unknown_op',
         suggestion: reason
           ? 'open the workbook in GladOffice for this edit'
           : unknownOpSuggestion(op.op),
@@ -285,8 +300,8 @@ export function normalizeOp(
     throw new CliError(
       EXIT.usage,
       `ops[${index}]: ${message}`,
-      pinned(index, op.op, message, 'unsupported'),
-      { reason: 'unsupported', suggestion: 'open the workbook in GladOffice for this edit' },
+      appOnly(pinned(index, op.op, message, 'unavailable')),
+      { reason: 'unavailable', suggestion: 'open the workbook in GladOffice for this edit' },
     )
   }
   // same convention as set_range and --cells: a value starting with "=" is a formula,
@@ -378,15 +393,11 @@ function rejectUnknownField(op: NormalizedOp, index: number): void {
     EXIT.usage,
     `ops[${index}] (${op.op}) rejected: ${message}`,
     {
-      failures: [
-        {
-          ...classifyOpError(index, op.op, message),
-          ...(guess ? { did_you_mean: guess } : {}),
-        },
-      ],
+      // unknown_field with the field and the closest one, each with its path
+      failures: [classifyOpError(index, op.op, message)],
     },
     {
-      reason: 'op_rejected',
+      reason: 'unknown_field',
       suggestion: `${guess ? `use "${guess}"` : `use one of the fields guide("sheets", "${op.op}") lists`}, ${RESEND}`,
     },
   )

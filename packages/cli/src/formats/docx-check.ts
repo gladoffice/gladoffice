@@ -14,7 +14,7 @@ export const DOCS_CHECKS = [
   'chart_empty',
   'empty_heading',
   'heading_skip',
-  'placeholder_left',
+  'unresolved_placeholder',
   'pending_revisions',
   'unresolved_comments',
 ] as const
@@ -362,7 +362,7 @@ function checkPlaceholders(doc: OpenDocument, blocks: PmBlock[], issues: IssueDr
   const hits = blocks.filter((b) => PLACEHOLDER.test(b.text))
   if (hits.length) {
     issues.push({
-      code: 'placeholder_left',
+      code: 'unresolved_placeholder',
       level: 'warning',
       path: `block[${hits[0]!.index}]`,
       blockIndex: hits[0]!.index,
@@ -378,7 +378,7 @@ function checkPlaceholders(doc: OpenDocument, blocks: PmBlock[], issues: IssueDr
   for (const [slot, text] of Object.entries(hf)) {
     if (typeof text === 'string' && PLACEHOLDER.test(text)) {
       issues.push({
-        code: 'placeholder_left',
+        code: 'unresolved_placeholder',
         level: 'warning',
         path: slot,
         message: `${slot} contains placeholder text`,

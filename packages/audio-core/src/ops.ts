@@ -10,11 +10,15 @@
  */
 import {
   didYouMean,
-  OpError,
-  signatureOf,
   type JsonSchema,
+  normalizeOps,
+  opAliasIndex,
   type OpCatalogBody,
+  OpError,
   type OpFailure,
+  rejectedOp,
+  signatureOf,
+  unknownFieldMessage,
 } from '@gladoffice/platform/op-catalog'
 import {
   crossfade,
@@ -68,6 +72,8 @@ const DUCKING: JsonSchema = {
 
 interface OpSpec {
   group: string
+  /** alias field → the field it stands for (docs/spec/agent-editors.md, Op aliases) */
+  fieldAliases?: Record<string, string>
   note: string
   fields: Record<string, JsonSchema>
   required?: string[]
@@ -163,6 +169,7 @@ const OPS = {
     note: "Raise or lower the range by `db`. To even out parts, take each part's from, to and rmsDb from audio_read's sections and gain each by the difference.",
     fields: { ...RANGE, db: num('dB', -24, 24) },
     required: ['db'],
+    fieldAliases: { gainDb: 'db' },
   },
   normalize: {
     group: 'level',
@@ -333,12 +340,24 @@ export function audioOpCatalogBody(
           note: spec.note,
           schema,
           ...(spec.example ? { examples: [spec.example] } : {}),
+          ...(spec.fieldAliases ? { fieldAliases: spec.fieldAliases } : {}),
         }
       }),
     ),
   }
   cached = { ids: sfxIds, voices: voiceIds, body }
   return body
+}
+
+let aliasEntries: { op: string; fieldAliases?: Record<string, string> }[] | undefined
+
+/** A batch with each op in its canonical form (docs/spec/agent-editors.md, Op aliases). */
+function canonicalAudioOps(ops: readonly unknown[]): readonly unknown[] {
+  aliasEntries ??= AUDIO_OP_NAMES.map((op) => ({
+    op,
+    fieldAliases: (OPS[op] as OpSpec).fieldAliases,
+  }))
+  return normalizeOps(opAliasIndex(aliasEntries), ops)
 }
 
 const usageOf = (name: AudioOpName) => `Usage: ${name} ${signatureOf(schemaOf(name))}`
@@ -391,10 +410,12 @@ function checkObject(
   const properties = schema.properties ?? {}
   const names = Object.keys(properties)
   for (const key of Object.keys(value))
-    if (!(key in properties)) {
-      const guess = didYouMean(key, names)
-      return `${path ? `${path}.` : ''}${key}: unknown field${guess ? ` (did you mean "${guess}"?)` : ''}; fields: ${names.filter((n) => n !== 'op').join(', ')}`
-    }
+    if (!(key in properties))
+      return unknownFieldMessage(
+        key,
+        names.filter((n) => n !== 'op'),
+        path,
+      )
   for (const key of schema.required ?? [])
     if (value[key] === undefined) return `${path ? `${path}.` : ''}${key}: required`
   for (const [key, field] of Object.entries(properties)) {
@@ -423,7 +444,7 @@ export function parseAudioOp(raw: unknown): AudioOp {
       usage: usageOf(name as AudioOpName),
     })
   const fault = checkObject('', schemaOf(name as AudioOpName, true), raw as Record<string, unknown>)
-  if (fault) throw new OpError(fault, 'op_rejected', { usage: usageOf(name as AudioOpName) })
+  if (fault) throw rejectedOp(fault, { usage: usageOf(name as AudioOpName) })
   return raw as AudioOp
 }
 
@@ -916,10 +937,11 @@ function failure(index: number, raw: unknown, err: OpError): { failure: OpFailur
  */
 export function applyAudioOpsSync(
   doc: AudioDoc,
-  rawOps: readonly unknown[],
+  ops: readonly unknown[],
   env: AudioOpEnv = {},
   modules: AudioOpModules = {},
 ): AudioOpsResult {
+  const rawOps = canonicalAudioOps(ops)
   const scratch = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks)
   const selection = env.selection ?? { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
   const state: State = {
@@ -948,9 +970,10 @@ export function applyAudioOpsSync(
 /** Checks every op, loads what the batch needs (code, files), then runs it as one undo step. */
 export async function applyAudioOps(
   doc: AudioDoc,
-  rawOps: readonly unknown[],
+  given: readonly unknown[],
   env: AudioOpEnv = {},
 ): Promise<AudioOpsResult> {
+  const rawOps = canonicalAudioOps(given)
   if (!rawOps.length)
     return {
       failure: { index: 0, op: '?', error: 'ops: give at least one op', reason: 'op_rejected' },

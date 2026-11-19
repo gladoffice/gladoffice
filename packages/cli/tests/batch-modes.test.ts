@@ -121,7 +121,7 @@ describe('batch modes on slides apply', () => {
     ]) {
       const r = await run(['slides', 'apply', pptx, '--ops', ops(dir), ...extra, '--json'])
       expect(r.code, extra.join(' ')).toBe(1)
-      expect(['invalid_argument', 'unknown_option']).toContain(r.json().error)
+      expect(['invalid_argument', 'unknown_option']).toContain(r.json().code)
     }
     const strict = await run([
       'slides',
@@ -178,7 +178,7 @@ describe('batch modes on sheet apply', () => {
     const before = readFileSync(xlsx)
     const r = await run(['sheet', 'apply', xlsx, '--ops', ops(dir), '--json'])
     expect(r.code).toBe(1)
-    expect(r.json().error).toBe('sheet_not_found')
+    expect(r.json().code).toBe('sheet_not_found')
     expect(r.json().detail.batch).toEqual({ total: 3, applied: 0, failed: 1, skipped: 2 })
     expect(r.json().detail.failures[0]).toMatchObject({ index: 1, op: 'set_cell' })
     expect(readFileSync(xlsx).equals(before)).toBe(true)
@@ -215,7 +215,7 @@ describe('batch modes on sheet apply', () => {
     ])
     const r = await run(['sheet', 'apply', xlsx, '--ops', bad, '--mode', 'best-effort', '--json'])
     expect(r.code).toBe(1)
-    expect(r.json().error).toBe('sheet_not_found')
+    expect(r.json().code).toBe('sheet_not_found')
     expect(r.json().message).toMatch(/^no ops were applied: ops\[0\]: sheet not found: Nope/)
     expect(r.json().suggestion).toMatch(/^use one of the names in detail\.sheets, then resend/)
     expect(r.json().detail.sheets).toEqual(['table'])

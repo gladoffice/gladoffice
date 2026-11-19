@@ -243,7 +243,7 @@ describe('startup', () => {
     const envelope = JSON.parse(reply!.result!.content![0]!.text!)
     expect(envelope).toMatchObject({
       status: 'ok',
-      command: 'info',
+      tool: 'info',
       detail: { format: 'csv', rows: 3, columns: 2, delimiter: ',' },
     })
   })
@@ -270,7 +270,7 @@ describe('startup', () => {
       },
     )
     expect(s.code, s.stdout).toBe(0)
-    expect(JSON.parse(s.stdout).command).toBe('setup')
+    expect(JSON.parse(s.stdout).tool).toBe('setup')
     const engines = engineChunksOf(s)
     expect(engines, describeEngines(engines)).toEqual([])
     expect(s.rssMb).toBeLessThan(ENTRY_RSS_MB)
@@ -307,7 +307,7 @@ describe('startup', () => {
     )
     if (!on) {
       const off = await start(['model3d', 'read', 'x.glb', '--json'])
-      expect(JSON.parse(off.stdout).error).toBe('unknown_command')
+      expect(JSON.parse(off.stdout).code).toBe('unknown_command')
       return
     }
     const fixture = resolve(here, '../scene3d-core/tests/fixtures/box-draco.glb')

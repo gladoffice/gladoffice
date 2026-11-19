@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import type { CommandContext, CommandDef } from '../registry'
@@ -23,7 +23,7 @@ import {
   type OpCatalog,
   type OpEntry,
 } from '../op-catalog'
-import { CliError, EXIT, type CommandResult } from '../result'
+import { CliError, EXIT, unavailable, type CommandResult } from '../result'
 import { didYouMean } from '../suggest'
 import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
 import { stylepickDataDir } from '../resources'
@@ -69,7 +69,7 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   if (flagBool(args, 'fingerprint') && (domain === undefined || isDomain(domain))) {
     return fingerprints(domain, json)
   }
-  if (domain === undefined) return guideIndex(json)
+  if (domain === undefined) return guideIndex(json, ctx.env)
   if (!isDomain(domain)) {
     const names = [...GUIDE_DOMAINS, 'viewers'].join('|')
     throw new CliError(
@@ -146,8 +146,12 @@ function isDomain(value: string | undefined): value is GuideDomain {
 }
 
 /** `guide` alone: every domain with its groups and extra topics, the notation and the length rule */
-async function guideIndex(json: boolean): Promise<CommandResult> {
+async function guideIndex(json: boolean, env: NodeJS.ProcessEnv): Promise<CommandResult> {
+  // the API version and what this installation has (agent-connector.md, API version and features)
+  const api = await import('../api-version')
+  const features = api.features(env)
   const lines = [
+    api.featuresLine(features),
     "Guides: `gladoffice guide <domain>` lists a domain's groups and ops; `gladoffice guide <domain> <group>` prints the group's fields and examples; `gladoffice guide <domain> <op>` one op.",
   ]
   const groups: Record<string, string[]> = {}
@@ -163,7 +167,10 @@ async function guideIndex(json: boolean): Promise<CommandResult> {
     '',
     ...GUIDE_CONVENTIONS,
   )
-  return { summary: lines.join('\n'), ...(json ? { detail: { domains: groups } } : {}) }
+  return {
+    summary: lines.join('\n'),
+    ...(json ? { detail: { api: api.API_VERSION, features, domains: groups } } : {}),
+  }
 }
 
 /** said once, in the guide index (docs/spec/agent-editors.md, Guide completeness) */
@@ -243,13 +250,26 @@ async function load(
 
 type SlidesOpDocs = typeof import('@gladoffice/pptx-ops/op-docs')
 
+/** design's words for the same slides ops (docs/spec/agent-editors.md, Op aliases) */
+const SLIDES_ALIASES: Record<string, string[]> = {
+  deleteElement: ['removeElement'],
+  deleteSlide: ['removeSlide', 'removePage'],
+}
+
 function slidesCatalog(docs: SlidesOpDocs): OpCatalog {
   const ops: OpEntry[] = Object.entries(docs.OP_DOCS)
     .filter(([op, d]) => (d.aiCallable !== false || FILE_OPS[op]) && !d.pending)
     .map(([op, d]) =>
       FILE_OPS[op]
         ? { op, group: d.group, signature: FILE_OPS[op].sig, doc: FILE_OPS[op].body }
-        : { op, group: d.group, signature: d.sig, doc: d.body, examples: d.examples },
+        : {
+            op,
+            group: d.group,
+            signature: d.sig,
+            doc: d.body,
+            examples: d.examples,
+            ...(SLIDES_ALIASES[op] ? { aliases: SLIDES_ALIASES[op] } : {}),
+          },
     )
   // a DESIGN.md as the theme (docs/spec/stylepick.md 8.1): the CLI turns it into applyTheme
   const themeGroup = docs.OP_DOCS.applyTheme?.group ?? docs.OP_GROUPS[0]!
@@ -270,7 +290,8 @@ function slidesCatalog(docs: SlidesOpDocs): OpCatalog {
 function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): string {
   const lines = [
     'Word ops (`gladoffice docs apply --ops`): a JSON array; every entry has "op".',
-    'Targets: { "blockIndexes": [..] } or { "nodeType": "docHeading"|"docParagraph"|"docListItem"|"image", "headingLevel"? }; get indexes from `gladoffice docs read`.',
+    'Targets: { "blockIndexes": [..] } or { "nodeType": "heading"|"paragraph"|"listItem"|"image"|"table", "headingLevel"? } (the editor\'s docHeading, docParagraph, docListItem are accepted too); get indexes from `gladoffice docs read`.',
+    'Op names: camelCase; another casing (the same words joined by underscores) is read as the same op, and the answer names the op as listed here.',
     'Indexes in a batch are sequential: each op sees the document as the ops before it left it. An op that adds or removes blocks says how the later indexes moved (insertToc adds one block per heading); an insert between the lines of a table of contents (inside a field that spans blocks) is refused.',
     FIELD_NOTATION,
     "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (theme colours and fonts, heading sizes), or `create --type docx --design-md <file>`.",
@@ -340,9 +361,12 @@ export async function styleText(
   const { prompt, lang: locale, kind } = o
   const label = prompt ? 'prompt' : 'brief'
   const data = ctx.env.GLADOFFICE_STYLEPICK_DATA || stylepickDataDir()
+  // the package carries English only: another language reads the English bucket
   const read = async (path: string): Promise<unknown> => {
-    if (!data) throw new Error("stylepick's data is in a built checkout only")
-    return JSON.parse(readFileSync(join(data, path), 'utf8'))
+    if (!data) throw new Error('this installation has no style data')
+    const english = path.replace(/\/(prompt|brief)\/[^/]+\//, '/$1/en/')
+    const file = existsSync(join(data, path)) ? path : english
+    return JSON.parse(readFileSync(join(data, file), 'utf8'))
   }
   let text: string
   try {
@@ -379,14 +403,15 @@ export async function styleText(
         },
       )
     }
-    throw new CliError(
-      EXIT.file,
-      `no ${label} for the style ${style} (${locale}): ${err instanceof Error ? err.message : String(err)}`,
-      undefined,
+    throw unavailable(
+      data
+        ? `no ${label} for the style ${style} (${locale}) in this installation`
+        : `no ${label} for the style ${style}: this installation has no style data`,
+      'library:styles',
       {
-        reason: 'file_not_found',
-        suggestion:
-          "run from a GladOffice checkout after a web build (stylepick's data), or set GLADOFFICE_STYLEPICK_DATA to its folder",
+        suggestion: data
+          ? 'use a style id from gladoffice.com/styles (the page name, such as risograph)'
+          : 'design without a named style, or install the gladoffice package again',
       },
     )
   }

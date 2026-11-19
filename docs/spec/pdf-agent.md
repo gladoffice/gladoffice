@@ -314,7 +314,7 @@ on a file:
 | `page-files` | `pdf_pages_insert_file`, `pdf_pages_extract`, `pdf_pages_split` | insert takes `file` (a PDF path) where the app takes an attachment; extract and split write new files instead of opening tabs                                                                                                  |
 
 - **Strict.** Any rejected op writes nothing: exit 1, `detail.failures[0]` with the op's
-  `index`, `op`, `error`, `reason` (`op_rejected`, `out_of_range` for a page outside the
+  `index`, `op`, `code`, `message` (`code`: `op_rejected`, `out_of_range` for a page outside the
   document, `target_not_found` for a field that is not at that page, index and name,
   `unknown_op` with `did_you_mean`) and `usage`, and `detail.batch` counts. The
   `--mode best-effort` run comes from the shared batch helpers.

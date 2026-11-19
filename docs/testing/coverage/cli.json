@@ -189,10 +189,10 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/viewers.ts",
       "tests": [
-        "packages/cli/tests/viewers.test.ts › archive_list lists a zip and a tar.gz"
+        "packages/cli/tests/viewers.test.ts › archive_read lists a zip and a tar.gz"
       ],
       "status": "covered",
-      "note": "through mcp.archive_list, which runs this command"
+      "note": "through mcp.archive_read, which runs this command"
     },
     {
       "id": "cli.audio",
@@ -229,7 +229,7 @@
       "tests": [
         "packages/cli/tests/audio.test.ts › audio_read describes a WAV",
         "packages/cli/tests/audio.test.ts › audio read decodes the MP3 audio render writes, with the WAV's length and loudness",
-        "packages/cli/tests/audio.test.ts › an MP3 without a browser is refused as unsupported, naming WAV and FLAC and the next step"
+        "packages/cli/tests/audio.test.ts › an MP3 without a browser is refused as unavailable, naming WAV and FLAC and the next step"
       ],
       "status": "covered"
     },
@@ -471,10 +471,10 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/viewers.ts",
       "tests": [
-        "packages/cli/tests/viewers.test.ts › font_info gives the names and the glyph count"
+        "packages/cli/tests/viewers.test.ts › font_read gives the names and the glyph count"
       ],
       "status": "covered",
-      "note": "through mcp.font_info, which runs this command"
+      "note": "through mcp.font_read, which runs this command"
     },
     {
       "id": "cli.guide",
@@ -1011,7 +1011,7 @@
       "defined": "packages/cli/src/commands/slides-run.ts",
       "tests": [
         "packages/cli/tests/slides-spec.test.ts › validates an outline: errors exit 1 with the findings, warnings pass",
-        "packages/cli/tests/slides-spec.test.ts › check exits 1 when the page file disagrees with its outline entry"
+        "packages/cli/tests/slides-spec.test.ts › check exits 0 and counts the errors when the page file disagrees with its outline entry"
       ],
       "status": "covered"
     },
@@ -1111,7 +1111,7 @@
       "status": "covered"
     },
     {
-      "id": "mcp.apply_template",
+      "id": "mcp.design_apply_template",
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-design.ts",
       "tests": [
@@ -1120,11 +1120,11 @@
       "status": "covered"
     },
     {
-      "id": "mcp.archive_list",
+      "id": "mcp.archive_read",
       "surface": "mcp-tool",
       "defined": "packages/cli/src/commands/viewers.ts",
       "tests": [
-        "packages/cli/tests/viewers.test.ts › archive_list lists a zip and a tar.gz"
+        "packages/cli/tests/viewers.test.ts › archive_read lists a zip and a tar.gz"
       ],
       "status": "covered"
     },
@@ -1225,7 +1225,7 @@
       "status": "covered"
     },
     {
-      "id": "mcp.create_music",
+      "id": "mcp.music_create",
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-media.ts",
       "tests": [
@@ -1380,11 +1380,11 @@
       "status": "covered"
     },
     {
-      "id": "mcp.font_info",
+      "id": "mcp.font_read",
       "surface": "mcp-tool",
       "defined": "packages/cli/src/commands/viewers.ts",
       "tests": [
-        "packages/cli/tests/viewers.test.ts › font_info gives the names and the glyph count"
+        "packages/cli/tests/viewers.test.ts › font_read gives the names and the glyph count"
       ],
       "status": "covered"
     },
@@ -1414,7 +1414,7 @@
       "defined": "packages/cli/src/mcp/tools-media.ts",
       "tests": [
         "packages/cli/tests/image.test.ts › image_apply over MCP rejects an op that needs a browser",
-        "packages/cli/tests/image-formats.test.ts › image_read section preview attaches the PNG over MCP"
+        "packages/cli/tests/image-formats.test.ts › image_read part preview attaches the PNG over MCP"
       ],
       "status": "covered",
       "note": "reads a PNG over MCP and checks its size in the answer"
@@ -1442,12 +1442,12 @@
       "note": "the mirrored live_<tool> tools it adds are the app control tools (shell area); mcp-coverage.test.ts guards that each is called"
     },
     {
-      "id": "mcp.live_pages",
+      "id": "mcp.live_status",
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/live.ts",
       "tests": [
         "packages/cli/tests/live.test.ts › MCP live tools connect on request and mirror the live catalog",
-        "packages/cli/tests/mcp-coverage.test.ts › live_pages and live_connect say clearly that no app is running"
+        "packages/cli/tests/mcp-coverage.test.ts › live_status and live_connect say clearly that no app is running"
       ],
       "status": "covered"
     },
@@ -1614,12 +1614,12 @@
       "note": "a form fill and a page delete over MCP, read back with pdf_read"
     },
     {
-      "id": "mcp.picture_search",
+      "id": "mcp.design_pictures",
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-design.ts",
       "tests": [
         "packages/cli/tests/mcp-workflows-office.test.ts › picture search lists library pictures with existing local paths",
-        "packages/cli/tests/mcp-workflows-office.test.ts › picture_search with a kind lists textures and decorations"
+        "packages/cli/tests/mcp-workflows-office.test.ts › design_pictures with a kind lists textures and decorations"
       ],
       "status": "covered",
       "note": "listed only with the picture library (bun run assets:fetch)"
@@ -1679,7 +1679,7 @@
       "defined": "packages/cli/src/mcp/tools-office.ts",
       "tests": [
         "packages/cli/tests/mcp-workflows-office.test.ts › creates a short deck, adds a picture to it and reads transitions back",
-        "packages/cli/tests/mcp.test.ts › spells out the lost ops ahead of a partial batch envelope"
+        "packages/cli/tests/mcp.test.ts › puts the envelope first and spells out the lost ops after it, without isError"
       ],
       "status": "covered"
     },
@@ -1758,7 +1758,7 @@
       "status": "covered"
     },
     {
-      "id": "mcp.template_search",
+      "id": "mcp.design_templates",
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-design.ts",
       "tests": [
@@ -1785,7 +1785,7 @@
       "status": "covered"
     },
     {
-      "id": "mcp.write_content",
+      "id": "mcp.design_write",
       "surface": "mcp-tool",
       "defined": "packages/cli/src/mcp/tools-design.ts",
       "tests": [

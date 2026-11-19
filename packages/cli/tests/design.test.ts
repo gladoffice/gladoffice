@@ -159,7 +159,7 @@ describe('design rich text', () => {
       expect(result.json().detail.failures[0]).toMatchObject({
         index: 1,
         op: 'setRichText',
-        reason: 'op_rejected',
+        code: 'op_rejected',
       })
       expect(readFileSync(file, 'utf8')).toBe(before)
     }
@@ -248,7 +248,7 @@ describe('gladoffice design', () => {
     expect((await run(['design', 'create', '--blank', '800x600', '--out', out])).code).toBe(0)
     const again = await run(['design', 'create', '--blank', '640x480', '--out', out, '--json'])
     expect(again.code).toBe(2)
-    expect(again.json()).toMatchObject({ error: 'output_exists' })
+    expect(again.json()).toMatchObject({ code: 'output_exists' })
     expect(again.json().message).toContain('--force')
     // the file is untouched; --force writes the new one
     expect(readFileSync(out, 'utf8')).toContain('"width":800')
@@ -302,7 +302,7 @@ describe('gladoffice design', () => {
       { op: 'setText', id: 't2', text: 'y' },
     ])
     expect(missing.code).toBe(1)
-    expect(missing.json()).toMatchObject({ error: 'target_not_found' })
+    expect(missing.json()).toMatchObject({ code: 'target_not_found' })
     expect(missing.json().detail.failures[0]).toMatchObject({
       index: 1,
       op: 'setText',
@@ -311,13 +311,13 @@ describe('gladoffice design', () => {
     expect(readFileSync(file, 'utf8')).toBe(before)
 
     const unknown = await apply(file, [{ op: 'setTxt', id: 'x', text: 'y' }])
-    expect(unknown.json()).toMatchObject({ error: 'unknown_op' })
+    expect(unknown.json()).toMatchObject({ code: 'unknown_op' })
     expect(unknown.json().detail.failures[0].did_you_mean).toBe('setText')
 
     const page = await apply(file, [{ op: 'removePage', page: 3 }])
-    expect(page.json()).toMatchObject({ error: 'out_of_range' })
+    expect(page.json()).toMatchObject({ code: 'out_of_range' })
     const bad = await apply(file, [{ op: 'move', id: 7 }])
-    expect(bad.json()).toMatchObject({ error: 'op_rejected' })
+    expect(bad.json()).toMatchObject({ code: 'op_rejected' })
     expect(bad.json().detail.failures[0].usage).toContain('move {id')
 
     const dry = await apply(file, [{ op: 'addPage' }], ['--dry-run'])
@@ -330,7 +330,7 @@ describe('gladoffice design', () => {
     const before = readFileSync(file, 'utf8')
     const bad = await apply(file, [{ op: 'setFill', page: 0, fill: 'reddish' }])
     expect(bad.code).toBe(1)
-    expect(bad.json()).toMatchObject({ error: 'op_rejected' })
+    expect(bad.json()).toMatchObject({ code: 'op_rejected' })
     expect(bad.json().detail.check.new.join('\n')).toContain('invalid color')
     expect(readFileSync(file, 'utf8')).toBe(before)
     // a dry run reports the same verdict and writes nothing either
@@ -359,7 +359,7 @@ describe('gladoffice design', () => {
       },
     ]
     const bad = (await apply(file, add('Bree Serif'))).json()
-    expect(bad).toMatchObject({ error: 'op_rejected' })
+    expect(bad).toMatchObject({ code: 'op_rejected' })
     expect(bad.message).toContain('cannot render Han text')
     expect(bad.suggestion).toMatch(/fonts that draw it — Han: Noto Sans SC, /)
     const family = /Han: Noto Sans SC, ([^,;(]+)/.exec(bad.suggestion)![1]!.trim()
@@ -582,7 +582,7 @@ describe('gladoffice design', () => {
     writeFileSync(broken, '{"schema":2}')
     const parsed = (await run(['design', 'check', broken, '--json'])).json().detail
     expect(parsed.issues[0]).toMatchObject({ code: 'parse', level: 'error' })
-    expect((await run(['design', 'read', broken, '--json'])).json().error).toBe('invalid_argument')
+    expect((await run(['design', 'read', broken, '--json'])).json().code).toBe('invalid_file')
   })
 
   it('a design may use a device font with a warning; a template may not', async () => {
@@ -632,7 +632,7 @@ describe('gladoffice design', () => {
       join(dir, 'x.glad'),
       '--json',
     ])
-    expect(typo.json()).toMatchObject({ error: 'file_not_found' })
+    expect(typo.json()).toMatchObject({ code: 'file_not_found' })
     const both = await run([
       'design',
       'create',
@@ -654,7 +654,7 @@ describe('gladoffice design', () => {
       join(dir, 'z.glad'),
       '--json',
     ])
-    expect(size.json().error).toBe('invalid_argument')
+    expect(size.json().code).toBe('invalid_argument')
   })
 
   it('creates a design from a template whose backgrounds and fills are shipped pictures, inlined', async () => {

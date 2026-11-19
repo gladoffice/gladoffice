@@ -15,7 +15,7 @@ import {
 } from '../fs'
 import { runApplyBatch } from '../batch'
 import { opSuggestion } from '../op-errors'
-import { parseOpsArray, readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import { previewChars } from '../preview'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
@@ -42,7 +42,8 @@ function pdfPath(file: string | undefined, ctx: CommandContext): string {
   if (extension(path) !== 'pdf') {
     throw new CliError(EXIT.usage, `not a PDF: ${path}`, undefined, {
       reason: 'unsupported',
-      suggestion: 'use docs read, sheet read or slides read for Office files',
+      suggestion:
+        'read an Office file with `gladoffice docs read <file>`, `gladoffice sheet read <file>` or `gladoffice slides read <file>`',
     })
   }
   return path
@@ -123,7 +124,7 @@ async function apply(
 ): Promise<CommandResult> {
   const path = pdfPath(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
-  const ops = parseOpsArray(text, source)
+  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'pdf')
   const password = flagString(args, 'password')
   const out = flagString(args, 'out')
   const force = flagBool(args, 'force')
@@ -171,6 +172,7 @@ async function apply(
   }))
   const detail: Record<string, unknown> = {
     ops: ops.length,
+    ...aliasedDetail(aliased),
     records: result.records,
     pages: result.pageCount,
     ...(parts.length ? { outputs: parts.map((p) => ({ path: p.path, pages: p.pages })) } : {}),
@@ -195,7 +197,7 @@ async function apply(
       ? `applied ${applied} op(s) to ${basename(main)} (${plural(result.pageCount, 'page')})${made}`
       : `${plural(parts.length, 'file')} written; ${basename(path)} unchanged`,
     ...(main ? { outputPath: main } : {}),
-    detail: { ...detail, next: 'run `gladoffice pdf read` to confirm' },
+    detail: { ...detail, hint: 'run `gladoffice pdf read` to confirm' },
     ...warnings,
   })
 }

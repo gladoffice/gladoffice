@@ -5,12 +5,13 @@
 // DevTools pipe (no port, no npm dependency). Without one the diagrams stay code and
 // the result says why. The page loads nothing: the network goes to a dead proxy.
 import { spawn, type ChildProcess } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { extname, isAbsolute, join, relative } from 'node:path'
 import type { Readable, Writable } from 'node:stream'
 import type { DiagramBlock, DiagramRenderer } from '@gladoffice/markdown-docx'
 import type { NewImage } from '@gladoffice/docx-engine'
+import { browserCandidates, findBrowser } from '../browser-path'
 import { diagramPageScript } from '../resources'
 
 const LAUNCH_TIMEOUT_MS = 20_000
@@ -21,46 +22,8 @@ const DIAGRAM_TIMEOUT_MS = 30_000
  */
 const SECURE_PAGE = 'https://page.gladoffice.invalid/'
 
-/** Where Chrome, Chromium and Edge usually live; `CHROME_PATH` comes first. */
-export function browserCandidates(
-  env: NodeJS.ProcessEnv = process.env,
-  platform: NodeJS.Platform = process.platform,
-): string[] {
-  const own = env.CHROME_PATH ? [env.CHROME_PATH] : []
-  if (platform === 'darwin')
-    return [
-      ...own,
-      '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-      '/Applications/Chromium.app/Contents/MacOS/Chromium',
-      '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-    ]
-  if (platform === 'win32') {
-    const roots = [env.PROGRAMFILES, env['PROGRAMFILES(X86)'], env.LOCALAPPDATA].filter(
-      (root): root is string => !!root,
-    )
-    return [
-      ...own,
-      ...roots.flatMap((root) => [
-        join(root, 'Google', 'Chrome', 'Application', 'chrome.exe'),
-        join(root, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
-      ]),
-    ]
-  }
-  return [
-    ...own,
-    ...[
-      'google-chrome',
-      'google-chrome-stable',
-      'chromium',
-      'chromium-browser',
-      'microsoft-edge',
-    ].flatMap((name) => [`/usr/bin/${name}`, `/usr/local/bin/${name}`, `/snap/bin/${name}`]),
-  ]
-}
-
-export function findBrowser(env: NodeJS.ProcessEnv = process.env): string | null {
-  return browserCandidates(env).find((path) => existsSync(path)) ?? null
-}
+// the browser lookup is light: --version and MCP initialize report it (api-version.ts)
+export { browserCandidates, findBrowser }
 
 /** a file a secure page fetches: its media type and bytes */
 export interface PageFile {

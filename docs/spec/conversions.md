@@ -1178,8 +1178,8 @@ refused. `packages/cli/src/formats/headless-export.ts` runs the export:
 open, passes its progress on, fails an export with no progress for 120 s
 (`conversion_failed`) and reads the file back in 4 MB chunks; `headlessExport(path, ctx,
 fn, args, opts)` opens the design page with the document and its fonts first and closes it
-after. Without a browser a route that needs one answers `unsupported` naming Chrome,
-Chromium or Edge (and `CHROME_PATH`); `.svg` → `pdf` and `lottie` need none.
+after. Without a browser a route that needs one answers `unavailable` (`detail.needs: "browser"`, exit 4; agent-connector.md, Results and errors) naming Chrome,
+Chromium or Edge (and `CHROME_PATH` in `detail.install_hint`); `.svg` → `pdf` and `lottie` need none.
 
 #### Designs and decks (`exports/design-routes.ts`)
 
@@ -1285,7 +1285,7 @@ browser): `convert docx→pdf writes the Docs editor's PDF with its pages and te
 `convert xlsx→pdf writes the Sheets editor's PDF with its page size and cells`,
 `render draws a Word and an Excel file through their PDF`, `the MCP convert tool writes
 a PDF from a Word file`; without a browser: `docx→pdf without a browser answers
-unsupported naming Chrome`. (`packages/cli/tests/office-page.test.ts`, no browser): `office pages are one ES
+unavailable, needing a browser, naming Chrome`. (`packages/cli/tests/office-page.test.ts`, no browser): `office pages are one ES
 module per editor importing shared chunks`, `office pages leave out pdf.js, other languages'
 hyphenation and the Markdown worker`, `office pages ship each metric-compatible face once, as
 WOFF2`, `a TrueType face the PDF asks for is unpacked from its WOFF2`, `office pages stay
@@ -1325,9 +1325,9 @@ once per category (the categories of `@gladoffice/platform/conversions`, section
 as `docs=pdf`, `sheets=csv`, `music=mid`; a comma list in one `--to` works too), and `--out
 <dir>` (required with more than one input; created when missing). Each input is converted by
 the single-file route above (`ROUTES`), one at a time; an input with no route to its target
-is skipped with the refusal's reason and suggestion. The result lists `converted` (input and
-output paths) and `skipped` (input and reason), and the exit code is 0 when at least one file
-converted, else the usual refusal code. One input without `--out` or with a file `--out`
+is skipped with the refusal's code, message and suggestion. The result lists `converted` (input and
+output paths) and `skipped` (`{ input, code, message, suggestion? }`, the error envelope's words), and the exit code is 0 when at least one file
+converted, else the exit code of the first refusal's code. One input without `--out` or with a file `--out`
 behaves as before. The MCP `convert` tool takes `files` (an array of paths and globs) in
 place of `file` when there are several, `to` as above and `out` as the folder; its schema
 stays within the MCP budget (`packages/cli/tests/mcp.test.ts`), trimming descriptions where
@@ -1368,7 +1368,7 @@ MCP tool and the options it passes through).
   `--end`, `--no-accompaniment`). An option of the other area is refused, not ignored. The
   sources the audio area reads are `AUDIO_SOURCES`, the formats the CLI decodes: WAV and FLAC
   in Node (`formats/audio.ts`), MP3, M4A, AAC, Ogg and Opus by the Audio editor's decoder in
-  the local browser (`formats/audio-decode.ts`; without one, `unsupported` naming WAV and
+  the local browser (`formats/audio-decode.ts`; without one, `unavailable` with `detail.needs: "browser"`, naming WAV and
   FLAC); a new decoder adds its extension there and the routes follow.
 - **Refusals.** `convert`'s refusal gives `detail.supported` as an array of the targets of that
   source extension (empty when none), and its suggestion names the dedicated command when

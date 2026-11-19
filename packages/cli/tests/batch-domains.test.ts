@@ -7,6 +7,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { PNG } from 'pngjs'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { writeWav } from '@gladoffice/audio-core/wav'
+import { camelCase, snakeCase } from '@gladoffice/platform/op-catalog'
 import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
@@ -19,6 +20,7 @@ vi.mock('@gladoffice/platform/features', () => ({
   FEATURE_3D: true,
   FEATURE_SVG: true,
   FEATURE_VIDEO: true,
+  FEATURE_BETA_FORMATS: false,
 }))
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }
@@ -247,8 +249,9 @@ afterAll(async () => {
 
 async function call(name: string, args: Record<string, unknown>) {
   const r = await client.callTool({ name, arguments: args })
-  const texts = (r.content as { type: string; text?: string }[]).filter((c) => c.type === 'text')
-  const envelope = texts.at(-1)?.text ?? ''
+  // the envelope is always the first block, and the structured content (agent-connector.md)
+  const envelope = (r.content as { type: string; text?: string }[])[0]?.text ?? ''
+  expect(JSON.parse(envelope)).toEqual(r.structuredContent)
   return { isError: r.isError === true, json: () => JSON.parse(envelope) }
 }
 
@@ -280,8 +283,8 @@ describe.each(CASES)('$domain apply batches', (c) => {
     expect(out.detail.batch).toEqual({ total: 3, applied: 2, failed: 1, skipped: 0 })
     expect(out.detail.failures).toHaveLength(1)
     expect(out.detail.failures[0]).toMatchObject({ index: 1, op: c.bad.op })
-    expect(typeof out.detail.failures[0].reason).toBe('string')
-    expect(typeof out.detail.failures[0].error).toBe('string')
+    expect(typeof out.detail.failures[0].code).toBe('string')
+    expect(typeof out.detail.failures[0].message).toBe('string')
     expect(out.detail.retry.indexes).toEqual([1])
     expect(await goods(c, file, dir)).toBe(2)
     // the same over MCP, with mode
@@ -328,6 +331,50 @@ describe.each(CASES)('$domain apply batches', (c) => {
   })
 })
 
+/** another spelling of `name` the alias layer reads as it: the other casing, or a capital first letter */
+const otherCasing = (name: string) =>
+  name.includes('_')
+    ? camelCase(name)
+    : /[A-Z]/.test(name)
+      ? snakeCase(name)
+      : `${name[0]!.toUpperCase()}${name.slice(1)}`
+
+/** the reason of a failure, under the name the envelope gives it */
+const reasonOf = (f: { code?: string; reason?: string }) => f.code ?? f.reason
+
+describe.each(CASES)('$domain op aliases and unknown fields', (c) => {
+  it(`${c.domain} apply accepts the other casing of an op name and answers the canonical name`, async () => {
+    const dir = tempDir()
+    const file = await c.make(dir)
+    const good = c.good('mark0')
+    const sent = otherCasing(good.op as string)
+    expect(sent).not.toBe(good.op)
+    const r = await cli(
+      [c.domain, 'apply', file, '--ops', opsAt(dir, 'ops', [{ ...good, op: sent }])],
+      dir,
+    )
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail.aliased).toEqual([{ index: 0, sent, op: good.op }])
+    // records and failures name the op as the catalogue does
+    expect(JSON.stringify(r.json().detail.records ?? [])).not.toContain(`"${sent}"`)
+    expect(await goods(c, file, dir)).toBe(1)
+  })
+
+  it(`${c.domain} apply refuses an unknown field with unknown_field, field and did_you_mean`, async () => {
+    const dir = tempDir()
+    const file = await c.make(dir)
+    const before = readFileSync(file)
+    const good = c.good('mark0')
+    const key = Object.keys(good).find((k) => k !== 'op')!
+    const viaMcp = await call(c.tool, { file, ops: [{ ...good, [`${key}x`]: good[key] }] })
+    expect(viaMcp.isError, JSON.stringify(viaMcp.json())).toBe(true)
+    const failure = viaMcp.json().detail.failures[0]
+    expect(reasonOf(failure)).toBe('unknown_field')
+    expect(failure).toMatchObject({ index: 0, field: `${key}x`, did_you_mean: key })
+    expect(readFileSync(file).equals(before)).toBe(true)
+  })
+})
+
 describe('MCP apply parameters', () => {
   it('every MCP apply tool takes ops_file and mode', () => {
     const applies = resolveTools(registry, true, true).filter((t) => t.verb === 'apply')
@@ -350,10 +397,10 @@ describe('MCP apply parameters', () => {
       ops_file: opsAt(dir, 'ops', [{ op: 'replaceText', find: 'word2', replace: 'y' }]),
     })
     expect(both.isError).toBe(true)
-    expect(both.json().error).toBe('invalid_argument')
+    expect(both.json().code).toBe('invalid_argument')
     const stdin = await call('text_apply', { file, ops_file: '-' })
     expect(stdin.isError).toBe(true)
-    expect(stdin.json().error).toBe('invalid_argument')
+    expect(stdin.json().code).toBe('invalid_argument')
     expect(readFileSync(file).equals(before)).toBe(true)
   })
 

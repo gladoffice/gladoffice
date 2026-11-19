@@ -11,12 +11,11 @@
 import { basename } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { runApplyBatch } from '../batch'
-import { RESEND, type OpFailure as BatchFailure } from '../op-errors'
+import { RESEND, type OpFailure } from '../op-errors'
 import { resolveInput, resolveOutput, writeChecked, extension } from '../fs'
-import { parseOpsArray, readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, type Warning } from '../result'
-import type { OpFailure } from '@gladoffice/platform/op-catalog'
 import type { Need } from '@gladoffice/image-editor/agent'
 import {
   encodePicture,
@@ -65,12 +64,12 @@ async function read(
 ): Promise<CommandResult> {
   const path = resolveInput(file, ctx)
   const { READ_SECTIONS, readImage } = await import('@gladoffice/image-editor/agent')
-  const section = flagString(args, 'section')
+  const section = flagString(args, 'part')
   const sections = [...READ_SECTIONS, PREVIEW]
   if (section !== undefined && !sections.includes(section))
     throw new CliError(
       EXIT.usage,
-      `--section must be one of ${sections.join(', ')}`,
+      `--part must be one of ${sections.join(', ')}`,
       { supported: sections },
       {
         reason: 'invalid_argument',
@@ -111,7 +110,7 @@ const elsewhere = (need: Need, needText: (need: Need) => string) =>
   `${needText(need)}; with the picture open in a GladOffice Image tab, connect it with live_connect and run the same ops there with live_tab_execute (tool image_apply)`
 
 function suggestion(f: OpFailure): string {
-  switch (f.reason) {
+  switch (f.code) {
     case 'unknown_op':
       return f.did_you_mean
         ? `did you mean "${f.did_you_mean}"? (\`gladoffice guide image\` lists every op), ${RESEND}`
@@ -145,10 +144,10 @@ async function apply(
       },
     )
   // no ops with --out: the picture converted as it is (an empty batch says the same)
-  const ops =
+  const { ops, aliased } =
     flagString(args, 'ops') === undefined && out !== undefined
-      ? []
-      : opsOf(args, ctx, out !== undefined)
+      ? { ops: [], aliased: [] }
+      : await canonicalOps(opsOf(args, ctx, out !== undefined), 'image')
   const { doc, format } = await loadPicture(path, browser, ctx)
   if (!wanted && format === 'avif')
     throw new CliError(
@@ -164,11 +163,15 @@ async function apply(
     )
   const target = wanted ?? (format as Exclude<typeof format, 'avif'>)
   const flags = saveFlags(args, target)
-  const [{ applyImageOps, needText }, { imageOpCatalog }] = await Promise.all([
+  const [{ applyImageOps, imageOps, needText }, { imageOpCatalog }] = await Promise.all([
     import('@gladoffice/image-editor/agent'),
     import('../formats/image'),
   ])
-  // the ops the app runs but the command line cannot (the frames ops: no animation is opened here)
+  // the ops the app runs but the command line cannot (the frames ops: no animation is opened
+  // here): `unavailable` with what they need and where they run (agent-connector.md, Results and errors)
+  const modelOps = new Set(
+    imageOps().flatMap((d) => (d.needs === 'model' || d.needs === 'vision' ? [d.op] : [])),
+  )
   const refusedOps = new Map(
     (await imageOpCatalog()).ops.filter((e) => e.available === false).map((e) => [e.op, e.reason!]),
   )
@@ -195,23 +198,25 @@ async function apply(
               failure: {
                 index,
                 op: names[index]!,
-                error: `${names[index]}: ${refusedOps.get(names[index]!)}`,
-                reason: 'op_rejected',
-                app_only: true,
-              } as BatchFailure,
+                code: 'unavailable',
+                message: `${names[index]}: ${refusedOps.get(names[index]!)}`,
+                needs: modelOps.has(names[index]!) ? 'model' : 'app',
+                run_in: 'live_tab_execute',
+              },
             }
           if (!first) picture = (await loadPicture(path, browser, ctx)).doc
           first = false
           const r = await applyImageOps(picture, some, {
             unavailable: (need) => elsewhere(need, needText),
           })
-          return 'failure' in r ? { failure: r.failure as BatchFailure } : { ok: r }
+          return 'failure' in r ? { failure: r.failure } : { ok: r }
         },
-        (f) => ((f as { app_only?: boolean }).app_only ? APP_ONLY : suggestion(f as OpFailure)),
+        (f) => (f.code === 'unavailable' ? APP_ONLY : suggestion(f)),
       )
   const saved = savedAs(target, flags, await qualityStart())
   const detail = {
     ops: ops.length,
+    ...aliasedDetail(aliased),
     records: result.summary,
     width: picture.width,
     height: picture.height,
@@ -221,7 +226,11 @@ async function apply(
   const warnings = (result as { warnings?: Warning[] }).warnings
   const warned = warnings?.length ? { warnings } : {}
   if (flagBool(args, 'dry-run'))
-    return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail, ...warned })
+    return done({
+      summary: `dry run: ${applied} op(s) validated, nothing written`,
+      detail,
+      ...warned,
+    })
   const output = resolveOutput(out, ctx, {
     fallback: path,
     force: flagBool(args, 'force'),
@@ -234,7 +243,7 @@ async function apply(
     outputPath: output,
     detail: {
       ...detail,
-      next: 'run `gladoffice image read` to confirm (its preview PNG shows the picture)',
+      hint: 'run `gladoffice image read` to confirm (its preview PNG shows the picture)',
     },
     ...warned,
   })

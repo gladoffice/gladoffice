@@ -21,7 +21,7 @@ export const SHEET_CHECKS = [
   'defined_name_broken',
   'chart_ref',
   'number_overflow',
-  'placeholder_left',
+  'unresolved_placeholder',
   'rules_present',
 ] as const
 
@@ -570,7 +570,7 @@ function checkPlaceholders(
   }
   if (!hits.length) return
   issues.push({
-    code: 'placeholder_left',
+    code: 'unresolved_placeholder',
     level: 'warning',
     path: `${sheet}!${hits[0]!.ref}`,
     sheet,

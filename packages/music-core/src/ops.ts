@@ -4,10 +4,15 @@
  * Shared by the editor's UI, its agent and the phase 2 CLI and MCP server. Pure: no DOM,
  * no Node APIs. A batch is atomic; the first rejected op comes back with its index.
  */
-import { OpError, type OpFailure } from '@gladoffice/platform/op-catalog'
+import {
+  normalizeOps,
+  opAliasIndex,
+  OpError,
+  type OpFailure,
+} from '@gladoffice/platform/op-catalog'
 import { clone, type MusicDoc } from './model'
 import type { MusicOp } from './ops/schemas'
-import { parseOp } from './ops/catalog'
+import { musicOpCatalogBody, parseOp } from './ops/catalog'
 import { barSigs, refillChanged } from './ops/helpers'
 import { applyNoteOp } from './ops/apply-notes'
 import { applyStructureOp } from './ops/apply-structure'
@@ -74,7 +79,9 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
 export type MusicOpsResult = { doc: MusicDoc; summary: string[] } | { failure: OpFailure }
 
 /** Runs a batch on a copy of `doc`. Atomic: the first rejected op returns its index. */
-export function applyMusicOps(doc: MusicDoc, rawOps: unknown[]): MusicOpsResult {
+export function applyMusicOps(doc: MusicDoc, ops: unknown[]): MusicOpsResult {
+  // another casing or an alias is read as the canonical op (docs/spec/agent-editors.md, Op aliases)
+  const rawOps = normalizeOps(opAliasIndex(musicOpCatalogBody().ops), ops)
   const copy = clone(doc)
   const summary: string[] = []
   for (let index = 0; index < rawOps.length; index++) {

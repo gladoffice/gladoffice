@@ -26,6 +26,9 @@ packages/html2docx/src/browser/
 # ISO/IEC 29500 schemas: keep byte-identical to the published files (one marked amendment).
 tools/ooxml-validate/schemas/
 
+# The API contract snapshot: written by bun run api:snapshot and compared byte for byte.
+packages/cli/api/
+
 # Design templates and their data: generated or authored JSON, kept as the tools write it.
 packages/templates/templates/
 packages/templates/lexicon/

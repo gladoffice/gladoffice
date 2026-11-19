@@ -496,3 +496,6 @@ export async function writeWorkbook(
     }
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const XLSX_WRITE_WARNING_CODES = ['theme_colors_flattened'] as const

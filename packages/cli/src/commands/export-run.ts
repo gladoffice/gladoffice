@@ -6,6 +6,8 @@
  */
 import { basename, dirname, extname, join } from 'node:path'
 import { categoryOf, conversions } from '@gladoffice/platform/conversions'
+import { FEATURE_3D, FEATURE_BETA_FORMATS } from '@gladoffice/platform/features'
+import { categoryShown, formatShown } from '../beta-formats'
 import { flagString, type ParsedArgs } from '../args'
 import { DEDICATED, dedicatedFor, type DedicatedCommand } from '../exports/dedicated'
 import { EXPORT_AREAS } from '../exports/routes'
@@ -153,12 +155,16 @@ function runDedicated(
 const made = (d: DedicatedCommand) =>
   d.tool === 'export' ? `\`gladoffice export\` (runs ${d.command})` : `\`gladoffice ${d.command}\``
 
-/** `guide export`: every route as source → targets → command, the areas' notes, the categories */
-export function exportGuide(): string {
-  const sources = new Set([...Object.keys(allRoutes()), ...DEDICATED.flatMap((d) => d.sources)])
+/**
+ * `guide export`: every route as source → targets → command, the areas' notes, the
+ * categories; the Beta formats' only with that switch on, `model` only with 3D
+ */
+export function exportGuide(withBeta = FEATURE_BETA_FORMATS, with3d = FEATURE_3D): string {
+  const routes = allRoutes(withBeta)
+  const sources = new Set([...Object.keys(routes), ...DEDICATED.flatMap((d) => d.sources)])
   const rows: string[] = []
   for (const from of [...sources].sort()) {
-    const tos = allRoutes()[from] ?? []
+    const tos = routes[from] ?? []
     if (tos.length) rows.push(`| ${from} | ${tos.join(', ')} | \`gladoffice convert\` |`)
     for (const d of DEDICATED.filter((d) => d.sources.includes(from))) {
       const only = d.targets.filter((to) => !tos.includes(to))
@@ -170,7 +176,9 @@ export function exportGuide(): string {
   const categories = new Map<string, string[]>()
   for (const ext of new Set(conversions.flatMap((kind) => kind.opens))) {
     const category = categoryOf(`file.${ext}`)
-    if (category) categories.set(category, [...(categories.get(category) ?? []), ext])
+    if (!category || !categoryShown(category, withBeta, with3d) || !formatShown(ext, withBeta))
+      continue
+    categories.set(category, [...(categories.get(category) ?? []), ext])
   }
   return [
     '# Exports',

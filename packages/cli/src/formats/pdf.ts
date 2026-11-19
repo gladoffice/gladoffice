@@ -280,7 +280,8 @@ export function pdfLoadCliError(err: unknown, password: string | undefined): unk
           suggestion: 'check the --password value',
         })
   }
+  // a damaged file is invalid; a security handler PDFium lacks is never readable here
   return new CliError(EXIT.file, `not a readable PDF (${err.code})`, undefined, {
-    reason: 'unsupported',
+    reason: err.code === 'corrupt' ? 'invalid_file' : 'unsupported',
   })
 }

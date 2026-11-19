@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // `gladoffice design pictures` on the command line (docs/spec/ai.md, Outside agents, Library
-// pictures): its options, which picture_search passes through over MCP.
+// pictures): its options, which design_pictures passes through over MCP.
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { pictureLibrary } from '../src/resources'

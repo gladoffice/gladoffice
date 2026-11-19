@@ -9,6 +9,7 @@ import { fieldOpDefs } from './field-ops'
 import { tableOpDefs } from './table-ops'
 import { MAKES_3D, model3dOpDefs } from './model3d-op-catalog'
 import { FEATURE_3D } from '@gladoffice/platform/features'
+import { normalizeOps, opAliasIndex } from '@gladoffice/platform/op-catalog'
 import { safeLinkHref } from '../editor/link-actions'
 import {
   FONT_KEYS,
@@ -194,6 +195,8 @@ export interface OpDef {
   target: 'required' | 'optional' | 'none'
   /** UI-only: never listed for the model, rejected as unknown when the source is the model */
   hidden?: boolean
+  /** alias field → the field it stands for (docs/spec/agent-editors.md, Op aliases) */
+  fieldAliases?: Record<string, string>
   validate(op: Op, where: string): string | null
   apply(op: Op, env: RunEnv): OpResult
 }
@@ -224,13 +227,37 @@ export function opSignatures(with3d = FEATURE_3D): string[] {
 
 export function opCatalog(
   with3d = FEATURE_3D,
-): Pick<OpDef, 'name' | 'signature' | 'keys' | 'target'>[] {
+): Pick<OpDef, 'name' | 'signature' | 'keys' | 'target' | 'fieldAliases'>[] {
   return callable(with3d).map((d) => ({
     name: d.name,
     signature: d.signature,
     keys: d.keys,
     target: d.target,
+    ...(d.fieldAliases ? { fieldAliases: d.fieldAliases } : {}),
   }))
+}
+
+/** target.nodeType as agents write it → the editor's node name */
+const NODE_TYPE_ALIASES: Record<string, Target['nodeType']> = {
+  heading: 'docHeading',
+  paragraph: 'docParagraph',
+  listItem: 'docListItem',
+}
+
+/**
+ * A batch with each op in its canonical form (docs/spec/agent-editors.md, Op aliases):
+ * another casing of an op name, field aliases, and nodeType heading / paragraph / listItem.
+ */
+export function canonicalDocOps(ops: unknown): unknown {
+  if (!Array.isArray(ops)) return ops
+  const index = opAliasIndex(
+    [...REGISTRY.values()].map((d) => ({ op: d.name, fieldAliases: d.fieldAliases })),
+  )
+  return normalizeOps(index, ops).map((raw: unknown) => {
+    const target = (raw as Op | null)?.target as Target | undefined
+    const nodeType = target && NODE_TYPE_ALIASES[target.nodeType as string]
+    return nodeType ? { ...(raw as Op), target: { ...target, nodeType } } : raw
+  })
 }
 
 // ---- op definitions ----
@@ -323,6 +350,8 @@ register({
     '{ op: "setParagraphFormat", target, align?: "left"|"center"|"right"|"justify"|null, lineSpacing?: n(multiple of single, >0), indentLeft?, indentRight?, indentFirstLine?: twips(any)|"1cm"|null, spaceBefore?, spaceAfter?: twips(≥0)|"12pt"|null, pageBreakBefore?: boolean, shadingFill?: "#RRGGBB"|null, borders?: subset of "tblr"|null, dropCap?: { type: "drop"|"margin", lines?: n(1-10 lines) }|null }  // paragraph format of the targeted blocks (whole blocks, even for a partial selection); lengths are twips (1440 = 1 in) or a string with a unit ("12pt", "0.5cm", "0.25in", "16px"), lineSpacing a multiple; indentFirstLine positive = first-line indent, negative = hanging; a two-character CJK indent ≈ font size in pt × 40 twips',
   keys: PARA_KEYS,
   target: 'required',
+  // defineStyle's spelling of the same field
+  fieldAliases: { firstLineIndent: 'indentFirstLine' },
   validate(op, where) {
     return validateShape(op, this, where) ?? validateParagraphFields(op, where)
   },
@@ -331,7 +360,8 @@ register({
 
 register({
   name: 'setHeadingLevel',
-  signature: '{ op: "setHeadingLevel", target, level: n(0-6 level) }  // 0 = demote to body paragraph',
+  signature:
+    '{ op: "setHeadingLevel", target, level: n(0-6 level) }  // 0 = demote to body paragraph',
   keys: ['level'],
   target: 'required',
   validate(op, where) {
@@ -587,7 +617,8 @@ for (const def of styleOpDefs({
  * document (docs/spec/ai.md, Confirming destructive actions). Read-only; an op it
  * cannot read counts nothing (executeOps reports it).
  */
-export function deletedBlockCount(editor: Editor, ops: unknown): number {
+export function deletedBlockCount(editor: Editor, given: unknown): number {
+  const ops = canonicalDocOps(given)
   if (!Array.isArray(ops)) return 0
   const { from, to } = editor.state.selection
   const deleted = new Set<number>()
@@ -603,7 +634,8 @@ export function deletedBlockCount(editor: Editor, ops: unknown): number {
   return deleted.size
 }
 
-export function executeOps(editor: Editor, ops: unknown, ctx: OpContext = {}): ExecuteOutcome {
+export function executeOps(editor: Editor, given: unknown, ctx: OpContext = {}): ExecuteOutcome {
+  const ops = canonicalDocOps(given)
   if (!Array.isArray(ops) || ops.length === 0) return failure('ops must be a non-empty array')
   const plan: string[] = []
   const errors: string[] = []

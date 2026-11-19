@@ -958,11 +958,11 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
     the size is the artboard's times `--scale` (0 < n ≤ 4, default 1), or `--width` or
     `--height` px with the other side in proportion; the background is the project's
     (none: transparent), or `--background`. Drawn in a local Chrome, Chromium or Edge,
-    as `gladoffice render` (no browser: exit code 1, reason `unsupported`, as there). WebP is lossy at
+    as `gladoffice render` (no browser: exit code 4, code `unavailable` with `detail.needs: "browser"`, as there). WebP is lossy at
     quality 80 with alpha. `--max-bytes <n>` caps the file: a WebP steps down to quality
     70, 60 and 50, then lossless, and the first that fits is written (`detail.quality`:
     0.8 … 0.5, or `lossless`); a PNG must fit as it is; when none fits, nothing is written
-    (exit code 3, reason `resource_limit`, the smallest size in the message).
+    (exit code 2, code `resource_limit`, the smallest size in the message).
   - `pdf` (agent Alpha pack, 2026-11-18): the frame at `--time` (default 0) as the
     editor's vector PDF (Export › PDF above: the same `exportPdf`, run in Node, no browser
     needed); its notices are result warnings (code `pdf_export`). Text is outlined from the
@@ -980,8 +980,8 @@ tag>": "…" } }`, keys sorted. zh-TW is generated from zh by `tools/zh-tw.mjs` 
     needs `--force`), or the dialog's ZIP when `--out` ends in `.zip`. An MP4 the browser
     cannot encode falls back to WebM as in the app, written beside it as `.webm` with a
     warning. A drawing that does not move is refused (`invalid_argument`, "add animation
-    first: svg apply setKeys"), as the dialog disables those tabs; no browser: exit code 1,
-    reason `unsupported`.
+    first: svg apply setKeys"), as the dialog disables those tabs; no browser: exit code 4,
+    code `unavailable`.
   - `lottie`: the editor's Lottie JSON; `dotlottie`: the `.lottie` container. Both are the
     app's headless export (`exportSvgAs` in `apps/svg/src/io/headless-export.ts`, the
     Export dialog's `lottieText` and `dotLottieBytes`), the one path for `svg export` and

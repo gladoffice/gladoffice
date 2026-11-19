@@ -166,7 +166,7 @@ render, and the document measures above separate films from slideshows where pix
 ## Wiring
 
 - **`design check`** (CLI) and MCP **`design_check`**, for a video document: each finding
-  as an issue `motion-<check>`, its path the scene (`page n`), its message with the time
+  as an issue `motion_<check>` (the check id in snake_case: `motion_end_hold`), its path the scene (`page n`), its message with the time
   and its `ids`. A fail is a **warning**, a warning and a note **info**: for a user's video the
   checker advises (the user may want a crossfade); the template gate is where it blocks.
   `detail.motion` carries the measures. The MCP tool's description gains four words (the

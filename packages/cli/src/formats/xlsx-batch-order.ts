@@ -107,7 +107,11 @@ export function assertPayloadsFollowShifts(
     throw new CliError(
       EXIT.usage,
       `ops[${at}] (${op.op}) addresses ${sheetNameOf(op)} before ops[${laterAt}] (${ops[later]!.op}) shifts its rows/columns`,
-      { failures: [{ index: at, op: op.op, error: `must follow ops[${laterAt}]` }] },
+      {
+        failures: [
+          { index: at, op: op.op, code: 'op_rejected', message: `must follow ops[${laterAt}]` },
+        ],
+      },
       AFTER_SHIFT,
     )
   }

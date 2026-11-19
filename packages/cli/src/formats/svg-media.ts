@@ -12,7 +12,7 @@ import { NO_BACKGROUND, hasBackground } from '@gladoffice/svg/model/background'
 import type { Project } from '@gladoffice/svg/model/types'
 import { writeChecked } from '../fs'
 import { designPageScript } from '../resources'
-import { CliError, EXIT, type Warning } from '../result'
+import { CliError, EXIT, type Warning, unavailable, BROWSER_INSTALL_HINT } from '../result'
 import { DiagramBrowser } from './diagrams'
 import { runPageExport, type PageExportOptions } from './headless-export'
 import { svgFontCss, svgTextOutlines } from './svg-fonts'
@@ -79,14 +79,13 @@ export async function mediaFile(
   assertAnimated(project, o.format)
   const executable = find()
   if (!executable)
-    throw new CliError(
-      EXIT.usage,
+    throw unavailable(
       `exporting ${o.format} needs Chrome, Chromium or Edge, and none was found`,
-      undefined,
+      'browser',
       {
-        reason: 'unsupported',
         suggestion:
           'install Chrome or Chromium (or set CHROME_PATH), or export pdf, lottie or dotlottie',
+        install_hint: BROWSER_INSTALL_HINT,
       },
     )
   const ground = o.background === undefined ? project.background : o.background
@@ -139,3 +138,6 @@ export async function writeFrames(dir: string, zip: Uint8Array, force: boolean):
   for (const [name, data] of Object.entries(files)) await writeChecked(join(dir, name), data)
   return Object.keys(files).length
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const SVG_MEDIA_WARNING_CODES = ['pdf_export', 'video_fallback'] as const

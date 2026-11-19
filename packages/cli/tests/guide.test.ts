@@ -103,7 +103,7 @@ describe('op catalogs', () => {
     const typo = await run(['guide', 'sheets', 'set_cel', '--json'])
     expect(typo.code).toBe(1)
     expect(typo.json()).toMatchObject({
-      error: 'invalid_argument',
+      code: 'invalid_argument',
       suggestion: 'did you mean set_cell?',
     })
   })
@@ -149,19 +149,19 @@ describe('op catalogs', () => {
     expect(byName.get('findReplace')).toMatchObject({ group: 'block', target: 'optional' })
     expect((byName.get('findReplace') as { keys: string[] }).keys).toContain('replace')
     expect((byName.get('setFont') as { signature: string }).signature).not.toContain('"setFont"')
-    expect(byName.get('set_header_footer')).toMatchObject({
+    expect(byName.get('setHeaderFooter')).toMatchObject({
       group: 'content',
       signature: '{kind: header|footer, text, view?: default|first|even}',
     })
     expect(
-      (byName.get('insert_content') as { schema: any }).schema.properties.afterBlockIndex
+      (byName.get('insertContent') as { schema: any }).schema.properties.afterBlockIndex
         .description,
     ).toContain('end of document')
-    expect((byName.get('insert_image') as { schema: any }).schema.properties).toHaveProperty(
+    expect((byName.get('insertImage') as { schema: any }).schema.properties).toHaveProperty(
       'afterBlockIndex',
     )
     const text = await run(['guide', 'docs', 'content'])
-    expect(text.stdout).toContain('insert_chart {\n    kind: bar|line|pie,')
+    expect(text.stdout).toContain('insertChart {\n    kind: bar|line|pie,')
     expect(text.stdout).toContain('Only these tags are allowed')
     expect(text.stdout).not.toContain('setFont')
   })
@@ -186,7 +186,7 @@ describe('op catalogs', () => {
     for (const v of Object.values(fingerprints)) expect(v).toMatch(/^[0-9a-f]{12}$/)
     const typo = await run(['guide', 'sheet', '--fingerprint', '--json'])
     expect(typo.code).toBe(1)
-    expect(typo.json().error).toBe('invalid_argument')
+    expect(typo.json().code).toBe('invalid_argument')
   })
 })
 

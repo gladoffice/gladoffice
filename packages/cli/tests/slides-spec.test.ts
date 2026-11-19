@@ -335,9 +335,11 @@ describe('gladoffice slides check', () => {
         ],
       }),
     )
+    // like every checker: exit 0 with the findings, counted for a script to gate on
     const r = await run(['slides', 'check', outline, '--json'])
-    expect(r.code).toBe(1)
-    expect(r.json().message).toContain('1 error(s) in the outline')
+    expect(r.code).toBe(0)
+    expect(r.json().summary).toContain('1 error(s) in the outline')
+    expect(r.json().detail.counts).toEqual({ error: 1, warning: 0 })
     expect(r.json().detail.kind).toBe('outline')
     expect(r.json().detail.issues).toEqual([
       { page: 2, level: 'error', message: expect.stringContaining('repeats the previous page') },
@@ -500,7 +502,7 @@ describe('staged deck folder: outline and style checks', () => {
     expect(r.code).toBe(0)
   })
 
-  it('check exits 1 when the page file disagrees with its outline entry', async () => {
+  it('check exits 0 and counts the errors when the page file disagrees with its outline entry', async () => {
     const { pagesDir } = stagedDeck()
     writeFileSync(
       join(pagesDir, '03.json'),
@@ -511,8 +513,9 @@ describe('staged deck folder: outline and style checks', () => {
       }),
     )
     const r = await run(['slides', 'check', join(pagesDir, '03.json'), '--json'])
-    expect(r.code).toBe(1)
-    expect(r.json().message).toContain('2 error(s) against outline.json pages[2]')
+    expect(r.code).toBe(0)
+    expect(r.json().summary).toContain('2 error(s) against outline.json pages[2]')
+    expect(r.json().detail.counts.error).toBe(2)
     expect(r.json().detail.outline.findings.map((f: { message: string }) => f.message)).toEqual([
       expect.stringContaining('title "Questions" is not outline pages[2]\'s "Thanks"'),
       expect.stringContaining('placeholder "XX%"'),

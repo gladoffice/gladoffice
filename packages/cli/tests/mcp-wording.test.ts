@@ -22,6 +22,7 @@ vi.mock('@gladoffice/platform/features', () => ({
   FEATURE_3D: true,
   FEATURE_SVG: true,
   FEATURE_VIDEO: true,
+  FEATURE_BETA_FORMATS: false,
 }))
 
 const registry = defaultRegistry()
@@ -305,7 +306,7 @@ describe('guides and hints per surface', () => {
 
   it('mcp results name the tool to call next', async () => {
     const found = await call('music_library_search', { query: 'canon', limit: 1 })
-    expect(JSON.parse(found.text).detail.next).toMatch(
+    expect(JSON.parse(found.text).detail.hint).toMatch(
       /^copy one into a file with `music_library_open/,
     )
     const missing = await call('music_library_open', { id: 'no-such-piece', out: 'x.gladmusic' })
@@ -326,7 +327,7 @@ describe('guides and hints per surface', () => {
         '`gladoffice create --type pptx --spec deck/pages --outline deck/outline.json`',
         tools,
       ),
-    ).toBe('`create_pptx {"spec":[…],"outline":"deck/outline.json"}`')
+    ).toBe('`create_pptx {"spec":[…],"outline_file":"deck/outline.json"}`')
     expect(commandToCall('gladoffice guide slides spec', tools)).toMatchObject({
       tool: 'guide',
       args: { domain: 'slides', topic: 'spec' },

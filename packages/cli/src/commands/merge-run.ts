@@ -43,11 +43,12 @@ interface Hit {
   key: string
   location: Record<string, string | number | boolean>
   /** set while scanning when no fill path reaches the spot */
-  reason?: 'unreachable_nested'
+  cause?: 'unreachable_nested'
 }
 
-interface Unresolved extends Omit<Hit, 'reason'> {
-  reason: 'no_key' | 'split_placeholder' | 'unreachable_nested'
+/** `cause`, not `reason`: a failure's word for its error code is `code` (agent-connector.md, Results and errors) */
+interface Unresolved extends Omit<Hit, 'cause'> {
+  cause: 'no_key' | 'split_placeholder' | 'unreachable_nested'
 }
 
 interface Merged {
@@ -69,6 +70,11 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       { reason: 'unsupported', suggestion: 'pass a .docx, .pptx or .xlsx template' },
     )
   }
+  const onMissing = flagString(args, 'on-missing') ?? 'keep'
+  if (onMissing !== 'keep' && onMissing !== 'error')
+    throw new CliError(EXIT.usage, `--on-missing is keep or error, not ${onMissing}`, undefined, {
+      reason: 'invalid_argument',
+    })
   const { values, ignored } = readData(flagString(args, 'data'), ctx)
   const output = resolveOutput(flagString(args, 'out'), ctx, {
     force: flagBool(args, 'force'),
@@ -76,7 +82,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   })
   const merged = await MERGE[format as Format](path, values, output, ctx)
   const report = describe(merged, values)
-  if (flagBool(args, 'strict') && report.unresolved.length) {
+  if (onMissing === 'error' && report.unresolved.length) {
     throw new CliError(
       EXIT.usage,
       `${report.unresolved.length} unresolved placeholders in ${basename(path)}, nothing written`,
@@ -84,7 +90,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       {
         reason: 'unresolved_placeholder',
         suggestion:
-          'add the keys listed in detail.unresolved_placeholders to --data, or drop --strict to write anyway',
+          'add the keys listed in detail.unresolved_placeholders to --data, or pass --on-missing keep to write anyway',
       },
     )
   }
@@ -103,12 +109,12 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   }
   if (report.unresolved.length) {
     const shown = report.unresolved.slice(0, 5).map((u) => `${u.placeholder} (${where(u)})`)
-    const nested = report.unresolved.some((u) => u.reason === 'unreachable_nested')
+    const nested = report.unresolved.some((u) => u.cause === 'unreachable_nested')
     result.warnings = [
       {
         code: 'unresolved_placeholder',
         message: `${report.unresolved.length} placeholders were left in place: ${shown.join(', ')}${report.unresolved.length > shown.length ? ', …' : ''}`,
-        suggestion: `add the missing keys to --data${nested ? ', ungroup the nested groups' : ''}, or pass --strict to fail instead`,
+        suggestion: `add the missing keys to --data${nested ? ', ungroup the nested groups' : ''}, or pass --on-missing error to fail instead`,
       },
     ]
   }
@@ -219,16 +225,16 @@ function describe(merged: Merged, values: Values) {
   const used: string[] = []
   let filled = 0
   for (const h of merged.found) {
-    const reason = h.reason ?? (values.has(h.key) ? undefined : 'no_key')
-    if (reason) {
-      unresolved.push({ ...h, reason })
+    const cause = h.cause ?? (values.has(h.key) ? undefined : 'no_key')
+    if (cause) {
+      unresolved.push({ ...h, cause })
       continue
     }
     const k = `${locKey(h.location)}|${h.placeholder}`
     const left = leftover.get(k) ?? 0
     if (left > 0) {
       leftover.set(k, left - 1)
-      unresolved.push({ ...h, reason: 'split_placeholder' })
+      unresolved.push({ ...h, cause: 'split_placeholder' })
       continue
     }
     filled++
@@ -363,11 +369,11 @@ function scanDeck(opened: OpenedPptx): {
   const found: Hit[] = []
   const notes: SlideSummary[] = []
   const texts = new Map<string, string>()
-  const record = (location: Hit['location'], text: string, reason?: Hit['reason']) => {
+  const record = (location: Hit['location'], text: string, cause?: Hit['cause']) => {
     const inText = hits(text)
     if (!inText.length) return
     texts.set(locKey(location), text)
-    for (const h of inText) found.push({ ...h, location, ...(reason ? { reason } : {}) })
+    for (const h of inText) found.push({ ...h, location, ...(cause ? { cause } : {}) })
   }
   // deck findReplace rewrites top-level elements and a group's direct text children only
   const walk = (slide: string, el: ElementSummary, depth: number) => {
@@ -392,7 +398,7 @@ async function mergePptx(path: string, values: Values, output: string): Promise<
   const source = readInput(path)
   const opened = await openDeck(source)
   const { found, notes, texts } = scanDeck(opened)
-  const provided = found.filter((h) => values.has(h.key) && !h.location.notes && !h.reason)
+  const provided = found.filter((h) => values.has(h.key) && !h.location.notes && !h.cause)
   let changed = false
   for (const op of sentinelOps(provided, values)) {
     if (applyOps(opened, [op], { isolation: 'per_op' }).applied) changed = true
@@ -472,3 +478,6 @@ async function mergeXlsx(
     },
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const MERGE_WARNING_CODES = ['unresolved_placeholder'] as const

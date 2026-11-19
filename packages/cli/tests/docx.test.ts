@@ -530,7 +530,7 @@ describe('gladoffice docx (docs editor under jsdom)', () => {
     )
     const r = await run(['docs', 'apply', copy, '--ops', badLater, '--dry-run', '--json'])
     expect(r.code).toBe(1)
-    expect(r.json().detail.failures[0].op).toBe('replace_blocks')
+    expect(r.json().detail.failures[0].op).toBe('replaceBlocks')
   })
 })
 

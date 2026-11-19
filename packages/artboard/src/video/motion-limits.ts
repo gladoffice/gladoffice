@@ -3,39 +3,43 @@
 // one table, so the spec, the checks and their tests read the same numbers.
 
 /** every check the motion checker runs */
-export type MotionCheckId =
-  | 'still'
-  | 'end-hold'
-  | 'crossfade'
-  | 'slow-push'
-  | 'read-time'
-  | 'shot-length'
-  | 'movers'
-  | 'transition-kinds'
-  | 'hard-cuts'
-  | 'same-ground-grid-push'
-  | 'camera-kinds'
-  | 'camera-repeat'
-  | 'entrance-variety'
-  | 'easing-monotony'
-  | 'exit-length'
-  | 'overshoot'
-  | 'text-led'
-  | 'off-beat'
-  | 'text-loop'
-  | 'cutout-travel'
-  | 'magnification'
-  | 'heavy-fast'
-  | 'text-stack'
-  | 'no-actor'
-  | 'no-turn'
-  | 'end-still'
-  | 'landing-only'
-  | 'subject-size'
-  | 'text-size'
-  | 'safe-margin'
-  | 'label-cover'
-  | 'label-overlap'
+/** every motion check, as findings name it */
+export const MOTION_CHECK_IDS = [
+  'still',
+  'end-hold',
+  'crossfade',
+  'slow-push',
+  'read-time',
+  'shot-length',
+  'movers',
+  'transition-kinds',
+  'hard-cuts',
+  'same-ground-grid-push',
+  'camera-kinds',
+  'camera-repeat',
+  'entrance-variety',
+  'easing-monotony',
+  'exit-length',
+  'overshoot',
+  'text-led',
+  'off-beat',
+  'text-loop',
+  'cutout-travel',
+  'magnification',
+  'heavy-fast',
+  'text-stack',
+  'no-actor',
+  'no-turn',
+  'end-still',
+  'landing-only',
+  'subject-size',
+  'text-size',
+  'safe-margin',
+  'label-cover',
+  'label-overlap',
+] as const
+
+export type MotionCheckId = (typeof MOTION_CHECK_IDS)[number]
 
 export interface MotionFinding {
   check: MotionCheckId
