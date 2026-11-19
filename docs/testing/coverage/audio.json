@@ -5,7 +5,7 @@
     {
       "id": "audio-ops",
       "files": [
-        "packages/audio-core/src/ops.ts"
+        "packages/audio-core/src/op-specs.ts"
       ],
       "pattern": "^  (?!properties)([a-zA-Z]+): \\{",
       "flags": "m",
@@ -459,6 +459,124 @@
       "defined": "apps/audio/src/effects.ts",
       "tests": [
         "apps/audio/tests/effects-dialog.test.ts › Reverse turns the selected part round"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.compressor",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "apps/audio/tests/effects-more.test.ts › Compressor and Limiter apply from the Effects menu as one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.limiter",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "apps/audio/tests/effects-more.test.ts › Compressor and Limiter apply from the Effects menu as one undo step",
+        "e2e/web/audio-effects-more.spec.ts › the Limiter from the Effects menu applies and undoes"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.reverb",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "apps/audio/tests/effects-more.test.ts › Reverb rings into the selected silence after a sound and Echo repeats it",
+        "e2e/web/audio-effects-more.spec.ts › Reverb and Echo from the Effects menu apply and undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.echo",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "apps/audio/tests/effects-more.test.ts › Reverb rings into the selected silence after a sound and Echo repeats it",
+        "e2e/web/audio-effects-more.spec.ts › Reverb and Echo from the Effects menu apply and undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.highPass",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "apps/audio/tests/effects-more.test.ts › High-pass, Low-pass and De-click apply from the Effects menu",
+        "e2e/web/audio-effects-more.spec.ts › De-click and the filters from the Effects menu apply and undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.lowPass",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "apps/audio/tests/effects-more.test.ts › High-pass, Low-pass and De-click apply from the Effects menu",
+        "e2e/web/audio-effects-more.spec.ts › De-click and the filters from the Effects menu apply and undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.declick",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "apps/audio/tests/effects-more.test.ts › High-pass, Low-pass and De-click apply from the Effects menu",
+        "e2e/web/audio-effects-more.spec.ts › De-click and the filters from the Effects menu apply and undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.toMono",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "apps/audio/tests/effects-more.test.ts › the channel effects, Change speed and Volume envelope apply from the Effects menu"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.swapChannels",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "apps/audio/tests/effects-more.test.ts › the channel effects, Change speed and Volume envelope apply from the Effects menu",
+        "e2e/web/audio-effects-more.spec.ts › Swap, Balance, Change speed and Volume envelope from the Effects menu apply and undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.balance",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "apps/audio/tests/effects-more.test.ts › the channel effects, Change speed and Volume envelope apply from the Effects menu",
+        "e2e/web/audio-effects-more.spec.ts › Swap, Balance, Change speed and Volume envelope from the Effects menu apply and undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.changeSpeed",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "apps/audio/tests/effects-more.test.ts › the channel effects, Change speed and Volume envelope apply from the Effects menu",
+        "e2e/web/audio-effects-more.spec.ts › Swap, Balance, Change speed and Volume envelope from the Effects menu apply and undo"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "effect.envelope",
+      "surface": "menu",
+      "defined": "apps/audio/src/effects.ts",
+      "tests": [
+        "apps/audio/tests/effects-more.test.ts › the channel effects, Change speed and Volume envelope apply from the Effects menu",
+        "e2e/web/audio-effects-more.spec.ts › Swap, Balance, Change speed and Volume envelope from the Effects menu apply and undo"
       ],
       "status": "covered"
     },

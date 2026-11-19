@@ -352,6 +352,50 @@
       "status": "covered"
     },
     {
+      "id": "menu.edit.makeClip",
+      "label": "Make Clipping Mask",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
+      "tests": [
+        "apps/svg/src/components/MenuBar/MenuBar.svelte.test.ts › the Edit menu makes and releases a clipping mask",
+        "apps/svg/src/io/svg-clip.test.ts › make clipping mask groups the layers and clips them with the top shape",
+        "e2e/web/svg-effects.spec.ts › make clipping mask from the Edit menu cuts the canvas and the saved file"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.edit.releaseClip",
+      "label": "Release Clipping Mask",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
+      "tests": [
+        "apps/svg/src/components/MenuBar/MenuBar.svelte.test.ts › the Edit menu makes and releases a clipping mask",
+        "apps/svg/src/io/svg-clip.test.ts › release clipping mask draws the shape again as one undo step"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.edit.reversePath",
+      "label": "Reverse Path Direction",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
+      "tests": [
+        "apps/svg/src/store/path-ops-actions.test.ts › Reverse Path Direction and Simplify Path edit the selected paths as undo steps"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "menu.edit.simplifyPath",
+      "label": "Simplify Path",
+      "surface": "menu",
+      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
+      "tests": [
+        "apps/svg/src/store/path-ops-actions.test.ts › Reverse Path Direction and Simplify Path edit the selected paths as undo steps",
+        "e2e/web/svg-effects.spec.ts › Simplify Path from the Edit menu removes the straight run's extra points"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "menu.view.designMode",
       "label": "Design mode",
       "surface": "menu",
@@ -2865,6 +2909,76 @@
       "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
       "tests": [
         "apps/svg/src/agent/svg-ops.test.ts › document: sets the artboard size and background"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.clip",
+      "label": "clip",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › clip and releaseClip make and release a clipping group"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.releaseClip",
+      "label": "releaseClip",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › clip and releaseClip make and release a clipping group"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.reversePath",
+      "label": "reversePath",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › path operations reverse, simplify, break, join and offset paths"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.simplifyPath",
+      "label": "simplifyPath",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › path operations reverse, simplify, break, join and offset paths"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.breakPath",
+      "label": "breakPath",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › path operations reverse, simplify, break, join and offset paths"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.joinPath",
+      "label": "joinPath",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › path operations reverse, simplify, break, join and offset paths"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "ai.svg_apply.offsetPath",
+      "label": "offsetPath",
+      "surface": "ai-op",
+      "defined": "apps/svg/src/agent/svg-ops-catalog.ts",
+      "tests": [
+        "apps/svg/src/agent/svg-ops.test.ts › path operations reverse, simplify, break, join and offset paths"
       ],
       "status": "covered"
     }
