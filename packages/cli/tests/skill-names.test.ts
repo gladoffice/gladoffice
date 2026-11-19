@@ -84,12 +84,6 @@ function errorReasons(): Set<string> {
   return new Set(Object.keys(EXIT_CODES))
 }
 
-/**
- * Codes added with API 1 (agent-connector.md, Results and errors) that the skill's error
- * table gets in the docs pass that copies that table; remove each once the skill has it.
- */
-const NOT_YET_IN_SKILL = new Set(['unavailable', 'unknown_field'])
-
 /** Every .ts source under these folders, concatenated: where a warning code must be written. */
 function sources(dirs: string[]): string {
   const out: string[] = []
@@ -190,8 +184,7 @@ describe('the skill', () => {
     )
     for (const code of named) if (!reasons.has(code)) problems.push(`no error code: ${code}`)
     for (const code of reasons)
-      if (!named.has(code) && code !== 'invalid_usage' && !NOT_YET_IN_SKILL.has(code))
-        problems.push(`error code ${code} is not in the skill's error table`)
+      if (!named.has(code)) problems.push(`error code ${code} is not in the skill's error table`)
 
     // warning codes: each is written somewhere in the CLI or the engines it runs
     const warningLine =
