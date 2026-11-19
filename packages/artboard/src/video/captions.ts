@@ -5,7 +5,16 @@
 // preview stage, the video export and the HyperFrames export all draw. Pure: no DOM.
 import { estimateMeasurer, type LineMeasurer } from '../keep/fit'
 import { fontStack } from '@gladoffice/fonts/fallback'
-import type { ArtboardDocument, CaptionCue, Captions, CaptionStyle, TextElement } from '../types'
+import type {
+  ArtboardDocument,
+  CaptionCue,
+  Captions,
+  CaptionStyle,
+  TextElement,
+  TextParagraph,
+} from '../types'
+import type { CaptionWord } from '../types-video'
+import { readChars, shiftWords, wordsRead } from './caption-words'
 import { createText } from '../utils/factory'
 import { uid } from '../utils/id'
 import {
@@ -96,10 +105,11 @@ export function addCue<D extends ArtboardDocument>(
   text = '',
   ms = CUE_DEFAULT,
   id = uid(),
+  words?: CaptionWord[],
 ): { doc: D; id: string } | { refusal: CueRefusal } {
   const slot = cueSlot(doc, at, ms)
   if (typeof slot === 'string') return { refusal: slot }
-  const cues = fitCues([...cuesOf(doc), { id, ...slot, text }])
+  const cues = fitCues([...cuesOf(doc), { id, ...slot, text, ...(words ? { words } : {}) }])
   return { doc: withCaptions(doc, { ...doc.captions, cues }), id }
 }
 
@@ -111,7 +121,7 @@ export function addCue<D extends ArtboardDocument>(
 export function setCue<D extends ArtboardDocument>(
   doc: D,
   id: string,
-  patch: Partial<Pick<CaptionCue, 'start' | 'end' | 'text'>>,
+  patch: Partial<Pick<CaptionCue, 'start' | 'end' | 'text'>> & { words?: CaptionWord[] | null },
 ): D {
   const cues = cuesOf(doc)
   const i = cues.findIndex((c) => c.id === id)
@@ -130,11 +140,22 @@ export function setCue<D extends ArtboardDocument>(
     if (finite(patch.end)) end = Math.max(Math.min(hi, patch.end), start + CUE_MIN)
   }
   const next = cues.slice()
+  const { words: _w, ...kept } = cue
+  // the words: given ones as they are; a moved cue's moved with it; a new text drops them
+  const words =
+    patch.words !== undefined
+      ? patch.words
+      : patch.text !== undefined && cueText(patch.text) !== cue.text
+        ? null
+        : cue.words && moving
+          ? shiftWords(cue.words, Math.round(start) - cue.start)
+          : cue.words
   next[i] = {
-    ...cue,
+    ...kept,
     start: Math.round(start),
     end: Math.round(end),
     ...(patch.text !== undefined ? { text: cueText(patch.text) } : {}),
+    ...(words ? { words } : {}),
   }
   return withCaptions(doc, { ...doc.captions, cues: fitCues(next) })
 }
@@ -185,10 +206,12 @@ export function captionAt(doc: Pick<ArtboardDocument, 'captions'>, t: number): C
   return null
 }
 
+/** a caption style with its defaults filled in (the karaoke colours stay optional) */
+export type FullCaptionStyle = Required<Omit<CaptionStyle, 'readColor' | 'unreadColor'>> &
+  Pick<CaptionStyle, 'readColor' | 'unreadColor'>
+
 /** the style with its defaults filled in */
-export function captionStyle(
-  doc: Pick<ArtboardDocument, 'captions' | 'theme'>,
-): Required<CaptionStyle> {
+export function captionStyle(doc: Pick<ArtboardDocument, 'captions' | 'theme'>): FullCaptionStyle {
   const s = doc.captions?.style ?? {}
   return {
     font: s.font ?? doc.theme?.fonts.minor ?? CAPTION_FONT_DEFAULT,
@@ -196,7 +219,34 @@ export function captionStyle(
     color: s.color ?? '#FFFFFF',
     background: s.background ?? 'plate',
     position: s.position ?? 'bottom',
+    ...(s.readColor ? { readColor: s.readColor } : {}),
+    ...(s.unreadColor ? { unreadColor: s.unreadColor } : {}),
   }
+}
+
+/** the caption's lines as paragraphs of read and unread runs: `read` non-space characters lit */
+function karaokeParagraphs(
+  lines: readonly string[],
+  read: number,
+  colors: { read: string; unread: string },
+): TextParagraph[] {
+  let left = read
+  return lines.map((line) => {
+    const chars = [...line]
+    let cut = 0
+    while (cut < chars.length && left > 0) {
+      if (!/\s/u.test(chars[cut]!)) left--
+      cut++
+    }
+    const lit = chars.slice(0, cut).join('')
+    const rest = chars.slice(cut).join('')
+    return {
+      runs: [
+        ...(lit ? [{ text: lit, color: colors.read }] : []),
+        ...(rest || !lit ? [{ text: rest, color: colors.unread }] : []),
+      ],
+    }
+  })
 }
 
 /** a cue laid out on a frame (frame px) */
@@ -250,7 +300,7 @@ function wrap(text: string, max: number, width: (s: string) => number): string[]
 export function captionBox(
   text: string,
   frame: { width: number; height: number },
-  style: Required<CaptionStyle>,
+  style: FullCaptionStyle,
   measurer: LineMeasurer = estimateMeasurer,
 ): CaptionBox {
   const fontSize = Math.max(1, Math.round(style.size * Math.min(frame.width, frame.height)))
@@ -291,12 +341,22 @@ export function captionBox(
 export function captionElement(
   box: CaptionBox,
   frame: { width: number; height: number },
-  style: Required<CaptionStyle>,
+  style: FullCaptionStyle,
+  read?: number,
 ): TextElement {
   const margin = Math.round(CAPTION_MARGIN * frame.height)
   // one px each side for the browser's own rounding of the measured lines
   const x = box.x - 1
+  // a word-timed cue in a style with karaoke colours: spoken words lit (video.md, 10)
+  const karaoke =
+    read !== undefined && (style.readColor || style.unreadColor)
+      ? karaokeParagraphs(box.lines, read, {
+          read: style.readColor ?? style.color,
+          unread: style.unreadColor ?? style.color,
+        })
+      : null
   return createText({
+    ...(karaoke ? { paragraphs: karaoke } : {}),
     id: 'caption',
     name: 'Caption',
     x,
@@ -324,16 +384,22 @@ export function captionElement(
   })
 }
 
-/** the caption to draw `t` ms into the video on a `frame`, or null when none shows */
+/**
+ * the caption to draw `t` ms into the video on a `frame`, or null when none shows; a
+ * word-timed cue lit to its words spoken at `t` unless `words` is false (the HyperFrames and
+ * Remotion exports draw each cue whole)
+ */
 export function captionLayout(
   doc: Pick<ArtboardDocument, 'captions' | 'theme'>,
   t: number,
   frame: { width: number; height: number },
   measurer?: LineMeasurer,
+  words = true,
 ): { cue: CaptionCue; box: CaptionBox; element: TextElement } | null {
   const cue = captionAt(doc, t)
   if (!cue) return null
   const style = captionStyle(doc)
   const box = captionBox(cue.text, frame, style, measurer)
-  return { cue, box, element: captionElement(box, frame, style) }
+  const read = words && cue.words?.length ? readChars(cue, wordsRead(cue, t)) : undefined
+  return { cue, box, element: captionElement(box, frame, style, read) }
 }

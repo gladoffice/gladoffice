@@ -15,6 +15,7 @@ import { createMcpServer } from '../src/mcp/server'
 import { DESIGN_GUIDE } from '@gladoffice/artboard/agent/design-guide'
 import { VIDEO_MOTION_GUIDE } from '@gladoffice/artboard/agent/video-motion-guide'
 import { keyframesGuide } from '@gladoffice/artboard/agent/keyframes-guide'
+import { VIDEO_EXPLAINER_GUIDE } from '@gladoffice/artboard/agent/video-explainer-guide'
 import { DESIGN_RULES } from '@gladoffice/artboard/agent/design-rules'
 import {
   buildArgv,
@@ -530,6 +531,8 @@ describe('mcp server', () => {
     // agent pack (pdf_apply's ops too): 71,441 off, 75,695 on (2026-11-19), back under the 79 KiB cap.
     // With fix/audit-bugs (setChart documented, image_apply's refusal line shorter): 71,425
     // off, 75,679 on (2026-11-19).
+    // With next's render every, around, step and span (batch32): 71,451 off, 75,705 on
+    // (2026-11-19).
     expect(bytes).toBeLessThanOrEqual(79 * 1024)
     expect(with3d).toBeLessThanOrEqual(79 * 1024)
     expect(bytes).toBeLessThan(with3d)
@@ -884,6 +887,13 @@ describe('mcp server', () => {
     expect((keyframes.contents[0] as { text: string }).text).toBe(keyframesGuide())
     expect((await call('guide', { domain: 'design', topic: 'keyframes' })).text).toBe(
       keyframesGuide(),
+    )
+    const explainer = await client.readResource({
+      uri: 'gladoffice://guide/design/video-explainer',
+    })
+    expect((explainer.contents[0] as { text: string }).text).toBe(VIDEO_EXPLAINER_GUIDE)
+    expect((await call('guide', { domain: 'design', topic: 'video-explainer' })).text).toBe(
+      VIDEO_EXPLAINER_GUIDE,
     )
   })
 

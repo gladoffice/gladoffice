@@ -22,6 +22,11 @@ export interface RenderOptions {
   range?: { flag: string; oneBased: boolean }
   /** a .glad: the frame this many ms in (a video's clock, or the page's with `only`) */
   time?: number
+  /**
+   * a .glad: frames over time (docs/spec/video.md, 6) on the same clock, every `every` ms
+   * from 0, or every `step` ms within `span` around `around`
+   */
+  frames?: { every: number } | { around: number; step: number; span: number }
   log: (message: string) => void
 }
 
@@ -32,6 +37,8 @@ export interface RenderedFile {
   height: number
   /** a frame's ms on its page's clock */
   time?: number
+  /** a frame's ms on the clock it was asked on (the video's, or the page's with a page) */
+  at?: number
 }
 
 export function parseScale(raw: string | undefined): number {

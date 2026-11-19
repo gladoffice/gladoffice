@@ -218,7 +218,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'merge',
     command: 'merge',
     description:
-      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template with values from a JSON object and write the result to out (nested objects flatten to dotted keys; spaces inside the braces are fine; a whole-cell placeholder in xlsx takes the value type). The result lists used_keys, unused_keys and unresolved_placeholders with their location (block / slide + element / sheet + cell) and reason (no_key; split_placeholder when something other than text, such as a field, sits inside the braces; unreachable_nested inside a nested pptx group); strict makes an unresolved placeholder an error.',
+      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template with values from a JSON object and write the result to out (nested objects flatten to dotted keys; spaces inside the braces are fine; a whole-cell placeholder in xlsx takes the value type). The result lists used_keys, unused_keys and unresolved_placeholders with their location and reason (no_key, split_placeholder, unreachable_nested); strict makes an unresolved placeholder an error.',
     positionals: [{ key: 'file', description: 'path of the template (.docx, .pptx or .xlsx)' }],
     options: [
       {
@@ -230,7 +230,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       },
       { key: 'out', description: 'output path (required)', required: true },
       'force',
-      'strict',
+      { key: 'strict', kind: 'boolean', description: 'fail when a placeholder has no value' },
     ],
   },
   {
@@ -357,7 +357,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       {
         key: 'brief',
         description:
-          "the user's words (text, or a text file path) for the design review's fact check: adds facts (notInBrief, missing) and measures {errors, notInBrief, missing, badness} to compare between rounds",
+          "the user's words (text or a text file path): adds the fact check (facts) and measures to compare rounds",
       },
     ],
   },
@@ -392,7 +392,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      'One PNG per page, in out, returned as images (maybe downscaled): a PDF via PDFium; a .pptx, .glad, .docx or .xlsx laid out by its editor in a local Chrome or Edge. page: one page; time: one .glad frame; grid: a contact sheet of every page.',
+      'One PNG per page, in out, returned as images (maybe smaller): a PDF via PDFium; a .pptx, .glad, .docx or .xlsx laid out by its editor in a local Chrome or Edge. page: one page; time, every, around: .glad frames; grid: a contact sheet of every page.',
     positionals: [{ key: 'file', description: 'path of the file' }],
     options: [
       { key: 'out', description: 'directory for the PNGs (required)', required: true },
@@ -402,6 +402,11 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         kind: 'number',
         description: ".glad frame at ms (the video's clock, or with page the page's)",
       },
+      // frames over time (docs/spec/video.md, 6)
+      { key: 'every', kind: 'integer', description: '.glad: a frame every ms, as a sheet' },
+      { key: 'around', kind: 'integer', description: '.glad: a strip of frames around ms' },
+      { key: 'step', kind: 'integer', description: 'ms apart (100)' },
+      { key: 'span', kind: 'integer', description: 'ms (600)' },
       { key: 'scale', description: 'px per PDF point or page px, up to 4 (default 1)' },
       {
         key: 'rulers',
@@ -414,7 +419,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         kind: 'boolean',
         description: 'a faint grid on the rulers',
       },
-      'grid',
+      { key: 'grid', kind: 'boolean', description: 'also a contact sheet of every page' },
       'cols',
       'tile',
     ],

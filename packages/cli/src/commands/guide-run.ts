@@ -90,6 +90,11 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
     const { VIDEO_MOTION_GUIDE } = await import('@gladoffice/artboard/agent/video-motion-guide')
     return { summary: VIDEO_MOTION_GUIDE }
   }
+  if (domain === 'design' && topic === 'video-explainer') {
+    const { VIDEO_EXPLAINER_GUIDE } =
+      await import('@gladoffice/artboard/agent/video-explainer-guide')
+    return { summary: VIDEO_EXPLAINER_GUIDE }
+  }
   if (domain === 'design' && topic === 'keyframes') {
     const { keyframesGuide } = await import('@gladoffice/artboard/agent/keyframes-guide')
     return { summary: keyframesGuide() }

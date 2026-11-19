@@ -30,6 +30,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     only: pageIndex(flagString(args, 'page')),
     range: { flag: 'page', oneBased: true },
     ...timeFlag(flagString(args, 'time'), design),
+    ...framesFlag(args, design),
     log: ctx.log,
   }
   const drawn = design ? await renderDesignToPngs(path, ctx, options) : undefined
@@ -61,13 +62,22 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   const fontWarning = drawn && missingFontWarning(drawn.fonts)
   if (bands)
     detail.rulers = { unit: design ? 'px' : 'pt', grid: flagBool(args, 'ruler-grid'), ...bands }
-  if (flagBool(args, 'grid')) {
+  // frames over time come as a sheet labelled with their times (docs/spec/video.md, 6)
+  const frames = 'frames' in options ? options.frames : undefined
+  if (flagBool(args, 'grid') || frames) {
     const sheet = contactSheet(
-      files.map((f) => ({ page: f.page + 1, png: readFileSync(f.path) })),
-      positive(flagString(args, 'cols'), DEFAULT_GRID_COLS, 'cols'),
+      files.map((f) => ({
+        page: f.page + 1,
+        png: readFileSync(f.path),
+        ...(frames ? { label: seconds(f.at ?? 0) } : {}),
+      })),
+      frames && !('every' in frames)
+        ? files.length
+        : positive(flagString(args, 'cols'), DEFAULT_GRID_COLS, 'cols'),
       positive(flagString(args, 'tile'), DEFAULT_TILE_PX, 'tile'),
     )
-    const out = assertAllowed(join(outDir, `${stem}-grid.png`), ctx.env, 'write')
+    const kind = frames ? ('every' in frames ? 'every' : 'strip') : 'grid'
+    const out = assertAllowed(join(outDir, `${stem}-${kind}.png`), ctx.env, 'write')
     await writeChecked(out, sheet.png)
     detail.grid = {
       path: out,
@@ -79,7 +89,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
     }
   }
   const result: CommandResult = {
-    summary: `rendered ${files.length} page(s) of ${basename(path)} to ${outDir}${flagBool(args, 'grid') ? ' plus a contact sheet' : ''}`,
+    summary: `rendered ${files.length} ${frames ? 'frame' : 'page'}(s) of ${basename(path)} to ${outDir}${flagBool(args, 'grid') || frames ? ' plus a contact sheet' : ''}`,
     outputPath: outDir,
     detail,
     ...(fontWarning ? { warnings: [fontWarning] } : {}),
@@ -114,6 +124,48 @@ function timeFlag(raw: string | undefined, design: boolean): { time?: number } {
     )
   return { time }
 }
+
+/**
+ * `--every <ms>` or `--around <ms> [--step] [--span]`: a .glad's frames over time
+ * (docs/spec/video.md, 6, Frames over time); refused with each other and with --time
+ */
+function framesFlag(
+  args: Parameters<CommandDef['run']>[0],
+  design: boolean,
+): { frames?: { every: number } | { around: number; step: number; span: number } } {
+  const every = flagString(args, 'every')
+  const around = flagString(args, 'around')
+  if (every === undefined && around === undefined) return {}
+  const ms = (raw: string | undefined, flag: string, fallback: number, min: number) => {
+    const n = raw === undefined ? fallback : Number(raw)
+    if (!Number.isFinite(n) || n < min)
+      throw new CliError(EXIT.usage, `--${flag} is ms, ${min} or more`, undefined, {
+        reason: 'invalid_argument',
+      })
+    return n
+  }
+  const given = [every, around, flagString(args, 'time')].filter((v) => v !== undefined)
+  if (!design || given.length > 1)
+    throw new CliError(
+      EXIT.usage,
+      design
+        ? '--every, --around and --time exclude each other'
+        : '--every and --around take a .glad video',
+      undefined,
+      { reason: 'invalid_argument' },
+    )
+  if (every !== undefined) return { frames: { every: ms(every, 'every', 0, 1) } }
+  return {
+    frames: {
+      around: ms(around, 'around', 0, 0),
+      step: ms(flagString(args, 'step'), 'step', 100, 1),
+      span: ms(flagString(args, 'span'), 'span', 600, 0),
+    },
+  }
+}
+
+/** ms as seconds for a label: 2.6, 0, 12.25 */
+const seconds = (ms: number) => String(Math.round(ms / 10) / 100)
 
 function pageIndex(raw: string | undefined): number | undefined {
   if (raw === undefined) return undefined

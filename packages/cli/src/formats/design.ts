@@ -17,6 +17,7 @@ import {
 import { registerVideoOps } from '@gladoffice/artboard/agent/video-ops'
 import { loadCatalog, validateDocument } from '@gladoffice/templates/validate-core'
 import { SCRIPTS } from '@gladoffice/fonts/scripts'
+import { SHAPES } from '@gladoffice/artboard/data/shapes'
 import type { IssueDraft } from '../check'
 import {
   groupExamples,
@@ -108,6 +109,8 @@ function designCatalog(): Catalog {
   } else {
     catalog = loadCatalog() as Catalog
   }
+  // the PowerPoint presets (prst:arc …) the editor draws, which the sources' scan misses
+  for (const shape of SHAPES) catalog.SHAPE_IDS.add(shape.id)
   return catalog
 }
 

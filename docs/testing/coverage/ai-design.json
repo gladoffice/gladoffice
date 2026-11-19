@@ -546,6 +546,16 @@
       "note": "the CASES row setHidden of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
     },
     {
+      "id": "op.setNotes",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/slide-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row setNotes of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
+    },
+    {
       "id": "op.setImageFill",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/arrange-ops.ts",

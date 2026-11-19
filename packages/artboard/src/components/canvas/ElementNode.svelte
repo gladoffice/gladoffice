@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import type { CanvasElement, TextElement } from '../../types'
+  import type { CanvasElement, ImageElement, ShapeElement, TextElement } from '../../types'
   import ElementNode from './ElementNode.svelte'
   import ImageBody from './ImageBody.svelte'
   import LineBody from './LineBody.svelte'
@@ -20,7 +20,7 @@
   import { promptsShown } from './prompts'
   import { PROMPTS } from '../../layouts/layouts'
   import { t } from '../../i18n'
-  import { clipShapeCss } from '../../animation/clip-shape'
+  import { clipOutset, clipShapeCss } from '../../animation/clip-shape'
   import { calcLive } from '../../calc/live.svelte'
   import { isResult } from '../../calc/model'
   import { mediaIsStill } from '../../media/playing.svelte'
@@ -36,11 +36,15 @@
   const shownText = (t: TextElement): TextElement =>
     live && isResult(t) ? { ...t, text: live.text(t) } : t.field ? withPageNumber(t, number?.()) : t
 
-  // PowerPoint's glow and soft edges on shapes and pictures (docs/spec/editors.md, effects)
+  // PowerPoint's glow and soft edges on shapes and pictures (docs/spec/editors.md, effects);
+  // a line's glow (a light ray) too
   const fx = $derived(el.type === 'shape' || el.type === 'image' ? el : null)
+  const halo = $derived(
+    el.type === 'shape' || el.type === 'image' || el.type === 'line' ? el.glow : undefined,
+  )
   const glow = $derived(
-    fx?.glow
-      ? `drop-shadow(0 0 ${fx.glow.size / 2}px ${fx.glow.color}) drop-shadow(0 0 ${fx.glow.size / 2}px ${fx.glow.color})`
+    halo
+      ? `drop-shadow(0 0 ${halo.size / 2}px ${halo.color}) drop-shadow(0 0 ${halo.size / 2}px ${halo.color})`
       : undefined,
   )
   const feather = (n: number, dir: string) =>
@@ -50,7 +54,9 @@
       ? `${feather(fx.softEdge, 'to right')}, ${feather(fx.softEdge, 'to bottom')}`
       : undefined,
   )
-  const reflection = $derived(fx?.reflection)
+  // what it draws past its box, as its margin: clip shapes are measured in the margin box,
+  // so a clip at the box's edges keeps the stroke, glow and shadow (motion/masks-blend.md 10.2)
+  const outset = $derived(clipOutset(el))
 
   /**
    * A hover fill lies under the text (docs/spec/motion.md, 9.32): a text with one is its own
@@ -68,6 +74,38 @@
     filledText && t.type === 'text' && t.backgroundColor ? { ...t, backgroundColor: undefined } : t
 </script>
 
+<!-- a shape or picture with its reflection and soft edges -->
+{#snippet effects(fx: ShapeElement | ImageElement)}
+  {#if fx.reflection}
+    {@const reflection = fx.reflection}
+    <!-- the reflection: the element mirrored below itself, fading out -->
+    <div
+      aria-hidden="true"
+      data-reflection
+      style:position="absolute"
+      style:left="0"
+      style:top="{fx.height + reflection.distance}px"
+      style:width="100%"
+      style:height="100%"
+      style:pointer-events="none"
+      style:transform="scaleY(-1)"
+      style:mask-image="linear-gradient(to top, rgba(0,0,0,{1 - reflection.transparency}),
+      transparent {reflection.size * 100}%)"
+    >
+      {#if fx.type === 'image'}<ImageBody el={fx} />{:else}<ShapeBody el={fx} />{/if}
+    </div>
+  {/if}
+  <div
+    style:width="100%"
+    style:height="100%"
+    style:mask-image={soft}
+    style:mask-composite={soft ? 'intersect' : undefined}
+    style:-webkit-mask-composite={soft ? 'source-in' : undefined}
+  >
+    {#if fx.type === 'image'}<ImageBody el={fx} />{:else}<ShapeBody el={fx} />{/if}
+  </div>
+{/snippet}
+
 {#if !el.hidden}
   <div
     data-el-id={el.id}
@@ -79,37 +117,28 @@
     data-zoom={el.type === 'image' ? el.zoom?.kind : undefined}
     data-zoom-section={el.type === 'image' ? el.zoom?.section : undefined}
     data-zoom-return={el.type === 'image' && el.zoom?.return ? '' : undefined}
+    data-outset={outset || undefined}
     style:position="absolute"
-    style:left="{el.x}px"
-    style:top="{el.y}px"
+    style:left="{el.x - outset}px"
+    style:top="{el.y - outset}px"
+    style:margin={outset ? `${outset}px` : undefined}
     style:width="{el.width}px"
     style:height="{el.height}px"
     style:transform={el.rotation ? `rotate(${el.rotation}deg)` : undefined}
     style:opacity={el.opacity}
-    style:filter={glow}
     style:isolation={filledText ? 'isolate' : undefined}
     style:background-color={filledText && el.type === 'text' ? el.backgroundColor : undefined}
     style:z-index={lift ? '1' : undefined}
-    style:clip-path={el.clipShape ? clipShapeCss(el.clipShape) : undefined}
+    style:clip-path={el.clipShape ? clipShapeCss(el.clipShape, outset > 0) : undefined}
     style:mix-blend-mode={el.blend}
   >
-    {#if reflection && fx}
-      <!-- the reflection: the element mirrored below itself, fading out -->
-      <div
-        aria-hidden="true"
-        data-reflection
-        style:position="absolute"
-        style:left="0"
-        style:top="{el.height + reflection.distance}px"
-        style:width="100%"
-        style:height="100%"
-        style:pointer-events="none"
-        style:transform="scaleY(-1)"
-        style:mask-image="linear-gradient(to top, rgba(0,0,0,{1 - reflection.transparency}),
-        transparent {reflection.size * 100}%)"
-      >
-        {#if fx.type === 'image'}<ImageBody el={fx} />{:else}<ShapeBody el={fx} />{/if}
+    {#if glow && fx}
+      <!-- the glow on a box of its own: the player's filter on the element adds to it -->
+      <div data-glow style:position="absolute" style:inset="0" style:filter={glow}>
+        {@render effects(fx)}
       </div>
+    {:else if fx}
+      {@render effects(fx)}
     {/if}
     {#if el.type === 'text' && el.placeholder && !el.text && prompts?.(el.id)}
       <!-- an empty placeholder's prompt, on the canvas only -->
@@ -119,14 +148,11 @@
     {:else if el.type === 'text'}
       <TextBody el={bare(shownText(el))} />
     {:else if el.type === 'image' || el.type === 'shape'}
-      <div
-        style:width="100%"
-        style:height="100%"
-        style:mask-image={soft}
-        style:mask-composite={soft ? 'intersect' : undefined}
-        style:-webkit-mask-composite={soft ? 'source-in' : undefined}
-      >
-        {#if el.type === 'image'}<ImageBody {el} />{:else}<ShapeBody {el} />{/if}
+      <!-- drawn above, with its effects -->
+    {:else if el.type === 'line' && glow}
+      <!-- the glow on a box of its own, as a shape's -->
+      <div data-glow style:position="absolute" style:inset="0" style:filter={glow}>
+        <LineBody {el} />
       </div>
     {:else if el.type === 'line'}
       <LineBody {el} />

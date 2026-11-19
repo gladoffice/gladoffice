@@ -17,6 +17,7 @@ import { compositionSounds, mediaWindow, soundFiles, stepStarts } from './sounds
 import { captionClips, captionsVtt, cueClips } from './captions'
 import type { LineMeasurer } from '../../keep/fit'
 import { clipSettings, isVideo } from '../../video/model'
+import { clipOutset } from '../../animation/clip-shape'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 
 /** ms a page of a deck or design without its own time stays (the Export dialog's default) */
@@ -58,6 +59,15 @@ interface CompositionOptions {
 }
 
 /** each element's nearest timed ancestor or itself, by id */
+/** the page's elements that draw past their box: their clips are in the margin box (masks-blend.md 10.2) */
+function outsetIds(page: Page): Set<string> {
+  const out = new Set<string>()
+  forEachElement(page, (el) => {
+    if (clipOutset(el) > 0) out.add(el.id)
+  })
+  return out
+}
+
 export function timedOwners(page: Page, times: Record<string, unknown>): Map<string, string> {
   const out = new Map<string, string>()
   const visit = (els: CanvasElement[], owner?: string) => {
@@ -181,6 +191,7 @@ export function writeComposition(doc: ArtboardDocument, opts: CompositionOptions
       name: `hf${k + 1}`,
       clicks: p.clicks,
       texts: pageTexts(page),
+      boxed: outsetIds(page),
       sceneWindow: { start: 0, duration: clip },
       windowOf: (id) => {
         const owner = owners.get(id)

@@ -11,7 +11,7 @@ export const renderCommand: CommandDef = {
   summary:
     "One PNG per page or slide: the picture an agent looks at to check its work. A PDF is rasterized with PDFium; a PowerPoint deck (.pptx) or a GladOffice design (.glad) is drawn by the editor's renderer in a local Chrome, Chromium or Edge; a Word or Excel file is laid out by its GladOffice editor there and its PDF rasterized.",
   usage:
-    'render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]]',
+    'render <file.pdf|.pptx|.glad|.docx|.xlsx> --out <dir> [--page n] [--time ms | --every ms | --around ms [--step ms] [--span ms]] [--scale n] [--grid [--cols n] [--tile px]] [--rulers [--ruler-grid]]',
   options: [
     { name: 'out', value: 'dir', description: 'directory for the PNGs (<stem>-NN.png; required)' },
     { name: 'page', value: 'n', description: 'only this 1-based page (default: every page)' },
@@ -21,6 +21,20 @@ export const renderCommand: CommandDef = {
       description:
         ".glad: one frame at this moment, its motion sampled (<stem>-t<ms>.png): on a video's clock, or with --page on that page's",
     },
+    {
+      name: 'every',
+      value: 'ms',
+      description:
+        '.glad: a frame every ms from 0 to the end and a contact sheet of them, labelled with their times (<stem>-every.png)',
+    },
+    {
+      name: 'around',
+      value: 'ms',
+      description:
+        '.glad: an action strip, frames every --step ms within --span ms around this moment (<stem>-strip.png)',
+    },
+    { name: 'step', value: 'ms', description: '--around: ms between frames (default 100)' },
+    { name: 'span', value: 'ms', description: '--around: ms of the strip (default 600)' },
     {
       name: 'scale',
       value: 'n',
