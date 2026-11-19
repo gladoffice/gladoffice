@@ -124,14 +124,18 @@ function numberLabel(schema: JsonSchema, description: string | undefined): strin
           : max !== undefined
             ? `≤${max}`
             : ''
-  const unit = UNIT.exec(text)?.[1] ?? ''
+  const found = UNIT.exec(text)
+  const unit = found?.[1] ?? found?.[2] ?? ''
   const note = [range, unit].filter(Boolean).join(' ')
   return note ? `n(${note})` : 'n'
 }
 
-/** the unit a description names, as the compact signature shows it */
+/**
+ * the unit a description names, as the compact signature shows it; inches only right after a
+ * number ("0.5in"), since the word "in" is everywhere in prose ("steps in the key")
+ */
 const UNIT =
-  /(?<![\w'’-])(px|pt|EMU|twips|%|dBFS|dB|LUFS|kHz|Hz|seconds|ms|s|degrees|°|semitones|cents|MIDI|BPM|beats|bars|em|cm|mm|in|metres|fraction|multiple|[01]-based)(?![\w'’])/
+  /(?<![\w'’-])(px|pt|EMU|twips|%|dBFS|dB|LUFS|kHz|Hz|seconds|ms|s|degrees|°|semitones|cents|MIDI|BPM|beats|bars|em|cm|mm|metres|fraction|multiple|[01]-based)(?![\w'’])|(?<=\d ?)(in)(?![\w'’])/
 
 /** a range a description states: "-60 to 12", "0-1", "1..16" */
 const DESCRIBED_RANGE = /(-?\d+(?:\.\d+)?)\s*(?:to|–|\.\.|-)\s*(-?\d+(?:\.\d+)?)(?![\w-])/
