@@ -846,11 +846,15 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
   not embedded, motion kept at its end state or left out) as the export's `notices`. In the
   table an APNG's `ext` is `apng` (`png` names the still page), an animated WebP `needs`
   `webp`, and a bundle's `ext` is its id, so the batch names it `<stem>-hyperframes.zip` and
-  `<stem>-remotion.zip` as the dialog does; their menu labels are `saveFormat_apng`,
+  `<stem>-remotion.zip` as the dialog does, and the target carries `file: 'zip'` (the
+  extension really written), so the formats maps (10.8, the Knowledge site) show a bundle as
+  `.zip`, never `.hyperframes`; their menu labels are `saveFormat_apng`,
   `saveFormat_<kind>_webp` (Animated WebP), `saveFormat_hyperframes` and
   `saveFormat_remotion`. Acceptance (`packages/artboard/src/mount-exports.test.ts`): `lists
   the dialog exports per kind`, `the artboard exports APNG, animated WebP, HyperFrames and
-  Remotion without its dialog`; (`apps/web/tests/conversions-sync.test.ts`): the existing
+  Remotion without its dialog`; (`apps/web/tests/convert-map-data.test.ts`): `the map shows
+  only written file extensions, an APNG with the pictures`;
+  (`apps/web/tests/conversions-sync.test.ts`): the existing
   table and label tests; (`apps/web/tests/convert-plan.test.ts`): `a design reaches APNG,
   animated WebP and HyperFrames, a Video document also Remotion`.
 - **Several pictures from one file.** A page-image target (`jpeg` of Slides, Design and PDF;
@@ -933,7 +937,8 @@ The Batch convert page shows what converts to what with the Knowledge site's con
 - **Categories** (owner, 2026-11-17): the Office macro and template variants sit with their
   family (`dotm` Documents; `xltm`, `xlam` Spreadsheets; `potm`, `ppsm` Presentations);
   camera RAW (`dng`, `cr2`, `cr3`, `nef`, `arw`, `orf`, `rw2`, `raf`), `jxl` and `tga` are
-  Pictures (no group of their own); Visio drawings (`vsd`, `vsdx`) and Publisher (`pub`) are
+  Pictures (no group of their own), and so is an animated PNG (`apng`, beside `gif` and
+  `webp`); Visio drawings (`vsd`, `vsdx`) and Publisher (`pub`) are
   Vector and design; Lottie (`lottie`) is Video; `fbz` is E-books; `glad` stays in Vector and
   design, subtitles (`srt`, `vtt`) in Text. A new format goes at the end of its category's
   list (the Knowledge icons' shade order).

@@ -239,11 +239,14 @@ function merge(sources: string[], lists: Lists): ConversionTarget[] {
         const key = keyOf(offer)
         let draft = drafts.get(key)
         if (!draft) {
-          const { id, extensions } = offer.format
+          const { id, extensions, mimeType } = offer.format
+          // a zip bundle named by its id (HyperFrames, Remotion) is written as a .zip
+          const bundle = mimeType === 'application/zip' && extensions[0] === id && extensions[1]
           draft = {
             target: {
               id,
               ext: extensions[0]!,
+              ...(bundle ? { file: extensions[1]! } : {}),
               via: offer.via,
               ...(offer.needs ? { needs: offer.needs } : {}),
             },

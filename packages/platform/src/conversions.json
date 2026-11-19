@@ -311,6 +311,7 @@
         {
           "id": "hyperframes",
           "ext": "hyperframes",
+          "file": "zip",
           "via": "export"
         },
         {
@@ -533,6 +534,7 @@
         {
           "id": "hyperframes",
           "ext": "hyperframes",
+          "file": "zip",
           "via": "export",
           "docKind": [
             "deck",
@@ -551,6 +553,7 @@
         {
           "id": "remotion",
           "ext": "remotion",
+          "file": "zip",
           "via": "export",
           "docKind": [
             "video"
