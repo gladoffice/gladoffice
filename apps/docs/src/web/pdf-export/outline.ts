@@ -25,7 +25,7 @@ export interface OutlineHeading {
   top: number
 }
 
-export interface OutlineNode {
+interface OutlineNode {
   heading: OutlineHeading
   children: OutlineNode[]
 }
