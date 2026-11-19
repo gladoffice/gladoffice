@@ -1393,7 +1393,7 @@
       "defined": "packages/cli/src/mcp/tools-media.ts",
       "tests": [
         "packages/cli/tests/image.test.ts › image_apply over MCP rejects an op that needs a browser",
-        "packages/cli/tests/image-formats.test.ts › image_read section preview attaches the PNG over MCP"
+        "packages/cli/tests/image-formats.test.ts › image_read part preview attaches the PNG over MCP"
       ],
       "status": "covered",
       "note": "reads a PNG over MCP and checks its size in the answer"

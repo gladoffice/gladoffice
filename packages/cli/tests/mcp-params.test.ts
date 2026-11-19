@@ -1,0 +1,138 @@
+// SPDX-License-Identifier: Apache-2.0
+// The MCP tools' parameter conventions (docs/spec/agent-editors.md, Tool and parameter
+// names): snake_case keys, inline values under the bare name and paths under <name>_file or
+// <name>_dir, integers with their real minimum, and descriptions in MCP terms.
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { defaultRegistry } from '../src/cli'
+import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
+import { createMcpServer } from '../src/mcp/server'
+import { buildArgv, resolveTools } from '../src/mcp/tools'
+import { tempDir } from './helpers'
+
+interface Prop {
+  type?: string
+  enum?: string[]
+  minimum?: number
+  maximum?: number
+  description?: string
+}
+type Listed = Map<string, { description: string; props: Record<string, Prop>; readOnly: boolean }>
+
+describe('mcp tool parameters', () => {
+  let ctx: McpContext
+  let client: Client
+  let tools: Listed
+
+  beforeAll(async () => {
+    ctx = createContext({
+      cwd: tempDir(),
+      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+      log: () => {},
+    })
+    const server = await createMcpServer(ctx, {
+      registry: defaultRegistry(),
+      libraries: { templates: true, music: true, pictures: true },
+    })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await server.connect(a)
+    client = new Client({ name: 'params', version: '0' })
+    await client.connect(b)
+    tools = new Map(
+      (await client.listTools()).tools.map((t) => [
+        t.name,
+        {
+          description: t.description ?? '',
+          props: (t.inputSchema.properties ?? {}) as Record<string, Prop>,
+          readOnly: t.annotations?.readOnlyHint === true,
+        },
+      ]),
+    )
+  })
+
+  afterAll(async () => {
+    await client.close()
+    disposeContext(ctx)
+  })
+
+  const prop = (tool: string, key: string) => tools.get(tool)?.props[key]
+
+  it('names every parameter in snake_case; a path to a spec or outline ends in _file or _dir', () => {
+    for (const [name, tool] of tools) {
+      if (name.startsWith('live_')) continue
+      for (const key of Object.keys(tool.props)) expect(key, name).toMatch(/^[a-z][a-z0-9_]*$/)
+    }
+    for (const t of resolveTools(defaultRegistry()))
+      for (const p of t.params)
+        if (p.option === 'spec' || p.option === 'outline')
+          expect(p.kind === 'string' ? p.key : 'inline', `${t.name}.${p.key}`).toMatch(
+            /^(inline|\w+_(file|dir))$/,
+          )
+    expect(prop('create_pptx', 'design_md')).toBeDefined()
+    expect(prop('create_pptx', 'outline_file')).toBeDefined()
+    expect(prop('slides_replace', 'spec_file')).toBeDefined()
+    expect(prop('slides_check', 'outline_file')).toBeDefined()
+    expect(prop('design_create', 'design_md')).toBeDefined()
+    expect(prop('design_apply_template', 'template')).toBeDefined()
+    expect(prop('design_apply_template', 'sample_content')).toBeDefined()
+    expect(prop('design_write', 'template')).toBeDefined()
+    expect(prop('image_read', 'part')?.enum).toContain('layers')
+  })
+
+  it('types integers with their minimum: 1 for a 1-based number or a count', () => {
+    expect(prop('text_read', 'max_lines')).toMatchObject({ type: 'integer', minimum: 1 })
+    expect(prop('pdf_read', 'page')).toMatchObject({ type: 'integer', minimum: 1 })
+    expect(prop('music_harmonize', 'bar')).toMatchObject({ type: 'integer', minimum: 1 })
+    expect(prop('music_harmonize', 'voice')).toMatchObject({ minimum: 1, maximum: 8 })
+    expect(prop('design_templates', 'limit')).toMatchObject({ type: 'integer', minimum: 1 })
+    expect(prop('render', 'cols')).toMatchObject({ type: 'integer', minimum: 1 })
+    expect(prop('slides_read', 'slide')).toMatchObject({ type: 'integer', minimum: 0 })
+    expect(prop('ebook_read', 'offset')).toMatchObject({ type: 'integer', minimum: 0 })
+  })
+
+  it('convert takes an image quality as an integer and a video quality by name', () => {
+    expect(prop('convert', 'quality')).toMatchObject({ type: 'integer', minimum: 1, maximum: 100 })
+    expect(prop('convert', 'video_quality')?.enum).toEqual(['medium', 'high', 'very-high'])
+    const convert = resolveTools(defaultRegistry()).find((t) => t.name === 'convert')!
+    expect(buildArgv(convert, { file: 'a.glad', to: 'mp4', video_quality: 'high' }).argv).toEqual([
+      'convert',
+      'a.glad',
+      '--to',
+      'mp4',
+      '--quality',
+      'high',
+    ])
+  })
+
+  it('merge says what an unresolved placeholder does with on_missing', () => {
+    expect(prop('merge', 'on_missing')?.enum).toEqual(['keep', 'error'])
+    expect(prop('merge', 'strict')).toBeUndefined()
+  })
+
+  it('every apply describes its mode', () => {
+    const applies = [...tools.keys()].filter((n) => n.endsWith('_apply'))
+    expect(applies.length).toBeGreaterThanOrEqual(10)
+    for (const name of applies) expect(prop(name, 'mode')?.description, name).toMatch(/best-effort/)
+  })
+
+  it('describes parameters in MCP terms: no flags, no "(required)", no other verb\'s clause', () => {
+    for (const [name, tool] of tools) {
+      if (name.startsWith('live_')) continue
+      for (const [key, p] of Object.entries(tool.props)) {
+        const text = p.description ?? ''
+        expect(text, `${name}.${key}`).not.toMatch(/(^|[\s(])--[a-z]/)
+        expect(text, `${name}.${key}`).not.toContain('(required)')
+        expect(text, `${name}.${key}`).not.toMatch(/\bexit \d/)
+        expect(text, `${name}.${key}`).not.toMatch(/; (create|open|render|replace)(\/\w+)?: /)
+      }
+    }
+  })
+
+  it('marks every tool that writes a file as not read-only', () => {
+    for (const name of ['render', 'music_render', 'audio_render', 'design_check'])
+      expect(tools.get(name)?.readOnly, name).toBe(false)
+    for (const name of ['docs_read', 'slides_read', 'design_templates', 'music_harmonize'])
+      expect(tools.get(name)?.readOnly, name).toBe(true)
+  })
+})

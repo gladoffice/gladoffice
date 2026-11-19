@@ -200,9 +200,9 @@ describe('mcp image formats', () => {
     disposeContext(ctx)
   })
 
-  it('image_read section preview attaches the PNG over MCP', async () => {
+  it('image_read part preview attaches the PNG over MCP', async () => {
     const path = png(dir)
-    const r = await client.callTool({ name: 'image_read', arguments: { file: path, section: 'preview' } })
+    const r = await client.callTool({ name: 'image_read', arguments: { file: path, part: 'preview' } })
     const content = r.content as { type: string; mimeType?: string; text?: string }[]
     expect(r.isError, content[0]?.text).not.toBe(true)
     expect(content.filter((c) => c.type === 'image').map((c) => c.mimeType)).toEqual(['image/png'])

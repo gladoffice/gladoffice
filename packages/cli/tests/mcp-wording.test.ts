@@ -326,7 +326,7 @@ describe('guides and hints per surface', () => {
         '`gladoffice create --type pptx --spec deck/pages --outline deck/outline.json`',
         tools,
       ),
-    ).toBe('`create_pptx {"spec":[…],"outline":"deck/outline.json"}`')
+    ).toBe('`create_pptx {"spec":[…],"outline_file":"deck/outline.json"}`')
     expect(commandToCall('gladoffice guide slides spec', tools)).toMatchObject({
       tool: 'guide',
       args: { domain: 'slides', topic: 'spec' },

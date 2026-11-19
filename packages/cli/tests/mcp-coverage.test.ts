@@ -209,7 +209,7 @@ describe('tools first covered here', () => {
       file: template,
       data: { name: 'Ada' },
       out: join(dir, 'strict.docx'),
-      strict: true,
+      on_missing: 'error',
     })
     expect(strict.isError).toBe(true)
     expect(strict.text).toContain('amount')
@@ -313,8 +313,8 @@ describe('tools first covered here', () => {
     const replaced = await ok('slides_replace', {
       file: pptx,
       slide: 1,
-      spec,
-      outline: join(deck, 'outline.json'),
+      spec_file: spec,
+      outline_file: join(deck, 'outline.json'),
       force: true,
     })
     const after = (await ok('slides_read', { file: pptx })).detail.pages
@@ -322,7 +322,7 @@ describe('tools first covered here', () => {
     expect(after[0].id).toBe(before[0].id)
     expect(after[1].id).toBe(replaced.detail.id)
     expect(JSON.stringify(after[1])).toContain('Thank you, bakers')
-    const out = await call('slides_replace', { file: pptx, slide: 9, spec, force: true })
+    const out = await call('slides_replace', { file: pptx, slide: 9, spec_file: spec, force: true })
     expect(out.isError).toBe(true)
   }, 60_000)
 

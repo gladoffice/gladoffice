@@ -45,7 +45,19 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       // glad→mp4 (docs/spec/video.md, 6)
       { key: 'fps', kind: 'number', description: 'mp4 (default 30)' },
       { key: 'resolution', description: 'mp4: short side or page' },
-      { key: 'quality', description: 'jpg/webp "1"-"100" (90; .glad/.pptx jpg 92); mp4 medium|high|very-high' },
+      {
+        key: 'quality',
+        kind: 'integer',
+        min: 1,
+        max: 100,
+        description: 'jpg/webp (90; .glad/.pptx jpg 92)',
+      },
+      {
+        key: 'video_quality',
+        option: 'quality',
+        choices: ['medium', 'high', 'very-high'],
+        description: 'mp4',
+      },
       { key: 'no_sound', option: 'no-sound', kind: 'boolean', description: 'mp4' },
       { key: 'no_captions', option: 'no-captions', kind: 'boolean', description: 'mp4' },
       { key: 'srt', kind: 'boolean', description: 'mp4: also an .srt' },
@@ -80,14 +92,14 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       },
       { key: 'from', description: 'path of an existing .md or .html file to build from' },
       {
-        key: 'designMd',
+        key: 'design_md',
         option: 'design-md',
         kind: 'inline-md',
         stem: 'DESIGN',
         description:
           "a project's DESIGN.md text: its tokens (colours, fonts, corners, heading sizes) become the theme",
       },
-      { key: 'out', description: 'output .docx path (required)', required: true },
+      { key: 'out', description: 'output .docx path', required: true },
       'force',
     ],
   },
@@ -110,7 +122,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
       { key: 'from', description: 'path of a .csv or .json file to build from' },
       'header',
       'decimal',
-      { key: 'out', description: 'output .xlsx path (required)', required: true },
+      { key: 'out', description: 'output .xlsx path', required: true },
       'force',
     ],
   },
@@ -141,15 +153,15 @@ export const OFFICE_TOOLS: ToolSpec[] = [
           'path of a directory of one-page spec files taken in name order (the deck_* tools write one)',
       },
       {
-        key: 'designMd',
+        key: 'design_md',
         option: 'design-md',
         kind: 'inline-md',
         stem: 'DESIGN',
         description:
           "a project's DESIGN.md text: its tokens (colours, fonts, corners) become the theme",
       },
-      'outline',
-      { key: 'out', description: 'output .pptx path (required)', required: true },
+      { key: 'outline_file', option: 'outline' },
+      { key: 'out', description: 'output .pptx path', required: true },
       'force',
       {
         key: 'audit',
@@ -218,7 +230,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     name: 'merge',
     command: 'merge',
     description:
-      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template with values from a JSON object and write the result to out (nested objects flatten to dotted keys; spaces inside the braces are fine; a whole-cell placeholder in xlsx takes the value type). The result lists used_keys, unused_keys and unresolved_placeholders with their location (block / slide + element / sheet + cell) and reason (no_key; split_placeholder when something other than text, such as a field, sits inside the braces; unreachable_nested inside a nested pptx group); strict makes an unresolved placeholder an error.',
+      'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template with values from a JSON object and write the result to out (nested objects flatten to dotted keys; spaces inside the braces are fine; a whole-cell placeholder in xlsx takes the value type). The result lists used_keys, unused_keys and unresolved_placeholders with their location (block / slide + element / sheet + cell) and reason (no_key; split_placeholder when something other than text, such as a field, sits inside the braces; unreachable_nested inside a nested pptx group); on_missing "error" makes an unresolved placeholder an error instead of keeping it.',
     positionals: [{ key: 'file', description: 'path of the template (.docx, .pptx or .xlsx)' }],
     options: [
       {
@@ -228,9 +240,9 @@ export const OFFICE_TOOLS: ToolSpec[] = [
         description: 'the values as a JSON object, e.g. { "name": "Ada", "amount": 12 }',
         required: true,
       },
-      { key: 'out', description: 'output path (required)', required: true },
+      { key: 'out', description: 'output path', required: true },
       'force',
-      'strict',
+      { key: 'on_missing', option: 'on-missing', choices: ['keep', 'error'] },
     ],
   },
   {
@@ -241,7 +253,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     description:
       'Text layer of a PDF page by page (1-based page, width_pt/height_pt, text cut at 4000 characters with truncated: true) plus page count, encryption and title/author/producer; read locally. Pages 1-20 by default, the result says how to get the rest: page or range narrows, full reads all. fields: the form fields of the pages read, for pdf_apply; empty_reason: why a page has no text (form, scan, blank).',
     positionals: [{ key: 'file', description: 'path of the .pdf' }],
-    options: ['page', 'range', 'password', 'full', 'max-chars'],
+    options: [{ key: 'page', min: 1 }, 'range', 'password', 'full', 'max-chars'],
   },
   {
     name: 'pdf_apply',
@@ -369,7 +381,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     description:
       'Check a deck-flow file on disk: an outline.json (core hook and page plan) or one page spec, which is checked against outline.json and style.md beside it or one folder up. The deck_* tools call this for you; use it directly when the files were written by other means.',
     positionals: [{ key: 'file', description: 'path of outline.json or a page .json' }],
-    options: ['outline', 'page'],
+    options: [{ key: 'outline_file', option: 'outline' }, 'page'],
   },
   {
     name: 'slides_replace',
@@ -380,8 +392,13 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
     options: [
       { key: 'slide', kind: 'integer', description: '0-based slide to rebuild', required: true },
-      { key: 'spec', description: 'path of the one-page spec file', required: true },
-      'outline',
+      {
+        key: 'spec_file',
+        option: 'spec',
+        description: 'path of the one-page spec file',
+        required: true,
+      },
+      { key: 'outline_file', option: 'outline' },
       'out',
       'force',
     ],
@@ -389,13 +406,12 @@ export const OFFICE_TOOLS: ToolSpec[] = [
   {
     name: 'render',
     command: 'render',
-    readOnly: true,
     images: true,
     description:
       'One PNG per page, in out, returned as images (maybe downscaled): a PDF via PDFium; a .pptx, .glad, .docx or .xlsx laid out by its editor in a local Chrome or Edge. page: one page; time: one .glad frame; grid: a contact sheet of every page.',
     positionals: [{ key: 'file', description: 'path of the file' }],
     options: [
-      { key: 'out', description: 'directory for the PNGs (required)', required: true },
+      { key: 'out', description: 'directory for the PNGs', required: true },
       'page',
       {
         key: 'time',

@@ -42,7 +42,6 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     name: 'design_check',
     command: 'design',
     verb: 'check',
-    readOnly: true,
     images: true,
     description:
       'Check a .glad design: the template library\'s CI validator (errors, warnings), layout and type issues (overflow, overlap, contrast, size, alignment, spacing, orphans, pictures) and video motion, each with page px, ids and a fix (guide design check). Run it before a page is done. overlay returns a schematic of each page with the issues boxed and numbered.',
@@ -69,7 +68,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
       'name',
       { key: 'kind', choices: [...KINDS] },
       {
-        key: 'designMd',
+        key: 'design_md',
         option: 'design-md',
         kind: 'inline-md',
         stem: 'DESIGN',
@@ -77,7 +76,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
           "a project's DESIGN.md text: its tokens (colours, fonts, corners) become the theme",
       },
       'style',
-      { key: 'out', description: 'output .glad path (required)', required: true },
+      { key: 'out', description: 'output .glad path', required: true },
       'force',
     ],
   },
@@ -145,16 +144,15 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'apply-template',
     description:
-      'Apply a library template to a .glad design. A document with content keeps it when the template is of its kind (deck, design, site, app), each text in a template slot of its role (no slot: the notes in a deck, a new page elsewhere). sampleContent, or an empty design, takes the template whole.',
+      'Apply a library template to a .glad design. A document with content keeps it when the template is of its kind (deck, design, site, app), each text in a template slot of its role (no slot: the notes in a deck, a new page elsewhere). sample_content, or an empty design, takes the template whole.',
     positionals: [{ key: 'file', description: 'path of the .glad' }],
     options: [
       {
-        key: 'id',
-        option: 'template',
+        key: 'template',
         description: 'a template id from design_templates (or a template .json path)',
         required: true,
       },
-      { key: 'sampleContent', option: 'sample-content' },
+      'sample-content',
       'out',
       'force',
     ],

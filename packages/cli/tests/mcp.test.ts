@@ -380,7 +380,8 @@ describe('mcp server', () => {
     expect(names).not.toContain('mcp')
     expect(names).not.toContain('install')
     const render = tools.find((t) => t.name === 'render')!
-    expect(render.annotations?.readOnlyHint).toBe(true)
+    // render writes PNGs into out: not read-only (agent-editors.md, Tool and parameter names)
+    expect(render.annotations?.readOnlyHint).toBe(false)
     expect(render.inputSchema.required).toEqual(expect.arrayContaining(['file', 'out']))
     const slides = tools.find((t) => t.name === 'slides_apply')!
     const slidesProps = slides.inputSchema.properties as Record<string, { type?: unknown }>

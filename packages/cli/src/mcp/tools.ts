@@ -36,7 +36,10 @@ const INTEGER_OPTIONS = new Set([
   'tile',
   'block',
   'limit',
+  'max-lines',
 ])
+/** integer options that count something: at least 1 */
+const COUNT_OPTIONS = new Set(['max', 'max-chars', 'max-rows', 'max-lines', 'cols', 'tile', 'limit'])
 const NUMBER_OPTIONS = new Set(['scale', 'time'])
 
 export const TOOLS: ToolSpec[] = [
@@ -116,11 +119,15 @@ export function resolveTool(tool: ToolSpec, registry: CommandRegistry): Resolved
     const option = spec.option ?? spec.key
     const opt = defs.get(option)
     if (!opt) throw new Error(`mcp tool ${tool.name}: ${tool.command} has no --${option}`)
+    const kind = spec.kind ?? defaultKind(opt)
+    const min = spec.min ?? (COUNT_OPTIONS.has(option) ? 1 : undefined)
     return {
       key: spec.key.replace(/-/g, '_'),
       option,
-      kind: spec.kind ?? defaultKind(opt),
+      kind,
       description: spec.description ?? stripVerbPrefix(opt.description),
+      ...(kind === 'integer' && min !== undefined ? { min } : {}),
+      ...(spec.max !== undefined ? { max: spec.max } : {}),
       // an apply's ops come inline or from ops_file (Op batches)
       required: (spec.required ?? false) && !(tool.verb === 'apply' && spec.key === 'ops'),
       ...(spec.choices ? { choices: spec.choices } : {}),
@@ -128,7 +135,26 @@ export function resolveTool(tool: ToolSpec, registry: CommandRegistry): Resolved
       ...(spec.stem ? { stem: spec.stem } : {}),
     }
   })
-  return { ...tool, params }
+  return { ...tool, params: params.map((p) => ({ ...p, description: mcpTerms(p.description, params) })) }
+}
+
+/** the words of a command's verbs, for the clauses an option's help gives another verb */
+const VERB_CLAUSE = /^(create|open|render|replace|read|apply|check|audit|search|write)(\/\w+)*: /
+
+/**
+ * An option's help in MCP terms (docs/spec/agent-editors.md, Tool and parameter names): a
+ * flag is the parameter that sets it, "(required)" is the schema's, and a clause for
+ * another verb of the command ("; create: the new .glad") is not this tool's.
+ */
+export function mcpTerms(description: string, params: readonly ResolvedParam[]): string {
+  const key = (option: string) => params.find((p) => p.option === option)?.key ?? option
+  return description
+    .split('; ')
+    .filter((clause, i) => i === 0 || !VERB_CLAUSE.test(clause))
+    .join('; ')
+    .replace(/ ?\(required\)/g, '')
+    .replace(/^--([a-z][a-z-]*): /, (_, option: string) => `with ${key(option)}: `)
+    .replace(/(^|[\s(])--([a-z][a-z-]*)\b/g, (_, lead: string, option: string) => lead + key(option))
 }
 
 /**
@@ -148,8 +174,7 @@ function batchParams(tool: ToolSpec): ParamSpec[] {
     {
       key: 'mode',
       choices: BATCH_MODES,
-      // the values say it; the server instructions explain them (token budget)
-      description: '',
+      description: 'strict (default): a rejected op writes nothing; best-effort: writes the valid ops, answers partial',
     },
   ]
 }
@@ -222,19 +247,21 @@ export function toolShape(
       ? z.enum(p.choices)
       : typedSchema
         ? inlineJsonSchema(typedSchema)
-        : kindSchema(p.kind)
+        : kindSchema(p)
     const s = description ? base.describe(description) : base
     shape[p.key] = required ? s : s.optional()
   }
   return shape
 }
 
-function kindSchema(kind: ParamKind): z.ZodTypeAny {
+function kindSchema({ kind, min = 0, max }: ResolvedParam): z.ZodTypeAny {
   switch (kind) {
     case 'boolean':
       return z.boolean()
-    case 'integer':
-      return z.number().int().nonnegative()
+    case 'integer': {
+      const n = z.number().int().min(min)
+      return max === undefined ? n : n.max(max)
+    }
     case 'number':
       return z.number()
     case 'list':

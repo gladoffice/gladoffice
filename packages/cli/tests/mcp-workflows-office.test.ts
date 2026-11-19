@@ -383,8 +383,8 @@ describe('Design over MCP', () => {
     await ok('design_create', { blank: '1920x1080', kind: 'deck', out: talk })
     const applied = await ok('design_apply_template', {
       file: talk,
-      id: 'presentation-bakery-quarter-g6231',
-      sampleContent: true,
+      template: 'presentation-bakery-quarter-g6231',
+      sample_content: true,
     })
     expect(applied.output_path ?? talk).toBe(talk)
     expect((await ok('design_read', { file: talk })).detail.pages.length).toBeGreaterThan(1)

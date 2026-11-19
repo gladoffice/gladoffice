@@ -7,7 +7,7 @@ export const mergeCommand: CommandDef = {
   summary:
     'Fill {{key}} placeholders in a .docx, .pptx or .xlsx template with values from a JSON object.',
   usage:
-    'merge <template.docx|pptx|xlsx> --data <json-file|inline-json|-> --out <path> [--force] [--strict]',
+    'merge <template.docx|pptx|xlsx> --data <json-file|inline-json|-> --out <path> [--force] [--on-missing keep|error]',
   options: [
     {
       name: 'data',
@@ -21,9 +21,10 @@ export const mergeCommand: CommandDef = {
       description: 'overwrite an existing output file, or write while GladOffice has the file open',
     },
     {
-      name: 'strict',
+      name: 'on-missing',
+      value: 'keep|error',
       description:
-        'fail (exit 1, error unresolved_placeholder) instead of writing when a placeholder has no value',
+        'a placeholder with no value: keep it and write (default), or error (unresolved_placeholder, nothing written)',
     },
   ],
   run: (args, ctx) => import('./merge-run').then((m) => m.run(args, ctx)),

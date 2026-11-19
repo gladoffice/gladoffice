@@ -92,7 +92,7 @@ describe('gladoffice merge', () => {
     expect(texts[4]).toContain('{{absent}}')
   })
 
-  it('refuses to write with --strict, takes inline data and flattens nested objects', async () => {
+  it('refuses to write with --on-missing error, takes inline data and flattens nested objects', async () => {
     const dir = tempDir()
     const template = await templateDocx(dir)
     const out = join(dir, 'strict.docx')
@@ -103,7 +103,8 @@ describe('gladoffice merge', () => {
       JSON.stringify(DATA),
       '--out',
       out,
-      '--strict',
+      '--on-missing',
+      'error',
       '--json',
     ])
     expect(strict.code).toBe(1)
@@ -174,7 +175,8 @@ describe('gladoffice merge', () => {
         data,
         '--out',
         out,
-        '--strict',
+        '--on-missing',
+        'error',
         '--force',
         '--json',
       ])
@@ -189,7 +191,8 @@ describe('gladoffice merge', () => {
         both,
         '--out',
         out,
-        '--strict',
+        '--on-missing',
+        'error',
         '--force',
         '--json',
       ])
@@ -218,7 +221,7 @@ describe('gladoffice merge', () => {
     expect((await run(['create', '--type', 'docx', '--from', md, '--out', template])).code).toBe(0)
     const out = join(dir, 'addr-out.docx')
     const data = JSON.stringify({ addr: 'Line 1\nLine 2', ref: 'A\u0000B' })
-    const r = await run(['merge', template, '--data', data, '--out', out, '--strict', '--json'])
+    const r = await run(['merge', template, '--data', data, '--out', out, '--on-missing', 'error', '--json'])
     expect(r.code).toBe(0)
     expect(r.json().summary).toBe('2 placeholders filled, 0 unresolved')
     const read = await run(['docs', 'read', out, '--full', '--json'])
@@ -239,7 +242,7 @@ describe('gladoffice merge', () => {
     expect((await run(['create', '--type', 'docx', '--from', md, '--out', template])).code).toBe(0)
     const out = join(dir, 'routes-out.docx')
     const data = JSON.stringify({ addr: 'A\nB {{name}}', name: 'X' })
-    const r = await run(['merge', template, '--data', data, '--out', out, '--strict', '--json'])
+    const r = await run(['merge', template, '--data', data, '--out', out, '--on-missing', 'error', '--json'])
     expect(r.code).toBe(0)
     expect(r.json().summary).toBe('2 placeholders filled, 0 unresolved')
     expect(r.json().detail.used_keys).toEqual(['addr', 'name'])
@@ -279,7 +282,7 @@ describe('gladoffice merge', () => {
     const data = JSON.stringify({ a: '{{b}}', b: 'X' })
     for (const template of [docx, pptx, xlsx]) {
       const out = template.replace('pass.', 'pass-out.')
-      const r = await run(['merge', template, '--data', data, '--out', out, '--strict', '--json'])
+      const r = await run(['merge', template, '--data', data, '--out', out, '--on-missing', 'error', '--json'])
       expect(r.code, template).toBe(0)
       expect(r.json().summary, template).toBe('2 placeholders filled, 0 unresolved')
       expect(r.json().detail.used_keys, template).toEqual(['a', 'b'])

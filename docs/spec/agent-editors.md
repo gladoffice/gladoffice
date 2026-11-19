@@ -290,6 +290,50 @@ groups`, `the 3D guide is hidden with the 3D switch off`, `renders signatures fr
 schema` (with ranges and units); `packages/cli/tests/docx.test.ts`: `paragraph lengths
 take a unit`.
 
+## Tool and parameter names (MCP)
+
+Fixed before the Alpha freeze (API review, 2026-11-19); `packages/cli/src/mcp/tools*.ts`.
+
+- **Tool names** are `<command>_<verb>` of the command they run (`design_templates` is
+  `design search`, `music_create` is `music create`, `live_status` is `live status`); the
+  exceptions are listed under Shared catalogs. The viewers all read: `archive read` and
+  `font read` (the CLI still takes `archive list` and `font info`).
+- **Parameter keys** are snake_case (`design_md`, `sample_content`, `page_id`). An option
+  the CLI spells with a hyphen is the same word with `_`.
+- **Inline or a path.** The bare name takes the value inline; `<name>_file` and
+  `<name>_dir` take a path (`ops` / `ops_file`, `spec` / `spec_dir` on `create_pptx`,
+  `slides_replace.spec_file`, `outline_file` on `create_pptx`, `slides_check` and
+  `slides_replace`). `deck_start.outline` is the outline inline.
+- **One name per concept.** A template is `template` on every tool that takes one
+  (`design_create`, `design_apply_template`, `design_write`); a part of a file is `part`
+  (`image_read.part`, as the viewers').
+- **Types.** An integer parameter is an integer with its real minimum: 1 for a count
+  (`limit`, `max_chars`, `max_rows`, `max_lines`, `cols`, `tile`) and for a 1-based
+  number (`pdf_read.page`, `music_harmonize.bar`, `to_bar`, `voice` up to 8), 0 for a
+  0-based index and an offset. `convert.quality` is the image quality, an integer 1–100;
+  `video_quality` (`medium`, `high`, `very-high`) is the MP4's; both are the CLI's
+  `--quality`, and giving both is refused like any two parameters for one option.
+  Booleans default to false (a `false` is never sent to the command).
+- **`merge.on_missing`** (`keep`, the default, or `error`; CLI `--on-missing keep|error`)
+  says what an unresolved placeholder does; it replaced the boolean `strict`, so `strict`
+  is only ever a batch `mode`.
+- **Descriptions in MCP terms.** A parameter's description comes from the command's help
+  and is put in MCP terms: a flag is the parameter that sets it (`--out` → `out`),
+  "(required)" is left to the schema, and a clause for another verb of the command
+  (`; create: the new .glad`) is dropped. Every `*_apply` describes `mode`.
+- **Writers are not read-only.** `readOnlyHint` is true only for a tool that writes no
+  file: `render`, `music_render`, `audio_render` and `design_check` (its `overlay` PNGs)
+  are not read-only.
+
+Acceptance (`packages/cli/tests/mcp-params.test.ts`): `names every parameter in
+snake_case; a path to a spec or outline ends in _file or _dir`, `types integers with their
+minimum: 1 for a 1-based number or a count`, `convert takes an image quality as an integer
+and a video quality by name`, `merge says what an unresolved placeholder does with
+on_missing`, `every apply describes its mode`, `describes parameters in MCP terms: no
+flags, no "(required)", no other verb's clause`, `marks every tool that writes a file as
+not read-only`; `packages/cli/tests/args-bool-value.test.ts`: `a flag that is boolean in
+one command takes a value in another (music harmonize --track)`.
+
 ## MCP coverage
 
 Every tool the MCP server registers is called through the server (`tools/call` over an

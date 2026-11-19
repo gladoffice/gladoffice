@@ -1144,7 +1144,7 @@ undoable operations as the user's own. Nothing of this is in the editor's first 
 agent surface (`src/agent/`) loads when the assistant first talks to an Image tab or the
 CLI/MCP tool is first called.
 
-- **Read** (`image_read {section?}`): the picture as compact text: its size, the layers
+- **Read** (`image_read {section?}`; over MCP `{part?}`, as the viewers name it): the picture as compact text: its size, the layers
   top first (index, name, kind: pixels, group, adjustment with its values; visibility,
   opacity, blend mode, mask, the active one), the selection (none, or its box and the share
   of the picture it covers), the history (step names, the current position), the
@@ -1300,7 +1300,7 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
   palette PNG with --colors and --dither`, `image apply writes a lossless WebP without a
   browser`, `image apply writes a GIF and reads a still GIF back`, `a flag the target
   format does not take is refused`, `an empty batch with --out converts and without --out is
-  refused`, `image read writes a preview PNG and reports its path`, `image_read section
+  refused`, `image read writes a preview PNG and reports its path`, `image_read part
   preview attaches the PNG over MCP`, `JPEG and WebP are refused with unsupported and a next
   step when no browser is found`, `convert routes pictures between formats`; with a local
   browser: `image apply reads a WebP and writes a JPEG with --quality`, `image apply reads a

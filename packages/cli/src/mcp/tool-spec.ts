@@ -32,6 +32,9 @@ export interface ParamSpec {
   required?: boolean
   /** inline parameters: the file name the command sees (a sheet is named after it) */
   stem?: string
+  /** integers: the smallest value (default 0, or 1 for a count; tools.ts) and the largest */
+  min?: number
+  max?: number
 }
 
 export interface PositionalSpec {
@@ -65,6 +68,8 @@ export interface ResolvedParam extends Required<Pick<ParamSpec, 'key' | 'option'
   choices?: readonly string[]
   typed?: TypedKey
   stem?: string
+  min?: number
+  max?: number
 }
 
 export interface ResolvedTool extends ToolSpec {
