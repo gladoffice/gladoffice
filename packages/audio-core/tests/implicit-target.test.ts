@@ -39,6 +39,22 @@ describe('implicit targets', () => {
     expect(at(selected, 4, 5)).toBeCloseTo(0.5, 2)
   })
 
+  it('normalize after a ranged fade in brings the whole track to the peak, not only the fade', async () => {
+    // the corpus case: trim, a fade in over 0.5 s, then normalize without a range
+    const doc = voice(10, 0.1)
+    const result = await applyAudioOps(doc, [
+      { op: 'trim', from: 1, to: 9 },
+      { op: 'fadeIn', from: 0, to: 0.5 },
+      { op: 'normalize', peakDb: -1 },
+    ])
+    if ('failure' in result) throw new Error(result.failure.error)
+    const target = 10 ** (-1 / 20)
+    // the rest of the track reaches the peak, and the fade stays a ramp below it
+    expect(at(doc, 2, 7)).toBeCloseTo(target, 2)
+    expect(at(doc, 0, 0.2)).toBeLessThan(0.5 * target)
+    expect(at(doc, 0, 8)).toBeCloseTo(target, 2)
+  })
+
   it('records say when the selection or the whole track applies', async () => {
     const doc = voice()
     const result = await applyAudioOps(doc, [

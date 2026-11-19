@@ -394,7 +394,9 @@ user's.
 Acceptance: `packages/audio-core/tests/ops.test.ts`: `every op validates its input and
 names the fault`, `a batch applies as one undo step or not at all`;
 `packages/audio-core/tests/implicit-target.test.ts`: `only select sets the range later ops
-without from and to act on`, `records say when the selection or the whole track applies`,
+without from and to act on`, `normalize after a ranged fade in brings the whole track to the
+peak, not only the fade` (the test-depth corpus case, 2026-11-19), `records say when the
+selection or the whole track applies`,
 `loudnessMatch without track or range brings the mix to the target, after addTrack too`;
 `packages/audio-core/tests/ops-each.test.ts`: `the guide marks the noise sample required;
 the editor's own profile still stands in for it`;
