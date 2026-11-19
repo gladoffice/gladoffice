@@ -7,7 +7,7 @@ import { createDocument, createImage, createPage } from '../utils/factory'
 import { applyDesignOps } from '../agent/design-ops'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { buildHtmlFiles } from '../export/html/bundle'
-import { cleanSite } from './settings'
+import { cleanSite, siteAddress } from './settings'
 
 const PNG = `data:image/png;base64,${btoa('share-bytes')}`
 const ICO = `data:image/x-icon;base64,${btoa('icon-bytes')}`
@@ -43,6 +43,49 @@ describe('website settings', () => {
     expect(cleanSite({ title: ' ', lang: 'not a tag' })).toBeUndefined()
   })
 
+  it('a site address is an http(s) address that ends in a slash', () => {
+    expect(siteAddress(' https://Example.com ')).toBe('https://example.com/')
+    expect(siteAddress('https://example.com/bakery//')).toBe('https://example.com/bakery/')
+    expect(siteAddress('http://localhost:8080/shop')).toBe('http://localhost:8080/shop/')
+    for (const bad of [
+      'example.com',
+      'ftp://example.com',
+      'https://a@example.com',
+      'https://example.com/?x=1',
+      'https://example.com/#top',
+    ])
+      expect(siteAddress(bad), bad).toBeNull()
+    expect(cleanSite({ url: 'https://example.com/a?b=1' })).toBeUndefined()
+  })
+
+  it('with a site address the head links are absolute, with og:url and a canonical link', () => {
+    const d = site()
+    d.site = {
+      title: 'Corner Bakery',
+      shareImage: PNG,
+      favicon: ICO,
+      url: 'https://example.com/bakery/',
+    }
+    const files = buildHtmlFiles(d, 'site')
+    const home = files.get('index.html') as string
+    expect(home).toContain(
+      '<meta property="og:image" content="https://example.com/bakery/share.png">',
+    )
+    expect(home).toContain('<meta property="og:url" content="https://example.com/bakery/">')
+    expect(home).toContain('<link rel="icon" href="https://example.com/bakery/favicon.ico">')
+    expect(home).toContain('<link rel="canonical" href="https://example.com/bakery/">')
+    const other = [...files.keys()].find((k) => k.endsWith('.html') && k !== 'index.html')!
+    expect(files.get(other) as string).toContain(
+      `<link rel="canonical" href="https://example.com/bakery/${other}">`,
+    )
+    // without one: relative, no og:url, no canonical
+    delete d.site.url
+    const plain = buildHtmlFiles(d, 'site').get('index.html') as string
+    expect(plain).toContain('<meta property="og:image" content="share.png">')
+    expect(plain).not.toContain('og:url')
+    expect(plain).not.toContain('canonical')
+  })
+
   it('setSiteSettings writes the settings and refuses a malformed language', () => {
     let d = run(site(), [
       {
@@ -52,6 +95,7 @@ describe('website settings', () => {
         shareImage: { image: 'hero' },
         favicon: { src: SVG },
         lang: 'fr',
+        url: 'https://example.com',
       },
     ])
     expect(d.site).toEqual({
@@ -60,8 +104,9 @@ describe('website settings', () => {
       shareImage: PNG,
       favicon: SVG,
       lang: 'fr',
+      url: 'https://example.com/',
     })
-    d = run(d, [{ op: 'setSiteSettings', shareImage: null, lang: null }])
+    d = run(d, [{ op: 'setSiteSettings', shareImage: null, lang: null, url: null }])
     expect(d.site).toEqual({
       title: 'Corner Bakery',
       description: 'Fresh bread every morning.',
@@ -69,6 +114,8 @@ describe('website settings', () => {
     })
     const bad = applyDesignOps(site(), [{ op: 'setSiteSettings', lang: 'French' }])
     expect('failure' in bad && bad.failure.error).toMatch(/language tag/)
+    const badUrl = applyDesignOps(site(), [{ op: 'setSiteSettings', url: 'example.com' }])
+    expect('failure' in badUrl && badUrl.failure.error).toMatch(/https or http/)
   })
 
   it('site settings survive a .glad round trip', () => {

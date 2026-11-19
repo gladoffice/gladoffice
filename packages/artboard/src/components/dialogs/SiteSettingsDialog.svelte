@@ -9,6 +9,7 @@
   import {
     cleanForm,
     keepSite,
+    siteAddress,
     SITE_DESCRIPTION_MAX,
     SITE_TITLE_MAX,
     type SiteSettings,
@@ -29,6 +30,8 @@
   let formAction = $state('')
   let formMethod = $state<'post' | 'get'>('post')
   let formError = $state(false)
+  let url = $state('')
+  let urlError = $state(false)
 
   // each opening starts from what the document keeps
   $effect.pre(() => {
@@ -43,6 +46,8 @@
       formAction = site.form?.action ?? ''
       formMethod = site.form?.method ?? 'post'
       formError = false
+      url = site.url ?? ''
+      urlError = false
     })
   })
 
@@ -67,12 +72,23 @@
   const mail = $derived(formAction.trim().toLowerCase().startsWith('mailto:'))
 
   const save = () => {
+    const address = url.trim() ? siteAddress(url) : undefined
+    urlError = address === null
+    if (address === null) return
     const form = formAction.trim()
       ? cleanForm({ action: formAction, method: formMethod })
       : undefined
     formError = !!formAction.trim() && !form
     if (formError) return
-    const next: SiteSettings = { title, description, shareImage, favicon, lang, form }
+    const next: SiteSettings = {
+      title,
+      description,
+      shareImage,
+      favicon,
+      lang,
+      url: address,
+      form,
+    }
     editor.mapDocument((d) => {
       d.site = next
       keepSite(d)
@@ -128,6 +144,23 @@
         data-site-title
       />
     </label>
+    <div class="field">
+      <label class="label" for="{uid}-url">{t('Site address')}</label>
+      <input
+        id="{uid}-url"
+        bind:value={url}
+        type="url"
+        placeholder="https://example.com"
+        aria-invalid={urlError || undefined}
+        aria-describedby={urlError ? `${uid}-url-note` : undefined}
+        data-site-url
+      />
+      {#if urlError}
+        <span id="{uid}-url-note" class="note error"
+          >{t('Enter an https:// or http:// address')}</span
+        >
+      {/if}
+    </div>
     <label class="field">
       <span class="label">{t('Description')}</span>
       <textarea
