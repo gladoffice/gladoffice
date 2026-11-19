@@ -130,7 +130,10 @@ describe('Sheets over MCP', () => {
       ops: [{ op: 'format_range', range: 'A1', format: { fontColour: '#FF0000' } }],
     })
     expect(typo.isError).toBe(true)
-    expect(typo.json().detail.failures[0]).toMatchObject({ index: 0, did_you_mean: 'fontColor' })
+    expect(typo.json().detail.failures[0]).toMatchObject({
+      index: 0,
+      did_you_mean: 'format.fontColor',
+    })
 
     const check = (await ok('sheet_check', { file: xlsx })).detail
     expect(check.counts.error).toBe(0)

@@ -286,7 +286,7 @@ function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): s
   const lines = [
     'Word ops (`gladoffice docs apply --ops`): a JSON array; every entry has "op".',
     'Targets: { "blockIndexes": [..] } or { "nodeType": "heading"|"paragraph"|"listItem"|"image"|"table", "headingLevel"? } (the editor\'s docHeading, docParagraph, docListItem are accepted too); get indexes from `gladoffice docs read`.',
-    'Op names: camelCase; another casing (insert_content for insertContent) is read as the same op, and the answer names the op as listed here.',
+    'Op names: camelCase; another casing (the same words joined by underscores) is read as the same op, and the answer names the op as listed here.',
     'Indexes in a batch are sequential: each op sees the document as the ops before it left it. An op that adds or removes blocks says how the later indexes moved (insertToc adds one block per heading); an insert between the lines of a table of contents (inside a field that spans blocks) is refused.',
     FIELD_NOTATION,
     "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (theme colours and fonts, heading sizes), or `create --type docx --design-md <file>`.",

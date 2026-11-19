@@ -372,7 +372,7 @@ describe('op-batch tools refuse a bad op through MCP and write nothing', () => {
       },
       unknown: { op: 'findReplac', find: 'a', replace: 'b' },
       unknownGuess: 'findReplace',
-      misspelt: { op: 'set_watermark', text: 'DRAFT', colour: 'red' },
+      misspelt: { op: 'setWatermark', text: 'DRAFT', colour: 'red' },
       misspeltGuess: 'color',
     },
     {
@@ -504,7 +504,7 @@ describe('op-batch tools refuse a bad op through MCP and write nothing', () => {
   function goodOp(tool: string): Record<string, unknown> {
     switch (tool) {
       case 'docs_apply':
-        return { op: 'set_watermark', text: 'DRAFT' }
+        return { op: 'setWatermark', text: 'DRAFT' }
       case 'sheet_apply':
         return { op: 'format_range', range: 'A1', format: { bold: true } }
       case 'slides_apply':

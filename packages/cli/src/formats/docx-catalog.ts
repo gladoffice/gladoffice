@@ -234,7 +234,23 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
     },
   ]
   return {
-    catalog: withFingerprint({ domain: 'docs', groups, ops: [...block, ...content] }),
-    htmlRules: mods.protocol.HTML_RULES,
+    catalog: withFingerprint(
+      opNames({ domain: 'docs' as const, groups, ops: [...block, ...content] }),
+    ),
+    htmlRules: opNames(mods.protocol.HTML_RULES),
   }
+}
+
+const CONTENT_TOOL = new RegExp(`\\b(${CONTENT_OPS.join('|')})\\b`, 'g')
+
+/**
+ * The texts shared with the in-app agent name its tools (`define_style`); the guide names
+ * the ops a batch takes (`defineStyle`), every string of the catalog included.
+ */
+function opNames<T>(value: T): T {
+  if (typeof value === 'string') return value.replace(CONTENT_TOOL, camelCase) as T
+  if (Array.isArray(value)) return value.map(opNames) as T
+  if (value && typeof value === 'object')
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, opNames(v)])) as T
+  return value
 }

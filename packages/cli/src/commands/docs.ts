@@ -19,17 +19,17 @@ export const docsCommand: CommandDef = {
     {
       name: 'comments',
       description:
-        'read: list every comment (id, author, date, parent id, anchored block and text, resolved state) for reply_comment / resolve_comment / delete_comment',
+        'read: list every comment (id, author, date, parent id, anchored block and text, resolved state) for replyComment / resolveComment / deleteComment',
     },
     {
       name: 'revisions',
       description:
-        'read: list pending tracked changes (ids for accept_changes / reject_changes, type, author, block index, text)',
+        'read: list pending tracked changes (ids for acceptChanges / rejectChanges, type, author, block index, text)',
     },
     {
       name: 'styles',
       description:
-        'read: list the styles defined in the document (ids for applyStyle / define_style, type, parent, usage count)',
+        'read: list the styles defined in the document (ids for applyStyle / defineStyle, type, parent, usage count)',
     },
     {
       name: 'header-footer',
@@ -38,7 +38,7 @@ export const docsCommand: CommandDef = {
     {
       name: 'sections',
       description:
-        'read: page setup per section (paper, orientation, margins, columns, block range) for set_page_setup',
+        'read: page setup per section (paper, orientation, margins, columns, block range) for setPageSetup',
     },
     {
       name: 'fields',
@@ -47,13 +47,13 @@ export const docsCommand: CommandDef = {
     },
     {
       name: 'notes',
-      description: 'read: list footnotes and endnotes (ids for delete_note, anchored block index)',
+      description: 'read: list footnotes and endnotes (ids for deleteNote, anchored block index)',
     },
     {
       name: 'ops',
       value: 'file',
       description:
-        'apply: JSON array of ops (apply_ops entries, plus insert_content / replace_blocks with an html field, insert_image / insert_picture / insert_text_box, insert_chart / edit_chart, set_header_footer, set_page_setup / insert_section_break, set_watermark, define_style, add_comment / reply_comment / resolve_comment / delete_comment, accept_changes / reject_changes, insert_footnote / insert_endnote / delete_note); "-" reads stdin. See `gladoffice guide docs`.',
+        'apply: JSON array of ops (apply_ops entries, plus insertContent / replaceBlocks with an html field, insertImage / insertPicture / insertTextBox, insertChart / editChart, setHeaderFooter, setPageSetup / insertSectionBreak, setWatermark, defineStyle, addComment / replyComment / resolveComment / deleteComment, acceptChanges / rejectChanges, insertFootnote / insertEndnote / deleteNote); "-" reads stdin. See `gladoffice guide docs`.',
     },
     {
       name: 'track',
