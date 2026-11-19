@@ -199,9 +199,9 @@ answer "not available headless … use the GladOffice app".
   and frame size. Local paths and URLs are refused. Headless, `path` stays a local file or an
   https URL.
 
-### Headless editor ops (Beta)
+### Headless editor ops
 
-Beta (lands after the Alpha release; no feature switch, it widens an existing op set).
+Ships in Alpha (owner decision, 2026-11-19); no feature switch, it widens an existing op set.
 `gladoffice sheet apply` runs these editor ops, which it used to refuse, with the editor's
 own rules. The grid-free parts live in `@gladoffice/sheets-core/outline-subtotal`, which the
 editor's Data tools (`data-tools-actions.ts`) use too.
@@ -235,9 +235,9 @@ and columns`.
 - `apps/sheets/tests/shared-agent-ops.test.ts` (the editor's outline and subtotal ops, now on
   the shared rules).
 
-### Chart axes (Beta)
+### Chart axes
 
-Beta (lands after the Alpha release; no feature switch, it widens an existing op).
+Ships in Alpha (owner decision, 2026-11-19); no feature switch, it widens an existing op.
 
 - **edit_chart** takes `valueAxis {min?, max?}` (CLI, MCP and the dock): the bounds of the
   chart's first value axis, a number or null to reset that bound to automatic; min must be
@@ -278,9 +278,9 @@ bounds`, `edit_chart sets the major unit, a secondary-axis series and a linear t
 null removes it`, `a series moves to a secondary axis of its own and back`, `a linear
 trendline goes before the series data and none removes it`.
 
-### Icon sets and thresholds (Beta)
+### Icon sets and thresholds
 
-Beta (lands after the Alpha release; no feature switch, it extends an existing op).
+Ships in Alpha (owner decision, 2026-11-19); no feature switch, it extends an existing op.
 `add_conditional_format` (CLI, MCP and the dock) gains icon sets and thresholds for color
 scales and data bars. The editor already shows and edits both through its conditional
 formatting panel (Home › Conditional Formatting, Univer's panel: icon style, per-icon

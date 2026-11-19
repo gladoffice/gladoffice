@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// docs/spec/sheets-beta.md, Icon sets and thresholds: `sheet apply` writes icon sets and
+// docs/spec/sheets-agent.md, Icon sets and thresholds: `sheet apply` writes icon sets and
 // color-scale and data-bar thresholds, and a later batch keeps them.
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'

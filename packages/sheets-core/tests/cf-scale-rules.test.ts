@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// docs/spec/sheets-beta.md, Icon sets and thresholds.
+// docs/spec/sheets-agent.md, Icon sets and thresholds.
 import { describe, expect, it } from 'vitest'
 import {
   cfScaleRule,

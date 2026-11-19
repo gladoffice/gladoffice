@@ -456,7 +456,7 @@ describe('gladoffice sheet apply --ops: gateway-written features', () => {
     expect(unknown.json().message).toContain('visual-1')
   })
 
-  // docs/spec/sheets-agent.md, Chart axes (Beta)
+  // docs/spec/sheets-agent.md, Chart axes
   it('edit_chart sets and resets the value-axis bounds', async () => {
     const out = await book(tempDir())
     expect(

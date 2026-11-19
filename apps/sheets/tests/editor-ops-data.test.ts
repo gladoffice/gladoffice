@@ -267,7 +267,7 @@ const cfCases: AddConditionalFormatOperation['rule'][] = [
   { kind: 'text', operator: 'contains', text: 'West', format: { fontColor: '#9C0006' } },
   { kind: 'colorScale', minColor: '#F8696B', midColor: '#FFEB84', maxColor: '#63BE7B' },
   { kind: 'dataBar', color: '#638EC6' },
-  // docs/spec/sheets-beta.md, Icon sets and thresholds
+  // docs/spec/sheets-agent.md, Icon sets and thresholds
   {
     kind: 'iconSet',
     icons: '3Arrows',

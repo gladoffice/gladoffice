@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// docs/spec/sheets-agent.md, Chart axes (Beta).
+// docs/spec/sheets-agent.md, Chart axes.
 import { describe, expect, it } from 'vitest'
 import { chartAxesPatch, ChartAxesError } from '../src/chart-axes'
 

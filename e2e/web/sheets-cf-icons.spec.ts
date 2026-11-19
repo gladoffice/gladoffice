@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// docs/spec/sheets-beta.md, Icon sets and thresholds: an icon set with thresholds from a
+// docs/spec/sheets-agent.md, Icon sets and thresholds: an icon set with thresholds from a
 // mocked AI run is a live rule in the grid and is saved as the file's iconSet. The provider
 // is mocked: no request leaves the machine.
 import { expect, test, type FrameLocator } from '@playwright/test'
@@ -94,7 +94,11 @@ test('an icon set from the dock shows in the rules panel and survives Save As', 
   await expect(
     page.locator('#agent-dock').getByRole('log', { name: 'Conversation' }),
   ).toContainText('Done.')
-  await expect.poll(() => ruleTypes(frame)).toEqual(['iconSet', 'dataBar'])
+  // The spec promises both rules, not their priority: Univer lists the newest rule first,
+  // as Excel gives a new rule top priority, so compare the set of rule types.
+  await expect
+    .poll(async () => (await ruleTypes(frame)).sort())
+    .toEqual(['dataBar', 'iconSet'])
 
   const saved = await saveDownload(page, testInfo, 'cf-icons.xlsx')
   const sheet = await (

@@ -669,7 +669,7 @@ const cfFormatSchema = z
     message: 'The rule format must set at least one property.',
   })
 
-export /** A color-scale, data-bar or icon threshold (docs/spec/sheets-beta.md, Icon sets and thresholds). */
+export /** A color-scale, data-bar or icon threshold (docs/spec/sheets-agent.md, Icon sets and thresholds). */
 const cfThresholdSchema = z.object({
   type: z.enum(['min', 'max', 'num', 'percent', 'percentile', 'formula']),
   /** num: a number; percent and percentile: 0-100; formula: "=…"; none for min and max */
