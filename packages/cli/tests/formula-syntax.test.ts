@@ -31,7 +31,10 @@ describe('formula syntax', () => {
     const book = await makeWorkbook(dir)
     const before = readFileSync(book)
     const ops = join(dir, 'ops.json')
-    writeFileSync(ops, JSON.stringify([{ op: 'set_formula', address: 'C2', formula: '=SUM(A2:B2' }]))
+    writeFileSync(
+      ops,
+      JSON.stringify([{ op: 'set_formula', address: 'C2', formula: '=SUM(A2:B2' }]),
+    )
     const r = (await run(['sheet', 'apply', book, '--ops', ops, '--json'])).json()
     expect(r).toMatchObject({ status: 'error', error: 'op_rejected' })
     expect(r.message).toContain('formula "=SUM(A2:B2" cannot be parsed: 1 "(" not closed')
@@ -43,10 +46,29 @@ describe('formula syntax', () => {
     expect(readFileSync(book).equals(before)).toBe(true)
     // literal text stays possible
     writeFileSync(cells, JSON.stringify([{ cell: 'C3', value: '=(', type: 'text' }]))
-    expect((await run(['sheet', 'apply', book, '--cells', cells, '--json'])).json().status).toBe('ok')
+    expect((await run(['sheet', 'apply', book, '--cells', cells, '--json'])).json().status).toBe(
+      'ok',
+    )
     const data = join(dir, 'data.json')
-    writeFileSync(data, JSON.stringify([['a', 'b'], [1, '=SUM(A2']]))
-    const created = (await run(['create', '--type', 'xlsx', '--from', data, '--out', join(dir, 'n.xlsx'), '--json'])).json()
+    writeFileSync(
+      data,
+      JSON.stringify([
+        ['a', 'b'],
+        [1, '=SUM(A2'],
+      ]),
+    )
+    const created = (
+      await run([
+        'create',
+        '--type',
+        'xlsx',
+        '--from',
+        data,
+        '--out',
+        join(dir, 'n.xlsx'),
+        '--json',
+      ])
+    ).json()
     expect(created.message).toContain('formula "=SUM(A2" cannot be parsed')
   })
 
@@ -57,7 +79,7 @@ describe('formula syntax', () => {
     writeFileSync(cells, JSON.stringify([{ cell: 'G2', value: '=1/0' }]))
     const r = (await run(['sheet', 'apply', book, '--cells', cells, '--json'])).json()
     expect(r.status).toBe('ok')
-    const warning = (r.warnings ?? []).find((w: { code: string }) => w.code === 'formula_errors')
+    const warning = (r.warnings ?? []).find((w: { code: string }) => w.code === 'formula_error')
     expect(warning?.message).toMatch(/evaluate to an error \(.*G2 #DIV\/0!\)/)
   })
 })

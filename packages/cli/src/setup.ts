@@ -501,3 +501,6 @@ export function runSetup(o: SetupOptions): {
     warnings,
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const SETUP_WARNING_CODES = ['command_not_on_path', 'temporary_install'] as const

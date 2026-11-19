@@ -472,3 +472,6 @@ async function mergeXlsx(
     },
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const MERGE_WARNING_CODES = ['unresolved_placeholder'] as const

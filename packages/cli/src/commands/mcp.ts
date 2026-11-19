@@ -37,7 +37,8 @@ export const mcpCommand: CommandDef = {
     {
       name: 'host',
       value: 'addr',
-      description: 'address to bind with --http (default: 127.0.0.1; another address, e.g. 0.0.0.0, needs --token)',
+      description:
+        'address to bind with --http (default: 127.0.0.1; another address, e.g. 0.0.0.0, needs --token)',
     },
     {
       name: 'token',
@@ -427,3 +428,6 @@ function edit(
     detail: { launcher: bin, launch, agents: rows, ...(host ? { native_host: host } : {}) },
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const MCP_INSTALL_WARNING_CODES = ['native_host_failed', 'temporary_install'] as const

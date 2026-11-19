@@ -497,3 +497,6 @@ async function open(
     detail: { id, ...s, next: 'run `gladoffice music read` for its sections and tracks' },
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const MUSIC_WARNING_CODES = ['music_deviations', 'parse', 'silent_render'] as const

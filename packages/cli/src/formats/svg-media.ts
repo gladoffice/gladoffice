@@ -139,3 +139,6 @@ export async function writeFrames(dir: string, zip: Uint8Array, force: boolean):
   for (const [name, data] of Object.entries(files)) await writeChecked(join(dir, name), data)
   return Object.keys(files).length
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const SVG_MEDIA_WARNING_CODES = ['pdf_export', 'video_fallback'] as const

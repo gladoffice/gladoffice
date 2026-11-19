@@ -202,7 +202,7 @@ async function produce(
         `<title>${escapeHtml(title)}</title></head>\n<body>\n${body}\n</body></html>\n`
       if (exported.skipped.images > 0) {
         ctx.warn({
-          code: 'images_dropped',
+          code: 'pictures_dropped',
           message: `${exported.skipped.images} linked or unsupported image(s) are not exported to HTML and were dropped`,
         })
       }
@@ -225,7 +225,7 @@ async function produce(
       const markdown = notesMarkdown(await htmlToMarkdown(exported.html), exported.notes)
       if (exported.skipped.images > 0) {
         ctx.warn({
-          code: 'images_dropped',
+          code: 'pictures_dropped',
           message: `${exported.skipped.images} image(s) have no Markdown form and were dropped`,
           suggestion: 'use `gladoffice docs read --html` when the images matter',
         })
@@ -302,3 +302,6 @@ async function convertMusic(
     detail: { ...extra, report: report.slice(0, 200), deviations: report.length },
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const CONVERT_WARNING_CODES = ['music_deviations', 'pictures_dropped'] as const

@@ -133,13 +133,13 @@ describe('gladoffice design: video', () => {
     const file = join(tempDir(), 'v.glad')
     writeFileSync(file, serializeDesign(doc))
     const silent = (await run(['design', 'check', file, '--json'])).json().detail.issues
-    expect(silent).toContainEqual(expect.objectContaining({ code: 'video-time', ids: ['late'] }))
-    expect(silent).toContainEqual(expect.objectContaining({ code: 'video-silent', level: 'info' }))
+    expect(silent).toContainEqual(expect.objectContaining({ code: 'video_time', ids: ['late'] }))
+    expect(silent).toContainEqual(expect.objectContaining({ code: 'video_silent', level: 'info' }))
     doc.audio = [{ id: 'a', track: 'sfx', src: 'pop', name: 'Pop', start: 11_000, duration: 2000 }]
     writeFileSync(file, serializeDesign(doc))
     const loud = (await run(['design', 'check', file, '--json'])).json().detail.issues
-    expect(loud).toContainEqual(expect.objectContaining({ code: 'video-audio' }))
-    expect(loud).not.toContainEqual(expect.objectContaining({ code: 'video-silent' }))
+    expect(loud).toContainEqual(expect.objectContaining({ code: 'video_audio' }))
+    expect(loud).not.toContainEqual(expect.objectContaining({ code: 'video_silent' }))
   })
 
   it("design check reports a video's motion findings with scene, time and ids", async () => {
@@ -170,14 +170,14 @@ describe('gladoffice design: video', () => {
     const detail = (await run(['design', 'check', file, '--json'])).json().detail
     expect(detail.issues).toContainEqual(
       expect.objectContaining({
-        code: 'motion-crossfade',
+        code: 'motion_crossfade',
         level: 'warning',
         path: 'page 1',
         message: expect.stringContaining('motion fail at 1.00 s'),
       }),
     )
     expect(detail.issues).toContainEqual(
-      expect.objectContaining({ code: 'motion-end-hold', path: 'page 1' }),
+      expect.objectContaining({ code: 'motion_end_hold', path: 'page 1' }),
     )
     expect(detail.motion).toMatchObject({ scenes: 2, seams: ['fade'], endHold: 500 })
   })
@@ -198,7 +198,7 @@ describe('gladoffice design: video', () => {
     const file = join(tempDir(), 'v.glad')
     writeFileSync(file, serializeDesign(doc))
     const before = (await run(['design', 'check', file, '--json'])).json().detail.issues
-    expect(before).toContainEqual(expect.objectContaining({ code: 'video-clip', ids: ['v'] }))
+    expect(before).toContainEqual(expect.objectContaining({ code: 'video_clip', ids: ['v'] }))
     const r = await apply(file, [
       { op: 'setMediaClip', id: 'v', rate: 0.5, offset: 1000 },
       { op: 'splitElement', id: 'v', at: 3000, newId: 'w' },
@@ -215,7 +215,7 @@ describe('gladoffice design: video', () => {
     const after = (await run(['design', 'check', file, '--json'])).json().detail.issues
     expect(
       after
-        .filter((i: { code: string }) => i.code === 'video-clip')
+        .filter((i: { code: string }) => i.code === 'video_clip')
         .map((i: { ids: string[] }) => i.ids),
     ).toEqual([['w']])
   })
@@ -250,10 +250,10 @@ describe('gladoffice design: video', () => {
     ])
     const issues = (await run(['design', 'check', file, '--json'])).json().detail.issues
     expect(issues).toContainEqual(
-      expect.objectContaining({ code: 'video-caption', level: 'warning' }),
+      expect.objectContaining({ code: 'video_caption', level: 'warning' }),
     )
     expect(issues).toContainEqual(
-      expect.objectContaining({ code: 'video-caption-fast', level: 'info' }),
+      expect.objectContaining({ code: 'video_caption_fast', level: 'info' }),
     )
     const missing = await apply(file, [{ op: 'setCaptions', file: join(dir, 'none.vtt') }])
     expect(missing.code).toBe(1)

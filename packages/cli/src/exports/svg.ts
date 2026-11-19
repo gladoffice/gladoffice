@@ -92,3 +92,6 @@ export async function produce(call: ExportCall): Promise<Produced> {
         output: `${call.output.replace(/\.[^.\\/]+$/, '')}.${made.extension}`,
       }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const SVG_EXPORTS_WARNING_CODES = ['lottie_export', 'svg_import'] as const

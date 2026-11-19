@@ -1508,7 +1508,7 @@ path goes into a deck with addPicture and into a design as an image src`).
   (a row total `=SUM(B2:D2)`, absolute references outside the sorted rows) with their
   rows, shifted as Excel shifts them; a formula that refers to another row of the
   block, or to a row of another sheet, is refused. A formula the batch wrote that
-  evaluates to `#REF!` (a missing sheet or cell) is reported (`formula_errors`), and so
+  evaluates to `#REF!` (a missing sheet or cell) is reported (`formula_error`), and so
   is one that evaluates to another error value (`#DIV/0!`, `#VALUE!`, `#N/A`…) with the
   cell and the value (`warns when a written formula evaluates to #DIV/0!`). A formula no
   spreadsheet parses (an unclosed `(` or quote, a `)` too many, nothing after `=`, a

@@ -421,3 +421,6 @@ export async function exportFile(
     },
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const SVG_WARNING_CODES = ['lottie_export', 'svg_import'] as const

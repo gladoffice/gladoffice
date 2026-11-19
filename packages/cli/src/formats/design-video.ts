@@ -15,7 +15,11 @@ import { isVideo, sceneLength, videoLength } from '@gladoffice/artboard/video/mo
 import { sceneBlocks } from '@gladoffice/artboard/video/rows'
 import { documentSounds } from '@gladoffice/artboard/sound/sounds'
 import { tempoLookup } from '@gladoffice/artboard/video/beats'
-import { motionCheck, type MotionMeasures } from '@gladoffice/artboard/video/motion-check'
+import {
+  MOTION_CHECK_IDS,
+  motionCheck,
+  type MotionMeasures,
+} from '@gladoffice/artboard/video/motion-check'
 import type { ArtboardDocument, CanvasElement } from '@gladoffice/artboard/types'
 import type { IssueDraft } from '../check'
 import { CliError, EXIT } from '../result'
@@ -103,6 +107,20 @@ export function videoOutline(summary: { video?: unknown }): string[] {
   ]
 }
 
+/** a motion check's issue code: `motion_end_hold` for the check end-hold */
+const motionCode = (check: string) => `motion_${check.replace(/-/g, '_')}`
+
+/** Every issue code `design check` adds for a video (docs/spec/agent-connector.md, Op names and compatibility). */
+export const VIDEO_ISSUE_CODES: readonly string[] = [
+  'video_time',
+  'video_clip',
+  'video_audio',
+  'video_caption',
+  'video_caption_fast',
+  'video_silent',
+  ...MOTION_CHECK_IDS.map(motionCode),
+]
+
 /** a video plays this long silent before check suggests sound */
 const SILENT_HINT_MS = 10_000
 
@@ -118,7 +136,7 @@ export function videoHints(doc: ArtboardDocument): IssueDraft[] {
         const end = el.time?.end ?? scene
         if (el.time && (start >= scene || end > scene))
           out.push({
-            code: 'video-time',
+            code: 'video_time',
             level: 'warning',
             path: `page ${index}`,
             message: `element ${el.id} shows from ${start} to ${end} ms but its scene lasts ${scene} ms`,
@@ -132,7 +150,7 @@ export function videoHints(doc: ArtboardDocument): IssueDraft[] {
     // a clip that plays past its source's end without loop holds its last frame, silent
     for (const c of clipsPastSource(page))
       out.push({
-        code: 'video-clip',
+        code: 'video_clip',
         level: 'warning',
         path: `page ${index}`,
         message: `media ${c.id} shows for ${c.shows} ms but its source plays only ${c.plays} ms from its offset at its rate`,
@@ -144,7 +162,7 @@ export function videoHints(doc: ArtboardDocument): IssueDraft[] {
   for (const clip of doc.audio ?? [])
     if (clip.start + clip.duration > length)
       out.push({
-        code: 'video-audio',
+        code: 'video_audio',
         level: 'warning',
         path: 'document',
         message: `audio clip ${clip.id} "${clip.name}" plays until ${clip.start + clip.duration} ms, past the video's end at ${length} ms`,
@@ -155,14 +173,14 @@ export function videoHints(doc: ArtboardDocument): IssueDraft[] {
     out.push(
       h.issue === 'past-end'
         ? {
-            code: 'video-caption',
+            code: 'video_caption',
             level: 'warning',
             path: 'document',
             message: `caption ${h.id} shows past the video's end at ${length} ms`,
             fix: `setCaption { id: "${h.id}", end } of at most ${length}, or removeCaption`,
           }
         : {
-            code: 'video-caption-fast',
+            code: 'video_caption_fast',
             level: 'info',
             path: 'document',
             message: `caption ${h.id} asks for ${h.cps} characters a second (more than 25 is hard to read)`,
@@ -172,7 +190,7 @@ export function videoHints(doc: ArtboardDocument): IssueDraft[] {
   const media = doc.pages.some((p) => p.elements.some((el) => el.type === 'media'))
   if (length > SILENT_HINT_MS && !doc.audio?.length && !documentSounds(doc).size && !media)
     out.push({
-      code: 'video-silent',
+      code: 'video_silent',
       level: 'info',
       path: 'document',
       message: `the video lasts ${Math.round(length / 1000)} s without any sound`,
@@ -197,7 +215,7 @@ const sec = (ms: number) => `${(ms / 1000).toFixed(2)} s`
 
 /**
  * A video's motion findings as `design check` issues (docs/spec/motion/checker.md, Wiring):
- * `motion-<check>`, a fail as a warning and a warning as info, the scene as the path.
+ * `motion_<check>` (the check's id in snake_case), a fail as a warning and a warning as info, the scene as the path.
  */
 export function motionHints(
   doc: ArtboardDocument,
@@ -210,7 +228,7 @@ export function motionHints(
     pictureSize: pictureHeaderSize,
   })
   const issues = findings.map((f): IssueDraft => ({
-    code: `motion-${f.check}`,
+    code: motionCode(f.check),
     level: f.level === 'fail' ? 'warning' : 'info',
     path: f.scene === undefined ? 'document' : `page ${f.scene}`,
     message: `${f.level === 'fail' ? 'motion fail' : 'motion'}${f.time === undefined ? '' : ` at ${sec(f.time)}`}: ${f.message}`,

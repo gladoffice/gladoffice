@@ -253,7 +253,7 @@ async function createXlsx(
   }
 
   if (r.warning) ctx.warn({ code: 'formulas_not_cached', message: r.warning })
-  if (r.formulaError) ctx.warn({ code: 'formula_errors', message: r.formulaError })
+  if (r.formulaError) ctx.warn({ code: 'formula_error', message: r.formulaError })
   return {
     sheets: tables.length,
     cells: r.cells,
@@ -381,3 +381,10 @@ async function themeDocx(bytes: Uint8Array, markdown: string): Promise<Uint8Arra
 function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err)
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const CREATE_WARNING_CODES = [
+  'audit_failed',
+  'formula_error',
+  'formulas_not_cached',
+] as const

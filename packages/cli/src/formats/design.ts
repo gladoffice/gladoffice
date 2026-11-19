@@ -349,3 +349,6 @@ export function designGuideText(group?: string, pictures = pictureLibrary() !== 
         ]),
   ].join('\n')
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const DESIGN_SCHEMA_CODES = ['schema'] as const

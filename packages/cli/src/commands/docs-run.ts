@@ -218,3 +218,6 @@ async function apply(
     closeDocument(doc)
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const DOCS_WARNING_CODES = ['op_no_change'] as const

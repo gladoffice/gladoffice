@@ -655,3 +655,6 @@ function withFontHint(suggestion: string, messages: readonly string[]): string {
     ? `set fontFamily on those texts to a family that draws the script; ${hint}`
     : suggestion
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const DESIGN_RUN_CODES = ['images_missing', 'music_missing', 'parse'] as const

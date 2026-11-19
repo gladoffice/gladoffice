@@ -30,9 +30,10 @@ import {
   type BatchMode,
 } from '../batch'
 import { RESEND, type OpFailure } from '../op-errors'
+import { aliasedDetail, canonicalOps } from '../ops-input'
 
 const FORMULAS_NOT_CACHED = (message: string): Warning => ({ code: 'formulas_not_cached', message })
-const FORMULA_ERRORS = (message: string): Warning => ({ code: 'formula_errors', message })
+const FORMULA_ERRORS = (message: string): Warning => ({ code: 'formula_error', message })
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
@@ -407,3 +408,6 @@ function writeWarnings(w: { warning?: string; formulaError?: string; notes?: War
   ]
   return warnings.length ? { warnings } : {}
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const SHEET_WARNING_CODES = ['formula_error', 'formulas_not_cached', 'op_warning'] as const

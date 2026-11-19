@@ -144,3 +144,11 @@ export async function convertGladToMp4(
     },
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const DESIGN_EXPORT_WARNING_CODES = [
+  'audio_opus',
+  'no_captions',
+  'sound_skipped',
+  'video_fallback',
+] as const

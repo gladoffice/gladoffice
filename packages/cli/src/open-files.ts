@@ -198,3 +198,6 @@ async function warnUnsavedInputs(current: OpenScope): Promise<void> {
       })
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const OPEN_FILE_WARNING_CODES = ['open_check_unanswered', 'open_in_app_unsaved'] as const
