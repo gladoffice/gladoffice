@@ -246,10 +246,13 @@ operator, type and value; min/mid/max type and value), reads them from files and
 
 - **Thresholds** `{type, value?}`: `min` and `max` (the data's lowest and highest value, no
   value; only in the min and max slot), `num` (a number), `percent` and `percentile`
-  (0-100), `formula` (`"=…"`, kept with its `=` as the editor and the file writer keep it).
-  Open question: the file writer stores a formula threshold as `<cfvo type="formula"
-val="=…"/>` (pinned by `cf-threshold-finite.test.ts › still writes a formula threshold
-verbatim`), while Excel writes the body without `=`; left as it is until checked in Excel.
+  (0-100), `formula` (`"=…"`). The editor's model keeps a formula threshold `=`-prefixed;
+  the file stores it as Excel does, without the `=` (`<cfvo type="formula" val="$A$1"/>`,
+  ECMA-376 Part 1 §18.3.1.11; owner decision 2026-11-19). Reading accepts both forms, so a
+  file an older GladOffice wrote with `val="=…"` still opens and is saved in Excel's form.
+  No Excel-made workbook with a formula threshold is in the repository's fixtures; the test
+  input follows the standard's form (`cf-threshold-finite.test.ts › writes a formula
+threshold as Excel does, without the leading =`).
 - **colorScale** `{minColor, midColor?, maxColor, min?, mid?, max?}`: defaults min → `min`,
   mid → 50th percentile, max → `max`; `mid` needs `midColor`.
 - **dataBar** `{color?, min?, max?}`: defaults `min` and `max`.
