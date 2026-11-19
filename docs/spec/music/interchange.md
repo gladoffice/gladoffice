@@ -550,7 +550,9 @@ The wire conventions follow the [Standard MIDI Files specification](https://midi
   (including ramp steps and fermatas), meter and key events, then one track per score
   track. Notes, velocities, repeated passages and expanded auto patterns come from
   `arrange`; pedal marks are CC64 in expanded play order, with an implicit lift at the
-  end. Melodic tracks get distinct channels skipping 10; more than 15 are refused.
+  end. A note under the pedal is written at its written length (the arranged event's
+  `held` beats taken off), so the pedal is not applied twice and a re-import keeps every
+  note (2026-11-19, found by the test-depth corpus: a pedalled Chopin étude lost 31 notes). Melodic tracks get distinct channels skipping 10; more than 15 are refused.
   Drum tracks use channel 10 and keys 36/38/42. Offs precede ons at equal times.
   Velocity is rounded and clamped to 1–127. Fractional MIDI ticks and tempo-field
   rounding/clamping are reported. Chord symbols, auto-pattern provenance, synthesis
@@ -584,6 +586,7 @@ Acceptance (in `packages/music-core/tests/midi.test.ts`):
 - `music MIDI handles silent files, collapsed notes and missing offs`
 - `music MIDI retains the longer overlap and keeps chord velocities`
 - `music MIDI shares sustain across source tracks and exports the final lift`
+- `music MIDI writes notes at their written lengths under the pedal, so a re-import keeps every note`
 - `music MIDI allocates all fifteen melodic channels around percussion`
 
 ### ABC

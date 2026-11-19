@@ -743,7 +743,35 @@ describe('Standard MIDI File interchange', () => {
       [0, [64, 127]],
       [1920, [64, 0]],
     ])
-    expect(wire.tracks[1]!.find((e) => (e.status & 0xf0) === 0x80)!.at).toBe(1920)
+    // the quarter note ends at its written length; CC64 holds it to the lift
+    expect(wire.tracks[1]!.find((e) => (e.status & 0xf0) === 0x80)!.at).toBe(480)
+  })
+
+  it('music MIDI writes notes at their written lengths under the pedal, so a re-import keeps every note', () => {
+    // the pedal holds every note to the end of the piece in playback; the file carries
+    // that as CC64, not as notes lengthened into each other (the same key struck again
+    // while held read back as overlaps, and notes were dropped)
+    const doc = score([
+      { notes: { p: [n(60, 4, { pedal: 'down' }), n(60, 4), n(62, 4), n(60, 4)] } },
+      { notes: { p: [n(64, 4), n(60, 4), n(64, 4), n(65, 4)] } },
+    ])
+    const held = played(doc)
+    // playback still sounds the notes until the pedal lifts at the end
+    expect(held.map((e) => e.start + e.dur)).toEqual(held.map(() => 8))
+    const wire = readWire(exportMidi(doc).bytes)
+    const ons = wire.tracks[1]!.filter((e) => (e.status & 0xf0) === 0x90)
+    const offs = wire.tracks[1]!.filter((e) => (e.status & 0xf0) === 0x80)
+    expect(ons.map((e) => e.at)).toEqual([0, 480, 960, 1440, 1920, 2400, 2880, 3360])
+    expect(offs.map((e) => e.at)).toEqual([480, 960, 1440, 1920, 2400, 2880, 3360, 3840])
+    expect(
+      wire.tracks[1]!.filter((e) => (e.status & 0xf0) === 0xb0).map((e) => [e.at, e.data]),
+    ).toEqual([
+      [0, [64, 127]],
+      [3840, [64, 0]],
+    ])
+    const back = importMidi(exportMidi(doc).bytes).doc
+    expect(played(back).map((e) => e.pitch)).toEqual(held.map((e) => e.pitch))
+    expect(played(back).map((e) => e.start + e.dur)).toEqual(held.map(() => 8))
   })
 
   it('music MIDI allocates all fifteen melodic channels around percussion', () => {

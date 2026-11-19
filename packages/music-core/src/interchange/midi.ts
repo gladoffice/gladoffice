@@ -632,8 +632,9 @@ export function exportMidi(doc: MusicDoc): { bytes: Uint8Array; report: Intercha
     const program = programForPreset(track.instrument.preset)
     let pizzicato = false
     for (const event of events) {
+      // the written length: the pedal's hold goes out as CC64 below, not as a longer note
       const start = tick(event.start, track.name),
-        end = Math.max(start + 1, tick(event.start + event.dur, track.name))
+        end = Math.max(start + 1, tick(event.start + event.dur - (event.held ?? 0), track.name))
       // pizzicato plays as GM Pizzicato Strings (docs/spec/music.md, MIDI)
       if (!isDrum && !!event.pizz !== pizzicato) {
         pizzicato = !!event.pizz
