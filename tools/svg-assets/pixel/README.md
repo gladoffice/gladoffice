@@ -14,8 +14,14 @@ Node 20 or later, no dependencies, no network.
 node tools/svg-assets/pixel/build.mjs <file.px | folder>... [--out dir]          # .px → <id>.svg
 node tools/svg-assets/pixel/validate.mjs <file.px | folder>... [--list list.json] [--report r.md]
 node tools/svg-assets/pixel/preview.mjs <file.px | folder>... [--map m.pxmap]... --out sheet.html
-node --test tools/svg-assets/pixel/tests/pixel.test.mjs
+node tools/svg-assets/pixel/editor.mjs <folder> [--port 4190]                    # the editor, served
+node tools/svg-assets/pixel/editor.mjs --standalone editor.html                  # the editor, one file
+node --test tools/svg-assets/pixel/tests/*.test.mjs
 ```
+
+Code: `px-core.mjs` is the format (parse, check, build, `.pxmap`), with no imports so the
+editor page can inline it; `px-edit.mjs` writes `.px` text back; `px.mjs` adds the Node side
+(palette files, folders) and re-exports both.
 
 ## The `.px` file
 
@@ -117,6 +123,35 @@ abbb
 ```
 
 An asset larger than a cell is drawn from its cell's top left corner, in row order.
+
+## The editor
+
+A drawing tool for the people who make the assets, not part of the GladOffice app. One page
+(`editor.html` with `editor.js`; `editor.mjs` fills in the format code and the palettes) that
+edits a `.px` both ways: drawing on the canvas rewrites the rows of the `.px` (only the
+lines that change; comments and the header stay as they are), and typing in the source pane
+redraws at once. It works in Firefox and WebKit, opened from disk or served:
+
+- **Opened from disk** (`--standalone`): Open… (or drop files on the page) reads `.px` and
+  `.pxmap` files; Save downloads the `.px`, Download SVG its SVG. Open the assets a map uses
+  together with the map.
+- **Served** (`editor.mjs <folder>`, http://127.0.0.1:4190/ by default, local only): the
+  folder's `.px` and `.pxmap` files are listed; Save (Ctrl+S) writes the `.px` and, when it
+  has no errors, its SVG beside it, exactly as build.mjs would. Only `.px` and `.pxmap` files
+  inside the folder can be read or written.
+
+What it does: pencil (B; the right button erases), eraser (E), fill (F), pick (I or
+Alt+click), undo and redo (Ctrl+Z, Ctrl+Y); the legend as colour chips and the palette's
+other colours (a click adds a legend letter, the swatch's initial when free); live previews
+at 1×, 4×, moss-4 and the 240 px box, and the tiling of a tile; a View switch that shows
+everything in a four-shade palette; frames (duplicate, rename with the clips following,
+delete; `[` and `]` step) with onion skin (the previous frame, and the next one fainter);
+the ground line (red: the first frame's lowest painted row; orange: this frame's when it
+differs) and the anchor column; locked edges (top, right, bottom, left; on when the `.px`
+has `tile:`) that cannot be painted; clip playback at the `.px`'s fps or another; a `.pxmap`
+preview (pick one, or type one) in which the asset being edited shows live, optionally
+animated; and the validator's errors and warnings as you draw. Without a browser, build.mjs,
+validate.mjs and preview.mjs do the same checks.
 
 ## Palettes
 

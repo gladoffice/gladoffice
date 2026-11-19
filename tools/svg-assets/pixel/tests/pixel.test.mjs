@@ -4,8 +4,16 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { checkAgainstRow, validate } from '../validate.mjs'
-import { parsePxmap, sheetData, sheetHtml } from '../preview.mjs'
-import { collectPx, compilePx, loadPalettes, mergeRects, mossLevel, zoomFor } from '../px.mjs'
+import { sheetData, sheetHtml } from '../preview.mjs'
+import {
+  collectPx,
+  compilePx,
+  loadPalettes,
+  mergeRects,
+  mossLevel,
+  parsePxmap,
+  zoomFor,
+} from '../px.mjs'
 
 const palettes = loadPalettes()
 const GOLDEN = fileURLToPath(new URL('../golden/', import.meta.url))
