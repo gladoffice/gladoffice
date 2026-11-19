@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { FEATURE_LIVING } from '@gladoffice/platform/features'
 import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
 
 /**
@@ -43,9 +44,15 @@ export const lazyParts = {
   layers: lazyPart(() => import('./panels/LayersPanel.svelte')),
   comments: lazyPart(() => import('./panels/CommentsPanel.svelte')),
   myTemplates: lazyPart(() => import('./panels/MyTemplates.svelte')),
+  // Living Photo's panel and its marks on the canvas (docs/spec/living-photo.md, 4.2): in no
+  // bundle with the switch off
+  living: FEATURE_LIVING ? lazyPart(() => import('./panels/living/LivingPanel.svelte')) : null,
+  livingOverlay: FEATURE_LIVING
+    ? lazyPart(() => import('./panels/living/LivingOverlay.svelte'))
+    : null,
 }
 
 /** Load every part: for a test that drives the whole editor, as the idle preload does. */
 export function loadLazyParts(): Promise<unknown> {
-  return Promise.all(Object.values(lazyParts).map((part) => part.load()))
+  return Promise.all(Object.values(lazyParts).map((part) => part?.load()))
 }

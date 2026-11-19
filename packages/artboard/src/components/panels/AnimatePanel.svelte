@@ -49,6 +49,7 @@
   import PageTransition from './animate/PageTransition.svelte'
   import PrintNote from './animate/PrintNote.svelte'
   import { canvasPreview } from './animate/canvasPreview'
+  import { openLivingPanel } from './living-open'
 
   /**
    * The selection's effects (entrance, emphasis, exit; Add Animation for more than one),
@@ -191,6 +192,8 @@
         }
       })
     }
+    // Living Photo opens its own panel on the picture (docs/spec/living-photo.md, 4.1)
+    if (effect === 'living-photo' && ids.length === 1) return openLivingPanel(ids[0]!)
     preview(ids, { effect, duration: path ? 2000 : durationOf(effect), path })
   }
   const patch = (p: Partial<ElementAnimation>) =>

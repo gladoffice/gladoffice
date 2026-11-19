@@ -148,16 +148,8 @@ export const MIN_ZOOM = 0.1
 export const MAX_ZOOM = 5
 
 export type { AlignOp, ReorderOp }
-export type PanelId =
-  | 'templates'
-  | 'design'
-  | 'elements'
-  | 'text'
-  | 'uploads'
-  | 'draw'
-  | 'animate'
-  | 'layers'
-  | 'comments'
+import type { PanelId } from './panel-id'
+export type { PanelId }
 
 export interface UpdateOpts {
   /** part of an ongoing gesture — no new history entry */

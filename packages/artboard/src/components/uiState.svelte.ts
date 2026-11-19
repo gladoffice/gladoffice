@@ -108,6 +108,8 @@ class UiState {
   exportDoc = $state.raw<ArtboardDocument | null>(null)
   /** the chart whose Edit data dialog is open (its toolbar button, or a double-click) */
   chartData = $state<string | null>(null)
+  /** the picture the Living Photo panel edits (docs/spec/living-photo.md, 4.2) */
+  living = $state<string | null>(null)
   /** bottom page strip collapsed (persisted per browser) */
   pagesCollapsed = $state(readPagesCollapsed())
   /** a video's pages bar: the scene strip is its scene list, so it starts folded */
@@ -168,6 +170,7 @@ class UiState {
     this.drawShape = null
     this.pen = null
     this.chartData = null
+    this.living = null
     this.exportPreset = null
     this.exportDoc = null
   }

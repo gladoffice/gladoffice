@@ -27,7 +27,8 @@ import { elementAabb, unionRects } from '../../utils/geometry'
 import type { CanvasElement, Page, ShapeDefaults, ShapeElement } from '../../types'
 import { linkHost } from '../../media/link-host'
 import { svgArtworkOf } from '../../media/artwork'
-import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
+import { FEATURE_3D, FEATURE_LIVING, FEATURE_SVG } from '@gladoffice/platform/features'
+import { openLivingPanel } from '../panels/living-open'
 import { IS_MAC } from '@gladoffice/i18n'
 
 const MOD = IS_MAC ? '⌘' : 'Ctrl+'
@@ -43,16 +44,18 @@ export function openCanvasMenu(
    * `save` hands a picture to the host (the editor's `saveExport`); `with3d` is the 3D
    * switch (docs/spec/scene3d.md, Feature switch): without it, no Edit in 3D editor;
    * `withSvg` the SVG switch (docs/spec/svg-editor.md, Feature switch): without it, no Edit
-   * in SVG editor
+   * in SVG editor; `withLiving` the Living Photo switch (docs/spec/living-photo.md, 4.1)
    */
   opts: {
     save?: (blob: Blob, filename: string) => Promise<boolean>
     with3d?: boolean
     withSvg?: boolean
+    withLiving?: boolean
   } = {},
 ) {
   const with3d = opts.with3d ?? FEATURE_3D
   const withSvg = opts.withSvg ?? FEATURE_SVG
+  const withLiving = opts.withLiving ?? FEATURE_LIVING
   if (targetId && !editor.selection.includes(targetId)) editor.select([targetId])
   const ids = targetId ? editor.selection : []
   const els = targetId ? editor.selectedElements : []
@@ -165,6 +168,11 @@ export function openCanvasMenu(
         { label: t('Remove background'), onClick: () => (ui.dialog = 'remove-background') },
         { label: t('Edit image'), onClick: () => (ui.dialog = 'edit-picture') },
       )
+    if (single.src && withLiving)
+      items.push({
+        label: t('Living Photo…'),
+        onClick: () => openLivingPanel(single.id, withLiving),
+      })
     // a linked tab (docs/spec/image-editor.md, Linked tab), its code loaded on use
     if (single.src && openLinked)
       items.push({

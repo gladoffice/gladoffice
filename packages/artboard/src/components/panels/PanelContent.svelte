@@ -16,11 +16,15 @@
   // Templates comes with the editor (Design opens on it); the others load when they first
   // open (lazy-parts.ts)
   const lazy = $derived(id === 'templates' ? undefined : lazyParts[id])
+  // Living Photo's panel sits in the Animate panel's place, with no tab of its own
+  const title = $derived(
+    id === 'living' ? 'Living Photo' : (TABS.find((tab) => tab.id === id)?.label ?? id),
+  )
 </script>
 
 <div class="header">
   <h2 class="title">
-    {t(TABS.find((tab) => tab.id === id)?.label ?? id)}
+    {t(title)}
   </h2>
   {#if id === 'templates'}<OpenTemplateLibrary />{/if}
   <button
@@ -35,7 +39,7 @@
   </button>
 </div>
 <div class="artboard-scroll body">
-  {#if lazy}<LazyPart part={lazy} />{:else}<TemplatesPanel />{/if}
+  {#if lazy}<LazyPart part={lazy} />{:else if id === 'templates'}<TemplatesPanel />{/if}
 </div>
 
 <style>
