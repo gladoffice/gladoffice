@@ -642,7 +642,9 @@ from eight to eighteen takes ceil(n / r) columns for the fewest rows r that fit`
   (`apps/web/tests/home-rows.test.ts`).
 - **Compact create cards on short windows** (owner decision, 2026-11-12). On a desktop-wide window (wider
   than 1050 px) that is at most 760 px tall, the create cards are compact: the
-  description is visually hidden (it stays in the accessibility tree), the card padding
+  description shows on exactly one line, a longer one ends in an ellipsis and its full
+  text stays in its title attribute (owner decision, 2026-11-20: it was visually hidden
+  before, and a 1280 × 591 laptop showed only icons and names), the card padding
   is 10 px instead of 14 px and the row gap is 6 px tighter, so that with 14 kinds
   (5 + 5 + 4 on a 1366 × 657 window) the Templates heading still shows without
   scrolling. The format bubbles, the template counts and the balanced rows stay as
