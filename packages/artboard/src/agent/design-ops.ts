@@ -72,7 +72,7 @@ import {
   parseEmbedCode,
   type EmbedError,
 } from '../embed/embed'
-import { designScaleOf, pageHeight } from '../utils/pages'
+import { designScaleOf, growSitePages, pageHeight } from '../utils/pages'
 import { isRtlDocument } from '../layout/direction'
 import { resolveKind } from '../export/html/kind'
 
@@ -1207,9 +1207,8 @@ function checkGivenPage(doc: ArtboardDocument, raw: unknown, op: Op) {
 }
 
 /**
- * Runs a batch on `doc` itself (a plain object or an immer draft). The first
- * rejected op stops the batch and comes back as a failure with its index; ops
- * before it have changed `doc`, so callers discard it (the copy or the draft).
+ * Runs a batch on `doc` itself (a plain object or an immer draft); the first rejected op stops
+ * it and comes back as a failure with its index (callers discard `doc`, the copy or the draft).
  */
 export function applyDesignOpsInPlace(
   doc: ArtboardDocument,
@@ -1237,8 +1236,9 @@ export function applyDesignOpsInPlace(
       }
     }
   }
-  // a result's stored text follows its inputs (docs/spec/ai.md, Interactive elements)
+  // results follow their inputs (ai.md, Interactive elements); a website's page grows to hold them
   interactive.syncResultTexts(doc)
+  growSitePages(doc)
   return { records }
 }
 

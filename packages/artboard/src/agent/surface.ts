@@ -254,20 +254,6 @@ function plainPages(deck: Pick<ArtboardDocument, 'pages'>): WriteResult {
   }
 }
 
-/**
- * A website's fixed page grows to hold what is placed below its end (a page laid out
- * automatically grows by itself): there is no op to set a page's height, so a site built
- * element by element on a blank page ran off its 1024 px.
- */
-function growSitePages(doc: ArtboardDocument): void {
-  if (resolveKind(doc) !== 'site') return
-  for (const page of doc.pages) {
-    if (page.autoLayout || !page.elements.length) continue
-    const bottom = Math.max(...page.elements.map((el) => el.y + el.height))
-    if (bottom > pageHeight(doc, page)) page.height = Math.ceil(bottom)
-  }
-}
-
 /** Where a batch's new elements went on a page laid out automatically. */
 interface Sectioned {
   page: number
@@ -1114,7 +1100,6 @@ export function createArtboardAgentSurface(
               // a rejected batch discards the draft: the document stays as it was
               if ('failure' in outcome) throw REJECTED
               sectioned = sectionAdded(draft as ArtboardDocument, outcome.records)
-              growSitePages(draft as ArtboardDocument)
             })
           } catch (value) {
             if (value !== REJECTED) throw value

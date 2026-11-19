@@ -156,3 +156,18 @@ export function showOrder(
   const index = new Map(doc.pages.map((p, i) => [p.id, i]))
   return [...new Set(show.pages.flatMap((p) => (index.has(p) ? [index.get(p)!] : [])))]
 }
+
+/**
+ * A website's fixed page grows to hold what is placed below its end (a page laid out
+ * automatically grows by itself): there is no op to set a page's height, so a site built
+ * element by element on a blank page ran off its 1024 px. Every design_apply batch ends with
+ * it: the app's AI, the bridge and the CLI's `design apply` (docs/spec/agent-editors.md).
+ */
+export function growSitePages(doc: ArtboardDocument): void {
+  if (resolveKind(doc) !== 'site') return
+  for (const page of doc.pages) {
+    if (page.autoLayout || !page.elements.length) continue
+    const bottom = Math.max(...page.elements.map((el) => el.y + el.height))
+    if (bottom > pageHeight(doc, page)) page.height = Math.ceil(bottom)
+  }
+}
