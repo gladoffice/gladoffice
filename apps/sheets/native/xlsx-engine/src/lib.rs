@@ -14,6 +14,7 @@ use zip::ZipArchive;
 pub mod archive;
 pub mod browser;
 pub mod convert;
+mod convert_formula;
 pub mod csv_import;
 mod import_guard;
 pub mod recalc;

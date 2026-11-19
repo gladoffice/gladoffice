@@ -225,10 +225,7 @@ function odsWithFormulas(): Uint8Array {
   })
 }
 
-// Known bug (test-depth findings, ODS formulas in OpenFormula syntax): the converter
-// writes the ODS formula text as it is, "of:=[.A1]*3", into the xlsx <f>, which neither
-// Excel nor the formula engine reads, so the formula breaks on the first recalculation.
-it.fails('an imported ods keeps its formulas in Excel syntax, and they recalculate', async () => {
+it('an imported ods keeps its formulas in Excel syntax, and they recalculate', async () => {
   const bytes = await client.convertWorkbook(odsWithFormulas())
   const metadata = await open(bytes, 'converted.xlsx')
   const sheet = metadata.sheets[0]!
