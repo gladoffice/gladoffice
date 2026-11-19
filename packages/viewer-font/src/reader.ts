@@ -9,7 +9,13 @@ import type { FontInfo } from './sfnt'
 
 const PARTS = ['info', 'coverage']
 
-export function fontReader(font: FontInfo, format: string): ViewerReader {
+/** a collection's face, by its names */
+interface FaceName {
+  family: string
+  style: string
+}
+
+export function fontReader(font: FontInfo, format: string, faces?: FaceName[]): ViewerReader {
   const summary = {
     family: font.family,
     style: font.style,
@@ -18,6 +24,7 @@ export function fontReader(font: FontInfo, format: string): ViewerReader {
     glyphs: font.glyphCount,
     characters: font.chars.length,
     ...(font.axes.length ? { axes: font.axes.map((axis) => axis.tag) } : {}),
+    ...(faces ? { faces } : {}),
   }
   return {
     async info() {

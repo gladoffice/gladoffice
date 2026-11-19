@@ -20,6 +20,5 @@ export default {
   noGlyphs: 'Esta fonte não mapeia nenhum caractere.',
   copied: '{char} copiado',
   unknown: 'Este arquivo não é uma fonte que o GladOffice consiga ler.',
-  collection: 'Coleções de fontes não são compatíveis.',
   corrupt: 'A fonte está danificada e não pode ser lida.',
 } satisfies Record<keyof typeof en, string>

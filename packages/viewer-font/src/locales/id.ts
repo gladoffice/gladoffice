@@ -21,6 +21,5 @@ export default {
   noGlyphs: 'Font ini tidak memetakan karakter apa pun.',
   copied: '{char} disalin',
   unknown: 'File ini bukan font yang dapat dibaca GladOffice.',
-  collection: 'Koleksi font tidak didukung.',
   corrupt: 'Font rusak dan tidak dapat dibaca.',
 } satisfies Record<keyof typeof en, string>

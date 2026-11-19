@@ -20,6 +20,5 @@ export default {
   noGlyphs: 'यह फ़ॉन्ट किसी वर्ण से मेल नहीं खाता।',
   copied: '{char} कॉपी किया गया',
   unknown: 'यह फ़ाइल ऐसा फ़ॉन्ट नहीं है जिसे GladOffice पढ़ सके।',
-  collection: 'फ़ॉन्ट संग्रह समर्थित नहीं हैं।',
   corrupt: 'फ़ॉन्ट क्षतिग्रस्त है और पढ़ा नहीं जा सकता।',
 } satisfies Record<keyof typeof en, string>

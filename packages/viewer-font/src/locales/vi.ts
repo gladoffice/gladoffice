@@ -20,6 +20,5 @@ export default {
   noGlyphs: 'Phông chữ này không có ký tự nào.',
   copied: 'Đã sao chép {char}',
   unknown: 'Tệp này không phải là phông chữ mà GladOffice có thể đọc.',
-  collection: 'Không hỗ trợ bộ sưu tập phông chữ.',
   corrupt: 'Phông chữ bị hỏng và không thể đọc.',
 } satisfies Record<keyof typeof en, string>

@@ -20,6 +20,5 @@ export default {
   noGlyphs: 'لا يحتوي هذا الخط على أي أحرف.',
   copied: 'تم نسخ {char}',
   unknown: 'هذا الملف ليس خطًا يستطيع GladOffice قراءته.',
-  collection: 'مجموعات الخطوط غير مدعومة.',
   corrupt: 'الخط تالف ولا يمكن قراءته.',
 } satisfies Record<keyof typeof en, string>

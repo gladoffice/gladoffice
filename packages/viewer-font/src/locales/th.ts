@@ -20,6 +20,5 @@ export default {
   noGlyphs: 'แบบอักษรนี้ไม่มีอักขระใดเลย',
   copied: 'คัดลอก {char} แล้ว',
   unknown: 'ไฟล์นี้ไม่ใช่แบบอักษรที่ GladOffice อ่านได้',
-  collection: 'ไม่รองรับชุดแบบอักษร',
   corrupt: 'แบบอักษรเสียหายและไม่สามารถอ่านได้',
 } satisfies Record<keyof typeof en, string>

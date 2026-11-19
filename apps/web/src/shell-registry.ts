@@ -299,10 +299,10 @@ export const kindRegistry = {
     newTypes: ['archive'],
   },
   font: {
-    extensions: ['ttf', 'otf', 'woff', 'woff2'],
+    extensions: ['ttf', 'otf', 'woff', 'woff2', 'ttc', 'otc'],
     typical: 1,
     viewer: true,
-    mimeTypes: ['font/ttf', 'font/otf', 'font/woff', 'font/woff2'],
+    mimeTypes: ['font/ttf', 'font/otf', 'font/woff', 'font/woff2', 'font/collection'],
     newTypes: ['font'],
   },
   email: {

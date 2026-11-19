@@ -20,6 +20,5 @@ export default {
   noGlyphs: 'В этом шрифте нет ни одного символа.',
   copied: 'Скопировано: {char}',
   unknown: 'Этот файл не является шрифтом, который GladOffice может прочитать.',
-  collection: 'Коллекции шрифтов не поддерживаются.',
   corrupt: 'Шрифт повреждён и не может быть прочитан.',
 } satisfies Record<keyof typeof en, string>
