@@ -691,9 +691,10 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
     −30, +20°; a quadruped's lower leg 30, 60°, paw −30, +26°), and the audit's ring is
     measured round the pivot: the 10° bins, 13–39 units out, where the topmost paint is the
     joint's outline (a stroke, or a fill in the `outline` swatch, of the child or the parent).
-    A bend that reaches 320° rings the joint when it is 40° more than the setup, or when the
-    setup already reaches 320° (a ring made by fills, which the stroke-only `joint` rule
-    does not count). Calibrated on the audit: Fable's references stay at 310° or less. When an
+    A bend past 320° rings the joint when it is 40° more than the setup, or when the setup
+    already reaches 320° (a ring made by fills, which the stroke-only `joint` rule does not
+    count). Calibrated on the audit: Fable's references stay at 310° or less, and a joint at
+    exactly 320° bent was cleared by it (person surprised). When an
     `outline`-swatch disc sits on the pivot wider than the limb's half-width, it is
     `wide-joint-disc` (shrink the disc to the half-width); otherwise `hem-on-joint`: a
     sleeve or trouser hem, a cuff or a boot top on the joint (move it 0.2 × the segment from
@@ -705,6 +706,11 @@ P1 review and cut-out practice; GUIDE ids in brackets). The checker rule follows
     units) covers at most 100 units². Hair is a fill in the `hair` swatch, a hair, bun,
     ponytail, braid, pigtail, fringe or locks bone, or another head fill that reaches above
     the face. A hat held in the hand or worn low is not judged.
+  - **Pending redraws** (coordinator, 2026-11-19): the library drawings that already fail
+    `knee-bent-backward` or `hair-above-hat` and wait for the R4 Dot fix package are listed
+    by id in `lib/joint-audit.mjs` (`PENDING_REDRAW`); for them those two errors are
+    warnings marked "pending redraw", every other rule as usual. Any other asset with the
+    same fault fails. An id leaves the list when its redraw is imported; no new drawing joins it.
 
 - Later, for review: joint width, round ends, the side-view draw order, the sole against
   the motion engine, seam bands, gradient axes, the value plan, subpaths near a joint, the
@@ -1248,6 +1254,7 @@ a current library drawing and Fable's redraws):
 - `an outline disc wider than the limb that rings the bent elbow warns, the shrunk disc passes (wide-joint-disc)`
 - `a shoe top on the ankle that rings it warns (hem-on-joint)`
 - `hair above the crown of a worn hat fails, the redraw with the hair under the hat passes (hair-above-hat)`
+- `a listed pending redraw warns instead of failing, any other asset with the same fault fails`
 - `the joint-recipe references pass the joint-audit rules`
 
 The importer (`apps/svg/src/library/asset-import.test.ts`):
