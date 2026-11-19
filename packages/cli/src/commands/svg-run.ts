@@ -25,7 +25,6 @@ import {
   SVG_EXPORT_FORMATS,
   WEBP_QUALITY,
   WEBP_QUALITY_STEPS,
-  animationFile,
   browserFrameRasterizer,
   exportSize,
   firstThatFits,
@@ -353,7 +352,12 @@ export async function exportFile(
     }
   }
   if (format === 'lottie' || format === 'dotlottie') {
-    const { bytes, warnings } = await animationFile(project, format)
+    // the app's headless export: its file name, JSON and dotLottie id (svg-editor.md, (f))
+    const { exportSvgAs } = await import('@gladoffice/svg/io/headless-export')
+    const { bytes, warnings = [] } = await exportSvgAs(project, format, {
+      name: basename(path).replace(/\.svg$/i, ''),
+      t: (key) => key,
+    })
     // what the Lottie subset left out, as result warnings; the file is still written
     for (const message of warnings) ctx.warn({ code: 'lottie_export', message })
     await writeChecked(output, bytes)

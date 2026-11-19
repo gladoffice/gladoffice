@@ -18,6 +18,7 @@
     "./io/lottie-export": "./src/io/lottie-export.ts",
     "./io/pdf-export": "./src/io/pdf-export.ts",
     "./io/dialog-export": "./src/io/dialog-export.ts",
+    "./io/headless-export": "./src/io/headless-export.ts",
     "./io/frames-export": "./src/io/frames-export.ts",
     "./io/text-outlines": "./src/io/text-outlines.ts",
     "./agent/describe": "./src/agent/describe.ts",

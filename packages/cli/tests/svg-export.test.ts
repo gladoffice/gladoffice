@@ -43,26 +43,44 @@ async function drawing(dir: string, text = false): Promise<string> {
 }
 
 describe('svg export', () => {
-  it('svg export writes Lottie and dotLottie with the export warnings', async () => {
+  it('svg export writes Lottie and dotLottie as the app\'s headless export', async () => {
     const dir = tempDir()
     const path = await drawing(dir)
     const lottie = await cli(
-      ['svg', 'export', path, '--format', 'lottie', '--out', 'ball.json'],
+      ['svg', 'export', path, '--format', 'lottie', '--out', 'out.json'],
       dir,
     )
     expect(lottie.code, lottie.stderr).toBe(0)
     expect(lottie.json().warnings).toBeUndefined()
-    const json = JSON.parse(readFileSync(join(dir, 'ball.json'), 'utf8'))
+    const text = readFileSync(join(dir, 'out.json'), 'utf8')
+    const json = JSON.parse(text)
     expect(json).toMatchObject({ w: 640, h: 360, op: 30 })
     expect(json.layers.length).toBeGreaterThan(0)
+    // the app's file byte for byte: its Lottie JSON, indented by two spaces
+    const { exportSvgAs } = await import('@gladoffice/svg/io/headless-export')
+    const { openDrawing } = await import('../src/formats/svg')
+    const { project } = await openDrawing(new Uint8Array(readFileSync(path)), path)
+    const app = await exportSvgAs(project, 'lottie', { name: 'ball', t: (key) => key })
+    expect(text).toBe(new TextDecoder().decode(app.bytes))
+    expect(text.startsWith('{\n  "')).toBe(true)
 
     const dot = await cli(
-      ['svg', 'export', path, '--format', 'dotlottie', '--out', 'ball.lottie'],
+      ['svg', 'export', path, '--format', 'dotlottie', '--out', 'out.lottie'],
       dir,
     )
     expect(dot.code, dot.stderr).toBe(0)
-    const files = unzipSync(new Uint8Array(readFileSync(join(dir, 'ball.lottie'))))
-    expect(JSON.parse(strFromU8(files['manifest.json']!)).animations).toHaveLength(1)
+    const files = unzipSync(new Uint8Array(readFileSync(join(dir, 'out.lottie'))))
+    // the animation is named from the input file, as the editor names it from its tab
+    expect(JSON.parse(strFromU8(files['manifest.json']!)).animations).toEqual([
+      expect.objectContaining({ id: 'ball' }),
+    ])
+    expect(files['animations/ball.json']).toBeDefined()
+    // convert's lottie route is the same export
+    const routed = await cli(['convert', path, '--to', 'lottie'], dir)
+    expect(routed.code, routed.stderr).toBe(0)
+    const again = unzipSync(new Uint8Array(readFileSync(join(dir, 'ball.lottie'))))
+    expect(Object.keys(again).sort()).toEqual(Object.keys(files).sort())
+    expect(strFromU8(again['animations/ball.json']!)).toBe(strFromU8(files['animations/ball.json']!))
 
     // what the Lottie subset leaves out is a result warning; the file is still written
     const other = tempDir()
