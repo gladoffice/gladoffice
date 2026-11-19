@@ -93,6 +93,8 @@ const IN_APP: [string, Wording][] = [
     { cli: '`gladoffice docs read --revisions`', mcp: 'docs_read with revisions' },
   ],
   ['read_notes', { cli: '`gladoffice docs read --notes`', mcp: 'docs_read with notes' }],
+  // the picture editor's library search (its op notes name the app's tool)
+  ['picture_search', { cli: '`gladoffice design pictures`', mcp: 'design_pictures' }],
   // the design critic's guide: measuring needs the browser's fonts, which only the app has
   [' (measure_text first)', ''],
   // the design critic's colour advice: the app's restyle_design is no tool outside it

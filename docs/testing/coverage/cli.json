@@ -229,7 +229,7 @@
       "tests": [
         "packages/cli/tests/audio.test.ts › audio_read describes a WAV",
         "packages/cli/tests/audio.test.ts › audio read decodes the MP3 audio render writes, with the WAV's length and loudness",
-        "packages/cli/tests/audio.test.ts › an MP3 without a browser is refused as unsupported, naming WAV and FLAC and the next step"
+        "packages/cli/tests/audio.test.ts › an MP3 without a browser is refused as unavailable, naming WAV and FLAC and the next step"
       ],
       "status": "covered"
     },
@@ -999,7 +999,7 @@
       "defined": "packages/cli/src/commands/slides-run.ts",
       "tests": [
         "packages/cli/tests/slides-spec.test.ts › validates an outline: errors exit 1 with the findings, warnings pass",
-        "packages/cli/tests/slides-spec.test.ts › check exits 1 when the page file disagrees with its outline entry"
+        "packages/cli/tests/slides-spec.test.ts › check exits 0 and counts the errors when the page file disagrees with its outline entry"
       ],
       "status": "covered"
     },
@@ -1657,7 +1657,7 @@
       "defined": "packages/cli/src/mcp/tools-office.ts",
       "tests": [
         "packages/cli/tests/mcp-workflows-office.test.ts › creates a short deck, adds a picture to it and reads transitions back",
-        "packages/cli/tests/mcp.test.ts › spells out the lost ops ahead of a partial batch envelope"
+        "packages/cli/tests/mcp.test.ts › puts the envelope first and spells out the lost ops after it, without isError"
       ],
       "status": "covered"
     },
