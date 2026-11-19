@@ -346,7 +346,8 @@ drawn-on outline as its own path (`data-motion-part="piece-k"`, the outline itse
 the fill) and compiling gives each its part, drawn while the whole stroke's draw passes
 over it (`pieceParts`). Lengths along a path leave out the jumps between pieces
 (`pathPoints`, as the browser's `getPointAtLength`; arcs, `A`, are followed along the
-ellipse, 9.36), so a route's follower and synced nodes keep the same pace. A piece that
+ellipse, 9.36; smooth curves, `S` and `T`, mirror the last control point as SVG does, so a
+route written with them has its length on the page: video gaps, 2026-11-19), so a route's follower and synced nodes keep the same pace. A piece that
 starts with a relative move keeps the whole outline as one.
 
 **Draw range (video gaps, 2026-11-18).** Draw on takes `direction` (`forward` from the

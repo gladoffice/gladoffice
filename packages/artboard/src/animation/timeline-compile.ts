@@ -320,8 +320,12 @@ export function compileEffect(
       ease: fps ? 'steps(1,end)' : 'linear',
     }
   }
-  // a shape's stroke draws by its length on the page (StepPart.len)
-  const len = el.type === 'shape' && ectx.route ? Math.round(pathLength(ectx.route)) : 0
+  // a shape's stroke draws by its length on the page (StepPart.len); a line without end caps
+  // too, which the video compositor strokes itself (its caps keep their own lengths)
+  const ends = el as { startCap?: string; endCap?: string }
+  const capless = el.type === 'line' && ends.startCap === 'none' && ends.endCap === 'none'
+  const len =
+    (el.type === 'shape' || capless) && ectx.route ? Math.round(pathLength(ectx.route)) : 0
   // a shape's outline of several pieces: ShapeBody draws each as `piece-k` (StepPart.len)
   const subpaths = len ? splitSubpaths(ectx.route!) : []
   const parts = Object.entries(effect.parts?.(ectx) ?? {}).flatMap(([part, kf]): StepPart[] => {

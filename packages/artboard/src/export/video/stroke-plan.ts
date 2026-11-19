@@ -82,14 +82,14 @@ const fields = (p: StepPart) => p.kf.flatMap((f) => Object.keys(f).filter((k) =>
 
 /**
  * A step's parts the compositor strokes: `stroke` and `piece-k` drawing (`draw`, `drawFrom`,
- * with their length; a line's stroke is measured from its route), `fill` fading (`fill` only)
+ * with their length), `fill` fading (`fill` only)
  */
 export function vectorParts(s: Step): StepPart[] {
   return (s.parts ?? []).filter((p) =>
     p.part === 'fill'
       ? fields(p).every((k) => k === 'fill')
       : (p.part === 'stroke' || /^piece-\d+$/.test(p.part)) &&
-        (!!p.len || p.part === 'stroke') &&
+        !!p.len &&
         fields(p).every((k) => k === 'draw' || k === 'drawFrom'),
   )
 }
@@ -105,7 +105,7 @@ export function vectorOf(el: VectorElement, s: Step): VectorShape {
     if (p.part === 'fill') return []
     const k = p.part === 'stroke' ? -1 : Number(p.part.slice(6))
     const path = k < 0 ? route : pieces[k]
-    return path ? [{ part: p.part, d: path, len: p.len || pathLength(path) }] : []
+    return path ? [{ part: p.part, d: path, len: p.len! }] : []
   })
   const line = el.type === 'line'
   const out: VectorShape = {
