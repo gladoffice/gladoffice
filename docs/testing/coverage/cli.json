@@ -1066,7 +1066,7 @@
       "surface": "command",
       "defined": "packages/cli/src/commands/svg-run.ts",
       "tests": [
-        "packages/cli/tests/svg-export.test.ts › svg export writes Lottie and dotLottie with the export warnings",
+        "packages/cli/tests/svg-export.test.ts › svg export writes Lottie and dotLottie as the app",
         "packages/cli/tests/svg-export.test.ts › svg export steps the WebP quality down to fit --max-bytes",
         "packages/cli/tests/svg-export-media.test.ts › svg export writes a vector PDF without a browser",
         "packages/cli/tests/svg-export-media.test.ts › svg export --format frames writes a folder of PNG frames",
