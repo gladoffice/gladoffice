@@ -659,7 +659,7 @@ export default {
   svgAssetsCategoryBuildings: 'Budynki',
   svgAssetsCategoryNature: 'Przyroda',
   svgAssetsCategorySymbols: 'Symbole',
-  svgAssetsCategoryTiles: 'Tiles',
+  svgAssetsCategoryTiles: 'Kafelki',
   svgAssetsCategories: 'Kategorie',
   svgAssetsAll: 'Wszystkie',
   svgAssetsMoving: 'Animowane lub ze szkieletem',

@@ -654,7 +654,7 @@ export default {
   svgAssetsCategoryBuildings: 'Budovy',
   svgAssetsCategoryNature: 'Příroda',
   svgAssetsCategorySymbols: 'Symboly',
-  svgAssetsCategoryTiles: 'Tiles',
+  svgAssetsCategoryTiles: 'Dlaždice',
   svgAssetsCategories: 'Kategorie',
   svgAssetsAll: 'Vše',
   svgAssetsMoving: 'Animované nebo s kostrou',

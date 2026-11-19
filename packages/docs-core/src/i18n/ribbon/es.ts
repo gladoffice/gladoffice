@@ -956,7 +956,7 @@ export const es = {
   ribbonSvgAssetsCategoryBuildings: 'Edificios',
   ribbonSvgAssetsCategoryNature: 'Naturaleza',
   ribbonSvgAssetsCategorySymbols: 'Símbolos',
-  ribbonSvgAssetsCategoryTiles: 'Tiles',
+  ribbonSvgAssetsCategoryTiles: 'Teselas',
   ribbonSvgAssetsCategories: 'Categorías',
   ribbonSvgAssetsAll: 'Todos',
   ribbonSvgAssetsMoving: 'Animados o con esqueleto',
