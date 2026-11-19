@@ -83,7 +83,7 @@ export async function timed<T>(
   }
 }
 
-export interface Opened {
+interface Opened {
   row: Row
   doc: ArtboardDocument
   /** the .glad's own text, for the save checks */

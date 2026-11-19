@@ -6,7 +6,7 @@
 import type { Key } from './i18n'
 
 /** what the container holds: null when the reader cannot read it */
-export type Holds = { video: boolean; audio: boolean } | null
+type Holds = { video: boolean; audio: boolean } | null
 
 export async function readTracks(blob: Blob): Promise<Holds> {
   const { BlobSource, Input, MATROSKA, MP4, QTFF, WEBM } = await import('./media')
