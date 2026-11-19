@@ -10,7 +10,7 @@ import {
   ungroupElements,
 } from '../utils/arrange'
 import { uid } from '../utils/id'
-import { GRAIN_KINDS, keepGrain } from '../textures/grain'
+import { cleanGrain, GRAIN_KINDS } from '../textures/grain'
 import {
   cleanForm,
   cleanSite,
@@ -345,8 +345,9 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
         op.page !== undefined ? doc.pages[pageIndex(doc, op.page)]! : element(doc, op.id!).el
       if ('type' in target && target.type !== 'image')
         throw new OpError(`a ${target.type} element takes no grain (pictures and pages only)`)
-      target.grain = op.grain ?? undefined
-      keepGrain(target)
+      const grain = cleanGrain(op.grain)
+      if (grain) target.grain = grain
+      else delete target.grain
       return { op: op.op, ...(op.page !== undefined ? { page: target.id } : { id: target.id }) }
     }
     case 'setSiteSettings': {
