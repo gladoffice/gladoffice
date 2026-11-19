@@ -666,7 +666,7 @@ export default {
   svgAssetsCategoryBuildings: 'Edifici',
   svgAssetsCategoryNature: 'Natura',
   svgAssetsCategorySymbols: 'Simboli',
-  svgAssetsCategoryTiles: 'Tiles',
+  svgAssetsCategoryTiles: 'Tessere',
   svgAssetsCategories: 'Categorie',
   svgAssetsAll: 'Tutte',
   svgAssetsMoving: 'Animate o con scheletro',

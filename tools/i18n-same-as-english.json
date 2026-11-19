@@ -1914,6 +1914,7 @@
   "apps/web/src/i18n|sortByName": ["de"],
   "apps/web/src/i18n|svgAssetsCategoryNature": ["fr"],
   "apps/web/src/i18n|svgAssetsStyle": ["fr"],
+  "apps/web/src/i18n|svgAssetsStylePixel": ["fr", "es", "pt", "it", "pl", "cs"],
   "apps/web/src/i18n|versionLabel": ["fr", "de"],
   "packages/ai-web/src/agent-panel-locales|assistant": ["fr"],
   "packages/ai-web/src/agent-panel-locales|conversation": ["fr"],
@@ -2574,6 +2575,14 @@
   "packages/docs-core/src/i18n/ribbon|ribbonSuperscript": ["nl"],
   "packages/docs-core/src/i18n/ribbon|ribbonSvgAssetsCategoryNature": ["fr"],
   "packages/docs-core/src/i18n/ribbon|ribbonSvgAssetsStyle": ["fr"],
+  "packages/docs-core/src/i18n/ribbon|ribbonSvgAssetsStylePixel": [
+    "fr",
+    "es",
+    "pt",
+    "it",
+    "pl",
+    "cs"
+  ],
   "packages/docs-core/src/i18n/ribbon|ribbonSymbol": ["de", "pl", "cs"],
   "packages/docs-core/src/i18n/ribbon|ribbonTabDesign": ["pt"],
   "packages/docs-core/src/i18n/ribbon|ribbonTabHeaderFooter": ["id"],
