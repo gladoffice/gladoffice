@@ -68,6 +68,9 @@ const config: KnipConfig = {
         'tools/*/*.mjs',
         // the speech G2P data builders (tools/tts/zh, tools/tts/en)
         'tools/tts/*/build.mjs',
+        // the speech model's WebAssembly check, run by hand (tools/tts/model/README.md), and the
+        // page script it serves to Chromium
+        'tools/tts/model/web/*.mjs',
         'tools/**/tests/*.test.mjs',
         'e2e/web/**/*.spec.ts',
         'e2e/styles-site/*.{spec,config}.ts',
