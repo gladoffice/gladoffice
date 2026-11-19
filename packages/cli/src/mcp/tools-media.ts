@@ -168,7 +168,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'search',
     readOnly: true,
     description:
-      'Search the GladOffice music library (about 1,100 instrumental pieces for videos, slides, podcasts, games…) by words (names, styles, countries, moods, uses, instruments) and filters; each filter is a comma-separated list, any value matching. Then music_library_open.',
+      'Search the GladOffice music library (about 1,300 instrumental pieces for videos, slides, podcasts, games…) by words (names, styles, countries, moods, uses, tags such as boss fight, dungeon, wedding or Christmas, instruments) and filters; each filter is a comma-separated list, any value matching. Then music_library_open.',
     positionals: [{ key: 'query', description: 'words, any language', optional: true }],
     options: [
       { key: 'style', description: 'style ids, groups or regions' },
@@ -177,6 +177,11 @@ export const MEDIA_TOOLS: ToolSpec[] = [
         description: 'calm, happy, playful, epic… (no match lists the moods there are)',
       },
       { key: 'use', description: 'video, podcast, game…' },
+      {
+        key: 'tag',
+        description:
+          'game scenes (game-battle, game-boss, game-dungeon, game-town, game-victory…), game genres (rpg, pixel…), occasions (wedding, christmas…), topics, feelings (romantic, sad…)',
+      },
       { key: 'instrument', description: 'piano, guitar…' },
       { key: 'place', description: 'china, ireland…' },
       { key: 'tempo', description: 'slow, medium, fast' },

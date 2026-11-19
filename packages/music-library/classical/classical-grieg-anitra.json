@@ -1,0 +1,26 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grieg-anitra",
+  "name": "Anitra's Dance — Peer Gynt Suite No. 1, Op. 46, III",
+  "popularity": 70,
+  "work": "Peer Gynt Suite No.1, Op.46 — III Anitra's Dance",
+  "composer": "Edvard Grieg",
+  "description": "Strings and bell give this A minor dance a light, quick step in 3/4. Its mix of energy and reflection suits animation or a game scene.",
+  "sourceNote": "Peer Gynt Suite No.1, Op.46 — III Anitra's Dance. orchestra; anitrasdance.mid. From Kunkel Brothers 1891, 1893, Best National Music Co. 188?; Mutopia Mutopia-2014/02/25-281; String Ensemble: Violins, Violas, Cello, Double Bass, Triangle; MIDI member anitrasdance.mid; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "key": "A minor",
+  "trackNames": {
+    "midi-2-1": "Violin I",
+    "midi-3-2": "Violin II",
+    "midi-4-3": "Viola I",
+    "midi-5-4": "Viola II",
+    "midi-6-5": "Cello I",
+    "midi-7-6": "Cello II",
+    "midi-8-7": "Double bass",
+    "midi-9-8": "Triangle"
+  },
+  "from": "top200/grieg-anitra.gladmusic"
+}

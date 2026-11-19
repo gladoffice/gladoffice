@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-symphony-40-1",
+  "name": "Symphony No. 40, K. 550, I",
+  "popularity": 92,
+  "work": "Symphony No.40, K.550 — I",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A fast pulse in two propels this G minor symphony movement for flute, clarinet, horn and strings. It brings restless energy to a trailer or a tense scene in a game.",
+  "sourceNote": "Symphony No.40, K.550 — I. orchestra; whole source movement/piece: measure ordinals 1-299 of 299; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 1898076; Mozart Symphony No. 40 - I - Allegro molto; original archive mxl/4/11/QmebfX6jV6E3r8pFKgNenTBxffNFJ6Z2Lriwy12MqfkK4A.mxl; source measure ordinals 1-299 of 299 (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/mozart-symphony-40-1.gladmusic",
+  "key": "G minor"
+}

@@ -3,7 +3,7 @@
   // The music library (docs/spec/music-library.md, Library view): a modal list with search,
   // filters, styles on the left, previews and Open.
   import { onDestroy, onMount, untrack } from 'svelte'
-  import type { LibraryCatalog, LibraryPiece, LibraryStyle } from './catalog'
+  import type { LibraryCatalog, LibraryPiece, LibraryStyle, LibraryTerms } from './catalog'
   import { STYLE_GROUPS } from './catalog'
   import { facetCounts, filterPieces, resolveStyles, type Facet, type Selection } from './facets'
   import { LibraryFiles } from './files'
@@ -12,6 +12,7 @@
   import { PreviewPlayer, type PreviewControl } from './preview.svelte'
   import { sortPieces, type LibrarySort } from './sort'
   import { buildSearchIndex, searchPieces } from './search'
+  import { TAGS, isGameTag } from './tags'
   import {
     DEFAULT_VIEW,
     decodeLibraryView,
@@ -66,12 +67,15 @@
   let names = $state.raw<Record<string, [string, string]> | null>(null)
   let descriptions = $state.raw<Record<string, string> | null>(null)
   let composers = $state.raw<ComposerNames | null>(null)
+  /** search words and tag labels: English's, then the interface language's */
+  let terms = $state.raw<(LibraryTerms | null)[]>([])
   // the address's view until the catalogue checks its values (docs/spec/music-library.md, Links)
   const initial = untrack(() => decodeLibraryView(params))
   let query = $state(initial.q)
   let selection = $state<Record<Exclude<Facet, 'style' | 'collection'>, string[]>>({
     mood: initial.mood,
     use: initial.use,
+    tag: initial.tag,
     instrument: initial.instrument,
     place: initial.place,
     tempo: initial.tempo,
@@ -138,6 +142,15 @@
       })
       .catch(() => undefined)
   })
+  // search words and tag labels (small; the Games filter shows the labels)
+  $effect(() => {
+    const current = lang
+    void Promise.all([...new Set(['en', current])].map((code) => files.terms(code))).then(
+      (loaded) => {
+        if (current === lang) terms = loaded
+      },
+    )
+  })
   // descriptions load with the first search
   $effect(() => {
     if (!query.trim() || descriptions) return
@@ -163,6 +176,9 @@
   const valueLabel = (facet: Exclude<Facet, 'style' | 'collection'>, value: string): string => {
     if (facet === 'loop') return t('loopsOnly')
     if (facet === 'author') return value === 'not-ai' ? t('author_not-ai') : value
+    // a tag's label is the first word of its terms, the interface language's first
+    if (facet === 'tag')
+      return [...terms].reverse().find((file) => file?.[`tag_${value}`])?.[`tag_${value}`]?.[0] ?? value
     return label(strings, `${facet}_${value}`, value)
   }
 
@@ -173,6 +189,7 @@
           ...(descriptions ? { descriptions } : {}),
           ...(names ? { names } : {}),
           composers,
+          terms,
         })
       : null,
   )
@@ -248,12 +265,17 @@
   ): { value: string; count: number }[] {
     if (!catalog) return []
     const counts = facetCounts(catalog, chosen, facet, searched)
+    // the Games filter lists game scenes and genres; other tags come from searches and links
+    if (facet === 'tag') for (const value of counts.keys()) if (!isGameTag(value)) counts.delete(value)
     for (const value of selection[facet]) if (!counts.has(value)) counts.set(value, 0)
+    const order = [...TAGS.keys()]
     return [...counts]
       .map(([value, count]) => ({ value, count }))
-      .sort(
-        (a, b) =>
-          b.count - a.count || valueLabel(facet, a.value).localeCompare(valueLabel(facet, b.value)),
+      .sort((a, b) =>
+        facet === 'tag'
+          ? order.indexOf(a.value) - order.indexOf(b.value)
+          : b.count - a.count ||
+            valueLabel(facet, a.value).localeCompare(valueLabel(facet, b.value)),
       )
   }
   function toggle(facet: Exclude<Facet, 'style' | 'collection'>, value: string): void {
@@ -272,6 +294,7 @@
     style: scope,
     mood: selection.mood,
     use: selection.use,
+    tag: selection.tag,
     instrument: selection.instrument,
     place: selection.place,
     author: selection.author,
@@ -288,6 +311,7 @@
     for (const facet of [
       'mood',
       'use',
+      'tag',
       'instrument',
       'place',
       'author',

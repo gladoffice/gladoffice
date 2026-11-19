@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-joplin-maple-leaf",
+  "name": "Maple Leaf Rag",
+  "popularity": 84,
+  "work": "Maple Leaf Rag",
+  "composer": "Scott Joplin",
+  "description": "A brisk rag for solo piano in A-flat major. Its bright two-beat bounce can carry a fast-moving animation or give a game scene a lift.",
+  "sourceNote": "Maple Leaf Rag. piano; whole source movement/piece: measure ordinals 1-85 of 85; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 145724; Maple Leaf Rag (Scott Joplin); original archive mxl/8/25/QmQivFenf7PzC4UiXgYbzx3G11yvQaCXWeuwvTDMMpr6Nk.mxl; source measure ordinals 1-85 of 85 (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/joplin-maple-leaf.gladmusic"
+}

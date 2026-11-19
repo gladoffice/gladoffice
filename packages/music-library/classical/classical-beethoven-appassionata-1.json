@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-appassionata-1",
+  "name": "Appassionata Sonata — Piano Sonata No. 23, Op. 57, I",
+  "popularity": 67,
+  "work": "Piano Sonata No.23 Appassionata, Op.57 — I",
+  "composer": "Ludwig van Beethoven",
+  "description": "A swift 12/8 pulse drives the opening movement of this F minor piano sonata. It can give a reflective game scene or trailer a sense of urgency.",
+  "sourceNote": "Piano Sonata No.23 Appassionata, Op.57 — I. piano; whole source movement/piece: measure ordinals 1-268 of 742; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 3542271; Piano Sonata No.23 (L.v.Beethoven Op.57); original archive mxl/17/20/QmZFLf5bdHQkpcHu9U8VLs88MC6uJaN8MLwU3GKj77ySgb.mxl; source measure ordinals 1-268 of 742 (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/beethoven-appassionata-1.gladmusic",
+  "key": "F minor"
+}

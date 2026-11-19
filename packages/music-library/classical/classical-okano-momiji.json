@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-okano-momiji",
+  "name": "Momiji (Autumn Leaves)",
+  "popularity": 39,
+  "work": "Momiji 紅葉",
+  "composer": "Teiichi Okano",
+  "description": "Electric piano carries the melody of this school song in F major. Bright and flowing, it fits a children's animation or a short slideshow.",
+  "sourceNote": "Momiji 紅葉. unison voice; original 1911 school-song melody. From Toshihiko Kawano, 2025, CC0 engraving of Okano 1911 unison melody; original LilyPond archive retained; lyrics excluded by selecting the original melody variable (CC0).",
+  "style": "folk-traditional",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "trackNames": {
+    "track1": "Melody"
+  },
+  "from": "top500/okano-momiji.gladmusic"
+}

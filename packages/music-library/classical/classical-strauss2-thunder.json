@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-strauss2-thunder",
+  "name": "Thunder and Lightning Polka — Op. 324",
+  "popularity": 60,
+  "work": "Unter Donner und Blitz, Op.324 — piano version (Johann Strauss II, C. M. Cady, 1878, 1878)",
+  "composer": "Johann Strauss II",
+  "description": "This piano version of an orchestral polka bounces along in G major. Its quick two-beat rhythm suits children's games and lively animations.",
+  "sourceNote": "Unter Donner und Blitz, Op.324 — piano version (Johann Strauss II, C. M. Cady, 1878, 1878). orchestra; complete polka. From C. M. Cady, Pub. 1878; Mutopia-2005/10/17-610; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/strauss2-thunder.gladmusic"
+}

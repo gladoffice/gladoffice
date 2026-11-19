@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-symphony-41-4",
+  "name": "Jupiter Symphony — Symphony No. 41, K. 551, IV",
+  "popularity": 54,
+  "work": "Symphony No.41 Jupiter, K.551 — IV",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "This version of the symphonic finale adds choir to strings, woodwinds, brass and timpani. Its bright sound and rapid pulse suit the closing sequence of a video or event.",
+  "sourceNote": "Symphony No.41 Jupiter, K.551 — IV. orchestra; whole source movement/piece: measure ordinals 502-925 of 925; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 4861738; Mozart Symphony No. 41 Jupiter; original archive mxl/16/25/QmYifrY2fp8q3ioxu2mnssCoLjrY9LtVCC4NtFWmFsPmM8.mxl; source measure ordinals 502-925 of 925 (CC0).",
+  "style": "classical-era",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/mozart-symphony-41-4.gladmusic"
+}

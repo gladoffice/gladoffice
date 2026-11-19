@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-little-fugue",
+  "name": "Little Fugue — Fugue in G minor, BWV 578",
+  "popularity": 65,
+  "work": "Fugue in G minor, BWV 578 (Little Fugue)",
+  "composer": "Johann Sebastian Bach",
+  "description": "The interweaving lines of this G minor organ fugue move at an unhurried pace. Its reflective mood suits quiet study or a contemplative scene in a game.",
+  "sourceNote": "Fugue in G minor, BWV 578 (Little Fugue). organ; complete fugue. From PDMX per-score 4793595 (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/bach-little-fugue.gladmusic",
+  "key": "G minor"
+}

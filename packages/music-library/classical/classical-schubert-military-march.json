@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-military-march",
+  "name": "Marche militaire No. 1, D. 733",
+  "popularity": 78,
+  "work": "3 Marches militaires, D.733 — No.1",
+  "composer": "Franz Schubert",
+  "description": "Four hands at one piano give this D major military march a bright, brisk tread. Its clear two-beat rhythm suits an event entrance or a marching scene in an animation.",
+  "sourceNote": "3 Marches militaires, D.733 — No.1. piano 4 hands; No.1 in D major. From Breitkopf & Härtel; Mutopia-2008/09/28-1545; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "trackNames": {
+    "midi-2-2": "Secondo right hand",
+    "midi-3-3": "Secondo left hand",
+    "midi-4-4": "Primo right hand",
+    "midi-5-5": "Primo left hand"
+  },
+  "from": "top500/schubert-military-march.gladmusic"
+}

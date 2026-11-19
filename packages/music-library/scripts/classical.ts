@@ -28,6 +28,11 @@ export const CLASSICAL_SOURCE = join(SOURCES, 'classical')
 export interface ClassicalMeta extends PieceMeta {
   work?: string
   composer?: string
+  /**
+   * the encoding's source note (scoring, selection, edition), kept beside the listener's
+   * description (Classical pieces, Descriptions)
+   */
+  sourceNote?: string
   /** the `.gladmusic` path under the classical source folder */
   from: string
   /**

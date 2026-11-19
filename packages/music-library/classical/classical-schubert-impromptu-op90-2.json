@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-impromptu-op90-2",
+  "name": "Impromptu, D. 899, Op. 90 No. 2",
+  "popularity": 60,
+  "work": "Impromptu, D.899 Op.90 No.2",
+  "composer": "Franz Schubert",
+  "description": "This solo piano impromptu moves swiftly in three, with a bright C major sound. Its quick pulse can carry the action in a game or animated scene.",
+  "sourceNote": "Impromptu, D.899 Op.90 No.2. piano; complete individual piece. From Breitkopf & Härtel, 1888; Mutopia Mutopia-2008/09/28-1551; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/schubert-impromptu-op90-2.gladmusic"
+}

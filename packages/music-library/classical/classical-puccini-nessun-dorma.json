@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-puccini-nessun-dorma",
+  "name": "Nessun dorma — Turandot",
+  "popularity": 91,
+  "work": "Turandot — Nessun dorma",
+  "composer": "Giacomo Puccini",
+  "description": "Choir, celesta, harp and strings give this version of the tenor aria from Turandot a bright orchestral sound. Its unhurried pace suits the close of an event or video.",
+  "sourceNote": "Turandot — Nessun dorma. tenor orchestra; whole source movement/piece: measure ordinals 1-35 of 35; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 6322749; Nessun dorma (from Turandot); original archive mxl/15/38/QmXqHXmJDdF5kZ96iMHNQZesZiSPSevVEHbGQZ6EbLGA15.mxl; source measure ordinals 1-35 of 35 (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/puccini-nessun-dorma.gladmusic"
+}

@@ -19,6 +19,7 @@ import { readIndex, writeIndex } from './library-files'
 import {
   LICENSE,
   TRANSLATED,
+  nameHash,
   readTranslations,
   sourceHash,
   translationPath,
@@ -42,6 +43,7 @@ export const RULES = [
   'Chinese and Japanese: no space between CJK characters and Latin letters or digits. Simplified Chinese quotes with “ ” and ‘ ’; Japanese uses 「」. Write Simplified Chinese only; Traditional Chinese is generated.',
   'French: a non-breaking space (U+00A0) before : ; ! ? and inside « ».',
   'Style and moods are context only; do not add them to the name.',
+  'A name already filled in is the current translation of an unchanged name: keep it unless it is wrong.',
   "Classical pieces lead with the name listeners in the target language know best, then an em dash and the formal title with local punctuation. Retain the original-language title when usual. Localize keys and opus labels, keep catalogue numbers and movement distinctions, and include no composer or edition credits. Classical titles may equal the source and exceed the generated originals' title-length limits.",
 ]
 
@@ -99,7 +101,8 @@ function extract(options: Record<string, string>): void {
         style: styles.get(piece.style)?.name ?? piece.style,
         moods: piece.moods,
       },
-      name: '',
+      // a name still current (only its description changed) comes filled in
+      name: done[piece.id]?.nameSource === nameHash(piece.name) ? done[piece.id]!.name : '',
       description: '',
     })),
   }

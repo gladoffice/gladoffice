@@ -1,0 +1,29 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-symphony-7-2",
+  "name": "Symphony No. 7, Op. 92, II Allegretto",
+  "popularity": 84,
+  "work": "Symphony No.7, Op.92 — II Allegretto",
+  "composer": "Ludwig van Beethoven",
+  "description": "The orchestral Allegretto from Beethoven's Seventh Symphony moves at a steady pace in A minor. Its calm two-beat pulse suits study or the reflective closing scene of a video.",
+  "sourceNote": "Symphony No.7, Op.92 — II Allegretto. orchestra; complete individual piece. From Litolff Verlag; Mutopia Mutopia-2005/08/21-595; Orchestra: Flutes, Oboes, Clarinets, Bassoons, Horns, Trumpets, Timpani, Violins, Viola, 'Cello, Bass (public-domain).",
+  "style": "classical-era",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "trackNames": {
+    "midi-2-1": "Flute",
+    "midi-3-2": "Oboe",
+    "midi-4-3": "Clarinet",
+    "midi-5-4": "Bassoon",
+    "midi-6-5": "Horn",
+    "midi-7-6": "Trumpet",
+    "midi-8-7": "Timpani",
+    "midi-9-8": "Violin I",
+    "midi-10-9": "Violin II",
+    "midi-11-11": "Viola",
+    "midi-12-12": "Cello I",
+    "midi-13-13": "Cello II and bass"
+  },
+  "from": "top200/beethoven-symphony-7-2.gladmusic"
+}

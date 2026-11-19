@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-boat",
+  "name": "En bateau — Petite suite, I",
+  "popularity": 55,
+  "work": "Petite suite — I En bateau",
+  "composer": "Claude Debussy",
+  "description": "Four hands share one piano in this G major suite opener. Its bright, rocking 6/8 rhythm suits a travel vlog or a sequence of slides.",
+  "sourceNote": "Petite suite — I En bateau. piano 4 hands; I En bateau. From PDMX per-score 5260998; complete original piano duet movement (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/debussy-boat.gladmusic"
+}

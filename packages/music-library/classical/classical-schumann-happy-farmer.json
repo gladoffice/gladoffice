@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schumann-happy-farmer",
+  "name": "The Happy Farmer — Album for the Young, Op. 68, X",
+  "popularity": 59,
+  "work": "Album für die Jugend, Op.68 — X Fröhlicher Landmann",
+  "composer": "Robert Schumann",
+  "description": "This short F major piano piece moves along with a cheerful four-beat stride. It fits the opening of a children's game or an animated video.",
+  "sourceNote": "Album für die Jugend, Op.68 — X Fröhlicher Landmann. piano; whole source movement/piece: measure ordinals 1-21 of 21; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 5860770; Schumann - Album for the Young Op. 68 No. 10 The Merry Peasant; original archive mxl/15/23/QmXhXHMhzkHYQujVGM8aTMzrHDh4XDGtt1gHtAB7bzSedP.mxl; source measure ordinals 1-21 of 21 (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/schumann-happy-farmer.gladmusic"
+}

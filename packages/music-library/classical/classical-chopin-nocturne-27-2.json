@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-nocturne-27-2",
+  "name": "Nocturne in D-flat major, Op. 27 No. 2",
+  "popularity": 60,
+  "work": "Nocturne in D-flat major, Op.27 No.2",
+  "composer": "Frédéric Chopin",
+  "description": "A slow 6/8 sway gives this D-flat major piano nocturne a sense of ease. Its calm, bright sound makes a gentle backdrop for a gathering or a study session.",
+  "sourceNote": "Nocturne in D-flat major, Op.27 No.2. piano; No.2 Lento sostenuto. From PDMX per-score 4910730 (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/chopin-nocturne-27-2.gladmusic"
+}

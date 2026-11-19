@@ -32,6 +32,11 @@ export interface LibraryPiece {
   author: number
   moods: string[]
   uses: string[]
+  /**
+   * Tags (`src/tags.ts`): game scenes and genres, occasions, topics and feelings, every
+   * context the piece works in; absent means none.
+   */
+  tags?: string[]
   /** instrument presets of the score's tracks; kick, snare and hat are `drums` */
   instruments: string[]
   loop: boolean
@@ -75,6 +80,12 @@ export interface LibraryNames {
   license: string
   pieces: Record<string, [string, string]>
 }
+
+/**
+ * `terms/<lang>.json`: per dictionary key (`style_lofi`, `mood_calm`, `use_slides`) or tag
+ * (`tag_wedding`), the search words of that language; a tag's first word is its label.
+ */
+export type LibraryTerms = Record<string, string[]>
 
 /** The languages piece names and descriptions are translated into (template text languages). */
 export const NAME_LANGS = ['fr', 'zh', 'zh-TW', 'es', 'ja', 'ko'] as const

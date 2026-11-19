@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-goldberg-aria",
+  "name": "Goldberg Variations, BWV 988 — Aria",
+  "popularity": 81,
+  "work": "Goldberg Variations, BWV 988 — Aria",
+  "composer": "Johann Sebastian Bach",
+  "description": "Heard here on solo piano, this G major aria from the Goldberg Variations has a gentle three-beat pulse. Its calm, bright character suits study or meditation.",
+  "sourceNote": "Goldberg Variations, BWV 988 — Aria. harpsichord; whole source movement/piece: measure ordinals 1-32 of 32; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 15911; Aria; original archive mxl/16/36/QmYpM523edZUV5ZBdpHhot2ffTYd9BCEKDetKW8cFC89sw.mxl; source measure ordinals 1-32 of 32 (CC0).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/bach-goldberg-aria.gladmusic"
+}

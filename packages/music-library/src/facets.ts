@@ -5,6 +5,7 @@
  * across facets and OR within one.
  */
 import type { LibraryCatalog, LibraryPiece, LibraryStyle } from './catalog'
+import { pieceTags } from './tags'
 
 export const TEMPO_BANDS = ['slow', 'medium', 'fast'] as const
 export type TempoBand = (typeof TEMPO_BANDS)[number]
@@ -31,6 +32,7 @@ export const FACETS = [
   'style',
   'mood',
   'use',
+  'tag',
   'instrument',
   'place',
   'tempo',
@@ -56,6 +58,8 @@ export function valuesOf(
       return piece.moods
     case 'use':
       return piece.uses
+    case 'tag':
+      return pieceTags(piece.style, piece.tags)
     case 'instrument':
       return piece.instruments
     case 'place':

@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-brahms-waltz-op39-15",
+  "name": "Waltz, Op. 39 No. 15",
+  "popularity": 71,
+  "work": "16 Waltzes, Op.39 — No.15",
+  "composer": "Johannes Brahms",
+  "description": "A bright A major waltz for piano four hands, with an easy three-beat swing that suits a short slideshow or a gathering.",
+  "sourceNote": "16 Waltzes, Op.39 — No.15. piano four hands; OriginalPDFpages21(secondo)/22(primo), top four complete No15 systems on each page. Poppler3600px full-page render, whole-movement pixel crop y0–55.5%; No16 excluded. Intact one-part OMR files merged only after equal bar-count assertion; raw note XML retained byte-for-byte after XML parsing.. From IMSLP147080; Breitkopf&Härtel1926–27 J.B.46, ed.Mandyczewski(d1929); original four-hand version, completeNo15 (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "trackNames": {
+    "track1": "Secondo right hand",
+    "track2": "Secondo left hand",
+    "track3": "Primo right hand",
+    "track4": "Primo left hand"
+  },
+  "from": "top200/brahms-waltz-op39-15.gladmusic"
+}

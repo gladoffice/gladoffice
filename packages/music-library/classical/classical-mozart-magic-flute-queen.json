@@ -1,0 +1,20 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-magic-flute-queen",
+  "name": "Queen of the Night Aria — The Magic Flute, K. 620",
+  "popularity": 91,
+  "work": "Die Zauberflöte, K.620 — Der Hölle Rache",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "Choir and piano join winds, strings, brass and timpani in this version of the aria. Its driving four-beat pulse in D minor brings tension to a trailer or game scene.",
+  "sourceNote": "Die Zauberflöte, K.620 — Der Hölle Rache. soprano orchestra; MF14-ArieScore.mid. From J. L. Peters 1875, C. F. Peters 18??, Lee & Walker 1870, North & Co. 1879; Mutopia Mutopia-2013/03/24-266; Orchestra: Flute, Bassoon, French Horn, Violins, Viola, Cello, Double Bass, Voice (Soprano); MIDI member MF14-ArieScore.mid (public-domain).",
+  "style": "classical-era",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "key": "D minor",
+  "trackNames": {
+    "midi-7-6": "Viola",
+    "midi-10-9": "Königin der Nacht"
+  },
+  "from": "top200/mozart-magic-flute-queen.gladmusic"
+}

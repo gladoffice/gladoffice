@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-raindrop",
+  "name": "Raindrop Prelude — Op. 28 No. 15",
+  "popularity": 79,
+  "work": "Prelude Raindrop, Op.28 No.15",
+  "composer": "Frédéric Chopin",
+  "description": "A flowing piano prelude in D-flat major, with an easy four-beat pulse. It offers over four minutes of bright background music for study or slides.",
+  "sourceNote": "Prelude Raindrop, Op.28 No.15. piano; complete individual piece. From Edition Peters; Mutopia Mutopia-2015/01/16-471; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/chopin-raindrop.gladmusic"
+}

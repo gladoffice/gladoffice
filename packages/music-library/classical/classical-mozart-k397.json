@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-mozart-k397",
+  "name": "Fantasia in D minor, K. 397",
+  "popularity": 57,
+  "work": "Fantasia in D minor, K.397",
+  "composer": "Wolfgang Amadeus Mozart",
+  "description": "A solo piano takes an unhurried pace in this D minor fantasia. The calm, reflective mood leaves room for thought during study or a quiet scene in an animation.",
+  "sourceNote": "Fantasia in D minor, K.397. piano; complete individual piece. From 'Mozart Album: Zongorára' Budapest: Zeneműkiadó Vállalat, 1951; Mutopia Mutopia-2015/07/09-2034; Piano; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed (public-domain).",
+  "style": "classical-era",
+  "moods": ["calm", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/mozart-k397.gladmusic"
+}

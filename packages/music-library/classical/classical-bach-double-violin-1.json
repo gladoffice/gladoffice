@@ -1,0 +1,18 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-double-violin-1",
+  "name": "Double Violin Concerto, BWV 1043, I Vivace",
+  "popularity": 64,
+  "work": "Concerto for 2 Violins, BWV 1043 — I Vivace",
+  "composer": "Johann Sebastian Bach",
+  "description": "Two solo violins share the lead in this D minor concerto opening, with viola and cello alongside them. The flowing Vivace gives a thoughtful animation a sense of movement.",
+  "sourceNote": "Concerto for 2 Violins, BWV 1043 — I Vivace. 2 violins, strings, continuo; I Vivace. From Bach Gesellschaft zu Leipzig, 1874; Mutopia-2015/09/02-3; Violin Duet and String Orchestra: Two Violins, Viola, 'Cello (public-domain).",
+  "style": "baroque",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "trackNames": {
+    "midi-4-3": "Violin I"
+  },
+  "from": "top500/bach-double-violin-1.gladmusic"
+}

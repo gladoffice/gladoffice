@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-dvorak-american-1",
+  "name": "American Quartet — String Quartet No. 12, Op. 96, I",
+  "popularity": 59,
+  "work": "String Quartet American, Op.96 — I",
+  "composer": "Antonín Dvořák",
+  "description": "Two violins, viola and cello open this F major quartet with a bright, flowing movement. It offers over eight minutes of background music for a vlog or study session.",
+  "sourceNote": "String Quartet American, Op.96 — I. string quartet; source measure ordinals 1-178 of 853; retained measure XML verified unchanged. From OpenScore StringQuartets; scores/Dvořák,_Antonín/String_Quartet_No.12,_Op.96_(“American”)/sq8885439.mxl; source measure ordinals 1-178 of 853 (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/dvorak-american-1.gladmusic"
+}

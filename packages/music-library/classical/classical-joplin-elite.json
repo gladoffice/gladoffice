@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-joplin-elite",
+  "name": "Elite Syncopations",
+  "popularity": 37,
+  "work": "Elite Syncopations",
+  "composer": "Scott Joplin",
+  "description": "Syncopation gives this F major piano rag a light spring even at its leisurely pace. It suits a relaxed vlog or an ad that calls for cheerful background music.",
+  "sourceNote": "Elite Syncopations. piano; complete original piano rag. From John Stark & Son; Mutopia-2008/09/19-1540; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/joplin-elite.gladmusic"
+}

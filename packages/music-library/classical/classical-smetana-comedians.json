@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-smetana-comedians",
+  "name": "Dance of the Comedians — The Bartered Bride",
+  "popularity": 67,
+  "work": "The Bartered Bride — Dance of the Comedians",
+  "composer": "Bedřich Smetana",
+  "description": "Dizi and flute join brass, strings and drums in this bright orchestral dance from The Bartered Bride. Its brisk two-beat rhythm suits a comic animation or a lively game scene.",
+  "sourceNote": "The Bartered Bride — Dance of the Comedians. orchestra; Act III Skočná (Dance of the Comedians). From Original orchestral Dance of the Comedians; PD dedicated MuseScore engraving after SNKLHU 1953 reprint, plate H.1100; original music first published by 1866, not a 1953 arrangement (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/smetana-comedians.gladmusic"
+}

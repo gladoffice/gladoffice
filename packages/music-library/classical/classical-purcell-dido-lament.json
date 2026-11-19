@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-purcell-dido-lament",
+  "name": "Dido's Lament — Dido and Aeneas, Z. 626",
+  "popularity": 68,
+  "work": "Dido and Aeneas, Z.626 — When I am laid in earth",
+  "composer": "Henry Purcell",
+  "description": "Choir, violin, viola and cello give voice to this Baroque lament in G minor. Its firm triple pulse carries a reflective mood through the closing scene of a game or video.",
+  "sourceNote": "Dido and Aeneas, Z.626 — When I am laid in earth. soprano, strings, continuo; Dido's Lament. From PDMX per-score 4202251 (CC0).",
+  "style": "baroque",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/purcell-dido-lament.gladmusic",
+  "key": "G minor"
+}

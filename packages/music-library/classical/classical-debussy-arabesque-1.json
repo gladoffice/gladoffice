@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-debussy-arabesque-1",
+  "name": "Arabesque No. 1",
+  "popularity": 85,
+  "work": "Deux arabesques — No.1",
+  "composer": "Claude Debussy",
+  "description": "The first of Debussy's two piano arabesques moves at a lively pace in E major. Its bright energy suits an animated sequence or a slideshow.",
+  "sourceNote": "Deux arabesques — No.1. piano; complete individual piece. From Durand et Fils (1904); Mutopia Mutopia-2011/10/25-1777; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/debussy-arabesque-1.gladmusic"
+}

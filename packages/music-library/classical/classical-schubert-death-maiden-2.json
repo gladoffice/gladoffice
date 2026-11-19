@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-schubert-death-maiden-2",
+  "name": "Death and the Maiden — String Quartet No. 14, D. 810, II",
+  "popularity": 57,
+  "work": "String Quartet Death and the Maiden, D.810 — II",
+  "composer": "Franz Schubert",
+  "description": "The string quartet's second movement unfolds in G minor with a flowing pulse in two. Its reflective mood suits a long video scene or a stretch of quiet study.",
+  "sourceNote": "String Quartet Death and the Maiden, D.810 — II. string quartet; source measure ordinals 342-521 of 1445; retained measure XML verified unchanged. From OpenScore StringQuartets; scores/Schubert,_Franz/String_Quartet_in_D_minor,_D.810,_No.14_(“Death_and_the_Maiden”)/sq7397765.mxl; source measure ordinals 342-521 of 1445 (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/schubert-death-maiden-2.gladmusic",
+  "key": "G minor"
+}

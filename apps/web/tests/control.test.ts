@@ -231,6 +231,13 @@ describe('workspace control', () => {
       await dock.call('music_library_search', { author: ['not-ai'], query: 'Pachelbel' }),
     ) as Found
     expect(human.pieces.map((piece) => piece.id)).toEqual(['classical-pachelbel-canon'])
+    // tags filter as the other facets do (docs/spec/music-library.md, Tags)
+    const battle = value(
+      await dock.call('music_library_search', { tag: ['game-battle'], limit: 50 }),
+    ) as Found & { pieces: { tags: string[] }[] }
+    expect(battle.total).toBeGreaterThan(0)
+    for (const piece of battle.pieces) expect(piece.tags).toContain('game-battle')
+    expect(host.musicLibrary).toHaveBeenLastCalledWith({ tag: ['game-battle'], limit: 50 })
     // inputs are checked against the schema
     expect(await dock.call('music_library_search', { tempo: ['quick'] })).toMatchObject({
       ok: false,

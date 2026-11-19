@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-wtc1-prelude-1",
+  "name": "Prelude in C major — The Well-Tempered Clavier I, BWV 846",
+  "popularity": 87,
+  "work": "Well-Tempered Clavier I — Prelude in C, BWV 846",
+  "composer": "Johann Sebastian Bach",
+  "description": "A gentle pulse runs through this C major prelude for solo piano. Its calm, bright sound makes an unobtrusive background for study or meditation.",
+  "sourceNote": "Well-Tempered Clavier I — Prelude in C, BWV 846. keyboard; complete individual piece. From Unknown; Mutopia Mutopia-2011/09/12-5; Harpsichord, Piano (public-domain).",
+  "style": "baroque",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/bach-wtc1-prelude-1.gladmusic"
+}

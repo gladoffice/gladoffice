@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-gruber-silent-night",
+  "name": "Silent Night",
+  "popularity": 97,
+  "work": "Stille Nacht Silent Night",
+  "composer": "Franz Xaver Gruber",
+  "description": "Choir and nylon-string guitar give this traditional song a gentle sway in 6/8. At 26 seconds, it fits neatly under the closing shots of a video.",
+  "sourceNote": "Stille Nacht Silent Night. voices guitar; complete individual piece. From http://www.mutopiaproject.org/ftp/GruberFX/altenoten.jpg; Mutopia Mutopia-2013/01/06-81; Voice (SA) and Guitar; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed (public-domain).",
+  "style": "folk-traditional",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/gruber-silent-night.gladmusic"
+}

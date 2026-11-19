@@ -413,7 +413,7 @@ async function search(
   const request = {
     ...(query ? { query } : {}),
     ...Object.fromEntries(
-      (['style', 'mood', 'use', 'instrument', 'place', 'tempo', 'length'] as const).flatMap(
+      (['style', 'mood', 'use', 'tag', 'instrument', 'place', 'tempo', 'length'] as const).flatMap(
         (name) => {
           const values = list(args, name)
           return values ? [[name, values]] : []
@@ -455,12 +455,13 @@ async function search(
 const LIST_FACETS = {
   mood: 'moods',
   use: 'uses',
+  tag: 'tags',
   instrument: 'instruments',
   place: 'places',
 } as const
 
 /**
- * Nothing matched: for each list filter given (mood, use, instrument, place), the values
+ * Nothing matched: for each list filter given (mood, use, tag, instrument, place), the values
  * the pieces matching the rest of the search have, most frequent first, so an agent
  * learns the vocabulary (docs/spec/music-library.md, Agent tools).
  */

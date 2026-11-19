@@ -1,0 +1,31 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-beethoven-egmont",
+  "name": "Egmont Overture, Op. 84",
+  "popularity": 62,
+  "work": "Egmont, Op.84 — Overture",
+  "composer": "Ludwig van Beethoven",
+  "description": "Strings, woodwinds, horn and timpani give this F minor orchestral overture a broad sound. Its brisk triple pulse brings momentum to a trailer or video introduction.",
+  "sourceNote": "Egmont, Op.84 — Overture. orchestra; complete individual piece. From Breitkopf and Hartel; Mutopia Mutopia-2015/09/03-547; Orchestra: Flutes, Oboe, Clarinet, Bassoon, Horns, Trumpets, Timpani, Violins, Viola, 'Cello, Bass (public-domain).",
+  "style": "classical-era",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "trackNames": {
+    "midi-2-1": "Flute I",
+    "midi-3-2": "Flute II",
+    "midi-4-3": "Oboe",
+    "midi-5-4": "Clarinet",
+    "midi-6-5": "Bassoon",
+    "midi-7-6": "Horn in F",
+    "midi-8-7": "Horn in E♭",
+    "midi-9-8": "Trumpet",
+    "midi-10-9": "Timpani",
+    "midi-11-11": "Violin I",
+    "midi-12-12": "Violin II",
+    "midi-13-13": "Viola",
+    "midi-14-14": "Cello",
+    "midi-15-15": "Basso"
+  },
+  "from": "top200/beethoven-egmont.gladmusic"
+}

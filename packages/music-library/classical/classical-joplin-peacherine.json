@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-joplin-peacherine",
+  "name": "Peacherine Rag",
+  "popularity": 29,
+  "work": "Peacherine Rag",
+  "composer": "Scott Joplin",
+  "description": "This E-flat major piano rag has an easy lilt at 80 beats per minute. Its bright, flowing rhythm suits a lightly paced animation or a game.",
+  "sourceNote": "Peacherine Rag. piano; complete original piano rag. From Reproduction of original edition (1901); Mutopia-2007/10/29-335; Piano (public-domain).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/joplin-peacherine.gladmusic"
+}

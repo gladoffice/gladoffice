@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-glinka-ruslan",
+  "name": "Ruslan and Lyudmila Overture",
+  "popularity": 68,
+  "work": "Ruslan and Lyudmila — Overture",
+  "composer": "Mikhail Glinka",
+  "description": "Woodwinds, brass, strings and timpani race along in this D major orchestral overture. Its bright cut-time pulse gives a game trailer or animated opening a lively start.",
+  "sourceNote": "Ruslan and Lyudmila — Overture. orchestra; Overture. From PDMX per-score 5744913 (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/glinka-ruslan.gladmusic"
+}

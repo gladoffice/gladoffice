@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-invention-13",
+  "name": "Invention No. 13 in A minor, BWV 784",
+  "popularity": 39,
+  "work": "Invention No.13 in A minor, BWV 784",
+  "composer": "Johann Sebastian Bach",
+  "description": "This A minor invention for solo harpsichord flows at an easy pace. Its reflective mood makes it a natural accompaniment to study or a quiet moment in a game.",
+  "sourceNote": "Invention No.13 in A minor, BWV 784. harpsichord; No.13 in A minor. From PDMX per-score 125471 (public-domain).",
+  "style": "baroque",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/bach-invention-13.gladmusic",
+  "key": "A minor"
+}

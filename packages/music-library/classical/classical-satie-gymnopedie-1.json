@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-satie-gymnopedie-1",
+  "name": "Gymnopédie No. 1",
+  "popularity": 92,
+  "work": "Gymnopédie No.1",
+  "composer": "Erik Satie",
+  "description": "Piano and choir share this setting of Satie's first gymnopédie. A slow three-beat sway and the bright color of D major suit meditation or a gently paced slideshow.",
+  "sourceNote": "Gymnopédie No.1. piano; complete individual piece. From Dover Edition; Mutopia Mutopia-2014/12/14-37; Piano; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed (public-domain).",
+  "style": "early-20th-century",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/satie-gymnopedie-1.gladmusic",
+  "key": "D major"
+}

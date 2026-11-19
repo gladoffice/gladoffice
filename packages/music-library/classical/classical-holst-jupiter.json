@@ -1,0 +1,21 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-holst-jupiter",
+  "name": "Jupiter — The Planets, Op. 32, IV",
+  "popularity": 81,
+  "work": "The Planets, Op.32 — IV Jupiter",
+  "composer": "Gustav Holst",
+  "description": "Brass, strings, harp and glockenspiel fill out the orchestra in this fourth movement of The Planets. Its bright C major sound and brisk pace bring energy to a trailer or game.",
+  "sourceNote": "The Planets, Op.32 — IV Jupiter. orchestra; whole source movement/piece: measure ordinals 1-409 of 409; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 4837348; ã Gustav Holst - Planets ã 4. Jupiter l The Bringer of Jollity; original archive mxl/4/7/Qme8PzsdjKy1dharMNWMK6pf95g6obt4UNd7TA6GSUhZFC.mxl; source measure ordinals 1-409 of 409 (CC0).",
+  "style": "early-20th-century",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "trackNames": {
+    "track20": "Triangle",
+    "track29": "Cymbals",
+    "track30": "Tambourine",
+    "track32": "Bass drum"
+  },
+  "from": "top200/holst-jupiter.gladmusic"
+}

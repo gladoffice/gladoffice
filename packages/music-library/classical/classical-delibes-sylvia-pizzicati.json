@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-delibes-sylvia-pizzicati",
+  "name": "Pizzicati — Sylvia",
+  "popularity": 78,
+  "work": "Sylvia — Pizzicati (Variation dansée)",
+  "composer": "Léo Delibes",
+  "description": "Plucked strings give this orchestral dance a light step. Its easy pace and bright E-flat major character suit children's games and animation.",
+  "sourceNote": "Sylvia — Pizzicati (Variation dansée). orchestra; Act III, No.20 Variation dansée (Pizzicati), complete. From PDMX per-score 6291139 (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/delibes-sylvia-pizzicati.gladmusic"
+}

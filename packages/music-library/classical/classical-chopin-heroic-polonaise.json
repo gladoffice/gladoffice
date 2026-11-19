@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-heroic-polonaise",
+  "name": "Heroic Polonaise — Op. 53",
+  "popularity": 82,
+  "work": "Polonaise Heroic, Op.53",
+  "composer": "Frédéric Chopin",
+  "description": "A stately polonaise for solo piano in A-flat major, with a flowing three-beat rhythm that suits a ceremonial entrance or an event slideshow.",
+  "sourceNote": "Polonaise Heroic, Op.53. piano; whole source movement/piece: measure ordinals 1-181 of 181; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 6189746; Polonaise Heroic in A flat Major; original archive mxl/7/54/QmPy4hMrAEkCY9X6LaR7EKn4PhhccY5Va2XchRnTEGQpc3.mxl; source measure ordinals 1-181 of 181 (CC0).",
+  "style": "romantic",
+  "moods": ["flowing", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/chopin-heroic-polonaise.gladmusic"
+}

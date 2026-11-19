@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-bach-invention-4",
+  "name": "Invention No. 4 in D minor, BWV 775",
+  "popularity": 33,
+  "work": "Invention No.4 in D minor, BWV 775",
+  "composer": "Johann Sebastian Bach",
+  "description": "A lilting 3/8 pulse carries this short harpsichord invention in D minor. It brings a thoughtful mood to a brief animation or video.",
+  "sourceNote": "Invention No.4 in D minor, BWV 775. harpsichord; No.4 in D minor. From PDMX per-score 158775 (public-domain).",
+  "style": "baroque",
+  "moods": ["flowing", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/bach-invention-4.gladmusic",
+  "key": "D minor"
+}

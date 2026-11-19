@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-grieg-butterfly",
+  "name": "Butterfly — Lyric Pieces, Op. 43 No. 1",
+  "popularity": 44,
+  "work": "Lyric Pieces, Op.43 — No.1 Butterfly",
+  "composer": "Edvard Grieg",
+  "description": "Grieg's A major piano miniature flits along at a quick pace. Its bright energy suits a children's game or a short animated scene.",
+  "sourceNote": "Lyric Pieces, Op.43 — No.1 Butterfly. piano; No.1 Sommerfugl. From PDMX per-score 5194291 (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top500/grieg-butterfly.gladmusic"
+}

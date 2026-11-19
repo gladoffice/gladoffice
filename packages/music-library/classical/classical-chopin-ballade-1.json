@@ -1,0 +1,16 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-ballade-1",
+  "name": "Ballade No. 1, Op. 23",
+  "popularity": 80,
+  "work": "Ballade No.1, Op.23",
+  "composer": "Frédéric Chopin",
+  "description": "Chopin's G minor piano ballade has both drive and a reflective streak. At nearly nine minutes, it has room to carry an extended game or video sequence.",
+  "sourceNote": "Ballade No.1, Op.23. piano; whole source movement/piece: measure ordinals 1-262 of 262; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 2182146; Chopin - Ballade no. 1 in G minor Op. 23; original archive mxl/11/10/QmTAKD3Srv4x1ukkkJQDy5nkbpmP7aQKDbn2GoDdff76Hs.mxl; source measure ordinals 1-262 of 262 (CC0).",
+  "style": "romantic",
+  "moods": ["energetic", "reflective"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/chopin-ballade-1.gladmusic",
+  "key": "G minor"
+}

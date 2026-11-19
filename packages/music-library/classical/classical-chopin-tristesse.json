@@ -1,0 +1,15 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "id": "classical-chopin-tristesse",
+  "name": "Tristesse Étude — Op. 10 No. 3",
+  "popularity": 86,
+  "work": "Étude Tristesse, Op.10 No.3",
+  "composer": "Frédéric Chopin",
+  "description": "This piano étude in E major takes its two-beat pulse at a very slow pace. Its calm, bright sound suits a slideshow or a gentle video outro.",
+  "sourceNote": "Étude Tristesse, Op.10 No.3. piano; whole source movement/piece: measure ordinals 1-78 of 78; all retained note XML unchanged; only inherited source attributes copied at section start. From PDMX v9 / MuseScore 6075555; Frédéric Chopin: Étude in E major Op.10 No.3 Tristesse; original archive mxl/16/25/QmYiTeBkrGxGFdPLnMQHeZev6pE2VpEH7zuqDXerHEviv7.mxl; source measure ordinals 1-78 of 78 (CC0).",
+  "style": "romantic",
+  "moods": ["calm", "bright"],
+  "uses": ["background", "study"],
+  "loopable": false,
+  "from": "top200/chopin-tristesse.gladmusic"
+}
