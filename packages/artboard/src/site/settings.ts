@@ -84,12 +84,16 @@ function formAddress(text: string): string | null {
   return url.href
 }
 
-/** the exported pages' CSP `form-action`: the set address only, else none at all */
+/**
+ * The exported pages' CSP `form-action` (owner, 2026-11-19): with an address set, the site
+ * itself and https (where form services redirect after the post), the address's own origin
+ * when it is http, and `mailto:` for a mail address; without one, nothing at all.
+ */
 export function formActionPolicy(form: SiteForm | undefined): string {
   if (!form) return "form-action 'none'"
-  if (form.action.startsWith('mailto:')) return 'form-action mailto:'
+  if (form.action.startsWith('mailto:')) return "form-action 'self' https: mailto:"
   const url = new URL(form.action)
-  return `form-action ${url.origin}${url.pathname}`
+  return `form-action 'self' https:${url.protocol === 'http:' ? ` ${url.origin}` : ''}`
 }
 
 /** `doc`'s settings as `cleanSite` keeps them, or none */
