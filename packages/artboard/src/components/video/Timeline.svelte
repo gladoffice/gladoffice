@@ -209,9 +209,13 @@
       if (x < left || x > left + view - 24) scroller!.scrollLeft = Math.max(0, x - 24)
     })
   })
-  // any edit returns to the editing canvas
+  // any edit returns to the editing canvas: a change the user makes stamps updatedAt (an
+  // undo or redo puts another stamp back); what the canvas measures for the scene it shows
+  // under the stage (text heights, picture aspects) is no edit, so playing runs on through
+  // the scenes (docs/spec/video.md, 3, Playhead and preview)
+  const stamp = $derived(editor.doc.updatedAt)
   $effect(() => {
-    void editor.doc
+    void stamp
     untrack(() => timeline.stopPreview())
   })
   // a clip deleted or undone away is not selected

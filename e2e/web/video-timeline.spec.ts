@@ -3,7 +3,12 @@
 // scene's length, the playhead's frame, Play with sound to the end, one drag one undo
 // step, and no timeline code in a design.
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { createDocument, createPage, createShape } from '../../packages/artboard/src/utils/factory'
+import {
+  createDocument,
+  createPage,
+  createShape,
+  createText,
+} from '../../packages/artboard/src/utils/factory'
 import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis, featureVideo, featureVideoOff } from './helpers'
 
@@ -152,6 +157,51 @@ test.describe('video timeline', () => {
     await expect(timeline.locator('[data-clock]')).toHaveText('0:02.5 / 0:02.5')
     const sources = await page.evaluate(() => (window as Window & { __sources?: number }).__sources)
     expect(sources).toBeGreaterThan(0)
+  })
+
+  test('Play and Play full screen run on through scenes with text to the end of the video', async ({
+    page,
+  }) => {
+    // three scenes, each with a text box whose stored height is not the one it measures:
+    // the editing canvas writes the measured height as each scene comes on under the stage
+    const doc = createDocument({ name: 'Through', width: 1920, height: 1080 })
+    doc.kind = 'video'
+    doc.pages[0]!.advanceAfter = 1000
+    doc.pages.push(createPage('#ffffff'), createPage('#eeeeee'))
+    doc.pages.forEach((scene, i) => {
+      scene.advanceAfter = 1000
+      scene.elements.push(
+        createText({
+          text: `Scene ${i + 1}: a line long enough to wrap in its narrow box`,
+          fontSize: 64,
+          x: 100,
+          y: 100,
+          width: 500,
+          height: 10,
+        }),
+      )
+    })
+    const frame = await open(page, doc)
+    const timeline = frame.locator('[data-video-timeline]')
+    const play = timeline.locator('[data-play]')
+    const clock = timeline.locator('[data-clock]')
+    await play.click()
+    await expect(timeline.locator('[data-scene="1"]')).toHaveAttribute('aria-current', 'true', {
+      timeout: 5000,
+    })
+    await expect(timeline.locator('[data-scene="2"]')).toHaveAttribute('aria-current', 'true', {
+      timeout: 5000,
+    })
+    await expect(play).toHaveAttribute('aria-pressed', 'false', { timeout: 5000 })
+    await expect(clock).toHaveText('0:03.0 / 0:03.0')
+    // Play full screen from the start: on to the end, still full screen there
+    await frame.getByRole('button', { name: 'Back to start' }).click()
+    await frame.locator('[data-preview-stage]').click()
+    await frame.getByRole('button', { name: 'Play full screen' }).first().click()
+    const full = frame.locator('[data-play-full-screen]')
+    await expect(full).toBeVisible()
+    await expect(clock).toHaveText('0:03.0 / 0:03.0', { timeout: 8000 })
+    await expect(full).toBeVisible()
   })
 
   test('one drag is one undo step', async ({ page }) => {

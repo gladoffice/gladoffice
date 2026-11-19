@@ -320,7 +320,9 @@ a video says the scene's new length`, `auto-animate that keeps the length says n
   apart from the "Preview" label Video carried before Alpha and from the timeline's Play. It
   plays the timeline's preview stage (the frames, captions and sound the export makes)
   over the whole window, in the browser's full screen where it is allowed, from the
-  playhead (from the start when the playhead is at the end); Space pauses and plays on,
+  playhead (from the start when the playhead is at the end) through the following scenes
+  to the end of the video, where it stops (section 3, Playhead and preview); Space pauses
+  and plays on,
   Escape, a click or leaving full screen return to the editor with the playhead where it
   stopped. (`components/video/PlayFullScreen.svelte`, loaded by a video's `ui.presenting`
   in place of the slide show.) A design and a deck keep Present and the slide show.
@@ -489,9 +491,19 @@ fitted with the preview stage margin, so Play does not resize it`).
 - **Playhead and preview:** a click or drag on the ruler moves the playhead; the canvas
   area shows the frame at that time on a preview stage over the editing canvas (the show's
   renderer and the player's `seek`, the same frames the export draws); Play plays from
-  there with sound (Web Audio, clips scheduled from the playhead). Esc, a click on the
-  stage or any edit returns to the editing canvas, which always shows the scene's whole
-  layout. Reduced motion does not stop a preview the user started.
+  there with sound (Web Audio, clips scheduled from the playhead) through every following
+  scene to the end of the video and stops there, the audio lanes and captions running on
+  across the scene changes; there is no Play for one scene alone (owner request,
+  2026-11-18). Esc, a click on the stage or any edit returns to the editing canvas, which
+  always shows the scene's whole layout. An edit is a change the user makes (it stamps
+  `updatedAt`; an undo or redo counts); what the editing canvas writes as it shows the
+  next scene under the stage (a text box's measured height, a picture's natural aspect,
+  calculated results: no undo step) is not, so it never stops the playback (before, a
+  real video stopped at the first scene change). Reduced motion does not stop a preview
+  the user started. Acceptance (`components/video/Timeline-transport.test.ts`): `Play goes
+  on into the next scene while the canvas measures it, and an edit stops it`; E2E
+  (`e2e/web/video-timeline.spec.ts`): `Play and Play full screen run on through scenes
+  with text to the end of the video`.
 - **Retiming is pure** (`video/retime.ts`): the timeline shows each automatic step's
   absolute start (its `at`, else the chain of `delay`s, motion/principles.md 1.9) and writing a new
   start or duration for one step rewrites `order` and `delay`s so every other step keeps
