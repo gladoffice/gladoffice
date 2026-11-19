@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync, writeFileSync } from 'node:fs'
-import { basename } from 'node:path'
+import { basename, extname } from 'node:path'
 import initXlsxWasm, { XlsxEngine } from '../../../xlsx-wasm/generated/gladoffice_xlsx_wasm.js'
 import { xlsxWasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
+import { csvToXlsx, sheetNameFromStem } from './csv'
 
 /**
  * The spreadsheet engine (Calamine reader, IronCalc recalculation) as the
@@ -55,7 +56,17 @@ export class XlsxEngineClient {
 
   async open(path: string, locale = 'en', shortDateFormat?: string): Promise<unknown> {
     const engine = await this.instance()
-    return engine.open(readFileSync(path), basename(path), locale, shortDateFormat)
+    let bytes: Uint8Array = readFileSync(path)
+    let name = basename(path)
+    // a CSV or TSV opens as the app opens it: one sheet named after the file, through the
+    // same import (Convert's csv → xlsx); a workbook renamed .csv is still read as itself
+    const ext = extname(path).toLowerCase()
+    if ((ext === '.csv' || ext === '.tsv') && !(bytes[0] === 0x50 && bytes[1] === 0x4b)) {
+      const stem = basename(path, extname(path))
+      bytes = await csvToXlsx(bytes, sheetNameFromStem(stem))
+      name = `${stem}.xlsx`
+    }
+    return engine.open(bytes, name, locale, shortDateFormat)
   }
 
   async readRange(input: { sessionId: string; sheetId: string; range: CellRange }) {
