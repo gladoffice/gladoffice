@@ -1561,7 +1561,10 @@ overlaps no other text`, `packages/pipelines/tests/layout-audit.test.ts`).
   Office file (`docs`, `sheet`, `slides`, `info`, `convert`, `merge`) look at its bytes
   first and answer `invalid_file` with one sentence: empty, plain text, cut off (no ZIP
   directory), a legacy or password-protected OLE file, a ZIP without an Office main part
-  (`says a file is empty, plain text, cut off or a legacy OLE file`), or another kind
+  (`says a file is empty, plain text, cut off or a legacy OLE file`; a main part under
+  another name, which the package relationship officeDocument names and its content type
+  types, is one: `opens a Word document whose main part is not word/document.xml, found
+  through _rels/.rels`), or another kind
   than the command reads or the extension says, with the tools for it
   (`names the kind of a file given to the wrong tools, or under the wrong extension`).
   `info` of a file whose extension is not an Office one or .pdf but whose bytes are (a

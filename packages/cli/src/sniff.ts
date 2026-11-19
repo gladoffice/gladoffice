@@ -5,7 +5,7 @@
 // instead of the parser's "end of central directory not found".
 import { closeSync, openSync, readSync, statSync } from 'node:fs'
 import { basename } from 'node:path'
-import { FAMILY, readZipDirectory } from './limits'
+import { FAMILY, readZipDirectory, readZipEntryText } from './limits'
 import { CliError, EXIT } from './result'
 
 export type OfficeFamily = 'docx' | 'xlsx' | 'pptx'
@@ -36,6 +36,41 @@ function head(path: string, length: number): Buffer {
   }
 }
 
+const MAIN_TYPE: [RegExp, OfficeFamily][] = [
+  [/wordprocessingml\.(document|template)\.main|ms-word\.(document|template)\.macroEnabled/i, 'docx'],
+  [/spreadsheetml\.(sheet|template)\.main|ms-excel\.(sheet|template)\.macroEnabled/i, 'xlsx'],
+  [/presentationml\.(presentation|slideshow|template)\.main|ms-powerpoint\.(presentation|slideshow|template)\.macroEnabled/i, 'pptx'],
+]
+
+/**
+ * A main part under another name (valid OOXML; LibreOffice and others write them): the
+ * package relationship officeDocument names it, and its content type says the family, as
+ * the engines resolve it (docx-engine resolveMainDocumentPath).
+ */
+function mainPartByRelationship(
+  path: string,
+  entries: NonNullable<ReturnType<typeof readZipDirectory>>['entries'],
+): OfficeFamily | undefined {
+  const find = (name: string) => entries.find((e) => e.name === name)
+  const relsEntry = find('_rels/.rels')
+  const typesEntry = find('[Content_Types].xml')
+  const rels = relsEntry && readZipEntryText(path, relsEntry)
+  const types = typesEntry && readZipEntryText(path, typesEntry)
+  if (!rels || !types) return undefined
+  for (const rel of rels.match(/<Relationship\b[^>]*>/g) ?? []) {
+    if (!/Type="[^"]*\/officeDocument"/.test(rel) || /TargetMode="External"/.test(rel)) continue
+    const target = /Target="([^"]+)"/.exec(rel)?.[1]?.replace(/^\//, '')
+    if (!target || !find(target)) continue
+    const override = (types.match(/<Override\b[^>]*>/g) ?? []).find((o) =>
+      o.includes(`PartName="/${target}"`),
+    )
+    const type = override && /ContentType="([^"]+)"/.exec(override)?.[1]
+    if (!type) continue
+    for (const [pattern, family] of MAIN_TYPE) if (pattern.test(type)) return family
+  }
+  return undefined
+}
+
 /** The family the file's own parts say, or what is wrong with it. */
 function sniffOffice(path: string): { family: OfficeFamily } | { problem: string } {
   if (statSync(path).size === 0) return { problem: 'is empty (0 bytes)' }
@@ -51,6 +86,8 @@ function sniffOffice(path: string): { family: OfficeFamily } | { problem: string
       const family = MAIN_PART[entry.name]
       if (family) return { family }
     }
+    const named = mainPartByRelationship(path, dir.entries)
+    if (named) return { family: named }
     return {
       problem:
         'is a ZIP archive without word/document.xml, xl/workbook.xml or ppt/presentation.xml, so not an Office document',
