@@ -4,6 +4,7 @@
  * flat event list per track. Beats are quarter notes; `bar` is the bar's index in the
  * expanded form.
  */
+import { EPS, pedalLookup, pedalSpans, prefixLength } from './arrange-pedal'
 import {
   BASIC_DYNAMICS,
   DYNAMIC_LEVELS,
@@ -88,7 +89,6 @@ export interface Arrangement {
 
 /** a drum step: a 16th */
 const STEP_BEATS = 0.25
-const EPS = 1e-9
 
 /**
  * The bars of a section in play order, repeats, voltas and D.C./D.S. written out
@@ -178,18 +178,6 @@ export function timeline(doc: MusicDoc): TimelineBar[] {
 }
 
 const barOf = (t: TimelineBar): Bar => t.section.bars[t.bar - 1]!
-
-/** How many leading items of `list` pass `test`, which holds for a prefix of the list. */
-function prefixLength<T>(list: readonly T[], test: (item: T) => boolean): number {
-  let lo = 0
-  let hi = list.length
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1
-    if (test(list[mid]!)) lo = mid + 1
-    else hi = mid
-  }
-  return lo
-}
 
 /** The index of the timeline bar that holds `beat` (the last bar for a beat past the end). */
 export function barIndexAt(bars: TimelineBar[], beat: number): number {
@@ -419,37 +407,6 @@ function levelAt({ entries, ats, latest }: Levels, at: number): number {
   if (found.until === undefined || found.to === undefined) return found.level
   const t = Math.min(1, (at - found.at) / Math.max(EPS, found.until - found.at))
   return found.level + (found.to - found.level) * t
-}
-
-/** The sustain pedal's down spans from its marks; one never lifted lifts at `end`. */
-function pedalSpans(marks: Mark[], end: number): [number, number][] {
-  const spans: [number, number][] = []
-  let down: number | null = null
-  for (const { at, event } of marks) {
-    if (!event.pedal) continue
-    if (down !== null && event.pedal !== 'down') {
-      spans.push([down, at])
-      down = null
-    }
-    if (event.pedal !== 'up' && down === null) down = at
-  }
-  if (down !== null) spans.push([down, end])
-  return spans
-}
-
-/**
- * The first pedal span that holds `stop` inside it. Each span starts at or after the one
- * before ends, so only the first span ending after `stop` can hold it.
- */
-function pedalLookup(spans: [number, number][]): (stop: number) => [number, number] | undefined {
-  const ordered = spans.every(
-    ([from, to], i) => from <= to && (i === 0 || from >= spans[i - 1]![1]),
-  )
-  return (stop) => {
-    if (!ordered) return spans.find(([from, to]) => from < stop - EPS && stop < to - EPS)
-    const span = spans[prefixLength(spans, ([, to]) => !(stop < to - EPS))]
-    return span && span[0] < stop - EPS ? span : undefined
-  }
 }
 
 /** Effects of expression words (docs/spec/music.md, Schema 3). */
