@@ -284,8 +284,8 @@ Korea).
 
 - `pieces/<id>.gladmusic`, one per piece;
 - `catalog.json`: for the list and the filters, every piece's id, name, style, author
-  (an index into `authors`), moods, uses, instruments, loop, BPM, seconds, key, meter and
-  file size, optional popularity (absent means 0), and the styles (id, English name,
+  (an index into `authors`), moods, uses, tags (Tags; absent when none), instruments, loop,
+  BPM, seconds, key, meter and file size, optional popularity (absent means 0), and the styles (id, English name,
   group, region, places, optional `labelId`
   sharing another style's dictionary label) in display order.
   Pieces follow the category display order: Classical masterpieces first, then
@@ -293,6 +293,8 @@ Korea).
   then English name (id breaks ties). This is the Default sort without a query;
   sorting never changes the stored catalogue order;
 - `search.json`: the descriptions, which only a search needs;
+- `terms/<lang>.json`: the search words of the values and the tags' labels in English and
+  every interface language (Tags and search words);
 - `i18n/<lang>.json`: names and descriptions in `fr`, `zh`, `zh-TW`, `es`, `ja` and `ko`
   (the template text languages, template-semantics.md, Translations); zh-TW is generated
   from zh with `tools/zh-tw.mjs`'s converter, never translated.
@@ -328,12 +330,13 @@ dist-music, else beside the template files`, `apps/web/tests/template-site.test.
   `text/plain; charset=utf-8` or `application/json`, and the JSON files as
   `application/json`.
 
-- The catalogue loads when the library opens; `search.json` and the reader's names file
+- The catalogue and the terms files of English and the interface language (a few KiB) load
+  when the library opens; `search.json` and the reader's names file
   load with the first non-empty search (the names file also when the interface language
   has one, for the list); a piece loads when it is previewed or opened.
 - Budgets (Brotli quality 11, each file alone, `LIBRARY_BUDGETS` in
   `scripts/budgets.mjs`): `catalog.json` below 64 KiB, `search.json` below 96 KiB, each
-  `i18n/<lang>.json` below 128 KiB. Sized for about 2,000 pieces; never raised to fit
+  `i18n/<lang>.json` below 128 KiB, each `terms/<lang>.json` below 16 KiB. Sized for about 2,000 pieces; never raised to fit
   growth.
 - `check-web-build` fails when a chunk of either build holds library content (anything
   under `packages/music-library/library/` or `translations/`), when the built library
@@ -348,7 +351,7 @@ score) and from the music editor's **File › Music library…**. The view's cod
 of its own, loaded on first open; nothing of it is in the initial shell.
 
 - **Top:** the title with the number of pieces shown, a search box, and under it the
-  filters: Mood, Use, Instrument, Country and Author buttons, each opening a list of chips with
+  filters: Mood, Use, Games, Instrument, Country and Author buttons, each opening a list of chips with
   counts (multi-select), and inline chips for Tempo (slow, medium, fast), Length (four
   bands) and Loops. Chosen values show as chips with ✕, and **Clear filters**.
 - **Sort:** a single-choice dropdown using the filter buttons and popover style, with
@@ -388,13 +391,23 @@ of its own, loaded on first open; nothing of it is in the initial shell.
 - **Filters** combine with AND across facets and OR within one; the style column is one
   more facet. A value's count is the number of pieces it would show with the other
   facets as they are.
-- **Search** runs over the names, descriptions, style names, places (names and people),
-  regions, moods, uses, instruments, mode, meter and author, in English and in the
-  interface language (its labels, the piece names and descriptions of its names file,
-  and a composer's full and short names and aliases). Every word must match: a Latin word matches the start of a word, a word in a
-  script without spaces (Chinese, Japanese, Thai) matches anywhere. Results are ranked:
-  name before style and place, before tags, before description; ties keep the catalogue
-  order.
+- **Games** (the button reuses the Games group's label) lists the game tags (Tags): the game
+  scenes first, then the game genres and looks, in the vocabulary's order, each with its
+  count, over every piece (a chiptune or suspense piece tagged for a boss fight is there
+  too). The other tags have no button: a search finds them, and an address or an agent
+  filters by them (`tag`); a chosen one shows as a chip like any other.
+- **Search** runs over the names, descriptions, style names and ids, places (names and
+  people), regions, moods, uses, tags, instruments, mode, meter and author, in English and
+  in the interface language (its labels, the search words of its terms file, the piece
+  names and descriptions of its names file, and a composer's full and short names and
+  aliases). Every word must match: a Latin word matches the start of a word, a word in a
+  script without spaces (Chinese, Japanese, Thai) matches anywhere. A run of such a script
+  is first split into the words of the library's styles and tags, longest first ("游戏战斗"
+  is 游戏 and 战斗, "boss战" is boss and 战); what no word covers stays together. Filler
+  words ("music", "for", "the", 音乐, 的, …) are dropped while another word is left.
+  Results are ranked: name before style and place, before tags, before description, and a
+  query of several words that a field says together, as whole words, ranks first ("game
+  over" before "game overworld"); ties keep the catalogue order.
 - **Preview** plays in the browser with the music editor's synthesizer (`MusicRenderer`),
   in one Worker that lives as long as the view: its data files and loaded instrument
   models stay in memory from piece to piece, and a switch cancels the old render inside it
@@ -434,14 +447,14 @@ bookmarked, shared or opened in a new tab: `#/music-library?<parameters>`. The
 parameters use the agent tool's names (Agent tools) and stable ids, never localized
 labels:
 
-| parameter                                      | value                                                               |
-| ---------------------------------------------- | ------------------------------------------------------------------- |
-| `q`                                            | the search text (`+` for a space)                                   |
-| `style`                                        | the left column's choice: a style id, a group (`world`) or a region |
-| `mood`, `use`, `instrument`, `place`, `author` | the chosen values, comma-separated (`mood=calm,dark`)               |
-| `tempo`, `length`                              | the chosen bands, comma-separated                                   |
-| `loop`                                         | `1` for Loops only                                                  |
-| `sort`                                         | `default`, `name`, `author`, `length` or `tempo`                    |
+| parameter                                             | value                                                               |
+| ----------------------------------------------------- | ------------------------------------------------------------------- |
+| `q`                                                   | the search text (`+` for a space)                                   |
+| `style`                                               | the left column's choice: a style id, a group (`world`) or a region |
+| `mood`, `use`, `tag`, `instrument`, `place`, `author` | the chosen values, comma-separated (`mood=calm,dark`)               |
+| `tempo`, `length`                                     | the chosen bands, comma-separated                                   |
+| `loop`                                                | `1` for Loops only                                                  |
+| `sort`                                                | `default`, `name`, `author`, `length` or `tempo`                    |
 
 - Defaults are omitted: no search, All music, no filters and the viewer's starting sort,
   Popularity, give the bare `#/music-library`. Parameters come in the table's order and
@@ -527,10 +540,10 @@ Two workspace control tools (agent-rpc.md, Workspace control), so the in-app doc
 outside harnesses (MCP `live_music_library_search`, `live_music_library_open`) use the
 same library:
 
-- `music_library_search { query?, style?, collection?, author?, mood?, use?, instrument?, place?, tempo?,
+- `music_library_search { query?, style?, collection?, author?, mood?, use?, tag?, instrument?, place?, tempo?,
 length?, loop?, sort?, limit? }` (read): the view's search and filters (each facet a list of
-  values, OR within it); results `{ total, pieces: [{ id, name, description, style,
-styleName, places, moods, uses, instruments, loop, bpm, seconds, key, meter, author, popularity }] }`,
+  values, OR within it; `tag` takes tag ids, Tags); results `{ total, pieces: [{ id, name, description, style,
+styleName, places, moods, uses, tags, instruments, loop, bpm, seconds, key, meter, author, popularity }] }`,
   names and descriptions in the interface language where translated. Without a query and
   filters, the first pieces in category display order, starting with Classical
   masterpieces. Optional `sort` uses `default`, `popularity`, `name`, `author`,
@@ -540,12 +553,82 @@ styleName, places, moods, uses, instruments, loop, bpm, seconds, key, meter, aut
   all accept it. Sorting runs before `limit`; results always include numeric popularity.
   When nothing matches (CLI and MCP; 2026-10-28, MCP test pass: `place: ireland, mood:
 happy` found nothing while those pieces are tagged playful and light), `detail.instead`
-  lists for each `mood`, `use`, `instrument` and `place` filter given the values that the
+  lists for each `mood`, `use`, `tag`, `instrument` and `place` filter given the values that the
   pieces matching the rest of the search have, most frequent first (up to 10), and the
   summary names them.
 - `music_library_open { id, activate? }` (edit): opens a copy of the piece in a new music
   tab and waits until the editor has started, `{ tabId, kind, title }`; then
   `tab_inspect`/`tab_execute` with `music_read` and `music_apply` edit it.
+
+## Tags and search words
+
+Owner request, 2026-11-19: every piece, existing and new, is tagged so that people find it
+in the view and agents through the search, in every context where it works.
+
+- **Tags** (`src/tags.ts`, MIT): one controlled vocabulary of ids, each of a kind that only
+  decides where the view lists it:
+  - **game scenes** (the Games filter, first): `game-menu` (title and menu),
+    `game-overworld` (field, world map), `game-town` (town, village, shop, inn),
+    `game-dungeon` (dungeon, cave), `game-battle`, `game-boss`, `game-stealth`,
+    `game-puzzle`, `game-life-sim` (cozy life sim), `game-romance`, `game-festival`,
+    `game-victory` (victory, results, level up), `game-over`, `game-cutscene` (story,
+    credits), `game-stinger` (jingles, stingers, sound-effect-like cues);
+  - **game genres and looks** (the Games filter, after the scenes): `rpg`, `platformer`,
+    `pixel` (8-bit, 16-bit, chiptune), `arcade`, `racing`, `farming`, `visual-novel`,
+    `fantasy`, `sci-fi`, `horror`, `cute` (kawaii);
+  - **occasions**: `christmas`, `halloween`, `new-year`, `lunar-new-year`, `valentines`,
+    `easter`, `thanksgiving`, `wedding`, `birthday`, `graduation`, `party`;
+  - **topics**: `technology`, `business`, `sports`, `workout`, `travel`, `nature`, `ocean`,
+    `city`, `night`, `rain`, `space`, `food`, `fashion`, `summer`, `winter`, `spring`,
+    `autumn`, `morning`, `sleep`, `documentary`, `tutorial`, `news`;
+  - **feelings** the moods lack: `romantic`, `sad`, `funny`, `inspiring`.
+
+  A piece carries any number (in practice 3 to 10): every scene, genre, occasion, topic and
+  feeling it suits, **game and general alike** (owner, 2026-11-19): a cozy or festive game
+  theme is also tagged for kids' videos and celebrations, a dungeon or stealth loop for
+  suspense, an overworld theme for travel; a general piece that fits a game scene (a
+  driving synthwave track for `game-boss` or `racing`, a calm lo-fi loop for `game-menu`)
+  carries that scene. A game style is named after its scene, so its pieces carry the
+  style's tags (`STYLE_TAGS`: `game-battle` → `game-battle`, `game-adventure` →
+  `game-overworld` and `fantasy`, `game-jingles` → `game-stinger`, `chiptune` → `pixel`,
+  `chinese-festive` → `lunar-new-year`, `corporate` → `business`, and the next game styles
+  already listed); `writeIndex` writes them into the catalogue and the search adds them for
+  a style not yet written. The loop flag stays its own filter (Loops), shown beside the
+  Games filter.
+
+- **Labelling.** `scripts/tags.ts extract --out <dir>` writes batches of pieces (name,
+  style, description, moods, uses, instruments, loop, tempo, key, length, author) and the
+  vocabulary; the labeller (bulk, low judgement: Codex, AGENTS.md) answers each batch with
+  `{ id, tags, addUses? }` lines; `scripts/tags.ts apply <dir>` refuses an unknown tag or
+  use, and writes the tags (replacing the piece's own) and the added uses (never removing
+  one) into the catalogue. New pieces carry `tags` in their meta (`PieceMeta.tags`), which
+  the import keeps.
+- **Search words** (`terms/en.json`, the English source, and
+  `translations/terms/<lang>.json`): per dictionary key (`style_corporate`, `mood_relaxed`,
+  `use_slides`, `group_game`) or tag (`tag_wedding`), the words people type for that value or
+  a kind of it ("presentation" for Slides, "relaxing" for Relaxed, "xmas" for Christmas,
+  "8-bit" for chiptune); never a broader or merely related word (template-semantics.md,
+  Synonym groups). A tag's first word is its label, shown on the Games filter's chips and on
+  a chosen tag's chip; a tag without a label in the interface language shows the English
+  one. `scripts/terms.ts` (also run by `writeIndex`) checks the keys and writes
+  `library/terms/<lang>.json`, zh-TW generated from zh with `tools/zh-tw.mjs`.
+  The first translations of the tags were copied from the template lexicon's words of the same
+  concepts (`packages/templates/lexicon/<lang>.json`, owner-reviewed 2026-11-10), not
+  translated; the rest come from the translators (Translations).
+
+Acceptance (`packages/music-library/tests/tags.test.ts`):
+
+- `a style's tags come with every piece of the style`
+- `every catalogue tag is in the vocabulary`
+- `every terms key names a tag or a dictionary value, and every tag has an English label`
+- `a labelled batch is checked before it is applied, and adds uses without removing any`
+- `the Games filter is a tag facet that combines with the others and has its own address`
+- `a style's search words and id find its pieces`
+- `a tag's words find the pieces with the tag, in English and in the interface language`
+- `a query said together in a field ranks first`
+- `filler words are dropped while another word is left`
+- `a run of Chinese is split into the words the library knows`
+- `the agent search filters by tag and answers with the tags`
 
 ## Translations
 
@@ -553,6 +636,10 @@ Nobody translates in the coordinating session (AGENTS.md). Prepared for the tran
 
 - the interface and facet strings: `node tools/i18n-untranslated.mjs --batches <dir>`
   lists them per language; `--apply` one language at a time, then `tools/zh-tw.mjs`;
+- search words and tag labels: the translator gets `terms/en.json` and the language's
+  `translations/terms/<lang>.json` and returns that file (a label first for every tag,
+  then the words people type in that language; words, not translations of each English
+  word); then `bun packages/music-library/scripts/terms.ts`;
 - names and descriptions: `bun packages/music-library/scripts/translations.ts extract
 --lang <fr|zh|es|ja|ko> --out <dir>` writes batches (each piece's English name,
   description, style and moods for context, and the rules); `apply <dir>` writes
@@ -821,6 +908,7 @@ View (`packages/music-library/tests/view.test.ts`, jsdom):
 - `translated classical names can be searched and opened after a live language switch`
 - `the library lists pieces with style, moods, length, BPM and author`
 - `a search narrows the list and a chip filters it`
+- `the Games filter lists game scenes and genres and filters every style by them`
 - `a style on the left limits the list`
 - `choosing a classical period and opening its piece gives the host the real score`
 - `Classical masterpieces lists the Canon without a source line and keeps its source tooltip`
@@ -841,7 +929,7 @@ Shell and agent (`apps/web/tests/routes.test.ts`, `apps/web/tests/components/mus
 - `the music library has its own address`
 - `opening the library adds its address, and closing it returns to where it was opened`
 - `Open makes a new music tab from a copy, in place of the library in the history`
-- `music_library_search finds pieces by words and facets`
+- `music_library_search finds pieces by words and facets` (also by tag)
 - `music_library_open opens a copy in a new music tab`
 
 Home (`apps/web/tests/components/home.test.ts`):

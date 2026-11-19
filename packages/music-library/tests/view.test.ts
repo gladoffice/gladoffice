@@ -230,6 +230,22 @@ describe('library view', () => {
     )
   })
 
+  it('the Games filter lists game scenes and genres and filters every style by them', async () => {
+    const { onParamsChange } = await mount()
+    await fireEvent.click(document.querySelector<HTMLButtonElement>('[data-facet-button="tag"]')!)
+    const chips = [...document.querySelectorAll<HTMLElement>('.ml-popover button.ml-chip')].map(
+      (chip) => chip.textContent!.replace(/\s*[\d,]+$/, ''),
+    )
+    // scenes first, in the vocabulary's order; no occasion or topic
+    expect(chips.indexOf('Battle')).toBeLessThan(chips.indexOf('Pixel and 8-bit'))
+    expect(chips).not.toContain('Business')
+    await fireEvent.click(button(/^Pixel and 8-bit \d/))
+    const pixel = catalog.pieces.filter((p) => p.tags?.includes('pixel')).length
+    await waitFor(() => expect(count()).toMatch(new RegExp(`^${pixel} of`)))
+    expect(onParamsChange).toHaveBeenLastCalledWith('tag=pixel')
+    expect(document.querySelector('[aria-label="Remove filter: Pixel and 8-bit"]')).toBeTruthy()
+  })
+
   it('a style on the left limits the list', async () => {
     await mount()
     const nav = document.querySelector('nav')!

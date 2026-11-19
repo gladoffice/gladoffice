@@ -25,6 +25,8 @@ export interface PieceMeta {
   style: string
   moods?: string[]
   uses?: string[]
+  /** tags of `src/tags.ts`; the style's are added */
+  tags?: string[]
   popularity?: number
   loopable?: boolean
   instruments?: string[]
@@ -329,6 +331,9 @@ export function pieceEntry(
     author,
     moods: unique((meta.moods ?? []).map((mood) => mood.trim().toLowerCase()).filter(Boolean)),
     uses: unique((meta.uses ?? []).map(normalizeUse).filter(Boolean)),
+    ...(meta.tags?.length
+      ? { tags: unique(meta.tags.map((tag) => tag.trim().toLowerCase())) }
+      : {}),
     instruments: instrumentsOf(doc),
     loop: meta.loopable === true,
     bpm: bpmOf(doc),

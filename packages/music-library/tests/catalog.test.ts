@@ -136,7 +136,13 @@ describe('library files', () => {
   })
 
   it('library files stay within their Brotli budgets', () => {
-    const files = ['catalog.json', 'search.json', ...catalog.nameLangs.map((l) => `i18n/${l}.json`)]
+    const files = [
+      'catalog.json',
+      'search.json',
+      ...catalog.nameLangs.map((l) => `i18n/${l}.json`),
+      'terms/en.json',
+      'terms/zh.json',
+    ]
     for (const path of files) {
       const size = brotliCompressSync(readFileSync(at(path)), {
         params: { [constants.BROTLI_PARAM_QUALITY]: 11 },
@@ -145,6 +151,7 @@ describe('library files', () => {
     }
     expect(libraryBudget('catalog.json')).toBe(LIBRARY_BUDGETS.catalog)
     expect(libraryBudget('i18n/zh-TW.json')).toBe(LIBRARY_BUDGETS.names)
+    expect(libraryBudget('terms/zh-TW.json')).toBe(LIBRARY_BUDGETS.terms)
     expect(libraryBudget('pieces/lofi-01.gladmusic')).toBeUndefined()
     // quality 11 on eight files takes a while on a busy machine
   }, 300_000)

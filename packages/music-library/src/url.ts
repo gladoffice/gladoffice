@@ -8,7 +8,7 @@ import { LENGTH_BANDS, TEMPO_BANDS, styleMap, valuesOf } from './facets'
 import { LIBRARY_SORTS, type LibrarySort } from './sort'
 
 /** The listed facets, in the address's order; each a list of values. */
-const LISTS = ['mood', 'use', 'instrument', 'place', 'author', 'tempo', 'length'] as const
+const LISTS = ['mood', 'use', 'tag', 'instrument', 'place', 'author', 'tempo', 'length'] as const
 type ListFacet = (typeof LISTS)[number]
 
 export interface LibraryView extends Record<ListFacet, string[]> {
@@ -25,6 +25,7 @@ export const DEFAULT_VIEW: Readonly<LibraryView> = Object.freeze({
   style: null,
   mood: [],
   use: [],
+  tag: [],
   instrument: [],
   place: [],
   author: [],
@@ -43,12 +44,13 @@ export function libraryValues(catalog: LibraryCatalog): LibraryValues {
     style: new Set(catalog.styles.flatMap((s) => [s.id, s.group, ...(s.region ? [s.region] : [])])),
     mood: new Set(),
     use: new Set(),
+    tag: new Set(),
     instrument: new Set(),
     place: new Set(),
     author: new Set(),
   }
   for (const piece of catalog.pieces)
-    for (const facet of ['mood', 'use', 'instrument', 'place', 'author'] as const)
+    for (const facet of ['mood', 'use', 'tag', 'instrument', 'place', 'author'] as const)
       for (const value of valuesOf(piece, facet, styles, catalog.authors)) values[facet].add(value)
   return values
 }

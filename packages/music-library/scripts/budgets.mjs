@@ -9,6 +9,7 @@ export const LIBRARY_BUDGETS = {
   catalog: 64 * 1024,
   search: 96 * 1024,
   names: 128 * 1024,
+  terms: 16 * 1024,
 }
 
 /** The budget of a file below `library/`, or undefined for a piece file. */
@@ -16,6 +17,7 @@ export function libraryBudget(path) {
   if (path === 'catalog.json') return LIBRARY_BUDGETS.catalog
   if (path === 'search.json') return LIBRARY_BUDGETS.search
   if (/^i18n\/[\w-]+\.json$/.test(path)) return LIBRARY_BUDGETS.names
+  if (/^terms\/[\w-]+\.json$/.test(path)) return LIBRARY_BUDGETS.terms
   return undefined
 }
 

@@ -88,6 +88,7 @@ export interface MusicLibraryRequest {
   style?: string[]
   mood?: string[]
   use?: string[]
+  tag?: string[]
   instrument?: string[]
   place?: string[]
   tempo?: string[]
@@ -442,7 +443,18 @@ export function createWorkspaceControl(
       return host.musicLibrary({
         ...(typeof input.query === 'string' ? { query: input.query.trim() } : {}),
         ...Object.fromEntries(
-          ['style', 'collection', 'author', 'mood', 'use', 'instrument', 'place', 'tempo', 'length']
+          [
+            'style',
+            'collection',
+            'author',
+            'mood',
+            'use',
+            'tag',
+            'instrument',
+            'place',
+            'tempo',
+            'length',
+          ]
             .filter((name) => list(name)?.length)
             .map((name) => [name, list(name)]),
         ),

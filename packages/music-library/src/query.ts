@@ -8,6 +8,7 @@ import { loadComposerNames } from './load-composers'
 import { filterPieces, resolveStyles, type Selection } from './facets'
 import type { LibraryFiles } from './files'
 import { buildSearchIndex, searchPieces } from './search'
+import { pieceTags } from './tags'
 import { sortPieces, type LibrarySort } from './sort'
 import { en, label, loadStrings, styleName, translate, type LibraryKey } from './strings'
 
@@ -21,6 +22,8 @@ export interface LibraryQuery {
   author?: string[]
   mood?: string[]
   use?: string[]
+  /** tags (`src/tags.ts`): game scenes and genres, occasions, topics, feelings */
+  tag?: string[]
   instrument?: string[]
   place?: string[]
   tempo?: string[]
@@ -39,6 +42,8 @@ export interface LibraryResult {
   places: string[]
   moods: string[]
   uses: string[]
+  /** tag ids */
+  tags: string[]
   instruments: string[]
   loop: boolean
   bpm: number
@@ -56,11 +61,12 @@ export async function queryLibrary(
   lang: string,
   request: LibraryQuery,
 ): Promise<{ total: number; pieces: LibraryResult[] }> {
-  const [catalog, strings, search, composers] = await Promise.all([
+  const [catalog, strings, search, composers, ...terms] = await Promise.all([
     files.catalog(),
     loadStrings(lang),
     files.search(),
     loadComposerNames(lang),
+    ...[...new Set(['en', lang])].map((code) => files.terms(code)),
   ])
   const names = await files.names(lang, catalog.nameLangs).catch(() => null)
   const labels = (key: string) =>
@@ -74,6 +80,7 @@ export async function queryLibrary(
           descriptions: search.descriptions,
           ...(names ? { names: names.pieces } : {}),
           composers,
+          terms,
         }),
         words,
       ).map((id) => byId.get(id)!)
@@ -84,6 +91,7 @@ export async function queryLibrary(
     ...(request.author ? { author: request.author } : {}),
     ...(request.mood ? { mood: request.mood.map((v) => v.toLowerCase()) } : {}),
     ...(request.use ? { use: request.use } : {}),
+    ...(request.tag ? { tag: request.tag.map((v) => v.toLowerCase()) } : {}),
     ...(request.instrument ? { instrument: request.instrument } : {}),
     ...(request.place ? { place: request.place } : {}),
     ...(request.tempo ? { tempo: request.tempo } : {}),
@@ -115,6 +123,7 @@ export async function queryLibrary(
         places: (style?.places ?? []).map((place) => label(strings, `place_${place}`, place)),
         moods: piece.moods,
         uses: piece.uses,
+        tags: pieceTags(piece.style, piece.tags),
         instruments: piece.instruments,
         loop: piece.loop,
         bpm: piece.bpm,
