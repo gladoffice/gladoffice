@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { flagBool, flagString, type ParsedArgs } from './args'
 import type { OpFailure } from './op-errors'
 import { CliError, EXIT, type CommandResult } from './result'
