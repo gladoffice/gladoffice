@@ -6,7 +6,7 @@
 // a candidate below the horizon counts × 0.3, and nothing counts under a dark sky. Pure: no DOM.
 import { boxBlur, clamp01, neighbours, smooth, type Grid } from './planes'
 
-export interface SunFound {
+interface SunFound {
   /** grid px */
   x: number
   y: number

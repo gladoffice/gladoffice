@@ -4,7 +4,7 @@
 // the sun, birds) filled. Pure: no DOM.
 import { clamp01, dropSmall, fillHoles, neighbours, smooth, type Grid, type Rgb } from './planes'
 
-export interface SkyFound {
+interface SkyFound {
   mask: Uint8Array
   /** share of the grid */
   coverage: number

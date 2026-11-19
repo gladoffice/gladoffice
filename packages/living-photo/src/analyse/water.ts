@@ -19,13 +19,13 @@ import type { HorizonFound } from './horizon'
 
 export const WATER_MIN = { horizon: 0.6, band: 0.7, confidence: 0.5 } as const
 
-export interface WaterFound {
+interface WaterFound {
   mask: Uint8Array
   coverage: number
   confidence: number
 }
 
-export interface WaterInput {
+interface WaterInput {
   G: Grid
   /** texture (blurred gradient magnitude) */
   T: Float32Array
