@@ -294,8 +294,7 @@ function addAudioClip(
       'give duration (ms): the length of this audio is not known here (WAV files are measured)',
     )
   const rest = Math.max(CLIP_MIN, length - start)
-  const duration =
-    op.duration ?? (loop || playable === undefined ? rest : Math.min(playable, rest))
+  const duration = op.duration ?? (loop || playable === undefined ? rest : Math.min(playable, rest))
   const track = laneOf(op)
   // the clip as the timeline's pickers make it (video/clips.ts), then the op's own fields
   const seconds = (known ?? duration) / 1000
