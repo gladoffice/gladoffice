@@ -214,7 +214,8 @@ export const validRate = (v: unknown): v is number => finite(v) && v >= RATE_MIN
  * (on another lane dropped), a `rate` in range and not 1 (else dropped)
  */
 export function fitMix<C extends AudioClip>(clip: C): C {
-  if (clip.duck === undefined && clip.rate === undefined) return clip
+  // a key set to undefined (an editor patch turning it off) is removed too
+  if (!('duck' in clip) && !('rate' in clip)) return clip
   const { duck, rate, ...rest } = clip
   const fitted = clip.track === 'music' ? fitDuck(duck) : undefined
   return {

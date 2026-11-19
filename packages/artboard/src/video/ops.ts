@@ -170,7 +170,10 @@ export function addAudioClip(clip: AudioClip): boolean {
 
 /** the fields a clip's handles and popover change */
 type ClipPatch = Partial<
-  Pick<AudioClip, 'start' | 'duration' | 'offset' | 'volume' | 'fadeIn' | 'fadeOut' | 'loop'>
+  Pick<
+    AudioClip,
+    'start' | 'duration' | 'offset' | 'volume' | 'fadeIn' | 'fadeOut' | 'loop' | 'duck' | 'rate'
+  >
 >
 
 /**

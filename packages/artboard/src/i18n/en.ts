@@ -2807,6 +2807,16 @@ export const en = {
   'SVG vector asset library': 'SVG vector asset library',
   'Sound effects library': 'Sound effects library',
   'Choose from image library': 'Choose from image library',
+  // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
+  'Duck under voice': 'Duck under voice',
+  'Duck (dB)': 'Duck (dB)',
+  'Attack (ms)': 'Attack (ms)',
+  'Release (ms)': 'Release (ms)',
+  'Spoken words': 'Spoken words',
+  'Words to come': 'Words to come',
+  'From start': 'From start',
+  'From end': 'From end',
+  'Fade at end': 'Fade at end',
 }
 
 export type MessageKey = keyof typeof en

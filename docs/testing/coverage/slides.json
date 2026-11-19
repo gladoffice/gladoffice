@@ -4166,6 +4166,18 @@
       "manual": true
     },
     {
+      "id": "animate.draw-range",
+      "label": "Direction, Start and End (Draw on)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/animation/catalogue.ts",
+      "tests": [
+        "packages/artboard/src/components/panels/motion/MotionParams.test.ts › Draw on shows Direction, Start and End and writes them as params",
+        "e2e/web/animate-panel.spec.ts › Draw on's Direction, Start and End set the step's params"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
       "id": "animate.duration",
       "label": "Duration",
       "surface": "panel",

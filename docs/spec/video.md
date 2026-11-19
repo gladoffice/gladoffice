@@ -423,7 +423,13 @@ fitted with the preview stage margin, so Play does not resize it`).
   so a short clip that starts with a long one stays in sight, each with a solid edge
   (`video/rows.test.ts` `clips that overlap on a lane: the shorter one is drawn on top,
   both marked`); the selected clip's volume, fades and loop are in a small
-  popover. `+` on a lane: Music opens the background music picker (the library or an
+  popover, with its Speed (section 4, Per-clip rate: the media clip's speed menu and
+  number, `SpeedField`; 1× by default) and, on a Music clip, Duck under voice (section 4,
+  Ducking; off by default; on, Duck (dB), Attack (ms) and Release (ms) show, 12, 150 and
+  400 to start; on a row of their own). The popover is at most 34rem wide (and the window's
+  width beside the lane labels), its fields wrap, it stays inside the lane, and it opens
+  below the clip when the tracks above have no room for it (a phone's short sheet). Each change is one undo step (owner decision
+  2026-11-18: the video-gap fields get editor controls in the existing places only). `+` on a lane: Music opens the background music picker (the library or an
   upload; it adds a clip instead of a page element), Sound effects lists the built-in
   sounds (preview on hover button) and takes an upload, Voice records from the microphone
   (permission asked only on Record; MediaRecorder; a count-in of 3 while the video plays
@@ -756,6 +762,15 @@ sounds.ts`), a video element's own sound staying on its clip.
   `duration` stays ms on the video's clock and `offset` ms of the source. The export
   (`PlannedSound.rate`) and the preview (`playbackRate`) play it; the timeline's waveform
   draws the source as it is. AI: `addAudioClip`/`setAudioClip {rate}`.
+- **Editor controls** (owner decision 2026-11-18). The audio clip's popover on the
+  timeline (section 3, Audio rows) has Speed for every clip and Duck under voice for a
+  Music clip, with Duck (dB), Attack (ms) and Release (ms) while it is on; turning it off
+  removes `duck`. `film.loudness` has no editor control: the editor has no place for the
+  film's settings (grade, vignette, grain are set by the design ops only), and none is
+  added for it. Acceptance (`components/video/AudioLanes.test.ts`): `the popover's Speed
+  sets the clip's rate and 1× removes it`, `Duck under voice turns ducking on with the
+  defaults, edits its numbers and turns it off`, `only a Music clip shows Duck under
+  voice`.
 - Acceptance (`video/duck.test.ts`, `export/video/audio-mix.test.ts`,
   `export/video/audio-master.test.ts`, `export/video/audio-plan.test.ts`,
   `video/preview-audio.test.ts`, `agent/video-ops.test.ts`, `packages/audio-core`):
@@ -1482,7 +1497,11 @@ background?, position? }`: the font family (absent: the document's body font), t
   removes, `+` adds a two-second cue at the playhead (cut at the next cue). Snapping and
   the keyboard as for clips. The row's menu: Import subtitles (`.srt`, `.vtt`), Export
   subtitles (`.srt`, `.vtt`), Caption style (the fields above, in a small popover with a
-  live preview on the stage), Remove all captions. Every change is one undo step.
+  live preview on the stage; beside Text color, Spoken words and Words to come set
+  `readColor` and `unreadColor`, each showing the text colour while absent; acceptance
+  `Spoken words and Words to come set readColor and unreadColor`,
+  `components/video/CaptionRow-menu.test.ts`), Remove all captions. Every change is one
+  undo step.
 - **Subtitle files** (`video/subtitles.ts`, pure): reads and writes SubRip (`.srt`) and
   WebVTT (`.vtt`): times, text, line breaks; inline tags and cue settings are dropped on
   reading; a byte-order mark, CRLF and comma or dot decimals are accepted. The conversion

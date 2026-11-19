@@ -9,8 +9,8 @@
   import Segmented from '../ui/Segmented.svelte'
 
   /**
-   * Caption style (docs/spec/video.md, 10): font, size, colour, what is behind the text and
-   * where the captions sit; each change one undo step, `onChange` after it (the row shows
+   * Caption style (docs/spec/video.md, 10): font, size, colour (the spoken and the coming
+   * words' of a word-timed cue beside it), what is behind the text and where the captions sit; each change one undo step, `onChange` after it (the row shows
    * the result on the preview stage).
    */
   let { onChange }: { onChange?: () => void } = $props()
@@ -21,6 +21,12 @@
     onChange?.()
   }
   const percent = (size: number) => Math.round(size * 1000) / 10
+  /** a colour field's value: the colour in lower case (white when it is not #RRGGBB) */
+  const hex = (c: string) => (/^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : '#ffffff')
+  const KARAOKE = [
+    { key: 'readColor', label: 'Spoken words', data: 'data-caption-read-color' },
+    { key: 'unreadColor', label: 'Words to come', data: 'data-caption-unread-color' },
+  ] as const
 </script>
 
 <div class="caption-style" data-caption-style>
@@ -49,13 +55,27 @@
     <span class="style-label">{t('Text color')}</span>
     <input
       type="color"
-      value={/^#[0-9a-f]{6}$/i.test(style.color) ? style.color : '#ffffff'}
+      value={hex(style.color)}
       class="caption-color"
       aria-label={t('Text color')}
       data-caption-color
       onchange={(e) => set({ color: e.currentTarget.value.toUpperCase() })}
     />
   </label>
+  <!-- word-timed cues: the words already spoken and the rest (absent: the text colour) -->
+  {#each KARAOKE as k (k.key)}
+    <label class="style-row">
+      <span class="style-label">{t(k.label)}</span>
+      <input
+        type="color"
+        value={hex(style[k.key] ?? style.color)}
+        class="caption-color"
+        aria-label={t(k.label)}
+        {...{ [k.data]: '' }}
+        onchange={(e) => set({ [k.key]: e.currentTarget.value.toUpperCase() })}
+      />
+    </label>
+  {/each}
   <div class="style-row">
     <span class="style-label">{t('Behind the text')}</span>
     <Segmented

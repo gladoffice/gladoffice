@@ -2,9 +2,9 @@
 <script lang="ts">
   import { t } from '../../i18n'
   import type { MediaElement } from '../../types'
-  import { RATE_MAX, RATE_MIN, SPEEDS } from '../../video/media-clip'
   import { clipSettings } from '../../video/model'
   import { setMediaClip } from '../../video/ops'
+  import SpeedField from './SpeedField.svelte'
 
   /**
    * A video's clip settings (docs/spec/video.md, 11): Speed, Mute, Fade in and Fade out,
@@ -14,47 +14,15 @@
   let { el, full = false }: { el: MediaElement; full?: boolean } = $props()
 
   const clip = $derived(clipSettings(el))
-  const speeds = $derived(
-    (SPEEDS as readonly number[]).includes(clip.rate)
-      ? SPEEDS
-      : [...SPEEDS, clip.rate].sort((a, b) => a - b),
-  )
   const seconds = (ms: number) => Math.round(ms / 100) / 10
   const ms = (v: string) => {
     const n = Number(v)
     return Number.isFinite(n) && n > 0 ? Math.round(n * 1000) : undefined
   }
-  const rate = (v: string) => {
-    const n = Number(v)
-    if (Number.isFinite(n) && n > 0) setMediaClip(el.id, { rate: n })
-  }
 </script>
 
 <div class="fields" data-clip-fields>
-  <label class="field">
-    <span class="field-label">{t('Speed')}</span>
-    <select
-      class="artboard-select"
-      value={String(clip.rate)}
-      aria-label={t('Speed')}
-      data-clip-speed
-      onchange={(e) => rate(e.currentTarget.value)}
-    >
-      {#each speeds as s (s)}
-        <option value={String(s)}>{s}×</option>
-      {/each}
-    </select>
-    <input
-      type="number"
-      min={RATE_MIN}
-      max={RATE_MAX}
-      step="0.05"
-      value={clip.rate}
-      class="rate artboard-number"
-      aria-label={t('Speed (×)')}
-      onchange={(e) => rate(e.currentTarget.value)}
-    />
-  </label>
+  <SpeedField rate={clip.rate} onChange={(rate) => setMediaClip(el.id, { rate })} />
   <label class="check field">
     <input
       type="checkbox"
@@ -135,10 +103,6 @@
     color: var(--color-ink-500);
   }
 
-  .rate {
-    width: 3.5rem;
-  }
-
   .fade {
     width: 3rem;
   }
@@ -147,8 +111,7 @@
     width: 5rem;
   }
 
-  /* fields and the speed menu 28 px high, the slider 24 px, a checkbox's row 28 px */
-  .fields select,
+  /* fields 28 px high (the speed menu: SpeedField), the slider 24 px, a checkbox's row 28 px */
   .fields input[type='number'] {
     height: 28px;
   }
@@ -158,7 +121,6 @@
   .fields .check {
     min-height: 28px;
   }
-  .fields select,
   .fields input[type='checkbox'],
   .fields input[type='range'] {
     cursor: pointer;

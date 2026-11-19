@@ -136,6 +136,27 @@ test('a line kind picked in the outline popover draws in layers', async ({ page 
   await expect(shape.locator('[data-drawn]')).toHaveCount(0)
 })
 
+test('Fade at end in the Border popover fades the stroke', async ({ page }) => {
+  const frame = await editor(page, 'slides')
+  const shape = await addShape(frame)
+  await frame.getByRole('button', { name: 'Border', exact: true }).click()
+  const width = frame.locator('[data-outline-width] input')
+  await width.fill('6')
+  await width.press('Enter')
+  const fade = frame.locator('[data-outline-fade] input')
+  await expect(fade).toHaveValue('0')
+  await expect(shape.locator('mask[id$="-fade"]')).toHaveCount(0)
+  await fade.fill('40')
+  await fade.press('Enter')
+  await expect(shape.locator('mask[id$="-fade"]')).toHaveCount(1)
+  await expect(shape.locator('path[mask$="-fade)"]')).toHaveCount(1)
+  // 0 removes it
+  await fade.fill('0')
+  await fade.press('Enter')
+  await expect(shape.locator('mask[id$="-fade"]')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+})
+
 test('gradient variations in the fill colour picker', async ({ page }) => {
   const frame = await editor(page, 'slides')
   const shape = await addShape(frame)
