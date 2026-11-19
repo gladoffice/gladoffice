@@ -4040,6 +4040,954 @@
       "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
     },
     {
+      "id": "sound.alert",
+      "label": "Alert",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/alert.test.ts › alert passes the common sound checks and renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.bird-chirp",
+      "label": "Bird chirp",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/bird-chirp.test.ts › bird-chirp passes the common sound checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.birdsong",
+      "label": "Birdsong",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/birdsong.test.ts › birdsong passes the common sound checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.bonk",
+      "label": "Bonk",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/bonk.test.ts › bonk passes the common checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.bubble",
+      "label": "Bubble",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/bubble.test.ts › bubble passes the common sound checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.bubbles",
+      "label": "Bubbles",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/bubbles.test.ts › bubbles passes the common sound checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.button-press",
+      "label": "Button press",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/button-press.test.ts › button-press passes common checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.cafe-loop",
+      "label": "Café",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/cafe-loop.test.ts › cafe-loop is deterministic and passes all common and seam checks",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.city-loop",
+      "label": "City traffic",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/city-loop.test.ts › city-loop is deterministic and passes all common and seam checks",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.click-soft",
+      "label": "Soft click",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/click-soft.test.ts › click-soft passes common checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.clock-tick-loop",
+      "label": "Clock ticking",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/clock-tick-loop.test.ts › clock-tick-loop passes the common sound checks reproducibly",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.coin-drop",
+      "label": "Coin drop",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/coin-drop.test.ts › coin-drop passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.coins",
+      "label": "Coins",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/coins.test.ts › coins passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.confirm",
+      "label": "Confirm",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/confirm.test.ts › confirm passes the common checks at both rates and renders identically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.cork-pop",
+      "label": "Cork pop",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/cork-pop.test.ts › cork-pop passes the common sound checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.crickets-loop",
+      "label": "Crickets",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/crickets-loop.test.ts › crickets-loop passes the common sound checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.crowd-loop",
+      "label": "Crowd murmur",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/crowd-loop.test.ts › crowd-loop is deterministic and passes all common and seam checks",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.delete",
+      "label": "Delete",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/delete.test.ts › delete passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.desk-bell",
+      "label": "Desk bell",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/desk-bell.test.ts › desk-bell passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.door-close",
+      "label": "Door close",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/door-close.test.ts › door-close passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.door-knock",
+      "label": "Door knock",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/door-knock.test.ts › door-knock passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.doorbell",
+      "label": "Doorbell",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/doorbell.test.ts › doorbell passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.downlifter",
+      "label": "Downlifter",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/downlifter.test.ts › downlifter passes the common sound checks and renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.drop",
+      "label": "Drop",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/drop.test.ts › drop passes the common sound checks and renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.error",
+      "label": "Error",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/error.test.ts › error passes the common checks at both rates and renders identically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.fail-sting",
+      "label": "Fail",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/fail-sting.test.ts › fail-sting passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.fire-loop",
+      "label": "Fire",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/fire-loop.test.ts › fire-loop passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.footsteps",
+      "label": "Footsteps",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/footsteps.test.ts › footsteps passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.glass-clink",
+      "label": "Glass clink",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/glass-clink.test.ts › glass-clink passes the common checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.glitch",
+      "label": "Glitch",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/glitch.test.ts › glitch passes the common sound checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.gong",
+      "label": "Gong",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/gong.test.ts › gong passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.harp-gliss",
+      "label": "Harp glissando",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/harp-gliss.test.ts › harp-gliss passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.heartbeat",
+      "label": "Heartbeat",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/heartbeat.test.ts › heartbeat passes the common checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.hit",
+      "label": "Hit",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/hit.test.ts › hit passes the common sound checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.hover",
+      "label": "Hover",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/hover.test.ts › hover passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.impact",
+      "label": "Impact",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/impact.test.ts › impact passes the common sound checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.jingle-success",
+      "label": "Success jingle",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/jingle-success.test.ts › jingle-success passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.key-press",
+      "label": "Key press",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/key-press.test.ts › key-press passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.level-up",
+      "label": "Level up",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/level-up.test.ts › level-up passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.message",
+      "label": "Message",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/message.test.ts › message passes the common sound checks and renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.notification",
+      "label": "Notification",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/notification.test.ts › notification passes the common sound checks and renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.office-loop",
+      "label": "Office",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/office-loop.test.ts › office-loop passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.page-flip",
+      "label": "Page flip",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/page-flip.test.ts › page-flip passes the common sound checks and renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.paper-crumple",
+      "label": "Paper crumple",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/paper-crumple.test.ts › paper-crumple passes the common sound checks and renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.paper-rustle",
+      "label": "Paper rustle",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/paper-rustle.test.ts › paper-rustle passes the common sound checks and renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.pen-click",
+      "label": "Pen click",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/pen-click.test.ts › pen-click passes the common sound checks reproducibly",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.phone-vibrate",
+      "label": "Phone vibrate",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/phone-vibrate.test.ts › phone-vibrate passes the common sound checks reproducibly",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.rain-loop",
+      "label": "Rain",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/rain-loop.test.ts › rain-loop passes the common sound checks and renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.reverse-swell",
+      "label": "Reverse swell",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/reverse-swell.test.ts › reverse-swell passes the common checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.rimshot",
+      "label": "Rimshot",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/rimshot.test.ts › rimshot passes the common sound checks and is repeatable",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.rise",
+      "label": "Rise",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/rise.test.ts › rise passes the common sound checks and renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.riser",
+      "label": "Riser",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/riser.test.ts › riser passes the common sound checks and renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.room-tone-loop",
+      "label": "Room tone",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/room-tone-loop.test.ts › room-tone-loop passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.scribble",
+      "label": "Scribble",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/scribble.test.ts › scribble passes the common sound checks reproducibly",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.send",
+      "label": "Send",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/send.test.ts › send passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.slide-whistle-down",
+      "label": "Slide whistle down",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/slide-whistle-down.test.ts › slide-whistle-down passes the common sound checks reproducibly",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.slide-whistle-up",
+      "label": "Slide whistle up",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/slide-whistle-up.test.ts › slide-whistle-up passes the common sound checks reproducibly",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.stream-loop",
+      "label": "Stream",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/stream-loop.test.ts › stream-loop passes the common sound checks and renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.suspense-sting",
+      "label": "Suspense",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/suspense-sting.test.ts › suspense-sting passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.swipe",
+      "label": "Swipe",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/swipe.test.ts › swipe passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.swish",
+      "label": "Swish",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/swish.test.ts › swish passes the common checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.swoosh",
+      "label": "Swoosh",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/swoosh.test.ts › swoosh passes the common checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.ta-da",
+      "label": "Ta-da",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/ta-da.test.ts › ta-da passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.thunder",
+      "label": "Thunder",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/thunder.test.ts › thunder passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.thunder-distant",
+      "label": "Distant thunder",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/thunder-distant.test.ts › thunder-distant passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.toggle-off",
+      "label": "Toggle off",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/toggle-off.test.ts › toggle-off passes common checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.toggle-on",
+      "label": "Toggle on",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/toggle-on.test.ts › toggle-on passes common checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.typing",
+      "label": "Typing",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/typing.test.ts › typing passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.warning",
+      "label": "Warning",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/warning.test.ts › warning passes the common checks at both rates and renders identically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.wave-crash",
+      "label": "Wave crash",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/wave-crash.test.ts › wave-crash passes the common sound checks and renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.waves-loop",
+      "label": "Waves",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/waves-loop.test.ts › waves-loop passes the common sound checks and renders deterministically",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.whoosh-deep",
+      "label": "Deep whoosh",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/whoosh-deep.test.ts › whoosh-deep passes the common checks reproducibly",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.whoosh-long",
+      "label": "Long whoosh",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/whoosh-long.test.ts › whoosh-long passes the common checks reproducibly",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.whoosh-short",
+      "label": "Short whoosh",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/whoosh-short.test.ts › whoosh-short passes the common checks reproducibly",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.win",
+      "label": "Win",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/win.test.ts › win passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.wind-loop",
+      "label": "Wind loop",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/wind-loop.test.ts › wind-loop passes the common sound checks and renders the same every time",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.wobble",
+      "label": "Wobble",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/wobble.test.ts › wobble passes the common checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.zip-away",
+      "label": "Zip away",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/zip-away.test.ts › zip-away passes the common checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
+      "id": "sound.zipper",
+      "label": "Zipper",
+      "surface": "panel",
+      "defined": "packages/artboard/src/sound/sounds.ts",
+      "tests": [
+        "packages/music-core/src/sfx/sfx1/zipper.test.ts › zipper passes the common checks and is deterministic",
+        "packages/music-core/tests/sfx.test.ts › sfx every sound renders deterministically"
+      ],
+      "status": "covered",
+      "note": "Each built-in sound is rendered and measured by the sweep; picking one is animate.sound-menu."
+    },
+    {
       "id": "path.right",
       "label": "Line right",
       "surface": "panel",
