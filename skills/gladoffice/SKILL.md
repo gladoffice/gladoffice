@@ -2,7 +2,7 @@
 name: gladoffice
 description: Create, convert, read and edit documents locally with the gladoffice command line (npx gladoffice). Build a new presentation (pptx) from a brief through a checked outline and per-page spec, a new spreadsheet (xlsx) from CSV or JSON data with formulas, a new Word document (docx) from Markdown or HTML, or a GladOffice design (.glad: posters, social posts, web and app screens, slides) from a template or a blank size, or a song (.gladmusic) rendered to WAV or MP3; convert between pdf, docx, xlsx, pptx, md, html and csv; read the structure and text of an existing file (including the user's own docx / xlsx / pptx / pdf as source material) and apply structured edits to it, plus line and diff edits to plain text files; or work in the document the user has open in the GladOffice app (gladoffice live). Use whenever the user asks for a slide deck, presentation, spreadsheet, workbook, report, Word document, design file or any real Office file, a format conversion, or a rewrite of part of an existing document. Everything runs on this machine.
 metadata:
-  version: 3.5.3
+  version: 3.5.4
   cli: '>=0.11.0'
 ---
 
@@ -69,7 +69,7 @@ The domains are `docs` (.docx), `sheet` (.xlsx), `slides` (.pptx), `design` (.gl
 - Tools mirror the commands (`info`, `convert`, `create_docx` / `create_xlsx` / `create_pptx`, `docs_read` / `docs_apply` / `docs_check`, `sheet_read` / `sheet_apply` / `sheet_check`, `slides_read` / `slides_apply` / `slides_audit` / `slides_check` / `slides_replace`, `design_read` / `design_apply` / `design_check` / `design_create`, `music_read` / `music_apply` / `music_check` / `create_music` / `music_render` / `music_harmonize` / `music_library_search` / `music_library_open`, `svg_read` / `svg_apply` / `svg_create`, `audio_read` / `audio_apply` / `audio_check` / `audio_render`, `template_search` / `apply_template` / `write_content`, `picture_search`, `text_read` / `text_apply`, `pdf_read`, `merge`, `render`, `guide`); ops, cells, specs and Markdown go inline, results are the `--json` envelope (a `partial` batch is not `isError`).
 - `deck_start` / `deck_page` / `deck_build` / `deck_replace` are the staged deck flow below with the deck folder as state; a short deck with concrete content is one `create_pptx` call.
 - The op references are resources: `gladoffice://guide/docs`, `…/sheets`, `…/slides`, `…/design`, `…/music`, `…/svg`, `…/audio`, `…/text`, `…/slides/design`, `…/slides/spec`.
-- The `*_apply` tools list their ops by name only, so the tool list stays small: read `guide(<domain>, <group>)` for a group's fields before its first op (`guide <domain> --json` has each op's JSON schema); `cells` and `data` keep their schemas.
+- The `*_apply` tools name no op, so the tool list stays small: `guide(<domain>)` lists the ops by group; read `guide(<domain>, <group>)` for a group's fields before its first op (`guide <domain> --json` has each op's JSON schema); `cells` and `data` keep their schemas.
 - `--http`: files travel with the calls (`PUT /files/<name>` uploads one and returns a URL, every path parameter also takes an http(s) URL, `out` omitted returns the file as a download URL).
 
 ## Working in the open app

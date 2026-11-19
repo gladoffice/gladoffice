@@ -92,9 +92,17 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
 - **Prompts.** Each editor's system prompt tells the model to read the topic before the
   first op or tool of it.
 - **The CLI and MCP.** The MCP `docs_apply`, `sheet_apply`, `slides_apply`,
-  `design_apply`, `music_apply`, `model3d_apply`, `svg_apply` and `create_pptx` advertise their ops by name; the MCP `guide` tool and
-  `gladoffice guide <domain> [group|op]` return each group's fields (design prints its
-  typed signatures), and `guide <domain> --json` keeps each op's JSON schema. The
+  `design_apply`, `music_apply`, `model3d_apply`, `svg_apply`, `audio_apply`,
+  `image_apply` and `create_pptx` advertise `ops` as `{op: string}` items, without the op
+  names (owner decision, 2026-11-19): the names were the only part of the tool list that
+  grew with every new op (about 7.6 KB of the 79 KiB cap). Each tool's description says
+  `guide("<domain>")` lists the ops; the MCP `guide` tool and
+  `gladoffice guide <domain> [group|op]` list every group with its ops and fields (design
+  prints its typed signatures), and `guide <domain> --json` keeps each op's JSON schema.
+  The CLI validates every op server-side as before: an unknown op name is the structured
+  `unknown_op` failure with `did_you_mean` and the supported names, never a client-side
+  schema refusal. No MCP tool schema enumerates op names, so a new op costs no tool-list
+  bytes. The in-app agents keep `opNamesArray` (their own catalogs and budgets). The
   `--compact-schemas` option is gone: the default is smaller than it was.
 - **Budgets** (bytes of `JSON.stringify(manifest)` or of the MCP `tools/list` result;
   about 4 bytes a token), measured 2026-10-17 with every optional tool offered:
@@ -106,6 +114,7 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   | MCP tool list with SVG (2026-11-12, +3 tools)   |          | 68.6 KB | 68 KiB     |
   | with audio, viewers and image (2026-11-12)      |          | 69.5 KB | 71 KiB     |
   | MCP tool list on beta after next (2026-11-12)   |          | 78.3 KB | 79 KiB     |
+  | MCP tool list, ops without names (2026-11-19)   | 80.9 KB  | 74.2 KB | 79 KiB     |
   | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
   | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 15,250     |
@@ -132,7 +141,9 @@ Acceptance:
 - `the artboard manifest stays within its byte budget`, `the Docs manifest stays within
 its byte budget`, `the PDF manifest stays within its byte budget`, `the Sheets manifest
 stays within its byte budget`
-- MCP: `ops are advertised by name and their fields are in the guide`,
+- MCP: `ops are advertised without their names and the guide lists them`,
+  `no tool schema enumerates op names`,
+  `an unknown op name gets the structured error with a did-you-mean in every apply tool`,
   `emits no schema construct that Gemini or strict clients reject, within the size budget`
   (`packages/cli/tests/mcp.test.ts`)
 

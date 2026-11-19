@@ -100,7 +100,7 @@ const MUSIC_GUIDE_INTRO = [
   'A song from a music model the user runs locally (e.g. YuE2, which writes an ABC score beside its audio): turn the score into an editable song with create_music (abc) or convert, then edit, check and render it. GladOffice never runs or calls such a model itself.',
 ]
 
-/** The guide prints each op's typed fields: the MCP tools advertise the ops by name only. */
+/** The guide prints each op's typed fields: the MCP tools advertise no op names. */
 export function musicGuideText(group?: string): string {
   const catalog = musicOpCatalog()
   const typed = {
