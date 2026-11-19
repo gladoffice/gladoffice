@@ -2731,8 +2731,8 @@ export default {
   'Use selected picture': 'שימוש בתמונה שנבחרה',
   'Send forms to': 'כתובת לשליחת טפסים',
   Method: 'שיטת שליחה',
-  'Enter an https:// or mailto: address': 'Enter an https:// or mailto: address',
+  'Enter an https:// or mailto: address': 'יש להזין כתובת שמתחילה ב־https:// או ב־mailto:',
   'Without an address the forms send nothing': 'ללא כתובת יעד לא יישלחו נתונים מהטפסים',
   'Site address': 'כתובת האתר',
-  'Enter an https:// or http:// address': 'Enter an https:// or http:// address',
+  'Enter an https:// or http:// address': 'יש להזין כתובת שמתחילה ב־https:// או ב־http://',
 } satisfies Record<MessageKey, string>

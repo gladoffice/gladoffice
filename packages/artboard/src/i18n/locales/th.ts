@@ -2756,8 +2756,8 @@ export default {
   'Use selected picture': 'ใช้ภาพที่เลือก',
   'Send forms to': 'ส่งแบบฟอร์มไปยัง',
   Method: 'วิธีส่ง',
-  'Enter an https:// or mailto: address': 'Enter an https:// or mailto: address',
+  'Enter an https:// or mailto: address': 'ป้อนที่อยู่ที่ขึ้นต้นด้วย https:// หรือ mailto:',
   'Without an address the forms send nothing': 'หากไม่ระบุที่อยู่ แบบฟอร์มจะไม่ส่งข้อมูล',
   'Site address': 'ที่อยู่เว็บไซต์',
-  'Enter an https:// or http:// address': 'Enter an https:// or http:// address',
+  'Enter an https:// or http:// address': 'ป้อนที่อยู่ที่ขึ้นต้นด้วย https:// หรือ http://',
 } satisfies Record<MessageKey, string>

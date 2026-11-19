@@ -2799,8 +2799,8 @@ export default {
   'Use selected picture': 'चुना हुआ चित्र इस्तेमाल करें',
   'Send forms to': 'फ़ॉर्म भेजने का पता',
   Method: 'भेजने का तरीका',
-  'Enter an https:// or mailto: address': 'Enter an https:// or mailto: address',
+  'Enter an https:// or mailto: address': 'https:// या mailto: से शुरू होने वाला पता डालें',
   'Without an address the forms send nothing': 'पता न होने पर फ़ॉर्म का डेटा नहीं भेजा जाएगा',
   'Site address': 'साइट का पता',
-  'Enter an https:// or http:// address': 'Enter an https:// or http:// address',
+  'Enter an https:// or http:// address': 'https:// या http:// से शुरू होने वाला पता डालें',
 } satisfies Record<MessageKey, string>

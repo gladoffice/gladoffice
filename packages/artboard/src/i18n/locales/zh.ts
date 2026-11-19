@@ -2694,8 +2694,8 @@ export default {
   'Use selected picture': '使用所选图片',
   'Send forms to': '表单提交地址',
   Method: '提交方式',
-  'Enter an https:// or mailto: address': 'Enter an https:// or mailto: address',
+  'Enter an https:// or mailto: address': '输入以https://或mailto:开头的地址',
   'Without an address the forms send nothing': '未填写地址时，表单不会发送数据',
   'Site address': '网站地址',
-  'Enter an https:// or http:// address': 'Enter an https:// or http:// address',
+  'Enter an https:// or http:// address': '输入以https://或http://开头的地址',
 } satisfies Record<MessageKey, string>

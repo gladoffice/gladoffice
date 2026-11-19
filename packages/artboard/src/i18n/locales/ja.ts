@@ -2792,9 +2792,9 @@ export default {
   'Use selected picture': '選択した画像を使用',
   'Send forms to': 'フォームの送信先',
   Method: '送信方法',
-  'Enter an https:// or mailto: address': 'Enter an https:// or mailto: address',
+  'Enter an https:// or mailto: address': 'https://またはmailto:で始まるアドレスを入力',
   'Without an address the forms send nothing':
     '送信先が未設定の場合、フォームの内容は送信されません',
   'Site address': 'サイトのアドレス',
-  'Enter an https:// or http:// address': 'Enter an https:// or http:// address',
+  'Enter an https:// or http:// address': 'https://またはhttp://で始まるアドレスを入力',
 } satisfies Record<MessageKey, string>

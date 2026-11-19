@@ -2818,8 +2818,8 @@ export default {
   'Use selected picture': 'Использовать выбранное изображение',
   'Send forms to': 'Адрес отправки форм',
   Method: 'Метод',
-  'Enter an https:// or mailto: address': 'Enter an https:// or mailto: address',
+  'Enter an https:// or mailto: address': 'Введите адрес, начинающийся с https:// или mailto:',
   'Without an address the forms send nothing': 'Без адреса формы не отправляют данные',
   'Site address': 'Адрес сайта',
-  'Enter an https:// or http:// address': 'Enter an https:// or http:// address',
+  'Enter an https:// or http:// address': 'Введите адрес, начинающийся с https:// или http://',
 } satisfies Record<MessageKey, string>

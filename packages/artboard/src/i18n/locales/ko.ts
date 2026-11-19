@@ -2791,8 +2791,8 @@ export default {
   'Use selected picture': '선택한 이미지 사용',
   'Send forms to': '양식 전송 대상',
   Method: '전송 방식',
-  'Enter an https:// or mailto: address': 'Enter an https:// or mailto: address',
+  'Enter an https:// or mailto: address': 'https:// 또는 mailto: 주소를 입력하세요',
   'Without an address the forms send nothing': '주소가 없으면 양식 데이터가 전송되지 않습니다',
   'Site address': '사이트 주소',
-  'Enter an https:// or http:// address': 'Enter an https:// or http:// address',
+  'Enter an https:// or http:// address': 'https:// 또는 http:// 주소를 입력하세요',
 } satisfies Record<MessageKey, string>

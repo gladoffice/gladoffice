@@ -2748,8 +2748,8 @@ export default {
   'Use selected picture': 'استخدام الصورة المحددة',
   'Send forms to': 'إرسال النماذج إلى',
   Method: 'طريقة الإرسال',
-  'Enter an https:// or mailto: address': 'Enter an https:// or mailto: address',
+  'Enter an https:// or mailto: address': 'أدخل عنوانًا يبدأ بـ https:// أو mailto:',
   'Without an address the forms send nothing': 'لن ترسل النماذج أي بيانات من دون عنوان',
   'Site address': 'رابط الموقع',
-  'Enter an https:// or http:// address': 'Enter an https:// or http:// address',
+  'Enter an https:// or http:// address': 'أدخل عنوانًا يبدأ بـ https:// أو http://',
 } satisfies Record<MessageKey, string>
