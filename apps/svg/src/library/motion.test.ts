@@ -8,7 +8,7 @@ import type { Project } from '../model/types'
 import { ApplyMotionCommand } from '../store/bone-commands'
 import { Editor } from '../store/editor.svelte'
 import { MOTIONS, type Motion } from './index'
-import { applyMotion, drawnOutline, motionsFor } from './motion'
+import { applyMotion, drawnOutline, motionsFor, rootTravel } from './motion'
 import { ACCOUNTANT, CAT, DOG, FOX, GOBLIN, PERSON } from './testing'
 
 const open = (text: string) => readSvgFile(text, 'asset.svg').project
@@ -143,6 +143,46 @@ describe('motion library', () => {
         expect(pointAt(project, foot, t).y).toBeLessThan(940)
         expect(pointAt(project, foot, t, true).y).toBeLessThan(941)
       }
+    }
+  })
+
+  it('a travelling motion shifted by its root travel stays in place with its feet on its legs', () => {
+    for (const text of [PERSON, DOG]) {
+      const before = open(text)
+      expect(rootTravel(before)).toBeNull()
+      expect(rootTravel(applied(before, 'idle'))).toBeNull()
+      const project = applied(before, 'walk')
+      const travel = rootTravel(project)!
+      expect(travel(0)).toBe(0)
+      expect(travel(project.duration)).toBeGreaterThan(project.width / 2)
+      const ids = Object.keys(project.bones!)
+      const inPlace = (id: string, t: number, tip = false) => {
+        const point = pointAt(project, id, t, tip)
+        return { x: point.x - travel(t), y: point.y }
+      }
+      const root0 = inPlace('root', 0)
+      let worst = 0
+      for (let t = 0; t <= project.duration; t += 1000 / project.fps) {
+        // the root stays where it starts; as drawn it walks away
+        expect(Math.abs(inPlace('root', t).x - root0.x)).toBeLessThan(0.01)
+        // every bone stays on the artboard, the IK targets with the legs they drive
+        for (const id of ids) {
+          const point = inPlace(id, t)
+          expect(point.x).toBeGreaterThan(0)
+          expect(point.x).toBeLessThan(project.width)
+        }
+        for (const constraint of project.ik ?? []) {
+          const last = constraint.boneIds.at(-1)!
+          const tip = inPlace(last, t, true)
+          const target = inPlace(constraint.targetId, t)
+          worst = Math.max(worst, Math.hypot(tip.x - target.x, tip.y - target.y))
+        }
+      }
+      // as close as the motion puts them (a stretched leg falls a little short of its target)
+      expect(worst).toBeLessThan(5)
+      expect(
+        Math.max(...ids.map((id) => pointAt(project, id, project.duration).x)),
+      ).toBeGreaterThan(project.width)
     }
   })
 
