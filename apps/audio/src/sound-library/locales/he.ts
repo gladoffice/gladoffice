@@ -18,5 +18,5 @@ export default {
   category_people: 'אנשים',
   category_music: 'מוזיקה',
   category_cartoon: 'קריקטורה',
-  category_ambience: 'Ambience',
+  category_ambience: 'צלילי סביבה',
 } satisfies Record<keyof typeof en, string>

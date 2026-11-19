@@ -18,5 +18,5 @@ export default {
   category_people: '인물',
   category_music: '음악',
   category_cartoon: '카툰',
-  category_ambience: 'Ambience',
+  category_ambience: '환경음',
 } satisfies Record<keyof typeof en, string>

@@ -18,5 +18,5 @@ export default {
   category_people: 'Lidé',
   category_music: 'Hudba',
   category_cartoon: 'Kreslený film',
-  category_ambience: 'Ambience',
+  category_ambience: 'Ruchy prostředí',
 } satisfies Record<keyof typeof en, string>
