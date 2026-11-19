@@ -3,11 +3,13 @@
 import type { Block, FieldDisplay } from '@gladoffice/docx-engine'
 import { excerpt, PLACEHOLDER, type IssueDraft } from '../check'
 import { headerFooterState, listComments, listRevisions, type OpenDocument } from './docx'
+import { blockFieldSpans, fieldSpanName } from './docx-access'
 
 export const DOCS_CHECKS = [
   'field_not_evaluated',
   'broken_ref',
   'toc_stale',
+  'content_inside_field',
   'missing_image',
   'chart_empty',
   'empty_heading',
@@ -41,6 +43,7 @@ export function checkDocument(doc: OpenDocument): IssueDraft[] {
   checkFields(blocks, parsed, at, issues)
   checkRefs(parsed, at, issues)
   checkToc(blocks, issues)
+  checkInsideFields(doc, issues)
   for (const b of blocks) {
     if (b.brokenImage) {
       issues.push(
@@ -102,6 +105,30 @@ export function checkDocument(doc: OpenDocument): IssueDraft[] {
     })
   }
   return issues
+}
+
+/**
+ * A block between the begin and end of a field that spans blocks (a chart or paragraph
+ * inside a table of contents) is lost when Word updates the field. The field's own lines
+ * are protected passthrough paragraphs; anything else there is reported.
+ */
+function checkInsideFields(doc: OpenDocument, issues: IssueDraft[]): void {
+  const top = doc.editor.state.doc
+  for (const span of blockFieldSpans(doc)) {
+    for (let index = span.first + 1; index < span.last; index++) {
+      const node = top.child(index)
+      if (node.type.name === 'docProtected' && node.attrs.blockType === 'passthrough') continue
+      const what = node.type.name === 'docProtected' ? String(node.attrs.blockType) : 'block'
+      issues.push({
+        code: 'content_inside_field',
+        level: 'error',
+        path: `block[${index}]`,
+        blockIndex: index,
+        message: `${what} is inside ${fieldSpanName(span)}; Word drops it when it updates the field. Move it after block ${span.last} or before block ${span.first}.`,
+        ...(node.textContent.trim() ? { context: excerpt(node.textContent, 80) } : {}),
+      })
+    }
+  }
 }
 
 function pmBlocks(doc: OpenDocument): PmBlock[] {

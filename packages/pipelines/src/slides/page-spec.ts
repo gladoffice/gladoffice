@@ -26,6 +26,17 @@ import {
 } from '@gladoffice/pptx-engine'
 import { buildRenderSlide, EMU_PER_PX_96, type FontMetricsProvider } from '@gladoffice/pptx-render'
 import { coverCropFractions } from './cover-crop'
+import {
+  addSpecChart,
+  addSpecTable,
+  parseChartElement,
+  parseTableElement,
+  type SpecChart,
+  type SpecTable,
+} from './page-spec-native'
+import { asRecord, normColor, num, type SpecBase } from './spec-values'
+
+export type { SpecChart, SpecTable } from './page-spec-native'
 
 export const SPEC_CANVAS_W = 1280
 export const SPEC_CANVAS_H = 720
@@ -77,13 +88,6 @@ export interface SpecParagraph {
   bullet?: boolean
 }
 
-interface SpecBase {
-  x: number
-  y: number
-  w: number
-  h: number
-}
-
 export interface SpecShape extends SpecBase {
   type: 'shape'
   shape: string
@@ -108,7 +112,7 @@ export interface SpecImage extends SpecBase {
   url: string
 }
 
-export type SpecElement = SpecShape | SpecText | SpecImage
+export type SpecElement = SpecShape | SpecText | SpecImage | SpecChart | SpecTable
 
 export interface PageSpec {
   background?: string
@@ -116,23 +120,6 @@ export interface PageSpec {
 }
 
 const EMU_PER_PT = 12700
-
-function asRecord(v: unknown): Record<string, unknown> {
-  return v && typeof v === 'object' ? (v as Record<string, unknown>) : {}
-}
-
-/** #RGB / #RRGGBB / #RRGGBBAA → normalized #RRGGBB(AA), else undefined */
-function normColor(v: unknown): string | undefined {
-  if (typeof v !== 'string') return undefined
-  let hex = v.trim().replace(/^#/, '').toUpperCase()
-  if (/^[0-9A-F]{3}$/.test(hex)) hex = [...hex].map((c) => c + c).join('')
-  return /^[0-9A-F]{6}([0-9A-F]{2})?$/.test(hex) ? `#${hex}` : undefined
-}
-
-function num(v: unknown): number | undefined {
-  const n = typeof v === 'string' ? Number(v) : v
-  return typeof n === 'number' && Number.isFinite(n) ? n : undefined
-}
 
 /**
  * Index of the `}` that closes the object opening at `start`, tracking string
@@ -169,12 +156,37 @@ export interface ParseSpecOptions {
   localImages?: boolean
 }
 
+/**
+ * `fatal`: the page names something it cannot have (an unknown element type, a chart
+ * or table that cannot be built as written); a deck build refuses the whole deck rather
+ * than losing the page.
+ */
+export type PageSpecParse =
+  { ok: true; spec: PageSpec; warnings: string[] } | { ok: false; error: string; fatal?: true }
+
+const ELEMENT_TYPES = ['text', 'shape', 'image', 'chart', 'table']
+
+function unknownTypeError(i: number, type: unknown): string {
+  const later: Record<string, string> = {
+    connector: 'addConnector',
+    diagram: 'addSmartArt',
+    smartArt: 'addSmartArt',
+  }
+  const op = typeof type === 'string' ? later[type] : undefined
+  return (
+    `element ${i}: unknown type ${JSON.stringify(type)}; a page spec element is one of ${ELEMENT_TYPES.join(', ')}` +
+    (op
+      ? `. Build the deck, then add it with the slides op ${op} (the slides guide's insert group)`
+      : '')
+  )
+}
+
 export function parsePageSpec(
   raw: string,
   canvasW = SPEC_CANVAS_W,
   canvasH = SPEC_CANVAS_H,
   opts: ParseSpecOptions = {},
-): { ok: true; spec: PageSpec; warnings: string[] } | { ok: false; error: string } {
+): PageSpecParse {
   const text = String(raw ?? '')
   const start = text.indexOf('{')
   if (start < 0) return { ok: false, error: 'no JSON object found in the output' }
@@ -199,7 +211,7 @@ export function parsePageSpecObject(
   canvasW = SPEC_CANVAS_W,
   canvasH = SPEC_CANVAS_H,
   opts: ParseSpecOptions = {},
-): { ok: true; spec: PageSpec; warnings: string[] } | { ok: false; error: string } {
+): PageSpecParse {
   const root = asRecord(parsed)
   const rawEls = Array.isArray(root.elements) ? root.elements : []
   if (rawEls.length === 0) return { ok: false, error: 'the "elements" array is missing or empty' }
@@ -364,7 +376,15 @@ export function parsePageSpecObject(
       continue
     }
 
-    warnings.push(`element ${i}: unknown type "${String(type)}", dropped`)
+    if (type === 'chart' || type === 'table') {
+      const r = type === 'chart' ? parseChartElement(el, i, base) : parseTableElement(el, i, base)
+      if (!r.ok) return { ok: false, error: r.error, fatal: true }
+      warnings.push(...r.warnings)
+      keep(r.el, i)
+      continue
+    }
+
+    return { ok: false, error: unknownTypeError(i, type), fatal: true }
   }
 
   if (elements.length === 0) {
@@ -532,7 +552,8 @@ export async function buildPagePptx(
   canvasW = SPEC_CANVAS_W,
 ): Promise<{ bytes: Uint8Array; imageFailures: string[]; imageWarnings: string[] }> {
   const opened = await openPptx(await createBlankPptx())
-  const slide = opened.deck.slides[0]!
+  // the slide ops behind charts and tables reparse the slide: re-read it after one
+  let slide = opened.deck.slides[0]!
   const scale = opened.deck.size.cx / canvasW
   const toEmu = (px: number) => Math.round(px * scale)
   const anchorOf = (
@@ -572,6 +593,12 @@ export async function buildPagePptx(
       y: toEmu(el.y),
       cx: Math.max(1, toEmu(el.w)),
       cy: Math.max(1, toEmu(el.h)),
+    }
+    if (el.type === 'chart' || el.type === 'table') {
+      if (el.type === 'chart') addSpecChart(opened, el, offset)
+      else addSpecTable(opened, el, offset)
+      slide = opened.deck.slides[0]!
+      continue
     }
     if (el.type === 'image') {
       const img = fetched.get(el.url)

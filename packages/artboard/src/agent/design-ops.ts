@@ -51,6 +51,8 @@ import {
   fill,
   fontStretch,
   fontVariation,
+  boxFields,
+  stackIndex,
   locate,
   pageIndex,
   pageRef,
@@ -60,6 +62,7 @@ import {
   type OpRecord,
 } from './op-common'
 import { ANIMATION_NOTES, KEYFRAMES_TOPIC, SLIDE_OP_SCHEMAS, applySlideOp } from './slide-ops'
+import { DESIGN_OP_EXAMPLES } from './design-examples'
 import { MODEL3D_OP_SCHEMAS, applyModel3dOp } from './model3d-ops'
 import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
 import { FEATURE_3D } from '@gladoffice/platform/features'
@@ -219,7 +222,7 @@ const lineCap = z.enum(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
 const textStyle = {
   fontFamily: styleValue,
   fontSize: z.number().min(6).max(600).describe('px'),
-  fontWeight: z.number().min(1).max(1000),
+  fontWeight: z.number().min(1).max(1000).describe('CSS weight units'),
   italic: z.boolean(),
   underline: z.boolean(),
   strike: z.boolean(),
@@ -238,8 +241,8 @@ const textStyle = {
 const SHAPE_ID_NOTE = `shapeId takes ${SHAPE_NAMES.join(', ')}; or a PowerPoint preset as prst:<preset> (prst:star7, prst:flowChartDecision, prst:wedgeRectCallout, …)`
 
 const SETTABLE = {
-  x: z.number().describe('px'),
-  y: z.number().describe('px'),
+  x: z.number().describe('px, any'),
+  y: z.number().describe('px, any'),
   width: z.number().positive().describe('px'),
   height: z.number().positive().describe('px'),
   rotation: z.number().describe('degrees'),
@@ -554,15 +557,14 @@ const OP_SCHEMAS = {
         .object({
           type: z.enum(['text', 'shape', 'image', 'line']),
           id: z.string().optional(),
-          x: z.number().optional(),
-          y: z.number().optional(),
-          width: z.number().optional(),
-          height: z.number().optional(),
+          ...boxFields,
+          width: z.number().optional().describe('px, > 0'),
+          height: z.number().optional().describe('px, > 0'),
           text: z.string().optional(),
         })
         .catchall(z.unknown())
         .describe('type, id? and the fields updateElement.set takes; text also paragraphs'),
-      index: z.number().int().min(0).optional().describe('stacking position (default: on top)'),
+      index: stackIndex,
     })
     .describe(
       'Add a text, shape, image or line; unset fields take the editor defaults. Returns the new id',
@@ -577,11 +579,8 @@ const OP_SCHEMAS = {
           'the embed code the site gives (Share › Embed): an <iframe> with an https src, or a <script> snippet; a plain URL is refused',
         ),
       id: z.string().optional(),
-      x: z.number().optional(),
-      y: z.number().optional(),
-      width: z.number().positive().optional(),
-      height: z.number().positive().optional(),
-      index: z.number().int().min(0).optional().describe('stacking position (default: on top)'),
+      ...boxFields,
+      index: stackIndex,
     })
     .describe(
       "Add embedded content (a video, map, post…) from its embed code, checked as Insert › Embed checks it; sized to the code's own aspect unless width/height are given. Returns the new id",
@@ -623,18 +622,18 @@ const OP_SCHEMAS = {
     .object({
       op: z.literal('move'),
       id: elementId,
-      x: z.number().optional(),
-      y: z.number().optional(),
-      dx: z.number().optional(),
-      dy: z.number().optional(),
+      x: z.number().optional().describe('px, any'),
+      y: z.number().optional().describe('px, any'),
+      dx: z.number().optional().describe('px, any'),
+      dy: z.number().optional().describe('px, any'),
     })
     .describe('Move an element to x/y or by dx/dy (px; group children are relative to the group)'),
   resize: z
     .object({
       op: z.literal('resize'),
       id: elementId,
-      width: z.number().positive().optional(),
-      height: z.number().positive().optional(),
+      width: boxFields.width,
+      height: boxFields.height,
     })
     .describe('Set the width and/or height of an element (px, top-left stays put)'),
   addPage: z
@@ -663,8 +662,8 @@ const OP_SCHEMAS = {
   resizeDocument: z
     .object({
       op: z.literal('resizeDocument'),
-      width: z.number().int().min(1).max(20000),
-      height: z.number().int().min(1).max(20000),
+      width: z.number().int().min(1).max(20000).describe('px'),
+      height: z.number().int().min(1).max(20000).describe('px'),
       scaleContent: z
         .boolean()
         .optional()
@@ -688,7 +687,7 @@ const OP_SCHEMAS = {
     .object({
       op: z.literal('makeRamp'),
       color,
-      steps: z.number().int().min(5).max(9).optional().describe('default 7'),
+      steps: z.number().int().min(5).max(9).optional().describe('count, default 7'),
     })
     .describe(
       "Shades of a colour (cool darks, warm lights) added to the document's palette; the record's colors, darkest first, are the steps",
@@ -891,6 +890,7 @@ export function designOpCatalogBody(with3d = FEATURE_3D): OpCatalogBody {
         group: groups.find((g) => (g.ops as readonly string[]).includes(op))!.name,
         signature: signatureOf(schema),
         note: zod.description,
+        ...(DESIGN_OP_EXAMPLES[op] ? { examples: DESIGN_OP_EXAMPLES[op] } : {}),
         schema,
       }
     }),

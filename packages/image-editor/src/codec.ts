@@ -3,6 +3,7 @@
 // codecs; TIFF, PSD, animated GIF in and out and AVIF out in a worker started the first time
 // such a file opens or saves; HEIC on the page (it needs the browser's video decoder).
 import { MAX_SIDE } from './doc'
+import { canvasEncode, drawnPixels } from './formats/canvas-codec'
 import type { SaveOptions } from './formats/save-options'
 import { blank, fitInto, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
 // the save formats' small facts live with the format list, which the tab loads at once
@@ -23,12 +24,14 @@ export type SaveType =
 /**
  * A layer as a file holds it, the size of the picture, with the layer model's extras (PSD):
  * `id` names a group for its layers' `parent`; `psd` is an adjustment layer's adjustment as
- * ag-psd has it, turned into `adjustment` (and back) on the page by `src/adjust/registry.ts`.
+ * ag-psd has it, turned into `adjustment` (and back) on the page by `src/adjust/registry.ts`;
+ * `active` marks the active layer (a PSD keeps it as its selected layer).
  */
 export type LayerData = Pick<Layer, 'name' | 'visible' | 'opacity' | 'pixels'> &
   Partial<Pick<Layer, 'id' | 'blend' | 'kind' | 'parent' | 'folded' | 'adjustment' | 'delay' | 'anim'>> & {
     mask?: Pick<Layer, 'visible' | 'pixels'>
     psd?: { type: string }
+    active?: true
   }
 
 export interface Decoded {
@@ -237,11 +240,8 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   // the file's own size upright: EXIF orientations 5–8 swap the sides
   const [fileW, fileH] = turn >= 5 ? [source.height, source.width] : [source.width, source.height]
   const notes = { ...scaledFrom(fileW, fileH), ...(truncated(all) ? { truncated: true as const } : {}) }
-  const canvas = new OffscreenCanvas(width, height)
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
-  ctx.drawImage(source, 0, 0, width, height)
+  const pixels = drawnPixels(source, width, height)
   if ('close' in source && typeof source.close === 'function') source.close()
-  const pixels = { width, height, data: ctx.getImageData(0, 0, width, height).data }
   if (extra === 'raw')
     return { pixels: (await import('./formats/orient')).orient(pixels, turn), type: 'image/x-raw', rawPreview: true, ...notes }
   if (turn !== 1) return { pixels: (await import('./formats/orient')).orient(pixels, turn), type: 'image/heic', ...notes }
@@ -281,18 +281,7 @@ const byCanvas = (type: SaveType, o: SaveOptions) =>
 export async function encode(p: Pixels, type: SaveType = 'image/png', options?: SaveOptions | number): Promise<Blob> {
   const o = optionsOf(options)
   if (!byCanvas(type, o)) return encodeLayers([{ name: '', visible: true, opacity: 1, pixels: p }], p.width, p.height, type, o)
-  const quality = o.quality
-  const canvas = new OffscreenCanvas(p.width, p.height)
-  const ctx = canvas.getContext('2d')!
-  const image = new ImageData(new Uint8ClampedArray(p.data), p.width, p.height)
-  if (type === 'image/jpeg') {
-    const layer = new OffscreenCanvas(p.width, p.height)
-    layer.getContext('2d')!.putImageData(image, 0, 0)
-    ctx.fillStyle = '#fff'
-    ctx.fillRect(0, 0, p.width, p.height)
-    ctx.drawImage(layer, 0, 0)
-  } else ctx.putImageData(image, 0, 0)
-  const blob = await canvas.convertToBlob({ type, quality: (quality ?? 92) / 100 })
+  const blob = await canvasEncode(p, type as 'image/png' | 'image/jpeg' | 'image/webp', o.quality)
   if (blob.type !== type) {
     if (type === 'image/webp') throw named('WebpUnsupported')
     throw new Error(`the browser wrote ${blob.type || 'no picture'} for ${type}`)
@@ -311,6 +300,7 @@ export async function encodeLayers(
   height: number,
   type: SaveType,
   options?: SaveOptions | number,
+  active?: number,
 ): Promise<Blob> {
   const o = optionsOf(options)
   const flat = () => flatLayers(layers, width, height)
@@ -344,10 +334,14 @@ export async function encodeLayers(
             ? { op: 'encode-avif', pixels: await flat(), quality: o.quality ?? 80 }
             : type === 'image/gif'
               ? { op: 'encode-gif', layers: plain(layers.filter((l) => !l.kind)), width, height, options: o }
-              : { op: 'encode-psd', layers: plain(await (await import('./layers/psd')).forPsd(layers, width, height)), width, height, pixels: await flat() },
+              : { op: 'encode-psd', layers: plain(await (await import('./layers/psd')).forPsd(withActive(layers, active), width, height)), width, height, pixels: await flat() },
   )
   return new Blob([bytes.slice()], { type })
 }
+
+/** the layers with the one at `active` marked as the active layer */
+const withActive = (layers: readonly LayerData[], active?: number): readonly LayerData[] =>
+  active === undefined ? layers : layers.map((l, i) => (i === active ? { ...l, active: true } : l))
 
 /** the sizes of an ICO's pictures */
 export const ICO_SIZES = [16, 32, 48, 256] as const

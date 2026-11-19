@@ -74,7 +74,7 @@ import {
   type ClipOp,
 } from './video-clips'
 
-const ms = (what: string) => z.number().describe(`${what}, ms`)
+const ms = (what: string) => z.number().describe(`${what}, ms ≥ 0`)
 const lane = z.enum(AUDIO_TRACKS).describe('music, sfx (sound effects) or voice')
 const clipFields = {
   start: ms('when it starts on the video clock').optional(),

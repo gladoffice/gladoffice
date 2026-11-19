@@ -770,15 +770,15 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
   }
 
   const rowSig = (name: string, extra: string) =>
-    `{ op: "${name}", target, row, ${extra} }  // target must match one native table (nodeType "table" and/or blockIndexes); row is 0-based`
+    `{ op: "${name}", target, row: n(0-based), ${extra} }  // target must match one native table (nodeType "table" and/or blockIndexes); row is 0-based`
   const colSig = (name: string, extra: string) =>
-    `{ op: "${name}", target, col, ${extra} }  // target must match one native table; col is a 0-based grid column`
+    `{ op: "${name}", target, col: n(0-based), ${extra} }  // target must match one native table; col is a 0-based grid column`
 
   return [
     {
       name: 'insertTableRow',
       signature:
-        rowSig('insertTableRow', 'position?: "before"|"after", count?') +
+        rowSig('insertTableRow', 'position?: "before"|"after", count?: n(count 1-100)') +
         "; new rows copy the neighbouring row's cell shading/borders (default: after)",
       keys: ['row', 'position', 'count'],
       target: 'required',
@@ -794,7 +794,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     },
     {
       name: 'deleteTableRow',
-      signature: rowSig('deleteTableRow', 'count?') + '; cells merged across the row shrink',
+      signature: rowSig('deleteTableRow', 'count?: n(count 1-100)') + '; cells merged across the row shrink',
       keys: ['row', 'count'],
       target: 'required',
       validate(op, where) {
@@ -807,7 +807,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     {
       name: 'insertTableColumn',
       signature:
-        colSig('insertTableColumn', 'position?: "before"|"after", count?') +
+        colSig('insertTableColumn', 'position?: "before"|"after", count?: n(count 1-100)') +
         "; the new column takes the neighbouring column's width and cell formatting (default: after)",
       keys: ['col', 'position', 'count'],
       target: 'required',
@@ -823,7 +823,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     },
     {
       name: 'deleteTableColumn',
-      signature: colSig('deleteTableColumn', 'count?') + '; cells merged across the column shrink',
+      signature: colSig('deleteTableColumn', 'count?: n(count 1-100)') + '; cells merged across the column shrink',
       keys: ['col', 'count'],
       target: 'required',
       validate(op, where) {
@@ -836,7 +836,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     {
       name: 'mergeTableCells',
       signature:
-        '{ op: "mergeTableCells", target, range: { row, col, rowEnd?, colEnd? } }  // merge the rectangle (0-based grid coordinates, ends inclusive) into one cell; refused when an existing merged cell crosses the rectangle edge; the texts are kept as separate paragraphs',
+        '{ op: "mergeTableCells", target, range: { row, col, rowEnd?, colEnd?: n(0-based) } }  // merge the rectangle (0-based grid coordinates, ends inclusive) into one cell; refused when an existing merged cell crosses the rectangle edge; the texts are kept as separate paragraphs',
       keys: ['range'],
       target: 'required',
       validate(op, where) {
@@ -847,7 +847,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     {
       name: 'splitTableCell',
       signature:
-        '{ op: "splitTableCell", target, cell: { row, col } }  // undo a merge: the cell becomes one cell per grid slot it covered; the text stays in the top-left one',
+        '{ op: "splitTableCell", target, cell: { row, col: n(0-based) } }  // undo a merge: the cell becomes one cell per grid slot it covered; the text stays in the top-left one',
       keys: ['cell'],
       target: 'required',
       validate(op, where) {
@@ -858,7 +858,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     {
       name: 'setTableCellFormat',
       signature:
-        '{ op: "setTableCellFormat", target, range?: { row, col, rowEnd?, colEnd? }, fill?: "#RRGGBB"|null, vAlign?: "top"|"center"|"bottom"|null, width?: twips|"2.5cm"|"1in"|"72pt"|"96px", borders?: { all?, top?, left?, bottom?, right?: { style?: "single"|"dashed"|"double"|"none", width?: pt, color?: "#RRGGBB" }|null }|null, textDirection?: "lrTb"|"tbRl"|"btLr"|null, margins?: { top, right, bottom, left }|null }  // cells in the range (omitted = whole table); width sets the grid columns the range covers; borders: null = no borders on the cell, a side null = that side off; margins in twips or lengths, null = table default',
+        '{ op: "setTableCellFormat", target, range?: { row, col, rowEnd?, colEnd?: n(0-based) }, fill?: "#RRGGBB"|null, vAlign?: "top"|"center"|"bottom"|null, width?: twips(>0)|"2.5cm"|"1in"|"72pt"|"96px", borders?: { all?, top?, left?, bottom?, right?: { style?: "single"|"dashed"|"double"|"none", width?: pt(0-96), color?: "#RRGGBB" }|null }|null, textDirection?: "lrTb"|"tbRl"|"btLr"|null, margins?: { top, right, bottom, left: twips(≥0)|"0.2cm" }|null }  // cells in the range (omitted = whole table); width sets the grid columns the range covers; borders: null = no borders on the cell, a side null = that side off; margins in twips or lengths, null = table default',
       keys: ['range', 'fill', 'vAlign', 'width', 'borders', 'textDirection', 'margins'],
       target: 'required',
       validate(op, where) {
@@ -943,7 +943,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     {
       name: 'setTableLayout',
       signature:
-        '{ op: "setTableLayout", target, autoFit?: "contents"|"window"|"fixed", distributeColumns?: true, columns?: { from, to }, repeatHeaderRows?: n }  // distributeColumns evens all columns or columns from-to; repeatHeaderRows = top rows repeated on each page (0 = none)',
+        '{ op: "setTableLayout", target, autoFit?: "contents"|"window"|"fixed", distributeColumns?: true, columns?: { from, to: n(0-based) }, repeatHeaderRows?: n(rows ≥0) }  // distributeColumns evens all columns or columns from-to; repeatHeaderRows = top rows repeated on each page (0 = none)',
       keys: ['autoFit', 'distributeColumns', 'columns', 'repeatHeaderRows'],
       target: 'required',
       validate(op, where) {
@@ -971,7 +971,7 @@ export function tableOpDefs(h: TableOpHelpers): OpDef[] {
     {
       name: 'splitTable',
       signature:
-        '{ op: "splitTable", target, row }  // row (0-based, at least 1) starts a new table after an empty paragraph',
+        '{ op: "splitTable", target, row: n(0-based, ≥1) }  // row (0-based, at least 1) starts a new table after an empty paragraph',
       keys: ['row'],
       target: 'required',
       validate(op, where) {

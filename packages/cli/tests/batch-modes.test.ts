@@ -53,7 +53,7 @@ describe('batch modes on slides apply', () => {
   const ops = (dir: string) =>
     opsFile(dir, 'ops.json', [textbox(0, 'one'), textbox(7, 'nope'), textbox(0, 'three')])
 
-  it('atomic: writes nothing, reports the counts', async () => {
+  it('strict (the default): writes nothing, reports the counts', async () => {
     const dir = tempDir()
     const pptx = await deck(dir)
     const before = readFileSync(pptx)
@@ -66,10 +66,19 @@ describe('batch modes on slides apply', () => {
     expect(text.stderr).toContain('batch: 0 of 3 ops applied, 1 failed, 2 skipped')
   })
 
-  it('best effort: applies ops 0 and 2, answers partial', async () => {
+  it('best-effort: applies ops 0 and 2, answers partial', async () => {
     const dir = tempDir()
     const pptx = await deck(dir)
-    const r = await run(['slides', 'apply', pptx, '--ops', ops(dir), '--best-effort', '--json'])
+    const r = await run([
+      'slides',
+      'apply',
+      pptx,
+      '--ops',
+      ops(dir),
+      '--mode',
+      'best-effort',
+      '--json',
+    ])
     expect(r.code).toBe(0)
     expect(r.json().status).toBe('partial')
     expect(r.json().summary).toBe('applied 2 of 3 ops to deck.pptx; 1 failed')
@@ -81,64 +90,58 @@ describe('batch modes on slides apply', () => {
     expect(texts).toContain('three')
   })
 
-  it('stop on error: applies op 0 only, skips op 2', async () => {
-    const dir = tempDir()
-    const pptx = await deck(dir)
-    const r = await run(['slides', 'apply', pptx, '--ops', ops(dir), '--stop-on-error', '--json'])
-    expect(r.code).toBe(0)
-    expect(r.json().status).toBe('partial')
-    expect(r.json().summary).toBe('applied 1 of 3 ops to deck.pptx; 1 failed, 1 skipped')
-    expect(r.json().detail.batch).toEqual({ total: 3, applied: 1, failed: 1, skipped: 1 })
-    const read = await run(['slides', 'read', pptx, '--full', '--json'])
-    const texts = JSON.stringify(read.json().detail.pages[0])
-    expect(texts).toContain('one')
-    expect(texts).not.toContain('three')
-  })
-
   it('a clean batch stays status ok with the counts', async () => {
     const dir = tempDir()
     const pptx = await deck(dir)
     const clean = opsFile(dir, 'clean.json', [textbox(0, 'a'), textbox(0, 'b')])
-    const r = await run(['slides', 'apply', pptx, '--ops', clean, '--best-effort', '--json'])
+    const r = await run([
+      'slides',
+      'apply',
+      pptx,
+      '--ops',
+      clean,
+      '--mode',
+      'best-effort',
+      '--json',
+    ])
     expect(r.json().status).toBe('ok')
     expect(r.json().detail.batch).toEqual({ total: 2, applied: 2, failed: 0, skipped: 0 })
     expect(r.json().detail.failures).toBeUndefined()
   })
 
-  it('refuses both modes at once and keeps --isolation per_op as an alias', async () => {
+  it('refuses a mode it does not have and the old flags', async () => {
     const dir = tempDir()
     const pptx = await deck(dir)
-    const both = await run([
+    for (const extra of [
+      ['--mode', 'atomic'],
+      ['--mode', 'best_effort'],
+      ['--best-effort'],
+      ['--stop-on-error'],
+      ['--isolation', 'per_op'],
+    ]) {
+      const r = await run(['slides', 'apply', pptx, '--ops', ops(dir), ...extra, '--json'])
+      expect(r.code, extra.join(' ')).toBe(1)
+      expect(['invalid_argument', 'unknown_option']).toContain(r.json().error)
+    }
+    const strict = await run([
       'slides',
       'apply',
       pptx,
       '--ops',
       ops(dir),
-      '--best-effort',
-      '--stop-on-error',
+      '--mode',
+      'strict',
       '--json',
     ])
-    expect(both.code).toBe(1)
-    expect(both.json().error).toBe('invalid_argument')
-    const alias = await run([
-      'slides',
-      'apply',
-      pptx,
-      '--ops',
-      ops(dir),
-      '--isolation',
-      'per_op',
-      '--json',
-    ])
-    expect(alias.json().status).toBe('partial')
-    expect(alias.json().detail.batch.applied).toBe(2)
+    expect(strict.code).toBe(1)
+    expect(strict.json().detail.batch).toEqual({ total: 3, applied: 0, failed: 1, skipped: 2 })
   })
 
-  it('every op rejected is an error even in best effort', async () => {
+  it('every op rejected is an error even in best-effort', async () => {
     const dir = tempDir()
     const pptx = await deck(dir)
     const bad = opsFile(dir, 'bad.json', [textbox(7, 'x'), textbox(8, 'y')])
-    const r = await run(['slides', 'apply', pptx, '--ops', bad, '--best-effort', '--json'])
+    const r = await run(['slides', 'apply', pptx, '--ops', bad, '--mode', 'best-effort', '--json'])
     expect(r.code).toBe(1)
     expect(r.json().detail.batch).toEqual({ total: 2, applied: 0, failed: 2, skipped: 0 })
     const dry = await run([
@@ -147,7 +150,8 @@ describe('batch modes on slides apply', () => {
       pptx,
       '--ops',
       bad,
-      '--best-effort',
+      '--mode',
+      'best-effort',
       '--dry-run',
       '--json',
     ])
@@ -168,7 +172,7 @@ describe('batch modes on sheet apply', () => {
     return JSON.stringify(r.json().detail)
   }
 
-  it('atomic: nothing written, counts in the error', async () => {
+  it('strict (the default): nothing written, counts in the error', async () => {
     const dir = tempDir()
     const xlsx = await book(dir)
     const before = readFileSync(xlsx)
@@ -180,10 +184,19 @@ describe('batch modes on sheet apply', () => {
     expect(readFileSync(xlsx).equals(before)).toBe(true)
   })
 
-  it('best effort: drops the bad op and writes the other two', async () => {
+  it('best-effort: drops the bad op and writes the other two', async () => {
     const dir = tempDir()
     const xlsx = await book(dir)
-    const r = await run(['sheet', 'apply', xlsx, '--ops', ops(dir), '--best-effort', '--json'])
+    const r = await run([
+      'sheet',
+      'apply',
+      xlsx,
+      '--ops',
+      ops(dir),
+      '--mode',
+      'best-effort',
+      '--json',
+    ])
     expect(r.code).toBe(0)
     expect(r.json().status).toBe('partial')
     expect(r.json().detail.batch).toEqual({ total: 3, applied: 2, failed: 1, skipped: 0 })
@@ -193,18 +206,6 @@ describe('batch modes on sheet apply', () => {
     expect(text).toContain('three')
   })
 
-  it('stop on error: writes only what came before the rejection', async () => {
-    const dir = tempDir()
-    const xlsx = await book(dir)
-    const r = await run(['sheet', 'apply', xlsx, '--ops', ops(dir), '--stop-on-error', '--json'])
-    expect(r.code).toBe(0)
-    expect(r.json().status).toBe('partial')
-    expect(r.json().detail.batch).toEqual({ total: 3, applied: 1, failed: 1, skipped: 1 })
-    const text = await cells(xlsx)
-    expect(text).toContain('one')
-    expect(text).not.toContain('three')
-  })
-
   it("every op rejected keeps the first rejection's own reason, hints and detail", async () => {
     const dir = tempDir()
     const xlsx = await book(dir)
@@ -212,11 +213,11 @@ describe('batch modes on sheet apply', () => {
       { op: 'set_cell', sheet: 'Nope', address: 'A1', value: 'x' },
       { op: 'frobnicate' },
     ])
-    const r = await run(['sheet', 'apply', xlsx, '--ops', bad, '--best-effort', '--json'])
+    const r = await run(['sheet', 'apply', xlsx, '--ops', bad, '--mode', 'best-effort', '--json'])
     expect(r.code).toBe(1)
     expect(r.json().error).toBe('sheet_not_found')
     expect(r.json().message).toMatch(/^no ops were applied: ops\[0\]: sheet not found: Nope/)
-    expect(r.json().suggestion).toBe('use one of the names in detail.sheets')
+    expect(r.json().suggestion).toMatch(/^use one of the names in detail\.sheets, then resend/)
     expect(r.json().detail.sheets).toEqual(['table'])
     expect(r.json().detail.batch).toEqual({ total: 2, applied: 0, failed: 2, skipped: 0 })
     expect(
@@ -227,7 +228,7 @@ describe('batch modes on sheet apply', () => {
     ).toEqual([0, 1])
   })
 
-  it('a rejection the DSL cannot pin to one op stays fatal in best effort', async () => {
+  it('a rejection the DSL cannot pin to one op stays fatal in best-effort', async () => {
     const dir = tempDir()
     const xlsx = await book(dir)
     // structural and content ops mix since sheet apply replays shifts; defined names still refuse
@@ -235,7 +236,7 @@ describe('batch modes on sheet apply', () => {
       { op: 'insert_rows', sheet: 'table', row: 1, count: 1 },
       { op: 'add_defined_name', name: 'Later', ref: 'table!$B$2' },
     ])
-    const r = await run(['sheet', 'apply', xlsx, '--ops', mixed, '--best-effort', '--json'])
+    const r = await run(['sheet', 'apply', xlsx, '--ops', mixed, '--mode', 'best-effort', '--json'])
     expect(r.code).toBe(1)
     expect(r.json().message).toContain('cannot share a batch')
   })
@@ -250,7 +251,8 @@ describe('batch modes on sheet apply', () => {
       xlsx,
       '--ops',
       ops(dir),
-      '--best-effort',
+      '--mode',
+      'best-effort',
       '--dry-run',
       '--json',
     ])
@@ -272,7 +274,7 @@ describe('batch modes on docs apply', () => {
     return JSON.stringify(r.json().detail.items)
   }
 
-  it('atomic: nothing written, counts in the error', async () => {
+  it('strict (the default): nothing written, counts in the error', async () => {
     const dir = tempDir()
     const docx = await document(dir)
     const before = readFileSync(docx)
@@ -282,10 +284,19 @@ describe('batch modes on docs apply', () => {
     expect(readFileSync(docx).equals(before)).toBe(true)
   })
 
-  it('best effort: applies ops 0 and 2', async () => {
+  it('best-effort: applies ops 0 and 2', async () => {
     const dir = tempDir()
     const docx = await document(dir)
-    const r = await run(['docs', 'apply', docx, '--ops', ops(dir), '--best-effort', '--json'])
+    const r = await run([
+      'docs',
+      'apply',
+      docx,
+      '--ops',
+      ops(dir),
+      '--mode',
+      'best-effort',
+      '--json',
+    ])
     expect(r.code).toBe(0)
     expect(r.json().status).toBe('partial')
     expect(r.json().detail.batch).toEqual({ total: 3, applied: 2, failed: 1, skipped: 0 })
@@ -294,17 +305,5 @@ describe('batch modes on docs apply', () => {
     const t = await text(docx)
     expect(t).toContain('Text')
     expect(t).toContain('Extra')
-  })
-
-  it('stop on error: applies op 0 only', async () => {
-    const dir = tempDir()
-    const docx = await document(dir)
-    const r = await run(['docs', 'apply', docx, '--ops', ops(dir), '--stop-on-error', '--json'])
-    expect(r.code).toBe(0)
-    expect(r.json().detail.batch).toEqual({ total: 3, applied: 1, failed: 1, skipped: 1 })
-    const t = await text(docx)
-    expect(t).toContain('Text')
-    expect(t).toContain('More')
-    expect(t).not.toContain('Extra')
   })
 })

@@ -773,7 +773,9 @@
       "surface": "ai-op",
       "defined": "packages/pptx-ops/src/ops/insert-ops.ts",
       "tests": [
-        "packages/cli/tests/slides-ops-shapes.test.ts › addChart inserts a native chart and setChart changes"
+        "packages/cli/tests/slides-ops-shapes.test.ts › addChart inserts a native chart and setChart changes",
+        "packages/cli/tests/slides-ops-tables.test.ts › addChart sets legend, data labels and font size",
+        "packages/cli/tests/slides-ops-tables.test.ts › created returns the durable id slides read shows"
       ],
       "status": "covered"
     },
@@ -1074,9 +1076,11 @@
     {
       "id": "slides-op.setChart",
       "surface": "ai-op",
-      "defined": "packages/pptx-ops/src/ops/element-ops.ts",
+      "defined": "packages/pptx-ops/src/ops/table-ops.ts",
       "tests": [
-        "packages/cli/tests/slides-ops-shapes.test.ts › addChart inserts a native chart and setChart changes"
+        "packages/cli/tests/slides-ops-shapes.test.ts › addChart inserts a native chart and setChart changes",
+        "packages/cli/tests/slides-ops-tables.test.ts › setChart takes the documented patch and keeps the font size",
+        "packages/cli/tests/slides-ops-tables.test.ts › setChart refuses a patch field it does not know"
       ],
       "status": "covered"
     },

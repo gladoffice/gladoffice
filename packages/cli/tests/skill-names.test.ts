@@ -40,6 +40,7 @@ const DOMAINS: GuideDomain[] = [
   'svg',
   'audio',
   'image',
+  'pdf',
 ]
 
 /** A word shaped like a tool name (as in mcp-wording.test.ts). */

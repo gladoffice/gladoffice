@@ -26,8 +26,8 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        startBlockIndex: { type: 'integer', description: 'start block index (0-based, inclusive)' },
-        endBlockIndex: { type: 'integer', description: 'end block index (inclusive)' },
+        startBlockIndex: { type: 'integer', minimum: 0, description: 'start block index (0-based, inclusive)' },
+        endBlockIndex: { type: 'integer', minimum: 0, description: 'end block index (0-based, inclusive)' },
         offset: {
           type: 'integer',
           description:
@@ -48,6 +48,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
         html: { type: 'string', description: 'restricted HTML fragment to insert' },
         afterBlockIndex: {
           type: 'integer',
+          minimum: -1,
           description:
             'insert after this block index; -1 = start of document; omitted = after the block containing the cursor',
         },
@@ -74,6 +75,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
         },
         afterBlockIndex: {
           type: 'integer',
+          minimum: -1,
           description:
             'insert after this block index (-1 = document start); omitted = whole document',
         },
@@ -93,8 +95,8 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        startBlockIndex: { type: 'integer', description: 'start block index (0-based, inclusive)' },
-        endBlockIndex: { type: 'integer', description: 'end block index (inclusive)' },
+        startBlockIndex: { type: 'integer', minimum: 0, description: 'start block index (0-based, inclusive)' },
+        endBlockIndex: { type: 'integer', minimum: 0, description: 'end block index (0-based, inclusive)' },
         html: { type: 'string', description: 'replacement restricted HTML fragment' },
       },
       required: ['startBlockIndex', 'endBlockIndex', 'html'],
@@ -164,13 +166,13 @@ export const AGENT_TOOLS: AgentToolDef[] = [
           enum: ['insertion', 'deletion', 'formatting', 'move'],
           description: 'only changes of this type',
         },
-        blockIndex: { type: 'integer', description: 'only changes inside this block' },
+        blockIndex: { type: 'integer', minimum: 0, description: 'only changes inside this block (0-based index)' },
         blockRange: {
           type: 'array',
-          items: { type: 'integer' },
+          items: { type: 'integer', minimum: 0 },
           minItems: 2,
           maxItems: 2,
-          description: '[from, to] block indexes, inclusive',
+          description: '[from, to] block indexes (0-based), inclusive',
         },
         before: { type: 'string', description: 'ISO date; only changes recorded before it' },
       },
@@ -197,13 +199,13 @@ export const AGENT_TOOLS: AgentToolDef[] = [
           enum: ['insertion', 'deletion', 'formatting', 'move'],
           description: 'only changes of this type',
         },
-        blockIndex: { type: 'integer', description: 'only changes inside this block' },
+        blockIndex: { type: 'integer', minimum: 0, description: 'only changes inside this block (0-based index)' },
         blockRange: {
           type: 'array',
-          items: { type: 'integer' },
+          items: { type: 'integer', minimum: 0 },
           minItems: 2,
           maxItems: 2,
-          description: '[from, to] block indexes, inclusive',
+          description: '[from, to] block indexes (0-based), inclusive',
         },
         before: { type: 'string', description: 'ISO date; only changes recorded before it' },
       },
@@ -249,7 +251,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        blockIndex: { type: 'integer', description: 'block that gets the reference mark' },
+        blockIndex: { type: 'integer', minimum: 0, description: 'block that gets the reference mark (0-based index)' },
         afterText: {
           type: 'string',
           description: 'exact text in that block the mark follows; omitted = end of the block',
@@ -266,7 +268,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        blockIndex: { type: 'integer', description: 'block that gets the reference mark' },
+        blockIndex: { type: 'integer', minimum: 0, description: 'block that gets the reference mark (0-based index)' },
         afterText: {
           type: 'string',
           description: 'exact text in that block the mark follows; omitted = end of the block',
@@ -322,7 +324,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        blockIndex: { type: 'integer', description: 'block to annotate' },
+        blockIndex: { type: 'integer', minimum: 0, description: 'block to annotate (0-based index)' },
         text: {
           type: 'string',
           description:
@@ -330,7 +332,8 @@ export const AGENT_TOOLS: AgentToolDef[] = [
         },
         occurrence: {
           type: 'integer',
-          description: 'which match to anchor when text occurs more than once (1 = first)',
+          minimum: 1,
+          description: 'which match to anchor when text occurs more than once (1-based, default 1)',
         },
         comment: { type: 'string', description: 'comment body; \\n starts a new paragraph' },
         author: { type: 'string', description: 'author name; default: the AI author' },
@@ -363,7 +366,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
       type: 'object',
       properties: {
         url: { type: 'string', description: 'direct image link' },
-        maxWidthPx: { type: 'integer', description: 'maximum width (px), default 480' },
+        maxWidthPx: { type: 'integer', minimum: 1, description: 'maximum width (px), default 480' },
       },
       required: ['url'],
     },
@@ -397,6 +400,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
         },
         afterBlockIndex: {
           type: 'integer',
+          minimum: -1,
           description:
             'insert after this block index; -1 = start of document; omitted = after the block containing the cursor',
         },
@@ -412,7 +416,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
     inputSchema: {
       type: 'object',
       properties: {
-        blockIndex: { type: 'integer', description: 'block index of the chart' },
+        blockIndex: { type: 'integer', minimum: 0, description: 'block index of the chart (0-based)' },
         title: { type: 'string', description: 'new title (omit to keep)' },
         categories: {
           type: 'array',
@@ -426,7 +430,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
           items: {
             type: 'object',
             properties: {
-              index: { type: 'integer', description: 'series index (0-based)' },
+              index: { type: 'integer', minimum: 0, description: 'series index (0-based)' },
               name: { type: 'string', description: 'new series name (omit to keep)' },
               values: {
                 type: 'array',

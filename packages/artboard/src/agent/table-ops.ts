@@ -27,6 +27,7 @@ import {
   TABLE_STYLES,
 } from '../utils/table'
 import {
+  boxFields,
   color,
   element,
   elementId,
@@ -43,19 +44,15 @@ import {
  * editor's own edit (utils/table.ts, chart/data.ts).
  */
 
-const box = {
-  x: z.number().optional(),
-  y: z.number().optional(),
-  width: z.number().positive().optional(),
-  height: z.number().positive().optional(),
-}
 const tableStyle = z.enum(Object.keys(TABLE_STYLES) as [TableStyleId, ...TableStyleId[]])
 const series = z
   .array(
     z
       .object({
         name: z.string(),
-        values: z.array(z.number().nullable()).describe('one per category; null for a blank'),
+        values: z
+          .array(z.number().nullable().describe('a value in the data\'s own units, any'))
+          .describe('one per category; null for a blank'),
         color: color.optional(),
       })
       .strict(),
@@ -102,16 +99,16 @@ export const TABLE_OP_SCHEMAS = {
     .object({
       op: z.literal('addTable'),
       page: pageRef,
-      rows: z.number().int().min(1).max(100),
-      cols: z.number().int().min(1).max(50),
-      ...box,
+      rows: z.number().int().min(1).max(100).describe('count'),
+      cols: z.number().int().min(1).max(50).describe('count'),
+      ...boxFields,
       cells: z
         .array(z.array(z.string()))
         .optional()
         .describe('text by row then column (missing cells stay empty)'),
       style: tableStyle.optional(),
       fontFamily: styleValue.optional(),
-      fontSize: z.number().min(6).max(600).optional(),
+      fontSize: z.number().min(6).max(600).optional().describe('px'),
       color: color.optional(),
     })
     .describe(
@@ -121,8 +118,8 @@ export const TABLE_OP_SCHEMAS = {
     .object({
       op: z.literal('setTableCell'),
       id: elementId,
-      row: z.number().int().min(0),
-      col: z.number().int().min(0),
+      row: z.number().int().min(0).describe('0-based index'),
+      col: z.number().int().min(0).describe('0-based index'),
       text: z.string().optional().describe('plain text (\\n between paragraphs)'),
       paragraphs: paragraphs.optional(),
       fill: color.nullable().optional().describe("the cell's own fill; null removes it"),
@@ -142,8 +139,8 @@ export const TABLE_OP_SCHEMAS = {
       op: z.literal('tableMerge'),
       id: elementId,
       kind: z.enum(['merge-right', 'merge-down', 'split']),
-      row: z.number().int().min(0),
-      col: z.number().int().min(0),
+      row: z.number().int().min(0).describe('0-based index'),
+      col: z.number().int().min(0).describe('0-based index'),
     })
     .describe('Merge a cell with its neighbour to the right or below, or split a merged cell'),
   setTableStyle: z
@@ -163,7 +160,7 @@ export const TABLE_OP_SCHEMAS = {
       categories: z.array(z.string()).min(1).describe('category labels (scatter: the x values)'),
       series,
       ...chartOptions,
-      ...box,
+      ...boxFields,
     })
     .describe(
       'Insert a chart with its data (default: centred on the page, sized as Insert › Chart makes it). Returns its id',
@@ -175,7 +172,7 @@ export const TABLE_OP_SCHEMAS = {
       type: chartType.optional(),
       categories: z.array(z.string()).min(1).optional(),
       series: series.optional(),
-      style: z.number().int().min(1).max(9).optional().describe('Chart Styles 1–9'),
+      style: z.number().int().min(1).max(9).optional().describe('Chart Styles 1–9 (1-based index)'),
       ...chartOptions,
     })
     .describe("Change a chart's type, data, title, legend, labels, gridlines or style"),

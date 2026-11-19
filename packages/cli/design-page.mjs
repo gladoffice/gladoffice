@@ -12,7 +12,7 @@ import { compile, compileModule } from 'svelte/compiler'
 const here = dirname(fileURLToPath(import.meta.url))
 
 /** Svelte components and rune modules, compiled for the browser with their styles injected. */
-const svelte = {
+export const svelte = {
   name: 'svelte',
   setup(b) {
     b.onLoad({ filter: /\.svelte$/ }, (args) => ({
@@ -36,7 +36,7 @@ const svelte = {
 }
 
 /** Vite's `?raw` imports: the file's text (a package's file through its exports). */
-const rawText = {
+export const rawText = {
   name: 'raw-text',
   setup(b) {
     b.onResolve({ filter: /\?raw$/ }, async (args) => {
@@ -55,7 +55,7 @@ const rawText = {
 }
 
 /** Node built-ins some shared modules name for their Node paths: never reached in the page. */
-const noNode = {
+export const noNode = {
   name: 'no-node',
   setup(b) {
     b.onResolve({ filter: /^node:/ }, (args) => ({ path: args.path, namespace: 'no-node' }))
@@ -101,15 +101,17 @@ export async function bundleDesignPage() {
     metafile: true,
     logLevel: 'error',
     conditions: ['svelte', 'browser'],
-    // Vite-only: icon sets, environment flags and module-relative asset addresses (the
-    // page fetches none of them)
+    // Vite-only: icon sets, environment flags and module-relative asset addresses. On the
+    // secure page of a headless export (src/formats/headless-export.ts) the addresses are
+    // under its own origin, where the CLI answers the GladOffice fonts (`../hosted/`) and the
+    // font subsetter from local files; elsewhere they are fetched by nobody
     define: {
       'import.meta.glob': '__gladofficeNoGlob',
       'import.meta.env': '{}',
       'import.meta.url': '__gladofficeBase',
     },
     banner: {
-      js: "var __gladofficeNoGlob = () => ({}); var __gladofficeBase = 'file:///gladoffice/';",
+      js: "var __gladofficeNoGlob = () => ({}); var __gladofficeBase = location.protocol === 'https:' ? location.origin + '/gladoffice/' : 'file:///gladoffice/';",
     },
     loader: {
       '.css': 'empty',

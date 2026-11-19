@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs'
 import { basename, dirname } from 'node:path'
 import { flagBool, flagString } from '../args'
 import {
-  applyOps,
   describeDeck,
   PREVIEW_CHARS,
   inlineLocalFiles,
@@ -29,9 +28,9 @@ import { readOpsInput } from '../ops-input'
 import { slideDurableId, type TxnResult } from '@gladoffice/pptx-ops'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
-import { txnDetail, txnFailure } from './txn'
-import { batchCounts, batchMode, batchResult, failedBatch } from '../batch'
-import type { OpFailure } from '../op-errors'
+import { classifiedFailures, runEach, slidesFieldErrors, txnDetail, txnFailure } from './txn'
+import { batchCounts, batchMode, batchResult, failedBatch, rejectedBatch } from '../batch'
+import { opSuggestion, type OpFailure } from '../op-errors'
 import { emuPer, isReadUnit, READ_UNITS, type ReadUnit } from '../length-units'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
@@ -148,33 +147,25 @@ async function apply(
   const path = resolveInput(file, ctx, 'pptx')
   const mode = batchMode(args)
   const { text, source } = readOpsInput(args, ctx)
-  const ops = inlineLocalFiles(parseOps(text, source), ctx)
+  const parsed = parseOps(text, source)
+  // unknown fields are refused, not dropped: checked on the ops as written
+  const fieldErrors = await slidesFieldErrors(parsed)
+  const ops = inlineLocalFiles(parsed, ctx)
   const opened = await openDeck(readInput(path))
   const dryRun = flagBool(args, 'dry-run')
-  // One transaction per op, as `create` does: the executor validates a batch
-  // against the pre-transaction deck, so a slide added by op 0 would not exist
-  // for op 1 in a single transaction. Atomic still means nothing is written
-  // unless every op applied; the other modes keep what applied and report the rest.
-  const records: NonNullable<TxnResult['records']> = []
-  const failures: NonNullable<TxnResult['failures']> = []
-  // dry-run plan lines keep the caller's op index, so they line up with failures
-  const plan: string[] = []
-  let applied = 0
-  for (const [index, op] of ops.entries()) {
-    // the op's own isolation mode, so a per_op failure is not worded as an atomic rollback
-    const r = applyOps(opened, [op], { isolation: mode === 'atomic' ? 'atomic' : 'per_op' })
-    if (r.applied) {
-      applied++
-      records.push(...(r.records ?? []))
-      const slide = r.records?.[0]?.slideId
-      plan.push(`${index}: ${op.op}${slide ? ` on ${slide}` : ''}`)
-      continue
-    }
-    if (mode === 'atomic') throw failedBatch(txnFailure(r, index), ops.length)
-    failures.push(...(r.failures ?? []).map((f) => ({ ...f, index })))
-    if (mode === 'stop_on_error') break
-  }
+  // One transaction per op (runEach), in the executor's own isolation, so a best-effort
+  // failure is not worded as a rollback. Strict goes on against the in-memory deck so every
+  // rejection is found; it writes nothing.
+  const { records, failures, plan, applied } = runEach(opened, ops, fieldErrors, {
+    isolation: mode === 'strict' ? 'atomic' : 'per_op',
+  })
   const r: TxnResult = { applied: records.length > 0, records, failures }
+  if (mode === 'strict' && failures.length)
+    throw rejectedBatch(
+      classifiedFailures(failures),
+      ops.length,
+      (f) => opSuggestion(f, 'slides'),
+    )
   const counts = batchCounts(ops.length, applied, failures.length)
   const finish = (base: CommandResult): CommandResult => {
     const { failures: classified, ...detail } = txnDetail(r)

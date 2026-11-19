@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { parseTwips } from '../lengths'
 import type { Target, Op, OpDef } from '../ops'
 
 // ---- validation ----
@@ -31,6 +32,14 @@ export const PARA_KEYS = [
   'shadingFill',
   'borders',
   'dropCap',
+] as const
+/** paragraph lengths: twips, or a string with a unit (docs-core lengths.ts) */
+export const PARA_LENGTH_KEYS = [
+  'indentLeft',
+  'indentRight',
+  'indentFirstLine',
+  'spaceBefore',
+  'spaceAfter',
 ] as const
 export const IMAGE_KEYS = [
   'widthPx',
@@ -128,7 +137,6 @@ export function checkHex(value: unknown, where: string, field: string): string |
   }
 }
 
-const isNumberOrNull = (v: unknown) => v === null || (typeof v === 'number' && Number.isFinite(v))
 /** a present number must be positive; null (= clear) passes */
 export const isPositiveOrNull = (v: unknown) =>
   v === null || (typeof v === 'number' && Number.isFinite(v) && v > 0)
@@ -184,16 +192,14 @@ export function validateParagraphFields(op: Op, where: string): string | null {
   ) {
     return `${where}: align must be left / center / right / justify (or null)`
   }
-  for (const k of [
-    'lineSpacing',
-    'indentLeft',
-    'indentRight',
-    'indentFirstLine',
-    'spaceBefore',
-    'spaceAfter',
-  ] as const) {
-    if (op[k] !== undefined && !isNumberOrNull(op[k]))
-      return `${where}: ${k} must be a number or null`
+  if (op.lineSpacing !== undefined && !isPositiveOrNull(op.lineSpacing))
+    return `${where}: lineSpacing must be a multiple of single spacing above 0, or null`
+  for (const k of PARA_LENGTH_KEYS) {
+    if (op[k] === undefined || op[k] === null) continue
+    const twips = parseTwips(op[k])
+    if (twips === undefined)
+      return `${where}: ${k} must be twips (a number) or a length such as "12pt", "0.5cm", "0.25in" or "16px", or null`
+    if (k.startsWith('space') && twips < 0) return `${where}: ${k} must be 0 or more`
   }
   if (op.pageBreakBefore !== undefined && typeof op.pageBreakBefore !== 'boolean') {
     return `${where}: pageBreakBefore must be a boolean`

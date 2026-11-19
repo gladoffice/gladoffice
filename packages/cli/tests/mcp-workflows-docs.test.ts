@@ -224,9 +224,10 @@ describe('mcp workflow: Docs', () => {
     expect(back.find((b) => b.text === 'Nested point')?.list?.level).toBe(1)
     expect(back.find((b) => b.type === 'table')?.text).toContain('North | 120 | 5%')
 
-    // PDF output needs the app: a clear refusal, nothing written
-    const pdf = await call('convert', { file: accepted, to: 'pdf', out: join(dir, 'report.pdf') })
-    expect(pdf.isError).toBe(true)
-    expect(pdf.text).toMatch(/PDF/)
+    // PDF is the Docs editor's Export PDF in a local browser; without one, a refusal naming it
+    const pdfOut = join(dir, 'report.pdf')
+    const pdf = await call('convert', { file: accepted, to: 'pdf', out: pdfOut })
+    if (pdf.isError) expect(pdf.text).toMatch(/Chrome|Chromium|Edge/)
+    else expect(readFileSync(pdfOut).subarray(0, 5).toString('latin1')).toBe('%PDF-')
   }, 60_000)
 })

@@ -37,6 +37,11 @@ build sets `GLADOFFICE_FEATURE_3D=on`. With it off:
   model library offers no insert.
 - The in-app agent has no 3D tools or ops, and the MCP tool list has no `model3d_*` tools
   (76,284 bytes off, 80,765 on: about 4.4 KB of the tool-list budget freed).
+- The CLI has no `model3d` command, and `gladoffice guide` neither lists nor prints the
+  `3d` guide (its usage, the domain list and `--fingerprint`), as the MCP guide hides it;
+  the SVG switch does the same for `svg` (audit, 2026-11-18). Acceptance
+  (`packages/cli/tests/guide-features.test.ts`): `the CLI guide hides 3d while the 3D switch
+  is off`.
 - Documents that already contain 3D elements or 3D clips open, render and export as
   before: posters, the live view in exported sites and 3D clips in exported videos. The
   element can be moved, resized, turned and deleted as before; only the controls that
@@ -1081,7 +1086,7 @@ Shared catalogs; [music/cli-and-acceptance.md](music/cli-and-acceptance.md), Com
   `boolean`; Phase 2: modelling). Each entry's signature is the operation's usage
   line that `SceneOpError` names (`OP_USAGE` of `./doc`, one source), its note says what
   it does, and its fields are a JSON schema (`sceneOpSchema(op)`) for the guide and the
-  field check below. The tools advertise the operations by name only (`opNamesArray`).
+  field check below. The MCP tools' `ops` name no operation (`{op: string}`); the guide lists them.
 - **`readScene(doc, { node?, keys?, limit? })`:** the scene for a model, as compact JSON:
   `{ scene, extent?, nodes, triangles, tree, more?, note?, animation? }`. `scene` is `SceneSettings`;
   `extent` is `{ size, min }`, the world bounds of every model, primitive and recipe read
@@ -1217,8 +1222,8 @@ command).
 | `model3d_library_search` | `model3d search <query> [--category c] [--limit n]`                             | Models of the library (`librarySearch`) as `detail.results`, a line each in the human form; "the model library is not installed" (`unsupported`) when `packages/model-library/files/models/` is missing, as in the npm package                                                                                                                                                                          |
 | `guide`                  | `guide 3d [ops\|animation\|modelling\|recipe\|gallery\|<op>]`                   | The topics; `ops`, `animation` and `modelling` their group's operations; `recipe` and `gallery` from `./recipe`; one operation with its JSON schema (`--json`)                                                                                                                                                                                                                                          |
 
-- `model3d_apply` and `model3d_create` advertise their ops by name (`model3d-ops`, from
-  the same catalog); `GuideDomain` lists `3d`; the resource `gladoffice://guide/3d` is
+- `model3d_apply` and `model3d_create` advertise `ops` without the op names
+  (`model3d-ops`; `guide 3d` lists them, agent-editors.md, Guides and the token budget); `GuideDomain` lists `3d`; the resource `gladoffice://guide/3d` is
   `guide 3d ops`. The server's instructions name the loop: `model3d_read →
 guide("3d", "ops") → model3d_apply → model3d_check`, a new scene is `model3d_create`,
   an asked-for object is a recipe node (`guide("3d", "gallery")`, `guide("3d",

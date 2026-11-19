@@ -175,7 +175,7 @@ describe('gladoffice create/slides (pptx ops)', () => {
     const index = await run(['guide', 'slides', '--index'])
     expect(index.stdout).toMatch(/^## text/m)
     expect((await run(['guide', 'slides', 'nope'])).code).toBe(1)
-    expect((await run(['guide', 'pdf'])).code).toBe(1)
+    expect((await run(['guide', 'nope'])).code).toBe(1)
   })
 
   it('inlines local files into nested byte fields and creates --out directories', async () => {
@@ -298,8 +298,8 @@ describe('slides apply runs ops in order', () => {
       pptx,
       '--ops',
       ops,
-      '--isolation',
-      'per_op',
+      '--mode',
+      'best-effort',
       '--json',
     ])
     expect(perOp.code).toBe(0)
@@ -339,8 +339,8 @@ describe('slides apply runs ops in order', () => {
       '--ops',
       mixed,
       '--dry-run',
-      '--isolation',
-      'per_op',
+      '--mode',
+      'best-effort',
       '--json',
     ])
     expect(perOp.code).toBe(0)

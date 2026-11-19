@@ -27,7 +27,7 @@ import { readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { checkResult } from '../check'
 import { CliError, EXIT, type CommandResult } from '../result'
-import { batchCounts, batchMode, batchResult, failedBatch } from '../batch'
+import { batchCounts, batchMode, batchResult, failedBatch, rejectedBatch } from '../batch'
 import { opSuggestion } from '../op-errors'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
@@ -159,18 +159,25 @@ async function apply(
   try {
     let outcome: DocOpsOutcome
     try {
+      // strict runs like best-effort on the in-memory document, so every rejection is
+      // found in one pass; it then writes nothing (docs/spec/agent-editors.md, Op batches)
       outcome = await applyDocOps(doc, ops as Record<string, unknown>[], {
         ctx,
-        mode,
+        mode: 'best-effort',
         baseDir: source === 'stdin' ? undefined : dirname(source),
         ...(trackAuthor ? { trackAuthor } : {}),
       })
     } catch (err) {
       throw err instanceof CliError ? failedBatch(err, ops.length) : err
     }
-    const { results, failures } = outcome
-    const counts = batchCounts(ops.length, results.length, failures.length)
-    if (!results.length) {
+    const { results, failures, noops } = outcome
+    const counts = batchCounts(ops.length, results.length, failures.length, noops.length)
+    if (mode === 'strict' && failures.length)
+      throw rejectedBatch(failures, ops.length, (f) => opSuggestion(f, 'docs'))
+    // an op that ran and changed nothing is a warning carrying its batch index, never an applied op
+    for (const n of noops)
+      ctx.warn({ code: 'op_no_change', message: `op ${n.index} (${n.op}): ${n.output}` })
+    if (!results.length && failures.length) {
       const first = failures[0]!
       throw new CliError(
         EXIT.usage,

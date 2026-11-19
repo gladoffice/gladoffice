@@ -665,16 +665,17 @@ describe('gladoffice design', () => {
     )
     expect(guide.fingerprint).toMatch(/^[0-9a-f]{12}$/)
     expect((await run(['guide', 'design'])).stdout).toContain(
-      'fillFields {values: {"<key>": string}, page?: n|string}',
+      'fillFields {values: {"<key>": string}, page?: n(≥0)|string}',
     )
     const names = TOOLS.map((t) => t.name)
     expect(names).toEqual(
       expect.arrayContaining(['design_read', 'design_apply', 'design_check', 'design_create']),
     )
     const typed = await loadTypedSchemas()
-    expect(
-      (typed['design-ops'].items as { properties: { op: { enum: unknown[] } } }).properties.op.enum,
-    ).toHaveLength(ops.length)
+    // the MCP schema names no op; the guide lists them (agent-editors.md, Guides and the token budget)
+    expect((typed['design-ops'].items as { properties: { op: unknown } }).properties.op).toEqual({
+      type: 'string',
+    })
   })
 })
 

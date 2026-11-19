@@ -28,6 +28,7 @@ import {
 } from '@gladoffice/music-core'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion } from '../op-errors'
+import { runApplyBatch } from '../batch'
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
@@ -136,19 +137,15 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
   const { path, doc } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
   const ops = parseOpsArray(text, source)
-  const result = applyMusicOps(doc, ops)
-  if ('failure' in result) {
-    const f = result.failure
-    throw new CliError(
-      EXIT.usage,
-      `op ${f.index} (${f.op}) rejected: ${f.error}`,
-      {
-        failures: [f],
-        batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
-      },
-      { reason: f.reason, suggestion: opSuggestion(f, 'music') },
-    )
-  }
+  const { outcome: result, applied, done } = await runApplyBatch(
+    args,
+    ops,
+    (some) => {
+      const r = applyMusicOps(doc, some)
+      return 'failure' in r ? { failure: r.failure } : { ok: r }
+    },
+    (f) => opSuggestion(f, 'music'),
+  )
   const issues = musicIssueDrafts(result.doc)
   const errors = issues.filter((i) => i.level === 'error').length
   const check = {
@@ -158,7 +155,7 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
   }
   const detail = { ops: ops.length, records: result.summary, check }
   if (flagBool(args, 'dry-run'))
-    return { summary: `dry run: ${ops.length} op(s) validated, nothing written`, detail }
+    return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail })
   const out = flagString(args, 'out')
   const output = resolveOutput(out, ctx, {
     fallback: path,
@@ -166,14 +163,14 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
     fresh: out !== undefined,
   })
   await writeChecked(output, serialize(result.doc))
-  return {
-    summary: `applied ${ops.length} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}`,
+  return done({
+    summary: `applied ${applied} op(s) to ${basename(output)}${issues.length ? `; ${issues.length} check finding(s), see detail.check` : ''}`,
     outputPath: output,
     detail: {
       ...detail,
       next: 'run `gladoffice music read` to confirm, `gladoffice music render` to hear it',
     },
-  }
+  })
 }
 
 function check(file: string | undefined, ctx: CommandContext): CommandResult {

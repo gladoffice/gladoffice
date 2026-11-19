@@ -1,33 +1,43 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { basename } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { PdfLoadError } from '@gladoffice/pdf2docx'
 import { flagBool, flagString } from '../args'
-import { pdfText } from '../formats/pdf'
+import { loadPdfium, pdfText } from '../formats/pdf'
 import { PDF_DEFAULT_PAGES, PDF_PAGE_PREVIEW_CHARS } from './pdf'
-import { extension, readInput, resolveInput } from '../fs'
+import {
+  absolutePath,
+  extension,
+  readInput,
+  resolveInput,
+  resolveOutput,
+  writeChecked,
+} from '../fs'
+import { runApplyBatch } from '../batch'
+import { opSuggestion } from '../op-errors'
+import { parseOpsArray, readOpsInput } from '../ops-input'
 import { previewChars } from '../preview'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const [verb, file] = args.positionals
-  if (verb !== 'read') {
-    throw new CliError(EXIT.usage, 'expected "pdf read <file.pdf>"', undefined, {
+  if (verb === 'read') return read(file, args, ctx)
+  if (verb === 'apply') return apply(file, args, ctx)
+  throw new CliError(
+    EXIT.usage,
+    'expected "pdf read|apply <file.pdf>"',
+    { supported: ['read', 'apply'] },
+    {
       reason: verb === undefined ? 'missing_argument' : 'invalid_argument',
       suggestion: 'run `gladoffice help pdf`',
-    })
-  }
-  return read(file, args, ctx)
+    },
+  )
 }
 
 type Args = Parameters<CommandDef['run']>[0]
 
-async function read(
-  file: string | undefined,
-  args: Args,
-  ctx: CommandContext,
-): Promise<CommandResult> {
+function pdfPath(file: string | undefined, ctx: CommandContext): string {
   const path = resolveInput(file, ctx)
   if (extension(path) !== 'pdf') {
     throw new CliError(EXIT.usage, `not a PDF: ${path}`, undefined, {
@@ -35,6 +45,17 @@ async function read(
       suggestion: 'use docs read, sheet read or slides read for Office files',
     })
   }
+  return path
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+async function read(
+  file: string | undefined,
+  args: Args,
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  const path = pdfPath(file, ctx)
   const page = flagString(args, 'page')
   const range = flagString(args, 'range')
   if (page !== undefined && range !== undefined) {
@@ -52,9 +73,10 @@ async function read(
     windowed = count > PDF_DEFAULT_PAGES
     return [1, Math.min(PDF_DEFAULT_PAGES, count)]
   }
+  const bytes = readInput(path)
   let doc
   try {
-    doc = await pdfText(readInput(path), {
+    doc = await pdfText(bytes, {
       password,
       maxChars: previewChars(args, PDF_PAGE_PREVIEW_CHARS),
       select,
@@ -62,16 +84,130 @@ async function read(
   } catch (err) {
     throw loadError(err, password)
   }
+  const { formPages, ...text } = doc
   const first = doc.pages_read[0]?.page
   const last = doc.pages_read.at(-1)?.page
-  const detail: Record<string, unknown> = { ...doc }
+  const detail: Record<string, unknown> = { ...text }
+  // the form fields with the PDF editor's engine, only when a read page has some
+  if (formPages.length) {
+    const { readPdfFields } = await import('@gladoffice/pdf/headless')
+    detail.fields = await readPdfFields(bytes, formPages, password)
+  }
   if (first !== undefined && last !== undefined) detail.range = `${first}-${last}`
   if (windowed && last !== undefined) {
     const next = `${last + 1}-${Math.min(last + PDF_DEFAULT_PAGES, doc.pages)}`
     detail.truncated = `pages ${last + 1}-${doc.pages} not read; pass --range ${next} for the next ${PDF_DEFAULT_PAGES}, --page n for one, or --full for every page`
   }
   const read = detail.range ? `, read ${detail.range}` : ''
-  return { summary: `${basename(path)}: ${doc.pages} pages${read}`, detail }
+  const empty = (reason: string) => doc.pages_read.filter((p) => p.empty_reason === reason).length
+  const forms = empty('form')
+  const scans = empty('scan')
+  const notes = [
+    ...(detail.fields
+      ? [`${plural((detail.fields as unknown[]).length, 'form field')} in detail.fields`]
+      : []),
+    ...(forms ? [`${plural(forms, 'form page')} without text (fill with pdf apply)`] : []),
+    ...(scans ? [`${plural(scans, 'scanned page')} without a text layer`] : []),
+  ]
+  return {
+    summary: `${basename(path)}: ${doc.pages} pages${read}${notes.length ? `; ${notes.join('; ')}` : ''}`,
+    detail,
+  }
+}
+
+/** Every op of the batch on one document, then the edited PDF and the parts written. */
+async function apply(
+  file: string | undefined,
+  args: Args,
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  const path = pdfPath(file, ctx)
+  const { text, source } = readOpsInput(args, ctx)
+  const ops = parseOpsArray(text, source)
+  const password = flagString(args, 'password')
+  const out = flagString(args, 'out')
+  const force = flagBool(args, 'force')
+  if (out !== undefined && extension(out) !== 'pdf')
+    throw new CliError(EXIT.usage, '--out must end in .pdf', undefined, {
+      reason: 'invalid_argument',
+    })
+  // the engine's PDFium is configured before the editor's code opens a document
+  await loadPdfium()
+  const { applyPdfOps } = await import('@gladoffice/pdf/headless')
+  const bytes = readInput(path)
+  const env = {
+    ...(password !== undefined ? { password } : {}),
+    readFile: (other: string) => {
+      const abs = resolveInput(other, ctx)
+      if (extension(abs) !== 'pdf') throw new Error('not a .pdf file')
+      return readInput(abs)
+    },
+  }
+  // every attempt starts from the unchanged bytes (batch.ts, runApplyBatch)
+  const {
+    outcome: result,
+    applied,
+    done,
+  } = await runApplyBatch(
+    args,
+    ops,
+    async (some) => {
+      let r
+      try {
+        r = await applyPdfOps(bytes, some, env)
+      } catch (err) {
+        throw loadError(engineLoadError(err), password)
+      }
+      return r.ok ? { ok: r } : { failure: r.failure }
+    },
+    (f) => opSuggestion(f, 'pdf'),
+  )
+  const dry = flagBool(args, 'dry-run')
+  const target = out === undefined ? path : absolutePath(out, ctx)
+  const stem = basename(target).replace(/\.pdf$/i, '')
+  const parts = result.outputs.map((o) => ({
+    ...o,
+    path: join(dirname(target), `${stem}${o.suffix}.pdf`),
+  }))
+  const detail: Record<string, unknown> = {
+    ops: ops.length,
+    records: result.records,
+    pages: result.pageCount,
+    ...(parts.length ? { outputs: parts.map((p) => ({ path: p.path, pages: p.pages })) } : {}),
+  }
+  const warnings = result.warnings.length ? { warnings: result.warnings } : {}
+  if (dry)
+    return done({
+      summary: `dry run: ${applied} op(s) validated, nothing written`,
+      detail,
+      ...warnings,
+    })
+  // every path is checked before anything is written
+  const main = result.bytes
+    ? resolveOutput(out, ctx, { fallback: path, force, fresh: out !== undefined })
+    : undefined
+  const written = parts.map((p) => resolveOutput(p.path, ctx, { force, fresh: true }))
+  for (const [i, part] of parts.entries()) await writeChecked(written[i]!, part.bytes)
+  if (main) await writeChecked(main, result.bytes!)
+  const made = parts.length ? ` and ${plural(parts.length, 'file')} beside it` : ''
+  return done({
+    summary: main
+      ? `applied ${applied} op(s) to ${basename(main)} (${plural(result.pageCount, 'page')})${made}`
+      : `${plural(parts.length, 'file')} written; ${basename(path)} unchanged`,
+    ...(main ? { outputPath: main } : {}),
+    detail: { ...detail, next: 'run `gladoffice pdf read` to confirm' },
+    ...warnings,
+  })
+}
+
+/** The editor engine's load errors as pdf2docx's, so both read and apply explain them alike. */
+function engineLoadError(err: unknown): unknown {
+  const code = (err as { code?: string })?.code
+  if (code === 'NEEDS_PASSWORD' || code === 'WRONG_PASSWORD')
+    return new PdfLoadError('password-required', 0)
+  if (code === 'INVALID_FILE' || code === 'UNSUPPORTED_SECURITY')
+    return new PdfLoadError(code === 'INVALID_FILE' ? 'corrupt' : 'unsupported', 0)
+  return err
 }
 
 function parseSpan(spec: string, count: number, usage: string): [number, number] {

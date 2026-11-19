@@ -8,14 +8,14 @@
  * as data URLs (design-fonts.ts), other families are the machine's own.
  */
 import { mkdirSync } from 'node:fs'
-import { basename, extname, join } from 'node:path'
+import { basename, dirname, extname, join } from 'node:path'
 import { assertAllowed, readInput, writeChecked, type PathContext } from '../fs'
-import { designPageScript, hostedFontsDir } from '../resources'
+import { designPageScript, hostedFontsDir, subsetWasmPath } from '../resources'
 import { CliError, EXIT } from '../result'
 import { codePoints, FONT_FALLBACK, hostedFaceRules, type FontReport } from './design-fonts'
 import { parseDesign } from './design'
 import { frameAt, frameTimes } from './design-video'
-import { DiagramBrowser, findBrowser } from './diagrams'
+import { DiagramBrowser, findBrowser, localFile, type PageFiles } from './diagrams'
 import type { RenderedFile, RenderOptions } from './render'
 
 /** Drawn by the editor's renderer in a local browser. */
@@ -136,7 +136,8 @@ export async function designToHyperFrames(
 
 /**
  * a local browser with the page script and the document loaded, its fonts declared;
- * `secure`: a page with a secure context (WebCodecs, for the MP4 export)
+ * `secure`: a page with a secure context (WebCodecs, for the MP4 export), which can fetch
+ * the GladOffice fonts and the font subsetter from this process (`pageFiles`)
  */
 export async function openBrowser(
   doc: Awaited<ReturnType<typeof openDesign>>,
@@ -157,16 +158,18 @@ export async function openBrowser(
           'install Chrome or Chromium (or set CHROME_PATH), or export a PDF in the GladOffice app and render that',
       },
     )
-  const browser = await DiagramBrowser.launch(executable, designPageScript, { secure }).catch(
-    (err) => {
-      throw new CliError(
-        EXIT.conversion,
-        `the browser did not start (${err instanceof Error ? err.message : String(err)})`,
-        undefined,
-        { reason: 'conversion_failed' },
-      )
-    },
-  )
+  const files = secure ? pageFiles(ctx.env) : undefined
+  const browser = await DiagramBrowser.launch(executable, designPageScript, {
+    secure,
+    files,
+  }).catch((err) => {
+    throw new CliError(
+      EXIT.conversion,
+      `the browser did not start (${err instanceof Error ? err.message : String(err)})`,
+      undefined,
+      { reason: 'conversion_failed' },
+    )
+  })
   try {
     await browser.evaluate(`globalThis.gladofficeDoc = ${JSON.stringify(doc)}; 0`)
     return { browser, fonts: await useFonts(browser, doc, ctx.env) }
@@ -202,5 +205,21 @@ async function useFonts(
         .filter((f) => !installed.includes(f))
         .map((family) => ({ family, fallback: FONT_FALLBACK })),
     },
+  }
+}
+
+/**
+ * The local files a secure design page may fetch (docs/spec/conversions.md, Headless
+ * exports), by the addresses its bundle gives them (design-page.mjs): the GladOffice fonts
+ * under `/hosted/` and the font subsetter the PDF export embeds text with. Nothing else.
+ */
+function pageFiles(env: NodeJS.ProcessEnv): PageFiles {
+  const fonts = hostedFontsDir(env)
+  const wasm = subsetWasmPath()
+  return (path) => {
+    if (path === '/node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm')
+      return wasm ? localFile(dirname(wasm), basename(wasm)) : undefined
+    if (path.startsWith('/hosted/')) return localFile(fonts, path.slice('/hosted/'.length))
+    return undefined
   }
 }

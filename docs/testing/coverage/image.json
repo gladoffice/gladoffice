@@ -2761,6 +2761,36 @@
       "status": "covered"
     },
     {
+      "id": "op.canvasSize",
+      "label": "canvasSize",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › canvas size extends about an anchor and fills the new area of the bottom layer"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.move",
+      "label": "move",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › move and transform shift, scale and rotate the pixels of a layer through the agent"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "op.transform",
+      "label": "transform",
+      "surface": "ai-op",
+      "defined": "packages/image-editor/src/agent/catalog.ts",
+      "tests": [
+        "packages/image-editor/tests/agent.test.ts › move and transform shift, scale and rotate the pixels of a layer through the agent"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "op.flip",
       "label": "flip",
       "surface": "ai-op",
@@ -2968,6 +2998,8 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/agent.test.ts › editMask paints, inverts and turns off a mask",
+        "packages/image-editor/tests/agent.test.ts › editMask invert inside a selection says so in a warning",
+        "packages/image-editor/tests/agent.test.ts › the vignette recipe in the guide gives a vignette",
         "packages/cli/tests/image.test.ts › image apply edits and applies a layer mask"
       ],
       "status": "covered"
@@ -3000,7 +3032,8 @@
       "surface": "ai-op",
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
-        "packages/image-editor/tests/agent-ops.test.ts › activeLayer makes the next ops change that layer"
+        "packages/image-editor/tests/agent-ops.test.ts › activeLayer makes the next ops change that layer",
+        "packages/cli/tests/image.test.ts › a PSD keeps its active layer"
       ],
       "status": "covered"
     },

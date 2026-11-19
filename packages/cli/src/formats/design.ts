@@ -19,7 +19,13 @@ import { loadCatalog, validateDocument } from '@gladoffice/templates/validate-co
 import { SCRIPTS } from '@gladoffice/fonts/scripts'
 import { SHAPES } from '@gladoffice/artboard/data/shapes'
 import type { IssueDraft } from '../check'
-import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } from '../op-catalog'
+import {
+  groupExamples,
+  renderGroups,
+  signatureFromSchema,
+  withFingerprint,
+  type OpCatalog,
+} from '../op-catalog'
 import { pictureLibrary, templatesDir } from '../resources'
 import { CliError, EXIT } from '../result'
 import { didYouMean } from '../suggest'
@@ -316,7 +322,7 @@ export function designOpCatalog(): OpCatalog {
 }
 
 /**
- * The guide prints each op's typed fields: the MCP tools advertise the ops by name only.
+ * The guide prints each op's typed fields: the MCP tools advertise no op names.
  * `pictures`: whether the picture library is here (docs/spec/ai.md, Without the picture
  * library); without it the src line names only a local file.
  */
@@ -332,6 +338,7 @@ export function designGuideText(group?: string, pictures = pictureLibrary() !== 
     ...DESIGN_GUIDE_INTRO,
     '',
     ...renderGroups(typed, group),
+    ...groupExamples(catalog, group),
     '',
     ...DESIGN_ELEMENT_FIELDS,
     `  src (an image's, a picture fill's, a page background's) also takes a local image file path${pictures ? ' or a picture id from `gladoffice design pictures`' : ''}: the file is embedded as a data URL. An image's src also takes a video file (mp4, m4v, webm, mov): the image becomes a video element in its box (fills a slot).`,

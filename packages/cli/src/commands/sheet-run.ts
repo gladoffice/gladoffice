@@ -12,11 +12,7 @@ import {
   type CellInput,
 } from '../formats/xlsx'
 import { checkWorkbook, SHEET_CHECKS } from '../formats/xlsx-check'
-import {
-  patchToStyleEdit,
-  runWorkbookDsl,
-  type DslOutcome,
-} from '../formats/xlsx-dsl'
+import { patchToStyleEdit, runWorkbookDsl, type DslOutcome } from '../formats/xlsx-dsl'
 import type { CellFormatPatch } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import { hasGatewayPayloads, type GatewayPayloads } from '../formats/xlsx-gateway-ops'
 import { readInput, resolveInput, resolveOutput } from '../fs'
@@ -33,7 +29,7 @@ import {
   pinnedFailure,
   type BatchMode,
 } from '../batch'
-import type { OpFailure } from '../op-errors'
+import { RESEND, type OpFailure } from '../op-errors'
 
 const FORMULAS_NOT_CACHED = (message: string): Warning => ({ code: 'formulas_not_cached', message })
 const FORMULA_ERRORS = (message: string): Warning => ({ code: 'formula_errors', message })
@@ -244,11 +240,18 @@ async function applyOps(
 
 /**
  * The DSL plans the whole list against one in-memory workbook and rejects on
- * the first bad op. A non-atomic run drops that op (best effort) or everything
- * from it on (stop on error) and plans the rest again from the file, so an op
- * that only worked because of a rejected one fails too instead of half-applying.
- * Rejections the DSL cannot pin to one op (a forbidden mix of ops) stay fatal.
+ * the first bad op. A run drops that op and plans the rest again from the file, so
+ * an op that only worked because of a rejected one fails too instead of half-applying.
+ * Rejections the DSL cannot pin to one op (a forbidden mix of ops) stay fatal. A strict
+ * run drops ops as best-effort does, so every rejection is reported at once, and then
+ * writes nothing.
  */
+/** the DSL's own hint, then how the batch goes on (docs/spec/agent-editors.md, Op batches) */
+function withResend(suggestion: string | undefined): string {
+  if (!suggestion) return `fix the ops in detail.failures, ${RESEND}`
+  return suggestion.includes(RESEND) ? suggestion : `${suggestion}, ${RESEND}`
+}
+
 async function runBatch(
   source: Buffer,
   ops: unknown[],
@@ -261,20 +264,37 @@ async function runBatch(
   // the DSL's own error per dropped op: its detail (sheets, supported, …) and hints are the contract
   const dropped: CliError[] = []
   let pending = ops.map((op, index) => ({ op, index }))
+  const manyRejected = () => `${failures.length} ops rejected, nothing written; `
+  // the DSL's own error for the lowest index dropped, with every failure and the counts
+  const refusal = (prefix: string) => {
+    // gateway rejections surface after planning, so the first one found is not always the lowest index
+    const first = [...dropped].sort(
+      (a, b) =>
+        (a.detail!.failures as OpFailure[])[0]!.index -
+        (b.detail!.failures as OpFailure[])[0]!.index,
+    )[0]!
+    failures.sort((a, b) => a.index - b.index)
+    return new CliError(
+      first.code,
+      `${prefix}${first.message}`,
+      { ...first.detail, failures, batch: batchCounts(ops.length, 0, failures.length) },
+      { reason: first.reason, suggestion: withResend(first.suggestion) },
+    )
+  }
   for (;;) {
+    let outcome: DslOutcome
     try {
-      const outcome = await runWorkbookDsl(
+      outcome = await runWorkbookDsl(
         source,
         pending.map((p) => p.op),
         flagString(args, 'sheet'),
         ctx,
         { sourcePath },
       )
-      return { outcome, failures, applied: pending.length }
     } catch (err) {
       const f = pinnedFailure(err)
-      if (mode === 'atomic' || !f || !pending[f.index] || !(err instanceof CliError)) {
-        throw mode === 'atomic' && err instanceof CliError ? failedBatch(err, ops.length) : err
+      if (!f || !pending[f.index] || !(err instanceof CliError)) {
+        throw mode === 'strict' && err instanceof CliError ? failedBatch(err, ops.length) : err
       }
       const index = pending[f.index]!.index
       failures.push({ ...f, index })
@@ -286,25 +306,17 @@ async function runBatch(
           { reason: err.reason, suggestion: err.suggestion },
         ),
       )
-      pending =
-        mode === 'stop_on_error'
-          ? pending.slice(0, f.index)
-          : pending.filter((_, i) => i !== f.index)
-      if (!pending.length) {
-        // gateway rejections surface after planning, so the first one found is not always the lowest index
-        const first = [...dropped].sort(
-          (a, b) =>
-            (a.detail!.failures as OpFailure[])[0]!.index -
-            (b.detail!.failures as OpFailure[])[0]!.index,
-        )[0]!
-        throw new CliError(
-          first.code,
-          `no ops were applied: ${first.message}`,
-          { ...first.detail, failures, batch: batchCounts(ops.length, 0, failures.length) },
-          { reason: first.reason, suggestion: first.suggestion },
+      pending = pending.filter((_, i) => i !== f.index)
+      if (!pending.length)
+        throw refusal(
+          mode === 'strict' && failures.length > 1 ? manyRejected() : 'no ops were applied: ',
         )
-      }
+      continue
     }
+    // strict ran on as best-effort so every rejection is found; it writes nothing
+    if (mode === 'strict' && failures.length)
+      throw refusal(failures.length > 1 ? manyRejected() : '')
+    return { outcome, failures, applied: pending.length }
   }
 }
 
@@ -395,4 +407,3 @@ function writeWarnings(w: { warning?: string; formulaError?: string; notes?: War
   ]
   return warnings.length ? { warnings } : {}
 }
-

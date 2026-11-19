@@ -103,7 +103,10 @@ const timing = {
   byParagraph: z.boolean().optional().describe('a text box builds paragraph by paragraph'),
   sound: sound.optional(),
   params: z
-    .record(z.string(), z.union([z.number(), z.string(), z.boolean()]))
+    .record(
+      z.string(),
+      z.union([z.number().describe('ms, px, % or degrees by name, any'), z.string(), z.boolean()]),
+    )
     .optional()
     .describe("the effect's own, replacing its others ({}: none; guide animation)"),
   at: z
@@ -166,7 +169,7 @@ export const SLIDE_OP_SCHEMAS = {
     .object({
       op: z.literal('setAnimation'),
       id: elementId,
-      index: z.number().int().min(0).describe("which of the element's effects (0 = first)"),
+      index: z.number().int().min(0).describe("0-based index of the element's effect"),
       effect: effect.optional(),
       ...timing,
     })
@@ -175,7 +178,7 @@ export const SLIDE_OP_SCHEMAS = {
     .object({
       op: z.literal('removeAnimation'),
       id: elementId,
-      index: z.number().int().min(0).optional().describe('default: every effect of the element'),
+      index: z.number().int().min(0).optional().describe("0-based index of the element's effect (default: every one)"),
     })
     .describe("Remove an element's animation effect, or all of them"),
   reorderAnimation: z
@@ -257,7 +260,7 @@ export const SLIDE_OP_SCHEMAS = {
   applyHeaderFooter: z
     .object({
       op: z.literal('applyHeaderFooter'),
-      page: pageRef.optional().describe('only this slide (default: every slide)'),
+      page: pageRef.optional().describe('0-based index or id of the only slide (default: every slide)'),
       footer: z.union([z.string().min(1), z.literal(false)]).optional(),
       slideNumber: z.boolean().optional(),
       date: z
@@ -272,7 +275,7 @@ export const SLIDE_OP_SCHEMAS = {
   addSection: z
     .object({
       op: z.literal('addSection'),
-      page: pageRef.describe('its first slide'),
+      page: pageRef.describe('its first slide: a 0-based index or id'),
       name: z.string().min(1),
     })
     .describe('Start a section at a slide. Returns its id'),

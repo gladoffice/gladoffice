@@ -35,6 +35,7 @@ import {
   type Op,
   type OpRecord,
 } from './registry'
+import { chartTextFields } from './chart-fields'
 
 function reqRect(op: Op): { x: number; y: number; cx: number; cy: number } {
   const b = op.offset as { x?: unknown; y?: unknown; cx?: unknown; cy?: unknown } | undefined
@@ -255,6 +256,7 @@ register({
     if (op.holeSizePct !== undefined) {
       requireFinite(op.holeSizePct, 'addChart', 'holeSizePct')
     }
+    chartTextFields(op, 'addChart')
   },
   apply(op, ctx): OpRecord {
     const { index } = resolveSlide(ctx, op)
@@ -267,6 +269,7 @@ register({
       offset: reqRect(op),
       ...(op.colorScheme ? { colorScheme: op.colorScheme as string[] } : {}),
       ...(typeof op.holeSizePct === 'number' ? { holeSizePct: op.holeSizePct } : {}),
+      ...chartTextFields(op, 'addChart'),
     })
     if (!r) throw new GuidedError('op "addChart": the chart could not be inserted.')
     return { op, created: [r.elementId] }

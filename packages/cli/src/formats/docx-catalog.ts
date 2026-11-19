@@ -79,8 +79,24 @@ const CONTENT_NOTES: Record<(typeof CONTENT_OPS)[number], string> = {
     'removes the comment and its anchor; a thread root with replies needs withReplies: true, a reply id removes just that reply',
 }
 
+/** Worked examples per op (docs/spec/agent-editors.md, Guide completeness), shown in the guide. */
+const EXAMPLES: Record<string, string[]> = {
+  setParagraphFormat: [
+    '{"op":"setParagraphFormat","target":{"blockIndexes":[1]},"spaceAfter":"12pt","lineSpacing":1.15,"indentFirstLine":"0.5cm"}',
+  ],
+  setFont: ['{"op":"setFont","target":{"nodeType":"docHeading"},"color":"#1F4E79","fontSize":20}'],
+  insertTableRow: ['{"op":"insertTableRow","target":{"nodeType":"table"},"row":0,"count":2}'],
+  insert_content: [
+    '{"op":"insert_content","html":"<p>A closing paragraph.</p>","afterBlockIndex":0}',
+  ],
+  set_page_setup: [
+    '{"op":"set_page_setup","paper":"A4","margins":{"top":"2.5cm","bottom":"2.5cm","left":"1in","right":"1in"}}',
+  ],
+  insert_picture: ['{"op":"insert_picture","url":"photo.png","width":"4cm","afterBlockIndex":1}'],
+}
+
 const AFTER_BLOCK_INDEX =
-  'insert after this block index; -1 = start of document; omitted = end of document'
+  'insert after this block index (0-based); -1 = start of document; omitted = end of document'
 
 const INSERT_IMAGE_SCHEMA: JsonSchema = {
   type: 'object',
@@ -90,8 +106,8 @@ const INSERT_IMAGE_SCHEMA: JsonSchema = {
       description:
         'local path, data: URL or http(s) URL of a png/jpg/gif (webp becomes png or jpg)',
     },
-    maxWidthPx: { type: 'integer', description: 'maximum width in px, default 480' },
-    afterBlockIndex: { type: 'integer', description: AFTER_BLOCK_INDEX },
+    maxWidthPx: { type: 'integer', minimum: 1, description: 'maximum width in px, default 480' },
+    afterBlockIndex: { type: 'integer', minimum: -1, description: AFTER_BLOCK_INDEX },
   },
   required: ['url'],
 }
@@ -140,6 +156,7 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
     ...splitSignature(d.signature),
     target: d.target,
     keys: [...d.keys],
+    ...(EXAMPLES[d.name] ? { examples: EXAMPLES[d.name] } : {}),
   }))
   const tools = new Map(mods.tools.AGENT_TOOLS.map((t) => [t.name, t]))
   const content: OpEntry[] = CONTENT_OPS.map((op) => {
@@ -161,6 +178,7 @@ export async function docsCatalog(): Promise<{ catalog: OpCatalog; htmlRules: st
       signature: signatureFromSchema(schema, []),
       note: CONTENT_NOTES[op],
       schema,
+      ...(EXAMPLES[op] ? { examples: EXAMPLES[op] } : {}),
     }
   })
   // a DESIGN.md as the theme (docs/spec/stylepick.md 8.1)

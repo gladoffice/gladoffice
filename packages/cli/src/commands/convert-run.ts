@@ -33,7 +33,10 @@ import {
 import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
-import { describeRoutes, ROUTES } from './convert'
+import { allRoutes } from './convert'
+import { dedicatedFor } from '../exports/dedicated'
+import { exportArea } from '../exports/routes'
+import type { Produced } from '../exports/types'
 import { escapeMarkup } from '@gladoffice/platform/escape'
 import { convertViewer, isViewerRoute } from '../formats/viewer-convert'
 import { isBatch, runBatch } from './convert-batch'
@@ -65,14 +68,15 @@ async function convertFile(
   ctx: CommandContext,
 ): Promise<{ output: string; detail: Record<string, unknown> }> {
   const from = extension(input)
-  const targets = ROUTES[from]
+  const targets = allRoutes()[from]
   if (!targets?.includes(to)) {
     throw new CliError(
       EXIT.usage,
       to === 'pdf'
-        ? `cannot convert .${from} to .pdf: PDF output needs the GladOffice app's page layout, which the CLI does not have`
+        ? `cannot convert .${from} to .pdf: the CLI writes PDF from ${pdfSources()}`
         : `cannot convert .${from} to .${to}`,
-      { supported: describeRoutes() },
+      // the targets of this source; `guide export` lists every route
+      { supported: targets ?? [] },
       {
         reason: 'unsupported',
         suggestion: refusalSuggestion(from, to, input),
@@ -92,18 +96,30 @@ async function convertFile(
   return { output: written, detail: result.detail }
 }
 
+/** the sources `convert` writes PDF from: `.docx and .xlsx` */
+function pdfSources(): string {
+  const from = Object.entries(allRoutes())
+    .filter(([, tos]) => tos.includes('pdf'))
+    .map(([source]) => `.${source}`)
+  return from.length > 1 ? `${from.slice(0, -1).join(', ')} and ${from.at(-1)}` : from.join('')
+}
+
 /** What to do instead of a route `convert` does not make: another command when one makes it. */
 function refusalSuggestion(from: string, to: string, input: string): string {
   if ((from === 'html' || from === 'htm') && to === 'docx')
     return `make the Word document with \`gladoffice create --type docx --from ${basename(input)} --out <file.docx>\` (it reads the HTML semantically; a layout conversion needs the GladOffice app)`
-  if (from === 'gladmusic' && MUSIC_RENDER.includes(to))
-    return `render it with \`gladoffice music render ${basename(input)} --out <file.${to}>\``
+  // a dedicated command that makes it (exports/dedicated.ts)
+  const dedicated = dedicatedFor(from, to)[0]
+  if (dedicated)
+    return `make it with \`gladoffice ${dedicated.command} ${basename(input)} ${dedicated.folder ? '--out <folder>' : `--format ${to} --out <file>`}\`, or \`gladoffice export ${basename(input)} --to ${to}\``
+  if (to === 'pdf' && (from === 'md' || from === 'markdown'))
+    return `convert it to Word first (\`gladoffice convert ${basename(input)} --to docx\`), then the .docx to PDF`
   if (to === 'pdf') return 'export to PDF from the GladOffice app (https://gladoffice.com)'
   if (APP_ONLY[from]?.includes(to))
     return `the GladOffice app writes it: Batch convert at https://gladoffice.com/#/convert?to=${to} (it draws the pages or encodes video in the browser)`
   if (from === 'svg')
-    return "an SVG is edited in place: `gladoffice svg read` and `gladoffice svg apply`; the SVG Vector editor's exports (PNG, video, Lottie) are in the GladOffice app"
-  return 'pick a route from detail.supported'
+    return 'an SVG is edited in place (`gladoffice svg read`, `gladoffice svg apply`); it exports to the targets in detail.supported'
+  return 'pick a target from detail.supported; `gladoffice guide export` lists every route'
 }
 
 /**
@@ -119,17 +135,6 @@ const APP_ONLY: Record<string, readonly string[]> = {
   // the CLI writes a .glad's MP4 itself (glad→mp4)
   glad: DRAWN.filter((to) => to !== 'mp4'),
   pdf: ['jpg'],
-  svg: ['json', 'lottie', 'mp4', 'webm', 'gif'],
-}
-
-/** `music render` outputs (commands/music.ts) */
-const MUSIC_RENDER = ['wav', 'mp3', 'flac', 'pdf', 'svg', 'png']
-
-interface Produced {
-  bytes?: Uint8Array
-  detail: Record<string, unknown>
-  /** where the bytes go when not the asked output */
-  output?: string
 }
 
 async function produce(
@@ -140,23 +145,14 @@ async function produce(
   args: ParsedArgs,
   ctx: CommandContext,
 ): Promise<Produced> {
+  // a headless export of finished work (exports/routes.ts) comes before the in-process routes
+  const area = exportArea(from, to)
+  if (area) return (await area.load()).produce({ input, from, to, output, args, ctx })
   const password = flagString(args, 'password')
   if (from === 'gladmusic' || to === 'gladmusic') return convertMusic(input, from, to, ctx)
   if (from === 'glad' && to === 'mp4') {
     const { convertGladToMp4 } = await import('../formats/design-export')
     return convertGladToMp4(input, output, args, ctx)
-  }
-  if (from === 'glad') {
-    const { designToHyperFrames } = await import('../formats/design-render')
-    const made = await designToHyperFrames(input, ctx)
-    return {
-      bytes: made.bytes,
-      detail: {
-        format: 'HyperFrames composition (index.html and media/ in a zip)',
-        fonts: made.fonts,
-        ...(made.lossy.length ? { lossy: made.lossy } : {}),
-      },
-    }
   }
   if (isViewerRoute(from, to)) return convertViewer(input, from, to, ctx)
   if (from === 'pdf') {

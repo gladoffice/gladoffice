@@ -17,7 +17,15 @@ import {
 import type { ArtboardDocument, CanvasElement, FormControlElement, TextCalc } from '../types'
 import { createFormControl } from '../utils/factory'
 import { forEachElement } from '../utils/pages'
-import { element, elementId, locate, pageIndex, pageRef, type OpRecord } from './op-common'
+import {
+  boxFields,
+  element,
+  elementId,
+  locate,
+  pageIndex,
+  pageRef,
+  type OpRecord,
+} from './op-common'
 
 /**
  * The interactive element ops of the design catalog (docs/spec/ai.md, Interactive
@@ -26,23 +34,20 @@ import { element, elementId, locate, pageIndex, pageRef, type OpRecord } from '.
  */
 
 const box = {
-  x: z.number().optional(),
-  y: z.number().optional(),
-  width: z.number().positive().optional(),
-  height: z.number().positive().optional(),
+  ...boxFields,
   id: z.string().optional().describe('name the new element yourself (unique)'),
 }
 const name = z.string().describe('a letter or _, then letters, digits or _; unique per document')
 const INPUT_FIELDS = {
   label: z.string().max(200),
-  value: z.number().describe('the default'),
-  step: z.number().positive(),
-  min: z.number(),
-  max: z.number(),
+  value: z.number().describe('the default, in the input\'s own units, any'),
+  step: z.number().positive().describe('the input\'s own units'),
+  min: z.number().describe('the input\'s own units, any'),
+  max: z.number().describe('the input\'s own units, any'),
 }
 const RESULT_FIELDS = {
   formula: z.string().max(200).describe('e.g. price * qty'),
-  decimals: z.number().int().min(0).max(MAX_DECIMALS),
+  decimals: z.number().int().min(0).max(MAX_DECIMALS).describe('count of digits'),
   prefix: z.string().max(40),
   suffix: z.string().max(40),
 }
@@ -68,7 +73,7 @@ export const INTERACTIVE_OP_SCHEMAS = {
       op: z.literal('addResult'),
       page: pageRef,
       formula: RESULT_FIELDS.formula,
-      decimals: RESULT_FIELDS.decimals.optional().describe('default 2'),
+      decimals: RESULT_FIELDS.decimals.optional().describe('count of digits, default 2'),
       prefix: RESULT_FIELDS.prefix.optional(),
       suffix: RESULT_FIELDS.suffix.optional(),
       ...box,

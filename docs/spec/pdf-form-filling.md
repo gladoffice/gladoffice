@@ -6,6 +6,10 @@ P08 adds document-wide Previous/Next, required-field completion, and check/cross
 marks. Form values continue through `formActions.setValue` and `runDocumentOp`;
 there is no additional document, history, or pending-value store.
 
+Outside the app, `gladoffice pdf read` lists the fields and `pdf apply` fills, resets and
+flattens them with the same engine functions ([pdf-agent.md](pdf-agent.md#command-line-and-mcp));
+form scripts do not run there.
+
 Navigation uses page order then widget annotation order. Read-only fields,
 unknown fields and push buttons are excluded. Widgets sharing a fully qualified
 field name and type form one logical field; unnamed widgets remain independent.

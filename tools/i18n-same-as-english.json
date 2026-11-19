@@ -959,6 +959,8 @@
   "apps/svg/src/i18n|bones.toolKey": "*",
   "apps/svg/src/i18n|canvas.artboardLabel": ["vi", "id"],
   "apps/svg/src/i18n|color.addStop": ["nl", "id"],
+  "apps/svg/src/i18n|color.radial": ["fr", "de", "es", "pt", "id"],
+  "apps/svg/src/i18n|color.radius": ["de", "id"],
   "apps/svg/src/i18n|color.alpha": ["zh", "fr", "de", "vi"],
   "apps/svg/src/i18n|color.angle": ["fr"],
   "apps/svg/src/i18n|color.edit": ["id", "ms"],

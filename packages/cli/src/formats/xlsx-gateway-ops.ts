@@ -35,7 +35,7 @@ import type { SheetNote } from '@gladoffice/xlsx-gateway/gateway/xlsx-notes'
 import type { SheetPageSetupState } from '@gladoffice/xlsx-gateway/gateway/xlsx-page-setup'
 import type { WorkbookChartEdit } from '@gladoffice/xlsx-gateway/shared/edit-schemas'
 import type { PathContext } from '../fs'
-import { classifyOpError } from '../op-errors'
+import { classifyOpError, RESEND } from '../op-errors'
 import { CliError, EXIT } from '../result'
 import {
   chartAddFromVisual,
@@ -115,7 +115,7 @@ export async function buildGatewayPayloads(input: GatewayBuildInput): Promise<Ga
       { failures: [classifyOpError(index, op, message)] },
       {
         reason: 'op_rejected',
-        suggestion: 'fix the op against `gladoffice guide sheets`, then resend the whole batch',
+        suggestion: `fix the op against \`gladoffice guide sheets\`, ${RESEND}`,
       },
     )
   }

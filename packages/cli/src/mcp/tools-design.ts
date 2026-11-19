@@ -21,9 +21,9 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'apply',
     description:
-      'Edit a .glad design with a batch of ops (elements, arrange, effects, tables, charts, animations, pages, slides, theme, sections, template fields; video timing and audio: guide("design", "video")), listed by name: read guide("design", <group>) for their fields first. ' +
+      'Edit a .glad design with a batch of ops (elements, arrange, effects, tables, charts, animations, pages, slides, theme, sections, template fields; video timing and audio: guide("design", "video")), listed in guide("design"): read guide("design", <group>) for their fields first. ' +
       READ_THEN_APPLY +
-      'Atomic: a rejected op writes nothing. detail.check holds the template validator verdict; ops that add validator errors are refused. dry_run validates without writing.',
+      'detail.check holds the template validator verdict; ops that add validator errors are refused.',
     positionals: [{ key: 'file', description: 'path of the .glad' }],
     options: [
       {
@@ -198,7 +198,7 @@ export const DESIGN_TOOLS: ToolSpec[] = [
     command: 'text',
     verb: 'apply',
     description:
-      'Edit a plain text file with a batch of ops: replaceLines, insert, replaceText (exact text, unique unless all) and applyDiff (a unified diff). Line numbers are 1-based and live within the batch. Atomic; the file keeps its line ending and BOM.',
+      'Edit a plain text file with a batch of ops: replaceLines, insert, replaceText (exact text, unique unless all) and applyDiff (a unified diff). Line numbers are 1-based and live within the batch. The file keeps its line ending and BOM.',
     positionals: [{ key: 'file', description: 'path of the text file' }],
     options: [
       {

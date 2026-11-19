@@ -16,9 +16,9 @@ const WHAT: Record<FilmNumber, string> = {
   shutter: 'degrees of a frame the shutter is open (180: half a frame)',
   samples: 'the most sub-frame pictures a fast layer is averaged from',
   brightness: 'the grade over every frame',
-  contrast: 'the grade',
-  saturation: 'the grade (0 black and white)',
-  temperature: 'warm (+) or cool (-) light',
+  contrast: 'the grade, a multiple',
+  saturation: 'the grade, a multiple (0 black and white)',
+  temperature: 'warm (+) or cool (-) light, a fraction of the full shift',
   grain: 'film grain, new every frame (0.04-0.1; more costs export time)',
   vignette: 'darker corners',
 }

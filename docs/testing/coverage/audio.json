@@ -575,7 +575,8 @@
       "defined": "apps/audio/src/mount.svelte.ts",
       "tests": [
         "apps/audio/tests/editor.test.ts › an empty or damaged file says so, a codec the browser lacks says the browser cannot decode it",
-        "e2e/web/audio.spec.ts › a WAV opens, cuts a part, undoes and saves as FLAC"
+        "e2e/web/audio.spec.ts › a WAV opens, cuts a part, undoes and saves as FLAC",
+        "packages/cli/tests/audio.test.ts › audio read decodes the MP3 audio render writes, with the WAV's length and loudness"
       ],
       "status": "covered",
       "manual": true

@@ -416,6 +416,8 @@ export function docFrom(decoded: Decoded, background: string): PictureDoc {
       if (layer.mask) made.mask = { ...makeLayer(layer.mask.pixels, ''), visible: layer.mask.visible }
       return made
     })
+    const active = decoded.layers.findIndex((layer) => layer.active)
+    if (active >= 0) doc.active = active
     for (const layer of doc.layers) {
       if (layer.parent === undefined) continue
       const parent = ids.get(layer.parent)

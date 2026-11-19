@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { IMAGE_SAVE_OPTIONS } from '../exports/image-routes'
+import { AUDIO_OPTIONS } from '../exports/audio-routes'
+import { MUSIC_OPTIONS } from '../exports/music-routes'
+import { EXPORT_AREAS } from '../exports/routes'
 import type { CommandDef } from '../registry'
 
 /**
- * Conversions that run in this process. Targets that need a page layout
- * engine (anything to PDF, HTML to Word) are not available outside the app;
- * they answer `unsupported`. Diagrams in Markdown are drawn in a local browser
- * when there is one (formats/diagrams.ts).
+ * Conversions that run in this process. The app's own exports (PDF, pictures, video
+ * and more of designs, decks, Word, Excel and SVG files) are the headless export areas
+ * (exports/routes.ts); what neither makes (HTML to Word, other sources to PDF) answers
+ * `unsupported`. Diagrams in Markdown are drawn in a local browser when there is one
+ * (formats/diagrams.ts).
  */
 export const ROUTES: Record<string, readonly string[]> = {
   pdf: ['docx', 'pptx', 'xlsx'],
@@ -27,9 +32,9 @@ export const ROUTES: Record<string, readonly string[]> = {
   xml: ['gladmusic'],
   mid: ['gladmusic'],
   midi: ['gladmusic'],
-  // a design or video as a HyperFrames composition, or as an MP4 by the app's video export
-  // (docs/spec/video.md, 6), in a local browser
-  glad: ['zip', 'mp4'],
+  // a design or video as an MP4 by the app's video export (docs/spec/video.md, 6), in a
+  // local browser; its other exports are the design area's (exports/design-routes.ts)
+  glad: ['mp4'],
   // the viewers' Save As (docs/spec/viewers.md, AI › CLI and MCP; formats/viewer-convert.ts)
   epub: ['azw3'],
   msg: ['eml'],
@@ -46,55 +51,96 @@ export const ROUTES: Record<string, readonly string[]> = {
   vtt: ['srt'],
 }
 
-/** the routes, sources with the same targets together (`csv/xls/xlsb/ods→xlsx`) */
-export function describeRoutes(): string {
-  const groups = new Map<string, string[]>()
-  for (const [from, tos] of Object.entries(ROUTES)) {
-    const key = tos.join('/')
-    groups.set(key, [...(groups.get(key) ?? []), from])
+/** every route: the in-process conversions plus the headless exports (exports/routes.ts) */
+export function allRoutes(): Record<string, readonly string[]> {
+  const all: Record<string, string[]> = {}
+  for (const table of [ROUTES, ...EXPORT_AREAS.map((a) => a.routes)])
+    for (const [from, tos] of Object.entries(table))
+      all[from] = [...new Set([...(all[from] ?? []), ...tos])]
+  return all
+}
+
+/** every route, the sources with the same targets together: `csv/xls/xlsb/ods→xlsx, …` */
+function describeRoutes(): string {
+  // an area with a brief is named by it, not route by route
+  const briefed = EXPORT_AREAS.filter((a) => a.brief)
+  // sources with the same targets share one entry: `csv/xls/xlsb/ods→xlsx`
+  const byTargets = new Map<string, string[]>()
+  for (const [from, tos] of Object.entries(allRoutes())) {
+    const rest = tos.filter((to) => !briefed.some((a) => a.routes[from]?.includes(to)))
+    if (rest.length) byTargets.set(rest.join('/'), [...(byTargets.get(rest.join('/')) ?? []), from])
   }
-  return [...groups].map(([tos, froms]) => `${froms.join('/')}→${tos}`).join(', ')
+  return [
+    ...[...byTargets].map(([tos, froms]) => `${froms.join('/')}→${tos}`),
+    ...briefed.map((a) => a.brief!),
+  ].join(', ')
 }
 
 export const convertCommand: CommandDef = {
   name: 'convert',
-  summary: 'Convert a document to another format using the GladOffice engines.',
+  summary:
+    "Convert a document to another format using the GladOffice engines; a .glad's or .pptx's PDF, pictures, PowerPoint and website (--to html), a .docx's or .xlsx's PDF and an .svg's PDF, frames and video are the app's own exports, most in a local Chrome (--to hyperframes, alias zip, is a HyperFrames video composition, not a website). Every route, with the command for formats convert does not make: `gladoffice guide export`; one file's: `gladoffice export <file>`.",
   usage:
-    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt]',
+    'convert <file|glob>... --to <format>|<category>=<format> [--out <path|folder>] [--force] [--password <pw>] [--sheet <name>] [--scale 1|2|3] [--html-format folder|single] [--exact] [--time <ms>] [--fps <n>] [--resolution <px|page>] [--quality <q>] [--no-sound] [--no-captions] [--srt] [--lossless] [--colors <n>] [--dither] [--bits 16|24] [--bitrate kbps] [--start s] [--end s] [--no-accompaniment]',
   options: [
     {
       name: 'to',
       value: 'format',
-      description:
-        'target, or <category>=<format> per category (docs=pdf,sheets=csv): ' + describeRoutes(),
+      description: 'format, or <category>=<format> (docs=pdf): ' + describeRoutes(),
     },
     {
       name: 'out',
       value: 'path',
-      description: 'output file, or the folder for several (default: beside it, new extension)',
+      description: 'output file or folder (default: beside it)',
     },
     { name: 'force', description: 'overwrite an existing output file' },
     { name: 'password', value: 'pw', description: 'password for an encrypted PDF' },
     {
       name: 'sheet',
       value: 'name',
-      description: 'xlsx→csv: worksheet to export (default: the active one)',
+      description: 'xlsx→csv: the sheet (default: active)',
     },
+    // a design's or deck's exports (docs/spec/conversions.md, Headless exports)
+    {
+      name: 'scale',
+      value: '1|2|3',
+      description:
+        'pdf, png, jpg of a .glad or .pptx: picture density, the Export dialog Quality (default 2)',
+    },
+    {
+      name: 'html-format',
+      value: 'folder|single',
+      description:
+        '.glad→html: the website folder as a zip (default for a site or app) or one file (the rest)',
+    },
+    { name: 'exact', description: '.glad→html: pages with auto layout export fixed' },
     // glad→mp4 (docs/spec/video.md, 6, MP4 from the CLI and MCP)
-    { name: 'fps', value: 'n', description: 'mp4: frames a second, 1-60 (default 30)' },
+    {
+      name: 'fps',
+      value: 'n',
+      description: "mp4: frames a second, 1-60 (default 30; svg: 1-120, the drawing's)",
+    },
     {
       name: 'resolution',
       value: 'px|page',
-      description: "mp4: the frame's short side in px (default 1080), or page",
+      description:
+        "mp4: the frame's short side in px (default 1080), or page (svg: the height, default page)",
     },
+    // svg → pdf, png (docs/spec/svg-editor.md, Samples, (f))
+    { name: 'time', value: 'ms', description: 'svg→pdf/png: the moment drawn (default 0)' },
     {
       name: 'quality',
-      value: 'medium|high|very-high',
-      description: 'mp4: encoder quality (default high)',
+      value: 'n|medium|high|very-high',
+      description:
+        'JPEG and lossy WebP 1-100: pictures default 90, .glad/.pptx pages as jpg default 92; mp4: medium, high or very-high (default high)',
     },
     { name: 'no-sound', description: 'mp4: leave the sound out' },
     { name: 'no-captions', description: 'mp4: do not burn the captions in' },
     { name: 'srt', description: 'mp4: also write the captions as <name>.srt beside it' },
+    // the picture routes' other save options (exports/image-routes.ts)
+    ...IMAGE_SAVE_OPTIONS.filter((o) => o.name !== 'quality'),
+    ...AUDIO_OPTIONS,
+    ...MUSIC_OPTIONS,
   ],
   run: (args, ctx) => import('./convert-run').then((m) => m.run(args, ctx)),
 }

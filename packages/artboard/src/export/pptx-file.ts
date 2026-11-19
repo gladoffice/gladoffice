@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * A deck as a PowerPoint file, as the editor saves and exports it (docs/spec/pptx-mapping.md,
+ * Export): the island's `toPptx` and the save of a deck opened from PowerPoint use these, and
+ * so does the CLI's headless export (docs/spec/conversions.md, Headless exports). PowerPoint
+ * itself comes through the host's capability (host/capabilities.ts).
+ */
+import { toBase64 } from '@gladoffice/platform/base64'
+import { pptx } from '../host/capabilities'
+import type { ArtboardDocument } from '../types'
+
+type Picture = { bytes: Uint8Array; ext: string } | null
+
+/** Decoded pictures of the last export: a .pptx tab rebuilds its file on every save. */
+let pictures = new Map<string, Promise<Picture>>()
+
+/**
+ * A deck as PowerPoint, its pictures from the document itself (nothing is fetched). A
+ * shader background goes as its still frame, rendered here in the browser
+ * (docs/spec/motion.md, 9.14).
+ */
+export async function toPptx(doc: ArtboardDocument) {
+  const [{ exportPptx }, { withShaderStills }] = await Promise.all([
+    pptx(),
+    import('../animation/shader-still'),
+  ])
+  const previous = pictures
+  pictures = new Map()
+  const { bytes, notice } = await exportPptx(await withStills(withShaderStills(doc)), {
+    loadImage: (src) => {
+      const picture = previous.get(src) ?? pictures.get(src) ?? loadPicture(src)
+      pictures.set(src, picture)
+      return picture
+    },
+  })
+  return { bytes: await officeRepaired(bytes), skipped: notice.length }
+}
+
+/** Animated SVG pictures' still PNGs of earlier saves, by their still SVG. */
+const stillPngs = new Map<string, Promise<string | null>>()
+
+/**
+ * The deck with each animated SVG picture as its still PNG only, with no SVG beside it:
+ * whether PowerPoint honours the file's own style rules is unknown (docs/spec/svg-editor.md,
+ * Still media).
+ */
+export async function withStills(doc: ArtboardDocument): Promise<ArtboardDocument> {
+  const [{ withArtworkStills }, { withBakedFilters, bakeFilterInBrowser }] = await Promise.all([
+    import('../media/artwork'),
+    import('./filter-bake'),
+  ])
+  // PowerPoint has no picture filters: a filtered picture goes with them drawn in
+  // (docs/spec/pptx-mapping.md, Export)
+  const filtered = await withBakedFilters(doc, bakeFilterInBrowser)
+  return withArtworkStills(filtered, (still) => {
+    let png = stillPngs.get(still)
+    if (!png) {
+      png = rasterizeSvg(still).then((picture) =>
+        picture ? `data:image/png;base64,${toBase64(picture.bytes)}` : null,
+      )
+      stillPngs.set(still, png)
+    }
+    return png
+  })
+}
+
+/** The last step of every PowerPoint save (docs/spec/architecture.md, Office compatibility on save). */
+export async function officeRepaired(bytes: Uint8Array): Promise<Uint8Array> {
+  const { repairPackage } = await import('@gladoffice/ooxml-repair')
+  return repairPackage(bytes, 'pptx')
+}
+
+/** PowerPoint before Microsoft 365 cannot show webp, nor before 2016 SVG: both become PNG
+ * (pptx-artboard writes an SVG's own markup beside its PNG, as asvg:svgBlip). */
+export async function loadPicture(src: string): Promise<Picture> {
+  if (src.startsWith('data:image/svg+xml')) return rasterizeSvg(src)
+  const { loadDataUrl } = await pptx()
+  const image = await loadDataUrl(src)
+  if (image?.ext !== 'webp') return image
+  const bitmap = await createImageBitmap(new Blob([image.bytes.slice()], { type: 'image/webp' }))
+  const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0)
+  bitmap.close()
+  const png = await canvas.convertToBlob({ type: 'image/png' })
+  return { bytes: new Uint8Array(await png.arrayBuffer()), ext: 'png' }
+}
+
+/** An SVG picture's PNG fallback for PowerPoint, at twice its size, its text in its fonts. */
+async function rasterizeSvg(src: string) {
+  const [{ canvasAtTwice }, { artworkFonts }] = await Promise.all([
+    import('../utils/canvasAtTwice'),
+    import('../media/artwork'),
+  ])
+  const canvas = await canvasAtTwice(await artworkFonts(src))
+  const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+  return png ? { bytes: new Uint8Array(await png.arrayBuffer()), ext: 'png' } : null
+}

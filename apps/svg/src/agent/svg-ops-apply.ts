@@ -69,6 +69,8 @@ import { BONE_PROPERTIES, type SvgOpName } from './svg-ops-catalog'
 export interface Context {
   clip?: Clipper
   created: string[]
+  /** what the op did that the caller may not expect (the result lists them) */
+  warnings: { code: string; message: string }[]
 }
 
 export type Op = { op: SvgOpName } & Record<string, unknown>
@@ -88,6 +90,14 @@ const nodesOf = (project: Project, ids: string[]) => ids.map((id) => nodeOf(proj
 function boneOf(project: Project, id: string) {
   const bone = project.bones?.[id]
   if (bone) return bone
+  // an IK id given where a bone belongs: name the bone it meant
+  const ik = (project.ik ?? []).find((constraint) => constraint.id === id)
+  if (ik)
+    throw new OpError(
+      `no bone "${id}": "${id}" is an IK constraint; its target bone is "${ik.targetId}"`,
+      'target_not_found',
+      { did_you_mean: ik.targetId },
+    )
   const guess = didYouMean(id, Object.keys(project.bones ?? {}))
   throw new OpError(`no bone "${id}"`, 'target_not_found', {
     ...(guess ? { did_you_mean: guess } : {}),
@@ -133,8 +143,12 @@ function freshId(project: Project, wanted: unknown, prefix: string, taken = used
 // ── values ─────────────────────────────────────────────────────────────
 
 interface GradientInput {
+  type?: 'linear' | 'radial'
   from: Vec2
   to: Vec2
+  center: Vec2
+  radius: number
+  focal?: Vec2
   stops: { offset: number; color: string; opacity?: number }[]
 }
 
@@ -142,17 +156,26 @@ function paintOf(value: unknown): Paint {
   if (value === 'none') return { kind: 'none' }
   if (typeof value === 'string') return { kind: 'solid', color: value.toLowerCase() }
   const g = value as GradientInput
+  const stops = [...g.stops]
+    .sort((a, b) => a.offset - b.offset)
+    .map((stop) => ({
+      offset: stop.offset,
+      color: stop.color.toLowerCase(),
+      opacity: stop.opacity ?? 1,
+    }))
+  if (g.type === 'radial')
+    return {
+      kind: 'radial-gradient',
+      center: { x: g.center.x, y: g.center.y },
+      radius: g.radius,
+      ...(g.focal ? { focal: { x: g.focal.x, y: g.focal.y } } : {}),
+      stops,
+    }
   return {
     kind: 'linear-gradient',
     from: { x: g.from.x, y: g.from.y },
     to: { x: g.to.x, y: g.to.y },
-    stops: [...g.stops]
-      .sort((a, b) => a.offset - b.offset)
-      .map((stop) => ({
-        offset: stop.offset,
-        color: stop.color.toLowerCase(),
-        opacity: stop.opacity ?? 1,
-      })),
+    stops,
   }
 }
 
@@ -321,6 +344,17 @@ function keyValue(
   if (property === 'strokeWidth' && value < 0) throw new OpError('strokeWidth keys are 0 or more')
   return value
 }
+
+/** transform's fields and the property each one sets */
+const TRANSFORM_FIELDS = [
+  ['x', 'x'],
+  ['dx', 'x'],
+  ['y', 'y'],
+  ['dy', 'y'],
+  ['rotation', 'rotation'],
+  ['scaleX', 'scaleX'],
+  ['scaleY', 'scaleY'],
+] as const satisfies readonly (readonly [string, AnimatableProperty])[]
 
 const trackOf = (project: Project, target: TrackTarget, property: AnimatableProperty) =>
   project.tracks.find((track) => isTrackOf(track, target, property))
@@ -584,6 +618,12 @@ export const APPLY: Record<SvgOpName, Apply> = {
   transform(project, op) {
     let next = project
     for (const node of nodesOf(project, ids(op))) {
+      // a keyed property shows its keys, never the base value: refuse rather than change nothing
+      for (const [field, property] of TRANSFORM_FIELDS)
+        if (op[field] !== undefined && trackOf(project, node.id, property)?.keyframes.length)
+          throw new OpError(
+            `"${node.id}" has ${property} keys, so a transform would not show; change them with setKeys {node:"${node.id}", property:"${property}", keys:[…]} (or removeTrack, then transform)`,
+          )
       const t = node.transform
       const patch: Partial<Transform> = defined({
         x: (n(op, 'x') ?? t.x) + (n(op, 'dx') ?? 0),
@@ -759,6 +799,13 @@ export const APPLY: Record<SvgOpName, Apply> = {
     if (next === project)
       throw new OpError(`"${bone.id}" or its parent already has IK; remove that constraint first`)
     context.created.push(id, targetId)
+    const chain = next.ik!.find((constraint) => constraint.id === id)!.boneIds
+    const ignored = chain.filter((boneId) => trackOf(next, { boneId }, 'rotation')?.keyframes.length)
+    if (ignored.length)
+      context.warnings.push({
+        code: 'ik_ignores_keys',
+        message: `the IK solves ${chain.join(' and ')}, so their rotation keys are ignored while it is on: ${ignored.map((b) => `${b} rotation`).join(', ')} (kept; removeIk brings them back, removeTrack drops them)`,
+      })
     return next
   },
   removeIk(project, op) {

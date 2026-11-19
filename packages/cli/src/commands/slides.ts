@@ -52,11 +52,6 @@ export const slidesCommand: CommandDef = {
     },
     { name: 'dry-run', description: 'apply: validate and print the plan without writing' },
     ...BATCH_OPTIONS,
-    {
-      name: 'isolation',
-      value: 'mode',
-      description: 'apply: atomic (default) or per_op (same as --best-effort)',
-    },
     { name: 'out', value: 'path', description: 'apply: write here instead of in place' },
     {
       name: 'force',

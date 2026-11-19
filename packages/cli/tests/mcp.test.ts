@@ -160,20 +160,17 @@ describe('mcp tool table', () => {
     const tools = new Map(resolveTools(registry).map((t) => [t.name, t]))
     for (const name of ['docs_apply', 'sheet_apply', 'slides_apply']) {
       const keys = tools.get(name)!.params.map((p) => p.key)
-      expect(keys).toEqual(expect.arrayContaining(['best_effort', 'stop_on_error']))
+      expect(keys).toEqual(expect.arrayContaining(['mode', 'ops_file']))
     }
     const best = buildArgv(tools.get('slides_apply')!, {
       file: 'd.pptx',
       ops: [],
-      best_effort: true,
+      mode: 'best-effort',
     })
-    expect(best.argv).toEqual(['slides', 'apply', 'd.pptx', '--best-effort'])
-    const stop = buildArgv(tools.get('slides_apply')!, {
-      file: 'd.pptx',
-      ops: [],
-      stop_on_error: true,
-    })
-    expect(stop.argv).toEqual(['slides', 'apply', 'd.pptx', '--stop-on-error'])
+    expect(best.argv).toEqual(['slides', 'apply', 'd.pptx', '--mode', 'best-effort'])
+    const fromFile = buildArgv(tools.get('slides_apply')!, { file: 'd.pptx', ops_file: 'ops.json' })
+    expect(fromFile.argv).toEqual(['slides', 'apply', 'd.pptx', '--ops', 'ops.json'])
+    expect(fromFile.inline).toEqual([])
   })
 
   it('registers no tool that needs the desktop app', () => {
@@ -388,14 +385,15 @@ describe('mcp server', () => {
     expect(render.inputSchema.required).toEqual(expect.arrayContaining(['file', 'out']))
     const slides = tools.find((t) => t.name === 'slides_apply')!
     const slidesProps = slides.inputSchema.properties as Record<string, { type?: unknown }>
-    expect(slidesProps.best_effort?.type).toBe('boolean')
-    expect(slidesProps.stop_on_error?.type).toBe('boolean')
+    expect(slidesProps.mode).toMatchObject({ enum: ['strict', 'best-effort'] })
+    expect(slidesProps.ops_file?.type).toBe('string')
     const apply = tools.find((t) => t.name === 'docs_apply')!
     const props = apply.inputSchema.properties as Record<
       string,
       { type?: unknown; anyOf?: unknown }
     >
-    expect(apply.inputSchema.required).toEqual(expect.arrayContaining(['file', 'ops']))
+    // the ops come inline or as ops_file
+    expect(apply.inputSchema.required).toEqual(['file'])
     expect(props.dry_run?.type).toBe('boolean')
     expect(props.ops?.type).toBe('array')
     expect(apply.annotations?.readOnlyHint).toBe(false)
@@ -422,6 +420,7 @@ describe('mcp server', () => {
     svg_apply: 'svg',
     audio_apply: 'audio',
     image_apply: 'image',
+    pdf_apply: 'pdf',
   }
   const opsParam = async (tool: string): Promise<Schema> => {
     const { tools } = await client.listTools()
@@ -432,7 +431,7 @@ describe('mcp server', () => {
     return props.ops!
   }
 
-  it('ops are advertised by name and their fields are in the guide', async () => {
+  it('ops are advertised without their names and the guide lists them', async () => {
     for (const [tool, domain] of Object.entries(OPS_TOOLS)) {
       const ops = await opsParam(tool)
       expect(ops.type).toBe('array')
@@ -440,7 +439,7 @@ describe('mcp server', () => {
       const guide = await runJson(['guide', domain, '--json'], ctx)
       const listed = guide.ok!.detail!.ops as { op: string; available?: false }[]
       const callable = listed.filter((o) => o.available !== false).map((o) => o.op)
-      expect(ops.items!.properties!.op!.enum).toEqual(callable)
+      expect(ops.items!.properties!.op).toEqual({ type: 'string' })
       expect(callable).toEqual(
         (await loadCatalog(domain)).ops.filter((o) => o.available !== false).map((o) => o.op),
       )
@@ -511,9 +510,28 @@ describe('mcp server', () => {
     // (`files`, a `to` per category) with pdf_read's and render's texts trimmed: 76,369 off,
     // 80,850 on (2026-11-16). The interactive element ops with design_apply's text trimmed:
     // 76,406 off, 80,887 on (2026-11-17). convert's MP4 options with render's and convert's
-    // texts trimmed: 76,412 off, 80,893 on with the keyframes guide; render every, around,
-    // step and span with the brief, merge and render texts trimmed: 76,413 off, 80,894 on
+    // texts trimmed: 76,412 off, 80,893 on with the keyframes guide (2026-11-18). convert's
+    // design and deck exports (scale, quality, html_format; the routes grouped by
+    // target in `to`) with convert's texts trimmed: 76,414 off, 80,895 on (2026-11-18). The
+    // Word, Excel and SVG export routes in `to` with convert's texts trimmed again: 76,410
+    // off, 80,891 on (2026-11-18).
+    // ops_file and mode on every *_apply, their "atomic" sentences dropped from the tool
+    // texts (agent-editors.md, Op batches), and pdf_apply with the form fields in pdf_read's
+    // text (2026-11-18; the 3D tools are off in Alpha). With the export slices merged:
+    // 77,903 off, 82,472 on (2026-11-18).
+    // The export tool, with convert's `to` naming export and guide("export") instead of every
+    // route, so new export routes cost no bytes here (conversions.md, Export front door):
+    // 78,042 off, 82,611 on (2026-11-18). Both merged, with the export slices' convert
+    // options: 78,215 off, 82,784 on; with the shorter audio_* texts 78,173 off, 82,742 on
     // (2026-11-18).
+    // One quality option (no jpeg_quality) and mode strict|best-effort: 77,926 off, 82,479 on
+    // (2026-11-18).
+    // The apply tools' `ops` without the op names (`{op: string}`; guide(<domain>) lists them,
+    // owner decision 2026-11-19; mcp-op-names.test.ts): 70,023 off, 74,205 on on next; with the
+    // agent pack (pdf_apply's ops too): 71,441 off, 75,695 on (2026-11-19), back under the 79 KiB cap.
+    // With fix/audit-bugs (setChart documented, image_apply's refusal line shorter): 71,425
+    // off, 75,679 on (2026-11-19).
+    // With batch33 (render every, around, step and span; the tts op): measured on the merge.
     expect(bytes).toBeLessThanOrEqual(79 * 1024)
     expect(with3d).toBeLessThanOrEqual(79 * 1024)
     expect(bytes).toBeLessThan(with3d)
@@ -699,7 +717,7 @@ describe('mcp server', () => {
     const r = await call('slides_apply', {
       file: pptx,
       ops: [textbox(0, 'one'), textbox(7, 'nope'), textbox(0, 'three')],
-      best_effort: true,
+      mode: 'best-effort',
     })
     expect(r.isError).toBe(false)
     expect(r.content).toHaveLength(2)
@@ -711,20 +729,21 @@ describe('mcp server', () => {
     expect(envelope.detail.batch).toEqual({ total: 3, applied: 2, failed: 1, skipped: 0 })
     expect(envelope.detail.failures[0].index).toBe(1)
 
-    const stopped = await call('slides_apply', {
-      file: pptx,
-      ops: [textbox(0, 'four'), textbox(7, 'nope'), textbox(0, 'six')],
-      stop_on_error: true,
-    })
-    expect(stopped.isError).toBe(false)
-    expect((stopped.content[0] as { text: string }).text.split('\n')[0]).toBe(
-      'partial: 1 of 3 ops applied, 1 failed, 1 skipped',
-    )
-
     const clean = await call('slides_apply', { file: pptx, ops: [textbox(0, 'seven')] })
     expect(clean.isError).toBe(false)
     expect(clean.content).toHaveLength(1)
   })
+
+  it('the MCP convert tool exports an SVG to PDF', async () => {
+    const svg = join(dir, 'mcp-drawing.svg')
+    writeFileSync(
+      svg,
+      '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><circle cx="50" cy="50" r="40" fill="#ff8800"/></svg>',
+    )
+    const r = await call('convert', { file: svg, to: 'pdf', out: join(dir, 'mcp-drawing.pdf') })
+    expect(r.isError, r.text).toBe(false)
+    expect(readFileSync(join(dir, 'mcp-drawing.pdf')).subarray(0, 5).toString()).toBe('%PDF-')
+  }, 120_000)
 
   it('the convert tool converts a batch', async () => {
     const batch = join(dir, 'batch-in')
@@ -745,7 +764,9 @@ describe('mcp server', () => {
       out,
     })
     expect(r.isError, r.text).toBe(false)
-    const { detail } = r.json()
+    // a skipped file makes the batch partial: its summary first, then the envelope
+    expect(r.text).toMatch(/^partial: /)
+    const { detail } = JSON.parse((r.content as { text: string }[])[1]!.text)
     expect(detail.converted).toHaveLength(2)
     expect(detail.skipped).toEqual([
       expect.objectContaining({ reason: 'no --to for its category sheets' }),

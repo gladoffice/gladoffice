@@ -26,8 +26,8 @@ anywhere. The loop is the other domains' loop: read → guide → apply → chec
 
 - `info` on a `.gladmusic` gives the `music read` summary (title, tempo, key, meter,
   sections, bars, tracks, issues), as for the other formats (2026-10-28).
-- `music_apply` advertises its ops by name only (`opNamesArray`), as `design_apply` does; the
-  fields are in `guide music <group>` and the resource `gladoffice://guide/music`.
+- `music_apply` advertises `ops` without the op names, as `design_apply` does (2026-11-19); the
+  ops and their fields are in `guide music [group]` and the resource `gladoffice://guide/music`.
   `GuideDomain` lists `music`.
 - The MCP server's instructions name music and its loop: `music_read`, `guide("music",
 <group>)`, `music_apply`, `music_check`, `music_render`; a new song is `create_music`
@@ -232,6 +232,16 @@ Decided by the owner, not built yet:
 - `music clipboard cut is a copy and a delete in one undoable batch`
 - `music clipboard payload is versioned JSON and rejects other payloads`
 - `music clipboard writes and reads a MusicXML fragment`
+- `music ops set_bar_notes writes a melody across bars from compact text`
+- `music ops set_bar_notes writes one voice and keeps the others`
+- `music ops set_bar_notes pads a short bar with rests`
+- `music ops set_bar_notes refuses an overfull bar and says how many beats are free`
+- `music ops set_bar_notes refuses a bad pitch, duration or mark with field, expected and got`
+- `music ops set_bar_notes refuses text past the section's end`
+- `music score text round-trips through set_bar_notes over the test fixtures`
+- `music ops paste takes note names and duration strings in a clip`
+- `music ops paste refuses a bad note name in a clip with field, expected and got`
+- `music_apply set_bar_notes round-trips the library pieces' bars` (packages/cli/tests/music-notes.test.ts)
 - `music ops move_notes moves pitches diatonically and chromatically, spelled in the key`
 - `music ops move_notes moves an onset within the bar`
 - `music ops delete_note with a pitch removes one pitch of a chord`

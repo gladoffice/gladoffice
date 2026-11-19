@@ -1,0 +1,323 @@
+// SPDX-License-Identifier: Apache-2.0
+// Bundles the page modules of the CLI's Word and Excel to PDF (src/exports/office.ts,
+// docs/spec/conversions.md, Word and Excel to PDF): one ES module per editor, its
+// `mountEditor` with src/office-page.ts, split into chunks both editors share and chunks
+// the editor imports only when it needs them, with the stylesheets they import injected.
+// Every file, the modules and what the editor fetches by address (workers, WebAssembly,
+// fonts), is listed in `files` and answered by the CLI at /asset/<name>. build.mjs writes
+// them to dist/office-files/; a checkout running the sources bundles them in memory on
+// first use (src/resources.ts).
+import { build } from 'esbuild'
+import { existsSync, readFileSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { noNode, rawText, svelte } from './design-page.mjs'
+
+const here = dirname(fileURLToPath(import.meta.url))
+
+/** each editor's mount, as the app's editor runtime loads it (apps/web/src/editor-runtime.ts) */
+const OFFICE_EDITORS = {
+  docs: '@gladoffice/docs/src/web/index.ts',
+  sheets: '@gladoffice/sheets/src/web/index.ts',
+}
+
+/** where the page asks for a module, a chunk or a file it fetches by address */
+const ASSET = '/asset/'
+
+/**
+ * The page runs the editor in English: the other interface languages' dictionaries, which
+ * the editors load on demand, are left out (Docs' shards, Univer's locale packs).
+ */
+const DOCS_SHARD = /[\\/]docs-core[\\/]src[\\/]i18n[\\/](ai|app|ribbon)[\\/][^\\/]+\.ts$/
+const UNIVER_LOCALE = /[\\/]locales?[\\/][a-z][a-z](-[A-Za-z]+)?(\.js)?$/
+/** an English dictionary, which stays (esbuild's filters take no lookahead) */
+const ENGLISH = /[\\/]en(-[A-Za-z]+)?(\.js|\.ts)?$/
+/** Univer's hyphenation patterns, one chunk per language; English is built in */
+const HYPHENATION = /^\.\/[\w-]+\.js$/
+const UNIVER_RENDER = /[\\/]@univerjs[\\/]engine-render[\\/]lib[\\/]es$/
+/**
+ * pdf.js: Docs' page pictures (Export images) only. The CLI rasterizes the PDF with PDFium
+ * (formats/render.ts), so the page never asks for it.
+ */
+const PDFJS = /^pdfjs-dist\//
+
+/**
+ * The build-time feature switches (docs/spec/architecture.md, Feature switches), as the CLI
+ * and the app define them: 3D off unless set to on, SVG and Video on unless set to off.
+ */
+export const FEATURE_DEFINES = {
+  __GLADOFFICE_FEATURE_3D__: JSON.stringify(
+    process.env.GLADOFFICE_FEATURE_3D === 'on' ? 'on' : 'off',
+  ),
+  __GLADOFFICE_FEATURE_SVG__: JSON.stringify(
+    process.env.GLADOFFICE_FEATURE_SVG === 'off' ? 'off' : 'on',
+  ),
+  __GLADOFFICE_FEATURE_VIDEO__: JSON.stringify(
+    process.env.GLADOFFICE_FEATURE_VIDEO === 'off' ? 'off' : 'on',
+  ),
+}
+
+/**
+ * Workers the export never starts, left out: the Markdown parser (Markdown paste and files;
+ * markdown-docx/off-thread.ts runs its jobs on the page when the worker cannot load).
+ */
+const UNSHIPPED_WORKER = /[\\/]markdown-docx[\\/]src[\\/]markup-worker\.ts$/
+
+/** the page module of `kind`'s editor, under ASSET (exports/office.ts) */
+const officeEntry = (kind) => `office-page-${kind}.js`
+
+function bundle(entry, files, format) {
+  /** stylesheets as <style> elements, their @imports bundled; `?inline` as text */
+  const css = {
+    name: 'css',
+    setup(b) {
+      const text = async (path) =>
+        (
+          await build({
+            entryPoints: [path],
+            bundle: true,
+            write: false,
+            minify: true,
+            logLevel: 'error',
+            outfile: 'page.css',
+            conditions: ['style', 'browser'],
+            // fonts and pictures a stylesheet names: the editors declare the faces they draw
+            // with in script, and the PDF reads them from there
+            external: ['*.woff2', '*.woff', '*.ttf', '*.png', '*.svg', '*.jpg', '*.webp'],
+          })
+        ).outputFiles.find((f) => f.path.endsWith('.css')).text
+      b.onResolve({ filter: /\?inline$/ }, async (args) => {
+        const found = await b.resolve(args.path.replace(/\?inline$/, ''), {
+          kind: args.kind,
+          resolveDir: args.resolveDir,
+        })
+        return found.errors.length
+          ? { errors: found.errors }
+          : { path: found.path, namespace: 'css-inline' }
+      })
+      b.onLoad({ filter: /.*/, namespace: 'css-inline' }, async (args) => ({
+        contents: await text(args.path),
+        loader: 'text',
+      }))
+      b.onLoad({ filter: /\.css$/ }, async (args) => ({
+        contents: `{const s=document.createElement('style');s.textContent=${JSON.stringify(await text(args.path))};document.head.append(s)}`,
+        loader: 'js',
+      }))
+    },
+  }
+
+  /** a file served by address: its name in `files`, its address under /asset/ */
+  const serve = (path) => {
+    // a TrueType face ships as its WOFF2 sibling, which the CLI unpacks when the page asks
+    // for the .ttf (exports/office.ts): one copy of each face
+    const woff2 = path.replace(/\.ttf$/, '.woff2')
+    if (woff2 !== path && existsSync(woff2)) {
+      serve(woff2)
+      return ASSET + basename(path)
+    }
+    const name = basename(path)
+    const known = files.get(name)
+    if (known && known.path !== path) throw new Error(`two page files named ${name}`)
+    files.set(name, { path })
+    return ASSET + name
+  }
+
+  /** Vite's `?url` imports: the file's address */
+  const url = {
+    name: 'url',
+    setup(b) {
+      b.onResolve({ filter: /\?url$/ }, async (args) => {
+        const found = await b.resolve(args.path.replace(/\?url$/, ''), {
+          kind: args.kind,
+          resolveDir: args.resolveDir,
+        })
+        return found.errors.length
+          ? { errors: found.errors }
+          : { path: found.path, namespace: 'url' }
+      })
+      b.onLoad({ filter: /.*/, namespace: 'url' }, (args) => ({
+        contents: `export default ${JSON.stringify(serve(args.path))}`,
+        loader: 'js',
+      }))
+    },
+  }
+
+  /**
+   * `new URL('./file', import.meta.url)` in our own sources: a file's address under
+   * /asset/, a worker module bundled on its own (ES module, as Vite makes it)
+   */
+  const moduleUrls = {
+    name: 'module-urls',
+    setup(b) {
+      b.onLoad({ filter: /\.(ts|js|mjs)$/ }, async (args) => {
+        if (/\.svelte\.(ts|js)$/.test(args.path) || /[\\/]node_modules[\\/]/.test(args.path))
+          return undefined
+        const source = readFileSync(args.path, 'utf8')
+        if (!source.includes('import.meta.url')) return undefined
+        const pattern = /new URL\(\s*(['"])([^'"]+)\1\s*,\s*import\.meta\.url\s*,?\s*\)/g
+        const workers = []
+        const contents = source.replace(pattern, (whole, _quote, relative) => {
+          const path = join(dirname(args.path), relative)
+          try {
+            readFileSync(path)
+          } catch {
+            return whole
+          }
+          // a worker left out: the page's fetch of it fails and its jobs run on the page
+          if (UNSHIPPED_WORKER.test(path))
+            return `new URL(${JSON.stringify(ASSET + 'none')}, location.href)`
+          if (!/\.(ts|js|mjs)$/.test(relative))
+            return `new URL(${JSON.stringify(serve(path))}, location.href)`
+          const name = `worker-${basename(dirname(dirname(path)))}-${basename(path).replace(/\.ts$/, '.js')}`
+          workers.push([name, path])
+          return `new URL(${JSON.stringify(ASSET + name)}, location.href)`
+        })
+        for (const [name, path] of workers)
+          if (!files.has(name)) {
+            files.set(name, { text: '' })
+            const worker = await bundle(path, files, 'esm')
+            files.get(name).text = worker.code
+            // its packages' licenses go with the page's (build.mjs)
+            files.get(name).inputs = worker.metafile.inputs
+          }
+        return {
+          contents,
+          loader: args.path.endsWith('.ts') ? 'ts' : 'js',
+          resolveDir: dirname(args.path),
+        }
+      })
+    },
+  }
+
+  /** the dictionaries of the other interface languages: empty modules */
+  const englishOnly = {
+    name: 'english-only',
+    setup(b) {
+      b.onLoad({ filter: DOCS_SHARD }, (args) =>
+        ENGLISH.test(args.path) ? undefined : { contents: 'export {}', loader: 'js' },
+      )
+      b.onResolve({ filter: UNIVER_LOCALE }, (args) =>
+        args.kind === 'dynamic-import' && !ENGLISH.test(args.path)
+          ? { path: 'none', namespace: 'english-only' }
+          : undefined,
+      )
+      b.onResolve({ filter: HYPHENATION }, (args) =>
+        args.kind === 'dynamic-import' &&
+        UNIVER_RENDER.test(args.resolveDir) &&
+        !/^\.\/en-/.test(args.path)
+          ? { path: 'none', namespace: 'english-only' }
+          : undefined,
+      )
+      b.onLoad({ filter: /.*/, namespace: 'english-only' }, () => ({
+        contents: 'export default {}',
+        loader: 'js',
+      }))
+    },
+  }
+
+  /** pdf.js: a module that refuses, and no worker file */
+  const noPdfjs = {
+    name: 'no-pdfjs',
+    setup(b) {
+      b.onResolve({ filter: PDFJS }, (args) => ({ path: args.path, namespace: 'no-pdfjs' }))
+      b.onLoad({ filter: /.*/, namespace: 'no-pdfjs' }, (args) => ({
+        contents: args.path.endsWith('?url')
+          ? 'export default ""'
+          : 'throw new Error("page pictures are not made on this page")',
+        loader: 'js',
+      }))
+    },
+  }
+
+  /** the generated page entries: `office-entry:<kind>` */
+  const entries = {
+    name: 'office-entry',
+    setup(b) {
+      b.onResolve({ filter: /^office-entry:/ }, (args) => ({
+        path: args.path.slice('office-entry:'.length),
+        namespace: 'office-entry',
+      }))
+      b.onLoad({ filter: /.*/, namespace: 'office-entry' }, (args) => ({
+        contents: entry[args.path],
+        resolveDir: here,
+        loader: 'ts',
+      }))
+    },
+  }
+
+  const pages = typeof entry !== 'string'
+  return build({
+    ...(pages
+      ? {
+          entryPoints: Object.keys(entry).map((kind) => ({
+            in: `office-entry:${kind}`,
+            out: officeEntry(kind).replace(/\.js$/, ''),
+          })),
+          outdir: join(here, 'office-files'),
+          splitting: true,
+          chunkNames: 'office-chunk-[hash]',
+        }
+      : { entryPoints: [entry], outfile: join(here, 'office-worker.js') }),
+    absWorkingDir: here,
+    bundle: true,
+    write: false,
+    platform: 'browser',
+    format,
+    target: 'chrome120',
+    minify: true,
+    legalComments: 'none',
+    metafile: true,
+    logLevel: 'error',
+    conditions: ['svelte', 'browser'],
+    // Vite-only: environment flags and icon sets; the fonts site is the CLI's /fonts/
+    define: {
+      'import.meta.glob': '__gladofficeNoGlob',
+      'import.meta.env': JSON.stringify({ GLADOFFICE_FONTS_URL: '/fonts/' }),
+      'import.meta.url': '__gladofficeBase',
+      'process.env.NODE_ENV': '"production"',
+      ...FEATURE_DEFINES,
+    },
+    banner: {
+      js: "var __gladofficeNoGlob = () => ({}); var __gladofficeBase = 'file:///gladoffice/';",
+    },
+    loader: {
+      '.woff': 'empty',
+      '.woff2': 'empty',
+      '.ttf': 'empty',
+      '.png': 'empty',
+      '.svg': 'text',
+    },
+    plugins: [entries, noPdfjs, englishOnly, css, moduleUrls, url, rawText, svelte, noNode],
+  }).then(({ outputFiles, metafile }) => ({
+    code: outputFiles[0].text,
+    outputs: outputFiles.map((f) => [basename(f.path), f.text]),
+    metafile,
+  }))
+}
+
+/**
+ * The page modules of both editors (`office-page-docs.js`, `office-page-sheets.js`), their
+ * chunks and the files they fetch by address: name → the file on disk (`path`) or bundled
+ * text (`text`).
+ * @returns {Promise<{ metafile: import('esbuild').Metafile, files: Map<string, { path?: string, text?: string, inputs?: object }> }>}
+ */
+export async function bundleOfficePages() {
+  const files = new Map()
+  // each editor's mount handed to the page side; generated here, so the CLI's typecheck
+  // does not take in the editor's sources
+  const contents = Object.fromEntries(
+    Object.entries(OFFICE_EDITORS).map(([kind, mount]) => [
+      kind,
+      `import { mountEditor } from ${JSON.stringify(mount)}
+import { installOfficeExport } from './src/office-page.ts'
+installOfficeExport(mountEditor)`,
+    ]),
+  )
+  const { outputs, metafile } = await bundle(contents, files, 'esm')
+  for (const [name, text] of outputs) {
+    if (files.has(name)) throw new Error(`two page files named ${name}`)
+    files.set(name, { text })
+  }
+  for (const file of files.values()) Object.assign(metafile.inputs, file.inputs)
+  return { metafile, files }
+}

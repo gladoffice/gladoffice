@@ -98,7 +98,7 @@ Canvas is 1280 × 720 px, origin top-left, integers only; nothing may cross the 
 
 **Fill the page**: spread content over the whole canvas; no content crammed into the top half above a blank field. Make text and images as large as the layout allows.
 
-**Visuals**: photos only from sources you actually have (local files, search results, generated images). Without photos, work with typography, color blocks and shapes; never fake a photo with a grey box. Icon-like decoration uses the allowed shapes, at most four or five per page, content-related. No emoji. Data visuals are composed from `rect`, `donut` and `line` shapes with sizes proportional to the real values. Solid colors only (alpha allowed).
+**Visuals**: photos only from sources you actually have (local files, search results, generated images). Without photos, work with typography, color blocks and shapes; never fake a photo with a grey box. Icon-like decoration uses the allowed shapes, at most four or five per page, content-related. No emoji. Data is shown with native elements: a `chart` element (columns, bars, lines, pies, doughnuts …) for numbers over categories and a `table` element for rows of facts, both real PowerPoint objects the reader can edit (see the spec guide's Chart and Table). Never draw a chart from rectangles, donuts or lines. Give a chart the deck's colors (`colors`, `color`), its text size from the type scale (`sizePt`), and put the takeaway beside it as large type. Solid colors only (alpha allowed).
 
 ## 4. Anti-patterns (treat as defects)
 

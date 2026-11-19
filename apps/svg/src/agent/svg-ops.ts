@@ -10,7 +10,7 @@
 import { didYouMean, OpError, signatureOf, type OpFailure } from '@gladoffice/platform/op-catalog'
 import type { Project } from '../model/types'
 import { loadClipper, type Clipper } from './boolean'
-import { SVG_GUIDE_INTRO, svgGuideTopics } from './guide'
+import { SVG_GUIDE_INTRO, svgGuideHowTo, svgGuideTopics } from './guide'
 import { schemaError } from './schema'
 import { OPS, type SvgOpName, SVG_OP_NAMES, opSchema } from './svg-ops-catalog'
 import { type Context, type Op, defined, APPLY } from './svg-ops-apply'
@@ -18,7 +18,7 @@ export { SVG_OP_NAMES, svgOpCatalogBody, svgGuide } from './svg-ops-catalog'
 export type { SvgOpGroup, SvgOpName } from './svg-ops-catalog'
 
 export { describeSvg, type DescribeOptions } from './describe'
-export { SVG_GUIDE_INTRO, svgGuideTopics }
+export { SVG_GUIDE_INTRO, svgGuideHowTo, svgGuideTopics }
 
 // ── running a batch ────────────────────────────────────────────────────
 
@@ -26,6 +26,7 @@ export { SVG_GUIDE_INTRO, svgGuideTopics }
 export interface SvgOpRecord {
   op: string
   created?: string[]
+  warnings?: { code: string; message: string }[]
 }
 
 export type SvgOpsResult = { project: Project; records: SvgOpRecord[] } | { failure: OpFailure }
@@ -77,9 +78,13 @@ export function applySvgOpsWith(project: Project, ops: unknown[], clip?: Clipper
     const name = String((ops[index] as { op?: unknown } | null)?.op ?? '?')
     try {
       const op = parseOp(ops[index])
-      const context: Context = { ...(clip ? { clip } : {}), created: [] }
+      const context: Context = { ...(clip ? { clip } : {}), created: [], warnings: [] }
       next = APPLY[op.op](next, op as never, context)
-      records.push({ op: op.op, ...(context.created.length ? { created: context.created } : {}) })
+      records.push({
+        op: op.op,
+        ...(context.created.length ? { created: context.created } : {}),
+        ...(context.warnings.length ? { warnings: context.warnings } : {}),
+      })
     } catch (error) {
       if (!(error instanceof OpError)) throw error
       return {

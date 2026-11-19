@@ -341,7 +341,17 @@ user's.
   `audioOpCatalogBody(sfxIds)`, so their guide and MCP schema list them as an enum. Ranges are in seconds; each op validates its input against
   its JSON schema and the document and names what was wrong (the field, the track's end).
   An op without `track`, `from` and `to` acts on the selection, else on the whole selected
-  track. A batch runs on a copy of the track list and commits as one undo step; noise
+  track. The selection a batch's ops default to is the one it starts with (the editor's;
+  none in the CLI) and changes only with `select`: an op with its own `from` and `to` (a
+  `fadeOut` on 7–8 s) never becomes the range of the ops after it, though the editor shows
+  the last op's result selected after the batch. `addTrack` makes the new track the selected
+  one with no range; removing the selected track selects the first. A record whose range was
+  implied ends "(the selection)" or "(the whole track)". `loudnessMatch` with no `track`,
+  `from` and `to` and no range selected acts on the mix, what is saved: one gain on every
+  track's clips so the mix reaches the target (audit U1, U2, 2026-11-18). `noiseReduction`'s
+  `profileFrom` and `profileTo` are required in the catalogue (the guide, the agent's and
+  the MCP schema): only the editor's own Noise reduction dialog leaves them out, with the
+  profile the user took (audit U5, 2026-11-18). A batch runs on a copy of the track list and commits as one undo step; noise
   reduction, tempo and pitch load with the batch that needs them. The editor's own edit
   commands and effects run the same ops (the effect preview runs one on a copy of the
   part, on the whole copy). Track ids are unique within a document (`t1`, `t2`…), so a file reads the same
@@ -381,8 +391,22 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   `gain`, `silence`, `delete`, `loudnessMatch` and `noiseReduction` notes and the read's
   tool description point at them.
 - **CLI and MCP**: `audio_read`, `audio_apply`, `audio_check` and `audio_render` (WAV,
-  FLAC, MP3) on WAV and FLAC files in Node (the browser's decoders are not there: other
-  inputs say so), and `guide("audio", <group>)`. `audio render` takes `--bitrate` for
+  FLAC, MP3), and `guide("audio", <group>)`. WAV and FLAC open in Node. Every other sound
+  file (MP3, M4A/AAC, Ogg Vorbis, Opus, the sound of an MP4 or WebM) is decoded by the
+  editor's own `decodeAudio` (`@gladoffice/audio/decode`: the browser's `decodeAudioData`
+  at the rate the header names, the MP3 gapless trim) on the CLI's design page in the local
+  Chrome, Chromium or Edge (the `render` path, `formats/audio-decode.ts`): the file goes in
+  and the samples come back (float32 per channel, the sample rate) in base64 chunks of
+  4 MB, under the DevTools message limit, with the headless export's chunk reader. The
+  same holds for `join` and `addTrack` files. Without a browser the command fails with
+  `unsupported`, names the formats that open without one (WAV, FLAC) and the next step
+  (install Chrome or Chromium or set CHROME_PATH, or convert the file to WAV or FLAC); a
+  file the browser cannot decode fails with `conversion_failed` and the codec the
+  container names. `audio apply` on such a file writes MP3 back in place for an MP3
+  (192 kbit/s) and needs `--out` (`.wav`, `.flac`, `.mp3`) for the others. `info` describes
+  `.wav`, `.flac`, `.mp3`, `.m4a`, `.aac`, `.ogg` and `.opus` from their headers (format,
+  codec, sample rate, bits; seconds for WAV and FLAC) without decoding, and points at
+  `audio read`. `audio render` takes `--bitrate` for
   MP3 (an MPEG-1 rate from 32 to 320 kbit/s, default 192; MCP `bitrate`), the encoder the
   editor's Save As uses. `audio apply` writes the mix back in
   the source's format and bits, or as the `--out` extension says (`.wav`, `.flac`);
@@ -391,6 +415,13 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
 
 Acceptance: `packages/audio-core/tests/ops.test.ts`: `every op validates its input and
 names the fault`, `a batch applies as one undo step or not at all`;
+`packages/audio-core/tests/implicit-target.test.ts`: `only select sets the range later ops
+without from and to act on`, `normalize after a ranged fade in brings the whole track to the
+peak, not only the fade` (the test-depth corpus case, 2026-11-19), `records say when the
+selection or the whole track applies`,
+`loudnessMatch without track or range brings the mix to the target, after addTrack too`;
+`packages/audio-core/tests/ops-each.test.ts`: `the guide marks the noise sample required;
+the editor's own profile still stands in for it`;
 `packages/audio-core/tests/inspect.test.ts`: `sections split a take into silence, quiet
 tone, clicks, loud tone and silence`, `a tone with tremolo stays one section and clicks
 between tones are flagged`, `a long file keeps at most 16 sections`;
@@ -400,7 +431,10 @@ of a track asks first`, `the agent loads on the first call`;
 `packages/cli/tests/audio.test.ts`: `audio_read describes a WAV`, `audio_apply trims and
 normalizes a WAV`, `audio_render writes FLAC and MP3`, `audio_render writes MP3 at the
 bitrate asked, 192 kbit/s by default`, `the audio guide lists every op`,
-`audio_apply inserts a built-in sound effect`;
+`audio_apply inserts a built-in sound effect`, `audio read decodes the MP3 audio render
+writes, with the WAV's length and loudness` (skipped without a local browser), `an MP3
+without a browser is refused as unsupported, naming WAV and FLAC and the next step`,
+`info describes sound files from their headers`;
 `packages/audio-core/tests/ops.test.ts`: `insertSound puts a built-in sound in at the
 cursor as one undo step, or on a new track`; `apps/audio/tests/agent.test.ts`:
 `audio_apply inserts a built-in sound by id through the editor's undo`.

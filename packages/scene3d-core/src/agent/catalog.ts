@@ -9,15 +9,15 @@
  */
 import type { JsonSchema, OpCatalogBody, OpEntry } from '@gladoffice/platform/op-catalog'
 import { OP_USAGE, primitiveDefaults, type SceneOp } from '../doc/index'
-import { FRAME_RATES } from '../anim/types'
+import { ANIM_LIMITS, FRAME_RATES } from '../anim/types'
 
 export type SceneOpName = SceneOp['op']
 /** the catalog's groups, as `guide("3d", <group>)` names them */
 export type SceneOpGroup = 'ops' | 'animation' | 'modelling'
 
-const vec3 = (description: string): JsonSchema => ({
+const vec3 = (description: string, item: string): JsonSchema => ({
   type: 'array',
-  items: { type: 'number' },
+  items: { type: 'number', description: item },
   description,
 })
 const id = (description = 'a node id from model3d_read'): JsonSchema => ({
@@ -25,9 +25,9 @@ const id = (description = 'a node id from model3d_read'): JsonSchema => ({
   description,
 })
 const PLACEMENT = {
-  position: vec3('[x, y, z] metres; Y is up'),
-  rotation: vec3('[x, y, z] degrees, Euler XYZ'),
-  scale: vec3('[x, y, z]'),
+  position: vec3('[x, y, z] metres; Y is up', 'metres, any'),
+  rotation: vec3('[x, y, z] degrees, Euler XYZ', 'degrees, any'),
+  scale: vec3('[x, y, z]', 'factor, any (1 the original size)'),
 }
 const MATERIAL: JsonSchema = {
   type: 'object',
@@ -36,7 +36,11 @@ const MATERIAL: JsonSchema = {
     metalness: { type: 'number', description: '0 to 1' },
     roughness: { type: 'number', description: '0 to 1' },
     emissive: { type: 'string', description: '#rrggbb' },
-    emissiveIntensity: { type: 'number' },
+    emissiveIntensity: {
+      type: 'number',
+      description: 'glow strength as a multiple, 0 or more (default 1)',
+      minimum: 0,
+    },
     opacity: { type: 'number', description: '0 to 1' },
     doubleSided: { type: 'boolean' },
     map: { type: ['string', 'null'], description: 'an image asset id, or null for none' },
@@ -56,7 +60,11 @@ const NODE: JsonSchema = {
     params: {
       type: 'object',
       description: 'primitive sizes in metres, or recipe parameter values',
-      additionalProperties: { type: 'number' },
+      additionalProperties: {
+        type: 'number',
+        description:
+          "sizes in metres, more than 0; segments a count, 8 to 128; a recipe's values within its min and max",
+      },
     },
     material: MATERIAL,
     recipe: {
@@ -75,15 +83,24 @@ const NODE: JsonSchema = {
     light: { enum: ['directional', 'point', 'spot'] },
     camera: { enum: ['perspective', 'orthographic'] },
     color: { type: 'string', description: 'light: #rrggbb' },
-    intensity: { type: 'number' },
-    range: { type: 'number', description: 'metres, 0 for no limit' },
-    angle: { type: 'number', description: "degrees, a spot's half angle" },
-    penumbra: { type: 'number', description: '0 to 1' },
+    intensity: { type: 'number', description: 'light strength as a factor, 0 or more', minimum: 0 },
+    range: { type: 'number', description: 'metres, 0 for no limit', minimum: 0 },
+    angle: {
+      type: 'number',
+      description: "degrees, a spot's half angle, more than 0 and at most 90",
+      exclusiveMinimum: 0,
+      maximum: 90,
+    },
+    penumbra: { type: 'number', description: '0 to 1', minimum: 0, maximum: 1 },
     castShadow: { type: 'boolean' },
-    fov: { type: 'number', description: 'degrees, vertical' },
-    size: { type: 'number', description: "metres, an orthographic view's height" },
-    near: { type: 'number' },
-    far: { type: 'number' },
+    fov: { type: 'number', description: 'degrees, vertical, 1 to 179', minimum: 1, maximum: 179 },
+    size: {
+      type: 'number',
+      description: "metres, an orthographic view's height, more than 0",
+      exclusiveMinimum: 0,
+    },
+    near: { type: 'number', description: 'metres, more than 0', exclusiveMinimum: 0 },
+    far: { type: 'number', description: 'metres, more than near', exclusiveMinimum: 0 },
     ...PLACEMENT,
   },
   required: ['kind'],
@@ -94,7 +111,11 @@ const PROPERTY: JsonSchema = {
   description:
     "position, rotation, scale, visible; a primitive's color, opacity, emissiveIntensity; a light's color, intensity; a perspective camera's fov; a model's morph:<target name>",
 }
-const TIME: JsonSchema = { type: 'number', description: 'seconds from the start of the scene clip' }
+const TIME: JsonSchema = {
+  type: 'number',
+  description: "seconds from the start of the scene clip, 0 to the clip's duration",
+  minimum: 0,
+}
 
 interface OpDef {
   group: SceneOpGroup
@@ -111,7 +132,11 @@ const DEFS: Record<SceneOpName, OpDef> = {
     properties: {
       node: NODE,
       parent: { type: ['string', 'null'], description: 'a group id; left out or null: the scene' },
-      index: { type: 'integer', description: "place among the parent's nodes" },
+      index: {
+        type: 'integer',
+        description: "0-based place among the parent's nodes (default: last)",
+        minimum: 0,
+      },
       id: id('the new node id (letters, digits, - and _), when the batch refers to it later'),
     },
     required: ['node'],
@@ -139,7 +164,11 @@ const DEFS: Record<SceneOpName, OpDef> = {
     properties: {
       id: id(),
       parent: { type: ['string', 'null'], description: 'a group id, or null for the scene' },
-      index: { type: 'integer' },
+      index: {
+        type: 'integer',
+        description: "0-based place among the parent's nodes (default: last)",
+        minimum: 0,
+      },
     },
     required: ['id'],
   },
@@ -167,7 +196,14 @@ const DEFS: Record<SceneOpName, OpDef> = {
     note: "primitive sizes, recipe parameter values (within the recipe's min and max), light properties (color, intensity, range, angle, penumbra, castShadow) or camera properties (camera, fov, size, near, far)",
     properties: {
       id: id(),
-      params: { type: 'object', additionalProperties: { type: ['number', 'string', 'boolean'] } },
+      params: {
+        type: 'object',
+        additionalProperties: {
+          type: ['number', 'string', 'boolean'],
+          description:
+            'numbers: sizes in metres (more than 0), segments a count 8 to 128, fov 1 to 179 and angle in degrees, intensity a factor 0 or more, penumbra 0 to 1; recipe values within their min and max',
+        },
+      },
     },
     required: ['id', 'params'],
     examples: ['{"op":"set","id":"n1","params":{"height":0.5}}'],
@@ -184,7 +220,7 @@ const DEFS: Record<SceneOpName, OpDef> = {
     note: 'scene settings: background colour (null: none), ambient light, the render camera',
     properties: {
       background: { type: ['string', 'null'], description: '#rrggbb, or null' },
-      ambient: { type: 'number', description: '0 or more' },
+      ambient: { type: 'number', description: 'light strength as a factor, 0 or more', minimum: 0 },
       ambientColor: { type: 'string', description: '#rrggbb' },
       activeCamera: { type: ['string', 'null'], description: 'a camera id, or null' },
     },
@@ -200,7 +236,7 @@ const DEFS: Record<SceneOpName, OpDef> = {
       value: {
         type: ['array', 'number', 'boolean', 'string'],
         description:
-          '[x, y, z] for position (metres), rotation (degrees) and scale; true or false for visible; #rrggbb for color; a number otherwise',
+          '[x, y, z] for position (metres), rotation (degrees) and scale; true or false for visible; #rrggbb for color; a number otherwise (opacity 0 to 1, intensity 0 or more, fov degrees)',
       },
       ease: { enum: ['linear', 'step', 'smooth'], description: 'to the next key (default linear)' },
     },
@@ -222,8 +258,8 @@ const DEFS: Record<SceneOpName, OpDef> = {
     properties: {
       id: id(),
       property: PROPERTY,
-      from: { type: 'number', description: 'seconds: the key to move' },
-      to: { type: 'number', description: 'seconds' },
+      from: { type: 'number', description: 'seconds: the key to move', minimum: 0 },
+      to: { type: 'number', description: "seconds, 0 to the clip's duration", minimum: 0 },
     },
     required: ['id', 'property', 'from', 'to'],
   },
@@ -236,14 +272,23 @@ const DEFS: Record<SceneOpName, OpDef> = {
         description: '"scene", or a model clip id (c1, c2, …) from model3d_read',
       },
       name: { type: 'string' },
-      start: { type: 'number', description: 'seconds' },
-      end: { type: 'number', description: 'seconds' },
+      start: { type: 'number', description: "seconds, 0 to the clip's length", minimum: 0 },
+      end: {
+        type: 'number',
+        description: "seconds, after start, up to the clip's length",
+        minimum: 0,
+      },
       loop: { type: 'boolean' },
-      speed: { type: 'number', description: '0.05 to 20' },
+      speed: {
+        type: 'number',
+        description: 'playback rate as a multiple, 0.05 to 20',
+        minimum: ANIM_LIMITS.minSpeed,
+        maximum: ANIM_LIMITS.maxSpeed,
+      },
       playing: { type: 'boolean' },
     },
     required: ['clip'],
-    examples: ['{"op":"clip","clip":"c1","loop":false,"speed":0.5}'],
+    examples: ['{"op":"clip","clip":"scene","name":"Turntable"}'],
   },
   clipRemove: {
     group: 'animation',
@@ -255,7 +300,12 @@ const DEFS: Record<SceneOpName, OpDef> = {
     group: 'animation',
     note: "the scene clip's length and the timeline's frame rate; keys past a shorter length are kept and not played",
     properties: {
-      seconds: { type: 'number', description: '1 to 600' },
+      seconds: {
+        type: 'number',
+        description: 'seconds, 1 to 600',
+        minimum: ANIM_LIMITS.minDuration,
+        maximum: ANIM_LIMITS.maxDuration,
+      },
       fps: { enum: [...FRAME_RATES] },
     },
     required: [],
@@ -266,7 +316,11 @@ const DEFS: Record<SceneOpName, OpDef> = {
     note: "an edit of a node's mesh: tool (transform, extrude, inset, bevel, loopCut, merge, delete, dissolve, fill, subdivide, flip, recalcNormals, shade), params and the selection it acts on, by the vertex and face numbers of the node's present mesh. A primitive or recipe becomes a plain mesh (a model node) first, in the same step; without edit it only does that",
     properties: {
       id: id(),
-      part: { type: 'integer', description: "a model's mesh, from 0 (default 0)" },
+      part: {
+        type: 'integer',
+        description: "0-based index of a model's mesh (default 0)",
+        minimum: 0,
+      },
       edit: {
         type: 'object',
         description:

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Picture ops the app's agent cannot call (it inserts web images through its own tools)
-// but the CLI and MCP can: their bytes field takes a local file path, which the CLI reads
-// (docs/spec/ai.md, Slide pictures). The guide shows these entries instead of the app's.
+// Ops the app's agent does not call but the CLI and MCP can, documented for them. Pictures:
+// the app inserts web images through its own tools; here the bytes field takes a local file
+// path, which the CLI reads (docs/spec/ai.md, Slide pictures). The guide shows these
+// entries instead of the app's. setChart is a documented pptx-ops op (table group).
 
 interface FileOpDoc {
   sig: string
@@ -32,7 +33,7 @@ export const FILE_OPS: Record<string, FileOpDoc> = {
   },
 }
 
-/** A group guide with the file ops' app-only blocks replaced by the CLI's. */
+/** A group guide with these ops' app-only blocks replaced by the CLI's. */
 export function withFileOps(markdown: string): string {
   return markdown.replace(
     /^### (\w+) \(not-ai-callable\)\n[\s\S]*?(?=^### |(?![\s\S]))/gm,
@@ -41,4 +42,12 @@ export function withFileOps(markdown: string): string {
       return doc ? `### ${name}\n\n\`${doc.sig}\`\n\n${doc.body}\n\n` : block
     },
   )
+}
+
+/** A failure's usage line in the CLI's words for these ops (the executor appends the app's). */
+export function withFileOpUsage(error: string): string {
+  return error.replace(/^Usage: (\w+) .*?(?= Nothing was applied\b|$)/m, (line, name: string) => {
+    const doc = FILE_OPS[name]
+    return doc ? `Usage: ${name} ${doc.sig}` : line
+  })
 }

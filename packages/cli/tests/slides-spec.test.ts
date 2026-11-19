@@ -722,3 +722,106 @@ describe('gladoffice guide slides design|spec', () => {
     expect(catalog.stdout).toContain('gladoffice guide slides design')
   })
 })
+
+// docs/spec/agent-editors.md, Slides charts and tables for outside agents
+describe('deck spec charts and tables', () => {
+  const heading = text('Traction', { x: 80, y: 40, w: 900, h: 70 }, 36)
+  const chart = {
+    type: 'chart',
+    kind: 'bar',
+    x: 80,
+    y: 140,
+    w: 720,
+    h: 460,
+    title: 'Installs per quarter',
+    categories: ['Q1', 'Q2', 'Q3', 'Q4'],
+    series: [{ name: 'Installs', values: [40, 85, 150, 260] }],
+    dataLabels: true,
+  }
+  const table = {
+    type: 'table',
+    x: 80,
+    y: 140,
+    w: 800,
+    h: 160,
+    rows: [
+      ['Plan', 'Price'],
+      ['Basic', '$10'],
+    ],
+  }
+
+  it('a chart page spec builds a native chart slides read lists', async () => {
+    const dir = tempDir()
+    // the table page comes first, so the chart page is merged into the deck like any later page
+    const spec = specFile(dir, {
+      pages: [{ elements: [heading, table] }, { elements: [heading, chart] }],
+    })
+    const out = join(dir, 'deck.pptx')
+    const r = await run(['create', '--type', 'pptx', '--spec', spec, '--out', out, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail.issues).toEqual([])
+    const read = await run(['slides', 'read', out, '--full', '--json'])
+    const pages = read.json().detail.pages
+    const tableEl = pages[0].elements.find((e: { type: string }) => e.type === 'table')
+    expect(tableEl).toMatchObject({ rows: 2, cols: 2 })
+    expect(JSON.stringify(pages[0])).toContain('Basic')
+    const chartEl = pages[1].elements.find((e: { type: string }) => e.type === 'chart')
+    expect(chartEl, JSON.stringify(pages[1])).toBeTruthy()
+    // the chart is a slides op target: setChart changes its data by the id read lists
+    const ops = join(dir, 'ops.json')
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        {
+          op: 'setChart',
+          target: { slide: 1, el: chartEl.id },
+          patch: { series: [{ name: 'Installs', values: [41, 85, 150, 260] }] },
+        },
+      ]),
+    )
+    const edited = await run(['slides', 'apply', out, '--ops', ops, '--json'])
+    expect(edited.code, edited.stdout).toBe(0)
+    // slides replace lands a chart page in place of slide 0
+    const page = join(dir, 'chart.json')
+    writeFileSync(page, JSON.stringify({ elements: [heading, chart] }))
+    const replaced = await run(['slides', 'replace', out, '--slide', '0', '--spec', page, '--json'])
+    expect(replaced.code, replaced.stdout).toBe(0)
+    const again = (await run(['slides', 'read', out, '--json'])).json().detail.pages
+    expect(again[0].elements.map((e: { type: string }) => e.type)).toContain('chart')
+    expect(again[1].elements.map((e: { type: string }) => e.type)).toContain('chart')
+  })
+
+  it('a deck build refuses the whole deck when one page has an unknown element', async () => {
+    const dir = tempDir()
+    const spec = specFile(dir, {
+      pages: [{ elements: [heading] }, { elements: [heading, { ...chart, type: 'diagram' }] }],
+    })
+    const out = join(dir, 'deck.pptx')
+    const r = await run(['create', '--type', 'pptx', '--spec', spec, '--out', out, '--json'])
+    expect(r.code).toBe(1)
+    expect(r.json().message).toContain('page 1: element 1: unknown type "diagram"')
+    expect(r.json().message).toContain('addSmartArt')
+    expect(existsSync(out)).toBe(false)
+  })
+
+  it('the spec guide examples of a chart and a table pass slides check', async () => {
+    const guide = (await run(['guide', 'slides', 'spec'])).stdout
+    const blocks = [...guide.matchAll(/```json\n([\s\S]*?)\n```/g)].map((m) => m[1]!)
+    const pick = (type: string) => {
+      const found = blocks.find((b) => b.includes(`"type": "${type}"`))
+      expect(found, `no ${type} example`).toBeTruthy()
+      return JSON.parse(found!) as Record<string, unknown>
+    }
+    for (const type of ['chart', 'table']) {
+      const dir = tempDir()
+      const page = join(dir, 'page.json')
+      writeFileSync(page, JSON.stringify({ elements: [heading, pick(type)] }))
+      const r = await run(['slides', 'check', page, '--json'])
+      expect(r.code, r.stdout).toBe(0)
+      expect(JSON.stringify(r.json().detail)).not.toMatch(/unknown (type|field)/)
+    }
+    const design = (await run(['guide', 'slides', 'design'])).stdout
+    expect(design).not.toMatch(/composed from `rect`, `donut`/)
+    expect(design).toContain('native')
+  })
+})

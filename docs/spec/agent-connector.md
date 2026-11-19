@@ -132,16 +132,29 @@ server for every session, so neither may wait for the engines (owner decision,
 ([architecture.md](architecture.md#build-and-hosting)): the entry chunk holds
 `--version`, `--help`, `bridge-host`, `live`, `mcp install`, `skill` and `setup` once it
 exists; `mcp` adds the server's own chunk (the MCP SDK and zod) and answers up to
-`tools/list` with the typed op schemas written at build time to `dist/mcp-schemas.json`.
+`tools/list` with the typed op schemas written at build time to `dist/mcp-schemas.json`
+(an apply tool's `ops` name no op since 2026-11-19: `guide(<domain>)` lists them, so a new
+op adds no bytes to the tool list; agent-editors.md, Guides and the token budget).
 Every other command, and every MCP tool call that runs one, loads its engine chunks on
 first use. An engine constant the entry needs (the package size limits) is copied into
 the CLI, with a test that keeps it equal to the engine's.
 
 A rebuild (`bin/gladoffice` in a checkout, an npm update) replaces the chunks under a
-running MCP server; its next first use of an engine then finds its old chunk gone. That
-call answers `restart_required` with "gladoffice was updated while running; restart the
-MCP server" instead of a `conversion_failed` naming a missing file
-(`a chunk deleted by a rebuild answers restart_required, not conversion_failed`).
+running MCP server. So that the server keeps working (audit, 2026-11-18): every module the
+entry loads with `import()` (each command's `-run` module, the MCP server's) is an esbuild
+entry with a fixed name, `dist/lazy-commands-audio-run.mjs`, which a rebuild overwrites, so
+the server's next first use of a command loads the new code; shared and engine chunks keep
+their hashed names, and a checkout's rebuild keeps the previous build's chunks beside the new
+ones (deleting only older ones), so modules the server has already loaded still find the
+chunks they import lazily (`packages/cli/tests/rebuild-under-server.test.ts`: `every module
+the entry loads lazily is an entry with a fixed name`, `a rebuild keeps the previous build's
+chunks and removes older ones`). A server older than two rebuilds can still miss a chunk:
+that call answers `restart_required` with "gladoffice was updated while running; restart the
+MCP server" instead of a `conversion_failed` naming a missing file, and its suggestion says
+how to restart and that the same commands run from a shell meanwhile (`gladoffice <command>`,
+in a checkout `packages/cli/bin/gladoffice <command>`)
+(`a chunk deleted by a rebuild answers restart_required, not conversion_failed`, `a missing
+lazy command module answers restart_required and names the CLI meanwhile`).
 
 Measured on the development machine before the split (one 29 MB CommonJS bundle):
 `gladoffice --version` took 0.9–1.5 s (up to 6 s under load) and about 210 MB; an MCP
@@ -270,6 +283,9 @@ tab. The rule:
   `app` and `pageId`, then `live_tab_inspect` and `live_tab_execute` on that tab; on the
   command line `gladoffice live inspect <tab>` and `live run`), or ask the user to close
   the tab and try again. Exit code 1, as for other refusals.
+- **An op batch writes once.** `*_apply` writes after all its ops ran, in every mode
+  ([agent-editors.md › Op batches](agent-editors.md#op-batches-every-_apply)); a strict
+  batch with a rejected op and a dry run write nothing, so they are never refused here.
 - **The tab being saved is exempt.** `live save <tab> <path>` may write the path that
   tab itself has open; another tab with the same path open refuses it.
 - **Routing edits into the open document automatically is not done.** File ops and the
@@ -380,6 +396,7 @@ Startup (`packages/cli/tests/startup.test.ts`, against the built `dist/`):
 - `bridge-host loads no engine chunk`
 - `an MCP initialize and tools/list round trip loads no engine chunk`
 - `an engine command loads its engine chunk on first use`
+- `the build imports every command module by its fixed name`
 - `the entry starts in a fraction of the time the engines take to load`
 - `setup loads no engine chunk` (with `setup`)
 

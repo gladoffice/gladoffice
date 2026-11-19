@@ -13,7 +13,6 @@ import { tempDir } from './helpers'
 
 const here = resolve(__dirname, '..')
 const bin = join(here, 'bin', 'gladoffice')
-const dist = join(here, 'dist')
 
 describe('the built package', () => {
   beforeAll(() => {
@@ -25,9 +24,10 @@ describe('the built package', () => {
   it('the bundled CLI keeps the adjust and filter ops', () => {
     const wanted = [...ADJUSTMENTS.map((a) => a.id), ...filters.commands.map((c) => c.id)]
     expect(wanted.length).toBeGreaterThanOrEqual(15)
-    // the MCP image_apply schema the bundle lists
-    const schemas = JSON.parse(readFileSync(join(dist, 'mcp-schemas.json'), 'utf8'))
-    const ops: string[] = schemas['image-ops'].items.properties.op.enum
+    // the image guide the bundle lists (the MCP schema names no op)
+    const guide = spawnSync(process.execPath, [bin, 'guide', 'image', '--json'], { encoding: 'utf8' })
+    expect(guide.status, guide.stderr).toBe(0)
+    const ops = (JSON.parse(guide.stdout).detail.ops as { op: string }[]).map((o) => o.op)
     for (const op of wanted) expect(ops, op).toContain(op)
     // and they run: a levels and a blur on a PNG through the built chunks
     const dir = tempDir()

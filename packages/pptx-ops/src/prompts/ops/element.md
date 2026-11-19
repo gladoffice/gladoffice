@@ -33,13 +33,13 @@ Common mistakes
 Solid, translucent or gradient fill of a text box or shape. Pictures, tables,
 charts and connectors have no fill. Picture fills are `setImageFill` (UI only).
 
-| Field       | Type                                                                      | Notes                                                      |
-| ----------- | ------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| fill        | `"none"`, `"#RRGGBB"`, `"#RRGGBBAA"` or `{stops, angle?, radial?, path?}` | Alpha byte `AA`: 00 transparent .. FF opaque               |
-| fill.stops  | array of `{pos, color}`                                                   | At least two; `pos` 0..1                                   |
-| fill.angle  | number                                                                    | Linear gradient angle in 1/60000 degree (90 deg = 5400000) |
-| fill.radial | boolean                                                                   | Radial gradient instead of linear                          |
-| group       | string                                                                    | Only for a direct child of a group                         |
+| Field       | Type                                                                      | Notes                                                                     |
+| ----------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| fill        | `"none"`, `"#RRGGBB"`, `"#RRGGBBAA"` or `{stops, angle?, radial?, path?}` | Alpha byte `AA`: 00 transparent .. FF opaque                              |
+| fill.stops  | array of `{pos, color}`                                                   | At least two; `pos` 0..1                                                  |
+| fill.angle  | number                                                                    | Linear gradient angle in 1/60000 degree, 0 to 21600000 (90 deg = 5400000) |
+| fill.radial | boolean                                                                   | Radial gradient instead of linear                                         |
+| group       | string                                                                    | Only for a direct child of a group                                        |
 
 ```json
 { "op": "setFill", "target": { "slide": 0, "el": "e_SHAPE" }, "fill": "#1A73E8" }
@@ -113,7 +113,7 @@ all four numbers even when only one changes (read the current values from
 | Field           | Type                 | Notes                                                                      |
 | --------------- | -------------------- | -------------------------------------------------------------------------- |
 | box             | `{x, y, cx, cy}` EMU | Required for top-level elements                                            |
-| rotDeg          | number               | Degrees clockwise; omitted = 0                                             |
+| rotDeg          | number               | Degrees clockwise, any (360 = a full turn); omitted = 0                    |
 | absBox          | `{x, y, cx, cy}` EMU | Group children only: document-space frame (the op converts to child space) |
 | group           | string               | Group children only                                                        |
 | resizeTableGrid | boolean              | Tables only: redistribute columns/rows to the new frame                    |
@@ -378,7 +378,7 @@ Shadow, glow, reflection and soft-edge effects. Each key you pass is replaced;
 | effects.shadow     | `{color, blurRad, dist, dirDeg, inner?, sx?, sy?, kxDeg?, kyDeg?}` or `null` | `color` may carry alpha `"#RRGGBBAA"`; `blurRad`/`dist` EMU; `dirDeg` degrees |
 | effects.glow       | `{color, radius}` or `null`                                                  | `radius` EMU                                                                  |
 | effects.reflection | `{blurRad, startA, endPos, dist}` or `null`                                  | `startA`/`endPos` fractions 0..1                                              |
-| effects.softEdge   | number EMU or `null`                                                         | Feather radius                                                                |
+| effects.softEdge   | number EMU or `null`                                                         | Feather radius, ≥ 0                                                           |
 
 ```json
 {

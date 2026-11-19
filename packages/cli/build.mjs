@@ -24,11 +24,12 @@ import {
 } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { loadCatalog } from '@gladoffice/templates/validate-core'
 import { bundleDiagramPage } from './diagram-page.mjs'
 import { bundleDesignPage } from './design-page.mjs'
+import { bundleOfficePages, FEATURE_DEFINES } from './office-page.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repo = resolve(here, '..', '..')
@@ -191,10 +192,39 @@ function assets() {
       ),
       `draco/${name}`,
     ]),
+    // the font subsetter the design page's PDF export fetches (src/resources.ts; MIT), with
+    // its licence
+    [join(repo, 'node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm'), 'harfbuzz-subset.wasm'],
+    [join(repo, 'node_modules/harfbuzzjs/LICENSE'), 'harfbuzz-subset-LICENSE.txt'],
+    // the metric-compatible faces the Word and Excel PDF pages ship in office-files/: Carlito
+    // GO and Liberation under SIL OFL 1.1 (this text), Caladea under Apache-2.0 (LICENSE-APACHE)
+    [join(repo, 'apps/docs/src/renderer/fonts/LICENSE-OFL.txt'), 'office-fonts-LICENSE.txt'],
     [join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'],
     [join(repo, 'LICENSE-APACHE'), 'LICENSE-APACHE'],
     [join(repo, 'NOTICE'), 'NOTICE'],
   ]
+}
+
+/**
+ * The modules the entry loads with import(): every command's `-run` module and the MCP
+ * server's, each an entry with a fixed file name (dist/lazy-commands-audio-run.mjs), so a
+ * rebuild under a running MCP server overwrites the same files and the server's next lazy
+ * import of one loads the new code instead of failing on a pruned hashed chunk
+ * (docs/spec/agent-connector.md#startup). Found in the command definitions' source.
+ */
+export function lazyEntries() {
+  const commands = join(here, 'src', 'commands')
+  const entries = {}
+  for (const file of readdirSync(commands)) {
+    if (!file.endsWith('.ts') || file.endsWith('-run.ts')) continue
+    const source = readFileSync(join(commands, file), 'utf8')
+    for (const [, target] of source.matchAll(/import\(\s*'(\.{1,2}\/[^']+)'\s*\)/g)) {
+      const path = resolve(commands, `${target}.ts`)
+      const name = path.slice(join(here, 'src').length + 1, -'.ts'.length).replace(/[\\/]/g, '-')
+      entries[`lazy-${name}`] = path
+    }
+  }
+  return entries
 }
 
 /**
@@ -207,6 +237,8 @@ export function esbuildOptions() {
     absWorkingDir: here,
     // flat: the chunks find their assets beside them, as the single bundle did
     chunkNames: 'chunk-[hash]',
+    // the entries' names carry no hash: see lazyEntries
+    entryNames: '[name]',
     outExtension: { '.js': '.mjs' },
     bundle: true,
     splitting: true,
@@ -219,17 +251,8 @@ export function esbuildOptions() {
       __dirname: '__cliDirname',
       // Vite-only: the music library's strings fall back to English, its files to the CLI's reader
       'import.meta.glob': '__cliImportMetaGlob',
-      // the 3D switch (docs/spec/architecture.md, Feature switches): off unless set to on
-      __GLADOFFICE_FEATURE_3D__: JSON.stringify(
-        process.env.GLADOFFICE_FEATURE_3D === 'on' ? 'on' : 'off',
-      ),
-      // the SVG and Video switches: on unless set to off
-      __GLADOFFICE_FEATURE_SVG__: JSON.stringify(
-        process.env.GLADOFFICE_FEATURE_SVG === 'off' ? 'off' : 'on',
-      ),
-      __GLADOFFICE_FEATURE_VIDEO__: JSON.stringify(
-        process.env.GLADOFFICE_FEATURE_VIDEO === 'off' ? 'off' : 'on',
-      ),
+      // the feature switches (docs/spec/architecture.md, Feature switches)
+      ...FEATURE_DEFINES,
       'import.meta.env': '__cliImportMetaEnv',
       __GLADOFFICE_VERSION__: JSON.stringify(version),
     },
@@ -275,12 +298,15 @@ async function bundle() {
   }
   // a checkout's bin/gladoffice may be running the old bundle: only a release build (prepack) starts clean
   if (process.argv.includes('--clean')) rmSync(dist, { recursive: true, force: true })
+  const previous = previousOutputs()
   const { metafile } = await build({
     ...esbuildOptions(),
-    entryPoints: { gladoffice: join(here, 'src/cli.ts') },
+    entryPoints: { gladoffice: join(here, 'src/cli.ts'), ...lazyEntries() },
     outdir: dist,
   })
-  pruneStaleChunks(metafile)
+  const written = Object.keys(metafile.outputs).map((out) => basename(out))
+  for (const name of staleChunks(readdirSync(dist), written, previous))
+    rmSync(join(dist, name), { force: true })
   writeFileSync(join(dist, 'build-meta.json'), JSON.stringify(metafile))
   writeFileSync(join(dist, 'mcp-schemas.json'), JSON.stringify(typedSchemas()))
   for (const [from, to] of assets()) {
@@ -295,25 +321,62 @@ async function bundle() {
   // (src/formats/design-render.ts)
   const designPage = await bundleDesignPage()
   writeFileSync(join(dist, 'design-page.js'), designPage.code)
+  // the Docs and Sheets editors for Word and Excel to PDF (src/exports/office.ts): their
+  // page modules, chunks and the files they fetch by name in office-files/ (none of a file
+  // dist/ already has, such as harfbuzz-subset.wasm)
+  const office = await bundleOfficePages()
+  const officeFiles = join(dist, 'office-files')
+  rmSync(officeFiles, { recursive: true, force: true })
+  mkdirSync(officeFiles, { recursive: true })
+  // the single page scripts of the builds before the split
+  for (const old of ['office-page-docs.js', 'office-page-sheets.js'])
+    rmSync(join(dist, old), { force: true })
+  for (const [name, file] of office.files) {
+    const bytes = file.text !== undefined ? Buffer.from(file.text) : readFileSync(file.path)
+    const own = join(dist, name)
+    if (!(existsSync(own) && readFileSync(own).equals(bytes)))
+      writeFileSync(join(officeFiles, name), bytes)
+  }
+  const officeInputs = office.metafile.inputs
   writeFileSync(
     join(dist, 'THIRD-PARTY-LICENSES.txt'),
     thirdPartyLicenses({
-      inputs: { ...metafile.inputs, ...page.metafile.inputs, ...designPage.metafile.inputs },
+      inputs: {
+        ...metafile.inputs,
+        ...page.metafile.inputs,
+        ...designPage.metafile.inputs,
+        ...officeInputs,
+        // harfbuzz-subset.wasm, copied beside the bundle
+        [relative(here, join(repo, 'node_modules/harfbuzzjs/package.json'))]: {},
+      },
     }),
   )
 }
 
-/**
- * Chunks of an earlier build that this one no longer writes, and the single CommonJS bundle
- * of the builds before the split. A checkout's dist/ is not cleaned (bin/gladoffice may be
- * running it), so the leftovers go one by one.
- */
-function pruneStaleChunks(metafile) {
-  const written = new Set(Object.keys(metafile.outputs).map((out) => resolve(here, out)))
-  for (const name of readdirSync(dist)) {
-    const stale = /^chunk-[A-Z0-9]+\.mjs$/.test(name) || name === 'gladoffice.cjs'
-    if (stale && !written.has(join(dist, name))) rmSync(join(dist, name), { force: true })
+/** the file names the build before this one wrote (dist/build-meta.json), if any */
+function previousOutputs() {
+  try {
+    const meta = JSON.parse(readFileSync(join(dist, 'build-meta.json'), 'utf8'))
+    return Object.keys(meta.outputs).map((out) => basename(out))
+  } catch {
+    return []
   }
+}
+
+/**
+ * The chunks of earlier builds to delete: not written by this build nor by the one before it,
+ * and the single CommonJS bundle of the builds before the split. A checkout's dist/ is not
+ * cleaned (bin/gladoffice may be running it, an MCP server for hours): the previous build's
+ * chunks stay, so a server started on it still finds the chunks its loaded modules import
+ * lazily; only a server older than two rebuilds answers restart_required.
+ */
+export function staleChunks(files, written, previous) {
+  const keep = new Set([...written, ...previous])
+  return files.filter(
+    (name) =>
+      name === 'gladoffice.cjs' ||
+      (/^(chunk-[A-Z0-9]+|lazy-[a-z0-9-]+)\.mjs$/.test(name) && !keep.has(name)),
+  )
 }
 
 /** The MCP tools' typed op schemas, computed by the built entry (src/mcp/op-schemas.ts). */
@@ -344,11 +407,19 @@ export function thirdPartyLicenses(metafile) {
     const m = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(input)
     if (m) dirs.add(resolve(here, m[1]))
   }
+  // the reviewed licence texts a package does not ship itself, as the web build's notices
+  // add them (tools/web-notices/README.md)
+  const notices = join(repo, 'tools/web-notices')
+  const reviewed = JSON.parse(readFileSync(join(notices, 'provenance.json'), 'utf8')).packages
   const sections = []
   for (const dir of [...dirs].sort()) {
     const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
     const file = readdirSync(dir).find((f) => /^(licen[cs]e|copying)/i.test(f))
-    const text = file ? readFileSync(join(dir, file), 'utf8').trim() : `License: ${pkg.license}`
+    const texts = (reviewed[`${pkg.name}@${pkg.version}`] ?? []).map((r) =>
+      readFileSync(join(notices, r.file), 'utf8').trim(),
+    )
+    if (file) texts.unshift(readFileSync(join(dir, file), 'utf8').trim())
+    const text = texts.length ? texts.join('\n\n') : `License: ${pkg.license}`
     sections.push(`${pkg.name}@${pkg.version} (${pkg.license ?? 'see text'})\n\n${text}`)
   }
   return (

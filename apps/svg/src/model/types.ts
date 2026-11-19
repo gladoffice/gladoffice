@@ -35,6 +35,25 @@ export type Paint =
   | { kind: 'none' }
   | { kind: 'solid'; color: string }
   | { kind: 'linear-gradient'; from: Vec2; to: Vec2; stops: GradientStop[] }
+  /**
+   * SVG `<radialGradient gradientUnits="userSpaceOnUse">` in the shape's own coordinates:
+   * the end circle at `center` with `radius` (px, more than 0); the start circle at
+   * `focal` (default: the centre) with radius 0 (docs/spec/svg-editor.md, Radial gradients)
+   */
+  | {
+      kind: 'radial-gradient'
+      center: Vec2
+      radius: number
+      focal?: Vec2
+      stops: GradientStop[]
+    }
+
+/** A linear or radial gradient: stops in the shape's own coordinates. */
+export type GradientPaint = Extract<Paint, { kind: 'linear-gradient' | 'radial-gradient' }>
+
+export function isGradient(paint: Paint): paint is GradientPaint {
+  return paint.kind === 'linear-gradient' || paint.kind === 'radial-gradient'
+}
 
 export interface Stroke {
   paint: Paint

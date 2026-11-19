@@ -40,7 +40,8 @@ import type { AudioClip } from '@gladoffice/artboard/types'
 import { SubtitleSourceError, readSubtitleFiles } from '../formats/design-captions'
 import { motionHints, videoHints, videoOutline, videoSize } from '../formats/design-video'
 import { assertAllowed, resolveInput, resolveOutput, writeChecked } from '../fs'
-import { opSuggestion } from '../op-errors'
+import { RESEND, opSuggestion, type OpFailure } from '../op-errors'
+import { runApplyBatch } from '../batch'
 import { pictureLibrary } from '../resources'
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
@@ -48,6 +49,8 @@ import { CliError, EXIT, type CommandResult } from '../result'
 import { KINDS } from './design'
 import { styleText } from './guide-run'
 import { designMdDesign, designMdError, readDesignMd } from '../formats/design-md'
+import { outsideApp } from '../surface'
+import { designFieldFailure } from '../formats/design-batch'
 
 const VERBS = ['read', 'apply', 'check', 'create', 'search', 'pictures', 'apply-template', 'write']
 
@@ -150,89 +153,12 @@ async function apply(
 ): Promise<CommandResult> {
   const { path, doc } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
-  const parsed = parseOpsArray(text, source)
-  let ops: unknown[]
-  try {
-    // an image src may name a picture file or a library picture: embedded here
-    ops = inlinePictureSources(parsed, ctx, pictureLibrary())
-  } catch (err) {
-    if (!(err instanceof PictureSourceError)) throw err
-    const total = parsed.length
-    throw new CliError(
-      EXIT.usage,
-      `op ${err.index} (${err.op}) rejected: ${err.message}`,
-      {
-        failures: [{ index: err.index, op: err.op, error: err.message, reason: 'file_not_found' }],
-        batch: { total, applied: 0, failed: 1, skipped: total - err.index - 1 },
-      },
-      {
-        reason: 'file_not_found',
-        suggestion: 'give the path of an image file, or an id from `gladoffice design pictures`',
-      },
-    )
-  }
-  try {
-    // a video's subtitle files, read into their setCaptions ops (docs/spec/video.md, 10)
-    ops = readSubtitleFiles(ops, ctx)
-  } catch (err) {
-    if (!(err instanceof SubtitleSourceError)) throw err
-    const total = ops.length
-    throw new CliError(
-      EXIT.usage,
-      `op ${err.index} (setCaptions) rejected: ${err.message}`,
-      {
-        failures: [
-          { index: err.index, op: 'setCaptions', error: err.message, reason: 'file_not_found' },
-        ],
-        batch: { total, applied: 0, failed: 1, skipped: total - err.index - 1 },
-      },
-      { reason: 'file_not_found', suggestion: 'give the path of an .srt or .vtt file, or cues' },
-    )
-  }
-  let audio
-  try {
-    // a video's audio files and library pieces, read before the batch runs
-    audio = await readAudioSources(ops, ctx)
-  } catch (err) {
-    if (!(err instanceof AudioSourceError)) throw err
-    const total = ops.length
-    throw new CliError(
-      EXIT.usage,
-      `op ${err.index} (addAudioClip) rejected: ${err.message}`,
-      {
-        failures: [
-          { index: err.index, op: 'addAudioClip', error: err.message, reason: 'file_not_found' },
-        ],
-        batch: { total, applied: 0, failed: 1, skipped: total - err.index - 1 },
-      },
-      {
-        reason: 'file_not_found',
-        suggestion:
-          'give the path of an audio file, a piece id from `gladoffice music search`, or a built-in sound',
-      },
-    )
-  }
-  // a video's narration, spoken before the batch runs (docs/spec/tts.md, 9)
-  const speech = ops.some((op) => (op as { op?: unknown } | null)?.op === 'tts')
-    ? await (await import('../formats/speech')).readSpeech(ops, ctx.env)
-    : undefined
-  const result = applyDesignOps(doc, ops, {
-    audio,
-    designMd: designMdDesign,
-    ...(speech ? { speech } : {}),
-  })
-  if ('failure' in result) {
-    const f = result.failure
-    throw new CliError(
-      EXIT.usage,
-      `op ${f.index} (${f.op}) rejected: ${f.error}`,
-      {
-        failures: [f],
-        batch: { total: ops.length, applied: 0, failed: 1, skipped: ops.length - f.index - 1 },
-      },
-      { reason: f.reason, suggestion: opSuggestion(f, 'design') },
-    )
-  }
+  const ops = parseOpsArray(text, source)
+  const {
+    outcome: result,
+    applied,
+    done,
+  } = await runApplyBatch(args, ops, (some) => attemptDesignOps(doc, some, ctx), designSuggestion)
   const issues = checkDesign(result.doc)
   const errors = issues.filter((i) => i.level === 'error')
   const check = {
@@ -242,7 +168,7 @@ async function apply(
   }
   const detail = { ops: ops.length, records: result.records, check }
   if (flagBool(args, 'dry-run')) {
-    return { summary: `dry run: ${ops.length} op(s) validated, nothing written`, detail }
+    return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail })
   }
   // the ops must not make the design invalid; errors it already had may stay
   const before = checkDesign(doc).flatMap((i) => (i.level === 'error' ? [i.message] : []))
@@ -267,11 +193,55 @@ async function apply(
     fresh: out !== undefined,
   })
   await writeChecked(output, serializeDesign(result.doc))
-  return {
-    summary: `applied ${ops.length} op(s) to ${basename(output)}${errors.length ? `; ${errors.length} validation error(s), see detail.check` : ''}`,
+  return done({
+    summary: `applied ${applied} op(s) to ${basename(output)}${errors.length ? `; ${errors.length} validation error(s), see detail.check` : ''}`,
     outputPath: output,
     detail: { ...detail, next: 'run `gladoffice design read` to confirm the result' },
+  })
+}
+
+/**
+ * One run of the design ops over `ops`: picture, subtitle and audio files read into their
+ * ops first (a missing one rejects that op), then the shared executor.
+ */
+async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: CommandContext) {
+  const missing = (index: number, op: string, error: string) => ({
+    failure: { index, op, error, reason: 'file_not_found' as const },
+  })
+  try {
+    // an image src may name a picture file or a library picture: embedded here
+    ops = inlinePictureSources(ops, ctx, pictureLibrary())
+    // a video's subtitle files, read into their setCaptions ops (docs/spec/video.md, 10)
+    ops = readSubtitleFiles(ops, ctx)
+    // a video's audio files and library pieces, read before the batch runs
+    const audio = await readAudioSources(ops, ctx)
+    // a field the op's schema does not name is refused, not dropped
+    const unknownField = designFieldFailure(ops)
+    if (unknownField) return { failure: unknownField }
+    // a video's narration, spoken before the batch runs (docs/spec/tts.md, 9)
+    const speech = ops.some((op) => (op as { op?: unknown } | null)?.op === 'tts')
+      ? await (await import('../formats/speech')).readSpeech(ops, ctx.env)
+      : undefined
+    const r = applyDesignOps(doc, ops, {
+      audio,
+      designMd: designMdDesign,
+      ...(speech ? { speech } : {}),
+    })
+    return 'failure' in r ? { failure: r.failure } : { ok: r }
+  } catch (err) {
+    if (err instanceof PictureSourceError) return missing(err.index, err.op, err.message)
+    if (err instanceof SubtitleSourceError) return missing(err.index, 'setCaptions', err.message)
+    if (err instanceof AudioSourceError) return missing(err.index, 'addAudioClip', err.message)
+    throw err
   }
+}
+
+function designSuggestion(f: OpFailure): string {
+  if (f.reason !== 'file_not_found') return opSuggestion(f, 'design')
+  if (f.op === 'setCaptions') return `give the path of an .srt or .vtt file, or cues, ${RESEND}`
+  if (f.op === 'addAudioClip')
+    return `give the path of an audio file, a piece id from \`gladoffice music search\`, or a built-in sound, ${RESEND}`
+  return `give the path of an image file, or an id from \`gladoffice design pictures\`, ${RESEND}`
 }
 
 async function check(
@@ -317,7 +287,8 @@ async function check(
       mark: i.n,
       ids: i.ids,
       box: i.box,
-      fix: i.fix,
+      // the critic is shared with the app, whose tools its advice may name
+      fix: i.fix && outsideApp(i.fix, 'cli'),
     })),
   ]
   const result = checkResult(path, drafts, DESIGN_CHECKS, CRITIC_NOTE)

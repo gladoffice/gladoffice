@@ -40,9 +40,19 @@ gladoffice convert data.csv --to xlsx --out out/data.xlsx --force
 gladoffice convert book.xlsx --to csv --sheet Data          # one sheet, cell text as displayed, UTF-8 BOM, CRLF
 gladoffice convert notes.md --to docx|html                  # Mermaid/WaveDrom drawn in a local Chrome (below)
 gladoffice convert report.docx --to md                      # GFM; images are dropped and counted
-gladoffice convert clip.glad --to zip                       # a HyperFrames composition, drawn in a local Chrome
+gladoffice convert poster.glad --to pdf|png|jpg             # the app's own exports in a local Chrome; also deck.pptx
+gladoffice convert deck.pptx --to png --out shots --scale 1  # a file per page (<stem>-NN.png); --quality 1-100 for jpg (default 92; picture conversions 90)
+gladoffice convert talk.glad --to pptx                       # a deck or design as PowerPoint, as the Export dialog writes it
+gladoffice convert site.glad --to html                       # a website: its folder as site-html.zip (--html-format single: one file)
+gladoffice convert site.glad --to html --exact               # pages with auto layout export at their fixed size
+gladoffice convert clip.glad --to hyperframes                # a HyperFrames video composition (alias --to zip), not a website
 gladoffice convert clip.glad --to mp4 --srt                 # the app's MP4 export in a local Chrome: sound, burned captions, .srt beside
 gladoffice convert clip.glad --to mp4 --fps 60 --resolution 720 --quality very-high --no-sound --no-captions
+gladoffice convert voice.wav --to mp3 --bitrate 128          # and wav/flac→wav/flac/mp3 [--bits 24], as `audio render` writes them
+gladoffice convert song.gladmusic --to pdf --no-accompaniment   # and gladmusic→wav/mp3/flac/pdf/svg/png [--start 0 --end 30], as `music render` writes them
+gladoffice export report.docx                               # every format the file can become, with the command that makes each
+gladoffice export deck.pdf --to png                         # makes it: convert, or render / music render / audio render / svg export
+gladoffice guide export                                     # every route (source → targets → command) and the batch categories
 
 gladoffice guide slides                                     # op groups; `guide slides setText` for one op
 gladoffice guide style ukiyo-e --lang fr                   # a visual style's brief: tone of copy, layout tendency, what to avoid
@@ -94,10 +104,13 @@ gladoffice music render song.gladmusic --out score.pdf [--format pdf|svg|png] [-
 gladoffice music harmonize song.gladmusic --section a [--bar 1 --to-bar 4] [--voice 1] --json   # chord suggestions, nothing written
 gladoffice music search "irish jig" [--style world] [--mood happy] [--use video] [--instrument fiddle] [--place ireland] [--tempo quick] [--length short] [--loop] [--sort popularity] [--limit 5] [--lang fr]
 gladoffice music open celtic-03 --out jig.gladmusic          # a copy of a library piece (repository checkout or GLADOFFICE_MUSIC_LIBRARY)
-gladoffice image read photo.png [--section layers|selection|history|pixels]   # the picture as the picture editor's AI reads it (PNG, PSD, TIFF, TGA)
+gladoffice image read photo.webp [--section layers|selection|history|pixels|preview] [--preview seen.png]   # as the picture editor's AI reads it, with a preview PNG to open
 gladoffice image apply photo.png --ops ops.json [--out edited.psd]   # its ops (`gladoffice guide image`) as one batch
+gladoffice image apply photo.webp --ops resize.json --out web.jpg --quality 85   # PNG JPEG WebP GIF TIFF PSD TGA BMP; JPEG, lossy WebP and BMP via a local Chrome
+gladoffice image apply logo.psd --out logo.png --colors 64 --dither   # no ops: only converts; --lossless for WebP
+gladoffice convert photo.jpg --to webp --quality 80        # png/jpg/webp/gif/psd/tif/tga/bmp→each other, the same save options
 gladoffice convert song.gladmusic --to musicxml|mid|abc      # and score.musicxml|.mxl|.mid|.abc --to gladmusic
-gladoffice audio read voice.wav --json                        # tracks, loudness, quiet stretches, sections (WAV or FLAC)
+gladoffice audio read voice.wav --json                        # tracks, loudness, quiet stretches, sections (WAV, FLAC; MP3, M4A, Ogg with a local Chrome)
 gladoffice audio apply voice.wav --ops ops.json [--dry-run] [--out voice.flac] [--bits 24]   # the Audio editor's ops (`gladoffice guide audio`)
 gladoffice audio check voice.wav [--target -16] --json
 gladoffice audio render voice.wav --out voice.mp3 [--format wav|flac|mp3] [--bits 24] [--bitrate 128]
@@ -107,12 +120,17 @@ gladoffice svg create --out walk.svg --width 800 --height 600 [--background '#ff
 gladoffice svg read walk.svg [--ids leg,arm] [--time 500] --json   # artboard, layers, bones, IK and tracks (--ids: path data in full)
 gladoffice svg apply walk.svg --ops ops.json [--dry-run] [--out copy.svg]   # every op of the SVG Vector editor (`gladoffice guide svg bones`); a plain SVG is imported
 gladoffice svg export walk.svg --format png|webp|lottie|dotlottie --out walk.webp [--time 500] [--width 480 | --height 480 | --scale 2] [--background '#ffffff'|none] [--max-bytes 32768]   # a frame (local Chrome) or the animation
+gladoffice svg export walk.svg --format pdf --out walk.pdf [--time 500]   # a vector PDF page the artboard's size (no browser)
+gladoffice svg export walk.svg --format gif|mp4|webm|frames --out walk.gif [--fps 24] [--scale 2]   # the animation (local Chrome); frames: PNGs in a folder, or a .zip
+gladoffice convert walk.svg --to pdf|gif|mp4|zip   # the same exporters through convert (and the MCP convert tool)
 
 gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
+gladoffice svg apply walk.svg --ops ops.json --mode best-effort  # any apply: the valid ops apply, the rejected ones come back in detail.failures and detail.retry
 
 gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--strict]
 gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
+gladoffice pdf apply form.pdf --ops ops.json [--out filled.pdf] [--dry-run] [--password pw]   # the PDF editor AI's ops (`gladoffice guide pdf`): fill and flatten form fields, insert another PDF's pages, rotate, delete, reorder, extract and split into files
 gladoffice ebook read novel.epub [--part toc | --part chapter:3] [--offset 20000] [--limit 20000]   # also .fb2; read-only viewers, capped, `next` = the offset of the rest
 gladoffice email read message.eml --part body               # .eml or .msg: headers, body, attachments (names, sizes)
 gladoffice notebook read analysis.ipynb [--part cells --offset 10]   # cells with source and text outputs
@@ -125,6 +143,8 @@ gladoffice guide viewers                                    # the viewer tools
 gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, ics/vcf→csv, ipynb→py/html, 7z/tar/tgz/gz→zip, dxf→svg, srt↔vtt
 gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages (PDFium)
 gladoffice render deck.pptx --out shots/   # slides or .glad pages, drawn in a local Chrome
+gladoffice convert report.docx --to pdf     # and xlsx→pdf: the editor's Export PDF in a local Chrome
+gladoffice render report.docx --out shots/ # Word or Excel pages, through that PDF
 gladoffice render scan.pdf --out shots/ --rulers [--ruler-grid]   # coordinate rulers in points for an AI
 gladoffice render clip.glad --out shots/ --time 2500   # one frame of a video at 2.5 s, its motion sampled
 gladoffice render clip.glad --out shots/ --every 500   # a frame every 0.5 s and a contact sheet labelled with the times
@@ -149,9 +169,11 @@ stable reason (`unknown_op`, `target_not_found`, `out_of_range`,
 `sheet_not_found`, `unsupported`, …), `suggestion` the next step (with
 `did you mean …?` for one-typo mistakes), and the facts needed to retry
 (valid ranges, available ids, usage lines) are fields in `detail`. Exit codes:
-`0` ok, `1` usage or rejected ops, `2` file, `3` conversion failed. Batches are
-atomic by default; `--best-effort` / `--stop-on-error` (docs, sheet, slides)
-write what applied and answer `status: "partial"`.
+`0` ok, `1` usage or rejected ops, `2` file, `3` conversion failed. Every `apply`
+batch is strict by default (`--mode strict`: a rejected op writes nothing) and then
+reports every rejected op at once (as `--dry-run` does); `--mode best-effort` writes
+what applied and answers `status: "partial"` with `detail.retry.indexes`, the ops to fix
+and resend. MCP `*_apply` tools take `mode: "strict" | "best-effort"`, and the ops inline (`ops`) or from a file (`ops_file`).
 
 ### Music (`.gladmusic`)
 
@@ -160,7 +182,11 @@ tracks and auto tracks that play patterns from the chord symbols, synthesized
 instruments, a mix and a master. `music read` prints the score as the in-app AI
 reads it; `music apply` runs every op of the editor (notes, expression marks,
 lyrics, clipboard, harmony, structure, tracks, sound, song; `guide music`) as
-one atomic batch; `music render` writes WAV, MP3 or FLAC with the editor's
+one atomic batch. `set_bar_notes` writes whole bars in the same compact text
+`music read` prints (`"G4/4 B4/4 D5/4 B4/4 | C5/2. r/4"`: `|` between bars, `r` a rest,
+`C4+E4` a chord, `~` a tie, `4.` dotted; a short bar is filled with rests, an overfull
+one is refused with the beats left), and `paste` clips take note names and `"4"`-style
+durations; `music render` writes WAV, MP3 or FLAC with the editor's
 synthesizer, or the notation as PDF, SVG or PNG as the editor prints it (the PDF's
 words in the standard Times faces; PNG drawn in a local Chrome, Chromium or Edge).
 Ogg (WebCodecs) is not available in the CLI. `convert` and `music create --abc`
@@ -171,16 +197,18 @@ from a repository checkout or `GLADOFFICE_MUSIC_LIBRARY`. `music search --sort` 
 MCP `music_library_search` accepts the same `sort` values. Classical pieces have
 editorial popularity scores from 0 to 100; generated originals have 0.
 
-### Sound (`.wav`, `.flac`)
+### Sound (`.wav`, `.flac`, `.mp3`, `.m4a`, `.ogg`)
 
-`audio read|apply|check|render` work on WAV and FLAC files with the Audio editor's
+`audio read|apply|check|render` work on sound files with the Audio editor's
 document and ops (`guide audio`: edit, level, repair, time, tracks; times in
 seconds). `audio read` lists the tracks with their loudness, peak and quiet
 stretches, never the samples; `audio apply` runs one atomic batch and writes the
-mix back (`--out` with `.wav` or `.flac`); `audio check` reports clipping,
+mix back (in place as WAV, FLAC or MP3, or `--out` with `.wav`, `.flac` or `.mp3`); `audio check` reports clipping,
 loudness against `--target`, silence at the ends and DC offset; `audio render`
-writes the mix as WAV, FLAC or MP3 (`--bitrate`, kbit/s, default 192). Other formats need the browser's decoders:
-open them in the app. MCP: `audio_read`, `audio_apply`, `audio_check`, `audio_render`.
+writes the mix as WAV, FLAC or MP3 (`--bitrate`, kbit/s, default 192). WAV and FLAC
+open in Node; MP3, M4A/AAC, Ogg and Opus are decoded by the editor's own decoder in a
+local Chrome, Chromium or Edge (without one: `unsupported`, convert to WAV or FLAC
+first). `info` describes these files from their headers. MCP: `audio_read`, `audio_apply`, `audio_check`, `audio_render`.
 
 #### Music with Claude Code or Codex
 
@@ -200,7 +228,7 @@ give me an MP3."_ The agent calls `create_music` (`key: "D major"`,
 ```bash
 gladoffice music create --out waltz.gladmusic --key "D major" --meter 3/4 --style ballad
 gladoffice guide music notes
-echo '[{"op":"paste","section":"a","bar":1,"clip":{"format":"gladmusic-clip","version":1,"kind":"notes","events":[{"pitch":78,"dur":{"base":2}},{"pitch":76,"dur":{"base":4}}]}}]' \
+echo '[{"op":"set_bar_notes","section":"a","bar":1,"notes":"F#5/2 E5/4 | D5/2."}]' \
   | gladoffice music apply waltz.gladmusic --ops - --json
 gladoffice music check waltz.gladmusic --json
 gladoffice music render waltz.gladmusic --out waltz.mp3
@@ -268,11 +296,23 @@ binary and UTF-16 files are refused.
 
 ### Not available outside the app
 
-PDF output (`convert --to pdf`), pictures of Word and Excel pages, and HTML→Word
-need the GladOffice app's layout engine. They answer `unsupported` with the routes
-that exist. `render` rasterizes PDF pages with PDFium, and draws PowerPoint slides
-and GladOffice design pages with the editor's own renderer in a local Chrome,
-Chromium or Edge (with the machine's fonts).
+HTML→Word, and PDF output from sources other than Word, Excel, designs, decks and SVG
+drawings, need the GladOffice app's layout engine. They answer `unsupported` with the
+routes that exist. A design's or deck's PDF, pictures, PowerPoint and website are the
+app's own exports run in a local Chrome, Chromium or Edge (`convert`;
+docs/spec/conversions.md, Headless exports). `render` rasterizes PDF pages with PDFium,
+and draws PowerPoint slides and GladOffice design pages with the editor's own renderer in
+a local Chrome, Chromium or Edge (with the machine's fonts).
+
+### Word and Excel to PDF
+
+`convert report.docx --to pdf` and `convert book.xlsx --to pdf` open the file in the
+GladOffice Docs or Sheets editor in a local Chrome, Chromium or Edge and write that
+editor's Export PDF (the Docs pagination, the Sheets print layout); `render` of a .docx
+or .xlsx rasterizes that PDF's pages. The page fetches nothing from the network: the
+editor's files and the GladOffice fonts come from the package (`office-page.mjs`,
+`src/office-page.ts`, `src/exports/office.ts`; docs/spec/conversions.md, Word and Excel
+to PDF).
 
 ## MCP server
 
@@ -299,8 +339,8 @@ program is reported as `occupied` and left alone unless `--force`.
 The tool table is `src/mcp/tools.ts`: one tool per command verb (`docs_read`,
 `docs_apply`, `sheet_apply`, `slides_audit`, `design_apply`, `music_apply`, `text_apply`,
 `convert`, …), each parameter taken from the command's own option list. Ops,
-cell lists, specs and Markdown are passed inline. The apply tools list their
-ops by name only and the model reads a group's fields with the `guide` tool
+cell lists, specs and Markdown are passed inline. The apply tools name no op
+(`guide <domain>` lists them by group) and the model reads a group's fields with the `guide` tool
 before its first op (`guide <domain> --json` has each op's JSON schema), so the
 list of 45 tools stays near 58 KB (about 15k tokens); `cells` and `data` keep their
 schemas. Every tool's schema is closed (`additionalProperties: false`): a parameter
