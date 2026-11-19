@@ -97,7 +97,7 @@ export function documentHtml(doc: OpenDocument, opts: ExportHtmlOptions = {}): E
     // the picture's description (wp:docPr descr), as Word's Alt Text
     const alt = /<wp:docPr\b[^>]*\bdescr="([^"]*)"/.exec(String(attrs.xml ?? ''))?.[1] ?? ''
     return (
-      `<img src="${escapeHtml(picture)}" alt="${alt}"` +
+      `<img src="${escapeMarkup(picture)}" alt="${alt}"` +
       (width && height ? ` width="${Math.round(width)}" height="${Math.round(height)}"` : '') +
       '>'
     )

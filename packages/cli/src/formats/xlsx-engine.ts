@@ -63,7 +63,8 @@ export class XlsxEngineClient {
     const ext = extname(path).toLowerCase()
     if ((ext === '.csv' || ext === '.tsv') && !(bytes[0] === 0x50 && bytes[1] === 0x4b)) {
       const stem = basename(path, extname(path))
-      bytes = await csvToXlsx(bytes, sheetNameFromStem(stem))
+      // a sheet read has no warning channel here; convert and create warn `csv_truncated`
+      bytes = await csvToXlsx(bytes, sheetNameFromStem(stem), () => {})
       name = `${stem}.xlsx`
     }
     return engine.open(bytes, name, locale, shortDateFormat)
