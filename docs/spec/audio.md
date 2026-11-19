@@ -427,7 +427,7 @@ normalizes a WAV`, `audio_render writes FLAC and MP3`, `audio_render writes MP3 
 bitrate asked, 192 kbit/s by default`, `the audio guide lists every op`,
 `audio_apply inserts a built-in sound effect`, `audio read decodes the MP3 audio render
 writes, with the WAV's length and loudness` (skipped without a local browser), `an MP3
-without a browser is refused as unsupported, naming WAV and FLAC and the next step`,
+without a browser is refused as unavailable, naming WAV and FLAC and the next step`,
 `info describes sound files from their headers`;
 `packages/audio-core/tests/ops.test.ts`: `insertSound puts a built-in sound in at the
 cursor as one undo step, or on a new track`; `apps/audio/tests/agent.test.ts`:

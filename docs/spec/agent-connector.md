@@ -439,6 +439,35 @@ music, styles }, addons: [] }`: the build's feature switches, whether a local br
 - A missing library keeps its tools hidden (owner decision 4, 2026-11-19); the command
   line answers `unavailable` with `detail.needs: "library:<name>"`.
 
+### Stability
+
+The package's README and the skill say the same in their Stability sections (owner
+decision 1, 2026-11-19; the review's proposal, accepted):
+
+- **Prereleases** (`1.0.0-alpha.N`, `-beta.N`): a breaking change is allowed only with an
+  `api` bump and a "Breaking" line in `packages/cli/CHANGELOG.md`.
+- **From 1.0.0** changes are additive only. A rename goes through an alias
+  ([Op names and compatibility](#op-names-and-compatibility)) and the old name answers a
+  `deprecated` warning for at least one release before it is removed.
+- **Inputs are closed, outputs are open.** Unknown parameters, options, ops and fields
+  are refused; clients ignore result fields and warning, issue and error codes they do not
+  know.
+- **The promised `detail` subset:** `failures`, `batch`, `retry`, `issues`, `counts`,
+  `created`, `aliased`, `truncated` / `next`, `needs` / `install_hint` / `run_in`, and the
+  envelope's `output_path`. Every other `detail` field is informative.
+- **Breaking:** removing or renaming a tool, parameter, command, option, op, field, enum
+  value, or error or issue code; a type change; an index-base or unit change; an optional
+  input becoming required; a default change that alters what gets written; removing a
+  promised result field.
+- **Not breaking:** new tools, commands, optional parameters or fields, new input enum
+  values, new result fields, new warning codes, new aliases, wording.
+- **Reading it:** `api` and `features` as above. A client built for a newer `api` checks
+  it first; an older server refuses what it does not know (inputs are closed).
+- **Pinning:** `mcp install` and `setup` from the npx cache write the exact version while
+  the package is a prerelease (`gladoffice@1.0.0-alpha.1`) and `gladoffice@<major>` once
+  it is stable (`npxPackage()`, `packages/cli/src/launch.ts`). The skill's frontmatter
+  names the `api` it is written for (`metadata.api`).
+
 ## Op names and compatibility
 
 The op names and fields an agent writes in `*_apply` are part of the public API from Alpha.
