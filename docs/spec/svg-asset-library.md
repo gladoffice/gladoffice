@@ -721,11 +721,9 @@ into bay"`, `"translateY -40..0 (take-off)"`. No new field: the hint is the decl
     units) covers at most 100 units². Hair is a fill in the `hair` swatch, a hair, bun,
     ponytail, braid, pigtail, fringe or locks bone, or another head fill that reaches above
     the face. A hat held in the hand or worn low is not judged.
-  - **Pending redraws** (coordinator, 2026-11-19): the library drawings that already fail
-    `knee-bent-backward` or `hair-above-hat` and wait for the R4 Dot fix package are listed
-    by id in `lib/joint-audit.mjs` (`PENDING_REDRAW`); for them those two errors are
-    warnings marked "pending redraw", every other rule as usual. Any other asset with the
-    same fault fails. An id leaves the list when its redraw is imported; no new drawing joins it.
+  - No exceptions: every asset that fails `knee-bent-backward` or `hair-above-hat` fails the
+    check. The twelve library drawings that failed them when the rules came in (the
+    pending-redraw list of 2026-11-19) are clean since the Fable redraws (batch F2).
 
 - Later, for review: joint width, round ends, the side-view draw order, the sole against
   the motion engine, seam bands, gradient axes, the value plan, subpaths near a joint, the
@@ -1414,7 +1412,6 @@ a current library drawing and Fable's redraws):
 - `an outline disc wider than the limb that rings the bent elbow warns, the shrunk disc passes (wide-joint-disc)`
 - `a shoe top on the ankle that rings it warns (hem-on-joint)`
 - `hair above the crown of a worn hat fails, the redraw with the hair under the hat passes (hair-above-hat)`
-- `a listed pending redraw warns instead of failing, any other asset with the same fault fails`
 - `the joint-recipe references pass the joint-audit rules`
 
 The importer (`apps/svg/src/library/asset-import.test.ts`):

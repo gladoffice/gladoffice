@@ -89,38 +89,10 @@ test('a shoe top on the ankle that rings it warns (hem-on-joint)', () => {
 
 test('hair above the crown of a worn hat fails, the redraw with the hair under the hat passes (hair-above-hat)', () => {
   const file = 'people-coach-rounded-cartoon.svg'
-  // The old coach under another id (its own id is a pending redraw).
-  const other = read(`joint-audit/before/${file}`).replaceAll(
-    'people-coach-rounded-cartoon',
-    'people-team-coach-rounded-cartoon',
-  )
-  const before = found(checkAsset(other, file), 'hair-above-hat').errors
+  const before = found(check(`joint-audit/before/${file}`), 'hair-above-hat').errors
   assert.equal(before.length, 1)
   assert.match(before[0].message, /x-hat/)
   assert.deepEqual(found(check(`joint-audit/fable/${file}`), 'hair-above-hat').errors, [])
-})
-
-test('a listed pending redraw warns instead of failing, any other asset with the same fault fails', () => {
-  // The library's old coach is listed (R4 Dot fix package): its hair warns.
-  const listed = found(
-    check('joint-audit/before/people-coach-rounded-cartoon.svg'),
-    'hair-above-hat',
-  )
-  assert.equal(listed.errors.length, 0)
-  assert.equal(listed.warnings.length, 1)
-  assert.match(listed.warnings[0].message, /pending redraw/)
-  // The barbarian is not listed: its backward knees fail.
-  const knees = found(
-    check('joint-audit/before/people-barbarian-shaded-game.svg'),
-    'knee-bent-backward',
-  )
-  assert.equal(knees.errors.length, 2)
-  // A listed id keeps every other rule's error.
-  const text = withMeta(read(`joint-audit/before/${UMBRELLA}`), (m) => {
-    m.id = 'people-coach-rounded-cartoon'
-    m.poses['walk-up'] = {}
-  })
-  assert.equal(found(checkAsset(text, UMBRELLA), 'held-prop-on-body').errors.length, 1)
 })
 
 test('the joint-recipe references pass the joint-audit rules', () => {
