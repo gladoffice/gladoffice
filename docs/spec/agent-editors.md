@@ -353,8 +353,9 @@ added later). The shared code is `packages/cli/src/batch.ts`.
     `status: "partial"` with the rejected ops.
   - Any mode where no op applied is an error, and nothing is written.
 - **One shape.** Every rejected op is an entry of `detail.failures`:
-  `{ index, op, error, reason, usage?, valid_range?, available?, supported?, did_you_mean? }`
-  (`index` is the op's place in the batch as sent, `error` the message). `detail.batch`
+  `{ index, op, error, reason, usage?, valid_range?, available?, supported?, field?, did_you_mean? }`
+  (`index` is the op's place in the batch as sent, `error` the message, `op` the canonical
+  name when the op was sent under an alias: Op aliases below). `detail.batch`
   is `{ total, applied, failed, skipped }`. A partial answer also carries
   `detail.retry: { indexes, note }`: the ops that were not applied, so the agent fixes and
   resends only those. Ids and
@@ -387,6 +388,75 @@ apply domain, CLI and MCP; the modes' details per domain in `batch-modes.test.ts
 - `every MCP apply tool takes ops_file and mode`
 - `ops and ops_file together are refused before anything runs`
 - `a rejection suggests best-effort instead of resending the whole batch`
+
+## Op aliases and unknown fields (every `*_apply`)
+
+Op names and fields are frozen at Alpha; a better name later is added as an alias, never
+as a rename ([agent-connector.md](agent-connector.md#op-names-and-compatibility)). The alias layer is one function,
+`normalizeOps` in `packages/platform/src/op-alias.ts` (exported by `@gladoffice/platform/op-catalog`), that the CLI (every `*_apply`,
+`create_pptx` ops; `packages/cli/src/ops-input.ts`) and each editor's own apply (the in-app
+agent and `live_tab_execute`, which runs the tab's tool) call before validating, so an op is
+read the same way everywhere. It turns each op into its canonical form:
+
+- **Name.** In this order: the exact name; an entry of the op's `aliases`
+  (`OpEntry.aliases` in the domain's catalogue); the same name in the other casing
+  (`insertContent` for `insert_content`, `set_cell` for `setCell`), and for pdf the name
+  without its `pdf_` prefix (`pages_rotate`, `pagesRotate`). A spelling that could stand for
+  two ops matches none, and the op goes on to the usual `unknown_op` with `did_you_mean`.
+- **Fields.** `OpEntry.fieldAliases` maps an alias to the field it stands for; a dotted key
+  names a nested field (`paragraph.indentFirstLine`), and a target starting with `!` takes a
+  boolean inverted (`hidden: true` is `visible: false`). An alias given together with its
+  field is left as it is, so the unknown-field check below reports it.
+- **Answers echo the canonical name**, so a client learns it: an answer whose batch had ops
+  sent under another name lists them in `detail.aliased: [{ index, sent, op }]`, and
+  `detail.failures[].op` and `detail.records[].op` (where a domain's records name ops) carry
+  the canonical name. An aliased call is neither an error nor a warning (deprecation warnings
+  come with the first real rename). The MCP tool list does not
+  change: apply schemas carry no op names.
+
+The first aliases (API review, 2026-11-19):
+
+| Domain | Canonical                                                                                    | Also accepted                                               |
+| ------ | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| docs   | content ops in camelCase (`insertContent`, `defineStyle`, `addComment`, …), as the block ops | the in-app tool names (`insert_content`, …), permanently    |
+| docs   | `target.nodeType` `heading`, `paragraph`, `listItem` in the guide                            | the editor's `docHeading`, `docParagraph`, `docListItem`    |
+| docs   | `setParagraphFormat.indentFirstLine`, `defineStyle.paragraph.firstLineIndent`                | each other's spelling                                       |
+| slides | `deleteElement`, `deleteSlide`                                                               | `removeElement`; `removeSlide`, `removePage`                |
+| design | `removeElement`, `removePage`                                                                | `deleteElement`; `deleteSlide`, `deletePage`, `removeSlide` |
+| image  | `setLayer.visible`                                                                           | `hidden` (inverted)                                         |
+| design | `setMediaClip.muted`                                                                         | `mute`                                                      |
+| audio  | `gain.db`                                                                                    | `gainDb`                                                    |
+
+Unknown fields: every domain refuses an op field it does not take, with `reason:
+"unknown_field"`, `field` (the first unknown one, with its path for a nested field) and
+`did_you_mean` (the closest allowed field, or the one it shortens), after field aliases are
+resolved. One helper builds the refusal (`unknownFieldError` in
+`packages/platform/src/op-catalog.ts`; the CLI's checks for slides, docs and design use it
+too), so the message reads `unknown field "colour" (did you mean "color"?); fields: …` in
+every domain.
+
+Units in the guide: a number field shows the unit its description names (`n(-60..12 dB)`);
+a word in the description is not a unit (`in` is never read as inches, so
+`transpose.steps` prints `n(-28..28)`). The image editor's `setLayer.opacity` is 0..100 while
+the other domains use 0..1: a value below 1 that is not a whole number is applied as given
+and warned with `opacity_scale` (did you mean that value times 100?).
+
+Acceptance (`packages/platform/tests/op-alias.test.ts`, `packages/cli/tests/batch-domains.test.ts`,
+`packages/cli/tests/op-aliases.test.ts`, and each editor's own test):
+
+- `an op name resolves exactly, by alias, by the other casing and without the pdf prefix`
+- `a spelling that could mean two ops resolves to none`
+- `field aliases rename top-level and nested fields and invert a boolean`
+- `an alias given with its canonical field is left for the unknown-field check`
+- `<domain> apply accepts the other casing of an op name and answers the canonical name`
+- `<domain> apply refuses an unknown field with unknown_field, field and did_you_mean`
+- `docs content ops are camelCase and the tool names stay accepted`
+- `docs nodeType heading, paragraph and listItem target the editor's blocks`
+- `slides and design accept each other's delete and remove words`
+- `the in-app <editor> apply accepts the same aliases` (design, music, svg, audio, image,
+  text, docs, sheets)
+- `a unit is never read from a word in a description`
+- `image setLayer opacity below 1 warns opacity_scale`
 
 ## Lifecycle
 
