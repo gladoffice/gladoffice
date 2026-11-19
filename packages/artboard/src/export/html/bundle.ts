@@ -361,7 +361,7 @@ export function buildHtmlFiles(
         pageHtml({
           title: title(i),
           ...language,
-          ...(site ? { meta: siteHeadTags(site, title(i), sitePictures) } : {}),
+          ...(site ? { meta: siteHeadTags(site, title(i), sitePictures, pageFiles[i]) } : {}),
           fonts: withFonts,
           css: roles
             ? schemeCss(css[i]!, roles) +

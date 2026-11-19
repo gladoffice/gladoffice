@@ -2816,6 +2816,8 @@ export const en = {
   Favicon: 'Favicon',
   'Choose picture…': 'Choose picture…',
   'Use selected picture': 'Use selected picture',
+  'Site address': 'Site address',
+  'Enter an https:// or http:// address': 'Enter an https:// or http:// address',
 }
 
 export type MessageKey = keyof typeof en

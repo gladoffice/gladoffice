@@ -10,7 +10,13 @@ import {
   ungroupElements,
 } from '../utils/arrange'
 import { uid } from '../utils/id'
-import { cleanSite, keepSite, SITE_DESCRIPTION_MAX, SITE_TITLE_MAX } from '../site/settings'
+import {
+  cleanSite,
+  keepSite,
+  siteAddress,
+  SITE_DESCRIPTION_MAX,
+  SITE_TITLE_MAX,
+} from '../site/settings'
 import { fixPositions } from '../utils/ungroup'
 import { normalizeLinkUrl } from '../utils/links'
 import { designScaleOf } from '../utils/pages'
@@ -149,6 +155,11 @@ export const ARRANGE_OP_SCHEMAS = {
       shareImage: picture.nullable().optional().describe('default: the first page'),
       favicon: picture.nullable().optional(),
       lang: z.string().nullable().optional().describe('BCP 47, e.g. en, pt-BR'),
+      url: z
+        .string()
+        .nullable()
+        .optional()
+        .describe('where it is published, e.g. https://example.com: absolute head links'),
     })
     .describe(
       "A website's title, description, share picture, favicon and language (its export writes them); null clears one",
@@ -301,7 +312,10 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
       const next: Record<string, unknown> = { ...doc.site }
       for (const [key, value] of Object.entries(given)) {
         if (value === null) delete next[key]
-        else if (value !== undefined)
+        else if (key === 'url') {
+          next.url = siteAddress(value as string)
+          if (!next.url) throw new OpError('a site address is an https or http address')
+        } else if (value !== undefined)
           next[key] = typeof value === 'object' ? pictureOf(doc, value).src : value
       }
       if (typeof next.lang === 'string' && cleanSite({ lang: next.lang })?.lang !== next.lang)

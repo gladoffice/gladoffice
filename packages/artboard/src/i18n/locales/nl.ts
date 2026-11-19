@@ -2825,4 +2825,6 @@ export default {
   'Favicon': 'Favicon',
   'Choose picture…': 'Choose picture…',
   'Use selected picture': 'Use selected picture',
+  'Site address': 'Site address',
+  'Enter an https:// or http:// address': 'Enter an https:// or http:// address',
 } satisfies Record<MessageKey, string>

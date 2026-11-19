@@ -15,6 +15,9 @@ export interface SiteSettings {
   favicon?: string
   /** the language of the text (a BCP 47 tag such as en or pt-BR); absent: detected */
   lang?: string
+  /** where the site is published (https://example.com/ or a folder of it); set, the head's
+   * links are absolute and it gets og:url and a canonical link; absent: relative links */
+  url?: string
 }
 
 /** what keeps them: the document */
@@ -45,7 +48,26 @@ export function cleanSite(raw: unknown): SiteSettings | undefined {
     if (typeof v === 'string' && PICTURE.test(v)) out[key] = v
   }
   if (typeof r.lang === 'string' && LANG.test(r.lang)) out.lang = r.lang
+  const url = typeof r.url === 'string' ? siteAddress(r.url) : null
+  if (url) out.url = url
   return Object.keys(out).length ? out : undefined
+}
+
+/**
+ * `text` as the site's address: an absolute http(s) URL without user name, password, query or
+ * fragment, ending in a slash (https://example.com/, https://example.com/bakery/); else null
+ */
+export function siteAddress(text: string): string | null {
+  let url: URL
+  try {
+    url = new URL(text.trim())
+  } catch {
+    return null
+  }
+  if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password)
+    return null
+  if (url.search || url.hash) return null
+  return url.origin + url.pathname.replace(/\/*$/, '/')
 }
 
 /** `doc`'s settings as `cleanSite` keeps them, or none */
@@ -82,8 +104,17 @@ export const sitePageTitle = (site: string, page?: string): string =>
 export function siteHeadTags(
   site: SiteSettings,
   title: string,
-  files: { share?: string; favicon?: string },
+  pictures: { share?: string; favicon?: string },
+  /** the page's file in the export (index.html: the site's address itself) */
+  page = 'index.html',
 ): string {
+  // with the site's address the links are absolute, and the page names its own address
+  const at = (path: string) => (site.url ? new URL(path, site.url).href : path)
+  const files = {
+    ...(pictures.share ? { share: at(pictures.share) } : {}),
+    ...(pictures.favicon ? { favicon: at(pictures.favicon) } : {}),
+  }
+  const own = site.url && (page === 'index.html' ? site.url : at(page))
   const tags: string[] = []
   const meta = (attr: 'name' | 'property', key: string, value: string) =>
     tags.push(`<meta ${attr}="${key}" content="${escapeMarkup(value)}">`)
@@ -93,6 +124,8 @@ export function siteHeadTags(
   if (site.description) meta('property', 'og:description', site.description)
   if (files.share) meta('property', 'og:image', files.share)
   meta('name', 'twitter:card', files.share ? 'summary_large_image' : 'summary')
+  if (own) meta('property', 'og:url', own)
   if (files.favicon) tags.push(`<link rel="icon" href="${escapeMarkup(files.favicon)}">`)
+  if (own) tags.push(`<link rel="canonical" href="${escapeMarkup(own)}">`)
   return tags.join('\n')
 }

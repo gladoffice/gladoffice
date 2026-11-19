@@ -8,6 +8,7 @@
   import { locale } from '../../i18n/locale.svelte'
   import {
     keepSite,
+    siteAddress,
     SITE_DESCRIPTION_MAX,
     SITE_TITLE_MAX,
     type SiteSettings,
@@ -17,6 +18,7 @@
 
   /** File › Website settings… (docs/spec/editors/website-app.md, Website settings). */
   const open = $derived(ui.dialog === 'site-settings')
+  const uid = $props.id()
   const close = () => (ui.dialog = null)
 
   let title = $state('')
@@ -24,6 +26,8 @@
   let shareImage = $state<string | undefined>()
   let favicon = $state<string | undefined>()
   let lang = $state('')
+  let url = $state('')
+  let urlError = $state(false)
 
   // each opening starts from what the document keeps
   $effect.pre(() => {
@@ -35,6 +39,8 @@
       shareImage = site.shareImage
       favicon = site.favicon
       lang = site.lang ?? ''
+      url = site.url ?? ''
+      urlError = false
     })
   })
 
@@ -56,7 +62,10 @@
   }
 
   const save = () => {
-    const next: SiteSettings = { title, description, shareImage, favicon, lang }
+    const address = url.trim() ? siteAddress(url) : undefined
+    urlError = address === null
+    if (address === null) return
+    const next: SiteSettings = { title, description, shareImage, favicon, lang, url: address }
     editor.mapDocument((d) => {
       d.site = next
       keepSite(d)
@@ -112,6 +121,23 @@
         data-site-title
       />
     </label>
+    <div class="field">
+      <label class="label" for="{uid}-url">{t('Site address')}</label>
+      <input
+        id="{uid}-url"
+        bind:value={url}
+        type="url"
+        placeholder="https://example.com"
+        aria-invalid={urlError || undefined}
+        aria-describedby={urlError ? `${uid}-url-note` : undefined}
+        data-site-url
+      />
+      {#if urlError}
+        <span id="{uid}-url-note" class="note error"
+          >{t('Enter an https:// or http:// address')}</span
+        >
+      {/if}
+    </div>
     <label class="field">
       <span class="label">{t('Description')}</span>
       <textarea
@@ -227,6 +253,15 @@
   .button:focus-visible {
     outline: 2px solid var(--color-brand-500);
     outline-offset: 1px;
+  }
+
+  .note {
+    font-size: 0.75rem;
+    color: var(--color-ink-500);
+  }
+
+  .note.error {
+    color: var(--color-danger);
   }
 
   .file {
