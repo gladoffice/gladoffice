@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# SVG Vector editor: effects, clipping, blend modes, path operations and markers (Beta)
+# SVG Vector editor: effects, clipping, blend modes, path operations and markers
 
-Beta capability gaps of the SVG Vector editor ([svg-editor.md](svg-editor.md)), from the
+Alpha (owner decision, 2026-11-19: finished Beta-gap features ship in Alpha). Capability gaps of the SVG Vector editor ([svg-editor.md](svg-editor.md)), from the
 capability audit of 2026-11-18 (rows V2, V4 and V14). Each part is a plain SVG feature, so a
 saved drawing still shows the same in any browser. They are part of the editor and load with
 it: gated by the editor's own switch `FEATURE_SVG` (architecture.md, Feature switches), no
@@ -13,7 +13,7 @@ These features are for the user's own drawings. Library assets keep their rule
 
 ## Filters: blur and drop shadow
 
-**Beta.** Any layer (a shape, text, image, group or kept markup) can be blurred and can
+Any layer (a shape, text, image, group or kept markup) can be blurred and can
 cast a drop shadow.
 
 - **Model** (`BaseNode`, `model/types.ts`; helpers in `model/effects.ts`):
@@ -89,7 +89,7 @@ cast a drop shadow.
 
 ## Clipping: clip with the top shape
 
-**Beta.** A clipping group shows its layers only inside its top layer's shape, as
+A clipping group shows its layers only inside its top layer's shape, as
 Illustrator's clipping mask.
 
 - **Model:** `GroupNode.clip?: true` (`model/types.ts`). In a clipping group the top child
@@ -145,7 +145,7 @@ Illustrator's clipping mask.
 
 ## Blend modes
 
-**Beta.** Each layer can mix with what is drawn below it, as CSS `mix-blend-mode`.
+Each layer can mix with what is drawn below it, as CSS `mix-blend-mode`.
 
 - **Model:** `BaseNode.blend?`: `multiply`, `screen`, `overlay`, `darken`, `lighten`,
   `color-dodge`, `color-burn`, `hard-light`, `soft-light`, `difference`, `exclusion`, `hue`,
@@ -176,7 +176,7 @@ Illustrator's clipping mask.
 
 ## Path operations
 
-**Beta.** Edits of a path's own anchors, which keep its curves, and Offset path. Structural
+Edits of a path's own anchors, which keep its curves, and Offset path. Structural
 edits go through the Node tool's own command (`ApplyPathStructureCommand`,
 `store/path-commands.ts`): `pathD` keyframes with the same structure follow, the others are
 left and reported, as for Add and Delete node. The anchor edits live in `engine/path-ops.ts`
@@ -236,7 +236,7 @@ index}}`, `offsetPath {ids, distance}`. Anchors count from 0: subpaths by their 
 
 ## Markers
 
-**Beta.** Arrowheads and other end marks on lines, paths and polygons.
+Arrowheads and other end marks on lines, paths and polygons.
 
 - **Model:** `BaseNode.markerStart?` and `markerEnd?`: `arrow` (an open chevron), `triangle`
   (filled), `circle`, `square` or `bar` (`MARKER_KINDS`, `model/markers.ts`); absent is none.
