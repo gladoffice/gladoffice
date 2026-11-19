@@ -4,7 +4,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { unzipSync } from 'fflate'
 import { repoRoot } from './helpers'
 
 /** a few bytes are enough: the page lists files by their extension */
@@ -160,19 +159,18 @@ test('a target chosen on the map is the format the converted file is written in'
   ])
   await expect(page.locator('[data-convert-files] li')).toHaveCount(1)
   const map = await openMap(page)
+  // Markdown: written by the Docs editor itself, no office converter (conversions.json)
   await chip(map, 'docx').click()
-  await chip(map, 'odt').click()
+  await chip(map, 'md').click()
   // the file's row names the format the map chose, and Convert writes it
-  await expect(page.locator('[data-convert-files] li')).toContainText('(.odt)')
+  await expect(page.locator('[data-convert-files] li')).toContainText('(.md)')
   const download = page.waitForEvent('download', { timeout: 240_000 })
   await page.locator('[data-convert-run]').click()
   const file = await download
-  expect(file.suggestedFilename()).toBe('matrix.odt')
-  const entries = unzipSync(new Uint8Array(readFileSync((await file.path())!)))
-  expect(Buffer.from(entries.mimetype!).toString()).toBe('application/vnd.oasis.opendocument.text')
-  const content = Buffer.from(entries['content.xml']!).toString('utf8')
-  expect(content).toContain('Conversion Matrix')
-  expect(content).toContain('Text on the second page.')
+  expect(file.suggestedFilename()).toBe('matrix.md')
+  const text = readFileSync((await file.path())!, 'utf8')
+  expect(text).toContain('Conversion Matrix')
+  expect(text).toContain('Text on the second page.')
 })
 
 test("the map shows only the added files' formats", async ({ page }) => {
