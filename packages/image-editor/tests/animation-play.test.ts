@@ -15,6 +15,7 @@ import {
   makeAnimation,
   setFrameDelay,
 } from '../src/animation/frames'
+import { compose } from '../src/animation/playback'
 import { composite } from '../src/layers/composite'
 import { found, mountEditor, press, solid, stubBrowser } from './harness'
 
@@ -255,6 +256,19 @@ describe('the frame strip', () => {
     doc.undo()
     flushSync()
     expect(root.querySelector('[data-pe-frames]')).not.toBeNull()
+  })
+
+  it('a frame of under 20 ms plays for 100 ms and is saved with its own delay', () => {
+    const doc = opened()
+    const [one, two, three] = framesOf(doc.layers)
+    setFrameDelay(doc, [one!], 10)
+    setFrameDelay(doc, [two!], 19)
+    setFrameDelay(doc, [three!], 20)
+    // played as browsers play a GIF
+    expect(compose(doc).map((shot) => shot.delay)).toEqual([100, 100, 20])
+    // the frames keep their own delays: the strip and every export use them
+    expect(framesOf(doc.layers).map(delayOf)).toEqual([10, 19, 20])
+    expect(framePictures(doc.layers, (l) => composite(l, 40, 30)).map((f) => f.delay)).toEqual([10, 19, 20])
   })
 
   it('onion skin is never in the output', async () => {
