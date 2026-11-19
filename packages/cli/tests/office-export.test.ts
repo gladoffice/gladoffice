@@ -167,7 +167,7 @@ describe('Word and Excel to PDF', () => {
     SLOW,
   )
 
-  it('docx→pdf without a browser answers unsupported naming Chrome', async () => {
+  it('docx→pdf without a browser answers unavailable, needing a browser, naming Chrome', async () => {
     const dir = tempDir()
     const docx = join(dir, 'report.docx')
     writeFileSync(docx, 'x')
@@ -176,9 +176,10 @@ describe('Word and Excel to PDF', () => {
     )
     expect(err).toBeInstanceOf(CliError)
     const refusal = err as CliError
-    expect(refusal.code).toBe(EXIT.usage)
+    expect(refusal.exitCode).toBe(EXIT.unavailable)
     expect(refusal.message).toContain('Chrome, Chromium or Edge')
-    expect(refusal.reason).toBe('unsupported')
+    expect(refusal.code).toBe('unavailable')
+    expect(refusal.detail).toMatchObject({ needs: 'browser' })
     expect(refusal.suggestion).toContain('CHROME_PATH')
   })
 })

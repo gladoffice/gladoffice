@@ -161,15 +161,16 @@ async function apply(
   })
   const r: TxnResult = { applied: records.length > 0, records, failures }
   if (mode === 'strict' && failures.length)
-    throw rejectedBatch(
-      classifiedFailures(failures),
-      ops.length,
-      (f) => opSuggestion(f, 'slides'),
-    )
+    throw rejectedBatch(classifiedFailures(failures), ops.length, (f) => opSuggestion(f, 'slides'))
   const counts = batchCounts(ops.length, applied, failures.length)
   const finish = (base: CommandResult): CommandResult => {
     const { failures: classified, ...detail } = txnDetail(r)
-    return batchResult({ ...base, detail }, counts, (classified as OpFailure[] | undefined) ?? [])
+    return batchResult(
+      { ...base, detail },
+      counts,
+      (classified as OpFailure[] | undefined) ?? [],
+      dryRun,
+    )
   }
   if (!applied) throw failedBatch(txnFailure(r), ops.length)
   if (dryRun) {
@@ -235,8 +236,8 @@ async function audit(
 
 /**
  * Findings for one deck-flow artifact: an outline (core hook + page plan) or a
- * single page spec, told apart by their shape. Errors exit 1 so a script can
- * gate on them; warnings are advice.
+ * single page spec, told apart by their shape. Like every checker it exits 0 with
+ * its findings; `detail.counts.error` is what a script gates on.
  */
 async function check(
   file: string | undefined,
@@ -253,26 +254,22 @@ async function check(
         reason: 'invalid_argument',
       })
     }
-    const errors = r.issues.filter((i) => i.level === 'error')
+    const errors = r.issues.filter((i) => i.level === 'error').length
     const style = findStageFiles(dir, ctx).style
     const detail = {
       kind: 'outline',
       pages: r.outline.pages.length,
       issues: r.issues,
+      counts: { error: errors, warning: r.issues.length - errors },
       notes: style
         ? []
         : ['no style.md beside the outline: write the style sheet before the pages'],
-      next: 'write pages/01.json … one file per outline page, running `gladoffice slides check <page.json>` on each',
-    }
-    if (errors.length) {
-      throw new CliError(
-        EXIT.usage,
-        `${basename(path)}: ${errors.length} error(s) in the outline`,
-        detail,
-      )
+      hint: 'write pages/01.json … one file per outline page, running `gladoffice slides check <page.json>` on each',
     }
     return {
-      summary: `${basename(path)}: ${r.outline.pages.length} pages, ${r.issues.length ? `${r.issues.length} warning(s)` : 'no findings'}`,
+      summary: errors
+        ? `${basename(path)}: ${errors} error(s) in the outline`
+        : `${basename(path)}: ${r.outline.pages.length} pages, ${r.issues.length ? `${r.issues.length} warning(s)` : 'no findings'}`,
       detail,
     }
   }
@@ -305,19 +302,14 @@ async function check(
     notes: stage.notes,
     metrics: 'heuristic glyph widths; overflow figures are approximate',
   }
-  const errors = outline.filter((o) => o.level === 'error')
-  if (errors.length) {
-    throw new CliError(
-      EXIT.usage,
-      `${basename(path)}: ${errors.length} error(s) against ${basename(stage.outline!.file)} pages[${page}]`,
-      detail,
-    )
-  }
+  const errors = outline.filter((o) => o.level === 'error').length
   return {
-    summary: count
-      ? `${basename(path)}: ${count} finding(s)`
-      : `${basename(path)}: page builds clean`,
-    detail,
+    summary: errors
+      ? `${basename(path)}: ${errors} error(s) against ${basename(stage.outline!.file)} pages[${page}]`
+      : count
+        ? `${basename(path)}: ${count} finding(s)`
+        : `${basename(path)}: page builds clean`,
+    detail: { ...detail, counts: { error: errors, warning: count - errors } },
   }
 }
 
@@ -399,7 +391,7 @@ async function replace(
         : null,
       offPalette: r.stage?.offPalette ?? [],
       notes: stage.notes,
-      next: 'the rebuilt slide and its elements have new ids (detail.id): run `gladoffice slides read` before targeting them',
+      hint: 'the rebuilt slide and its elements have new ids (detail.id): run `gladoffice slides read` before targeting them',
     },
   }
 }

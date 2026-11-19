@@ -102,7 +102,7 @@ describe('op catalogs', () => {
     const typo = await run(['guide', 'sheets', 'set_cel', '--json'])
     expect(typo.code).toBe(1)
     expect(typo.json()).toMatchObject({
-      error: 'invalid_argument',
+      code: 'invalid_argument',
       suggestion: 'did you mean set_cell?',
     })
   })
@@ -185,7 +185,7 @@ describe('op catalogs', () => {
     for (const v of Object.values(fingerprints)) expect(v).toMatch(/^[0-9a-f]{12}$/)
     const typo = await run(['guide', 'sheet', '--fingerprint', '--json'])
     expect(typo.code).toBe(1)
-    expect(typo.json().error).toBe('invalid_argument')
+    expect(typo.json().code).toBe('invalid_argument')
   })
 })
 

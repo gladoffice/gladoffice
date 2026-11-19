@@ -224,16 +224,16 @@ describe('tools first covered here', () => {
       to: 'html',
       out,
     })
-    // a skipped file makes the batch partial: its summary first, then the envelope
+    // a skipped file makes the batch partial: the envelope first, then its summary
     expect(batch.isError, batch.text).toBe(false)
-    expect(batch.text).toMatch(/^partial: converted 1 file/)
-    const r = JSON.parse(batch.content[1]!.text!)
+    expect(batch.content[1]!.text).toMatch(/^partial: converted 1 file/)
+    const r = batch.json()
     expect(r.status).toBe('partial')
     expect(r.detail.converted).toEqual([
       { input: join(dir, 'batch-a.md'), output: join(out, 'batch-a.html') },
     ])
     expect(r.detail.skipped).toEqual([
-      expect.objectContaining({ reason: 'cannot convert .txt to .html', error: 'unsupported' }),
+      expect.objectContaining({ message: 'cannot convert .txt to .html', code: 'unsupported' }),
     ])
     // nothing converted: the refusal
     const none = await call('convert', { files: [join(dir, 'batch-b.txt')], to: 'html', out })
@@ -467,9 +467,10 @@ describe('op-batch tools refuse a bad op through MCP and write nothing', () => {
       expect(r.text, where).not.toContain('Input validation error')
       const failure = r.json().detail?.failures?.[0]
       expect(failure, where).toMatchObject({ index: 1, op: op.op })
-      expect(failure.reason ?? failure.error, where).toBeTruthy()
+      expect(failure.code, where).toBeTruthy()
+      expect(failure.message, where).toBeTruthy()
       expect(
-        `${failure.did_you_mean ?? ''} ${failure.usage ?? ''} ${failure.error ?? ''}`,
+        `${failure.did_you_mean ?? ''} ${failure.usage ?? ''} ${failure.message ?? ''}`,
         where,
       ).toContain(guess)
       expect(readFileSync(file).equals(original), `${c.tool} wrote the file`).toBe(true)
@@ -486,7 +487,7 @@ describe('op-batch tools refuse a bad op through MCP and write nothing', () => {
       expect(r.isError, r.text).toBe(true)
       const failure = r.json().detail.failures[0]
       expect(failure).toMatchObject({ index: 1, op: op.op })
-      expect(`${failure.did_you_mean ?? ''} ${failure.usage ?? ''} ${failure.error}`).toContain(
+      expect(`${failure.did_you_mean ?? ''} ${failure.usage ?? ''} ${failure.message}`).toContain(
         guess,
       )
       expect(existsSync(out)).toBe(false)
@@ -704,7 +705,14 @@ describe('live tools over MCP', () => {
         c,
       )
       expect(stale.isError).toBe(true)
-      expect(stale.json()).toEqual({ code: 'stale', message: 'Not the latest revision.' })
+      expect(stale.json()).toEqual({
+        status: 'error',
+        tool: 'live_document_mark_saved',
+        code: 'live_refused',
+        exit_code: 1,
+        message: 'Not the latest revision.',
+        detail: { app_code: 'stale' },
+      })
     } finally {
       await close()
       await app.close()

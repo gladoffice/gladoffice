@@ -108,7 +108,7 @@ function designMdOp(op: Op, index: number): Op {
     new CliError(
       EXIT.usage,
       `op ${index} (importDesignMd) rejected: ${error}`,
-      { failures: [{ index, op: 'importDesignMd', error, reason: 'op_rejected' }] },
+      { failures: [{ index, op: 'importDesignMd', code: 'op_rejected', message: error }] },
       { reason: 'op_rejected' },
     )
   if (typeof markdown !== 'string' || !markdown)

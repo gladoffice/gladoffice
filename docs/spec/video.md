@@ -1298,7 +1298,7 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     encoder (Chrome on Linux: H.264 yes, AAC no, 2026-11-18) the sound is Opus in the MP4, as
     in the app, and a warning `audio_opus` says so; where it writes no MP4 at all the export's
     fallback writes WebM beside it (`<name>.webm`, `fallback` in `notes`, a warning).
-    Without a browser the answer is `unsupported` as for `render`. Acceptance
+    Without a browser the answer is `unavailable` as for `render`. Acceptance
     (`packages/cli/tests/video-export.test.ts`, skipped without Chrome or ffmpeg): `convert
     --to mp4 writes the video with its sound and captions, and verify-mp4 passes it`, `--srt
     writes the captions beside the MP4`, `--no-sound writes a silent MP4`;

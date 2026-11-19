@@ -247,8 +247,9 @@ afterAll(async () => {
 
 async function call(name: string, args: Record<string, unknown>) {
   const r = await client.callTool({ name, arguments: args })
-  const texts = (r.content as { type: string; text?: string }[]).filter((c) => c.type === 'text')
-  const envelope = texts.at(-1)?.text ?? ''
+  // the envelope is always the first block, and the structured content (agent-connector.md)
+  const envelope = (r.content as { type: string; text?: string }[])[0]?.text ?? ''
+  expect(JSON.parse(envelope)).toEqual(r.structuredContent)
   return { isError: r.isError === true, json: () => JSON.parse(envelope) }
 }
 
@@ -280,8 +281,8 @@ describe.each(CASES)('$domain apply batches', (c) => {
     expect(out.detail.batch).toEqual({ total: 3, applied: 2, failed: 1, skipped: 0 })
     expect(out.detail.failures).toHaveLength(1)
     expect(out.detail.failures[0]).toMatchObject({ index: 1, op: c.bad.op })
-    expect(typeof out.detail.failures[0].reason).toBe('string')
-    expect(typeof out.detail.failures[0].error).toBe('string')
+    expect(typeof out.detail.failures[0].code).toBe('string')
+    expect(typeof out.detail.failures[0].message).toBe('string')
     expect(out.detail.retry.indexes).toEqual([1])
     expect(await goods(c, file, dir)).toBe(2)
     // the same over MCP, with mode
@@ -350,10 +351,10 @@ describe('MCP apply parameters', () => {
       ops_file: opsAt(dir, 'ops', [{ op: 'replaceText', find: 'word2', replace: 'y' }]),
     })
     expect(both.isError).toBe(true)
-    expect(both.json().error).toBe('invalid_argument')
+    expect(both.json().code).toBe('invalid_argument')
     const stdin = await call('text_apply', { file, ops_file: '-' })
     expect(stdin.isError).toBe(true)
-    expect(stdin.json().error).toBe('invalid_argument')
+    expect(stdin.json().code).toBe('invalid_argument')
     expect(readFileSync(file).equals(before)).toBe(true)
   })
 

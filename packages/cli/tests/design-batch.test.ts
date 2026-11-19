@@ -37,9 +37,9 @@ describe('design apply batches', () => {
         { op: 'setFill', id: 'box', fill: '#ff0000', colour: 'red' },
       ])
       expect(r.code, r.stdout).toBe(1)
-      const errors = r.json.detail.failures.map((f: { index: number; error: string }) => [
+      const errors = r.json.detail.failures.map((f: { index: number; message: string }) => [
         f.index,
-        f.error,
+        f.message,
       ])
       expect(errors).toHaveLength(3)
       expect(errors[0]).toEqual([1, expect.stringContaining('unknown field "foo"')])

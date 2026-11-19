@@ -102,7 +102,7 @@ describe('package limits', () => {
       rawZip([{ name: '../evil.xml' }, { name: 'word/document.xml' }]),
     )
     const r = (await run(['info', path, '--json'])).json()
-    expect(r).toMatchObject({ status: 'error', code: 2, error: 'resource_limit' })
+    expect(r).toMatchObject({ status: 'error', exit_code: 2, code: 'resource_limit' })
     expect(r.detail.entry).toBe('../evil.xml')
   })
 
@@ -111,7 +111,7 @@ describe('package limits', () => {
     const many = file('many.xlsx', rawZip(entries))
     expect(readZipDirectory(many, 10000)).toEqual({ count: 10001, entries: [] })
     const r = (await run(['sheet', 'read', many, '--json'])).json()
-    expect(r).toMatchObject({ error: 'resource_limit' })
+    expect(r).toMatchObject({ code: 'resource_limit' })
     expect(r.detail).toMatchObject({ entries: 10001, limit: 10000 })
 
     const hostile = rawZip([{ name: 'a.xml' }], true)
@@ -133,7 +133,7 @@ describe('package limits', () => {
       bomb.subarray(-22),
     ])
     const r = (await run(['docs', 'read', file('fake64.docx', crafted), '--json'])).json()
-    expect(r).toMatchObject({ error: 'resource_limit' })
+    expect(r).toMatchObject({ code: 'resource_limit' })
   })
 
   it('ignores a zip64 locator when the end record has no overflow sentinel (JSZip rule)', async () => {
@@ -160,7 +160,7 @@ describe('package limits', () => {
       { name: 'word/document.xml', compressed: 1024, uncompressed: 200 * MB },
     ])
     const r = (await run(['docs', 'read', path, '--json'])).json()
-    expect(r).toMatchObject({ error: 'resource_limit' })
+    expect(r).toMatchObject({ code: 'resource_limit' })
   })
 
   it('treats 0xFFFF without a zip64 locator as a plain 16-bit count', () => {
@@ -179,7 +179,7 @@ describe('package limits', () => {
       rawZip([{ name: 'xl/worksheets/sheet1.xml', compressed: 100 * MB, uncompressed: 300 * MB }]),
     )
     expect((await run(['info', part, '--json'])).json()).toMatchObject({
-      error: 'resource_limit',
+      code: 'resource_limit',
       detail: { entry: 'xl/worksheets/sheet1.xml', limit: 256 * MB },
     })
     const total = file(
@@ -194,7 +194,7 @@ describe('package limits', () => {
     )
     // each part under the 256 MiB part limit, together past the 512 MiB total
     expect((await run(['slides', 'read', total, '--json'])).json()).toMatchObject({
-      error: 'resource_limit',
+      code: 'resource_limit',
       detail: { bytes: 800 * MB },
     })
   })
@@ -205,7 +205,7 @@ describe('package limits', () => {
       rawZip([{ name: 'word/document.xml', compressed: 100 * 1024, uncompressed: 100 * MB }]),
     )
     const r = (await run(['docs', 'read', path, '--json'])).json()
-    expect(r).toMatchObject({ error: 'resource_limit', detail: { limit: MAX_COMPRESSION_RATIO } })
+    expect(r).toMatchObject({ code: 'resource_limit', detail: { limit: MAX_COMPRESSION_RATIO } })
     expect(r.suggestion).toContain('bomb')
   })
 
@@ -251,7 +251,7 @@ describe('package limits', () => {
     const path = file('liar.docx', Buffer.concat([local, name, body, central, name, eocd]))
     expect(() => assertPackageWithinLimits(path, 'docx')).toThrow(/inflates past the 1000 bytes/)
     const r = (await run(['docs', 'read', path, '--json'])).json()
-    expect(r).toMatchObject({ error: 'resource_limit' })
+    expect(r).toMatchObject({ code: 'resource_limit' })
   })
 
   it('lets a real document through untouched', async () => {

@@ -9,7 +9,7 @@
 import { basename } from 'node:path'
 import { sniffCodec, type Channels } from '@gladoffice/audio-core'
 import { designPageScript } from '../resources'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, unavailable, BROWSER_INSTALL_HINT } from '../result'
 import { DiagramBrowser, findBrowser } from './diagrams'
 import { runPageExport } from './headless-export'
 
@@ -49,14 +49,14 @@ export async function decodeInBrowser(
   const name = basename(file)
   const executable = find()
   if (!executable)
-    throw new CliError(
-      EXIT.file,
+    throw unavailable(
       `${name}: opening this sound file needs Chrome, Chromium or Edge (the editor's decoder runs there), and none was found; WAV and FLAC open without one`,
-      { supported: ['wav', 'flac'] },
+      'browser',
       {
-        reason: 'unsupported',
         suggestion:
           'install Chrome or Chromium (or set CHROME_PATH to one), or convert the file to WAV or FLAC first',
+        install_hint: BROWSER_INSTALL_HINT,
+        detail: { supported: ['wav', 'flac'] },
       },
     )
   const browser = await DiagramBrowser.launch(executable, designPageScript).catch((err) => {

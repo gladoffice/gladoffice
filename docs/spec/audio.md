@@ -393,7 +393,7 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
   and the samples come back (float32 per channel, the sample rate) in base64 chunks of
   4 MB, under the DevTools message limit, with the headless export's chunk reader. The
   same holds for `join` and `addTrack` files. Without a browser the command fails with
-  `unsupported`, names the formats that open without one (WAV, FLAC) and the next step
+  `unavailable` (`detail.needs: "browser"`, exit 4), names the formats that open without one (WAV, FLAC) and the next step
   (install Chrome or Chromium or set CHROME_PATH, or convert the file to WAV or FLAC); a
   file the browser cannot decode fails with `conversion_failed` and the codec the
   container names. `audio apply` on such a file writes MP3 back in place for an MP3

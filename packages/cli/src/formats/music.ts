@@ -39,7 +39,7 @@ import {
   type OpCatalog,
 } from '../op-catalog'
 import { bravuraPath, musicLibraryDir, musicModelsDir, mp3WasmPath } from '../resources'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, unavailable } from '../result'
 import { didYouMean } from '../suggest'
 import { MUSIC_STYLES, type MusicStyle } from '../commands/music'
 
@@ -62,7 +62,7 @@ export function parseMusic(bytes: Uint8Array | string, file: string): MusicDoc {
         `${file}: not a GladOffice music file (${err.message})`,
         undefined,
         {
-          reason: 'invalid_argument',
+          reason: 'invalid_file',
           suggestion:
             'pass a .gladmusic file; MusicXML and MIDI convert with `gladoffice convert --to gladmusic`',
         },
@@ -606,10 +606,10 @@ const PIECE_ID = /^[a-z0-9][a-z0-9-]*$/
 function libraryDir(env: NodeJS.ProcessEnv): string {
   const dir = musicLibraryDir(env)
   if (!dir)
-    throw new CliError(EXIT.file, 'the music library is not part of the npm package', undefined, {
-      reason: 'file_not_found',
-      suggestion:
-        'set GLADOFFICE_MUSIC_LIBRARY to a folder with the library (catalog.json, search.json, i18n/, pieces/), or run from a GladOffice checkout',
+    throw unavailable('this installation has no music library', 'library:music', {
+      suggestion: 'start a song with `gladoffice music create`',
+      install_hint:
+        'set GLADOFFICE_MUSIC_LIBRARY to a folder with the library (catalog.json, search.json, i18n/, pieces/)',
     })
   return resolve(dir)
 }

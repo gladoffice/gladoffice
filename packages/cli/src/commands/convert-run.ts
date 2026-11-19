@@ -164,8 +164,21 @@ async function produce(
       return { bytes: r.bytes, detail: { pages: r.pages, warnings: r.warnings } }
     } catch (err) {
       if (err instanceof PdfLoadError) {
-        const code = err.code === 'password-required' ? EXIT.file : EXIT.conversion
-        throw new CliError(code, err.message, { reason: err.code })
+        throw new CliError(
+          EXIT.conversion,
+          err.message,
+          { pdf_error: err.code },
+          {
+            reason:
+              err.code === 'password-required'
+                ? password === undefined
+                  ? 'missing_argument'
+                  : 'invalid_argument'
+                : err.code === 'corrupt'
+                  ? 'invalid_file'
+                  : 'conversion_failed',
+          },
+        )
       }
       throw err
     }

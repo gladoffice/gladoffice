@@ -93,7 +93,7 @@ describe('mcp scene workflow', () => {
     expect(bad.isError).toBe(true)
     expect(bad.json().detail.failures[0]).toMatchObject({
       index: 1,
-      reason: 'target_not_found',
+      code: 'target_not_found',
       did_you_mean: 'cube',
       usage: expect.stringContaining("op: 'transform'"),
     })

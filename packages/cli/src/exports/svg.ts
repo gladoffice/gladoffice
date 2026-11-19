@@ -5,7 +5,7 @@ import { flagString } from '../args'
 import { findBrowser } from '../formats/diagrams'
 import { openDrawing } from '../formats/svg'
 import { readInput } from '../fs'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, unavailable, BROWSER_INSTALL_HINT } from '../result'
 import type { ExportCall, Produced } from './types'
 
 /** a whole number flag in [min, max], or undefined */
@@ -49,13 +49,12 @@ export async function produce(call: ExportCall): Promise<Produced> {
       await import('../formats/svg-export')
     const draw = browserFrameRasterizer(() => findBrowser(call.ctx.env))
     if (!draw)
-      throw new CliError(
-        EXIT.usage,
+      throw unavailable(
         `exporting ${call.to} needs Chrome, Chromium or Edge, and none was found`,
-        undefined,
+        'browser',
         {
-          reason: 'unsupported',
           suggestion: 'install Chrome or Chromium, or convert to pdf',
+          install_hint: BROWSER_INSTALL_HINT,
         },
       )
     const [bytes] = await draw(

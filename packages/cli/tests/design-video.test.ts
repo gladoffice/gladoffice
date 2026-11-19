@@ -100,7 +100,7 @@ describe('gladoffice design: video', () => {
     expect(failure).toMatchObject({ index: 0, did_you_mean: 'chime' })
     expect(failure.available).toContain('applause')
     const missing = await apply(file, [{ op: 'addAudioClip', file: join(tempDir(), 'none.mp3') }])
-    expect(missing.code).toBe(1)
+    expect(missing.code).toBe(2)
     expect(missing.json().message).toContain('no audio file')
     // a format the CLI cannot measure needs its duration
     const mp3 = join(tempDir(), 'song.mp3')
@@ -256,7 +256,7 @@ describe('gladoffice design: video', () => {
       expect.objectContaining({ code: 'video-caption-fast', level: 'info' }),
     )
     const missing = await apply(file, [{ op: 'setCaptions', file: join(dir, 'none.vtt') }])
-    expect(missing.code).toBe(1)
+    expect(missing.code).toBe(2)
     expect(missing.json().message).toContain('no subtitle file')
   })
 

@@ -252,7 +252,7 @@ describe('Slides over MCP', () => {
       },
     })
     expect(p0.summary).toContain('01.json')
-    expect(p0.detail.next).toContain('page 1')
+    expect(p0.detail.hint).toContain('page 1')
     const p1 = await ok('deck_page', {
       dir: deck,
       index: 1,
@@ -263,7 +263,7 @@ describe('Slides over MCP', () => {
         elements: [text('Thank you', 300)],
       },
     })
-    expect(p1.detail.next).toContain('deck_build')
+    expect(p1.detail.hint).toContain('deck_build')
 
     const built = await ok('deck_build', { dir: deck })
     const pptx = built.output_path as string

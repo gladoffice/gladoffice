@@ -66,7 +66,7 @@ describe('gladoffice live', () => {
     const r = await run(['live', 'save', 't1', out, '--json'], { env: app.env })
     expect(r.code).toBe(1)
     expect(r.json()).toMatchObject({
-      error: 'invalid_argument',
+      code: 'invalid_argument',
       detail: { delivered: 'Report.docx' },
     })
     expect(existsSync(out)).toBe(false)
@@ -120,14 +120,14 @@ describe('gladoffice live', () => {
 
     app.answer = () => ({ ok: false, code: 'busy', message: 'An AI conversation is running.' })
     const busy = await run(['live', 'call', 'undo', '--json'], { env: app.env })
-    expect(busy.code).toBe(3)
+    expect(busy.code).toBe(1)
     expect(busy.json()).toMatchObject({
-      error: 'live_refused',
+      code: 'live_refused',
       message: 'An AI conversation is running.',
-      detail: { code: 'busy' },
+      detail: { app_code: 'busy' },
     })
     const bad = await run(['live', 'call', 'undo', '[1]', '--json'], { env: app.env })
-    expect(bad.json().error).toBe('invalid_json')
+    expect(bad.json().code).toBe('invalid_json')
   })
 
   it('live tools lists the control tools and live inspect asks the tab for its context', async () => {
@@ -158,9 +158,10 @@ describe('gladoffice live', () => {
     await app.close()
     app = undefined
     const none = await run(['live', 'tabs', '--json'], { env })
-    expect(none.code).toBe(2)
+    expect(none.code).toBe(4)
     expect(none.json()).toMatchObject({
-      error: 'live_unavailable',
+      code: 'live_unavailable',
+      detail: { needs: 'app' },
       message: 'no GladOffice app is running',
     })
   })
@@ -257,9 +258,14 @@ describe('MCP live tools', () => {
       app.answer = () => ({ ok: false, code: 'forbidden', message: 'No.' })
       const denied = await client.callTool({ name: 'live_tabs_list', arguments: {} })
       expect(denied.isError).toBe(true)
+      // the CLI's error envelope, the app's own code in detail.app_code
       expect(JSON.parse((denied.content as any)[0].text)).toEqual({
-        code: 'forbidden',
+        status: 'error',
+        tool: 'live_tabs_list',
+        code: 'live_refused',
+        exit_code: 1,
         message: 'No.',
+        detail: { app_code: 'forbidden' },
       })
 
       // the tab closes: the next live call connects again (asking the user again)

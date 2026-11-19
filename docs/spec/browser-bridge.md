@@ -318,9 +318,10 @@ the page is still loading`).
   `--json`, the CLI's usual envelope with the answer under `detail`). Each invocation
   is one session named `gladoffice CLI` (asked once per page load) that ends with
   `bye { reason: 'disconnect' }`, so each `live run` is its own AI run, undone with
-  `tab_undo_run` or the editor's Undo. A refused call exits with the control's code under
-  `detail.code` (error `live_refused`); no endpoint, a declined `hello` or a lost
-  connection is `live_unavailable`.
+  `tab_undo_run` or the editor's Undo. A refused call exits 1 with the control's own code under
+  `detail.app_code` (code `live_refused`); no endpoint, a declined `hello` or a lost
+  connection is `live_unavailable` (exit 4, `detail.needs: "app"`). The MCP `live_*` tools
+  answer the same error envelope (agent-connector.md, Results and errors).
 - **`gladoffice bridge-host`**: the native messaging relay (host-only: the browser
   starts it). It ensures the endpoint directory, removes stale endpoints, listens on
   `endpointAddress(dir, 'web', pid)`, publishes its manifest, assigns each socket client

@@ -26,7 +26,7 @@ import {
   type OpCatalog,
 } from '../op-catalog'
 import { pictureLibrary, templatesDir } from '../resources'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, unavailable } from '../result'
 import { didYouMean } from '../suggest'
 
 /**
@@ -56,7 +56,7 @@ export function parseDesign(text: string, file: string): ArtboardDocument {
       `${file} is not a valid .glad design: ${err instanceof Error ? err.message : String(err)}`,
       undefined,
       {
-        reason: 'invalid_argument',
+        reason: 'invalid_file',
         suggestion: 'run `gladoffice design check <file>` for the details',
       },
     )
@@ -190,15 +190,10 @@ export function loadTemplate(
   if (TEMPLATE_ID.test(spec) && !spec.endsWith('.json')) {
     const dir = templatesDir()
     if (!dir) {
-      throw new CliError(
-        EXIT.file,
-        `template "${spec}": the template library is not part of the npm package`,
-        undefined,
-        {
-          reason: 'file_not_found',
-          suggestion:
-            'pass the path of a template .json (packages/templates/templates in the GladOffice repository), or use --blank WxH',
-        },
+      throw unavailable(
+        `template "${spec}": this installation has no template library`,
+        'library:templates',
+        { suggestion: 'pass the path of a template .json file, or use --blank WxH' },
       )
     }
     file = join(dir, `${spec}.json`)
@@ -223,7 +218,7 @@ export function loadTemplate(
       `${file}: ${err instanceof Error ? err.message : String(err)}`,
       undefined,
       {
-        reason: 'invalid_json',
+        reason: 'invalid_file',
       },
     )
   }

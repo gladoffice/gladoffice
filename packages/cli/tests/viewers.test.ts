@@ -313,7 +313,7 @@ describe('viewer read tools', () => {
 
     const missing = await call('ebook_read', { file: path, part: 'chapter:9' })
     expect(missing.isError).toBe(true)
-    expect(missing.json().error).toBe('out_of_range')
+    expect(missing.json().code).toBe('out_of_range')
   })
 
   it('ebook_read reads an FB2 book and says MOBI needs the app', async () => {
@@ -331,7 +331,7 @@ describe('viewer read tools', () => {
     mobi.write('BOOKMOBI', 60)
     const r = await call('ebook_read', { file: file('old.mobi', mobi) })
     expect(r.isError).toBe(true)
-    expect(r.json()).toMatchObject({ error: 'unsupported' })
+    expect(r.json()).toMatchObject({ code: 'unavailable', exit_code: 4, detail: { needs: 'app' } })
     expect(r.json().message).toContain('GladOffice app')
   })
 
@@ -464,7 +464,7 @@ describe('Beta viewer read tools', () => {
         readFileSync(join(REPO, 'packages/djvu/tests/fixtures/indirect.djvu')),
       ),
     })
-    expect(indirect.json()).toMatchObject({ error: 'unsupported' })
+    expect(indirect.json()).toMatchObject({ code: 'unsupported' })
     expect(indirect.json().message).toContain('other files')
   })
 

@@ -45,7 +45,7 @@ import { runApplyBatch } from '../batch'
 import { pictureLibrary } from '../resources'
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
-import { CliError, EXIT, type CommandResult } from '../result'
+import { CliError, EXIT, type CommandResult, unavailable } from '../result'
 import { KINDS } from './design'
 import { styleText } from './guide-run'
 import { designMdDesign, designMdError, readDesignMd } from '../formats/design-md'
@@ -196,7 +196,7 @@ async function apply(
   return done({
     summary: `applied ${applied} op(s) to ${basename(output)}${errors.length ? `; ${errors.length} validation error(s), see detail.check` : ''}`,
     outputPath: output,
-    detail: { ...detail, next: 'run `gladoffice design read` to confirm the result' },
+    detail: { ...detail, hint: 'run `gladoffice design read` to confirm the result' },
   })
 }
 
@@ -206,7 +206,7 @@ async function apply(
  */
 async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: CommandContext) {
   const missing = (index: number, op: string, error: string) => ({
-    failure: { index, op, error, reason: 'file_not_found' as const },
+    failure: { index, op, code: 'file_not_found' as const, message: error },
   })
   try {
     // an image src may name a picture file or a library picture: embedded here
@@ -229,7 +229,7 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
 }
 
 function designSuggestion(f: OpFailure): string {
-  if (f.reason !== 'file_not_found') return opSuggestion(f, 'design')
+  if (f.code !== 'file_not_found') return opSuggestion(f, 'design')
   if (f.op === 'setCaptions') return `give the path of an .srt or .vtt file, or cues, ${RESEND}`
   if (f.op === 'addAudioClip')
     return `give the path of an audio file, a piece id from \`gladoffice music search\`, or a built-in sound, ${RESEND}`
@@ -402,7 +402,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
       pages: s.pageCount,
       elements: s.elementCount,
       fields: s.fields,
-      next: `${stylePrompt === undefined ? '' : 'design in the style of detail.stylePrompt; '}run \`gladoffice design read\` for the element ids, then \`gladoffice design apply\``,
+      hint: `${stylePrompt === undefined ? '' : 'design in the style of detail.stylePrompt; '}run \`gladoffice design read\` for the element ids, then \`gladoffice design apply\``,
     },
   }
 }
@@ -438,7 +438,7 @@ function checkReport(errors: { message: string }[]) {
     ? {
         errors: errors.length,
         issues: errors.slice(0, 10).map((e) => e.message),
-        next: 'run `gladoffice design check` for every issue, then fix them with design apply',
+        hint: 'run `gladoffice design check` for every issue, then fix them with design apply',
       }
     : { errors: 0 }
 }
@@ -494,8 +494,8 @@ async function search(
       : 'no template matched: try fewer or other words',
     detail: {
       hits,
-      ...(hint ? { hint } : {}),
-      next: 'apply one with `gladoffice design apply-template`, or lay out content with `gladoffice design write --template <id>`',
+      // the one-page steer comes first: it is why the hits may not fit
+      hint: `${hint ? `${hint}; otherwise ` : ''}apply one with \`gladoffice design apply-template\`, or lay out content with \`gladoffice design write --template <id>\``,
     },
   }
 }
@@ -503,12 +503,9 @@ async function search(
 function pictures(query: string, args: ParsedArgs): CommandResult {
   const files = pictureLibrary()
   if (!files)
-    throw new CliError(
-      EXIT.usage,
-      'this installation has no picture library (it ships in a checkout of the GladOffice repository, after `bun run assets:fetch`)',
-      undefined,
-      { reason: 'unsupported', suggestion: "use the user's own picture files" },
-    )
+    throw unavailable('this installation has no picture library', 'library:pictures', {
+      suggestion: "use the user's own picture files",
+    })
   if (!query.trim())
     throw new CliError(EXIT.usage, 'give a topic to search pictures for', undefined, {
       reason: 'missing_argument',
@@ -560,7 +557,7 @@ function pictures(query: string, args: ParsedArgs): CommandResult {
     detail: {
       pictures,
       ...(flagBool(args, 'previews') ? { previews } : {}),
-      next: "put one in with its path: slides addPicture's bytes, or a design image's src in `gladoffice design apply` (the id works there too)",
+      hint: "put one in with its path: slides addPicture's bytes, or a design image's src in `gladoffice design apply` (the id works there too)",
     },
   }
 }
@@ -643,7 +640,7 @@ async function write(
     detail: {
       ...result.detail,
       check,
-      next: 'run `gladoffice design read` to see the slides; text that did not fit is in the notes',
+      hint: 'run `gladoffice design read` to see the slides; text that did not fit is in the notes',
     },
   }
 }

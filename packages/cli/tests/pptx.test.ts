@@ -139,7 +139,7 @@ describe('gladoffice create/slides (pptx ops)', () => {
     const r = await run(['slides', 'apply', out, '--ops', bad, '--json'])
     expect(r.code).toBe(1)
     expect(r.json().detail.failures[0]).toMatchObject({ index: 0, op: 'addElement' })
-    expect(r.json().detail.failures[0].error).toMatch(/offset|Usage/)
+    expect(r.json().detail.failures[0].message).toMatch(/offset|Usage/)
     expect(readFileSync(out).equals(before)).toBe(true)
 
     const dry = await run([
@@ -305,7 +305,7 @@ describe('slides apply runs ops in order', () => {
     expect(perOp.code).toBe(0)
     expect(perOp.json().detail.failures).toHaveLength(1)
     expect(perOp.json().detail.failures[0].index).toBe(1)
-    expect(perOp.json().detail.failures[0].error).not.toMatch(/atomic|whole transaction/)
+    expect(perOp.json().detail.failures[0].message).not.toMatch(/atomic|whole transaction/)
     expect((await run(['info', pptx, '--json'])).json().detail.slides).toBe(2)
   })
 

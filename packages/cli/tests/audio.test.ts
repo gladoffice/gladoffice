@@ -245,7 +245,7 @@ describe('audio files the browser decodes', () => {
     120_000,
   )
 
-  it('an MP3 without a browser is refused as unsupported, naming WAV and FLAC and the next step', async () => {
+  it('an MP3 without a browser is refused as unavailable, naming WAV and FLAC and the next step', async () => {
     const err = (await decodeInBrowser(
       new Uint8Array([0xff, 0xfb, 0x90, 0]),
       'song.mp3',
@@ -253,8 +253,8 @@ describe('audio files the browser decodes', () => {
     ).then(
       () => undefined,
       (e: unknown) => e,
-    )) as { message: string; reason: string; suggestion: string }
-    expect(err.reason).toBe('unsupported')
+    )) as { message: string; code: string; suggestion: string }
+    expect(err.code).toBe('unavailable')
     expect(err.message).toContain('WAV and FLAC')
     expect(err.suggestion).toContain('Chrome')
     expect(err.suggestion).toContain('WAV or FLAC')

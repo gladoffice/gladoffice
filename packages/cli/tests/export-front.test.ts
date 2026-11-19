@@ -88,7 +88,7 @@ describe('export front door', () => {
     writeFileSync(none, 'x')
     const refused = await cli(['export', none], dir)
     expect(refused.code).toBe(1)
-    expect(refused.json()).toMatchObject({ error: 'unsupported', detail: { supported: [] } })
+    expect(refused.json()).toMatchObject({ code: 'unsupported', detail: { supported: [] } })
     expect(refused.json().suggestion).toContain('guide export')
   })
 
@@ -136,10 +136,10 @@ describe('export front door', () => {
     // an option the command it runs does not take is refused
     const wrong = await cli(['export', wav, '--to', 'flac', '--page', '2'], dir)
     expect(wrong.code).toBe(1)
-    expect(wrong.json().error).toBe('invalid_argument')
+    expect(wrong.json().code).toBe('invalid_argument')
     const nope = await cli(['export', wav, '--to', 'docx'], dir)
     expect(nope.json()).toMatchObject({
-      error: 'unsupported',
+      code: 'unsupported',
       detail: { supported: ['flac', 'mp3', 'wav'] },
     })
   })
@@ -197,11 +197,11 @@ describe('convert: audio and music routes', () => {
       dir,
     )
     expect(music.code).toBe(1)
-    expect(music.json().error).toBe('invalid_argument')
+    expect(music.json().code).toBe('invalid_argument')
     const wav = tone(dir, 'other.wav')
     const sound = await cli(['convert', wav, '--to', 'flac', '--start', '1'], dir)
     expect(sound.code).toBe(1)
-    expect(sound.json().error).toBe('invalid_argument')
+    expect(sound.json().code).toBe('invalid_argument')
   })
 
   it("a refusal lists the source's targets as an array and names the dedicated command", async () => {
@@ -212,7 +212,7 @@ describe('convert: audio and music routes', () => {
     const pdf = join(dir, 'pages.pdf')
     writeFileSync(pdf, '%PDF-1.4\n')
     const png = await cli(['convert', pdf, '--to', 'png'], dir)
-    expect(png.json().error).toBe('unsupported')
+    expect(png.json().code).toBe('unsupported')
     expect(Array.isArray(png.json().detail.supported)).toBe(true)
     expect(png.json().suggestion).toContain('gladoffice render pages.pdf')
   })

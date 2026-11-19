@@ -1228,7 +1228,7 @@ CLI/MCP tool is first called.
     animation) in plain JavaScript; JPEG, WebP (lossy and lossless), BMP and AVIF through
     the browser's own decoder in the local Chrome, Chromium or Edge the `render` path uses
     (formats/diagrams.ts), as the app decodes them. Without such a browser these files are
-    refused with `unsupported` and the next step (install Chrome or set `CHROME_PATH`, or
+    refused with `unavailable` (`detail.needs: "browser"`, exit 4) and the next step (install Chrome or set `CHROME_PATH`, or
     open the picture in the app). The first bytes decide, not the name.
   - **Out:** the file's own format, or `--out` by its extension: PNG, JPEG, WebP, GIF,
     TIFF, PSD (the layers), TGA, BMP. The app's save options (Save options above) are flags

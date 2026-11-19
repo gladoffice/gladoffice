@@ -39,8 +39,12 @@ the work below makes that step one download (or one command) and one click.
 ## One connector, three packagings
 
 The same code (`packages/cli`, one esbuild build; [Startup](#startup)) ships three ways. They differ only in
-how they are installed and started; their commands, MCP tools, protocol and files
-(`GLADOFFICE_HOME`, the endpoint directory) are the same.
+how they are installed and started; their commands, protocol and files
+(`GLADOFFICE_HOME`, the endpoint directory) are the same. The MCP tool list can differ:
+a library the installation lacks hides its tools (`template_search`, `picture_search`,
+`music_library_search`, `music_library_open`), and a feature switch the build turns off
+hides its tools ([architecture.md](architecture.md#feature-switches)). What an
+installation has is in `features` ([API version and features](#api-version-and-features)).
 
 | Packaging                | For                                   | Needs Node | The connector's program                                                               |
 | ------------------------ | ------------------------------------- | ---------- | ------------------------------------------------------------------------------------- |
@@ -354,6 +358,75 @@ is 3D (`model3d`, the `model3d_*` tools, `guide 3d`). The README says in one lin
 CLI built with `GLADOFFICE_FEATURE_3D=on` adds them. Both skill checks run with the
 release switches (`the skill names no part a release switch turns off`).
 
+## Results and errors
+
+One envelope for the CLI's `--json` and every MCP tool, the live tools included (owner
+decision 1, 2026-11-19: the names below replace `command`, the numeric `code` and
+`error`; [API version 1](#api-version-and-features)).
+
+- **Success.** `{ status, tool, summary, output_path?, warnings?, detail? }`. `status` is
+  `ok` or `partial` (a batch wrote what applied and lost some ops: `detail.failures`,
+  `detail.batch`, `detail.retry`; agent-editors.md, Op batches). Over MCP `tool` is the
+  MCP tool's name (`template_search`, `slides_apply`); on the command line it is the
+  command path (`design search`, `slides apply`: the command and its verb).
+- **Error.** `{ status: "error", tool, code, exit_code, message, suggestion?, detail? }`.
+  `code` is the stable string a program branches on; `exit_code` is its number from the
+  table below; `message` is for people. A rejected op is an entry of
+  `detail.failures`: `{ index, op, code, message, usage?, did_you_mean?, field?,
+valid_range?, available?, supported?, needs?, run_in? }` (`field` with `unknown_field`;
+  `available` lists ids only, the ids a read lists). Warnings and check issues keep their
+  own string `code`. The executors' transaction prose ("Nothing was applied (atomic) …")
+  never reaches a message: the batch says what was applied.
+- **MCP.** The envelope is always the first content block (a partial batch's prose summary,
+  download links and pictures follow it), and the same object is the result's
+  `structuredContent`. No tool declares an `outputSchema`: one per tool would add about
+  9 KB to `tools/list` (it is repeated for every tool), over the 79 KiB budget
+  (`packages/cli/tests/mcp.test.ts`); the envelope's keys above are the contract and
+  `detail` stays open.
+- **Live errors.** A refusal from the open app is the same envelope with code
+  `live_refused` and the app's own code in `detail.app_code` (`invalid`, `forbidden`,
+  `busy`, `stale`, `unsupported`); no app is `live_unavailable`.
+- **Hints.** `detail.next` is only ever a pagination offset (a number: call again with
+  `offset` set to it). A prose next step is `detail.hint`.
+- **Unavailable here.** Something this installation lacks answers code `unavailable`
+  (exit 4) with `detail.needs`: `"browser"` (a local Chrome, Chromium or Edge),
+  `"app"` (only the GladOffice app runs it), `"model"`, `"library:<templates|pictures|music|styles|models>"`,
+  `"addon:<id>"` or `"feature:<id>"`; an optional `detail.install_hint`; and
+  `detail.run_in: "live_tab_execute"` when the open app can do it (sheets editor-only ops,
+  the image editor's frames and model ops). A rejected op carries `needs` and `run_in` on
+  its failure too. `unsupported` is kept for what is never possible here: a wrong file
+  type, a route that does not exist, AVIF output.
+- **Checkers** (`docs/sheet/design/music/audio check`, `slides audit`, `slides check`)
+  exit 0 with their findings and `detail.counts`; a script gates on `counts.error`.
+
+Every error code has exactly one exit code (`EXIT_CODES`, `packages/cli/src/result.ts`;
+a `CliError` takes its exit code from it, so a code never sits under two):
+
+| Exit          | Codes                                                                                                                                                                                                                                                                                                                               |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 usage       | `unknown_command`, `unknown_option`, `unknown_parameter`, `missing_argument`, `invalid_argument`, `invalid_json`, `invalid_usage`, `unknown_op`, `unknown_field`, `op_rejected`, `unresolved_placeholder`, `target_not_found`, `out_of_range`, `sheet_not_found`, `unsupported`, `file_open_in_app`, `live_refused`, `setup_failed` |
+| 2 file        | `file_not_found`, `invalid_file`, `output_exists`, `outside_allowed_roots`, `resource_limit`                                                                                                                                                                                                                                        |
+| 3 failed      | `conversion_failed`, `restart_required`                                                                                                                                                                                                                                                                                             |
+| 4 unavailable | `unavailable`, `live_unavailable`                                                                                                                                                                                                                                                                                                   |
+
+0 is success, `partial` included (the human output starts with `partial:`).
+
+### API version and features
+
+- **`api`** is an integer, 1 since 2026-11-19, kept apart from the package version
+  (`API_VERSION`, `packages/cli/src/api-version.ts`). It goes up with every breaking
+  change to tools, parameters, ops, fields, error or issue codes and result shapes.
+- **`features`**: `{ svg, model3d, video, browser, libraries: { templates, pictures,
+music, styles }, addons: [] }`: the build's feature switches, whether a local browser
+  was found, which libraries are installed and the installed add-ons (none yet).
+- Both are in the MCP `initialize` answer as
+  `capabilities.experimental.gladoffice = { api, features }`, in
+  `gladoffice --version --json` (`{ status, version, api, features }`; `--version` prints
+  `gladoffice <version> (API <api>)`), and in `guide` without arguments (its first line;
+  `detail.api` and `detail.features` with `--json`).
+- A missing library keeps its tools hidden (owner decision 4, 2026-11-19); the command
+  line answers `unavailable` with `detail.needs: "library:<name>"`.
+
 ## Alpha scope
 
 New work for the Alpha release (each a TODO.md line):
@@ -389,6 +462,19 @@ the extension and the desktop endpoint exist
 ([browser-bridge.md](browser-bridge.md), [ai.md](ai.md#outside-agents-cli-and-mcp)).
 
 ## Acceptance
+
+Results and errors (`packages/cli/tests/api-envelope.test.ts`):
+
+- `every error code has one exit code and the spec table lists them all`
+- `the CLI error envelope names the command path, the code and the exit code`
+- `the MCP envelope names the tool, comes first and is the structured content`
+- `a partial batch keeps the envelope first and its failures say code and message`
+- `a dry run's retry note says nothing was written`
+- `prose next steps are detail.hint and detail.next is only a number`
+- `a missing library answers unavailable with what it needs`
+- `version json gives the api version and the features`
+- `guide without arguments names the api version and the features`
+- `MCP initialize carries the api version and the features`
 
 Startup (`packages/cli/tests/startup.test.ts`, against the built `dist/`):
 

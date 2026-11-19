@@ -10,7 +10,7 @@
 import { PNG } from 'pngjs'
 import { canvasEncode, drawnPixels } from '@gladoffice/image-editor/formats/canvas-codec'
 import type { Pixels } from '@gladoffice/image-editor/pixels'
-import { CliError, EXIT } from '../result'
+import { CliError, EXIT, unavailable, BROWSER_INSTALL_HINT } from '../result'
 import { DiagramBrowser, findBrowser } from './diagrams'
 
 /** base64 characters a DevTools message carries */
@@ -46,11 +46,10 @@ export function pictureBrowser(
     if (!page) {
       const executable = find()
       if (!executable)
-        throw new CliError(
-          EXIT.usage,
+        throw unavailable(
           `${what} needs the browser's picture codec, and no Chrome, Chromium or Edge was found`,
-          undefined,
-          { reason: 'unsupported', suggestion: NO_BROWSER_NEXT },
+          'browser',
+          { suggestion: NO_BROWSER_NEXT, install_hint: BROWSER_INSTALL_HINT },
         )
       page = launch(executable)
       page.catch(() => undefined)

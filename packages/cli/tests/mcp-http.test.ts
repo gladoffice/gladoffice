@@ -113,7 +113,7 @@ describe('gladoffice mcp --http', () => {
     expect(url).toMatch(new RegExp(`^${handle.url}/files/[a-f0-9]{16}/report\\.docx$`))
     const r = await call('info', { file: url })
     expect(r.isError).toBe(false)
-    expect(r.json()).toMatchObject({ status: 'ok', command: 'info', detail: { format: 'docx' } })
+    expect(r.json()).toMatchObject({ status: 'ok', tool: 'info', detail: { format: 'docx' } })
   })
 
   it('edits an uploaded file and hands the result back as a download and a resource', async () => {
@@ -140,7 +140,7 @@ describe('gladoffice mcp --http', () => {
     writeFileSync(local, bytes)
     const check = await call('docs_read', { file: local, range: '0', full: true })
     expect(check.isError).toBe(true)
-    expect(check.json().error).toBe('outside_allowed_roots')
+    expect(check.json().code).toBe('outside_allowed_roots')
   })
 
   it('creates a document without an out path and returns the file', async () => {
@@ -157,7 +157,7 @@ describe('gladoffice mcp --http', () => {
   it('reports an unreachable URL as a file error', async () => {
     const r = await call('info', { file: `${handle.url}/files/0123456789abcdef/gone.docx` })
     expect(r.isError).toBe(true)
-    expect(r.json()).toMatchObject({ error: 'file_not_found' })
+    expect(r.json()).toMatchObject({ code: 'file_not_found' })
   })
 
   it('keeps sessions apart: a relative deck folder is private to its session', async () => {
@@ -192,7 +192,7 @@ describe('gladoffice mcp --http', () => {
       expect(JSON.parse(startText).status).not.toBe('error')
       const peek = await other.callTool({ name: 'deck_build', arguments: { dir: 'deck' } })
       const peekText = (peek.content as Content[])[0]!.text!
-      expect(JSON.parse(peekText)).toMatchObject({ status: 'error', error: 'missing_argument' })
+      expect(JSON.parse(peekText)).toMatchObject({ status: 'error', code: 'missing_argument' })
     } finally {
       await other.close()
     }
@@ -213,7 +213,7 @@ describe('gladoffice mcp --http', () => {
       })
       const text = (peek.content as Content[])[0]!.text!
       expect(peek.isError).toBe(true)
-      expect(JSON.parse(text).error).toBe('outside_allowed_roots')
+      expect(JSON.parse(text).code).toBe('outside_allowed_roots')
       const plant = await other.callTool({
         name: 'create_docx',
         arguments: {
@@ -222,7 +222,7 @@ describe('gladoffice mcp --http', () => {
         },
       })
       expect(plant.isError).toBe(true)
-      expect(JSON.parse((plant.content as Content[])[0]!.text!).error).toBe('outside_allowed_roots')
+      expect(JSON.parse((plant.content as Content[])[0]!.text!).code).toBe('outside_allowed_roots')
       // this session still reads its own output
       const own = await call('docs_read', { file: mine.output_path, range: '0', full: true })
       expect(own.json().detail.items[0].text).toContain('Private')

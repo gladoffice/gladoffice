@@ -50,7 +50,7 @@ describe.skipIf(process.platform === 'win32')('deck tools stay inside the allowe
     writeFileSync(target, 'keep me')
     symlinkSync(target, join(deck, 'style.md'))
     const result = await runDeckTool(tool('deck_start'), { dir: deck, style, outline }, ctx)
-    expect(result.error?.error).toBe('outside_allowed_roots')
+    expect(result.error?.code).toBe('outside_allowed_roots')
     expect(readFileSync(target, 'utf8')).toBe('keep me')
   })
 
@@ -58,7 +58,7 @@ describe.skipIf(process.platform === 'win32')('deck tools stay inside the allowe
     const { outside, deck, ctx } = setup()
     symlinkSync(outside, join(deck, 'pages'))
     const result = await runDeckTool(tool('deck_start'), { dir: deck, style, outline }, ctx)
-    expect(result.error?.error).toBe('outside_allowed_roots')
+    expect(result.error?.code).toBe('outside_allowed_roots')
     expect(existsSync(join(outside, 'outline.json'))).toBe(false)
   })
 })

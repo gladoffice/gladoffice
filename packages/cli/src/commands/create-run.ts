@@ -44,6 +44,7 @@ import { sheetNameFromStem } from '../formats/csv'
 import { readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
+import { RESEND_ALL } from '../op-errors'
 import { runEach, slidesFieldErrors, txnFailure, txnDetail } from './txn'
 import { TYPES } from './create'
 
@@ -146,7 +147,8 @@ async function createPptx(
   // one transaction per op (runEach); nothing is written unless every op applies, and
   // every rejected op comes back at once
   const { records, failures } = runEach(opened, ops, fieldErrors, { isolation: 'atomic' })
-  if (failures.length) throw txnFailure({ applied: false, failures })
+  // create has no modes: the suggestion names no --mode
+  if (failures.length) throw txnFailure({ applied: false, failures }, 0, RESEND_ALL)
   return {
     bytes: await saveDeck(opened),
     slides: opened.deck.slides.length,
@@ -359,7 +361,7 @@ async function themeDeck(bytes: Uint8Array, markdown: string): Promise<Uint8Arra
   }
   const opened = await openDeck(bytes)
   const r = applyOps(opened, [op as never], { isolation: 'atomic' })
-  if (!r.applied) throw txnFailure(r, 0)
+  if (!r.applied) throw txnFailure(r, 0, RESEND_ALL)
   return saveDeck(opened)
 }
 

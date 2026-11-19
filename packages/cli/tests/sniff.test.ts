@@ -21,7 +21,7 @@ describe('Office inputs', () => {
     for (const [name, bytes, message] of cases) {
       writeFileSync(join(dir, name), bytes)
       const j = (await run(['docs', 'read', join(dir, name), '--json'])).json()
-      expect(j, name).toMatchObject({ status: 'error', error: 'invalid_file' })
+      expect(j, name).toMatchObject({ status: 'error', code: 'invalid_file' })
       expect(j.message, name).toMatch(message)
     }
   })
@@ -30,7 +30,7 @@ describe('Office inputs', () => {
     const dir = tempDir()
     const book = await makeWorkbook(dir, 'budget.xlsx')
     const asDocs = (await run(['docs', 'read', book, '--json'])).json()
-    expect(asDocs).toMatchObject({ error: 'invalid_file', detail: { found: 'xlsx', expected: 'docx' } })
+    expect(asDocs).toMatchObject({ code: 'invalid_file', detail: { found: 'xlsx', expected: 'docx' } })
     expect(asDocs.message).toBe('budget.xlsx is an Excel workbook, not a Word document')
     expect(asDocs.suggestion).toContain('`gladoffice sheet read`')
     const asSlides = (await run(['slides', 'read', DOCX, '--json'])).json()

@@ -20,7 +20,7 @@ import { woff2ToSfntWith } from '@gladoffice/fonts/woff2'
 import { loadFontkit } from '@gladoffice/pdf-text/faces'
 import { runPageExport } from '../formats/headless-export'
 import { hostedFontsDir, officePageFiles } from '../resources'
-import { CliError, EXIT, type Warning } from '../result'
+import { CliError, EXIT, type Warning, unavailable, BROWSER_INSTALL_HINT } from '../result'
 import { OFFICE_PDF_EDITOR } from './office-routes'
 import type { ExportCall, Produced } from './types'
 
@@ -74,14 +74,13 @@ export async function officePdf(
     })
   const executable = find()
   if (!executable)
-    throw new CliError(
-      EXIT.usage,
+    throw unavailable(
       `a PDF of .${ext} is laid out by the GladOffice ${kind === 'docs' ? 'Docs' : 'Sheets'} editor in Chrome, Chromium or Edge, and none was found`,
-      undefined,
+      'browser',
       {
-        reason: 'unsupported',
         suggestion:
           'install Chrome or Chromium, or set CHROME_PATH to the browser; or export the PDF in the GladOffice app',
+        install_hint: BROWSER_INSTALL_HINT,
       },
     )
   const input = readInput(path)

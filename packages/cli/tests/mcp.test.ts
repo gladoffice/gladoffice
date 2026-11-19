@@ -563,7 +563,7 @@ describe('mcp server', () => {
     expect(typo.json().detail.failures[0]).toMatchObject({
       index: 0,
       op: 'setTxt',
-      reason: 'unknown_op',
+      code: 'unknown_op',
       did_you_mean: 'setText',
     })
 
@@ -575,7 +575,7 @@ describe('mcp server', () => {
     expect(wrongType.json().detail.failures[0]).toMatchObject({
       index: 0,
       op: 'setText',
-      reason: 'op_rejected',
+      code: 'op_rejected',
       usage: expect.stringContaining('setText {paragraphs:'),
     })
 
@@ -587,7 +587,7 @@ describe('mcp server', () => {
     })
     expect(docsTypo.isError).toBe(true)
     expect(docsTypo.json().detail.failures[0]).toMatchObject({
-      reason: 'unknown_op',
+      code: 'unknown_op',
       did_you_mean: 'findReplace',
     })
   })
@@ -606,13 +606,13 @@ describe('mcp server', () => {
   it('runs a read-only command and returns the JSON envelope', async () => {
     const r = await call('info', { file: DOCX })
     expect(r.isError).toBe(false)
-    expect(r.json()).toMatchObject({ status: 'ok', command: 'info', detail: { format: 'docx' } })
+    expect(r.json()).toMatchObject({ status: 'ok', tool: 'info', detail: { format: 'docx' } })
   })
 
   it('returns command errors as isError with the machine-readable reason', async () => {
     const r = await call('info', { file: join(dir, 'missing.docx') })
     expect(r.isError).toBe(true)
-    expect(r.json()).toMatchObject({ status: 'error', code: 2, error: 'file_not_found' })
+    expect(r.json()).toMatchObject({ status: 'error', exit_code: 2, code: 'file_not_found' })
   })
 
   it('advertises every tool with additionalProperties false', async () => {
@@ -634,17 +634,17 @@ describe('mcp server', () => {
       expect(r.isError).toBe(true)
       expect(r.json()).toMatchObject({
         status: 'error',
-        error: 'unknown_parameter',
+        code: 'unknown_parameter',
         detail: { unknown: [typo] },
       })
       expect(r.json().suggestion).toContain('`dry_run`')
     }
     expect(readFileSync(copy).equals(before)).toBe(true)
     const deck = await call('deck_build', { dir: join(dir, 'nodeck'), outt: 'x.pptx' })
-    expect(deck.json()).toMatchObject({ error: 'unknown_parameter' })
+    expect(deck.json()).toMatchObject({ code: 'unknown_parameter' })
     expect(deck.json().suggestion).toContain('`out`')
     const live = await call('live_pages', { ap: 'web' })
-    expect(live.json()).toMatchObject({ error: 'unknown_parameter' })
+    expect(live.json()).toMatchObject({ code: 'unknown_parameter' })
   })
 
   it('refuses two ways of giving the same content, and an output of another type', async () => {
@@ -654,7 +654,7 @@ describe('mcp server', () => {
       out: join(dir, 'both.docx'),
     })
     expect(both.json()).toMatchObject({
-      error: 'invalid_argument',
+      code: 'invalid_argument',
       detail: { given: ['markdown', 'html'] },
     })
     expect(existsSync(join(dir, 'both.docx'))).toBe(false)
@@ -663,10 +663,10 @@ describe('mcp server', () => {
       spec: { pages: [] },
       out: join(dir, 'both.pptx'),
     })
-    expect(deck.json()).toMatchObject({ error: 'invalid_argument' })
+    expect(deck.json()).toMatchObject({ code: 'invalid_argument' })
     expect(deck.json().message).toContain('not both')
     const txt = await call('create_docx', { markdown: '# a', out: join(dir, 'a.txt') })
-    expect(txt.json()).toMatchObject({ error: 'invalid_argument' })
+    expect(txt.json()).toMatchObject({ code: 'invalid_argument' })
     expect(txt.json().message).toContain('writes a .docx file')
     expect(existsSync(join(dir, 'a.txt'))).toBe(false)
   })
@@ -696,12 +696,12 @@ describe('mcp server', () => {
       ops: [{ op: 'findReplace', find: first, replace: 'GLADOFFICE' }],
     })
     expect(r.isError).toBe(false)
-    expect(r.json()).toMatchObject({ status: 'ok', command: 'docs', output_path: copy })
+    expect(r.json()).toMatchObject({ status: 'ok', tool: 'docs_apply', output_path: copy })
     const after = await call('docs_read', { file: copy, range: '0', full: true })
     expect(after.json().detail.items[0].text).toContain('GLADOFFICE')
   })
 
-  it('spells out the lost ops ahead of a partial batch envelope, without isError', async () => {
+  it('puts the envelope first and spells out the lost ops after it, without isError', async () => {
     const textbox = (slide: number, text: string) => ({
       op: 'addElement',
       target: { slide },
@@ -720,10 +720,10 @@ describe('mcp server', () => {
     expect(r.isError).toBe(false)
     expect(r.content).toHaveLength(2)
     const [first, second] = r.content as { text: string }[]
-    expect(first!.text.split('\n')[0]).toBe('partial: 2 of 3 ops applied, 1 failed')
-    expect(first!.text).toMatch(/\n {2}op 1 \(addElement\): .+/)
-    const envelope = JSON.parse(second!.text)
-    expect(envelope).toMatchObject({ status: 'partial', command: 'slides' })
+    expect(second!.text.split('\n')[0]).toBe('partial: 2 of 3 ops applied, 1 failed')
+    expect(second!.text).toMatch(/\n {2}op 1 \(addElement\): .+/)
+    const envelope = JSON.parse(first!.text)
+    expect(envelope).toMatchObject({ status: 'partial', tool: 'slides_apply' })
     expect(envelope.detail.batch).toEqual({ total: 3, applied: 2, failed: 1, skipped: 0 })
     expect(envelope.detail.failures[0].index).toBe(1)
 
@@ -762,12 +762,12 @@ describe('mcp server', () => {
       out,
     })
     expect(r.isError, r.text).toBe(false)
-    // a skipped file makes the batch partial: its summary first, then the envelope
-    expect(r.text).toMatch(/^partial: /)
-    const { detail } = JSON.parse((r.content as { text: string }[])[1]!.text)
+    // a skipped file makes the batch partial: the envelope first, then its summary
+    expect((r.content as { text: string }[])[1]!.text).toMatch(/^partial: /)
+    const { detail } = r.json()
     expect(detail.converted).toHaveLength(2)
     expect(detail.skipped).toEqual([
-      expect.objectContaining({ reason: 'no --to for its category sheets' }),
+      expect.objectContaining({ message: 'no --to for its category sheets' }),
     ])
     expect(readFileSync(join(out, 'b.html'), 'utf8')).toContain('<h1')
   }, 120_000)
@@ -824,7 +824,7 @@ describe('mcp server', () => {
     expect(applied.json().detail.check.errors).toBe(0)
     const rejected = await call('music_apply', { file: song, ops: [{ op: 'set_tempo', bpm: 3 }] })
     expect(rejected.isError).toBe(true)
-    expect(rejected.json()).toMatchObject({ error: 'unknown_op' })
+    expect(rejected.json()).toMatchObject({ code: 'unknown_op' })
     expect(rejected.json().message).toMatch(/^op 0 \(set_tempo\) rejected/)
     const check = await call('music_check', { file: song })
     expect(check.json().detail.counts.error).toBe(0)
@@ -971,7 +971,7 @@ describe('mcp server', () => {
     })
     expect(p0.isError).toBe(false)
     expect(p0.json().detail.missing_pages).toEqual([1])
-    expect(p0.json().detail.next).toContain('page 1')
+    expect(p0.json().detail.hint).toContain('page 1')
     expect(p0.json().summary).toContain('01.json')
     expect(p0.json().summary).not.toContain('pending')
 
@@ -990,12 +990,12 @@ describe('mcp server', () => {
       },
     })
     expect(offPalette.isError).toBe(false)
-    expect(offPalette.json().detail.next).toMatch(/^fix the 1 finding/)
-    expect(offPalette.json().detail.next).toContain('index 0')
+    expect(offPalette.json().detail.hint).toMatch(/^fix the 1 finding/)
+    expect(offPalette.json().detail.hint).toContain('index 0')
 
     const bad = await call('deck_page', { dir: deck, index: 5, page: { elements: [text('x')] } })
     expect(bad.isError).toBe(true)
-    expect(bad.json().error).toBe('out_of_range')
+    expect(bad.json().code).toBe('out_of_range')
 
     const p1 = await call('deck_page', {
       dir: deck,
@@ -1003,7 +1003,7 @@ describe('mcp server', () => {
       page: { title: 'Close', type: 'closing', layout: 'closing_cta', elements: [text('Close')] },
     })
     expect(p1.isError).toBe(false)
-    expect(p1.json().detail.next).toContain('deck_build')
+    expect(p1.json().detail.hint).toContain('deck_build')
 
     const built = await call('deck_build', { dir: deck })
     expect(built.isError).toBe(false)
@@ -1059,7 +1059,7 @@ describe('mcp server', () => {
       })
       expect(r.isError).toBe(true)
       const text = (r.content as { text: string }[])[0]!.text
-      expect(JSON.parse(text).error).toBe('outside_allowed_roots')
+      expect(JSON.parse(text).code).toBe('outside_allowed_roots')
       expect(existsSync(join(dir, 'outside'))).toBe(false)
     } finally {
       await client2.close()

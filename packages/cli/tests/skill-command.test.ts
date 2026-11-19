@@ -162,12 +162,12 @@ describe('gladoffice skill', () => {
 
     const typo = await run(['skill', 'install', 'claud-code', '--json'], { env: m.env })
     expect(typo.code).toBe(1)
-    expect(typo.json()).toMatchObject({ error: 'unsupported' })
+    expect(typo.json()).toMatchObject({ code: 'unsupported' })
     expect(typo.json().suggestion).toContain('claude-code')
 
     const absent = await run(['skill', 'install', 'cursor', '--json'], { env: m.env })
     expect(absent.code).toBe(1)
-    expect(absent.json().error).toBe('unsupported')
+    expect(absent.json().code).toBe('unsupported')
     expect(existsSync(join(m.home, '.cursor'))).toBe(false)
 
     const forced = await run(['skill', 'install', 'cursor', '--force', '--json'], { env: m.env })
@@ -183,7 +183,7 @@ describe('gladoffice skill', () => {
     writeFileSync(path, '---\nname: gladoffice\nmetadata:\n  version: 99.0.0\n---\nfuture\n')
     const newer = await run(['skill', 'install', 'claude-code', '--json'], { env: m.env })
     expect(newer.code).toBe(2)
-    expect(newer.json()).toMatchObject({ error: 'output_exists', detail: { status: 'newer' } })
+    expect(newer.json()).toMatchObject({ code: 'output_exists', detail: { status: 'newer' } })
 
     writeFileSync(path, '---\nname: other-skill\n---\nx\n')
     const occupied = await run(['skill', 'install', 'claude-code', '--force', '--json'], {

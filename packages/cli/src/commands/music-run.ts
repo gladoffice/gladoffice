@@ -168,7 +168,7 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
     outputPath: output,
     detail: {
       ...detail,
-      next: 'run `gladoffice music read` to confirm, `gladoffice music render` to hear it',
+      hint: 'run `gladoffice music read` to confirm, `gladoffice music render` to hear it',
     },
   })
 }
@@ -215,7 +215,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     outputPath: output,
     detail: {
       ...s,
-      next: 'the melody track is empty: `gladoffice guide music notes` for its ops, then `gladoffice music apply`',
+      hint: 'the melody track is empty: `gladoffice guide music notes` for its ops, then `gladoffice music apply`',
     },
   }
 }
@@ -371,7 +371,7 @@ function harmonize(file: string | undefined, args: ParsedArgs, ctx: CommandConte
     detail: {
       section,
       chords,
-      next: 'apply with the harmonize op, or set_chord per slot (`gladoffice guide music harmony`)',
+      hint: 'apply with the harmonize op, or set_chord per slot (`gladoffice guide music harmony`)',
     },
   }
 }
@@ -435,7 +435,7 @@ async function search(
       total,
       pieces,
       ...(instead && Object.keys(instead).length ? { instead } : {}),
-      next: 'copy one into a file with `gladoffice music open <id> --out <file.gladmusic>`',
+      hint: 'copy one into a file with `gladoffice music open <id> --out <file.gladmusic>`',
     },
   }
 }
@@ -494,6 +494,6 @@ async function open(
   return {
     summary: `copied the library piece ${id} to ${basename(output)} ("${s.title}", ${s.bpm} BPM, ${s.key}, ${s.bars} bar(s))`,
     outputPath: output,
-    detail: { id, ...s, next: 'run `gladoffice music read` for its sections and tracks' },
+    detail: { id, ...s, hint: 'run `gladoffice music read` for its sections and tracks' },
   }
 }

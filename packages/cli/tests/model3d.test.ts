@@ -119,7 +119,7 @@ describe('scene command', () => {
     expect(error.detail.failures[0]).toMatchObject({
       index: 1,
       op: 'set',
-      reason: 'op_rejected',
+      code: 'op_rejected',
       usage: `Usage: ${OP_USAGE.set}`,
     })
     expect(error.detail.batch).toEqual({ total: 2, applied: 0, failed: 1, skipped: 1 })
@@ -129,7 +129,7 @@ describe('scene command', () => {
       dir,
     )
     expect(typo.json().detail.failures[0]).toMatchObject({
-      reason: 'unknown_op',
+      code: 'unknown_op',
       did_you_mean: 'remove',
     })
 
@@ -318,7 +318,7 @@ describe('scene command', () => {
       ],
       dir,
     )
-    expect(unknown.json().detail.failures[0]).toMatchObject({ reason: 'target_not_found' })
+    expect(unknown.json().detail.failures[0]).toMatchObject({ code: 'target_not_found' })
     expect(existsSync(join(dir, 'bad.glb'))).toBe(false)
     library.missing()
     const none = await cli(['model3d', 'search', 'chair'], dir)
@@ -335,7 +335,7 @@ describe('scene command', () => {
       ],
       dir,
     )
-    expect(noneAdd.json().detail.failures[0].error).toBe('the model library is not installed')
+    expect(noneAdd.json().detail.failures[0].message).toBe('the model library is not installed')
     library.restore()
   })
 

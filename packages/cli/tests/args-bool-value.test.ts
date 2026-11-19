@@ -36,8 +36,8 @@ describe('a boolean flag given a value on the command line', () => {
     expect(r.code).toBe(1)
     expect(r.json()).toMatchObject({
       status: 'error',
-      command: 'docs',
-      error: 'invalid_argument',
+      tool: 'docs',
+      code: 'invalid_argument',
       message: '--full is a boolean flag; use --full, not --full=<value>',
     })
     const human = await run(['docs', 'read', 'a.docx', '--full=true'])

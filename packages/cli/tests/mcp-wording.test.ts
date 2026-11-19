@@ -305,7 +305,7 @@ describe('guides and hints per surface', () => {
 
   it('mcp results name the tool to call next', async () => {
     const found = await call('music_library_search', { query: 'canon', limit: 1 })
-    expect(JSON.parse(found.text).detail.next).toMatch(
+    expect(JSON.parse(found.text).detail.hint).toMatch(
       /^copy one into a file with `music_library_open/,
     )
     const missing = await call('music_library_open', { id: 'no-such-piece', out: 'x.gladmusic' })

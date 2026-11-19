@@ -138,7 +138,7 @@ export async function applyDocOps(
           EXIT.usage,
           `op ${index} (${name || '?'}) rejected: ${output}`,
           { failures: [failure] },
-          { reason: failure.reason, suggestion: opSuggestion(failure, 'docs') },
+          { reason: failure.code, suggestion: opSuggestion(failure, 'docs') },
         )
       }
       failures.push(failure)
@@ -209,10 +209,7 @@ function blockShift(before: OpenDocument['editor']['state']['doc'], doc: OpenDoc
   const delta = after.childCount - before.childCount
   if (delta === 0) return ''
   let at = 0
-  while (
-    at < Math.min(before.childCount, after.childCount) &&
-    before.child(at) === after.child(at)
-  )
+  while (at < Math.min(before.childCount, after.childCount) && before.child(at) === after.child(at))
     at++
   const n = Math.abs(delta)
   return `\nblocks ${before.childCount} → ${after.childCount}: ${n} ${delta > 0 ? 'added' : 'removed'} at block ${at}; later ops see block ${at} and after moved by ${delta > 0 ? '+' : '-'}${n}`
@@ -238,7 +235,8 @@ function insideFieldError(doc: OpenDocument, op: Record<string, unknown>): strin
   for (const [key, value, after] of bounds) {
     const span = fieldAround(spans, after)
     if (!span) continue
-    const before = span.first === 0 ? 'at the start (afterBlockIndex -1)' : `after block ${span.first - 1}`
+    const before =
+      span.first === 0 ? 'at the start (afterBlockIndex -1)' : `after block ${span.first - 1}`
     return `${key} ${value} is inside ${fieldSpanName(span)}: a block there would sit in the field's result, which Word replaces when it updates the field. Insert ${before} or after block ${span.last}.`
   }
   return null

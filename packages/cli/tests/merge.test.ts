@@ -71,8 +71,8 @@ describe('gladoffice merge', () => {
       unused_keys: ['extra'],
     })
     expect(j.detail.unresolved_placeholders).toEqual([
-      { placeholder: '{{missing}}', key: 'missing', reason: 'no_key', location: { block: 3 } },
-      { placeholder: '{{absent}}', key: 'absent', reason: 'no_key', location: { block: 4 } },
+      { placeholder: '{{missing}}', key: 'missing', cause: 'no_key', location: { block: 3 } },
+      { placeholder: '{{absent}}', key: 'absent', cause: 'no_key', location: { block: 4 } },
     ])
     expect(j.warnings[0]).toMatchObject({ code: 'unresolved_placeholder' })
     expect(j.warnings[0].message).toContain('{{missing}} (block 3)')
@@ -107,7 +107,7 @@ describe('gladoffice merge', () => {
       '--json',
     ])
     expect(strict.code).toBe(1)
-    expect(strict.json()).toMatchObject({ status: 'error', error: 'unresolved_placeholder' })
+    expect(strict.json()).toMatchObject({ status: 'error', code: 'unresolved_placeholder' })
     expect(strict.json().detail.unresolved_placeholders).toHaveLength(2)
     expect(existsSync(out)).toBe(false)
 
@@ -178,7 +178,7 @@ describe('gladoffice merge', () => {
         '--force',
         '--json',
       ])
-      expect(strict.json().error, template).toBe('unresolved_placeholder')
+      expect(strict.json().code, template).toBe('unresolved_placeholder')
       expect(
         strict.json().detail.unresolved_placeholders.map((u: { key: string }) => u.key),
       ).toEqual(['missing'])
@@ -308,7 +308,7 @@ describe('gladoffice merge', () => {
       join(dir, 'x.docx'),
       '--json',
     ])
-    expect(list.json()).toMatchObject({ status: 'error', error: 'invalid_argument' })
+    expect(list.json()).toMatchObject({ status: 'error', code: 'invalid_argument' })
     const bad = await run([
       'merge',
       template,
@@ -318,12 +318,12 @@ describe('gladoffice merge', () => {
       join(dir, 'x.docx'),
       '--json',
     ])
-    expect(bad.json()).toMatchObject({ status: 'error', error: 'invalid_json' })
+    expect(bad.json()).toMatchObject({ status: 'error', code: 'invalid_json' })
     const none = await run(['merge', template, '--out', join(dir, 'x.docx'), '--json'])
-    expect(none.json()).toMatchObject({ status: 'error', error: 'missing_argument' })
+    expect(none.json()).toMatchObject({ status: 'error', code: 'missing_argument' })
     const md = join(dir, 'template.md')
     const other = await run(['merge', md, '--data', '{}', '--out', join(dir, 'x.md'), '--json'])
-    expect(other.json()).toMatchObject({ status: 'error', error: 'unsupported' })
+    expect(other.json()).toMatchObject({ status: 'error', code: 'unsupported' })
     expect(other.json().detail.supported).toEqual(['docx', 'pptx', 'xlsx'])
   })
 
@@ -391,13 +391,13 @@ describe('gladoffice merge', () => {
     expect(r.json().detail.unresolved_placeholders).toEqual([
       expect.objectContaining({
         placeholder: '{{name}}',
-        reason: 'unreachable_nested',
+        cause: 'unreachable_nested',
         location: { slide: 's_1', element: expect.any(String) },
       }),
       {
         placeholder: '{{topic}}',
         key: 'topic',
-        reason: 'no_key',
+        cause: 'no_key',
         location: { slide: 's_1', notes: true },
       },
     ])
@@ -453,7 +453,7 @@ describe('gladoffice merge', () => {
       {
         placeholder: '{{ref}}',
         key: 'ref',
-        reason: 'no_key',
+        cause: 'no_key',
         location: { sheet: 'Invoice', cell: 'B3' },
       },
     ])
