@@ -124,21 +124,19 @@ gladoffice text read src/app.ts [--range 10-40] [--max-lines 200]
 gladoffice text apply src/app.ts --ops ops.json [--dry-run] # replaceLines, insert, replaceText, applyDiff
 gladoffice svg apply walk.svg --ops ops.json --mode best-effort  # any apply: the valid ops apply, the rejected ones come back in detail.failures and detail.retry
 
-gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--strict]
+gladoffice merge invoice-template.docx --data values.json --out invoice.docx [--on-missing error]
 gladoffice pdf read scan.pdf [--page 3 | --range 1-5] [--full] --json
 gladoffice pdf apply form.pdf --ops ops.json [--out filled.pdf] [--dry-run] [--password pw]   # the PDF editor AI's ops (`gladoffice guide pdf`): fill and flatten form fields, insert another PDF's pages, rotate, delete, reorder, extract and split into files
 gladoffice ebook read novel.epub [--part toc | --part chapter:3] [--offset 20000] [--limit 20000]   # also .fb2; read-only viewers, capped, `next` = the offset of the rest
 gladoffice email read message.eml --part body               # .eml or .msg: headers, body, attachments (names, sizes)
 gladoffice notebook read analysis.ipynb [--part cells --offset 10]   # cells with source and text outputs
 gladoffice calendar read team.ics                           # events (.ics) or contacts (.vcf) as JSON
-gladoffice archive list bundle.zip [--part entry:docs/readme.txt]   # .zip .7z .tar .tgz .gz; a text entry up to 4 MB
-gladoffice font info Font.woff2 [--part coverage]           # names, glyph count, scripts, axes; Unicode blocks
-gladoffice paged read scan.djvu [--part page:2]             # .djvu .djv .xps .oxps: pages and sizes, a page's text
-gladoffice cad read plan.dxf [--part texts]                 # version, units, extent, counts; layers; texts with positions
+gladoffice archive read bundle.zip [--part entry:docs/readme.txt]   # .zip .7z .tar .tgz .gz; a text entry up to 4 MB
+gladoffice font read Font.woff2 [--part coverage]           # names, glyph count, scripts, axes; Unicode blocks
 gladoffice guide viewers                                    # the viewer tools
-gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, ics/vcf→csv, ipynb→py/html, 7z/tar/tgz/gz→zip, dxf→svg
+gladoffice convert novel.epub --to azw3                     # and md/docx→epub, msg→eml, ics/vcf→csv, ipynb→py/html, 7z/tar/tgz/gz→zip
 gladoffice render scan.pdf --out shots/ [--page 3] [--scale 2] [--grid [--cols 4] [--tile 320]]   # PDF pages (PDFium)
-gladoffice render deck.pptx --out shots/   # slides or .glad pages, drawn in a local Chrome
+gladoffice render deck.pptx --out shots/ [--page 0]   # slides or .glad pages (0-based, as slides read), drawn in a local Chrome
 gladoffice convert report.docx --to pdf     # and xlsx→pdf: the editor's Export PDF in a local Chrome
 gladoffice render report.docx --out shots/ # Word or Excel pages, through that PDF
 gladoffice render scan.pdf --out shots/ --rulers [--ruler-grid]   # coordinate rulers in points for an AI
@@ -176,7 +174,7 @@ tracks and auto tracks that play patterns from the chord symbols, synthesized
 instruments, a mix and a master. `music read` prints the score as the in-app AI
 reads it; `music apply` runs every op of the editor (notes, expression marks,
 lyrics, clipboard, harmony, structure, tracks, sound, song; `guide music`) as
-one atomic batch. `set_bar_notes` writes whole bars in the same compact text
+one batch (strict by default; `--mode best-effort`). `set_bar_notes` writes whole bars in the same compact text
 `music read` prints (`"G4/4 B4/4 D5/4 B4/4 | C5/2. r/4"`: `|` between bars, `r` a rest,
 `C4+E4` a chord, `~` a tie, `4.` dotted; a short bar is filled with rests, an overfull
 one is refused with the beats left), and `paste` clips take note names and `"4"`-style
@@ -185,7 +183,7 @@ synthesizer, or the notation as PDF, SVG or PNG as the editor prints it (the PDF
 words in the standard Times faces; PNG drawn in a local Chrome, Chromium or Edge).
 Ogg (WebCodecs) is not available in the CLI. `convert` and `music create --abc`
 take ABC notation. The library (`music search`, `music open`) is read
-from a repository checkout or `GLADOFFICE_MUSIC_LIBRARY`. `music search --sort` accepts
+where it is installed (`GLADOFFICE_MUSIC_LIBRARY`); without it those commands say so. `music search --sort` accepts
 `default` (category order or search relevance), `popularity` (high to low), `name`
 (localized A–Z), `author` (A–Z), `length` (short to long) and `tempo` (slow to fast).
 MCP `music_library_search` accepts the same `sort` values. Classical pieces have
@@ -196,7 +194,7 @@ editorial popularity scores from 0 to 100; generated originals have 0.
 `audio read|apply|check|render` work on sound files with the Audio editor's
 document and ops (`guide audio`: edit, level, repair, time, tracks; times in
 seconds). `audio read` lists the tracks with their loudness, peak and quiet
-stretches, never the samples; `audio apply` runs one atomic batch and writes the
+stretches, never the samples; `audio apply` runs one batch (strict by default; `--mode best-effort`) and writes the
 mix back (in place as WAV, FLAC or MP3, or `--out` with `.wav`, `.flac` or `.mp3`); `audio check` reports clipping,
 loudness against `--target`, silence at the ends and DC offset; `audio render`
 writes the mix as WAV, FLAC or MP3 (`--bitrate`, kbit/s, default 192). WAV and FLAC
@@ -211,7 +209,7 @@ claude mcp add --transport stdio gladoffice -- npx -y gladoffice mcp   # or: gla
 ```
 
 Then ask, for example: _"Write a calm waltz in D for my video, 16 bars, and
-give me an MP3."_ The agent calls `create_music` (`key: "D major"`,
+give me an MP3."_ The agent calls `music_create` (`key: "D major"`,
 `meter: "3/4"`, `style: "ballad"`, `chords`), `music_read` for the section ids,
 `guide("music", "notes")` for the fields, `music_apply` with the melody
 (`paste` a notes clip, `set_lyrics`, `harmonize`), `music_check`, and
@@ -236,7 +234,7 @@ undoable step per batch.
 
 `.glad` is the JSON project the GladOffice Design, Website & App and Slides
 editors save. `design apply` takes a JSON array of ops, run in order on one
-copy of the document (atomic):
+copy of the document (strict by default: one rejected op writes nothing; `--mode best-effort`):
 
 | Op              | Fields                                                                                                                                |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -322,8 +320,9 @@ claude mcp add --transport stdio gladoffice -- npx -y gladoffice mcp
 
 `gladoffice mcp install <agent|all> [--dir <path>] [--force]` writes that entry
 for you: the absolute `bin/gladoffice` of this installation (through `node` on
-Windows, whose MCP clients spawn without a shell), or `npx -y gladoffice mcp`
-when it runs from the npx cache. Config files: `~/.claude.json` (Claude Code;
+Windows, whose MCP clients spawn without a shell), or `npx -y gladoffice@1 mcp`
+when it runs from the npx cache (the major is pinned; a prerelease such as
+`1.0.0-alpha.1` pins its exact version, which a major's range leaves out). Config files: `~/.claude.json` (Claude Code;
 `CLAUDE_CONFIG_DIR` honoured), `~/.codex/config.toml` (`CODEX_HOME`),
 `~/.cursor/mcp.json`, `~/.gemini/settings.json`, `~/.copilot/mcp-config.json`,
 `~/.config/opencode/opencode.json` and `~/.codeium/windsurf/mcp_config.json`.
@@ -336,20 +335,21 @@ The tool table is `src/mcp/tools.ts`: one tool per command verb (`docs_read`,
 cell lists, specs and Markdown are passed inline. The apply tools name no op
 (`guide <domain>` lists them by group) and the model reads a group's fields with the `guide` tool
 before its first op (`guide <domain> --json` has each op's JSON schema), so the
-list of 45 tools stays near 58 KB (about 15k tokens); `cells` and `data` keep their
+tool list stays near 70 KB (about 60 tools before `live_connect`, fewer without the
+libraries; measured 2026-11-19); `cells` and `data` keep their
 schemas. Every tool's schema is closed (`additionalProperties: false`): a parameter
 the tool does not have is refused with `unknown_parameter` and the closest name, and
 nothing runs. Two parameters that give the same content (`create_docx` `markdown` and
 `html`; `create_pptx` `ops` and `spec`) are refused together. In the npm package,
-which carries no library, `template_search`, `picture_search` and the `music_library_*`
-tools are not listed and the server's instructions say so. `picture_search` finds real
+which carries no library, `design_templates`, `design_pictures` and the `music_library_*`
+tools are not listed and the server's instructions say so. `design_pictures` finds real
 pictures of the GladOffice picture library (a checkout after `bun run assets:fetch`) with
 their local paths, for `slides_apply` `addPicture` or an image `src` in `design_apply`,
 which also takes a path or a picture id and embeds the file. The op
 references are also resources (`gladoffice://guide/docs`, `…/sheets`,
 `…/slides`, `…/design`, `…/music`, `…/audio`, `…/text`, `…/slides/design`, `…/slides/spec`). A new
 deck goes through `deck_start`, `deck_page`, `deck_build` and `deck_replace`
-(`src/mcp/deck.ts`). `template_search`, `apply_template` and `write_content`
+(`src/mcp/deck.ts`). `design_templates`, `design_apply_template` and `design_write`
 are the template tools: write a presentation as content by role and lay it out
 with a template from the catalogue (`docs/spec/ai.md`).
 
@@ -381,7 +381,7 @@ gladoffice live run t1 apply_ops '{"ops":[]}'           # one of the tab's tools
 gladoffice live save t1 ~/Reports/Q3.docx               # write it; the tab is saved
 gladoffice live save t1 ~/Reports/Q3.odt --format odt   # a copy in another format
 gladoffice live export t1 pdf ~/Reports/Q3.pdf
-gladoffice live call tab_undo_run '{"tabId":"t1"}' --app web --page 1234
+gladoffice live call tab_undo_run '{"tabId":"t1"}' --app web --page-id 1234
 gladoffice bridge-host                                  # started by the browser, not by you
 ```
 
@@ -391,8 +391,8 @@ control's code in `detail.code`; no running app, a declined connection or a clos
 tab is `live_unavailable`. Each command is one connection, so each `live run` is its
 own undo group (`tab_undo_run`).
 
-Over MCP, `live_pages` lists the apps and tabs without asking the user and
-`live_connect [app] [pageId]` connects, then adds one `live_<tool>` per control tool
+Over MCP, `live_status` lists the apps and tabs without asking the user and
+`live_connect [app] [page_id]` connects, then adds one `live_<tool>` per control tool
 (the live catalog, announced with `tools/list_changed`): `live_tabs_list`,
 `live_tab_activate`, `live_tab_close`, `live_recent_list`, `live_templates_search`,
 `live_music_library_search`, `live_music_library_open`, `live_document_new`,

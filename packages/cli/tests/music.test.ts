@@ -516,7 +516,7 @@ describe('music command', () => {
   it('guide music says how to bring in a song from a local music model', async () => {
     const all = await run(['guide', 'music'], { cwd: tempDir(), env })
     expect(all.stdout).toContain('YuE2')
-    expect(all.stdout).toContain('create_music')
+    expect(all.stdout).toContain('music_create')
   })
 
   it("guide music lists the op groups and one group's fields", async () => {

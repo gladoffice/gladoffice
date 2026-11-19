@@ -70,6 +70,11 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       { reason: 'unsupported', suggestion: 'pass a .docx, .pptx or .xlsx template' },
     )
   }
+  const onMissing = flagString(args, 'on-missing') ?? 'keep'
+  if (onMissing !== 'keep' && onMissing !== 'error')
+    throw new CliError(EXIT.usage, `--on-missing is keep or error, not ${onMissing}`, undefined, {
+      reason: 'invalid_argument',
+    })
   const { values, ignored } = readData(flagString(args, 'data'), ctx)
   const output = resolveOutput(flagString(args, 'out'), ctx, {
     force: flagBool(args, 'force'),
@@ -77,7 +82,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
   })
   const merged = await MERGE[format as Format](path, values, output, ctx)
   const report = describe(merged, values)
-  if (flagBool(args, 'strict') && report.unresolved.length) {
+  if (onMissing === 'error' && report.unresolved.length) {
     throw new CliError(
       EXIT.usage,
       `${report.unresolved.length} unresolved placeholders in ${basename(path)}, nothing written`,
@@ -85,7 +90,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       {
         reason: 'unresolved_placeholder',
         suggestion:
-          'add the keys listed in detail.unresolved_placeholders to --data, or drop --strict to write anyway',
+          'add the keys listed in detail.unresolved_placeholders to --data, or pass --on-missing keep to write anyway',
       },
     )
   }
@@ -109,7 +114,7 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       {
         code: 'unresolved_placeholder',
         message: `${report.unresolved.length} placeholders were left in place: ${shown.join(', ')}${report.unresolved.length > shown.length ? ', …' : ''}`,
-        suggestion: `add the missing keys to --data${nested ? ', ungroup the nested groups' : ''}, or pass --strict to fail instead`,
+        suggestion: `add the missing keys to --data${nested ? ', ungroup the nested groups' : ''}, or pass --on-missing error to fail instead`,
       },
     ]
   }

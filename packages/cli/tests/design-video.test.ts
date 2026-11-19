@@ -438,7 +438,7 @@ describe('gladoffice design: video', () => {
           join(dir, 'frames'),
           '--time',
           String(time),
-          ...(page ? ['--page', String(page)] : []),
+          ...(page === undefined ? [] : ['--page', String(page)]),
           '--json',
         ])
         expect(r.code, r.stdout).toBe(0)
@@ -449,7 +449,7 @@ describe('gladoffice design: video', () => {
       expect(await plate(500)).toBe(false)
       expect(await plate(1500)).toBe(true)
       // on the second scene's clock: 500 ms into it is 1500 ms into the video
-      expect(await plate(500, 2)).toBe(true)
+      expect(await plate(500, 1)).toBe(true)
     },
     120_000,
   )

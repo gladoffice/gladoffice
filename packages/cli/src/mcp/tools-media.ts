@@ -44,9 +44,15 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      'A picture as text: size, layers (index from the bottom), selection, history, preview PNG path (section preview attaches it).',
+      'A picture as text: size, layers (index from the bottom), selection, history, preview PNG path (part preview attaches it).',
     positionals: [{ key: 'file', description: 'path of the picture' }],
-    options: [{ key: 'section', choices: ['layers', 'selection', 'history', 'pixels', 'preview'] }],
+    options: [
+      {
+        key: 'part',
+        option: 'section',
+        choices: ['layers', 'selection', 'history', 'pixels', 'preview'],
+      },
+    ],
   },
   {
     name: 'image_apply',
@@ -81,13 +87,13 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
   },
   {
-    name: 'create_music',
+    name: 'music_create',
     command: 'music',
     verb: 'create',
     description:
       'Create a song (.gladmusic) from the starter: chords with pad, arpeggio, bass and drums playing and an empty melody track to write with music_apply; or from ABC notation (abc). Ready-made music: music_library_search.',
     options: [
-      { key: 'out', description: 'output .gladmusic path (required)', required: true },
+      { key: 'out', description: 'output .gladmusic path', required: true },
       'title',
       { key: 'key', description: '"D major", "A minor" (default C major)' },
       { key: 'bpm', kind: 'number', description: 'tempo (default by style)' },
@@ -115,14 +121,13 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     name: 'music_render',
     command: 'music',
     verb: 'render',
-    readOnly: true,
     description:
       "Render a .gladmusic score to WAV, MP3 or FLAC with the music editor's synthesizer (detail has seconds, peak and RMS dBFS and silent), or its notation to PDF, SVG or PNG as the editor prints it (PNG needs a local Chrome, Chromium or Edge). Ogg is not available here.",
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       {
         key: 'out',
-        description: 'output .wav, .mp3, .flac, .pdf, .svg or .png path (required)',
+        description: 'output .wav, .mp3, .flac, .pdf, .svg or .png path',
         required: true,
       },
       {
@@ -152,10 +157,10 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     positionals: [{ key: 'file', description: 'path of the .gladmusic' }],
     options: [
       { key: 'section', description: 'section id', required: true },
-      { key: 'bar', kind: 'integer', description: 'first bar' },
-      { key: 'to_bar', option: 'to-bar', kind: 'integer', description: 'last bar' },
+      { key: 'bar', kind: 'integer', min: 1, description: 'first bar' },
+      { key: 'to_bar', option: 'to-bar', kind: 'integer', min: 1, description: 'last bar' },
       { key: 'track', description: 'melody track' },
-      { key: 'voice', kind: 'integer', description: '1-8' },
+      { key: 'voice', kind: 'integer', min: 1, max: 8 },
     ],
   },
   {
@@ -189,10 +194,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'open',
     description: 'Copy a music library piece into a new .gladmusic file.',
     positionals: [{ key: 'id', description: 'a piece id from music_library_search' }],
-    options: [
-      { key: 'out', description: 'output .gladmusic path (required)', required: true },
-      'force',
-    ],
+    options: [{ key: 'out', description: 'output .gladmusic path', required: true }, 'force'],
   },
   {
     name: 'model3d_read',
@@ -265,7 +267,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     description:
       'Create a 3D scene (.glb), empty or with a first batch of model3d_apply ops; a rejected op writes nothing.',
     options: [
-      { key: 'out', description: 'output .glb path (required)', required: true },
+      { key: 'out', description: 'output .glb path', required: true },
       {
         key: 'ops',
         kind: OPS_JSON,
@@ -320,7 +322,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     verb: 'create',
     description: 'Create an empty SVG drawing (.svg) to fill with svg_apply.',
     options: [
-      { key: 'out', description: 'output .svg path (required)', required: true },
+      { key: 'out', description: 'output .svg path', required: true },
       { key: 'width', kind: 'number', description: 'px', required: true },
       { key: 'height', kind: 'number', description: 'px', required: true },
       { key: 'background', description: '#rrggbb' },
@@ -373,11 +375,10 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     name: 'audio_render',
     command: 'audio',
     verb: 'render',
-    readOnly: true,
     description: 'Write the mix of a sound file as WAV, FLAC or MP3.',
     positionals: [{ key: 'file', description: 'sound file path' }],
     options: [
-      { key: 'out', description: 'output .wav, .flac or .mp3 path (required)', required: true },
+      { key: 'out', description: 'output .wav, .flac or .mp3 path', required: true },
       { key: 'format', choices: ['wav', 'flac', 'mp3'], description: 'default: the out extension' },
       { key: 'bits', kind: 'integer', description: 'WAV or FLAC 16 or 24 (default: the source)' },
       {

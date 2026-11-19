@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The MCP `live_*` tools (docs/spec/browser-bridge.md, CLI): `live_pages` and
+ * The MCP `live_*` tools (docs/spec/browser-bridge.md, CLI): `live_status` and
  * `live_connect` are always listed; `live_connect` registers one `live_<tool>` per
  * workspace control tool from the live catalog and notifies the client. Nothing
  * connects before the model asks, so starting a harness never prompts the user.
@@ -28,9 +28,9 @@ const CLI_NAME = 'gladoffice CLI'
 const APP = z
   .string()
   .optional()
-  .describe('Which app: web, desktop or a process id from live_pages (default: the newest)')
+  .describe('Which app: web, desktop or a process id from live_status (default: the newest)')
 
-export const LIVE_STATIC_TOOLS = ['live_pages', 'live_connect'] as const
+export const LIVE_STATIC_TOOLS = ['live_status', 'live_connect'] as const
 /** How long `live_connect` waits before it tries a loading page again (tests shorten it). */
 export const liveTiming = { retryMs: 1500 }
 
@@ -144,7 +144,7 @@ function errorResult(tool: string, error: unknown): CallToolResult {
   return failure(jsonError(tool, 'conversion_failed', (error as Error).message))
 }
 
-/** Registers `live_pages` and `live_connect`; the mirrored tools follow a connection. */
+/** Registers `live_status` and `live_connect`; the mirrored tools follow a connection. */
 export function registerLiveTools(server: McpServer, ctx: PathContext): void {
   let session: LiveSession | undefined
   let app: string | undefined
@@ -276,7 +276,7 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
   }
 
   server.registerTool(
-    'live_pages',
+    'live_status',
     {
       description:
         'List the GladOffice apps running on this computer (browser tabs through the extension, the desktop app) and their open pages, without asking the user. Then live_connect.',
@@ -284,7 +284,7 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async (args) => {
-      const unknown = unknownParameters('live_pages', args, ['app'])
+      const unknown = unknownParameters('live_status', args, ['app'])
       if (unknown) return failure(unknown)
       try {
         const status = await liveStatus(ctx.env, args.app)
@@ -296,7 +296,7 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
               : null,
         })
       } catch (error) {
-        return errorResult('live_pages', error)
+        return errorResult('live_status', error)
       }
     },
   )
@@ -308,20 +308,20 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
         "Connect to the GladOffice app the user has open (the user approves once per page load). Adds the live_* tools: the workspace (live_tabs_list, live_file_open, live_document_save, live_document_save_as, live_document_export, undo and redo…) and each tab's own tools through live_tab_inspect and live_tab_execute.",
       inputSchema: strictInput({
         app: APP,
-        pageId: z
+        page_id: z
           .string()
           .optional()
-          .describe('A page id from live_pages (default: the last focused tab)'),
+          .describe('A page id from live_status (default: the last focused tab)'),
       }),
       annotations: { readOnlyHint: false, openWorldHint: false },
     },
     async (args) => {
-      const unknown = unknownParameters('live_connect', args, ['app', 'pageId'])
+      const unknown = unknownParameters('live_connect', args, ['app', 'page_id'])
       if (unknown) return failure(unknown)
       try {
         const { session: live, tools } = await connect({
           ...(args.app ? { app: args.app } : {}),
-          ...(args.pageId ? { pageId: args.pageId } : {}),
+          ...(args.page_id ? { pageId: args.page_id } : {}),
         })
         return text({
           app: live.app,

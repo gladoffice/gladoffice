@@ -7,7 +7,7 @@
  */
 import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '@gladoffice/platform/features'
 import { findBrowser } from './browser-path'
-import { musicLibraryDir, pictureLibrary, stylepickDataDir, templatesDir } from './resources'
+import { musicLibraryDir, pictureLibrary, stylesAvailable, templatesDir } from './resources'
 
 export const API_VERSION = 1
 
@@ -35,7 +35,7 @@ export function installedLibraries(env: NodeJS.ProcessEnv): Libraries {
     templates: templatesDir() !== null,
     pictures: pictureLibrary() !== null,
     music: musicLibraryDir(env) !== null,
-    styles: stylepickDataDir() !== null,
+    styles: stylesAvailable(env),
   }
 }
 

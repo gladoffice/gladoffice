@@ -12,6 +12,7 @@ import { flagString, flagStrings, type ParsedArgs } from '../args'
 import { assertAllowed, resolveInput } from '../fs'
 import type { CommandContext } from '../registry'
 import { CliError, EXIT, type CommandResult, type ErrorReason } from '../result'
+import { categoryShown } from '../beta-formats'
 
 type ConvertFile = (
   input: string,
@@ -76,7 +77,9 @@ export function expandGlob(pattern: string, cwd: string): string[] {
 
 /** `--to pdf`, `--to docs=pdf --to sheets=csv` or `--to docs=pdf,sheets=csv` */
 function parseTargets(values: string[]): { all?: string; byCategory: Map<string, string> } {
-  const categories = new Set(conversions.map((entry) => entry.category))
+  const categories = new Set(
+    conversions.map((entry) => entry.category).filter((category) => categoryShown(category)),
+  )
   const byCategory = new Map<string, string>()
   let all: string | undefined
   for (const item of values.flatMap((value) => value.split(','))) {

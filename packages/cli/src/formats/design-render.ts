@@ -53,11 +53,15 @@ export async function renderDesignToPngs(
   const count = doc.pages.length
   if (opts.only !== undefined && (opts.only < 0 || opts.only >= count)) {
     const flag = opts.range?.flag ?? 'page'
+    const base = opts.range?.oneBased === false ? 0 : 1
     throw new CliError(
       EXIT.usage,
-      `--${flag} ${opts.only + 1} is out of range: the document has ${count} page(s)`,
+      `--${flag} ${opts.only + base} is out of range: the document has ${count} page(s)`,
       undefined,
-      { reason: 'invalid_argument', suggestion: `pass --${flag} 1 to ${count}` },
+      {
+        reason: 'invalid_argument',
+        suggestion: `pass --${flag} ${base} to ${count - 1 + base}${base ? '' : ' (0-based)'}`,
+      },
     )
   }
   const { browser, fonts } = await openBrowser(doc, path, ctx, find)

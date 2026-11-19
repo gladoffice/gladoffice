@@ -197,11 +197,11 @@ describe('MCP live tools', () => {
     await client.connect(clientSide)
     try {
       const before = (await client.listTools()).tools.map((t) => t.name)
-      expect(before).toContain('live_pages')
+      expect(before).toContain('live_status')
       expect(before).toContain('live_connect')
       expect(before.filter((n) => n.startsWith('live_'))).toHaveLength(2)
 
-      const pages = await client.callTool({ name: 'live_pages', arguments: {} })
+      const pages = await client.callTool({ name: 'live_status', arguments: {} })
       expect(JSON.parse((pages.content as any)[0].text)).toMatchObject({
         endpoints: [{ kind: 'desktop', pages: [{ pageId: 'p1' }] }],
         connected: null,

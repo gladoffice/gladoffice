@@ -49,8 +49,8 @@ describe('picture library in the guides', () => {
       await client.connect(b)
       const instructions = client.getInstructions() ?? ''
       expect(instructions).toContain('This installation has no picture library')
-      expect(instructions).not.toContain('picture_search')
-      expect((await client.listTools()).tools.map((t) => t.name)).not.toContain('picture_search')
+      expect(instructions).not.toContain('design_pictures')
+      expect((await client.listTools()).tools.map((t) => t.name)).not.toContain('design_pictures')
       await client.close()
     } finally {
       disposeContext(ctx)

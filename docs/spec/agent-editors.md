@@ -57,7 +57,15 @@ editor yet" state disappears for these editors because the handle now has a surf
   brief, Design items and the AI below). The template tools `template_search`, `apply_template` and
   `write_content` ([ai.md](ai.md), Content first and template tools) are in both
   with the same input; the MCP `apply_template` and `write_content` add `file`
-  (`template_search` reads the catalogue, not a file).
+  (`template_search` reads the catalogue, not a file). Over MCP they are named after the
+  command, as every tool is (`<command>_<verb>`; 2026-11-19, before the Alpha freeze):
+  `design_templates`, `design_apply_template` and `design_write`, and the picture search
+  is `design_pictures`; the in-app tools keep their names, and the MCP server rewords an
+  in-app name a shared guide text uses to the MCP one. The MCP tool names' only
+  exceptions to `<command>_<verb>` are `create_docx`, `create_xlsx` and `create_pptx`
+  (`create --type …`), `style_prompt` (`guide style --prompt`), the
+  `music_library_search`/`music_library_open` pair (`music search|open`) and the MCP-only
+  `deck_*` tools.
 
 ## Guides and the token budget
 
@@ -282,6 +290,70 @@ groups`, `the 3D guide is hidden with the 3D switch off`, `renders signatures fr
 schema` (with ranges and units); `packages/cli/tests/docx.test.ts`: `paragraph lengths
 take a unit`.
 
+## Tool and parameter names (MCP)
+
+Fixed before the Alpha freeze (API review, 2026-11-19); `packages/cli/src/mcp/tools*.ts`.
+
+- **Tool names** are `<command>_<verb>` of the command they run (`design_templates` is
+  `design search`, `music_create` is `music create`, `live_status` is `live status`); the
+  exceptions are listed under Shared catalogs. The viewers all read: `archive read` and
+  `font read` (the CLI still takes `archive list` and `font info`).
+- **Parameter keys** are snake_case (`design_md`, `sample_content`, `page_id`). An option
+  the CLI spells with a hyphen is the same word with `_`.
+- **Inline or a path.** The bare name takes the value inline; `<name>_file` and
+  `<name>_dir` take a path (`ops` / `ops_file`, `spec` / `spec_dir` on `create_pptx`,
+  `slides_replace.spec_file`, `outline_file` on `create_pptx`, `slides_check` and
+  `slides_replace`). `deck_start.outline` is the outline inline.
+- **One name per concept.** A template is `template` on every tool that takes one
+  (`design_create`, `design_apply_template`, `design_write`); a part of a file is `part`
+  (`image_read.part`, as the viewers').
+- **Types.** An integer parameter is an integer with its real minimum: 1 for a count
+  (`limit`, `max_chars`, `max_rows`, `max_lines`, `cols`, `tile`) and for a 1-based
+  number (`pdf_read.page`, `music_harmonize.bar`, `to_bar`, `voice` up to 8), 0 for a
+  0-based index and an offset. `convert.quality` is the image quality, an integer 1–100;
+  `video_quality` (`medium`, `high`, `very-high`) is the MP4's; both are the CLI's
+  `--quality`, and giving both is refused like any two parameters for one option.
+  Booleans default to false (a `false` is never sent to the command).
+- **`merge.on_missing`** (`keep`, the default, or `error`; CLI `--on-missing keep|error`)
+  says what an unresolved placeholder does; it replaced the boolean `strict`, so `strict`
+  is only ever a batch `mode`.
+- **Descriptions in MCP terms.** A parameter's description comes from the command's help
+  and is put in MCP terms: a flag is the parameter that sets it (`--out` → `out`),
+  "(required)" is left to the schema, and a clause for another verb of the command
+  (`; create: the new .glad`) is dropped. Every `*_apply` describes `mode`.
+- **Writers are not read-only.** `readOnlyHint` is true only for a tool that writes no
+  file: `render`, `music_render`, `audio_render` and `design_check` (its `overlay` PNGs)
+  are not read-only.
+- **Public text.** Tool descriptions, command help, guides and errors name no repository
+  path, internal package or build step: a missing part is "not in this installation".
+  "Atomic" is gone with the batch modes: a batch is strict by default, or best-effort.
+- **Dry runs.** Besides every `*_apply`, the in-place writers `slides_replace`,
+  `design_apply_template` and `design_write` take `dry_run` (CLI `--dry-run`): the same
+  checks and report, `summary` starting "dry run:", `detail.dry_run: true`, no
+  `output_path`, nothing written.
+- **Over HTTP** (`gladoffice mcp --http`): every tool whose `out` is required on stdio
+  gets one in the session's scratch folder when the client leaves it out, with the
+  extension the tool writes (`merge` keeps the template's name, `music_render` and
+  `audio_render` take `format`'s extension, WAV by default; `music_create`,
+  `music_library_open`, `svg_create`, `design_create`, `model3d_create` their own type).
+  Every parameter that names a file takes an http(s) URL instead: `file`, convert's
+  `files` (each entry), `from`, `ops_file`, `outline_file`, `spec_file`, `template`
+  (a `.json` path) and `brief`; a `_dir` folder never does. The upload is `PUT
+  /files/<name>`.
+
+Acceptance (`packages/cli/tests/mcp-params.test.ts`): `public help and tool texts name no repository
+path, internal package or build step`, `names every parameter in
+snake_case; a path to a spec or outline ends in _file or _dir`, `types integers with their
+minimum: 1 for a 1-based number or a count`, `convert takes an image quality as an integer
+and a video quality by name`, `merge says what an unresolved placeholder does with
+on_missing`, `every apply describes its mode`, `describes parameters in MCP terms: no
+flags, no "(required)", no other verb's clause`, `marks every tool that writes a file as
+not read-only`, `the in-place writers take dry_run; design write --dry-run leaves the file
+alone`; `packages/cli/tests/mcp-http.test.ts`: `fills out for every tool that writes PNGs or
+creates a file`, `takes a URL for every parameter that names a file, a list too, never for
+a folder`; `packages/cli/tests/args-bool-value.test.ts`: `a flag that is boolean in
+one command takes a value in another (music harmonize --track)`.
+
 ## MCP coverage
 
 Every tool the MCP server registers is called through the server (`tools/call` over an
@@ -290,7 +362,7 @@ back, structure, or a clear error for a bad input); a CLI test of the same comma
 not count (owner request, 2026-10-28). `packages/cli/tests/mcp-coverage.test.ts` keeps an
 explicit list of tool → test file and fails when a registered tool is missing from it or
 its file does not call it, so a new tool cannot land untested. The `live_*` tools count
-too: `live_pages` and `live_connect` without an app, and the mirrored tools against the
+too: `live_status` and `live_connect` without an app, and the mirrored tools against the
 fake app of `tests/live-helpers.ts` (each tool `live.ts` handles itself must be listed).
 
 - **Op batches**: every op-batch tool (`docs_apply`, `sheet_apply`, `slides_apply`,
@@ -885,7 +957,8 @@ every edit is the same undoable operation the Design panel runs.
   `gladoffice guide style <id> --prompt [--kind <kind>] [--lang <lang>]`, which prints
   the AI prompt as Markdown: the style only, the full design guide being `guide design
 design` (ai.md, Design rules). Without `--prompt`, the existing command still prints
-  the brief. Missing data names the checkout build or `GLADOFFICE_STYLEPICK_DATA` fix.
+  the brief. Missing data says the installation has none, naming no internal folder,
+  package or build step.
   CLI acceptance: `guide style prints an AI prompt from the local data`,
   `guide style --kind video prints the video prompt`,
   `MCP style_prompt returns Markdown from the shared local data`.
@@ -910,9 +983,15 @@ text }`, read by `styleBrief(file, id, lang)`; six languages (`en`, `zh`, `fr`, 
   `ja`, `ko`) have their own text, any other reads English with "Answer in the user's
   language." `createBriefs(read)` in `@gladoffice/stylepick/picker/brief` is the one adapter.
   `gladoffice guide style <style-id> [--lang <lang>]` prints that style's brief (useful for
-  prompts); `--lang` (default `en`) is the user's language. The CLI reads stylepick's data
-  in a built checkout (`packages/stylepick/dist/static`) or the folder
-  `GLADOFFICE_STYLEPICK_DATA` names. A style without a brief there is refused with a
+  prompts); `--lang` (default `en`) is the user's language. The CLI reads the style data
+  the npm package carries (owner decision, 2026-11-19: `build.mjs` copies the English
+  prompts and briefs, about 6 MB, into `dist/stylepick/<hash>/`; `resources.ts`
+  `stylepickDataDir()`, `stylesAvailable()`), else a checkout's built data
+  (`packages/stylepick/dist/static`), or the folder `GLADOFFICE_STYLEPICK_DATA` names (a
+  test hook, not documented to users). A language the data has no bucket for reads the
+  English one (`a language without bundled prompts reads the English one; no data names no
+internal folder`; `packages/cli/tests/dist.test.ts`: `the bundle carries the English style
+data: style_prompt works without a checkout`). A style without a brief there is refused with a
   message saying so; an id the data does not know at all is refused with the closest
   ids it does know (`detail.closest`), not with a hint that the data is missing.
 - Acceptance (`packages/artboard/src/agent/surface-styles.test.ts`,
@@ -951,7 +1030,14 @@ its own file.
 | Code & Text                   | nothing                                                                | the preview pane in view (Markdown, HTML, CSV: the frame through modern-screenshot's foreignObject SVG decoded in the editor's document; SVG: the picture). Offered only for a file type with a preview (`apps/code/src/agent/render.ts`)                                                                                                                                                                                                                    |
 
 **The command line and MCP** (`gladoffice render`, the MCP `render`; 2026-10-28, MCP test
-pass: an outside agent could not see its own decks and designs). A PDF is rasterized with
+pass: an outside agent could not see its own decks and designs). **Page numbers** (owner
+decision, 2026-11-19): `--page` / `page` and `detail.files[].page` (and the contact
+sheet's `tiles[].page`) follow the file's own read tool, as the in-app render does: 0-based
+for a `.pptx` or `.glad` (as `slides_read` and `design_read` number them), 1-based for a
+PDF (as `pdf_read`), a `.docx` and an `.xlsx` (their printed pages). The PNG names stay
+`<stem>-NN.png` with NN 1-based. The schema's minimum is 0; a PDF's page 0 is
+`invalid_argument` (`render page follows the format's read tool: 0-based for a .glad or
+.pptx, 1-based for a PDF`, `packages/cli/tests/render.test.ts`). A PDF is rasterized with
 PDFium as before. A PowerPoint deck (`.pptx`, through the Slides editor's import,
 `packages/pptx-artboard`) or a GladOffice design (`.glad`) is drawn by the canvas's own
 `PageRenderer` in a local Chrome, Chromium or Edge, started headless over its DevTools pipe

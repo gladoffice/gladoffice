@@ -54,7 +54,7 @@ export const SCENE_GUIDE_TOPICS = [
 export type SceneGuideTopic = (typeof SCENE_GUIDE_TOPICS)[number]['name']
 
 const INTRO = [
-  'Scene operations (model3d_apply ops): a JSON array; every entry has "op". A batch is atomic and one undo step: a rejected operation names its index, reason and usage, and nothing changes.',
+  'Scene operations (model3d_apply ops): a JSON array; every entry has "op". A batch is one undo step: a rejected operation names its index, reason and usage, and in a strict batch (the default) nothing changes.',
   "Units are metres, Y is up, right-handed (glTF); angles are degrees, Euler XYZ; colours are #rrggbb. A primitive's position is the bottom centre of its shape: a sphere of radius r at y = h touches y = h and its centre is at h + r; to stack, put the next one at the top of the one below. The front faces +Z (the front view looks from +Z): put faces and fronts on +Z. Lights and cameras face -Z; one added without rotation faces the origin.",
   'Nodes are addressed by the ids model3d_read lists; an add may name its own id to use it later in the batch. A parent is the scene (left out or null) or a group.',
   'A parametric object is an add of a recipe node: a recipe object (guide recipe), or a gallery id such as "table" (guide gallery). Its params change with set.',

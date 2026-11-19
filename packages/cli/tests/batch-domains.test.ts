@@ -19,6 +19,7 @@ vi.mock('@gladoffice/platform/features', () => ({
   FEATURE_3D: true,
   FEATURE_SVG: true,
   FEATURE_VIDEO: true,
+  FEATURE_BETA_FORMATS: false,
 }))
 
 const env = { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }

@@ -27,6 +27,7 @@ vi.mock('@gladoffice/platform/features', () => ({
   FEATURE_3D: false,
   FEATURE_SVG: true,
   FEATURE_VIDEO: true,
+  FEATURE_BETA_FORMATS: false,
 }))
 
 const REPO = resolve(__dirname, '../../..')
@@ -212,7 +213,7 @@ describe('the skill', () => {
     expect(open).not.toMatch(/`gladoffice mcp install` registers the browser/)
     expect(open).toContain('file_open_in_app')
     expect(open).toContain('open_in_app_unsaved')
-    expect(open).toMatch(/live_pages|gladoffice live status/)
+    expect(open).toMatch(/live_status|gladoffice live status/)
     expect(section('When a command fails')).toContain('`file_open_in_app`')
   })
 })

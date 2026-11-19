@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import type { CommandContext, CommandDef } from '../registry'
@@ -342,9 +342,12 @@ export async function styleText(
   const { prompt, lang: locale, kind } = o
   const label = prompt ? 'prompt' : 'brief'
   const data = ctx.env.GLADOFFICE_STYLEPICK_DATA || stylepickDataDir()
+  // the package carries English only: another language reads the English bucket
   const read = async (path: string): Promise<unknown> => {
-    if (!data) throw new Error("stylepick's data is in a built checkout only")
-    return JSON.parse(readFileSync(join(data, path), 'utf8'))
+    if (!data) throw new Error('this installation has no style data')
+    const english = path.replace(/\/(prompt|brief)\/[^/]+\//, '/$1/en/')
+    const file = existsSync(join(data, path)) ? path : english
+    return JSON.parse(readFileSync(join(data, file), 'utf8'))
   }
   let text: string
   try {
@@ -373,12 +376,15 @@ export async function styleText(
     }
     throw new CliError(
       EXIT.file,
-      `no ${label} for the style ${style} (${locale}): ${err instanceof Error ? err.message : String(err)}`,
+      data
+        ? `no ${label} for the style ${style} (${locale}) in this installation`
+        : `no ${label} for the style ${style}: this installation has no style data`,
       undefined,
       {
         reason: 'file_not_found',
-        suggestion:
-          "run from a GladOffice checkout after a web build (stylepick's data), or set GLADOFFICE_STYLEPICK_DATA to its folder",
+        suggestion: data
+          ? 'use a style id from gladoffice.com/styles (the page name, such as risograph)'
+          : 'design without a named style, or install the gladoffice package again',
       },
     )
   }

@@ -202,7 +202,9 @@ export function loadTemplate(
       const guess = didYouMean(spec, ids)
       throw new CliError(EXIT.file, `no template "${spec}"`, undefined, {
         reason: 'file_not_found',
-        suggestion: guess ? `did you mean "${guess}"?` : 'check the id in packages/templates',
+        suggestion: guess
+          ? `did you mean "${guess}"?`
+          : 'check the id with `gladoffice design search`',
       })
     }
   } else {

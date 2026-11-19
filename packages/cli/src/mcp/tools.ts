@@ -6,7 +6,8 @@ import type { CommandRegistry, OptionDef } from '../registry'
 import type { McpMode } from './run'
 import type { JsonSchema } from '../op-catalog'
 import type { TypedSchemas } from './op-schemas'
-import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
+import { FEATURE_3D, FEATURE_BETA_FORMATS, FEATURE_SVG } from '@gladoffice/platform/features'
+import { BETA_COMMANDS } from '../beta-formats'
 import {
   GUIDE_DOMAIN_3D,
   GUIDE_DOMAIN_SVG,
@@ -35,6 +36,17 @@ const INTEGER_OPTIONS = new Set([
   'pad',
   'tile',
   'block',
+  'limit',
+  'max-lines',
+])
+/** integer options that count something: at least 1 */
+const COUNT_OPTIONS = new Set([
+  'max',
+  'max-chars',
+  'max-rows',
+  'max-lines',
+  'cols',
+  'tile',
   'limit',
 ])
 const NUMBER_OPTIONS = new Set(['scale', 'time'])
@@ -80,15 +92,20 @@ export const TOOLS: ToolSpec[] = [
 /**
  * The tools of the table; the `model3d_*` tools and the guide's 3D domain only with the 3D
  * switch on (docs/spec/scene3d.md, Feature switch), the `svg_*` tools and the guide's SVG
- * domain only with the SVG switch on (docs/spec/svg-editor.md, Feature switch).
+ * domain only with the SVG switch on (docs/spec/svg-editor.md, Feature switch), the Beta
+ * formats' read tools only with that switch on (docs/spec/architecture.md, Feature switches).
  */
 export function resolveTools(
   registry: CommandRegistry,
   with3d = FEATURE_3D,
   withSvg = FEATURE_SVG,
+  withBeta = FEATURE_BETA_FORMATS,
 ): ResolvedTool[] {
   return TOOLS.filter(
-    (tool) => (with3d || tool.command !== 'model3d') && (withSvg || tool.command !== 'svg'),
+    (tool) =>
+      (with3d || tool.command !== 'model3d') &&
+      (withSvg || tool.command !== 'svg') &&
+      (withBeta || !BETA_COMMANDS.includes(tool.command)),
   ).map((tool) => resolveTool(without(tool, with3d, withSvg), registry))
 }
 
@@ -116,11 +133,15 @@ export function resolveTool(tool: ToolSpec, registry: CommandRegistry): Resolved
     const option = spec.option ?? spec.key
     const opt = defs.get(option)
     if (!opt) throw new Error(`mcp tool ${tool.name}: ${tool.command} has no --${option}`)
+    const kind = spec.kind ?? defaultKind(opt)
+    const min = spec.min ?? (COUNT_OPTIONS.has(option) ? 1 : undefined)
     return {
       key: spec.key.replace(/-/g, '_'),
       option,
-      kind: spec.kind ?? defaultKind(opt),
+      kind,
       description: spec.description ?? stripVerbPrefix(opt.description),
+      ...(kind === 'integer' && min !== undefined ? { min } : {}),
+      ...(spec.max !== undefined ? { max: spec.max } : {}),
       // an apply's ops come inline or from ops_file (Op batches)
       required: (spec.required ?? false) && !(tool.verb === 'apply' && spec.key === 'ops'),
       ...(spec.choices ? { choices: spec.choices } : {}),
@@ -128,7 +149,32 @@ export function resolveTool(tool: ToolSpec, registry: CommandRegistry): Resolved
       ...(spec.stem ? { stem: spec.stem } : {}),
     }
   })
-  return { ...tool, params }
+  return {
+    ...tool,
+    params: params.map((p) => ({ ...p, description: mcpTerms(p.description, params) })),
+  }
+}
+
+/** the words of a command's verbs, for the clauses an option's help gives another verb */
+const VERB_CLAUSE = /^(create|open|render|replace|read|apply|check|audit|search|write)(\/\w+)*: /
+
+/**
+ * An option's help in MCP terms (docs/spec/agent-editors.md, Tool and parameter names): a
+ * flag is the parameter that sets it, "(required)" is the schema's, and a clause for
+ * another verb of the command ("; create: the new .glad") is not this tool's.
+ */
+function mcpTerms(description: string, params: readonly ResolvedParam[]): string {
+  const key = (option: string) => params.find((p) => p.option === option)?.key ?? option
+  return description
+    .split('; ')
+    .filter((clause, i) => i === 0 || !VERB_CLAUSE.test(clause))
+    .join('; ')
+    .replace(/ ?\(required\)/g, '')
+    .replace(/^--([a-z][a-z-]*): /, (_, option: string) => `with ${key(option)}: `)
+    .replace(
+      /(^|[\s(])--([a-z][a-z-]*)\b/g,
+      (_, lead: string, option: string) => lead + key(option),
+    )
 }
 
 /**
@@ -148,8 +194,8 @@ function batchParams(tool: ToolSpec): ParamSpec[] {
     {
       key: 'mode',
       choices: BATCH_MODES,
-      // the values say it; the server instructions explain them (token budget)
-      description: '',
+      description:
+        'strict (default): a rejected op writes nothing; best-effort: writes the valid ops, answers partial',
     },
   ]
 }
@@ -183,10 +229,27 @@ export function stripVerbPrefix(description: string): string {
 
 export type ZodShape = Record<string, z.ZodTypeAny>
 
-/** Parameters that name a document on disk; a remote client passes URLs here instead. */
-export const PATH_KEYS = new Set(['file', 'from', 'outline', 'ops'])
+/**
+ * Parameters that name a file on disk (by positional key or option); a remote client passes
+ * URLs here instead. A `_dir` parameter names a folder and takes no URL.
+ */
+export const PATH_KEYS = new Set([
+  'file',
+  'files',
+  'from',
+  'outline',
+  'ops',
+  'spec',
+  'template',
+  'brief',
+])
 
-const REMOTE_PATH_NOTE = '; or an http(s) URL, such as the one POST /files returned for an upload'
+/** whether a parameter takes a path, so a remote client may give a URL for it */
+export const takesPath = (p: ResolvedParam): boolean =>
+  p.kind === 'string' && PATH_KEYS.has(p.option) && !p.key.endsWith('_dir')
+
+const REMOTE_PATH_NOTE =
+  '; or an http(s) URL, such as the one PUT /files/<name> returned for an upload'
 const REMOTE_OUT_NOTE = '; omit it and the file comes back in the result as a download URL'
 
 /**
@@ -212,7 +275,7 @@ export function toolShape(
     if (remote && p.key === 'out') {
       description = description.replace(/ \(required\)$/, '') + REMOTE_OUT_NOTE
       required = false
-    } else if (remote && p.kind === 'string' && PATH_KEYS.has(p.option)) {
+    } else if (remote && takesPath(p)) {
       description += REMOTE_PATH_NOTE
     }
     const typedSchema = typed && p.typed ? typed[p.typed] : undefined
@@ -220,19 +283,21 @@ export function toolShape(
       ? z.enum(p.choices)
       : typedSchema
         ? inlineJsonSchema(typedSchema)
-        : kindSchema(p.kind)
+        : kindSchema(p)
     const s = description ? base.describe(description) : base
     shape[p.key] = required ? s : s.optional()
   }
   return shape
 }
 
-function kindSchema(kind: ParamKind): z.ZodTypeAny {
+function kindSchema({ kind, min = 0, max }: ResolvedParam): z.ZodTypeAny {
   switch (kind) {
     case 'boolean':
       return z.boolean()
-    case 'integer':
-      return z.number().int().nonnegative()
+    case 'integer': {
+      const n = z.number().int().min(min)
+      return max === undefined ? n : n.max(max)
+    }
     case 'number':
       return z.number()
     case 'list':

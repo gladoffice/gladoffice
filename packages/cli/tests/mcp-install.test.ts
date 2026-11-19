@@ -4,6 +4,8 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, symlinkSync, writeFileS
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { isGladOfficeLauncher } from '../src/agent-mcp'
+import { mcpLaunchFor, npxPackage } from '../src/launch'
+import { commandShim } from '../src/setup'
 import { run, tempDir } from './helpers'
 
 const LAUNCHER = resolve(__dirname, '..', 'bin', 'gladoffice')
@@ -453,5 +455,24 @@ describe('isGladOfficeLauncher', () => {
     expect(isGladOfficeLauncher('node', ['/x/gladoffice/dist/gladoffice.mjs', 'mcp'])).toBe(true)
     expect(isGladOfficeLauncher('node', ['C:\\x\\dist\\gladoffice.cjs', 'mcp'])).toBe(true)
     expect(isGladOfficeLauncher('node', ['/x/other-server.mjs'])).toBe(false)
+  })
+})
+
+describe('the npx entry', () => {
+  it('pins the major of a stable version and the exact version of a prerelease', () => {
+    const cache = '/home/u/.npm/_npx/1a2b/node_modules/gladoffice/bin/gladoffice'
+    expect(mcpLaunchFor(cache, 'linux', '1.4.2')).toEqual({
+      command: 'npx',
+      args: ['-y', 'gladoffice@1', 'mcp'],
+    })
+    // an npm range of a major leaves prereleases out: 1.0.0-alpha.1 is not in gladoffice@1
+    expect(mcpLaunchFor(cache, 'win32', '1.0.0-alpha.1')).toEqual({
+      command: 'cmd',
+      args: ['/c', 'npx', '-y', 'gladoffice@1.0.0-alpha.1', 'mcp'],
+    })
+    expect(npxPackage('1.0.0-alpha.1-dev')).toBe('gladoffice@1.0.0-alpha.1')
+    expect(isGladOfficeLauncher('npx', ['-y', 'gladoffice@1', 'mcp'])).toBe(true)
+    const shim = commandShim('npm', 'linux', {}, '/home/u', '', '2.0.1')!
+    expect(shim.text).toContain('exec npx -y gladoffice@2 "$@"')
   })
 })

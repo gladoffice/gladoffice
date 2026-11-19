@@ -41,7 +41,7 @@ the work below makes that step one download (or one command) and one click.
 The same code (`packages/cli`, one esbuild build; [Startup](#startup)) ships three ways. They differ only in
 how they are installed and started; their commands, protocol and files
 (`GLADOFFICE_HOME`, the endpoint directory) are the same. The MCP tool list can differ:
-a library the installation lacks hides its tools (`template_search`, `picture_search`,
+a library the installation lacks hides its tools (`design_templates`, `design_pictures`,
 `music_library_search`, `music_library_open`), and a feature switch the build turns off
 hides its tools ([architecture.md](architecture.md#feature-switches)). What an
 installation has is in `features` ([API version and features](#api-version-and-features)).
@@ -56,6 +56,12 @@ installation has is in `features` ([API version and features](#api-version-and-f
   the npm package's bundle at the same commit and carry its version
   ([architecture.md](architecture.md#releases-and-version-numbers)); the bridge protocol
   version (v1) is what must match between a connector and a page.
+- **What every packaging carries.** The bundle's own data, with no checkout: the style data
+  named styles need (`style_prompt`, `design_create` `style`, `guide style`; the English
+  prompts and briefs, owner decision 2026-11-19, agent-editors.md, Design items and the
+  AI). The template, picture and music libraries are not carried; the tools that need one
+  are left out of the tool list where it is missing, so the tool list depends on what is
+  installed (`tools/list` is authoritative).
 - **One copy is enough.** When the desktop app is installed, its setup registers the
   sidecar as the native host as well, so the browser extension uses the desktop app's
   connector; the standalone connector is not needed beside it.
@@ -184,9 +190,15 @@ exactly this command.
 4. **Command.** Write the `gladoffice` shim where a packaging asks for one (above). The
    npm package asks for one when it runs from the npx cache (the Alpha install command,
    [Alpha scope](#alpha-scope)): `~/.local/bin/gladoffice` (Windows:
-   `%LOCALAPPDATA%\GladOffice\bin\gladoffice.cmd`) running `npx -y gladoffice`, under the
+   `%LOCALAPPDATA%\GladOffice\bin\gladoffice.cmd`) running `npx -y gladoffice@<major>`, under the
    same condition (no other `gladoffice` on `PATH`), so the skill's commands work after
    `npx gladoffice setup`. A global npm install is on `PATH` already and asks for none.
+   An MCP entry or shim that runs npx names the package with its major pinned
+   (`gladoffice@1`, API review 2026-11-19), so a later major never replaces it unasked; a
+   prerelease names its exact version (`gladoffice@1.0.0-alpha.1`), because an npm range of
+   a major leaves prereleases out and a prerelease may break the next (`pins the major of a
+stable version and the exact version of a prerelease`,
+   `packages/cli/tests/mcp-install.test.ts`).
    A shim directory that is not on `PATH` is reported as the warning
    `command_not_on_path`; on Windows setup does not edit the user's `Path` yet.
 
@@ -241,7 +253,7 @@ exactly this command.
 3. The user runs the installer (or the command). Its last step is `gladoffice setup`:
    the browsers, the harnesses and the skill are registered at once. The popup's Try
    again, or the next focus of a GladOffice tab, then connects.
-4. The harness, asked to work in the open document, calls `live_pages` and
+4. The harness, asked to work in the open document, calls `live_status` and
    `live_connect` (or `gladoffice live …`).
 5. The page asks the user once per page load to allow the harness (existing:
    [browser-bridge.md](browser-bridge.md#sessions-and-pages), Approval).
@@ -264,7 +276,7 @@ installer's report says so.
    endpoint, `app: "desktop"`); the user allows the harness once per page load as in a
    browser.
 4. **Without the app**, the MCP server still starts (the sidecar is a program of its
-   own) and the file tools work headless on files on disk; `live_pages` lists no
+   own) and the file tools work headless on files on disk; `live_status` lists no
    endpoint, and the skill tells the agent to work on the file or ask the user to open
    GladOffice.
 
@@ -338,7 +350,7 @@ Working in the open app section and its error table:
 
 - install with `gladoffice setup` (or the connector from `gladoffice.com/connector`),
   not `mcp install`;
-- before editing a file the user may have open, check `live_pages` / `gladoffice live
+- before editing a file the user may have open, check `live_status` / `gladoffice live
 status`; on `file_open_in_app`, connect and edit the tab with the live tools, then
   save with `live save` to the same path, or ask the user to close the tab;
 - on `open_in_app_unsaved`, read the tab, not the file;
@@ -367,7 +379,7 @@ decision 1, 2026-11-19: the names below replace `command`, the numeric `code` an
 - **Success.** `{ status, tool, summary, output_path?, warnings?, detail? }`. `status` is
   `ok` or `partial` (a batch wrote what applied and lost some ops: `detail.failures`,
   `detail.batch`, `detail.retry`; agent-editors.md, Op batches). Over MCP `tool` is the
-  MCP tool's name (`template_search`, `slides_apply`); on the command line it is the
+  MCP tool's name (`design_templates`, `slides_apply`); on the command line it is the
   command path (`design search`, `slides apply`: the command and its verb).
 - **Error.** `{ status: "error", tool, code, exit_code, message, suggestion?, detail? }`.
   `code` is the stable string a program branches on; `exit_code` is its number from the
