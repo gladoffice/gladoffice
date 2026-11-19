@@ -14,7 +14,12 @@ import { tempDir } from './helpers'
 import { injectLibrary, injectRecipes, LIBRARY_CHAIR } from './scene-helpers'
 
 // the 3D tools are there with the 3D switch on (docs/spec/scene3d.md, Feature switch)
-vi.mock('@gladoffice/platform/features', () => ({ FEATURE_3D: true, FEATURE_SVG: true, FEATURE_VIDEO: true }))
+vi.mock('@gladoffice/platform/features', () => ({
+  FEATURE_3D: true,
+  FEATURE_SVG: true,
+  FEATURE_VIDEO: true,
+  FEATURE_BETA_FORMATS: false,
+}))
 
 describe('mcp scene workflow', () => {
   let ctx: McpContext
