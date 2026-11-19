@@ -1208,20 +1208,31 @@ sections 1–6 for `style: "pixel"` where it says so; everything it does not men
   multiples of its grid so every art pixel stays square:
   - **Picker** (section 14): the Style select gains **Pixel art** and the Category select
     **Tiles** (two new strings in every host's picker strings; translated as interface
-    strings). A pixel tile is drawn at the whole scale that fits the tile
-    (`image-rendering: pixelated`), never 7.5×.
+    strings, English until then). A pixel tile is drawn at the largest whole scale that
+    fits the tile, `max(1, floor(min(tile width / W, tile height / H)))` (the index's
+    `width` and `height` are the grid), centred, `image-rendering: pixelated`; never 7.5×.
   - **Native insert** (section 13): a pixel asset is placed at 4× its grid (a 16 × 24
-    character is 64 × 96), sized from the grid, not the viewBox's 1000; its paths are
-    shapes as usual. A `frames` asset becomes one part group per frame (the first shown,
-    the others at opacity 0) and plays its first clip, looping, as a Custom motion step of
-    hold opacity keyframes at the asset's fps (each frame group shown for its slots of the
-    clip, `steps` easing); the user changes or removes it with the existing motion
-    controls. The asset group records `assetFrames: { fps, clips }`.
+    character is 64 × 96), sized from the grid, not the viewBox's 1000; into a placeholder
+    at the largest whole multiple of the grid that fits its box (at least 1×). Its paths
+    are shapes as usual. A `frames` asset becomes one part group per frame, named after
+    the frame and recording it (`assetFrame: "<frame>"`), the first shown, the others at
+    opacity 0 (what every still view and export shows); the asset group records
+    `assetFrames: { fps, clips }`. It plays its first clip, looping, as Custom motion
+    steps of hold opacity keyframes: one `loop` step on each frame group the clip names
+    and on the first frame, the clip's slots long at the asset's fps (`slots × 1000 /
+    fps` ms), each slot's frame at opacity 1 and the others at 0, every keyframe eased
+    `steps(1)`, the last slot held to the end. On a frame group a step's opacity is the
+    frame's opacity itself, not a factor of its rest opacity (its compiled `base` is 1;
+    the video export captures it at full opacity), so a hold key can show a frame that
+    rests hidden. The user changes or removes the steps with the existing motion controls.
   - **SVG Vector editor** (section 11): a `frames` asset opens with one group per frame
-    named after it, the first frame shown and the others hidden, and the Bones panel's
-    Motion menu lists the asset's clips; choosing one writes hold opacity keyframes for the
-    frame groups at the playhead (one undo step) and shows Animate mode, as a standard rig's
-    motion does. The animated SVG, Lottie and video exports play them as they play hold keys.
+    named after it, the first frame shown and the others at opacity 0, the clips and fps
+    kept in the project's `asset` (`frames: { fps, clips }`), and the Bones panel's Motion
+    menu lists the asset's clips (each by its id, as the asset names it: asset data, like
+    the frame names); choosing one writes hold opacity keyframes for the frame groups at
+    the playhead, the clip repeated to the document's end (at least once; the document
+    grows to fit), one undo step, and shows Animate mode, as a standard rig's motion does.
+    The animated SVG, Lottie and video exports play them as they play hold keys.
 - **Originality.** Our own designs only: no known game's characters, items, blocks, pipes,
   HUD layouts, level layouts or console palettes (the plan's not-like list, carried in each
   Dot package and in each list row's `not_like`).
