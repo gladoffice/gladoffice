@@ -18,6 +18,12 @@ const CRATE = readFileSync(
   'utf8',
 )
 
+/** a pixel asset (svg-asset-library.md, 15): a 16 × 16 coin spinning through four frames */
+const COIN = readFileSync(
+  resolve(process.cwd(), '../../tools/svg-assets/tests/fixtures/objects-pf-coin-pixel.svg'),
+  'utf8',
+)
+
 const shapesOf = (el: CanvasElement): ShapeElement[] =>
   el.type === 'group' ? el.children.flatMap(shapesOf) : el.type === 'shape' ? [el] : []
 
@@ -183,5 +189,41 @@ describe('native insert', () => {
         width: 10,
       }),
     ).toThrow(/library asset/)
+  })
+})
+
+describe('pixel assets', () => {
+  it('a pixel asset inserts at 4× its grid with one part group per frame', () => {
+    // 4× its 16 × 16 grid whatever width is asked for, not the viewBox's 1000 rule
+    const { group, frame } = assetElements(COIN, { width: 500 })
+    expect(frame).toEqual({ width: 64, height: 64 })
+    // a 16 × 24 character is 64 × 96
+    const tall = COIN.replace('viewBox="0 0 16 16"', 'viewBox="0 0 16 24"').replace(
+      '"grid":[16,16]',
+      '"grid":[16,24]',
+    )
+    expect(assetElements(tall, { width: 500 }).frame).toEqual({ width: 64, height: 96 })
+    // one part per frame, named after it and recording it; the first shown, the others at 0
+    const frames = ['spin-1', 'spin-2', 'spin-3', 'spin-4']
+    const parts = group.children as GroupElement[]
+    expect(parts.map((p) => [p.type, p.name, p.assetFrame, p.opacity])).toEqual(
+      frames.map((f, i) => ['group', f, f, i ? 0 : 1]),
+    )
+    // the frame's opacity is the part's, never its shapes'
+    expect(shapesOf(group).every((s) => s.opacity === 1)).toBe(true)
+    expect(group.assetFrames).toEqual({ fps: 8, clips: { spin: frames } })
+    // every art pixel lands on whole page px
+    for (const part of parts)
+      for (const s of part.children)
+        for (const v of [s.x, s.y, s.width, s.height]) expect(v % 4).toBe(0)
+    // into a box: the largest whole multiple of the grid that fits, at least 1×
+    expect(assetElements(COIN, { box: { width: 100, height: 70 } }).frame).toEqual({
+      width: 64,
+      height: 64,
+    })
+    expect(assetElements(COIN, { box: { width: 10, height: 10 } }).frame).toEqual({
+      width: 16,
+      height: 16,
+    })
   })
 })

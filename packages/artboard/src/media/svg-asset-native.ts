@@ -9,6 +9,7 @@
 import { swatchColor } from '@gladoffice/ui/swatches'
 import type {
   AssetBone,
+  AssetFrames,
   AssetRig,
   AssetSwatch,
   CanvasElement,
@@ -70,6 +71,8 @@ interface Meta {
   rig?: string
   swatches?: AssetSwatch[]
   bones?: Record<string, { parent?: string | null; pivot?: number[]; tip?: number[] }>
+  /** a pixel asset's (section 15): its grid and, animated, its clips */
+  pixel?: { grid?: number[]; frames?: AssetFrames }
 }
 
 // ───────────────────────── the standard rigs (tools/svg-assets/rigs): `bone:parent>next`
@@ -501,8 +504,16 @@ export function assetElements(
   if (!asset) throw new Error('The file is not an SVG library asset.')
   const meta = JSON.parse(asset.text) as Meta
   const swatches = (meta.swatches ?? []).map((s) => ({ ...s }))
-  const scale =
-    'box' in size ? Math.min(size.box.width / vw, size.box.height / vh) : size.width / vw
+  const fit = 'box' in size ? Math.min(size.box.width / vw, size.box.height / vh) : 0
+  // a pixel asset at whole multiples of its grid (its viewBox): 4×, or the most a box takes
+  const pixel = meta.pixel?.grid?.length === 2
+  const scale = pixel
+    ? 'box' in size
+      ? Math.max(1, Math.floor(fit))
+      : PIXEL_ZOOM
+    : 'box' in size
+      ? fit
+      : size.width / vw
   const ctx: Context = { swatches, gradients: new Map(), scale }
 
   // gradients, by id
@@ -550,7 +561,10 @@ export function assetElements(
   }
   for (const n of root.children) {
     if (n.name === 'metadata' || n.name === 'defs') continue
-    const paint = paintOf(ctx, n, PAINT)
+    // a frame group's opacity is its part's, not its shapes' (section 15)
+    const skin = n.name === 'g' ? n.attrs['data-gladoffice-skin'] : undefined
+    const { opacity: frameOpacity, ...own } = n.attrs
+    const paint = paintOf(ctx, skin ? { ...n, attrs: own } : n, PAINT)
     const bone = n.name === 'g' ? n.attrs['data-gladoffice-bone'] : undefined
     const shapes: ShapeElement[] = []
     if (n.name === 'g') shapesIn(n, paint, shapes)
@@ -563,7 +577,11 @@ export function assetElements(
       top.push(...shapes)
       continue
     }
-    const part = groupOf(bone, shapes)
+    const part = groupOf(skin ?? bone, shapes)
+    if (skin) {
+      part.assetFrame = skin
+      part.opacity = num(frameOpacity, 1)
+    }
     const pivot = meta.bones?.[bone]?.pivot
     if (pivot?.length === 2) part.pivot = percentIn(part, scale, pivot)
     parts.push(part)
@@ -575,7 +593,55 @@ export function assetElements(
   if (typeof meta.id === 'string' && meta.id) group.assetId = meta.id
   group.assetSwatches = swatches
   group.assetRig = rigOf(meta, group, scale)
+  const frames = meta.pixel?.frames
+  if (frames && parts.some((p) => p.assetFrame)) {
+    group.assetFrames = { fps: frames.fps, clips: frames.clips }
+    playFirstClip(parts, frames)
+  }
   return { group, frame: { width: r2(vw * scale), height: r2(vh * scale) } }
+}
+
+/** page px per art pixel of an inserted pixel asset (section 15) */
+const PIXEL_ZOOM = 4
+
+/**
+ * where slot `k` of `n` starts in a run: a millionth before k/n, so a frame sampled on the
+ * slot's start (in floating point, a hair either side) is in that slot
+ */
+const slotStart = (k: number, n: number) => Math.max(0, Math.ceil((k / n) * 1e6 - 1) / 1e6)
+
+/**
+ * The first clip, looping, as a Custom motion step of hold opacity keyframes on each frame
+ * group it names and on the first frame (section 15): each slot's frame at 1, the others at 0
+ */
+function playFirstClip(parts: GroupElement[], frames: AssetFrames) {
+  const slots = Object.values(frames.clips)[0]?.filter((f) => typeof f === 'string') ?? []
+  const fps = Math.min(30, Math.max(1, Number(frames.fps) || 8))
+  if (!slots.length) return
+  const duration = Math.round((slots.length * 1000) / fps)
+  parts.forEach((part, i) => {
+    if (!part.assetFrame || (i > 0 && !slots.includes(part.assetFrame))) return
+    const kf: { offset: number; opacity: number; ease?: string }[] = []
+    slots.forEach((frame, slot) => {
+      const opacity = frame === part.assetFrame ? 1 : 0
+      if (kf.at(-1)?.opacity !== opacity)
+        kf.push({ offset: slotStart(slot, slots.length), opacity, ease: 'steps(1)' })
+    })
+    // the last slot held to the end of the run
+    kf.push({ offset: 1, opacity: kf.at(-1)!.opacity })
+    part.animations = [
+      {
+        effect: 'keyframes',
+        duration,
+        delay: 0,
+        trigger: 'loop',
+        order: 0,
+        // held frames, exactly (motion/principles.md, Easings)
+        ...(slots.length <= 99 ? { easing: `steps(${slots.length})` as const } : {}),
+        params: { kf: JSON.stringify(kf) },
+      },
+    ]
+  })
 }
 
 /** the asset's rig: every bone's parent, pivot and end, in % of the asset group's box */

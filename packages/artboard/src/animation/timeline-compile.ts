@@ -254,12 +254,17 @@ export function compileEffect(
   }
   const own = typeof effect.easing === 'function' ? effect.easing(ectx) : effect.easing
   // an effect stepped by default (`fps`) is smooth when the element names another easing
+  // a sampled effect eased `steps(n)` holds its n frames exactly, stepped as on-twos is
+  // (motion/principles.md, Easings): sampled smoothly, its frames would cross-fade
+  const held = effect.sample && a.duration > 0 ? /^steps\((\d+)\)$/.exec(a.easing ?? '') : null
   const fps =
     a.easing === 'on-twos' || a.easing === 'on-threes'
       ? STEPPED_FPS[a.easing]
-      : a.easing
-        ? 0
-        : (effect.fps ?? 0)
+      : held
+        ? (Number(held[1]) * 1000) / a.duration
+        : a.easing
+          ? 0
+          : (effect.fps ?? 0)
   // flicker's dips depend on the run and the seed (1.4)
   const spec = fps
     ? own
@@ -284,7 +289,10 @@ export function compileEffect(
       ...(isPlainColor(color) ? { color } : {}),
       kf: withEnds(p.kf),
     }))
-  if (el.opacity !== undefined && el.opacity !== 1) out.base = el.opacity
+  // a pixel asset's frame group: a step's opacity is the frame's own, not a factor of its
+  // rest opacity (svg-asset-library.md, 15 Hosts), so a hold key shows a frame that rests hidden
+  const assetFrame = el.type === 'group' && !!el.assetFrame
+  if (el.opacity !== undefined && el.opacity !== 1 && !assetFrame) out.base = el.opacity
   if (effect.runtime) {
     ectx.ease = runtimeEasing(spec, a.duration, fps)
     Object.assign(out, effect.runtime(ectx))

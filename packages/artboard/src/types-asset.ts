@@ -27,6 +27,12 @@ export interface AssetRig {
   bones: Record<string, AssetBone>
 }
 
+/** a pixel `frames` asset's clips: frame names in play order, at `fps` (svg-asset-library.md, 15) */
+export interface AssetFrames {
+  fps: number
+  clips: Record<string, string[]>
+}
+
 /**
  * where an asset came from (svg-asset-library.md, 13 Provenance): its library or sample id,
  * and the library pack it was read from (only for a library asset chosen from the source)

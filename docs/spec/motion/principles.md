@@ -89,7 +89,7 @@ pure function of progress.
 | `spring-*`  | damped oscillator, closed form (below)                          | Pop, squash, cards, app taps                             |
 | `ink`       | `cubic-bezier(.12, .8, .2, 1)`                                  | Ink and water bleeding: a fast spread, a long tail       |
 | `classic`   | `cubic-bezier(.2, .7, .2, 1)`                                   | The kept effects' curve (2.1), unchanged                 |
-| `steps(n)`  | holds, as CSS `steps(n, end)`; n from 1 to 99                   | Dissolves, choppy windows, pixel effects                 |
+| `steps(n)`  | holds, as CSS `steps(n, end)`, sampled effects too; n 1 to 99   | Dissolves, choppy windows, pixel effects                 |
 | `on-twos`   | time quantised to 12 fps (`on-threes`: 8 fps), over any easing  | Stop-motion, hand-drawn, cut-out, kitsch                 |
 | `flicker`   | seeded pattern of dips over a base easing (never > 3 flashes/s) | Neon, candle, CRT, livestream flash                      |
 

@@ -77,6 +77,11 @@ export interface TargetGeom {
   blend?: BlendMode
   /** px it draws past its box: its clips are measured in the box grown by it (10.2) */
   outset?: number
+  /**
+   * a pixel asset's frame group (svg-asset-library.md, 15 Hosts): captured at full opacity,
+   * drawn at this one, its rest opacity, while no step sets its opacity, which is its own
+   */
+  rest?: number
 }
 
 /** a layer: what it draws (page px) and which targets move it, outermost first */
@@ -487,9 +492,12 @@ export function pageOps(
       const g = meta.targets[key]
       // a still target's own clip (masks-blend.md 10.5)
       if (!st && g?.clip) shapes.push({ matrix: mul(matrix, g.box), shape: g.clip })
-      if (!st) continue
+      if (!st) {
+        if (g?.rest !== undefined) alpha *= g.rest
+        continue
+      }
       if (!st.visible) return
-      alpha *= st.opacity ?? 1
+      alpha *= st.opacity ?? g?.rest ?? 1
       if (g) {
         const outer = matrix
         if (g.frame) shapes.push({ matrix: mul(outer, g.box), shape: { rect: [0, 0, g.w, g.h] } })

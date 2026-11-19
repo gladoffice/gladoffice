@@ -12,8 +12,15 @@ import type { ElementComposite } from './animation/clip-shape'
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import type { DocMotion, FilmSettings } from './types-motion'
 export type { DocMotion, FilmSettings, MotionPolicy } from './types-motion'
-import type { AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
-export type { AssetBone, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
+import type { AssetFrames, AssetProvenance, AssetRig, AssetSwatch, SwatchRefs } from './types-asset'
+export type {
+  AssetBone,
+  AssetFrames,
+  AssetProvenance,
+  AssetRig,
+  AssetSwatch,
+  SwatchRefs,
+} from './types-asset'
 import type { AudioClip, Captions } from './types-video'
 import type { FormControlElement, TextCalc } from './types-form'
 export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
@@ -1238,6 +1245,12 @@ export interface GroupElement extends ElementBase, AssetProvenance {
   assetSwatches?: AssetSwatch[]
   assetRig?: AssetRig
   pivot?: [number, number]
+  /**
+   * a pixel `frames` asset (svg-asset-library.md, 15 Hosts): the asset group's clips; a frame
+   * group's frame, whose step opacity is its own, not a factor of its rest opacity
+   */
+  assetFrames?: AssetFrames
+  assetFrame?: string
 }
 
 export interface CellBorder {
