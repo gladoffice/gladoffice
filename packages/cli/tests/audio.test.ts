@@ -124,6 +124,58 @@ describe('audio command', () => {
     expect(codes).not.toContain('leading-silence')
   })
 
+  it('audio_apply compresses and limits a WAV', async () => {
+    const path = voice(dir, 'dynamics.wav')
+    const out = join(dir, 'limited.wav')
+    const r = await call('audio_apply', {
+      file: path,
+      ops: [
+        { op: 'compressor', thresholdDb: -24, ratio: 4, makeupDb: 6 },
+        { op: 'limiter', gainDb: 12, ceilingDb: -2 },
+      ],
+      out,
+    })
+    expect(r.isError, r.text).toBe(false)
+    const level = peak(readWav(readFileSync(out)).channels)
+    expect(level).toBeLessThanOrEqual(10 ** (-2 / 20) + 1e-4)
+    expect(level).toBeGreaterThan(0.7)
+  })
+
+  it('audio_apply adds labels a WAV keeps, and audio_render writes a file per label range', async () => {
+    const path = voice(dir, 'labelled.wav')
+    const r = await call('audio_apply', {
+      file: path,
+      ops: [
+        { op: 'addLabel', text: 'Lead-in', at: 0, to: 0.5 },
+        { op: 'addLabel', text: 'Tone', at: 0.5, to: 2.5 },
+        { op: 'addLabel', text: 'Mark', at: 1 },
+      ],
+    })
+    expect(r.isError, r.text).toBe(false)
+    const read = await call('audio_read', { file: path })
+    expect(read.json().detail.labels).toEqual(
+      [
+        { id: 'l1', from: 0, to: 0.5, text: 'Lead-in' },
+        { id: 'l3', from: 1, to: 1, text: 'Mark' },
+        { id: 'l2', from: 0.5, to: 2.5, text: 'Tone' },
+      ]
+        .sort((a, b) => a.from - b.from)
+        .map((l, i) => ({ ...l, id: `l${i + 1}` })),
+    )
+    const parts = await call('audio_render', {
+      file: path,
+      out: join(dir, 'parts', 'take.flac'),
+      labels: true,
+    })
+    expect(parts.isError, parts.text).toBe(false)
+    const files = parts.json().detail.files as string[]
+    expect(files.map((f) => f.split(/[\\/]/).pop())).toEqual([
+      'take 01 Lead-in.flac',
+      'take 02 Tone.flac',
+    ])
+    expect(readFlac(readFileSync(files[1]!)).channels[0]!.length).toBe(2 * RATE)
+  })
+
   it('audio_apply inserts a built-in sound effect', async () => {
     const path = voice(dir, 'sfx.wav')
     const out = join(dir, 'with-sfx.wav')

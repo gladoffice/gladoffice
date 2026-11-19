@@ -4,6 +4,8 @@ import { basename, extname } from 'node:path'
 import { AudioDoc, isWav, mix, readWav, remap, resample, type Channels } from '@gladoffice/audio-core'
 import { encodeAudio } from '@gladoffice/audio-core/encoders/encode'
 import { readFlac } from '@gladoffice/audio-core/flac-decode'
+import { labelParts } from '@gladoffice/audio-core/label-parts'
+import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import { checkAudio, type AudioIssueCode } from '@gladoffice/audio-core/inspect'
 import { audioOpCatalogBody } from '@gladoffice/audio-core/ops'
 import { SFX_IDS } from '@gladoffice/music-core/sfx-ids'
@@ -79,7 +81,10 @@ export async function openAudio(
   env?: NodeJS.ProcessEnv,
 ): Promise<OpenedAudio> {
   const { channels, sampleRate, bits, format } = await decodeAudioFile(bytes, file, env)
-  const doc = AudioDoc.fromChannels(channels, sampleRate, basename(file).replace(/\.[^.]+$/, ''))
+  const one = AudioDoc.fromChannels(channels, sampleRate, basename(file).replace(/\.[^.]+$/, ''))
+  // a WAV's cue points are its labels (docs/spec/audio.md, Labels)
+  const labels = isWav(bytes) ? readWavLabels(bytes) : []
+  const doc = labels.length ? new AudioDoc(sampleRate, channels.length, one.tracks, labels) : one
   return { doc, format, bits }
 }
 
@@ -166,7 +171,7 @@ export const MP3_BITRATES = [32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224
 
 /**
  * The mix in a format: WAV and FLAC at 16 or 24 bits, MP3 at `kbps` (default 192 kbit/s)
- * with the editor's encoder.
+ * with the editor's encoder. A WAV keeps the labels as cue points.
  */
 export async function encodeMix(
   doc: AudioDoc,
@@ -174,7 +179,24 @@ export async function encodeMix(
   bits: 16 | 24,
   kbps?: number,
 ): Promise<Uint8Array> {
-  return encodeSound(mix(doc), doc.sampleRate, format, { bits, kbps })
+  const bytes = await encodeSound(mix(doc), doc.sampleRate, format, { bits, kbps })
+  return format === 'wav' ? withWavLabels(bytes, doc.labels) : bytes
+}
+
+/** each range label's part of the mix as its own file (docs/spec/audio.md, Labels) */
+export async function encodeLabelParts(
+  doc: AudioDoc,
+  format: AudioRenderFormat,
+  bits: 16 | 24,
+  kbps?: number,
+): Promise<{ name: string; bytes: Uint8Array }[]> {
+  const parts = []
+  for (const part of labelParts(doc))
+    parts.push({
+      name: part.name,
+      bytes: await encodeSound(part.channels, doc.sampleRate, format, { bits, kbps }),
+    })
+  return parts
 }
 
 /**

@@ -11,6 +11,7 @@ import {
   remap,
   resample,
   type Channels,
+  type Label,
   type Clipboard,
   type TrackPatch,
 } from '@gladoffice/audio-core'
@@ -93,6 +94,10 @@ export class AudioController {
   note = $state(false)
   noiseProfile = $state.raw<Channels | undefined>(undefined)
   clipboard = $state.raw<Clipboard | undefined>(undefined)
+  /** the label whose text the label strip is editing, or null (docs/spec/audio.md, Labels) */
+  editingLabel = $state<string | null>(null)
+  /** writes each range label's file through the shell's export (the mount sets it) */
+  exportLabels: (() => Promise<void>) | undefined
   player = new Player()
   /** the shell's library opener (EditorContext.openLibrary), when the host has one */
   openLibrary: EditorContext['openLibrary']
@@ -335,6 +340,48 @@ export class AudioController {
 
   silence(): void {
     if (this.hasRange) this.#run([{ op: 'silence', ...this.#range() }])
+  }
+
+  /** the document's labels, in time order */
+  get labels(): readonly Label[] {
+    void this.version
+    return this.doc.labels
+  }
+
+  /** a label at the selection, a range when it is one; its text then opens for typing */
+  addLabel(): void {
+    const id = this.doc.nextLabelId()
+    const { start, end } = this.selection
+    const text = this.t('labelName', { n: this.doc.labels.length + 1 })
+    const op = { op: 'addLabel', text, at: start / this.rate, to: end / this.rate }
+    if (this.#run([op])) this.editingLabel = id
+  }
+
+  /** a label's text, or its place in frames (a range keeps its length), as one undo step */
+  setLabel(id: string, patch: { text?: string; at?: number }): void {
+    const old = this.doc.labels.find((l) => l.id === id)
+    if (!old) return
+    const text = patch.text?.trim()
+    const same = (text === undefined || text === old.text) && (patch.at ?? old.at) === old.at
+    if (same || text === '') return
+    const at = patch.at === undefined ? {} : { at: patch.at / this.rate }
+    this.#run([{ op: 'setLabel', label: id, ...(text ? { text } : {}), ...at }])
+  }
+
+  removeLabel(id: string): void {
+    this.#run([{ op: 'removeLabel', label: id }])
+  }
+
+  /** a label's place selected on the selected track (a point places the cursor) */
+  selectLabel(id: string): void {
+    const label = this.doc.labels.find((l) => l.id === id)
+    if (!label) return
+    const end = this.#trackEnd(this.selection.track)
+    this.select({
+      ...this.selection,
+      start: Math.min(label.at, end),
+      end: Math.min(label.end, end),
+    })
   }
 
   undo(): void {

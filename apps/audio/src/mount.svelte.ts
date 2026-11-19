@@ -5,6 +5,7 @@
  */
 import { mount, unmount } from 'svelte'
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform'
+import type { Zippable } from 'fflate'
 import { AudioDoc, mix } from '@gladoffice/audio-core'
 import AudioEditor from './AudioEditor.svelte'
 import Opening from './Opening.svelte'
@@ -99,6 +100,8 @@ export async function mountEditor(
     bits = decoded.bits
     codec = decoded.codec
     doc = AudioDoc.fromChannels(decoded.channels, decoded.sampleRate, base(original.name))
+    if (decoded.labels)
+      doc = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, decoded.labels)
   } else
     doc = new AudioDoc(48000, 2, [AudioDoc.newTrack(text(strings, lang, 'trackName', { n: 1 }))])
 
@@ -140,6 +143,34 @@ export async function mountEditor(
   )
   controller.strings = strings
   controller.lang = context.lang
+  // Export label ranges: a ZIP of one WAV per range label (docs/spec/audio.md, Labels)
+  controller.exportLabels = async () => {
+    const zip = await controller.runTask(
+      () => controller.t('working'),
+      async () => {
+        const [{ labelParts }, { writeWav }, { zipSync }] = await Promise.all([
+          import('@gladoffice/audio-core/label-parts'),
+          import('@gladoffice/audio-core/wav'),
+          import('fflate'),
+        ])
+        const parts = labelParts(doc)
+        const files: Zippable = {}
+        for (const part of parts)
+          files[`${part.name}.wav`] = [writeWav(part.channels, doc.sampleRate, bits), { level: 0 }]
+        return { bytes: zipSync(files), count: parts.length }
+      },
+      false,
+    )
+    if (!zip.count) return
+    const written = await context.exportFile({
+      id: crypto.randomUUID(),
+      name: `${base(name)} labels.zip`,
+      bytes: zip.bytes,
+      mimeType: 'application/zip',
+      lastModified: Date.now(),
+    })
+    if (written) controller.inform(controller.t('labelsExported', { count: zip.count }))
+  }
   // the sound effects library opens in the shell (docs/spec/libraries.md, 2)
   if (context.openLibrary) controller.openLibrary = context.openLibrary.bind(context)
   props.controller = controller
@@ -269,9 +300,15 @@ export async function mountEditor(
           ? given
           : bitrateOf(savingFormat)
       // a recovery copy is written quietly, with no status
-      const bytes = options?.background
+      const sound = options?.background
         ? await encode(savingFormat, mix(doc), doc.sampleRate, { kbps })
         : await encodeForSave(savingFormat, kbps)
+      // a WAV keeps the labels as cue points; another format cannot (docs/spec/audio.md, Labels)
+      const wav = savingFormat === 'wav' || savingFormat === 'wav24'
+      const bytes =
+        wav && doc.labels.length
+          ? (await import('@gladoffice/audio-core/wav-labels')).withWavLabels(sound, doc.labels)
+          : sound
       const mimeType = FORMATS.find((f) => f.id === savingFormat)!.mimeType
       const file = {
         id: original?.id ?? untitledId,
@@ -281,6 +318,8 @@ export async function mountEditor(
         lastModified: Date.now(),
       }
       const notices = options?.background ? [] : leftOut()
+      if (!wav && doc.labels.length && !options?.background)
+        notices.push(controller.t('labelsNotKept'))
       if (chosen && savingFormat === foreign)
         notices.unshift(
           controller.t('cannotWrite', {

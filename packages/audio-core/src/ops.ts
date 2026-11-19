@@ -36,11 +36,14 @@ import {
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
 import { mix } from './mix'
 import { AudioDoc, type Channels, type Clipboard, type Ducking } from './model'
+import { applyLabelOp, isLabelOp } from './ops-labels'
+import { isLazyEffect, LAZY_EFFECTS, type LazyEffectName, type RangeEffect } from './ops-effects'
 import { remap, resample } from './resample'
 
 import { AUDIO_OP_NAMES, type AudioOpName, GROUPS, OPS, type OpSpec, schemaOf } from './op-specs'
 
 export { AUDIO_OP_NAMES, type AudioOpName }
+export { LAZY_EFFECT_NAMES } from './ops-effects'
 
 let cached: { ids: readonly string[]; voices: readonly string[]; body: OpCatalogBody } | undefined
 
@@ -244,6 +247,8 @@ export interface AudioOpModules {
   files?: Map<string, Channels>
   /** the speech made for a `tts` op */
   speech?: (op: AudioOp) => Spoken | undefined
+  /** the lazily loaded effects the batch uses (./ops-effects) */
+  effects?: Partial<Record<LazyEffectName, RangeEffect>>
 }
 
 export interface AudioOpsApplied {
@@ -632,6 +637,13 @@ function applyOne(state: State, op: AudioOp): string {
       doc.setTrack(id, patch)
       return `set ${Object.keys(patch).join(', ')} of ${nameOf(doc, id)}`
     }
+    default: {
+      if (isLabelOp(op.op))
+        return applyLabelOp(doc, { ...op, op: op.op }, state.selection, usageOf(op.op))
+      const name = op.op as LazyEffectName
+      const run = need(state.modules.effects?.[name], op)
+      return effect(state, op, LAZY_EFFECTS[name].label(op), (c, r) => run(c, r, op))
+    }
   }
 }
 
@@ -682,7 +694,7 @@ export function applyAudioOpsSync(
   modules: AudioOpModules = {},
 ): AudioOpsResult {
   const rawOps = canonicalAudioOps(ops)
-  const scratch = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks)
+  const scratch = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks, doc.labels)
   const selection = env.selection ?? { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
   const state: State = {
     doc: scratch,
@@ -702,8 +714,8 @@ export function applyAudioOpsSync(
       return failure(index, rawOps[index], err)
     }
   }
-  const changed = scratch.tracks !== doc.tracks
-  if (changed) doc.commit(scratch.tracks)
+  const changed = scratch.tracks !== doc.tracks || scratch.labels !== doc.labels
+  if (changed) doc.commit(scratch.tracks, scratch.labels)
   return { summary, selection: state.selection, clipboard: state.clipboard, changed }
 }
 
@@ -731,6 +743,8 @@ export async function applyAudioOps(
   const names = new Set(ops.map((op) => op.op))
   if (names.has('noiseReduction')) modules.reduceNoise = (await import('./noise')).reduceNoise
   if (names.has('insertSound')) modules.sfx = await import('@gladoffice/music-core/sfx')
+  for (const name of names)
+    if (isLazyEffect(name)) (modules.effects ??= {})[name] = await LAZY_EFFECTS[name].load()
   if (names.has('tempo') || names.has('pitch')) {
     const stretch = await import('./stretch')
     modules.tempo = stretch.tempo

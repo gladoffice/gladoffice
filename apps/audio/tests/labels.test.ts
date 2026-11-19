@@ -1,0 +1,112 @@
+// SPDX-License-Identifier: Apache-2.0
+// The label strip, its commands and what a save keeps of the labels (docs/spec/audio.md,
+// More effects › Labels).
+import { describe, expect, it, vi } from 'vitest'
+import { flushSync } from 'svelte'
+import { unzipSync } from 'fflate'
+import { readWav } from '@gladoffice/audio-core'
+import { readWavLabels, withWavLabels } from '@gladoffice/audio-core/wav-labels'
+import {
+  RATE,
+  button,
+  click,
+  open,
+  press,
+  ramp,
+  selectFrames,
+  setup,
+  soundFile,
+  ui,
+} from './harness'
+
+setup()
+
+/** the strip loads on the first label: wait for it */
+const strip = async () => {
+  await vi.waitFor(() => expect(ui.host.querySelector('.au-labels')).not.toBeNull())
+  flushSync()
+}
+const labelButtons = () => [...ui.host.querySelectorAll<HTMLButtonElement>('.au-label')]
+
+function key(target: Element, k: string) {
+  target.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }))
+  flushSync()
+}
+
+describe('audio labels', () => {
+  it('Add label names the selection and Enter keeps the text typed; a click selects its range', async () => {
+    await open(soundFile([ramp(2), ramp(2)]))
+    expect(ui.host.querySelector('.au-labels')).toBeNull()
+    selectFrames(1000, 3000)
+    click('toolbar.addLabel')
+    await strip()
+    const field = ui.host.querySelector<HTMLInputElement>('.au-label-field')!
+    expect(field.value).toBe('Label 1')
+    field.value = 'Intro'
+    key(field, 'Enter')
+    const [label] = labelButtons()
+    expect(label!.textContent).toBe('Intro')
+    // undo takes the label's name back, then the label
+    click('quick.undo')
+    expect(labelButtons()[0]!.textContent).toBe('Label 1')
+    click('quick.redo')
+    // a click on the label selects its range
+    press('Home')
+    labelButtons()[0]!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+    labelButtons()[0]!.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 }))
+    flushSync()
+    expect(ui.host.querySelector('[aria-label="Playback"]')!.textContent).toContain(
+      'Selection 0:00.125 – 0:00.375',
+    )
+    // Ctrl+B adds a point at the cursor; Delete on a focused label removes it
+    press('Home')
+    press('b', { ctrlKey: true, metaKey: true })
+    await vi.waitFor(() => expect(ui.host.querySelector('.au-label-field')).not.toBeNull())
+    key(ui.host.querySelector('.au-label-field')!, 'Escape')
+    expect(labelButtons()).toHaveLength(2)
+    key(labelButtons()[0]!, 'Delete')
+    expect(labelButtons().map((b) => b.textContent)).toEqual(['Intro'])
+  })
+
+  it('a WAV opens with its labels and saves them back; another format says it leaves them out', async () => {
+    const labels = [
+      { id: 'l1', at: 0, end: 4000, text: 'Intro' },
+      { id: 'l2', at: 8000, end: 8000, text: 'Cue' },
+    ]
+    const file = soundFile([ramp(2), ramp(2)])
+    await open({ ...file, bytes: withWavLabels(file.bytes, labels) })
+    await strip()
+    expect(labelButtons().map((b) => b.textContent)).toEqual(['Intro', 'Cue'])
+    const saved = await ui.handle!.save({ format: 'wav24' })
+    expect(readWavLabels(saved.bytes)).toEqual(labels)
+    const flac = await ui.handle!.save({ format: 'flac' })
+    expect(flac.notices).toContain(
+      'Labels are kept only in WAV files; this file was saved without them.',
+    )
+  })
+
+  it('Export label ranges writes a ZIP of one WAV per range label', async () => {
+    const ctx = await open(soundFile([ramp(2), ramp(2)]))
+    expect(button('toolbar.exportLabels')!.disabled).toBe(true)
+    press('Escape')
+    selectFrames(0, 4000)
+    click('toolbar.addLabel')
+    await strip()
+    key(ui.host.querySelector('.au-label-field')!, 'Enter')
+    selectFrames(8000, 12000)
+    click('toolbar.addLabel')
+    await vi.waitFor(() => expect(ui.host.querySelector('.au-label-field')).not.toBeNull())
+    const field = ui.host.querySelector<HTMLInputElement>('.au-label-field')!
+    field.value = 'Out/ro'
+    key(field, 'Enter')
+    click('toolbar.exportLabels')
+    await vi.waitFor(() => expect(ctx.exportFile).toHaveBeenCalled())
+    const zip = vi.mocked(ctx.exportFile).mock.calls[0]![0]
+    expect(zip.name).toBe('voice labels.zip')
+    const files = unzipSync(zip.bytes)
+    expect(Object.keys(files)).toEqual(['01 Label 1.wav', '02 Out ro.wav'])
+    expect(readWav(files['02 Out ro.wav']!).channels[0]!.length).toBe(4000)
+    await vi.waitFor(() => expect(ui.host.textContent).toContain('2 label ranges exported.'))
+    void RATE
+  })
+})

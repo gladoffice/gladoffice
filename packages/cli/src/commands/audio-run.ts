@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { basename, extname } from 'node:path'
+import { basename, dirname, extname, join } from 'node:path'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import { checkResult } from '../check'
 import { describeAudio } from '@gladoffice/audio-core/inspect'
@@ -7,6 +7,7 @@ import { applyAudioOps } from '@gladoffice/audio-core/ops'
 import {
   AUDIO_CHECKS,
   audioIssueDrafts,
+  encodeLabelParts,
   encodeMix,
   loadForDoc,
   MP3_BITRATES,
@@ -98,7 +99,7 @@ async function read(file: string | undefined, ctx: CommandContext): Promise<Comm
     )
     .join('\n')
   return {
-    summary: `${basename(path)}: ${format}, ${info.seconds} s, ${info.sampleRate} Hz, ${info.channels} channel(s), ${info.tracks.length} track(s)\n${tracks}`,
+    summary: `${basename(path)}: ${format}, ${info.seconds} s, ${info.sampleRate} Hz, ${info.channels} channel(s), ${info.tracks.length} track(s)${info.labels ? `, ${info.labels.length} label(s)` : ''}\n${tracks}`,
     detail: { format, ...info },
   }
 }
@@ -209,8 +210,10 @@ async function render(
       },
     )
   const kbps = bitrateFlag(args, format)
-  const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
   const depth = bitsFlag(args) ?? bits
+  if (flagBool(args, 'labels'))
+    return renderLabels(path, out, args, ctx, { doc, format, depth, kbps })
+  const output = resolveOutput(out, ctx, { force: flagBool(args, 'force'), fresh: true })
   await writeChecked(output, await encodeMix(doc, format as AudioRenderFormat, depth, kbps))
   return {
     summary: `rendered the mix of ${basename(path)} → ${basename(output)}`,
@@ -221,5 +224,44 @@ async function render(
       seconds: Math.round((doc.length / doc.sampleRate) * 1000) / 1000,
       sampleRate: doc.sampleRate,
     },
+  }
+}
+
+/**
+ * `render --labels`: one file per range label, named after --out with the label's place
+ * and text ("song.flac" → "song 01 Intro.flac"), in --out's folder.
+ */
+async function renderLabels(
+  path: string,
+  out: string,
+  args: ParsedArgs,
+  ctx: CommandContext,
+  {
+    doc,
+    format,
+    depth,
+    kbps,
+  }: { doc: OpenedAudio['doc']; format: string; depth: 16 | 24; kbps?: number },
+): Promise<CommandResult> {
+  const parts = await encodeLabelParts(doc, format as AudioRenderFormat, depth, kbps)
+  if (!parts.length)
+    throw new CliError(EXIT.usage, `${basename(path)} has no range labels`, undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'add range labels with `audio apply` (addLabel with at and to) first',
+    })
+  const stem = basename(out, extname(out))
+  const written: string[] = []
+  for (const part of parts) {
+    const output = resolveOutput(join(dirname(out), `${stem} ${part.name}.${format}`), ctx, {
+      force: flagBool(args, 'force'),
+      fresh: true,
+    })
+    await writeChecked(output, part.bytes)
+    written.push(output)
+  }
+  return {
+    summary: `rendered ${written.length} label range(s) of ${basename(path)} → ${written.map((p) => basename(p)).join(', ')}`,
+    outputPath: written[0],
+    detail: { format, files: written },
   }
 }

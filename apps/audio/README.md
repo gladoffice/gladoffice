@@ -22,6 +22,7 @@ catalogue are in `@gladoffice/audio-core`; this app only drives and draws them.
 - `src/controller.svelte.ts`: state and commands; every edit is an op of `@gladoffice/audio-core/ops`.
 - `src/decode.ts`, `src/player.ts`, `src/recorder.ts`, `src/view.ts`: open, play, record, timeline maths.
 - `src/effects.ts`, `src/effect-run.ts`, `src/effect.worker.ts`: effects run in a worker.
+- `src/LabelStrip.svelte`: the labels under the ruler, loaded once the document has one (docs/spec/audio.md, Labels).
 - `src/SoundPicker.svelte`: the Sound effects button's popover of built-in sounds, loaded when it first opens (names from `@gladoffice/artboard/sound/label-names`, sounds from `@gladoffice/music-core/sfx` on use), ending with the Sound effects library… link.
 - `src/sound-library/`: the sound effects library's view, its own dictionary and `soundFile`.
 - `src/formats.ts`, `src/encode/`: Save As formats, the M4A writer, WebCodecs, the encode worker.

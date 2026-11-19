@@ -5,6 +5,8 @@
  */
 import type { JsonSchema } from '@gladoffice/platform/op-catalog'
 import { EQ_BANDS } from './effects'
+import { LABEL_OPS } from './ops-labels'
+import { LAZY_EFFECTS, type LazyEffectSpec } from './ops-effects'
 
 const num = (description: string, minimum?: number, maximum?: number): JsonSchema => ({
   type: 'number',
@@ -47,7 +49,7 @@ export interface OpSpec {
   example?: string
 }
 
-export const OPS = {
+const BASE_OPS = {
   select: {
     group: 'edit',
     note: 'Select a range of a track (from = to places the cursor); without from and to, the whole track. Later ops without track, from and to act on it; only select sets it (an op with its own from and to does not), and their records end "(the selection)" or "(the whole track)".',
@@ -239,6 +241,21 @@ export const OPS = {
   },
 } satisfies Record<string, OpSpec>
 
+/** the lazily loaded effects (./ops-effects), each on a range like the others */
+const withRange = <T extends Record<string, LazyEffectSpec>>(specs: T) =>
+  Object.fromEntries(
+    Object.entries(specs).map(([name, spec]) => [
+      name,
+      { ...spec, fields: { ...RANGE, ...spec.fields } },
+    ]),
+  ) as Record<string, OpSpec> as { [K in keyof T]: OpSpec }
+
+export const OPS = {
+  ...BASE_OPS,
+  ...withRange(LAZY_EFFECTS),
+  ...(LABEL_OPS satisfies Record<string, OpSpec>),
+}
+
 export type AudioOpName = keyof typeof OPS
 export const AUDIO_OP_NAMES = Object.keys(OPS) as AudioOpName[]
 
@@ -248,9 +265,18 @@ export const GROUPS: { name: string; summary: string }[] = [
     summary:
       'selection, clipboard, delete, trim, split, crossfade, join, built-in sound effects, speech, silence',
   },
-  { name: 'level', summary: 'gain, normalize, fades, loudness' },
-  { name: 'repair', summary: 'noise reduction, removing silence, EQ' },
-  { name: 'time', summary: 'tempo, pitch, reverse' },
+  {
+    name: 'level',
+    summary: 'gain, normalize, fades, loudness, compressor, limiter, volume envelope',
+  },
+  {
+    name: 'repair',
+    summary: 'noise reduction, removing silence, EQ, high-pass, low-pass, de-click',
+  },
+  { name: 'time', summary: 'tempo, pitch, reverse, speed' },
+  { name: 'space', summary: 'reverb, echo' },
+  { name: 'channels', summary: 'stereo to mono, swapping left and right, balance' },
+  { name: 'labels', summary: 'labels naming points and ranges of the sound' },
   { name: 'tracks', summary: 'adding, removing and changing tracks: volume, mute, solo, ducking' },
 ]
 

@@ -11,7 +11,9 @@ const RATE = 8000
 
 function doc(seconds = 4) {
   const left = sine(440, seconds, RATE)
-  const d = AudioDoc.fromChannels([left, left.slice()], RATE, 'Voice')
+  const one = AudioDoc.fromChannels([left, left.slice()], RATE, 'Voice')
+  // with a label, for the label ops
+  const d = new AudioDoc(RATE, 2, one.tracks, [{ id: 'l1', at: 0, end: RATE, text: 'Intro' }])
   return { doc: d, id: d.tracks[0]!.id }
 }
 
@@ -43,6 +45,19 @@ const VALID: Record<string, Record<string, unknown>> = {
   select: { from: 1, to: 2 },
   insertSound: { sound: 'click' },
   tts: { text: 'Hello.' },
+  compressor: { thresholdDb: -20, ratio: 3 },
+  limiter: { ceilingDb: -1 },
+  reverb: { roomSize: 60 },
+  echo: { delay: 0.25 },
+  highPass: { frequency: 100, slope: 12 },
+  lowPass: { frequency: 3000 },
+  declick: { threshold: 8 },
+  channels: { mode: 'mono' },
+  speed: { speed: 150 },
+  envelope: { points: [{ at: 0, db: -6 }] },
+  addLabel: { text: 'Intro', at: 0, to: 1 },
+  setLabel: { label: 'l1', text: 'Verse' },
+  removeLabel: { label: 'l1' },
 }
 
 /** an input each op refuses, and a word the fault names */
@@ -73,6 +88,19 @@ const INVALID: Record<string, [Record<string, unknown>, string]> = {
   select: [{ to: 99 }, 'end'],
   insertSound: [{ sound: 'klick' }, 'sound'],
   tts: [{ text: 'Hello.', speed: 3 }, 'speed'],
+  compressor: [{ ratio: 0.5 }, 'ratio'],
+  limiter: [{ ceilingDb: 1 }, 'ceilingDb'],
+  reverb: [{ mix: 150 }, 'mix'],
+  echo: [{ delay: 0 }, 'delay'],
+  highPass: [{ slope: 60 }, 'slope'],
+  lowPass: [{ frequency: 5 }, 'frequency'],
+  declick: [{ maxLength: 50 }, 'maxLength'],
+  channels: [{ mode: 'stereo' }, 'mode'],
+  speed: [{ speed: 300 }, 'speed'],
+  envelope: [{ startDb: -100 }, 'startDb'],
+  addLabel: [{ at: 1 }, 'text'],
+  setLabel: [{ label: 'l1', at: 99 }, 'at'],
+  removeLabel: [{ label: 'nope' }, 'label'],
 }
 
 describe('audio ops', () => {

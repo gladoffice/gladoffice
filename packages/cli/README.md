@@ -116,6 +116,7 @@ gladoffice audio apply voice.wav --ops ops.json [--dry-run] [--out voice.flac] [
 gladoffice audio check voice.wav [--target -16] --json
 gladoffice audio render voice.wav --out voice.mp3 [--format wav|flac|mp3] [--bits 24] [--bitrate 128]
 gladoffice tts --text "Hello." --out hello.wav [--voice af_maple] [--speed 1.2] [--captions hello.srt]   # offline speech (Chinese, English), word times in detail.words
+gladoffice audio render talk.wav --out parts/talk.flac --labels   # one file per range label: "talk 01 Intro.flac"…
 
 gladoffice svg create --out walk.svg --width 800 --height 600 [--background '#ffffff'] [--force]   # a blank drawing of the SVG Vector editor
 gladoffice svg read walk.svg [--ids leg,arm] [--time 500] --json   # artboard, layers, bones, IK and tracks (--ids: path data in full)
@@ -221,12 +222,13 @@ editorial popularity scores from 0 to 100; generated originals have 0.
 ### Sound (`.wav`, `.flac`, `.mp3`, `.m4a`, `.ogg`)
 
 `audio read|apply|check|render` work on sound files with the Audio editor's
-document and ops (`guide audio`: edit, level, repair, time, tracks; times in
-seconds). `audio read` lists the tracks with their loudness, peak and quiet
+document and ops (`guide audio`: edit, level, repair, time, space, channels,
+labels, tracks; times in seconds). `audio read` lists the tracks with their loudness, peak and quiet
 stretches, never the samples; `audio apply` runs one batch (strict by default; `--mode best-effort`) and writes the
 mix back (in place as WAV, FLAC or MP3, or `--out` with `.wav`, `.flac` or `.mp3`); `audio check` reports clipping,
 loudness against `--target`, silence at the ends and DC offset; `audio render`
-writes the mix as WAV, FLAC or MP3 (`--bitrate`, kbit/s, default 192). WAV and FLAC
+writes the mix as WAV, FLAC or MP3 (`--bitrate`, kbit/s, default 192), or with
+`--labels` one file per range label. A WAV keeps the labels as cue points. WAV and FLAC
 open in Node; MP3, M4A/AAC, Ogg and Opus are decoded by the editor's own decoder in a
 local Chrome, Chromium or Edge (without one: `unavailable`, convert to WAV or FLAC
 first). `info` describes these files from their headers. MCP: `audio_read`, `audio_apply`, `audio_check`, `audio_render`.

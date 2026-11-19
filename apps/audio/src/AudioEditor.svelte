@@ -174,6 +174,7 @@
     else if (key === 'delete' || key === 'backspace') run(() => c.remove())
     else if (!mod) return
     else if (key === 'a') run(() => c.selectAll())
+    else if (key === 'b') run(() => c.addLabel())
     else if (key === 'x') run(() => c.cut())
     else if (key === 'c') run(() => c.copy())
     else if (key === 'v') run(() => c.paste())
@@ -298,6 +299,20 @@
     ...edits.slice(4).map(editEntry),
     'separator',
     ...speechEntries(),
+    // the labels (docs/spec/audio.md, Labels)
+    {
+      label: t('addLabel'),
+      shortcut: keys('⌘B'),
+      disabled: c.busy,
+      command: 'toolbar.addLabel',
+      run: () => c.addLabel(),
+    },
+    {
+      label: t('exportLabels'),
+      disabled: c.busy || !c.labels.some((l) => l.end > l.at),
+      command: 'toolbar.exportLabels',
+      run: () => void c.exportLabels?.(),
+    },
   ]
   /** Effects: each opens its dialog; none while a command runs */
   const effectEntries = (): MenuBarEntry[] =>
@@ -547,6 +562,11 @@
         <canvas bind:this={ruler} role="img" aria-label={t('ruler')} onpointerdown={seek}></canvas>
       </div>
     </div>
+    {#if c.labels.length}
+      {#await import('./LabelStrip.svelte') then { default: LabelStrip }}
+        <LabelStrip controller={c} {width} />
+      {/await}
+    {/if}
     <div class="au-tracks" role="group" aria-label={t('tracks')}>
       {#each tracks as track (track.id)}
         <Track controller={c} {track} {width} fill={tracks.length === 1} />

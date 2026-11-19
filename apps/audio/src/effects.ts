@@ -20,6 +20,18 @@ export type EffectId =
   | 'pitch'
   | 'eq'
   | 'reverse'
+  | 'compressor'
+  | 'limiter'
+  | 'reverb'
+  | 'echo'
+  | 'highPass'
+  | 'lowPass'
+  | 'declick'
+  | 'toMono'
+  | 'swapChannels'
+  | 'balance'
+  | 'changeSpeed'
+  | 'envelope'
 
 export interface Param {
   key: Key
@@ -40,6 +52,8 @@ export interface Effect {
    * noise sample, the cursor where two parts meet (docs/spec/audio.md, Effects)
    */
   modeless?: true
+  /** fields the op always takes from this entry (one op, several menu rows) */
+  fixed?: Record<string, unknown>
 }
 
 const p = (key: Key, field: string, min: number, max: number, step: number, value: number) => ({
@@ -54,6 +68,7 @@ const p = (key: Key, field: string, min: number, max: number, step: number, valu
 /** the effect's op with these settings, on the selection */
 export const effectOp = (effect: Effect, values: number[]) => ({
   op: effect.op,
+  ...effect.fixed,
   ...Object.fromEntries(effect.params.map((param, i) => [param.field, values[i]])),
 })
 
@@ -99,4 +114,70 @@ export const EFFECTS: Effect[] = [
     ).map(([key, field]) => p(key, field, -12, 12, 0.5, 0)),
   },
   { id: 'reverse', op: 'reverse', params: [] },
+  {
+    id: 'compressor',
+    op: 'compressor',
+    params: [
+      p('thresholdDb', 'thresholdDb', -60, 0, 1, -18),
+      p('ratio', 'ratio', 1, 20, 0.5, 4),
+      p('attackMs', 'attackMs', 0.1, 200, 1, 10),
+      p('releaseMs', 'releaseMs', 10, 2000, 10, 150),
+      p('makeupDb', 'makeupDb', 0, 24, 0.5, 0),
+    ],
+  },
+  {
+    id: 'limiter',
+    op: 'limiter',
+    params: [
+      p('inputGainDb', 'gainDb', 0, 24, 0.5, 0),
+      p('ceilingDb', 'ceilingDb', -24, 0, 0.1, -1),
+      p('releaseMs', 'releaseMs', 1, 1000, 5, 50),
+    ],
+  },
+  {
+    id: 'reverb',
+    op: 'reverb',
+    params: [
+      p('roomSize', 'roomSize', 0, 100, 5, 50),
+      p('damping', 'damping', 0, 100, 5, 50),
+      p('mix', 'mix', 0, 100, 5, 30),
+    ],
+  },
+  {
+    id: 'echo',
+    op: 'echo',
+    params: [p('delay', 'delay', 0.01, 5, 0.05, 0.5), p('decay', 'decay', 0, 95, 5, 50)],
+  },
+  {
+    id: 'highPass',
+    op: 'highPass',
+    params: [p('cutoffHz', 'frequency', 10, 20000, 10, 80), p('slope', 'slope', 12, 48, 12, 24)],
+  },
+  {
+    id: 'lowPass',
+    op: 'lowPass',
+    params: [p('cutoffHz', 'frequency', 10, 20000, 100, 8000), p('slope', 'slope', 12, 48, 12, 24)],
+  },
+  {
+    id: 'declick',
+    op: 'declick',
+    params: [
+      p('clickThreshold', 'threshold', 3, 50, 1, 10),
+      p('maxClickMs', 'maxLength', 0.1, 20, 0.5, 2),
+    ],
+  },
+  { id: 'toMono', op: 'channels', fixed: { mode: 'mono' }, params: [] },
+  { id: 'swapChannels', op: 'channels', fixed: { mode: 'swap' }, params: [] },
+  {
+    id: 'balance',
+    op: 'channels',
+    fixed: { mode: 'balance' },
+    params: [p('balancePercent', 'balance', -100, 100, 5, 0)],
+  },
+  { id: 'changeSpeed', op: 'speed', params: [p('speed', 'speed', 50, 200, 1, 110)] },
+  {
+    id: 'envelope',
+    op: 'envelope',
+    params: [p('startDb', 'startDb', -60, 24, 1, 0), p('endDb', 'endDb', -60, 24, 1, -12)],
+  },
 ]

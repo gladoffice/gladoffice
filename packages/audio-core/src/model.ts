@@ -45,6 +45,24 @@ export interface Clipboard {
   readonly length: number
 }
 
+/**
+ * A label on the document's timeline (docs/spec/audio.md, More effects › Labels): a point
+ * (`end === at`) or a range, in frames; labels do not move with edits to the tracks.
+ */
+export interface Label {
+  /** unique within the document: l1, l2… */
+  readonly id: string
+  readonly at: number
+  readonly end: number
+  readonly text: string
+}
+
+/** what an undo step holds: the track list and the labels, both shared by reference */
+interface Snapshot {
+  readonly tracks: readonly Track[]
+  readonly labels: readonly Label[]
+}
+
 export type TrackPatch = Partial<Pick<Track, 'name' | 'volume' | 'mute' | 'solo' | 'ducking'>>
 
 const end = (clip: Clip) => clip.at + clip.length
@@ -76,17 +94,20 @@ function opened(clips: readonly Clip[], at: number, length: number): Clip[] {
 
 export class AudioDoc {
   #tracks: readonly Track[]
-  #undo: (readonly Track[])[] = []
-  #redo: (readonly Track[])[] = []
-  #saved: readonly Track[]
+  #labels: readonly Label[]
+  #undo: Snapshot[] = []
+  #redo: Snapshot[] = []
+  #saved: Snapshot
 
   constructor(
     readonly sampleRate: number,
     readonly channelCount: number,
     tracks: readonly Track[] = [],
+    labels: readonly Label[] = [],
   ) {
     this.#tracks = tracks
-    this.#saved = tracks
+    this.#labels = labels
+    this.#saved = { tracks, labels }
   }
 
   /** a document of one track holding these channels */
@@ -105,6 +126,11 @@ export class AudioDoc {
     return this.#tracks
   }
 
+  /** the labels, in time order */
+  get labels(): readonly Label[] {
+    return this.#labels
+  }
+
   /** frames up to the end of the last clip */
   get length(): number {
     return Math.max(0, ...this.#tracks.map((t) => this.trackEnd(t.id)))
@@ -119,11 +145,11 @@ export class AudioDoc {
   }
 
   get dirty(): boolean {
-    return this.#tracks !== this.#saved
+    return this.#tracks !== this.#saved.tracks || this.#labels !== this.#saved.labels
   }
 
   markSaved(): void {
-    this.#saved = this.#tracks
+    this.#saved = { tracks: this.#tracks, labels: this.#labels }
   }
 
   track(id: string): Track {
@@ -136,11 +162,27 @@ export class AudioDoc {
     return Math.max(0, ...this.track(id).clips.map(end))
   }
 
-  /** one undo step: the new track list (an op batch commits its result this way) */
-  commit(tracks: readonly Track[]): void {
-    this.#undo.push(this.#tracks)
+  /** one undo step: the new track list and labels (an op batch commits its result this way) */
+  commit(tracks: readonly Track[], labels: readonly Label[] = this.#labels): void {
+    this.#undo.push({ tracks: this.#tracks, labels: this.#labels })
     this.#redo = []
     this.#tracks = tracks
+    this.#labels = labels
+  }
+
+  /** one undo step: the labels replaced, sorted by time */
+  setLabels(labels: readonly Label[]): void {
+    this.commit(
+      this.#tracks,
+      [...labels].sort((a, b) => a.at - b.at || a.end - b.end),
+    )
+  }
+
+  /** a label id no label has yet */
+  nextLabelId(): string {
+    let n = this.#labels.length + 1
+    while (this.#labels.some((l) => l.id === `l${n}`)) n++
+    return `l${n}`
   }
 
   #withClips(id: string, clips: readonly Clip[]): void {
@@ -149,22 +191,27 @@ export class AudioDoc {
 
   /** the current track list and up to `count - 1` before it, the latest last */
   recent(count: number): (readonly Track[])[] {
-    return [...this.#undo.slice(Math.max(0, this.#undo.length - count + 1)), this.#tracks]
+    return [
+      ...this.#undo.slice(Math.max(0, this.#undo.length - count + 1)).map((s) => s.tracks),
+      this.#tracks,
+    ]
   }
 
   undo(): boolean {
     const previous = this.#undo.pop()
     if (!previous) return false
-    this.#redo.push(this.#tracks)
-    this.#tracks = previous
+    this.#redo.push({ tracks: this.#tracks, labels: this.#labels })
+    this.#tracks = previous.tracks
+    this.#labels = previous.labels
     return true
   }
 
   redo(): boolean {
     const next = this.#redo.pop()
     if (!next) return false
-    this.#undo.push(this.#tracks)
-    this.#tracks = next
+    this.#undo.push({ tracks: this.#tracks, labels: this.#labels })
+    this.#tracks = next.tracks
+    this.#labels = next.labels
     return true
   }
 

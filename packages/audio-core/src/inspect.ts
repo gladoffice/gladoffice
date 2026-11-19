@@ -239,6 +239,8 @@ export interface AudioInfo {
   seconds: number
   selection: { track: string; from: number; to: number } | null
   tracks: AudioTrackInfo[]
+  /** the labels (docs/spec/audio.md, Labels): a point has from === to; absent when none */
+  labels?: { id: string; from: number; to: number; text: string }[]
 }
 
 export function describeAudio(doc: AudioDoc, selection?: AudioSelection): AudioInfo {
@@ -280,6 +282,9 @@ export function describeAudio(doc: AudioDoc, selection?: AudioSelection): AudioI
         ...(Object.keys(more).length ? { more } : {}),
       }
     }),
+    ...(doc.labels.length
+      ? { labels: doc.labels.map((l) => ({ id: l.id, from: s(l.at), to: s(l.end), text: l.text })) }
+      : {}),
   }
 }
 
