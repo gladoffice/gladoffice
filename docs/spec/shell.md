@@ -359,6 +359,10 @@ flips above its trigger when only that side has room`, `dropdown on neither side
 larger room as max height`, `dropdown wider than a phone shifts inside the window`
   (`packages/ui/tests/menu-position.test.ts`); E2E: `a format menu stays inside the viewport
 at phone width` (`e2e/web/ui-consistency.spec.ts`).
+  The shared File menu places its list and its submenu (Docs File › Export, Open with) with the
+  same helpers (`placeDropdown`, `placeSubmenu`), so they keep the 8 px margin on a phone too
+  (`File menu and its submenu keep the 8 px margin at phone width`,
+  `packages/ui/tests/file-menu.test.ts`).
 
 - **Disabled controls** (owner report 2026-11-10). A disabled control looks disabled:
   greyed label and icon, no hover, no pointer cursor, in both themes. It applies to
