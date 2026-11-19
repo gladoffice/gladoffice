@@ -68,7 +68,13 @@ export interface ApplyEnv {
   unavailable?(need: Need): string
 }
 
-type ApplyResult = { summary: string[]; changed: boolean } | { failure: OpFailure }
+/** what an op did that the caller may not expect */
+interface ApplyWarning {
+  code: string
+  message: string
+}
+
+type ApplyResult = { summary: string[]; changed: boolean; warnings?: ApplyWarning[] } | { failure: OpFailure }
 
 /** shown before a batch's name in the History panel: "AI: Levels" */
 const AI_PREFIX = 'AI' // M: move to the dictionary
@@ -221,7 +227,7 @@ async function subjectIn(
 }
 
 /** one op, applied; its line for the summary */
-async function run(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv): Promise<string> {
+async function run(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv, warn: (w: ApplyWarning) => void): Promise<string> {
   const name = (key: Key) => env.name?.(key) ?? en[key]
   const at = () => `#${doc.active}`
   switch (def.group) {
@@ -257,7 +263,7 @@ async function run(doc: PictureDoc, def: OpDef, raw: Raw, env: ApplyEnv): Promis
     case 'frames':
       return frameOp(doc, def, raw, name)
     default:
-      return other(doc, def, raw, env, name)
+      return other(doc, def, raw, env, name, warn)
   }
 }
 
@@ -320,6 +326,7 @@ async function other(
   raw: Raw,
   env: ApplyEnv,
   name: (key: Key) => string,
+  warn: (w: ApplyWarning) => void,
 ): Promise<string> {
   const size = () => `${doc.width} × ${doc.height}`
   switch (def.op) {
@@ -558,6 +565,17 @@ async function other(
         const g = Math.round(((raw.fill as number) / 100) * 255)
         doc.edit('editMask', (p) => fillSelected(p, selection, [g, g, g]), layer.mask)
       }
+      if (raw.invert && selection) {
+        // a selection that leaves part of the canvas out limits the invert: say so
+        let sum = 0
+        for (const v of selection) sum += v
+        const share = sum / (selection.length * 255)
+        if (share < 1)
+          warn({
+            code: 'mask_invert_in_selection',
+            message: `editMask invert acted only inside the current selection (about ${Math.round(share * 100)} % of the canvas); run selectNone before editMask invert to invert the whole mask`,
+          })
+      }
       if (raw.invert)
         doc.edit(
           'editMask',
@@ -758,17 +776,18 @@ export async function applyImageOps(
     throw err
   }
   const summary: string[] = []
+  const warnings: ApplyWarning[] = []
   try {
     index = 0
     const step = await doc.group(
       labelOf(defs[0]!, ops[0] as Raw),
       async () => {
         for (; index < ops.length; index++)
-          summary.push(await run(doc, defs[index]!, ops[index] as Raw, env))
+          summary.push(await run(doc, defs[index]!, ops[index] as Raw, env, (w) => warnings.push(w)))
       },
       AI_PREFIX,
     )
-    return { summary, changed: !!step }
+    return { summary, changed: !!step, ...(warnings.length ? { warnings } : {}) }
   } catch (err) {
     if (err instanceof OpError) return failure(err)
     throw err

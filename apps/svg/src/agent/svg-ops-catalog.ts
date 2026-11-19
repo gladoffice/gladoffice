@@ -393,7 +393,7 @@ export const OPS = {
   // arrange
   transform: {
     group: 'arrange',
-    note: 'Set position (x, y or by dx, dy), rotation and scale of layers',
+    note: 'Set position (x, y or by dx, dy), rotation and scale of layers; a property with keys is refused: change its keys with setKeys',
     fields: {
       ids: refs('layer'),
       x: px(),
@@ -569,7 +569,7 @@ export const OPS = {
   },
   addIk: {
     group: 'bones',
-    note: 'Add an IK constraint (id) to a bone and its parent (a limb), with a new target bone (target) at its tip',
+    note: 'Add IK (id names the constraint) to a bone and its parent (a limb), with a new target bone (target) at its tip: key the target, not the constraint. The chain’s rotation keys are ignored while the IK is on (the result warns)',
     fields: {
       bone: ref('the chain’s last bone'),
       id: newId,

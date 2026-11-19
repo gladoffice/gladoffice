@@ -2,7 +2,6 @@
 // Modified by GladOffice.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { FEATURE_3D, FEATURE_SVG } from '@gladoffice/platform/features'
 import { flagBool, flagString, type ParsedArgs } from '../args'
 import type { CommandContext, CommandDef } from '../registry'
 import { designGuideText, designOpCatalog } from '../formats/design'
@@ -28,33 +27,12 @@ import { CliError, EXIT, type CommandResult } from '../result'
 import { didYouMean } from '../suggest'
 import { outsideApp, SURFACES, surfaceVariant, type Surface } from '../surface'
 import { stylepickDataDir } from '../resources'
-import { STYLE_PROMPT_CHOICES } from './guide'
+import { GUIDE_DOMAINS, STYLE_PROMPT_CHOICES } from './guide'
 import { viewersGuide } from './viewers'
 import { createBriefs } from '@gladoffice/stylepick/picker/brief'
 import { FILE_OPS, withFileOps } from '../formats/pptx-file-ops'
 import { closestStyles, styleIds } from '../formats/style-ids'
 import { DESIGN_MD_NOTE } from '../formats/design-md'
-
-const ALL_DOMAINS: readonly GuideDomain[] = [
-  'slides',
-  'docs',
-  'sheets',
-  'design',
-  'text',
-  'music',
-  '3d',
-  'svg',
-  'audio',
-  'image',
-  'pdf',
-]
-
-/**
- * The domains of this build: 3D only with the 3D switch on, SVG only with the SVG switch on,
- * as the MCP guide tool lists them (docs/spec/scene3d.md, Feature switch).
- */
-const domains = (): GuideDomain[] =>
-  ALL_DOMAINS.filter((d) => (d !== '3d' || FEATURE_3D) && (d !== 'svg' || FEATURE_SVG))
 
 /** topics beyond the op groups, per domain */
 const EXTRA_TOPICS: Partial<Record<GuideDomain, string[]>> = {
@@ -93,10 +71,10 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
   }
   if (domain === undefined) return guideIndex(json)
   if (!isDomain(domain)) {
-    const names = [...domains(), 'viewers'].join('|')
+    const names = [...GUIDE_DOMAINS, 'viewers'].join('|')
     throw new CliError(
       EXIT.usage,
-      `guides available for: ${[...domains(), 'viewers', 'export'].join(', ')} (export: what each file becomes and which command makes it)`,
+      `guides available for: ${[...GUIDE_DOMAINS, 'viewers', 'export'].join(', ')} (export: what each file becomes and which command makes it)`,
       { usage: `gladoffice guide ${names}|export` },
       {
         reason: 'invalid_argument',
@@ -159,7 +137,7 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
 }
 
 function isDomain(value: string | undefined): value is GuideDomain {
-  return (domains() as string[]).includes(value ?? '')
+  return (GUIDE_DOMAINS as readonly string[]).includes(value ?? '')
 }
 
 /** `guide` alone: every domain with its groups and extra topics, the notation and the length rule */
@@ -168,7 +146,7 @@ async function guideIndex(json: boolean): Promise<CommandResult> {
     "Guides: `gladoffice guide <domain>` lists a domain's groups and ops; `gladoffice guide <domain> <group>` prints the group's fields and examples; `gladoffice guide <domain> <op>` one op.",
   ]
   const groups: Record<string, string[]> = {}
-  for (const d of domains()) {
+  for (const d of GUIDE_DOMAINS) {
     groups[d] = (await load(d, undefined, false)).catalog.groups.map((g) => g.name)
     const extra = EXTRA_TOPICS[d]
     lines.push(`  ${d}: ${groups[d]!.join(', ')}${extra ? `; also ${extra.join(', ')}` : ''}`)
@@ -232,7 +210,14 @@ async function load(
   return {
     catalog,
     text: (group) => {
-      if (index) return docs.opSignatureIndex()
+      // the ops this surface can call (the app's own index leaves out the file ops and setChart)
+      if (index)
+        return catalog.groups
+          .map(
+            (g) =>
+              `## ${g.name}\n${g.ops.map((op) => `${op} ${catalog.ops.find((e) => e.op === op)!.signature}`).join('\n')}`,
+          )
+          .join('\n')
       if (group) return withFileOps(docs.opGuide(group)!)
       return [
         'Op groups (`gladoffice guide slides <group>` prints one; `gladoffice guide slides <op>` prints one op):',
@@ -243,8 +228,9 @@ async function load(
         'Every op: { "op": "<name>", "target": { "slide": <index|"s_n">, "el"?: "e_*" }, ...fields }.',
         "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (no target), or `create --type pptx --design-md <file>`.",
         'Units are EMU (914400 per inch; suffixes in/cm/mm/pt/px accepted); font sizes are pt. `gladoffice slides read <file>` lists ids and geometry.',
+        "Each record's `created` gives the new element's id as `gladoffice slides read` lists it, so a later batch targets it without reading again.",
         'Vocabulary:',
-        docs.opVocabulary(),
+        catalog.groups.map((g) => `- ${g.name}: ${g.ops.join(', ')}`).join('\n'),
       ].join('\n')
     },
   }
@@ -280,6 +266,7 @@ function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): s
   const lines = [
     'Word ops (`gladoffice docs apply --ops`): a JSON array; every entry has "op".',
     'Targets: { "blockIndexes": [..] } or { "nodeType": "docHeading"|"docParagraph"|"docListItem"|"image", "headingLevel"? }; get indexes from `gladoffice docs read`.',
+    'Indexes in a batch are sequential: each op sees the document as the ops before it left it. An op that adds or removes blocks says how the later indexes moved (insertToc adds one block per heading); an insert between the lines of a table of contents (inside a field that spans blocks) is refused.',
     FIELD_NOTATION,
     "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (theme colours and fonts, heading sizes), or `create --type docx --design-md <file>`.",
     '',
@@ -326,7 +313,7 @@ async function fingerprints(
   json: boolean,
 ): Promise<CommandResult> {
   const out: Record<string, string> = {}
-  for (const d of domain ? [domain] : domains())
+  for (const d of domain ? [domain] : GUIDE_DOMAINS)
     out[d] = (await load(d, undefined, false)).catalog.fingerprint
   return {
     summary: Object.entries(out)

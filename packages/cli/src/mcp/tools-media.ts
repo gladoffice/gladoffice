@@ -53,7 +53,7 @@ export const MEDIA_TOOLS: ToolSpec[] = [
     command: 'image',
     verb: 'apply',
     description:
-      'Edit a picture with a batch of ops, listed in guide("image"): read guide("image", <group>) for their fields first. Ops needing a browser or a model are refused here. ops [] with out converts.',
+      'Edit a picture with a batch of ops, listed in guide("image"): read guide("image", <group>) for their fields first. Browser and model ops are refused. ops [] with out converts.',
     positionals: [{ key: 'file', description: 'path of the picture' }],
     options: [
       {

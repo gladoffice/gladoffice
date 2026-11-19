@@ -528,6 +528,8 @@ describe('mcp server', () => {
     // The apply tools' `ops` without the op names (`{op: string}`; guide(<domain>) lists them,
     // owner decision 2026-11-19; mcp-op-names.test.ts): 70,023 off, 74,205 on on next; with the
     // agent pack (pdf_apply's ops too): 71,441 off, 75,695 on (2026-11-19), back under the 79 KiB cap.
+    // With fix/audit-bugs (setChart documented, image_apply's refusal line shorter): 71,425
+    // off, 75,679 on (2026-11-19).
     expect(bytes).toBeLessThanOrEqual(79 * 1024)
     expect(with3d).toBeLessThanOrEqual(79 * 1024)
     expect(bytes).toBeLessThan(with3d)

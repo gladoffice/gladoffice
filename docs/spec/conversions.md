@@ -530,7 +530,9 @@ and `blob:` URLs are embedded (a picture before any text is the cover), others a
 with their alt text. A `data:` URL is decoded in place, never fetched: the app's CSP has no
 `data:` in `connect-src`, so `fetch` refused every picture of a Docs EPUB until 2026-11-12
 (the conversion matrix found 0 of 6 pictures of `06-images-inline.docx`). Pictures inline
-in a line and in table cells are embedded like block pictures. The title is the file name without its extension. The language is the
+in a line and in table cells are embedded like block pictures. From the File menu the title is the file name without its extension;
+a conversion without a dialog (10.7, the CLI and MCP `convert`) takes the first heading's text, else the
+file name (`firstHeading` in `@gladoffice/ebook/html-epub`; audit U19, 2026-11-18). The language is the
 document's (Docs detects it from the text, falling back to the UI language); a Markdown
 file's is the UI language.
 
@@ -828,8 +830,10 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
     A value that is not one of the choices (or outside 1–100) takes the start value.
 - A Markdown or HTML file reaches Word (and Markdown EPUB) through its own kind first, Code &
   Text's Export to Word and to EPUB (10.3's order), no longer through Docs' Save As.
-- The headless EPUB (Docs, Code & Text) takes its title from the first heading, else the
-  file name; the menus keep the file name. Table of contents off leaves the book's
+- The headless EPUB (Docs, Code & Text, and the CLI and MCP `convert` from Markdown and Word)
+  takes its title from the first heading, else the file name; the menus keep the file name
+  (`packages/cli/tests/viewers.test.ts`: `convert md→epub titles the book with the first
+  heading, else the file name`). Table of contents off leaves the book's
   navigation listing only its chapters (an EPUB always has one).
 - The headless video's Resolution is the output height and the GIF's Width the output width
   (the dialog's size number is the frame's short side); seconds per page (5), sound and
@@ -1172,6 +1176,21 @@ GIF, MP4, WebM and the frame ZIP by the editor's exporters on the design page th
 `to` list stays short. The MCP has no `svg_export` tool: `convert` is the one export door
 (decision in svg-editor.md). Acceptance: svg-editor.md, Samples, (f), and a row per route in
 `conversion-matrix.test.ts`.
+
+### Tracked changes in Word → Markdown and HTML (2026-11-18)
+
+Markdown and HTML have one view of the text, so a Word document with pending tracked
+changes exports as the current view with every change accepted: inserted text is kept,
+deleted text is dropped, in body paragraphs and in table cells alike (a cell with
+1,450 → 1,470 exports as "1,470", never "1,4701,450"). The command line
+(`packages/cli/src/formats/docx-html.ts` through the shared restricted-HTML serializer
+`packages/docs-core/src/ai/protocol/serialize.ts`) and the app (the Save As Markdown
+writer skips `del`-marked text; the HTML export skips `.doc-del`) give the same view.
+Exporting the markup itself (`<ins>`/`<del>`) is not offered; accept or reject the
+changes first to choose another view.
+
+Acceptance: `exports a tracked change in a table cell as the accepted text, never both
+texts` (`packages/cli/tests/docx-export-revisions.test.ts`).
 
 ### Batch convert in the CLI and MCP (owner, 2026-11-16)
 

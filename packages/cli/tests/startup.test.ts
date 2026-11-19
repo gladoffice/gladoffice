@@ -276,6 +276,16 @@ describe('startup', () => {
     expect(s.rssMb).toBeLessThan(ENTRY_RSS_MB)
   })
 
+  it('the build imports every command module by its fixed name', () => {
+    // the command definitions may sit in a shared chunk: look at every file the build wrote
+    const code = [...engineChunk.keys()].map((f) => readFileSync(join(dist, f), 'utf8')).join('\n')
+    const lazy = new Set([...code.matchAll(/import\("\.\/(lazy-[^"]+)"\)/g)].map((m) => m[1]!))
+    const entries = [...engineChunk.keys()].filter((f) => f.startsWith('lazy-'))
+    expect(entries).toContain('lazy-commands-audio-run.mjs')
+    expect(entries).toContain('lazy-mcp-server.mjs')
+    for (const name of entries) expect(lazy.has(name), name).toBe(true)
+  })
+
   it('an engine command loads its engine chunk on first use', async () => {
     const s = await start(['info', join(work, 'missing.docx'), '--json'])
     expect(s.code).toBe(2)

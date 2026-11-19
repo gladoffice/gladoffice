@@ -224,21 +224,23 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
 }
 
 /**
- * Engines load on first use from dist/chunk-*.mjs; a rebuild (bin/gladoffice in a checkout,
- * an npm update) replaces those files under a long-running MCP server, whose next import of
- * an old chunk fails. Only a restart loads the new entry.
+ * Commands load on first use from dist/lazy-*.mjs (fixed names: a rebuild overwrites them and
+ * the next first use loads the new code) and their engines from dist/chunk-*.mjs. A rebuild
+ * keeps the previous build's chunks; a process older than two rebuilds can still miss one,
+ * and only a restart loads the new entry (docs/spec/agent-connector.md#startup).
  */
 function staleBundle(err: unknown): CliError | undefined {
   const e = err as { code?: unknown; message?: unknown } | null
   if (e?.code !== 'ERR_MODULE_NOT_FOUND' || typeof e.message !== 'string') return undefined
-  if (!/[\\/]chunk-[A-Z0-9]+\.mjs/.test(e.message)) return undefined
+  if (!/[\\/](chunk-[A-Z0-9]+|lazy-[a-z0-9-]+)\.mjs/.test(e.message)) return undefined
   return new CliError(
     EXIT.conversion,
     'gladoffice was updated while running; restart the MCP server',
     { cause: e.message },
     {
       reason: 'restart_required',
-      suggestion: 'restart the MCP server (or the agent harness that started it), then call again',
+      suggestion:
+        'restart the MCP server (in Claude Code: /mcp, then reconnect gladoffice; elsewhere restart the agent harness that started it), then call again. Meanwhile the same commands run from a shell: `gladoffice <command>` (in a checkout `packages/cli/bin/gladoffice <command>`), e.g. `gladoffice audio read <file>`',
     },
   )
 }

@@ -157,6 +157,22 @@ describe('svg command', () => {
     expect(read.json().error).toBe('target_not_found')
   })
 
+  it('svg apply warns when addIk ignores rotation keys of its chain', async () => {
+    const dir = tempDir()
+    const file = join(dir, 'leg.svg')
+    expect((await cli(['svg', 'create', '--out', file, '--width', '800', '--height', '600'], dir)).code).toBe(0)
+    const ops = [
+      ...LEG.slice(0, 5),
+      { op: 'setKeys', bone: 'shin', property: 'rotation', keys: [{ time: 0, value: 0 }, { time: 500, value: 20 }] },
+      LEG[7],
+    ]
+    const r = await cli(['svg', 'apply', file, '--ops', writeOps(dir, ops)], dir)
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().warnings).toEqual([
+      expect.objectContaining({ code: 'ik_ignores_keys', message: expect.stringContaining('shin rotation') }),
+    ])
+  })
+
   it('svg create writes a blank drawing that the editor opens', async () => {
     const dir = tempDir()
     const file = join(dir, 'poster.svg')

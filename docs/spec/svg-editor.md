@@ -475,7 +475,10 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
     dash),
     opacity;
   - `arrange`: transform (position, rotation, scale), align and distribute (the editor's
-    own `model/align.ts`);
+    own `model/align.ts`). A transform of a property that has keys is rejected, naming
+    `setKeys` (and `removeTrack`): the keys override the base value, so it would change
+    nothing visible (decision, 2026-11-18, capability audit b-16; rejecting is simpler and
+    clearer than rescaling keys the agent did not name);
   - `path`: replace path data, convert a shape to a path, **boolean** (union, subtract,
     intersect, exclude) of two or more shapes: curves are flattened within 0.1 px and
     clipped with `polygon-clipping` (MIT), loaded only when a boolean op runs; the result
@@ -484,7 +487,13 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
     node's or a bone's animated properties with easing; remove a track;
   - `bones`: add, change, remove and reparent bones, attach and detach parts, add and
     remove IK, flip the bend ([svg-bones.md](svg-bones.md); the same pure edits as the
-    editor's commands);
+    editor's commands). `addIk` takes `id` (the constraint) and `target` (the new target
+    bone, the one to key); the guide shows
+    `{"op":"addIk","bone":"shin","id":"legIk","target":"foot"}`. When bones of the new chain
+    already have rotation keys, the keys stay (removeIk brings them back) and the result
+    carries a warning `ik_ignores_keys` listing them (decision, 2026-11-18, audit b-17,
+    b-18). An op's warnings go into its record (`SvgOpRecord.warnings`), the CLI and MCP
+    result's `warnings` and the in-app tool's output;
   - `document`: artboard size and background.
 - **In the app:** `EditorHandle.agent` is the shared `AgentSurface` with the tools
   `svg_read`, `svg_apply` and `guide {topic}`. A batch of ops is ONE undo step through
@@ -516,6 +525,9 @@ follows the existing agent surface and the `*_read` / `*_apply` / `guide` conven
   `the change list names each step in the interface language, never by tool name`,
   `a rejected op names its index and usage and changes nothing`,
   `svg_apply rigs a two-bone leg with IK and keys it`,
+  `transform of a keyed property is rejected, naming setKeys`,
+  `addIk warns about the rotation keys its chain ignores`,
+  `svg apply warns when addIk ignores rotation keys of its chain`,
   `a boolean union of two overlapping circles is one path`,
   `svg_read describes shapes, bones and keyframes within the token budget`,
   `the CLI and the app apply the same ops to the same result`,

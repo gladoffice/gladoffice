@@ -15,7 +15,7 @@ import { RESEND, type OpFailure as BatchFailure } from '../op-errors'
 import { resolveInput, resolveOutput, writeChecked, extension } from '../fs'
 import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
-import { CliError, EXIT, type CommandResult } from '../result'
+import { CliError, EXIT, type CommandResult, type Warning } from '../result'
 import type { OpFailure } from '@gladoffice/platform/op-catalog'
 import type { Need } from '@gladoffice/image-editor/agent'
 import {
@@ -218,8 +218,10 @@ async function apply(
     layers: picture.layers.length,
     saved,
   }
+  const warnings = (result as { warnings?: Warning[] }).warnings
+  const warned = warnings?.length ? { warnings } : {}
   if (flagBool(args, 'dry-run'))
-    return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail })
+    return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail, ...warned })
   const output = resolveOutput(out, ctx, {
     fallback: path,
     force: flagBool(args, 'force'),
@@ -234,6 +236,7 @@ async function apply(
       ...detail,
       next: 'run `gladoffice image read` to confirm (its preview PNG shows the picture)',
     },
+    ...warned,
   })
 }
 

@@ -1201,7 +1201,12 @@ CLI/MCP tool is first called.
   mask, after multiplying it into the layer's alpha with `apply` (the panel's Delete mask
   and Apply mask). A layer without a mask rejects both with that reason; the layer's pixels
   never change except by `apply`. The guide says to shape the selection first (select
-  subject, by colour, rectangle, ellipse, feather, invert), then `editMask` or `addMask`.
+  subject, by colour, rectangle, ellipse, feather, invert), then `editMask` or `addMask`,
+  and gives the vignette recipe addLayer black, selectEllipse, feather, selectInvert,
+  addMask, selectNone. An `editMask invert` that a selection limits (one that leaves part
+  of the canvas out) still inverts only there, and its result carries the warning
+  `mask_invert_in_selection` with the selection's share of the canvas and "run selectNone
+  first to invert the whole mask" (capability audit b-6, 2026-11-18).
   The CLI and MCP `image_apply` share these ops (one catalogue). Fill, gradient and shape
   still paint the layer's pixels, never its mask.
 - **Guide** (`guide("image", <group>)`): the fields of each group, generated from the same
@@ -1213,7 +1218,10 @@ CLI/MCP tool is first called.
   `image_read`, `image_apply`, `guide("image", …)` work on a picture file on disk,
   everything local; ops that need a browser or a model (select subject, by description,
   remove background, text) are rejected there with that reason unless a live tab is
-  connected (`live_connect`), in which case the same ops run in the tab. Since 2026-11-18
+  connected (`live_connect`), in which case the same ops run in the tab. A PSD opened there
+  with masks, blend modes, groups or adjustment layers composites, merges and duplicates
+  through the layer model, as in the app, so reading it or saving it to another format shows
+  what the app shows. Since 2026-11-18
   (agent Alpha pack, audit P1, P2, P15, b-2, b-3, b-8, b-13, b-25):
   - **In:** PNG, PSD (its layers), TIFF, TGA and GIF (a still one; an animated one opens
     its first frame with the `animation_not_opened` warning, as the command line opens no
@@ -1254,6 +1262,12 @@ CLI/MCP tool is first called.
     image` and SKILL.md name no other formats or options than these. `convert --to` lists
     the picture routes as one phrase (`png/jpg/webp/gif/psd/tif/tga/bmp→each other`, the
     area's `brief`), and sources with the same targets share one entry.
+- **Active layer in the file** (decision, 2026-11-18, capability audit b-5): a PSD saved by
+  the app or the CLI keeps the active layer as Photoshop's selected layer (image resource
+  1069, layer selection ids, with a layer id on every layer), and opening a PSD makes that
+  layer active (the bottom one when the file names none). So a batch without `layer` on a
+  reopened PSD changes the layer the last batch left active; `image_read` marks it with `*`
+  and the op records name the layer they changed (`#n`). The other formats have one layer.
 
 Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 
@@ -1265,6 +1279,8 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `select by description is rejected without a model that reads pictures`
 - `layer ops add, reorder, group and mask layers`
 - `editMask paints, inverts and turns off a mask inside the selection, deleteMask removes or applies it` (owner decision, 2026-11-14, #28)
+- `editMask invert inside a selection says so in a warning`
+- `the vignette recipe in the guide gives a vignette`
 - `the mask ops reject a layer without a mask`
 - `a library picture is inserted as a layer by its name`
 - `the preview shows transparency over a checkerboard and says its transparent share`
@@ -1275,6 +1291,9 @@ Acceptance (`packages/image-editor/tests/agent.test.ts`, `packages/cli/tests`):
 - `move and transform shift, scale and rotate the pixels of a layer through the agent`
 - `canvas size extends about an anchor and fills the new area of the bottom layer`
 - CLI: `image read prints the layers of a PSD`, `image apply crops and adjusts a PNG on disk`,
+  `a PSD reopened keeps its masks, blend modes and adjustment layers in the composite`,
+  `a PSD keeps its active layer, so the next batch changes the same layer`
+  (and `PSD keeps the active layer, inside a group too`, `formats.test.ts`),
   `image_apply over MCP rejects an op that needs a browser`, `guide image lists the op groups`,
   `image apply refuses the frames ops: the command line opens and saves no animation`
 - CLI (2026-11-18, `packages/cli/tests/image-formats.test.ts`): `image apply writes a

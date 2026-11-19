@@ -49,6 +49,8 @@ import { CliError, EXIT, type CommandResult } from '../result'
 import { KINDS } from './design'
 import { styleText } from './guide-run'
 import { designMdDesign, designMdError, readDesignMd } from '../formats/design-md'
+import { outsideApp } from '../surface'
+import { designFieldFailure } from '../formats/design-batch'
 
 const VERBS = ['read', 'apply', 'check', 'create', 'search', 'pictures', 'apply-template', 'write']
 
@@ -213,6 +215,9 @@ async function attemptDesignOps(doc: ArtboardDocument, ops: unknown[], ctx: Comm
     ops = readSubtitleFiles(ops, ctx)
     // a video's audio files and library pieces, read before the batch runs
     const audio = await readAudioSources(ops, ctx)
+    // a field the op's schema does not name is refused, not dropped
+    const unknownField = designFieldFailure(ops)
+    if (unknownField) return { failure: unknownField }
     const r = applyDesignOps(doc, ops, { audio, designMd: designMdDesign })
     return 'failure' in r ? { failure: r.failure } : { ok: r }
   } catch (err) {
@@ -274,7 +279,8 @@ async function check(
       mark: i.n,
       ids: i.ids,
       box: i.box,
-      fix: i.fix,
+      // the critic is shared with the app, whose tools its advice may name
+      fix: i.fix && outsideApp(i.fix, 'cli'),
     })),
   ]
   const result = checkResult(path, drafts, DESIGN_CHECKS, CRITIC_NOTE)

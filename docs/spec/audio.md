@@ -335,7 +335,17 @@ user's.
   `audioOpCatalogBody(sfxIds)`, so their guide and MCP schema list them as an enum. Ranges are in seconds; each op validates its input against
   its JSON schema and the document and names what was wrong (the field, the track's end).
   An op without `track`, `from` and `to` acts on the selection, else on the whole selected
-  track. A batch runs on a copy of the track list and commits as one undo step; noise
+  track. The selection a batch's ops default to is the one it starts with (the editor's;
+  none in the CLI) and changes only with `select`: an op with its own `from` and `to` (a
+  `fadeOut` on 7–8 s) never becomes the range of the ops after it, though the editor shows
+  the last op's result selected after the batch. `addTrack` makes the new track the selected
+  one with no range; removing the selected track selects the first. A record whose range was
+  implied ends "(the selection)" or "(the whole track)". `loudnessMatch` with no `track`,
+  `from` and `to` and no range selected acts on the mix, what is saved: one gain on every
+  track's clips so the mix reaches the target (audit U1, U2, 2026-11-18). `noiseReduction`'s
+  `profileFrom` and `profileTo` are required in the catalogue (the guide, the agent's and
+  the MCP schema): only the editor's own Noise reduction dialog leaves them out, with the
+  profile the user took (audit U5, 2026-11-18). A batch runs on a copy of the track list and commits as one undo step; noise
   reduction, tempo and pitch load with the batch that needs them. The editor's own edit
   commands and effects run the same ops (the effect preview runs one on a copy of the
   part, on the whole copy). Track ids are unique within a document (`t1`, `t2`…), so a file reads the same
@@ -399,6 +409,11 @@ peakDb }` in seconds and dBFS (`rmsDb` null when digital silence), with `clicks:
 
 Acceptance: `packages/audio-core/tests/ops.test.ts`: `every op validates its input and
 names the fault`, `a batch applies as one undo step or not at all`;
+`packages/audio-core/tests/implicit-target.test.ts`: `only select sets the range later ops
+without from and to act on`, `records say when the selection or the whole track applies`,
+`loudnessMatch without track or range brings the mix to the target, after addTrack too`;
+`packages/audio-core/tests/ops-each.test.ts`: `the guide marks the noise sample required;
+the editor's own profile still stands in for it`;
 `packages/audio-core/tests/inspect.test.ts`: `sections split a take into silence, quiet
 tone, clicks, loud tone and silence`, `a tone with tremolo stays one section and clicks
 between tones are flagged`, `a long file keeps at most 16 sections`;

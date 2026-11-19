@@ -148,6 +148,7 @@ async function applyBatch(project: SvgProject, ops: unknown[]) {
   return {
     project: result.project,
     created: result.records.flatMap((record) => record.created ?? []),
+    warnings: result.records.flatMap((record) => record.warnings ?? []),
   }
 }
 
@@ -174,14 +175,16 @@ async function apply(
   )
   const project = result.project
   const created = result.records.flatMap((record) => record.created ?? [])
+  const warnings = result.records.flatMap((record) => record.warnings ?? [])
   const detail = {
     ops: ops.length,
     ...(created.length ? { created } : {}),
     changes: svgChanges(drawing.project, project),
     ...(drawing.fromMetadata ? {} : { imported: true }),
   }
+  const warned = warnings.length ? { warnings } : {}
   if (flagBool(args, 'dry-run'))
-    return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail })
+    return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail, ...warned })
   const out = flagString(args, 'out')
   const output = resolveOutput(out, ctx, {
     fallback: path,
@@ -194,6 +197,7 @@ async function apply(
     summary: `applied ${applied} op(s) to ${basename(output)}${created.length ? `; created ${created.join(', ')}` : ''}`,
     outputPath: output,
     detail: { ...detail, next: 'run `gladoffice svg read` to confirm' },
+    ...warned,
   })
 }
 

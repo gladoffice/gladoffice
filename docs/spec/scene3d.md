@@ -37,6 +37,11 @@ build sets `GLADOFFICE_FEATURE_3D=on`. With it off:
   model library offers no insert.
 - The in-app agent has no 3D tools or ops, and the MCP tool list has no `model3d_*` tools
   (76,284 bytes off, 80,765 on: about 4.4 KB of the tool-list budget freed).
+- The CLI has no `model3d` command, and `gladoffice guide` neither lists nor prints the
+  `3d` guide (its usage, the domain list and `--fingerprint`), as the MCP guide hides it;
+  the SVG switch does the same for `svg` (audit, 2026-11-18). Acceptance
+  (`packages/cli/tests/guide-features.test.ts`): `the CLI guide hides 3d while the 3D switch
+  is off`.
 - Documents that already contain 3D elements or 3D clips open, render and export as
   before: posters, the live view in exported sites and 3D clips in exported videos. The
   element can be moved, resized, turned and deleted as before; only the controls that

@@ -30,6 +30,7 @@ import {
 } from './effects'
 // types only: the list of sounds loads with the synthesizer (docs/spec/audio.md, AI)
 import type { SfxId } from '@gladoffice/music-core/sfx-ids'
+import { mix } from './mix'
 import { AudioDoc, type Channels, type Clipboard, type Ducking } from './model'
 import { remap } from './resample'
 
@@ -45,8 +46,8 @@ const track: JsonSchema = {
   type: 'string',
   description: 'track id from audio_read (default: the selected track, else the first)',
 }
-const from = num('start, seconds (default: the selection, else the whole track)', 0)
-const to = num('end, seconds (default: the selection, else the whole track)', 0)
+const from = num('start, seconds (default: the range select set, else the whole track)', 0)
+const to = num('end, seconds (default: the range select set, else the whole track)', 0)
 const RANGE = { track, from, to }
 const file: JsonSchema = {
   type: 'string',
@@ -69,13 +70,15 @@ interface OpSpec {
   note: string
   fields: Record<string, JsonSchema>
   required?: string[]
+  /** required in the catalogue, but parsed without them: the editor may hold them (its noise profile) */
+  editorHolds?: string[]
   example?: string
 }
 
 const OPS = {
   select: {
     group: 'edit',
-    note: 'Select a range of a track (from = to places the cursor); without from and to, the whole track. Later ops default to it.',
+    note: 'Select a range of a track (from = to places the cursor); without from and to, the whole track. Later ops without track, from and to act on it; only select sets it (an op with its own from and to does not), and their records end "(the selection)" or "(the whole track)".',
     fields: RANGE,
     example: '{"op":"select","track":"t1","from":2,"to":5.5}',
   },
@@ -160,12 +163,12 @@ const OPS = {
   fadeOut: { group: 'level', note: 'Fade the range out to silence.', fields: RANGE },
   loudnessMatch: {
     group: 'level',
-    note: "One gain so the integrated loudness of the range reaches `lufs` (default -16, the usual podcast level; music -14). For one part only, take its range from audio_read's sections.",
+    note: "One gain so the integrated loudness of the range reaches `lufs` (default -16, the usual podcast level; music -14). Without track, from and to, and with no range selected, it acts on the mix (what is saved): one gain on every track. For one part only, take its range from audio_read's sections.",
     fields: { ...RANGE, lufs: num('LUFS', -36, -6) },
   },
   noiseReduction: {
     group: 'repair',
-    note: 'Lower the noise of the range by `reductionDb` (default 24), learned from a stretch of only noise on the same track (profileFrom to profileTo, seconds). It does not remove clicks: a section with clicks: true in audio_read is cut with delete (or made silent).',
+    note: 'Lower the noise of the range by `reductionDb` (default 24), learned from a stretch of only noise on the same track (profileFrom to profileTo, seconds; required). It does not remove clicks: a section with clicks: true in audio_read is cut with delete (or made silent).',
     fields: {
       ...RANGE,
       reductionDb: num('dB', 6, 48),
@@ -175,6 +178,8 @@ const OPS = {
       ),
       profileTo: num('end of the noise sample, seconds, at least 0.1 s after profileFrom', 0),
     },
+    required: ['profileFrom', 'profileTo'],
+    editorHolds: ['profileFrom', 'profileTo'],
     example: '{"op":"noiseReduction","profileFrom":0,"profileTo":0.8}',
   },
   removeSilence: {
@@ -222,7 +227,7 @@ const OPS = {
   reverse: { group: 'time', note: 'Play the range backwards.', fields: RANGE },
   addTrack: {
     group: 'tracks',
-    note: 'Add a track, empty or holding a sound file placed at `at` seconds (default 0); it becomes the selected track.',
+    note: 'Add a track, empty or holding a sound file placed at `at` seconds (default 0); it becomes the selected track, with no range selected (later ops without from and to act on all of it).',
     fields: {
       name: { type: 'string', description: 'default "Track <n>"' },
       file,
@@ -261,13 +266,15 @@ const GROUPS: { name: string; summary: string }[] = [
   { name: 'tracks', summary: 'adding, removing and changing tracks: volume, mute, solo, ducking' },
 ]
 
-function schemaOf(name: AudioOpName): JsonSchema {
+/** the op's schema; `parsing` leaves out what the editor may hold instead (`editorHolds`) */
+function schemaOf(name: AudioOpName, parsing = false): JsonSchema {
   const spec: OpSpec = OPS[name]
+  const held = parsing ? (spec.editorHolds ?? []) : []
   return {
     type: 'object',
     description: spec.note,
     properties: { op: { const: name }, ...spec.fields },
-    required: ['op', ...(spec.required ?? [])],
+    required: ['op', ...(spec.required ?? []).filter((key) => !held.includes(key))],
     additionalProperties: false,
   }
 }
@@ -393,7 +400,7 @@ export function parseAudioOp(raw: unknown): AudioOp {
     throw new OpError('an op must be an object', 'op_rejected', {
       usage: usageOf(name as AudioOpName),
     })
-  const fault = checkObject('', schemaOf(name as AudioOpName), raw as Record<string, unknown>)
+  const fault = checkObject('', schemaOf(name as AudioOpName, true), raw as Record<string, unknown>)
   if (fault) throw new OpError(fault, 'op_rejected', { usage: usageOf(name as AudioOpName) })
   return raw as AudioOp
 }
@@ -441,7 +448,13 @@ export type AudioOpsResult = AudioOpsApplied | { failure: OpFailure }
 
 interface State {
   doc: AudioDoc
+  /** the selection the batch leaves behind (the editor shows it) */
   selection: AudioSelection
+  /**
+   * the implicit target of ops without track, from and to (or at): the batch's starting
+   * selection, changed only by select (and addTrack and removeTrack for the track)
+   */
+  range: AudioSelection
   clipboard: Clipboard | undefined
   noiseProfile: Channels | undefined
   modules: AudioOpModules
@@ -455,7 +468,7 @@ function trackOf(state: State, op: AudioOp): string {
   const { doc } = state
   const id =
     (op.track as string | undefined) ??
-    (doc.tracks.some((t) => t.id === state.selection.track) ? state.selection.track : undefined) ??
+    (doc.tracks.some((t) => t.id === state.range.track) ? state.range.track : undefined) ??
     doc.tracks[0]?.id
   if (!id) throw new OpError('the document has no tracks: addTrack first', 'target_not_found')
   if (!doc.tracks.some((t) => t.id === id))
@@ -482,24 +495,37 @@ function frameAt(state: State, op: AudioOp, field: string, id: string, value: nu
   return frame
 }
 
-/** the op's [from, to) in frames: its own, else the selection on that track, else the whole track */
-function rangeOf(state: State, op: AudioOp, empty = false): { id: string; a: number; b: number } {
+/** where an op's range came from when it gave no from and to: said in its record */
+type Implied = '' | ' (the selection)' | ' (the whole track)'
+
+/**
+ * the op's [from, to) in frames: its own, else the range `select` set (or the batch began
+ * with) on that track, else the whole track
+ */
+function rangeOf(
+  state: State,
+  op: AudioOp,
+  empty = false,
+): { id: string; a: number; b: number; implied: Implied } {
   const id = trackOf(state, op)
-  const { selection, doc } = state
+  const { range, doc } = state
   const end = doc.trackEnd(id)
   let a: number
   let b: number
+  let implied: Implied = ''
   if (op.from !== undefined || op.to !== undefined) {
     a = frameAt(state, op, 'from', id, (op.from as number | undefined) ?? 0)
     b = op.to === undefined ? end : frameAt(state, op, 'to', id, op.to as number)
-  } else if (selection.track === id && selection.start < selection.end) {
-    a = Math.min(selection.start, end)
-    b = Math.min(selection.end, end)
-  } else if (empty && selection.track === id) {
-    a = b = Math.min(selection.start, end)
+  } else if (range.track === id && range.start < range.end) {
+    a = Math.min(range.start, end)
+    b = Math.min(range.end, end)
+    implied = ' (the selection)'
+  } else if (empty && range.track === id) {
+    a = b = Math.min(range.start, end)
   } else {
     a = 0
     b = end
+    implied = ' (the whole track)'
   }
   if (!empty && b <= a)
     throw new OpError(
@@ -507,15 +533,13 @@ function rangeOf(state: State, op: AudioOp, empty = false): { id: string; a: num
       'out_of_range',
       { valid_range: [0, seconds(end, doc.sampleRate)], usage: usageOf(op.op) },
     )
-  return { id, a, b }
+  return { id, a, b, implied }
 }
 
 /** a point on the track: `at`, else the cursor on that track, else `fallback` */
 function pointOf(state: State, op: AudioOp, id: string, fallback: number): number {
   if (op.at !== undefined) return frameAt(state, op, 'at', id, op.at as number)
-  return state.selection.track === id
-    ? Math.min(state.selection.start, state.doc.trackEnd(id))
-    : fallback
+  return state.range.track === id ? Math.min(state.range.start, state.doc.trackEnd(id)) : fallback
 }
 
 function fileOf(state: State, op: AudioOp): Channels {
@@ -532,12 +556,32 @@ function effect(
   fn: (channels: Channels, rate: number) => Channels,
 ): string {
   const { doc } = state
-  const { id, a, b } = rangeOf(state, op)
+  const { id, a, b, implied } = rangeOf(state, op)
   const out = fn(doc.renderTrack(id, a, b), doc.sampleRate)
   doc.replace(id, a, b, out)
   const length = out[0]?.length ?? 0
   state.selection = { track: id, start: a, end: a + length }
-  return `${label} ${span(a, b, doc.sampleRate)} of ${nameOf(doc, id)}`
+  return `${label} ${span(a, b, doc.sampleRate)} of ${nameOf(doc, id)}${implied}`
+}
+
+/**
+ * loudnessMatch with no track, range or selection: one gain on every track, so the mix
+ * (what is saved) reaches `target`
+ */
+function loudnessOfMix(state: State, target: number): string {
+  const { doc } = state
+  const now = loudness(mix(doc), doc.sampleRate)
+  if (!Number.isFinite(now))
+    throw new OpError(
+      'the mix is silent or shorter than 0.4 s: loudness cannot be measured',
+      'op_rejected',
+    )
+  const db = Math.round((target - now) * 100) / 100
+  // clip by clip, the same length in place, so the clips keep their positions
+  for (const t of doc.tracks)
+    for (const { at, length } of t.clips)
+      doc.replace(t.id, at, at + length, gain(doc.renderTrack(t.id, at, at + length), db))
+  return `loudness to ${target} LUFS on the mix (gain ${db} dB on every track)`
 }
 
 function need<T>(value: T | undefined, op: AudioOp): T {
@@ -551,47 +595,43 @@ function applyOne(state: State, op: AudioOp): string {
   switch (op.op) {
     case 'select': {
       const { id, a, b } = rangeOf(state, op, true)
-      state.selection = { track: id, start: a, end: b }
+      state.selection = state.range = { track: id, start: a, end: b }
       return `selected ${span(a, b, rate)} of ${nameOf(doc, id)}`
     }
     case 'copy': {
-      const { id, a, b } = rangeOf(state, op)
+      const { id, a, b, implied } = rangeOf(state, op)
       state.clipboard = doc.copy(id, a, b)
-      return `copied ${span(a, b, rate)} of ${nameOf(doc, id)}`
+      return `copied ${span(a, b, rate)} of ${nameOf(doc, id)}${implied}`
     }
     case 'cut': {
-      const { id, a, b } = rangeOf(state, op)
+      const { id, a, b, implied } = rangeOf(state, op)
       state.clipboard = doc.cut(id, a, b)
       state.selection = { track: id, start: a, end: a }
-      return `cut ${span(a, b, rate)} of ${nameOf(doc, id)}`
+      return `cut ${span(a, b, rate)} of ${nameOf(doc, id)}${implied}`
     }
     case 'delete': {
-      const { id, a, b } = rangeOf(state, op)
+      const { id, a, b, implied } = rangeOf(state, op)
       doc.remove(id, a, b)
       state.selection = { track: id, start: a, end: a }
-      return `deleted ${span(a, b, rate)} of ${nameOf(doc, id)}`
+      return `deleted ${span(a, b, rate)} of ${nameOf(doc, id)}${implied}`
     }
     case 'trim': {
-      const { id, a, b } = rangeOf(state, op)
+      const { id, a, b, implied } = rangeOf(state, op)
       doc.trim(id, a, b)
       state.selection = { track: id, start: 0, end: b - a }
-      return `kept ${span(a, b, rate)} of ${nameOf(doc, id)}`
+      return `kept ${span(a, b, rate)} of ${nameOf(doc, id)}${implied}`
     }
     case 'silence': {
-      const { id, a, b } = rangeOf(state, op)
+      const { id, a, b, implied } = rangeOf(state, op)
       doc.silence(id, a, b)
-      return `silenced ${span(a, b, rate)} of ${nameOf(doc, id)}`
+      return `silenced ${span(a, b, rate)} of ${nameOf(doc, id)}${implied}`
     }
     case 'paste': {
       const clip = state.clipboard
       if (!clip) throw new OpError('nothing to paste: copy or cut first', 'op_rejected')
       const id = trackOf(state, op)
       let at: number
-      if (
-        op.at === undefined &&
-        state.selection.track === id &&
-        state.selection.start < state.selection.end
-      ) {
+      if (op.at === undefined && state.range.track === id && state.range.start < state.range.end) {
         const { a, b } = rangeOf(state, op)
         doc.remove(id, a, b)
         at = a
@@ -659,8 +699,8 @@ function applyOne(state: State, op: AudioOp): string {
       const length = sound[0]?.length ?? 0
       const at = (track: string) =>
         op.at === undefined
-          ? state.selection.track === track
-            ? state.selection.start
+          ? state.range.track === track
+            ? state.range.start
             : 0
           : Math.round((op.at as number) * rate)
       let target: string
@@ -692,6 +732,8 @@ function applyOne(state: State, op: AudioOp): string {
       return effect(state, op, 'faded out', fadeOut)
     case 'loudnessMatch': {
       const target = (op.lufs as number | undefined) ?? -16
+      const whole = op.track === undefined && op.from === undefined && op.to === undefined
+      if (whole && state.range.start >= state.range.end) return loudnessOfMix(state, target)
       return effect(state, op, `loudness to ${target} LUFS on`, (c, r) => {
         if (!Number.isFinite(loudness(c, r)))
           throw new OpError(
@@ -766,14 +808,17 @@ function applyOne(state: State, op: AudioOp): string {
         channels && length ? [{ source: channels, offset: 0, length, at }] : [],
       )
       state.selection = { track: added.id, start: at, end: at + length }
+      // the new track is the selected one, with no range: later ops act on all of it
+      state.range = { track: added.id, start: at, end: at }
       return `added track ${name} (${added.id})${channels ? ` with ${seconds(length, rate)} s` : ''}`
     }
     case 'removeTrack': {
       const id = trackOf(state, op)
       const label = nameOf(doc, id)
       doc.removeTrack(id)
-      if (state.selection.track === id)
-        state.selection = { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
+      const first = { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
+      if (state.selection.track === id) state.selection = first
+      if (state.range.track === id) state.range = { ...first }
       return `removed track ${label}`
     }
     case 'setTrack': {
@@ -809,9 +854,11 @@ export function applyAudioOpsSync(
   modules: AudioOpModules = {},
 ): AudioOpsResult {
   const scratch = new AudioDoc(doc.sampleRate, doc.channelCount, doc.tracks)
+  const selection = env.selection ?? { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 }
   const state: State = {
     doc: scratch,
-    selection: env.selection ?? { track: doc.tracks[0]?.id ?? '', start: 0, end: 0 },
+    selection,
+    range: { ...selection },
     clipboard: env.clipboard,
     noiseProfile: env.noiseProfile,
     modules,

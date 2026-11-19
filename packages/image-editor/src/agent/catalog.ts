@@ -411,7 +411,7 @@ const OTHER: OpDef[] = [
     op: 'editMask',
     group: 'layer',
     name: 'editMask',
-    note: "changes the layer's mask inside the selection (all of it without one): fill paints a grey (100 shows the layer, 0 hides it; a soft selection blends), invert inverts it there, enabled turns the mask off or on; the layer's pixels stay. Shape the selection first. Give at least one of fill, invert, enabled",
+    note: "changes the layer's mask inside the selection (all of it without one): fill paints a grey (100 shows the layer, 0 hides it; a soft selection blends), invert inverts it inside the selection only (the whole mask after selectNone; the result warns when a selection limited it), enabled turns the mask off or on; the layer's pixels stay. Shape the selection first. A vignette: addLayer {fill:\"#000000\"}, selectEllipse, feather, selectInvert, addMask, selectNone. Give at least one of fill, invert, enabled",
     fields: {
       layer: LAYER,
       fill: num(0, 100, 'grey to paint: 100 shows the layer, 0 hides it'),
@@ -432,7 +432,7 @@ const OTHER: OpDef[] = [
     op: 'activeLayer',
     group: 'layer',
     name: 'layers',
-    note: 'the layer the next ops change',
+    note: 'the layer the next ops change (image_read marks it with *); a PSD keeps it as its selected layer, so a reopened PSD starts on it',
     fields: { layer: req(LAYER) },
   },
   {

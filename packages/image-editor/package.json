@@ -18,6 +18,7 @@
     "./formats/tga": "./src/formats/tga.ts",
     "./formats/psd": "./src/formats/psd.ts",
     "./layers/psd": "./src/layers/psd.ts",
+    "./layers/model": "./src/layers/model.ts",
     "./formats/bmp": "./src/formats/bmp.ts",
     "./formats/canvas-codec": "./src/formats/canvas-codec.ts",
     "./formats/png-indexed": "./src/formats/png-indexed.ts",

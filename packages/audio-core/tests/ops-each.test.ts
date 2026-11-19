@@ -3,7 +3,12 @@
 // lands on the asked range only, and each batch is one undo step (docs/spec/audio.md, AI).
 import { describe, expect, it } from 'vitest'
 import { AudioDoc } from '../src/model'
-import { applyAudioOps, type AudioOpEnv, type AudioOpsApplied } from '../src/ops'
+import {
+  applyAudioOps,
+  audioOpCatalogBody,
+  type AudioOpEnv,
+  type AudioOpsApplied,
+} from '../src/ops'
 import { frequency, noise, peak, ramp, rms, sine, tone } from './helpers'
 
 const RATE = 8000
@@ -196,6 +201,17 @@ describe('audio ops through the op layer', () => {
     // without a profile it is refused
     const refused = await applyAudioOps(doc, [{ op: 'noiseReduction' }])
     expect(refused).toMatchObject({ failure: { op: 'noiseReduction' } })
+  })
+
+  it("the guide marks the noise sample required; the editor's own profile still stands in for it", async () => {
+    const op = audioOpCatalogBody().ops.find((o) => o.op === 'noiseReduction')!
+    expect(op.schema?.required).toEqual(expect.arrayContaining(['profileFrom', 'profileTo']))
+    expect(op.signature).not.toMatch(/profileFrom\?|profileTo\?/)
+    const hiss = noise(S(2), 0.05)
+    const doc = AudioDoc.fromChannels([hiss], RATE, 'Voice')
+    const env: AudioOpEnv = { noiseProfile: [hiss.slice(0, S(1))] }
+    await ok(doc, [{ op: 'noiseReduction', reductionDb: 24 }], env)
+    expect(rms(all(doc, doc.tracks[0]!.id), S(0.2), S(0.8))).toBeLessThan(0.05 / 3)
   })
 
   it('removeSilence drops the quiet stretch longer than the minimum', async () => {

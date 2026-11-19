@@ -24,7 +24,7 @@ import {
 } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
-import { dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { loadCatalog } from '@gladoffice/templates/validate-core'
 import { bundleDiagramPage } from './diagram-page.mjs'
@@ -206,6 +206,28 @@ function assets() {
 }
 
 /**
+ * The modules the entry loads with import(): every command's `-run` module and the MCP
+ * server's, each an entry with a fixed file name (dist/lazy-commands-audio-run.mjs), so a
+ * rebuild under a running MCP server overwrites the same files and the server's next lazy
+ * import of one loads the new code instead of failing on a pruned hashed chunk
+ * (docs/spec/agent-connector.md#startup). Found in the command definitions' source.
+ */
+export function lazyEntries() {
+  const commands = join(here, 'src', 'commands')
+  const entries = {}
+  for (const file of readdirSync(commands)) {
+    if (!file.endsWith('.ts') || file.endsWith('-run.ts')) continue
+    const source = readFileSync(join(commands, file), 'utf8')
+    for (const [, target] of source.matchAll(/import\(\s*'(\.{1,2}\/[^']+)'\s*\)/g)) {
+      const path = resolve(commands, `${target}.ts`)
+      const name = path.slice(join(here, 'src').length + 1, -'.ts'.length).replace(/[\\/]/g, '-')
+      entries[`lazy-${name}`] = path
+    }
+  }
+  return entries
+}
+
+/**
  * esbuild's options for the CLI's chunks, without the entry and the output folder
  * @returns {import('esbuild').BuildOptions}
  */
@@ -215,6 +237,8 @@ export function esbuildOptions() {
     absWorkingDir: here,
     // flat: the chunks find their assets beside them, as the single bundle did
     chunkNames: 'chunk-[hash]',
+    // the entries' names carry no hash: see lazyEntries
+    entryNames: '[name]',
     outExtension: { '.js': '.mjs' },
     bundle: true,
     splitting: true,
@@ -274,12 +298,15 @@ async function bundle() {
   }
   // a checkout's bin/gladoffice may be running the old bundle: only a release build (prepack) starts clean
   if (process.argv.includes('--clean')) rmSync(dist, { recursive: true, force: true })
+  const previous = previousOutputs()
   const { metafile } = await build({
     ...esbuildOptions(),
-    entryPoints: { gladoffice: join(here, 'src/cli.ts') },
+    entryPoints: { gladoffice: join(here, 'src/cli.ts'), ...lazyEntries() },
     outdir: dist,
   })
-  pruneStaleChunks(metafile)
+  const written = Object.keys(metafile.outputs).map((out) => basename(out))
+  for (const name of staleChunks(readdirSync(dist), written, previous))
+    rmSync(join(dist, name), { force: true })
   writeFileSync(join(dist, 'build-meta.json'), JSON.stringify(metafile))
   writeFileSync(join(dist, 'mcp-schemas.json'), JSON.stringify(typedSchemas()))
   for (const [from, to] of assets()) {
@@ -326,17 +353,30 @@ async function bundle() {
   )
 }
 
-/**
- * Chunks of an earlier build that this one no longer writes, and the single CommonJS bundle
- * of the builds before the split. A checkout's dist/ is not cleaned (bin/gladoffice may be
- * running it), so the leftovers go one by one.
- */
-function pruneStaleChunks(metafile) {
-  const written = new Set(Object.keys(metafile.outputs).map((out) => resolve(here, out)))
-  for (const name of readdirSync(dist)) {
-    const stale = /^chunk-[A-Z0-9]+\.mjs$/.test(name) || name === 'gladoffice.cjs'
-    if (stale && !written.has(join(dist, name))) rmSync(join(dist, name), { force: true })
+/** the file names the build before this one wrote (dist/build-meta.json), if any */
+function previousOutputs() {
+  try {
+    const meta = JSON.parse(readFileSync(join(dist, 'build-meta.json'), 'utf8'))
+    return Object.keys(meta.outputs).map((out) => basename(out))
+  } catch {
+    return []
   }
+}
+
+/**
+ * The chunks of earlier builds to delete: not written by this build nor by the one before it,
+ * and the single CommonJS bundle of the builds before the split. A checkout's dist/ is not
+ * cleaned (bin/gladoffice may be running it, an MCP server for hours): the previous build's
+ * chunks stay, so a server started on it still finds the chunks its loaded modules import
+ * lazily; only a server older than two rebuilds answers restart_required.
+ */
+export function staleChunks(files, written, previous) {
+  const keep = new Set([...written, ...previous])
+  return files.filter(
+    (name) =>
+      name === 'gladoffice.cjs' ||
+      (/^(chunk-[A-Z0-9]+|lazy-[a-z0-9-]+)\.mjs$/.test(name) && !keep.has(name)),
+  )
 }
 
 /** The MCP tools' typed op schemas, computed by the built entry (src/mcp/op-schemas.ts). */

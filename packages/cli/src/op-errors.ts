@@ -103,3 +103,41 @@ export function opSuggestion(
         : `fix op ${f.index}, ${RESEND}`
   }
 }
+
+/** The field a misspelt or shortened one stands for (`legend` → `legendPos`). */
+export function closestField(key: string, allowed: readonly string[]): string | undefined {
+  const lower = key.toLowerCase()
+  return (
+    didYouMean(key, allowed) ??
+    (lower.length >= 4 ? allowed.find((name) => name.toLowerCase().startsWith(lower)) : undefined)
+  )
+}
+
+/**
+ * A misspelt field (`colour` for `color`) must not be dropped without a word: the op is
+ * rejected with the closest allowed field (docs/spec/agent-editors.md, MCP coverage › Op
+ * batches). `allowed` undefined: the op is unknown here, which the executor reports.
+ * `hint` names where a field the op does not take belongs instead.
+ */
+export function unknownFieldError(
+  name: string,
+  op: Record<string, unknown>,
+  allowed: readonly string[] | undefined,
+  hint?: (key: string) => string | undefined,
+): string | null {
+  if (!allowed) return null
+  const unknown = Object.keys(op).filter((key) => key !== 'op' && !allowed.includes(key))
+  if (unknown.length === 0) return null
+  const named = unknown
+    .map((key) => {
+      const guess = closestField(key, allowed)
+      const elsewhere = guess ? undefined : hint?.(key)
+      return guess
+        ? `"${key}" (did you mean "${guess}"?)`
+        : elsewhere
+          ? `"${key}" (${elsewhere})`
+          : `"${key}"`
+    })
+    .join(', ')
+  return `${name}: unknown field${unknown.length > 1 ? 's' : ''} ${named}; allowed: ${allowed.join(', ') || 'none'}`
+}

@@ -69,6 +69,8 @@ import { BONE_PROPERTIES, type SvgOpName } from './svg-ops-catalog'
 export interface Context {
   clip?: Clipper
   created: string[]
+  /** what the op did that the caller may not expect (the result lists them) */
+  warnings: { code: string; message: string }[]
 }
 
 export type Op = { op: SvgOpName } & Record<string, unknown>
@@ -343,6 +345,17 @@ function keyValue(
   return value
 }
 
+/** transform's fields and the property each one sets */
+const TRANSFORM_FIELDS = [
+  ['x', 'x'],
+  ['dx', 'x'],
+  ['y', 'y'],
+  ['dy', 'y'],
+  ['rotation', 'rotation'],
+  ['scaleX', 'scaleX'],
+  ['scaleY', 'scaleY'],
+] as const satisfies readonly (readonly [string, AnimatableProperty])[]
+
 const trackOf = (project: Project, target: TrackTarget, property: AnimatableProperty) =>
   project.tracks.find((track) => isTrackOf(track, target, property))
 
@@ -605,6 +618,12 @@ export const APPLY: Record<SvgOpName, Apply> = {
   transform(project, op) {
     let next = project
     for (const node of nodesOf(project, ids(op))) {
+      // a keyed property shows its keys, never the base value: refuse rather than change nothing
+      for (const [field, property] of TRANSFORM_FIELDS)
+        if (op[field] !== undefined && trackOf(project, node.id, property)?.keyframes.length)
+          throw new OpError(
+            `"${node.id}" has ${property} keys, so a transform would not show; change them with setKeys {node:"${node.id}", property:"${property}", keys:[…]} (or removeTrack, then transform)`,
+          )
       const t = node.transform
       const patch: Partial<Transform> = defined({
         x: (n(op, 'x') ?? t.x) + (n(op, 'dx') ?? 0),
@@ -780,6 +799,13 @@ export const APPLY: Record<SvgOpName, Apply> = {
     if (next === project)
       throw new OpError(`"${bone.id}" or its parent already has IK; remove that constraint first`)
     context.created.push(id, targetId)
+    const chain = next.ik!.find((constraint) => constraint.id === id)!.boneIds
+    const ignored = chain.filter((boneId) => trackOf(next, { boneId }, 'rotation')?.keyframes.length)
+    if (ignored.length)
+      context.warnings.push({
+        code: 'ik_ignores_keys',
+        message: `the IK solves ${chain.join(' and ')}, so their rotation keys are ignored while it is on: ${ignored.map((b) => `${b} rotation`).join(', ')} (kept; removeIk brings them back, removeTrack drops them)`,
+      })
     return next
   },
   removeIk(project, op) {

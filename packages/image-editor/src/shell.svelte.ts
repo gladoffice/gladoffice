@@ -325,7 +325,7 @@ export async function mountEditor(
     await new Promise((resolve) => setTimeout(resolve, 0))
     const blob = await (
       await codec()
-    ).encodeLayers(doc.layers, doc.width, doc.height, type, options)
+    ).encodeLayers(doc.layers, doc.width, doc.height, type, options, doc.active)
     return {
       id: original?.id ?? untitledId,
       name: fileName,

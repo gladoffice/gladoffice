@@ -120,7 +120,66 @@ describe('image command', () => {
     const r = await cli(['image', 'apply', path, '--ops', ops], dir)
     expect(r.code, r.stdout + r.stderr).toBe(0)
     expect(pixel(path, 5, 5)[3]).toBe(0)
+    // an invert limited by a selection comes back as a warning
+    writeFileSync(ops, JSON.stringify([{ op: 'addMask' }, { op: 'selectRect', x: 0, y: 0, width: 20, height: 30 }, { op: 'editMask', invert: true }]))
+    const limited = await cli(['image', 'apply', path, '--ops', ops], dir)
+    expect(JSON.parse(limited.stdout).warnings).toEqual([expect.objectContaining({ code: 'mask_invert_in_selection' })])
     expect(pixel(path, 30, 5)).toEqual([0, 0, 255, 255])
+  })
+
+  it('a PSD reopened keeps its masks, blend modes and adjustment layers in the composite', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const ops = join(dir, 'ops.json')
+    // a grey multiply layer, a black layer hidden by its mask on the right, an invert layer
+    writeFileSync(
+      ops,
+      JSON.stringify([
+        { op: 'addLayer', name: 'Grey', fill: '#808080' },
+        { op: 'setLayer', blend: 'multiply' },
+        { op: 'addLayer', name: 'Shade', fill: '#000000' },
+        { op: 'selectRect', x: 0, y: 0, width: 10, height: 30 },
+        { op: 'addMask' },
+        { op: 'selectNone' },
+        { op: 'invertColors', asLayer: true },
+      ]),
+    )
+    const direct = await cli(['image', 'apply', path, '--ops', ops, '--out', 'direct.png'], dir)
+    expect(direct.code, direct.stdout + direct.stderr).toBe(0)
+    const layered = await cli(['image', 'apply', path, '--ops', ops, '--out', 'layered.psd'], dir)
+    expect(layered.code, layered.stdout + layered.stderr).toBe(0)
+    // reopened and exported with an op that changes nothing
+    writeFileSync(ops, JSON.stringify([{ op: 'selectNone' }]))
+    const back = await cli(['image', 'apply', join(dir, 'layered.psd'), '--ops', ops, '--out', 'back.png'], dir)
+    expect(back.code, back.stdout + back.stderr).toBe(0)
+    for (const [x, y] of [[5, 5], [15, 5], [25, 5], [35, 20]] as const)
+      expect(pixel(join(dir, 'back.png'), x, y), `${x},${y}`).toEqual(pixel(join(dir, 'direct.png'), x, y))
+    // the black shows on the left only (the mask), the grey multiplies the blue, the invert layer turns both
+    expect(pixel(join(dir, 'direct.png'), 5, 5)).toEqual([255, 255, 255, 255])
+    expect(pixel(join(dir, 'direct.png'), 25, 5)).toEqual([255, 255, 127, 255])
+  })
+
+  it('a PSD keeps its active layer, so the next batch changes the same layer', async () => {
+    const dir = tempDir()
+    const path = png(dir)
+    const ops = join(dir, 'ops.json')
+    writeFileSync(ops, JSON.stringify([{ op: 'addLayer', name: 'Top' }, { op: 'addLayer', name: 'Vignette' }, { op: 'activeLayer', layer: 1 }]))
+    const saved = await cli(['image', 'apply', path, '--ops', ops, '--out', 'active.psd'], dir)
+    expect(saved.code, saved.stdout + saved.stderr).toBe(0)
+    const psdPath = join(dir, 'active.psd')
+    const read = await run(['image', 'read', psdPath, '--section', 'layers'], { cwd: dir, env })
+    expect(read.stdout).toMatch(/#1 \* "Top"/)
+    // a batch without layer paints the active layer
+    writeFileSync(ops, JSON.stringify([{ op: 'fill', color: '#00ff00' }]))
+    const filled = await cli(['image', 'apply', psdPath, '--ops', ops], dir)
+    expect(filled.code, filled.stdout + filled.stderr).toBe(0)
+    expect(JSON.parse(filled.stdout).detail.records[0]).toMatch(/#1/)
+    const back = decodePsd(new Uint8Array(readFileSync(psdPath)))
+    expect(back.layers.map((l) => [l.name, l.pixels.data[3]])).toEqual([
+      ['Background', 255],
+      ['Top', 255],
+      ['Vignette', 0],
+    ])
   })
 
   it('a rejected op names its index and usage, and the file is not written', async () => {

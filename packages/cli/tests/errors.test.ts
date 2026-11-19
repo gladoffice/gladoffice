@@ -237,4 +237,23 @@ describe('a bundle replaced under a running process', () => {
     expect(j).toMatchObject({ status: 'error', error: 'restart_required' })
     expect(j.message).toBe('gladoffice was updated while running; restart the MCP server')
   })
+
+  it('a missing lazy command module answers restart_required and names the CLI meanwhile', async () => {
+    const registry = new CommandRegistry().register({
+      name: 'lazy',
+      summary: 'test command',
+      usage: 'lazy',
+      async run() {
+        throw Object.assign(
+          new Error(
+            "Cannot find module '/x/dist/lazy-commands-audio-run.mjs' imported from /x/dist/gladoffice.mjs",
+          ),
+          { code: 'ERR_MODULE_NOT_FOUND' },
+        )
+      },
+    })
+    const j = (await run(['lazy', '--json'], { registry })).json()
+    expect(j).toMatchObject({ status: 'error', error: 'restart_required' })
+    expect(j.suggestion).toContain('packages/cli/bin/gladoffice <command>')
+  })
 })
