@@ -17,7 +17,7 @@ import { extension, readInput, resolveInput, resolveOutput, writeChecked } from 
 import { findBrowser } from '../formats/diagrams'
 import { opFailure, opSuggestion } from '../op-errors'
 import { runApplyBatch } from '../batch'
-import { parseOpsArray, readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, unavailable, BROWSER_INSTALL_HINT } from '../result'
 import {
@@ -159,7 +159,7 @@ async function apply(
 ): Promise<CommandResult> {
   const { path, drawing } = await load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
-  const ops = parseOpsArray(text, source)
+  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'svg')
   const {
     outcome: result,
     applied,
@@ -178,6 +178,7 @@ async function apply(
   const warnings = result.records.flatMap((record) => record.warnings ?? [])
   const detail = {
     ops: ops.length,
+    ...aliasedDetail(aliased),
     ...(created.length ? { created } : {}),
     changes: svgChanges(drawing.project, project),
     ...(drawing.fromMetadata ? {} : { imported: true }),
@@ -424,3 +425,6 @@ export async function exportFile(
     },
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const SVG_WARNING_CODES = ['lottie_export', 'svg_import'] as const

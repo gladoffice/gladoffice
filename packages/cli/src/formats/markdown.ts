@@ -152,3 +152,6 @@ export async function renderMathInHtml(html: string): Promise<string> {
     return `<${tag}${attrs}>${body}</${tag}>`
   })
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const MARKDOWN_WARNING_CODES = ['diagrams_kept_as_code'] as const

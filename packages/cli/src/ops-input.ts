@@ -1,6 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { readFileSync, readSync, statSync } from 'node:fs'
+import {
+  normalizeOps,
+  opAliasIndex,
+  type GuideDomain,
+  type OpAliasIndex,
+} from '@gladoffice/platform/op-catalog'
 import { flagString, type ParsedArgs } from './args'
 import { resolveInput, type PathContext } from './fs'
 import { MAX_TRANSFER_BYTES } from './mcp/files'
@@ -81,3 +87,59 @@ export function parseOpsArray(text: string, source: string): unknown[] {
     })
   return ops
 }
+
+/** An op sent under another name, as the answer reports it: its index, the name sent and the canonical one. */
+interface AliasedOp {
+  index: number
+  sent: string
+  op: string
+}
+
+/**
+ * The ops of a batch in their canonical form (docs/spec/agent-editors.md, Op aliases and
+ * unknown fields): another casing, an alias, a pdf name without `pdf_` and field aliases
+ * become the names the domain's catalogue gives, so the executor, the field checks and the
+ * answer all see the canonical op. What matches nothing stays as sent, for `unknown_op`.
+ * `aliased` lists the ops sent under another name, for the answer's `detail.aliased`.
+ */
+export async function canonicalOps<T>(
+  sent: T[],
+  domain: GuideDomain,
+): Promise<{ ops: T[]; aliased: AliasedOp[] }> {
+  const ops = normalizeOps(await aliasIndex(domain), sent)
+  const aliased: AliasedOp[] = []
+  ops.forEach((op, i) => {
+    const from = nameOf(sent[i])
+    const to = nameOf(op)
+    if (from !== undefined && to !== undefined && from !== to)
+      aliased.push({ index: i, sent: from, op: to })
+  })
+  return { ops, aliased }
+}
+
+/** a domain's names, read once per process: the catalogues do not change while it runs */
+const indexes = new Map<GuideDomain, Promise<OpAliasIndex>>()
+
+function aliasIndex(domain: GuideDomain): Promise<OpAliasIndex> {
+  let index = indexes.get(domain)
+  if (!index) {
+    index = import('./commands/guide-run')
+      .then(({ loadCatalog }) => loadCatalog(domain))
+      .then((catalog) => opAliasIndex(catalog.ops, domain === 'pdf' ? { prefix: 'pdf_' } : {}))
+      .catch((err: unknown) => {
+        indexes.delete(domain)
+        throw err
+      })
+    indexes.set(domain, index)
+  }
+  return index
+}
+
+const nameOf = (op: unknown): string | undefined =>
+  op && typeof op === 'object' && typeof (op as { op?: unknown }).op === 'string'
+    ? (op as { op: string }).op
+    : undefined
+
+/** `detail.aliased` when any op was sent under another name; nothing otherwise. */
+export const aliasedDetail = (aliased: AliasedOp[]): { aliased?: AliasedOp[] } =>
+  aliased.length ? { aliased } : {}

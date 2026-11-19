@@ -99,7 +99,7 @@ const radialGradient: JsonSchema = {
 const paint: JsonSchema = {
   anyOf: [{ enum: ['none'] }, color, gradient, radialGradient],
   description:
-    '"none", a colour #rrggbb(aa), a linear gradient {from, to, stops} or a radial one {type:"radial", center, radius, stops}',
+    '"none" (or null), a colour #rrggbb(aa), a linear gradient {from, to, stops} or a radial one {type:"radial", center, radius, stops}',
 }
 const strokeFields: JsonSchema = {
   type: 'object',
@@ -119,7 +119,7 @@ const strokeFields: JsonSchema = {
 }
 const stroke: JsonSchema = {
   anyOf: [{ enum: ['none'] }, strokeFields],
-  description: '"none" or {paint, width, cap, join, dash, dashOffset} (fields to change)',
+  description: '"none" (or null) or {paint, width, cap, join, dash, dashOffset} (fields to change)',
 }
 const EASING_PRESETS: EasingPresetName[] = [
   'easeInQuad',

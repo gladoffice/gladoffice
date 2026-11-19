@@ -29,7 +29,7 @@ import {
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion } from '../op-errors'
 import { runApplyBatch } from '../batch'
-import { parseOpsArray, readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 
@@ -133,11 +133,19 @@ function read(file: string | undefined, args: ParsedArgs, ctx: CommandContext): 
   return { summary: `${head}\n${text}` }
 }
 
-async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
+async function apply(
+  file: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
   const { path, doc } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
-  const ops = parseOpsArray(text, source)
-  const { outcome: result, applied, done } = await runApplyBatch(
+  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'music')
+  const {
+    outcome: result,
+    applied,
+    done,
+  } = await runApplyBatch(
     args,
     ops,
     (some) => {
@@ -153,7 +161,7 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
     warnings: issues.length - errors,
     ...(issues.length ? { first: issues.slice(0, 5).map((i) => `${i.path}: ${i.message}`) } : {}),
   }
-  const detail = { ops: ops.length, records: result.summary, check }
+  const detail = { ops: ops.length, ...aliasedDetail(aliased), records: result.summary, check }
   if (flagBool(args, 'dry-run'))
     return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail })
   const out = flagString(args, 'out')
@@ -221,7 +229,11 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
 }
 
 /** `music create --abc`: the first tune of an ABC file as a new song (music.md, ABC). */
-async function createFromAbc(abc: string, args: ParsedArgs, ctx: CommandContext): Promise<CommandResult> {
+async function createFromAbc(
+  abc: string,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
   const mixed = STARTER_FLAGS.filter((name) => flagString(args, name) !== undefined)
   if (mixed.length)
     throw new CliError(
@@ -497,3 +509,6 @@ async function open(
     detail: { id, ...s, hint: 'run `gladoffice music read` for its sections and tracks' },
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const MUSIC_WARNING_CODES = ['music_deviations', 'parse', 'silent_render'] as const

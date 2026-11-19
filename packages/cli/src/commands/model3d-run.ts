@@ -27,7 +27,7 @@ import {
 import { extension, readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opFailure, opSuggestion, type OpFailure } from '../op-errors'
 import { rejectedBatch, runApplyBatch } from '../batch'
-import { parseOpsArray, readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, unavailable } from '../result'
 
@@ -248,7 +248,7 @@ async function apply(
   const { path, doc } = await load(file, ctx)
   try {
     const { text, source } = readOpsInput(args, ctx)
-    const ops = parseOpsArray(text, source)
+    const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), '3d')
     const out = flagString(args, 'out')
     const {
       outcome: result,
@@ -257,6 +257,7 @@ async function apply(
     } = await runApplyBatch(args, ops, (some) => attemptScene(doc, some, ctx), sceneSuggestion)
     const detail = {
       ops: ops.length,
+      ...aliasedDetail(aliased),
       created: result.created,
       removed: result.removed,
       check: checkSummary(doc),
@@ -320,7 +321,8 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
     let created: string[] = []
     if (flagString(args, 'ops') !== undefined) {
       const { text, source } = readOpsInput(args, ctx)
-      created = (await applyBatch(doc, parseOpsArray(text, source), ctx)).created
+      const { ops } = await canonicalOps(parseOpsArray(text, source), '3d')
+      created = (await applyBatch(doc, ops, ctx)).created
     }
     await writeChecked(output, await doc.save())
     const scene = readScene(doc, { limit: 1 })

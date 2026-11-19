@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
+import { camelCase, snakeCase } from '@gladoffice/platform/op-catalog'
 import { defaultRegistry } from '../src/cli'
 import { loadCatalog } from '../src/commands/guide-run'
 import { DECK_TOOLS } from '../src/mcp/deck'
@@ -80,7 +81,9 @@ function vocabulary(catalog: OpCatalog): Set<string> {
     }
   }
   for (const e of catalog.ops) {
-    names.add(e.op)
+    // a name the alias layer reads as the op works as well (docs/spec/agent-editors.md, Op aliases)
+    for (const name of [e.op, snakeCase(e.op), camelCase(e.op), ...(e.aliases ?? [])])
+      names.add(name)
     walk(e.schema)
   }
   return names

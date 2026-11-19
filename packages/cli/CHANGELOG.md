@@ -24,6 +24,9 @@
 - `render --page` (MCP `render.page`) follows the file's own read tool: 0-based for a .pptx or .glad (as `slides_read` and `design_read`), 1-based for a PDF, .docx or .xlsx (as `pdf_read`); `detail.files[].page` and the contact sheet's tiles use the same numbers.
 - MCP integers advertise their real minimum (1 for counts and 1-based numbers), and `text_read.max_lines` is an integer.
 - The Beta formats are left out of the default build (`GLADOFFICE_FEATURE_BETA_FORMATS=on` brings them back): no `paged read` / `cad read` (MCP `paged_read`, `cad_read`), no DXF → SVG route, and no Pages, Numbers, Keynote, Visio, Publisher, DjVu, XPS or DXF in the export guide's categories; the `model` category only with 3D.
+- Warning and issue codes are snake_case with one name per meaning: `design check` on a video says `video_time`, `video_clip`, `video_audio`, `video_caption`, `video_caption_fast`, `video_silent` and `motion_<check>` (`motion_end_hold`; were `video-*` and `motion-*`); `formula_errors` is `formula_error`; `images_dropped` is `pictures_dropped`; the docs and sheet checks' `placeholder_left` is `unresolved_placeholder`, as `merge` says.
+- The docs content ops are named in camelCase like the block ops (`insertContent`, `defineStyle`, `addComment`, …); answers and the guide use these names. The snake_case names stay accepted.
+- Every domain refuses an op field it does not take with the failure code `unknown_field`, `field` and `did_you_mean` (text dropped such fields; sheets, slides, svg, image, audio, music, pdf and model3d answered `op_rejected`). The message reads `unknown field "colour" (did you mean "color"?); fields: …` in every domain.
 
 ### Added
 
@@ -32,6 +35,8 @@
 - The `unknown_field` failure code, with `field` and `did_you_mean`.
 - `dry_run` (CLI `--dry-run`) on `slides_replace`, `design_apply_template` and `design_write`.
 - `mcp install` and `setup` from the npx cache write `npx -y gladoffice@<major>` (a prerelease: its exact version) instead of an unpinned `gladoffice`.
+- Op aliases in every `*_apply`, `create_pptx` ops and the app's own apply (`live_tab_execute`): the other casing of an op name (`set_cell` / `setCell`), pdf names without `pdf_`, alias names and field aliases. An answer whose batch used one lists it in `detail.aliased: [{ index, sent, op }]`. First aliases: slides `removeElement`, `removeSlide`, `removePage`; design `deleteElement`, `deleteSlide`, `deletePage`, `removeSlide`; docs `nodeType` `heading`, `paragraph`, `listItem`; docs `firstLineIndent` / `indentFirstLine` in both `setParagraphFormat` and `defineStyle`; image `setLayer.hidden`; design `setMediaClip.mute`; audio `gain.gainDb`.
+- The warning `opacity_scale` when image `setLayer.opacity` (a percent) is between 0 and 1.
 
 ### Deprecated
 
@@ -46,3 +51,4 @@
 - `readOnlyHint` is false on `render`, `music_render`, `audio_render` and `design_check`, which write files.
 - MCP parameter descriptions no longer carry command-line terms (`--out`, `(required)`, other verbs' clauses); every `*_apply` describes `mode`.
 - `music harmonize --track <id>` (MCP `music_harmonize.track`) is read again: a flag is boolean only in the command that declares it, so docs' bare `--track` no longer swallows it.
+- The guide no longer reads the word "in" as inches in a field's description (`transpose.steps` printed `n(-28..28 in)`).

@@ -439,6 +439,22 @@ music, styles }, addons: [] }`: the build's feature switches, whether a local br
 - A missing library keeps its tools hidden (owner decision 4, 2026-11-19); the command
   line answers `unavailable` with `detail.needs: "library:<name>"`.
 
+## Op names and compatibility
+
+The op names and fields an agent writes in `*_apply` are part of the public API from Alpha.
+They change only by adding: a new name for an op or a field is an alias the old name keeps
+working beside, read the same way by the CLI, the MCP server, the in-app agent and
+`live_tab_execute` (one `normalizeOps`, [agent-editors.md](agent-editors.md#op-aliases-and-unknown-fields-every-_apply)).
+Answers echo the canonical name, so a client that sent an alias learns it. An unknown field is
+refused with `unknown_field` in every domain, so a client never mistakes an ignored field
+for an applied one. Warning and issue codes are snake_case (one name per meaning:
+`formula_error`, `pictures_dropped`, `unresolved_placeholder`, `video_time`, `motion_end_hold`);
+each module that emits them lists them in a static `*_CODES` / `*_CHECKS` array, the list a
+contract snapshot reads (`packages/cli/tests/issue-codes.test.ts`: `every listed code is
+snake_case`, `every literal warning or issue code in the source is in its module list`). The
+audio and music checkers' kebab-case codes (`leading-silence`, `bar-underfull`) are the
+exception for now: the music library's repair files and the Music editor store them.
+
 ## Alpha scope
 
 New work for the Alpha release (each a TODO.md line):

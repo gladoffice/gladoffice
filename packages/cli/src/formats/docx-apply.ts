@@ -20,7 +20,7 @@ import {
   fieldAround,
   fieldSpanName,
 } from './docx-access'
-import { docsCatalog } from './docx-catalog'
+import { docsCatalog, docsToolName } from './docx-catalog'
 
 export interface DocOpResult {
   index: number
@@ -130,6 +130,8 @@ export async function applyDocOps(
   const fields = await docOpFields()
   for (const [index, op] of ops.entries()) {
     const name = typeof op.op === 'string' ? op.op : ''
+    // a content op runs the in-app tool of that name (insertContent: insert_content)
+    const tool = docsToolName(name)
     // a rejected op left the document as it was: the executor applies each call whole or not at all
     const rejected = (output: string): void => {
       const failure = classifyOpError(index, name, output)
@@ -147,27 +149,27 @@ export async function applyDocOps(
     const fieldError = unknownFieldError(name, op, fields.get(name)) ?? insideFieldError(doc, op)
     if (fieldError) {
       rejected(fieldError)
-    } else if (name === 'insert_image' || name === 'insert_picture') {
-      const r = await insertImage(doc, op, opts, name === 'insert_picture')
+    } else if (tool === 'insert_image' || tool === 'insert_picture') {
+      const r = await insertImage(doc, op, opts, tool === 'insert_picture')
       if (r.error) rejected(r.error)
       else results.push({ index, op: name, output: r.output! })
     } else if (name === 'importDesignMd') {
       const r = importDesignMdDocx(doc, op.markdown)
       if (r.error) rejected(r.error)
       else results.push({ index, op: name, output: r.output! })
-    } else if (name === 'set_watermark' && typeof op.image === 'string') {
+    } else if (tool === 'set_watermark' && typeof op.image === 'string') {
       const r = await setPictureWatermark(doc, op, opts)
       if (r.error) rejected(r.error)
       else results.push({ index, op: name, output: r.output! })
     } else {
       reply.author =
-        name === 'reply_comment' && typeof op.author === 'string' && op.author.trim()
+        tool === 'reply_comment' && typeof op.author === 'string' && op.author.trim()
           ? op.author.trim()
           : undefined
-      const call = HTML_TOOLS.has(name)
-        ? { id: `gladoffice-${index}`, name, input: htmlToolInput(doc, name, op) }
-        : SIDE_TOOLS.has(name)
-          ? { id: `gladoffice-${index}`, name, input: sideToolInput(doc, name, op) }
+      const call = HTML_TOOLS.has(tool)
+        ? { id: `gladoffice-${index}`, name: tool, input: htmlToolInput(doc, tool, op) }
+        : SIDE_TOOLS.has(tool)
+          ? { id: `gladoffice-${index}`, name: tool, input: sideToolInput(doc, tool, op) }
           : { id: `gladoffice-${index}`, name: 'apply_ops', input: { ops: [op] } }
       const before = doc.editor.state.doc
       const exec = await doc.mods.tools.executeTool(
@@ -224,7 +226,7 @@ function insideFieldError(doc: OpenDocument, op: Record<string, unknown>): strin
   const bounds: Array<[string, number, number]> = []
   if (typeof op.afterBlockIndex === 'number')
     bounds.push(['afterBlockIndex', op.afterBlockIndex, op.afterBlockIndex])
-  if (op.op === 'replace_blocks') {
+  if (op.op === 'replaceBlocks') {
     if (typeof op.startBlockIndex === 'number')
       bounds.push(['startBlockIndex', op.startBlockIndex, op.startBlockIndex - 1])
     if (typeof op.endBlockIndex === 'number')

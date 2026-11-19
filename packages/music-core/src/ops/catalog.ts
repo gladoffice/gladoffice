@@ -4,6 +4,7 @@ import { z } from 'zod'
 import {
   didYouMean,
   OpError,
+  schemaFieldError,
   signatureOf,
   type JsonSchema,
   type OpCatalogBody,
@@ -176,6 +177,12 @@ export function parseOp(raw: unknown): MusicOp {
       { supported: [...MUSIC_OP_NAMES], ...(guess ? { did_you_mean: guess } : {}) },
     )
   }
+  // a misspelt field is named as such, with the closest field (docs/spec/agent-editors.md, Op aliases and unknown fields)
+  const entry = musicOpCatalogBody().ops.find((e) => e.op === name)!
+  const unknown = schemaFieldError(raw as Record<string, unknown>, entry.schema!, {
+    usage: usageOf(name as MusicOpName),
+  })
+  if (unknown) throw unknown
   const parsed = OP_SCHEMAS[name as MusicOpName].safeParse(raw)
   if (!parsed.success) {
     const issue = parsed.error.issues[0]!

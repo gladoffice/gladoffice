@@ -23,7 +23,7 @@ import { previewChars } from '../preview'
 import { checkDocument, DOCS_CHECKS } from '../formats/docx-check'
 import { listSections } from '../formats/docx-sections'
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
-import { readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { checkResult } from '../check'
 import { CliError, EXIT, type CommandResult } from '../result'
@@ -132,26 +132,7 @@ async function apply(
 ): Promise<CommandResult> {
   const path = resolveInput(file, ctx, 'docx')
   const { text, source } = readOpsInput(args, ctx)
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(text)
-  } catch (err) {
-    throw new CliError(
-      EXIT.usage,
-      `${source}: not valid JSON (${(err as Error).message})`,
-      undefined,
-      { reason: 'invalid_json' },
-    )
-  }
-  const ops = Array.isArray(parsed)
-    ? parsed
-    : parsed && typeof parsed === 'object' && Array.isArray((parsed as { ops?: unknown }).ops)
-      ? (parsed as { ops: unknown[] }).ops
-      : null
-  if (!ops?.length)
-    throw new CliError(EXIT.usage, `${source}: expected a non-empty array of ops`, undefined, {
-      reason: 'invalid_argument',
-    })
+  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'docs')
   const dryRun = flagBool(args, 'dry-run')
   const mode = batchMode(args)
   const trackAuthor = trackFlag(args)
@@ -191,6 +172,7 @@ async function apply(
         {
           summary: `dry run: ${results.length} of ${ops.length} ops validated, nothing written`,
           detail: {
+            ...aliasedDetail(aliased),
             plan: results.map((r) => `${r.index}: ${r.op}: ${r.output.split('\n')[0]}`),
           },
         },
@@ -210,7 +192,7 @@ async function apply(
       {
         summary: `applied ${results.length} of ${ops.length} ops to ${basename(output)}`,
         outputPath: output,
-        detail: { results, blocks: doc.editor.state.doc.childCount },
+        detail: { ...aliasedDetail(aliased), results, blocks: doc.editor.state.doc.childCount },
       },
       counts,
       failures,
@@ -219,3 +201,6 @@ async function apply(
     closeDocument(doc)
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const DOCS_WARNING_CODES = ['op_no_change'] as const

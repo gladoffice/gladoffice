@@ -43,7 +43,7 @@ import { assertAllowed, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { RESEND, opSuggestion, type OpFailure } from '../op-errors'
 import { runApplyBatch } from '../batch'
 import { pictureLibrary } from '../resources'
-import { parseOpsArray, readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, unavailable } from '../result'
 import { KINDS } from './design'
@@ -153,7 +153,7 @@ async function apply(
 ): Promise<CommandResult> {
   const { path, doc } = load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
-  const ops = parseOpsArray(text, source)
+  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'design')
   const {
     outcome: result,
     applied,
@@ -166,7 +166,7 @@ async function apply(
     warnings: issues.length - errors.length,
     ...(issues.length ? { first: issues.slice(0, 5).map((i) => i.message) } : {}),
   }
-  const detail = { ops: ops.length, records: result.records, check }
+  const detail = { ops: ops.length, ...aliasedDetail(aliased), records: result.records, check }
   if (flagBool(args, 'dry-run')) {
     return done({ summary: `dry run: ${applied} op(s) validated, nothing written`, detail })
   }
@@ -670,3 +670,6 @@ function withFontHint(suggestion: string, messages: readonly string[]): string {
     ? `set fontFamily on those texts to a family that draws the script; ${hint}`
     : suggestion
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const DESIGN_RUN_CODES = ['images_missing', 'music_missing', 'parse'] as const

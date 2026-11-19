@@ -57,7 +57,8 @@ const NAMES: Record<PictureFormat, string> = {
 }
 export const formatName = (format: PictureFormat): string => NAMES[format]
 
-const text = (bytes: Uint8Array, from: number, to: number) => String.fromCharCode(...bytes.subarray(from, to))
+const text = (bytes: Uint8Array, from: number, to: number) =>
+  String.fromCharCode(...bytes.subarray(from, to))
 
 /** the format of a file's bytes (TGA, which has no signature, by its extension); a name when it is none we read */
 function sniffPicture(bytes: Uint8Array, path: string): PictureFormat | { unreadable: string } {
@@ -68,7 +69,8 @@ function sniffPicture(bytes: Uint8Array, path: string): PictureFormat | { unread
   if (text(bytes, 0, 4) === 'RIFF' && text(bytes, 8, 12) === 'WEBP') return 'webp'
   if (text(bytes, 0, 3) === 'GIF') return 'gif'
   if (text(bytes, 0, 2) === 'BM') return 'bmp'
-  if (text(bytes, 4, 8) === 'ftyp') return /^avi[fs]$/.test(text(bytes, 8, 12)) ? 'avif' : { unreadable: 'HEIC' }
+  if (text(bytes, 4, 8) === 'ftyp')
+    return /^avi[fs]$/.test(text(bytes, 8, 12)) ? 'avif' : { unreadable: 'HEIC' }
   if (extension(path) === 'tga') return 'tga'
   return { unreadable: extension(path).toUpperCase() || 'this file' }
 }
@@ -79,7 +81,11 @@ interface LoadedPicture {
 }
 
 /** the picture at `path` as the editor's document: its layers (PSD) or one layer */
-export async function loadPicture(path: string, browser: PictureBrowser, ctx: CommandContext): Promise<LoadedPicture> {
+export async function loadPicture(
+  path: string,
+  browser: PictureBrowser,
+  ctx: CommandContext,
+): Promise<LoadedPicture> {
   const bytes = readInput(path)
   const format = sniffPicture(bytes, path)
   if (typeof format !== 'string')
@@ -88,19 +94,32 @@ export async function loadPicture(path: string, browser: PictureBrowser, ctx: Co
       suggestion:
         'open the picture in the GladOffice app (Image tab); the command line reads PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP and AVIF',
     })
-  const [{ docFrom }, { blank }] = await Promise.all([import('@gladoffice/image-editor/doc'), import('@gladoffice/image-editor/pixels')])
+  const [{ docFrom }, { blank }] = await Promise.all([
+    import('@gladoffice/image-editor/doc'),
+    import('@gladoffice/image-editor/pixels'),
+  ])
   let layers: LayerData[] | undefined
   let pixels: Pixels
-  if (!PLAIN.has(format)) pixels = await browser.decode(bytes, `${basename(path)} (${NAMES[format]})`)
+  if (!PLAIN.has(format))
+    pixels = await browser.decode(bytes, `${basename(path)} (${NAMES[format]})`)
   else
     try {
       if (format === 'png') {
         const png = PNG.sync.read(Buffer.from(bytes))
-        pixels = { width: png.width, height: png.height, data: new Uint8ClampedArray(png.data.buffer, png.data.byteOffset, png.data.length) }
-      } else if (format === 'tiff') pixels = (await import('@gladoffice/image-editor/formats/tiff')).decodeTiff(bytes)
-      else if (format === 'tga') pixels = (await import('@gladoffice/image-editor/formats/tga')).decodeTga(bytes)
+        pixels = {
+          width: png.width,
+          height: png.height,
+          data: new Uint8ClampedArray(png.data.buffer, png.data.byteOffset, png.data.length),
+        }
+      } else if (format === 'tiff')
+        pixels = (await import('@gladoffice/image-editor/formats/tiff')).decodeTiff(bytes)
+      else if (format === 'tga')
+        pixels = (await import('@gladoffice/image-editor/formats/tga')).decodeTga(bytes)
       else if (format === 'gif') {
-        const gif = (await import('@gladoffice/image-editor/formats/gif-frames')).gifFrames(bytes, true)
+        const gif = (await import('@gladoffice/image-editor/formats/gif-frames')).gifFrames(
+          bytes,
+          true,
+        )
         if (!gif) throw new Error('no frame')
         if (gif.layers.length > 1)
           ctx.warn({
@@ -113,20 +132,31 @@ export async function loadPicture(path: string, browser: PictureBrowser, ctx: Co
         const psd = (await import('@gladoffice/image-editor/formats/psd')).decodePsd(bytes)
         layers = psd.layers
         // PSD's adjustment layers as the editor's
-        if (layers.some((l) => l.psd)) layers = (await import('@gladoffice/image-editor/layers/psd')).fromPsd(layers)
+        if (layers.some((l) => l.psd))
+          layers = (await import('@gladoffice/image-editor/layers/psd')).fromPsd(layers)
         pixels = blank(psd.width, psd.height)
       }
     } catch (err) {
-      throw new CliError(EXIT.file, `${basename(path)}: not a readable ${NAMES[format]} picture (${(err as Error).message})`, undefined, {
-        reason: 'invalid_file',
-      })
+      throw new CliError(
+        EXIT.file,
+        `${basename(path)}: not a readable ${NAMES[format]} picture (${(err as Error).message})`,
+        undefined,
+        {
+          reason: 'invalid_file',
+        },
+      )
     }
   const { width, height } = pixels
   if (width > MAX_SIDE || height > MAX_SIDE)
-    throw new CliError(EXIT.usage, `${basename(path)} is ${width} × ${height} px: the picture editor takes at most ${MAX_SIDE} px a side`, undefined, {
-      reason: 'invalid_argument',
-      suggestion: 'scale the picture down first',
-    })
+    throw new CliError(
+      EXIT.usage,
+      `${basename(path)} is ${width} × ${height} px: the picture editor takes at most ${MAX_SIDE} px a side`,
+      undefined,
+      {
+        reason: 'invalid_argument',
+        suggestion: 'scale the picture down first',
+      },
+    )
   const doc = docFrom({ pixels, type: format, ...(layers ? { layers } : {}) }, 'Background')
   // masks, blend modes, groups and adjustment layers composite (and merge) through the layer model, as in the app
   if (doc.advanced) (await import('@gladoffice/image-editor/layers/model')).install(doc)
@@ -141,7 +171,8 @@ interface SaveFlags {
   dither?: boolean
 }
 
-const refuse = (message: string) => new CliError(EXIT.usage, message, undefined, { reason: 'invalid_argument' })
+const refuse = (message: string) =>
+  new CliError(EXIT.usage, message, undefined, { reason: 'invalid_argument' })
 
 /** the save option flags for `target`; a flag the format does not take is refused */
 export function saveFlags(args: ParsedArgs, target: Writable): SaveFlags {
@@ -149,7 +180,8 @@ export function saveFlags(args: ParsedArgs, target: Writable): SaveFlags {
     const raw = flagString(args, name)
     if (raw === undefined) return undefined
     const n = Number(raw)
-    if (!Number.isInteger(n) || n < min || n > max) throw refuse(`--${name} must be a whole number from ${min} to ${max} (got ${raw})`)
+    if (!Number.isInteger(n) || n < min || n > max)
+      throw refuse(`--${name} must be a whole number from ${min} to ${max} (got ${raw})`)
     return n
   }
   const lossless = flagBool(args, 'lossless')
@@ -160,11 +192,14 @@ export function saveFlags(args: ParsedArgs, target: Writable): SaveFlags {
   if (lossless && target !== 'webp') throw refuse(`--lossless applies to WebP only, not ${name}`)
   if (quality !== undefined && target !== 'jpeg' && target !== 'webp')
     throw refuse(`--quality applies to JPEG and WebP only, not ${name}`)
-  if (quality !== undefined && lossless) throw refuse('--quality applies to lossy WebP: leave it out with --lossless')
-  if (colors !== undefined && target !== 'png' && target !== 'gif') throw refuse(`--colors applies to PNG and GIF only, not ${name}`)
+  if (quality !== undefined && lossless)
+    throw refuse('--quality applies to lossy WebP: leave it out with --lossless')
+  if (colors !== undefined && target !== 'png' && target !== 'gif')
+    throw refuse(`--colors applies to PNG and GIF only, not ${name}`)
   if (colors !== undefined && colors < 2 && !(target === 'png' && colors === 0))
     throw refuse(`--colors must be 2 to 256${target === 'png' ? ', or 0 for full colour' : ''}`)
-  if (dither && target !== 'gif' && !(target === 'png' && colors)) throw refuse('--dither applies to GIF and to PNG with --colors only')
+  if (dither && target !== 'gif' && !(target === 'png' && colors))
+    throw refuse('--dither applies to GIF and to PNG with --colors only')
   return {
     ...(quality !== undefined ? { quality } : {}),
     ...(lossless ? { lossless } : {}),
@@ -174,25 +209,43 @@ export function saveFlags(args: ParsedArgs, target: Writable): SaveFlags {
 }
 
 /** what the output used, for the result's detail */
-export function savedAs(target: Writable, flags: SaveFlags, quality: number): Record<string, unknown> {
-  if (target === 'jpeg' || (target === 'webp' && !flags.lossless)) return { format: NAMES[target], quality: flags.quality ?? quality }
+export function savedAs(
+  target: Writable,
+  flags: SaveFlags,
+  quality: number,
+): Record<string, unknown> {
+  if (target === 'jpeg' || (target === 'webp' && !flags.lossless))
+    return { format: NAMES[target], quality: flags.quality ?? quality }
   if (target === 'webp') return { format: 'WebP', lossless: true }
-  if (target === 'png' && flags.colors) return { format: 'PNG', colors: flags.colors, dither: !!flags.dither }
-  if (target === 'gif') return { format: 'GIF', colors: flags.colors ?? 256, dither: !!flags.dither }
+  if (target === 'png' && flags.colors)
+    return { format: 'PNG', colors: flags.colors, dither: !!flags.dither }
+  if (target === 'gif')
+    return { format: 'GIF', colors: flags.colors ?? 256, dither: !!flags.dither }
   return { format: NAMES[target] }
 }
 
 /** the picture's bytes in `target` (PSD keeps the layers; the others are flattened) */
-export async function encodePicture(doc: PictureDoc, target: Writable, flags: SaveFlags, browser: PictureBrowser): Promise<Uint8Array> {
+export async function encodePicture(
+  doc: PictureDoc,
+  target: Writable,
+  flags: SaveFlags,
+  browser: PictureBrowser,
+): Promise<Uint8Array> {
   const flat = doc.flatten()
   switch (target) {
     case 'png':
-      if (flags.colors) return (await import('@gladoffice/image-editor/formats/png-indexed')).indexedPng(flat, flags.colors, flags.dither)
+      if (flags.colors)
+        return (await import('@gladoffice/image-editor/formats/png-indexed')).indexedPng(
+          flat,
+          flags.colors,
+          flags.dither,
+        )
       return pngBytes(flat)
     case 'jpeg':
       return browser.encode(flat, 'image/jpeg', flags.quality ?? (await qualityStart()))
     case 'webp':
-      if (flags.lossless) return (await import('@gladoffice/image-editor/formats/webp-lossless')).webpLossless(flat)
+      if (flags.lossless)
+        return (await import('@gladoffice/image-editor/formats/webp-lossless')).webpLossless(flat)
       return browser.encode(flat, 'image/webp', flags.quality ?? (await qualityStart()))
     case 'gif':
       return (await import('@gladoffice/image-editor/formats/gif')).encodeGif(
@@ -214,7 +267,8 @@ export async function encodePicture(doc: PictureDoc, target: Writable, flags: Sa
 
 /** where the Save As card starts JPEG and WebP (save-options.ts) */
 export async function qualityStart(): Promise<number> {
-  return (await import('@gladoffice/image-editor/formats/save-options')).startOptions('image/jpeg').quality!
+  return (await import('@gladoffice/image-editor/formats/save-options')).startOptions('image/jpeg')
+    .quality!
 }
 
 function pngBytes(p: Pixels): Uint8Array {
@@ -266,5 +320,14 @@ export async function writePreview(doc: PictureDoc, path: string): Promise<Previ
   const shown = previewOf(doc)
   mkdirSync(dirname(path), { recursive: true })
   writeFileSync(path, pngBytes(shown.pixels))
-  return { path, width: shown.pixels.width, height: shown.pixels.height, scale: shown.scale, text: shown.text }
+  return {
+    path,
+    width: shown.pixels.width,
+    height: shown.pixels.height,
+    scale: shown.scale,
+    text: shown.text,
+  }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const IMAGE_FILE_WARNING_CODES = ['animation_not_opened'] as const

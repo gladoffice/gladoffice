@@ -7,10 +7,23 @@
  * as a file path is read. A rejected batch answers the index, the reason and the usage and
  * changes nothing.
  */
-import { didYouMean, type OpFailure } from '@gladoffice/platform/op-catalog'
+import {
+  didYouMean,
+  normalizeOps,
+  opAliasIndex,
+  type OpFailure,
+  unknownFieldMessage,
+  unknownFieldOf,
+} from '@gladoffice/platform/op-catalog'
 import { SceneOpError, type SceneDoc } from '../doc/doc'
 import type { SceneNode, SceneOp } from '../doc/types'
-import { SCENE_OP_NAMES, sceneOpSchema, sceneUsage, type SceneOpName } from './catalog'
+import {
+  SCENE_OP_NAMES,
+  sceneOpCatalogBody,
+  sceneOpSchema,
+  sceneUsage,
+  type SceneOpName,
+} from './catalog'
 import { defaultRecipes, type RecipeLoader } from './guide'
 import { LIBRARY_NOT_INSTALLED, type ModelLibrary } from './library'
 
@@ -69,8 +82,8 @@ function reject(index: number, op: string, error: string, extra: Partial<OpFailu
 function checkFields(index: number, op: string, value: object, known: string[], where = '') {
   for (const key of Object.keys(value)) {
     if (known.includes(key)) continue
-    const guess = didYouMean(key, known)
-    reject(index, op, `unknown field "${where}${key}"`, guess ? { did_you_mean: guess } : {})
+    const message = unknownFieldMessage(key, known, where.replace(/\.$/, ''))
+    reject(index, op, message, { reason: 'unknown_field', ...unknownFieldOf(message) })
   }
 }
 
@@ -146,12 +159,17 @@ async function prepare(doc: SceneDoc, raw: unknown[], options: ApplyOptions): Pr
   return out
 }
 
+/** A batch with each op in its canonical form (docs/spec/agent-editors.md, Op aliases). */
+export const canonicalSceneOps = <T>(ops: T): T =>
+  normalizeOps(opAliasIndex(sceneOpCatalogBody().ops), ops)
+
 /** runs `ops` as one undo step of `doc`; a bad batch changes nothing */
 export async function applyOps(
   doc: SceneDoc,
-  ops: unknown,
+  given: unknown,
   options: ApplyOptions = {},
 ): Promise<ApplyResult> {
+  const ops = canonicalSceneOps(given)
   if (!Array.isArray(ops) || ops.length === 0)
     return {
       applied: false,

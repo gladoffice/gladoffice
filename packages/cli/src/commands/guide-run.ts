@@ -245,13 +245,26 @@ async function load(
 
 type SlidesOpDocs = typeof import('@gladoffice/pptx-ops/op-docs')
 
+/** design's words for the same slides ops (docs/spec/agent-editors.md, Op aliases) */
+const SLIDES_ALIASES: Record<string, string[]> = {
+  deleteElement: ['removeElement'],
+  deleteSlide: ['removeSlide', 'removePage'],
+}
+
 function slidesCatalog(docs: SlidesOpDocs): OpCatalog {
   const ops: OpEntry[] = Object.entries(docs.OP_DOCS)
     .filter(([op, d]) => (d.aiCallable !== false || FILE_OPS[op]) && !d.pending)
     .map(([op, d]) =>
       FILE_OPS[op]
         ? { op, group: d.group, signature: FILE_OPS[op].sig, doc: FILE_OPS[op].body }
-        : { op, group: d.group, signature: d.sig, doc: d.body, examples: d.examples },
+        : {
+            op,
+            group: d.group,
+            signature: d.sig,
+            doc: d.body,
+            examples: d.examples,
+            ...(SLIDES_ALIASES[op] ? { aliases: SLIDES_ALIASES[op] } : {}),
+          },
     )
   // a DESIGN.md as the theme (docs/spec/stylepick.md 8.1): the CLI turns it into applyTheme
   const themeGroup = docs.OP_DOCS.applyTheme?.group ?? docs.OP_GROUPS[0]!
@@ -272,7 +285,8 @@ function slidesCatalog(docs: SlidesOpDocs): OpCatalog {
 function docsGuideText(catalog: OpCatalog, htmlRules: string, group?: string): string {
   const lines = [
     'Word ops (`gladoffice docs apply --ops`): a JSON array; every entry has "op".',
-    'Targets: { "blockIndexes": [..] } or { "nodeType": "docHeading"|"docParagraph"|"docListItem"|"image", "headingLevel"? }; get indexes from `gladoffice docs read`.',
+    'Targets: { "blockIndexes": [..] } or { "nodeType": "heading"|"paragraph"|"listItem"|"image"|"table", "headingLevel"? } (the editor\'s docHeading, docParagraph, docListItem are accepted too); get indexes from `gladoffice docs read`.',
+    'Op names: camelCase; another casing (insert_content for insertContent) is read as the same op, and the answer names the op as listed here.',
     'Indexes in a batch are sequential: each op sees the document as the ops before it left it. An op that adds or removes blocks says how the later indexes moved (insertToc adds one block per heading); an insert between the lines of a table of contents (inside a field that spans blocks) is refused.',
     FIELD_NOTATION,
     "A project's DESIGN.md becomes the theme with importDesignMd { markdown } (theme colours and fonts, heading sizes), or `create --type docx --design-md <file>`.",

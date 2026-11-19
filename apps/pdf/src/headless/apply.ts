@@ -5,7 +5,7 @@
  * function the user's command runs. The batch is atomic: the first rejected op returns its
  * failure and nothing else.
  */
-import { didYouMean, type OpFailure } from '@gladoffice/platform/op-catalog';
+import { didYouMean, unknownFieldOf, type OpFailure } from '@gladoffice/platform/op-catalog';
 import { saveDocument } from '../app/document/saveDocument';
 import { fieldFillProblem } from '../app/ai/form-fill';
 import { schemaProblem } from '../app/ai/op-schema';
@@ -215,12 +215,13 @@ async function pageOp(
   if (!prepared.ok) {
     const count = state.doc.pageCount;
     const past = /exceeds the captured document page count/.test(prepared.error.message);
+    const unknown = unknownFieldOf(prepared.error.message);
     throw new Rejected(
       past
         ? `a page number is past the end: this PDF has ${plural(count, 'page')}`
         : prepared.error.message,
-      past ? 'out_of_range' : 'op_rejected',
-      past ? { valid_range: [1, count] } : {},
+      past ? 'out_of_range' : unknown ? 'unknown_field' : 'op_rejected',
+      past ? { valid_range: [1, count] } : (unknown ?? {}),
     );
   }
   const operation = prepared.operation;
@@ -300,7 +301,10 @@ export async function applyPdfOps(
         const problem = isPageTool
           ? null
           : schemaProblem(input, def.tool.inputSchema as Record<string, unknown>);
-        if (problem) throw new Rejected(problem);
+        if (problem) {
+          const unknown = unknownFieldOf(problem);
+          throw new Rejected(problem, unknown ? 'unknown_field' : 'op_rejected', unknown ?? {});
+        }
         records.push(
           isPageTool
             ? await pageOp(op, input, state, env)

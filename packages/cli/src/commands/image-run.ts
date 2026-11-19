@@ -13,7 +13,7 @@ import { flagBool, flagString, type ParsedArgs } from '../args'
 import { runApplyBatch } from '../batch'
 import { RESEND, type OpFailure } from '../op-errors'
 import { resolveInput, resolveOutput, writeChecked, extension } from '../fs'
-import { parseOpsArray, readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult, type Warning } from '../result'
 import type { Need } from '@gladoffice/image-editor/agent'
@@ -144,10 +144,10 @@ async function apply(
       },
     )
   // no ops with --out: the picture converted as it is (an empty batch says the same)
-  const ops =
+  const { ops, aliased } =
     flagString(args, 'ops') === undefined && out !== undefined
-      ? []
-      : opsOf(args, ctx, out !== undefined)
+      ? { ops: [], aliased: [] }
+      : await canonicalOps(opsOf(args, ctx, out !== undefined), 'image')
   const { doc, format } = await loadPicture(path, browser, ctx)
   if (!wanted && format === 'avif')
     throw new CliError(
@@ -216,6 +216,7 @@ async function apply(
   const saved = savedAs(target, flags, await qualityStart())
   const detail = {
     ops: ops.length,
+    ...aliasedDetail(aliased),
     records: result.summary,
     width: picture.width,
     height: picture.height,

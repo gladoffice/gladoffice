@@ -213,3 +213,6 @@ export async function runBatch(
     detail,
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const CONVERT_BATCH_WARNING_CODES = ['files_skipped'] as const

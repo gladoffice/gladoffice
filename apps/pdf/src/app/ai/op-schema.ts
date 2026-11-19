@@ -5,6 +5,7 @@
  * (docs/spec/pdf-agent.md, Command line and MCP).
  */
 import type { AgentToolDef } from '@gladoffice/platform';
+import { unknownFieldMessage } from '@gladoffice/platform/op-catalog';
 
 export type Schema = Record<string, unknown>;
 
@@ -82,7 +83,8 @@ export function schemaProblem(value: unknown, rule: Schema, path = ''): string |
       const properties = (rule.properties ?? {}) as Record<string, Schema>;
       const record = value as Record<string, unknown>;
       for (const key of Object.keys(record))
-        if (!Object.hasOwn(properties, key)) return `${at} has an unknown property ${key}`;
+        if (!Object.hasOwn(properties, key))
+          return unknownFieldMessage(key, Object.keys(properties), path);
       for (const key of (rule.required ?? []) as string[])
         if (!Object.hasOwn(record, key)) return `${at} needs ${key}`;
       if (typeof rule.minProperties === 'number' && Object.keys(record).length < rule.minProperties)

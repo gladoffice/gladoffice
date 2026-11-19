@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { unknownFieldMessage } from '@gladoffice/platform/op-catalog';
 import type { GridCount } from '../../engine/pdfdoc/page-tools-grid';
 import type { NupOptions } from '../../engine/pdfdoc/page-tools-layout';
 import type { PaperSize } from '../../engine/pdfdoc/page-tools-size';
@@ -205,8 +206,10 @@ function violation(value: unknown, schema: Schema, path: string): string | undef
   if (schema.type === 'object') {
     if (!record(value)) return `${path} must be an object`;
     const properties = schema.properties ?? {};
-    if (Object.keys(value).some((key) => !Object.hasOwn(properties, key)))
-      return `${path} contains an unknown property`;
+    const unknown = Object.keys(value).find((key) => !Object.hasOwn(properties, key));
+    // the root `input` is the op itself: its fields are named bare
+    if (unknown !== undefined)
+      return unknownFieldMessage(unknown, Object.keys(properties), path.replace(/^input\.?/, ''));
     for (const key of schema.required ?? [])
       if (!Object.hasOwn(value, key)) return `${path}.${key} is required`;
     for (const [key, child] of Object.entries(properties)) {

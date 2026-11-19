@@ -7,6 +7,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { PNG } from 'pngjs'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { writeWav } from '@gladoffice/audio-core/wav'
+import { camelCase, snakeCase } from '@gladoffice/platform/op-catalog'
 import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
@@ -326,6 +327,50 @@ describe.each(CASES)('$domain apply batches', (c) => {
     expect(out.detail.failures.map((f: { index: number }) => f.index)).toEqual([1, 3])
     // MCP words the short flag as the tool's own parameter
     expect(out.suggestion).toContain('mode: "best-effort"')
+    expect(readFileSync(file).equals(before)).toBe(true)
+  })
+})
+
+/** another spelling of `name` the alias layer reads as it: the other casing, or a capital first letter */
+const otherCasing = (name: string) =>
+  name.includes('_')
+    ? camelCase(name)
+    : /[A-Z]/.test(name)
+      ? snakeCase(name)
+      : `${name[0]!.toUpperCase()}${name.slice(1)}`
+
+/** the reason of a failure, under the name the envelope gives it */
+const reasonOf = (f: { code?: string; reason?: string }) => f.code ?? f.reason
+
+describe.each(CASES)('$domain op aliases and unknown fields', (c) => {
+  it(`${c.domain} apply accepts the other casing of an op name and answers the canonical name`, async () => {
+    const dir = tempDir()
+    const file = await c.make(dir)
+    const good = c.good('mark0')
+    const sent = otherCasing(good.op as string)
+    expect(sent).not.toBe(good.op)
+    const r = await cli(
+      [c.domain, 'apply', file, '--ops', opsAt(dir, 'ops', [{ ...good, op: sent }])],
+      dir,
+    )
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail.aliased).toEqual([{ index: 0, sent, op: good.op }])
+    // records and failures name the op as the catalogue does
+    expect(JSON.stringify(r.json().detail.records ?? [])).not.toContain(`"${sent}"`)
+    expect(await goods(c, file, dir)).toBe(1)
+  })
+
+  it(`${c.domain} apply refuses an unknown field with unknown_field, field and did_you_mean`, async () => {
+    const dir = tempDir()
+    const file = await c.make(dir)
+    const before = readFileSync(file)
+    const good = c.good('mark0')
+    const key = Object.keys(good).find((k) => k !== 'op')!
+    const viaMcp = await call(c.tool, { file, ops: [{ ...good, [`${key}x`]: good[key] }] })
+    expect(viaMcp.isError, JSON.stringify(viaMcp.json())).toBe(true)
+    const failure = viaMcp.json().detail.failures[0]
+    expect(reasonOf(failure)).toBe('unknown_field')
+    expect(failure).toMatchObject({ index: 0, field: `${key}x`, did_you_mean: key })
     expect(readFileSync(file).equals(before)).toBe(true)
   })
 })

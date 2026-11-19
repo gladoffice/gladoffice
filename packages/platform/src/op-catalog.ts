@@ -6,8 +6,31 @@
  * initial bundle never carries it (import `@gladoffice/platform/op-catalog`).
  */
 
+// op and field aliases (op-alias.ts), from this entry like every other catalog helper
+export {
+  camelCase,
+  canonicalOpName,
+  normalizeOp,
+  normalizeOps,
+  opAliasIndex,
+  snakeCase,
+  type OpAliasEntry,
+  type OpAliasIndex,
+  type OpAliasOptions,
+} from './op-alias'
+
 export type GuideDomain =
-  'slides' | 'docs' | 'sheets' | 'design' | 'text' | 'music' | '3d' | 'svg' | 'audio' | 'image' | 'pdf'
+  | 'slides'
+  | 'docs'
+  | 'sheets'
+  | 'design'
+  | 'text'
+  | 'music'
+  | '3d'
+  | 'svg'
+  | 'audio'
+  | 'image'
+  | 'pdf'
 
 /** The subset of JSON Schema the op catalogs use (zod's output and the docs tool schemas). */
 export interface JsonSchema {
@@ -40,6 +63,10 @@ export interface OpEntry {
   /** slides: the group guide's markdown for this op */
   doc?: string
   examples?: string[]
+  /** other names the op is accepted under (op-alias.ts) */
+  aliases?: string[]
+  /** alias field → the field it stands for (op-alias.ts) */
+  fieldAliases?: Record<string, string>
 }
 
 export interface OpGroupEntry {
@@ -56,7 +83,8 @@ export interface OpCatalogBody {
 }
 
 /** Reasons an op batch fails (a subset of the CLI's error reasons). */
-export type OpFailureReason = 'unknown_op' | 'op_rejected' | 'out_of_range' | 'target_not_found'
+export type OpFailureReason =
+  'unknown_op' | 'unknown_field' | 'op_rejected' | 'out_of_range' | 'target_not_found'
 
 export interface OpFailure {
   index: number
@@ -67,6 +95,8 @@ export interface OpFailure {
   available?: string[]
   supported?: string[]
   usage?: string
+  /** unknown_field: the field, with its path when nested */
+  field?: string
   did_you_mean?: string
 }
 
@@ -149,6 +179,54 @@ export function didYouMean(input: string, candidates: Iterable<string>): string 
     best = { name, d }
   }
   return best?.name
+}
+
+// ── unknown fields (docs/spec/agent-editors.md, Op aliases and unknown fields) ──
+
+/** The field a misspelt or shortened one stands for (`legend` → `legendPos`). */
+export function closestField(key: string, allowed: readonly string[]): string | undefined {
+  const lower = key.toLowerCase()
+  return (
+    didYouMean(key, allowed) ??
+    (lower.length >= 4 ? allowed.find((name) => name.toLowerCase().startsWith(lower)) : undefined)
+  )
+}
+
+/** The one wording of an unknown field in every domain; `path` is the nested field's parent. */
+export function unknownFieldMessage(field: string, allowed: readonly string[], path = ''): string {
+  const at = path ? `${path}.` : ''
+  const guess = closestField(field, allowed)
+  return `unknown field "${at}${field}"${guess ? ` (did you mean "${at}${guess}"?)` : ''}; fields: ${allowed.join(', ') || 'none'}`
+}
+
+const UNKNOWN_FIELD = /\bunknown fields? "([^"]+)"(?: \(did you mean "([^"]+)"\?\))?/
+
+/** The field and suggestion of an unknown-field message (the first, when it names several). */
+export function unknownFieldOf(
+  message: string,
+): { field: string; did_you_mean?: string } | undefined {
+  const m = UNKNOWN_FIELD.exec(message)
+  if (!m) return undefined
+  return m[2] ? { field: m[1]!, did_you_mean: m[2] } : { field: m[1]! }
+}
+
+/** A validator's message as an `OpError`: `unknown_field` with its field when it says so, else `op_rejected`. */
+export function rejectedOp(message: string, extra: Partial<OpFailure> = {}): OpError {
+  const unknown = unknownFieldOf(message)
+  return unknown
+    ? new OpError(message, 'unknown_field', { ...extra, ...unknown })
+    : new OpError(message, 'op_rejected', extra)
+}
+
+/** The refusal of the first field of `op` that `schema` does not list (top level), else undefined. */
+export function schemaFieldError(
+  op: Record<string, unknown>,
+  schema: JsonSchema,
+  extra: Partial<OpFailure> = {},
+): OpError | undefined {
+  const allowed = Object.keys(schema.properties ?? {}).filter((k) => k !== 'op')
+  const field = Object.keys(op).find((k) => k !== 'op' && !allowed.includes(k))
+  return field === undefined ? undefined : rejectedOp(unknownFieldMessage(field, allowed), extra)
 }
 
 // ── compact tool schemas ───────────────────────────────────────────────

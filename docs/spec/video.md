@@ -1258,8 +1258,8 @@ fps, sound}` (an in-app tool of a video document, not an op) opens the Export di
     set as asked (`ui.exportPreset`), the whole video chosen; the user presses Export and
     picks where to save. Nothing is written by the AI.
   - CLI: `design create --kind video` is 16:9 unless `--blank` gives 9:16, 1:1, 4:5,
-    4:3, 21:9 or WxH. `design check` adds `video-time` and `video-audio` (warnings) and
-    `video-silent` (info). `convert clip.glad --to hyperframes` (alias `--to zip`; a video composition, not the
+    4:3, 21:9 or WxH. `design check` adds `video_time` and `video_audio` (warnings) and
+    `video_silent` (info). `convert clip.glad --to hyperframes` (alias `--to zip`; a video composition, not the
     website, which is `--to html`) and `render --time <ms>` run in
     the local Chrome the CLI renders with: the composition is the editor's writer with
     the HTML export's markup, the GladOffice fonts inline in `index.html` as data URLs
@@ -1459,8 +1459,8 @@ background?, position? }`: the font family (absent: the document's body font), t
     batch), `addCaption {start, end?, text, id?}` (refused when it overlaps a cue),
     `setCaption {id, start?, end?, text?}`, `removeCaption {id}`, `setCaptionStyle {font?,
 size?, color? (#RRGGBB), background?, position?}`; `design read` adds
-    `video.captions: { cues, style? }`. `design check`: `video-caption` (warning) and
-    `video-caption-fast` (info). The CLI's `render --time` frame draws the cue showing at
+    `video.captions: { cues, style? }`. `design check`: `video_caption` (warning) and
+    `video_caption_fast` (info). The CLI's `render --time` frame draws the cue showing at
     that moment over the scene (`design-page.ts`, the caption page the preview stage
     draws, laid out with Pretext in the CLI's browser); the caption font is declared with
     the document's fonts.
@@ -1580,7 +1580,7 @@ fadeIn?: number; fadeOut?: number }`: ms into the source where playing starts (a
   - AI: `setMediaClip {id, offset?, rate?, muted?, fadeIn?, fadeOut?, volume?, loop?}`
     and `splitElement {id, at, newId?}` (video and audio elements only; `at` at least
     100 ms inside the element's time); `design read` adds `kind`, `source` (the length)
-    and `clip` to a media element's entry; `design check` warns `video-clip`.
+    and `clip` to a media element's entry; `design check` warns `video_clip`.
   - HTML export: a clip's fades ramp its volume in the page's media script (`shells.ts`,
     outside the player runtime): `data-fade-in`/`-out` in seconds of the clip, and
     `data-media-end` (seconds into the source) when the element's time has an end. While

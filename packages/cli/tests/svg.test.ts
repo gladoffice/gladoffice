@@ -146,7 +146,9 @@ describe('svg command', () => {
     expect(error.detail.failures[0]).toMatchObject({
       index: 1,
       op: 'addRect',
-      code: 'op_rejected',
+      code: 'unknown_field',
+      field: 'widht',
+      did_you_mean: 'width',
       usage: expect.stringContaining('Usage: addRect'),
     })
     expect(error.detail.batch).toMatchObject({ total: 2, applied: 0, failed: 1 })
@@ -160,16 +162,29 @@ describe('svg command', () => {
   it('svg apply warns when addIk ignores rotation keys of its chain', async () => {
     const dir = tempDir()
     const file = join(dir, 'leg.svg')
-    expect((await cli(['svg', 'create', '--out', file, '--width', '800', '--height', '600'], dir)).code).toBe(0)
+    expect(
+      (await cli(['svg', 'create', '--out', file, '--width', '800', '--height', '600'], dir)).code,
+    ).toBe(0)
     const ops = [
       ...LEG.slice(0, 5),
-      { op: 'setKeys', bone: 'shin', property: 'rotation', keys: [{ time: 0, value: 0 }, { time: 500, value: 20 }] },
+      {
+        op: 'setKeys',
+        bone: 'shin',
+        property: 'rotation',
+        keys: [
+          { time: 0, value: 0 },
+          { time: 500, value: 20 },
+        ],
+      },
       LEG[7],
     ]
     const r = await cli(['svg', 'apply', file, '--ops', writeOps(dir, ops)], dir)
     expect(r.code, r.stdout).toBe(0)
     expect(r.json().warnings).toEqual([
-      expect.objectContaining({ code: 'ik_ignores_keys', message: expect.stringContaining('shin rotation') }),
+      expect.objectContaining({
+        code: 'ik_ignores_keys',
+        message: expect.stringContaining('shin rotation'),
+      }),
     ])
   })
 

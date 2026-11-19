@@ -64,6 +64,7 @@ import {
   parseAuditAddress,
   formatPlanSummary,
 } from './tools/format'
+import { canonicalSheetOps } from './op-aliases'
 
 export function executeWorkbookTool(
   call: AgentToolCall,
@@ -565,7 +566,7 @@ export function executeWorkbookTool(
     }
 
     case 'propose_operations': {
-      const rawOps = call.input.operations
+      const rawOps = canonicalSheetOps(call.input.operations)
       const summaryInput = call.input.summary
       if (!Array.isArray(rawOps) || rawOps.length === 0) {
         return fail(t('aiToolPropose'), 'operations must be a non-empty array')

@@ -254,3 +254,12 @@ function jpegQuality(args: ParsedArgs): number {
     )
   return n
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const DESIGN_EXPORTS_WARNING_CODES = [
+  'elements_skipped',
+  'fonts_in_picture',
+  'fonts_not_embedded',
+  'html_folder',
+  'option_ignored',
+] as const

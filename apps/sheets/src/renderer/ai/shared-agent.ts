@@ -26,11 +26,7 @@ import {
 } from '@gladoffice/platform/agent-surface'
 import type { ApplyOutcome, ChangePlan } from '@gladoffice/xlsx-gateway/domain/workbook.types'
 import { proposeOperations, type PlanContext } from '../plan-operations'
-import {
-  applyChangePlan,
-  precheckStructuralDeletes,
-  type OpExecutorContext,
-} from '../op-executor'
+import { applyChangePlan, precheckStructuralDeletes, type OpExecutorContext } from '../op-executor'
 import { planStillMatches } from '../lazy-plan'
 import { lazyWorkbookCellReader, measureImage } from '../univer-sync'
 import { journalSize } from '../edit-journal'
@@ -50,6 +46,7 @@ import { verifySheetsResponse } from './response-verify'
 import { SHEETS_RENDER, renderSheet } from './render'
 import { attachmentImagePaths, readAttachmentImages } from './attachment-images'
 import { t } from '../i18n/locale'
+import { canonicalSheetOps } from './op-aliases'
 import basePrompt from './prompts/base.md?raw'
 
 /** The workbook guidance (prompts/base.md) and the dock's own limits. */
@@ -239,10 +236,13 @@ export function createSheetsAgentSurface(
               tool,
               effect: 'edit' as const,
               // deleting sheets, many rows or cells, overwriting cells with content
-              destructive: async (input: Record<string, unknown>) =>
-                (await refusedBeforeApply(input))
+              // an op under another casing is asked about as the op it stands for
+              destructive: async (given: Record<string, unknown>) => {
+                const input = { ...given, operations: canonicalSheetOps(given.operations) }
+                return (await refusedBeforeApply(input))
                   ? null
-                  : destructiveOperations(input, options.readers()),
+                  : destructiveOperations(input, options.readers())
+              },
             }
           : { tool, effect: 'read' as const },
       ),

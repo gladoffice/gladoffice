@@ -18,7 +18,7 @@ import {
 import { readInput, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { opSuggestion } from '../op-errors'
 import { runApplyBatch } from '../batch'
-import { parseOpsArray, readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 
@@ -110,7 +110,7 @@ async function apply(
 ): Promise<CommandResult> {
   const { path, doc, format, bits } = await load(file, ctx)
   const { text, source } = readOpsInput(args, ctx)
-  const ops = parseOpsArray(text, source)
+  const { ops, aliased } = await canonicalOps(parseOpsArray(text, source), 'audio')
   // a rejected batch changes nothing (the ops run on a scratch copy), so each run starts clean
   const {
     outcome: result,
@@ -136,7 +136,7 @@ async function apply(
     warnings: issues.filter((i) => i.level === 'warning').length,
     ...(issues.length ? { first: issues.slice(0, 5).map((i) => `${i.path}: ${i.message}`) } : {}),
   }
-  const detail = { ops: ops.length, records: result.summary, check }
+  const detail = { ops: ops.length, ...aliasedDetail(aliased), records: result.summary, check }
   if (flagBool(args, 'dry-run'))
     return done({ summary: `dry run: ${applied} op(s) applied, nothing written`, detail })
   const out = flagString(args, 'out')

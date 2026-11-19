@@ -61,7 +61,7 @@ import {
   type OpRecord,
 } from './op-common'
 import { ANIMATION_NOTES, KEYFRAMES_TOPIC, SLIDE_OP_SCHEMAS, applySlideOp } from './slide-ops'
-import { DESIGN_OP_EXAMPLES } from './design-examples'
+import { designOpExtras } from './design-examples'
 import { MODEL3D_OP_SCHEMAS, applyModel3dOp } from './model3d-ops'
 import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
 import { FEATURE_3D } from '@gladoffice/platform/features'
@@ -890,7 +890,7 @@ export function designOpCatalogBody(with3d = FEATURE_3D): OpCatalogBody {
         group: groups.find((g) => (g.ops as readonly string[]).includes(op))!.name,
         signature: signatureOf(schema),
         note: zod.description,
-        ...(DESIGN_OP_EXAMPLES[op] ? { examples: DESIGN_OP_EXAMPLES[op] } : {}),
+        ...designOpExtras(op),
         schema,
       }
     }),

@@ -175,3 +175,6 @@ export async function produce(call: ExportCall): Promise<Produced> {
     detail: { ...(await pagesOf(made.bytes)), via: 'browser' },
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const OFFICE_EXPORT_WARNING_CODES = ['editor_notice'] as const

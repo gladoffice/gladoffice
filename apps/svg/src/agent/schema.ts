@@ -5,7 +5,7 @@
  * maxItems, minimum, exclusiveMinimum, maximum, minLength, pattern and anyOf. The first problem is
  * reported with its path, and an unknown field with the nearest known one.
  */
-import { didYouMean, type JsonSchema } from '@gladoffice/platform/op-catalog'
+import { unknownFieldMessage, type JsonSchema } from '@gladoffice/platform/op-catalog'
 
 function typeOf(value: unknown): string {
   if (value === null) return 'null'
@@ -79,10 +79,12 @@ export function schemaError(schema: JsonSchema, value: unknown, path = ''): stri
     // a misspelt field first: it is why a required one seems missing
     if (schema.additionalProperties === false)
       for (const key of Object.keys(object))
-        if (!schema.properties[key]) {
-          const guess = didYouMean(key, known)
-          return `unknown field "${path ? `${path}.` : ''}${key}"${guess ? ` (did you mean "${guess}"?)` : ''}`
-        }
+        if (!schema.properties[key])
+          return unknownFieldMessage(
+            key,
+            known.filter((k) => k !== 'op'),
+            path,
+          )
     for (const key of schema.required ?? [])
       if (object[key] === undefined) return `${path ? `${path}.` : ''}${key} is required`
     for (const [key, field] of Object.entries(object)) {

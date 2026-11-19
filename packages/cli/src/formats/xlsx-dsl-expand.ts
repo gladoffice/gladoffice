@@ -393,12 +393,8 @@ function rejectUnknownField(op: NormalizedOp, index: number): void {
     EXIT.usage,
     `ops[${index}] (${op.op}) rejected: ${message}`,
     {
-      failures: [
-        {
-          ...classifyOpError(index, op.op, message),
-          ...(guess ? { did_you_mean: guess } : {}),
-        },
-      ],
+      // unknown_field with the field and the closest one, each with its path
+      failures: [classifyOpError(index, op.op, message)],
     },
     {
       reason: 'unknown_field',

@@ -41,7 +41,7 @@ import { markdownToDocx } from '../formats/markdown'
 import { runWorkbookDsl } from '../formats/xlsx-dsl'
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { sheetNameFromStem } from '../formats/csv'
-import { readOpsInput } from '../ops-input'
+import { aliasedDetail, canonicalOps, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { RESEND_ALL } from '../op-errors'
@@ -140,7 +140,7 @@ async function createPptx(
   ctx: CommandContext,
 ): Promise<{ bytes: Uint8Array; slides: number; detail: CommandResult['detail'] }> {
   const { text, source } = readOpsInput(args, ctx)
-  const parsed = parseOps(text, source)
+  const { ops: parsed, aliased } = await canonicalOps(parseOps(text, source), 'slides')
   const fieldErrors = await slidesFieldErrors(parsed)
   const ops = inlineLocalFiles(parsed, ctx)
   const opened = await blankDeck()
@@ -152,7 +152,7 @@ async function createPptx(
   return {
     bytes: await saveDeck(opened),
     slides: opened.deck.slides.length,
-    detail: txnDetail({ applied: true, records }),
+    detail: { ...aliasedDetail(aliased), ...txnDetail({ applied: true, records }) },
   }
 }
 
@@ -255,7 +255,7 @@ async function createXlsx(
   }
 
   if (r.warning) ctx.warn({ code: 'formulas_not_cached', message: r.warning })
-  if (r.formulaError) ctx.warn({ code: 'formula_errors', message: r.formulaError })
+  if (r.formulaError) ctx.warn({ code: 'formula_error', message: r.formulaError })
   return {
     sheets: tables.length,
     cells: r.cells,
@@ -383,3 +383,10 @@ async function themeDocx(bytes: Uint8Array, markdown: string): Promise<Uint8Arra
 function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err)
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const CREATE_WARNING_CODES = [
+  'audit_failed',
+  'formula_error',
+  'formulas_not_cached',
+] as const

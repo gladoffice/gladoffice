@@ -85,3 +85,6 @@ export function missingFontWarning(report: FontReport): Warning | undefined {
       'set a GladOffice font in fontFamily (the families of the style prompts and templates; `design check` warns of one that is not) or install the family, then render again',
   }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const DESIGN_FONT_WARNING_CODES = ['font_missing'] as const

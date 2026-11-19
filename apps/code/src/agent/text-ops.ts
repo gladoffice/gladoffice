@@ -2,11 +2,14 @@
 import { z } from 'zod'
 import {
   didYouMean,
-  OpError,
-  signatureOf,
   type JsonSchema,
+  normalizeOps,
+  opAliasIndex,
   type OpCatalogBody,
+  OpError,
   type OpFailure,
+  schemaFieldError,
+  signatureOf,
 } from '@gladoffice/platform/op-catalog'
 
 /**
@@ -126,13 +129,15 @@ function parseOp(raw: unknown): Op {
       },
     )
   }
+  const schema = textOpCatalogBody().ops.find((e) => e.op === name)!.schema!
+  const usage = `Usage: ${name} ${signatureOf(schema)}`
+  // a field the op does not take is refused, not dropped (docs/spec/agent-editors.md, Op aliases and unknown fields)
+  const unknown = schemaFieldError(raw as Record<string, unknown>, schema, { usage })
+  if (unknown) throw unknown
   const parsed = OP_SCHEMAS[name as TextOpName].safeParse(raw)
   if (!parsed.success) {
     const issue = parsed.error.issues[0]!
-    const schema = z.toJSONSchema(OP_SCHEMAS[name as TextOpName], { io: 'input' }) as JsonSchema
-    throw new OpError(`${issue.path.join('.') || name}: ${issue.message}`, 'op_rejected', {
-      usage: `Usage: ${name} ${signatureOf(schema)}`,
-    })
+    throw new OpError(`${issue.path.join('.') || name}: ${issue.message}`, 'op_rejected', { usage })
   }
   return parsed.data as Op
 }
@@ -305,8 +310,10 @@ function applyOne(file: TextFile, op: Op): TextOpRecord {
  */
 export function applyTextOps(
   file: TextFile,
-  rawOps: unknown[],
+  given: unknown[],
 ): { file: TextFile; records: TextOpRecord[] } | { failure: OpFailure } {
+  // another casing or an alias is read as the canonical op (docs/spec/agent-editors.md, Op aliases)
+  const rawOps = normalizeOps(opAliasIndex(textOpCatalogBody().ops), given)
   const copy: TextFile = {
     ...file,
     lines: [...file.lines],

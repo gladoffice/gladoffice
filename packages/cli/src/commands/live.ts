@@ -173,3 +173,6 @@ function output(value: unknown, args: ParsedArgs): CommandResult {
   if (flagBool(args, 'json')) return { summary: 'ok', detail: value as Record<string, unknown> }
   return { summary: JSON.stringify(value, null, 2) }
 }
+
+/** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const LIVE_WARNING_CODES = ['not_marked_saved', 'save_notice'] as const

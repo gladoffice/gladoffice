@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { closestField, unknownFieldOf } from '@gladoffice/platform/op-catalog'
 import type { ErrorReason, Needs } from './result'
 import { didYouMean } from './suggest'
+
+export { closestField }
 
 /**
  * One rejected op of a batch, an entry of `detail.failures` (docs/spec/agent-editors.md,
@@ -12,12 +15,12 @@ export interface OpFailure {
   op: string
   code: ErrorReason
   message: string
-  /** `unknown_field`: the field the op does not take */
-  field?: string
   valid_range?: [number, number]
   available?: string[]
   supported?: string[]
   usage?: string
+  /** unknown_field: the field, with its path when nested */
+  field?: string
   did_you_mean?: string
   /** `unavailable`: what the op needs, and where it runs instead */
   needs?: Needs
@@ -79,11 +82,10 @@ export function classifyOpError(index: number, op: string, raw: string): OpFailu
   const blocks = /block index invalid or out of range \(the document has (\d+) blocks?\)/.exec(
     error,
   )
-  const field = /unknown fields? "([^"]+)"(?: \(did you mean "([^"]+)"\?\))?/.exec(error)
-  if (field) {
+  const unknownField = unknownFieldOf(error)
+  if (unknownField) {
     f.code = 'unknown_field'
-    f.field = field[1]
-    if (field[2]) f.did_you_mean = field[2]
+    Object.assign(f, unknownField)
   } else if (/unknown op\b/i.test(error)) {
     f.code = 'unknown_op'
     if (supported) {
@@ -139,6 +141,10 @@ export function opSuggestion(
       return f.did_you_mean
         ? `did you mean "${f.did_you_mean}"? (\`gladoffice guide ${domain}\` lists every op), ${resend}`
         : `run \`gladoffice guide ${domain}\` for the op list, ${resend}`
+    case 'unknown_field':
+      return f.did_you_mean
+        ? `in op ${f.index}, did you mean "${f.did_you_mean}" for "${f.field}"? (\`gladoffice guide ${domain}\` gives each op's fields), ${resend}`
+        : `drop "${f.field}" from op ${f.index} or rename it to a field the op takes (detail.failures[].usage, \`gladoffice guide ${domain}\`), ${resend}`
     case 'out_of_range':
       return `use an index between ${f.valid_range![0]} and ${f.valid_range![1]} (\`gladoffice ${command} read <file> --json\` lists the current ones), ${resend}`
     case 'target_not_found':
@@ -150,15 +156,6 @@ export function opSuggestion(
         ? `fix op ${f.index} to match its usage line (detail.failures[].usage), ${resend}`
         : `fix op ${f.index}, ${resend}`
   }
-}
-
-/** The field a misspelt or shortened one stands for (`legend` → `legendPos`). */
-export function closestField(key: string, allowed: readonly string[]): string | undefined {
-  const lower = key.toLowerCase()
-  return (
-    didYouMean(key, allowed) ??
-    (lower.length >= 4 ? allowed.find((name) => name.toLowerCase().startsWith(lower)) : undefined)
-  )
 }
 
 /**
@@ -187,5 +184,5 @@ export function unknownFieldError(
           : `"${key}"`
     })
     .join(', ')
-  return `${name}: unknown field${unknown.length > 1 ? 's' : ''} ${named}; allowed: ${allowed.join(', ') || 'none'}`
+  return `${name}: unknown field${unknown.length > 1 ? 's' : ''} ${named}; fields: ${allowed.join(', ') || 'none'}`
 }
