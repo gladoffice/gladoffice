@@ -209,4 +209,22 @@ describe('describeSvg', () => {
     expect(outline.selection).toEqual({ bone: 'foot' })
     expect(outline.playhead).toBe(250)
   })
+
+  it('svg_read shows blur, shadow and kept filter attributes', () => {
+    const project = run(createBlankProject(), [
+      { op: 'addRect', id: 'r', x: 0, y: 0, width: 10, height: 10 },
+      { op: 'setStyle', ids: ['r'], blur: 2.5, shadow: { x: 1 } },
+      { op: 'addRect', id: 'k', x: 0, y: 0, width: 10, height: 10 },
+    ])
+    const kept = {
+      ...project,
+      nodes: { ...project.nodes, k: { ...project.nodes.k!, attrs: { filter: 'url(#f)' } } },
+    }
+    const layers = describeSvgObject(kept, {}).layers as Record<string, unknown>[]
+    expect(layers[0]).toMatchObject({
+      blur: 2.5,
+      shadow: { x: 1, y: 4, blur: 4, color: '#000000', opacity: 0.35 },
+    })
+    expect(layers[1]).toMatchObject({ kept: ['filter'] })
+  })
 })

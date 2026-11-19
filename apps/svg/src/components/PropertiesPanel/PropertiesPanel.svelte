@@ -30,6 +30,9 @@
   import { nextMergeKey } from './fields'
   import type { KeyframeControl } from './fields'
   import FontField from './FontField.svelte'
+  import EffectsSection from './EffectsSection.svelte'
+  import MarkerFields from './MarkerFields.svelte'
+  import { takesMarkers } from '../../model/markers'
   import ForeignSection from './ForeignSection.svelte'
   import KeyframeButton from './KeyframeButton.svelte'
   import NumericProperty from './NumericProperty.svelte'
@@ -579,6 +582,8 @@
       </div>
     </section>
 
+    <EffectsSection {nodes} />
+
     {#if paintable}
       <section class="property-section paint-section" aria-labelledby="fill-properties-heading">
         <h2 id="fill-properties-heading">{t('props.fill')}</h2>
@@ -714,6 +719,9 @@
               }}
             />
           </label>
+          {#if nodes.every(takesMarkers)}
+            <MarkerFields {nodes} />
+          {/if}
         {/if}
       </section>
     {/if}

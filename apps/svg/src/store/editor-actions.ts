@@ -16,7 +16,7 @@ import {
   type ArrangeDirection,
 } from './structure-commands'
 
-function topLevelIds(project: Project, ids: NodeId[]): NodeId[] {
+export function topLevelIds(project: Project, ids: NodeId[]): NodeId[] {
   const selected = new Set(ids.filter((id) => project.nodes[id]))
   return [...selected].filter((id) => {
     let parentId = findParentId(project, id)

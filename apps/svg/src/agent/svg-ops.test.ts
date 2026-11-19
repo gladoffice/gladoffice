@@ -297,6 +297,96 @@ describe('svg op catalog', () => {
     expect(read.layers.find((layer) => layer.id === 'r')!.fill).not.toHaveProperty('type')
   })
 
+  it('setStyle sets and removes blur and shadow', () => {
+    const project = run(blank(), [
+      { op: 'addRect', id: 'r', x: 0, y: 0, width: 10, height: 10 },
+      { op: 'setStyle', ids: ['r'], blur: 3, shadow: { y: 6, color: '#FF0000' } },
+      { op: 'setStyle', ids: ['r'], shadow: { opacity: 0.5 } },
+    ])
+    expect(project.nodes.r).toMatchObject({
+      blur: 3,
+      shadow: { x: 0, y: 6, blur: 4, color: '#ff0000', opacity: 0.5 },
+    })
+    const cleared = run(project, [{ op: 'setStyle', ids: ['r'], blur: 0, shadow: 'none' }])
+    expect(cleared.nodes.r!.blur).toBeUndefined()
+    expect(cleared.nodes.r!.shadow).toBeUndefined()
+    const rejected = applySvgOpsWith(project, [{ op: 'setStyle', ids: ['r'], blur: 500 }])
+    expect('failure' in rejected).toBe(true)
+  })
+
+  it('path operations reverse, simplify, break, join and offset paths', async () => {
+    const project = run(blank(), [
+      { op: 'addPath', id: 'p', d: 'M0 0 L10 0.1 L20 0 L20 20' },
+      { op: 'reversePath', ids: ['p'] },
+    ])
+    expect((project.nodes.p as { d: string }).d).toBe('M20 20 L20 0 L10 0.1 L0 0')
+    const simple = run(project, [{ op: 'simplifyPath', ids: ['p'] }])
+    expect((simple.nodes.p as { d: string }).d).toBe('M20 20 L20 0 L0 0')
+    const broken = run(simple, [{ op: 'breakPath', id: 'p', subpath: 0, index: 1 }])
+    expect((broken.nodes.p as { d: string }).d).toBe('M20 20 L20 0 M20 0 L0 0')
+    const joined = run(broken, [
+      { op: 'joinPath', id: 'p', from: { subpath: 0, index: 0 }, to: { subpath: 1, index: 1 } },
+    ])
+    expect((joined.nodes.p as { d: string }).d).toBe('M20 0 L20 20 L0 0 L20 0')
+    const circle = ok(
+      await applySvgOps(blank(), [
+        { op: 'addEllipse', id: 'c', cx: 50, cy: 50, rx: 20, ry: 20 },
+        { op: 'toPath', ids: ['c'] },
+        { op: 'offsetPath', ids: ['c'], distance: 5 },
+      ]),
+    )
+    const box = getNodeWorldBBox(circle, 'c')
+    expect(box.width).toBeCloseTo(50, 0)
+    const refused = applySvgOpsWith(project, [{ op: 'breakPath', id: 'p', subpath: 0, index: 0 }])
+    expect(JSON.stringify(refused)).toMatch(/inner anchor/)
+  })
+
+  it('setStyle sets markers on lines and paths and refuses other layers', () => {
+    const project = run(blank(), [
+      { op: 'addLine', id: 'l', x1: 0, y1: 0, x2: 50, y2: 0 },
+      { op: 'setStyle', ids: ['l'], markerEnd: 'arrow', markerStart: 'bar' },
+    ])
+    expect(project.nodes.l).toMatchObject({ markerEnd: 'arrow', markerStart: 'bar' })
+    expect(
+      run(project, [{ op: 'setStyle', ids: ['l'], markerEnd: 'none' }]).nodes.l!.markerEnd,
+    ).toBeUndefined()
+    const refused = applySvgOpsWith(
+      run(blank(), [{ op: 'addRect', id: 'r', x: 0, y: 0, width: 5, height: 5 }]),
+      [{ op: 'setStyle', ids: ['r'], markerEnd: 'arrow' }],
+    )
+    expect(JSON.stringify(refused)).toMatch(/markers go on lines/)
+  })
+
+  it('setStyle sets and removes the blend mode', () => {
+    const project = run(blank(), [
+      { op: 'addRect', id: 'r', x: 0, y: 0, width: 10, height: 10 },
+      { op: 'setStyle', ids: ['r'], blend: 'multiply' },
+    ])
+    expect(project.nodes.r!.blend).toBe('multiply')
+    expect(
+      run(project, [{ op: 'setStyle', ids: ['r'], blend: 'normal' }]).nodes.r!.blend,
+    ).toBeUndefined()
+  })
+
+  it('clip and releaseClip make and release a clipping group', () => {
+    const project = run(blank(), [
+      { op: 'addRect', id: 'photo', x: 0, y: 0, width: 100, height: 80 },
+      { op: 'addEllipse', id: 'lens', cx: 50, cy: 40, rx: 30, ry: 30 },
+      { op: 'clip', ids: ['photo', 'lens'], id: 'frame' },
+    ])
+    expect(project.nodes.frame).toMatchObject({ clip: true, children: ['photo', 'lens'] })
+    const released = run(project, [{ op: 'releaseClip', id: 'frame' }])
+    expect(released.nodes.frame).not.toHaveProperty('clip')
+    const refused = applySvgOpsWith(
+      run(blank(), [
+        { op: 'addRect', id: 'a', x: 0, y: 0, width: 1, height: 1 },
+        { op: 'addLine', id: 'l', x1: 0, y1: 0, x2: 5, y2: 5 },
+      ]),
+      [{ op: 'clip', ids: ['a', 'l'] }],
+    )
+    expect(JSON.stringify(refused)).toMatch(/clipping shape/)
+  })
+
   it('arrange: moves, turns, aligns and distributes with the editor’s own align', () => {
     const project = run(blank(), [
       { op: 'addRect', id: 'a', x: 0, y: 0, width: 10, height: 10 },

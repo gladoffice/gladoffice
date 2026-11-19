@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readEffects } from '../model/effects'
 import type {
   AnimTrack,
   AssetInfo,
@@ -44,6 +45,11 @@ const BASE_NODE_FIELDS = [
   'attrs',
   'preservedChildren',
   'boneId',
+  'blur',
+  'shadow',
+  'blend',
+  'markerStart',
+  'markerEnd',
 ] as const
 const ANIMATABLE_PROPERTIES = new Set([
   'x',
@@ -311,14 +317,24 @@ function readPoints(value: unknown, path: string, warnings: WarningList): Vec2[]
   return arrayAt(value, path).map((point, index) => readVec2(point, `${path}[${index}]`, warnings))
 }
 
+/** A node with its blur and shadow last, where the importer and the editor add them. */
 function readNode(value: unknown, path: string, warnings: WarningList): SceneNode {
+  return { ...readNodeShape(value, path, warnings), ...readEffects(objectAt(value, path)) }
+}
+
+function readNodeShape(value: unknown, path: string, warnings: WarningList): SceneNode {
   const object = objectAt(value, path)
   const type = stringAt(object.type, `${path}.type`)
   const base = readBaseNode(object, path, warnings)
 
   if (type === 'group') {
-    warnUnknown(object, [...BASE_NODE_FIELDS, 'children'], path, warnings)
-    return { ...base, type, children: stringArrayAt(object.children, `${path}.children`) }
+    warnUnknown(object, [...BASE_NODE_FIELDS, 'children', 'clip'], path, warnings)
+    return {
+      ...base,
+      type,
+      children: stringArrayAt(object.children, `${path}.children`),
+      ...(object.clip === true ? { clip: true as const } : {}),
+    }
   }
   if (type === 'rect') {
     warnUnknown(object, [...BASE_NODE_FIELDS, 'width', 'height', 'rx'], path, warnings)

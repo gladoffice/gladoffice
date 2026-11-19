@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { breakAtAnchor, joinEndpoints, reversePath } from '../engine/path-ops'
 import {
   deleteAnchors,
   insertAnchor,
@@ -148,6 +149,10 @@ export type PathStructureOp =
   | { kind: 'delete'; refs: AnchorRef[] }
   | { kind: 'setKind'; refs: AnchorRef[]; anchorKind: AnchorKind }
   | { kind: 'setClosed'; subpath: number; closed: boolean }
+  // docs/spec/svg-effects.md, Path operations
+  | { kind: 'reverse' }
+  | { kind: 'break'; ref: AnchorRef }
+  | { kind: 'join'; from: AnchorRef; to: AnchorRef }
 
 function applyStructureOp(path: EditablePath, op: PathStructureOp): EditablePath {
   switch (op.kind) {
@@ -159,6 +164,12 @@ function applyStructureOp(path: EditablePath, op: PathStructureOp): EditablePath
       return setAnchorKind(path, op.refs, op.anchorKind)
     case 'setClosed':
       return setSubpathClosed(path, op.subpath, op.closed)
+    case 'reverse':
+      return reversePath(path)
+    case 'break':
+      return breakAtAnchor(path, op.ref)
+    case 'join':
+      return joinEndpoints(path, op.from, op.to)
   }
 }
 

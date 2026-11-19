@@ -8,6 +8,8 @@ import {
   type OpCatalogBody,
 } from '@gladoffice/platform/op-catalog'
 import type { AnimatableProperty, EasingPresetName } from '../model/types'
+import { BLEND_MODES } from '../model/effects'
+import { MARKER_KINDS } from '../model/markers'
 import { BOOLEAN_MODES } from './boolean'
 import { svgGuideTopics } from './guide'
 
@@ -121,6 +123,27 @@ const stroke: JsonSchema = {
   anyOf: [{ enum: ['none'] }, strokeFields],
   description: '"none" (or null) or {paint, width, cap, join, dash, dashOffset} (fields to change)',
 }
+const shadowFields: JsonSchema = {
+  type: 'object',
+  description:
+    'the shadow fields to change; a new shadow starts {x:0, y:4, blur:4, color:"#000000", opacity:0.35}',
+  properties: {
+    x: num('offset px', { minimum: -1000, maximum: 1000 }),
+    y: num('offset px', { minimum: -1000, maximum: 1000 }),
+    blur: num('standard deviation px', { minimum: 0, maximum: 100 }),
+    color: text('#rrggbb', { pattern: '^#[0-9a-fA-F]{6}$' }),
+    opacity: unit('0 to 1'),
+  },
+  additionalProperties: false,
+}
+const shadow: JsonSchema = {
+  anyOf: [{ enum: ['none'] }, shadowFields],
+  description: '"none" or {x, y, blur, color, opacity} (fields to change)',
+}
+const marker = (where: string): JsonSchema => ({
+  enum: ['none', ...MARKER_KINDS],
+  description: `the marker at ${where} of a line, path or polygon with a stroke`,
+})
 const EASING_PRESETS: EasingPresetName[] = [
   'easeInQuad',
   'easeOutQuad',
@@ -171,6 +194,14 @@ const target: Record<string, JsonSchema> = {
   bone: ref('the animated bone (or give node)'),
 }
 const time: JsonSchema = num('ms from the start', { minimum: 0 })
+
+/** An anchor of a path: its subpath and its place in it, both from 0 (as the d lists them). */
+const anchorRef: Record<string, JsonSchema> = {
+  subpath: int('the subpath, from 0 (each M starts one)', { minimum: 0 }),
+  index: int('the anchor in the subpath, from 0 (a closing point on the start is not counted)', {
+    minimum: 0,
+  }),
+}
 
 /** Fields every add op takes besides its geometry. */
 const placement: Record<string, JsonSchema> = {
@@ -366,6 +397,18 @@ export const OPS = {
     fields: { id: ref('group') },
     required: ['id'],
   },
+  clip: {
+    group: 'shapes',
+    note: 'Make a clipping group: the top-most layer (a rectangle, ellipse, polygon, path or text) cuts the others',
+    fields: { ids: refs('layer', 2), id: newId, name: text('the group name') },
+    required: ['ids'],
+  },
+  releaseClip: {
+    group: 'shapes',
+    note: 'Release a clipping group: it stays a group and draws its clipping shape again',
+    fields: { id: ref('clipping group') },
+    required: ['id'],
+  },
   moveInto: {
     group: 'shapes',
     note: 'Move layers into a group (or to the top level with null), keeping how they look',
@@ -382,8 +425,24 @@ export const OPS = {
   // style
   setStyle: {
     group: 'style',
-    note: 'Set fill, stroke and opacity of layers',
-    fields: { ids: refs('layer'), fill: paint, stroke, opacity: unit('0 to 1') },
+    note: 'Set fill, stroke, opacity, blur, drop shadow, blend mode and end markers of layers',
+    fields: {
+      ids: refs('layer'),
+      fill: paint,
+      stroke,
+      opacity: unit('0 to 1'),
+      blur: num('Gaussian blur, its standard deviation in px; 0 removes it', {
+        minimum: 0,
+        maximum: 100,
+      }),
+      shadow,
+      markerStart: marker('the first point'),
+      markerEnd: marker('the last point'),
+      blend: {
+        enum: ['normal', ...BLEND_MODES],
+        description: 'how the layer mixes with what is below',
+      },
+    },
     required: ['ids'],
     examples: [
       '{"op":"setStyle","ids":["sun"],"fill":"#ffcc00","stroke":{"paint":"#aa6600","width":3}}',
@@ -449,6 +508,57 @@ export const OPS = {
     },
     required: ['ids', 'mode'],
     examples: ['{"op":"boolean","ids":["a","b"],"mode":"union","id":"blob"}'],
+  },
+  reversePath: {
+    group: 'path',
+    note: 'Draw paths the other way round (an open path starts at its end)',
+    fields: { ids: refs('path') },
+    required: ['ids'],
+  },
+  simplifyPath: {
+    group: 'path',
+    note: 'Remove anchors of straight runs that lie within tolerance px of the line; curves stay',
+    fields: {
+      ids: refs('path'),
+      tolerance: num('px, default 0.5', { minimum: 0.01, maximum: 100 }),
+    },
+    required: ['ids'],
+  },
+  breakPath: {
+    group: 'path',
+    note: 'Break a path at an anchor: an open subpath splits in two, a closed one opens there',
+    fields: { id: ref('path'), ...anchorRef },
+    required: ['id', 'subpath', 'index'],
+  },
+  joinPath: {
+    group: 'path',
+    note: 'Join two end anchors of open subpaths: one subpath’s two ends close it, else a line joins them',
+    fields: {
+      id: ref('path'),
+      from: {
+        type: 'object',
+        properties: anchorRef,
+        required: ['subpath', 'index'],
+        additionalProperties: false,
+      },
+      to: {
+        type: 'object',
+        properties: anchorRef,
+        required: ['subpath', 'index'],
+        additionalProperties: false,
+      },
+    },
+    required: ['id', 'from', 'to'],
+  },
+  offsetPath: {
+    group: 'path',
+    note: 'Grow paths’ filled area by distance px (negative shrinks), round corners; curves are flattened within 0.1 px',
+    fields: {
+      ids: refs('path'),
+      distance: num('px in the path’s own units', { minimum: -1000, maximum: 1000 }),
+    },
+    required: ['ids', 'distance'],
+    examples: ['{"op":"offsetPath","ids":["logo"],"distance":4}'],
   },
   // animate
   setTiming: {
@@ -608,10 +718,13 @@ export type SvgOpName = keyof typeof OPS
 export const SVG_OP_NAMES = Object.keys(OPS) as SvgOpName[]
 
 const GROUPS: { name: SvgOpGroup; summary: string }[] = [
-  { name: 'shapes', summary: 'add, change, remove, order and group layers' },
-  { name: 'style', summary: 'fill, stroke, opacity' },
+  { name: 'shapes', summary: 'add, change, remove, order, group and clip layers' },
+  { name: 'style', summary: 'fill, stroke, opacity, blur, drop shadow, blend mode, markers' },
   { name: 'arrange', summary: 'position, rotation, scale, align, distribute' },
-  { name: 'path', summary: 'path data, convert to path, boolean' },
+  {
+    name: 'path',
+    summary: 'path data, convert to path, boolean, reverse, simplify, break, join, offset',
+  },
   { name: 'animate', summary: 'duration, fps, keyframes and easing' },
   { name: 'bones', summary: 'bones, attached parts, IK' },
   { name: 'document', summary: 'artboard size and background' },

@@ -21,6 +21,12 @@ import {
   type Transform,
   type Vec2,
 } from '../model/types'
+import {
+  mapImportedBlends,
+  mapImportedClips,
+  mapImportedFilters,
+  mapImportedMarkers,
+} from './svg-import-effects'
 import { parseStyleSheet, resolveMatchedStyle, type CssRule } from './svg-css'
 import { NO_BACKGROUND } from '../model/background'
 import { BACKGROUND_ATTRIBUTE, fallbackLayerName } from './svg-serialization'
@@ -870,6 +876,10 @@ export function importSvg(
     }
   }
 
+  mapImportedClips(context, (element) => importElement(element, DEFAULT_STYLE, context))
+  mapImportedFilters(context)
+  mapImportedBlends(context)
+  mapImportedMarkers(context)
   finalizeDefinitions(context)
 
   const rootMatrix = multiplyMatrices(

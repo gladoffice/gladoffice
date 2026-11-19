@@ -17,10 +17,12 @@ const HOW_TO: Record<string, string[]> = {
   shapes: [
     'How to: x, y of a layer is its position in its parent group (the artboard at the top level): a rectangle’s or image’s top-left, an ellipse’s centre, a line’s start, a path’s origin (0,0 of its d), a text’s baseline start. A polygon’s points are in the parent’s space; it is placed at their box.',
     'Layers are drawn in order: later layers are on top. index counts from the back (0 = bottom).',
+    'clip groups the layers; the top-most becomes the clipping shape (not drawn) and the others show only inside it. releaseClip draws the shape again; svg_read marks a clipping group clip: true.',
     'Rotation and scale turn about the anchor: a rectangle’s or image’s centre, else the layer’s origin (an ellipse’s centre); svg_read shows any other anchor as ax, ay (a polygon added here turns about the centre of its box).',
   ],
   style: [
     'How to: fill is "none", a colour, a linear gradient {from:{x,y}, to:{x,y}, stops:[{offset, color, opacity?}]} or a radial one {type:"radial", center:{x,y}, radius, focal?:{x,y}, stops} in the shape’s own coordinates (px). A stroke given as fields changes only those fields; "none" removes it.',
+    'blur and shadow are in the layer’s own units (they turn and scale with it); a shadow given as fields changes only those fields, "none" removes it. svg_read lists kept filter, clip-path and mask attributes from an imported file as kept. blend sets the CSS mix-blend-mode (normal removes it). markerStart and markerEnd put an arrow, triangle, circle, square or bar at the ends of a stroked line, path or polygon, four stroke widths wide, in the stroke colour (none removes it).',
   ],
   arrange: [
     'How to: transform sets the base values. A property with keyframes shows its keys, not the base value, so transform refuses it: change its keys with setKeys (or removeTrack first).',
@@ -28,6 +30,7 @@ const HOW_TO: Record<string, string[]> = {
   ],
   path: [
     'How to: d is SVG path data in the path’s own coordinates (M, L, H, V, C, S, Q, T, A, Z, absolute or relative).',
+    'reversePath, simplifyPath, breakPath and joinPath keep curves and take path keyframes (pathD) of the same structure along. An anchor is {subpath, index}: subpaths count the M commands from 0, anchors the points of a subpath from 0 (a closing point on the start is not counted). offsetPath flattens curves within 0.1 px and rounds corners; it refuses a path with pathD keys.',
     'boolean flattens curves within 0.1 px and writes one path with the first shape’s style, at its place in the layer order; the shapes it used are removed. Text, images, lines and groups are refused.',
   ],
   animate: [

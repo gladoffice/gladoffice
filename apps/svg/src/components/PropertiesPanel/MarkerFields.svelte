@@ -1,0 +1,42 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Start and end markers of the selected lines, paths and polygons (docs/spec/svg-effects.md, Markers). -->
+<script lang="ts">
+  import { MARKER_KINDS } from '../../model/markers'
+  import type { MarkerKind, SceneNode } from '../../model/types'
+  import { SetNodePropsCommand } from '../../store/commands'
+  import { getEditor } from '../../store/editor.svelte'
+
+  let { nodes }: { nodes: SceneNode[] } = $props()
+
+  const editor = getEditor()
+  const { t } = editor
+  const ENDS = [
+    { field: 'markerStart', labelKey: 'props.markerStart' },
+    { field: 'markerEnd', labelKey: 'props.markerEnd' },
+  ] as const
+  const kindKey = (kind: MarkerKind) => `props.marker.${kind}` as const
+
+  function change(field: 'markerStart' | 'markerEnd', value: string) {
+    const command = SetNodePropsCommand(
+      nodes.map((node) => node.id),
+      { [field]: value === 'none' ? undefined : (value as MarkerKind) },
+    )
+    command.label = 'Set marker'
+    editor.document.execute(command)
+  }
+</script>
+
+{#each ENDS as { field, labelKey } (field)}
+  <label class="wide-property-field">
+    <span>{t(labelKey)}</span>
+    <select
+      value={nodes[0]?.[field] ?? 'none'}
+      onchange={(event) => change(field, event.currentTarget.value)}
+    >
+      <option value="none">{t('props.marker.none')}</option>
+      {#each MARKER_KINDS as kind (kind)}
+        <option value={kind}>{t(kindKey(kind))}</option>
+      {/each}
+    </select>
+  </label>
+{/each}

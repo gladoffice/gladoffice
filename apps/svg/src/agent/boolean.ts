@@ -26,7 +26,7 @@ export { BOOLEAN_MODES, type BooleanMode }
 type Pair = [number, number]
 type Ring = Pair[]
 type Polygon = Ring[]
-type MultiPolygon = Polygon[]
+export type MultiPolygon = Polygon[]
 type Geom = Polygon | MultiPolygon
 /** The functions of `polygon-clipping` the ops use. */
 export interface Clipper {
@@ -82,10 +82,27 @@ const asPolygon = (ring: Vec2[]): Polygon => [ring.map((p): Pair => [p.x, p.y])]
 /** The outline of a node in artboard px, as one region (its fill rule applied). */
 function nodeRegion(project: Project, node: SceneNode, clip: Clipper): MultiPolygon {
   const d = node.type === 'path' ? node.d : isConvertibleToPath(node) ? shapeToPathData(node) : ''
-  const rings = flattenPathData(d, getNodeWorldMatrix(project, node.id))
-  if (!rings) throw new OpError(`the path data of "${node.id}" cannot be read`)
+  const region = pathRegion(
+    d,
+    getNodeWorldMatrix(project, node.id),
+    node.attrs?.['fill-rule'],
+    clip,
+  )
+  if (!region) throw new OpError(`the path data of "${node.id}" cannot be read`)
+  return region
+}
+
+/** Path data in the space `matrix` maps from, as one region (its fill rule applied); null when unreadable. */
+export function pathRegion(
+  d: string,
+  matrix: Matrix,
+  fillRule: string | undefined,
+  clip: Clipper,
+): MultiPolygon | null {
+  const rings = flattenPathData(d, matrix)
+  if (!rings) return null
   if (rings.length === 0) return []
-  if (node.attrs?.['fill-rule'] === 'evenodd') {
+  if (fillRule === 'evenodd') {
     const [first, ...rest] = rings.map(asPolygon)
     return clip.xor(first!, ...rest)
   }
@@ -107,7 +124,7 @@ const round = (value: number) => {
 }
 
 /** Path data for a region: one subpath per ring, holes kept. */
-function regionPathData(region: MultiPolygon, toLocal: Matrix): string {
+export function regionPathData(region: MultiPolygon, toLocal: Matrix): string {
   const parts: string[] = []
   for (const polygon of region)
     for (const ring of polygon) {

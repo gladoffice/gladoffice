@@ -22,6 +22,12 @@
     setSelectedAnchorKind,
     setSelectedSubpathsClosed,
   } from '../../store/node-edit-actions'
+  import {
+    breakableAnchor,
+    breakAtSelectedAnchor,
+    joinableAnchors,
+    joinSelectedEnds,
+  } from '../../store/path-ops-actions'
   import Icon from '../Icon.svelte'
   import type { IconName } from '../Icon.svelte'
   import NumericProperty from './NumericProperty.svelte'
@@ -103,6 +109,8 @@
   )
 
   const single = $derived(anchors.length === 1 ? anchors[0] : null)
+  const canBreak = $derived(breakableAnchor(editor) !== null)
+  const canJoin = $derived(joinableAnchors(editor) !== null)
   const matrix = $derived(single ? getNodeWorldMatrix(project, single.nodeId) : null)
   const documentPoint = $derived(single && matrix ? applyMatrix(matrix, single.anchor.point) : null)
 
@@ -168,6 +176,21 @@
         disabled={!firstSubpath}
         onclick={() => setSelectedSubpathsClosed(editor, !firstSubpath?.closed)}
         >{t(firstSubpath?.closed ? 'nodeEdit.openPath' : 'nodeEdit.closePath')}</button
+      >
+    </div>
+    <!-- docs/spec/svg-effects.md, Path operations -->
+    <div class="path-node-actions">
+      <button
+        type="button"
+        disabled={!canBreak}
+        title={canBreak ? undefined : t('nodeEdit.breakHint')}
+        onclick={() => breakAtSelectedAnchor(editor)}>{t('nodeEdit.break')}</button
+      >
+      <button
+        type="button"
+        disabled={!canJoin}
+        title={canJoin ? undefined : t('nodeEdit.joinHint')}
+        onclick={() => joinSelectedEnds(editor)}>{t('nodeEdit.join')}</button
       >
     </div>
     <div class="property-grid">

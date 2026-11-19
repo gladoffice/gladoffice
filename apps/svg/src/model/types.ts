@@ -64,6 +64,37 @@ export interface Stroke {
   dashOffset: number
 }
 
+/** A drop shadow (docs/spec/svg-effects.md, Filters); in the layer's own units. */
+export interface DropShadow {
+  x: number
+  y: number
+  /** standard deviation of its blur */
+  blur: number
+  color: string
+  opacity: number
+}
+
+/** A layer's `mix-blend-mode` (docs/spec/svg-effects.md, Blend modes); absent is normal. */
+export type BlendMode =
+  | 'multiply'
+  | 'screen'
+  | 'overlay'
+  | 'darken'
+  | 'lighten'
+  | 'color-dodge'
+  | 'color-burn'
+  | 'hard-light'
+  | 'soft-light'
+  | 'difference'
+  | 'exclusion'
+  | 'hue'
+  | 'saturation'
+  | 'color'
+  | 'luminosity'
+
+/** An end marker of a line, path or polygon (docs/spec/svg-effects.md, Markers). */
+export type MarkerKind = 'arrow' | 'triangle' | 'circle' | 'square' | 'bar'
+
 export interface BaseNode {
   id: NodeId
   name: string
@@ -79,10 +110,20 @@ export interface BaseNode {
   preservedChildren?: string
   /** The bone this part is attached to (docs/spec/svg-bones.md, Model). */
   boneId?: BoneId
+  /** Gaussian blur, its standard deviation; absent or 0: none (docs/spec/svg-effects.md). */
+  blur?: number
+  shadow?: DropShadow
+  blend?: BlendMode
+  /** drawn at the first point of a line, path or polygon; needs a stroke */
+  markerStart?: MarkerKind
+  /** drawn at the last point */
+  markerEnd?: MarkerKind
 }
 export interface GroupNode extends BaseNode {
   type: 'group'
   children: NodeId[]
+  /** A clipping group: its top child cuts the others and is not drawn (docs/spec/svg-effects.md). */
+  clip?: true
 }
 export interface RectNode extends BaseNode {
   type: 'rect'

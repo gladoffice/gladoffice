@@ -636,6 +636,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 ### Not started
 
+- [ ] SVG Vector: an Offset path control in the editor (a distance field; the op `offsetPath` exists), and opacity masks (`<mask>`) beside clipping groups (2026-11-18) — spec: docs/spec/svg-effects.md
 - [ ] Sheets theme bridge: Univer's (React) own colours, fonts and menus from the suite tokens, so its interface, the formula bar included, follows the theme like the other editors (UI consistency audit 2026-11-17) — owner 2026-11-17: Beta, decide then, may not do
 - [ ] One ribbon spec for Docs and PDF (radius, icon set, group labels) (UI consistency audit 2026-11-17) — owner 2026-11-17: Beta, decide then, may not do
 

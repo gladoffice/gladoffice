@@ -73,9 +73,12 @@ function noneForNull(raw: unknown): unknown {
   return cleared.length ? { ...op, ...Object.fromEntries(cleared.map((k) => [k, 'none'])) } : raw
 }
 
-/** The ops that need `polygon-clipping`, which loads only when a batch has one. */
+/** The ops that need `polygon-clipping` (boolean, offsetPath), which loads only when a batch has one. */
 const needsClipper = (ops: unknown[]) =>
-  ops.some((raw) => (raw as { op?: unknown } | null)?.op === 'boolean')
+  ops.some((raw) => {
+    const name = (raw as { op?: unknown } | null)?.op
+    return name === 'boolean' || name === 'offsetPath'
+  })
 
 /**
  * Applies a batch to a copy of `project`: all of it, or nothing and the first failure.
