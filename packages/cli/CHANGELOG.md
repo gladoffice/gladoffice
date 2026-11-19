@@ -16,7 +16,6 @@
 - `convert` with several files: `detail.skipped[]` is `{ input, code, message, suggestion? }`.
 - MCP live tools answer errors in the same envelope, the app's own code in `detail.app_code` (was the CLI's `detail.code` and a bare `{ code, message }`).
 - MCP tools renamed after their command (`<command>_<verb>`): `create_music` → `music_create`, `template_search` → `design_templates`, `picture_search` → `design_pictures`, `apply_template` → `design_apply_template`, `write_content` → `design_write`, `archive_list` → `archive_read`, `font_info` → `font_read`, `live_pages` → `live_status`. The old names are gone. `create_docx` / `create_xlsx` / `create_pptx`, `style_prompt`, `music_library_*` and the `deck_*` tools keep their names.
-- CLI: `archive list` and `font info` are `archive read` and `font read` (the old verbs still work).
 - CLI `live --page <pageId>` is `--page-id <id>`; MCP `live_connect.pageId` is `page_id`.
 - MCP parameters: `designMd` → `design_md`, `sampleContent` → `sample_content`, `design_apply_template.id` → `template`, `image_read.section` → `part` (CLI `image read --section` → `--part`); paths to a spec or outline end in `_file` (`create_pptx.outline_file`, `slides_check.outline_file`, `slides_replace.spec_file` and `outline_file`).
 - MCP `convert.quality` is an integer (1-100, JPEG/WebP); the MP4 quality is `video_quality` (`medium`, `high`, `very-high`).
@@ -32,13 +31,15 @@
 
 - MCP results carry the envelope as `structuredContent`; the envelope is always the first content block (a partial batch's summary follows it).
 - `capabilities.experimental.gladoffice = { api, features }` in MCP `initialize`; `api` and `features` in `gladoffice --version --json` and in `guide` without arguments.
-- The `unknown_field` failure code, with `field` and `did_you_mean`.
 - `dry_run` (CLI `--dry-run`) on `slides_replace`, `design_apply_template` and `design_write`.
 - `mcp install` and `setup` from the npx cache write `npx -y gladoffice@<major>` (a prerelease: its exact version) instead of an unpinned `gladoffice`.
 - Op aliases in every `*_apply`, `create_pptx` ops and the app's own apply (`live_tab_execute`): the other casing of an op name (`set_cell` / `setCell`), pdf names without `pdf_`, alias names and field aliases. An answer whose batch used one lists it in `detail.aliased: [{ index, sent, op }]`. First aliases: slides `removeElement`, `removeSlide`, `removePage`; design `deleteElement`, `deleteSlide`, `deletePage`, `removeSlide`; docs `nodeType` `heading`, `paragraph`, `listItem`; docs `firstLineIndent` / `indentFirstLine` in both `setParagraphFormat` and `defineStyle`; image `setLayer.hidden`; design `setMediaClip.mute`; audio `gain.gainDb`.
 - The warning `opacity_scale` when image `setLayer.opacity` (a percent) is between 0 and 1.
+- The README's Stability section: the `api` version, the prerelease and 1.0.0 rules, closed inputs and open outputs, the promised `detail` fields, and how to read `api` and `features`. The skill (4.0.0) names the `api` it is written for (`metadata.api`) in place of the stale `cli` range.
 
 ### Deprecated
+
+- CLI `archive list` and `font info`: use `archive read` and `font read` (the old verbs still work).
 
 ### Fixed
 
@@ -51,4 +52,5 @@
 - `readOnlyHint` is false on `render`, `music_render`, `audio_render` and `design_check`, which write files.
 - MCP parameter descriptions no longer carry command-line terms (`--out`, `(required)`, other verbs' clauses); every `*_apply` describes `mode`.
 - `music harmonize --track <id>` (MCP `music_harmonize.track`) is read again: a flag is boolean only in the command that declares it, so docs' bare `--track` no longer swallows it.
+- The skill's error table lists every error code with its exit code, and it no longer says that PDF output of Word and Excel needs the app (it needs a local Chrome, Chromium or Edge).
 - The guide no longer reads the word "in" as inches in a field's description (`transpose.steps` printed `n(-28..28 in)`).
