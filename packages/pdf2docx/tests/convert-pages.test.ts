@@ -2,6 +2,8 @@
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { analyzeExtractedPages, convertExtractedPagesToDocx } from '../src/convert-pages'
+import { rebuildPptx } from '../src/rebuild-pptx'
+import { rebuildXlsx } from '../src/rebuild-xlsx'
 import type { ExtractedPage } from '../src/extract'
 import type { PdfChar, RawPath } from '../src/ir'
 import { mkText } from './helpers/chars'
@@ -161,6 +163,48 @@ describe('convertExtractedPagesToDocx', () => {
     // a behind-the-text picture pinned to the page's corner, the page's size
     expect(xml).toMatch(
       /<wp:anchor [^>]*behindDoc="1"[^>]*>.*?<wp:positionH relativeFrom="page"><wp:posOffset>0<\/wp:posOffset>.*?<wp:extent cx="7772400" cy="10058400"\/>/s,
+    )
+  })
+})
+
+describe('running headers on targets without a header seat', () => {
+  /** three Letter pages, each topped by "Harbour letter, page N" over one body line */
+  const letterPages = (): ExtractedPage[] =>
+    [0, 1, 2].map((i) => ({
+      ...syntheticPage(i),
+      paths: [],
+      chars: [
+        ...mkText(`Harbour letter, page ${i + 1}`, 72, { y: 760 }).chars,
+        ...mkText('The harbour master writes about lanterns and tides.', 72, { y: 600 }).chars,
+      ],
+    }))
+
+  it('a PDF page’s running header stays on its slide in PowerPoint', async () => {
+    const doc = analyzeExtractedPages(letterPages(), { absoluteLayout: true })
+    const zip = await JSZip.loadAsync(await rebuildPptx(doc.irPages))
+    for (const n of [1, 2, 3]) {
+      const xml = await zip.file(`ppt/slides/slide${n}.xml`)!.async('string')
+      expect(xml).toContain(`Harbour letter, page ${n}`)
+      expect(xml).toContain('lanterns and tides')
+    }
+  })
+
+  it('Excel carries the running header as each sheet’s print header, page number as &P', async () => {
+    const doc = analyzeExtractedPages(letterPages(), { cellData: true })
+    const { xlsx } = await rebuildXlsx(doc.irPages, doc.furnitureHf)
+    const zip = await JSZip.loadAsync(xlsx)
+    const sheets = Object.keys(zip.files).filter((n) => /^xl\/worksheets\/sheet\d+\.xml$/.test(n))
+    expect(sheets.length).toBeGreaterThan(0)
+    for (const name of sheets) {
+      const xml = await zip.file(name)!.async('string')
+      expect(xml).toContain('Harbour letter, page &amp;P')
+    }
+  })
+
+  it('Word still takes the running header as its page header with a PAGE field', () => {
+    const doc = analyzeExtractedPages(letterPages())
+    expect(doc.furnitureHf.some((hf) => hf.pageNo && hf.text.startsWith('Harbour letter'))).toBe(
+      true,
     )
   })
 })
