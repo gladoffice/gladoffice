@@ -14,13 +14,20 @@ const dictionaries = import.meta.glob<{ default: Record<string, string> }>([
   '!../i18n/locales/*.test.ts',
 ])
 
-/** each sound's name in `lang`; English (the key without its context) where it has none */
+/**
+ * each sound's name in `lang`; English (the key without its context) where it has none or
+ * still holds the English placeholder (the key itself, docs/spec/i18n.md)
+ */
 export async function soundLabelsIn(lang: string): Promise<Record<SfxId, string>> {
   const code = uiLang(lang)
   const load = code === 'en' ? undefined : dictionaries[`../i18n/locales/${code}.ts`]
   const table = load ? (await load()).default : {}
   const ids = Object.keys(SOUND_LABELS) as SfxId[]
   return Object.fromEntries(
-    ids.map((id) => [id, table[SOUND_LABELS[id]] ?? SOUND_LABELS[id].split('|')[0]!]),
+    ids.map((id) => {
+      const key = SOUND_LABELS[id]
+      const name = table[key]
+      return [id, name && name !== key ? name : key.split('|')[0]!]
+    }),
   ) as Record<SfxId, string>
 }

@@ -18,4 +18,5 @@ export default {
   category_people: 'Mensen',
   category_music: 'Muziek',
   category_cartoon: 'Tekenfilm',
+  category_ambience: 'Ambience',
 } satisfies Record<keyof typeof en, string>

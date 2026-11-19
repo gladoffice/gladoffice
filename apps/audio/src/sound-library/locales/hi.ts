@@ -18,4 +18,5 @@ export default {
   category_people: 'लोग',
   category_music: 'संगीत',
   category_cartoon: 'कार्टून',
+  category_ambience: 'Ambience',
 } satisfies Record<keyof typeof en, string>
