@@ -590,16 +590,15 @@ there is no default service and no built-in endpoint of anyone else. Part of Web
   `<form id="gladoffice-form" action method>` (and `enctype="text/plain"` for `mailto:`),
   every control joins it through its `form` attribute, and a button control becomes
   `type="submit"`. Without an address nothing changes: the button stays `type="button"`, so
-  pressing it sends nothing. Every page's head carries a CSP `<meta>` limiting
-  `form-action` to the set address (its origin and path; `mailto:` for a mail address) or
-  `'none'` without one, so nothing else can receive the fields. A service that redirects
-  the visitor to another site after the post is blocked by that policy (the post itself
-  arrives).
+  pressing it sends nothing. Every page's head carries a CSP `<meta>` for `form-action`
+  (owner decision, 2026-11-19): with an address, `'self' https:` (the post and the
+  redirects form services make after it, to any https page), plus the address's own origin
+  when it is http and `mailto:` for a mail address; without one, `'none'`, as before.
 - **In the app nothing is sent:** the canvas draws controls inert, Present shows the export
   in a frame sandboxed without `allow-forms`, and the app's own CSP has `form-action 'none'`
   (AGENTS.md, no third-party requests).
 - **Agent:** `setSiteSettings {form: {action, method?} | null}`.
 - **Acceptance** (`packages/artboard/src/site/forms.test.ts`): `a form address is an https,
-  http or mailto: address`, `the exported forms send to the address set in the site
+  http or mailto: address` (with the CSP each one gives), `the exported forms send to the address set in the site
   settings`, `without an address the exported forms send nothing`; E2E
   `e2e/web/design-site-forms.spec.ts` (`Website settings set where the forms send`).

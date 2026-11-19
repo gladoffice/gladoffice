@@ -41,9 +41,14 @@ describe('form submission', () => {
       expect(cleanForm({ action }), action).toBeUndefined()
     expect(formActionPolicy(undefined)).toBe("form-action 'none'")
     expect(formActionPolicy({ action: 'https://example.com/hook?x=1' })).toBe(
-      'form-action https://example.com/hook',
+      "form-action 'self' https:",
     )
-    expect(formActionPolicy({ action: 'mailto:hi@example.com' })).toBe('form-action mailto:')
+    expect(formActionPolicy({ action: 'http://192.168.1.5:8080/hook' })).toBe(
+      "form-action 'self' https: http://192.168.1.5:8080",
+    )
+    expect(formActionPolicy({ action: 'mailto:hi@example.com' })).toBe(
+      "form-action 'self' https: mailto:",
+    )
   })
 
   it('the exported forms send to the address set in the site settings', () => {
@@ -60,7 +65,7 @@ describe('form submission', () => {
     expect(doc.querySelector('button')!.getAttribute('type')).toBe('submit')
     expect(
       doc.querySelector('meta[http-equiv="Content-Security-Policy"]')!.getAttribute('content'),
-    ).toBe('form-action https://example.com/hook')
+    ).toBe("form-action 'self' https:")
     // a mailto: address posts the fields as text
     const mail = applyDesignOps(d, [
       { op: 'setSiteSettings', form: { action: 'mailto:hi@example.com' } },
