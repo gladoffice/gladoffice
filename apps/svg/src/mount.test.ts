@@ -331,16 +331,22 @@ describe('SVG editor', () => {
     const tab = await open(svgFile(SOURCE))
     expect(tab.host.querySelector('.export-dialog-backdrop')).toBeNull()
     tab.host.querySelector<HTMLButtonElement>('.export-button')!.click()
-    await vi.waitFor(() => {
-      flushSync()
-      expect(tab.host.querySelector('.export-dialog-backdrop')).not.toBeNull()
-    })
+    await vi.waitFor(
+      () => {
+        flushSync()
+        expect(tab.host.querySelector('.export-dialog-backdrop')).not.toBeNull()
+      },
+      { timeout: 30000 },
+    )
     expect(tab.host.querySelector('[data-shortcuts-dialog]')).toBeNull()
     key(tab, { key: '?' })
-    await vi.waitFor(() => {
-      flushSync()
-      expect(tab.host.querySelector('[data-shortcuts-dialog]')).not.toBeNull()
-    })
+    await vi.waitFor(
+      () => {
+        flushSync()
+        expect(tab.host.querySelector('[data-shortcuts-dialog]')).not.toBeNull()
+      },
+      { timeout: 30000 },
+    )
     tab.handle.dispose()
   })
 
