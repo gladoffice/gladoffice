@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The score's zoom (docs/spec/music.md, Zoom and system spacing): 50–200 %, ten-point
- * steps and the fit a score opens with (Ctrl/⌘+0; the keys are `@gladoffice/ui/zoom-keys`,
- * loaded with the zoom group). The zoom is view state, never saved and never an undo step;
+ * steps and Fit width (up to 100 %), which a score opens with (Ctrl/⌘+0; the keys are
+ * `@gladoffice/ui/zoom-keys`, loaded with the zoom group). The zoom is view state, never saved and never an undo step;
  * ScoreView applies it as CSS `zoom` on the page and lays the systems out for the page's
  * width divided by it.
  */
@@ -27,12 +27,16 @@ export const layoutWidth = (areaWidth: number, zoom: number) =>
   Math.floor(Math.min(areaWidth, PAGE_MAX) / zoom)
 
 /**
- * The fit a score opens with (and Ctrl/⌘+0): the zoom at which the tallest system fits the
- * visible height, never above 100 % nor below 50 %; 100 % before anything is measured.
+ * Fit width (up to 100 %, the toggle a score opens with; Ctrl/⌘+0): the zoom at which a full
+ * page (`PAGE_MAX` wide at 100 %) fits the score area's width, never above 100 % nor below
+ * 50 %, in whole percents; 100 % before anything is measured. It reads the width alone, which
+ * the scrollbar never changes (`scrollbar-gutter: stable` on the score), so it cannot swing;
+ * and when it is two points or less from `current` (the zoom a resize finds), `current`
+ * stays.
  */
-export function fitZoom(tallest: number, view: number): number {
-  if (!(tallest > 0) || !(view > 0)) return 1
-  return clamp(Math.floor((view / tallest) * 100) / 100, 1)
+export function fitWidthZoom(areaWidth: number, current?: number): number {
+  const fit = areaWidth > 0 ? clamp(Math.floor((areaWidth / PAGE_MAX) * 100) / 100, 1) : 1
+  return current !== undefined && Math.abs(fit - current) <= 0.02 + 1e-9 ? current : fit
 }
 
 /** input types without text of their own */

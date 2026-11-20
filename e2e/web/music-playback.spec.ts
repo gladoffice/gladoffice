@@ -28,11 +28,11 @@ test('music Canon plays within a second, shows preparing, and seeks to 1:00', as
   await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
   const play = music.locator('.music-play')
   const clicked = await play.evaluate(async (button) => {
-    // what the button says one frame after the click
+    // what the button says one frame after the click (its name: the label stacks Play and Pause)
     const at = performance.now()
     ;(button as HTMLButtonElement).click()
     await new Promise((resolve) => requestAnimationFrame(resolve))
-    return { at, name: button.textContent!.trim(), busy: button.getAttribute('aria-busy') }
+    return { at, name: button.getAttribute('aria-label'), busy: button.getAttribute('aria-busy') }
   })
   // never silent without a sign: either sound has started or the button says it is coming
   expect(['Preparing sound…', 'Pause']).toContain(clicked.name)

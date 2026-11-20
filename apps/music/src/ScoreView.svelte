@@ -27,7 +27,7 @@
   import { lyricFieldAt, type LyricField } from './lyrics'
   import type { Params } from '@gladoffice/i18n'
   import { scrollIntoViewGently } from '@gladoffice/ui/scroll-into-view'
-  import { PAGE_MAX, ZOOM_MAX, ZOOM_MIN, fitZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
+  import { PAGE_MAX, ZOOM_MAX, ZOOM_MIN, fitWidthZoom, layoutWidth, zoomStep, zoomTo } from './zoom'
   import { first, halfSpace, slots, staffAt, stepAt, tickAt, type Slot } from './score-hit'
   import GhostNote from './GhostNote.svelte'
 
@@ -98,7 +98,7 @@
     lyricInput?: Snippet<[{ x: number; y: number; size: number }]>
     /** the score's zoom (docs/spec/music.md, Zoom and system spacing): view state only */
     zoom?: number
-    /** Fit width & height holds: the zoom follows the tallest system and the view */
+    /** Fit width (up to 100 %) holds: the zoom follows the score area's width */
     fitted?: boolean
   } = $props()
 
@@ -182,25 +182,16 @@
   })
 
   /**
-   * Fit width & height holds while the view resizes and the score changes. Within one
-   * state of the score and the view the fit only shrinks, so a relayout at the new zoom
-   * cannot swing it back and forth.
+   * Fit width (up to 100 %) holds while the view resizes: the zoom follows the score area's
+   * width, which the scrollbar never changes; a resize's fit two points or less from the zoom
+   * leaves it, so nothing can swing it back and forth. Choosing the fit applies it exactly.
    */
-  const tallest = $derived(Math.max(0, ...systems.map((s) => s.spec.height ?? 0)))
-  let fitFor = ''
+  let fitApplied = false
   $effect(() => {
-    if (!fitted) {
-      fitFor = ''
-      return
-    }
-    const target = fitZoom(tallest, area.height)
-    const state = `${controller.revision}:${area.width}x${area.height}:${accompaniment}:${showTempo}`
-    untrack(() => {
-      if (state !== fitFor) {
-        fitFor = state
-        if (target !== zoom) setZoom(target, true)
-      } else if (target < zoom) setZoom(target, true)
-    })
+    const width = area.width
+    if (!fitted) return void (fitApplied = false)
+    untrack(() => setZoom(fitWidthZoom(width, fitApplied ? zoom : undefined), true))
+    fitApplied = width > 0
   })
 
   /** where a zoom by wheel or pinch is centred, in client coordinates */

@@ -2168,7 +2168,7 @@
       "surface": "status",
       "defined": "apps/music/src/MusicEditor.svelte",
       "tests": [
-        "apps/music/tests/editor.test.ts › music status bar zoom group reads zoom out, slider, zoom in and percentage, with no fit button",
+        "apps/music/tests/editor.test.ts › music status bar zoom group reads zoom out, slider, zoom in, percentage and Fit width (up to 100 %), selected",
         "e2e/web/music-zoom.spec.ts › music zoom: the status bar and Ctrl+wheel zoom the score, clicks still write at the right pitch"
       ],
       "status": "covered",

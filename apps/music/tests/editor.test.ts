@@ -8,6 +8,7 @@ import {
   MUSICXML_CLIP_MIME,
   clipFromMusicXml,
   newScore,
+  parseMusicFile,
   parseClip,
   type MusicDoc,
 } from '@gladoffice/music-core'
@@ -66,11 +67,13 @@ function score(): MusicDoc {
 }
 
 async function open(doc = score(), suppliedPlayer?: Player) {
-  const observers: ((entries: { contentRect: { width: number } }[]) => void)[] = []
+  const observers: ((entries: { contentRect: { width: number; height?: number } }[]) => void)[] = []
   vi.stubGlobal(
     'ResizeObserver',
     class {
-      constructor(private callback: (entries: { contentRect: { width: number } }[]) => void) {
+      constructor(
+        private callback: (entries: { contentRect: { width: number; height?: number } }[]) => void,
+      ) {
         observers.push(callback)
       }
       observe() {
@@ -137,18 +140,27 @@ async function open(doc = score(), suppliedPlayer?: Player) {
   }
   const button = (title: string) =>
     [...host.querySelectorAll<HTMLButtonElement>('button')].find(
-      (b) => b.title === title || b.textContent?.trim() === title,
+      (b) =>
+        b.title === title ||
+        b.getAttribute('aria-label') === title ||
+        b.textContent?.trim() === title,
     )!
   const pick = (index: number) => {
     host.querySelectorAll<HTMLButtonElement>('.music-bar-number')[index]!.click()
     flushSync()
   }
-  /** the score area takes a new width (a window resize) */
-  const resize = (width: number) => {
-    for (const callback of observers) callback([{ contentRect: { width } }])
+  /** 100 % instead of Fit width (up to 100 %), for tests of what is drawn at 100 % */
+  const actualSize = async () => {
+    await vi.waitFor(() => expect(host.querySelector('[data-zoom-percent]')).not.toBeNull())
+    key('1', { code: 'Digit1', ctrlKey: true, altKey: true })
+  }
+  /** the score area takes a new width, and a height (a window resize) */
+  const resize = (width: number, height?: number) => {
+    for (const callback of observers) callback([{ contentRect: { width, height } }])
     flushSync()
   }
   return {
+    actualSize,
     host,
     controller,
     play,
@@ -408,8 +420,8 @@ describe('music editor interaction fixes', () => {
     }
   })
 
-  it('music status bar zoom group reads zoom out, slider, zoom in and percentage, with no fit button', async () => {
-    const { host, key } = await open()
+  it('music status bar zoom group reads zoom out, slider, zoom in, percentage and Fit width (up to 100 %), selected', async () => {
+    const { host, key, resize } = await open()
     // the zoom group loads after the editor's first open
     await vi.waitFor(() =>
       expect(host.querySelector('.music-status [data-zoom-group]')).not.toBeNull(),
@@ -421,29 +433,78 @@ describe('music editor interaction fixes', () => {
       'Zoom',
       'Zoom in',
       'Zoom level',
+      'Fit width (up to 100 %)',
     ])
+    const fit = controls[4]!
+    expect(fit.title).toBe('Fit width (up to 100 %) (Ctrl+0)')
     const percent = () => group.querySelector('[data-zoom-percent]')!.textContent!.trim()
     const paper = () => host.querySelector<HTMLElement>('.music-paper')!.style.zoom
-    // a score opens fitted; a melody fits at 100 %
+    // a score opens with Fit width selected: a full page (1100 px) in 960 px is 87 %
+    expect(fit.getAttribute('aria-pressed')).toBe('true')
+    expect(percent()).toBe('87%')
+    // a wide window: never above 100 %
+    resize(1400, 600)
     expect(percent()).toBe('100%')
+    resize(960, 600)
+    expect(percent()).toBe('87%')
+    // a manual zoom deselects it, and a resize then keeps the zoom
     controls[2]!.click()
     flushSync()
-    expect(percent()).toBe('110%')
-    expect(paper()).toBe('1.1')
-    controls[0]!.click()
-    controls[0]!.click()
-    flushSync()
-    expect(percent()).toBe('90%')
-    // Ctrl+0 is the zoom a score opens with
+    expect(percent()).toBe('97%')
+    expect(paper()).toBe('0.97')
+    expect(fit.getAttribute('aria-pressed')).toBe('false')
+    resize(700, 600)
+    expect(percent()).toBe('97%')
+    // Ctrl+0 selects it again
     key('0', { code: 'Digit0', ctrlKey: true })
-    expect(percent()).toBe('100%')
+    expect(fit.getAttribute('aria-pressed')).toBe('true')
+    expect(percent()).toBe('63%')
+    // the button is a toggle: off keeps the zoom, on fits again
+    fit.click()
+    flushSync()
+    expect(fit.getAttribute('aria-pressed')).toBe('false')
+    resize(960, 600)
+    expect(percent()).toBe('63%')
+    fit.click()
+    flushSync()
+    expect(fit.getAttribute('aria-pressed')).toBe('true')
+    expect(percent()).toBe('87%')
   })
 
-  it('music zoom keys work wherever focus is in the editor, even where a control keeps its keys', async () => {
-    const { host, key } = await open()
+  it('music Fit width settles after a resize: a scrollbar that comes and goes never swings the zoom', async () => {
+    // the owner's bug (batch36 dry run): Canon in D's fit jumped 93 % and 95 % for ever, as
+    // each fit moved the scrollbar and so the width the next fit measured
+    const canon = readFileSync(
+      resolve(
+        dirname(fileURLToPath(import.meta.url)),
+        '../../../packages/music-library/library/pieces/classical-pachelbel-canon.gladmusic',
+      ),
+      'utf8',
+    )
+    const { host, resize } = await open(parseMusicFile(canon))
     await vi.waitFor(() =>
       expect(host.querySelector('.music-status [data-zoom-percent]')).not.toBeNull(),
     )
+    const zoom = () => Number(host.querySelector<HTMLElement>('.music-paper')!.style.zoom || 1)
+    // a browser whose score area loses 15 px to a vertical scrollbar whenever the zoom is
+    // the larger of the two it swings between
+    for (const height of [420, 500, 580, 700]) {
+      resize(960, height)
+      const seen: number[] = []
+      for (let i = 0; i < 8; i++) {
+        seen.push(zoom())
+        resize(zoom() >= Math.max(...seen) ? 945 : 960, height)
+      }
+      expect(new Set(seen.slice(2)).size, `${height}: ${seen.join(' ')}`).toBe(1)
+      expect(zoom()).toBeLessThanOrEqual(1)
+    }
+    // and the score keeps its gutter, so a real scrollbar never changes the width it reads
+    expect(musicCss).toMatch(/\.music-score \{[^}]*scrollbar-gutter: stable/)
+  })
+
+  it('music zoom keys work wherever focus is in the editor, even where a control keeps its keys', async () => {
+    const { host, key, actualSize } = await open()
+    await actualSize()
     const percent = () => host.querySelector('[data-zoom-percent]')!.textContent!.trim()
     // the keys, and never the browser's own zoom
     const zoomIn = key('=', { code: 'Equal', ctrlKey: true })
@@ -454,7 +515,10 @@ describe('music editor interaction fixes', () => {
     expect(percent()).toBe('100%')
     key('-', { code: 'Minus', ctrlKey: true })
     expect(percent()).toBe('90%')
+    // Ctrl+0 is Fit width (up to 100 %): a full page in 960 px is 87 %
     key('0', { code: 'Digit0', ctrlKey: true })
+    expect(percent()).toBe('87%')
+    key('1', { code: 'Digit1', ctrlKey: true, altKey: true })
     expect(percent()).toBe('100%')
     // a control that stops its keys on their way up (a popover's own keys) still zooms
     const sealed = host
@@ -478,10 +542,8 @@ describe('music editor interaction fixes', () => {
   })
 
   it('music Ctrl+wheel anywhere in the editor zooms the score and never the page', async () => {
-    const { host } = await open()
-    await vi.waitFor(() =>
-      expect(host.querySelector('.music-status [data-zoom-percent]')).not.toBeNull(),
-    )
+    const { host, actualSize } = await open()
+    await actualSize()
     const percent = () => host.querySelector('[data-zoom-percent]')!.textContent!.trim()
     const wheel = (target: Element, init: WheelEventInit) => {
       const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, ...init })
@@ -564,6 +626,40 @@ describe('music editor interaction fixes', () => {
         }[label],
       )
     }
+  })
+
+  it('the Play/Pause toggle holds both labels so its width never changes', async () => {
+    const player = new Player()
+    const { host } = await open(score(), player)
+    const toggle = host.querySelector<HTMLButtonElement>('.music-play')!
+    const labels = () =>
+      [...toggle.querySelectorAll<HTMLElement>('.music-play-label > span')].map((span) => ({
+        text: span.textContent,
+        hidden: span.getAttribute('aria-hidden'),
+      }))
+    // both words share one grid cell (MusicToolbar.svelte), so the wider one sets the width in every language
+    expect(labels()).toEqual([
+      { text: en.play, hidden: null },
+      { text: en.pause, hidden: 'true' },
+    ])
+    expect(toggle.getAttribute('aria-label')).toBe(en.play)
+    player.playing = true
+    flushSync()
+    expect(labels()).toEqual([
+      { text: en.play, hidden: 'true' },
+      { text: en.pause, hidden: null },
+    ])
+    expect(toggle.getAttribute('aria-label')).toBe(en.pause)
+    player.playing = false
+    flushSync()
+    expect(toggle.getAttribute('aria-label')).toBe(en.play)
+    const css = readFileSync(
+      resolve(dirname(fileURLToPath(import.meta.url)), '../src/MusicToolbar.svelte'),
+      'utf8',
+    )
+    expect(css).toMatch(/\.music-play-label\s*\{[^}]*display:\s*inline-grid/)
+    expect(css).toMatch(/\.music-play-label > \*\s*\{[^}]*grid-area:\s*1 \/ 1/)
+    expect(css).toMatch(/\.music-play-label > \[aria-hidden='true'\]\s*\{[^}]*visibility:\s*hidden/)
   })
 
   it('keyboard users switch tracks and add or edit a chord at the selected beat', async () => {
@@ -1650,7 +1746,8 @@ describe('music lyrics entry', () => {
     input.dispatchEvent(new InputEvent('input', { bubbles: true }))
     flushSync()
     // a narrower window puts fewer bars on a line: the field's note moves to a later system
-    resize(420)
+    // (at Fit width, 300 px is 50 %: the systems are laid out for 600 px instead of 1,100)
+    resize(300)
     await vi.waitFor(() => {
       const moved = host.querySelector('.music-lyric-field')
       expect(moved).not.toBeNull()
@@ -1736,7 +1833,8 @@ describe('music pinch', () => {
   it('music pinch: a second finger writes, adds or drags no note', async () => {
     const doc = score()
     doc.sections[0]!.bars[1]!.notes.melody = [{ pitch: null, dur: { base: 1 } }]
-    const { host, controller } = await open(doc)
+    const { host, controller, actualSize } = await open(doc)
+    await actualSize()
     const svg = host.querySelector('.music-system-svg')!
     const fire = (type: string, id: number, x: number, y: number, pointerType = 'touch') => {
       svg.dispatchEvent(

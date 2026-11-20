@@ -7,7 +7,15 @@ import { parseMusicFile } from '@gladoffice/music-core'
 import sample from '../../../fixtures/music/morning-light.gladmusic?raw'
 import { layoutScore } from '../src/full-score'
 import { entryAction } from '../src/entry'
-import { PAGE_MAX, ZOOM_MAX, ZOOM_MIN, fitZoom, layoutWidth, zoomStep, zoomTo } from '../src/zoom'
+import {
+  PAGE_MAX,
+  ZOOM_MAX,
+  ZOOM_MIN,
+  fitWidthZoom,
+  layoutWidth,
+  zoomStep,
+  zoomTo,
+} from '../src/zoom'
 import { zoomKey } from '@gladoffice/ui/zoom-keys'
 
 const press = (key: string, code: string, options: Partial<KeyboardEventInit> = {}) =>
@@ -49,16 +57,16 @@ describe('music zoom', () => {
     expect(at(1).length).toBeGreaterThan(at(0.5).length)
   })
 
-  it('music fit (a score opens with it, Ctrl+0) fits the tallest system, at most 100 %', () => {
-    expect(fitZoom(300, 600)).toBe(1)
-    expect(fitZoom(800, 600)).toBe(0.75)
-    expect(fitZoom(900, 600)).toBe(0.66)
-    expect(fitZoom(5000, 600)).toBe(0.5)
-    // no score or no measured view yet: 100 %
-    expect(fitZoom(0, 600)).toBe(1)
-    expect(fitZoom(800, 0)).toBe(1)
-    // the fitted system really fits
-    expect(800 * fitZoom(800, 613)).toBeLessThanOrEqual(613)
+  it('music Fit width fits a full page to the width, at most 100 % and at least 50 %', () => {
+    expect(fitWidthZoom(PAGE_MAX)).toBe(1)
+    expect(fitWidthZoom(1600)).toBe(1)
+    expect(fitWidthZoom(960)).toBe(0.87)
+    expect(fitWidthZoom(945)).toBe(0.85)
+    expect(fitWidthZoom(300)).toBe(0.5)
+    // nothing measured yet: 100 %
+    expect(fitWidthZoom(0)).toBe(1)
+    // the full page's systems at that zoom fit the width
+    expect(layoutWidth(960, fitWidthZoom(960)) * fitWidthZoom(960)).toBeLessThanOrEqual(960)
   })
 
   it('music plain +, = and − stay the sharpen and flatten keys, never zoom keys', () => {
