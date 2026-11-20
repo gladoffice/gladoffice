@@ -157,6 +157,8 @@ export const SETS = [
     dir: 'packages/image-editor/src/late/locales',
   },
   { en: 'apps/music/src/late/locales/en.ts', dir: 'apps/music/src/late/locales' },
+  // the Knowledge site's own words (docs/spec/knowledge-site.md, Languages)
+  { en: 'apps/styles-site/src/knowledge/i18n/en.ts', dir: 'apps/styles-site/src/knowledge/i18n' },
   // Beta viewers: no language has a file yet (`--apply` starts each from English)
   ...['viewer-paged', 'viewer-cad'].map((name) => ({
     en: `packages/${name}/src/locales/en.ts`,
