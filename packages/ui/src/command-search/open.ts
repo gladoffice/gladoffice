@@ -30,7 +30,8 @@ export interface OpenOptions {
 /** The open search: one at a time in a document. */
 let current: {
   close: (restore: boolean) => void
-  field: () => HTMLInputElement | undefined
+  field: HTMLInputElement
+  button: HTMLButtonElement
 } | null = null
 
 /** The button's name in `lang` ("Search commands"), fetched with the dictionary. */
@@ -40,8 +41,10 @@ export async function searchName(lang: string): Promise<string> {
 
 /** Opens the search below `button`; when it is open already, its field takes the focus. */
 export async function openCommandSearch(options: OpenOptions): Promise<void> {
+  // one whose editor went away (its tab closed) is let go
+  if (current && !current.field.isConnected) current.close(false)
   if (current) {
-    current.field()?.focus()
+    current.field.focus()
     return
   }
   const { button, provider, lang, onchange } = options
@@ -52,12 +55,12 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
   const shared = sharedCommands(group, strings.quickAccess)
   const sharedIds = new Set(shared.map((command) => command.id))
   const entries = buildIndex([...own, ...shared], aliases)
-  if (current) return
+  // closed meanwhile (another search opened, or the editor went away)
+  if (current || !group.isConnected) return
 
   const host = button.ownerDocument.createElement('div')
   host.className = 'gladoffice-command-search-host'
   group.append(host)
-  const refs: { field?: HTMLInputElement } = {}
   const component = mount(CommandSearch, {
     target: host,
     props: {
@@ -71,15 +74,10 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
         remember(source.editor, command.id)
         void show(command)
       },
-      get field() {
-        return refs.field
-      },
-      set field(value) {
-        refs.field = value
-      },
     },
   })
   const panel = host.firstElementChild as HTMLElement
+  const field = panel.querySelector('input')!
   const stopDismiss = installPopoverDismiss(() => close(false), {
     inside: () => [panel, button],
   })
@@ -101,10 +99,10 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
     onchange?.(false)
     if (restore) button.focus()
   }
-  current = { close, field: () => refs.field }
+  current = { close, field, button }
   onchange?.(true)
   await frame()
-  refs.field?.focus()
+  field.focus()
 
   async function show(command: SearchCommand) {
     if (command.place === 'shortcut' || command.place === 'context') {
@@ -123,9 +121,9 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
   }
 }
 
-/** Closes the open search, if any (a second click on the button). */
-export function closeCommandSearch(): boolean {
-  if (!current) return false
+/** Closes the search `button` opened, if it is open (a second click on the button). */
+export function closeCommandSearch(button: HTMLButtonElement): boolean {
+  if (current?.button !== button) return false
   current.close(true)
   return true
 }

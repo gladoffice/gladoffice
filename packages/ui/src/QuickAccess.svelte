@@ -87,17 +87,19 @@
   function openSearch(toggle: boolean) {
     nameIt()
     void load().then((m) => {
-      if (!toggle || !m.closeCommandSearch())
+      const button = group?.querySelector<HTMLButtonElement>('[data-command="quick.search"]')
+      if (button && (!toggle || !m.closeCommandSearch(button)))
         void m.openCommandSearch({
-          button: group!.querySelector<HTMLButtonElement>('[data-command="quick.search"]')!,
+          button,
           provider: search!,
           lang: language,
           onchange: (open) => (searchOpen = open),
         })
     })
   }
-  // the key works anywhere in the editor's document, before the editor's own handlers, and
-  // only while this group is shown (another tab's editor is hidden)
+  // the key works anywhere in the editor's document, before the editor's own handlers, but
+  // only while this group is shown (another tab's editor is hidden) and no modal dialog has
+  // the focus
   $effect(
     () =>
       search &&
@@ -105,7 +107,12 @@
         window,
         'keydown',
         (event) => {
-          if (!isCommandSearchKey(event) || group?.checkVisibility?.() === false) return
+          if (
+            !isCommandSearchKey(event) ||
+            group?.checkVisibility?.() === false ||
+            (event.target as Element).closest?.('dialog, [aria-modal="true"]')
+          )
+            return
           event.preventDefault()
           event.stopPropagation()
           openSearch(false)
