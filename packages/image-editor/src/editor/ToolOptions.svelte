@@ -11,7 +11,7 @@
   import { IS_MAC } from '@gladoffice/i18n'
   import { formatCombo } from '../keys'
   import { lateText } from '../late/strings.svelte'
-  import { RotateCwSquare } from '../vendor/lucide/icons'
+  import { AngleIcon } from '../rotate/angle-icon'
 
   /**
    * the options of the editor's own tools other than the brush, the eraser and the smudge
@@ -71,7 +71,7 @@
   <button type="button" title={ed.t('rotateLeft')} aria-label={ed.t('rotateLeft')} onclick={() => transformBy(ed, (q) => rotate(q, -90))}><Icon icon={RotateCcw} size={16} /></button>
   <button type="button" title={ed.t('rotateRight')} aria-label={ed.t('rotateRight')} onclick={() => transformBy(ed, (q) => rotate(q, 90))}><Icon icon={RotateCw} size={16} /></button>
   <button type="button" title={`${lateText(ed.code, 'rotateAngle')}…`} aria-label={`${lateText(ed.code, 'rotateAngle')}…`} onclick={() => void rotateFrame()} disabled={ed.busy} data-pe-rotate-frame
-    ><Icon icon={RotateCwSquare} size={16} /></button
+    ><Icon icon={AngleIcon} size={16} /></button
   >
 {:else if ed.tool === 'selectRect' || ed.tool === 'lasso'}
   <span class="pe-hint">{ed.t('selectHint')}</span>

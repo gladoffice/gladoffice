@@ -193,6 +193,8 @@ describe('the Move tool\'s Rotate by angle', () => {
     await press('v')
     const button = await found($, '[data-pe-rotate-frame]', 3000)
     expect(button.title).toBe('Rotate by angle…')
+    // its icon is our own angle (∠ with its arc), not a rotate arrow
+    expect([...button.querySelectorAll('svg path')].map((p) => p.getAttribute('d'))).toEqual(['M21 20H3L17 6', 'M11 20a8 8 0 0 0-2.34-5.66'])
     // right after Rotate 90° right
     expect(button.previousElementSibling!.getAttribute('title')).toBe('Rotate 90° right')
     await fireEvent.click(button)
