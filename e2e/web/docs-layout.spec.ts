@@ -6,6 +6,7 @@ import { nativeLanguageNames } from '../../apps/web/src/language'
 import { loadDocsStrings, translate } from '../../packages/docs-core/src/i18n/locale'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
 import { dropFile, editor, fallbackFileApis } from './helpers'
+import { openLanguageList } from './bar-menu-helpers'
 
 // These cases target the final Svelte ribbon's semantic contract. The parent runs
 // them against its central preview after integrating that root; source checks do
@@ -250,8 +251,9 @@ async function observedDocument(content: Locator) {
 }
 
 async function chooseLanguage(page: Page, frame: FrameLocator, lang: Lang) {
-  await page.locator('#language-button').click()
-  await page.getByRole('menuitemradio', { name: nativeLanguageNames[lang], exact: true }).click()
+  // the bar's language menu, or on a narrow bar the Menu's Language submenu
+  const list = await openLanguageList(page)
+  await list.getByRole('menuitemradio', { name: nativeLanguageNames[lang], exact: true }).click()
   await check(page.locator('html')).toHaveAttribute('lang', htmlLang(lang))
   await check(page.locator('html')).toHaveAttribute('dir', htmlDir(lang))
   await check(frame.locator('html')).toHaveAttribute('lang', htmlLang(lang))

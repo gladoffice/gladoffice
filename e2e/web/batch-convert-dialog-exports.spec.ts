@@ -212,8 +212,8 @@ test("Batch convert's Settings shows the defaults of the chosen targets", async 
   await page.locator('[data-convert-input]').setInputFiles(files)
   await expect(page.locator('[data-convert-files] li')).toHaveCount(files.length)
   await expect(page.locator('[data-convert-mode="per-type"]')).toBeChecked()
-  // no target with options yet: no Settings
-  await pickMenu(page.locator('[data-convert-target="docs"]'), 'pdf')
+  // no target with options yet: no Settings (a document's PDF has bookmarks, so Markdown here)
+  await pickMenu(page.locator('[data-convert-target="docs"]'), 'md')
   await pickMenu(page.locator('[data-convert-target="slides"]'), 'pdf')
   await pickMenu(page.locator('[data-convert-target="pdf"]'), 'docx')
   if (featureSvg) await pickMenu(page.locator('[data-convert-target="images"]'), 'png')
@@ -240,6 +240,9 @@ test("Batch convert's Settings shows the defaults of the chosen targets", async 
     await expect(setting(page, 'gif.width')).toHaveValue('720')
     await expect(setting(page, 'gif.fps')).toHaveValue('15')
   }
+  // a document's PDF: bookmarks from the headings, on at the start (docs-pdf-export.md, Bookmarks)
+  await pickMenu(page.locator('[data-convert-target="docs"]'), 'pdf')
+  await expect(setting(page, 'pdf.bookmarks')).toBeChecked()
   // every control you click shows a pointer (the number field keeps its text cursor)
   for (const control of await page
     .locator(
