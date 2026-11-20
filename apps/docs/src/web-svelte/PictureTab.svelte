@@ -124,6 +124,7 @@
         disabled={pictureDisabled}
         data-tip={t('ribbonCropTip')}
         data-command="picture.ribbonCrop"
+        aria-label={t('ribbonCrop')}
         onclick={() => open('crop')}
       >
         <span class="rb-big-icon"><Icon kind="Crop" size={28} /></span><span>{t('ribbonCrop')}</span
@@ -134,6 +135,7 @@
         disabled={pictureDisabled}
         data-tip={t('ribbonReplacePictureTip')}
         data-command="picture.ribbonReplacePicture"
+        aria-label={t('ribbonReplacePicture')}
         onclick={replace}
       >
         <span class="rb-big-icon"><Icon kind="ReplacePicture" size={28} /></span><span
@@ -260,6 +262,7 @@
         ><input
           type="checkbox"
           data-command="picture.ribbonLockAspectRatio"
+          aria-label={t('ribbonLockAspectRatio')}
           bind:checked={lockAspect}
           {disabled}
         />{t('ribbonLockAspectRatio')}</label
@@ -267,6 +270,7 @@
       <button
         data-tip={t('ribbonResetSizeTip')}
         data-command="picture.ribbonResetSize"
+        aria-label={t('ribbonResetSize')}
         disabled={disabled || resetting}
         onclick={reset}>{t('ribbonResetSize')}</button
       >

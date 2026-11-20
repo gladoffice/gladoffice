@@ -62,6 +62,7 @@
     class="rb-big"
     data-review-command={label}
     data-command={`review.${label}`}
+    aria-label={t(label)}
     {disabled}
     data-tip={tip}
     aria-pressed={active}
@@ -87,6 +88,7 @@
     data-review-command={label}
     data-opens={`review.${label}`}
     data-command={`review.${id}`}
+    aria-label={t(label)}
     {disabled}
     data-tip={tip}
     aria-expanded={props.dropdown === id}
@@ -109,6 +111,7 @@
       <button
         class="rb-big gladoffice-ai"
         data-command="review.editor"
+        aria-label={t('ribbonEditorBtn')}
         disabled={!loaded || props.readOnly || props.isProtected}
         data-tip={`${t('ribbonEditorTip')} — ${t('ribbonAiCreditNote')}`}
         onclick={() => rewrite('docs.proofread', 'docs.proofread-selection')}
@@ -156,6 +159,7 @@
           aria-expanded={props.dropdown === 'translate'}
           data-opens="review.translate"
           data-command="review.translate"
+          aria-label={t('ribbonTranslate')}
           aria-haspopup="menu"
           onclick={() => {
             if (props.aiAvailable && loaded && !props.readOnly && !props.isProtected)
@@ -270,6 +274,7 @@
       <button
         class="rb-big gladoffice-ai"
         data-command="review.ai-comments"
+        aria-label={t('ribbonAiComments')}
         disabled={!commentWritable || props.openCommentCount === 0}
         data-tip={`${t('ribbonAiCommentsTip', { count: props.openCommentCount })} — ${t('ribbonAiCreditNote')}`}
         onclick={() => {
@@ -387,6 +392,7 @@
       <button
         class="rb-big gladoffice-ai"
         data-command="review.ai-revisions"
+        aria-label={t('ribbonAiRevisions')}
         disabled={!loaded || props.revisionCount === 0}
         data-tip={`${t('ribbonAiRevisionsTip', { count: props.revisionCount })} — ${t('ribbonAiCreditNote')}`}
         onclick={() => {

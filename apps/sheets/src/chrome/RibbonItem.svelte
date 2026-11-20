@@ -79,6 +79,7 @@
       class:active={item.active?.(c) === true}
       aria-pressed={item.active ? item.active(c) : undefined}
       disabled={item.disabled?.(c) === true}
+      aria-label={text(item.label)}
       data-tip={item.detail === undefined ? text(item.tip ?? item.label) : text(item.label)}
       data-tip-detail={item.detail === undefined ? undefined : text(item.detail)}
       data-command={dataCommand(item)}
@@ -97,6 +98,7 @@
       <button
         class="ribbon-tool as-button large"
         disabled
+        aria-label={text(item.label)}
         data-tip={text(item.label)}
         data-tip-detail={text(item.disabledDetail)}
         data-command={dataCommand(item)}
@@ -124,6 +126,7 @@
   {:else if item.kind === 'row'}
     <button
       class="styles-row as-button"
+      aria-label={text(item.label)}
       data-tip={text(item.tip)}
       data-tip-kbd={item.kbd ? platformShortcuts(item.kbd, chrome.lang) : undefined}
       data-command={dataCommand(item)}
@@ -155,7 +158,7 @@
       class:is-active={item.active?.(c) === true}
       data-tip={text(item.tip ?? item.label)}
       data-tip-kbd={item.kbd ? platformShortcuts(item.kbd, chrome.lang) : undefined}
-      aria-label={item.named ? text(item.label) : undefined}
+      aria-label={text(item.label)}
       aria-pressed={item.active ? item.active(c) : undefined}
       data-command={dataCommand(item)}
       onclick={(event) => run(item.command, event)}
@@ -181,7 +184,7 @@
         {text(item.text)}{/if}
     </MenuSelect>
   {:else if item.kind === 'checks'}
-    <div class="check-column">
+    <div class="check-column" role="group" aria-label={item.head ? text(item.head) : undefined}>
       {#if item.head}<span class="check-head">{text(item.head)}</span>{/if}
       {#each item.items as check, index (index)}
         <button
@@ -200,6 +203,7 @@
     <button
       class="ribbon-tool as-button large ai-entry"
       disabled={item.run !== 'toggle' && !c.s.sheetHasContent}
+      aria-label={text(item.label)}
       data-tip={text(item.tip)}
       data-command={dataCommand(item)}
       onclick={() =>

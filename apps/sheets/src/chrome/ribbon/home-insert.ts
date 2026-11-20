@@ -335,11 +335,10 @@ export const HOME: RibbonTab = {
             ),
           ]),
           box('inline-tools', [
-            tool('appFind', '🔍', 'find', { labeled: true, named: false, tip: 'appFindTitle' }),
-            tool('appReplace', '⇄', 'replace', { labeled: true, named: false }),
+            tool('appFind', '🔍', 'find', { labeled: true, tip: 'appFindTitle' }),
+            tool('appReplace', '⇄', 'replace', { labeled: true }),
             tool('appGoTo', '⌖', 'goto-open', {
               labeled: true,
-              named: false,
               tip: (c) => `${c.t('appGoTo')} ${platformShortcuts('⌘G', c.lang)}`,
             }),
           ]),

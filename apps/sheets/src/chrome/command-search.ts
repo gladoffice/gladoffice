@@ -5,12 +5,7 @@
 // no control shows. Showing one switches to its tab (a collapsed ribbon expands), opens its
 // folded group and its menu, and returns the control. Loaded on use, never in a first open.
 import { IS_MAC, platformShortcuts } from '@gladoffice/i18n'
-import {
-  commandSelector,
-  waitForElement,
-  type CommandSearchSource,
-  type SearchCommand,
-} from '@gladoffice/ui/command-search'
+import { domSource, waitForElement, type SearchCommand } from '@gladoffice/ui/command-search'
 import { RIBBON, type Label, type RibbonContext, type RibbonItem } from './commands'
 import { translator, type SheetsKey } from './i18n'
 import { controlId, type RibbonTabId } from './ribbon/model'
@@ -204,51 +199,45 @@ function ribbonCommands(c: RibbonContext, ai: boolean): Found[] {
   return out.filter(({ command }) => !seen.has(command.id) && !!seen.add(command.id))
 }
 
-/** The adapter; `header` is the chrome's header (the File row, the tabs and the band). */
-export function source(chrome: SheetsChrome, header: () => HTMLElement | undefined) {
+/**
+ * The adapter (`domSource`): the band's drawn controls come from the band; the other tabs, the
+ * menus' rows and the keys no control shows come from the registry and the shortcut list.
+ * `header` is the chrome's header (the File row, the tabs and the band).
+ */
+export async function source(chrome: SheetsChrome, header: () => HTMLElement | undefined) {
+  const lang = chrome.lang
+  const own = await shortcutStrings.stringsFor(lang)
   const aiOn = () => header()?.ownerDocument.documentElement.dataset.gladofficeAi !== 'off'
-  const live = () => ribbonCommands(chrome.context, aiOn())
+  const live = (c: RibbonContext = chrome.context) => ribbonCommands(c, aiOn())
+  const english = () => live({ ...chrome.context, lang: 'en', t: translator('en') })
+  /** names by command id, so the core finds a drawn control's English name */
+  const names = (found: Found[]) =>
+    Object.fromEntries(found.map(({ command }) => [command.id, command.name]))
 
-  async function commands(): Promise<SearchCommand[]> {
-    const lang = chrome.lang
-    const found = live()
-    if (lang !== 'en') {
-      const english = new Map(
-        ribbonCommands({ ...chrome.context, lang: 'en', t: translator('en') }, aiOn()).map(
-          (entry) => [entry.command.id, entry.command.name],
-        ),
-      )
-      for (const { command } of found) {
-        const name = english.get(command.id)
-        if (name && name !== command.name) command.nameEn = name
-      }
-    }
-    const list = found.map((entry) => entry.command)
+  /** the registry's commands, with the shortcut list's keys on them, and the keys alone */
+  function more(): SearchCommand[] {
+    const list = live().map((entry) => entry.command)
     const byId = new Map(list.map((command) => [command.id, command]))
-    const own = await shortcutStrings.stringsFor(lang)
-    const rowName = (label: ShortcutLabel | SheetsKey, english: boolean): string =>
+    const rowName = (label: ShortcutLabel | SheetsKey, inEnglish: boolean): string =>
       label in shortcutEnglish
-        ? english
+        ? inEnglish
           ? shortcutEnglish[label as ShortcutLabel]
           : shortcutStrings.text(own, lang, label as ShortcutLabel)
-        : english
-          ? translator('en')(label as SheetsKey)
-          : chrome.t(label as SheetsKey)
+        : (inEnglish ? translator('en') : chrome.t)(label as SheetsKey)
     for (const row of sheetsShortcutRows(chrome.inApp, IS_MAC)) {
       if (SHARED_ROWS.has(row.id) || row.id === 'command-search') continue
       const keys = row.keys.map((keys) => platformShortcuts(keys, lang)).join(' / ')
-      const control = ROW_CONTROLS[row.id]
-      if (control) {
-        const command = byId.get(control)
-        if (command && !command.shortcut) command.shortcut = keys
-        if (command) continue
+      const command = byId.get(ROW_CONTROLS[row.id] ?? '')
+      if (command) {
+        command.shortcut ??= keys
+        continue
       }
       const name = nameOf(rowName(row.label, false)).name
       const nameEn = nameOf(rowName(row.label, true)).name
       list.push({
         id: `shortcut.${row.id}`,
         name,
-        ...(lang !== 'en' && nameEn !== name ? { nameEn } : {}),
+        ...(nameEn !== name ? { nameEn } : {}),
         path: [],
         shortcut: keys,
         place: 'shortcut',
@@ -257,11 +246,12 @@ export function source(chrome: SheetsChrome, header: () => HTMLElement | undefin
     return list
   }
 
+  /** a command not drawn now: its tab (a collapsed band expands), its folded group, its menu */
   async function reveal(id: string): Promise<Element | null> {
     const root = header()
     const place = live().find((entry) => entry.command.id === id)?.place
     if (!root || !place) return null
-    const tab = root.querySelector<HTMLButtonElement>(commandSelector(`tab.${place.tab}`))
+    const tab = byCommand(root, `tab.${place.tab}`)
     if (!tab) return null
     // a press on the shown tab would collapse the band; any press on a collapsed one expands it
     if (root.classList.contains('ribbon-collapsed') || tab.getAttribute('aria-current') !== 'true')
@@ -290,7 +280,17 @@ export function source(chrome: SheetsChrome, header: () => HTMLElement | undefin
     return waitForElement(() => byCommand(holder, id))
   }
 
-  return { editor: 'sheets', commands, reveal } satisfies CommandSearchSource
+  return domSource({
+    editor: 'sheets',
+    root: header,
+    // the tabs are no commands of their own
+    skip: '[data-command^="tab."]',
+    dictionaries: () => [[names(live()), names(english())]],
+    // the border colour's face opens its palette; the rest delete without asking
+    noRun: ['ribbon.widget:border-color', ...DESTRUCTIVE],
+    more,
+    reveal,
+  })
 }
 
 /**

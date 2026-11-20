@@ -197,6 +197,7 @@
     disabled={!hasDoc}
     aria-pressed={!!showStylesPane}
     data-command="home.styles-pane"
+    aria-label={t('ribbonStylesPane')}
     data-tip={t('ribbonStylesPaneTip')}
     onclick={() => void commands.execute('styles-pane')}
   >

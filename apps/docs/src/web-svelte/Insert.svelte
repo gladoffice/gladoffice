@@ -793,6 +793,7 @@
           (props.isProtected && !props.commentsAllowed)}
         data-tip={t(props.canComment ? 'ribbonNewCommentTip' : 'ribbonNewCommentSelectTip')}
         data-command="insert.comment"
+        aria-label={t('ribbonComment')}
         onclick={() => {
           if (
             props.canComment &&

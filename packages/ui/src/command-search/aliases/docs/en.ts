@@ -32,7 +32,6 @@ export default {
   'home.align-center': 'centre, center text',
   'home.align-right': 'right align',
   'home.align-justify': 'justified, block align',
-  'home.direction-rtl': 'right to left, arabic, hebrew',
   'home.spacing': 'line height, leading, double space',
   'home.spaceBefore': 'paragraph spacing, gap',
   'home.shading': 'paragraph background, fill',

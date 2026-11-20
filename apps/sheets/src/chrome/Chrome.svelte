@@ -267,13 +267,15 @@
       class:compact
       class:compact-ai={compactAi}
       data-ribbon-body=""
+      role="tabpanel"
+      aria-label={t(current.label)}
       bind:this={ribbon}
     >
       {#each groups as group, index (`${current.id}-${index}`)}
         {@const label =
           typeof group.label === 'function' ? group.label(chrome.context) : t(group.label)}
         {#if index >= groups.length - folded}
-          <section class="ribbon-group folded" aria-label={label}>
+          <section class="ribbon-group folded" role="group" aria-label={label}>
             <!-- inside .ribbon-group-content like any control, so the AI gate,
                  which hides groups left without one, keeps it -->
             <div class="ribbon-group-content">
@@ -311,7 +313,7 @@
           </section>
         {:else}
           <!-- No visible group captions; the label stays for assistive tech. -->
-          <section class="ribbon-group" aria-label={label}>
+          <section class="ribbon-group" role="group" aria-label={label}>
             <div class="ribbon-group-content">
               {#each group.items as item, at (at)}<RibbonItem {item} />{/each}
             </div>

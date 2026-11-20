@@ -142,6 +142,7 @@
     class="rb-big"
     data-reference-command={label}
     data-command={`references.${label.replace(/^ribbon/, '')}`}
+    aria-label={t(label)}
     disabled={!writable}
     data-tip={t(tip)}
     aria-expanded={menu ? props.dropdown === menu : undefined}

@@ -67,6 +67,7 @@
             aria-expanded={dropdown === `hf-${kind}`}
             data-opens={`hf.${kind}`}
             data-command={`hf.${kind}`}
+            aria-label={t(kind === 'header' ? 'ribbonHeader' : 'ribbonFooter')}
             onclick={() => toggle(`hf-${kind}`)}
           >
             <span class="rb-big-icon"
@@ -156,6 +157,7 @@
           aria-haspopup="true"
           aria-expanded={dropdown === 'hf-datetime'}
           data-command="hf.datetime"
+          aria-label={t('ribbonHfDateTime')}
           onclick={() => toggle('hf-datetime')}
         >
           <span class="rb-big-icon"><Icon name="clock" size={28} /><Icon name="caret" /></span><span
@@ -202,6 +204,7 @@
           data-tip={t('ribbonHfLinkPrevTip')}
           aria-pressed={!!info.linked}
           data-command="hf.linkToPrevious"
+          aria-label={t('ribbonHfLinkPrev')}
           onclick={() => act({ type: 'linkToPrevious', on: !info.linked })}
           ><Icon name={info.linked ? 'checked' : 'checkbox'} />{t('ribbonHfLinkPrev')}</button
         >
@@ -220,6 +223,7 @@
           data-tip={t('ribbonDiffFirstPageTip')}
           aria-pressed={info.titlePg}
           data-command="hf.titlePg"
+          aria-label={t('ribbonDiffFirstPage')}
           onclick={() => act({ type: 'titlePg', on: !info.titlePg })}
           ><Icon name={info.titlePg ? 'checked' : 'checkbox'} />{t('ribbonDiffFirstPage')}</button
         >
@@ -230,6 +234,7 @@
           data-tip={t('ribbonDiffOddEvenTip')}
           aria-pressed={info.evenOddHf}
           data-command="hf.evenOddHf"
+          aria-label={t('ribbonDiffOddEven')}
           onclick={() => act({ type: 'evenOddHf', on: !info.evenOddHf })}
           ><Icon name={info.evenOddHf ? 'checked' : 'checkbox'} />{t('ribbonDiffOddEven')}</button
         >
@@ -271,6 +276,7 @@
         class="rb-big hf-close"
         data-tip={t('ribbonHfCloseTip')}
         data-command="hf.close"
+        aria-label={t('ribbonHfClose')}
         onclick={() => act({ type: 'close' })}
         ><span class="rb-big-icon"><Icon name="close" size={28} /></span><span
           >{t('ribbonHfClose')}</span

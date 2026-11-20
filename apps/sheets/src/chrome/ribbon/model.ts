@@ -101,8 +101,6 @@ export interface ToolButton extends Common {
   readonly active?: (c: RibbonContext) => boolean
   readonly tip?: Label
   readonly kbd?: string
-  /// Name it for assistive tech (aria-label); off for tools whose text names them.
-  readonly named?: boolean
 }
 
 /** Combobox-looking menu trigger. */
@@ -266,7 +264,7 @@ export const tool = (
   glyph: string,
   command: Command,
   extra: Partial<ToolButton> = {},
-) => ({ kind: 'tool', label, glyph, command, named: true, ...extra }) satisfies ToolButton
+) => ({ kind: 'tool', label, glyph, command, ...extra }) satisfies ToolButton
 export const box = (className: string, items: readonly RibbonItem[]): Box => ({
   kind: 'box',
   className,

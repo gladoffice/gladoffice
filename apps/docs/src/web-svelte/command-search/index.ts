@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-// Command search for Docs (docs/spec/command-search.md): the ribbon's commands (ribbon-index.ts;
-// contextual tabs only while the ribbon shows them, AI controls only with a provider), the
-// File menu's Export submenu, and the Keyboard shortcuts list's keys that no control shows.
-// Showing one switches to its tab (a collapsed ribbon expands, a tab not loaded yet loads),
-// opens its folded group and its menu, and returns the control. Loaded on use.
+// Command search for Docs (docs/spec/command-search.md) on the generic adapter (`domSource`):
+// the shown tab's controls come from the ribbon itself; the other tabs and the menus' rows
+// come from the ribbon index (ribbon-index.ts; contextual tabs only while the ribbon shows
+// them, AI controls only with a provider), with File › Export's rows and the Keyboard shortcuts
+// list's keys that no control shows. Showing one of those switches to its tab (a collapsed
+// ribbon expands, a tab not loaded yet loads), opens its folded group and its menu.
 import { IS_MAC, type Lang } from '@gladoffice/i18n'
 import {
   commandSelector,
+  domSource,
   revealFileMenuRow,
   waitForElement,
-  type CommandSearchSource,
   type SearchCommand,
 } from '@gladoffice/ui/command-search'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
@@ -17,9 +18,9 @@ import type { DocsCommandRegistry } from '@gladoffice/docs-core/commands'
 import { SHORTCUTS, shortcutKeys } from '../../renderer/shortcuts'
 import {
   DESTRUCTIVE,
-  PICKERS,
   RIBBON_INDEX,
   TAB_LABELS,
+  VALUE_PICKERS,
   type DocsTab,
   type IndexEnv,
   type IndexLabel,
@@ -46,15 +47,10 @@ interface Place {
   menu?: string
 }
 
-const TRAILING_KEY = /\s+\(([^()]*[⌘⇧⌥⌃+][^()]*)\)$/u
-
-function text(lang: Lang, label: IndexLabel): string {
-  const value =
-    typeof label === 'function'
-      ? label((key, params) => translate(lang, key, params))
-      : translate(lang, label)
-  return value.replace(TRAILING_KEY, '').trim()
-}
+const text = (lang: Lang, label: IndexLabel): string =>
+  typeof label === 'function'
+    ? label((key, params) => translate(lang, key, params))
+    : translate(lang, label)
 
 /** The control `id` names: `<command>` or the menu row `<command>=<value>`. */
 export function locate(root: ParentNode, id: string): HTMLElement | null {
@@ -83,7 +79,7 @@ export function carries(element: Element, id: string): boolean {
 const ribbonOf = (root: Element | null | undefined) =>
   root?.matches('.docs-ribbon') ? root : (root?.querySelector('.docs-ribbon') ?? null)
 
-/** The ribbon's commands with their places, for the tabs the ribbon shows now. */
+/** The index's commands with their places, for the tabs the ribbon shows now. */
 function ribbonCommands(ribbon: Element, env: IndexEnv) {
   const shown = new Set(
     [...ribbon.querySelectorAll<HTMLElement>('[data-ribbon-tab]')].map(
@@ -94,7 +90,7 @@ function ribbonCommands(ribbon: Element, env: IndexEnv) {
   const out: { command: SearchCommand; place: Place; key?: string }[] = []
   for (const [tab, groups] of Object.entries(RIBBON_INDEX) as [
     DocsTab,
-    typeof RIBBON_INDEX.home,
+    (typeof RIBBON_INDEX)['home'],
   ][]) {
     if (!shown.has(tab)) continue
     const tabName = text(env.lang, TAB_LABELS[tab])
@@ -112,7 +108,7 @@ function ribbonCommands(ribbon: Element, env: IndexEnv) {
             ...(def ? { shortcut: shortcutKeys(def, IS_MAC, env.lang) } : {}),
             place: 'ribbon',
             // Run clicks the control (docs/spec/command-search.md, Run)
-            ...(PICKERS.has(entry.id) || DESTRUCTIVE.has(entry.id) ? {} : { direct: true }),
+            ...(VALUE_PICKERS.has(entry.id) || DESTRUCTIVE.has(entry.id) ? {} : { direct: true }),
           },
           place: { tab, ...(entry.menu ? { menu: entry.menu.id } : {}) },
           ...(entry.key ? { key: entry.key } : {}),
@@ -124,32 +120,25 @@ function ribbonCommands(ribbon: Element, env: IndexEnv) {
 }
 
 export function source(ctx: DocsSearchContext) {
-  const env = (): IndexEnv => ({ lang: ctx.lang(), ai: ctx.ai() })
+  const env = (lang = ctx.lang()): IndexEnv => ({ lang, ai: ctx.ai() })
+  const ribbon = () => ribbonOf(ctx.root())
+  const indexed = (lang?: Lang) => {
+    const root = ribbon()
+    return root ? ribbonCommands(root, env(lang)) : []
+  }
+  /** names by command id, so the core finds a drawn control's English name */
+  const names = (lang?: Lang) =>
+    Object.fromEntries(indexed(lang).map(({ command }) => [command.id, command.name]))
 
-  function commands(): SearchCommand[] {
-    const ribbon = ribbonOf(ctx.root())
-    if (!ribbon) return []
+  /** the index's commands, File › Export's rows, and the keys no control shows */
+  function more(): SearchCommand[] {
     const lang = ctx.lang()
-    const found = ribbonCommands(ribbon, env())
-    if (lang !== 'en') {
-      const english = new Map(
-        ribbonCommands(ribbon, { ...env(), lang: 'en' }).map((entry) => [
-          entry.command.id,
-          entry.command.name,
-        ]),
-      )
-      for (const { command } of found) {
-        const name = english.get(command.id)
-        if (name && name !== command.name) command.nameEn = name
-      }
-    }
+    const found = indexed()
     const list = found.map((entry) => entry.command)
-    // File › Export's rows, from the document commands the File menu draws them from
     const registry = ctx.documentCommands()
     if (registry) {
       const present = new Set(registry.list().map((state) => state.id))
-      const file = ribbon.querySelector('.gladoffice-file-menu-trigger')?.textContent?.trim() ?? ''
-      const exportName = translate(lang, 'appExport')
+      const file = ribbon()?.querySelector('.gladoffice-file-menu-trigger')?.textContent?.trim()
       for (const id of EXPORT_ROWS.filter((row) => present.has(row))) {
         const state = registry.state(id)
         const nameEn = translate('en', state.labelKey)
@@ -157,14 +146,13 @@ export function source(ctx: DocsSearchContext) {
           id: `file.${id}`,
           name: state.label,
           ...(nameEn !== state.label ? { nameEn } : {}),
-          path: [file, exportName],
+          path: [file ?? '', translate(lang, 'appExport')],
           ...(state.enabled ? {} : { disabled: true }),
           place: 'menu',
           direct: true,
         })
       }
     }
-    // the keys of the Keyboard shortcuts list that no control shows
     const shown = new Set(found.flatMap((entry) => (entry.key ? [entry.key] : [])))
     for (const def of SHORTCUTS) {
       if (shown.has(def.id) || SHARED_ROWS.has(def.id) || def.id === 'command-search') continue
@@ -183,38 +171,46 @@ export function source(ctx: DocsSearchContext) {
     return list
   }
 
+  /** a command not drawn now: its tab, its folded group, its menu; or File › Export's row */
   async function reveal(id: string): Promise<Element | null> {
-    const ribbon = ribbonOf(ctx.root())
-    if (!ribbon) return null
+    const root = ribbon()
+    if (!root) return null
     if (id.startsWith('file.')) {
-      const slot = ribbon.querySelector('.docs-ribbon-slot')
+      const slot = root.querySelector('.docs-ribbon-slot')
       return slot ? revealFileMenuRow(slot, id, 'file.export') : null
     }
-    const place = ribbonCommands(ribbon, env()).find((entry) => entry.command.id === id)?.place
-    const tab = place && ribbon.querySelector<HTMLButtonElement>(`[data-ribbon-tab="${place.tab}"]`)
-    const body = ribbon.querySelector<HTMLElement>('[data-ribbon-body]')
+    const place = indexed().find((entry) => entry.command.id === id)?.place
+    const tab = place && root.querySelector<HTMLButtonElement>(`[data-ribbon-tab="${place.tab}"]`)
+    const body = root.querySelector<HTMLElement>('[data-ribbon-body]')
     if (!place || !tab || !body) return null
     // a press on the shown tab would collapse the band; any press on a collapsed one expands it
-    if (
-      ribbon.classList.contains('ribbon-collapsed') ||
-      tab.getAttribute('aria-selected') !== 'true'
-    )
+    if (root.classList.contains('ribbon-collapsed') || tab.getAttribute('aria-selected') !== 'true')
       tab.click()
     // a tab other than Home loads on its first use (ribbon-tabs.ts)
     const find = (name: string) => () => (body.hidden ? null : locate(body, name))
-    if (!place.menu) {
-      const control = await waitForElement(find(id), 5000)
-      if (control) await unfold(ribbon, control)
-      return control
-    }
-    const trigger = await waitForElement(find(place.menu), 5000)
-    if (!trigger) return null
-    await unfold(ribbon, trigger)
-    if (trigger.getAttribute('aria-expanded') !== 'true') trigger.click()
+    const control = await waitForElement(find(place.menu ?? id), 5000)
+    if (!control) return null
+    await unfold(root, control)
+    if (!place.menu) return control
+    if (control.getAttribute('aria-expanded') !== 'true') control.click()
     return waitForElement(find(id))
   }
 
-  return { editor: 'docs', commands, reveal } satisfies CommandSearchSource
+  return domSource({
+    editor: 'docs',
+    root: ribbon,
+    // the split buttons' carets, whose faces are listed; More styles shows only on overflow
+    skip: [
+      '[data-command="home.color"]',
+      '[data-command="home.paste-menu"]',
+      '[data-command="table.tableBorders"]',
+      '[data-command="home.more-styles"]',
+    ].join(', '),
+    dictionaries: () => [[names(), names('en')]],
+    noRun: [...VALUE_PICKERS, ...DESTRUCTIVE],
+    more,
+    reveal,
+  })
 }
 
 /** Opens the folded group that holds `control` (ribbon-layout.svelte.ts), as its button does. */

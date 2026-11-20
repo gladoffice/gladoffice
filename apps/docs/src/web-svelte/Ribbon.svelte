@@ -719,6 +719,8 @@
     class="ribbon-body"
     data-ribbon-body=""
     id={`${id}-body`}
+    role="tabpanel"
+    aria-label={t(labels[tab])}
     hidden={density === 'collapsed'}
     aria-busy={tabLoading || undefined}
     style:min-height={tabLoading && loadingHeight ? `${loadingHeight}px` : undefined}
@@ -732,6 +734,7 @@
                 class="rb-big ai-entry"
                 disabled={!active}
                 data-command="home.ai-open"
+                aria-label={t('ribbonAiPanel')}
                 data-tip={t('aiOpenAssistant')}
                 onclick={() => ai('open')}
                 ><span class="rb-big-icon"><ViewIcon kind="AiPanel" /></span><span
@@ -743,6 +746,7 @@
                   class="rb-big ai-entry"
                   disabled={!loaded || fs.docEmpty || (kind !== 'summarize' && !canEdit)}
                   data-command={`home.ai-${kind}`}
+                  aria-label={t(key as StringKey)}
                   data-tip={t(key as StringKey)}
                   onclick={() => ai(kind as 'summarize' | 'polish' | 'tidy')}
                   ><span class="rb-big-icon"><ViewIcon kind="AiPanel" /></span><span
@@ -808,6 +812,7 @@
               disabled={!loaded || !props.onFind}
               data-tip={t('ribbonFindTip')}
               data-command="home.find"
+              aria-label={t('ribbonFind')}
               onclick={() => editing('find')}><Icon kind="find" />{t('ribbonFind')}</button
             >
             <button
@@ -815,6 +820,7 @@
               disabled={!canEdit || !props.onReplace}
               data-tip={t('ribbonReplaceTip')}
               data-command="home.replace"
+              aria-label={t('ribbonReplace')}
               onclick={() => editing('replace')}><Icon kind="replace" />{t('ribbonReplace')}</button
             >
             <button
@@ -822,6 +828,7 @@
               disabled={!loaded}
               data-tip={t('ribbonSelectAllTip')}
               data-command="home.select-all"
+              aria-label={t('ribbonSelectAll')}
               onclick={() => editing('select-all')}
               ><Icon kind="select-all" />{t('ribbonSelectAll')}</button
             >
