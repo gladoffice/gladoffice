@@ -16,6 +16,7 @@ afterEach(() => {
 function editor() {
   const root = document.body.appendChild(document.createElement('div'))
   root.innerHTML = `
+    <div class="gladoffice-file-menu"><button class="gladoffice-file-menu-trigger">File</button></div>
     <div class="gladoffice-quick-access"><button data-command="quick.undo" aria-label="Undo"></button></div>
     <div class="bar"></div>
     <div role="toolbar" aria-label="Format">
@@ -59,6 +60,13 @@ function editor() {
       ],
     ],
     noRun: ['edit.clear', 'text.clear'],
+    fileItems: () => [
+      {
+        label: 'Export',
+        command: 'file.export',
+        children: [{ label: 'PDF', command: 'file.export.pdf' }, { label: 'Nameless' }],
+      },
+    ],
     more: () => [
       { id: 'view.zoom', name: 'Zoom', path: [], shortcut: 'Ctrl+0', place: 'shortcut' },
     ],
@@ -104,6 +112,14 @@ it('the generic adapter lists drawn controls and menu rows with their names, pla
   // the shared parts are not the editor's
   expect(byId['quick.undo']).toBeUndefined()
   expect(byId['view.zoom']!.place).toBe('shortcut')
+  // a File submenu's rows, drawn only while open, from the File menu's own items
+  expect(byId['file.export.pdf']).toEqual({
+    id: 'file.export.pdf',
+    name: 'PDF',
+    path: ['File', 'Export'],
+    place: 'menu',
+    direct: true,
+  })
 })
 
 it('the generic adapter reveals a menu row, a drawn control, and nothing for an unknown id', async () => {

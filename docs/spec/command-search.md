@@ -160,7 +160,8 @@ search's own code in every editor (the editors' toast hosts differ).
   shortcut. The editor's menu bar models add their rows
   (menu rows first, so a command that is a row and a button is shown in its menu); English
   names come by key from the editor's dictionaries ([interface language, English] pairs). The
-  editor gives only data: its root, its menu bars, its dictionaries, `noRun`, `skip`, and
+  editor gives only data: its root, its menu bars, its File menu's own items (whose submenu
+  rows, File › Export ▸, are drawn only while open), its dictionaries, `noRun`, `skip`, and
   `more` with `reveal` for what is not drawn now (shortcut-only and right-click-only rows,
   another ribbon tab's controls). Where the generic rule lacks something, the markup is fixed
   (a `data-command`, a labelled group), not the adapter.

@@ -11,7 +11,17 @@ import {
   revealMenuBarRow,
   type MenuModel,
 } from './reveal'
+import { revealFileMenuRow } from './file-menu'
 import type { CommandPlace, CommandSearchSource, SearchCommand } from './types'
+
+/** A `FileMenu` item (`FileMenuItem`), as far as the search reads it. */
+interface FileModelItem {
+  label: string
+  command?: string
+  shortcut?: string
+  disabled?: boolean
+  children?: readonly FileModelItem[]
+}
 
 /** A dictionary, flat or nested (`{ menu: { edit: 'Edit' } }`). */
 type Dictionary = { readonly [key: string]: string | Dictionary }
@@ -30,6 +40,12 @@ export interface DomSourceOptions {
   dictionaries?: () => readonly (readonly [Dictionary, Dictionary])[]
   /** commands Run never clicks: destructive ones whose control does not ask first */
   noRun?: readonly string[]
+  /**
+   * The File menu's own items (`FileMenu`'s `extraItems`): their submenus' rows (File › Export ▸)
+   * are drawn only while open, so they are read from here; the File menu's other rows are read
+   * as drawn, for every editor, by the shared code
+   */
+  fileItems?: () => readonly FileModelItem[]
   /** controls left out (a selector): what is no command of its own */
   skip?: string
   /**
@@ -192,6 +208,23 @@ export function domSource(options: DomSourceOptions): CommandSearchSource {
           '',
         )
       }
+      // the File menu's submenu rows, shown by opening their row
+      const file = root?.querySelector('.gladoffice-file-menu-trigger')?.textContent?.trim() ?? ''
+      for (const parent of options.fileItems?.() ?? [])
+        for (const child of parent.children ?? [])
+          if (child.command && parent.command)
+            add(
+              {
+                id: child.command,
+                name: child.label,
+                path: [file, parent.label],
+                ...(child.shortcut ? { shortcut: child.shortcut } : {}),
+                ...(child.disabled ? { disabled: true } : {}),
+                place: 'menu',
+                ...(noRun.has(child.command) ? {} : { direct: true }),
+              },
+              `file:${parent.command}`,
+            )
       for (const command of (await options.more?.()) ?? []) add(command, null)
       // the English names, from the editor's dictionaries
       const english = englishNames(options.dictionaries?.() ?? [])
@@ -211,6 +244,9 @@ export function domSource(options: DomSourceOptions): CommandSearchSource {
       if (place === undefined || !root) return null
       if (place === null) return options.reveal?.(id) ?? null
       if (place === '') return revealInToolbar(root, id)
+      const group = root.querySelector('.gladoffice-quick-access')
+      if (place.startsWith('file:'))
+        return group ? revealFileMenuRow(group, id, place.slice('file:'.length)) : null
       const bar = root.querySelector(place)
       const menus = options.menus?.().find((entry) => entry.bar === place)?.menus ?? []
       // a menu bar folded into a toolbar's More menu shows its rows there
