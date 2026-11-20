@@ -46,7 +46,7 @@ const SHARED =
 
 /** Controls whose click only focuses them or opens a picker: their value is chosen in place. */
 const PICKER =
-  'input:not([type="checkbox"], [type="radio"], [type="button"], [type="file"]), select, textarea, [role="slider"], [role="spinbutton"], [role="combobox"], [aria-haspopup="listbox"], [aria-haspopup="dialog"][data-picker]'
+  'input:not([type="checkbox"], [type="radio"], [type="button"], [type="file"]), select, textarea, [role="slider"], [role="spinbutton"], [role="combobox"], [aria-haspopup="listbox"], [data-picker]'
 
 /** The name a control shows or is given, without the shortcut its tooltip adds. */
 function nameOf(control: Element): string {
