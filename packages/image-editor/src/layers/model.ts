@@ -232,7 +232,7 @@ export function setStyle(doc: PictureDoc, i: number, style: LayerStyle | undefin
   const empty = (s: LayerStyle | undefined) => !s || !Object.values(s).some(Boolean)
   if (layer.kind || JSON.stringify(empty(layer.style) ? {} : layer.style) === JSON.stringify(empty(style) ? {} : style)) return
   restructure(doc, 'layerStyle', () => {
-    if (empty(style)) delete layer.style
+    if (style === undefined || empty(style)) delete layer.style
     else layer.style = style
   })
 }
