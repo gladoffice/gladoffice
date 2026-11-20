@@ -7472,6 +7472,42 @@
         "e2e/web/artboard-export.nightly.spec.ts › a design exported to Word holds its text"
       ],
       "status": "covered"
+    },
+    {
+      "id": "toolbar.context.Toolbar",
+      "label": "Toolbar",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/ContextToolbar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "the name of a group of controls (command search's path, docs/spec/command-search.md), not a command"
+    },
+    {
+      "id": "toolbar.top.Top bar",
+      "label": "Top bar",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "the name of a group of controls (command search's path, docs/spec/command-search.md), not a command"
+    },
+    {
+      "id": "panel.rail.Side panel",
+      "label": "Side panel",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/panels/PanelRail.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "the name of a group of controls (command search's path, docs/spec/command-search.md), not a command"
+    },
+    {
+      "id": "panel.status.Status bar",
+      "label": "Status bar",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/panels/StatusBar.svelte",
+      "tests": [],
+      "status": "exempt",
+      "note": "the name of a group of controls (command search's path, docs/spec/command-search.md), not a command"
     }
   ]
 }

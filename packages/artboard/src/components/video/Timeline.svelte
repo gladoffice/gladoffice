@@ -363,7 +363,6 @@
 <section
   data-video-timeline
   class="timeline"
-  role="region"
   style:height={folded || phone ? undefined : `${shownHeight}px`}
   bind:clientHeight={measured}
   aria-label={t('Timeline')}
