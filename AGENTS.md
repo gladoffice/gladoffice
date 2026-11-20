@@ -133,9 +133,13 @@ Owner-approved, 2026-11-15 (from the architecture refactor):
   English is in the initial bundle; other languages load on demand. Every UI
   string has a key; dictionaries are checked with `satisfies` against the source
   language so a missing key is a type error.
-- **Links to routes:** a control that goes to an app route is an `<a href>` to that route;
-  handle only an unmodified primary click in-app (`plainClick`, `@gladoffice/ui/plain-click`)
-  and leave modified clicks to the browser (owner decision, 2026-10-29).
+- **Links to routes:** a control that goes to an app route is an `<a href>` to that route,
+  so its address can be copied; handle an unmodified primary click in-app (`plainClick`,
+  `@gladoffice/ui/plain-click`). By default (and always in the desktop app) a middle click on
+  an in-app link acts as a plain click, and a middle, Ctrl or ⌘ click on a control marked
+  `data-opens-document` opens it in a GladOffice tab (`@gladoffice/ui/in-app-clicks`); the
+  Settings option "Open links in a new browser tab on middle click" gives those clicks back to
+  the browser (owner decisions, 2026-10-29 and 2026-11-20).
 - **External links:** every link to another site (app UI, site pages, exported help text)
   opens in a new tab with `target="_blank" rel="noopener noreferrer"` (owner decision, 2026-10-26).
 - **AI:** every AI control is hidden until the user configures a provider. AI
