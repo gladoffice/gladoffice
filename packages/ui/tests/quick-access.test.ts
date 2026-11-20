@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 /** @vitest-environment jsdom */
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, relative } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import { platformShortcuts } from '@gladoffice/i18n'
@@ -65,4 +67,28 @@ it('Quick access disables what has nothing to do and runs the commands', () => {
   const press = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
   busy.buttons[1]!.dispatchEvent(press)
   expect(press.defaultPrevented).toBe(true)
+})
+
+it('every editor with quick access passes command search', () => {
+  // docs/spec/command-search.md, The button: every editor's QuickAccess gets `search`; 3D is
+  // off in Alpha (FEATURE_3D) and has no search yet
+  const repo = join(import.meta.dirname, '../../..')
+  const drawers: string[] = []
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name.startsWith('.'))
+        continue
+      const path = join(dir, entry.name)
+      if (entry.isDirectory()) walk(path)
+      else if (entry.name.endsWith('.svelte') && /<QuickAccess\b/.test(readFileSync(path, 'utf8')))
+        drawers.push(relative(repo, path))
+    }
+  }
+  for (const root of ['apps', 'packages']) walk(join(repo, root))
+  const without = drawers.filter((path) => {
+    const source = readFileSync(join(repo, path), 'utf8')
+    return !/<QuickAccess\b[^>]*\bsearch=/.test(source)
+  })
+  expect(drawers.length).toBeGreaterThanOrEqual(11)
+  expect(without).toEqual(['apps/scene3d/src/Scene3dEditor.svelte'])
 })
