@@ -40,7 +40,7 @@ export function source(context: ArtboardSearchContext): CommandSearchSource {
       locale.current === 'en'
         ? []
         : [[Object.fromEntries(Object.keys(en).map((key) => [key, t(key)])), en]],
-    noRun: [...DESTRUCTIVE, 'zoom.level'],
+    noRun: DESTRUCTIVE,
     skip: SKIP,
     more: () => notDrawn(root(), context.libraries),
     reveal: (id) => revealNotDrawn(root(), id),
