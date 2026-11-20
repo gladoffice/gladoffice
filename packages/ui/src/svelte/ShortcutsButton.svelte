@@ -28,6 +28,7 @@
   aria-haspopup="dialog"
   title={keys ? `${label} (${keys})` : label}
   data-shortcuts-button
+  data-command="shortcuts.list"
   {onclick}
   ><svg
     xmlns="http://www.w3.org/2000/svg"
