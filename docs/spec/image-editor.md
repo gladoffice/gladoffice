@@ -318,7 +318,7 @@ Shift+letter steps through the group's tools.
 - **Menus beside File** (owner decision, 2026-11-14, #40; usability review I-N11): the
   **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Content-aware
   fill, Feather with its radius), **Image** (the adjustments below, the size and turn rows,
-  Remove background) and **Filter** menu buttons sit in the head row, in menu-bar order: in
+  Remove background, Recognise text) and **Filter** menu buttons sit in the head row, in menu-bar order: in
   the Image tab after File and Quick access (Quick access right after File, as in every
   editor; owner, 2026-11-17); in the Edit image modal after its title. The menu buttons,
   their menus and the toolbar buttons are the SVG family's (shell.md, Editor families):
@@ -330,7 +330,7 @@ Shift+letter steps through the group's tools.
   They are the shared `MenuBar` (packages/ui/src/svelte/MenuBar.svelte), Feather its
   `extra` row. Separators part a menu's groups: Edit (Undo, Redo | Cut, Copy, Paste),
   Select (the selection rows | the fills and Select subject | Feather), Image (the adjustments | the
-  library | the sizes | the turn rows and Fit canvas | Remove background), Filter (each
+  library | the sizes | the turn rows and Fit canvas | Remove background, Recognise text), Filter (each
   pack's filters). The rail's flyouts and the New adjustment layer menu use the same
   surface and rows at their anchor. The editor's kind colour (`--kind-image-accent`) is
   its accent: File, the current tool, the menus' checks and the focus ring are in it.
@@ -447,6 +447,74 @@ Desaturate act at once; the others open a small dialog beside the canvas:
   where it can be, so a 4096 px picture follows the slider; updates are at most one a
   frame). OK is one undo step; Cancel or Escape leaves the layer as it was.
 - The dialogs and their maths load when the Image menu's first adjustment is used.
+
+## Recognise text (owner, 2026-11-20)
+
+The **Image** menu's last group holds **Remove background…** and, after it, **Recognise
+text (OCR)…** (`data-command="image.image.recognise-text"`). It opens a small dialog beside
+the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
+
+- **Engine.** The PDF editor's Tesseract, shared, never a second engine: the recognition
+  core (tesseract.js with `tesseract-core-simd-lstm`), English and the other 20 UI
+  languages' `tessdata_fast` files on demand, all from our own origin (`pdf/tessdata/`;
+  architecture.md, Heavy files on use). The driver lives in `@gladoffice/ocr`, which the PDF
+  editor uses too. Nothing of it loads before the dialog's **Recognise** is pressed; the
+  dialog itself (`src/ocr/`) loads when the menu row is chosen, so the first open carries
+  only the row's label.
+- **Language** (owner, 2026-11-20). The dialog starts in the language last chosen in either
+  OCR dialog, this one or the PDF editor's (one localStorage key, `gladoffice-ocr-language`,
+  `rememberedOcrLanguage` and `rememberOcrLanguage` in `@gladoffice/i18n/ocr-languages`);
+  on first use, or when storage is blocked (every read and write is guarded and never
+  fails), the UI language's tessdata, English when it has none. No choice is needed before
+  **Recognise**. The **Language** list (the 21 languages by their own names) changes it and
+  remembers the choice for both editors. This dialog always recognises with English beside
+  the chosen language (`ocrLanguagesWith`, as `ocrLanguagesFor` does for the UI language);
+  English alone when English is chosen.
+- **Area.** The selection's bounding box when there is a selection, else the whole
+  picture; the line under Language says which (**Selection** or **Whole image**). The
+  dialog reads the **visible composite** (what the canvas shows, every visible layer, as
+  `doc.flattenBox`), not the active layer: text is read as the user sees it, wherever it
+  was painted. The composite is laid on white; inside the box, pixels outside the
+  selection's mask (a lasso, an ellipse) become white, so only the selection is read.
+- **Orientation.** As the PDF OCR does: the area is read as it stands; when that reads
+  poorly, it is read again turned a quarter, three quarters and a half, and the most
+  confident reading is kept (`recognizeBestOrientation`, `@gladoffice/ocr`). The boxes of
+  a turned reading are mapped back to the picture.
+- **Recognise** starts it. The editor is busy; the notice says "Recognising text…" with the
+  percentage of the current pass, and its **Cancel** (and Escape) stop it: the
+  recognition worker is terminated and nothing changes. A failure (the core or a language
+  file did not load, e.g. offline the first time) says so in the dialog.
+- **Result.** The recognised text, lines in reading order and a blank line between blocks,
+  in a read-only text area with **Copy**, which copies all of it in one click (the
+  Clipboard API; where it is refused the text area's text is selected for Ctrl/⌘+C). No
+  text found says "No text was found."
+- **Add as text layers.** One **text layer** per recognised line (Tools → Text, Text stays
+  editable), so each line stays editable with the Text tool: its text, the Text tool's
+  font and bold, the foreground colour, placed at the line's top-left corner in picture
+  pixels (the area's offset plus the line's box) at a size of the line box's height ÷ 1.2
+  (Tesseract's line box spans ascender to descender, the text tool's line is 1.25 em),
+  at least 6 px. All the lines are **one undo step** (named Text, as the Text tool's), the
+  layers above the active one in reading order. Lines of a turned reading are placed
+  level at their mapped box. The dialog closes after adding.
+- **Close** (or Escape) closes the dialog; it changes nothing by itself.
+- The AI's image ops have no OCR op yet (TODO.md).
+
+Acceptance (`tests/ocr.test.ts`, with a stub engine, never real tessdata):
+`the Image menu has Recognise text after Remove background`,
+`recognise text starts in the remembered language, else the UI language, with English`,
+`a language chosen in the dialog is remembered for both OCR dialogs`,
+`recognise text reads the selection's box with the outside whitened, else the whole picture`,
+`recognise text shows the text and Copy copies all of it`,
+`recognise text says when nothing was found`,
+`Cancel stops recognition and changes nothing`,
+`text lines map back from a turned reading`,
+`text layers sit at the lines' boxes with a size from their height`,
+`Add as text layers adds one text layer per line in one undo step`.
+`@gladoffice/i18n` (`tests/ocr-languages.test.ts`): `the OCR language is remembered across
+dialogs, the UI language on first use`, `the OCR language falls back when storage throws`.
+`@gladoffice/ocr`: `the best orientation keeps the most confident pass`,
+`words carry their block and line`. E2E (`e2e/web/image-ocr.spec.ts`):
+`image editor recognises the text of a generated PNG`.
 
 ## History panel (owner, 2026-11-11)
 
@@ -1627,6 +1695,9 @@ decoders and encoders (`src/codec.ts`: a new image draws without them; an opened
 Save and an export load them, and the idle preload fetches them after the tab mounts,
 `likelyAfterOpen`). The save formats' list, the quality defaults and the canvas's WebP
 check stay with the tab (`src/save-formats.ts`).
+Recognise text's dialog and its maths (`src/ocr/`, with their own dictionary) load when
+its menu row is chosen, and `@gladoffice/ocr` with tesseract.js only when Recognise is
+pressed; the first open carries only the row's label (2026-11-20).
 The other new tools are small pixel loops and load with the editor. The spot healing
 brush runs in the patch worker, inside that worker's 20 KB. None of the
 format modules (`src/formats/`, ag-psd, utif2, gifenc, jSquash) is in the editor's first

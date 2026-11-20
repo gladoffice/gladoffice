@@ -924,6 +924,20 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/ocr": {
+      "name": "@gladoffice/ocr",
+      "version": "0.1.0",
+      "dependencies": {
+        "tesseract.js": "^7.0.0",
+        "tesseract.js-core": "^7.0.0",
+      },
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "typescript": "^5.9.3",
+        "vite": "^7.3.7",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/office-convert": {
       "name": "@gladoffice/office-convert",
       "version": "0.1.0",
@@ -1799,6 +1813,8 @@
     "@gladoffice/music-core": ["@gladoffice/music-core@workspace:packages/music-core"],
 
     "@gladoffice/music-library": ["@gladoffice/music-library@workspace:packages/music-library"],
+
+    "@gladoffice/ocr": ["@gladoffice/ocr@workspace:packages/ocr"],
 
     "@gladoffice/office-convert": ["@gladoffice/office-convert@workspace:packages/office-convert"],
 

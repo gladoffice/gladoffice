@@ -3,7 +3,7 @@
 import type { PdfDocument } from '../pdfium/document';
 import { displayToPageMatrix } from '../pdfium/coords';
 import { createTextObjects, generateContent, insertObject, objectsBounds } from '../pdfium/objects';
-import type { OcrWord } from './worker';
+import type { OcrWord } from '@gladoffice/ocr';
 
 const TEXT_RENDER_MODE_INVISIBLE = 3;
 

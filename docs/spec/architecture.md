@@ -23,6 +23,7 @@
 | `packages/i18n`            | Language list, formatting, shortcut notation                                                                                                                                                                                                   | Apache-2.0       |
 | `packages/office-convert`  | doc/rtf/odt, ppt/odp, xls/ods to and from OOXML through LibreOffice (WebAssembly, one module per family, loaded on use); `ConverterUnavailableError` until deployed                                                                            | Apache-2.0              |
 | `packages/pdf-text`        | Real text in PDFs made from laid-out pages: words read from the DOM, drawn over a page picture in hb-subset fonts (Sheets and Docs Export PDF)                                                                                                 | Apache-2.0              |
+| `packages/ocr`             | Text recognition shared by the PDF editor's OCR and the image editor's Recognise text: the tesseract.js driver and its own-origin files, loaded on use                                                                                         | Apache-2.0              |
 | `packages/fonts`           | One font system for every editor: GladOffice fonts (files, catalogue, loader), device fonts, `sfntBytes`, the shared `FontPicker` ([fonts.md](fonts.md))                                                                                       | Apache-2.0              |
 | `packages/ai-web`          | BYOK provider settings and transport                                                                                                                                                                                                           | Apache-2.0              |
 | `packages/agent-core`      | ReAct agent loop                                                                                                                                                                                                                               | Apache-2.0       |
@@ -713,7 +714,7 @@ when the page finished loading before the call`). The desktop app registers none
   installable and registers file handlers for its formats.
 - **Heavy files on use: the converter, OCR and Remove Background** (decided 2026-10-23;
   Remove Background 2026-11-02). The converter's files (`convert/`, about 35 MB per
-  module), the OCR language files (`pdf/tessdata/`, 26 MB for all 21) and Remove
+  module), the OCR language files (`pdf/tessdata/`, 26 MB for all 21; the PDF and image editors share them through `@gladoffice/ocr`) and Remove
   Background's model and runtime (`cutout/<hash>/`, editors/design-slide-tools.md, Remove Background) are
   never precached and never in the asset list: the worker stores each one the first time
   a page uses it, in a cache that is not versioned and so survives releases,

@@ -5,11 +5,17 @@
   import PageScopeField from './PageScopeField.svelte';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
-  import { OCR_LANGUAGES } from '@/engine/ocr/languages';
+  import i18n from 'i18next';
+  import {
+    OCR_LANGUAGES,
+    rememberedOcrLanguage,
+    rememberOcrLanguage,
+  } from '@gladoffice/i18n/ocr-languages';
   import { convertActions } from '@/app/convert/convertActions';
   import { uiStore } from '@/app/stores/uiStore';
   let { onClose }: { onClose: () => void } = $props();
-  let lang = $state('eng');
+  // the last language chosen in either OCR dialog (PDF, image editor), else the UI language's
+  let lang = $state(rememberedOcrLanguage(i18n.language || 'en'));
   let scope = $state(defaultScope('all'));
   let skip = $state(true);
   const pages = $derived(resolveScope(scope));
@@ -38,7 +44,12 @@
   <div class="pdf-fields">
     <label class={field}>
       <span class="pdf-label">{t('dialogs.ocr.language')}</span>
-      <select class={input} data-testid="ocr-language" bind:value={lang}>
+      <select
+        class={input}
+        data-testid="ocr-language"
+        bind:value={lang}
+        onchange={() => rememberOcrLanguage(lang)}
+      >
         {#each OCR_LANGUAGES as option (option.code)}
           <option value={option.code}>
             {option.name}
