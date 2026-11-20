@@ -160,7 +160,12 @@ export function domSource(options: DomSourceOptions): CommandSearchSource {
       // the English names, from the editor's dictionaries
       const english = englishNames(options.dictionaries?.() ?? [])
       return commands.map((command) => {
-        const nameEn = command.nameEn ?? english.get(command.name)
+        // a row that opens a dialog adds "…" to its dictionary's name
+        const bare = command.name.replace(/(…|\.\.\.)$/, '')
+        const nameEn =
+          command.nameEn ??
+          english.get(command.name) ??
+          (bare !== command.name && english.has(bare) ? `${english.get(bare)}…` : undefined)
         return nameEn && nameEn !== command.name ? { ...command, nameEn } : command
       })
     },
