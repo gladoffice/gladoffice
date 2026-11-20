@@ -11,7 +11,7 @@ are `@gladoffice/artboard`; the visual-style catalogue is `@gladoffice/stylepick
 
 - `.`: `TEMPLATE_INDEX`, `templateLibrary`, `loadTemplate`, `loadCategory`, `loadSearchResources`,
   `TEMPLATE_CATEGORIES`, `FEATURED`, `loadNames`, `loadLookNames`, `loadUseNames`, `pictureUrl`.
-- `./pictures`: file URLs; `./picture-library`: the picture library (on use); `./detect-lang`.
+- `./pictures`: file URLs (`pictureUrl`, `motionPreview`); `./picture-library`: the picture library (on use); `./detect-lang`.
 - `./shards`: the one resolver of a template's file on the template site, `templateShardFile(id)`
   (`template/<xxx>.json`, one of a fixed 4,096; architecture.md, Templates, Template shards).
 
@@ -21,6 +21,11 @@ are `@gladoffice/artboard`; the visual-style catalogue is `@gladoffice/stylepick
 - `translations/<en|fr|zh|es|ja|ko>/`: template text translations (zh-TW generated).
 - `assets/manifest.json`, `assets/library.json`: picture records. The pictures (`assets/img/`, `assets/src/`)
   are left out of sparse worktrees; `bun run assets:fetch` fetches the pinned ones (`tools/packs/`).
+- `assets/motion/<id>.webp` and `<id>.mp4`: each video template's poster and 3-second hover clip
+  (made by `node tools/motion-previews.mjs <id…> | --all`, not by template authors; packed like the pictures, group
+  `motion`; the folder may be absent). `src/motion-previews.json` is that run's manifest (id →
+  `{ t, source }`: poster time in ms, `plan` | `auto` | `checked`); the app never reads it.
+  `motionPreview(meta)` gives the URLs (architecture.md, Templates, Motion previews).
 - `src/`: the runtime, generated catalogue data (`index.json`, `catalog/`, `search/`, …) and tests.
 - `scripts/`: validator, builders; `tools/`: render, audit, images, imports. `AUTHORING.md`, `IMAGES.md`,
   `TASTE.md`, `IMPORT.md`: how templates and pictures are made (read first).

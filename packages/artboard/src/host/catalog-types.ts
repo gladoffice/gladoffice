@@ -61,6 +61,17 @@ export interface TemplateLibrary {
    * style), loaded on first use; templates keep their pictures without it
    */
   pictures?: PictureLibrary
+  /**
+   * a video template's poster and hover clip (docs/spec/shell.md, Video cards); undefined
+   * for the other categories. Without it every card is a live render.
+   */
+  motion?: (meta: Pick<TemplateMeta, 'id' | 'category'>) => MotionPreview | undefined
+}
+
+/** A video template's motion preview: the URLs of its poster frame and its looping clip. */
+export interface MotionPreview {
+  poster: string
+  clip: string
 }
 
 /** Where the text on a picture slot sits. */

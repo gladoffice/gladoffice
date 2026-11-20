@@ -4,6 +4,12 @@
 export const SHELF_CATEGORIES: string[]
 export const SHELF_POOL: number
 export const SHELF_LANGS: string[]
+export const SHELF_VIDEO: string
+
+export function withShelfVideo<T extends { id: string; category: string }>(
+  items: T[],
+  candidates: readonly T[],
+): T[]
 
 interface PoolMeta {
   id: string

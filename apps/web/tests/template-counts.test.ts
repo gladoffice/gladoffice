@@ -5,6 +5,7 @@ import {
   EDITOR_ENTRY,
   galleryEntries,
   hiddenCategory,
+  homeChips,
   shownLibrary,
   templateCounts,
 } from '../src/template-counts'
@@ -89,4 +90,13 @@ it("each Home card's template count is its gallery entry's count", () => {
     const inEntry = index.filter(({ category }) => entry.categories.includes(category)).length
     expect(inEntry, editor).toBe(counts[editor])
   }
+})
+
+// docs/spec/shell.md, Home strip (owner decision, 2026-11-20)
+it('the Video chip comes right after Mobile App, and only with Video on', () => {
+  const chips = ['presentation', 'mobile-app', 'flyer']
+  expect(homeChips(chips, true)).toEqual(['presentation', 'mobile-app', 'videos', 'flyer'])
+  expect(homeChips(chips, false)).toEqual(chips)
+  expect(homeChips(['flyer'], true)).toEqual(['flyer', 'videos'])
+  expect(EDITOR_ENTRY.movie).toBe('videos')
 })

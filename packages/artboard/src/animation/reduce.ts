@@ -3,9 +3,9 @@
 // less motion, or none.
 import type { MotionPolicy } from '../types'
 import type { Step, Timeline } from './timeline'
+import { motionLevel, type MotionLevel } from './motion-level'
 
-/** how much motion plays: everything, reduced (short fades), or none (final states) */
-export type MotionLevel = 'full' | 'reduced' | 'off'
+export { motionLevel, type MotionLevel } from './motion-level'
 
 /**
  * The timeline as it plays at `level`. Reduced: an entrance or an exit that has a fade
@@ -64,24 +64,6 @@ export function reduceTimeline(timeline: Timeline, level: MotionLevel): Timeline
 
 /** the reduction's source, embedded in exported HTML */
 export const REDUCE_SOURCE = reduceTimeline.toString()
-
-/** where the app keeps the viewer's Motion setting (docs/spec/motion.md, 1.5) */
-const MOTION_SETTING_KEY = 'gladoffice-motion'
-
-/**
- * The motion level here: the app's Motion setting (`full`, `reduced`, `off`), else the
- * system's `prefers-reduced-motion`.
- */
-export function motionLevel(): MotionLevel {
-  try {
-    const set = globalThis.localStorage?.getItem(MOTION_SETTING_KEY)
-    if (set === 'full' || set === 'reduced' || set === 'off') return set
-  } catch {
-    // storage blocked: follow the system
-  }
-  if (typeof matchMedia !== 'function') return 'full'
-  return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full'
-}
 
 /**
  * A policy that plays no entrances, scroll effects or loops (docs/spec/motion.md, 9.27):
