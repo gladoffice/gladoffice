@@ -3,6 +3,7 @@
 // layer and the animated properties (tracks, easing, skew, opacity and the layer transform).
 import { EASING_PRESETS } from '../engine/easing'
 import { hasBackground } from '../model/background'
+import { clamp } from '../model/geometry'
 import { sampleTrack } from '../engine/sample'
 import type { TranslationMessage, TranslationVars } from '../i18n'
 import type {
@@ -57,10 +58,6 @@ export function warn(
 
 export function cleanNumber(value: number): number {
   return Math.abs(value) < 1e-12 ? 0 : value
-}
-
-export function clamp(value: number, min = 0, max = 1): number {
-  return Math.min(max, Math.max(min, value))
 }
 
 export function parseColor(value: string): Rgba | null {

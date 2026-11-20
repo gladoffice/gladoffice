@@ -5,7 +5,7 @@ import { drawnMarkers } from '../model/markers'
 import { boneAnimation, unbindMatrix } from '../bones/bake'
 import { orderedBoneIds } from '../bones/pose'
 import { pathDataToCubicPaths, type CubicPath } from '../engine/path'
-import type { Matrix } from '../model/geometry'
+import { clamp, type Matrix } from '../model/geometry'
 import type { TranslationMessage } from '../i18n'
 import {
   isGradient,
@@ -27,7 +27,6 @@ import {
   type Rgba,
   type TimedValue,
   warn,
-  clamp,
   parseColor,
   lottieColor,
   backgroundLayer,

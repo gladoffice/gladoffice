@@ -2,7 +2,8 @@
 <script lang="ts">
   import { getEditor } from '../../store/editor.svelte'
 
-  import { clamp, hexColor, hsvToRgb, parseColor, rgbaString, rgbToHsv } from './color'
+  import { clamp } from '../../model/geometry'
+  import { hexColor, hsvToRgb, parseColor, rgbaString, rgbToHsv } from './color'
   const editor = getEditor()
   const { t } = editor
 
