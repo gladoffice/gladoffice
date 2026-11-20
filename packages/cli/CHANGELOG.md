@@ -42,6 +42,7 @@
 - SVG ops `clip`, `releaseClip`, `reversePath`, `simplifyPath`, `breakPath`, `joinPath` and `offsetPath`, and `setStyle` fields `blur`, `shadow`, `blend`, `markerStart` and `markerEnd`.
 - `tts` (CLI and MCP) and the audio and design `tts` ops: offline speech with word times; `render --every`, `--around`, `--step` and `--span` (MCP `render.every`, `around`, `step`, `span`) for video frames; design `setNotes`, caption `words` and read/unread colours, audio clip `duck` and `rate`, `setFilm.loudness` and the `draw-on` animation effect.
 - 79 more built-in sound effects (101 in all, 12 of them seamless `-loop` sounds) for audio `insertSound.sound` and the design `sound` fields of `addAnimation`, `setAnimation` and `setTransition`.
+- Image ops for the picture editor's new tools: retouch (`spotHeal`, `healingBrush`, `cloneStamp`, `tone` for dodge and burn, `focusBrush` for the blur and sharpen brushes), `layerStyle`, the adjustments `channelMixer`, `hslRanges`, `photoFilter`, `selectiveColor` and `temperatureTint`, and the filters `emboss`, `findEdges`, `highPass`, `median` and `motionBlur`.
 
 ### Changed
 
