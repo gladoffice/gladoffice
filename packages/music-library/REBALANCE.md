@@ -2,6 +2,8 @@
 
 # Music library re-balance for the compressed master
 
+> M1 (2026-11-19): the 1,100 pieces this pass re-balanced were replaced by new pieces by GPT 6.2 Astra max, balanced to the library level at import with the same gate (docs/spec/music-library.md, Adding jobs). The table below describes the pieces they replaced.
+
 Re-balanced 2026-10-25 (owner decision of the same day) with `bun scripts/rebalance.ts --write`;
 rules in docs/spec/music-library.md → Re-balance for the compressed master. Each piece is
 rendered in full at 44,100 Hz with its master (the gentle compressor on) and moved by one

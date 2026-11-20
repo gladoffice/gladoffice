@@ -86,6 +86,16 @@ Inspirational and Presentation underscore; Genres › Upbeat pop; Games › Dung
 Romance, Space shooter and Town and tavern. Their labels are English in every language until
 translated. `light-electronic-f1` was renamed "Glass Lift", as `house-02` is "Glass Elevator".
 
+**M1 (owner approval, 2026-11-19).** The 1,100 pieces of the first three generator authors
+("GPT 6 Astra high", "GPT 6 Astra xhigh", "GPT 6.1 Sol xhigh") were composed again by GPT-6.2
+Astra at max effort (author "GPT 6.2 Astra max", 86 styles, jobs `m1-B01-max` to `m1-B11-max`)
+and replaced in place: the same ids, names, descriptions, moods, uses, tags, loop and meter,
+so translations and links stay valid. The 186 pieces a template or a video plan uses keep
+their tempo and stay within 5 % of their length. Each new piece was written at its final
+instruments and balanced to the library level at import, so Re-orchestration and Re-balance
+below describe the passes over the pieces it replaced. The three old author names left the
+catalogue's authors list.
+
 ### Classical pieces
 
 Public-domain works converted from ready encodings or restored from scans (owner, 2026-10-24) follow the import policy of
