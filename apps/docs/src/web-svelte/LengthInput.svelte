@@ -22,6 +22,7 @@
     onFocus,
     onBlur,
     lang,
+    command,
   }: {
     value: number | null
     onCommit: (twips: number | null) => void
@@ -38,6 +39,8 @@
     onFocus?: (event: FocusEvent) => void
     onBlur?: (event: FocusEvent) => void
     lang: Lang
+    /** the field's command id (`data-command`), by which command search finds it */
+    command?: string
   } = $props()
   const measure = createLengthMeasurement(() => lang)
   let input: HTMLInputElement
@@ -131,6 +134,7 @@
   {placeholder}
   {disabled}
   aria-label={ariaLabel}
+  data-command={command}
   data-unit={measure.unit}
   oninput={handleInput}
   onkeydown={keydown}

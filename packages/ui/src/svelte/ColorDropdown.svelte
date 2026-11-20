@@ -32,6 +32,7 @@
     popClass = '',
     onPick,
     children,
+    command,
   }: {
     label: string
     tip?: string | undefined
@@ -56,6 +57,8 @@
     popClass?: string
     onPick: (hex: string | null) => void
     children?: Snippet
+    /** the face's command id (`data-command`) */
+    command?: string | undefined
   } = $props()
 
   let open = $state(false)
@@ -86,6 +89,7 @@
     type="button"
     class={children ? 'color-tool' : 'color-well'}
     data-tip={tip}
+    data-command={command}
     aria-label={label}
     aria-haspopup={split ? undefined : 'dialog'}
     aria-expanded={split ? undefined : open}

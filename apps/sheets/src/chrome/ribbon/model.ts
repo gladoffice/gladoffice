@@ -27,6 +27,14 @@ interface Common {
   readonly when?: (c: RibbonContext) => boolean
   /// Marks an AI control: hidden until a provider is configured.
   readonly ai?: boolean
+  /// The control's own command id (`controlId`) where its command repeats elsewhere in the
+  /// ribbon or changes with the state (docs/spec/command-search.md).
+  readonly id?: string
+}
+
+/** A menu's options are values (presets, names, sizes), not commands: search lists the menu. */
+interface Values {
+  readonly values?: boolean
 }
 
 /** Tall icon-over-label button. */
@@ -44,7 +52,7 @@ export interface LargeButton extends Common {
 }
 
 /** Tall button opening a menu of commands. Disabled, it reads as a large button with `detail`. */
-export interface LargeMenu extends Common {
+export interface LargeMenu extends Common, Values {
   readonly kind: 'large-menu'
   readonly label: Label
   readonly glyph: string
@@ -67,7 +75,7 @@ export interface RowButton extends Common {
 }
 
 /** Small row opening a menu; `button` styles it like a row button. */
-export interface RowMenu extends Common {
+export interface RowMenu extends Common, Values {
   readonly kind: 'row-menu'
   readonly label: Label
   readonly glyph: string
@@ -93,12 +101,10 @@ export interface ToolButton extends Common {
   readonly active?: (c: RibbonContext) => boolean
   readonly tip?: Label
   readonly kbd?: string
-  /// Name it for assistive tech (aria-label); off for tools whose text names them.
-  readonly named?: boolean
 }
 
 /** Combobox-looking menu trigger. */
-export interface SelectMenu extends Common {
+export interface SelectMenu extends Common, Values {
   readonly kind: 'select'
   readonly label: Label
   readonly tip: Label
@@ -113,6 +119,8 @@ export interface SelectMenu extends Common {
 }
 
 interface CheckItem {
+  /// as `Common.id`, where the command repeats elsewhere in the ribbon
+  readonly id?: string
   readonly label: Label
   readonly tip: Label
   readonly checked: (c: RibbonContext) => boolean
@@ -186,6 +194,37 @@ export interface RibbonTab {
 
 // ---------------------------------------------------------------------------
 
+/**
+ * A control's command id, its `data-command` (docs/spec/command-search.md): `ribbon.<command>`
+ * for a button (the coverage id tests select it by), `ribbon.menu:<label>` for a menu (whose
+ * options are `<menu id>/<value>`), `ribbon.widget:<name>` and `ribbon.ai:<run>`; `id`
+ * replaces the command or label part.
+ */
+export function controlId(
+  item: Exclude<RibbonItem, Box | Checks> | CheckItem,
+  c: RibbonContext,
+): string | undefined {
+  if (!('kind' in item)) return commandId(item.id ?? item.command, c)
+  switch (item.kind) {
+    case 'widget':
+      return `ribbon.widget:${item.widget}`
+    case 'ai-button':
+      return `ribbon.ai:${item.run}`
+    case 'large-menu':
+    case 'row-menu':
+    case 'select':
+      return item.id || typeof item.label === 'string'
+        ? `ribbon.menu:${item.id ?? item.label}`
+        : undefined
+    default:
+      return commandId(item.id ?? item.command, c)
+  }
+}
+function commandId(command: Command, c: RibbonContext): string | undefined {
+  const value = typeof command === 'string' ? command : command(c)
+  return value ? `ribbon.${value}` : undefined
+}
+
 export const check = (on: boolean): string => (on ? ' ✓' : '')
 export const options = (
   c: RibbonContext,
@@ -225,7 +264,7 @@ export const tool = (
   glyph: string,
   command: Command,
   extra: Partial<ToolButton> = {},
-) => ({ kind: 'tool', label, glyph, command, named: true, ...extra }) satisfies ToolButton
+) => ({ kind: 'tool', label, glyph, command, ...extra }) satisfies ToolButton
 export const box = (className: string, items: readonly RibbonItem[]): Box => ({
   kind: 'box',
   className,

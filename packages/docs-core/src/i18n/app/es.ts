@@ -19,6 +19,7 @@ export const es = {
   appScAlignRight: 'Alinear a la derecha',
   appScJustify: 'Justificar',
   appScClearPara: 'Borrar formato de párrafo',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'Sangría francesa',
   appScHangingIndentOff: 'Quitar sangría francesa',
   appScMoveUp: 'Subir párrafo',

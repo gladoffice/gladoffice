@@ -23,6 +23,7 @@
     options,
     onPick,
     children,
+    command,
   }: {
     /** aria-label of the trigger and the list */
     label: string
@@ -37,6 +38,8 @@
     onPick: (value: string) => void
     /** trigger content (combobox variants) */
     children?: Snippet
+    /** the trigger's command id (`data-command`); each option's is `<command>/<value>` */
+    command?: string | undefined
   } = $props()
 
   let open = $state(false)
@@ -100,6 +103,7 @@
     type="button"
     class={cover ? 'cover-select' : className}
     data-tip={tip}
+    data-command={command}
     aria-label={label}
     aria-haspopup="listbox"
     aria-expanded={open}
@@ -119,6 +123,7 @@
           role="option"
           aria-selected={on}
           data-value={option.value}
+          data-command={command && `${command}/${option.value}`}
           class:on
           onclick={(event) => {
             open = false

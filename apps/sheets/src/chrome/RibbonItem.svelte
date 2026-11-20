@@ -9,6 +9,7 @@
   import { categoryOptionForPattern, numberFormatCategories } from '../renderer/number-format'
   import type { MenuOption } from '@gladoffice/ui/svelte/menu'
   import type { Command, Label, RibbonItem } from './commands'
+  import { controlId } from './ribbon/model'
   import { getChrome } from './context'
   import FontFamilyBox from './controls/FontFamilyBox.svelte'
   import Glyph from './controls/Glyph.svelte'
@@ -25,11 +26,9 @@
     label === undefined ? '' : typeof label === 'function' ? label(c) : c.t(label)
   const run = (command: Command, event?: MouseEvent): void =>
     chrome.run(typeof command === 'string' ? command : command(c, event))
-  /** The button's coverage id (`ribbon.<command>`), which tests select it by. */
-  const dataCommand = (command: Command): string | undefined => {
-    const value = typeof command === 'string' ? command : command(c)
-    return value ? `ribbon.${value}` : undefined
-  }
+  /** The control's command id (`ribbon.<command>` for a button), which tests and search use. */
+  const dataCommand = (control: Parameters<typeof controlId>[0]): string | undefined =>
+    controlId(control, c)
   /** The colour palette's labels and anchoring class, shared by the three colour tools. */
   const palette = $derived({
     themeColors: c.t('appThemeColors'),
@@ -80,9 +79,10 @@
       class:active={item.active?.(c) === true}
       aria-pressed={item.active ? item.active(c) : undefined}
       disabled={item.disabled?.(c) === true}
+      aria-label={text(item.label)}
       data-tip={item.detail === undefined ? text(item.tip ?? item.label) : text(item.label)}
       data-tip-detail={item.detail === undefined ? undefined : text(item.detail)}
-      data-command={dataCommand(item.command)}
+      data-command={dataCommand(item)}
       onclick={(event) => run(item.command, event)}
     >
       <span class="tool-icon-row"
@@ -98,8 +98,10 @@
       <button
         class="ribbon-tool as-button large"
         disabled
+        aria-label={text(item.label)}
         data-tip={text(item.label)}
         data-tip-detail={text(item.disabledDetail)}
+        data-command={dataCommand(item)}
       >
         <span class="tool-icon-row"
           ><Glyph symbol={item.glyph} />{@html trustedHtml(ICONS.caret)}</span
@@ -114,6 +116,7 @@
         <span><strong>{text(item.label)}</strong></span>
         <MenuSelect
           cover
+          command={dataCommand(item)}
           label={text(item.label)}
           options={menu(item.options)}
           onPick={pickWith(item.pick)}
@@ -123,9 +126,10 @@
   {:else if item.kind === 'row'}
     <button
       class="styles-row as-button"
+      aria-label={text(item.label)}
       data-tip={text(item.tip)}
       data-tip-kbd={item.kbd ? platformShortcuts(item.kbd, chrome.lang) : undefined}
-      data-command={dataCommand(item.command)}
+      data-command={dataCommand(item)}
       onclick={(event) => run(item.command, event)}
     >
       <Glyph symbol={item.glyph} />{text(item.label)}{#if item.caret}{@html trustedHtml(
@@ -142,6 +146,7 @@
       <Glyph symbol={item.glyph} />{text(item.label)}{@html trustedHtml(ICONS.caret)}
       <MenuSelect
         cover
+        command={dataCommand(item)}
         label={text(item.label)}
         options={menu(item.options)}
         onPick={pickWith(item.pick)}
@@ -153,9 +158,9 @@
       class:is-active={item.active?.(c) === true}
       data-tip={text(item.tip ?? item.label)}
       data-tip-kbd={item.kbd ? platformShortcuts(item.kbd, chrome.lang) : undefined}
-      aria-label={item.named ? text(item.label) : undefined}
+      aria-label={text(item.label)}
       aria-pressed={item.active ? item.active(c) : undefined}
-      data-command={dataCommand(item.command)}
+      data-command={dataCommand(item)}
       onclick={(event) => run(item.command, event)}
     >
       {#if item.markup}{@html trustedHtml(
@@ -167,6 +172,7 @@
     </button>
   {:else if item.kind === 'select'}
     <MenuSelect
+      command={dataCommand(item)}
       className={item.wide ? 'select-like' : 'select-like compact'}
       label={text(item.label)}
       tip={text(item.tip)}
@@ -178,7 +184,7 @@
         {text(item.text)}{/if}
     </MenuSelect>
   {:else if item.kind === 'checks'}
-    <div class="check-column">
+    <div class="check-column" role="group" aria-label={item.head ? text(item.head) : undefined}>
       {#if item.head}<span class="check-head">{text(item.head)}</span>{/if}
       {#each item.items as check, index (index)}
         <button
@@ -186,6 +192,7 @@
           role="checkbox"
           aria-checked={check.checked(c)}
           data-tip={text(check.tip)}
+          data-command={dataCommand(check)}
           onclick={(event) => run(check.command, event)}
         >
           <i class="check-box">{check.checked(c) ? '✓' : ''}</i>{text(check.label)}
@@ -196,7 +203,9 @@
     <button
       class="ribbon-tool as-button large ai-entry"
       disabled={item.run !== 'toggle' && !c.s.sheetHasContent}
+      aria-label={text(item.label)}
       data-tip={text(item.tip)}
+      data-command={dataCommand(item)}
       onclick={() =>
         item.run === 'toggle' ? chrome.actions.toggleAi() : chrome.actions.runAiPreset(item.run)}
     >
@@ -209,12 +218,13 @@
       <span><strong>{text(item.label)}</strong></span>
     </button>
   {:else if item.widget === 'font-family'}
-    <FontFamilyBox label={c.t('appFontFamilyTip')} value={echoFamily} />
+    <FontFamilyBox label={c.t('appFontFamilyTip')} value={echoFamily} command={dataCommand(item)} />
   {:else if item.widget === 'font-size'}
     {@const sizes = FONT_SIZES.includes(echoSize)
       ? FONT_SIZES
       : [...FONT_SIZES, echoSize].sort((a, b) => a - b)}
     <EditableMenuSelect
+      command={dataCommand(item)}
       className="select-like font-size"
       label={c.t('appFontSizeTip')}
       tip={c.t('appFontSizeTip')}
@@ -229,6 +239,7 @@
     />
   {:else if item.widget === 'font-color'}
     <ColorDropdown
+      command={dataCommand(item)}
       label={c.t('appFontColor')}
       tip={c.t('appFontColor')}
       split
@@ -245,6 +256,7 @@
     </ColorDropdown>
   {:else if item.widget === 'fill-color'}
     <ColorDropdown
+      command={dataCommand(item)}
       label={c.t('appFillColor')}
       tip={c.t('appFillColor')}
       split
@@ -263,6 +275,7 @@
     </ColorDropdown>
   {:else if item.widget === 'border-color'}
     <ColorDropdown
+      command={dataCommand(item)}
       label={c.t('appBorderColor')}
       tip={c.t('appBorderColor')}
       {...palette}
@@ -279,6 +292,7 @@
     {@const pattern = c.s.selectionFormat?.numberFormat ?? ''}
     {@const current = categoryOptionForPattern(pattern)}
     <MenuSelect
+      command={dataCommand(item)}
       className="select-like"
       label={c.t('numberFormat')}
       tip={pattern || c.t('dlgFcNumGeneral')}
@@ -299,6 +313,7 @@
     <span class="styles-row" data-tip={c.t('appInsertShapeTitle')}>
       <Glyph symbol="◇" />{c.t('appShapes')}{@html trustedHtml(ICONS.caret)}
       <ShapeGallery
+        command={dataCommand(item)}
         label={c.t('appShapes')}
         onPick={(prst) => chrome.run(`insert-shape:${prst}`)}
       />

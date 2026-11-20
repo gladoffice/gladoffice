@@ -147,6 +147,8 @@
       >
         {#each TABLE_SELECT_ITEMS as [kind, label]}<button
             disabled={!ribbon.menuNavigable}
+            data-command="table-layout.select"
+            data-value={kind}
             onclick={() => menuCommand(selectTablePart(kind), false)}
             ><Icon kind="SelectCells" size={17} /><span>{t(label)}</span></button
           >{/each}
@@ -157,6 +159,7 @@
         aria-pressed={tableGridlines}
         data-tip={t('ribbonViewGridlinesTip')}
         data-command="table-layout.ribbonViewGridlines"
+        aria-label={t('ribbonViewGridlines')}
         onclick={() => {
           if (ribbon.actions.valid(ribbon.actions.capture(), false)) onToggleTableGridlines()
         }}><Icon kind="Gridlines" size={17} /><span>{t('ribbonViewGridlines')}</span></button
@@ -164,6 +167,7 @@
       <button
         class="table-command-row"
         disabled={!ribbon.editable}
+        data-command="table-layout.ribbonTableProperties"
         onclick={(event) => openDialog('properties', event.currentTarget)}
         ><Icon kind="TableProperties" size={17} /><span>{t('ribbonTableProperties')}</span></button
       >
@@ -185,12 +189,14 @@
       >
         <button
           disabled={!ribbon.menuEnabled}
+          data-command="table-layout.ribbonDeleteCells"
           onclick={() => {
             if (deleteButton) openDialog('deleteCells', deleteButton, true)
           }}><Icon kind="DeleteCells" size={17} /><span>{t('ribbonDeleteCells')}</span></button
         >
         {#each deletes as [label, icon, command]}<button
             disabled={!ribbon.menuEnabled}
+            data-command={`table-layout.${label}`}
             onclick={() => menuCommand(command)}
             ><Icon kind={icon} size={17} /><span>{t(label)}</span></button
           >{/each}
@@ -199,12 +205,14 @@
         <div class="table-tool-grid table-tool-grid-four">
           {#each inserts as [label, icon, command]}<button
               disabled={!ribbon.editable}
+              data-command={`table-layout.${label}`}
               onclick={() => ribbon.actions.run(command)}><Icon kind={icon} />{t(label)}</button
             >{/each}
         </div>
         <button
           class="table-command-row"
           disabled={!ribbon.editable}
+          data-command="table-layout.ribbonInsertCells"
           onclick={(event) => openDialog('insertCells', event.currentTarget)}
           ><Icon kind="InsertCells" size={17} /><span>{t('ribbonInsertCells')}</span></button
         >
@@ -217,11 +225,13 @@
     <div class="table-tool-row">
       <button
         disabled={!ribbon.editable || !ribbon.info?.canMerge}
+        data-command="table-layout.ribbonMergeCells"
         onclick={() => ribbon.actions.run(mergeCells)}
         ><Icon kind="MergeCells" />{t('ribbonMergeCells')}</button
       >
       <button
         disabled={!ribbon.editable}
+        data-command="table-layout.ribbonSplitCells"
         onclick={(event) => openDialog('splitCells', event.currentTarget)}
         ><Icon kind="SplitCells" />{t('ribbonSplitCells')}</button
       >
@@ -229,6 +239,7 @@
         disabled={!ribbon.editable || !ribbon.info?.canSplit}
         data-tip={t('ribbonSplitTableTip')}
         data-command="table-layout.ribbonSplitTable"
+        aria-label={t('ribbonSplitTable')}
         onclick={() => ribbon.actions.run(splitTableAtSelection())}
         ><Icon kind="SplitTable" size={18} />{t('ribbonSplitTable')}</button
       >
@@ -248,6 +259,7 @@
               disabled={!ribbon.editable}
               placeholder={t('ribbonAuto')}
               ariaLabel={t('ribbonRowHeight')}
+              command="table-layout.ribbonRowHeight"
               {lang}
               onFocus={focusField}
               onBlur={() => blurField('height')}
@@ -263,6 +275,7 @@
               disabled={!ribbon.editable}
               placeholder={t('ribbonAuto')}
               ariaLabel={t('ribbonColumnWidth')}
+              command="table-layout.ribbonColumnWidth"
               {lang}
               onFocus={focusField}
               onBlur={() => blurField('width')}
@@ -285,6 +298,8 @@
       >
         {#each TABLE_AUTO_FIT_OPTIONS as [value, label]}<button
             aria-pressed={mode === value}
+            data-command="table-layout.autofit"
+            data-value={value}
             class:active={mode === value}
             disabled={!ribbon.menuEnabled}
             onclick={() => menuCommand(setTableAutoFit(value, sectionContentWidthPx))}
@@ -298,6 +313,7 @@
         <button
           class="table-command-row"
           disabled={!ribbon.editable}
+          data-command="table-layout.ribbonDistributeRows"
           onclick={() =>
             ribbon.actions.run((_state, _dispatch, view) => !!view && distributeRowsEvenly(view))}
           ><Icon kind="DistributeRows" size={17} /><span>{t('ribbonDistributeRows')}</span></button
@@ -305,6 +321,7 @@
         <button
           class="table-command-row"
           disabled={!ribbon.editable}
+          data-command="table-layout.ribbonDistributeColumns"
           onclick={() => ribbon.actions.run(distributeSelectedColumns(sectionContentWidthPx))}
           ><Icon kind="DistributeColumns" size={17} /><span>{t('ribbonDistributeColumns')}</span
           ></button
@@ -353,6 +370,7 @@
         <button
           class="table-command-row"
           disabled={!ribbon.editable}
+          data-command="table-layout.ribbonCellMarginsCmd"
           onclick={(event) => openDialog('cellMargins', event.currentTarget)}
           ><Icon kind="CellMargins" size={17} /><span>{t('ribbonCellMarginsCmd')}</span></button
         >
@@ -367,6 +385,7 @@
         class={`table-tool-button${ribbon.info?.header.active ? ' active' : ''}`}
         disabled={!ribbon.editable || !ribbon.info?.header.enabled}
         aria-pressed={ribbon.info?.header.active ?? false}
+        data-command="table-layout.ribbonRepeatHeaderRows"
         onclick={() => ribbon.actions.run(toggleRepeatHeaderRows())}
         ><Icon kind="RepeatHeader" size={17} />{t('ribbonRepeatHeaderRows')}</button
       >

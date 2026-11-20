@@ -58,4 +58,5 @@ export const en = {
   scTime: 'The current time',
   scNote: 'Note',
   scSheet: 'New sheet',
+  scCommandSearch: 'Search commands',
 }

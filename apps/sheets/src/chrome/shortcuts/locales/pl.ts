@@ -57,4 +57,5 @@ export default {
   scTime: 'Bieżąca godzina',
   scNote: 'Notatka',
   scSheet: 'Nowy arkusz',
+  scCommandSearch: 'Search commands',
 } satisfies Record<keyof typeof en, string>

@@ -162,13 +162,18 @@ export async function revealInToolbar(
   attribute = 'data-command',
 ): Promise<HTMLElement | null> {
   if (!root) return null
-  const selector = commandSelector(id, attribute)
-  const shown = [...root.querySelectorAll<HTMLElement>(selector)].find(isShown)
+  // compared as text: an id may hold what a selector engine reads otherwise ("Date & Time")
+  const named = (within: ParentNode) =>
+    [...within.querySelectorAll<HTMLElement>(`[${attribute}]`)].filter(
+      (control) => control.getAttribute(attribute) === id,
+    )
+  const shown = named(root).find(isShown)
   if (shown) return shown
   const more = root.querySelector<HTMLButtonElement>('.gladoffice-toolbar-more')
   if (!more) return null
   if (more.getAttribute('aria-expanded') !== 'true') more.click()
-  return waitForElement(() =>
-    more.parentElement?.querySelector<HTMLElement>(`.gladoffice-menu ${selector}`),
-  )
+  return waitForElement(() => {
+    const menu = more.parentElement?.querySelector('.gladoffice-menu')
+    return menu ? named(menu)[0] : null
+  })
 }

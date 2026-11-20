@@ -19,6 +19,7 @@ export const pt = {
   appScAlignRight: 'Alinhar à Direita',
   appScJustify: 'Justificar',
   appScClearPara: 'Limpar Formatação de Parágrafo',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'Recuo Deslocado',
   appScHangingIndentOff: 'Remover Recuo Deslocado',
   appScMoveUp: 'Mover Parágrafo para Cima',

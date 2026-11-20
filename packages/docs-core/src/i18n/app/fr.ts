@@ -19,6 +19,7 @@ export const fr = {
   appScAlignRight: 'Aligner à droite',
   appScJustify: 'Justifier',
   appScClearPara: 'Effacer la mise en forme du paragraphe',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'Retrait négatif',
   appScHangingIndentOff: 'Supprimer le retrait négatif',
   appScMoveUp: 'Déplacer le paragraphe vers le haut',

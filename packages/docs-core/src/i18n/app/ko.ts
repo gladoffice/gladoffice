@@ -19,6 +19,7 @@ export const ko = {
   appScAlignRight: '오른쪽 맞춤',
   appScJustify: '양쪽 맞춤',
   appScClearPara: '단락 서식 지우기',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: '내어쓰기',
   appScHangingIndentOff: '내어쓰기 제거',
   appScMoveUp: '단락 위로 이동',
