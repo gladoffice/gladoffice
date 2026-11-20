@@ -203,7 +203,7 @@ describe('audio command', () => {
       wasm: Uint8Array.of(0, 1, 2, 3),
     }).catch((e: unknown) => e)
     expect(error).toBeInstanceOf(CliError)
-    expect(error).toMatchObject({ code: EXIT.conversion, reason: 'conversion_failed' })
+    expect(error).toMatchObject({ exitCode: EXIT.conversion, reason: 'conversion_failed' })
   })
 
   it('audio_render writes FLAC and MP3', async () => {
