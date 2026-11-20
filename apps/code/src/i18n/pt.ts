@@ -20,6 +20,8 @@ export default {
   editorLabel: 'Texto de {name}',
   notText: '“{name}” não é um arquivo de texto, por isso não pode ser editado aqui.',
   copyErrorDetails: 'Relatar no GitHub',
+  toolbar: 'Toolbar',
+  statusBar: 'Status bar',
   previewTooLarge: 'Este arquivo é grande demais para a pré-visualização (limite: {limit} MB).',
   previewTooComplex:
     'Este arquivo é complexo demais para a pré-visualização: aninhamento muito profundo ou leitura muito demorada.',

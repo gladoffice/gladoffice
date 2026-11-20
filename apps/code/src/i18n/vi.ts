@@ -20,6 +20,8 @@ export default {
   editorLabel: 'Văn bản của {name}',
   notText: '“{name}” không phải tệp văn bản nên không thể chỉnh sửa tại đây.',
   copyErrorDetails: 'Báo lỗi trên GitHub',
+  toolbar: 'Toolbar',
+  statusBar: 'Status bar',
   previewTooLarge: 'Tệp quá lớn để xem trước (giới hạn {limit} MB).',
   previewTooComplex: 'Tệp quá phức tạp để xem trước: lồng nhau quá sâu hoặc đọc quá lâu.',
   searchFind: 'Tìm',

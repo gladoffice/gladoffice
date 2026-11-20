@@ -24,7 +24,7 @@
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
-  import MenuBar, { type MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
+  import MenuBar, { type MenuBarMenu, type MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
   import ToolbarOverflow, { type ToolbarGroup } from '@gladoffice/ui/svelte/ToolbarOverflow.svelte'
   import type { AudioController } from './controller.svelte'
   import EffectDialog from './EffectDialog.svelte'
@@ -342,6 +342,18 @@
     { key: 'zoomFit', run: zoomFit, icon: Maximize2 },
   ] as const
 
+  /** the row's menus: Edit and Effects */
+  const rowMenus = (): MenuBarMenu[] => [
+    { id: 'edit', label: t('edit'), entries: editEntries, data: 'au-edit', command: 'menu.edit' },
+    {
+      id: 'effects',
+      label: t('effects'),
+      entries: effectEntries,
+      data: 'au-effects',
+      command: 'menu.effects',
+    },
+  ]
+
   /** the row's groups after Sound effects, in order: the trailing ones fold into More */
   const groups: ToolbarGroup[] = [
     {
@@ -398,26 +410,7 @@
       if (!event.currentTarget.contains(event.relatedTarget as Node)) menuOpen = null
     }}
   >
-    <MenuBar
-      label={t('toolbar')}
-      bind:open={menuOpen}
-      menus={[
-        {
-          id: 'edit',
-          label: t('edit'),
-          entries: editEntries,
-          data: 'au-edit',
-          command: 'menu.edit',
-        },
-        {
-          id: 'effects',
-          label: t('effects'),
-          entries: effectEntries,
-          data: 'au-effects',
-          command: 'menu.effects',
-        },
-      ]}
-    />
+    <MenuBar label={t('toolbar')} bind:open={menuOpen} menus={rowMenus()} />
   </div>
 {/snippet}
 
@@ -512,6 +505,10 @@
       {onSave}
       onUndo={() => c.undo()}
       onRedo={() => c.redo()}
+      search={() =>
+        import('./command-search').then((m) =>
+          m.source({ root: () => root, controller: () => c, groups, menus: rowMenus }),
+        )}
     />
     <div class="au-sounds-wrap">
       <LibraryButton
@@ -520,6 +517,7 @@
         icon={soundsIcon}
         disabled={c.busy}
         data="au-sounds"
+        command="toolbar.sound-effects"
         popup="dialog"
         expanded={soundsOpen}
         onclick={() => (soundsOpen = !soundsOpen)}
