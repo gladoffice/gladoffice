@@ -26,7 +26,7 @@ export function unturn(x: number, y: number, rotation: OcrRotation, width: numbe
 }
 
 /** a box of a turned reading back in the unturned image */
-export function unturnBox([x0, y0, x1, y1]: Box, rotation: OcrRotation, width: number, height: number): Box {
+function unturnBox([x0, y0, x1, y1]: Box, rotation: OcrRotation, width: number, height: number): Box {
   const [ax, ay] = unturn(x0, y0, rotation, width, height)
   const [bx, by] = unturn(x1, y1, rotation, width, height)
   return [Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)]

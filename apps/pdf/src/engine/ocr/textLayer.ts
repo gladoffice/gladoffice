@@ -38,7 +38,7 @@ function imageToDisplayMatrix(
 export function addInvisibleText(
   doc: PdfDocument,
   pageIndex: number,
-  words: OcrWord[],
+  words: Omit<OcrWord, 'block' | 'line'>[],
   image: { width: number; height: number; rotation?: ImageRotation },
   minConfidence = 0,
 ): number {

@@ -8,7 +8,7 @@ import { bounds } from '../selection'
 
 export type Box = [number, number, number, number]
 
-export interface OcrArea {
+interface OcrArea {
   /** the area in picture pixels, [x0, y0, x1, y1) */
   box: Box
   /** the area as it is read: opaque, the size of the box */
@@ -18,7 +18,7 @@ export interface OcrArea {
 }
 
 /** the selection's box, or the whole picture when there is no selection (or it is empty) */
-export function areaBox(doc: PictureDoc): { box: Box; selection: boolean } {
+function areaBox(doc: PictureDoc): { box: Box; selection: boolean } {
   const box = doc.selection && bounds(doc.selection, doc.width, doc.height)
   return box ? { box, selection: true } : { box: [0, 0, doc.width, doc.height], selection: false }
 }
