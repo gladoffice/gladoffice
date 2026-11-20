@@ -241,6 +241,7 @@
           type="button"
           role="tab"
           class="music-tab"
+          data-command={`music.tab.${id}`}
           aria-selected={tab === id}
           onclick={() => {
             tab = id as typeof tab
@@ -252,7 +253,7 @@
   </div>
 
   {#if tab === 'tracks'}
-    <div class="music-panel-body" role="tabpanel">
+    <div class="music-panel-body" role="tabpanel" aria-label={t('tracks')}>
       <form
         class="music-add-track"
         onsubmit={(event) => {
@@ -285,7 +286,9 @@
             {/each}
           </select>
         </label>
-        <button type="submit" class="music-primary">{t('addTrack')}</button>
+        <button type="submit" class="music-primary" data-command="music.addTrack"
+          >{t('addTrack')}</button
+        >
       </form>
       {#if styles.length && doc.tracks.some((track) => track.kind === 'auto')}
         <label class="music-mix-for">
@@ -649,7 +652,7 @@
   {:else if tab === 'master'}
     {@const reverb = doc.master.reverb}
     {@const compression = doc.master.compression ?? DEFAULT_COMPRESSION}
-    <div class="music-panel-body" role="tabpanel">
+    <div class="music-panel-body" role="tabpanel" aria-label={t('master')}>
       <h2>{t('reverb')}</h2>
       {#each [['decay', 'reverbDecay', 0.05, REVERB_RANGES.decay], ['preDelayMs', 'reverbPreDelay', 1, REVERB_RANGES.preDelayMs], ['damping', 'reverbDamping', 0.01, REVERB_RANGES.damping], ['wet', 'reverbWet', 0.01, REVERB_RANGES.wet]] as const as [field, key, step, range] (field)}
         <label class="music-field">
@@ -725,7 +728,7 @@
   {:else if tab === 'marks'}
     <MarksPanel {strings} target={markTarget} run={runMarks} {onLyrics} />
   {:else}
-    <div class="music-panel-body" role="tabpanel">
+    <div class="music-panel-body" role="tabpanel" aria-label={t('song')}>
       <label class="music-field wide">
         <span>{t('title')}</span>
         <input
@@ -932,7 +935,12 @@
           placeholder={t('newSection')}
           bind:value={newSection}
         />
-        <button type="submit" class="music-tool">{t('addSection')}</button>
+        <button
+          type="submit"
+          class="music-tool"
+          data-command="music.newSection"
+          aria-label={t('newSection')}>{t('addSection')}</button
+        >
       </form>
       <h2>{t('form')}</h2>
       <div class="music-form" role="list">

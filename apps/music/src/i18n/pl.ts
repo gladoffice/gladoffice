@@ -590,6 +590,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'Problemy',
   shortcutsHelp: 'Skróty klawiszowe',
+  searchCommands: 'Search commands',
   pasteAsNewBars: 'Wklej jako nowe takty',
   pasteNothing: 'Najpierw skopiuj nuty lub takty, a potem je wklej.',
   // owner decision #5, 2026-11-14

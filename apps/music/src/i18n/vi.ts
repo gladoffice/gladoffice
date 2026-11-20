@@ -580,6 +580,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'Vấn đề',
   shortcutsHelp: 'Phím tắt',
+  searchCommands: 'Search commands',
   pasteAsNewBars: 'Dán thành ô nhịp mới',
   pasteNothing: 'Hãy sao chép nốt hoặc ô nhịp trước, rồi dán.',
   // owner decision #5, 2026-11-14

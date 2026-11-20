@@ -379,6 +379,7 @@ export default {
   'shortcuts.group.timeline': '时间轴',
   'shortcuts.group.path': '路径',
   'shortcuts.open': '打开键盘快捷键',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': '撤销',
   'shortcuts.redo': '重做',
   'shortcuts.save': '保存项目',

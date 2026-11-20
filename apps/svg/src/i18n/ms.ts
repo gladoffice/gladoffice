@@ -388,6 +388,7 @@ export default {
   'shortcuts.group.timeline': 'Garis Masa',
   'shortcuts.group.path': 'Laluan',
   'shortcuts.open': 'Buka pintasan papan kekunci',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Buat asal',
   'shortcuts.redo': 'Buat semula',
   'shortcuts.save': 'Simpan projek',

@@ -10,7 +10,7 @@
   const zoomBar = import('./ZoomBar.svelte')
 </script>
 
-<div class="pe-status">
+<div class="pe-status" role="group" aria-label={ed.t('shortcutView')}>
   <span>{ed.t('pictureSize', ed.size)}</span>
   {#if ed.selectionSize}<span data-pe-selection-size>{ed.t('selectionSize', ed.selectionSize)}</span
     >{/if}

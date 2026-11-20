@@ -584,6 +584,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: '問題',
   shortcutsHelp: 'キーボードショートカット',
+  searchCommands: 'Search commands',
   pasteAsNewBars: '新しい小節として貼り付け',
   pasteNothing: '先に音符または小節をコピーしてから、貼り付けてください。',
   // owner decision #5, 2026-11-14

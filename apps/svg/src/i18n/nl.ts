@@ -390,6 +390,7 @@ export default {
   'shortcuts.group.timeline': 'Tijdlijn',
   'shortcuts.group.path': 'Pad',
   'shortcuts.open': 'Sneltoetsen openen',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Ongedaan maken',
   'shortcuts.redo': 'Opnieuw',
   'shortcuts.save': 'Het project opslaan',

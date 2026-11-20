@@ -393,6 +393,7 @@ export default {
   'shortcuts.group.timeline': 'Chronologie',
   'shortcuts.group.path': 'Tracé',
   'shortcuts.open': 'Ouvrir les raccourcis clavier',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Annuler',
   'shortcuts.redo': 'Rétablir',
   'shortcuts.save': 'Enregistrer le projet',

@@ -28,6 +28,7 @@
         title={`${ed.t(shown.name)} (${group.group.letter})`}
         aria-pressed={ed.activeGroup === group.group.id}
         data-pe-tool={shown.id}
+        data-command="image.tool.{shown.id}"
         data-pe-group={group.group.id}
         onclick={() => groupClick(ed, group)}
         onpointerdown={(e) => pressStart(ed, e, group)}
@@ -63,6 +64,7 @@
         bind:value={ed.colors.background}
         aria-label={ed.t('backgroundColor')}
         data-pe-background
+        data-command="image.colors.background"
       /></span
     >
     <span
@@ -74,6 +76,7 @@
         bind:value={ed.colors.foreground}
         aria-label={ed.t('foreground')}
         data-pe-foreground
+        data-command="image.colors.foreground"
       /></span
     >
     <button
@@ -82,7 +85,8 @@
       aria-label={ed.t('swapColors')}
       title={`${ed.t('swapColors')} (${ed.keyHint('swapColors')})`}
       onclick={() => swapColors(ed)}
-      data-pe-swap><Icon icon={ArrowLeftRight} size={11} /></button
+      data-pe-swap
+      data-command="image.colors.swap"><Icon icon={ArrowLeftRight} size={11} /></button
     >
     <button
       type="button"
@@ -90,7 +94,8 @@
       aria-label={ed.t('resetColors')}
       title={`${ed.t('resetColors')} (${ed.keyHint('resetColors')})`}
       onclick={() => resetColors(ed)}
-      data-pe-reset><Icon icon={RotateCcw} size={11} /></button
+      data-pe-reset
+      data-command="image.colors.reset"><Icon icon={RotateCcw} size={11} /></button
     >
   </div>
 </div>

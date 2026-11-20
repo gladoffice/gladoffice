@@ -41,6 +41,7 @@
         class={['panel-tab', activeTab === tab && 'is-active']}
         type="button"
         role="tab"
+        data-command="svg.panel.{tab}"
         aria-selected={activeTab === tab}
         onclick={() => {
           chosenTab = tab

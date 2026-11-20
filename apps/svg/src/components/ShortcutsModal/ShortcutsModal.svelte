@@ -1,15 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<script lang="ts">
-  import { getEditor } from '../../store/editor.svelte'
-  import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
-  import { platformKeys } from '../../utils/platform-keys'
-  const editor = getEditor()
-  const { t } = editor
-
-  let { onClose }: { onClose(): void } = $props()
-
-  // grouped as the menus and the tool rail are (docs/spec/svg-editor.md, Shortcut labels)
-  const GROUPS = [
+<script lang="ts" module>
+  // grouped as the menus and the tool rail are (docs/spec/svg-editor.md, Shortcut labels);
+  // the command search reads them too (src/command-search.ts)
+  export const GROUPS = [
     {
       labelKey: 'shortcuts.group.tools',
       rows: [
@@ -96,16 +89,39 @@
   ] as const
 </script>
 
+<script lang="ts">
+  import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
+  import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
+  import { getEditor } from '../../store/editor.svelte'
+  import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
+  import { platformKeys } from '../../utils/platform-keys'
+  const editor = getEditor()
+  const { t } = editor
+
+  let { onClose }: { onClose(): void } = $props()
+</script>
+
 <!-- the shared list (docs/spec/editors.md, Keyboard shortcuts button) -->
 <ShortcutsDialog
   title={t('shortcuts.title')}
   closeLabel={t('shortcuts.close')}
   groups={GROUPS.map((group) => ({
     title: t(group.labelKey),
-    rows: group.rows.map(([shortcut, action]) => ({
-      label: t(action),
-      keys: [platformKeys(t(shortcut))],
-    })),
+    rows: [
+      ...group.rows.map(([shortcut, action]) => ({
+        label: t(action),
+        keys: [platformKeys(t(shortcut))],
+      })),
+      // the command search's key (docs/spec/command-search.md, Keys)
+      ...(group.labelKey === 'shortcuts.group.view'
+        ? [
+            {
+              label: t('shortcuts.searchCommands'),
+              keys: [platformShortcuts(COMMAND_SEARCH_KEYS, normalizeLang(editor.locale))],
+            },
+          ]
+        : []),
+    ],
   }))}
   {onClose}
 />

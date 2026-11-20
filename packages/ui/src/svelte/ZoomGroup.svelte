@@ -233,6 +233,7 @@
       type="button"
       data-zoom-percent
       data-command="zoom.level"
+      data-picker
       aria-label={labels.zoomLevel}
       {...tip(labels.zoomLevel)}
       class={percentClass}
