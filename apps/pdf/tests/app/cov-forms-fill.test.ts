@@ -27,6 +27,9 @@ import { listenKeyboardShortcuts } from '@/app/hooks/keyboardShortcuts';
 import { blocked, undoDocumentOp } from '@/app/document/runDocumentOp';
 import { setPlatform, type Platform } from '@/platform';
 import { initI18n, changeLanguage } from '@/app/i18n';
+import { recordToasts } from './toasts';
+
+let toasts = recordToasts();
 
 beforeAll(async () => {
   const quickjs = await newQuickJSWASMModuleFromVariant(releaseSync);
@@ -36,12 +39,12 @@ beforeEach(async () => {
   await initI18n();
   await changeLanguage('en');
   viewStore.getState().setTool('hand');
-  uiStore.setState({ toasts: [] });
+  toasts = recordToasts();
 });
 afterEach(async () => {
   await cleanupSvelte();
   documentStore.getState().close();
-  uiStore.setState({ toasts: [], errorDialog: null, busy: null });
+  uiStore.setState({ errorDialog: null, busy: null });
   vi.restoreAllMocks();
 });
 
@@ -86,10 +89,7 @@ it('Import data applies XFDF values from the picked file, recalculates, toasts a
   });
   expect(values()).toMatchObject({ a: '10', b: '5', total: '15', double: '30' });
   await waitFor(() =>
-    expect(uiStore.getState().toasts.map((t) => [t.kind, t.message])).toContainEqual([
-      'success',
-      '2 field(s) filled',
-    ]),
+    expect(toasts.map((t) => [t.kind, t.text])).toContainEqual(['success', '2 field(s) filled']),
   );
   const saved = await PdfDocument.open(documentStore.getState().file!.bytes);
   expect(
@@ -106,7 +106,7 @@ it('Import data with a cancelled picker changes nothing', async () => {
   expect(await formActions.importXfdf()).toBe(false);
   expect(historyStore.getState().past).toHaveLength(0);
   expect(values()).toMatchObject({ a: '2', b: '3' });
-  expect(uiStore.getState().toasts).toHaveLength(0);
+  expect(toasts).toHaveLength(0);
 });
 
 async function twoPageForm() {

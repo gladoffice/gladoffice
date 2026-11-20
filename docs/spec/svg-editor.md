@@ -384,7 +384,8 @@ the mode switch open what they name`.
   the file name only (no scale or background: the page is the artboard and its ground);
   its preview is the static SVG at the playhead. Its File size is the real PDF's: the tab
   writes the PDF once when it opens (Preparing… until then) and Download saves those bytes.
-  The notices are toasts above the open dialog, so they can be read and dismissed there.
+  The notices are one toast above the open dialog (the shared toast, one notice per line;
+  shell.md › One editor toast), so they can be read there.
   - Acceptance (`io/pdf-export.test.ts`): `the page is the artboard in points`, `shapes
 are vector paths with their fill and stroke`, `a linear and a radial gradient become
 shadings`, `opacity and colour alpha become graphics states`, `the drawing is posed at

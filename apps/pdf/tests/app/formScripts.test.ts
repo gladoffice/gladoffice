@@ -14,6 +14,9 @@ import { setFormScriptRunner } from '@/engine/forms/scriptRunner';
 import { allFields } from '@/engine/pdfium/forms';
 import i18next from 'i18next';
 import en from '@/locales/en.json';
+import { recordToasts } from './toasts';
+
+let toasts = recordToasts();
 
 const values = () =>
   Object.fromEntries(
@@ -34,7 +37,8 @@ beforeAll(async () => {
 });
 afterEach(() => {
   documentStore.getState().close();
-  uiStore.setState({ toasts: [], errorDialog: null });
+  uiStore.setState({ errorDialog: null });
+  toasts = recordToasts();
 });
 
 async function open() {
@@ -48,11 +52,9 @@ describe('form scripts in the app', () => {
     await open();
     expect(await formActions.setValue(0, index('a'), '10')).toBe(true);
     expect(values()).toMatchObject({ a: '10', total: '' });
-    expect(uiStore.getState().toasts.map((t) => t.message)).toEqual([
-      en.forms.scripts.available,
-    ]);
+    expect(toasts.map((t) => t.text)).toEqual([en.forms.scripts.available]);
     expect(await formActions.setValue(0, index('b'), '4')).toBe(true);
-    expect(uiStore.getState().toasts).toHaveLength(1);
+    expect(toasts).toHaveLength(1);
   });
 
   it('recalculates on fill, reset and undo once enabled', async () => {

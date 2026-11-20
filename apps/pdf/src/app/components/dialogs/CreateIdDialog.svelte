@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { showToast } from '@gladoffice/ui/toast-bus';
   import { t } from '@/web-svelte/reactive';
   import { input, field } from './form';
   import NumberInput from './NumberInput.svelte';
@@ -31,7 +32,7 @@
       years,
     });
     if (id) {
-      uiStore.getState().toast('success', t('dialogs.createId.done', { name: id.subject }));
+      showToast(t('dialogs.createId.done', { name: id.subject }), 'success');
       onClose();
       // Return to the Sign dialog when we came from there.
       if (next?.then === 'sign')

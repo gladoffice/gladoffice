@@ -189,6 +189,13 @@ html {
   --shadow-modal-strong: 0 20px 25px rgb(0 0 0 / 10%);
   --shadow-btn-hover: 0 2px 8px rgb(35 36 37 / 15%);
   --shadow-menu: 0 8px 24px rgb(0 0 0 / 18%);
+  /* every editor's toast (packages/ui/src/svelte/ToastHost.svelte): the same dark pill in
+     both themes */
+  --app-toast-bg: rgb(35 35 37 / 92%);
+  --app-toast-error-bg: rgb(196 49 75 / 95%);
+  --app-toast-ink: #fff;
+  --app-toast-ok: #34c759;
+  --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 18%);
   /* a menu's row and panel, the File menu's (file-menu.css) and the top bar's dropdowns
      (docs/spec/shell.md, UI consistency) */
   --menu-row-padding: 7px 10px;
@@ -429,6 +436,7 @@ html {
   --shadow-modal-strong: 0 20px 25px rgb(0 0 0 / 30%);
   --shadow-btn-hover: 0 2px 8px rgb(0 0 0 / 50%);
   --shadow-menu: 0 8px 24px rgb(0 0 0 / 55%);
+  --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 45%);
 
   --color-btn-primary: #e4e4e4;
   --color-btn-primary-hover: #d0d0d0;
@@ -579,6 +587,7 @@ html {
     --shadow-modal-strong: 0 20px 25px rgb(0 0 0 / 30%);
     --shadow-btn-hover: 0 2px 8px rgb(0 0 0 / 50%);
     --shadow-menu: 0 8px 24px rgb(0 0 0 / 55%);
+    --app-toast-shadow: 0 4px 16px rgb(0 0 0 / 45%);
 
     --color-btn-primary: #e4e4e4;
     --color-btn-primary-hover: #d0d0d0;

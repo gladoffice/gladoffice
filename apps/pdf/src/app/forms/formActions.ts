@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Form field mutations through the document pipeline, plus a per-revision read cache. */
+import { showToast } from '@gladoffice/ui/toast-bus';
 import {
   allFields,
   createField,
@@ -157,17 +158,18 @@ function report(outcome: ScriptOutcome | null): void {
     );
     return;
   }
-  for (const text of outcome.alerts.slice(0, 3)) ui.toast('info', alertText(text));
+  // the alerts and the first error say so together, one per line (shell.md, One editor toast)
+  const lines = outcome.alerts.slice(0, 3).map(alertText).filter(Boolean);
   const [first] = outcome.errors;
   if (first)
-    ui.toast(
-      'error',
+    lines.push(
       i18next.t('forms.scripts.error', {
         field: first.field,
         message: first.message,
         count: outcome.errors.length,
       }),
     );
+  if (lines.length) showToast(lines.join('\n'), first ? 'error' : 'info');
 }
 
 /** Once per document: point out scripts that are not running yet. */
@@ -176,8 +178,7 @@ function hintAvailableScripts(): void {
   if (st.formScriptsHinted || !st.doc) return;
   documentStore.setState({ formScriptsHinted: true });
   try {
-    if (hasFormScripts(st.doc))
-      uiStore.getState().toast('info', i18next.t('forms.scripts.available'));
+    if (hasFormScripts(st.doc)) showToast(i18next.t('forms.scripts.available'), 'info');
   } catch {
     /* a hint is optional */
   }
@@ -185,9 +186,7 @@ function hintAvailableScripts(): void {
 
 /** Recalculate after a bulk change when the user enabled this document's scripts. */
 async function recalculate(doc: PdfDocument): Promise<ScriptOutcome | null> {
-  return documentStore.getState().formScripts
-    ? runCalculations(doc, getFormScriptRunner())
-    : null;
+  return documentStore.getState().formScripts ? runCalculations(doc, getFormScriptRunner()) : null;
 }
 
 /** A rejected or stale field commit never adds a history entry. */
@@ -490,7 +489,7 @@ export const formActions = {
       applied = importXfdf(doc, xml).applied;
       outcome = await recalculate(doc);
     });
-    if (ok) uiStore.getState().toast('success', i18next.t('forms.imported', { count: applied }));
+    if (ok) showToast(i18next.t('forms.imported', { count: applied }), 'success');
     report(outcome);
     return ok;
   },
@@ -523,7 +522,6 @@ documentStore.subscribe((state, prev) => {
       state.pageRevisions[sel.pageIndex] ?? 0,
     ).find((f) => f.name === sel.name);
     if (!found) formStore.getState().select(null);
-    else if (found.index !== sel.index)
-      formStore.getState().select({ ...sel, index: found.index });
+    else if (found.index !== sel.index) formStore.getState().select({ ...sel, index: found.index });
   }
 });

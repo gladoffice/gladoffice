@@ -9,7 +9,7 @@ import { mountEditor, type ArtboardEditorContext } from '../../mount'
 import { editor } from '../../store/editorStore.svelte'
 import type { TextElement } from '../../types'
 import { loadLazyParts } from '../lazy-parts'
-import { overlays } from '../overlays.svelte'
+import { lastToast } from '../../../dev/src/toasts'
 
 vi.mock('../../export/rasterize', async (load) => ({
   ...(await load<typeof import('../../export/rasterize')>()),
@@ -286,7 +286,7 @@ describe('the rail buttons and keys', () => {
     thumbs(rail)[0]!.querySelector<HTMLButtonElement>('[aria-label="Delete slide"]')!.click()
     flushSync()
     expect(editor.doc.pages.map((p) => p.id)).toEqual([ids[1]])
-    const toast = overlays.toast!
+    const toast = lastToast()!
     expect(toast.action?.label).toBe('Undo')
     toast.action!.onClick()
     expect(editor.doc.pages.map((p) => p.id)).toEqual(ids)

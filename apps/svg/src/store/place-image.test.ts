@@ -121,10 +121,11 @@ describe('place image', () => {
   it('a picture that cannot be read shows a toast', async () => {
     stubPictures('broken')
     const editor = editorWith()
+    const toasts = vi.spyOn(editor, 'showToasts')
     await placePictureFile(editor, { name: 'broken.png', bytes: PNG_BYTES })
     await placePictureFile(editor, { name: 'notes.txt', bytes: PNG_BYTES })
     expect(editor.document.project.rootIds).toEqual(['a'])
-    expect(editor.toasts.messages.map((toast) => toast.tone)).toEqual(['error', 'error'])
+    expect(toasts.mock.calls.map(([, kind]) => kind)).toEqual(['error', 'error'])
   })
 })
 
@@ -150,9 +151,9 @@ describe('place image in the editor', { timeout: 30_000 }, () => {
     // the picked bytes are the picture the canvas draws, and one Undo removes it
     const id = placed(editor).id
     expect(placed(editor).href).toBe('data:image/png;base64,iVBORw0KGgo=')
-    expect(
-      view.container.querySelector(`[data-node-id="${id}"] image`)?.getAttribute('href'),
-    ).toBe(placed(editor).href)
+    expect(view.container.querySelector(`[data-node-id="${id}"] image`)?.getAttribute('href')).toBe(
+      placed(editor).href,
+    )
     editor.document.undo()
     flushSync()
     expect(editor.document.project.rootIds).toEqual(['a'])

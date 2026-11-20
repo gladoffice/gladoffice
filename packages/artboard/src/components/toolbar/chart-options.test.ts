@@ -10,9 +10,9 @@ import { editor } from '../../store/editorStore.svelte'
 import type { ChartElement, ChartType } from '../../types'
 import { createDocument } from '../../utils/factory'
 import { loadLazyParts } from '../lazy-parts'
-import { overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import ContextToolbar from './ContextToolbar.svelte'
+import { lastToast } from '../../../dev/src/toasts'
 
 beforeAll(() => loadLazyParts(), 120_000)
 
@@ -296,6 +296,6 @@ describe('Edit data', () => {
       },
     })
     await run(dd('Paste data'))
-    await vi.waitFor(() => expect(overlays.toast?.message).toMatch(/Press (Ctrl\+V|⌘V) to paste/))
+    await vi.waitFor(() => expect(lastToast()?.text).toMatch(/Press (Ctrl\+V|⌘V) to paste/))
   })
 })

@@ -44,7 +44,7 @@ describe("the editors' shared helpers", () => {
       'packages/platform/src/lazy-agent-surface.ts',
       'packages/ui/src/editable-target.ts',
       'packages/i18n/src/lazy-strings.ts',
-      // the toast bus Docs and Sheets open with, and the loader of first-use parts (Docs, the
+      // the toast bus every editor opens with, and the loader of first-use parts (Docs, the
       // artboard editor) that reports to it: each a chunk of its own otherwise
       'packages/ui/src/toast-bus.ts',
       'packages/ui/src/svelte/lazy-part.svelte.ts',

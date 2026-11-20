@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { showToast } from '@gladoffice/ui/toast-bus';
   import { untrack } from 'svelte';
   import { t, watch } from '@/web-svelte/reactive';
   import type { Rect } from '@/engine/pdfium/links';
@@ -77,7 +78,7 @@
         certify: certify && canCertify ? (Number(level) as 1 | 2 | 3) : undefined,
       });
       if (ok) {
-        uiStore.getState().toast('success', t('dialogs.sign.done'));
+        showToast(t('dialogs.sign.done'), 'success');
         onClose();
       }
     } finally {

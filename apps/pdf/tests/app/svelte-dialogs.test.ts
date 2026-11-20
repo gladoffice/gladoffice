@@ -41,7 +41,7 @@ beforeEach(async () => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   saveAs.mockReset().mockResolvedValue({ ok: true });
   setPlatform({ saveAs, openFiles: vi.fn(), openExternal: vi.fn() });
-  uiStore.setState({ errorDialog: null, toasts: [], busy: null });
+  uiStore.setState({ errorDialog: null, busy: null });
   await documentStore
     .getState()
     .openBytes({ name: 'source.pdf', bytes: await makeFixture('two-pages') });

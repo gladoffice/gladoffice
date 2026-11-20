@@ -9,11 +9,11 @@ import { lazyPart } from '@gladoffice/ui/svelte/lazy-part'
 import { afterEach, expect, it, vi } from 'vitest'
 import LazyPart from './LazyPart.svelte'
 import Probe from './LazyPart.probe.svelte'
-import { overlays } from './overlays.svelte'
+import { clearToast, lastToast } from '../../dev/src/toasts'
 
 afterEach(() => {
   document.body.replaceChildren()
-  overlays.toast = null
+  clearToast()
 })
 
 const settle = async () => {
@@ -51,7 +51,7 @@ it('a failed load is reported and tried again', async () => {
   const part = lazyPart(importer)
   const view = render(LazyPart, { part, when: true, label: 'probe' })
   await settle()
-  expect(overlays.toast?.message).toBe('offline')
+  expect(lastToast()?.text).toBe('offline')
   expect(document.querySelector('[data-probe]')).toBeNull()
 
   await view.rerender({ part, when: false, label: 'probe' })

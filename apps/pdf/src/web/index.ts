@@ -4,6 +4,7 @@
  * its same-origin editor frame and calls mountEditor once per tab: one
  * document per frame, while the shell owns tabs, files, language and theme.
  */
+import { showToast } from '@gladoffice/ui/toast-bus';
 import { mount, unmount } from 'svelte';
 import type { EditorContext, EditorHandle, OfficeFile } from '@gladoffice/platform';
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface';
@@ -24,7 +25,6 @@ import { currentDocumentBytes, editorStore, isEditorAttached } from '@/app/edito
 import { isSigned } from '@/app/document/saveDocument';
 import { isFocusInContentEditable } from '@/engine/text/util/dom';
 import { redoEditorOp, undoEditorOp } from '@/app/document/runDocumentOp';
-import { uiStore } from '@/app/stores/uiStore';
 import { configurePdfium, getPdfium } from '@/engine/pdfium/module';
 import { createBlankDocument } from '@/engine/pdfium/create';
 import { getPlatform, setPlatform } from '@/platform';
@@ -251,7 +251,7 @@ export async function mountEditor(
         const now = documentStore.getState();
         now.setFile({ name: file.name, bytes: receipt.bytes });
         now.setDirty(false);
-        if (dropsEditorHistory) uiStore.getState().toast('info', i18next.t('app.signedSaveUndo'));
+        if (dropsEditorHistory) showToast(i18next.t('app.signedSaveUndo'), 'info');
       })
       .catch(() => {
         // The external save succeeded; stale local adoption must preserve current edits.

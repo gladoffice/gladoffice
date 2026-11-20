@@ -369,8 +369,6 @@ export default {
   'export.text.notCarried':
     'Conservées sous forme de noms de polices, donc d’autres appareils peuvent afficher une autre police : {fonts}',
 
-  'toast.notifications': 'Notifications',
-  'toast.dismiss': 'Fermer la notification',
   'toast.openFailed': 'Impossible d’ouvrir ce fichier.',
   'toast.importLottieFailed': 'Impossible d’importer ce fichier Lottie.',
   'toast.placeImageFailed': 'Impossible de placer cette image.',

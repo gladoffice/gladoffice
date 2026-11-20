@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { showToast } from '@gladoffice/ui/toast-bus';
 import { i18next } from '@/app/i18n';
 import { editorStore } from './editorSession';
 import { captureImageToolsSession } from './image-tools-session';
@@ -25,7 +26,7 @@ export function openImageTools(mode: 'crop' | 'cutout' | 'opacity' | 'edit' | 't
   if (uiStore.getState().busy) return false;
   const session = captureImageToolsSession(editorStore, { canEdit: documentEditable() });
   if (!session) {
-    uiStore.getState().toast('info', i18next.t('imageTools.unavailable'));
+    showToast(i18next.t('imageTools.unavailable'), 'info');
     return false;
   }
   uiStore

@@ -71,7 +71,7 @@ function reportSkipped(editor: Editor, count: number): void {
   if (count <= 0) return
   const message =
     count === 1 ? msg('nodeEdit.keyframeSkipped') : msg('nodeEdit.keyframesSkipped', { count })
-  editor.showToast(message, 'warning')
+  editor.showToast(message)
 }
 
 /**

@@ -359,8 +359,6 @@ export default {
   'export.text.notCarried':
     '글꼴 이름으로 유지되므로 다른 기기에서는 다른 글꼴로 표시될 수 있습니다: {fonts}',
 
-  'toast.notifications': '알림',
-  'toast.dismiss': '알림 닫기',
   'toast.openFailed': '해당 파일을 열 수 없습니다.',
   'toast.importLottieFailed': '해당 Lottie 파일을 가져올 수 없습니다.',
   'toast.placeImageFailed': '해당 이미지를 배치할 수 없습니다.',

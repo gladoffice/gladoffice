@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { showToast } from '@gladoffice/ui/toast-bus';
   import { documentStore } from '@/app/stores/documentStore';
   import { t, watch } from '@/web-svelte/reactive';
   import { input, field } from './form';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { protectActions } from '@/app/protect/protectActions';
-  import { uiStore } from '@/app/stores/uiStore';
   let { onClose }: { onClose: () => void } = $props();
   const document = watch(documentStore);
   const needsOwner = $derived.by(() => {
@@ -16,7 +16,7 @@
   let password = $state('');
   const submit = async () => {
     const ok = await protectActions.removeSecurity(needsOwner ? password : undefined);
-    if (ok) uiStore.getState().toast('success', t('dialogs.removeSecurity.done'));
+    if (ok) showToast(t('dialogs.removeSecurity.done'), 'success');
     onClose();
   };
 </script>

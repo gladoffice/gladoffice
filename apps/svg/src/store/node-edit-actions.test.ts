@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPath } from '../model/factories'
 import type { AnimTrack, PathNode, Project, SceneNode } from '../model/types'
 import {
@@ -14,6 +14,7 @@ import {
 import { Editor } from './editor.svelte'
 
 let editor = new Editor()
+let toasts = vi.spyOn(editor, 'showToasts')
 beforeEach(() => {
   editor = new Editor()
 })
@@ -47,7 +48,7 @@ describe('node edit actions', () => {
     )
     editor.selection.select(['curve'])
     editor.nodeEdit.clear()
-    Object.assign(editor.toasts, { messages: [] })
+    toasts = vi.spyOn(editor, 'showToasts')
   })
 
   it('selects the inserted anchor after a segment insert', () => {
@@ -198,11 +199,11 @@ describe('node edit actions', () => {
 
     deleteSelectedAnchors(editor)
 
-    expect(editor.toasts.messages.map((entry) => entry.message)).toEqual([
+    expect(toasts.mock.calls.flatMap(([messages]) => messages)).toEqual([
       { key: 'nodeEdit.keyframeSkipped' },
     ])
 
-    Object.assign(editor.toasts, { messages: [] })
+    toasts.mockClear()
     editor.document.replaceProject(
       projectWith(
         [createPath({ id: 'curve', d: 'M0 0 L100 0 L100 100' })],
@@ -219,7 +220,7 @@ describe('node edit actions', () => {
 
     deleteSelectedAnchors(editor)
 
-    expect(editor.toasts.messages.map((entry) => entry.message)).toEqual([
+    expect(toasts.mock.calls.flatMap(([messages]) => messages)).toEqual([
       { key: 'nodeEdit.keyframesSkipped', vars: { count: 2 } },
     ])
   })

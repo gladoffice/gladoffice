@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { showToast } from '@gladoffice/ui/toast-bus';
   import { t } from '@/web-svelte/reactive';
   import { input, field } from './form';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { PERMISSION } from '@/engine/pdfium/security';
   import { protectActions } from '@/app/protect/protectActions';
-  import { uiStore } from '@/app/stores/uiStore';
   let { onClose }: { onClose: () => void } = $props();
   const PERMS: { key: keyof typeof PERMISSION; label: string }[] = [
     { key: 'PRINT', label: 'print' },
@@ -32,7 +32,7 @@
       ownerPassword: owner,
       permissions,
     });
-    if (ok) uiStore.getState().toast('success', t('dialogs.protect.done'));
+    if (ok) showToast(t('dialogs.protect.done'), 'success');
     onClose();
   };
 </script>

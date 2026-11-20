@@ -1,12 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { showToast } from '@gladoffice/ui/toast-bus';
   import './form.css';
   import { t, watch } from '@/web-svelte/reactive';
   import Button from './Button.svelte';
   import Modal from './Modal.svelte';
   import { COMPRESS_PRESETS as PRESETS, compressPdf } from '@/app/document/compress-action';
   import { documentStore } from '@/app/stores/documentStore';
-  import { uiStore } from '@/app/stores/uiStore';
   let { onClose }: { onClose: () => void } = $props();
   function fmtSize(n: number): string {
     return n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(2)} MB` : `${Math.round(n / 1024)} KB`;
@@ -24,12 +24,7 @@
     });
     if (ok) {
       const after = documentStore.getState().file?.bytes.length ?? 0;
-      uiStore
-        .getState()
-        .toast(
-          'success',
-          t('dialogs.compress.result', { before: fmtSize(before), after: fmtSize(after) }),
-        );
+      showToast(t('dialogs.compress.result', { before: fmtSize(before), after: fmtSize(after) }), 'success');
     }
     onClose();
   };

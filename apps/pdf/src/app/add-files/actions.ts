@@ -4,6 +4,7 @@
  * first behind a cancellable busy bar, then change the document once (Insert) or
  * open a new PDF (Create). docs/spec/editors.md, PDF ribbon and adding pages.
  */
+import { showToast } from '@gladoffice/ui/toast-bus';
 import { t } from 'i18next';
 import type { OpenedFile } from '@/platform';
 import { documentStore } from '@/app/stores/documentStore';
@@ -82,8 +83,7 @@ export const addFilesActions = {
     files: readonly OpenedFile[],
   ): Promise<{ name: string; bytes: Uint8Array } | null> {
     const { entries, skipped } = addFiles([], files);
-    if (skipped.length)
-      uiStore.getState().toast('error', t('addFiles.skipped', { names: skipped.join(', ') }));
+    if (skipped.length) showToast(t('addFiles.skipped', { names: skipped.join(', ') }), 'error');
     return entries.length ? addFilesActions.build(entries, DEFAULT_OPTIONS) : null;
   },
 
@@ -103,8 +103,7 @@ export const addFilesActions = {
   /** Files dropped between thumbnails: inserted there at once, with the default options. */
   async insertDropped(files: readonly OpenedFile[], position: InsertPosition): Promise<boolean> {
     const { entries, skipped } = addFiles([], files);
-    if (skipped.length)
-      uiStore.getState().toast('error', t('addFiles.skipped', { names: skipped.join(', ') }));
+    if (skipped.length) showToast(t('addFiles.skipped', { names: skipped.join(', ') }), 'error');
     if (!entries.length) return false;
     return addFilesActions.insert(entries, DEFAULT_OPTIONS, position);
   },

@@ -363,8 +363,6 @@ export default {
   'export.text.notCarried':
     'フォント名のまま保持されるため、ほかのデバイスでは別のフォントで表示されることがあります: {fonts}',
 
-  'toast.notifications': '通知',
-  'toast.dismiss': '通知を閉じる',
   'toast.openFailed': 'そのファイルを開けませんでした。',
   'toast.importLottieFailed': 'そのLottieファイルをインポートできませんでした。',
   'toast.placeImageFailed': 'その画像を配置できませんでした。',

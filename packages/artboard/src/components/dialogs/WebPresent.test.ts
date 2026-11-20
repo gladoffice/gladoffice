@@ -9,9 +9,9 @@ import { editor } from '../../store/editorStore.svelte'
 import type { PresentedExport } from '../../export/html/present'
 import type { ColorScheme, DocKind } from '../../types'
 import { createDocument, createPage } from '../../utils/factory'
-import { overlays } from '../overlays.svelte'
 import { ui } from '../uiState.svelte'
 import WebPresent from './WebPresent.svelte'
+import { clearToast, lastToast } from '../../../dev/src/toasts'
 
 const build = vi.hoisted(() => ({
   next: null as null | (() => Promise<PresentedExport>),
@@ -104,7 +104,7 @@ afterEach(() => {
   ui.presenting = false
   build.next = null
   build.calls = []
-  overlays.toast = null
+  clearToast()
   vi.restoreAllMocks()
   document.body.replaceChildren()
 })
@@ -232,7 +232,7 @@ describe('Present for websites and apps', () => {
     }
     const app = open('site', { at: 2 })
     await vi.waitFor(() => expect(ui.presenting).toBe(false))
-    expect(overlays.toast?.message).toBe('Export failed: no fonts')
+    expect(lastToast()?.text).toBe('Export failed: no fonts')
     expect(editor.pageIndex).toBe(2)
     void unmount(app)
   })

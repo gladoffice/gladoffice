@@ -29,6 +29,7 @@ import { readDocument } from '@/app/document/runDocumentOp';
 import { unzipSync } from 'fflate';
 import { imagesToPdf, imagePlacements } from '@/engine/convert';
 import { UserFacingError } from '@/app/error-message';
+import { recordToasts } from './toasts';
 
 const saveAs = vi.fn<Platform['saveAs']>();
 const documents: PdfDocument[] = [];
@@ -36,7 +37,7 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   saveAs.mockReset().mockResolvedValue({ ok: true });
   setPlatform({ openFiles: vi.fn(), saveAs, openExternal: vi.fn() });
-  uiStore.setState({ errorDialog: null, toasts: [], busy: null });
+  uiStore.setState({ errorDialog: null, busy: null });
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -307,7 +308,8 @@ it('PDF Save image as shows an error toast when the save fails', async () => {
   });
   documents.push(documentStore.getState().doc!);
   const [{ objectIndex }] = imagePlacements(documentStore.getState().doc!, 0);
-  const errors = () => uiStore.getState().toasts.filter((toast) => toast.kind === 'error');
+  const toasts = recordToasts();
+  const errors = () => toasts.filter((toast) => toast.kind === 'error');
 
   expect(await convertActions.saveImage(0, objectIndex!)).toBe(true);
   expect(saveAs.mock.calls[0]![0]).toBe('page1-image1.png');
@@ -318,7 +320,7 @@ it('PDF Save image as shows an error toast when the save fails', async () => {
   // a write that failed in the shell says so, in the shell's words
   saveAs.mockRejectedValueOnce(new UserFacingError('The disk is full.'));
   expect(await convertActions.saveImage(0, objectIndex!)).toBe(false);
-  expect(errors().map((toast) => toast.message)).toEqual(['The disk is full.']);
+  expect(errors().map((toast) => toast.text)).toEqual(['The disk is full.']);
   // so does an object that is no image any more
   expect(await convertActions.saveImage(0, objectIndex! + 99)).toBe(false);
   expect(errors()).toHaveLength(2);
