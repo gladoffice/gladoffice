@@ -50,15 +50,36 @@ const SHARED =
  * holds the commands, as a submenu parent.
  */
 const PICKER =
-  'input:not([type="checkbox"], [type="radio"], [type="button"], [type="file"]), select, textarea, [role="slider"], [role="spinbutton"], [role="combobox"], [aria-haspopup="listbox"], [aria-haspopup="menu"], [aria-haspopup="true"], [aria-haspopup="dialog"][data-picker]'
+  'input:not([type="checkbox"], [type="radio"], [type="button"], [type="file"]), select, textarea, [role="slider"], [role="spinbutton"], [role="combobox"], [aria-haspopup="listbox"], [aria-haspopup="menu"], [aria-haspopup="true"], [data-picker]'
 
-/** The name a control shows or is given, without the shortcut its tooltip adds. */
+/**
+ * A key written at the end of a name or tooltip: "Bold (Ctrl+B)", "Cut ⌘X", "Repeat (F4)" (the
+ * platform's notation: a word joined by `+`, a key with ⌘ ⇧ ⌥ ⌃, or a function key); a
+ * parenthesis that holds no key ("Header (first page)") stays in the name.
+ */
+const KEY = String.raw`(?:\S*[⌘⇧⌥⌃]\S*|[^\s+()]+\+[^\s()]+|F\d{1,2})`
+const TRAILING_KEY = new RegExp(String.raw`\s*(?:\((${KEY}(?: / ${KEY})*)\)|(${KEY}))$`, 'u')
+
+/** The name a control shows or is given, without the shortcut its label or tooltip adds. */
 function nameOf(control: Element): string {
   const tip = control.getAttribute('title') ?? (control as HTMLElement).dataset?.tip ?? ''
+  const label = control.getAttribute('aria-label')
   return (
-    control.getAttribute('aria-label') ??
-    (tip.replace(/\s*\([^()]*\)$/, '') || control.textContent?.trim() || '')
+    label?.replace(TRAILING_KEY, '') ??
+    (tip.replace(TRAILING_KEY, '') || control.textContent?.trim() || '')
   ).trim()
+}
+
+/** The key a control's label or tooltip shows at its end. */
+function keyOf(control: Element): string | undefined {
+  for (const text of [
+    control.getAttribute('title') ?? (control as HTMLElement).dataset?.tip,
+    control.getAttribute('aria-label'),
+  ]) {
+    const match = text ? TRAILING_KEY.exec(text) : null
+    if (match) return match[1] ?? match[2]
+  }
+  return undefined
 }
 
 /** The text of an element's label: its `aria-label`, or the elements it is labelled by. */
@@ -75,17 +96,20 @@ function labelOf(element: Element): string {
   ).trim()
 }
 
+/**
+ * The containers that name a part of the editor: toolbars, groups, tab panels and regions, and
+ * the landmarks a labelled `aside` or `section` is (complementary, region).
+ */
+const GROUPS =
+  '[role="toolbar"], [role="group"], [role="tabpanel"], [role="region"], [role="complementary"], aside[aria-label], aside[aria-labelledby], section[aria-label], section[aria-labelledby]'
+
 /** The labelled groups a control is in, outermost first (a ribbon tab, then its group). */
 function pathOf(control: Element, root: Element): string[] {
   const path: string[] = []
   for (
-    let at = control.parentElement?.closest(
-      '[role="toolbar"], [role="group"], [role="tabpanel"], [role="region"]',
-    );
+    let at = control.parentElement?.closest(GROUPS);
     at && root.contains(at) && at !== root;
-    at = at.parentElement?.closest(
-      '[role="toolbar"], [role="group"], [role="tabpanel"], [role="region"]',
-    )
+    at = at.parentElement?.closest(GROUPS)
   ) {
     const label = labelOf(at)
     if (label) path.unshift(label)
@@ -144,8 +168,7 @@ export function domSource(options: DomSourceOptions): CommandSearchSource {
           !listed(control)
         )
           continue
-        const tip = control.getAttribute('title') ?? control.dataset.tip ?? ''
-        const shortcut = /\(([^()]+)\)$/.exec(tip)?.[1]
+        const shortcut = keyOf(control)
         const place: CommandPlace = control.closest('[role="tabpanel"]') ? 'ribbon' : 'toolbar'
         add(
           {
@@ -164,7 +187,12 @@ export function domSource(options: DomSourceOptions): CommandSearchSource {
       // the English names, from the editor's dictionaries
       const english = englishNames(options.dictionaries?.() ?? [])
       return commands.map((command) => {
-        const nameEn = command.nameEn ?? english.get(command.name)
+        // a row that opens a dialog adds "…" to its dictionary's name
+        const bare = command.name.replace(/(…|\.\.\.)$/, '')
+        const nameEn =
+          command.nameEn ??
+          english.get(command.name) ??
+          (bare !== command.name && english.has(bare) ? `${english.get(bare)}…` : undefined)
         return nameEn && nameEn !== command.name ? { ...command, nameEn } : command
       })
     },
