@@ -8,6 +8,7 @@
 // added without one fails here. The aliases name only real ids.
 import { flushSync } from 'svelte'
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { editor } from '../store/editorStore.svelte'
 import { createImage, createShape, createText } from '../utils/factory'
@@ -55,6 +56,8 @@ const NOT_SEARCHED = [
   '[data-video-timeline] [data-clip]',
   '[data-video-timeline] [data-audio-lane] [data-clip-popover]',
   '[data-video-timeline] .tracks',
+  // the speaker notes' text: content, not a command
+  '[data-speaker-notes]',
 ].join(', ')
 
 /** in a side panel, the controls that are rows or tiles of a list, not commands */
@@ -90,6 +93,12 @@ async function open(kind: ArtboardDocument['kind'], elements: CanvasElement[], s
   })
   editor.select(select)
   await settle()
+  // a video's timeline loads when the video opens
+  if (kind === 'video')
+    await vi.waitFor(
+      () => expect(document.querySelector('[data-video-timeline]')).not.toBeNull(),
+      { timeout: 30_000 },
+    )
   const bar = document.querySelector<HTMLElement>('.gladoffice-file-row')!
   return source({ bar: () => bar, libraries: true })
 }
@@ -144,7 +153,7 @@ async function locate(kind: ArtboardDocument['kind'], elements: CanvasElement[],
         .filter((id) => !PANEL_ITEMS.includes(id)),
     )
     const held = (await search.commands())
-      .filter((command) => command.place === 'panel')
+      .filter((command) => command.place === 'panel' && command.path.at(-1) === tab.label)
       .map((command) => command.id)
     expect([...drawn].sort(), `${tab.id} panel`).toEqual(held.sort())
     editor.activePanel = null
@@ -156,6 +165,10 @@ async function locate(kind: ArtboardDocument['kind'], elements: CanvasElement[],
   for (const command of commands) {
     if (command.place === 'shortcut' || command.place === 'context') continue
     const element = await search.reveal(command.id)
+    if (!element && process.env.CS_DUMP) {
+      const all = [...document.querySelectorAll<HTMLElement>('[data-command^="panel.text"]')].map((e) => e.dataset.command)
+      console.log('DEBUG', command.id, editor.activePanel, JSON.stringify(all), document.activeElement?.outerHTML.slice(0, 100))
+    }
     expect(element?.isConnected, `${command.id} is shown`).toBe(true)
     expect(element!.getAttribute('data-command'), command.id).toBe(command.id)
     pressOutside()
@@ -252,7 +265,7 @@ describe('the search button and Ctrl/⌘K', () => {
 describe('the aliases', () => {
   // the alias file is read as text: it is the shared search's, loaded by it (aliases.ts)
   const file = readFileSync(
-    new URL('../../../ui/src/command-search/aliases/artboard/en.ts', import.meta.url),
+    resolve(process.cwd(), '../ui/src/command-search/aliases/artboard/en.ts'),
     'utf8',
   )
   const keys = [...file.matchAll(/^\s*'([^']+)':/gm)].map((match) => match[1]!)

@@ -52,6 +52,8 @@ interface Held {
   id: string
   label: string
   when?: () => boolean
+  /** Run may click it (docs/spec/command-search.md, Run): false for a value it holds */
+  value?: true
 }
 
 /** the bars searched as drawn, each with its place's name (outermost first) */
@@ -247,7 +249,12 @@ function holders(libraries: boolean): { opener: string; items: Held[] }[] {
           id: `toolbar.context.${label}`,
           label,
         })),
-        { id: 'toolbar.context.Rotate', label: 'Rotate', when: () => selection() === 1 },
+        {
+          id: 'toolbar.context.Rotate',
+          label: 'Rotate',
+          when: () => selection() === 1,
+          value: true,
+        },
       ],
     },
     {
@@ -255,6 +262,7 @@ function holders(libraries: boolean): { opener: string; items: Held[] }[] {
       items: ['Line height', 'Letter spacing', 'Space before', 'Space after'].map((label) => ({
         id: `toolbar.text.${label}`,
         label,
+        value: true as const,
       })),
     },
     ...TABS.map((tab) => ({
@@ -265,6 +273,32 @@ function holders(libraries: boolean): { opener: string; items: Held[] }[] {
 }
 
 /** "Name (Ctrl+K)": the name and, when the brackets hold keys, the shortcut */
+/**
+ * Commands whose control removes something without asking first: Run leaves them out
+ * (docs/spec/command-search.md, Run), the person clicks them where they are.
+ */
+const DESTRUCTIVE = new Set([
+  'toolbar.context.Delete',
+  'toolbar.page.Delete page',
+  'toolbar.page.Delete scene',
+  'panel.draw.Erase all ink on the slide',
+  'responsive.frame.Remove auto layout',
+])
+
+/**
+ * Whether Run may click a drawn control: a button that does its command, not a field, a
+ * slider or a picker (a popover's trigger, a menu's button), and not a destructive one.
+ */
+function runs(element: HTMLElement): boolean {
+  const id = element.dataset.command!
+  if (DESTRUCTIVE.has(id) || id === 'zoom.level') return false
+  if (element.localName !== 'button') return false
+  const popup = element.getAttribute('aria-haspopup')
+  if (popup && popup !== 'false' && popup !== 'dialog') return false
+  const anchor = element.closest('[data-popover-anchor]')
+  return !anchor || !anchor.firstElementChild?.contains(element)
+}
+
 function splitShortcut(text: string): { name: string; shortcut?: string } {
   const match = /^(.*\S)\s*\(([^()]+)\)$/.exec(text.trim())
   const keys = match?.[2]
@@ -369,6 +403,7 @@ export function source(context: ArtboardSearchContext): CommandSearchSource {
           ? { disabled: true }
           : {}),
         place: 'toolbar',
+        direct: runs(element),
       })
     }
 
@@ -388,6 +423,7 @@ export function source(context: ArtboardSearchContext): CommandSearchSource {
           ...nameEn(name, label),
           path,
           place: opener.startsWith('panel.tab.') ? 'panel' : 'toolbar',
+          direct: !item.value && !DESTRUCTIVE.has(item.id),
         })
       }
     }

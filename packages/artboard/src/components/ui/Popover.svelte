@@ -83,7 +83,7 @@
 
 <!-- the trigger inside is a button: keyboard activation arrives here as a click -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div bind:this={anchor} class="anchor" onclick={() => (open = !open)}>
+<div bind:this={anchor} class="anchor" data-popover-anchor onclick={() => (open = !open)}>
   {@render trigger(open)}
 </div>
 {#if open}

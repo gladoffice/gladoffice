@@ -47,14 +47,6 @@ Owner decision 2026-11-20 with the coordinator's constraint on macOS:
   back to its field. A hidden editor (another tab) never answers it, nor does an editor
   whose modal dialog has the focus (`dialog`, `aria-modal`), as in Office.
 - The key is listed in every editor's Keyboard shortcuts list, in the platform's notation.
-- **The artboard editors** (Design, Slides, Website & App, Video; owner decision
-  2026-11-20): Ctrl/⌘K opens the same search, as a click on the magnifier does (the editor's
-  key handler clicks it). The search replaced the design editor's own Commands palette: the
-  palette dialog, its top-bar button, its File-menu and right-click entries are gone; its
-  commands are found at their controls, its search words are the artboard's aliases. Their
-  list shows "Search commands" with both keys. Acceptance: `Ctrl/⌘K opens the command
-  search, as the button does (it was the Commands palette)`
-  (`packages/artboard/src/components/command-search.test.ts`).
 
 ## The popover
 
@@ -111,7 +103,10 @@ runs the command), not a wrapper around it.
 **The artboard editors' Ctrl/⌘K** (Design, Slides, Website & App, Video; owner, 2026-11-20):
 their own command list is merged into this search. Ctrl/⌘K opens the same search as the
 button (it activates the quick-access Search button), the old list's UI is gone, and its
-commands are search entries through the artboard's adapter, its keywords as aliases.
+commands are search entries through the artboard's adapter, its keywords as aliases. Their
+Keyboard shortcuts list shows "Search commands" with both keys. Acceptance: `Ctrl/⌘K opens
+the command search, as the button does (it was the Commands palette)`
+(`packages/artboard/src/components/command-search.test.ts`).
 
 The pulse: a 2 px outline in the editor's accent (`--accent`) with a 2 px offset, three
 soft pulses over about 1.5 s; with reduced motion it is a steady outline for 1.5 s.
