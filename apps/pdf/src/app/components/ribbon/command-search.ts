@@ -20,7 +20,7 @@ import { i18next } from '@/app/i18n';
 import { openEditTab } from '@/app/editor/editorSession';
 import { viewStore, type RibbonTab } from '@/app/stores/viewStore';
 import { PDF_SHORTCUT_ROWS } from '@/app/shortcuts/rows';
-import { shortcutStrings, type ShortcutStrings } from '@/app/shortcuts/strings';
+import { shortcutStrings } from '@/app/shortcuts/strings';
 import { en as shortcutEnglish } from '@/app/shortcuts/locales/en';
 import { RIBBON_MENU_ROWS, type RibbonMenuRows } from './ribbon-collapse';
 import { CONTENT, TABS } from './ribbon-tabs';
@@ -81,7 +81,7 @@ async function tabCommands(tab: RibbonTab): Promise<TabCommand[]> {
 export function source(ctx: { root: () => HTMLElement | undefined }) {
   /** the tab (and menu button) of each command read from a tab drawn off screen */
   const places = new Map<string, { tab: RibbonTab; menu?: string }>();
-  let own: ShortcutStrings = shortcutEnglish;
+  let own: Record<keyof typeof shortcutEnglish, string> = shortcutEnglish;
   const bundle = (lang: string) => i18next.getResourceBundle(lang, 'translation');
   return domSource({
     editor: 'pdf',
@@ -110,7 +110,7 @@ export function source(ctx: { root: () => HTMLElement | undefined }) {
             id: `shortcut.${row.id}`,
             name:
               row.label in shortcutEnglish
-                ? shortcutStrings.text(own, code, row.label as keyof typeof shortcutEnglish)
+                ? shortcutStrings.textIn(own, code, row.label as keyof typeof shortcutEnglish)
                 : i18next.t(row.label as string),
             path: [],
             shortcut: row.keys.map((key) => platformShortcuts(key, code)).join(', '),
