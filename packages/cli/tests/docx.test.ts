@@ -615,7 +615,7 @@ describe('gladoffice convert docx → md', () => {
     expect(toMd.code).toBe(0)
     expect(readFileSync(join(dir, 'out.md'), 'utf-8')).toContain('Harbour chart caption')
     expect(toMd.json().detail.skipped.images).toBe(1)
-    expect(toMd.json().warnings.map((w: { code: string }) => w.code)).toContain('images_dropped')
+    expect(toMd.json().warnings.map((w: { code: string }) => w.code)).toContain('pictures_dropped')
   })
 
   it('turns Word equations into markdown math instead of protocol placeholders', async () => {

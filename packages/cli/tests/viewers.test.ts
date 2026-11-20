@@ -454,7 +454,7 @@ describe('viewer read tools', () => {
     ttc.set(sfnt, 20)
     const tables = view.getUint16(24)
     for (let i = 0; i < tables; i++) view.setUint32(32 + 16 * i + 8, view.getUint32(32 + 16 * i + 8) + 20)
-    const detail = (await ok('font_info', { file: file('Pair.ttc', ttc) })).detail
+    const detail = (await ok('font_read', { file: file('Pair.ttc', ttc) })).detail
     expect(detail).toMatchObject({
       family: 'Carlito GO',
       format: 'collection',

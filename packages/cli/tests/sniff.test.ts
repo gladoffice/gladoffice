@@ -76,7 +76,7 @@ describe('Office inputs', () => {
     bare.file('notes.txt', 'x')
     writeFileSync(join(dir, 'bare.docx'), await bare.generateAsync({ type: 'nodebuffer' }))
     expect((await run(['docs', 'read', join(dir, 'bare.docx'), '--json'])).json()).toMatchObject({
-      error: 'invalid_file',
+      code: 'invalid_file',
     })
   })
 
