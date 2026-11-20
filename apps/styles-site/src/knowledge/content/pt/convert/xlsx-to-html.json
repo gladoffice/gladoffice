@@ -60,8 +60,8 @@
       "a": "A exportação usa todas as planilhas visíveis. Ocultas são omitidas, então uma planilha ocultada antes da exportação não entra na página."
     },
     {
-      "q": "Por que Exportar HTML não está pronto em uma pasta de trabalho grande?",
-      "a": "Uma pasta de trabalho grande carrega linhas em segundo plano. A exportação espera até tudo carregar e informa se você tentar antes."
+      "q": "Por que a exportação de HTML fica aguardando em uma pasta de trabalho grande?",
+      "a": "Todas as planilhas visíveis entram na página, por isso a exportação precisa da pasta de trabalho inteira. Se você iniciar durante o carregamento, a barra de status mostrará uma mensagem e a exportação começará quando ele terminar."
     },
     {
       "q": "A página funciona no celular?",

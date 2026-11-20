@@ -1,6 +1,6 @@
 {
   "title": "WAV na OGG (Opus) za darmo, bez wysyłania | GladOffice",
-  "description": "Konwertuj WAV na Ogg Opus lokalnie: stereo, 48 kHz, 160 kbit/s. Za darmo, bez wysyłania. Do gier i stron. Co zostaje, a co się zmienia.",
+  "description": "Konwertuj WAV na Ogg Opus na urządzeniu: stereo, 48 kHz, 64–256 kbit/s. Bezpłatnie, bez wysyłania. Do gier i witryn. Sprawdź, co się zmienia, a co zostaje.",
   "h1": "Konwersja WAV na OGG",
   "lead": "Skompresuj WAV do małego pliku Ogg Opus do gry, strony lub aplikacji.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Zapisz jako Ogg Opus",
-      "text": "Wybierz Plik › Zapisz jako…, **Audio Ogg Opus (.ogg)** w polu Zapisz jako typ i zapisz. Jeśli brak na liście, przeglądarka nie koduje Opus."
+      "text": "Wybierz Plik › Zapisz jako i wybierz **Dźwięk Ogg Opus (.ogg)** jako typ pliku. W oknie **Zapisz jako Ogg Opus** ustaw **Przepływność** od 64 do 256 kbit/s (domyślnie 160) i kliknij **Zapisz**. Jeśli formatu nie ma na liście, przeglądarka nie może kodować Opus."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Opus jest stratny. WAV jest kodowany przy 160 kbit/s."
+      "text": "Opus to format stratny. WAV jest kodowany z wybraną przepływnością, domyślnie 160 kbit/s."
     },
     {
       "text": "Częstotliwość próbkowania dźwięku jest zmieniana na 48 kHz."

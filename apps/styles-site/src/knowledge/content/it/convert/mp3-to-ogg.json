@@ -1,6 +1,6 @@
 {
   "title": "Converti MP3 in OGG (Opus) gratis nel browser | GladOffice",
-  "description": "Converti MP3 in Ogg con audio Opus a 160 kbit/s sul tuo dispositivo. Gratis, senza caricamenti o account. Perché Opus e non Vorbis e cosa cambia.",
+  "description": "Converti MP3 in Ogg con audio Opus a 64–256 kbit/s. Gratis e in locale, senza caricare file né creare account. Perché Opus, non Vorbis, e cosa cambia.",
   "h1": "Converti MP3 in OGG",
   "lead": "Crea una copia Ogg di un MP3 per un gioco, una pagina web o un programma che richiede Ogg. L'app Audio scrive Ogg Opus con l'encoder del browser.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come Ogg Opus",
-      "text": "Scegli File › Salva con nome, seleziona **Audio Ogg Opus (.ogg)** in Tipo di file e salva. Se non compare, il browser non può codificare Opus."
+      "text": "Scegli File › Salva con nome e seleziona **Audio Ogg Opus (.ogg)** in Tipo di file. Nella finestra **Salva come Ogg Opus**, scegli un **Bitrate** da 64 a 256 kbit/s (inizialmente 160) e premi **Salva**. Se non è nell’elenco, il browser non può codificare Opus."
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
       "text": "L'audio interno è Opus, non Vorbis. I lettori che conoscono solo Ogg Vorbis non lo riproducono."
     },
     {
-      "text": "L'MP3 viene decodificato e ricodificato in Opus a 160 kbit/s: un secondo passaggio con perdita."
+      "text": "L’MP3 viene decodificato e ricodificato in Opus al bitrate scelto, 160 kbit/s se non lo cambi: è una seconda compressione con perdita."
     },
     {
       "text": "L'audio viene ricampionato a 48 kHz, la frequenza usata sempre da Opus."

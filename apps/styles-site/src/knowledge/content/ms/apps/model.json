@@ -15,8 +15,8 @@
       "text": "Hanya yang serba lengkap: `.gltf` yang `.bin` atau imejnya berada dalam fail lain dibuka tanpanya atau tidak dibuka langsung"
     },
     {
-      "label": "Tidak disertakan",
-      "text": "Penyahkod Draco, KTX2 dan meshopt; model yang memerlukannya akan menyatakannya"
+      "label": "glTF termampat",
+      "text": "Fail dengan Draco, meshopt dan KTX2 boleh dibuka; setiap penyahkod hanya dimuatkan untuk fail yang menggunakannya"
     },
     {
       "label": "Memerlukan",
@@ -83,7 +83,7 @@
       "h2": "Menyimpan dan mengeksport",
       "list": [
         {
-          "text": "**GLB**: jejaring, bahan, tekstur, warna bucu dan pepohon nod. Animasi tidak disimpan. Matikan **Rangka dawai** dahulu: semasa ia dihidupkan, GLB ditulis sebagai garisan."
+          "text": "**GLB**: jejaring, bahan, tekstur, warna bucu dan pepohon nod. Animasi serta pemampatan Draco atau meshopt tidak disimpan. Rangka dawai, grid dan paksi hanya untuk paparan dan tidak masuk ke dalam fail."
         },
         {
           "text": "**OBJ**: geometri, koordinat tekstur, normal, nama objek dan warna bucu, dengan kedudukan dialihkan ke tempatnya. Tiada fail `.mtl` ditulis, jadi bahan dan tekstur hilang."

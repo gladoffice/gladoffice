@@ -47,7 +47,13 @@
       "text": "`<font color>` i inne znaczniki są usuwane, więc kolory znikają. Tekst wewnątrz nich pozostaje."
     },
     {
-      "text": "Kody położenia, takie jak `{\\an8}`, nie są konwertowane i pozostają w tekście. Usuń je lub ręcznie ustaw położenie `line:` dla napisu."
+      "text": "Kody położenia, np. `{\\an8}`, są usuwane, dlatego napisy przewidziane u góry obrazu pojawią się u dołu. Aby je przenieść, dodaj ręcznie ustawienie `line:` do bloku napisów."
+    },
+    {
+      "text": "Znaki `&`, `<` i `>` w tekście są zapisywane jako `&amp;`, `&lt;` i `&gt;` zgodnie z wymaganiami WebVTT, a `&nbsp;` zamienia się w spację nierozdzielającą."
+    },
+    {
+      "text": "Puste wiersze wewnątrz bloku napisów są usuwane, ponieważ pusty wiersz kończy blok w WebVTT."
     },
     {
       "text": "Plik jest zapisywany jako UTF-8, niezależnie od kodowania SRT."
@@ -68,7 +74,7 @@
     },
     {
       "q": "Co jeśli mój plik SRT ma uszkodzony napis?",
-      "a": "Blok bez prawidłowego wiersza czasu jest pomijany. Pozostałe napisy są konwertowane."
+      "a": "Jeśli blok nie ma prawidłowego wiersza z czasem lub czas końca nie jest późniejszy od czasu początku, blok jest pomijany. Pozostałe napisy są konwertowane."
     }
   ],
   "related": [

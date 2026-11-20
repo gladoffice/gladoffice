@@ -55,7 +55,7 @@
     },
     {
       "q": "Tôi có thể kết hợp WebP với JPG và PNG trong một PDF không?",
-      "a": "Có. Hộp thoại Gộp tệp nhận ảnh PNG, JPEG, GIF, BMP và WebP cùng nhau, cùng PDF và tệp Office."
+      "a": "Có. Hộp thoại Gộp tệp nhận ảnh WebP, PNG, JPEG, GIF, BMP, AVIF, TIFF, HEIC và PSD, cùng PDF và tệp Office."
     }
   ],
   "related": [

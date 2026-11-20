@@ -58,7 +58,7 @@
     {
       "h2": "Cara lain berbagi Markdown",
       "paragraphs": [
-        "Untuk mempertahankan tampilan pratinjau, cetak menjadi PDF: di aplikasi Kode & Teks, pilih File › Cetak…. Untuk Word, pakai File › Ekspor sebagai Word ([Markdown ke DOCX](convert/md-to-docx)). Untuk buku elektronik, pakai File › Ekspor sebagai EPUB ([Markdown ke EPUB](convert/md-to-epub))."
+        "Untuk mempertahankan tampilan pratinjau, cetak ke PDF: di aplikasi Kode & Teks, pilih File › Cetak…. Untuk berkas Word, gunakan File › Ekspor sebagai Word… ([Markdown ke DOCX](convert/md-to-docx)). Untuk buku elektronik, gunakan File › Ekspor sebagai EPUB… ([Markdown ke EPUB](convert/md-to-epub))."
       ]
     }
   ],

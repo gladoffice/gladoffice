@@ -7,8 +7,8 @@ export default {
   rotateAngleHint:
     'Giá trị dương xoay theo chiều kim đồng hồ, giá trị âm xoay ngược chiều kim đồng hồ.',
   transform: 'Biến đổi',
-  adjustments: 'Adjustments',
-  imageRotation: 'Image rotation',
+  adjustments: 'Điều chỉnh',
+  imageRotation: 'Xoay ảnh',
   ocrMenu: 'Nhận dạng văn bản (OCR)',
   ocrTitle: 'Nhận dạng văn bản',
   ocrLanguage: 'Ngôn ngữ',

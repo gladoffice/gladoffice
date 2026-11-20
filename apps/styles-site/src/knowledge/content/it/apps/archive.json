@@ -33,7 +33,7 @@
     {
       "glyph": "download",
       "title": "Estrai in una cartella",
-      "text": "Seleziona i file e premi **Estrai**, oppure premi **Estrai tutto**. Se il browser può scrivere in una cartella, ne scegli una e i file vi vengono estratti mantenendo i percorsi delle cartelle."
+      "text": "Seleziona i file e premi **Estrai**, oppure premi **Estrai tutto**. Se il browser può scrivere in una cartella, puoi sceglierne una: i file vi verranno estratti mantenendo i percorsi originali. Se un file non si può estrarre, viene saltato e il suo nome appare nella riga di stato."
     },
     {
       "glyph": "file-down",
@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Salva in ZIP",
-      "text": "File › Salva con nome › Archivio ZIP (.zip) scrive un archivio 7z, TAR o GZ come ZIP con gli stessi file e cartelle. Un ZIP viene salvato senza modifiche."
+      "text": "File › Salva con nome › Archivio ZIP (.zip) salva un archivio 7z, TAR o GZ come ZIP, mantenendo gli stessi file e cartelle. I file che non si possono estrarre vengono omessi; dopo il salvataggio, un avviso ne indica il nome. Un archivio ZIP viene salvato senza modifiche."
     },
     {
       "glyph": "shield-check",
@@ -88,10 +88,10 @@
           "text": "Alcuni file dentro archivi che si aprono: 7z compressi con PPMd, BZip2 o BCJ2 e file ZIP compressi con metodi diversi da Deflate o nessuna compressione. Questi file sono elencati e aprendone uno compare \"Questo elemento è compresso in un modo che GladOffice non può estrarre.\""
         },
         {
-          "text": "Un `.tar.gz` o `.tgz` che una volta estratto supera 2 GB viene rifiutato con \"Questo archivio è troppo grande per essere aperto.\""
+          "text": "Un archivio `.tar.gz` o `.tgz` che supera 500 MB dopo l’estrazione viene rifiutato con il messaggio «Questo archivio è troppo grande per essere aperto», perché mentre viene elencato il contenuto l’intero TAR deve restare in memoria."
         },
         {
-          "text": "In un 7z solido, i file sono compressi insieme in blocchi. Un blocco che una volta estratto supera 2 GB impedisce l'estrazione di tutti i file che contiene."
+          "text": "In un archivio 7z solido, i file vengono compressi insieme in blocchi. Per accedere a un file si deve decomprimere l’intero blocco. Se il blocco decompresso supera 500 MB, non si può estrarre nessuno dei file al suo interno."
         }
       ]
     }

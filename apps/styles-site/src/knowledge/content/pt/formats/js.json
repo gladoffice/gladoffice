@@ -44,7 +44,7 @@
           "text": "Identifica e fecha pares de delimitadores, aplica recuo com Tab e oferece Localizar e substituir com expressões regulares e Ir para a linha."
         },
         {
-          "text": "Desativa a verificação ortográfica para código; você pode ativá-la para comentários e strings."
+          "text": "A verificação ortográfica vem desativada para não sublinhar o código. Ative-a para que o navegador marque palavras com erros de ortografia."
         }
       ]
     }

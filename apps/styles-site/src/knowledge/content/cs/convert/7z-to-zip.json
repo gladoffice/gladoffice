@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Každý soubor, bajt po bajtu."
+      "text": "Každý soubor, který lze rozbalit, bajt po bajtu."
     },
     {
       "text": "Složky včetně prázdných a cesta každého souboru."
@@ -44,21 +44,21 @@
       "text": "Atributy souborů se nezachovají. Složky a soubory bez data dostanou datum převodu."
     },
     {
-      "text": "Převod se zastaví, pokud některý soubor nelze rozbalit: je komprimovaný PPMd, BZip2 či BCJ2 nebo překračuje velikostní limity."
+      "text": "Soubory, které nelze rozbalit, například kvůli PPMd, BZip2, BCJ2 nebo překročení limitu velikosti, se do ZIP nezahrnou. Oznámení uvede jejich názvy."
     }
   ],
   "sections": [
     {
       "h2": "Omezení",
       "paragraphs": [
-        "Celý archiv se rozbaluje v prohlížeči. Jeden soubor může mít po rozbalení nejvýše 500 MB a všechny dohromady 2 GB. Šifrované archivy 7z se neotevřou, takže je nelze převést."
+        "Celý archiv se rozbaluje v prohlížeči. Po rozbalení smí mít jeden soubor nejvýše 500 MB a všechny dohromady nejvýše 2 GB. Solidní blok se rozbaluje celý a nesmí také přesáhnout 500 MB. Šifrované archivy 7z nelze otevřít ani převést."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Proč převod selhal?",
-      "a": "Pro vytvoření ZIP je nutné rozbalit každý soubor. Soubor komprimovaný metodou, kterou GladOffice nepodporuje (PPMd, BZip2, BCJ2), nebo označený **Příliš velké k rozbalení** převod zastaví. Ostatní soubory můžete stále rozbalit."
+      "q": "Proč v ZIP některé soubory chybějí?",
+      "a": "Aby se soubor dostal do ZIP, musí jít rozbalit. Soubor komprimovaný metodou, kterou GladOffice nepodporuje (PPMd, BZip2, BCJ2), nebo označený **Příliš velký k rozbalení** se vynechá. Oznámení po uložení pojmenuje první tři vynechané soubory. Ostatní se zapíšou."
     }
   ],
   "related": [

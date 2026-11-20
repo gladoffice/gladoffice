@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Jak dostanu všechny listy sešitu do jednoho PDF?",
-      "a": "Exportujte každý list přes Soubor › Exportovat PDF… a potom soubory spojte pomocí Sloučit soubory v [aplikaci PDF](apps/pdf). Aplikace PDF také přijímá soubory `.xlsx` přímo a převádí je stejným způsobem."
+      "a": "Exportujte každý list příkazem Soubor › Exportovat do PDF… a pak soubory spojte v [aplikaci PDF](apps/pdf) přes Domů › Vytvořit › Sloučit soubory. Aplikace PDF může také převést soubory `.xlsx` přímo stejným způsobem."
     },
     {
       "q": "Jakou velikost papíru PDF používá?",

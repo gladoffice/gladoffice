@@ -1,6 +1,6 @@
 {
   "title": "Convertir M4A en MP3 gratuitement, sans envoi | GladOffice",
-  "description": "Convertissez les M4A d’iPhone, d’iTunes ou de Dictaphone en MP3 sur votre appareil, à 192 kbit/s. Gratuit, sans envoi ni compte. Changements et réponses.",
+  "description": "Convertissez en MP3 vos M4A d’iPhone, d’iTunes ou de Dictaphone, de 96 à 320 kbit/s, sur votre appareil. Gratuit, sans envoi ni compte. Changements et réponses.",
   "h1": "Convertir M4A en MP3",
   "lead": "Transformez un M4A d’iPhone, d’enregistreur vocal ou de bibliothèque musicale en MP3 lisible partout.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Enregistrez au format MP3",
-      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio MP3 (.mp3)** dans Type de fichier, puis enregistrez."
+      "text": "Choisissez Fichier › Enregistrer sous et sélectionnez **Audio MP3 (.mp3)** comme type de fichier. Dans **Enregistrer en MP3**, choisissez un **Débit** de 96 à 320 kbit/s (192 par défaut), puis appuyez sur **Enregistrer**."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Un M4A AAC est décodé puis réencodé en MP3 à 192 kbit/s : une deuxième compression avec perte, qui supprime encore un peu de détails."
+      "text": "Le son AAC du M4A est décodé puis réencodé en MP3 au débit choisi. Cette seconde compression avec perte réduit encore un peu le niveau de détail."
     },
     {
       "text": "Un enregistrement mono, comme un mémo vocal, devient un MP3 stéréo avec le même son sur les deux canaux."
@@ -63,7 +63,7 @@
     },
     {
       "q": "Quel est le débit du MP3 ?",
-      "a": "192 kbit/s constants, en stéréo. C’est plus que beaucoup de mémos vocaux : le MP3 peut donc être plus gros que le M4A."
+      "a": "Celui choisi dans **Enregistrer en MP3** : 96, 128, 160, 192, 256 ou 320 kbit/s, à débit constant et en stéréo. Le réglage initial de 192 est supérieur aux besoins de la plupart des mémos vocaux ; choisissez 96 ou 128 pour garder un fichier léger."
     }
   ],
   "related": [

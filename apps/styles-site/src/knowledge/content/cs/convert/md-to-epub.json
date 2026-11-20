@@ -15,11 +15,11 @@
     },
     {
       "title": "Zkontrolujte nadpisy",
-      "text": "Tlačítkem Osnova zobrazíte nadpisy. Každý nadpis `#` začíná novou kapitolu."
+      "text": "Nadpisy zobrazíte v nabídce **Osnova**. Každý nadpis `#` začíná novou kapitolu."
     },
     {
       "title": "Exportujte jako EPUB",
-      "text": "Zvolte Soubor › Exportovat jako EPUB."
+      "text": "Zvolte Soubor › Exportovat jako EPUB…. Kniha se vytvoří z textu v editoru včetně neuložených změn."
     },
     {
       "title": "Vyberte místo uložení",
@@ -48,7 +48,7 @@
       "text": "Do knihy se vloží jen obrázky uložené přímo v Markdownu jako adresy `data:`. Obrázek odkazovaný cestou k souboru nebo webovou adresou se změní na alternativní text."
     },
     {
-      "text": "Název knihy je název souboru. Autor není nastavený."
+      "text": "Při exportu z nabídky Soubor se kniha pojmenuje podle souboru. Hromadný převod použije první nadpis, a pokud žádný není, název souboru. Autor se nenastavuje."
     },
     {
       "text": "Jazyk knihy se nastaví podle jazyka vašeho rozhraní GladOffice."
@@ -70,6 +70,10 @@
     {
       "q": "Proč v nabídce Soubor nemám Exportovat jako EPUB?",
       "a": "Zobrazuje se pouze pro soubory Markdown (`.md` nebo `.markdown`). Pokud máte Markdown v souboru `.txt`, nejprve použijte Soubor › Uložit jako… s názvem končícím `.md`."
+    },
+    {
+      "q": "Mohu vynechat obsah?",
+      "a": "Při exportu z nabídky Soubor ne: seznam vždy zahrnuje nadpisy úrovní 1 a 2. Při hromadném převodu vypněte **Obsah** v Nastavení › EPUB. Navigace knihy pak uvádí jen kapitoly."
     }
   ],
   "related": [

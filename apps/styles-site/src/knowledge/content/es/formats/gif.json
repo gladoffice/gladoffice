@@ -55,15 +55,15 @@
     {
       "h2": "Qué hace Imagen con GIF",
       "paragraphs": [
-        "Un GIF estático se abre como imagen. Uno animado se abre con una capa por fotograma, el primero abajo; cada capa es la imagen completa tal como se ve en ese fotograma. No se conservan retardos ni repeticiones. Archivo › Exportar capas como imágenes guarda las capas como `frame-001.png`, `frame-002.png`, etc., en un ZIP.",
-        "Guardar como GIF convierte las capas en fotogramas. Una capa visible crea una imagen estática. Varias crean una animación, con un fotograma por capa de abajo arriba, cada uno dibujado sobre los anteriores, separados por 100 ms y en bucle infinito. Cada fotograma tiene su paleta de hasta 256 colores; cada píxel es transparente u opaco."
+        "Un GIF estático se abre como una imagen. Un GIF animado se abre como una tira de fotogramas bajo el lienzo. Cada uno contiene la imagen completa de ese instante y su duración; también se conserva el número de repeticiones. Puedes reproducir la animación, cambiar una duración, reordenar, añadir o eliminar fotogramas, o activar Papel cebolla para ver los contiguos al actual. Archivo › Exportar capas como imágenes… guarda los fotogramas como `frame-001.png`, `frame-002.png` y así sucesivamente, en un ZIP.",
+        "Al guardar como GIF puedes elegir entre 256 y 16 colores por fotograma y activar el tramado. Con **Usar tiempos originales**, cada fotograma conserva su duración. Si desactivas esa opción, **Duración de fotograma** define una duración común. GIF redondea las duraciones a centésimas de segundo. Una imagen con varias capas visibles y sin fotogramas también se guarda como animación, con un fotograma por capa, de abajo arriba, cada uno dibujado sobre los anteriores. Cada píxel es transparente u opaco."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Abre GIF animados con una capa por fotograma, exporta fotogramas PNG y guarda GIF convirtiendo cada capa visible en un fotograma de animación."
+      "text": "Abre un GIF animado como fotogramas con sus duraciones, permite reproducirlos y editarlos y guarda el GIF con sus tiempos y número de repeticiones."
     }
   ],
   "compare": {
@@ -108,7 +108,7 @@
   "faq": [
     {
       "q": "¿Puedo cambiar la velocidad de la animación?",
-      "a": "No. Cada fotograma que escribe Imagen dura 100 ms: diez fotogramas por segundo, independientemente de los tiempos del GIF abierto."
+      "a": "Sí. La duración en ms aparece bajo cada fotograma de la tira. **Establecer duración** asigna una misma duración a todos los fotogramas seleccionados. La **Velocidad** de la vista previa (0,5×, 1× o 2×) solo cambia la reproducción mientras editas. El archivo conserva las duraciones que hayas definido."
     }
   ]
 }

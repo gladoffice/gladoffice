@@ -58,6 +58,12 @@
         "**72 ppp** produce archivos pequeños para vistas previas o miniaturas. **150 ppp**, la opción predeterminada, es nítida en la mayoría de las pantallas y adecuada para chat y correo. **300 ppp** sirve para imprimir y ampliar texto pequeño; tiene cuatro veces los píxeles de 150 ppp.",
         "Para obtener las fotos dentro del PDF con calidad original, usa Convertir › Extraer imágenes. Guarda cada imagen tal como está almacenada, con las fotos JPEG intactas."
       ]
+    },
+    {
+      "h2": "Varios PDF a la vez",
+      "paragraphs": [
+        "La conversión por lotes guarda cada página de cada PDF como JPG, en un ZIP por PDF (`<name>-jpg.zip`), incluso si solo tiene una página. En Configuración › Imágenes de página puedes ajustar la **Calidad** de 1 a 100 (92 de inicio) y la **Escala**: 1× equivale a 72 dpi; 2×, el valor inicial, a 144 dpi; y 3×, a 216 dpi."
+      ]
     }
   ],
   "related": [

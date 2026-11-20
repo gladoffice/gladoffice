@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai PNG",
-      "text": "Pilih File › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanannya."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Gambar PNG (.png)** di **Simpan sebagai jenis**. Kartu **Opsi PNG** menggunakan **Warna penuh** pada awalnya, sehingga semua piksel dipertahankan. Tekan **OK** dan pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "WebP animasi hanya membuka bingkai pertamanya, sehingga PNG menjadi gambar diam."
+      "text": "WebP animasi dibuka sebagai rangkaian bingkai dan disimpan sebagai PNG animasi (APNG) dengan jeda yang sama. Aplikasi yang tidak mendukung APNG menampilkan bingkai pertama."
     },
     {
       "text": "PNG biasanya lebih besar daripada WebP, sering kali beberapa kali lipat untuk foto."

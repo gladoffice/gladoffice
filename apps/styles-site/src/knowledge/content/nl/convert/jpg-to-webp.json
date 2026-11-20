@@ -15,7 +15,7 @@
     },
     {
       "title": "Opslaan als WebP",
-      "text": "Kies Bestand › Opslaan als… en selecteer **WebP-afbeelding (.webp)** bij **Opslaan als type**. Het dialoogvenster **Kwaliteit** toont een schuifregelaar van 1 tot 100, met beginwaarde 90, en de resulterende bestandsgrootte. Druk op **OK** en kies waar je het opslaat."
+      "text": "Kies Bestand › Opslaan als… en selecteer **WebP-afbeelding (.webp)** bij **Opslaan als type**. In **WebP-opties** staat een schuifregelaar voor **Kwaliteit** van 1 tot 100, met 90 als beginwaarde en de resulterende bestandsgrootte. Vink **Verliesvrij** aan om alle pixels te behouden. Druk op **OK** en kies waar je opslaat."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "WebP heeft kwaliteitsverlies: de foto wordt opnieuw gecomprimeerd en verliest dus wat extra detail."
     },
     {
-      "text": "De eigen WebP-encoder van je browser schrijft het bestand. Chrome, Edge en Firefox hebben er een. Safari niet: daar bevat het bestand PNG-gegevens met een `.webp`-naam. Gebruik dus een andere browser voor deze omzetting."
+      "text": "Safari kan geen WebP schrijven. Opslaan als biedt het daarom alleen aan in Chrome, Edge, Firefox en andere browsers die WebP kunnen coderen. De encoder van de browser schrijft daar het bestand met verlies."
     },
     {
       "text": "De EXIF-gegevens van de foto (opnamedatum, camera, locatie) worden niet gekopieerd en komen daardoor ook niet op je website."

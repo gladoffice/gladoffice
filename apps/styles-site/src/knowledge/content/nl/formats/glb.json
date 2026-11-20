@@ -53,7 +53,7 @@
     {
       "h2": "GLB in GladOffice",
       "paragraphs": [
-        "De [3D-model-app](apps/model) opent een GLB en toont die met rondkijkbediening, draadmodel, raster en assen, afmetingen, driehoeken en vertices. Een GLB gecomprimeerd met Draco, KTX2 of meshopt opent niet: de app meldt dat er een decoder nodig is die niet is inbegrepen. Animaties worden niet afgespeeld.",
+        "De [app 3D-model](apps/model) opent GLB. Je kunt rond het model draaien, het draadmodel, raster en de assen tonen en de afmetingen en het aantal driehoeken en hoekpunten bekijken. Ook een GLB met Draco- of meshopt-compressie of met KTX2-texturen opent. De vereiste decoder wordt alleen voor zo'n bestand geladen. Animaties worden niet afgespeeld.",
         "Bestand › Opslaan als… schrijft het opnieuw als GLB of als OBJ of STL. OBJ en STL behouden alleen de vormen, zoals de omzettingspagina's uitleggen."
       ]
     }

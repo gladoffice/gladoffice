@@ -34,7 +34,7 @@
       "h2": "Cara GladOffice membuka templat",
       "paragraphs": [
         "Aplikasi Spreadsheet bekerja seperti Excel. Membuka `budget.xltx` menghasilkan buku kerja baru bernama `budget.xlsx`, dengan lembar, rumus, dan gaya yang sama. Simpan pertama meminta lokasi penyimpanan, sehingga templat tidak pernah ditimpa.",
-        "Templat `.xltm` dibuka dengan cara yang sama sebagai buku kerja `.xlsm` baru, dengan makronya dipertahankan. GladOffice tidak menyimpan berkas sebagai templat."
+        "Templat `.xltm` dibuka dengan cara yang sama sebagai buku kerja `.xlsm` baru, dengan makro yang tetap dipertahankan."
       ]
     }
   ],

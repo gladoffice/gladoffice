@@ -52,7 +52,7 @@
       "h2": "FLAC yang ditulis oleh GladOffice",
       "paragraphs": [
         "Aplikasi Audio mempunyai pengekod FLAC sendiri, dengan peramal tetap dan LPC serta pengekodan Rice. Ia mengekalkan setiap saluran, sehingga lapan, dan kadar sampel fail, serta menulis 16 atau 24 bit. Menyahkod fail mengembalikan setiap sampel.",
-        "Ia menulis 24 bit apabila bunyi berasal daripada WAV 24 bit, 32 bit atau titik apung, dan 16 bit jika tidak. Satu-satunya blok metadata ialah `STREAMINFO` dengan jumlah semak MD5; tiada tag atau imej kulit."
+        "Simpan mengekalkan kedalaman bit fail yang dibuka, iaitu 16 atau 24 bit, yang dibaca daripada pengepala fail. Simpan Sebagai menyenaraikan **Audio FLAC, 16-bit** dan **Audio FLAC, 24-bit**, dengan kedalaman fail asal didahulukan. Satu-satunya blok metadata ialah `STREAMINFO` dengan jumlah semak MD5. Tiada tag atau imej kulit album disimpan."
       ]
     }
   ],
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Adakah FLAC 24 bit kekal 24 bit dalam GladOffice?",
-      "a": "Tidak dengan Simpan. Pelayar menyahkod FLAC tanpa menyatakan kedalaman bitnya, jadi aplikasi Audio menyimpan FLAC pada 16 bit. Untuk mengekalkan 24 bit, pilih Fail › Simpan Sebagai… dan **Audio WAV, 24-bit**."
+      "a": "Ya. Apl Audio membaca kedalaman bit daripada pengepala FLAC kerana penyahkod pelayar tidak menyatakannya. Simpan menulis semula 24 bit. FLAC 16 bit kekal 16 bit melainkan anda memilih **Audio FLAC, 24-bit** dalam Simpan Sebagai."
     },
     {
       "q": "Adakah tag dan imej kulit dikekalkan?",

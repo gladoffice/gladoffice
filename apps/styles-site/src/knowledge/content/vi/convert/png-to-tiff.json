@@ -15,12 +15,12 @@
     },
     {
       "title": "Lưu dưới dạng TIFF",
-      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Hình ảnh TIFF (.tif)** trong **Loại tệp** rồi chọn nơi lưu. Mô-đun TIFF tải lần đầu."
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi chọn **Hình ảnh TIFF (.tif)** trong **Loại tệp**. Trong thẻ **Tùy chọn TIFF**, chọn **Không**, **LZW** hoặc **Deflate** ở mục **Nén**. Bấm **OK** rồi chọn nơi lưu. Mô-đun TIFF được tải trong lần dùng đầu tiên."
     }
   ],
   "kept": [
     {
-      "text": "Mọi pixel chính xác: TIFF không nén, không mất dữ liệu."
+      "text": "Từng điểm ảnh được giữ nguyên: TIFF không mất dữ liệu dù có nén hay không."
     },
     {
       "text": "Độ trong suốt lưu dạng kênh alpha."
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "TIFF không nén, 4 byte mỗi pixel nên lớn hơn PNG nhiều. Ảnh 3000 × 2000 thành khoảng 24 MB."
+      "text": "Nếu để **Nén** ở mức Không, TIFF dùng 4 byte mỗi điểm ảnh, nên ảnh 3000 × 2000 có dung lượng khoảng 24 MB. LZW và Deflate giảm dung lượng mà không mất dữ liệu."
     },
     {
       "text": "Tệp ghi 8 bit mỗi kênh; PNG 16-bit giảm còn 8."

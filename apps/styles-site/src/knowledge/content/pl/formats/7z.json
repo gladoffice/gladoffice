@@ -58,7 +58,7 @@
       "h2": "Jak działa czytnik 7z",
       "paragraphs": [
         "GladOffice odczytuje 7z własnym kodem TypeScript, napisanym na podstawie LZMA SDK w domenie publicznej, bez WebAssembly. Czytnik ładuje się dopiero przy otwarciu pierwszego pliku 7z.",
-        "Blok rozpakowujący się do ponad 2 GB uniemożliwia wypakowanie wszystkich swoich plików, a pojedynczy plik ponad 500 MB jest na liście, ale nie jest wypakowywany."
+        "Jeśli blok po wypakowaniu przekracza 500 MB, nie można wypakować żadnego z jego plików. Pojedynczy plik większy niż 500 MB pojawia się na liście, ale nie jest wypakowywany."
       ]
     }
   ],

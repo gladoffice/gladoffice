@@ -109,7 +109,7 @@
   "faq": [
     {
       "q": "Perché il mio TTF non si apre?",
-      "a": "L'app Carattere rifiuta raccolte che contengono più font in un file, di solito `.ttc`. Un file danneggiato mostra \"Il carattere è danneggiato e non può essere letto.\""
+      "a": "Il carattere potrebbe essere danneggiato e l’app mostrerà «Il carattere è danneggiato e non può essere letto». Oppure potrebbe non essere un carattere: «Questo file non è un carattere leggibile da GladOffice». Una raccolta di caratteri con estensione `.ttf` si apre e mostra il primo carattere che contiene."
     }
   ]
 }

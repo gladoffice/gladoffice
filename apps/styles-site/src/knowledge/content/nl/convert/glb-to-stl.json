@@ -61,8 +61,8 @@
       "a": "Nee. STL heeft geen kleuren en de app schrijft een gewone binaire STL. Formaten zoals 3MF bevatten kleuren, maar de app 3D-model schrijft die niet."
     },
     {
-      "q": "Mijn GLB meldt dat een decoder nodig is. Wat kan ik doen?",
-      "a": "Het is gecomprimeerd met Draco, meshopt of KTX2, die de app 3D-model niet kan lezen. Exporteer het opnieuw zonder compressie vanuit het programma waarmee het gemaakt is."
+      "q": "Mijn GLB geeft een melding dat een decoder niet kon worden geladen. Wat kan ik doen?",
+      "a": "Het model is gecomprimeerd met Draco, meshopt of KTX2. De app laadt de decoder zodra een bestand die voor het eerst nodig heeft. Als je offline bent en de decoder nog nooit is geladen, zie je bijvoorbeeld ‘De Draco-decoder kon niet worden geladen’. Open het bestand opnieuw wanneer je online bent."
     },
     {
       "q": "Wordt een geanimeerd model in een pose geprint?",

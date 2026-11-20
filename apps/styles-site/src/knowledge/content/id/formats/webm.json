@@ -41,10 +41,10 @@
           "text": "[Aplikasi Video](apps/video) memutar WebM dengan pemutar browser. WebM hasil rekaman browser sering tidak memuat durasi pada header; aplikasi mencari durasinya sebelum diputar."
         },
         {
-          "text": "Menyimpan WebM dengan VP9, AV1, atau VP8, yang pertama dapat dienkode browser, serta suara Opus atau Vorbis."
+          "text": "WebM disimpan dengan video VP9, atau VP8 jika browser tidak dapat mengodekan VP9, serta audio Opus atau Vorbis."
         },
         {
-          "text": "WebM yang disimpan sebagai MP4 mempertahankan gambar VP9, AV1, atau VP8 jika seluruh video disimpan, karena MP4 juga mendukung codec tersebut."
+          "text": "Jika disimpan sebagai MP4, gambar VP9, VP8, atau AV1 dari WebM dikodekan ulang menjadi H.264. Audio Opus menjadi AAC jika browser dapat mengodekan AAC."
         },
         {
           "text": "Transparansi dalam WebM VP9 atau VP8 tidak dipertahankan saat disimpan."

@@ -15,8 +15,8 @@
       "text": "Só os autocontidos: um `.gltf` cujo `.bin` ou imagens estejam em outros arquivos abre sem eles ou não abre"
     },
     {
-      "label": "Não incluídos",
-      "text": "Decodificadores Draco, KTX2 e meshopt; um modelo que precisa de um deles informa isso"
+      "label": "glTF compactado",
+      "text": "Abre Draco, meshopt e KTX2; cada decodificador só é carregado para arquivos que precisam dele."
     },
     {
       "label": "Requer",
@@ -83,7 +83,7 @@
       "h2": "Salvar e exportar",
       "list": [
         {
-          "text": "**GLB**: malhas, materiais, texturas, cores dos vértices e árvore de nós. Animações não são salvas. Desative **Estrutura de arame** antes: enquanto estiver ativada, o GLB é gravado como linhas."
+          "text": "**GLB**: malhas, materiais, texturas, cores de vértices e árvore de nós. Animações e compactação Draco ou meshopt não são salvas. A malha de arame, a grade e os eixos fazem parte da visualização e não vão para o arquivo."
         },
         {
           "text": "**OBJ**: geometria, coordenadas de textura, normais, nomes dos objetos e cores dos vértices, com as posições transformadas para seu lugar. Nenhum arquivo `.mtl` é gravado, então materiais e texturas são perdidos."

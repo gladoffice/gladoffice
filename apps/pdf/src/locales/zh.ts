@@ -200,7 +200,7 @@ export default {
   'status.zoomLevel': '缩放级别',
   'status.fitWidth': '适应宽度',
   'status.fitWidthHeight': '适应宽高',
-  'status.shortcuts': 'Keyboard shortcuts',
+  'status.shortcuts': '键盘快捷键',
   'dialogs.password.title': '需要密码',
   'dialogs.password.body': '“{name}”已受保护。请输入密码将其打开。',
   'dialogs.password.wrong': '密码不正确，请重试。',

@@ -66,7 +66,7 @@
       "h2": "Textová a naskenovaná PDF",
       "paragraphs": [
         "PDF vytvořený z dokumentu obsahuje skutečný text: můžete ho hledat, kopírovat a převádět. Naskenovaný PDF obsahuje jen obrázky stránek, takže není co hledat ani kopírovat. Pokud žádná z prvních stránek (nejvýše pěti) nemá text a alespoň jedna má obrázek, aplikace PDF zobrazí lištu s oznámením, že PDF vypadá jako sken, a nabídne **Rozpoznat text**.",
-        "Převod › Rozpoznat text přečte obrázky stránek a přidá nad ně neviditelnou prohledávatelnou textovou vrstvu. Angličtina je součástí; ostatní jazyky rozhraní se při prvním použití stáhnou z vlastního webu GladOffice. Převod › Do Wordu a Do PowerPointu rozpoznávají naskenované stránky samy; Do Excelu ne, proto nejprve spusťte Rozpoznat text."
+        "Převést › Rozpoznat text přečte obrazy stránek v jednom z 21 jazyků rozhraní a přidá neviditelnou prohledávatelnou textovou vrstvu. Soubor každého jazyka se při prvním použití stáhne z webu GladOffice a zůstane dostupný offline. Dialog předvolí poslední jazyk vybraný zde nebo v editoru obrázků. Převést › Do Wordu a Do PowerPointu rozpoznávají skenované stránky automaticky v jazyce rozhraní a v angličtině. Do Excelu to nedělá; nejprve spusťte Rozpoznat text."
       ]
     },
     {
@@ -80,7 +80,7 @@
   "apps": [
     {
       "app": "pdf",
-      "text": "Čte, upravuje, komentuje, vyplňuje a podepisuje PDF, rozpoznává naskenovaný text a převádí PDF do Wordu, Excelu, PowerPointu, obrázků a prostého textu."
+      "text": "Čte, upravuje, komentuje, vyplňuje, podepisuje a začerňuje PDF, rozpoznává naskenovaný text a převádí PDF do Wordu, Excelu, PowerPointu, obrázků a prostého textu. Domů › Sloučit soubory vytvoří nové PDF z PDF, obrázků, souborů Word, Excel a PowerPoint, webových stránek a Markdownu."
     }
   ],
   "compare": {

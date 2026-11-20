@@ -61,8 +61,8 @@
       "a": "Ne. STL nemá barvy a aplikace zapisuje běžný binární STL. Formáty jako 3MF barvy uchovávají, ale aplikace 3D model je nezapisuje."
     },
     {
-      "q": "GLB hlásí, že potřebuje dekodér. Co mohu dělat?",
-      "a": "Je komprimovaný Draco, meshopt či KTX2, které aplikace 3D model neumí číst. Exportujte jej znovu bez komprese z původního programu."
+      "q": "Při otevření GLB se zobrazí hlášení, že dekodér nelze načíst. Co mám dělat?",
+      "a": "Model je komprimován pomocí Draco, meshopt nebo KTX2. Aplikace dekodér načte, jakmile ho poprvé potřebuje některý soubor. Pokud jste offline a dosud se nenačetl, objeví se například „Dekodér Draco se nepodařilo načíst.“ Otevřete soubor znovu po připojení."
     },
     {
       "q": "Vytiskne se animovaný model v určité póze?",

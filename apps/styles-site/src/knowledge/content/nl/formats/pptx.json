@@ -61,7 +61,8 @@
       "h2": "Hoe GladOffice PPTX verwerkt",
       "paragraphs": [
         "De [app Presentatie](apps/slides) opent een PPTX om te bewerken en slaat je wijzigingen terug op in hetzelfde pakket. Elke ongewijzigde dia en elk ongewijzigd object behoudt exact zijn XML, zodat diamodellen, indelingen, grafieken, SmartArt, media en ingesloten objecten behouden blijven. Objecten die de editor nog niet kan bewerken verschijnen als hun opgeslagen afbeelding en blijven ongewijzigd behouden.",
-        "Een nieuwe presentatie is 1920 × 1080 px, gelijk aan de 16:9-dia van PowerPoint bij 6350 EMU per pixel. Lettertypen worden niet ingesloten in het bestand."
+        "Een nieuwe presentatie is 1920 × 1080 px, gelijk aan de 16:9-dia van PowerPoint bij 6350 EMU per pixel. Lettertypen worden niet ingesloten in het bestand.",
+        "Ook PPTX-, PPTM-, PPSX-, PPT- en ODP-bestanden kunnen in een PDF. In de PDF-app sturen Start › Bestanden combineren en Pagina's › Invoegen elke presentatie naar de app Presentatie, die via de eigen PDF-export één pagina per dia teruggeeft."
       ]
     }
   ],

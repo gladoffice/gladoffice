@@ -16,8 +16,8 @@
       "text": "Nein. Die App Schriftart ist ein Betrachter."
     },
     {
-      "label": "Öffnet nicht",
-      "text": "Schriftsammlungen (`.ttc`, `.otc`)"
+      "label": "Schriftsammlungen (`.ttc`, `.otc`)",
+      "text": "Es wird die erste Schrift der Datei geöffnet und mit „Speichern unter“ gespeichert. Die übrigen Schriften lassen sich nicht auswählen."
     }
   ],
   "features": [

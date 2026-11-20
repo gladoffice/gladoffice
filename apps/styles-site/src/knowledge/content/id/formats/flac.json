@@ -52,7 +52,7 @@
       "h2": "Yang ditulis GladOffice sebagai FLAC",
       "paragraphs": [
         "Aplikasi Audio memiliki encoder FLAC sendiri, dengan prediktor tetap dan LPC serta pengodean Rice. Encoder mempertahankan semua kanal, hingga delapan, dan laju sampel berkas, lalu menulis 16 atau 24 bit. Dekode berkas mengembalikan setiap sampel.",
-        "Encoder menulis 24 bit jika suara berasal dari WAV 24-bit, 32-bit, atau floating-point, dan 16 bit untuk lainnya. Satu-satunya blok metadata adalah `STREAMINFO` dengan checksum MD5; tidak ada tag atau gambar sampul."
+        "Simpan mempertahankan kedalaman bit berkas yang dibuka, 16 atau 24 bit, berdasarkan header berkas tersebut. Simpan Sebagai menampilkan **Audio FLAC, 16-bit** dan **Audio FLAC, 24-bit**, dengan kedalaman bit asli di urutan pertama. Satu-satunya blok metadata adalah `STREAMINFO` dengan checksum MD5. Tag dan gambar sampul tidak disertakan."
       ]
     }
   ],
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Apakah FLAC 24-bit tetap 24-bit di GladOffice?",
-      "a": "Tidak dengan Simpan. Browser mendekode FLAC tanpa menyebut kedalaman bitnya, sehingga aplikasi Audio menyimpan FLAC pada 16 bit. Untuk mempertahankan 24 bit, pilih File › Simpan Sebagai… dan **Audio WAV, 24-bit**."
+      "a": "Ya. Aplikasi Audio membaca kedalaman bit dari header FLAC karena dekoder browser tidak melaporkannya. Simpan menuliskan kembali 24 bit. FLAC 16-bit tetap 16-bit kecuali Anda memilih **Audio FLAC, 24-bit** di Simpan Sebagai."
     },
     {
       "q": "Apakah tag dan gambar sampul dipertahankan?",

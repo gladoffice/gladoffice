@@ -41,7 +41,7 @@
       "text": "Formátování, sloučené buňky, grafy a makra nejsou součástí CSV."
     },
     {
-      "text": "Kde převodník nemůže běžet, soubor se přesto otevře jednodušší čtečkou; hodnoty a vzorce se přenesou a data se zobrazí ve standardním formátu."
+      "text": "Pokud převodník nemůže běžet, soubor se otevře jednodušší čtečkou. Hodnoty a kalendářní data zůstanou, ale u většiny vzorců se načtou jen jejich poslední výsledky, takže se před exportem už nepřepočítají."
     }
   ],
   "related": [

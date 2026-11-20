@@ -64,6 +64,12 @@
         "Fail ialah EPUB 3 dengan `toc.ncx` EPUB 2, supaya pembaca lama juga menemui isi kandungan. Entri `mimetype` diletakkan dahulu, diikuti kulit, halaman isi kandungan dan fail bagi setiap bab.",
         "Untuk Kindle, buka EPUB dalam aplikasi [E-buku](apps/ebook) dan simpan sebagai AZW3; peranti Kindle tidak membaca EPUB yang disalin melalui kabel."
       ]
+    },
+    {
+      "h2": "EPUB dalam Penukaran kelompok",
+      "paragraphs": [
+        "Penukaran kelompok menghasilkan buku yang sama daripada banyak fail Word, dengan satu perbezaan: tajuk pertama menjadi judul buku. Nama fail hanya digunakan jika tiada tajuk. Dalam Tetapan › EPUB, kosongkan **Jadual kandungan** supaya senarai kandungan buku hanya menyenaraikan bab."
+      ]
     }
   ],
   "faq": [

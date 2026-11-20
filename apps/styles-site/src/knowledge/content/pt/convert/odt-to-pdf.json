@@ -30,6 +30,9 @@
     },
     {
       "text": "Texto selecionável e pesquisável e links web clicáveis."
+    },
+    {
+      "text": "Os títulos do documento viram indicadores organizados por nível, nos quais você pode clicar no leitor de PDF."
     }
   ],
   "changes": [
@@ -41,9 +44,6 @@
     },
     {
       "text": "Fontes ausentes no dispositivo são renderizadas com uma fonte semelhante, identificada em um aviso após exportar."
-    },
-    {
-      "text": "Os títulos não geram marcadores de PDF."
     }
   ],
   "sections": [

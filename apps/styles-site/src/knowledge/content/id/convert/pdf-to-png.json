@@ -53,7 +53,8 @@
       "h2": "Gambar halaman atau gambar di dalamnya",
       "paragraphs": [
         "Ke gambar menggambar seluruh halaman. Jika hanya ingin foto dan grafik yang ditempatkan dalam PDF, pilih Konversi › Ekstrak gambar. Fitur menyimpan setiap gambar dalam formatnya sendiri (foto JPEG tanpa perubahan, gambar lain sebagai PNG), bisa melewati ikon kecil, dan menyimpan satu salinan gambar berulang. Anda juga bisa memilih **Ubah semua ke PNG** di sana.",
-        "Untuk menyalin satu gambar, pilih alat Pilih, klik gambar, lalu pilih **Salin gambar** atau **Simpan gambar sebagai…** dari menunya."
+        "Untuk menyalin satu gambar, pilih alat Pilih, klik gambar, lalu pilih **Salin gambar** atau **Simpan gambar sebagai…** dari menunya.",
+        "Konversi massal ke PNG hanya mengambil halaman pertama setiap PDF, pada 150 dpi. Untuk menyimpan setiap halaman PDF, gunakan Konversi › Ke gambar di sini."
       ]
     }
   ],

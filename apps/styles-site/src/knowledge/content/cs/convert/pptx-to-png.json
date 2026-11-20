@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otevřete prezentaci a přejděte na snímek",
-      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte prezentaci. Klikněte na požadovaný snímek v panelu snímků."
+      "text": "Na této stránce klikněte na **Otevřít prezentaci**, zvolte Soubor › Otevřít… a vyberte prezentaci. Klikněte na požadovaný snímek v pruhu snímků."
     },
     {
       "title": "Vyberte PNG a velikost",
@@ -63,6 +63,10 @@
     {
       "q": "Budou moje písma v obrázku vypadat správně?",
       "a": "Ano u písem, která aplikace má: export přenese do obrázku potřebné části písem snímku. Písma, která aplikaci chybějí, se vykreslí podobným písmem stejně jako v editoru."
+    },
+    {
+      "q": "Uloží hromadný převod každý snímek jako PNG?",
+      "a": "Ne. Z prezentace uloží jeden PNG z prvního snímku. Pro všechny snímky nastavte v dialogu exportu **Stránky** na **Vše**. Uloží se do jednoho ZIP."
     }
   ]
 }

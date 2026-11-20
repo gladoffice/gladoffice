@@ -43,7 +43,7 @@
           "text": "Slaat een bestand dat met een oudere codering of UTF-16 zonder bytevolgordemarkering is gelezen op als UTF-8, tenzij je de oorspronkelijke codering kiest onder Opslaan met codering. UTF-8- en UTF-16-bestanden met een bytevolgordemarkering behouden die; een onbewerkt bestand wordt byte voor byte terug opgeslagen."
         },
         {
-          "text": "Biedt Zoeken en vervangen, Regelterugloop, Spelling controleren en Bestand › Afdrukken."
+          "text": "Biedt Zoeken en vervangen, Regels afbreken, Spelling controleren (staat standaard uit) en Bestand › Afdrukken… om de tekst af te drukken."
         },
         {
           "text": "Een nieuw tekstdocument heet `Untitled.txt`. Als de eerste regel een Markdown-kop is, krijgt het de naam van de kop en wordt het een `.md`-bestand."

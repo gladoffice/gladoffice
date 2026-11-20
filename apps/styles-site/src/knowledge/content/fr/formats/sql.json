@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "GladOffice peut-il ouvrir une base .db ou .sqlite ?",
-      "a": "Non. Ce sont des fichiers de base binaires, pas du texte SQL, et aucune application GladOffice ne les ouvre."
+      "a": "Pas comme base de données. Ces fichiers binaires s’ouvrent dans la visionneuse hexadécimale, qui affiche les octets et identifie les fichiers SQLite comme tels. Elle ne lit ni tables ni lignes."
     },
     {
       "q": "Comment afficher une table d’un export SQL dans le tableur ?",

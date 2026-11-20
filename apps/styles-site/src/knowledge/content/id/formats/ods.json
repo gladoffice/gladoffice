@@ -37,7 +37,8 @@
     {
       "h2": "Cara GladOffice membuka ODS",
       "paragraphs": [
-        "Aplikasi Spreadsheet membuka `.ods` melalui konverter dokumen, LibreOffice yang juga membuat format ini, sehingga gaya, sel gabungan, dan lebar kolom ikut dipindahkan. Buku kerja tetap `.ods`: Simpan menulisnya kembali sebagai `.ods`."
+        "Aplikasi Spreadsheet membuka `.ods` melalui konverter dokumen, LibreOffice yang juga membuat format ini, sehingga gaya, sel gabungan, dan lebar kolom ikut dipindahkan. Buku kerja tetap `.ods`: Simpan menulisnya kembali sebagai `.ods`.",
+        "Tanpa konverter, pembaca bawaan yang lebih sederhana membuat salinan `.xlsx` baru. Rumus OpenFormula diubah ke sintaks Excel dan tetap berfungsi. Rumus tanpa padanan Excel, misalnya yang menggunakan fungsi khusus ODF atau rentang lintas lembar, hanya mempertahankan nilainya."
       ]
     }
   ],

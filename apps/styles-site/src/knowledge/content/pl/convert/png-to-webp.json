@@ -15,7 +15,7 @@
     },
     {
       "title": "Zapisz jako WebP",
-      "text": "Wybierz Plik › Zapisz jako… i **Obraz WebP (.webp)** w polu **Zapisz jako typ**. Okno **Jakość** ma suwak od 1 do 100, początkowo 90, i wynikowy rozmiar. Naciśnij **OK** i wybierz miejsce zapisu."
+      "text": "Wybierz Plik › Zapisz jako…, a w polu **Typ pliku** wybierz **Obraz WebP (.webp)**. Karta **Opcje WebP** pokazuje suwak **Jakość** od 1 do 100 (domyślnie 90) oraz wynikowy rozmiar pliku. Zaznacz **Bezstratnie**, by zachować każdy piksel. Kliknij **OK** i wybierz miejsce zapisu."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "WebP jest zapisywany stratnie, z wybraną jakością, a nie bezstratnie. Drobny tekst i cienkie linie mogą się lekko rozmyć."
+      "text": "WebP jest stratny z wybraną jakością, chyba że zaznaczysz **Bezstratnie**. Stratna kompresja może nieco rozmyć drobny tekst i cienkie linie."
     },
     {
-      "text": "Plik zapisuje koder WebP przeglądarki. Chrome, Edge i Firefox go mają. Safari nie: tam plik zawiera dane PNG pod nazwą `.webp`, więc do konwersji użyj innej przeglądarki."
+      "text": "Stratny WebP zapisuje koder przeglądarki, a bezstratny koder GladOffice. Safari nie zapisuje WebP, więc nie oferuje go w Zapisz jako. Do tej konwersji użyj Chrome, Edge lub Firefox."
     },
     {
       "text": "16-bitowy PNG jest zapisywany z 8 bitami na kanał, bo tyle obsługuje WebP."
@@ -42,9 +42,9 @@
   ],
   "sections": [
     {
-      "h2": "Aplikacja Obraz zapisuje stratny WebP",
+      "h2": "Stratny i bezstratny WebP",
       "paragraphs": [
-        "WebP ma tryb bezstratny, ale aplikacja Obraz zapisuje stratny WebP. W przypadku zrzutów ekranu z tekstem i grafiki pikselowej, które muszą pozostać dokładne, zachowaj PNG."
+        "Stratny WebP daje najmniejsze pliki dla zdjęć i dużych grafik. Aby zachować każdy szczegół na zrzutach ekranu z tekstem i w grafice pikselowej, zaznacz **Bezstratnie**. Wtedy WebP zachowuje wszystkie piksele z PNG, a suwak jakości jest nieaktywny."
       ]
     }
   ],

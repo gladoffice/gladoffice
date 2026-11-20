@@ -41,7 +41,7 @@
       "text": "Opmaak, samengevoegde cellen, grafieken en macro's maken geen deel uit van CSV."
     },
     {
-      "text": "Als de converter niet kan draaien, opent het bestand toch via een eenvoudigere lezer; waarden en formules gaan mee en datums verschijnen in een standaardnotatie."
+      "text": "Als de converter niet kan draaien, opent het bestand alsnog in een eenvoudiger lezer. Waarden en datums blijven behouden, maar de meeste formules worden geïmporteerd als hun laatste resultaat. Ze worden voor de export dus niet meer herberekend."
     }
   ],
   "related": [

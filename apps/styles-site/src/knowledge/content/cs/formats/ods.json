@@ -37,7 +37,8 @@
     {
       "h2": "Jak GladOffice otevírá ODS",
       "paragraphs": [
-        "Aplikace Tabulka otevírá `.ods` přes převodník dokumentů, tentýž LibreOffice, který formát vytváří, takže se přenesou styly, sloučené buňky i šířky sloupců. Sešit zůstává `.ods`: Uložit ho zapíše zpět jako `.ods`."
+        "Aplikace Tabulka otevírá `.ods` přes převodník dokumentů, tentýž LibreOffice, který formát vytváří, takže se přenesou styly, sloučené buňky i šířky sloupců. Sešit zůstává `.ods`: Uložit ho zapíše zpět jako `.ods`.",
+        "Bez převodníku převezme práci jednodušší vestavěná čtečka a vytvoří novou kopii `.xlsx`. Vzorce OpenFormula se přepíšou do syntaxe Excelu a dále fungují. U vzorce bez obdoby v Excelu, například s funkcí specifickou pro ODF nebo s rozsahem přes několik listů, zůstane jen hodnota."
       ]
     }
   ],

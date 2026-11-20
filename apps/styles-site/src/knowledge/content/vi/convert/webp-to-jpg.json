@@ -15,7 +15,7 @@
     },
     {
       "title": "Lưu dưới dạng JPEG",
-      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Hình ảnh JPEG (.jpg)** dưới **Loại tệp**. Hộp thoại **Chất lượng** có thanh trượt từ 1 đến 100, bắt đầu ở 90, kèm dung lượng tệp sẽ tạo. Nhấn **OK**, rồi chọn nơi lưu."
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi chọn **Hình ảnh JPEG (.jpg)** trong **Loại tệp**. Thẻ **Tùy chọn JPEG** hiển thị thanh trượt **Chất lượng** từ 1 đến 100, mặc định 90, cùng dung lượng tệp tương ứng. Bấm **OK** rồi chọn nơi lưu."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "Vùng trong suốt, thường có trong logo và nhãn dán WebP, thành trắng."
     },
     {
-      "text": "WebP động chỉ mở khung hình đầu tiên, nên JPG là ảnh tĩnh."
+      "text": "JPG chỉ chứa một ảnh tĩnh. WebP động mở thành nhiều khung, sau đó được gộp với khung trên cùng đè lên các khung khác. Để giữ khung khác, bấm biểu tượng con mắt trên dải khung để ẩn những khung không cần."
     },
     {
       "text": "Ảnh được nén lần thứ hai ở chất lượng bạn chọn. WebP mất dữ liệu đã mất một số chi tiết, và JPG làm mất thêm một ít."
@@ -47,7 +47,7 @@
     {
       "h2": "Giữ độ trong suốt hoặc chuyển động",
       "paragraphs": [
-        "Nếu WebP có nền trong suốt, hãy lưu thành PNG: xem [WebP sang PNG](convert/webp-to-png). Hiện tệp WebP động không giữ được chuyển động trong ứng dụng Hình ảnh vì chỉ mở khung hình đầu tiên."
+        "Nếu WebP có nền trong suốt, hãy lưu thành PNG: xem [WebP sang PNG](convert/webp-to-png). Để giữ chuyển động của WebP động, lưu thành GIF hoặc PNG. Ứng dụng Ảnh ghi các định dạng đó dưới dạng ảnh động với thời lượng từng khung như cũ."
       ]
     }
   ],

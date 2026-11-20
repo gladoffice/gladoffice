@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Xuất",
-      "text": "PowerPoint (`.pptx`), tài liệu phát tay dạng Word, PDF, PNG, JPG, video (MP4 hoặc WebM), GIF động, HTML, SVG và `.glad`, từ Tệp › Xuất thiết kế"
+      "text": "PowerPoint (`.pptx`), bản in phát tay dạng tệp Word, PDF, PNG, JPG, video (MP4 hoặc WebM), ảnh động GIF, APNG hoặc WebP, HTML, bản dựng HyperFrames, SVG và `.glad`, qua Tệp › Xuất thiết kế"
     },
     {
       "label": "Lưu dưới dạng",
@@ -62,12 +62,12 @@
     {
       "glyph": "layout-template",
       "title": "Trang chiếu cái và bố cục",
-      "text": "Xem › Trang chiếu cái sửa trang cái và các bố cục, các trang chiếu sẽ theo đó. Lưu làm mẫu giữ diện mạo bản trình bày trong Mẫu của tôi."
+      "text": "Nút **Trang chiếu cái** trên thanh trạng thái mở trang chiếu cái và các bố cục thay cho các trang chiếu. Khi đóng chế độ này, các trang chiếu áp dụng thay đổi. Lưu làm mẫu giữ giao diện của bản trình bày trong Mẫu của tôi."
     },
     {
       "glyph": "film",
       "title": "Video và GIF động",
-      "text": "Xuất bản trình bày thành video MP4 hoặc WebM hay GIF động, phát hoạt ảnh và chuyển tiếp như khi trình chiếu."
+      "text": "Xuất bản trình bày thành video MP4 hoặc WebM để phát hiệu ứng động và chuyển cảnh như khi trình chiếu. Âm thanh, nhạc nền và âm thanh từ các đoạn được trộn vào rãnh âm thanh của video. Ảnh động GIF, APNG hoặc WebP giữ chuyển động nhưng không có âm thanh."
     },
     {
       "glyph": "file-text",
@@ -81,8 +81,8 @@
     },
     {
       "glyph": "message-square-text",
-      "title": "Nhận xét, Tìm và thay thế",
-      "text": "Để lại nhận xét trên trang chiếu, tìm hoặc thay văn bản trong toàn bản trình bày."
+      "title": "Ảnh, nhận xét và Tìm và thay thế",
+      "text": "Bạn có thể nhận xét trên trang chiếu và tìm hoặc thay văn bản trong cả bản trình bày. Thanh công cụ ảnh có **Xóa nền**, trong đó Xóa bằng một lần bấm dùng U²-Net để tìm chủ thể. Mô hình AI chạy trên thiết bị (khoảng 5 MB, chỉ tải một lần từ trang GladOffice). **Chỉnh sửa ảnh** mở [ứng dụng Ảnh](apps/image) trên trang chiếu."
     },
     {
       "glyph": "image-off",
@@ -102,7 +102,8 @@
       "h2": "Lưu và xuất",
       "paragraphs": [
         "Bản trình bày mới lưu thành `.glad`, định dạng GladOffice giữ mọi khả năng của trình chỉnh sửa. Bản mở từ PowerPoint lưu thành PowerPoint. Bạn luôn có thể xuất định dạng còn lại: PowerPoint từ Tệp › Xuất thiết kế, hoặc **Tệp dự án** cho `.glad`.",
-        "Một số thứ chỉ có trong `.glad`: chẳng hạn độ đậm phông ngoài thường và đậm, hay hoạt ảnh máy đánh chữ, sẽ thành hiệu ứng quét trong PowerPoint. Khi xuất, ứng dụng báo số thành phần không ghi được."
+        "Một số thứ chỉ có trong `.glad`: chẳng hạn độ đậm phông ngoài thường và đậm, hay hoạt ảnh máy đánh chữ, sẽ thành hiệu ứng quét trong PowerPoint. Khi xuất, ứng dụng báo số thành phần không ghi được.",
+        "Video MP4 xuất ra dùng âm thanh AAC nếu trình duyệt mã hóa được, nếu không thì dùng Opus."
       ]
     }
   ],
@@ -110,10 +111,6 @@
     {
       "q": "Chế độ xem Người thuyết trình cần hai màn hình không?",
       "a": "Không, nhưng được thiết kế cho hai màn hình. Góc xem khán giả mở trong cửa sổ riêng; kéo sang máy chiếu rồi nhấn F ở đó để toàn màn hình."
-    },
-    {
-      "q": "Video xuất có âm thanh không?",
-      "a": "Chưa. Xuất video chỉ ghi hình; có thông báo khi bản trình bày chứa các đoạn phim."
     },
     {
       "q": "Khán giả có thể nhập số vào trang chiếu không?",

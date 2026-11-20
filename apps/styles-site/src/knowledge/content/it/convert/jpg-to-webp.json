@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come WebP",
-      "text": "Scegli File › Salva con nome… e seleziona **Immagine WebP (.webp)** in **Tipo di file**. La finestra **Qualità** mostra un cursore da 1 a 100, inizialmente a 90, con le dimensioni del file risultante. Premi **OK**, poi scegli dove salvarlo."
+      "text": "Scegli File › Salva con nome… e seleziona **Immagine WebP (.webp)** in **Tipo di file**. La scheda **Opzioni WebP** mostra un cursore della **Qualità** da 1 a 100, inizialmente a 90, e la dimensione del file risultante. Seleziona **Senza perdita** per mantenere ogni pixel. Premi **OK**, poi scegli dove salvarlo."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "Il WebP usa compressione con perdita: la foto viene ricompressa, perdendo qualche altro dettaglio."
     },
     {
-      "text": "Il file viene scritto dall'encoder WebP del browser. Chrome, Edge e Firefox ne hanno uno. Safari no: lì il file contiene dati PNG con nome `.webp`, quindi usa un altro browser per questa conversione."
+      "text": "Safari non può scrivere WebP; Salva con nome lo offre solo in Chrome, Edge, Firefox e negli altri browser che possono codificare WebP. Il file con perdita viene scritto dal codificatore del browser."
     },
     {
       "text": "I dati EXIF della foto (data dello scatto, fotocamera, posizione) non vengono copiati, evitando anche di pubblicarli sul sito."

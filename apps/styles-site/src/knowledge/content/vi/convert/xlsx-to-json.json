@@ -55,8 +55,8 @@
   ],
   "faq": [
     {
-      "q": "Vì sao Lưu dưới dạng JSON chưa sẵn sàng với sổ làm việc lớn?",
-      "a": "Sổ làm việc lớn tải các hàng ở chế độ nền. Lưu dưới dạng JSON đợi toàn bộ sổ được tải và sẽ thông báo nếu bạn thử sớm hơn."
+      "q": "Vì sao Lưu dưới dạng JSON dừng lại khi sổ làm việc lớn?",
+      "a": "Thao tác này cần đọc mọi hàng. Nếu phần còn lại của sổ làm việc lớn vẫn đang tải, ứng dụng dừng và báo “Cần tải xong toàn bộ sổ làm việc để xuất JSON”. Hãy lưu lại khi tải xong."
     },
     {
       "q": "Tôi có thể sửa JSON như bảng rồi lưu lại không?",

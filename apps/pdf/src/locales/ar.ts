@@ -201,7 +201,7 @@ export default {
   'status.zoomLevel': 'مستوى التكبير/التصغير',
   'status.fitWidth': 'ملاءمة العرض',
   'status.fitWidthHeight': 'ملاءمة العرض والارتفاع',
-  'status.shortcuts': 'Keyboard shortcuts',
+  'status.shortcuts': 'اختصارات لوحة المفاتيح',
   'dialogs.password.title': 'كلمة المرور مطلوبة',
   'dialogs.password.body': '“{name}” محمي. أدخل كلمة المرور لفتحه.',
   'dialogs.password.wrong': 'كلمة المرور غير صحيحة. حاول مرة أخرى.',

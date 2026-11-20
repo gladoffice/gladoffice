@@ -55,7 +55,7 @@
     },
     {
       "q": "Kann ich mehrere CSV-Dateien in einem PDF kombinieren?",
-      "a": "Ja. Wählen Sie in der [PDF-App](apps/pdf) Kombinieren und fügen Sie die CSV-Dateien hinzu. Jede wird mit derselben Exportfunktion umgewandelt."
+      "a": "Ja. Wählen Sie in der [PDF-App](apps/pdf) Start › Erstellen › Dateien zusammenführen und fügen Sie die CSV-Dateien hinzu. Für jede wird derselbe Export verwendet."
     }
   ],
   "related": [

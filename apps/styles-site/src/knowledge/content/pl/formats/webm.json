@@ -41,10 +41,10 @@
           "text": "[Aplikacja Wideo](apps/video) odtwarza WebM za pomocą wbudowanego odtwarzacza przeglądarki. WebM nagrany w przeglądarce często nie ma długości w nagłówku; aplikacja ustala ją przed odtwarzaniem."
         },
         {
-          "text": "Zapisuje WebM z VP9, AV1 lub VP8, pierwszym z nich kodowanym przez przeglądarkę, oraz dźwiękiem Opus lub Vorbis."
+          "text": "Zapisuje WebM z obrazem VP9 lub VP8, jeśli przeglądarka nie koduje VP9, oraz dźwiękiem Opus lub Vorbis."
         },
         {
-          "text": "WebM zapisany jako MP4 zachowuje obraz VP9, AV1 lub VP8 przy zapisie całego wideo, ponieważ MP4 również obsługuje te kodeki."
+          "text": "Przy zapisie WebM jako MP4 obraz VP9, VP8 lub AV1 jest ponownie kodowany w H.264. Dźwięk Opus staje się AAC, jeśli przeglądarka koduje AAC."
         },
         {
           "text": "Przezroczystość w WebM z VP9 lub VP8 nie jest zachowywana przy zapisie."

@@ -21,14 +21,18 @@
     },
     {
       "label": "Eksportuje",
-      "text": "Statyczny i animowany SVG, PNG, Lottie, dotLottie, wideo MP4 lub WebM, animowany GIF i sekwencja klatek"
+      "text": "Statyczne i animowane SVG, PNG, PDF, Lottie, dotLottie, wideo MP4 lub WebM, animowany GIF i sekwencja klatek"
+    },
+    {
+      "label": "Powiększenie",
+      "text": "Od 10% do 800%. Użyj przycisków w prawym dolnym rogu obszaru roboczego, kółka myszy z Ctrl lub gestu zsunięcia palców. Ctrl+0 dopasowuje obszar rysunku, Ctrl+Alt+0 dopasowuje jego szerokość, a Ctrl+1 lub Ctrl+Alt+1 ustawia 100%."
     }
   ],
   "features": [
     {
       "glyph": "pen-tool",
       "title": "Kształty, ścieżki i tekst",
-      "text": "Rysuj prostokąty, elipsy, linie, wielokąty, ścieżki pióra i tekst oraz grupuj je. Edytuj punkty ścieżki narzędziem Węzeł jako narożne, gładkie lub symetryczne."
+      "text": "Rysuj prostokąty, elipsy, linie, wielokąty i ścieżki piórem, dodawaj tekst i grupuj elementy. Narzędzie Węzły zmienia punkty ścieżki na narożne, gładkie lub symetryczne. Pozwala też przerwać ścieżkę, połączyć dwa końce lub otworzyć zamkniętą ścieżkę. Polecenia Edycja › Uprość ścieżkę i Odwróć kierunek ścieżki pomagają ją uporządkować."
     },
     {
       "glyph": "squares-unite",
@@ -39,6 +43,11 @@
       "glyph": "magnet",
       "title": "Przyciąganie i prowadnice",
       "text": "Przy przesuwaniu lub skalowaniu krawędzie i środki przyciągają się do innych kształtów i obszaru roboczego, z liniami prowadzącymi. Przytrzymaj Ctrl (⌘ na Mac), aby ustawiać swobodnie. Widok › Przyciąganie wyłącza tę funkcję."
+    },
+    {
+      "glyph": "layers",
+      "title": "Efekty, znaczniki i przycinanie",
+      "text": "W sekcji **Efekty** ustawisz dla kształtu tryb mieszania, rozmycie lub cień. Na końcach linii lub ścieżki można umieścić strzałkę, trójkąt, okrąg, kwadrat lub kreskę za pomocą opcji **Znacznik początku** i **Znacznik końca**. Wypełnienie może być gradientem liniowym lub promienistym. Polecenie Edycja › Utwórz maskę przycinającą pokazuje kształt tylko wewnątrz innego kształtu."
     },
     {
       "glyph": "clock",
@@ -53,7 +62,7 @@
     {
       "glyph": "library",
       "title": "Biblioteka zasobów",
-      "text": "Polecenie Plik › Nowy z zasobu… otwiera bibliotekę około 1 240 rysunków w czterech stylach: Płaska wycinanka, Stała grubość linii, Zaokrąglona kreskówka i Cieniowana grafika gier. Rysunki należą do siedmiu kategorii: Ludzie, Zwierzęta, Przedmioty, Pojazdy, Budynki, Przyroda i Symbole. Tak jak w galerii szablonów, z boku widać kategorie z liczbą rysunków w każdej z nich. Możesz przefiltrować rysunki według stylu za pomocą filtra „Styl”. Przełącznik **Animowane lub ze szkieletem** pozwala wyświetlić zasoby, które się poruszają lub mają szkielet. Ludzie i zwierzęta mają gotowe szkielety. W menu **Ruch** na panelu Kości możesz wybrać chód, bieg lub siadanie. Ruch zaczyna się w miejscu głowicy odtwarzania. Na karcie **Próbki** możesz zmienić kolor we wszystkich miejscach rysunku, w których został użyty."
+      "text": "Plik › Nowy z zasobu… otwiera bibliotekę ponad 2 000 rysunków w pięciu stylach: płaskie wycinanki, linie o stałej grubości, zaokrąglona kreskówka, cieniowana grafika do gier i grafika pikselowa. Jest osiem kategorii: ludzie, zwierzęta, przedmioty, pojazdy, budynki, przyroda, symbole i kafelki. Wyszukuj, filtruj według stylu lub wyświetl zasoby **Animowane lub ze szkieletem**. Przycisk **Zasoby** wstawia rysunek jako grupę edytowalnych kształtów. Ludzie i zwierzęta mają gotowy szkielet. W panelu Kości menu **Ruch** pozwala od bieżącej pozycji odtwarzania animować chód, bieg lub siadanie. Karta **Próbki kolorów** zmienia kolor wszędzie tam, gdzie występuje w rysunku."
     },
     {
       "glyph": "repeat",
@@ -93,7 +102,7 @@
       "h2": "Współpraca z innymi aplikacjami",
       "paragraphs": [
         "Rysunek SVG można umieścić jako obraz w dokumencie [Projekt](apps/design) lub [Wideo](apps/movie), gdzie animacja jest odtwarzana. Kliknij prawym przyciskiem i wybierz **Edytuj w edytorze grafiki wektorowej SVG**, aby zmienić go na osobnej karcie.",
-        "Bibliotekę znajdziesz także w aplikacjach „Projekt”, „Prezentacja”, „Witryna i aplikacja” oraz „Wideo”: wybierz **Zasoby SVG** na panelu Przesłane. Zasób jest wstawiany jako zestaw edytowalnych kształtów, z osobną grupą dla każdej części. Za pomocą paska narzędzi możesz zmieniać jego kolory jednocześnie."
+        "W aplikacjach Projekt, Prezentacja, Witryna i aplikacja oraz Wideo znajdziesz te same zasoby w panelu Elementy, w **Bibliotece zasobów wektorowych SVG**. Zasób wstawia się jako edytowalne kształty pogrupowane według części. Na pasku narzędzi zmienisz ich kolory zbiorczo."
       ]
     },
     {
@@ -104,9 +113,6 @@
         },
         {
           "text": "Gradienty ustawia się polem kąta; uchwyty gradientu na obszarze roboczym są planowane."
-        },
-        {
-          "text": "Wypełnienie może być puste, jednokolorowe lub gradientem liniowym."
         }
       ]
     }

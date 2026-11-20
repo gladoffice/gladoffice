@@ -109,7 +109,7 @@
   "faq": [
     {
       "q": "Por que meu TTF não abre?",
-      "a": "O app Fonte recusa coleções, que contêm várias fontes em um arquivo e costumam terminar em `.ttc`. Um arquivo danificado mostra \"A fonte está danificada e não pode ser lida.\""
+      "a": "Se a fonte estiver danificada, o aplicativo avisa “A fonte está danificada e não pode ser lida”. Se não for uma fonte reconhecida, avisa “Este arquivo não é uma fonte que o GladOffice possa ler”. Uma coleção de fontes com a extensão `.ttf` abre exibindo a primeira fonte."
     }
   ]
 }

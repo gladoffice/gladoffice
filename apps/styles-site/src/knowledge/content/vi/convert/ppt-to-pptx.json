@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở PPT",
-      "text": "Nhấn **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn tệp. Bộ chuyển đổi văn phòng đổi tệp sang XML PowerPoint; lần đầu sẽ tải xuống khoảng 35 MB."
+      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn tệp. Bộ chuyển đổi tài liệu chuyển tệp sang PowerPoint XML; lần đầu sử dụng sẽ tải bộ chuyển đổi, khoảng 35 MB."
     },
     {
       "title": "Lưu dưới dạng PPTX",

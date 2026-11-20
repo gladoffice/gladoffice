@@ -57,7 +57,7 @@
   "faq": [
     {
       "q": "C'è un limite di dimensioni?",
-      "a": "Sì. Un file può raggiungere 500 MB decompresso e tutti i file insieme 2 GB. Un file oltre il limite viene elencato ma non può essere decompresso, impedendo la scrittura dello ZIP."
+      "a": "Sì. Ciascun file può occupare fino a 500 MB dopo l’estrazione e tutti insieme fino a 2 GB. Un file oltre il limite appare nell’elenco ma non viene estratto. La conversione crea lo ZIP senza quel file e un avviso ne indica il nome."
     }
   ]
 }

@@ -38,7 +38,7 @@
       "h2": "Hoe GladOffice XLSM verwerkt",
       "paragraphs": [
         "De app Spreadsheet opent een `.xlsm`-bestand en slaat het op als `.xlsm`. Het macroproject blijft exact behouden, zodat de macro's nog werken als je het bestand opnieuw in Excel opent. GladOffice voert ze nooit uit.",
-        "Bestand › Opslaan als… biedt `.xlsm`, JSON voor het actieve werkblad en `.xls` of `.ods` via de documentconverter. Een `.xlsm` opslaan als `.xlsx` wordt momenteel niet aangeboden."
+        "Bij Bestand › Opslaan als… staat `.xlsm` bovenaan, gevolgd door CSV, TSV en JSON, die alleen de waarden van het actieve werkblad behouden. Daaronder staan `.xls` en `.ods` via de documentconverter. Opslaan van `.xlsm` als `.xlsx` is momenteel niet beschikbaar."
       ]
     },
     {

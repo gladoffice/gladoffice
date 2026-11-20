@@ -1,6 +1,6 @@
 {
   "title": "WebM kostenlos im Browser in MP4 umwandeln | GladOffice",
-  "description": "Speichern Sie WebM-Bildschirm- und Browseraufnahmen lokal als MP4. Schneiden Sie bei Bedarf einen Abschnitt aus. Kostenlos, ohne Upload.",
+  "description": "WebM-Bildschirm- und Browseraufnahmen lokal als MP4 mit H.264 speichern und bei Bedarf vorher kürzen. Kostenlos, ohne Upload und Konto.",
   "h1": "WebM in MP4 umwandeln",
   "lead": "Wandeln Sie eine WebM-Aufnahme in eine MP4-Datei um.",
   "app": "video",
@@ -24,35 +24,27 @@
   ],
   "kept": [
     {
-      "text": "Die Bildgröße der Aufnahme."
+      "text": "Die Bildgröße der Aufnahme, sofern der H.264-Encoder Ihres Browsers sie unterstützt."
     },
     {
-      "text": "Beim Speichern des ganzen Videos: das VP9-, VP8- oder AV1-Bild, ohne erneute Codierung kopiert."
+      "text": "Die gesamte Länge oder nur der Ausschnitt zwischen „Anfang festlegen“ und „Ende festlegen“."
     },
     {
-      "text": "Der Opus- oder Vorbis-Ton, in die MP4 kopiert."
+      "text": "Der Ton, als AAC, wenn Ihr Browser es codiert, andernfalls als Opus."
     }
   ],
   "changes": [
     {
-      "text": "Da MP4 VP9, VP8 und AV1 enthalten kann, behält das ganze Video diesen Codec, statt zu H.264 zu werden. Player, die H.264 erwarten, etwa manche älteren Telefone, Fernseher und Editoren, spielen es möglicherweise nicht ab. H.264 lässt sich derzeit nicht auswählen."
+      "text": "Das VP9-, VP8- oder AV1-Bild wird immer als H.264 neu codiert, dem von MP4-Playern, Smartphones und Editoren erwarteten Codec. Dadurch geht etwas Qualität verloren."
     },
     {
-      "text": "Ein Abschnitt, der nicht exakt an einem Schlüsselbild beginnt, wird als H.264 neu kodiert."
+      "text": "Unterstützt der Encoder die Aufnahmegröße nicht, wird das MP4 auf höchstens 1920 × 1080 verkleinert. Ein Hinweis macht darauf aufmerksam."
     },
     {
       "text": "Transparenz in einer VP9- oder VP8-WebM entfällt."
     },
     {
       "text": "In einem Browser ohne WebCodecs wird das Video während der Wiedergabe aufgezeichnet: Das Speichern dauert so lange wie das Video, und das Bild wird neu kodiert."
-    }
-  ],
-  "sections": [
-    {
-      "h2": "Wenn die MP4 irgendwo nicht abgespielt wird",
-      "paragraphs": [
-        "Die App Video kopiert das WebM-Bild in die MP4 und hat derzeit keine Einstellung zum Neukodieren des ganzen Videos als H.264. Benötigt ein Programm H.264, lässt sich die MP4 dort möglicherweise nicht öffnen. Die meisten Browser und viele Medienplayer spielen die WebM selbst ab."
-      ]
     }
   ],
   "related": [

@@ -44,7 +44,7 @@
           "text": "Dopasowuje i domyka nawiasy, tworzy wcięcia klawiszem Tab i oferuje Znajdź i zamień z wyrażeniami regularnymi oraz Przejdź do wiersza."
         },
         {
-          "text": "Wyłącza sprawdzanie pisowni dla kodu; możesz włączyć je dla komentarzy i ciągów znaków."
+          "text": "Sprawdzanie pisowni jest domyślnie wyłączone, aby kod nie był podkreślany. Włącz je, jeśli chcesz, by przeglądarka oznaczała błędnie zapisane słowa."
         }
       ]
     }

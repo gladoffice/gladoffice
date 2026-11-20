@@ -34,6 +34,9 @@
     },
     {
       "text": "Liên kết web (`http`, `https` và `mailto`) vẫn bấm được."
+    },
+    {
+      "text": "Mỗi tiêu đề từ `#` đến `######` thành một dấu trang lồng theo cấp."
     }
   ],
   "changes": [
@@ -44,9 +47,6 @@
       "text": "Mỗi trang có ảnh 192 dpi của mọi thứ ngoài chữ nên lớn hơn PDF chỉ văn bản."
     },
     {
-      "text": "Tiêu đề không thành dấu trang PDF."
-    },
-    {
       "text": "Công thức thuộc ảnh trang nên ký tự không tìm kiếm được."
     }
   ],
@@ -54,7 +54,7 @@
     {
       "h2": "Cách khác để tạo PDF từ Markdown",
       "paragraphs": [
-        "Trong [ứng dụng Mã và văn bản](apps/text), Tệp › In in bản xem trước Markdown đã dựng, có công thức và sơ đồ. Hộp in trình duyệt có thể lưu PDF.",
+        "Trong [ứng dụng Mã và văn bản](apps/text), Tệp › In… in bản xem trước Markdown đã dựng, gồm công thức và sơ đồ. Hộp thoại in của trình duyệt có thể lưu thành PDF.",
         "[Ứng dụng PDF](apps/pdf) cũng nhận Markdown trong Trang đầu › Gộp tệp, tiện để ghép cùng tệp khác vào một PDF. Mỗi trang được vẽ thành ảnh nên chữ ở đó không chọn được."
       ]
     }

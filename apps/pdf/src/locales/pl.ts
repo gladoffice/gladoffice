@@ -203,7 +203,7 @@ export default {
   'status.zoomLevel': 'Poziom powiększenia',
   'status.fitWidth': 'Dopasuj do szerokości',
   'status.fitWidthHeight': 'Dopasuj do szerokości i wysokości',
-  'status.shortcuts': 'Keyboard shortcuts',
+  'status.shortcuts': 'Skróty klawiaturowe',
   'dialogs.password.title': 'Wymagane hasło',
   'dialogs.password.body': 'Plik „{name}” jest chroniony. Wprowadź hasło, aby go otworzyć.',
   'dialogs.password.wrong': 'Hasło jest nieprawidłowe. Spróbuj ponownie.',

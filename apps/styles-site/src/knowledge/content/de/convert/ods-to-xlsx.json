@@ -41,7 +41,7 @@
       "text": "Der Konverter listet nicht übernommene Inhalte noch nicht auf. Prüfen Sie Diagramme und besondere Formatierung nach dem Speichern."
     },
     {
-      "text": "Kann der Konverter nicht laufen, öffnet die Datei als neue `.xlsx` nur mit Werten, Formeln und Datumsformaten."
+      "text": "Kann der Konverter nicht ausgeführt werden, öffnet sich die Datei als neue `.xlsx` ohne Formatvorlagen. Formeln werden in Excel-Syntax übertragen, Datumswerte bleiben Datumswerte. Für Formeln ohne Excel-Entsprechung, etwa mit einer nur in LibreOffice vorhandenen Funktion, bleibt nur der Wert erhalten."
     }
   ],
   "sections": [

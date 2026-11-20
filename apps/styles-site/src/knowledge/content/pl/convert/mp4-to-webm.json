@@ -1,6 +1,6 @@
 {
   "title": "MP4 na WebM za darmo online, bez wysyłania | GladOffice",
-  "description": "Przekoduj MP4 do WebM bez opłat licencyjnych na swoim urządzeniu. Wideo VP9, AV1 lub VP8 z dźwiękiem Opus. Za darmo, bez wysyłania i konta.",
+  "description": "Przekoduj MP4 na WebM bez opłat licencyjnych do użycia w witrynie, na swoim urządzeniu. Obraz VP9 lub VP8, dźwięk Opus. Bezpłatnie, bez wysyłania i konta.",
   "h1": "Konwersja MP4 na WebM",
   "lead": "Utwórz kopię WebM z MP4 dla strony lub witryny wymagającej WebM.",
   "app": "video",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Rozmiar obrazu wideo."
+      "text": "Wymiary obrazu pozostają bez zmian. Jeśli koder przeglądarki ich nie obsługuje, wideo jest zmniejszane tak, by mieściło się w 1920 × 1080."
     },
     {
       "text": "Długość wideo lub zaznaczonego fragmentu."
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "WebM nie mieści H.264 ani H.265, więc taki obraz zawsze jest kodowany ponownie: jako VP9, jeśli przeglądarka go koduje, inaczej AV1, potem VP8. Część jakości ginie."
+      "text": "WebM nie może zawierać H.264 ani H.265, więc taki obraz jest zawsze ponownie kodowany jako VP9, jeśli przeglądarka go obsługuje, lub VP8. Wiąże się to z utratą części jakości."
     },
     {
       "text": "AAC też nie może trafić do WebM. Jeśli przeglądarka nie koduje Opus ani Vorbis, WebM jest zapisany bez dźwięku."
@@ -48,7 +48,7 @@
     {
       "h2": "Które przeglądarki zapisują WebM",
       "paragraphs": [
-        "Przy otwarciu Wideo pyta przeglądarkę, czy koduje VP9, VP8 lub AV1 w rozmiarze wideo (najwyżej 1080p dla testu), najpierw przez WebCodecs, potem rejestrator. WebM jest w Zapisz jako tylko gdy jedna metoda działa. Animowany GIF jest zawsze."
+        "Po otwarciu filmu aplikacja Wideo pyta przeglądarkę, czy może kodować VP9 lub VP8 w jego wymiarach (w tym teście do 1080p). Najpierw sprawdza WebCodecs, a potem funkcję nagrywania przeglądarki. WebM pojawi się w Zapisz jako tylko wtedy, gdy jedna z metod działa. Animowany GIF jest zawsze dostępny."
       ]
     }
   ],
@@ -59,7 +59,7 @@
     },
     {
       "q": "Czy mogę wybrać jakość lub kodek?",
-      "a": "Nie. Wideo nie ma ustawienia jakości ani kodeka. Używa pierwszego kodowanego przez przeglądarkę w kolejności VP9, AV1, VP8."
+      "a": "Nie. Aplikacja Wideo nie ma opcji wyboru jakości ani kodeka. Używa pierwszego kodeka, który przeglądarka potrafi kodować, sprawdzając VP9 przed VP8."
     }
   ],
   "related": [

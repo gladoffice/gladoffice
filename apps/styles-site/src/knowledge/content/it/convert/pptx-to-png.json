@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Apri la presentazione e vai a una diapositiva",
-      "text": "Premi **Apri Presentazione** su questa pagina, poi scegli File › Apri e seleziona la presentazione. Fai clic sulla diapositiva desiderata nel riquadro laterale."
+      "text": "Premi **Apri Presentazione** in questa pagina, poi scegli File › Apri… e seleziona la presentazione. Fai clic sulla diapositiva che vuoi nella barra delle miniature."
     },
     {
       "title": "Scegli PNG e le dimensioni",
@@ -63,6 +63,10 @@
     {
       "q": "I font avranno l'aspetto corretto nell'immagine?",
       "a": "Sì, per i font disponibili nell'app: l'esportazione trasferisce nell'immagine le porzioni di font necessarie alla diapositiva. Quelli mancanti vengono resi con un font simile, come nell'editor."
+    },
+    {
+      "q": "La conversione in batch salva tutte le diapositive come PNG?",
+      "a": "No. Scrive un solo PNG per presentazione: quello della prima diapositiva. Per ottenere tutte le diapositive, nella finestra Esporta imposta **Pagine** su **Tutte**. Verranno salvate in un unico ZIP."
     }
   ]
 }

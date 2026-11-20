@@ -60,7 +60,7 @@
   "faq": [
     {
       "q": "O GladOffice transforma .tex em PDF?",
-      "a": "Não. Isso exige um programa TeX como pdfLaTeX. Arquivo › Imprimir… em Código e texto imprime o texto-fonte, não o documento diagramado."
+      "a": "Não. Isso exige um programa TeX, como pdfLaTeX. Arquivo › Imprimir… em Código e Texto imprime o código-fonte, não o documento diagramado."
     },
     {
       "q": "Verificar ortografia pode ignorar comandos LaTeX?",

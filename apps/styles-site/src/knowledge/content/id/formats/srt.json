@@ -45,13 +45,19 @@
       ]
     },
     {
+      "h2": "Takarir di editor Video",
+      "paragraphs": [
+        "Di editor [Video](apps/movie), pilih Impor subtitel… pada menu baris Takarir, atau seret dan lepas berkas `.srt` pada video untuk mengimpor takarir. Waktu, teks, dan pemisah baris dipertahankan, tetapi tag dan kode posisi tidak. Ekspor subtitel (.srt) di menu yang sama menulis kembali takarir."
+      ]
+    },
+    {
       "h2": "Batasan",
       "list": [
         {
           "text": "Tidak ada linimasa atau pratinjau video: Anda mengedit waktu sebagai teks."
         },
         {
-          "text": "[Aplikasi Video](apps/video) tidak menampilkan berkas subtitel di atas video."
+          "text": "Pemutar di [aplikasi Video](apps/video) tidak memuat berkas takarir yang tersimpan di samping video."
         }
       ]
     }

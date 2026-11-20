@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai AVIF",
-      "text": "Pilih File › Simpan Sebagai… lalu pilih **Gambar AVIF (.avif)** pada **Simpan sebagai jenis**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 60, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan. Penyimpanan AVIF pertama memuat enkoder; foto besar memerlukan beberapa detik."
+      "text": "Pilih File › Simpan Sebagai… dan pilih **Gambar AVIF (.avif)** di **Simpan sebagai jenis**. Kartu **Opsi AVIF** menampilkan penggeser **Kualitas** dari 1 hingga 100, dengan nilai awal 60, serta ukuran berkas hasilnya. Tekan **OK**, lalu pilih lokasi penyimpanan. Pengode dimuat saat pertama kali menyimpan AVIF. Foto berukuran besar memerlukan beberapa detik."
     }
   ],
   "kept": [

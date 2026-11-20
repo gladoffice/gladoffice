@@ -30,6 +30,9 @@
     },
     {
       "text": "Označitelný a prohledávatelný text a klikací webové odkazy."
+    },
+    {
+      "text": "Nadpisy dokumentu jako vnořené záložky, na které lze v prohlížeči PDF kliknout."
     }
   ],
   "changes": [
@@ -41,9 +44,6 @@
     },
     {
       "text": "Písma chybějící na vašem zařízení se vykreslí podobným písmem uvedeným v oznámení po exportu."
-    },
-    {
-      "text": "Z nadpisů se nevytvářejí záložky PDF."
     }
   ],
   "sections": [

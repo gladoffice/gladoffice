@@ -24,7 +24,7 @@
     {
       "glyph": "file-text",
       "title": "Word-Dateien öffnen und speichern",
-      "text": "DOCX, DOCM, DOTX und DOTM werden im eigenen Format geöffnet und gespeichert. Unberührte Dateibestandteile werden unverändert zurückgeschrieben. Jeder Speichervorgang endet mit einem Reparaturschritt für die Office-Kompatibilität."
+      "text": "DOCX, DOCM, DOTX und DOTM lassen sich im eigenen Format öffnen und speichern. Unbearbeitete Dateiteile bleiben unverändert. Jeder Speichervorgang endet mit einer Reparatur für die Office-Kompatibilität. Makros in DOCM oder DOTM bleiben beim Speichern erhalten, werden aber nie ausgeführt. „Speichern unter“ warnt, bevor sie beim Wechsel zu DOCX verloren gehen."
     },
     {
       "glyph": "history",
@@ -34,7 +34,7 @@
     {
       "glyph": "download",
       "title": "PDF, Bilder, Webseiten und E-Books exportieren",
-      "text": "Datei › PDF exportieren schreibt ein PDF mit echtem, auswählbarem Text. Seiten als Bilder exportieren… schreibt ein PNG je Seite. Datei › Exportieren erstellt eine HTML-Seite, einen Website-Ordner oder ein EPUB-Buch."
+      "text": "Datei › PDF exportieren erstellt ein PDF mit auswählbarem Text und einem Lesezeichen je Überschrift. „Seiten als Bilder exportieren…“ schreibt pro Seite ein PNG. Mit Datei › Exportieren erstellen Sie eine HTML-Seite, einen Website-Ordner oder ein EPUB-Buch."
     },
     {
       "glyph": "message-square-text",
@@ -48,28 +48,28 @@
     },
     {
       "glyph": "layout-grid",
-      "title": "Seitenlayout",
-      "text": "Abschnitte können eigene Papiergrößen und Ausrichtungen haben. Spalten, Kopf- und Fußzeilen mit Seitenzahlen, Seitenfarbe, Rahmen und Wasserzeichen werden wie im Ausdruck angezeigt."
+      "title": "Seitenlayout und Gestaltung",
+      "text": "Abschnitte können unterschiedliche Papierformate, Seitenränder und Seitenausrichtungen haben. Spalten, Umbrüche, Kopf- und Fußzeilen mit Seitenzahlen, Seitenfarbe, Rahmen und Wasserzeichen erscheinen wie im Ausdruck. Unter **Entwurf** ändern Sie Design, Farben und Schriften des Dokuments. **DESIGN.md importieren…** übernimmt sie aus einer Designdatei."
     },
     {
-      "glyph": "sigma",
-      "title": "Formeln",
-      "text": "Fügen Sie Formeln ein und bearbeiten Sie sie. Sie werden mit Cambria Math dargestellt, wenn die Schrift auf Ihrem Gerät vorhanden ist, sonst mit STIX Two Math, einer von GladOffice selbst bereitgestellten Mathematikschrift."
+      "glyph": "table",
+      "title": "Tabellen, Bilder, Formen und Formeln",
+      "text": "Unter **Einfügen** ergänzen Sie Tabellen, Bilder, Diagramme, Formen, WordArt, Textfelder, Initialen, Deckblätter, Symbole, Links, Lesezeichen und Querverweise sowie Zeichnungen und Symbole aus der Bibliothek **SVG-Grafiken**. Formeln geben Sie in LaTeX ein. Sie werden in Cambria Math dargestellt, falls die Schrift installiert ist, andernfalls in STIX Two Math, einer von GladOffice bereitgestellten Mathematikschrift."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Hintergründe entfernen und Bilder bearbeiten",
+      "text": "Wählen Sie ein Bild und dann Bildformat › **Hintergrund entfernen**. **Mit einem Klick entfernen** erkennt das Motiv mit U²-Net, einem kleinen KI-Modell auf Ihrem Gerät, und macht den Rest transparent. **Nach Farbe** entfernt eine angeklickte Farbe. Das Modell (etwa 5 MB) wird einmal von der GladOffice-Website geladen und funktioniert danach offline. **Bild bearbeiten** öffnet das Bild in der [Bild-App](apps/image) über der Seite."
+    },
+    {
+      "glyph": "highlighter",
+      "title": "Zeichnen und lesen",
+      "text": "Unter **Zeichnen** finden Sie Stift, Textmarker und Radierer für Freihandzeichnungen. Unter **Ansicht** wechseln Sie zwischen Drucklayout, Weblayout, Gliederung, Lesemodus und Seitenvorschau. Sie können den Navigationsbereich, ein Lineal, Gitternetzlinien oder ein geteiltes Fenster einblenden."
     },
     {
       "glyph": "lock-keyhole",
-      "title": "Passwortgeschützte Dateien",
-      "text": "DOCX-, DOCM-, DOTX- und DOTM-Dateien, die mit Word 2007 oder neuer oder mit LibreOffice verschlüsselt wurden, werden nach der Passworteingabe im Browser entschlüsselt und behalten das Passwort beim Speichern. Andere Verschlüsselungsverfahren werden abgelehnt."
-    },
-    {
-      "glyph": "shield-check",
-      "title": "Makros bleiben erhalten, laufen aber nie",
-      "text": "Makros in DOCM- oder DOTM-Dateien bleiben als Daten erhalten und werden zurückgespeichert, aber niemals ausgeführt. Speichern als DOCX entfernt sie. Der Dialog Speichern unter… weist vorher darauf hin."
-    },
-    {
-      "glyph": "type",
-      "title": "Schriften auf jedem Computer",
-      "text": "GladOffice-Schriften sehen überall gleich aus. Auch die auf Ihrem Gerät installierten Schriften werden aufgelistet."
+      "title": "Kennwörter und Bearbeitungsschutz",
+      "text": "DOCX-, DOCM-, DOTX- und DOTM-Dateien, die mit Word ab 2007 oder mit LibreOffice verschlüsselt wurden, werden nach Eingabe des Kennworts im Browser entschlüsselt. Beim Speichern bleibt das Kennwort erhalten. Andere Verschlüsselungsverfahren werden abgelehnt. Unter Überprüfen › Dokument schützen beschränken Sie die Bearbeitung auf nachverfolgte Änderungen, Kommentare, das Ausfüllen von Formularen oder stellen Sie das Dokument auf „Schreibgeschützt“. Sie können ein Änderungskennwort festlegen und Autor sowie Organisation aus der Datei entfernen."
     },
     {
       "glyph": "file-code",
@@ -78,8 +78,8 @@
     },
     {
       "glyph": "sparkles",
-      "title": "KI-Schreiben und Übersetzen",
-      "text": "Nachdem Sie einen KI-Anbieter hinzugefügt haben, schreibt und übersetzt der Assistent im Dokument. KI-Bearbeitungen lassen sich wie Ihre eigenen rückgängig machen."
+      "title": "KI-Assistent",
+      "text": "Sobald Sie den Schlüssel Ihres KI-Anbieters hinterlegen, erscheint der Assistent. Er schreibt, übersetzt, erledigt Kommentare und fasst Überarbeitungen zusammen. Seine Änderungen lassen sich wie Ihre eigenen rückgängig machen. Auch ein von Ihnen gestarteter Agent wie Claude Code oder Codex kann das geöffnete Dokument über MCP oder die Befehlszeile bearbeiten. „Hintergrund entfernen“ braucht beides nicht: Das Modell gehört zur App."
     }
   ],
   "sections": [
@@ -87,13 +87,22 @@
       "h2": "Word-Dateien öffnen",
       "paragraphs": [
         "Die App Dokument berechnet das Seitenlayout selbst in Ihrem Browser. Seitenumbrüche können an anderen Stellen liegen als in Word, meist wenn eine im Dokument genannte Schrift auf Ihrem Gerät fehlt.",
-        "Fehlende Calibri-, Cambria- und andere Office-Schriften werden mit Ersatzschriften gleicher Breite dargestellt."
+        "Fehlende Office-Schriften wie Calibri oder Cambria werden durch breitenkompatible Schriften ersetzt. Die Schriftliste zeigt sowohl die auf jedem Computer gleich aussehenden GladOffice-Schriften als auch die Schriften auf Ihrem Gerät."
       ]
     },
     {
       "h2": "Speichern und exportieren",
       "paragraphs": [
-        "Datei › PDF exportieren und Drucken schreiben die Seiten genau wie in der Seitenvorschau. Ein Dokument mit 38 Seiten wird auf einem sonst nicht ausgelasteten Computer in etwa fünf Sekunden als PDF exportiert."
+        "Datei › PDF exportieren und Drucken schreiben die Seiten genau wie in der Seitenvorschau. Ein Dokument mit 38 Seiten wird auf einem sonst nicht ausgelasteten Computer in etwa fünf Sekunden als PDF exportiert.",
+        "Die PDF-Lesezeichen folgen den Überschriften der Ebenen 1 bis 6 und sind entsprechend verschachtelt. Beim Öffnen sind sie eingeblendet. Überschriften in Tabellen, Textfeldern, Kopf- und Fußzeilen erhalten keine Lesezeichen. Für die Stapelkonvertierung deaktivieren Sie sie unter Einstellungen › **Lesezeichen aus Überschriften**.",
+        "Ein SVG-Bild wird wie in Word gespeichert: als Zeichnung mit einer PNG-Kopie für ältere Programme. Animierte SVG-Bilder erscheinen als Standbild.",
+        "Nur Word-Formate behalten das Kennwort. Speichern Sie eine geschützte Datei in einem anderen Format, wird sie ohne Kennwort geschrieben. Die App weist darauf hin."
+      ]
+    },
+    {
+      "h2": "Zusammenspiel mit anderen Apps",
+      "paragraphs": [
+        "Klicken Sie ein Bild rechts an und wählen Sie **Bild in neuem Tab bearbeiten**, um es in einem eigenen Tab der [Bild-App](apps/image) zu bearbeiten. Beim Speichern wird das Bild im Dokument aktualisiert. Bei SVG-Bildern öffnet **Im SVG-Vektorgrafik-Editor bearbeiten** die Zeichnung auf dieselbe Weise in der [SVG-App](apps/svg)."
       ]
     },
     {

@@ -206,7 +206,7 @@ export default {
   'status.zoomLevel': 'Zoomstufe',
   'status.fitWidth': 'An Breite anpassen',
   'status.fitWidthHeight': 'An Breite und Höhe anpassen',
-  'status.shortcuts': 'Keyboard shortcuts',
+  'status.shortcuts': 'Tastenkombinationen',
   'dialogs.password.title': 'Kennwort erforderlich',
   'dialogs.password.body':
     '„{name}“ ist geschützt. Geben Sie das Kennwort ein, um die Datei zu öffnen.',

@@ -36,7 +36,7 @@
       "text": "Kesan muncul semasa skrol, kesan tuding dan animasi, serta warna cerah dan gelap."
     },
     {
-      "text": "Kawalan borang sebagai input HTML sebenar berlabel yang berfungsi tanpa JavaScript."
+      "text": "Kawalan borang menjadi medan input HTML sebenar dengan label, berfungsi tanpa JavaScript dan dihantar ke alamat dalam Fail › Tetapan laman web… jika alamat ditetapkan."
     }
   ],
   "changes": [

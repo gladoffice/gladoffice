@@ -19,7 +19,7 @@
     },
     {
       "title": "Uložte jako MP3",
-      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **Zvuk MP3 (.mp3)** a uložte."
+      "text": "Zvolte Soubor › Uložit jako a jako typ souboru vyberte **Zvuk MP3 (.mp3)**. V dialogu **Uložit jako MP3** nastavte **Datový tok** od 96 do 320 kbit/s (výchozí je 192) a klikněte na **Uložit**."
     }
   ],
   "kept": [
@@ -35,13 +35,13 @@
   ],
   "changes": [
     {
-      "text": "Zvuk se dekóduje a znovu zakóduje jako MP3 při 192 kbit/s: druhý ztrátový krok."
+      "text": "Zvuk se dekóduje a znovu zakóduje jako MP3 se zvoleným datovým tokem. Jde o druhý ztrátový krok."
     },
     {
       "text": "Monofonní hlasová zpráva se změní na stereofonní MP3 se stejným zvukem v obou kanálech."
     },
     {
-      "text": "Hlasové zprávy bývají kódované s nízkým datovým tokem, takže MP3 při 192 kbit/s je obvykle několikanásobně větší než soubor `.opus`."
+      "text": "Hlasové zprávy mají často nízký datový tok. MP3 proto bývá několikrát větší než soubor `.opus`, a to i při 96 kbit/s."
     },
     {
       "text": "Tagy v hlavičce `OpusTags` se nekopírují."

@@ -1,6 +1,6 @@
 {
   "title": "Ubah PowerPoint ke video MP4 gratis tanpa unggahan | GladOffice",
-  "description": "Jadikan PPTX video MP4 atau WebM di browser, beserta animasi dan transisi, pada 720p atau 1080p. Gratis, tanpa unggahan. Langkah dan batasan.",
+  "description": "Ubah PPTX ke MP4 atau WebM di browser dengan animasi, transisi, dan suara, pada 720p atau 1080p. Gratis, tanpa unggahan. Lihat langkah dan batasannya.",
   "h1": "Ubah PowerPoint ke video MP4",
   "lead": "Buat video presentasi yang memainkan animasi dan transisi seperti tayangan slide.",
   "app": "slides",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka presentasi Anda",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih presentasi. Atur waktu slide dahulu jika sebagian harus tampil lebih lama."
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas presentasi. Atur dahulu durasi slide jika ada slide yang perlu ditampilkan lebih lama."
     },
     {
       "title": "Pilih Video",
-      "text": "Pilih File › Ekspor desain lalu pilih **Video**. Pilih MP4 atau WebM, 720p atau 1080p, 30 atau 60 fps, serta detik per slide: 3, 5, 8, atau 10."
+      "text": "Pilih File › Ekspor desain, lalu pilih **Video**. Atur **Ekspor sebagai** ke MP4 atau WebM, **Resolusi** ke 720p atau 1080p, **Laju bingkai** ke 30 atau 60 fps, dan **Detik per halaman** ke 3, 5, 8, atau 10. **Suara** aktif jika presentasi berisi audio."
     },
     {
       "title": "Ekspor",
@@ -30,6 +30,9 @@
       "text": "Klip video pada slide memainkan bingkainya sendiri jika browser bisa mendekodenya."
     },
     {
+      "text": "Semua suara presentasi dalam satu trek: suara dari klip, efek suara animasi dan transisi, dan musik latar, sesuai waktu pemutarannya saat presentasi ditayangkan."
+    },
+    {
       "text": "Bentuk slide: 1080p dari presentasi 16:9 berukuran 1920 × 1080."
     },
     {
@@ -38,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Video belum memiliki suara: tidak ada trek audio yang ditulis, dan pemberitahuan menyebutkannya jika presentasi memiliki klip."
+      "text": "Format suara bergantung pada browser. MP4 menggunakan AAC jika browser dapat mengodekannya, seperti Chrome, Edge, dan Safari, atau Opus di Firefox. Jika browser tidak dapat mengodekan audio, video disimpan tanpa suara dan pemberitahuan menjelaskannya."
     },
     {
       "text": "Slide tersembunyi dilewati."
@@ -54,7 +57,13 @@
     {
       "h2": "Browser yang bisa mengekspor video",
       "paragraphs": [
-        "Chrome, Edge, Firefox desktop, dan Safari 26 mengenkode video dengan WebCodecs browser, lebih cepat daripada waktu nyata. Browser lain merekam dalam waktu nyata dengan MediaRecorder, dan progres menyebutkannya. Browser yang tidak bisa melakukan keduanya menyatakan tidak bisa mengekspor video. Tidak ada enkoder video yang diunduh; enkoder bawaan browser dipakai."
+        "Chrome, Edge, Firefox desktop, Safari 26, dan browser WebKit di Linux mengodekan video melalui WebCodecs lebih cepat daripada durasi video. Browser lain merekamnya secara real-time dengan MediaRecorder, tanpa suara, dan indikator progres menjelaskannya. Browser yang tidak dapat melakukan keduanya menampilkan pesan bahwa video tidak dapat diekspor. Pengode video tidak diunduh karena proses ini menggunakan pengode bawaan browser."
+      ]
+    },
+    {
+      "h2": "Banyak presentasi sekaligus",
+      "paragraphs": [
+        "Konversi massal membuat video yang sama tanpa dialog ekspor. Di **Pengaturan** › **Video**, tersedia Resolusi (720p atau 1080p, yaitu tinggi video), Laju bingkai (30 atau 60 fps), dan Kualitas (Sedang, Tinggi, atau Sangat tinggi; dialog Ekspor menggunakan Tinggi). Slide tanpa pengaturan durasi tampil selama 5 detik. Jika browser tidak memiliki pengode video, presentasi dilewati dengan pesan “Browser ini tidak dapat menulis video”."
       ]
     }
   ],

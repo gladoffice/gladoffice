@@ -51,7 +51,7 @@
     {
       "h2": "GladOffice ghi gì thành MP3",
       "paragraphs": [
-        "Ứng dụng Âm thanh ghi MP3 stereo cố định 192 kbit/s, ở 32, 44.1 hoặc 48 kHz. Tần số khác lấy mẫu lại về 48 kHz trước. Tệp mono lưu cùng âm trên cả hai kênh.",
+        "Ứng dụng Âm thanh ghi MP3 stereo ở tốc độ bit cố định bạn chọn trong Lưu dưới dạng, từ 96 đến 320 kbit/s (mặc định 192), ở 32, 44,1 hoặc 48 kHz. Âm thanh có tần số khác được lấy mẫu lại ở 48 kHz trước. Tệp mono được lưu với âm thanh giống nhau ở cả hai kênh.",
         "Khung đầu ghi độ trễ bộ mã hóa và phần đệm cuối để trình phát đọc được sẽ cắt đúng thời lượng. Ứng dụng không ghi thẻ ID3."
       ]
     }

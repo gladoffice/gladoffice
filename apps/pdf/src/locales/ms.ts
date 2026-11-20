@@ -202,7 +202,7 @@ export default {
   'status.zoomLevel': 'Tahap zum',
   'status.fitWidth': 'Muat pada lebar',
   'status.fitWidthHeight': 'Muat pada lebar dan ketinggian',
-  'status.shortcuts': 'Keyboard shortcuts',
+  'status.shortcuts': 'Pintasan papan kekunci',
   'dialogs.password.title': 'Kata laluan diperlukan',
   'dialogs.password.body': '"{name}" dilindungi. Masukkan kata laluan untuk membukanya.',
   'dialogs.password.wrong': 'Kata laluan tidak betul. Cuba lagi.',

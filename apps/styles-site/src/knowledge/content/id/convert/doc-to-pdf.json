@@ -2,7 +2,7 @@
   "title": "Ubah DOC ke PDF gratis, Word lama tanpa unggahan | GladOffice",
   "description": "Buat PDF dari .doc Word 97-2003 lama di browser. Teks asli bisa dipilih, ukuran halaman dan header tetap. Gratis, tanpa unggahan atau akun.",
   "h1": "Ubah DOC ke PDF",
-  "lead": "Jadikan dokumen Word 97-2003 lama sebagai PDF yang terbuka di mana saja. DOC dibaca dan PDF ditulis di dalam browser Anda.",
+  "lead": "Ubah dokumen Word 97-2003 lama menjadi PDF yang bisa dibuka di mana saja.",
   "app": "doc",
   "why": {
     "h2": "Mengapa mengubah DOC ke PDF",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Tautan web dan surel, yang tetap bisa diklik."
+    },
+    {
+      "text": "Judul menjadi penanda agar laporan atau panduan lama yang panjang dapat dibaca bagian demi bagian."
     }
   ],
   "changes": [

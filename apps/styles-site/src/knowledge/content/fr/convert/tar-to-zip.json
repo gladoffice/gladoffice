@@ -57,7 +57,7 @@
   "faq": [
     {
       "q": "Y a-t-il une limite de taille ?",
-      "a": "Oui. Un fichier peut atteindre 500 Mo après extraction, et l’ensemble des fichiers 2 Go. Un fichier dépassant la limite est répertorié, mais ne peut pas être extrait : le ZIP ne peut alors pas être écrit."
+      "a": "Oui. La taille après décompression est limitée à 500 Mo par fichier et à 2 Go au total. Un fichier trop volumineux figure dans la liste mais n’est pas extrait ; le ZIP est créé sans lui et un message indique son nom."
     }
   ]
 }

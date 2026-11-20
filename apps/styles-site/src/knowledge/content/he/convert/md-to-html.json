@@ -58,7 +58,7 @@
     {
       "h2": "דרכים נוספות לשתף Markdown",
       "paragraphs": [
-        "כדי לשמור על מראה התצוגה המקדימה, הדפס אותה ל-PDF: ביישום קוד וטקסט, בחר קובץ › הדפסה. לקובץ Word, השתמש בקובץ › ייצוא כ-Word ([Markdown ל-DOCX](convert/md-to-docx)). לספר אלקטרוני, השתמש בקובץ › ייצוא כ-EPUB ([Markdown ל-EPUB](convert/md-to-epub))."
+        "כדי לשמור על מראה התצוגה המקדימה, הדפיסו אותה ל-PDF: ביישום הקוד והטקסט בחרו קובץ › הדפסה…. לקובץ Word בחרו קובץ › ייצוא כ-Word… ([המרת Markdown ל-DOCX](convert/md-to-docx)). לספר דיגיטלי בחרו קובץ › ייצוא כ-EPUB… ([המרת Markdown ל-EPUB](convert/md-to-epub))."
       ]
     }
   ],

@@ -21,19 +21,23 @@
     },
     {
       "label": "Pustaka muzik",
-      "text": "Lebih daripada 1,300 karya siap untuk dibuka sebagai salinan, termasuk karya klasik daripada sumber domain awam."
+      "text": "1,502 karya sedia dibuka sebagai salinan: 1,270 karya asli dan 232 karya klasik daripada skor dalam domain awam."
+    },
+    {
+      "label": "Zum",
+      "text": "50% hingga 200%. **Muatkan lebar (sehingga 100%)** dihidupkan apabila skor dibuka. Ctrl dengan roda tetikus, Ctrl+= dan Ctrl+− mengezum, Ctrl+0 memuatkan semula dan Ctrl+Alt+1 menunjukkan 100%."
     }
   ],
   "features": [
     {
       "glyph": "pencil-line",
       "title": "Tulis not pada staf",
-      "text": "Klik pada staf atau taip A hingga G untuk menulis not, dan pilih tempohnya dengan kekunci 1 hingga 7. Ikatan not, triplet, titik, kord pada satu tangkai dan sehingga lapan suara pada satu staf disokong."
+      "text": "Klik staf atau taip A hingga G untuk menulis not, lalu pilih tempohnya dengan kekunci 1 hingga 7. Ikatan not, triplet, titik, kord pada satu tangkai dan suara kedua disokong. Skor yang diimport memaparkan sehingga lapan suara pada satu staf."
     },
     {
       "glyph": "layers",
       "title": "Kord dengan kumpulan pengiring",
-      "text": "Taip simbol kord seperti Am7 atau D/F# di atas bar. Trek Pad, Arpeggio, Baris bes dan Dram dimainkan daripada kord itu, dan anda boleh menukarkan mana-mana trek kepada not untuk mengeditnya."
+      "text": "Taip simbol kord seperti Am7 atau D/F# di atas bar. Trek alas kord, arpejio, jalur bes dan dram dimainkan berdasarkan kord itu dalam gaya pilihan anda (pop, balada, rock, disko, bossa nova atau wals). Anda boleh menukar mana-mana trek kepada not untuk menyuntingnya."
     },
     {
       "glyph": "lightbulb",
@@ -48,12 +52,12 @@
     {
       "glyph": "repeat",
       "title": "Ulangan, akhiran dan lompatan",
-      "text": "Skor mengekalkan tanda ulangan, akhiran pertama dan kedua, D.C., D.S., segno dan coda seperti ditulis. Main balik mengikutinya, dan **Ulang** mengulang bar terpilih."
+      "text": "Skor mengekalkan tanda ulang, akhiran pertama dan kedua, D.C., D.S., segno dan koda seperti yang ditulis. Tetapan lagu membolehkan anda menambah tanda mula dan akhir ulangan, serta akhiran, pada mana-mana bar. Main balik mengikut tanda tersebut, manakala **Ulang** memainkan semula bar yang dipilih."
     },
     {
       "glyph": "music-4",
-      "title": "Dinamik, slur dan hiasan",
-      "text": "Tab **Tanda** menambah slur, dinamik, tanda crescendo dan decrescendo, tril, turn, mordent, tremolo, garis oktaf, pizz. dan arco serta perkataan ekspresi. Lirik dipaparkan di bawah staf."
+      "title": "Dinamik, lengkok frasa, lirik dan tanda lain",
+      "text": "Tab **Tanda** menambah lengkok frasa, dinamik, tanda perubahan dinamik, aksen, tril, tanda putar, morden, tremolo, garis oktaf, pizz. dan arco, arahan ekspresi serta tanda latihan. Tekan L atau **Lirik** untuk menaip perkataan di bawah not satu suku kata pada satu masa."
     },
     {
       "glyph": "arrow-up-down",
@@ -62,8 +66,8 @@
     },
     {
       "glyph": "metronome",
-      "title": "Metronom dan kiraan masuk",
-      "text": "Metronom berbunyi setiap detik semasa lagu dimainkan, dan kiraan masuk satu atau dua bar dimainkan sebelum lagu bermula."
+      "title": "Main balik, metronom dan kiraan masuk",
+      "text": "Bar ruang memainkan dan menjeda; butang Henti dan Ulang terletak di sebelah Main. Metronom berbunyi pada setiap ketukan semasa lagu dimainkan. Kiraan masuk satu atau dua bar dimainkan sebelum lagu bermula."
     },
     {
       "glyph": "keyboard",
@@ -73,7 +77,7 @@
     {
       "glyph": "library",
       "title": "Pustaka karya siap",
-      "text": "Cari pustaka muzik mengikut perkataan atau tag, dengar karya dan buka salinan untuk mengubahnya. Fail skor ialah CC0, bebas untuk sebarang penggunaan."
+      "text": "Buka pustaka melalui Fail › Pustaka muzik… atau butang **Pustaka**. Cari mengikut nama, suasana, kegunaan, alat muzik atau negara. Tapis mengikut adegan permainan di bawah **Permainan**, dengar karya dan buka salinannya untuk disunting. Fail skor berlesen CC0 dan bebas digunakan untuk apa-apa tujuan."
     },
     {
       "glyph": "printer",
@@ -83,14 +87,14 @@
     {
       "glyph": "sparkles",
       "title": "AI membaca dan mengedit skor",
-      "text": "Dengan penyedia AI dikonfigurasi, pembantu boleh membaca, menulis dan menyemak skor. Setiap perubahan AI ialah satu langkah yang boleh anda buat asal."
+      "text": "Pembantu AI ialah pilihan dan tidak muncul sehingga anda menambah penyedia AI sendiri atau menyambungkan ejen. Selepas itu, ia boleh membaca, menulis dan menyemak skor. Setiap perubahan oleh AI boleh dibuat asal dalam satu langkah."
     }
   ],
   "sections": [
     {
       "h2": "Membuka fail notasi lain",
       "paragraphs": [
-        "Apabila anda membuka fail MusicXML, MIDI atau ABC, aplikasi menukarnya kepada skornya sendiri dan menunjukkan **Laporan penukaran** tentang semua yang tidak dapat dipindahkan tepat, mengikut bahagian dan bar. Not tidak pernah direka atau dibetulkan.",
+        "Apabila anda membuka fail MusicXML, termampat (`.mxl`) atau tidak, atau fail MIDI atau ABC, apl menukarnya kepada format skornya sendiri. **Laporan penukaran** memaparkan semua perkara yang tidak dapat dibawa dengan tepat, mengikut bahagian dan bar. Apl tidak sekali-kali mereka atau membetulkan not.",
         "Fail `.xml` biasa dibuka dalam aplikasi Kod & Teks dari Laman utama. Untuk membuka MusicXML yang disimpan sebagai `.xml`, gunakan Fail › Import… dalam aplikasi Muzik & skor."
       ]
     },

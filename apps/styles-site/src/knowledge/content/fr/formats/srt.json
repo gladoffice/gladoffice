@@ -45,13 +45,19 @@
       ]
     },
     {
+      "h2": "Sous-titres dans l’éditeur Vidéo",
+      "paragraphs": [
+        "Dans l’éditeur [Vidéo](apps/movie), la commande Importer des sous-titres… du menu de la piste Sous-titres importe un fichier `.srt` comme sous-titres de la vidéo. Vous pouvez aussi déposer le fichier sur la vidéo. Le minutage, le texte et les sauts de ligne sont conservés, mais pas les balises ni les codes de position. Dans le même menu, Exporter les sous-titres (.srt) permet de les réenregistrer."
+      ]
+    },
+    {
       "h2": "Limites",
       "list": [
         {
           "text": "Il n’y a ni chronologie ni aperçu vidéo : vous modifiez les horaires comme texte."
         },
         {
-          "text": "[L’application Vidéo](apps/video) n’affiche pas de fichier de sous-titres sur une vidéo."
+          "text": "Le lecteur de l’[application Vidéo](apps/video) ne charge pas les fichiers de sous-titres placés à côté d’une vidéo."
         }
       ]
     }

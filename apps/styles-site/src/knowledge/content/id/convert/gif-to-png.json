@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai PNG",
-      "text": "Untuk satu gambar, pilih File › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanan. Untuk setiap bingkai animasi, pilih File › Ekspor lapisan sebagai gambar…."
+      "text": "Untuk satu PNG, pilih File › Simpan Sebagai…, pilih **Gambar PNG (.png)** di **Simpan sebagai jenis**, tekan **OK** pada kartu **Opsi PNG**, lalu pilih lokasi penyimpanan. Untuk menyimpan setiap bingkai sebagai berkas tersendiri, gunakan File › Ekspor lapisan sebagai gambar…."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "PNG memuat satu gambar. Simpan Sebagai meratakan lapisan terlihat, sehingga pada animasi Anda melihat bingkai teratas di atas yang bawah, dengan bingkai bawah tampak pada bagian transparannya. Sembunyikan lapisan lain dahulu untuk menyimpan satu bingkai."
+      "text": "GIF animasi yang disimpan sebagai PNG menjadi PNG animasi (APNG) dengan jeda dan pengulangan yang sama. Aplikasi yang tidak mendukung APNG menampilkan bingkai pertamanya. Untuk gambar diam, pilih **Ratakan bingkai menjadi lapisan** pada bilah bingkai dan sembunyikan lapisan yang tidak diperlukan."
     },
     {
-      "text": "Ekspor lapisan sebagai gambar… menulis setiap lapisan sebagai `frame-001.png`, `frame-002.png`, dan seterusnya, dalam satu ZIP. Pengaturan waktu bingkai GIF tidak dipertahankan."
+      "text": "Ekspor lapisan sebagai gambar… menulis setiap bingkai sebagai `frame-001.png`, `frame-002.png`, dan seterusnya dalam satu ZIP, tanpa informasi jeda."
     },
     {
       "text": "PNG bisa sedikit lebih besar atau kecil daripada GIF, bergantung pada gambarnya."
@@ -41,8 +41,7 @@
     {
       "h2": "GIF animasi",
       "paragraphs": [
-        "PNG memuat satu gambar, sehingga animasi tidak bisa menjadi satu PNG. Aplikasi Gambar membuka GIF animasi dengan setiap bingkai sebagai lapisan tersendiri: setiap lapisan adalah gambar utuh sesuai tampilannya pada bingkai itu. **File › Ekspor lapisan sebagai gambar…** menyimpan semua lapisan sebagai PNG bernomor dalam satu ZIP.",
-        "Aplikasi Gambar juga bisa membuat GIF animasi: setiap lapisan terlihat menjadi bingkai, berjarak 100 ms, berulang terus."
+        "Aplikasi Gambar membuka GIF animasi sebagai rangkaian bingkai pada bilah di bawah kanvas. Setiap bingkai menampilkan gambar utuh pada saat itu dengan jedanya. Jika disimpan sebagai PNG, animasinya tetap ada. **File › Ekspor lapisan sebagai gambar…** menyimpannya sebagai berkas PNG bernomor dalam satu ZIP."
       ]
     }
   ],

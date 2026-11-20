@@ -15,12 +15,12 @@
     },
     {
       "title": "Simpan sebagai TIFF",
-      "text": "Pilih Fail › Simpan Sebagai…, pilih **Imej TIFF (.tif)** di bawah **Simpan sebagai jenis**, kemudian pilih tempat simpanan. Modul TIFF dimuatkan pada kali pertama."
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej TIFF (.tif)** di bawah **Simpan sebagai jenis**. Pilih **Tiada**, **LZW** atau **Deflate** di bawah **Pemampatan** dalam kad **Pilihan TIFF**. Tekan **OK** dan pilih tempat simpanan. Modul TIFF dimuatkan pada penggunaan pertama."
     }
   ],
   "kept": [
     {
-      "text": "Setiap piksel tepat: TIFF tidak dimampatkan dan tiada kehilangan data."
+      "text": "Setiap piksel kekal sama. TIFF tidak kehilangan kualiti, dengan atau tanpa pemampatan."
     },
     {
       "text": "Ketelusan, disimpan sebagai saluran alfa."
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "TIFF tidak dimampatkan, pada 4 bait setiap piksel, jadi jauh lebih besar daripada PNG. Imej 3000 × 2000 menjadi kira-kira 24 MB."
+      "text": "Jika **Pemampatan** dibiarkan pada Tiada, TIFF menggunakan 4 bait setiap piksel. Imej 3000 × 2000 menjadi kira-kira 24 MB. LZW dan Deflate mengecilkan fail tanpa kehilangan maklumat."
     },
     {
       "text": "Fail ditulis dengan 8 bit setiap saluran; PNG 16 bit dikurangkan kepada 8."

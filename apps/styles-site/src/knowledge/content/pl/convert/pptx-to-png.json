@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz prezentację i przejdź do slajdu",
-      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz… i prezentację. Kliknij potrzebny slajd na pasku slajdów."
+      "text": "Na tej stronie kliknij **Otwórz prezentację**, a następnie wybierz Plik › Otwórz… i wskaż prezentację. Następnie kliknij wybrany slajd na pasku slajdów."
     },
     {
       "title": "Wybierz PNG i rozmiar",
@@ -63,6 +63,10 @@
     {
       "q": "Czy moje czcionki będą wyglądały poprawnie w obrazie?",
       "a": "Tak, jeśli aplikacja je ma: eksport przenosi do obrazu potrzebne slajdowi fragmenty czcionek. Brakujące czcionki są rysowane podobnym krojem, tak jak w edytorze."
+    },
+    {
+      "q": "Czy konwersja wsadowa zapisuje każdy slajd jako PNG?",
+      "a": "Nie. Z każdej prezentacji powstaje jeden PNG z pierwszego slajdu. Aby zapisać wszystkie slajdy, w oknie eksportu ustaw **Strony** na **Wszystkie**. Slajdy zostaną zapisane w jednym ZIP."
     }
   ]
 }

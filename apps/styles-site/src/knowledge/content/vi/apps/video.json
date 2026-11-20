@@ -63,16 +63,16 @@
       "h2": "Lưu và xuất",
       "list": [
         {
-          "text": "WebM hoặc MP4 giữ kích thước hình của video."
+          "text": "WebM hoặc MP4 giữ kích thước khung hình gốc của video nếu bộ mã hóa của trình duyệt hỗ trợ. Nếu không, video được thu nhỏ cho vừa 1920 × 1080 và sẽ có thông báo sau khi lưu."
         },
         {
-          "text": "Với WebCodecs, khi lưu toàn video và định dạng mới chứa được codec của nó, hình và âm thanh được sao chép không mã hóa lại."
+          "text": "Khi đoạn lưu bắt đầu ngay từ đầu video, WebCodecs sao chép hình ảnh hoặc âm thanh đã được mã hóa theo kiểu tương thích với định dạng mới mà không mã hóa lại."
         },
         {
-          "text": "Nếu không, MP4 mã hóa thành H.264, WebM thành VP9, AV1 hoặc VP8, chọn loại đầu tiên trình duyệt mã hóa được."
+          "text": "Nếu không, MP4 dùng video H.264 và âm thanh AAC, hoặc Opus nếu trình duyệt không mã hóa AAC được. WebM dùng video VP9, hoặc VP8 nếu không mã hóa được VP9, và âm thanh Opus hoặc Vorbis."
         },
         {
-          "text": "Âm thanh được giữ nếu định dạng mới chứa được hoặc trình duyệt mã hóa lại được. Nếu không, tệp được ghi không tiếng."
+          "text": "Nếu trình duyệt không mã hóa được âm thanh theo bất kỳ kiểu nào mà định dạng mới hỗ trợ, tệp được ghi không có âm thanh và hiển thị thông báo."
         },
         {
           "text": "Không giữ độ trong suốt trong WebM."
@@ -85,7 +85,8 @@
     {
       "h2": "Hỗ trợ trình duyệt",
       "paragraphs": [
-        "Ứng dụng Video phát tệp bằng trình phát video của trình duyệt. Codec phát được tùy trình duyệt và thiết bị. Tệp không giải mã được hiện \"Trình duyệt này không thể phát video này\". MOV từ điện thoại hoặc máy ảnh có thể dùng codec trình duyệt không có.",
+        "Ứng dụng Video phát tệp bằng trình phát tích hợp của trình duyệt, nên khả năng phát từng kiểu mã hóa tùy thuộc vào trình duyệt và thiết bị. Khi trình duyệt không mở được tệp, ứng dụng tự đọc tệp để xác định lý do: “Không thể phát video này trong trình duyệt này” nếu thiếu bộ giải mã, hoặc “Tệp có vẻ bị hỏng hoặc không phải video” nếu không đọc được tệp.",
+        "Đôi khi âm thanh phát được nhưng hình ảnh không giải mã được, ví dụ với H.265 (HEVC) hoặc ProRes trên nhiều trình duyệt. Khi đó, video mở kèm thông báo “Trình duyệt này không hiển thị được hình ảnh của video nhưng vẫn phát âm thanh” và hai nút chuyển từng khung hình bị tắt.",
         "WebM và MP4 được ghi theo một trong hai cách. Nếu trình duyệt có WebCodecs, video chuyển đổi nhanh nhất thiết bị cho phép. Nếu không, trình duyệt ghi đoạn khi bản sao ẩn đang phát, nên lưu lâu bằng thời lượng đoạn. Định dạng không ghi được bằng cả hai cách bị loại khỏi Lưu dưới dạng."
       ]
     }

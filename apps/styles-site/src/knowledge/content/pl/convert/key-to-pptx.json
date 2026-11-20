@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz plik Keynote",
-      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, wybierz Plik › Otwórz… i `.key`. Konwerter biurowy czyta go i otwiera kopię PowerPoint o tej samej nazwie z końcówką `.pptx`."
+      "text": "Na tej stronie kliknij **Otwórz prezentację**, a następnie wybierz Plik › Otwórz… i wskaż plik `.key`. Konwerter biurowy odczyta go i otworzy kopię PowerPoint o tej samej nazwie z rozszerzeniem `.pptx`."
     },
     {
       "title": "Sprawdź slajdy",
@@ -49,15 +49,6 @@
       "h2": "Jeśli masz Mac",
       "paragraphs": [
         "Sam Keynote eksportuje PowerPoint przez Plik › Eksportuj do › PowerPoint. To najwierniejsza konwersja, bo Keynote zna własny format. GladOffice służy do sytuacji bez urządzenia Apple pod ręką."
-      ]
-    },
-    {
-      "h2": "Pages i Numbers",
-      "list": [
-        {
-          "text": "Apple Pages i Numbers jeszcze się nie otwierają; obsługa pojawi się w wydaniu Beta.",
-          "coming": true
-        }
       ]
     }
   ],

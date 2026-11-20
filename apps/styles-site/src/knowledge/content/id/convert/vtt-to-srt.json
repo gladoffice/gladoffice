@@ -51,6 +51,9 @@
     },
     {
       "text": "Header `WEBVTT` serta blok `NOTE`, `STYLE`, dan `REGION` dihapus."
+    },
+    {
+      "text": "Baris diakhiri dengan LF. Jika pemutar lama membutuhkan CRLF Windows, buka berkas baru dan pilih CRLF pada pemilih akhir baris di bilah status."
     }
   ],
   "sections": [

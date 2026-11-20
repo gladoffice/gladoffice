@@ -55,7 +55,7 @@
       "h2": "Quels WAV GladOffice lit et écrit",
       "paragraphs": [
         "L’application Audio lit elle-même WAV : PCM entier en 8, 16, 24 et 32 bits, virgule flottante en 32 et 64 bits et en-tête extensible. Les autres encodages, comme ADPCM ou µ-law, passent au décodeur du navigateur, qui peut ou non les ouvrir.",
-        "Elle écrit du PCM 16 ou 24 bits avec tous les canaux à la fréquence du fichier. Un WAV de 24 bits, 32 bits ou flottant s’enregistre en 24 bits ; un WAV de 8 ou 16 bits en 16 bits. Le fichier contient l’en-tête simple et les échantillons, sans bloc `LIST`."
+        "Le WAV est enregistré en PCM 16 ou 24 bits, avec tous les canaux et la fréquence d’échantillonnage du fichier d’origine. Un WAV 24 bits, 32 bits ou à virgule flottante est enregistré en 24 bits ; un WAV 8 ou 16 bits, en 16 bits. Les repères sont conservés comme points de calage avec leur texte et la durée de leur plage. À l’ouverture d’un WAV, ces points redeviennent des repères. Les autres données `LIST`, comme le titre, ne sont pas enregistrées."
       ]
     }
   ],

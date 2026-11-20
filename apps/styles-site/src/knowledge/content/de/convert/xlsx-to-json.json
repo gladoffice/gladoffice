@@ -55,8 +55,8 @@
   ],
   "faq": [
     {
-      "q": "Warum ist Als JSON speichern bei einer großen Arbeitsmappe noch nicht bereit?",
-      "a": "Eine große Arbeitsmappe lädt ihre Zeilen im Hintergrund. Das Speichern als JSON wartet, bis die ganze Arbeitsmappe geladen ist, und informiert, wenn Sie es früher versuchen."
+      "q": "Warum bricht „Als JSON speichern“ bei einer großen Arbeitsmappe ab?",
+      "a": "Der Export benötigt jede Zeile. Lädt der Rest einer großen Arbeitsmappe noch, bricht er mit „Für den JSON-Export muss die Arbeitsmappe vollständig geladen sein“ ab. Speichern Sie erneut, wenn sie geladen ist."
     },
     {
       "q": "Kann ich die JSON als Tabelle bearbeiten und erneut speichern?",

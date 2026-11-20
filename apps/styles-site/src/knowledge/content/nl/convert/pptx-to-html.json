@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Je presentatie openen",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer de presentatie."
+      "text": "Druk op deze pagina op **Presentatie openen**, kies Bestand › Openen… en selecteer de presentatie."
     },
     {
       "title": "HTML kiezen",
-      "text": "Kies Bestand › Ontwerp exporteren en selecteer **HTML** (Presentatie met animaties). Voor een presentatie is **Eén HTML-bestand** geselecteerd; kies **Map met website (.zip)** als je afzonderlijke bestanden wilt."
+      "text": "Kies Bestand › Ontwerp exporteren en selecteer **HTML** (Presentatie met animaties), met **Exporteren als** op **Dia's**. Voor een presentatie is **Eén HTML-bestand** geselecteerd totdat je **Map met website (.zip)** kiest. Het dialoogvenster onthoudt die keuze."
     },
     {
       "title": "Exporteren",
@@ -34,6 +34,9 @@
     },
     {
       "text": "De taal van de diatekst, opgegeven voor schermlezers en zoekmachines."
+    },
+    {
+      "text": "Getalvelden en berekende resultaten op een dia blijven werken. Typ een getal op de pagina en de resultaten worden bijgewerkt."
     }
   ],
   "changes": [

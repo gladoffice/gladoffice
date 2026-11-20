@@ -11,15 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez votre document Word",
-      "text": "Appuyez sur **Ouvrir Document** sur cette page, puis choisissez **Fichier › Ouvrir…** ou déposez le fichier `.docx` sur la page. Il s’ouvre avec sa mise en page d’impression. Effectuez vos dernières modifications."
+      "text": "Appuyez sur **Ouvrir Document** sur cette page, puis choisissez **Fichier › Ouvrir…**, ou déposez le fichier `.docx` sur la page. Il s’affiche avec sa mise en page d’impression."
     },
     {
       "title": "Exportez au format PDF",
-      "text": "Choisissez **Fichier › Exporter en PDF**. GladOffice met chaque page en forme et écrit le PDF ; un document de 40 pages prend quelques secondes sur un ordinateur récent."
-    },
-    {
-      "title": "Enregistrez le PDF",
-      "text": "Choisissez l’emplacement."
+      "text": "Choisissez **Fichier › Exporter en PDF**. GladOffice met chaque page en forme et crée le PDF. Comptez quelques secondes pour un document de 40 pages sur un ordinateur récent. Choisissez ensuite l’emplacement du fichier."
     }
   ],
   "kept": [
@@ -43,6 +39,9 @@
     },
     {
       "text": "**Les liens web et e-mail** restent cliquables."
+    },
+    {
+      "text": "Des **signets** pour les titres de niveau 1 à 6, imbriqués par niveau et pointant chacun sur leur titre. Le volet des signets est visible à l’ouverture du PDF."
     }
   ],
   "changes": [
@@ -51,6 +50,9 @@
     },
     {
       "text": "**La pagination** peut différer de Word : l’application Document effectue elle-même la mise en page, donc un document long à disposition inhabituelle peut avoir des sauts de ligne ou de page différents."
+    },
+    {
+      "text": "Les titres placés dans un tableau, une zone de texte, un en-tête ou un pied de page ne génèrent pas de signet, pas plus qu’un paragraphe qui ne fait office de titre que par son style de liste numérotée."
     }
   ],
   "sections": [
@@ -59,12 +61,18 @@
       "paragraphs": [
         "Utilisez **Combiner** dans l’[application PDF](apps/pdf) : ajoutez des fichiers Word, PDF, images, feuilles de calcul et diapositives, classez-les, puis créez un seul PDF."
       ]
+    },
+    {
+      "h2": "Options de conversion par lots",
+      "paragraphs": [
+        "La conversion par lots applique le même export PDF à chaque fichier Word. Dans Paramètres › PDF, **Signets à partir des titres** est activé par défaut. Décochez cette option pour obtenir des PDF sans plan. Chaque PDF conserve les formats de page de son document ; aucun format de papier n’est à choisir."
+      ]
     }
   ],
   "faq": [
     {
       "q": "Pourquoi le PDF est-il plus gros que celui produit par Word ?",
-      "a": "GladOffice dessine chaque page comme une image haute résolution à 192 dpi, surmontée du véritable texte. La page garde ainsi exactement la mise en page affichée dans tout navigateur, mais les nombreuses illustrations occupent plus de place que dans un PDF purement vectoriel. Si la taille importe, ouvrez le PDF dans l’[application PDF](apps/pdf) et utilisez **Compresser**."
+      "a": "GladOffice rend chaque page sous forme d’image haute résolution (192 ppp) à laquelle il superpose le texte réel. La page reproduit ainsi fidèlement la mise en page à l’écran dans tous les navigateurs, mais les pages riches en illustrations sont plus lourdes que dans un PDF purement vectoriel. Pour réduire la taille, ouvrez le PDF dans l’[application PDF](apps/pdf) et choisissez Accueil › **Compresser**."
     },
     {
       "q": "Mes polices auront-elles le bon aspect ?",

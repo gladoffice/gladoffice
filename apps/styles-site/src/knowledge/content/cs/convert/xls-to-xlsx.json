@@ -41,7 +41,7 @@
       "text": "Převodník zatím nevypisuje, co nedokázal přenést, proto po převodu zkontrolujte grafy a neobvyklé formátování."
     },
     {
-      "text": "Kde převodník nemůže běžet, soubor se otevře jako nové `.xlsx` jen s hodnotami, vzorci a formáty data, bez stylů."
+      "text": "Pokud převodník nemůže běžet, soubor se otevře jako nový `.xlsx` s hodnotami a kalendářními daty, ale bez stylů. U většiny vzorců zůstanou jen poslední výsledky."
     }
   ],
   "sections": [

@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Otevřete prezentaci",
-      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte prezentaci."
+      "text": "Na této stránce klikněte na **Otevřít prezentaci**, zvolte Soubor › Otevřít… a vyberte prezentaci."
     },
     {
       "title": "Vyberte HTML",
-      "text": "Zvolte Soubor › Exportovat návrh a vyberte **HTML** (Prezentace s animacemi). Pro prezentaci je vybraný **Jeden soubor HTML**; pokud chcete samostatné soubory, zvolte **Složka webu (.zip)**."
+      "text": "Zvolte Soubor › Exportovat návrh a vyberte **HTML** (prezentace s animacemi). U **Exportovat jako** nastavte **Snímky**. U prezentace je předvolen **Jediný soubor HTML**, dokud nezvolíte **Složka webu (.zip)**. Dialog si volbu pamatuje."
     },
     {
       "title": "Exportujte",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Jazyk textu snímků deklarovaný pro čtečky obrazovky a vyhledávače."
+    },
+    {
+      "text": "Číselná pole a vypočtené výsledky přidané na snímek fungují i po exportu. Zadejte na stránce číslo a výsledky se aktualizují."
     }
   ],
   "changes": [

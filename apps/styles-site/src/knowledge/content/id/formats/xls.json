@@ -41,7 +41,8 @@
     {
       "h2": "Cara GladOffice membuka XLS",
       "paragraphs": [
-        "Aplikasi Spreadsheet membuka `.xls` melalui konverter dokumen, versi LibreOffice yang berjalan di browser; kotak di atas lembar menampilkan unduhan dan konversi, dengan tombol Batal. Gaya, sel gabungan, dan lebar kolom ikut dibawa, dan Simpan menulis kembali buku kerja sebagai `.xls`."
+        "Aplikasi Spreadsheet membuka `.xls` melalui konverter dokumen, versi LibreOffice yang berjalan di browser; kotak di atas lembar menampilkan unduhan dan konversi, dengan tombol Batal. Gaya, sel gabungan, dan lebar kolom ikut dibawa, dan Simpan menulis kembali buku kerja sebagai `.xls`.",
+        "Jika konverter tidak dapat berjalan pada halaman, berkas tetap dibuka dengan pembaca bawaan yang lebih sederhana. Anda mendapatkan salinan `.xlsx` baru dengan nilai dan format tanggal. `.xls` tidak tersedia sebagai format penyimpanan. Pembaca ini tidak dapat membaca sebagian besar rumus XLS, sehingga sel tersebut hanya mempertahankan hasilnya."
       ]
     },
     {

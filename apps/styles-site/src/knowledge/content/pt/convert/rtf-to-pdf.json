@@ -2,7 +2,7 @@
   "title": "Converta RTF em PDF grátis no navegador | GladOffice",
   "description": "Crie PDF de Rich Text Format do WordPad, TextEdit ou ferramenta de relatórios. Roda no navegador, mantém fontes e tabelas, sem envio.",
   "h1": "Converta RTF em PDF",
-  "lead": "Transforme Rich Text Format em PDF com páginas fixas. A leitura do RTF e a gravação do PDF ocorrem no navegador.",
+  "lead": "Transforme um arquivo Rich Text Format em PDF com páginas de layout fixo.",
   "app": "doc",
   "why": {
     "h2": "Por que converter RTF em PDF",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Links da web e de e-mail."
+    },
+    {
+      "text": "Parágrafos com estilo de título viram indicadores no painel lateral do PDF."
     }
   ],
   "changes": [

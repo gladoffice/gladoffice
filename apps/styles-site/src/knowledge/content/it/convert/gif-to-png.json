@@ -15,7 +15,7 @@
     },
     {
       "title": "Salva come PNG",
-      "text": "Per una sola immagine, scegli File › Salva con nome…, seleziona **Immagine PNG (.png)** in **Tipo di file** e scegli dove salvarla. Per tutti i fotogrammi di un'animazione, scegli invece File › Esporta fotogrammi…."
+      "text": "Per un solo PNG, scegli File › Salva con nome…, seleziona **Immagine PNG (.png)** in **Tipo di file**, premi **OK** nella scheda **Opzioni PNG** e indica dove salvarlo. Per avere un file per fotogramma, scegli invece File › Esporta livelli come immagini…"
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "Un PNG contiene un'immagine. Salva con nome unisce i livelli visibili, quindi in un'animazione vedi il fotogramma superiore sovrapposto a quelli sotto, visibili dove è trasparente. Nascondi prima gli altri livelli per salvare un solo fotogramma."
+      "text": "Una GIF animata salvata come PNG diventa un PNG animato (APNG) con identiche durate dei fotogrammi e impostazioni di ripetizione. I programmi che non leggono APNG mostrano il primo fotogramma. Per un’immagine statica, scegli **Converti fotogrammi in livelli** nella striscia dei fotogrammi e nascondi i livelli che non vuoi."
     },
     {
-      "text": "Esporta fotogrammi… scrive ogni livello come `frame-001.png`, `frame-002.png` e così via in un unico ZIP. I tempi dei fotogrammi GIF non vengono conservati."
+      "text": "Esporta livelli come immagini… scrive ciascun fotogramma come `frame-001.png`, `frame-002.png` e così via, in un unico ZIP e senza le durate dei fotogrammi."
     },
     {
       "text": "Il PNG può essere un po' più grande o più piccolo della GIF, a seconda dell'immagine."
@@ -41,8 +41,7 @@
     {
       "h2": "GIF animate",
       "paragraphs": [
-        "PNG contiene un'immagine, quindi un'animazione non può diventare un unico PNG. L'app Immagine apre una GIF animata con ogni fotogramma come livello distinto: ciascun livello è l'immagine intera come appare in quel fotogramma. **File › Esporta fotogrammi…** salva tutti i livelli come file PNG numerati in uno ZIP.",
-        "L'app Immagine può anche creare GIF animate: ogni livello visibile diventa un fotogramma, a intervalli di 100 ms, in ciclo."
+        "L’app Immagine apre una GIF animata come una striscia di fotogrammi sotto l’area di lavoro. Ogni fotogramma mostra l’immagine completa di quel momento e la sua durata. Salvandoli come PNG si mantiene l’animazione. **File › Esporta livelli come immagini…** li salva come file PNG numerati, in un unico ZIP."
       ]
     }
   ],

@@ -201,7 +201,7 @@ export default {
   'status.zoomLevel': 'רמת זום',
   'status.fitWidth': 'התאמה לרוחב',
   'status.fitWidthHeight': 'התאמה לרוחב ולגובה',
-  'status.shortcuts': 'Keyboard shortcuts',
+  'status.shortcuts': 'קיצורי מקשים',
   'dialogs.password.title': 'נדרשת סיסמה',
   'dialogs.password.body': '“{name}” מוגן. הזן את הסיסמה כדי לפתוח אותו.',
   'dialogs.password.wrong': 'הסיסמה שגויה. נסה שוב.',

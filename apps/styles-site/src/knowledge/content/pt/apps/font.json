@@ -16,8 +16,8 @@
       "text": "Não. O app Fonte é um visualizador."
     },
     {
-      "label": "Não abre",
-      "text": "Coleções de fontes (`.ttc`, `.otc`)"
+      "label": "Coleções de fontes (`.ttc`, `.otc`)",
+      "text": "Abre a primeira fonte do arquivo, que é a que Salvar como grava; as demais não podem ser selecionadas."
     }
   ],
   "features": [

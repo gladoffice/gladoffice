@@ -130,7 +130,7 @@
     },
     {
       "q": "Wie verkleinere ich eine JPG?",
-      "a": "Speichern Sie sie erneut als JPEG mit niedrigerer Qualität: Der Dialog Qualität zeigt beim Verschieben des Reglers die Dateigröße. Bild › Bildgröße… verringert die Pixelmaße."
+      "a": "Speichern Sie es erneut als JPEG mit geringerer Qualität. Die **JPEG-Optionen** zeigen beim Verschieben des Reglers die Dateigröße an. Unter Bild › Bildgröße… können Sie die Pixelmaße verkleinern."
     }
   ],
   "related": [

@@ -55,8 +55,8 @@
   ],
   "faq": [
     {
-      "q": "Waarom is Opslaan als JSON nog niet beschikbaar bij een grote werkmap?",
-      "a": "Een grote werkmap laadt de rijen op de achtergrond. Opslaan als JSON wacht totdat de hele werkmap is geladen en meldt dat als je het eerder probeert."
+      "q": "Waarom stopt Opslaan als JSON bij een grote werkmap?",
+      "a": "Het heeft elke rij nodig. Zolang de rest van een grote werkmap nog wordt geladen, stopt de actie met de melding ‘Voor JSON-export moet de hele werkmap geladen zijn’. Sla opnieuw op zodra het laden klaar is."
     },
     {
       "q": "Kan ik de JSON als tabel bewerken en opnieuw opslaan?",

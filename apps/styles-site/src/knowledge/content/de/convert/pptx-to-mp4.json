@@ -1,6 +1,6 @@
 {
   "title": "PowerPoint kostenlos in MP4-Video umwandeln | GladOffice",
-  "description": "Wandeln Sie PPTX im Browser in MP4- oder WebM-Video mit Animationen und Übergängen in 720p oder 1080p um. Kostenlos, ohne Upload. Anleitung und Einschränkungen.",
+  "description": "PPTX im Browser als MP4- oder WebM-Video mit Animationen, Übergängen und Ton in 720p oder 1080p speichern. Kostenlos, ohne Upload. Anleitung und Grenzen.",
   "h1": "PowerPoint in MP4-Video umwandeln",
   "lead": "Erstellen Sie ein Video Ihrer Präsentation, das Animationen und Übergänge wie die Bildschirmpräsentation abspielt.",
   "app": "slides",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ihre Präsentation öffnen",
-      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die Präsentation. Legen Sie zuerst die Anzeigedauer der Folien fest, wenn einige länger sichtbar bleiben sollen."
+      "text": "Klicken Sie auf dieser Seite auf **Präsentation öffnen** und wählen Sie unter Datei › Öffnen… die Präsentation aus. Sollen einzelne Folien länger sichtbar bleiben, stellen Sie zuvor die Folienzeiten ein."
     },
     {
       "title": "Video wählen",
-      "text": "Wählen Sie Datei › Design exportieren und **Video**. Wählen Sie MP4 oder WebM, 720p oder 1080p, 30 oder 60 Bilder/s und die Sekunden pro Folie: 3, 5, 8 oder 10."
+      "text": "Wählen Sie Datei › Design exportieren und **Video**. Stellen Sie **Exportieren als** auf MP4 oder WebM, **Auflösung** auf 720p oder 1080p, **Bildrate** auf 30 oder 60 fps und **Sekunden pro Seite** auf 3, 5, 8 oder 10. **Ton** ist aktiviert, wenn die Präsentation Ton enthält."
     },
     {
       "title": "Exportieren",
@@ -30,6 +30,9 @@
       "text": "Videoclips auf den Folien spielen ihre eigenen Einzelbilder ab, wenn der Browser sie dekodieren kann."
     },
     {
+      "text": "Alle Klänge der Präsentation in einer Spur: Clipton, Animations- und Übergangsklänge sowie Hintergrundmusik, jeweils zum selben Zeitpunkt wie in der Bildschirmpräsentation."
+    },
+    {
       "text": "Die Folienproportionen: 1080p einer 16:9-Präsentation ergibt 1920 × 1080."
     },
     {
@@ -38,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Das Video hat noch keinen Ton: Es wird keine Audiospur geschrieben; bei Präsentationen mit Clips weist ein Hinweis darauf hin."
+      "text": "Das Tonformat hängt vom Browser ab. MP4 verwendet AAC, wenn der Browser es codieren kann, etwa in Chrome, Edge und Safari, und Opus in Firefox. Kann er keinen Ton codieren, wird das Video stumm gespeichert. Ein Hinweis macht darauf aufmerksam."
     },
     {
       "text": "Ausgeblendete Folien werden übersprungen."
@@ -54,7 +57,13 @@
     {
       "h2": "Welche Browser Video exportieren können",
       "paragraphs": [
-        "Chrome, Edge und Firefox auf dem Desktop sowie Safari 26 kodieren Video mit WebCodecs des Browsers, schneller als in Echtzeit. Andere Browser zeichnen es mit MediaRecorder in Echtzeit auf; die Fortschrittsanzeige weist darauf hin. Kann ein Browser beides nicht, meldet er, dass er kein Video exportieren kann. Es wird kein Videoencoder heruntergeladen; verwendet wird der eigene des Browsers."
+        "Chrome, Edge und Firefox auf dem Desktop sowie Safari 26 und WebKit-Browser unter Linux codieren das Video mit WebCodecs schneller als in Echtzeit. Andere Browser zeichnen es mit MediaRecorder in Echtzeit und ohne Ton auf. Darauf weist die Fortschrittsanzeige hin. Unterstützt der Browser keines der Verfahren, meldet er, dass kein Videoexport möglich ist. Es wird kein Videoencoder heruntergeladen, sondern der des Browsers verwendet."
+      ]
+    },
+    {
+      "h2": "Mehrere Präsentationen auf einmal",
+      "paragraphs": [
+        "Die Stapelkonvertierung erzeugt dasselbe Video ohne Exportdialog. Unter **Einstellungen** › **Video** wählen Sie Auflösung (720p oder 1080p, jeweils die Videohöhe), Bildrate (30 oder 60 fps) und Qualität (Mittel, Hoch oder Sehr hoch; der Exportdialog nutzt Hoch). Folien ohne eigene Zeitvorgabe dauern dort 5 Sekunden. Hat der Browser keinen Videoencoder, wird die Präsentation mit dem Hinweis „Dieser Browser kann kein Video schreiben“ übersprungen."
       ]
     }
   ],

@@ -37,7 +37,7 @@
     {
       "glyph": "chart-column",
       "title": "Grafy a minigrafy",
-      "text": "Vkládejte sloupcové, pruhové, spojnicové, plošné, výsečové, bodové, paprskové, prstencové a kombinované grafy nebo Doporučené grafy z výběru. Minigrafy kreslí malý spojnicový, sloupcový nebo výherní/proherní graf v buňce."
+      "text": "Vložte sloupcový, pruhový, spojnicový, plošný, výsečový, bodový, paprskový, prstencový či kombinovaný graf, nebo použijte doporučené grafy pro výběr. Karta Návrh grafu mění typ, rozložení a barvy. **Podokno formátu** nastavuje legendu, popisky dat, mřížku a minimum i maximum osy hodnot. Minigraf zobrazí v buňce malý spojnicový nebo sloupcový graf či graf výher a proher."
     },
     {
       "glyph": "table",
@@ -47,12 +47,12 @@
     {
       "glyph": "paintbrush",
       "title": "Formátování jako v Excelu",
-      "text": "Číselné formáty, styly buněk, ohraničení, výplně, sloučené buňky, Kopírovat formát a Podmíněné formátování. Formát buněk má stejné karty jako Excel: Číslo, Zarovnání, Písmo, Ohraničení, Výplň a Zámek."
+      "text": "Formáty čísel, styly buněk, ohraničení, výplně, sloučené buňky, kopírování formátu a podmíněné formátování s datovými pruhy, barevnými škálami a sadami ikon. Formát buněk má stejné karty jako Excel: Číslo, Zarovnání, Písmo, Ohraničení, Výplň a Zámek."
     },
     {
       "glyph": "funnel",
       "title": "Řaďte, filtrujte a čistěte data",
-      "text": "Karta Data nabízí Seřadit, Vlastní řazení…, Filtr, Odstranit duplicity, Text do sloupců, Dynamické doplňování, Ověření dat, Sloučit, Souhrn a Hledání řešení."
+      "text": "Karta Data nabízí Seřadit, Vlastní řazení, Filtr, Odebrat duplicity, Text do sloupců, Dynamické doplňování, Ověření dat, Sloučit, Souhrn, Seskupit a Hledání řešení. **Z textu/CSV** načte textový soubor. **Sloučit sešity** přidá listy z jiných souborů Excel do aktuálního sešitu."
     },
     {
       "glyph": "file-spreadsheet",
@@ -62,7 +62,7 @@
     {
       "glyph": "braces",
       "title": "JSON a HTML",
-      "text": "Seznam záznamů `.json` se otevře jako list přes Soubor › Otevřít v editoru a Uložit jej zapíše zpět jako JSON. Uložit jako nabízí JSON pro aktivní list a Exportovat HTML… vytvoří jednu webovou stránku s tabulkou pro každý list. Viz [XLSX na JSON](convert/xlsx-to-json) a [XLSX na HTML](convert/xlsx-to-html)."
+      "text": "Seznam záznamů `.json` otevřete jako list přes Soubor › Otevřít v aplikaci. Příkaz Uložit ho zapíše zpět jako JSON. Uložit jako zapíše aktivní list jako JSON, CSV nebo TSV. Exportovat HTML… zapíše jednu webovou stránku s tabulkou pro každý list. Viz [Převod XLSX na JSON](convert/xlsx-to-json) a [Převod XLSX na HTML](convert/xlsx-to-html)."
     },
     {
       "glyph": "printer",
@@ -75,14 +75,14 @@
       "text": "Zamknout list, Zamknout sešit a Povolit úpravy oblastí jsou na kartě Revize spolu s poznámkami a komentáři."
     },
     {
-      "glyph": "file-cog",
-      "title": "Makra se zachovají",
-      "text": "Sešit `.xlsm` se otevře a uloží jako `.xlsm` s makry beze změn. GladOffice je nikdy nespouští."
+      "glyph": "image-minus",
+      "title": "Obrázky a odstranění pozadí",
+      "text": "Vložte obrázky, ikony, zaškrtávací políčka, textová pole, odkazy, rovnice a symboly. Klikněte pravým tlačítkem na obrázek a zvolte **Odstranit pozadí**. **Odstranit jedním kliknutím** najde motiv pomocí U²-Net, modelu AI běžícího na vašem zařízení; **Podle barvy** odstraní vybranou barvu. Model (asi 5 MB) se stáhne jednou z webu GladOffice a zůstane dostupný offline. **Upravit obrázek** otevře obrázek v [editoru obrázků](apps/image)."
     },
     {
       "glyph": "sparkles",
-      "title": "Kontrola AI, analýza AI a překlad",
-      "text": "Po přidání poskytovatele AI se na kartě Domů objeví Kontrola AI a Analýza AI a na kartě Revize Přeložit."
+      "title": "Asistent AI",
+      "text": "Po přidání klíče poskytovatele AI se na kartě Domů zobrazí Kontrola pomocí AI a Analýza pomocí AI a na kartě Revize příkaz Přeložit. Asistent nebo agent připojený přes MCP či příkazový řádek umí také nastavit krok osy grafu, přesunout řadu na vedlejší osu nebo přidat lineární spojnici trendu."
     },
     {
       "glyph": "image-off",
@@ -95,7 +95,8 @@
       "h2": "Ukládání a export",
       "paragraphs": [
         "Při uložení `.xlsx` se úpravy zapíší do původního souboru. Části, které aplikace nemění, například grafy, jež neumí upravit, zůstanou původní. Ukládání končí kontrolou kompatibility, která opraví vše, co by Excel odmítl nebo opravoval.",
-        "Soubor `.xls` či `.ods` si zachová formát: Uložit jej zapíše zpět jako `.xls` nebo `.ods`. Také `.csv` a `.tsv` se ukládají ve vlastním formátu. Pokud sešit obsahuje víc než hodnoty, aplikace se nejprve zeptá, zda zachovat textový formát, nebo uložit jako `.xlsx`."
+        "Soubor `.xls` či `.ods` si zachová formát: Uložit jej zapíše zpět jako `.xls` nebo `.ods`. Také `.csv` a `.tsv` se ukládají ve vlastním formátu. Pokud sešit obsahuje víc než hodnoty, aplikace se nejprve zeptá, zda zachovat textový formát, nebo uložit jako `.xlsx`.",
+        "Sešit `.xlsm` se ukládá jako `.xlsm` s nezměněnými makry. GladOffice je nikdy nespouští."
       ]
     },
     {
@@ -105,14 +106,10 @@
           "text": "Soubor `.xlsb` se otevře jako nová kopie `.xlsx` jen s hodnotami, vzorci a formáty data. Ostatní formátování se nepřenese."
         },
         {
-          "text": "Kde nemůže běžet konvertor dokumentů, otevře se `.xls` či `.ods` jako nová kopie `.xlsx` jen s hodnotami, vzorci a formáty data."
+          "text": "Pokud převodník dokumentů nemůže běžet, soubor `.xls` či `.ods` se otevře jako nová kopie `.xlsx` s hodnotami a formáty data. `.ods` zachová vzorce; u `.xls` se většina vzorců načte jen jako hodnoty."
         },
         {
           "text": "Tisk a Exportovat PDF zpracují nejvýše 50 000 buněk najednou; pro větší listy nastavte Oblast tisku."
-        },
-        {
-          "text": "Soubory Apple Numbers se připravují pro vydání Beta.",
-          "coming": true
         }
       ]
     }

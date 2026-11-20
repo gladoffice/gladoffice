@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Bolehkah GladOffice membuka fail pangkalan data .db atau .sqlite?",
-      "a": "Tidak. Itu ialah fail pangkalan data binari, bukan teks SQL, dan tiada aplikasi GladOffice membukanya."
+      "a": "Bukan sebagai pangkalan data. Fail ini berbentuk binari, jadi ia dibuka dalam pemapar heksadesimal. Pemapar menunjukkan bait dan mengenal pasti fail SQLite sebagai SQLite. Tiada jadual atau baris dibaca."
     },
     {
       "q": "Bagaimanakah saya boleh melihat jadual daripada dump SQL sebagai hamparan?",

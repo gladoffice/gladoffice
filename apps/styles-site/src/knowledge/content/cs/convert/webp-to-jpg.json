@@ -15,7 +15,7 @@
     },
     {
       "title": "Uložte jako JPEG",
-      "text": "Zvolte Soubor › Uložit jako… a v **Uložit jako typ** vyberte **Obrázek JPEG (.jpg)**. Dialog **Kvalita** ukáže posuvník od 1 do 100, začínající na 90, a výslednou velikost. Stiskněte **OK** a vyberte místo uložení."
+      "text": "Zvolte Soubor › Uložit jako… a v poli **Typ souboru** vyberte **Obrázek JPEG (.jpg)**. **Možnosti JPEG** zobrazí posuvník **Kvalita** od 1 do 100 (výchozí 90) a výslednou velikost souboru. Klikněte na **OK** a zvolte umístění."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "Průhledné oblasti, běžné u log a nálepek WebP, zbělají."
     },
     {
-      "text": "Animované WebP se otevře jen jako první snímek, takže JPG je nehybný obrázek."
+      "text": "JPG obsahuje jediný statický obrázek. Animovaný WebP se otevře jako snímky, které se při uložení sloučí s horním snímkem nad ostatními. Pro jiný snímek skryjte nechtěné snímky ikonou oka v pruhu snímků."
     },
     {
       "text": "Obrázek se komprimuje podruhé při zvolené kvalitě. Ztrátové WebP už část detailů ztratilo a JPG přidá trochu dalších ztrát."
@@ -47,7 +47,7 @@
     {
       "h2": "Zachování průhlednosti nebo animace",
       "paragraphs": [
-        "Pokud má WebP průhledné pozadí, uložte ho místo toho jako PNG: viz [WebP do PNG](convert/webp-to-png). Animované WebP zatím v aplikaci Obrázek nezachová pohyb, protože se otevře jen první snímek."
+        "Má-li WebP průhledné pozadí, uložte ho místo toho jako PNG: viz [WebP na PNG](convert/webp-to-png). Chcete-li zachovat pohyb animovaného WebP, uložte ho jako GIF či PNG. Editor obrázků oba formáty zapíše jako animace se stejnými prodlevami."
       ]
     }
   ],

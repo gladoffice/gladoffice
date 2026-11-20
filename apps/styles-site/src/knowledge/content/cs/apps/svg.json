@@ -21,14 +21,18 @@
     },
     {
       "label": "Exportuje",
-      "text": "Statické a animované SVG, PNG, Lottie, dotLottie, video MP4 nebo WebM, animovaný GIF a posloupnost snímků"
+      "text": "Statické i animované SVG, PNG, PDF, Lottie, dotLottie, video MP4 nebo WebM, animovaný GIF a sekvence snímků"
+    },
+    {
+      "label": "Přiblížení",
+      "text": "10 % až 800 % pomocí ovládání vpravo dole u plátna, Ctrl s kolečkem nebo gestem dvěma prsty. Ctrl+0 přizpůsobí kreslicí plochu, Ctrl+Alt+0 její šířku a Ctrl+1 nebo Ctrl+Alt+1 zobrazí 100 %."
     }
   ],
   "features": [
     {
       "glyph": "pen-tool",
       "title": "Tvary, cesty a text",
-      "text": "Kreslete obdélníky, elipsy, čáry, mnohoúhelníky, cesty perem a text a seskupujte je. Nástrojem Uzel upravujte body cesty jako rohové, hladké nebo symetrické."
+      "text": "Kreslete obdélníky, elipsy, čáry, mnohoúhelníky, cesty perem a text a seskupujte je. Nástroj Uzly mění body cesty na ostré, hladké nebo symetrické. Může cestu rozdělit, spojit dva koncové body nebo otevřít uzavřenou cestu. Úpravy › Zjednodušit cestu a Obrátit směr cesty upraví její průběh."
     },
     {
       "glyph": "squares-unite",
@@ -39,6 +43,11 @@
       "glyph": "magnet",
       "title": "Přichytávání a vodítka",
       "text": "Při posouvání či změně velikosti se okraje a středy přichytávají k dalším tvarům a kreslicí ploše s vodicími čarami. Podržte Ctrl (⌘ na Mac) pro volné umístění. Zobrazení › Přichytávání funkci vypne."
+    },
+    {
+      "glyph": "layers",
+      "title": "Efekty, značky a ořez",
+      "text": "V části **Efekty** lze tvaru přidat režim prolnutí, rozostření nebo vržený stín. Čáru nebo cestu lze zakončit šipkou, trojúhelníkem, kruhem, čtvercem či čárkou pomocí voleb **Počáteční značka** a **Koncová značka**. Výplň podporuje lineární a radiální přechod. Úpravy › Vytvořit ořezovou masku zobrazí jeden tvar pouze uvnitř druhého."
     },
     {
       "glyph": "clock",
@@ -53,7 +62,7 @@
     {
       "glyph": "library",
       "title": "Knihovna grafiky",
-      "text": "Příkaz Soubor › Nový z grafiky… otevře knihovnu, která obsahuje přibližně 1 240 kreseb ve čtyřech stylech (Papírové výstřižky, Monoline, Oblý kreslený styl a Stínovaná herní grafika) a sedmi kategoriích: Lidé, Zvířata, Předměty, Vozidla, Budovy, Příroda a Symboly. Podobně jako v galerii šablon najdete po straně kategorie s počty kreseb, filtr Styl a přepínač **Animované nebo s kostrou** pro grafiky, které se pohybují nebo mají kostru. Postavy lidí a zvířat už mají kostru, takže v nabídce **Pohyb** na panelu Kosti můžete nastavit, aby od pozice přehrávací hlavy šly, běžely nebo se posadily. Když na kartě **Vzorníky** změníte barvu, nahradí se všude, kde je v kresbě použita."
+      "text": "Soubor › Nový z grafiky… otevře knihovnu s více než 2 000 kresbami v pěti stylech: ploché papírové výstřižky, linky stejné tloušťky, zaoblený komiksový styl, stínovaná herní grafika a pixel art. Osm kategorií zahrnuje lidi, zvířata, předměty, vozidla, budovy, přírodu, symboly a dlaždice. Hledejte, filtrujte podle stylu nebo zobrazte pouze grafiku s označením **Animovaná nebo s kostrou**. Tlačítko **Grafika** vloží vybranou kresbu jako skupinu upravitelných tvarů. Lidé a zvířata mají připravenou kostru. Nabídka **Pohyb** na panelu Kostra od aktuální polohy přehrávací hlavy spustí chůzi, běh nebo posazení. Na kartě **Vzorník** změníte barvu všude, kde je v kresbě použita."
     },
     {
       "glyph": "repeat",
@@ -93,7 +102,7 @@
       "h2": "Spolupráce s dalšími aplikacemi",
       "paragraphs": [
         "Kresbu SVG lze vložit jako obrázek do dokumentu [Design](apps/design) nebo [Video](apps/movie) a animace se v něm přehrává. Klikněte pravým tlačítkem a zvolte **Upravit v editoru SVG vektoru**, abyste se pustili do úprav na vlastní kartě.",
-        "Knihovnu grafiky najdete také pod položkou **SVG grafiky** na panelu Nahrané soubory v aplikacích „Design“, „Prezentace“, „Web a aplikace“ a „Video“. Každá část grafiky se vloží jako samostatná skupina upravitelných tvarů. Jejich barvy můžete měnit najednou z panelu nástrojů."
+        "V aplikacích Design, Prezentace, Web a aplikace a Video vložíte stejnou grafiku z položky **Knihovna vektorové grafiky SVG** na panelu Prvky. Každá část se vloží jako skupina upravitelných tvarů. Barvy lze měnit najednou z panelu nástrojů."
       ]
     },
     {
@@ -104,9 +113,6 @@
         },
         {
           "text": "Přechody se nastavují polem úhlu; úchyty přechodů na plátně jsou plánované."
-        },
-        {
-          "text": "Výplň může být žádná, jednobarevná nebo lineární přechod."
         }
       ]
     }

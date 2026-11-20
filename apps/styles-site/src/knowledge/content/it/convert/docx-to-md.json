@@ -48,6 +48,9 @@
     },
     {
       "text": "Un'immagine che Markdown non può incorporare diventa il suo testo alternativo e le note lo segnalano."
+    },
+    {
+      "text": "Le revisioni ancora in sospeso vengono scritte come accettate: il testo inserito rimane e quello eliminato scompare."
     }
   ],
   "sections": [

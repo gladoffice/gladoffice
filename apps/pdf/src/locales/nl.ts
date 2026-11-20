@@ -201,7 +201,7 @@ export default {
   'status.zoomLevel': 'Zoomniveau',
   'status.fitWidth': 'Aanpassen aan breedte',
   'status.fitWidthHeight': 'Aanpassen aan breedte en hoogte',
-  'status.shortcuts': 'Keyboard shortcuts',
+  'status.shortcuts': 'Sneltoetsen',
   'dialogs.password.title': 'Wachtwoord vereist',
   'dialogs.password.body':
     '“{name}” is beveiligd. Voer het wachtwoord in om het bestand te openen.',

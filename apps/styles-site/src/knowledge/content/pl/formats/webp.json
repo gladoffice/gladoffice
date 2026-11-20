@@ -55,15 +55,15 @@
     {
       "h2": "Co aplikacja Obraz robi z WebP",
       "paragraphs": [
-        "Aplikacja Obraz otwiera WebP wbudowanym dekoderem przeglądarki i zapisuje WebP z przezroczystością, w jakości wybranej w Zapisz jako (początkowo 90). Animowany WebP otwiera się jako pierwsza klatka. Przy zapisie zmienionego obrazu metadane EXIF i XMP oraz profil kolorów nie są zapisywane.",
-        "WebP jest zapisywany wbudowanym koderem przeglądarki, dostępnym w Chrome, Edge i Firefox; wynik może się nieco różnić. Safari nie ma kodera WebP, więc obraz zapisany tam jako WebP zawiera dane PNG pod nazwą `.webp`. Zapisz jako WebP w innej przeglądarce."
+        "Aplikacja Obraz otwiera WebP dekoderem przeglądarki i zapisuje go z przezroczystością. Możesz zapisać stratnie z wybraną jakością (domyślnie 90) lub zachować każdy piksel, zaznaczając **Bezstratnie**. Animowany WebP otwiera się jako klatki z czasami wyświetlania i ponownie zapisuje jako animacja. Zapis zmienionego obrazu nie zachowuje metadanych EXIF i XMP ani profilu kolorów.",
+        "Stratny WebP zapisuje koder przeglądarki, dostępny w Chrome, Edge i Firefoksie, więc wyniki mogą się nieco różnić. Bezstratny WebP zapisuje koder GladOffice. Safari nie zapisuje WebP: nie ma go w Zapisz jako, a zmieniony plik `.webp` zapisuje się jako PNG obok oryginału."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Otwiera i edytuje WebP oraz zapisuje go z przezroczystością w wybranej jakości. Zapisuje WebP jako PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP lub ICO."
+      "text": "Otwiera i edytuje statyczny lub animowany WebP oraz zapisuje go stratnie lub bezstratnie z przezroczystością. Zapisuje również WebP jako PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP lub ICO."
     }
   ],
   "compare": {

@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Puis-je convertir une collection de polices TTC ?",
-      "a": "Non. L’application Police n’ouvre que les polices individuelles et indique « Les collections de polices ne sont pas prises en charge. »"
+      "a": "Seule la première police est convertie. Un fichier `.ttc` s’ouvre sur sa première police et Enregistrer sous enregistre uniquement celle-ci en WOFF2. Les autres polices de la collection ne sont pas converties."
     }
   ]
 }

@@ -34,6 +34,9 @@
     },
     {
       "text": "I collegamenti web (`http`, `https` e `mailto`) restano cliccabili."
+    },
+    {
+      "text": "Ogni titolo, da `#` a `######`, come segnalibro annidato secondo il suo livello."
     }
   ],
   "changes": [
@@ -44,9 +47,6 @@
       "text": "Ogni pagina contiene un'immagine a 192 dpi di tutto tranne il testo, quindi il file è più grande di un PDF di solo testo."
     },
     {
-      "text": "I titoli non diventano segnalibri PDF."
-    },
-    {
       "text": "Le formule fanno parte dell'immagine della pagina, quindi i loro caratteri non sono ricercabili."
     }
   ],
@@ -54,7 +54,7 @@
     {
       "h2": "Altri modi per creare un PDF da Markdown",
       "paragraphs": [
-        "Nell'[app Codice e testo](apps/text), File › Stampa stampa l'anteprima Markdown resa, con formule e diagrammi. La finestra di stampa del browser può salvarla in PDF.",
+        "Nell’[app Codice e testo](apps/text), File › Stampa… stampa l’anteprima formattata di Markdown, con formule e diagrammi. Dalla finestra di stampa del browser puoi salvarla come PDF.",
         "Anche l'[app PDF](apps/pdf) accetta Markdown in Home › Combina, utile per unirlo ad altri file in un PDF. Disegna ogni pagina come immagine, quindi lì il testo non è selezionabile."
       ]
     }

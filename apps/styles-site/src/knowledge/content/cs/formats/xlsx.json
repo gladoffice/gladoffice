@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Otevírá, upravuje a ukládá sešit jako `.xlsx`. Exportuje aktivní list jako PDF, CSV či TSV a sešit jako webovou stránku; ukládá aktivní list jako JSON nebo sešit jako `.xls` či `.ods` přes převodník dokumentů."
+      "text": "Otevírá, upravuje a ukládá sešit jako `.xlsx`. Soubor › Uložit jako… zapíše aktivní list jako CSV, TSV nebo JSON, případně celý sešit jako `.xls` či `.ods` přes převodník dokumentů. Soubor › Exportovat do PDF… uloží PDF z aktivního listu a Exportovat HTML… webovou stránku se všemi listy. Při slučování v aplikaci PDF se XLSX (i XLSM, XLS, ODS či CSV) převede na stejné stránky jako při exportu aktivního listu do PDF z aplikace Tabulka."
     }
   ],
   "compare": {

@@ -1,6 +1,6 @@
 {
   "title": "Ubah MP4 ke WebM gratis di browser, tanpa unggahan | GladOffice",
-  "description": "Enkode ulang MP4 menjadi WebM bebas royalti untuk halaman web di perangkat Anda. Video VP9, AV1, atau VP8 dengan suara Opus. Gratis, tanpa unggahan atau akun.",
+  "description": "Ubah MP4 ke WebM bebas royalti untuk halaman web, di perangkat Anda. Video VP9 atau VP8 dengan audio Opus. Gratis, tanpa unggahan atau akun.",
   "h1": "Ubah MP4 ke WebM",
   "lead": "Buat salinan WebM dari MP4 untuk halaman web atau situs yang meminta WebM.",
   "app": "video",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Ukuran gambar video."
+      "text": "Ukuran gambar video dipertahankan. Video hanya diperkecil agar muat dalam 1920 × 1080 jika pengode browser tidak mendukung ukuran aslinya."
     },
     {
       "text": "Durasi video, atau bagian yang Anda tandai."
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "WebM tidak bisa memuat H.264 atau H.265, sehingga gambar tersebut selalu dienkode ulang: sebagai VP9 jika browser mengenkodenya, jika tidak AV1, lalu VP8. Sebagian kualitas hilang."
+      "text": "WebM tidak mendukung H.264 atau H.265, sehingga gambar dengan kodek tersebut selalu dikodekan ulang: ke VP9 jika dapat dikodekan di browser, atau VP8 jika tidak. Kualitas sedikit berkurang."
     },
     {
       "text": "Suara AAC juga tidak bisa masuk ke WebM. Jika browser tidak bisa mengenkode Opus atau Vorbis, WebM ditulis tanpa suara."
@@ -48,7 +48,7 @@
     {
       "h2": "Browser yang bisa menulis WebM",
       "paragraphs": [
-        "Aplikasi Video menanyakan kepada browser, saat video dibuka, apakah bisa mengenkode VP9, VP8, atau AV1 pada ukuran video (maksimal 1080p untuk pemeriksaan ini), pertama melalui WebCodecs lalu melalui perekamnya. WebM dicantumkan dalam Simpan Sebagai hanya jika salah satunya berfungsi. GIF Animasi selalu dicantumkan."
+        "Saat video dibuka, aplikasi Video memeriksa apakah browser dapat mengodekan VP9 atau VP8 pada ukuran video tersebut (hingga 1080p dalam pemeriksaan ini), terlebih dahulu melalui WebCodecs, lalu melalui perekam bawaan browser. WebM hanya muncul di Simpan Sebagai jika salah satunya berfungsi. GIF animasi selalu tersedia."
       ]
     }
   ],
@@ -59,7 +59,7 @@
     },
     {
       "q": "Bisakah saya memilih kualitas atau codec?",
-      "a": "Tidak. Aplikasi Video tidak memiliki pengaturan kualitas atau codec. Aplikasi memakai codec pertama yang bisa dienkode browser, dengan urutan VP9, AV1, VP8."
+      "a": "Tidak. Aplikasi Video tidak menyediakan pengaturan kualitas atau kodek. Aplikasi menggunakan kodek pertama yang dapat dikodekan browser, dengan VP9 didahulukan sebelum VP8."
     }
   ],
   "related": [

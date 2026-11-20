@@ -59,7 +59,7 @@
       "h2": "Qué hace Imagen con PNG",
       "paragraphs": [
         "Imagen abre PNG con el descodificador del navegador y guarda sin pérdidas, incluida la transparencia. Una imagen nueva se guarda como PNG salvo que elijas otro formato; SVG, HEIC, JPEG XL y RAW de cámara, que Imagen abre pero no escribe, también se guardan como PNG.",
-        "El editor trabaja con 8 bits por canal, por lo que un PNG de 16 bits se abre a 8 bits. Un PNG animado se abre como primera imagen. Al guardar una imagen modificada no se escriben bloques de texto ni perfiles de color."
+        "El editor trabaja a 8 bits por canal, de modo que un PNG de 16 bits se abre a 8 bits. Un PNG animado (APNG) se abre como fotogramas con sus duraciones. Una animación guardada como PNG se escribe en APNG. Guardar como también puede reducir un PNG estático a una paleta de entre 256 y 16 colores para que ocupe menos. No se guardan los bloques de texto ni los perfiles de color al guardar una imagen modificada."
       ]
     }
   ],
@@ -119,7 +119,7 @@
   "faq": [
     {
       "q": "¿Puedo hacer transparente el fondo de un PNG?",
-      "a": "Sí. Usa Imagen › Quitar fondo o selecciona el fondo y pulsa Delete; después guarda como PNG."
+      "a": "Sí. Usa Imagen › Quitar fondo… o selecciona el fondo y pulsa Supr. Después guarda la imagen como PNG."
     }
   ]
 }

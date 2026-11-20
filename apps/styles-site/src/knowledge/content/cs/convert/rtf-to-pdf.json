@@ -2,7 +2,7 @@
   "title": "RTF do PDF zdarma, Rich Text do PDF v prohlížeči | GladOffice",
   "description": "Vytvořte PDF z Rich Text Format z WordPad, TextEdit či nástroje pro zprávy. Běží v prohlížeči, zachovává písma a tabulky, bez nahrávání.",
   "h1": "Převod RTF na PDF",
-  "lead": "Převeďte soubor Rich Text Format na PDF s pevnými stránkami. RTF se čte a PDF zapisuje uvnitř prohlížeče.",
+  "lead": "Převeďte soubor Rich Text Format na PDF s pevně rozvrženými stránkami.",
   "app": "doc",
   "why": {
     "h2": "Proč převádět RTF na PDF",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Webové a e-mailové odkazy."
+    },
+    {
+      "text": "Odstavce se stylem nadpisu se zobrazí jako záložky na postranním panelu PDF."
     }
   ],
   "changes": [

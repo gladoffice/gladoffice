@@ -11,15 +11,11 @@
   "steps": [
     {
       "title": "Otwórz dokument Word",
-      "text": "Naciśnij **Otwórz Dokument** na tej stronie, wybierz **Plik › Otwórz…** lub upuść `.docx` na stronę. Otwiera się w układzie stron zgodnym z drukiem. Teraz wprowadź ostatnie zmiany."
+      "text": "Na tej stronie kliknij **Otwórz dokument**, a następnie wybierz **Plik › Otwórz…** lub przeciągnij plik `.docx` na stronę. Otworzy się w takim układzie stron, w jakim zostanie wydrukowany."
     },
     {
       "title": "Eksportuj jako PDF",
-      "text": "Wybierz **Plik › Eksportuj PDF**. GladOffice układa każdą stronę i zapisuje PDF; 40-stronicowy dokument zajmuje kilka sekund na nowszym komputerze."
-    },
-    {
-      "title": "Zapisz PDF",
-      "text": "Wybierz miejsce zapisu."
+      "text": "Wybierz **Plik › Eksportuj PDF**. GladOffice składa każdą stronę i zapisuje PDF. Dokument liczący 40 stron zajmuje kilka sekund na nowszym komputerze. Następnie wybierz miejsce zapisu."
     }
   ],
   "kept": [
@@ -43,6 +39,9 @@
     },
     {
       "text": "**Linki internetowe i e-mailowe** pozostają klikalne."
+    },
+    {
+      "text": "**Zakładki** odpowiadają stylom od Nagłówek 1 do Nagłówek 6. Są zagnieżdżone według poziomu i prowadzą do odpowiednich nagłówków. Po otwarciu PDF-a panel zakładek jest widoczny."
     }
   ],
   "changes": [
@@ -51,6 +50,9 @@
     },
     {
       "text": "**Podział stron** może różnić się od Word: aplikacja Dokument sama układa dokument, więc długi plik z nietypowym układem może łamać wiersz lub stronę w innym miejscu."
+    },
+    {
+      "text": "Nagłówki w tabelach, polach tekstowych, nagłówkach stron lub stopkach nie dostają zakładek. Dotyczy to też akapitów będących nagłówkami tylko dzięki stylowi listy numerowanej."
     }
   ],
   "sections": [
@@ -59,12 +61,18 @@
       "paragraphs": [
         "Użyj **Połącz pliki** w [aplikacji PDF](apps/pdf): dodaj Word, PDF, obrazy, arkusze i slajdy, ustaw kolejność i utwórz jeden PDF."
       ]
+    },
+    {
+      "h2": "Opcje konwersji wsadowej",
+      "paragraphs": [
+        "Konwersja wsadowa tworzy oddzielny PDF z każdego pliku Word tą samą metodą. W sekcji Ustawienia › PDF opcja **Zakładki z nagłówków** jest domyślnie włączona. Wyłącz ją, by utworzyć PDF-y bez konspektu. Każdy PDF zachowuje rozmiary stron dokumentu, więc nie musisz wybierać formatu papieru."
+      ]
     }
   ],
   "faq": [
     {
       "q": "Dlaczego PDF jest większy niż z Word?",
-      "a": "GladOffice rysuje każdą stronę jako obraz wysokiej rozdzielczości (192 dpi) z nałożonym prawdziwym tekstem. To zachowuje dokładny układ z ekranu w każdej przeglądarce, ale strona z dużą ilością grafiki zajmuje więcej niż czysto wektorowy PDF. Jeśli rozmiar jest ważny, otwórz PDF w [aplikacji PDF](apps/pdf) i użyj **Kompresuj**."
+      "a": "GladOffice rysuje każdą stronę jako obraz o wysokiej rozdzielczości (192 dpi) i nakłada na niego właściwy tekst. Dzięki temu strona wygląda jak na ekranie w każdej przeglądarce, ale strony z wieloma ilustracjami zajmują więcej miejsca niż w całkowicie wektorowym PDF-ie. Aby zmniejszyć rozmiar, otwórz plik w [aplikacji PDF](apps/pdf) i wybierz Strona główna › **Kompresuj**."
     },
     {
       "q": "Czy czcionki będą wyglądać poprawnie?",

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "ODP öffnen",
-      "text": "Klicken Sie hier auf **Präsentation öffnen**, wählen Sie Datei › Öffnen… und `.odp`. Der Office-Konverter macht daraus eine im Editor darstellbare Präsentation. Beim ersten Mal lädt er etwa 35 MB herunter."
+      "text": "Klicken Sie auf dieser Seite auf **Präsentation öffnen** und wählen Sie unter Datei › Öffnen… die `.odp`-Datei. Der Office-Konverter wandelt sie in eine im Editor darstellbare Präsentation um. Beim ersten Mal wird er heruntergeladen (etwa 35 MB)."
     },
     {
       "title": "Als PDF exportieren",

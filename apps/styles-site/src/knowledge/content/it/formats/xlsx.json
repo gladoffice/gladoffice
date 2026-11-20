@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Apre, modifica e salva la cartella in `.xlsx`. Esporta il foglio attivo in PDF, CSV o TSV e la cartella come pagina web; salva il foglio attivo in JSON o la cartella in `.xls` o `.ods` tramite il convertitore."
+      "text": "Apre, modifica e salva la cartella di lavoro come `.xlsx`. File › Salva con nome… scrive il foglio attivo come CSV, TSV o JSON oppure l’intera cartella di lavoro in `.xls` o `.ods` tramite il convertitore di documenti. File › Esporta PDF… crea un PDF del foglio attivo ed Esporta HTML… crea una pagina web con tutti i fogli. Quando combini i file nell’app PDF, un XLSX (o XLSM, XLS, ODS o CSV) diventa l’insieme di pagine che ottieni esportando il foglio attivo in PDF da questa app."
     }
   ],
   "compare": {

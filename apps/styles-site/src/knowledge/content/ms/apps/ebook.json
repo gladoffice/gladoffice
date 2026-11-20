@@ -54,6 +54,23 @@
   ],
   "sections": [
     {
+      "h2": "Menyimpan dan mengeksport",
+      "list": [
+        {
+          "text": "**EPUB** disimpan sebagai EPUB 3 dan turut mempunyai jadual kandungan EPUB 2 supaya peranti pembaca lama dapat menyenaraikan bab. Ia mengandungi kulit buku dan satu fail bagi setiap bab."
+        },
+        {
+          "text": "**AZW3** ialah format Kindle. Kindle membaca AZW3 yang disalin kepadanya melalui kabel dan menyenaraikannya di bawah Buku. EPUB yang disalin dengan cara itu tidak boleh dibaca."
+        },
+        {
+          "text": "**PDF** menyusun buku pada halaman A5 untuk cetakan. Tulisan Cina, Jepun, Korea, Arab, Thai dan tulisan lain kekal sebagai teks yang boleh dicari."
+        },
+        {
+          "text": "**DOCX** memulakan setiap bab dengan Tajuk 1 dan mengekalkan tajuk, perenggan dan imejnya."
+        }
+      ]
+    },
+    {
       "h2": "Dengan aplikasi lain",
       "paragraphs": [
         "Satu butang menukar buku kepada dokumen Word dan membukanya dalam [aplikasi Dokumen](apps/doc). Betulkan kesilapan taip, tulis semula bab atau tambah kulit, kemudian eksport semula sebagai EPUB."

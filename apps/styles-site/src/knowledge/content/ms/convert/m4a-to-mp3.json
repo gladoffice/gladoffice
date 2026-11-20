@@ -1,6 +1,6 @@
 {
   "title": "Tukar M4A kepada MP3 percuma, tanpa muat naik | GladOffice",
-  "description": "Tukar M4A daripada iPhone, iTunes atau Voice Memos kepada MP3 pada peranti anda, pada 192 kbit/s. Percuma, tanpa muat naik atau akaun. Perubahan dan jawapan.",
+  "description": "Tukar M4A daripada iPhone, iTunes atau Voice Memos kepada MP3 secara setempat, 96–320 kbit/s. Percuma tanpa muat naik atau akaun. Perubahan dan jawapan.",
   "h1": "Tukar M4A kepada MP3",
   "lead": "Tukar M4A daripada iPhone, perakam suara atau pustaka muzik kepada MP3 yang boleh dimainkan di mana-mana.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan sebagai MP3",
-      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio MP3 (.mp3)** di bawah Simpan sebagai jenis, dan simpan."
+      "text": "Pilih Fail › Simpan Sebagai, kemudian pilih **Audio MP3 (.mp3)** di bawah Simpan sebagai jenis. Dalam dialog **Simpan sebagai MP3**, pilih **Kadar bit** antara 96 hingga 320 kbit/s (nilai awal 192) dan tekan **Simpan**."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "M4A AAC dinyahkod dan dikodkan semula sebagai MP3 pada 192 kbit/s: langkah kedua yang menyebabkan kehilangan data, lalu sedikit lagi butiran hilang."
+      "text": "M4A yang mengandungi AAC dinyahkod dan dikodkan semula sebagai MP3 pada kadar bit yang anda pilih. Ini langkah kedua yang mengurangkan kualiti dan sedikit perincian lagi hilang."
     },
     {
       "text": "Rakaman mono, seperti memo suara, menjadi MP3 stereo dengan bunyi sama dalam kedua-dua saluran."
@@ -63,7 +63,7 @@
     },
     {
       "q": "Apakah kadar bit MP3?",
-      "a": "192 kbit/s, malar, dalam stereo. Ini lebih tinggi daripada banyak memo suara, jadi MP3 mungkin lebih besar daripada M4A."
+      "a": "Kadar yang anda pilih dalam **Simpan sebagai MP3**: 96, 128, 160, 192, 256 atau 320 kbit/s, tetap dan dalam stereo. Nilai awalnya 192, lebih daripada yang diperlukan oleh kebanyakan memo suara. Pilih 96 atau 128 untuk mengecilkan saiz rakaman."
     }
   ],
   "related": [

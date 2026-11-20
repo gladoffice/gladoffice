@@ -41,7 +41,7 @@
       "text": "Převodník zatím nevypisuje, co nedokázal přenést, proto po uložení zkontrolujte grafy a zvláštní formátování."
     },
     {
-      "text": "Kde převodník nemůže běžet, soubor se otevře jako nové `.xlsx` pouze s hodnotami, vzorci a formáty data."
+      "text": "Pokud převodník nemůže běžet, soubor se otevře jako nový `.xlsx` bez stylů. Vzorce se přepíšou do syntaxe Excelu a kalendářní data se zachovají jako data. U vzorce bez obdoby v Excelu, například s funkcí pouze z LibreOffice, zůstane jen hodnota."
     }
   ],
   "sections": [

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz PPSX",
-      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz… i wskaż plik. Otworzy się w edytorze, nie jako pokaz."
+      "text": "Na tej stronie kliknij **Otwórz prezentację**, a następnie wybierz Plik › Otwórz… i wskaż plik. Otworzy się w edytorze, a nie w trybie pokazu."
     },
     {
       "title": "Eksport PowerPoint",

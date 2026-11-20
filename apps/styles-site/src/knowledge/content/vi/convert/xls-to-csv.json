@@ -41,7 +41,7 @@
       "text": "Định dạng, ô hợp nhất, biểu đồ và macro không thuộc CSV."
     },
     {
-      "text": "Khi bộ chuyển đổi không chạy được, tệp vẫn mở qua bộ đọc đơn giản hơn; giữ giá trị và công thức, còn ngày tháng hiển thị theo định dạng tiêu chuẩn."
+      "text": "Nếu bộ chuyển đổi không chạy được, tệp vẫn mở qua bộ đọc đơn giản hơn. Giá trị và ngày được giữ, nhưng hầu hết công thức chỉ giữ kết quả gần nhất và không được tính lại trước khi xuất."
     }
   ],
   "related": [

@@ -60,7 +60,7 @@
   "faq": [
     {
       "q": "Kann GladOffice eine .tex-Datei in PDF umwandeln?",
-      "a": "Nein. Dafür brauchen Sie ein TeX-Programm wie pdfLaTeX. Datei › Drucken in Code & Text druckt den Quelltext, nicht das gesetzte Dokument."
+      "a": "Nein. Dazu brauchen Sie ein TeX-Programm wie pdfLaTeX. Datei › Drucken… in „Code & Text“ druckt den Quelltext, nicht das gesetzte Dokument."
     },
     {
       "q": "Kann Rechtschreibung prüfen LaTeX-Befehle überspringen?",

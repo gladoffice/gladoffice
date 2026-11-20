@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Exportations",
-      "text": "PowerPoint (`.pptx`), documents au format Word, PDF, PNG, JPG, vidéo (MP4 ou WebM), GIF animé, HTML, SVG et `.glad`, via Fichier › Exporter le design"
+      "text": "PowerPoint (`.pptx`), documents à distribuer au format Word, PDF, PNG, JPG, vidéo (MP4 ou WebM), GIF animé, APNG ou WebP animé, HTML, composition HyperFrames, SVG et `.glad`, via Fichier › Exporter le design"
     },
     {
       "label": "Enregistrer sous",
@@ -62,12 +62,12 @@
     {
       "glyph": "layout-template",
       "title": "Masque des diapositives et dispositions",
-      "text": "Affichage › Masque des diapositives modifie le masque et ses dispositions ; les diapositives suivent. Enregistrer comme modèle conserve l’apparence dans Mes modèles."
+      "text": "Le bouton **Masque des diapositives** de la barre d’état affiche le masque et ses dispositions à la place des diapositives. À sa fermeture, les diapositives reprennent ces réglages. Enregistrer comme modèle conserve l’apparence de la présentation dans Mes modèles."
     },
     {
       "glyph": "film",
       "title": "Vidéo et GIF animé",
-      "text": "Exportez la présentation en vidéo MP4 ou WebM ou en GIF animé, avec les animations et transitions du diaporama."
+      "text": "Exportez la présentation en vidéo MP4 ou WebM pour reproduire les animations et transitions du diaporama avec ses sons, sa musique de fond et ses extraits audio. Un GIF animé, un APNG ou un WebP animé conserve le mouvement mais pas le son."
     },
     {
       "glyph": "file-text",
@@ -81,8 +81,8 @@
     },
     {
       "glyph": "message-square-text",
-      "title": "Commentaires et Rechercher et remplacer",
-      "text": "Commentez les diapositives et recherchez ou remplacez du texte dans toute la présentation."
+      "title": "Images, commentaires et recherche et remplacement",
+      "text": "Laissez des commentaires sur les diapositives et recherchez ou remplacez du texte dans toute la présentation. La barre d’outils de l’image propose **Supprimer l’arrière-plan** : la suppression en un clic repère le sujet avec U²-Net, modèle d’IA exécuté sur votre appareil (environ 5 Mo téléchargés une fois depuis le site de GladOffice). **Modifier l’image** ouvre l’[application Image](apps/image) par-dessus la diapositive."
     },
     {
       "glyph": "image-off",
@@ -102,7 +102,8 @@
       "h2": "Enregistrement et exportation",
       "paragraphs": [
         "Une nouvelle présentation s’enregistre en `.glad`, le format GladOffice qui conserve toutes les fonctions de l’éditeur. Une présentation ouverte depuis PowerPoint se réenregistre en PowerPoint. Vous pouvez toujours exporter l’autre format : PowerPoint via Fichier › Exporter le design, ou **Fichier projet** pour `.glad`.",
-        "Certaines fonctions n’existent qu’en `.glad` : graisses autres que normal et gras, par exemple, et animation machine à écrire, convertie en balayage dans PowerPoint. L’exportation indique le nombre d’éléments qu’elle n’a pas pu écrire."
+        "Certaines fonctions n’existent qu’en `.glad` : graisses autres que normal et gras, par exemple, et animation machine à écrire, convertie en balayage dans PowerPoint. L’exportation indique le nombre d’éléments qu’elle n’a pas pu écrire.",
+        "À l’exportation en MP4, le son est encodé en AAC si votre navigateur le permet, sinon en Opus."
       ]
     }
   ],
@@ -110,10 +111,6 @@
     {
       "q": "Le mode Présentateur nécessite-t-il deux écrans ?",
       "a": "Non, mais il est conçu pour cela. La vue du public s’ouvre dans sa propre fenêtre ; déplacez-la vers le projecteur et appuyez sur F pour le plein écran."
-    },
-    {
-      "q": "L’exportation vidéo contient-elle du son ?",
-      "a": "Pas encore. Elle écrit uniquement l’image ; un avis le signale si la présentation contient des clips."
     },
     {
       "q": "Le public peut-il saisir des nombres dans une diapositive ?",

@@ -41,10 +41,10 @@
           "text": "O [app Vídeo](apps/video) reproduz WebM com o player do navegador. Um WebM gravado no navegador muitas vezes não tem duração no cabeçalho; o app determina a duração antes de reproduzir."
         },
         {
-          "text": "Salva WebM com VP9, AV1 ou VP8, o primeiro que o navegador codifica, e som Opus ou Vorbis."
+          "text": "Salva WebM com vídeo VP9, ou VP8 se o navegador não codificar VP9, e áudio Opus ou Vorbis."
         },
         {
-          "text": "WebM salvo como MP4 mantém a imagem VP9, AV1 ou VP8 quando o vídeo inteiro é salvo, pois MP4 também comporta esses codecs."
+          "text": "Ao salvar um WebM como MP4, a imagem VP9, VP8 ou AV1 é recodificada como H.264. O áudio Opus vira AAC se o navegador codificar AAC."
         },
         {
           "text": "Transparência de WebM VP9 ou VP8 não é mantida ao salvar."

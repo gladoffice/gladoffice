@@ -34,7 +34,7 @@
       "h2": "M4V in GladOffice",
       "paragraphs": [
         "Die [App Video](apps/video) übergibt eine M4V als MP4 an Ihren Browser. Sie spielt deshalb überall, wo Ihr Browser den enthaltenen Codec abspielt. Eine geschützte M4V spielt nicht; die App meldet: „Dieses Video kann in diesem Browser nicht abgespielt werden“.",
-        "Beim Speichern des ganzen Videos als MP4 werden Bild und Ton ohne erneute Codierung kopiert."
+        "Speichern Sie als MP4 ab Videoanfang, werden H.264-Video und AAC-Ton unverändert kopiert. H.265-Video wird als H.264 neu codiert."
       ]
     }
   ],
@@ -90,7 +90,7 @@
   "faq": [
     {
       "q": "Kann ich eine M4V-Datei in MP4 umbenennen?",
-      "a": "Oft ja, da die Struktur gleich ist. Das Speichern als MP4 in der App Video schreibt eine neue MP4-Datei; beim Speichern des ganzen Videos werden Bild und Ton kopiert. Keine der beiden Methoden entfernt Kopierschutz."
+      "a": "Oft ja, da die Struktur dieselbe ist. Beim Speichern als MP4 in der Video-App entsteht eine neue MP4-Datei. Keiner der beiden Wege entfernt einen Kopierschutz."
     }
   ]
 }

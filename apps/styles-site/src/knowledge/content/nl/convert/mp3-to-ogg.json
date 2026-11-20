@@ -1,6 +1,6 @@
 {
   "title": "MP3 gratis naar OGG (Opus) omzetten in je browser | GladOffice",
-  "description": "Zet MP3 op je apparaat om naar Ogg met Opus op 160 kbit/s. Gratis, zonder upload of account. Waarom Opus in plaats van Vorbis en wat er verandert.",
+  "description": "Zet MP3 op je apparaat om naar Ogg met Opus-geluid van 64 tot 256 kbit/s. Gratis, geen upload of account. Waarom Opus in plaats van Vorbis, en wat er verandert.",
   "h1": "MP3 naar OGG omzetten",
   "lead": "Maak een Ogg-kopie van MP3 voor een game, webpagina of programma dat Ogg vraagt. De app Audio schrijft Ogg Opus met de encoder van je browser.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Opslaan als Ogg Opus",
-      "text": "Kies Bestand › Opslaan als…, selecteer **Ogg Opus-audio (.ogg)** bij Opslaan als type en sla het bestand op. Ontbreekt het in de lijst, dan kan je browser Opus niet coderen."
+      "text": "Kies Bestand › Opslaan als en selecteer **Ogg Opus-audio (.ogg)** bij Opslaan als type. Kies in **Opslaan als Ogg Opus** een **Bitsnelheid** van 64 tot 256 kbit/s (160 als beginwaarde) en druk op **Opslaan**. Staat het formaat niet in de lijst, dan kan je browser geen Opus coderen."
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
       "text": "De audio erin is Opus, niet Vorbis. Spelers die alleen Ogg Vorbis kennen, kunnen het niet afspelen."
     },
     {
-      "text": "De MP3 wordt gedecodeerd en opnieuw gecodeerd als Opus op 160 kbit/s: een tweede stap met kwaliteitsverlies."
+      "text": "De MP3 wordt gedecodeerd en opnieuw gecodeerd als Opus op de gekozen bitsnelheid, standaard 160 kbit/s. Dat is een tweede stap met kwaliteitsverlies."
     },
     {
       "text": "De audio wordt omgezet naar 48 kHz, de frequentie die Opus altijd gebruikt."

@@ -55,7 +55,7 @@
     },
     {
       "q": "क्या एक PDF में WebP के साथ JPG और PNG मिला सकता हूँ?",
-      "a": "हाँ। फ़ाइलें मिलाएँ संवाद PNG, JPEG, GIF, BMP और WebP चित्र एक साथ लेता है, PDF और Office फ़ाइलों के साथ।"
+      "a": "हाँ। “फ़ाइलें मिलाएँ” डायलॉग WebP के साथ PNG, JPEG, GIF, BMP, AVIF, TIFF, HEIC और PSD इमेज, PDF और Office फ़ाइलें भी लेता है।"
     }
   ],
   "related": [

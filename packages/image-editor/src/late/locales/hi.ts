@@ -7,8 +7,8 @@ export default {
   rotateAngleHint:
     'धनात्मक मान पर घड़ी की सुइयों की दिशा में घुमाव होगा, ऋणात्मक मान पर उलटी दिशा में।',
   transform: 'रूपांतरित करें',
-  adjustments: 'Adjustments',
-  imageRotation: 'Image rotation',
+  adjustments: 'समायोजन',
+  imageRotation: 'इमेज घुमाना',
   ocrMenu: 'टेक्स्ट पहचानें (OCR)',
   ocrTitle: 'टेक्स्ट पहचानें',
   ocrLanguage: 'भाषा',

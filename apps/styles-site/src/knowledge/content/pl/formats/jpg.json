@@ -130,7 +130,7 @@
     },
     {
       "q": "Jak zmniejszyć JPG?",
-      "a": "Zapisz go ponownie jako JPEG z niższą jakością: okno Jakość pokazuje rozmiar pliku podczas przesuwania suwaka. Obraz › Rozmiar obrazu… zmniejsza go w pikselach."
+      "a": "Zapisz obraz ponownie jako JPEG z niższą jakością. Karta **Opcje JPEG** pokazuje rozmiar pliku podczas przesuwania suwaka. Obraz › Rozmiar obrazu… zmniejsza jego wymiary w pikselach."
     }
   ],
   "related": [

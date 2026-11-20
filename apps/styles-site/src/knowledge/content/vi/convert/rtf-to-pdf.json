@@ -2,7 +2,7 @@
   "title": "Đổi RTF sang PDF miễn phí trong trình duyệt | GladOffice",
   "description": "Tạo PDF từ tệp Rich Text Format của WordPad, TextEdit hoặc công cụ báo cáo. Chạy trong trình duyệt, giữ phông chữ và bảng, không tải lên.",
   "h1": "Đổi RTF sang PDF",
-  "lead": "Đổi tệp Rich Text Format thành PDF có trang cố định. RTF được đọc và PDF được ghi ngay trong trình duyệt.",
+  "lead": "Chuyển tệp Rich Text Format thành PDF có bố cục trang cố định.",
   "app": "doc",
   "why": {
     "h2": "Vì sao nên đổi RTF sang PDF",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Liên kết web và email."
+    },
+    {
+      "text": "Các đoạn văn có kiểu tiêu đề trở thành dấu trang trong bảng bên của PDF."
     }
   ],
   "changes": [

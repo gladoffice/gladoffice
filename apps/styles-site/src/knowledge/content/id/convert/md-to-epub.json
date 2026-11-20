@@ -15,11 +15,11 @@
     },
     {
       "title": "Periksa judul bagian",
-      "text": "Pakai tombol Kerangka untuk melihat judul bagian. Setiap judul `#` memulai bab baru."
+      "text": "Buka menu **Kerangka** untuk melihat daftar judul. Setiap judul `#` memulai bab baru."
     },
     {
       "title": "Ekspor sebagai EPUB",
-      "text": "Pilih File › Ekspor sebagai EPUB."
+      "text": "Pilih File › Ekspor sebagai EPUB…. Buku dibuat dari teks dalam editor, termasuk perubahan yang belum disimpan."
     },
     {
       "title": "Pilih lokasi penyimpanan",
@@ -48,7 +48,7 @@
       "text": "Hanya gambar yang disimpan di dalam Markdown sebagai alamat `data:` yang masuk ke buku. Gambar tertaut melalui jalur berkas atau alamat web menjadi teks alternatifnya."
     },
     {
-      "text": "Judulnya adalah nama berkas. Penulis tidak diatur."
+      "text": "Jika diekspor lewat menu File, judul buku menggunakan nama berkas. Konversi massal menggunakan judul pertama dalam teks, atau nama berkas jika tidak ada judul. Nama penulis tidak ditetapkan."
     },
     {
       "text": "Bahasa buku diatur sesuai bahasa antarmuka GladOffice Anda."
@@ -70,6 +70,10 @@
     {
       "q": "Mengapa Ekspor sebagai EPUB tidak ada di menu File?",
       "a": "Pilihan hanya muncul untuk berkas Markdown (`.md` atau `.markdown`). Untuk `.txt` yang ditulis dalam Markdown, pakai File › Simpan Sebagai… dengan nama `.md` dahulu."
+    },
+    {
+      "q": "Bisakah saya membuat buku tanpa daftar isi?",
+      "a": "Tidak dari menu File, karena hasilnya selalu mencantumkan Judul 1 dan 2. Di Konversi massal, nonaktifkan **Daftar isi** di Pengaturan › EPUB. Navigasi buku hanya akan menampilkan bab."
     }
   ],
   "related": [

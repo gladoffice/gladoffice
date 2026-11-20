@@ -55,15 +55,15 @@
     {
       "h2": "Cara aplikasi Gambar menangani GIF",
       "paragraphs": [
-        "GIF diam dibuka sebagai satu gambar. GIF animasi dibuka dengan satu lapisan per bingkai, bingkai pertama di bawah; setiap lapisan adalah gambar utuh sesuai tampilan bingkai itu. Jeda bingkai dan jumlah pengulangan tidak dipertahankan. File › Ekspor lapisan sebagai gambar… menyimpan lapisan sebagai `frame-001.png`, `frame-002.png`, dan seterusnya dalam satu ZIP.",
-        "Menyimpan GIF mengubah lapisan menjadi bingkai. Satu lapisan terlihat menghasilkan gambar diam. Beberapa lapisan terlihat menghasilkan animasi, satu bingkai per lapisan dari bawah ke atas, digambar di atas bingkai sebelumnya, berjarak 100 ms dan berulang terus. Tiap bingkai memiliki palet sendiri hingga 256 warna; transparansi tiap piksel hanya aktif atau nonaktif."
+        "GIF diam dibuka sebagai satu gambar. GIF animasi dibuka sebagai rangkaian bingkai pada bilah di bawah kanvas. Setiap bingkai menampilkan gambar utuh pada saat itu, dengan jeda masing-masing. Jumlah pengulangan berkas juga dipertahankan. Putar, ubah jeda, atur ulang urutan, tambahkan, atau hapus bingkai, atau aktifkan Bayangan bingkai untuk melihat bingkai sebelum dan sesudahnya. File › Ekspor lapisan sebagai gambar… menyimpan bingkai sebagai `frame-001.png`, `frame-002.png`, dan seterusnya dalam satu ZIP.",
+        "Simpan Sebagai GIF meminta jumlah warna, dari 256 hingga 16 per bingkai, serta opsi dithering. Animasi mempertahankan jeda tiap bingkai jika **Gunakan durasi asli** aktif. Nonaktifkan opsi itu untuk menerapkan satu **Jeda bingkai** ke semua bingkai. GIF membulatkan jeda ke seperseratus detik. Gambar dengan beberapa lapisan terlihat dan tanpa bingkai juga disimpan sebagai animasi, satu bingkai per lapisan dari bawah ke atas, masing-masing digambar di atas bingkai sebelumnya. Setiap piksel hanya dapat sepenuhnya transparan atau sama sekali tidak transparan."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Membuka GIF animasi dengan satu lapisan per bingkai, mengekspor bingkai sebagai PNG, dan menyimpan GIF dengan mengubah tiap lapisan terlihat menjadi bingkai animasi."
+      "text": "Membuka GIF animasi sebagai rangkaian bingkai dengan jedanya, memutar dan mengeditnya, serta menyimpan GIF dengan durasi dan jumlah pengulangan yang dipertahankan."
     }
   ],
   "compare": {
@@ -108,7 +108,7 @@
   "faq": [
     {
       "q": "Bisakah saya mengubah kecepatan animasi?",
-      "a": "Tidak. Setiap bingkai yang ditulis aplikasi Gambar berdurasi 100 ms, sehingga sepuluh bingkai diputar dalam satu detik, apa pun waktu asli GIF yang dibuka."
+      "a": "Ya. Jeda dalam ms ditampilkan di bawah setiap bingkai pada bilah. **Atur jeda** menerapkan satu nilai jeda ke semua bingkai yang dipilih sekaligus. **Kecepatan** pratinjau (0,5×, 1×, atau 2×) hanya mengubah laju pemutaran saat mengedit. Berkas tetap menggunakan jeda yang Anda atur."
     }
   ]
 }

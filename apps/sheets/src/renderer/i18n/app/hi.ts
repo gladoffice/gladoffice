@@ -1263,5 +1263,5 @@ export const hi = {
   appPicture: 'इमेज',
   appClipboardAccess: 'कृपया GladOffice को अपने क्लिपबोर्ड तक पहुँचने की अनुमति दें।',
   appAdvancedOptions: 'उन्नत विकल्प',
-  appKeyboardShortcuts: 'Keyboard shortcuts',
+  appKeyboardShortcuts: 'कीबोर्ड शॉर्टकट',
 } satisfies Record<keyof typeof zh, string>

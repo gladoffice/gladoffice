@@ -50,10 +50,10 @@
           "text": "Melukis blok ` ```mermaid ` sebagai rajah dan blok ` ```wavedrom ` sebagai rajah pemasaan. Blok yang gagal dihuraikan memaparkan ralat di atas sumbernya."
         },
         {
-          "text": "**Rangka** menyenaraikan tajuk dan melompat kepadanya. Fail baharu yang baris pertamanya ialah tajuk dinamakan mengikut tajuk itu, sebagai `<heading>.md`."
+          "text": "Menu **Rangka** menyenaraikan tajuk dan melompat ke tajuk pilihan. Jika baris pertama fail baharu ialah tajuk, tajuk itu menjadi nama fail dalam bentuk `<heading>.md`."
         },
         {
-          "text": "Mengeksport kepada Word (Fail › Eksport sebagai Word…) dan EPUB (Fail › Eksport sebagai EPUB…), serta mencetak halaman yang dirender melalui Fail › Cetak…."
+          "text": "Mengeksport ke Word (Fail › Eksport sebagai Word…) dan EPUB (Fail › Eksport sebagai EPUB…). Fail › Cetak… (Ctrl+P) mencetak halaman yang telah dipaparkan, bukan sumber."
         }
       ]
     },
@@ -78,11 +78,11 @@
   "apps": [
     {
       "app": "text",
-      "text": "Membukanya secara lalai: sumber dengan penyerlahan, pratonton langsung dengan formula dan rajah, serta eksport kepada Word, EPUB dan PDF."
+      "text": "Membukanya secara lalai: kod sumber dengan penyerlahan sintaks, pratonton langsung dengan formula dan rajah, serta eksport ke Word dan EPUB."
     },
     {
       "app": "doc",
-      "text": "Melalui Fail › Buka dengan › Dokumen: menyunting fail sebagai dokumen berformat dan menyimpannya semula sebagai Markdown."
+      "text": "Melalui Fail › Buka dengan › Dokumen atau **Sunting sebagai dokumen** dalam jalur di atas sumber, anda boleh menyunting fail sebagai dokumen terformat dan menyimpannya kembali sebagai Markdown. Anda juga boleh mengeksport halaman terformat sebagai PDF."
     }
   ],
   "compare": {

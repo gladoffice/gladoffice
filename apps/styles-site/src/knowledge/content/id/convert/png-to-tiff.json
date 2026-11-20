@@ -15,12 +15,12 @@
     },
     {
       "title": "Simpan sebagai TIFF",
-      "text": "Pilih File › Simpan Sebagai…, pilih **Gambar TIFF (.tif)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanan. Modul TIFF dimuat pada kali pertama."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Gambar TIFF (.tif)** di **Simpan sebagai jenis**. Pilih **Tidak ada**, **LZW**, atau **Deflate** di **Kompresi** pada kartu **Opsi TIFF**. Tekan **OK** dan pilih lokasi penyimpanan. Modul TIFF dimuat saat pertama kali digunakan."
     }
   ],
   "kept": [
     {
-      "text": "Setiap piksel secara persis: TIFF tidak terkompresi dan lossless."
+      "text": "Setiap piksel dipertahankan persis. TIFF tidak kehilangan data, dengan atau tanpa kompresi."
     },
     {
       "text": "Transparansi, disimpan sebagai kanal alfa."
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "TIFF tidak terkompresi, pada 4 byte per piksel, sehingga jauh lebih besar daripada PNG. Gambar 3000 × 2000 menjadi sekitar 24 MB."
+      "text": "Jika **Kompresi** dibiarkan pada Tidak ada, TIFF memerlukan 4 bita per piksel, sehingga gambar 3000 × 2000 menjadi sekitar 24 MB. LZW dan Deflate memperkecil berkas tanpa kehilangan data."
     },
     {
       "text": "Berkas ditulis dengan 8 bit per kanal; PNG 16-bit diturunkan ke 8."

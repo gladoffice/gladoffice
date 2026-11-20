@@ -201,7 +201,7 @@ export default {
   'status.zoomLevel': 'ระดับการซูม',
   'status.fitWidth': 'พอดีความกว้าง',
   'status.fitWidthHeight': 'พอดีความกว้างและความสูง',
-  'status.shortcuts': 'Keyboard shortcuts',
+  'status.shortcuts': 'แป้นพิมพ์ลัด',
   'dialogs.password.title': 'ต้องใช้รหัสผ่าน',
   'dialogs.password.body': '"{name}" ได้รับการป้องกัน ป้อนรหัสผ่านเพื่อเปิด',
   'dialogs.password.wrong': 'รหัสผ่านไม่ถูกต้อง ลองอีกครั้ง',

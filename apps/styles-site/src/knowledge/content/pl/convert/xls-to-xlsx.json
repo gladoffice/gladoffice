@@ -41,7 +41,7 @@
       "text": "Konwerter nie podaje jeszcze listy elementów, których nie udało się przenieść, więc po konwersji sprawdź wykresy i nietypowe formatowanie."
     },
     {
-      "text": "Gdy konwerter nie może działać, plik otwiera się jako nowy `.xlsx` tylko z wartościami, formułami i formatami dat, bez stylów."
+      "text": "Jeśli konwerter nie może działać, plik otwiera się jako nowy `.xlsx` z wartościami i datami, ale bez stylów. W przypadku większości formuł zachowywane są tylko ich ostatnie wyniki."
     }
   ],
   "sections": [

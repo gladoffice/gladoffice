@@ -47,7 +47,13 @@
       "text": "`<font color>` và các thẻ khác bị bỏ đi, nên mất màu sắc. Văn bản bên trong vẫn còn."
     },
     {
-      "text": "Mã vị trí như `{\\an8}` không được chuyển đổi và vẫn nằm trong văn bản. Hãy xóa chúng hoặc tự đặt vị trí `line:` cho đoạn phụ đề."
+      "text": "Mã vị trí như `{\\an8}` bị bỏ, nên phụ đề vốn ở phía trên sẽ hiện ở phía dưới. Thêm tùy chọn `line:` theo cách thủ công vào dòng thời gian của đoạn phụ đề để đổi vị trí."
+    },
+    {
+      "text": "Các ký tự `&`, `<` và `>` trong văn bản được ghi thành `&amp;`, `&lt;` và `&gt;` theo yêu cầu của WebVTT; `&nbsp;` trở thành dấu cách không ngắt dòng."
+    },
+    {
+      "text": "Dòng trống trong một đoạn phụ đề bị bỏ vì trong WebVTT, dòng trống kết thúc một đoạn."
     },
     {
       "text": "Tệp được ghi bằng UTF-8, bất kể SRT dùng mã hóa nào."
@@ -68,7 +74,7 @@
     },
     {
       "q": "Nếu tệp SRT có đoạn phụ đề hỏng thì sao?",
-      "a": "Khối không có dòng thời gian hợp lệ bị bỏ qua. Các đoạn phụ đề còn lại được chuyển đổi."
+      "a": "Khối không có dòng mã thời gian hợp lệ, hoặc kết thúc không muộn hơn lúc bắt đầu, sẽ bị bỏ qua. Các đoạn còn lại được chuyển đổi."
     }
   ],
   "related": [

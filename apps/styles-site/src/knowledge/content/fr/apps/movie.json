@@ -21,7 +21,7 @@
     },
     {
       "label": "Exportation vidéo",
-      "text": "MP4 ou WebM en 720p, 1080p ou à la taille de la vidéo, à 30 ou 60 images par seconde"
+      "text": "MP4 ou WebM en 720p, en 1080p ou à la taille de la vidéo, à 30 ou 60 images par seconde ; GIF animé, APNG ou WebP animé également"
     }
   ],
   "features": [
@@ -36,19 +36,29 @@
       "text": "Les effets d’entrée, d’accentuation, de sortie et de boucle apparaissent en segments sur la ligne de chaque élément ; déplacez-les pour ajuster leur minutage. Les scènes ont des transitions et la commande Animer cette scène automatiquement règle le minutage d’une scène entière."
     },
     {
+      "glyph": "step-forward",
+      "title": "Images clés",
+      "text": "Sur la ligne d’un élément, **Ajouter une image clé** définit sa position, son échelle, sa rotation, son opacité, son flou, son inclinaison et son découpage à la tête de lecture. Chaque image clé dispose de sa propre courbe d’accélération. L’élément s’anime entre les images clés."
+    },
+    {
       "glyph": "music",
       "title": "Musique, effets sonores et voix",
-      "text": "Trois pistes sonores : Musique issue de la bibliothèque ou de votre fichier, Effets sonores intégrés et Voix enregistrée au microphone pendant la lecture. Chaque clip dispose du volume, de fondus et d’une boucle."
+      "text": "Trois pistes audio : Musique, issue de la bibliothèque ou de votre fichier ; Effets sonores, pour les sons intégrés ; et Voix, pour les enregistrements au micro, les fichiers importés ou la synthèse vocale. Chaque extrait dispose de réglages de volume, de fondu, de boucle et de vitesse. Pour un extrait musical, **Atténuer pendant la voix** réduit le volume lorsque quelqu’un parle."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Narration à partir de texte",
+      "text": "Sur la piste Voix, **+** › **Générer une narration à partir de texte…** lit votre texte avec le modèle vocal intégré Kokoro, à la vitesse choisie, avec l’une des 8 voix chinoises ou des 4 voix anglaises. Appuyez sur **Aperçu** pour écouter le début, puis sur **Générer** : la narration s’insère à la tête de lecture avec des sous-titres synchronisés mot à mot."
     },
     {
       "glyph": "captions",
       "title": "Sous-titres",
-      "text": "Ajoutez les sous-titres sur leur propre ligne ou importez un `.srt` ou `.vtt`. Ils sont incrustés dans la vidéo exportée ; **Fichier de sous-titres** enregistre aussi un `.srt` à côté."
+      "text": "Saisissez les sous-titres sur leur propre piste ou importez un fichier `.srt` ou `.vtt`. Les deux formats sont aussi disponibles à l’exportation. **Style des sous-titres…** règle la police, la taille et les couleurs. **Mots prononcés** et **Mots à venir** permettent de faire ressortir les mots au fil de la narration. Les sous-titres sont incrustés dans la vidéo exportée ; **Fichier de sous-titres (.srt)** enregistre aussi un `.srt` à côté."
     },
     {
       "glyph": "scissors",
-      "title": "Clips vidéo et audio",
-      "text": "Un fichier vidéo ou audio placé dans une scène se lit automatiquement tant qu’il est visible. Rognez-le, scindez-le à la tête de lecture avec S, puis réglez sa vitesse de 0.25× à 4×, son volume et ses fondus."
+      "title": "Clips vidéo",
+      "text": "Une vidéo placée dans une scène se lit automatiquement tant qu’elle est visible. Rognez-la, scindez-la à la tête de lecture avec S, coupez le son ou réglez sa vitesse de 0,25× à 4×, son volume et ses fondus. Un fichier audio ajouté rejoint en revanche la piste Musique."
     },
     {
       "glyph": "play",
@@ -86,7 +96,7 @@
           "text": "Changer la vitesse d’un clip modifie aussi sa hauteur ; aucun étirement temporel à hauteur constante."
         },
         {
-          "text": "Ni incrustation chromatique, ni images clés pour les propriétés du canevas."
+          "text": "Pas d’incrustation chromatique. Les images clés animent la position, l’échelle, la rotation, l’opacité, le flou, l’inclinaison et le découpage, mais pas les autres propriétés comme les couleurs."
         }
       ]
     }
@@ -99,6 +109,10 @@
     {
       "q": "Puis-je ouvrir un MP4 et le modifier ici ?",
       "a": "Pas comme fichier indépendant. Placez le MP4 dans une scène comme clip, puis rognez-le, scindez-le et accélérez-le. L’exportation crée une nouvelle vidéo ; votre MP4 reste intact."
+    },
+    {
+      "q": "Que télécharge la narration à partir de texte et quelles langues parle-t-elle ?",
+      "a": "Elle lit le chinois et l’anglais et prononce à l’anglaise les mots anglais d’un texte chinois. À la première utilisation, la boîte de dialogue annonce un téléchargement d’environ 60 Mo depuis le site de GladOffice : le modèle vocal et ses données de prononciation. Le navigateur conserve les fichiers. Chaque voix supplémentaire ajoute environ 0,5 Mo. Tout s’exécute sur votre appareil, sans assistant IA ni clé de fournisseur."
     }
   ],
   "related": [

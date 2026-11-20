@@ -55,7 +55,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Abre TSV como hoja y lo guarda como TSV. Guarda `.xlsx` o JSON, exporta CSV, PDF o página web, y Archivo › Abrir con › Código y texto muestra el texto original."
+      "text": "Abre un TSV como hoja de cálculo y vuelve a guardarlo como TSV. Archivo › Guardar como… también guarda en `.xlsx`, CSV o JSON, o en `.xls` y `.ods` mediante el conversor de documentos. Puedes exportar a PDF o a una página web; Archivo › Abrir con › Código y texto muestra el texto sin procesar."
     },
     {
       "app": "text",

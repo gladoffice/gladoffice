@@ -1,6 +1,6 @@
 {
   "title": "Tukar MP4 ke WebM percuma, tanpa muat naik | GladOffice",
-  "description": "Kod semula MP4 sebagai WebM bebas royalti untuk halaman web pada peranti anda. Video VP9, AV1 atau VP8 dengan bunyi Opus. Percuma, tanpa muat naik atau akaun.",
+  "description": "Tukar MP4 ke WebM bebas royalti untuk laman web, pada peranti anda. Video VP9 atau VP8 dengan audio Opus. Percuma tanpa muat naik atau akaun.",
   "h1": "Tukar MP4 ke WebM",
   "lead": "Buat salinan WebM bagi MP4 untuk halaman web atau laman yang meminta WebM.",
   "app": "video",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Saiz imej video."
+      "text": "Dimensi imej video. Video hanya dikecilkan supaya muat dalam 1920 × 1080 jika pengekod pelayar tidak menyokong dimensi asalnya."
     },
     {
       "text": "Tempoh video, atau bahagian yang anda tandai."
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "WebM tidak boleh menyimpan H.264 atau H.265, jadi imej sebegitu sentiasa dikodkan semula: sebagai VP9 jika pelayar anda mengekodnya, jika tidak AV1, kemudian VP8. Sedikit kualiti hilang."
+      "text": "WebM tidak boleh mengandungi H.264 atau H.265, jadi imej sedemikian sentiasa dikodkan semula sebagai VP9 jika pelayar boleh mengekodnya, atau VP8 jika tidak. Sebahagian kualiti hilang."
     },
     {
       "text": "Bunyi AAC juga tidak boleh dimasukkan ke WebM. Jika pelayar anda tidak boleh mengekod Opus atau Vorbis, WebM ditulis tanpa bunyi."
@@ -48,7 +48,7 @@
     {
       "h2": "Pelayar yang boleh menulis WebM",
       "paragraphs": [
-        "Apabila video dibuka, aplikasi Video bertanya kepada pelayar anda sama ada ia boleh mengekod VP9, VP8 atau AV1 pada saiz video (paling tinggi 1080p untuk semakan ini), mula-mula melalui WebCodecs kemudian melalui perakamnya. WebM disenaraikan dalam Simpan Sebagai hanya apabila salah satu berfungsi. GIF Animasi sentiasa disenaraikan."
+        "Apabila anda membuka video, apl Video menyemak sama ada pelayar boleh mengekod VP9 atau VP8 pada saiz video (sehingga 1080p bagi semakan ini). Apl mencuba WebCodecs dahulu, kemudian perakam pelayar. WebM disenaraikan dalam Simpan Sebagai hanya jika salah satu kaedah berjaya. GIF animasi sentiasa tersedia."
       ]
     }
   ],
@@ -59,7 +59,7 @@
     },
     {
       "q": "Bolehkah saya memilih kualiti atau kodek?",
-      "a": "Tidak. Aplikasi Video tiada tetapan kualiti atau kodek. Ia menggunakan kodek pertama yang boleh dikodkan oleh pelayar anda, mengikut urutan VP9, AV1, VP8."
+      "a": "Tidak. Apl Video tidak mempunyai tetapan kualiti atau kodek. Apl menggunakan kodek pertama yang boleh dikodkan oleh pelayar, dengan VP9 diutamakan sebelum VP8."
     }
   ],
   "related": [

@@ -174,7 +174,7 @@ async function present(page: Page, then?: Release) {
 }
 
 const notice = (page: Page) =>
-  page.locator('#notices').getByText('A new version is available. Reload to continue.')
+  page.locator('#notices').getByText('A new version of GladOffice is available. Reload to continue.')
 
 test('a chunk gone after a release reloads the page once and Present then works', async ({
   page,

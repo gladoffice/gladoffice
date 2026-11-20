@@ -55,8 +55,8 @@
   ],
   "faq": [
     {
-      "q": "¿Por qué Guardar como JSON aún no está disponible en un libro grande?",
-      "a": "Un libro grande carga sus filas en segundo plano. Guardar como JSON espera a que se cargue entero y lo indica si lo intentas antes."
+      "q": "¿Por qué se detiene Guardar como JSON con un libro grande?",
+      "a": "Necesita todas las filas. Si aún se está cargando parte de un libro grande, se detiene con el mensaje «Para exportar a JSON, el libro debe estar completamente cargado». Vuelve a guardar cuando termine la carga."
     },
     {
       "q": "¿Puedo editar JSON como tabla y guardarlo de nuevo?",

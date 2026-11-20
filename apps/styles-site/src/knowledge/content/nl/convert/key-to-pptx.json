@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Open het Keynote-bestand",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies Bestand › Openen… en selecteer de `.key`. De kantoorconverter leest die en opent een PowerPoint-kopie met dezelfde naam, eindigend op `.pptx`."
+      "text": "Druk op deze pagina op **Presentatie openen**, kies Bestand › Openen… en selecteer het `.key`-bestand. De documentconverter leest het en opent een PowerPoint-kopie met dezelfde naam en de extensie `.pptx`."
     },
     {
       "title": "Controleer de dia's",
@@ -49,15 +49,6 @@
       "h2": "Als je een Mac hebt",
       "paragraphs": [
         "Keynote zelf exporteert PowerPoint via Archief › Exporteer naar › PowerPoint. Dat is de meest getrouwe omzetting, omdat Keynote zijn eigen formaat kent. GladOffice is bedoeld voor als je geen Apple-apparaat bij de hand hebt."
-      ]
-    },
-    {
-      "h2": "Pages en Numbers",
-      "list": [
-        {
-          "text": "Apple Pages- en Numbers-bestanden openen nog niet. Ondersteuning volgt in de Beta-release.",
-          "coming": true
-        }
       ]
     }
   ],

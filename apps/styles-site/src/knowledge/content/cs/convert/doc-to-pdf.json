@@ -2,7 +2,7 @@
   "title": "DOC na PDF zdarma, staré soubory Word bez nahrávání | GladOffice",
   "description": "Vytvořte PDF ze starého Word 97–2003 .doc v prohlížeči. Skutečný označitelný text, velikost stránek a záhlaví zůstanou. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod DOC na PDF",
-  "lead": "Převeďte starý dokument Word 97–2003 na PDF, které se otevře všude. DOC se čte a PDF zapisuje uvnitř prohlížeče.",
+  "lead": "Převeďte starší dokument Word 97–2003 na PDF, které se otevře kdekoli.",
   "app": "doc",
   "why": {
     "h2": "Proč převádět DOC na PDF",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Webové a e-mailové odkazy zůstanou klikatelné."
+    },
+    {
+      "text": "Záložky z nadpisů umožňují procházet dlouhou starou zprávu nebo příručku po částech."
     }
   ],
   "changes": [

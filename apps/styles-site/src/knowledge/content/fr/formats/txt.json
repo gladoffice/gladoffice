@@ -43,7 +43,7 @@
           "text": "Enregistre un fichier lu dans un ancien encodage ou en UTF-16 sans marque d’ordre des octets en UTF-8, sauf choix de l’encodage d’origine sous Enregistrer avec l’encodage. Les UTF-8 et UTF-16 avec marque gardent leur encodage, et un fichier non modifié est réécrit octet pour octet."
         },
         {
-          "text": "Propose Rechercher et remplacer, Retour à la ligne, Vérifier l’orthographe et Fichier › Imprimer…."
+          "text": "Propose Rechercher et remplacer, le retour automatique à la ligne, la vérification de l’orthographe (désactivée par défaut) et Fichier › Imprimer… pour imprimer le texte."
         },
         {
           "text": "Un nouveau document texte s’appelle `Untitled.txt`. Si sa première ligne est un titre Markdown, il prend le nom de ce titre et devient un `.md`."

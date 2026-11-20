@@ -60,7 +60,7 @@
   "faq": [
     {
       "q": "Kan GladOffice een .tex-bestand omzetten naar PDF?",
-      "a": "Nee. Daarvoor is een TeX-programma zoals pdfLaTeX nodig. Bestand › Afdrukken… in Code en tekst drukt de broncode af, niet het opgemaakte document."
+      "a": "Nee. Daarvoor heb je een TeX-programma zoals pdfLaTeX nodig. Bestand › Afdrukken… in Code & tekst drukt de brontekst af, niet het opgemaakte document."
     },
     {
       "q": "Kan Spelling controleren LaTeX-opdrachten overslaan?",

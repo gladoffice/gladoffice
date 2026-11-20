@@ -34,7 +34,7 @@
       "h2": "Hoe GladOffice sjablonen opent",
       "paragraphs": [
         "De app Spreadsheet doet hetzelfde als Excel. Als je `budget.xltx` opent, krijg je een nieuwe werkmap met de naam `budget.xlsx`, met dezelfde werkbladen, formules en stijlen. De eerste keer Opslaan vraagt waar deze moet komen, zodat het sjabloon nooit wordt overschreven.",
-        "Een `.xltm`-sjabloon opent op dezelfde manier als een nieuwe `.xlsm`-werkmap, met behoud van macro's. GladOffice slaat bestanden niet als sjablonen op."
+        "Een `.xltm`-sjabloon opent op dezelfde manier als nieuwe `.xlsm`-werkmap, met behoud van de macro's."
       ]
     }
   ],

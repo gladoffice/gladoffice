@@ -34,6 +34,9 @@
     },
     {
       "text": "Los enlaces web (`http`, `https` y `mailto`) siguen admitiendo clics."
+    },
+    {
+      "text": "Cada título de `#` a `######` se convierte en un marcador anidado según su nivel."
     }
   ],
   "changes": [
@@ -44,9 +47,6 @@
       "text": "Cada página lleva una imagen de 192 ppp de todo salvo su texto, por lo que el archivo es mayor que un PDF de solo texto."
     },
     {
-      "text": "Los títulos no pasan a ser marcadores PDF."
-    },
-    {
       "text": "Las fórmulas forman parte de la imagen de página, por lo que no se pueden buscar sus caracteres."
     }
   ],
@@ -54,7 +54,7 @@
     {
       "h2": "Otras formas de crear PDF desde Markdown",
       "paragraphs": [
-        "En [Código y texto](apps/text), Archivo › Imprimir… imprime la vista previa de Markdown representada, con fórmulas y diagramas. El cuadro de impresión del navegador permite guardarla como PDF.",
+        "En la [aplicación Código y texto](apps/text), Archivo › Imprimir… imprime la vista previa de Markdown con sus fórmulas y diagramas. Puedes guardarla como PDF desde el cuadro de impresión del navegador.",
         "La [aplicación PDF](apps/pdf) también acepta Markdown en Inicio › Combinar, útil para unirlo con otros archivos en un PDF. Dibuja cada página como imagen, así que allí el texto no es seleccionable."
       ]
     }

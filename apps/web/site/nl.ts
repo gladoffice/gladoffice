@@ -18,15 +18,16 @@ export default {
   // About
   aboutTitle: 'Over {brand}',
   aboutDescription:
-    'GladOffice is een gratis kantoorpakket dat in je browser werkt, zonder account. Je bestanden blijven op je apparaat.',
-  aboutIntro: '{brand} is een gratis kantoorpakket dat in je browser werkt.',
+    'GladOffice is een gratis opensourcekantoorpakket voor je browser en desktop. Je hebt geen account nodig en wordt niet gevolgd. Je bestanden blijven op je apparaat.',
+  aboutIntro: '{brand} is een gratis opensourcekantoorpakket voor je browser en desktop.',
   aboutApps:
-    'Het biedt documenten, spreadsheets, presentaties, PDF, ontwerp, mock-ups van websites en apps, en code en tekst.',
-  aboutNoAccount: 'Geen account nodig.',
+    'Het biedt editors voor documenten, spreadsheets, presentaties, PDF, ontwerpen, mock-ups van websites en apps, video, afbeeldingen, vectortekeningen, muziek, audio, code en tekst.',
+  aboutNoAccount: 'Geen account nodig. Je wordt niet gevolgd.',
   aboutOffline: 'Werkt offline.',
   aboutLocal: 'Je bestanden blijven op je apparaat.',
   aboutFormats: 'Opent en slaat bestanden in de indelingen Word, Excel, PowerPoint en PDF op.',
-  aboutAi: 'Optionele AI met je eigen aanbieder.',
+  aboutAi:
+    'AI is optioneel en werkt met je eigen aanbieder. Tekstherkenning, het verwijderen van achtergronden en objecten en het omzetten van tekst in spraak gebeuren op je apparaat.',
   versionHeading: 'Versie',
   version: 'Versie {version}',
   licensesPointer: 'Broncode, licenties en toestemmingen: {licenses}.',
@@ -88,13 +89,14 @@ export default {
     'GenOffice van Mainfunc, Inc. (Genspark), Apache-2.0 (de documenteditor en de engines die bestanden met de extensies .docx, .xlsx en .pptx lezen, schrijven en converteren);',
   builtOnDocs: 'Tiptap en ProseMirror (Docs);',
   builtOnSheets: 'Univer, React, IronCalc en Calamine (Sheets);',
-  builtOnPdf: 'PDFium, PDF.js, pdf-lib, Tesseract en QuickJS (PDF);',
+  builtOnPdf:
+    'PDFium, PDF.js, pdf-lib, Tesseract en QuickJS (PDF; Tesseract herkent ook tekst in afbeeldingen);',
   builtOnCode: 'CodeMirror, marked, KaTeX en Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow en tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz en Mediabunny (lay-out, lettertypen en video).',
   builtOn3d: 'three.js (3D-modellen en 3D-scènes).',
   builtOnPictures:
-    'ONNX Runtime, U²-Net (achtergronden van afbeeldingen verwijderen) en MI-GAN (objecten en oneffenheden verwijderen).',
+    'ONNX Runtime, U²-Net (achtergronden van afbeeldingen verwijderen) en MI-GAN (objecten en oneffenheden verwijderen; dit model is getraind op de Places2-dataset, die de makers ervan beschikbaar stellen voor academisch onderzoek en onderwijs);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba en pypinyin (offline tekst-naar-spraak; de trainingsdata van de Chinese stemmen van Kokoro is in licentie verkregen van LongMaoData).',
   enginesText:
@@ -144,32 +146,32 @@ export default {
   noneTracking: 'Geen advertenties en geen tracking door plug-ins voor sociale media.',
   noneAccounts: 'Geen accounts.',
   noneCookies:
-    'Er worden geen cookies of vergelijkbare gegevens naar een server gestuurd. Wat GladOffice in je browser opslaat (instellingen zoals taal en thema, recente bestanden, herstelkopieën), is er alleen om de app te laten werken: het blijft in je browser, wordt nooit tussen apparaten gesynchroniseerd en wordt verwijderd wanneer je de browsergegevens voor deze site wist. De site zelf is statisch; de app werkt lokaal in je browser.',
+    'Er worden geen cookies of vergelijkbare gegevens naar een server gestuurd. GladOffice bewaart alleen gegevens in je browser om de app te laten werken: je instellingen (zoals taal, thema en de naam die je opgeeft voor opmerkingen), de lijst met recente bestanden en herstelkopieën. Die gegevens blijven in je browser, worden nooit tussen apparaten gesynchroniseerd en worden verwijderd als je de browsergegevens voor deze site wist. In Instellingen kun je je instellingen naar een bestand exporteren, desgewenst met de documenten die in je browser zijn opgeslagen. Je kunt ze later weer importeren. Het bestand blijft waar je het opslaat en sleutels van AI-aanbieders worden nooit geëxporteerd. De site zelf is statisch; de app draait lokaal in je browser.',
   noneFonts:
     'Geen externe lettertypen. Alle lettertypen worden op ons eigen domein gehost; we gebruiken geen Google Fonts of andere lettertypediensten.',
   noneResources:
     'Geen externe bronnen. Sjablonen en andere bestanden worden op ons eigen domein gehost; we gebruiken geen hotlinks naar inhoud van andere sites en sluiten die inhoud niet in.',
   documentsHeading: 'Je documenten',
   documentsText:
-    'De documenten die je opent, maakt en bewerkt, verlaten je apparaat nooit. De lijst met recente bestanden en de herstelkopieën die niet-opgeslagen werk beschermen, worden opgeslagen in de opslagruimte van je browser (IndexedDB). De offlinecache bevat alleen de app, sjablonen en lettertypen, nooit je documenten.',
+    'De documenten die je opent, maakt en bewerkt, verlaten je apparaat nooit. De lijst met recente bestanden en de herstelkopieën die niet-opgeslagen werk beschermen, worden bewaard in de opslagruimte van je browser (IndexedDB). De offlinecache bevat alleen de app en wat die downloadt van onze eigen sites: sjablonen, afbeeldingen, muziek en lettertypen, en na gebruik ook de converter, gegevens voor tekstherkenning, AI-modellen en stemmen. Je documenten staan nooit in de offlinecache.',
   aiHeading: 'AI',
   aiText:
-    'AI staat standaard uit. Pas nadat je je eigen AI-aanbieder hebt ingesteld en op Verzenden drukt, wordt inhoud rechtstreeks vanuit je browser naar die aanbieder gestuurd, volgens diens privacybeleid. Er zit geen server van ons tussen en je sleutels blijven op je apparaat.',
+    'AI staat standaard uit. Pas nadat je je eigen AI-aanbieder hebt ingesteld en op Verzenden drukt, gaat inhoud rechtstreeks van je browser naar die aanbieder, volgens diens privacybeleid. Er zit geen server van ons tussen en je sleutels blijven op je apparaat. Voor tekstherkenning, achtergronden verwijderen, objecten verwijderen met AI en tekst naar spraak heb je geen aanbieder nodig. Deze functies draaien op je apparaat met modellen en gegevens die bij het eerste gebruik van onze eigen site worden gedownload. Alles wat ze verwerken, blijft op je apparaat.',
   externalHeading: 'Externe inhoud in documenten',
   externalText:
-    'Afbeeldingen waarnaar een document verwijst en die op andere sites staan, worden niet geladen: GladOffice toont in plaats daarvan een plaatsaanduiding of een link, zodat het openen van een document nooit contact maakt met een andere site.',
+    'Afbeeldingen waarnaar een document verwijst en die op andere sites staan, worden niet geladen. GladOffice toont in plaats daarvan een tijdelijke aanduiding of een link. Als je een document opent, wordt dus nooit verbinding gemaakt met een andere site. Ingesloten inhoud die je zelf toevoegt in Design, Website & App en Slides, zoals een video of kaart, wordt pas van de bronsite geladen nadat je op Voorbeeld drukt. Een geëxporteerde site laadt die inhoud zoals gebruikelijk. Als je een document met een tijdstempel ondertekent, gaat alleen een vingerafdruk van de handtekening naar de tijdstempelserver die je opgeeft.',
   logsHeading: 'Serverlogboeken',
   logsText:
     'De site bestaat uit statische pagina’s die bij Cloudflare worden gehost; we beheren geen eigen server en houden geen toegangslogboeken bij. Om pagina’s te leveren en aanvallen te blokkeren, verwerkt Cloudflare technische gegevens van elk bezoek (zoals het IP-adres en browsergegevens, en zo nodig een beveiligingscookie) volgens {cloudflarePolicy}, buiten onze controle. We hebben elke optionele statistiekfunctie van Cloudflare uitgeschakeld (zoals Web Analytics en inzichten in browserprestaties), en onze pagina’s bevatten geen enkel analysescript; het dashboard toont alleen de ingebouwde totaalcijfers van het platform, nooit individuele bezoekers.',
   cloudflarePolicy: 'zijn eigen privacybeleid',
   logsOtherSites:
-    'Onze andere sites onder gladoffice.com (de sjabloonsites, tmpl…; de lettertypesites, font…; de afbeeldingssites, img…) en de bestanden van de documentconverter worden op dezelfde manier gehost.',
+    'Onze andere sites onder gladoffice.com (de sjabloonsites, tmpl…; de lettertypesites, font…; de afbeeldingssites, img…; de afbeeldingen van de stijlensite, thumb… en preview…; en de pakketopslag van de desktopapp, apt…) en de bestanden van de documentconverter worden op dezelfde manier gehost.',
   extensionHeading: 'Browserextensie en AI-tools op je computer',
   extensionText:
     'De browserextensie van GladOffice is optioneel. Deze werkt alleen op gladoffice.com, vraagt om één toestemming (om met een programma op je computer te communiceren), verzamelt niets en verstuurt niets naar internet. De extensie geeft alleen berichten door tussen de pagina van GladOffice en het opdrachtregelprogramma van GladOffice op je computer, waarmee een AI-tool die je zelf uitvoert de documenten die op de pagina geopend zijn kan lezen en bewerken. Er wordt pas verbinding gemaakt wanneer je dat op de pagina toestaat; zolang een tool verbonden is, geeft de pagina dat aan, en je kunt de verbinding op elk moment verbreken. De desktopapp accepteert dezelfde verbindingen, alleen vanaf je eigen computer. Wat zo’n tool doorstuurt naar zijn AI-aanbieder, is aan die tool en die aanbieder.',
   desktopHeading: 'Desktopapps, mobiele apps en opdrachtregel',
   desktopText:
-    'De desktopapps, mobiele apps en het opdrachtregelprogramma verzamelen niets. In de apps werkt AI zoals hierboven beschreven, behalve dat verzoeken vanuit de app worden verstuurd in plaats van vanuit een browser, en sleutels die je wilt laten onthouden in de beveiligde opslag van het systeem worden opgeslagen. Het opdrachtregelprogramma doet uit zichzelf geen netwerkverzoeken.',
+    'De desktopapp, de mobiele apps en het opdrachtregelprogramma verzamelen geen gegevens. In de apps werkt AI zoals hierboven beschreven, behalve dat verzoeken vanuit de app in plaats van een browser worden verstuurd. Sleutels die je wilt laten onthouden, worden bewaard in de beveiligde opslag van het systeem. De desktopapp controleert ongeveer eens per dag op GitHub, waar de versies worden gepubliceerd, of er een nieuwe versie is. Daarbij stuurt de app geen ander identificatiegegeven dan het versienummer. In Updates en opslag kun je ervoor kiezen eerst een melding te krijgen of helemaal niet op updates te controleren. Het opdrachtregelprogramma doet uit zichzelf geen netwerkverzoeken.',
   changesHeading: 'Wijzigingen',
   changesText: 'Wanneer deze pagina verandert, werken we de datum onderaan bij.',
   questionsHeading: 'Suggesties en vragen',

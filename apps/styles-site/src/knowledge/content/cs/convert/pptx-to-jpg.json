@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otevřete prezentaci",
-      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte prezentaci, potom klikněte na požadovaný snímek v panelu snímků."
+      "text": "Na této stránce klikněte na **Otevřít prezentaci**, zvolte Soubor › Otevřít… a vyberte prezentaci. Pak klikněte na požadovaný snímek v pruhu snímků."
     },
     {
       "title": "Vyberte JPG",
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Mohu zvolit kvalitu JPG?",
-      "a": "Zatím ne. Kvalita je pevně nastavená na 0,92. Nastavení Kvalita v dialogu určuje velikost obrázku od 1× do 3×."
+      "a": "V dialogu exportu ne. Zapisuje kvalitu 92 ze 100 a nastavení Kvalita mění velikost od 1x do 3x. V **Nastavení** › **Obrázky stránek** hromadného převodu lze nastavit kvalitu 1 až 100 (výchozí 92) a měřítko 1×, 2× nebo 3× (výchozí 2×). Hromadný převod vždy uloží ZIP, i u prezentace s jediným snímkem."
     }
   ]
 }

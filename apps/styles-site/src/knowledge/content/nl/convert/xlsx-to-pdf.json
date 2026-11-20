@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Hoe zet ik elk werkblad van een werkmap in één PDF?",
-      "a": "Exporteer elk werkblad via Bestand › PDF exporteren… en voeg de bestanden daarna samen met Combineren in de [PDF-app](apps/pdf). De PDF-app kan ook direct `.xlsx`-bestanden aannemen en op dezelfde manier omzetten."
+      "a": "Exporteer elk werkblad via Bestand › PDF exporteren… en voeg de bestanden samen in de [PDF-app](apps/pdf) via Start › Maken › Bestanden combineren. De PDF-app kan ook rechtstreeks `.xlsx`-bestanden aannemen en op dezelfde manier converteren."
     },
     {
       "q": "Welk papierformaat gebruikt de PDF?",

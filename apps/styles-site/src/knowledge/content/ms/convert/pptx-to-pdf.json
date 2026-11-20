@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka persembahan anda",
-      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka… dan pilih `.pptx`. Ia dibuka dalam editor, tempat anda masih boleh mengubahnya."
+      "text": "Tekan **Buka Persembahan** pada halaman ini, pilih Fail › Buka… dan pilih fail `.pptx`. Fail dibuka dalam editor dan masih boleh diubah."
     },
     {
       "title": "Pilih PDF",

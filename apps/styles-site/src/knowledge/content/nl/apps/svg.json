@@ -21,14 +21,18 @@
     },
     {
       "label": "Exporteert",
-      "text": "Statische en geanimeerde SVG, PNG, Lottie, dotLottie, MP4- of WebM-video, geanimeerde GIF en een framereeks"
+      "text": "Statische en geanimeerde SVG, PNG, PDF, Lottie, dotLottie, MP4- of WebM-video, geanimeerde GIF en een reeks frames"
+    },
+    {
+      "label": "Zoom",
+      "text": "10% tot 800%, via de zoomknoppen rechtsonder op het canvas, Ctrl en het muiswiel of een knijpgebaar. Ctrl+0 maakt het tekengebied passend, Ctrl+Alt+0 past de breedte aan en Ctrl+1 of Ctrl+Alt+1 toont 100%."
     }
   ],
   "features": [
     {
       "glyph": "pen-tool",
       "title": "Vormen, paden en tekst",
-      "text": "Teken rechthoeken, ellipsen, lijnen, veelhoeken, penpaden en tekst en groepeer ze. Bewerk padpunten met het gereedschap Knooppunt als hoekige, vloeiende of symmetrische punten."
+      "text": "Teken rechthoeken, ellipsen, lijnen, veelhoeken en paden met de pen, voeg tekst toe en groepeer ze. Met het knooppuntgereedschap verander je punten van een pad in hoekige, vloeiende of symmetrische punten. Je kunt ook een pad onderbreken, twee eindpunten verbinden of een gesloten pad openen. Met Bewerken › Pad vereenvoudigen en Padrichting omkeren werk je het pad af."
     },
     {
       "glyph": "squares-unite",
@@ -39,6 +43,11 @@
       "glyph": "magnet",
       "title": "Uitlijnen en hulplijnen",
       "text": "Tijdens verplaatsen of vergroten springen randen en middelpunten met hulplijnen vast aan andere vormen en het tekengebied. Houd Ctrl (⌘ op een Mac) ingedrukt om vrij te plaatsen. Beeld › Magnetisch uitlijnen schakelt dit uit."
+    },
+    {
+      "glyph": "layers",
+      "title": "Effecten, markeringen en maskers",
+      "text": "Onder **Effecten** geef je een vorm een overvloeimodus, vervaging of slagschaduw. Kies als **Beginmarkering** of **Eindmarkering** van een lijn of pad een pijl, driehoek, cirkel, vierkant of streep. Opvullingen kunnen een lineair of radiaal verloop hebben. Met Bewerken › Knipmasker maken toon je de ene vorm alleen binnen de andere."
     },
     {
       "glyph": "clock",
@@ -53,7 +62,7 @@
     {
       "glyph": "library",
       "title": "Assetbibliotheek",
-      "text": "Bestand › Nieuw op basis van asset… opent een bibliotheek met ongeveer 1.240 tekeningen in vier stijlen (Vlakke papierknipkunst, Eén lijndikte, Ronde cartoonstijl en Gamekunst met schaduw) en zeven categorieën: Mensen, Dieren, Voorwerpen, Voertuigen, Gebouwen, Natuur en Symbolen. Net als in de sjabloongalerij staan de categorieën met hun aantallen aan de zijkant en kun je filteren op Stijl; met de schakelaar **Geanimeerd of met skelet** vind je assets die bewegen of botten hebben. Mensen en dieren hebben al een skelet: via het menu **Beweging** in het paneel Botten kun je ze vanaf de positie van de afspeelkop laten lopen, rennen of zitten. Als je op het tabblad **Kleurstalen** een kleur wijzigt, verandert die overal waar de kleur in de tekening voorkomt."
+      "text": "Bestand › Nieuw vanuit illustratie… opent een bibliotheek met meer dan 2000 tekeningen in vijf stijlen: vlakke papierknipsels, tekeningen met enkele lijnen, ronde cartoons, game-illustraties met schaduw en pixelart. Er zijn acht categorieën: mensen, dieren, voorwerpen, voertuigen, gebouwen, natuur, symbolen en tegels. Zoek in de bibliotheek, filter op stijl of toon alleen illustraties die **Geanimeerd of van een skelet voorzien** zijn. Met **Illustraties** voeg je er een in als groep bewerkbare vormen. Mensen en dieren hebben een skelet. Via **Beweging** in het venster Botten laat je ze vanaf de positie van de afspeelkop lopen, rennen of zitten. Op **Kleurstalen** wijzig je een kleur overal waar die voorkomt."
     },
     {
       "glyph": "repeat",
@@ -93,7 +102,7 @@
       "h2": "Met andere apps",
       "paragraphs": [
         "Een SVG-tekening kan als afbeelding in een [Ontwerp](apps/design)- of [Video](apps/movie)-document worden geplaatst; de animatie speelt daar af. Klik er met rechts op en kies **Bewerken in de SVG-vectoreditor** om deze in een eigen tabblad te wijzigen.",
-        "Je vindt de assetbibliotheek ook onder **SVG-assets** in het paneel Uploads van de apps ‘Ontwerp’, ‘Presentatie’, ‘Website en app’ en ‘Video’. Na het invoegen bestaat de asset uit bewerkbare vormen. De vormen van elk onderdeel zitten in een eigen groep. Via de werkbalk kun je de kleuren van de asset tegelijk wijzigen."
+        "In Ontwerp, Presentatie, Website en app en Video voeg je dezelfde illustraties in via de **Bibliotheek met SVG-vectorillustraties** in het deelvenster Elementen. Elke illustratie bestaat uit bewerkbare vormen, één groep per onderdeel. In de werkbalk wijzig je de kleuren tegelijk."
       ]
     },
     {
@@ -104,9 +113,6 @@
         },
         {
           "text": "Verlopen worden ingesteld met een hoekveld; verloopgrepen op het canvas staan gepland."
-        },
-        {
-          "text": "Opvullingen zijn geen, een effen kleur of een lineair verloop."
         }
       ]
     }

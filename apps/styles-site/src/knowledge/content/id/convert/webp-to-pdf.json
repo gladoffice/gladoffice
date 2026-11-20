@@ -55,7 +55,7 @@
     },
     {
       "q": "Bisakah saya mencampur WebP dengan JPG dan PNG dalam satu PDF?",
-      "a": "Ya. Dialog Gabung file menerima gambar PNG, JPEG, GIF, BMP, dan WebP sekaligus, bersama PDF dan berkas Office."
+      "a": "Ya. Dialog Gabungkan berkas menerima gambar WebP, PNG, JPEG, GIF, BMP, AVIF, TIFF, HEIC, dan PSD, serta berkas PDF dan Office."
     }
   ],
   "related": [

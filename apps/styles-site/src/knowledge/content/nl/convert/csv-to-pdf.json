@@ -55,7 +55,7 @@
     },
     {
       "q": "Kan ik meerdere CSV-bestanden combineren in één PDF?",
-      "a": "Ja. Kies in de [app PDF](apps/pdf) Combineren en voeg de CSV-bestanden toe. Elk bestand wordt met dezelfde export omgezet."
+      "a": "Ja. Kies in de [PDF-app](apps/pdf) Start › Maken › Bestanden combineren en voeg de CSV-bestanden toe. Elk bestand wordt met dezelfde exportfunctie geconverteerd."
     }
   ],
   "related": [

@@ -203,7 +203,7 @@ export default {
   'status.zoomLevel': 'Уровень масштаба',
   'status.fitWidth': 'Вписать по ширине',
   'status.fitWidthHeight': 'Вписать по ширине и высоте',
-  'status.shortcuts': 'Keyboard shortcuts',
+  'status.shortcuts': 'Сочетания клавиш',
   'dialogs.password.title': 'Требуется пароль',
   'dialogs.password.body': 'Файл «{name}» защищён. Введите пароль, чтобы открыть его.',
   'dialogs.password.wrong': 'Неверный пароль. Попробуйте ещё раз.',

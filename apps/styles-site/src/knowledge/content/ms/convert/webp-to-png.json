@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai PNG",
-      "text": "Pilih Fail › Simpan Sebagai…, pilih **Imej PNG (.png)** di bawah **Simpan sebagai jenis**, kemudian pilih tempat simpanan."
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej PNG (.png)** di bawah **Simpan sebagai jenis**. Kad **Pilihan PNG** bermula dengan **Warna penuh**, yang mengekalkan setiap piksel. Tekan **OK** dan pilih tempat simpanan."
     }
   ],
   "kept": [
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "WebP beranimasi hanya dibuka sebagai bingkai pertama, jadi PNG ialah imej pegun."
+      "text": "WebP beranimasi dibuka sebagai bingkai dan disimpan sebagai PNG animasi (APNG) dengan masa tunda yang sama. Program yang tidak membaca APNG menunjukkan bingkai pertama."
     },
     {
       "text": "PNG biasanya lebih besar daripada WebP, sering beberapa kali ganda untuk foto."

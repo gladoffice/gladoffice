@@ -62,14 +62,15 @@
       "h2": "Como o GladOffice trata DOCX",
       "paragraphs": [
         "O app Documento lê e grava DOCX no navegador. Ao salvar, as partes que você não alterou são regravadas como estavam, e cada salvamento termina com uma etapa de reparo que mantém o arquivo válido para o Office.",
-        "Um DOCX com senha de abertura é descriptografado no navegador após você digitar a senha e mantém sua senha ao salvar."
+        "Um DOCX com senha de abertura é descriptografado no navegador após você digitá-la e mantém a senha ao ser salvo. Salvá-lo como DOC, ODT, RTF, Markdown, texto ou página da web gera uma cópia sem senha, e o aplicativo avisa.",
+        "Página Inicial › Combinar arquivos e Páginas › Inserir no aplicativo PDF também aceitam DOCX, DOCM, DOC, ODT e RTF. O aplicativo Documento compõe cada arquivo em segundo plano e entrega as mesmas páginas que sua exportação PDF geraria."
       ]
     }
   ],
   "apps": [
     {
       "app": "doc",
-      "text": "Abre e edita DOCX com comentários, controle de alterações e layout de página, salva novamente e exporta PDF, páginas PNG, HTML e EPUB."
+      "text": "Abre, edita e salva DOCX com comentários, controle de alterações e layout de página. Arquivo › Exportar PDF gera um PDF com indicadores a partir dos títulos. Exportar páginas como imagens e Arquivo › Exportar (HTML, EPUB) geram as demais cópias. Salvar como grava em DOC, ODT, RTF, modelo ou Markdown."
     }
   ],
   "compare": {

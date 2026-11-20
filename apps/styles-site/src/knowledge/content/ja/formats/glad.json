@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "design",
-      "text": "デザインを開き、PNG、JPG、PDF、SVG、HTML、動画、アニメーションGIFに出力します。"
+      "text": "デザインを開き、PNG、JPG、PDF、SVG、HTML、動画、アニメーションGIF・APNG・WebPに書き出せます。"
     },
     {
       "app": "slides",

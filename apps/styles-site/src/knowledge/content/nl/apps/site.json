@@ -22,6 +22,10 @@
     {
       "label": "Sjablonen",
       "text": "Kant-en-klare websitesjablonen en mobiele appschermen; de kaart Website en app op de startpagina toont hoeveel"
+    },
+    {
+      "label": "Ook in Ontwerp",
+      "text": "Dezelfde gereedschappen voor tekst, afbeeldingen, effecten, filters en bibliotheken als in de app [Ontwerp](apps/design), waaronder Achtergrond verwijderen en Afbeelding bewerken"
     }
   ],
   "features": [
@@ -33,7 +37,7 @@
     {
       "glyph": "layout-grid",
       "title": "Automatische indeling en breekpunten",
-      "text": "Groepen met automatische indeling herschikken zich zoals op het web. Wijzig een element op tablet- of telefoonbreedte en alleen die breedte verandert."
+      "text": "Groepen met automatische indeling herschikken zich zoals op het web. Een wijziging bij tablet- of telefoonbreedte geldt alleen voor die schermbreedte. Je kunt een element daar verbergen, eerder of later zetten, of een rij veranderen in een **Veegbare rij** of **Accordeon**."
     },
     {
       "glyph": "scaling",
@@ -48,7 +52,12 @@
     {
       "glyph": "text-cursor-input",
       "title": "Formulierbesturingselementen",
-      "text": "Voeg tekst-, e-mail- en getalvelden, tekstgebieden, selectievakjes, keuzerondjes, keuzelijsten en knoppen toe. Ze exporteren als echte HTML-formulierelementen met labels. Een **Berekend resultaat** toont de uitkomst van een formule die de numerieke velden gebruikt en wordt bijgewerkt terwijl de bezoeker typt."
+      "text": "Voeg velden voor tekst, e-mail en getallen toe, plus tekstgebieden, selectievakjes, keuzerondjes, keuzelijsten en knoppen. Ze worden geëxporteerd als echte HTML-formulierelementen met labels en versturen de gegevens naar het adres in Website-instellingen. Een **Berekend resultaat** toont de uitkomst van een formule op basis van de getalvelden en werkt die bij terwijl de bezoeker typt."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Website-instellingen",
+      "text": "Via Bestand › Website-instellingen… stel je de **Sitetitel**, het siteadres, een beschrijving, de **Deelafbeelding** voor linkvoorbeelden, het **Favicon** en de taal in. De export neemt die gegevens op in elke pagina, zodat je site goed wordt weergegeven in zoekresultaten en gedeelde links. Met **Formulieren versturen naar** kies je de bestemming en stel je POST of GET in."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +93,7 @@
   "faq": [
     {
       "q": "Versturen formulieren ergens gegevens naartoe?",
-      "a": "Nee. De formulierelementen worden geëxporteerd als echte invoervelden die de bezoeker kan invullen, maar GladOffice voegt geen functies toe om de gegevens te verzenden of te valideren. Het enige script dat GladOffice voor deze velden schrijft, werkt de berekende resultaten bij. Jij of een ontwikkelaar koppelt die later."
+      "a": "Alleen naar het adres dat je zelf opgeeft. Bij Bestand › Website-instellingen… geef je onder **Formulieren versturen naar** een webadres of een `mailto:`-adres en de methode POST of GET op. De geëxporteerde formulieren versturen de gegevens naar dat adres. Zonder adres versturen ze niets. GladOffice beheert geen formulierdienst en de editor verstuurt zelf nooit formulieren."
     },
     {
       "q": "Kan ik mobiele appschermen ontwerpen?",

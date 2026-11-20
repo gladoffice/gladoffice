@@ -67,6 +67,10 @@
     {
       "q": "Bolehkah saya menambah CSV ke buku kerja sedia ada?",
       "a": "Ya. Dalam buku kerja, pilih sel dan pilih Data › Daripada Teks/CSV. Ia mengimport maksimum 50,000 sel pada pilihan itu."
+    },
+    {
+      "q": "Bagaimana jika dua set aksara sama-sama sepadan dengan fail saya?",
+      "a": "Bahasa antara muka menentukan pilihan: bahasa Jepun mengutamakan Shift_JIS, bahasa Cina Ringkas GBK, bahasa Cina Tradisional Big5 dan bahasa Korea EUC-KR. Tanda susunan bait, UTF-8 yang sah atau set aksara yang lebih sepadan tetap diutamakan."
     }
   ],
   "related": [

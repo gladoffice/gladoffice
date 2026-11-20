@@ -50,10 +50,10 @@
           "text": "Dibuja bloques ` ```mermaid ` como diagramas y bloques ` ```wavedrom ` como diagramas de tiempos. Un bloque que no se puede analizar muestra el error sobre su código."
         },
         {
-          "text": "**Esquema** enumera los títulos y salta a uno. Un archivo nuevo cuya primera línea sea un título toma su nombre, como `<heading>.md`."
+          "text": "El menú **Esquema** enumera los títulos y salta al que elijas. Si la primera línea de un archivo nuevo es un título, se usa como nombre: `<heading>.md`."
         },
         {
-          "text": "Exporta a Word (Archivo › Exportar como Word…) y EPUB (Archivo › Exportar como EPUB…) e imprime la página renderizada mediante Archivo › Imprimir…."
+          "text": "Exporta a Word (Archivo › Exportar como Word…) y EPUB (Archivo › Exportar como EPUB…). Archivo › Imprimir… (Ctrl+P) imprime la página tal como se muestra, no el código fuente."
         }
       ]
     },
@@ -78,11 +78,11 @@
   "apps": [
     {
       "app": "text",
-      "text": "Lo abre de forma predeterminada: código resaltado, vista previa con fórmulas y diagramas y exportación Word, EPUB y PDF."
+      "text": "Lo abre de forma predeterminada: código fuente con resaltado, vista previa en tiempo real con fórmulas y diagramas y exportación a Word y EPUB."
     },
     {
       "app": "doc",
-      "text": "Mediante Archivo › Abrir con › Documento: edita el archivo como documento con formato y lo guarda como Markdown."
+      "text": "Desde Archivo › Abrir con › Documento o con **Editar como documento** en la franja sobre el código fuente, puedes editar el archivo como documento con formato y volver a guardarlo como Markdown. También puedes exportar la página con formato a PDF."
     }
   ],
   "compare": {

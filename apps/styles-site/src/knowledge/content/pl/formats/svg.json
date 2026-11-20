@@ -37,7 +37,7 @@
       "h2": "Cztery sposoby pracy z SVG w GladOffice",
       "list": [
         {
-          "text": "Aplikacja **SVG** domyślnie otwiera SVG i edytuje jako rysunek: kształty, ścieżki, tekst i animacje klatek kluczowych. Zapisuje ponownie zwykły `.svg` i eksportuje PNG, Lottie, wideo i animowany GIF."
+          "text": "Aplikacja **SVG** domyślnie otwiera SVG do edycji jako rysunek: kształty, ścieżki, tekst i animacje klatek kluczowych. Zapisuje zwykły plik `.svg` i eksportuje PNG, PDF, Lottie, wideo oraz animowany GIF."
         },
         {
           "text": "**Kod i tekst** edytuje źródło SVG z podglądem obok. Podgląd jest oczyszczany i działa w odizolowanym środowisku z wyłączonymi skryptami."

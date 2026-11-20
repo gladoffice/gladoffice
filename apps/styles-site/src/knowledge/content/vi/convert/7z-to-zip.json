@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Mọi tệp, nguyên từng byte."
+      "text": "Mọi tệp giải nén được đều giữ nguyên từng byte."
     },
     {
       "text": "Thư mục, kể cả thư mục trống, cùng đường dẫn từng tệp."
@@ -44,21 +44,21 @@
       "text": "Thuộc tính tệp không được giữ. Thư mục và tệp không có ngày nhận ngày chuyển đổi."
     },
     {
-      "text": "Chuyển đổi dừng nếu có tệp không giải nén được: tệp nén bằng PPMd, BZip2, BCJ2 hoặc vượt giới hạn kích thước."
+      "text": "Tệp không giải nén được, ví dụ do nén bằng PPMd, BZip2 hoặc BCJ2 hay do vượt giới hạn dung lượng, sẽ không có trong ZIP. Thông báo sẽ nêu tên tệp đó."
     }
   ],
   "sections": [
     {
       "h2": "Giới hạn",
       "paragraphs": [
-        "Toàn bộ kho được giải nén trong trình duyệt. Một tệp sau giải nén tối đa 500 MB, tổng mọi tệp tối đa 2 GB. Kho 7z mã hóa không mở được nên không thể chuyển đổi."
+        "Toàn bộ gói được giải nén trong trình duyệt. Mỗi tệp sau giải nén không quá 500 MB và tổng dung lượng không quá 2 GB. Khối nén chung được giải nén nguyên khối, nên mỗi khối cũng không được vượt 500 MB. Không thể mở gói 7z đã mã hóa nên cũng không thể chuyển đổi."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Vì sao chuyển đổi thất bại?",
-      "a": "Mọi tệp phải được giải nén để tạo ZIP. Tệp dùng phương pháp GladOffice không có (PPMd, BZip2, BCJ2) hoặc được đánh dấu **Quá lớn để giải nén** sẽ khiến quá trình dừng. Bạn vẫn có thể trích xuất các tệp khác."
+      "q": "Vì sao một số tệp không có trong ZIP?",
+      "a": "Tệp phải giải nén được mới có thể đưa vào ZIP. Tệp dùng cách nén GladOffice không hỗ trợ (PPMd, BZip2, BCJ2) hoặc được đánh dấu **Quá lớn để giải nén** sẽ bị bỏ qua. Thông báo sau khi lưu nêu tên ba tệp bị bỏ qua đầu tiên. Các tệp còn lại vẫn được ghi."
     }
   ],
   "related": [

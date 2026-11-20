@@ -33,7 +33,7 @@
     {
       "glyph": "download",
       "title": "Giải nén vào thư mục",
-      "text": "Chọn tệp rồi nhấn **Giải nén**, hoặc nhấn **Giải nén tất cả**. Nếu trình duyệt ghi được vào thư mục, bạn chọn một thư mục và các tệp được đặt vào đó cùng đường dẫn thư mục của chúng."
+      "text": "Chọn tệp rồi bấm **Giải nén**, hoặc bấm **Giải nén tất cả**. Nếu trình duyệt cho phép ghi vào thư mục, bạn có thể chọn một thư mục đích. Các tệp được giải nén vào đó và giữ nguyên cấu trúc thư mục. Tệp không giải nén được sẽ bị bỏ qua và có tên trên dòng trạng thái."
     },
     {
       "glyph": "file-down",
@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Lưu dưới dạng ZIP",
-      "text": "Tệp › Lưu dưới dạng… › Tệp nén ZIP (.zip) ghi tệp lưu trữ 7z, TAR hoặc GZ thành ZIP với cùng các tệp và thư mục. Tệp ZIP được lưu nguyên trạng."
+      "text": "Tệp › Lưu dưới dạng › Tệp nén ZIP (.zip) chuyển gói 7z, TAR hoặc GZ thành ZIP, giữ nguyên các tệp và thư mục. Tệp không giải nén được sẽ không có trong ZIP; thông báo sau khi lưu nêu tên tệp đó. Gói ZIP có sẵn được lưu nguyên trạng."
     },
     {
       "glyph": "shield-check",
@@ -88,10 +88,10 @@
           "text": "Một số tệp nằm trong tệp lưu trữ mở được: 7z nén bằng PPMd, BZip2 hoặc BCJ2, và tệp ZIP nén bằng phương thức khác Deflate hoặc không nén. Các tệp này vẫn được liệt kê; khi mở, ứng dụng báo \"Mục này được nén theo cách GladOffice không thể giải nén.\""
         },
         {
-          "text": "`.tar.gz` hoặc `.tgz` có kích thước sau giải nén vượt 2 GB bị từ chối với thông báo \"Tệp nén này quá lớn để mở.\""
+          "text": "Tệp `.tar.gz` hoặc `.tgz` lớn hơn 500 MB sau khi giải nén sẽ bị từ chối với thông báo “Gói nén này quá lớn để mở”, vì phải giữ toàn bộ TAR trong bộ nhớ khi liệt kê các tệp."
         },
         {
-          "text": "Trong 7z kiểu solid, các tệp được nén chung thành khối. Khối có kích thước sau giải nén vượt 2 GB khiến mọi tệp trong khối đều không giải nén được."
+          "text": "Trong gói 7z nén theo khối, nhiều tệp được nén chung vào từng khối. Muốn lấy một tệp phải giải nén cả khối. Nếu khối sau khi giải nén lớn hơn 500 MB, không thể trích xuất bất kỳ tệp nào trong đó."
         }
       ]
     }

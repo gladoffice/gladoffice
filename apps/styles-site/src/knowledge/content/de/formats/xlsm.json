@@ -38,7 +38,7 @@
       "h2": "Wie GladOffice XLSM verarbeitet",
       "paragraphs": [
         "Die App Tabelle öffnet eine `.xlsm`-Datei und speichert sie als `.xlsm`. Das Makroprojekt bleibt exakt erhalten, sodass die Makros beim erneuten Öffnen in Excel weiterhin funktionieren. GladOffice führt sie niemals aus.",
-        "Datei › Speichern unter… bietet `.xlsm`, JSON für das aktive Blatt und über den Dokumentkonverter `.xls` oder `.ods` an. Das Speichern einer `.xlsm`-Datei als `.xlsx` wird derzeit nicht angeboten."
+        "Datei › Speichern unter… listet zuerst `.xlsm`, danach CSV, TSV und JSON (jeweils nur die Werte des aktiven Blatts) und schließlich `.xls` und `.ods` über den Dokumentkonverter. Das Speichern von `.xlsm` als `.xlsx` ist derzeit nicht vorgesehen."
       ]
     },
     {

@@ -204,7 +204,7 @@ export default {
   'status.zoomLevel': 'Niveau de zoom',
   'status.fitWidth': 'Ajuster à la largeur',
   'status.fitWidthHeight': 'Ajuster à la largeur et à la hauteur',
-  'status.shortcuts': 'Keyboard shortcuts',
+  'status.shortcuts': 'Raccourcis clavier',
   'dialogs.password.title': 'Mot de passe requis',
   'dialogs.password.body': "« {name} » est protégé. Saisissez le mot de passe pour l'ouvrir.",
   'dialogs.password.wrong': 'Le mot de passe est incorrect. Réessayez.',

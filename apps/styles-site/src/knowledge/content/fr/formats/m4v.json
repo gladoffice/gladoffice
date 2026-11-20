@@ -34,7 +34,7 @@
       "h2": "M4V dans GladOffice",
       "paragraphs": [
         "[L’application Vidéo](apps/video) transmet un M4V au navigateur comme MP4 : il se lit donc là où le navigateur lit son codec. Un M4V protégé ne se lit pas : l’application indique « Cette vidéo ne peut pas être lue dans ce navigateur ».",
-        "Enregistrer toute la vidéo en MP4 copie l’image et le son sans réencodage."
+        "Si le MP4 est enregistré depuis le début, la vidéo H.264 et le son AAC sont copiés tels quels, tandis que la vidéo H.265 est réencodée en H.264."
       ]
     }
   ],
@@ -90,7 +90,7 @@
   "faq": [
     {
       "q": "Puis-je renommer un M4V en MP4 ?",
-      "a": "Souvent oui, car la structure est la même. L’enregistrer en MP4 dans l’application Vidéo écrit un nouveau MP4 ; si vous enregistrez toute la vidéo, l’image et le son sont copiés. Aucune méthode ne retire la protection anticopie."
+      "a": "Souvent, oui, car la structure est la même. Enregistrer au format MP4 dans l’application Vidéo crée un nouveau fichier MP4. Aucune des deux méthodes ne supprime la protection contre la copie."
     }
   ]
 }

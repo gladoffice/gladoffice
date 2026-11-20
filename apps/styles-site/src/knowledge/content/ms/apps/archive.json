@@ -33,7 +33,7 @@
     {
       "glyph": "download",
       "title": "Ekstrak ke folder",
-      "text": "Pilih fail dan tekan **Ekstrak**, atau tekan **Ekstrak semua**. Jika pelayar boleh menulis ke folder, pilih folder dan fail akan disimpan di dalamnya bersama laluan foldernya."
+      "text": "Pilih fail dan tekan **Ekstrak**, atau tekan **Ekstrak semua**. Jika pelayar boleh menulis ke folder, pilih folder itu. Fail akan disimpan di situ dengan struktur folder asalnya. Fail yang tidak dapat diekstrak dilangkau dan namanya dipaparkan pada baris status."
     },
     {
       "glyph": "file-down",
@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Simpan sebagai ZIP",
-      "text": "Fail › Simpan Sebagai… › Arkib ZIP (.zip) menulis arkib 7z, TAR atau GZ sebagai ZIP dengan fail dan folder yang sama. ZIP disimpan tanpa perubahan."
+      "text": "Fail › Simpan Sebagai › Arkib ZIP (.zip) menyimpan arkib 7z, TAR atau GZ sebagai ZIP dengan fail dan folder yang sama. Fail yang tidak dapat diekstrak tidak disertakan, dan namanya dipaparkan dalam notis selepas penyimpanan. ZIP disimpan tanpa perubahan."
     },
     {
       "glyph": "shield-check",
@@ -88,10 +88,10 @@
           "text": "Sesetengah fail dalam arkib yang boleh dibuka: 7z yang dimampatkan dengan PPMd, BZip2 atau BCJ2, dan fail ZIP yang dimampatkan selain dengan Deflate atau tanpa mampatan. Fail tersebut disenaraikan, dan membukanya memaparkan \"Entri ini dimampatkan dengan cara yang tidak dapat diekstrak oleh GladOffice.\""
         },
         {
-          "text": "`.tar.gz` atau `.tgz` yang melebihi 2 GB selepas diekstrak ditolak dengan \"Arkib ini terlalu besar untuk dibuka.\""
+          "text": "Fail `.tar.gz` atau `.tgz` yang saiznya melebihi 500 MB selepas dinyahmampat ditolak dengan mesej «Arkib ini terlalu besar untuk dibuka». Keseluruhan TAR perlu kekal dalam memori semasa kandungannya disenaraikan."
         },
         {
-          "text": "Dalam 7z pejal, fail dimampatkan bersama dalam blok. Blok yang melebihi 2 GB selepas diekstrak menghalang setiap fail di dalamnya daripada diekstrak."
+          "text": "Dalam arkib 7z padu, beberapa fail dimampatkan bersama dalam blok. Seluruh blok perlu dinyahmampat untuk mencapai satu fail. Jika saiz blok melebihi 500 MB selepas dinyahmampat, semua fail dalam blok itu tidak boleh diekstrak."
         }
       ]
     }

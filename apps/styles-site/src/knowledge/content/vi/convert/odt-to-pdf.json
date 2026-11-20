@@ -30,6 +30,9 @@
     },
     {
       "text": "Chữ chọn, tìm được và liên kết web bấm được."
+    },
+    {
+      "text": "Tiêu đề của tài liệu trở thành dấu trang lồng nhau để bạn bấm vào trong trình đọc PDF."
     }
   ],
   "changes": [
@@ -41,9 +44,6 @@
     },
     {
       "text": "Phông thiếu trên thiết bị được vẽ bằng phông tương tự, nêu trong thông báo sau xuất."
-    },
-    {
-      "text": "Không tạo dấu trang PDF từ tiêu đề."
     }
   ],
   "sections": [

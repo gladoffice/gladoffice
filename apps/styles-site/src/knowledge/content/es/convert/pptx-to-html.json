@@ -15,7 +15,7 @@
     },
     {
       "title": "Elige HTML",
-      "text": "Elige Archivo › Exportar diseño y selecciona **HTML** (Presentación con animaciones). Para presentaciones está elegido **Archivo HTML único**; elige **Carpeta del sitio web (.zip)** si quieres archivos separados."
+      "text": "Elige Archivo › Exportar diseño y selecciona **HTML** (presentación con animaciones), con **Exportar como** en **Diapositivas**. Para las presentaciones se usa **Un solo archivo HTML** hasta que elijas **Carpeta de sitio web (.zip)**. El diálogo recuerda tu elección."
     },
     {
       "title": "Exporta",
@@ -34,6 +34,9 @@
     },
     {
       "text": "El idioma del texto de las diapositivas, declarado para lectores de pantalla y buscadores."
+    },
+    {
+      "text": "Los campos numéricos y los resultados calculados que añadas a una diapositiva seguirán funcionando: al introducir un número en la página se actualizan los resultados."
     }
   ],
   "changes": [

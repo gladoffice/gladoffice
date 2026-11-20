@@ -35,6 +35,9 @@
     },
     {
       "text": "L'ordine delle righe nella finestra, una pagina per foto."
+    },
+    {
+      "text": "L’orientamento del telefono al momento dello scatto: se i dati EXIF della foto lo richiedono, la foto viene ruotata o ribaltata per apparire dritta sulla pagina."
     }
   ],
   "changes": [
@@ -64,5 +67,11 @@
     "convert/webp-to-pdf",
     "formats/jpg",
     "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Posso creare un PDF separato per ogni foto?",
+      "a": "Sì. La conversione in batch, collegata sotto i passaggi, crea un PDF per immagine. **Dimensioni pagina** è impostato inizialmente su **Adatta all’immagine** e **Margine (mm)** si applica ai formati A4 e Letter."
+    }
   ]
 }

@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai JPEG",
-      "text": "Pilih File › Simpan Sebagai… lalu pilih **Gambar JPEG (.jpg)** pada **Simpan sebagai jenis**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai… dan pilih **Gambar JPEG (.jpg)** di **Simpan sebagai jenis**. Kartu **Opsi JPEG** menampilkan penggeser **Kualitas** dari 1 hingga 100, dengan nilai awal 90, serta ukuran berkas hasilnya. Tekan **OK**, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [

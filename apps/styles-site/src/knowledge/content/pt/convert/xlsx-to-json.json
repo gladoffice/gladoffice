@@ -55,8 +55,8 @@
   ],
   "faq": [
     {
-      "q": "Por que Salvar Como JSON não está pronto em uma pasta de trabalho grande?",
-      "a": "Uma pasta de trabalho grande carrega linhas em segundo plano. Salvar como JSON espera até tudo carregar e informa se você tentar antes."
+      "q": "Por que Salvar como JSON não prossegue em uma pasta de trabalho grande?",
+      "a": "O comando precisa de todas as linhas. Se parte da pasta de trabalho ainda estiver carregando, aparece “A exportação de JSON exige que a pasta de trabalho seja carregada por completo”. Tente salvar novamente após o carregamento."
     },
     {
       "q": "Posso editar o JSON como tabela e salvar novamente?",

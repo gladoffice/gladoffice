@@ -15,8 +15,8 @@
       "text": "Nur eigenständige: Eine `.gltf`, deren `.bin` oder Bilder in anderen Dateien liegen, öffnet sich ohne diese oder gar nicht"
     },
     {
-      "label": "Nicht enthalten",
-      "text": "Draco-, KTX2- und meshopt-Decoder; ein Modell, das einen benötigt, weist darauf hin"
+      "label": "Komprimiertes glTF",
+      "text": "Öffnet Dateien mit Draco, meshopt oder KTX2. Jeder Decoder wird nur geladen, wenn eine Datei ihn benötigt."
     },
     {
       "label": "Benötigt",
@@ -83,7 +83,7 @@
       "h2": "Speichern und exportieren",
       "list": [
         {
-          "text": "**GLB**: Netze, Materialien, Texturen, Eckpunktfarben und Knotenbaum. Animationen werden nicht gespeichert. Schalten Sie zuerst **Drahtgitter** aus: Solange es aktiv ist, wird das GLB als Linien geschrieben."
+          "text": "**GLB**: Netze, Materialien, Texturen, Vertexfarben und Knotenstruktur. Animationen sowie Draco- oder meshopt-Komprimierung werden nicht gespeichert. Drahtgitter, Raster und Achsen gehören zur Ansicht und werden nie in die Datei geschrieben."
         },
         {
           "text": "**OBJ**: Geometrie, Texturkoordinaten, Normalen, Objektnamen und Eckpunktfarben mit an ihren Platz verschobenen Positionen. Es wird keine `.mtl`-Datei geschrieben, daher gehen Materialien und Texturen verloren."

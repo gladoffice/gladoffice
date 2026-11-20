@@ -15,11 +15,11 @@
     },
     {
       "title": "Controlla i titoli",
-      "text": "Usa il pulsante Struttura per vedere i titoli. Ogni titolo `#` avvia un nuovo capitolo."
+      "text": "Apri il menu **Struttura** per vedere i titoli. Ogni titolo con `#` apre un nuovo capitolo."
     },
     {
       "title": "Esporta come EPUB",
-      "text": "Scegli File › Esporta come EPUB."
+      "text": "Scegli File › Esporta come EPUB…. Il libro viene creato dal testo nell’editor, comprese le modifiche non salvate."
     },
     {
       "title": "Scegli dove salvare",
@@ -48,7 +48,7 @@
       "text": "Entrano nel libro solo le immagini memorizzate nel Markdown come indirizzi `data:`. Un'immagine collegata tramite percorso di file o indirizzo web diventa il suo testo alternativo."
     },
     {
-      "text": "Il titolo è il nome del file. Non viene impostato un autore."
+      "text": "Dal menu File, il libro prende il titolo dal nome del file. La conversione in batch usa invece il primo titolo del documento o, se non c’è, il nome del file. Non viene impostato alcun autore."
     },
     {
       "text": "La lingua del libro viene impostata sulla lingua dell'interfaccia di GladOffice."
@@ -70,6 +70,10 @@
     {
       "q": "Perché Esporta come EPUB non compare nel menu File?",
       "a": "Compare solo per file Markdown (`.md` o `.markdown`). Per un `.txt` scritto in Markdown, usa prima File › Salva con nome… con un nome `.md`."
+    },
+    {
+      "q": "Posso omettere il sommario?",
+      "a": "Non dal menu File: i libri ottenuti da lì elencano sempre i titoli di livello 1 e 2. Nella conversione in batch, disattiva **Sommario** in Impostazioni › EPUB. La navigazione del libro elencherà solo i capitoli."
     }
   ],
   "related": [

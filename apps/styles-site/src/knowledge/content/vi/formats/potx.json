@@ -76,7 +76,7 @@
   "faq": [
     {
       "q": "Tôi có thể sửa chính mẫu không?",
-      "a": "Không dưới dạng `.potx`: GladOffice mở nhưng không ghi mẫu. Bạn có thể đổi trang cái của bản mới trong Xem › Trang chiếu cái, lưu thành PPTX."
+      "a": "Không lưu được thành `.potx`: GladOffice mở mẫu nhưng không ghi định dạng này. Bạn có thể thay đổi trang chiếu cái của bản trình bày mới bằng nút Trang chiếu cái trên thanh trạng thái, rồi lưu thành PPTX."
     },
     {
       "q": "Có giữ trang cái và bố cục không?",

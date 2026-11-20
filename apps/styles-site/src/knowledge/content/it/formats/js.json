@@ -44,7 +44,7 @@
           "text": "Abbina e chiude parentesi, rientra con Tab e offre Trova e sostituisci con espressioni regolari e Vai alla riga."
         },
         {
-          "text": "Disattiva il controllo ortografico per il codice; puoi attivarlo per commenti e stringhe."
+          "text": "Controllo ortografico è disattivato all’inizio per non sottolineare il codice. Attivalo affinché il browser segnali gli errori di ortografia."
         }
       ]
     }

@@ -34,7 +34,7 @@
       "h2": "M4V no GladOffice",
       "paragraphs": [
         "O [app Vídeo](apps/video) entrega M4V ao navegador como MP4, então toca onde o navegador reproduz o codec interno. M4V protegido não toca: o app informa \"Este vídeo não pode ser reproduzido neste navegador\".",
-        "Salvar o vídeo inteiro como MP4 copia imagem e som sem recodificar."
+        "Se você salvar como MP4 desde o início, o vídeo H.264 e o áudio AAC serão copiados sem alterações. Vídeo H.265 será recodificado como H.264."
       ]
     }
   ],
@@ -90,7 +90,7 @@
   "faq": [
     {
       "q": "Posso renomear M4V para MP4?",
-      "a": "Muitas vezes sim, porque a estrutura é a mesma. Salvar como MP4 no app Vídeo grava um novo MP4; ao salvar o vídeo inteiro, imagem e som são copiados. Nenhuma das formas remove a proteção contra cópia."
+      "a": "Muitas vezes, sim, pois a estrutura é a mesma. Salvar como MP4 no aplicativo Vídeo grava um novo arquivo MP4. Nenhum dos métodos remove a proteção contra cópia."
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "title": "WAV gratis naar MP3 omzetten, zonder upload | GladOffice",
-  "description": "Zet WAV op je apparaat om naar MP3: stereo, 192 kbit/s, met behoud van samplefrequentie. Gratis, zonder upload of account. Stappen, wijzigingen en antwoorden.",
+  "description": "Zet WAV lokaal om naar MP3: stereo, 96 tot 320 kbit/s, met behoud van samplefrequentie. Gratis, geen upload of account. Stappen, wijzigingen en antwoorden.",
   "h1": "WAV naar MP3 omzetten",
   "lead": "Maak een grote WAV-opname klein genoeg om te versturen of online te zetten.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Opslaan als MP3",
-      "text": "Kies Bestand › Opslaan als…, selecteer **MP3-audio (.mp3)** bij Opslaan als type en sla op."
+      "text": "Kies Bestand › Opslaan als en selecteer **MP3-audio (.mp3)** bij Opslaan als type. Kies in **Opslaan als MP3** een **Bitsnelheid** van 96 tot 320 kbit/s (192 als beginwaarde) en druk op **Opslaan**."
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "MP3 heeft verlies. Het bestand wordt op een constante 192 kbit/s gecodeerd en sommige details gaan voorgoed verloren."
+      "text": "MP3 gebruikt compressie met verlies. Het bestand wordt op de gekozen constante bitsnelheid gecodeerd. Een deel van het detail gaat definitief verloren."
     },
     {
       "text": "Elke andere samplefrequentie, zoals 96 kHz, wordt geresampled naar 48 kHz."

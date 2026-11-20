@@ -202,7 +202,7 @@ export default {
   'status.zoomLevel': 'Livello di zoom',
   'status.fitWidth': 'Adatta alla larghezza',
   'status.fitWidthHeight': 'Adatta a larghezza e altezza',
-  'status.shortcuts': 'Keyboard shortcuts',
+  'status.shortcuts': 'Scelte rapide da tastiera',
   'dialogs.password.title': 'Password richiesta',
   'dialogs.password.body': '"{name}" è protetto. Inserisci la password per aprirlo.',
   'dialogs.password.wrong': 'La password non è corretta. Riprova.',

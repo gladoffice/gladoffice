@@ -15,12 +15,12 @@
     },
     {
       "title": "Uložte jako TIFF",
-      "text": "Zvolte Soubor › Uložit jako…, v poli **Uložit jako typ** vyberte **Obrázek TIFF (.tif)** a zvolte místo uložení. Modul TIFF se při prvním použití načte."
+      "text": "Zvolte Soubor › Uložit jako…, v poli **Typ souboru** vyberte **Obrázek TIFF (.tif)** a v panelu **Možnosti TIFF** nastavte **Komprese** na **Žádná**, **LZW** nebo **Deflate**. Klikněte na **OK** a zvolte umístění. Modul TIFF se načte poprvé."
     }
   ],
   "kept": [
     {
-      "text": "Každý pixel přesně: TIFF je nekomprimovaný a bezztrátový."
+      "text": "Každý pixel beze změny: TIFF je bezztrátový s kompresí i bez ní."
     },
     {
       "text": "Průhlednost uložená jako alfa kanál."
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "TIFF je nekomprimovaný se 4 bajty na pixel, takže je mnohem větší než PNG. Obrázek 3000 × 2000 zabere přibližně 24 MB."
+      "text": "Když je **Komprese** nastavena na Žádná, TIFF zabere 4 bajty na pixel. Obrázek 3000 × 2000 pak zabere asi 24 MB. LZW a Deflate velikost zmenší beze ztráty."
     },
     {
       "text": "Soubor se zapisuje s 8 bity na kanál; 16bitové PNG se omezí na 8."

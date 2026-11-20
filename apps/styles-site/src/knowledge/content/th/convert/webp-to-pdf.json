@@ -55,7 +55,7 @@
     },
     {
       "q": "ฉันรวม WebP กับ JPG และ PNG ใน PDF เดียวได้หรือไม่",
-      "a": "ได้ กล่อง รวมไฟล์ รับภาพ PNG, JPEG, GIF, BMP และ WebP ร่วมกัน รวมถึง PDF และไฟล์ Office"
+      "a": "ได้ หน้าต่างรวมไฟล์รับ WebP พร้อมรูปภาพ PNG, JPEG, GIF, BMP, AVIF, TIFF, HEIC และ PSD รวมทั้ง PDF และไฟล์ Office"
     }
   ],
   "related": [

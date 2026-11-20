@@ -55,7 +55,7 @@
     },
     {
       "q": "Kan ik WebP met JPG en PNG combineren in één PDF?",
-      "a": "Ja. Het dialoogvenster Combineren accepteert PNG-, JPEG-, GIF-, BMP- en WebP-afbeeldingen samen, naast PDF's en Office-bestanden."
+      "a": "Ja. Het venster Bestanden combineren accepteert WebP, PNG, JPEG, GIF, BMP, AVIF, TIFF, HEIC en PSD, naast PDF- en Office-bestanden."
     }
   ],
   "related": [

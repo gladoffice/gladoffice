@@ -37,8 +37,8 @@
     {
       "h2": "MOV v GladOffice",
       "paragraphs": [
-        "Aplikace [Video](apps/video) otevře MOV a přehrává ho vlastním přehrávačem prohlížeče. Přehrání záleží na kodeku: MOV, který prohlížeč nedekóduje, zobrazí „Toto video nelze v tomto prohlížeči přehrát“.",
-        "Když se přehrává, můžete ho uložit jako MP4, WebM nebo animovaný GIF. Uložení celého videa jako MP4 zkopíruje obraz a zvuk bez nového kódování, pokud MP4 pojme jejich kodeky, což platí pro H.264, H.265 a AAC."
+        "[Aplikace Video](apps/video) otevře MOV v přehrávači prohlížeče. Přehrávání závisí na kodeku. Pokud prohlížeč MOV nedekóduje, zobrazí „Toto video nelze v tomto prohlížeči přehrát“. Pokud nelze dekódovat jen obraz, například u ProRes, zvuk se přehraje a aplikace oznámí, že obraz nelze zobrazit.",
+        "Pokud lze video přehrát, můžete ho uložit jako MP4, WebM nebo animovaný GIF. U MP4 od začátku se obraz H.264 a zvuk AAC kopírují bez překódování. Obraz H.265 nebo ProRes se znovu zakóduje jako H.264."
       ]
     }
   ],

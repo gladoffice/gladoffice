@@ -15,7 +15,7 @@
     },
     {
       "title": "Als PNG speichern",
-      "text": "Wählen Sie für ein Bild Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort. Für alle Animationsbilder wählen Sie stattdessen Datei › Ebenen als Bilder exportieren."
+      "text": "Für ein einzelnes PNG wählen Sie Datei › Speichern unter… und als **Dateityp** die Option **PNG-Bild (.png)**. Klicken Sie in den **PNG-Optionen** auf **OK** und wählen Sie den Speicherort. Für eine Datei je Einzelbild verwenden Sie stattdessen Datei › Ebenen als Bilder exportieren…."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "PNG enthält ein Bild. Speichern unter… führt sichtbare Ebenen zusammen: Bei Animationen liegt das oberste Bild über den unteren, die an transparenten Stellen durchscheinen. Blenden Sie andere Ebenen aus, um ein einzelnes Bild zu speichern."
+      "text": "Ein animiertes GIF wird beim Speichern als PNG zu einem animierten PNG (APNG) mit denselben Bilddauern und Wiederholungen. Programme ohne APNG-Unterstützung zeigen das erste Bild. Für ein Standbild wählen Sie in der Bildleiste **Einzelbilder in Ebenen umwandeln** und blenden die unerwünschten Ebenen aus."
     },
     {
-      "text": "Ebenen als Bilder exportieren schreibt jede Ebene als `frame-001.png`, `frame-002.png` usw. in ein ZIP. Die GIF-Anzeigedauern bleiben nicht erhalten."
+      "text": "„Ebenen als Bilder exportieren…“ schreibt die Einzelbilder als `frame-001.png`, `frame-002.png` usw. ohne Zeitangaben in ein gemeinsames ZIP."
     },
     {
       "text": "PNG kann je nach Bild etwas größer oder kleiner als GIF sein."
@@ -41,8 +41,7 @@
     {
       "h2": "Animierte GIFs",
       "paragraphs": [
-        "PNG enthält ein Bild; eine Animation kann daher nicht zu einem einzelnen PNG werden. Die Bild-App öffnet jedes GIF-Einzelbild als eigene Ebene mit dem vollständigen Bild dieses Zeitpunkts. **Datei › Ebenen als Bilder exportieren** speichert alle Ebenen als nummerierte PNG-Dateien in einem ZIP.",
-        "Die Bild-App kann auch animierte GIFs erstellen: Jede sichtbare Ebene wird zu einem Einzelbild mit 100 ms Abstand, in Schleife."
+        "Die Bild-App öffnet ein animiertes GIF als Folge von Einzelbildern unter der Arbeitsfläche. Jedes zeigt das vollständige Bild zum jeweiligen Zeitpunkt samt Dauer. Beim Speichern als PNG bleibt die Animation erhalten. **Datei › Ebenen als Bilder exportieren…** speichert die Einzelbilder als nummerierte PNG-Dateien in einem ZIP."
       ]
     }
   ],

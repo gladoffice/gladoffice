@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Kann ich jedes GIF-Bild auf eine eigene Seite setzen?",
-      "a": "Nicht in einem Schritt: Nur das erste Bild kommt ins PDF. Die [Bild-App](apps/image) öffnet jedes Animationsbild als Ebene; Datei › Ebenen als Bilder exportieren… speichert sie als PNG-Dateien in einem ZIP. Entpacken Sie es und fügen Sie die PNG-Dateien einem PDF hinzu."
+      "a": "Nicht in einem Schritt: Nur das erste Bild kommt ins PDF. Die [Bild-App](apps/image) öffnet jedes Einzelbild eines animierten GIF als Ebene. Datei › Ebenen als Bilder exportieren… speichert sie als PNG-Dateien in einem ZIP. Entpacken Sie es und fügen Sie die PNG-Dateien einem PDF hinzu."
     },
     {
       "q": "Kann ich GIF zu einem vorhandenen PDF hinzufügen?",

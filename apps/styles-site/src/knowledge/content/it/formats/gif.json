@@ -55,15 +55,15 @@
     {
       "h2": "Cosa fa l'app Immagine con GIF",
       "paragraphs": [
-        "Una GIF statica si apre come immagine unica. Una GIF animata si apre con un livello per fotogramma, il primo in basso; ogni livello è l'immagine completa come appare in quel fotogramma. Ritardi e numero di ripetizioni non vengono mantenuti. File › Esporta fotogrammi… salva i livelli come `frame-001.png`, `frame-002.png` e così via in un unico ZIP.",
-        "Salvare in GIF trasforma i livelli in fotogrammi. Un livello visibile crea un'immagine statica. Più livelli visibili creano un'animazione, un fotogramma per livello dal basso verso l'alto, ciascuno disegnato sui precedenti, a intervalli di 100 ms, ripetuti all'infinito. Ogni fotogramma ha una tavolozza fino a 256 colori e ogni pixel è trasparente o opaco."
+        "Una GIF statica si apre come un’unica immagine. Una GIF animata si apre come una striscia di fotogrammi sotto l’area di lavoro: ognuno mostra l’immagine completa di quel momento e la propria durata. Viene mantenuto anche il numero di ripetizioni. Puoi riprodurre l’animazione, cambiare la durata, riordinare, aggiungere o eliminare i fotogrammi o attivare Buccia di cipolla per vedere quelli adiacenti. File › Esporta livelli come immagini… salva i fotogrammi come `frame-001.png`, `frame-002.png` e così via in un unico ZIP.",
+        "Salva con nome in GIF ti permette di scegliere da 256 a 16 colori per fotogramma e di attivare o meno il dithering. Con **Usa tempi originali** l’animazione conserva la durata di ciascun fotogramma. Disattiva l’opzione e imposta un’unica **Durata fotogramma** per tutti. GIF arrotonda le durate ai centesimi di secondo. Anche un’immagine con più livelli visibili e senza fotogrammi si salva come animazione: un fotogramma per livello dal basso verso l’alto, ciascuno disegnato sopra i precedenti. Ogni pixel è interamente trasparente oppure opaco."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Apre una GIF animata con un livello per fotogramma, esporta i fotogrammi in PNG e salva GIF, trasformando ogni livello visibile in un fotogramma dell'animazione."
+      "text": "Apre una GIF animata come sequenza di fotogrammi con le rispettive durate, consente di riprodurli e modificarli e salva la GIF mantenendo tempi e numero di ripetizioni."
     }
   ],
   "compare": {
@@ -108,7 +108,7 @@
   "faq": [
     {
       "q": "Posso cambiare la velocità dell'animazione?",
-      "a": "No. Ogni fotogramma scritto dall'app Immagine dura 100 ms, quindi dieci fotogrammi si riproducono in un secondo, qualunque sia la temporizzazione della GIF aperta."
+      "a": "Sì. La durata in ms compare sotto ogni fotogramma della striscia. **Imposta durata** assegna la stessa durata a tutti i fotogrammi selezionati. La **Velocità** dell’anteprima (0,5×, 1× o 2×) cambia solo la riproduzione durante la modifica. Il file conserva le durate impostate."
     }
   ]
 }

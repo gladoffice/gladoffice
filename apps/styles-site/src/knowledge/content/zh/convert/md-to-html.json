@@ -58,7 +58,7 @@
     {
       "h2": "分享Markdown的其他方式",
       "paragraphs": [
-        "要保留预览外观，可在代码与文本应用中选择文件 › 打印，打印为PDF。需要Word时，使用文件 › 导出为Word（[Markdown转DOCX](convert/md-to-docx)）；需要电子书时，使用文件 › 导出为EPUB（[Markdown转EPUB](convert/md-to-epub)）。"
+        "如需保留预览外观，可打印为PDF：在代码与文本应用中选择“文件 › 打印…”。如需Word文件，选择“文件 › 导出为Word…”（[Markdown转DOCX](convert/md-to-docx)）。如需电子书，选择“文件 › 导出为EPUB…”（[Markdown转EPUB](convert/md-to-epub)）。"
       ]
     }
   ],

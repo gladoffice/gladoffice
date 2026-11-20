@@ -58,7 +58,7 @@
     {
       "h2": "Inne sposoby tworzenia PDF z HTML",
       "paragraphs": [
-        "Aby uzyskać zaznaczalny tekst, otwórz HTML w [Kod i tekst](apps/text) i wybierz Plik › Drukuj. Okno drukowania przeglądarki pozwoli zapisać PDF. Podgląd pokazuje stronę bez skryptów i pobierania z innych witryn.",
+        "Aby uzyskać PDF z tekstem, który można zaznaczyć, otwórz HTML w [aplikacji Kod i tekst](apps/text) i wybierz Plik › Drukuj…. Zapisz plik jako PDF w oknie drukowania przeglądarki. Podgląd pokazuje stronę bez skryptów i nie wczytuje niczego z innych witryn.",
         "Aby najpierw edytować treść, otwórz plik w [Dokument](apps/doc) przez Plik › Otwórz w edytorze › Dokument. Zamieni stronę w edytowalny dokument bez własnego układu witryny; Plik › Eksportuj PDF zapisze prawdziwy tekst."
       ]
     }

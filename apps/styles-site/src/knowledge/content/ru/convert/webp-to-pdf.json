@@ -55,7 +55,7 @@
     },
     {
       "q": "Можно ли смешать WebP, JPG и PNG в одном PDF?",
-      "a": "Да. Окно «Объединить» принимает PNG, JPEG, GIF, BMP и WebP вместе с PDF и файлами Office."
+      "a": "Да. В окне объединения файлов можно добавить WebP, PNG, JPEG, GIF, BMP, AVIF, TIFF, HEIC и PSD вместе с файлами PDF и документами Office."
     }
   ],
   "related": [

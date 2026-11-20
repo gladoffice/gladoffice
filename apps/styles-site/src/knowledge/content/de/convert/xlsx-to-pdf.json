@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Wie bringe ich alle Blätter einer Arbeitsmappe in eine PDF?",
-      "a": "Exportieren Sie jedes Blatt mit Datei › PDF exportieren… und fügen Sie die Dateien dann mit Kombinieren in der [App PDF](apps/pdf) zusammen. Die App PDF akzeptiert auch direkt `.xlsx`-Dateien und wandelt sie auf dieselbe Weise um."
+      "a": "Exportieren Sie jedes Blatt über Datei › PDF exportieren… und führen Sie die Dateien in der [PDF-App](apps/pdf) über Start › Erstellen › Dateien zusammenführen zusammen. Sie können dort auch `.xlsx`-Dateien direkt hinzufügen und auf dieselbe Weise konvertieren."
     },
     {
       "q": "Welches Papierformat verwendet die PDF?",

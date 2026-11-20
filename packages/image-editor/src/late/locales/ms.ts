@@ -7,8 +7,8 @@ export default {
   rotateAngleHint:
     'Sudut positif memutarkan objek mengikut arah jam; sudut negatif melawan arah jam.',
   transform: 'Transformasi',
-  adjustments: 'Adjustments',
-  imageRotation: 'Image rotation',
+  adjustments: 'Pelarasan',
+  imageRotation: 'Putaran imej',
   ocrMenu: 'Cam teks (OCR)',
   ocrTitle: 'Cam teks',
   ocrLanguage: 'Bahasa',

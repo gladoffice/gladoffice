@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Exporteert",
-      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 of WebM), geanimeerde GIF, PowerPoint (`.pptx`) en Word (`.docx`), via Bestand › Ontwerp exporteren of de knop **Exporteren**"
+      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 of WebM), geanimeerde GIF, APNG of WebP, PowerPoint (`.pptx`), Word (`.docx`) en het `.glad`-projectbestand, via Bestand › Ontwerp exporteren of de knop **Exporteren**"
     },
     {
       "label": "Afbeeldingsgrootte",
@@ -43,12 +43,12 @@
     {
       "glyph": "image-minus",
       "title": "De achtergrond van een afbeelding verwijderen",
-      "text": "**Achtergrond verwijderen** op de afbeeldingswerkbalk of in het rechtermuisknopmenu knipt het onderwerp op je apparaat uit een foto."
+      "text": "**Achtergrond verwijderen** in de werkbalk of het rechtermuisknopmenu van een afbeelding opent een venster met twee opties. **In één klik verwijderen** vindt het onderwerp met een klein ingebouwd model (U²-Net) en maakt de rest transparant. Met **Op kleur** maak je de kleur waarop je klikt transparant, met een instelbare tolerantie. De eerste keer downloadt In één klik verwijderen ongeveer 5 MB aan model- en uitvoeringsbestanden van de eigen site van GladOffice. Daarna werkt het ook offline."
     },
     {
       "glyph": "images",
       "title": "Afbeeldingenbibliotheek, pictogrammen en QR-codes",
-      "text": "Vervang een afbeelding door een andere uit de ingebouwde afbeeldingenbibliotheek, voeg pictogrammen en SVG-assets toe of maak een QR-code voor een koppeling of tekst."
+      "text": "Onder Bibliotheken in het deelvenster Elementen voeg je via de **Afbeeldingenbibliotheek** en de **Bibliotheek met SVG-vectorillustraties** afbeeldingen en bewerkbare tekeningen in. Je kunt ook zoeken in pictogrammensets en een QR-code aanmaken voor een link of tekst. Met **Vervangen** bij een afbeelding krijg je suggesties uit de bibliotheek."
     },
     {
       "glyph": "chart-column",
@@ -56,14 +56,19 @@
       "text": "Voeg grafieken en tabellen in en wijzig de getallen van een grafiek met **Gegevens bewerken**."
     },
     {
-      "glyph": "sparkles",
+      "glyph": "film",
       "title": "Animatie en video",
-      "text": "Animeer elementen en exporteer het ontwerp als MP4- of WebM-video of geanimeerde GIF, op 720p, 1080p of de eigen paginagrootte."
+      "text": "Animeer elementen en exporteer het ontwerp als MP4- of WebM-video op 720p, 1080p of het eigen paginaformaat. Je kunt ook exporteren als geanimeerde GIF, APNG of WebP tot 720p."
     },
     {
       "glyph": "pen-tool",
       "title": "Vormen tekenen en bewerken",
-      "text": "Teken met een pen of markeerstift en wijzig opvullingen, contouren, schaduwen, verlopen en texturen."
+      "text": "Teken met een pen of markeerstift en wijzig opvullingen, omtrekken, verlopen en texturen."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Effecten, filters en korrel",
+      "text": "Geef vormen en afbeeldingen een schaduw, gloed, zachte randen, weerspiegeling of omtrek. Ook tekst kan gloeien. De **Filters** van een afbeelding wijzigen de helderheid, het contrast, de verzadiging, vervaging en kleur. **Textuur** voegt **Filmkorrel** of een **Halftoonpatroon** toe aan een afbeelding of de pagina-achtergrond."
     },
     {
       "glyph": "layers",
@@ -87,6 +92,12 @@
       "paragraphs": [
         "Elke pagina wordt één PDF-pagina, geschaald op 96 pixels per inch, zodat een ontwerp in A4 of US Letter een pagina met de werkelijke afmetingen van A4 of Letter oplevert. Tekst is echte, selecteerbare tekst in het eigen lettertype als dit kan worden ingesloten; anders is het onderdeel van de pagina-afbeelding en noemt de melding het lettertype. Koppelingen blijven klikbaar.",
         "HTML- en SVG-exports sluiten de benodigde lettertypebestanden in."
+      ]
+    },
+    {
+      "h2": "Met andere apps werken",
+      "paragraphs": [
+        "Klik met rechts op een afbeelding en kies **Afbeelding bewerken** om de [Afbeelding-editor](apps/image) over je ontwerp te openen, met lagen, retoucheergereedschap, AI-vulling en tekstherkenning. Met **Toepassen** zet je het resultaat terug in het ontwerp. **Afbeelding bewerken in een nieuw tabblad** opent een eigen tabblad van Afbeelding. Opslaan vanuit dat tabblad werkt het ontwerp bij. Voor een SVG-tekening opent **Bewerken in de SVG-vectoreditor** de [SVG-vectoreditor](apps/svg); voor geluid opent **Bewerken in de Audio-editor** de [Audio-editor](apps/audio)."
       ]
     }
   ],

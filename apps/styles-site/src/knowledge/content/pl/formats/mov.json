@@ -37,8 +37,8 @@
     {
       "h2": "MOV w GladOffice",
       "paragraphs": [
-        "[Aplikacja Wideo](apps/video) otwiera MOV i odtwarza własnym odtwarzaczem przeglądarki. Odtwarzanie zależy od kodeka: MOV, którego przeglądarka nie dekoduje, pokazuje „Nie można odtworzyć tego wideo w tej przeglądarce”.",
-        "Jeśli działa, możesz zapisać jako MP4, WebM lub animowany GIF. Zapis całego wideo jako MP4 kopiuje obraz i dźwięk bez ponownego kodowania, gdy MP4 obsługuje ich kodeki, jak w przypadku H.264, H.265 i AAC."
+        "[Aplikacja Wideo](apps/video) otwiera MOV i używa odtwarzacza przeglądarki. Odtwarzanie zależy od kodeka. Jeśli przeglądarka nie zdekoduje pliku MOV, pojawi się komunikat „Tego wideo nie można odtworzyć w tej przeglądarce”. Gdy problem dotyczy tylko obrazu, jak w ProRes, dźwięk zostanie odtworzony, ale pojawi się informacja o braku obrazu.",
+        "Jeśli plik się odtwarza, możesz go zapisać jako MP4, WebM lub animowany GIF. Przy zapisie MP4 od początku obraz H.264 i dźwięk AAC są kopiowane bez ponownego kodowania. Obraz H.265 lub ProRes zostaje ponownie zakodowany w H.264."
       ]
     }
   ],

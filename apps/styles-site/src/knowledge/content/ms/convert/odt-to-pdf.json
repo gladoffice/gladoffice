@@ -30,6 +30,9 @@
     },
     {
       "text": "Teks boleh dipilih dan dicari serta pautan web boleh diklik."
+    },
+    {
+      "text": "Tajuk dokumen menjadi penanda buku bersarang yang boleh anda klik dalam pembaca PDF."
     }
   ],
   "changes": [
@@ -41,9 +44,6 @@
     },
     {
       "text": "Fon yang tiada pada peranti anda dilukis dengan fon serupa, yang dinamakan dalam notis selepas eksport."
-    },
-    {
-      "text": "Tiada penanda buku PDF dihasilkan daripada tajuk."
     }
   ],
   "sections": [

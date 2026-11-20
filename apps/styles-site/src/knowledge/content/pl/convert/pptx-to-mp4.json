@@ -1,6 +1,6 @@
 {
   "title": "PowerPoint na wideo MP4 za darmo | GladOffice",
-  "description": "Zamień PPTX w wideo MP4 lub WebM w przeglądarce, z animacjami i przejściami, w 720p lub 1080p. Za darmo, bez wysyłania. Instrukcja i ograniczenia.",
+  "description": "Konwertuj PPTX w przeglądarce na wideo MP4 lub WebM w 720p lub 1080p z animacjami, przejściami i dźwiękiem. Bezpłatnie, bez wysyłania. Kroki i ograniczenia.",
   "h1": "Konwersja PowerPoint na wideo MP4",
   "lead": "Utwórz wideo z prezentacji, odtwarzające animacje i przejścia tak jak pokaz slajdów.",
   "app": "slides",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Otwórz prezentację",
-      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz… i prezentację. Najpierw ustaw czasy slajdów, jeśli niektóre powinny być wyświetlane dłużej."
+      "text": "Na tej stronie kliknij **Otwórz prezentację**, a następnie wybierz Plik › Otwórz… i wskaż prezentację. Jeśli niektóre slajdy mają pozostać dłużej, najpierw ustaw ich czasy wyświetlania."
     },
     {
       "title": "Wybierz Wideo",
-      "text": "Wybierz Plik › Eksportuj projekt i wskaż **Wideo**. Wybierz MP4 lub WebM, 720p lub 1080p, 30 lub 60 kl./s oraz liczbę sekund na slajd: 3, 5, 8 lub 10."
+      "text": "Wybierz Plik › Eksportuj projekt, a następnie **Wideo**. W polu **Eksportuj jako** wybierz MP4 lub WebM. Ustaw **Rozdzielczość** na 720p lub 1080p. W polu **Liczba klatek na sekundę** wybierz 30 lub 60 fps, a w polu **Sekundy na stronę** wybierz 3, 5, 8 lub 10. **Dźwięk** jest włączony, jeśli prezentacja zawiera dźwięk."
     },
     {
       "title": "Eksportuj",
@@ -30,6 +30,9 @@
       "text": "Klipy wideo na slajdach odtwarzają własne klatki, jeśli przeglądarka potrafi je dekodować."
     },
     {
+      "text": "Dźwięki prezentacji na jednej ścieżce: dźwięk klipów, animacji i przejść oraz muzyka w tle, odtwarzane w chwilach określonych w pokazie."
+    },
+    {
       "text": "Proporcje slajdu: 1080p dla prezentacji 16:9 to 1920 × 1080."
     },
     {
@@ -38,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Wideo nie ma jeszcze dźwięku: nie jest zapisywana ścieżka audio, o czym informuje komunikat, gdy prezentacja zawiera klipy."
+      "text": "Format dźwięku zależy od przeglądarki. MP4 zawiera AAC w przeglądarkach, które potrafią go kodować, takich jak Chrome, Edge i Safari, a w Firefoksie zawiera Opus. Jeśli przeglądarka nie potrafi kodować dźwięku, zapisuje nieme wideo i wyświetla komunikat."
     },
     {
       "text": "Ukryte slajdy są pomijane."
@@ -54,7 +57,13 @@
     {
       "h2": "Które przeglądarki eksportują wideo",
       "paragraphs": [
-        "Chrome, Edge, Firefox na komputerach oraz Safari 26 kodują wideo za pomocą WebCodecs przeglądarki, szybciej niż w czasie rzeczywistym. Inne przeglądarki nagrywają je w czasie rzeczywistym przez MediaRecorder, o czym informuje wskaźnik postępu. Przeglądarka, która nie potrafi zrobić żadnej z tych rzeczy, informuje, że nie może eksportować wideo. Nie jest pobierany żaden koder wideo; używany jest koder przeglądarki."
+        "Na komputerze Chrome, Edge i Firefox, a także Safari 26 i przeglądarki oparte na WebKit w systemie Linux, używają WebCodecs do kodowania wideo szybciej niż w czasie rzeczywistym. Pozostałe przeglądarki nagrywają w czasie rzeczywistym bez dźwięku przez MediaRecorder, co widać w komunikacie postępu. Jeśli żadna metoda nie jest dostępna, pojawia się komunikat, że eksport wideo jest niemożliwy. Aplikacja używa kodera przeglądarki i nie pobiera osobnego kodera."
+      ]
+    },
+    {
+      "h2": "Wiele prezentacji naraz",
+      "paragraphs": [
+        "Konwersja wsadowa tworzy takie samo wideo bez otwierania okna. W sekcji **Ustawienia** › **Wideo** wybierz rozdzielczość (720p lub 1080p, czyli wysokość wideo), liczbę klatek na sekundę (30 lub 60 fps) i jakość (Średnia, Wysoka lub Bardzo wysoka). Okno eksportu używa jakości Wysoka. Slajdy bez określonego czasu trwają 5 sekund. W przeglądarce bez kodera wideo prezentacja jest pomijana z komunikatem „Ta przeglądarka nie może zapisywać wideo”."
       ]
     }
   ],

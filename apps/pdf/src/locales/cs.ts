@@ -202,7 +202,7 @@ export default {
   'status.zoomLevel': 'Úroveň přiblížení',
   'status.fitWidth': 'Přizpůsobit šířce',
   'status.fitWidthHeight': 'Přizpůsobit šířce a výšce',
-  'status.shortcuts': 'Keyboard shortcuts',
+  'status.shortcuts': 'Klávesové zkratky',
   'dialogs.password.title': 'Vyžadováno heslo',
   'dialogs.password.body': 'Soubor „{name}“ je chráněn. Zadejte heslo pro jeho otevření.',
   'dialogs.password.wrong': 'Heslo není správné. Zkuste to znovu.',

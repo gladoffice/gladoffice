@@ -41,7 +41,7 @@
       "text": "Formato, celdas combinadas, gráficos y macros no forman parte de CSV."
     },
     {
-      "text": "Si el conversor no puede ejecutarse, el archivo aún se abre con un lector sencillo; conserva valores y fórmulas, y muestra fechas con formato estándar."
+      "text": "Si el conversor no puede ejecutarse, el archivo se abre con un lector más sencillo. Se conservan los valores y las fechas, pero la mayoría de las fórmulas se importan como su último resultado y ya no se recalculan antes de la exportación."
     }
   ],
   "related": [

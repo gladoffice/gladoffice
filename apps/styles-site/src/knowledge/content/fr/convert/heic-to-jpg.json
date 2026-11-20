@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format JPEG",
-      "text": "Choisissez **Fichier › Enregistrer sous…**, puis **Image JPEG (.jpg)** dans **Type de fichier**. La boîte **Qualité** affiche un curseur de 1 à 100, réglé sur 90, avec la taille du fichier obtenu ; appuyez sur **OK**. Un simple **Enregistrer** écrit la photo HEIC en PNG : utilisez donc Enregistrer sous."
+      "text": "Choisissez **Fichier › Enregistrer sous…**, puis **Image JPEG (.jpg)** sous **Type de fichier**. Dans **Options JPEG**, le curseur **Qualité** va de 1 à 100, avec 90 par défaut ; la taille du fichier obtenu s’affiche. Appuyez sur **OK**. Un simple **Enregistrer** créerait un PNG à partir de la photo HEIC : utilisez donc Enregistrer sous."
     },
     {
       "title": "Choisissez l’emplacement",

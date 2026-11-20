@@ -1,6 +1,6 @@
 {
   "title": "Đổi WAV sang MP3 miễn phí, không tải lên | GladOffice",
-  "description": "Đổi WAV sang MP3 ngay trên thiết bị: stereo, 192 kbit/s, giữ tần số lấy mẫu. Miễn phí, không tải lên hay tài khoản. Hướng dẫn, thay đổi và giải đáp.",
+  "description": "Chuyển WAV thành MP3 stereo ở 96–320 kbit/s ngay trên thiết bị, giữ tần số lấy mẫu. Miễn phí, không tải lên, không cần tài khoản. Hướng dẫn và giải đáp.",
   "h1": "Đổi WAV sang MP3",
   "lead": "Thu nhỏ bản ghi WAV lớn để gửi hoặc đưa lên mạng.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Lưu dưới dạng MP3",
-      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh MP3 (.mp3)** dưới Loại tệp rồi lưu."
+      "text": "Chọn Tệp › Lưu dưới dạng, chọn **Âm thanh MP3 (.mp3)** trong Loại tệp. Trong hộp thoại **Lưu thành MP3**, chọn **Tốc độ bit** từ 96 đến 320 kbit/s (mặc định 192) rồi bấm **Lưu**."
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "MP3 mất dữ liệu. Tệp được mã hóa ở tốc độ không đổi 192 kbit/s và một số chi tiết mất vĩnh viễn."
+      "text": "MP3 là định dạng mất dữ liệu. Tệp được mã hóa ở tốc độ bit cố định mà bạn chọn và một phần chi tiết mất vĩnh viễn."
     },
     {
       "text": "Mọi tần số lấy mẫu khác, như 96 kHz, được lấy mẫu lại về 48 kHz."

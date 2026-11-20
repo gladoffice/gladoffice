@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como PNG",
-      "text": "Para uma imagem, escolha Arquivo › Salvar Como…, selecione **Imagem PNG (.png)** em **Salvar como tipo** e escolha onde salvar. Para todos os quadros de uma animação, escolha Arquivo › Exportar quadros…."
+      "text": "Para um único PNG, em Arquivo › Salvar como…, escolha **Imagem PNG (.png)** em **Tipo de arquivo**, clique em **OK** no cartão **Opções de PNG** e escolha onde salvar. Para obter um arquivo por quadro, use Arquivo › Exportar camadas como imagens…."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "Um PNG contém uma imagem. Salvar Como achata as camadas visíveis, então, em uma animação, você vê o quadro de cima sobre os inferiores onde ele é transparente. Oculte primeiro as outras camadas para salvar um quadro."
+      "text": "Um GIF animado salvo como PNG vira um PNG animado (APNG), com as mesmas durações e repetição. Programas sem suporte a APNG exibem o primeiro quadro. Para uma imagem estática, escolha **Converter quadros em camadas** na tira de quadros e oculte as camadas indesejadas."
     },
     {
-      "text": "Exportar quadros… grava cada camada como `frame-001.png`, `frame-002.png` e assim por diante em um único ZIP. A temporização dos quadros do GIF não é preservada."
+      "text": "Exportar camadas como imagens… grava os quadros como `frame-001.png`, `frame-002.png` e assim por diante em um único ZIP, sem os tempos de exibição."
     },
     {
       "text": "O PNG pode ser um pouco maior ou menor que o GIF, dependendo da imagem."
@@ -41,8 +41,7 @@
     {
       "h2": "GIFs animados",
       "paragraphs": [
-        "PNG contém uma imagem, então uma animação não pode virar um único PNG. O app Imagem abre um GIF animado com cada quadro em uma camada própria: cada camada é a imagem inteira como aparece naquele quadro. **Arquivo › Exportar quadros…** salva todas as camadas como arquivos PNG numerados em um único ZIP.",
-        "O app Imagem também pode criar GIFs animados: cada camada visível vira um quadro, com intervalos de 100 ms, em repetição."
+        "O aplicativo Imagem abre um GIF animado como quadros em uma tira sob a tela. Cada quadro mostra a imagem completa naquele instante e sua duração. Salvos como PNG, eles continuam animados. **Arquivo › Exportar camadas como imagens…** grava os quadros como PNGs numerados em um ZIP."
       ]
     }
   ],

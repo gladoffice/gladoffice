@@ -58,6 +58,12 @@
         "**72 dpi** erzeugen kleine Dateien für Vorschauen oder Miniaturbilder. **150 dpi**, die Voreinstellung, sind auf den meisten Bildschirmen scharf und für Chat und E-Mail geeignet. **300 dpi** sind fürs Drucken und zum Vergrößern kleinen Textes gedacht; die Dateien enthalten viermal so viele Pixel wie bei 150 dpi.",
         "Um Fotos aus einer PDF in Originalqualität zu erhalten, verwenden Sie stattdessen Konvertieren › Bilder extrahieren. Jedes Bild wird so gespeichert, wie es vorliegt; JPEG-Fotos bleiben unverändert."
       ]
+    },
+    {
+      "h2": "Mehrere PDFs auf einmal",
+      "paragraphs": [
+        "Die Stapelkonvertierung speichert jede Seite jedes PDFs als JPG in einem ZIP je PDF (`<name>-jpg.zip`), selbst bei nur einer Seite. Unter Einstellungen › Seitenbilder wählen Sie die **Qualität** von 1 bis 100 (Vorgabe: 92) und die **Skalierung**: 1× entspricht 72 dpi, 2× (Vorgabe) 144 dpi und 3× 216 dpi."
+      ]
     }
   ],
   "related": [

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otevřete PPT",
-      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte `.ppt`. Poprvé se stáhne kancelářský převodník (přibližně 35 MB); průběh se zobrazuje s tlačítkem Zrušit."
+      "text": "Na této stránce klikněte na **Otevřít prezentaci**, zvolte Soubor › Otevřít… a vyberte `.ppt`. Při prvním použití se stáhne kancelářský převodník (asi 35 MB). Průběh se zobrazí s tlačítkem Zrušit."
     },
     {
       "title": "Zkontrolujte snímky",

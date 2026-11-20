@@ -22,6 +22,10 @@
     {
       "label": "Vorlagen",
       "text": "Fertige Website-Vorlagen und mobile App-Bildschirme. Die Karte Website & App auf der Startseite zeigt die Anzahl"
+    },
+    {
+      "label": "Gemeinsam mit Design",
+      "text": "Dieselben Werkzeuge für Text, Bilder, Effekte, Filter und Bibliotheken wie in der [Design-App](apps/design), einschließlich „Hintergrund entfernen“ und „Bild bearbeiten“"
     }
   ],
   "features": [
@@ -33,7 +37,7 @@
     {
       "glyph": "layout-grid",
       "title": "Automatisches Layout und Umbruchpunkte",
-      "text": "Gruppen mit automatischem Layout ordnen sich wie im Web neu an. Ändern Sie ein Element in Tablet- oder Smartphone-Breite, ändert sich nur diese Breite."
+      "text": "Gruppen mit automatischem Layout passen sich wie im Web an. Ändern Sie ein Element bei Tablet- oder Smartphonebreite, betrifft dies nur diese Breite: Blenden Sie es aus, verschieben Sie es in der Reihenfolge oder machen Sie aus einer Zeile eine **Wischleiste** oder ein **Akkordeon**."
     },
     {
       "glyph": "scaling",
@@ -48,7 +52,12 @@
     {
       "glyph": "text-cursor-input",
       "title": "Formularsteuerelemente",
-      "text": "Fügen Sie Text-, E-Mail- und Zahleneingaben, Textbereiche, Kontrollkästchen, Optionsfelder, Auswahllisten und Schaltflächen hinzu. Sie werden als echte HTML-Formularelemente mit Beschriftungen exportiert. Ein **Berechnetes Ergebnis** zeigt den Wert einer Formel an, die mit den Zahlenfeldern rechnet. Der Wert aktualisiert sich während der Eingabe."
+      "text": "Fügen Sie Text-, E-Mail- und Zahlenfelder, mehrzeilige Textfelder, Kontrollkästchen, Optionsfelder, Auswahllisten und Schaltflächen hinzu. Sie werden als echte HTML-Formularelemente mit Beschriftungen exportiert und senden ihre Daten an die in den Website-Einstellungen festgelegte Adresse. Ein **Berechnetes Ergebnis** berechnet aus den Zahlenfeldern einen Wert und aktualisiert ihn bei der Eingabe."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Website-Einstellungen",
+      "text": "Unter Datei › Website-Einstellungen… legen Sie **Website-Titel**, Adresse, Beschreibung, **Vorschaubild für geteilte Links**, **Favicon** und Sprache fest. Beim Export werden diese Angaben auf jede Seite geschrieben, damit Ihre Website in Suchergebnissen und geteilten Links richtig erscheint. Unter **Formulare senden an** bestimmen Sie Ziel und Methode (POST oder GET)."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +93,7 @@
   "faq": [
     {
       "q": "Senden die Formulare Daten irgendwohin?",
-      "a": "Nein. Formularsteuerelemente werden als echte Eingabefelder exportiert, die Besucher ausfüllen können. GladOffice fügt weder eine Übermittlungsfunktion noch eine Validierung hinzu. Das einzige Skript, das GladOffice für die Felder erzeugt, aktualisiert berechnete Ergebnisse. Sie oder ein Entwickler binden sie später an."
+      "a": "Nur an das von Ihnen festgelegte Ziel. Unter Datei › Website-Einstellungen… geben Sie bei **Formulare senden an** eine Webadresse oder `mailto:`-Adresse und die Methode POST oder GET an. Exportierte Formulare senden dorthin. Ohne Adresse wird nichts gesendet. GladOffice betreibt keinen Formulardienst, und der Editor selbst versendet nie ein Formular."
     },
     {
       "q": "Kann ich mobile App-Bildschirme gestalten?",

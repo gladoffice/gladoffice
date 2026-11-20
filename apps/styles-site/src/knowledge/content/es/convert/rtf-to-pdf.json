@@ -2,7 +2,7 @@
   "title": "Convertir RTF a PDF gratis en tu navegador | GladOffice",
   "description": "Crea PDF desde texto enriquecido RTF de WordPad, TextEdit o una herramienta de informes. En tu navegador, con fuentes y tablas, sin subir archivos.",
   "h1": "Convertir RTF a PDF",
-  "lead": "Convierte un archivo de texto enriquecido en PDF con páginas fijas. El RTF se lee y el PDF se escribe dentro de tu navegador.",
+  "lead": "Convierte un archivo de texto enriquecido (RTF) en un PDF con páginas fijas.",
   "app": "doc",
   "why": {
     "h2": "Por qué convertir RTF a PDF",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Enlaces web y de correo."
+    },
+    {
+      "text": "Los párrafos con estilo de título se convierten en marcadores en el panel lateral del PDF."
     }
   ],
   "changes": [

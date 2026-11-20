@@ -47,6 +47,12 @@
           "text": "Passando a SRT, intestazione, identificatori, impostazioni delle voci e blocchi `NOTE`, `STYLE` e `REGION` vengono scartati. `<i>`, `<b>` e `<u>` restano; tag di voce e classe vengono rimossi."
         }
       ]
+    },
+    {
+      "h2": "WebVTT nell’editor Video",
+      "paragraphs": [
+        "Un file `.vtt` può diventare i sottotitoli di un video che crei nell’editor [Video](apps/movie): trascinalo sul video o scegli Importa sottotitoli… nel menu della traccia Sottotitoli. Le impostazioni dei segmenti e gli stili non vengono importati. Esporta sottotitoli (.vtt) nello stesso menu salva di nuovo i sottotitoli in WebVTT. L’esportazione HyperFrames include nel suo ZIP un file `captions.vtt`."
+      ]
     }
   ],
   "apps": [
@@ -89,7 +95,7 @@
   "faq": [
     {
       "q": "Posso guardare il video con questi sottotitoli in GladOffice?",
-      "a": "No. L'[app Video](apps/video) riproduce il video ma non carica file di sottotitoli."
+      "a": "Non nell’[app Video](apps/video), che riproduce il file senza caricare i sottotitoli. I sottotitoli importati nell’editor Video vengono sovrapposti al video che crei lì."
     }
   ]
 }

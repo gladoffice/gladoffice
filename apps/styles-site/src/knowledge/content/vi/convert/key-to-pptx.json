@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Mở Keynote",
-      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn `.key`. Bộ chuyển đổi văn phòng đọc rồi mở bản sao PowerPoint cùng tên, đuôi `.pptx`."
+      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn `.key`. Bộ chuyển đổi đọc tệp và mở một bản sao PowerPoint có cùng tên, với đuôi `.pptx`."
     },
     {
       "title": "Kiểm tra trang chiếu",
@@ -49,15 +49,6 @@
       "h2": "Nếu bạn có Mac",
       "paragraphs": [
         "Keynote tự xuất PowerPoint bằng Tệp › Xuất sang › PowerPoint. Đó là cách trung thực nhất vì Keynote hiểu định dạng của mình. GladOffice dành khi không có thiết bị Apple bên cạnh."
-      ]
-    },
-    {
-      "h2": "Pages và Numbers",
-      "list": [
-        {
-          "text": "Tệp Apple Pages, Numbers chưa mở được; hỗ trợ sẽ có trong bản Beta.",
-          "coming": true
-        }
       ]
     }
   ],

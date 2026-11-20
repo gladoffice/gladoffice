@@ -55,15 +55,15 @@
     {
       "h2": "Cara aplikasi Imej mengendalikan GIF",
       "paragraphs": [
-        "GIF pegun dibuka sebagai satu imej. GIF animasi dibuka dengan satu lapisan setiap bingkai, bingkai pertama di bawah; setiap lapisan ialah seluruh imej seperti yang kelihatan pada bingkai itu. Lengah bingkai dan bilangan ulangan tidak dikekalkan. Fail › Eksport lapisan sebagai imej… menyimpan lapisan sebagai `frame-001.png`, `frame-002.png` dan seterusnya, dalam satu ZIP.",
-        "Menyimpan sebagai GIF menukar lapisan kepada bingkai. Satu lapisan kelihatan menghasilkan imej pegun. Beberapa lapisan kelihatan menghasilkan animasi, satu bingkai setiap lapisan dari bawah ke atas, setiap satunya dilukis di atas bingkai sebelumnya, berselang 100 ms, berulang selamanya. Setiap bingkai mendapat palet sendiri sehingga 256 warna, dan ketelusan sama ada hidup atau mati bagi setiap piksel."
+        "GIF pegun dibuka sebagai satu imej. GIF animasi dibuka sebagai bingkai dalam satu jalur di bawah kanvas. Setiap bingkai ialah imej lengkap pada saat itu, dengan masa tundanya sendiri, dan bilangan gelung fail dikekalkan. Mainkan animasi, ubah masa tunda, susun semula, tambah atau padam bingkai, atau hidupkan Kulit bawang untuk melihat bingkai bersebelahan. Fail › Eksport lapisan sebagai imej… menyimpan bingkai sebagai `frame-001.png`, `frame-002.png` dan seterusnya dalam satu ZIP.",
+        "Simpan sebagai GIF meminta bilangan warna, daripada 256 hingga 16 bagi setiap bingkai, dan pilihan diter. Animasi mengekalkan masa tunda setiap bingkai dengan **Gunakan pemasaan asal**. Matikan pilihan itu untuk menetapkan satu **Masa tunda bingkai** bagi semua bingkai. GIF membundarkan masa tunda kepada perseratus saat. Imej dengan beberapa lapisan yang kelihatan dan tanpa bingkai turut disimpan sebagai animasi. Setiap lapisan menjadi satu bingkai dari bawah ke atas, dan setiap bingkai dilukis di atas bingkai sebelumnya. Setiap piksel sama ada lutsinar atau legap sepenuhnya."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Membuka GIF animasi dengan satu lapisan setiap bingkai, mengeksport bingkai sebagai fail PNG, dan menyimpan GIF dengan menukar setiap lapisan kelihatan kepada bingkai animasi."
+      "text": "Membuka GIF animasi sebagai bingkai dengan masa tundanya, memainkan dan menyuntingnya, serta menyimpan GIF dengan pemasaan dan bilangan gelung dikekalkan."
     }
   ],
   "compare": {
@@ -108,7 +108,7 @@
   "faq": [
     {
       "q": "Bolehkah saya mengubah kelajuan animasi?",
-      "a": "Tidak. Setiap bingkai yang ditulis oleh aplikasi Imej berlangsung 100 ms, jadi sepuluh bingkai dimainkan dalam satu saat, tanpa mengira pemasaan GIF yang anda buka."
+      "a": "Ya. Masa tunda dalam ms dipaparkan di bawah setiap bingkai dalam jalur. **Tetapkan masa tunda** memberikan masa yang sama kepada semua bingkai terpilih. **Kelajuan** pratonton (0.5×, 1× atau 2×) hanya mengubah kelajuan main balik semasa penyuntingan. Fail mengekalkan masa tunda yang anda tetapkan."
     }
   ]
 }

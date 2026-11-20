@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka presentasi dan pilih slide",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih presentasi. Klik slide yang diinginkan pada panel slide."
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas presentasi. Lalu klik slide pilihan Anda di panel slide."
     },
     {
       "title": "Pilih PNG dan ukurannya",
@@ -63,6 +63,10 @@
     {
       "q": "Apakah font saya akan terlihat benar dalam gambar?",
       "a": "Ya untuk font yang dimiliki aplikasi: ekspor membawa bagian font yang diperlukan slide ke gambar. Font yang tidak dimiliki aplikasi digambar dengan font serupa, seperti di editor."
+    },
+    {
+      "q": "Apakah Konversi massal menyimpan setiap slide sebagai PNG?",
+      "a": "Tidak. Hanya satu PNG yang dibuat dari slide pertama. Agar semua slide tersimpan, gunakan dialog Ekspor dengan **Halaman** diatur ke **Semua**. Hasilnya disimpan dalam satu ZIP."
     }
   ]
 }

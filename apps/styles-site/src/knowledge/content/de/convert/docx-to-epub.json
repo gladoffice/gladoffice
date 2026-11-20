@@ -64,6 +64,12 @@
         "Die Datei ist EPUB 3 mit einem EPUB-2-`toc.ncx`, damit auch ältere Reader das Inhaltsverzeichnis finden. Sie enthält zuerst den `mimetype`-Eintrag, dann Cover, Inhaltsseite und eine Datei pro Kapitel.",
         "Öffnen Sie das EPUB für Kindle in der [E-Book-App](apps/ebook) und speichern Sie es als AZW3. Kindle-Geräte lesen kein per Kabel kopiertes EPUB."
       ]
+    },
+    {
+      "h2": "EPUB in der Stapelkonvertierung",
+      "paragraphs": [
+        "Die Stapelkonvertierung erstellt aus mehreren Word-Dateien je ein Buch nach demselben Verfahren. Ein Unterschied: Sie verwendet die erste Überschrift als Titel und nur dann den Dateinamen, wenn es keine Überschrift gibt. Deaktivieren Sie unter Einstellungen › EPUB das **Inhaltsverzeichnis**, wenn in der Navigation nur die Kapitel stehen sollen."
+      ]
     }
   ],
   "faq": [

@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Umí GladOffice otevřít databázový soubor .db nebo .sqlite?",
-      "a": "Ne. To jsou binární databázové soubory, ne text SQL, a žádná aplikace GladOffice je neotevírá."
+      "a": "Ne jako databázi. Soubory jsou binární, proto se otevřou v hexadecimálním prohlížeči, který zobrazí bajty a označí soubor SQLite jako SQLite. Tabulky ani řádky nenačítá."
     },
     {
       "q": "Jak zobrazím tabulku z výpisu SQL jako tabulkový list?",

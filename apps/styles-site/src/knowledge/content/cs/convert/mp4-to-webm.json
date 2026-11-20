@@ -1,6 +1,6 @@
 {
   "title": "MP4 do WebM zdarma v prohlížeči, bez nahrávání | GladOffice",
-  "description": "Překódujte MP4 na WebM bez licenčních poplatků pro svůj web na vlastním zařízení. Video VP9, AV1 či VP8 se zvukem Opus. Zdarma, bez nahrávání a účtu.",
+  "description": "Převeďte na svém zařízení MP4 na WebM bez licenčních poplatků pro váš web. Obraz VP9 či VP8, zvuk Opus. Zdarma, bez nahrávání a účtu.",
   "h1": "Převést MP4 do WebM",
   "lead": "Vytvořte kopii MP4 ve formátu WebM pro webovou stránku nebo web vyžadující WebM.",
   "app": "video",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Rozměry obrazu videa."
+      "text": "Rozměry obrazu se zachovají. Pokud je kodér prohlížeče nezvládne, zmenší se tak, aby se vešly do 1920 × 1080."
     },
     {
       "text": "Délka videa nebo označené části."
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "WebM nemůže obsahovat H.264 ani H.265, takže takový obraz se vždy překóduje: na VP9, pokud ho prohlížeč kóduje, jinak AV1, jinak VP8. Část kvality se ztratí."
+      "text": "WebM nepodporuje H.264 ani H.265. Takový obraz se vždy znovu zakóduje, jako VP9, pokud ho prohlížeč umí kódovat, jinak jako VP8. Kvalita se mírně sníží."
     },
     {
       "text": "Ani zvuk AAC nelze vložit do WebM. Pokud prohlížeč neumí kódovat Opus ani Vorbis, zapíše se WebM bez zvuku."
@@ -48,7 +48,7 @@
     {
       "h2": "Které prohlížeče umějí zapisovat WebM",
       "paragraphs": [
-        "Při otevření videa se aplikace Video zeptá prohlížeče, zda umí kódovat VP9, VP8 nebo AV1 v rozměrech videa (při této zkoušce nejvýše 1080p), nejprve přes WebCodecs a potom přes jeho záznamník. WebM je v nabídce Uložit jako jen tehdy, když některá možnost funguje. Animovaný GIF je uvedený vždy."
+        "Při otevření videa aplikace Video zjišťuje, zda prohlížeč dokáže kódovat VP9 nebo VP8 v rozměrech videa (pro zkoušku nejvýše 1080p), nejprve přes WebCodecs a poté přes jeho nástroj pro záznam. WebM se v nabídce Uložit jako zobrazí, jen pokud některá metoda funguje. Animovaný GIF je k dispozici vždy."
       ]
     }
   ],
@@ -59,7 +59,7 @@
     },
     {
       "q": "Mohu zvolit kvalitu nebo kodek?",
-      "a": "Ne. Aplikace Video nemá nastavení kvality ani kodeku. Použije první kodek, který prohlížeč kóduje, v pořadí VP9, AV1, VP8."
+      "a": "Ne. Aplikace Video nenabízí nastavení kvality ani kodeku. Použije první kodek, který prohlížeč umí kódovat, přičemž VP9 má přednost před VP8."
     }
   ],
   "related": [

@@ -50,10 +50,10 @@
           "text": "Disegna blocchi ` ```mermaid ` come diagrammi e ` ```wavedrom ` come diagrammi temporali. Un blocco non interpretabile mostra l'errore sopra il sorgente."
         },
         {
-          "text": "**Struttura** elenca i titoli e passa a quello scelto. Un nuovo file la cui prima riga è un titolo ne prende il nome, come `<heading>.md`."
+          "text": "Il menu **Struttura** elenca i titoli e passa a quello selezionato. Se la prima riga di un nuovo file è un titolo, il file prende il suo nome, nel formato `<heading>.md`."
         },
         {
-          "text": "Esporta in Word (File › Esporta come Word…) ed EPUB (File › Esporta come EPUB…) e stampa la pagina renderizzata con File › Stampa."
+          "text": "Esporta in Word (File › Esporta come Word…) e in EPUB (File › Esporta come EPUB…). File › Stampa… (Ctrl+P) stampa la pagina impaginata, non il sorgente."
         }
       ]
     },
@@ -78,11 +78,11 @@
   "apps": [
     {
       "app": "text",
-      "text": "Lo apre per impostazione predefinita: sorgente evidenziato, anteprima dal vivo con formule e diagrammi ed esportazione in Word, EPUB e PDF."
+      "text": "Lo apre per impostazione predefinita: sorgente con evidenziazione, anteprima in tempo reale con formule e diagrammi ed esportazione in Word ed EPUB."
     },
     {
       "app": "doc",
-      "text": "Tramite File › Apri con › Documento: modifica il file come documento formattato e lo risalva in Markdown."
+      "text": "Scegli File › Apri con › Documento o **Modifica come documento** nella barra sopra il sorgente. Puoi modificare il file come documento formattato e salvarlo di nuovo in Markdown. Puoi anche esportare la pagina formattata come PDF."
     }
   ],
   "compare": {

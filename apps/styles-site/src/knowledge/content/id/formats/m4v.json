@@ -34,7 +34,7 @@
       "h2": "M4V di GladOffice",
       "paragraphs": [
         "[Aplikasi Video](apps/video) mengirim M4V ke browser sebagai MP4, sehingga dapat diputar jika browser mendukung codec di dalamnya. M4V terlindungi tidak diputar: aplikasi menampilkan \"Video ini tidak dapat diputar di browser ini\".",
-        "Menyimpan seluruh video sebagai MP4 menyalin gambar dan suara tanpa pengodean ulang."
+        "Jika disimpan sebagai MP4 dari awal, video H.264 dan audio AAC disalin apa adanya, sedangkan video H.265 dikodekan ulang menjadi H.264."
       ]
     }
   ],
@@ -90,7 +90,7 @@
   "faq": [
     {
       "q": "Bisakah saya mengganti ekstensi M4V menjadi MP4?",
-      "a": "Sering kali bisa, karena strukturnya sama. Menyimpan sebagai MP4 di aplikasi Video menulis berkas MP4 baru; jika seluruh video disimpan, gambar dan suara disalin. Kedua cara tidak menghapus perlindungan salin."
+      "a": "Sering kali bisa, karena strukturnya sama. Menyimpannya sebagai MP4 di aplikasi Video menghasilkan berkas MP4 baru. Kedua cara ini tidak menghapus perlindungan salin."
     }
   ]
 }

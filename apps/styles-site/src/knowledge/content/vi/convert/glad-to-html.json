@@ -36,7 +36,7 @@
       "text": "Hiệu ứng xuất hiện khi cuộn, khi rê chuột, hoạt ảnh và cả màu sáng, tối."
     },
     {
-      "text": "Điều khiển biểu mẫu thành trường nhập HTML thật có nhãn, hoạt động không cần JavaScript."
+      "text": "Các ô và nút biểu mẫu trở thành trường HTML có nhãn, hoạt động không cần JavaScript. Nếu có địa chỉ trong Tệp › Cài đặt trang web…, biểu mẫu sẽ gửi dữ liệu đến đó."
     }
   ],
   "changes": [

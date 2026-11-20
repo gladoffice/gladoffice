@@ -55,7 +55,7 @@
     },
     {
       "q": "Posso unire più file CSV in un unico PDF?",
-      "a": "Sì. Nell'[app PDF](apps/pdf), scegli Combina e aggiungi i CSV; ciascuno viene convertito con la stessa esportazione."
+      "a": "Sì. Nell’[app PDF](apps/pdf), scegli Home › Crea › Combina file e aggiungi i CSV. Ciascuno viene convertito con lo stesso procedimento di esportazione."
     }
   ],
   "related": [

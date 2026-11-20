@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "语法高亮",
-      "text": "支持28种语言，从Markdown、HTML、JSON和Python到C、Go、Rust、SQL和LaTeX，并按名称识别`Dockerfile`和`Makefile`"
+      "text": "支持28种语言，包括Markdown、HTML、JSON、Python、C、Go、Rust、SQL和LaTeX等；`Dockerfile`和`Makefile`按文件名识别"
     },
     {
       "label": "还可打开",
@@ -29,7 +29,7 @@
     {
       "glyph": "eye",
       "title": "Markdown和HTML预览",
-      "text": "Markdown、HTML和SVG文件会在源代码旁显示随输入更新的渲染预览。**预览**按钮可将其关闭。"
+      "text": "Markdown、HTML和SVG文件会在源码旁显示渲染预览，并随输入实时更新。点击**预览**可将其关闭。SVG默认在[SVG应用](apps/svg)中打开；选择“文件 › 打开方式 › 代码与文本”可在这里查看源码。"
     },
     {
       "glyph": "shield-check",
@@ -69,12 +69,12 @@
     {
       "glyph": "list-tree",
       "title": "Markdown文件大纲",
-      "text": "**大纲**列出Markdown文件的标题，点击即可跳转。如果新文件的第一行是标题，文件会以该标题命名，并成为Markdown文件。"
+      "text": "**大纲**菜单列出Markdown文件中的标题，选择即可跳转。如果新文件的第一行是标题，应用会用它命名文件，并将文件识别为Markdown。"
     },
     {
       "glyph": "printer",
       "title": "打印和另存为PDF",
-      "text": "文件 › 打印会打印Markdown、HTML和SVG的渲染预览，其他文件则打印文本本身。在浏览器的打印对话框中，可选择另存为PDF。"
+      "text": "“文件 › 打印…”会打印Markdown、HTML和SVG的渲染预览；其他文件则打印文本本身。在浏览器的打印对话框中，可选择另存为PDF。"
     },
     {
       "glyph": "file-check",
@@ -84,7 +84,7 @@
     {
       "glyph": "sparkles",
       "title": "AI读取和编辑文件",
-      "text": "添加AI提供商后，助手可读取和编辑当前打开的文件。其修改与普通编辑相同，可以撤销。"
+      "text": "加入自己的AI服务商密钥后，助手就能读取和编辑当前文件；通过MCP或命令行接入的智能体也可以这样做。它们所作的修改与普通编辑一样可以撤销。"
     }
   ],
   "sections": [

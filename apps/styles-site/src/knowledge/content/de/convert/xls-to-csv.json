@@ -41,7 +41,7 @@
       "text": "Formatierungen, verbundene Zellen, Diagramme und Makros gehören nicht zu CSV."
     },
     {
-      "text": "Wo der Konverter nicht ausgeführt werden kann, öffnet sich die Datei dennoch über einen einfacheren Leser. Werte und Formeln werden übernommen, Datumswerte erscheinen in einem Standardformat."
+      "text": "Kann der Konverter nicht ausgeführt werden, öffnet die App die Datei mit einem einfacheren Leseverfahren. Werte und Datumsangaben bleiben erhalten. Die meisten Formeln werden jedoch nur als zuletzt berechnete Ergebnisse übernommen und vor dem Export nicht mehr neu berechnet."
     }
   ],
   "related": [

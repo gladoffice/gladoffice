@@ -19,7 +19,7 @@
     },
     {
       "title": "Enregistrez au format MP3",
-      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio MP3 (.mp3)** dans Type de fichier, puis enregistrez."
+      "text": "Choisissez Fichier › Enregistrer sous et sélectionnez **Audio MP3 (.mp3)** comme type de fichier. Dans **Enregistrer en MP3**, choisissez un **Débit** de 96 à 320 kbit/s (192 par défaut), puis appuyez sur **Enregistrer**."
     }
   ],
   "kept": [
@@ -35,13 +35,13 @@
   ],
   "changes": [
     {
-      "text": "Le son est décodé puis réencodé en MP3 à 192 kbit/s : une deuxième compression avec perte."
+      "text": "Le son est décodé puis réencodé en MP3 au débit choisi : c’est une seconde compression avec perte."
     },
     {
       "text": "Un message mono devient un MP3 stéréo avec le même son sur les deux canaux."
     },
     {
-      "text": "Les messages vocaux ont souvent un faible débit : le MP3 à 192 kbit/s est donc généralement plusieurs fois plus gros que le `.opus`."
+      "text": "Les messages vocaux utilisent souvent un faible débit. Même à 96 kbit/s, le MP3 est donc généralement plusieurs fois plus lourd que le fichier `.opus`."
     },
     {
       "text": "Les métadonnées de l’en-tête `OpusTags` ne sont pas copiées."

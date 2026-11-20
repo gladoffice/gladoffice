@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "GladOffice có mở được tệp cơ sở dữ liệu .db hoặc .sqlite không?",
-      "a": "Không. Đó là tệp cơ sở dữ liệu nhị phân, không phải văn bản SQL, và không ứng dụng GladOffice nào mở được."
+      "a": "Không mở được dưới dạng cơ sở dữ liệu. Đây là tệp nhị phân, nên chúng mở trong trình xem hệ thập lục phân: trình này hiển thị byte và nhận diện tệp SQLite. Không đọc bảng hay hàng nào."
     },
     {
       "q": "Làm sao xem bảng trong bản xuất SQL dưới dạng bảng tính?",

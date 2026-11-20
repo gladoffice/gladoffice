@@ -37,7 +37,8 @@
     {
       "h2": "Come GladOffice apre ODS",
       "paragraphs": [
-        "L'app Foglio di calcolo apre `.ods` tramite il convertitore di documenti, lo stesso LibreOffice che crea il formato, quindi conserva stili, celle unite e larghezze delle colonne. La cartella di lavoro resta `.ods`: Salva la riscrive in `.ods`."
+        "L'app Foglio di calcolo apre `.ods` tramite il convertitore di documenti, lo stesso LibreOffice che crea il formato, quindi conserva stili, celle unite e larghezze delle colonne. La cartella di lavoro resta `.ods`: Salva la riscrive in `.ods`.",
+        "Senza il convertitore, l’app usa un lettore integrato più semplice e crea una nuova copia `.xlsx`. Le formule OpenFormula vengono riscritte nella sintassi di Excel e continuano a funzionare. Se una formula non ha un equivalente in Excel, ad esempio per una funzione esclusiva di ODF o un intervallo tra fogli, si conserva solo il valore."
       ]
     }
   ],

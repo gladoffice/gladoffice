@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Kan ik elk GIF-frame op een eigen pagina zetten?",
-      "a": "Niet in één stap: alleen het eerste frame komt in de PDF. De [app Afbeelding](apps/image) opent elk frame van een geanimeerde GIF als laag. Bestand › Lagen exporteren als afbeeldingen… slaat ze op als PNG-bestanden in een ZIP. Pak de ZIP uit en voeg die PNG-bestanden toe aan een PDF."
+      "a": "Niet in één stap: alleen het eerste frame komt in de PDF. De [app Afbeelding](apps/image) opent elk frame van een geanimeerde GIF als laag. Met Bestand › Lagen exporteren als afbeeldingen… sla je ze als PNG-bestanden op in een ZIP. Pak die uit en voeg de PNG-bestanden toe aan een PDF."
     },
     {
       "q": "Kan ik een GIF toevoegen aan een bestaande PDF?",

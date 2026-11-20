@@ -55,7 +55,7 @@
     },
     {
       "q": "Posso combinar vários CSV em um PDF?",
-      "a": "Sim. No [app PDF](apps/pdf), escolha Combinar e adicione os CSV; cada um é convertido pela mesma exportação."
+      "a": "Sim. No [aplicativo PDF](apps/pdf), escolha Página Inicial › Criar › Combinar arquivos e adicione os arquivos CSV. Cada um é convertido com a mesma exportação."
     }
   ],
   "related": [

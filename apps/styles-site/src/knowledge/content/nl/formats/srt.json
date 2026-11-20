@@ -45,13 +45,19 @@
       ]
     },
     {
+      "h2": "Ondertiteling in de video-editor",
+      "paragraphs": [
+        "Kies in de [Video-editor](apps/movie) Ondertiteling importeren… in het menu van de rij Ondertiteling om de ondertiteling uit een `.srt`-bestand in te lezen. Je kunt het bestand ook op de video neerzetten. Tijden, tekst en regeleinden worden geïmporteerd, maar tags en positiecodes niet. Met Ondertiteling exporteren (.srt) in hetzelfde menu sla je de ondertiteling weer op."
+      ]
+    },
+    {
       "h2": "Beperkingen",
       "list": [
         {
           "text": "Er is geen tijdlijn of videovoorbeeld: je bewerkt de tijden als tekst."
         },
         {
-          "text": "De [app Video](apps/video) toont geen ondertitelbestanden over een video."
+          "text": "De speler van de [Video-app](apps/video) laadt geen ondertitelbestanden die naast de video staan."
         }
       ]
     }

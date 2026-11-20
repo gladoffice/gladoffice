@@ -55,7 +55,7 @@
       "h2": "Welke WAV-bestanden GladOffice leest en schrijft",
       "paragraphs": [
         "De app Audio leest WAV zelf: 8-, 16-, 24- en 32-bits integer-PCM, 32- en 64-bits drijvende komma en de uitbreidbare header. Andere coderingen, zoals ADPCM of µ-law, gaan naar de decoder van de browser, die ze wel of niet kan openen.",
-        "De app schrijft 16-bits of 24-bits PCM met elk kanaal op de eigen samplefrequentie van het bestand. Een 24-bits, 32-bits of drijvende-komma-WAV wordt als 24-bits opgeslagen, een 8-bits of 16-bits bestand als 16-bits. Het bestand bevat alleen de eenvoudige header en samples, zonder `LIST`-blok."
+        "De app schrijft 16- of 24-bits PCM met alle kanalen op de samplefrequentie van het bestand. Een 24-bits, 32-bits of zwevendekomma-WAV wordt 24-bits. Een 8- of 16-bits WAV wordt 16-bits. Labels blijven behouden als cuepunten met hun tekst en bereiklengte. Een WAV met cuepunten opent met die punten als labels. Overige `LIST`-gegevens, zoals de titel, worden niet weggeschreven."
       ]
     }
   ],

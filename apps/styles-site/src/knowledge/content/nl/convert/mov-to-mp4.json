@@ -1,6 +1,6 @@
 {
   "title": "MOV gratis naar MP4 omzetten, zonder upload | GladOffice",
-  "description": "Zet iPhone- en Mac-MOV op je apparaat om naar MP4. Bij de hele video wordt beeld gekopieerd, niet opnieuw gecodeerd. Gratis, zonder upload of account.",
+  "description": "Zet MOV-video's van iPhone of Mac op je apparaat om naar MP4. H.264-beeld wordt zonder hercodering gekopieerd bij opslaan vanaf het begin. Gratis, geen upload.",
   "h1": "MOV naar MP4 omzetten",
   "lead": "Sla QuickTime-MOV op als MP4 die meer apps en websites accepteren.",
   "app": "video",
@@ -24,10 +24,10 @@
   ],
   "kept": [
     {
-      "text": "De beeldafmetingen van de video."
+      "text": "De afmetingen van het videobeeld, tenzij de H.264-encoder van je browser die niet aankan."
     },
     {
-      "text": "Bij de hele video: H.264- of H.265-beeld en AAC-geluid, ongewijzigd gekopieerd zonder verlies."
+      "text": "Bij opslaan vanaf het begin worden H.264-beeld en AAC-audio ongewijzigd gekopieerd, zonder verlies."
     },
     {
       "text": "Het geluidsspoor, gekopieerd of opnieuw gecodeerd om in MP4 te passen."
@@ -38,13 +38,13 @@
   ],
   "changes": [
     {
-      "text": "Een deel dat niet exact op een sleutelframe begint, wordt opnieuw gecodeerd als H.264, met wat kwaliteitsverlies."
+      "text": "Een gedeelte dat niet aan het begin start, wordt opnieuw gecodeerd als H.264. Daarbij gaat wat kwaliteit verloren."
     },
     {
       "text": "In een browser zonder WebCodecs wordt de video tijdens het afspelen opgenomen. Opslaan duurt even lang als de video en het beeld wordt opnieuw gecodeerd."
     },
     {
-      "text": "Een H.265 (HEVC)-MOV blijft H.265 in de MP4 en speelt dus alleen waar H.265 afspeelt."
+      "text": "Beeld in H.265 (HEVC) of ProRes wordt opnieuw gecodeerd als H.264, zodat de MP4 vrijwel overal kan worden afgespeeld, met enig kwaliteitsverlies."
     },
     {
       "text": "MP4 wordt alleen aangeboden als je browser H.264 kan coderen, zelfs als het beeld wordt gekopieerd."

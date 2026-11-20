@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Posso convertire una raccolta di font TTC?",
-      "a": "No. L'app Carattere apre solo font singoli e dice \"Le raccolte di caratteri non sono supportate.\""
+      "a": "Solo il primo carattere. Quando apri un `.ttc` si carica il primo carattere del file e Salva con nome scrive quel carattere in WOFF2. Gli altri caratteri della raccolta non vengono convertiti."
     }
   ]
 }

@@ -54,6 +54,23 @@
   ],
   "sections": [
     {
+      "h2": "Guardar y exportar",
+      "list": [
+        {
+          "text": "**EPUB** se guarda como EPUB 3 e incluye también un índice EPUB 2 para que los lectores antiguos puedan mostrar los capítulos. Contiene la portada y un archivo por capítulo."
+        },
+        {
+          "text": "**AZW3** es el formato de Kindle. Un Kindle lee un AZW3 copiado por cable y lo muestra en Libros, pero no lee un EPUB copiado del mismo modo."
+        },
+        {
+          "text": "**PDF** distribuye el libro en páginas A5 para imprimirlo. El chino, japonés, coreano, árabe, tailandés y otros sistemas de escritura se conservan como texto en el que puedes buscar."
+        },
+        {
+          "text": "**DOCX** inicia cada capítulo con un Título 1 y conserva los títulos, párrafos e imágenes del capítulo."
+        }
+      ]
+    },
+    {
       "h2": "Con otras aplicaciones",
       "paragraphs": [
         "Un botón convierte el libro en un documento Word y lo abre en la [aplicación Documento](apps/doc). Corrige erratas, reescribe un capítulo o añade una portada y vuelve a exportarlo como EPUB."

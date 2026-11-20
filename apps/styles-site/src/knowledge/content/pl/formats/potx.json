@@ -76,7 +76,7 @@
   "faq": [
     {
       "q": "Czy mogę edytować sam szablon?",
-      "a": "Nie jako `.potx`: GladOffice otwiera szablony, ale ich nie zapisuje. Możesz zmienić wzorce nowej prezentacji przez Widok › Wzorzec slajdów i zapisać jako PPTX."
+      "a": "Nie w formacie `.potx`: GladOffice otwiera szablony, ale nie zapisuje ich w tym formacie. Możesz zmienić wzorce nowej prezentacji przyciskiem Wzorzec slajdów na pasku stanu i zapisać ją jako PPTX."
     },
     {
       "q": "Czy wzorce i układy są zachowywane?",

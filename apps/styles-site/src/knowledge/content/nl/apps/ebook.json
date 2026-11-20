@@ -54,6 +54,23 @@
   ],
   "sections": [
     {
+      "h2": "Opslaan en exporteren",
+      "list": [
+        {
+          "text": "**EPUB** wordt opgeslagen als EPUB 3, ook met een inhoudsopgave voor EPUB 2, zodat oudere leesapps de hoofdstukken kunnen tonen. De omslag en elk hoofdstuk krijgen een eigen bestand."
+        },
+        {
+          "text": "**AZW3** is de Kindle-indeling. Een Kindle leest een AZW3 die je via een kabel kopieert en toont die onder Boeken. Een EPUB die je op die manier kopieert, wordt niet gelezen."
+        },
+        {
+          "text": "**PDF** deelt het boek in op A5-pagina's om het af te drukken. Chinees, Japans, Koreaans, Arabisch, Thais en andere schriften blijven echte, doorzoekbare tekst."
+        },
+        {
+          "text": "**DOCX** begint elk hoofdstuk met Kop 1 en behoudt de koppen, alinea's en afbeeldingen."
+        }
+      ]
+    },
+    {
       "h2": "Met andere apps",
       "paragraphs": [
         "Eén knop maakt van het boek een Word-document en opent het in de [app Document](apps/doc). Corrigeer typefouten, herschrijf een hoofdstuk of voeg een omslag toe en exporteer het opnieuw als EPUB."

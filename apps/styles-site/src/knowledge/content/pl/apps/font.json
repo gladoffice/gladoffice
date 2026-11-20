@@ -16,8 +16,8 @@
       "text": "Nie. Aplikacja Czcionka służy do przeglądania."
     },
     {
-      "label": "Nie otwiera",
-      "text": "Kolekcje czcionek (`.ttc`, `.otc`)"
+      "label": "Kolekcje czcionek (`.ttc`, `.otc`)",
+      "text": "Otwierana jest pierwsza czcionka z pliku. Polecenie Zapisz jako zapisuje tę właśnie czcionkę. Pozostałych czcionek nie można wybrać."
     }
   ],
   "features": [

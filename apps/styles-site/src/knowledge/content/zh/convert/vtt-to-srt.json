@@ -51,6 +51,9 @@
     },
     {
       "text": "丢弃`WEBVTT`头部以及`NOTE`、`STYLE`和`REGION`块。"
+    },
+    {
+      "text": "每行以LF结尾。如果旧播放器需要Windows的CRLF，请打开新文件，在状态栏的行尾符菜单中选择CRLF。"
     }
   ],
   "sections": [

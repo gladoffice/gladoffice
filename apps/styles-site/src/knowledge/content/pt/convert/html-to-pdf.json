@@ -58,7 +58,7 @@
     {
       "h2": "Outras formas de criar PDF a partir de HTML",
       "paragraphs": [
-        "Para um PDF com texto selecionável, abra o HTML no [app Código e texto](apps/text) e escolha Arquivo › Imprimir…. A caixa de diálogo de impressão do navegador pode salvá-lo como PDF. A prévia mostra a página com scripts removidos e nada carregado de outros sites.",
+        "Para obter texto selecionável, abra o HTML no [aplicativo Código e Texto](apps/text) e escolha Arquivo › Imprimir…. A janela de impressão do navegador permite salvar como PDF. A prévia mostra a página sem scripts e não carrega conteúdo de outros sites.",
         "Para editar o conteúdo antes, abra o arquivo no [app Documento](apps/doc) com Arquivo › Abrir com › Documento. Ele transforma a página em documento editável, sem o layout próprio da página web, e Arquivo › Exportar PDF grava um PDF com texto real."
       ]
     }

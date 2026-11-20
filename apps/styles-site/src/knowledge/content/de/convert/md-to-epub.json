@@ -15,11 +15,11 @@
     },
     {
       "title": "Überschriften prüfen",
-      "text": "Zeigen Sie sie mit Gliederung an. Jede `#`-Überschrift beginnt ein neues Kapitel."
+      "text": "Öffnen Sie das Menü **Gliederung**, um die Überschriften zu sehen. Jede `#`-Überschrift beginnt ein neues Kapitel."
     },
     {
       "title": "Als EPUB exportieren",
-      "text": "Wählen Sie Datei › Als EPUB exportieren."
+      "text": "Wählen Sie Datei › Als EPUB exportieren…. Das Buch entsteht aus dem Text im Editor, einschließlich ungespeicherter Änderungen."
     },
     {
       "title": "Speicherort wählen",
@@ -48,7 +48,7 @@
       "text": "Nur als `data:`-Adressen in Markdown gespeicherte Bilder kommen ins Buch. Über Dateipfad oder Webadresse verknüpfte Bilder werden zu Alternativtext."
     },
     {
-      "text": "Der Titel ist der Dateiname. Kein Autor wird gesetzt."
+      "text": "Beim Export aus dem Dateimenü erhält das Buch den Dateinamen als Titel. Die Stapelkonvertierung nutzt stattdessen die erste Überschrift oder, falls keine vorhanden ist, den Dateinamen. Ein Autor wird nicht festgelegt."
     },
     {
       "text": "Die Buchsprache wird auf Ihre GladOffice-Oberflächensprache gesetzt."
@@ -70,6 +70,10 @@
     {
       "q": "Warum fehlt Als EPUB exportieren im Menü Datei?",
       "a": "Es erscheint nur bei Markdown-Dateien (`.md` oder `.markdown`). Speichern Sie eine in Markdown geschriebene `.txt` zuerst über Datei › Speichern unter… mit einem `.md`-Namen."
+    },
+    {
+      "q": "Kann ich das Inhaltsverzeichnis weglassen?",
+      "a": "Nicht über das Dateimenü: Dort enthalten Bücher immer die Überschriften der Ebenen 1 und 2. Deaktivieren Sie in der Stapelkonvertierung unter Einstellungen › EPUB das **Inhaltsverzeichnis**. In der Buchnavigation stehen dann nur die Kapitel."
     }
   ],
   "related": [

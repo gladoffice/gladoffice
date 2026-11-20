@@ -15,7 +15,7 @@
     },
     {
       "title": "Lưu dưới dạng PNG",
-      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Hình ảnh PNG (.png)** dưới **Loại tệp**, rồi chọn nơi lưu."
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi chọn **Hình ảnh PNG (.png)** trong **Loại tệp**. Thẻ **Tùy chọn PNG** đặt sẵn **Đầy đủ màu**, giữ nguyên từng điểm ảnh. Bấm **OK** rồi chọn nơi lưu."
     }
   ],
   "kept": [
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "WebP động chỉ mở khung hình đầu tiên, nên PNG là ảnh tĩnh."
+      "text": "WebP động mở thành nhiều khung và được lưu thành PNG động (APNG) với cùng thời lượng từng khung. Chương trình không đọc được APNG chỉ hiển thị khung đầu."
     },
     {
       "text": "PNG thường lớn hơn WebP, thường gấp vài lần với ảnh chụp."

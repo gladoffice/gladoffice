@@ -36,7 +36,7 @@
       "text": "Les apparitions au défilement, effets au survol et animations, ainsi que les couleurs claires et sombres."
     },
     {
-      "text": "Les contrôles de formulaire comme véritables champs HTML étiquetés, fonctionnant sans JavaScript."
+      "text": "Les champs du formulaire deviennent de vrais champs HTML avec libellés, utilisables sans JavaScript. Les données sont envoyées à l’adresse indiquée dans Fichier › Paramètres du site web… si elle est renseignée."
     }
   ],
   "changes": [

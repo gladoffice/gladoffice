@@ -47,6 +47,12 @@
           "text": "Apabila ditukar kepada SRT, pengepala, pengecam kiu, tetapan kiu serta blok `NOTE`, `STYLE` dan `REGION` dibuang. `<i>`, `<b>` dan `<u>` dikekalkan; tag suara dan kelas dibuang."
         }
       ]
+    },
+    {
+      "h2": "WebVTT dalam editor Video",
+      "paragraphs": [
+        "Fail `.vtt` boleh digunakan sebagai sari kata untuk video yang anda hasilkan dalam editor [Video](apps/movie). Seret dan lepaskan fail pada video, atau pilih Import sari kata… dalam menu baris Sari kata. Tetapan segmen sari kata dan gaya tidak dibawa masuk. Eksport sari kata (.vtt) pada menu itu menyimpan sari kata sebagai WebVTT semula. Eksport HyperFrames memasukkan fail `captions.vtt` dalam ZIP."
+      ]
     }
   ],
   "apps": [
@@ -89,7 +95,7 @@
   "faq": [
     {
       "q": "Bolehkah saya menonton video dengan sari kata ini dalam GladOffice?",
-      "a": "Tidak. [Aplikasi Video](apps/video) memainkan video tetapi tidak memuatkan fail sari kata."
+      "a": "Tidak dalam [apl Video](apps/video) yang memainkan fail video tanpa memuatkan sari kata. Sari kata yang diimport ke editor Video dipaparkan di atas video yang anda hasilkan di situ."
     }
   ]
 }

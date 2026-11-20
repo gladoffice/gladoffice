@@ -41,7 +41,8 @@
     {
       "h2": "Cara GladOffice membuka XLS",
       "paragraphs": [
-        "Aplikasi Hamparan membuka `.xls` melalui penukar dokumen, iaitu binaan LibreOffice yang berjalan dalam pelayar anda; kotak di atas helaian menunjukkan muat turun dan penukaran, dengan butang Batal. Gaya, sel bercantum dan lebar lajur turut dibawa, dan Simpan menulis buku kerja semula sebagai `.xls`."
+        "Aplikasi Hamparan membuka `.xls` melalui penukar dokumen, iaitu binaan LibreOffice yang berjalan dalam pelayar anda; kotak di atas helaian menunjukkan muat turun dan penukaran, dengan butang Batal. Gaya, sel bercantum dan lebar lajur turut dibawa, dan Simpan menulis buku kerja semula sebagai `.xls`.",
+        "Jika penukar tidak dapat dijalankan pada halaman, fail masih dibuka melalui pembaca terbina dalam yang lebih ringkas. Anda mendapat salinan `.xlsx` baharu dengan nilai dan format tarikh. `.xls` tidak ditawarkan untuk penyimpanan. Pembaca itu tidak dapat membaca kebanyakan formula XLS, jadi sel berkenaan hanya mengekalkan hasilnya."
       ]
     },
     {

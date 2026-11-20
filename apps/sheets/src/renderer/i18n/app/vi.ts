@@ -1250,5 +1250,5 @@ export const vi = {
   appPicture: 'Hình ảnh',
   appClipboardAccess: 'Vui lòng cho phép GladOffice truy cập bảng nhớ tạm của bạn.',
   appAdvancedOptions: 'Tùy chọn nâng cao',
-  appKeyboardShortcuts: 'Keyboard shortcuts',
+  appKeyboardShortcuts: 'Phím tắt',
 } satisfies Record<keyof typeof zh, string>

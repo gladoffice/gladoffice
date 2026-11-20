@@ -66,7 +66,7 @@
       "h2": "PDF teks dan PDF pindaian",
       "paragraphs": [
         "PDF dari dokumen memuat teks asli: dapat dicari, disalin, dan dikonversi. PDF pindaian hanya memuat gambar halaman, sehingga tidak ada teks untuk dicari atau disalin. Jika tidak ada teks pada halaman awal (hingga lima), dan setidaknya satu memuat gambar, aplikasi PDF menampilkan bilah bahwa PDF tampak dipindai dan menawarkan **Kenali teks**.",
-        "Konversi › Kenali teks membaca gambar halaman dan menambahkan lapisan teks tak terlihat yang dapat dicari. Bahasa Inggris disertakan; bahasa antarmuka lain diunduh dari situs GladOffice saat pertama digunakan. Konversi › Ke Word dan Ke PowerPoint mengenali pindaian otomatis; Ke Excel tidak, jadi jalankan Kenali teks dahulu."
+        "Konversi › Kenali teks membaca gambar halaman dalam salah satu dari 21 bahasa antarmuka dan menambahkan lapisan teks tak terlihat yang dapat dicari. Berkas tiap bahasa diunduh dari situs GladOffice sendiri saat pertama digunakan dan disimpan untuk penggunaan luring. Dialog menggunakan bahasa yang terakhir Anda pilih, di sini atau di aplikasi Gambar. Konversi › Ke Word dan Ke PowerPoint secara otomatis mengenali teks halaman pindaian dalam bahasa antarmuka dan bahasa Inggris. Ke Excel tidak melakukannya, jadi jalankan Kenali teks terlebih dahulu."
       ]
     },
     {
@@ -80,7 +80,7 @@
   "apps": [
     {
       "app": "pdf",
-      "text": "Membaca, mengedit, mengomentari, mengisi, dan menandatangani PDF, mengenali teks pindaian, serta mengonversi PDF ke Word, Excel, PowerPoint, gambar, dan teks biasa."
+      "text": "Membaca, mengedit, mengomentari, mengisi, menandatangani, dan menghapus konten sensitif dari PDF, mengenali teks pindaian, serta mengonversi PDF ke Word, Excel, PowerPoint, gambar, dan teks biasa. Beranda › Gabungkan berkas membuat PDF baru dari PDF lain, gambar, berkas Word, Excel, dan PowerPoint, halaman web, serta Markdown."
     }
   ],
   "compare": {

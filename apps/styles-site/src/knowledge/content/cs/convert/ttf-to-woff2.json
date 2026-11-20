@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Mohu převést kolekci písem TTC?",
-      "a": "Ne. Aplikace Písmo otevírá jen jednotlivá písma a oznámí „Kolekce písem nejsou podporované.“"
+      "a": "Jen první písmo. Soubor `.ttc` se otevře jako první písmo v souboru a Uložit jako zapíše jen toto písmo jako WOFF2. Ostatní písma ze sbírky se nepřevedou."
     }
   ]
 }

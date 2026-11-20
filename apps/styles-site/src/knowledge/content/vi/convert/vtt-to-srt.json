@@ -51,6 +51,9 @@
     },
     {
       "text": "Bỏ phần đầu `WEBVTT` và các khối `NOTE`, `STYLE`, `REGION`."
+    },
+    {
+      "text": "Các dòng kết thúc bằng LF. Nếu trình phát cũ cần CRLF của Windows, mở tệp mới và chọn CRLF trong bộ chọn ký tự xuống dòng trên thanh trạng thái."
     }
   ],
   "sections": [

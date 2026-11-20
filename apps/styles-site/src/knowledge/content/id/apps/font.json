@@ -16,8 +16,8 @@
       "text": "Tidak. Aplikasi Font adalah penampil."
     },
     {
-      "label": "Tidak membuka",
-      "text": "Koleksi font (`.ttc`, `.otc`)"
+      "label": "Koleksi font (`.ttc`, `.otc`)",
+      "text": "Font pertama dalam berkas dibuka dan dapat disimpan dengan Simpan Sebagai. Font lain di berkas itu tidak dapat dipilih."
     }
   ],
   "features": [

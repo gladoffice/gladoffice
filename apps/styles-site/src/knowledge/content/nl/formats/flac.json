@@ -52,7 +52,7 @@
       "h2": "Wat GladOffice als FLAC schrijft",
       "paragraphs": [
         "De Audio-app heeft een eigen FLAC-encoder met vaste en LPC-voorspellers en Rice-codering. Die behoudt elk kanaal, tot maximaal acht, en de samplefrequentie van het bestand en schrijft 16 of 24 bits. Het decoderen van het bestand levert elke sample terug.",
-        "Die schrijft 24 bits als het geluid afkomstig is van een 24-bits, 32-bits of floating-point-WAV en anders 16 bits. Het enige metadatablok is `STREAMINFO` met de MD5-controlesom; er zijn geen tags of hoesafbeelding."
+        "Opslaan behoudt de bitdiepte van het geopende bestand, 16 of 24 bits, uit de eigen bestandskop. Opslaan als toont **FLAC-audio, 16-bits** en **FLAC-audio, 24-bits**, met de bitdiepte van het bestand bovenaan. Het enige metagegevensblok is `STREAMINFO` met de MD5-controlesom. Tags en hoesafbeeldingen worden niet opgeslagen."
       ]
     }
   ],
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Blijft een 24-bits FLAC 24-bits in GladOffice?",
-      "a": "Niet met Opslaan. De browser decodeert FLAC zonder de bitdiepte te vermelden, dus de Audio-app slaat FLAC op met 16 bits. Kies Bestand › Opslaan als… en **WAV-audio, 24-bits** om 24 bits te behouden."
+      "a": "Ja. De Audio-app leest de bitdiepte uit de kop van de FLAC, omdat de browserdecoder die niet opgeeft. Opslaan schrijft opnieuw 24 bits. Een 16-bits FLAC blijft 16-bits, tenzij je **FLAC-audio, 24-bits** kiest bij Opslaan als."
     },
     {
       "q": "Blijven tags en de hoesafbeelding behouden?",

@@ -49,7 +49,7 @@
       "h2": "Beperkingen",
       "list": [
         {
-          "text": "Een `.tar.gz` of `.tgz` die uitgepakt groter is dan 2 GB wordt geweigerd: ‘Dit archief is te groot om te openen.’"
+          "text": "Een `.tar.gz` of `.tgz` die na het uitpakken groter is dan 500 MB, wordt geweigerd met de melding ‘Dit archief is te groot om te openen’."
         },
         {
           "text": "Een losse `.gz` die uitgepakt groter is dan 500 MB wordt vermeld, maar kan niet worden uitgepakt of omgezet."

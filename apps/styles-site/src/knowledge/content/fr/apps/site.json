@@ -22,6 +22,10 @@
     {
       "label": "Modèles",
       "text": "Modèles de sites web et d’écrans mobiles prêts à l’emploi ; la carte Site web et application de l’accueil indique leur nombre"
+    },
+    {
+      "label": "Outils communs avec Design",
+      "text": "Les mêmes outils de texte, d’image, d’effets, de filtres et de bibliothèque que dans [Design](apps/design), dont Supprimer l’arrière-plan et Modifier l’image"
     }
   ],
   "features": [
@@ -33,7 +37,7 @@
     {
       "glyph": "layout-grid",
       "title": "Mise en page automatique et points de rupture",
-      "text": "Les groupes en mise en page automatique se réorganisent comme sur le web. Modifiez un élément à la largeur tablette ou téléphone : seule cette largeur change."
+      "text": "Les groupes à disposition automatique se réorganisent comme sur une page web. Si vous modifiez un élément à la largeur d’une tablette ou d’un téléphone, la modification ne s’applique qu’à cette largeur : masquez-y l’élément, déplacez-le dans l’ordre d’affichage, ou transformez une rangée en **Rangée à balayage** ou en **Accordéon**."
     },
     {
       "glyph": "scaling",
@@ -48,7 +52,12 @@
     {
       "glyph": "text-cursor-input",
       "title": "Contrôles de formulaire",
-      "text": "Ajoutez champs de texte, d’e-mail et de nombre, zones de texte, cases à cocher, boutons radio, listes déroulantes et boutons. Ils s’exportent comme de vrais éléments de formulaire HTML avec libellés. Un **Résultat calculé** affiche la valeur d’une formule qui utilise les champs numériques et se met à jour à mesure que le visiteur saisit des nombres."
+      "text": "Ajoutez des champs texte, e-mail et nombre, des zones de texte, des cases à cocher, des boutons radio, des listes déroulantes et des boutons. À l’exportation, ces éléments deviennent de vrais champs HTML avec leurs libellés. Le formulaire envoie les données à l’adresse indiquée dans les paramètres du site. Un **Résultat calculé** affiche le résultat d’une formule sur les champs numériques et s’actualise pendant la saisie."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Paramètres du site web",
+      "text": "Fichier › Paramètres du site web… définit le **Titre du site**, son adresse, sa description, l’**Image de partage** pour l’aperçu des liens, le **Favicon** et la langue. Ces données figurent dans chaque page exportée pour que le site s’affiche correctement dans les résultats de recherche et les liens partagés. **Envoyer les formulaires à** fixe l’adresse de destination et la méthode, POST ou GET."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +93,7 @@
   "faq": [
     {
       "q": "Les formulaires envoient-ils des données quelque part ?",
-      "a": "Non. Les contrôles sont exportés sous forme de champs que le visiteur peut remplir, mais GladOffice ne prévoit ni envoi ni validation ; le seul script généré pour ces champs met à jour les résultats calculés. Vous ou un développeur les connecterez ensuite."
+      "a": "Uniquement à l’adresse que vous choisissez. Dans Fichier › Paramètres du site web…, **Envoyer les formulaires à** accepte une adresse web ou une adresse `mailto:` et une méthode, POST ou GET. Les formulaires exportés envoient les données à cette adresse. Sans adresse, rien n’est envoyé. GladOffice n’exploite pas de service de formulaires et l’éditeur lui-même n’envoie jamais de formulaire."
     },
     {
       "q": "Puis-je concevoir des écrans d’application mobile ?",

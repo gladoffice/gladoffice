@@ -63,16 +63,16 @@
       "h2": "Salvar e exportar",
       "list": [
         {
-          "text": "WebM ou MP4 mantém o tamanho da imagem do vídeo."
+          "text": "O WebM ou MP4 mantém as dimensões da imagem do vídeo se o codificador do navegador as aceitar. Caso contrário, a imagem é reduzida para caber em 1920 × 1080 e um aviso aparece após o salvamento."
         },
         {
-          "text": "Com WebCodecs, quando você salva o vídeo inteiro e o novo formato comporta seu codec, imagem e som são copiados sem recodificação."
+          "text": "Com WebCodecs, se o trecho salvo começar no início do vídeo, a imagem ou o áudio que já estiver em um codec compatível com o novo formato será copiado sem recodificação."
         },
         {
-          "text": "Caso contrário, MP4 é codificado como H.264 e WebM como VP9, AV1 ou VP8, o primeiro que seu navegador consegue codificar."
+          "text": "Nos demais casos, o MP4 recebe vídeo H.264 e áudio AAC, ou Opus se o navegador não codificar AAC. O WebM recebe vídeo VP9, ou VP8 se o navegador não codificar VP9, e áudio Opus ou Vorbis."
         },
         {
-          "text": "O som é mantido quando o novo formato o comporta ou o navegador consegue recodificá-lo. Caso contrário, o arquivo é gravado sem som."
+          "text": "Se o navegador não conseguir codificar o áudio com nenhum dos codecs aceitos no novo formato, o arquivo será gravado sem som e um aviso informará isso."
         },
         {
           "text": "A transparência de um WebM não é mantida."
@@ -85,7 +85,8 @@
     {
       "h2": "Compatibilidade dos navegadores",
       "paragraphs": [
-        "O app Vídeo reproduz arquivos com o player de vídeo do próprio navegador. Os codecs reproduzidos dependem do navegador e do dispositivo. Um arquivo que o navegador não consegue decodificar mostra \"Este vídeo não pode ser reproduzido neste navegador\". Um MOV de celular ou câmera pode usar um codec que seu navegador não tem.",
+        "O aplicativo Vídeo reproduz o arquivo com o player do próprio navegador. Os codecs compatíveis dependem do navegador e do dispositivo. Se o navegador não conseguir abrir o arquivo, o aplicativo o examina para indicar o motivo: “Não é possível reproduzir este vídeo neste navegador” para um codec ausente, ou “O arquivo parece danificado ou não é um vídeo” se o arquivo não puder ser lido.",
+        "Às vezes o áudio toca, mas a imagem não pode ser decodificada, como acontece com H.265 (HEVC) ou ProRes em muitos navegadores. O vídeo abre com o aviso “Este navegador não consegue exibir a imagem do vídeo, mas o áudio continua disponível”, e os dois botões para avançar ou voltar um quadro ficam desativados.",
         "WebM e MP4 são gravados de uma de duas formas. Quando o navegador tem WebCodecs, o vídeo é convertido tão rápido quanto seu dispositivo permite. Nos demais casos, o navegador grava o trecho enquanto uma cópia oculta o reproduz, então salvar demora tanto quanto a duração do trecho. Um formato que o navegador não consegue gravar de nenhuma das duas formas é omitido de Salvar Como."
       ]
     }

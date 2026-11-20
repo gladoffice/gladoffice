@@ -54,6 +54,23 @@
   ],
   "sections": [
     {
+      "h2": "Speichern und exportieren",
+      "list": [
+        {
+          "text": "**EPUB** wird als EPUB 3 mit Cover und einer Datei je Kapitel geschrieben. Ein zusätzliches Inhaltsverzeichnis im Format EPUB 2 ermöglicht auch älteren Lesegeräten die Kapitelanzeige."
+        },
+        {
+          "text": "**AZW3** ist das Kindle-Format. Eine per Kabel kopierte AZW3-Datei kann der Kindle lesen und unter „Bücher“ anzeigen. Eine auf diesem Weg kopierte EPUB-Datei kann er nicht lesen."
+        },
+        {
+          "text": "**PDF** setzt das Buch zum Ausdrucken auf A5-Seiten. Chinesische, japanische, koreanische, arabische, thailändische und andere Schriften bleiben als durchsuchbarer Text erhalten."
+        },
+        {
+          "text": "**DOCX** beginnt jedes Kapitel mit einer Überschrift der Ebene 1 und behält dessen Überschriften, Absätze und Bilder bei."
+        }
+      ]
+    },
+    {
       "h2": "Mit anderen Apps",
       "paragraphs": [
         "Eine Schaltfläche wandelt das Buch in ein Word-Dokument um und öffnet es in der [App Dokument](apps/doc). Korrigieren Sie Tippfehler, schreiben Sie ein Kapitel um oder fügen Sie ein Cover hinzu und exportieren Sie es anschließend wieder als EPUB."

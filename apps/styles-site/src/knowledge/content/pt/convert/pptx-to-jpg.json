@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abra sua apresentação",
-      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione a apresentação; depois clique no slide desejado na faixa de slides."
+      "text": "Clique em **Abrir Apresentação** nesta página e escolha Arquivo › Abrir… para selecionar a apresentação. Depois, clique no slide desejado no painel de slides."
     },
     {
       "title": "Escolha JPG",
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Posso escolher a qualidade JPG?",
-      "a": "Ainda não. A qualidade é fixa em 0.92. O ajuste Qualidade na caixa de diálogo define o tamanho da imagem, de 1x a 3x."
+      "a": "Não na janela Exportar: ela grava com qualidade 92 de 100, e a opção Qualidade ajusta o tamanho de 1x a 3x. Na conversão em lote, **Configurações** › **Imagens das páginas** oferece qualidade de 1 a 100 (inicialmente 92) e escala de 1×, 2× ou 3× (inicialmente 2×). O lote sempre gera um ZIP, mesmo para um único slide."
     }
   ]
 }

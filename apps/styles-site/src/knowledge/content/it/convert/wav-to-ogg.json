@@ -1,6 +1,6 @@
 {
   "title": "Converti WAV in OGG (Opus) gratis | GladOffice",
-  "description": "Converti WAV in Ogg Opus sul dispositivo: stereo, 48 kHz, 160 kbit/s. Gratis, senza caricamenti. Per giochi e pagine web. Cosa resta e cosa cambia.",
+  "description": "Converti WAV in Ogg Opus stereo, 48 kHz e 64–256 kbit/s. Gratis, sul tuo dispositivo, senza caricare file. Per giochi e siti web. Cosa resta e cosa cambia.",
   "h1": "Converti WAV in OGG",
   "lead": "Comprimi WAV in un piccolo Ogg Opus per un gioco, una pagina web o un'app.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Salva come Ogg Opus",
-      "text": "Scegli File › Salva con nome, seleziona **Audio Ogg Opus (.ogg)** in Tipo di file e salva. Se manca nell'elenco, il browser non codifica Opus."
+      "text": "Scegli File › Salva con nome e seleziona **Audio Ogg Opus (.ogg)** in Tipo di file. Nella finestra **Salva come Ogg Opus**, scegli un **Bitrate** da 64 a 256 kbit/s (inizialmente 160) e premi **Salva**. Se non è nell’elenco, il browser non può codificare Opus."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Opus è con perdita. Il WAV viene codificato a 160 kbit/s."
+      "text": "Opus è un formato con perdita. Il WAV viene codificato al bitrate scelto, 160 kbit/s se non lo cambi."
     },
     {
       "text": "L'audio viene ricampionato a 48 kHz."

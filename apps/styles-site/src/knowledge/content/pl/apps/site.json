@@ -22,6 +22,10 @@
     {
       "label": "Szablony",
       "text": "Gotowe szablony witryn i ekranów aplikacji mobilnych; karta Witryna i aplikacja na stronie głównej pokazuje ich liczbę"
+    },
+    {
+      "label": "Wspólne funkcje z aplikacją Projekt",
+      "text": "Te same narzędzia do tekstu, obrazów, efektów, filtrów i bibliotek co w aplikacji [Projekt](apps/design), w tym Usuń tło i Edytuj obraz"
     }
   ],
   "features": [
@@ -33,7 +37,7 @@
     {
       "glyph": "layout-grid",
       "title": "Układ automatyczny i punkty przerwania",
-      "text": "Grupy z układem automatycznym dopasowują się jak w internecie. Zmień element przy szerokości tabletu lub telefonu, a zmieni się tylko ta szerokość."
+      "text": "Grupy z automatycznym układem dopasowują rozmieszczenie jak na stronie internetowej. Zmiana elementu w widoku na tablet lub telefon dotyczy tylko danej szerokości. Możesz tam ukryć element, przesunąć go w kolejności lub zmienić wiersz w **Przewijany wiersz** albo **Akordeon**."
     },
     {
       "glyph": "scaling",
@@ -48,7 +52,12 @@
     {
       "glyph": "text-cursor-input",
       "title": "Formanty formularza",
-      "text": "Dodawaj pola tekstu, e-maila i liczb, obszary tekstowe, pola wyboru, przyciski opcji, listy rozwijane i przyciski. Są eksportowane jako prawdziwe elementy formularza HTML z etykietami. **Wynik obliczeń** pokazuje wartość formuły korzystającej z pól liczbowych i aktualizuje się w trakcie wpisywania danych."
+      "text": "Dodawaj pola tekstowe, e-mailowe i liczbowe, wielowierszowe pola tekstowe, pola wyboru, przyciski opcji, listy rozwijane i przyciski. Są eksportowane jako standardowe elementy formularza HTML z etykietami. Formularz wysyła dane na adres wskazany w ustawieniach witryny. **Wynik obliczeń** pokazuje wynik formuły na podstawie pól liczbowych i aktualizuje go w miarę wpisywania danych."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Ustawienia witryny",
+      "text": "W Plik › Ustawienia witryny… ustawisz **Tytuł witryny**, adres, opis, **Obraz udostępniania** do podglądu linków, **Favicon** i język. Eksport zapisuje te dane na każdej stronie, aby witryna poprawnie wyświetlała się w wynikach wyszukiwania i udostępnianych linkach. Opcja **Wysyłaj formularze na** określa adres docelowy i metodę POST lub GET."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +93,7 @@
   "faq": [
     {
       "q": "Czy formularze gdzieś wysyłają dane?",
-      "a": "Nie. Po wyeksportowaniu formularz zawiera pola, które odwiedzający może wypełnić, ale GladOffice nie dodaje funkcji wysyłania ani sprawdzania danych. Jedyny skrypt generowany dla tych pól aktualizuje wyniki obliczeń. Ty lub programista podłączycie je później."
+      "a": "Tylko tam, gdzie wskażesz. W Plik › Ustawienia witryny… w opcji **Wysyłaj formularze na** podaj adres internetowy lub adres `mailto:` i metodę POST lub GET. Wyeksportowane formularze wysyłają dane pod ten adres. Bez adresu nic nie jest wysyłane. GladOffice nie prowadzi własnej usługi formularzy, a sam edytor nigdy nie wysyła formularzy."
     },
     {
       "q": "Czy mogę projektować ekrany aplikacji mobilnych?",

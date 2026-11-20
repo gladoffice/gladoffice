@@ -1,6 +1,6 @@
 {
   "title": "Converta MOV em MP4 grátis no navegador, sem envio | GladOffice",
-  "description": "Transforme MOV do iPhone e Mac em MP4 no dispositivo. Ao salvar o vídeo inteiro, a imagem é copiada, não recodificada. Grátis, sem envio nem conta.",
+  "description": "Converta vídeos MOV de iPhone e Mac em MP4 no dispositivo. Ao salvar desde o início, a imagem H.264 é copiada sem recodificação. Grátis, sem upload.",
   "h1": "Converta MOV em MP4",
   "lead": "Salve um QuickTime MOV como MP4 que mais apps e sites aceitam.",
   "app": "video",
@@ -24,10 +24,10 @@
   ],
   "kept": [
     {
-      "text": "O tamanho da imagem do vídeo."
+      "text": "As dimensões da imagem do vídeo, salvo se o codificador H.264 do navegador não as aceitar."
     },
     {
-      "text": "Ao salvar o vídeo inteiro: a imagem H.264 ou H.265 e o som AAC, copiados como estão, sem perdas."
+      "text": "Ao salvar desde o início do vídeo, a imagem H.264 e o áudio AAC são copiados sem alterações nem perdas."
     },
     {
       "text": "A faixa de som, copiada ou recodificada para caber em MP4."
@@ -38,13 +38,13 @@
   ],
   "changes": [
     {
-      "text": "Uma parte que não começa exatamente em um quadro-chave é recodificada como H.264, o que perde um pouco de qualidade."
+      "text": "Um trecho que começa depois do início é recodificado como H.264, com uma pequena perda de qualidade."
     },
     {
       "text": "Em um navegador sem WebCodecs, o vídeo é gravado enquanto reproduz: salvar leva o mesmo tempo do vídeo, e a imagem é recodificada."
     },
     {
-      "text": "Um MOV H.265 (HEVC) continua H.265 no MP4, então só reproduz onde H.265 reproduz."
+      "text": "Uma imagem H.265 (HEVC) ou ProRes é recodificada como H.264 para que o MP4 toque em quase qualquer lugar, com alguma perda de qualidade."
     },
     {
       "text": "MP4 só é oferecido quando o navegador pode codificar H.264, mesmo quando a imagem é copiada."

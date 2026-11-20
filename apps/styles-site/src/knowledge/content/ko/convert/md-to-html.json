@@ -58,7 +58,7 @@
     {
       "h2": "Markdown을 공유하는 다른 방법",
       "paragraphs": [
-        "미리 보기의 모양을 유지하려면 PDF로 인쇄하세요. 코드 및 텍스트 앱에서 파일 › 인쇄를 선택하면 됩니다. Word 파일은 파일 › Word로 내보내기([Markdown을 DOCX로 변환](convert/md-to-docx)), 전자책은 파일 › EPUB으로 내보내기([Markdown을 EPUB으로 변환](convert/md-to-epub))를 사용하세요."
+        "미리 보기 모양을 유지하려면 코드 및 텍스트 앱에서 파일 › 인쇄…를 선택해 PDF로 인쇄하세요. Word 파일은 파일 › Word로 내보내기…([Markdown을 DOCX로 변환](convert/md-to-docx)), 전자책은 파일 › EPUB로 내보내기…([Markdown을 EPUB로 변환](convert/md-to-epub))를 사용하세요."
       ]
     }
   ],

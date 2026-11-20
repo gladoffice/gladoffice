@@ -41,7 +41,7 @@
       "text": "O conversor ainda não lista o que não conseguiu preservar, então confira gráficos e formatação especial após salvar."
     },
     {
-      "text": "Onde o conversor não puder rodar, o arquivo abre como um novo `.xlsx` apenas com valores, fórmulas e formatos de data."
+      "text": "Se o conversor não puder rodar, o arquivo abre como um novo `.xlsx` sem os estilos. As fórmulas são reescritas na sintaxe do Excel e as datas continuam sendo datas. Fórmulas sem equivalente no Excel, como as que usam uma função exclusiva do LibreOffice, mantêm apenas o valor."
     }
   ],
   "sections": [

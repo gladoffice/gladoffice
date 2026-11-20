@@ -15,8 +15,8 @@
       "text": "Alleen zelfstandige bestanden: een `.gltf` waarvan de `.bin` of afbeeldingen in andere bestanden staan opent zonder die gegevens of helemaal niet"
     },
     {
-      "label": "Niet inbegrepen",
-      "text": "Draco-, KTX2- en meshopt-decoders; een model dat er een nodig heeft meldt dit"
+      "label": "Gecomprimeerde glTF",
+      "text": "Draco, meshopt en KTX2 worden ondersteund. Een decoder wordt pas geladen bij een bestand dat die nodig heeft."
     },
     {
       "label": "Vereist",
@@ -83,7 +83,7 @@
       "h2": "Opslaan en exporteren",
       "list": [
         {
-          "text": "**GLB**: meshes, materialen, texturen, vertexkleuren en de knooppuntboom. Animaties worden niet opgeslagen. Schakel **Draadmodel** eerst uit: zolang het aanstaat, wordt de GLB als lijnen geschreven."
+          "text": "**GLB**: meshes, materialen, texturen, vertexkleuren en de knooppuntenstructuur. Animaties en Draco- of meshopt-compressie worden niet opgeslagen. Draadmodel, raster en assen zijn alleen voor de weergave en komen niet in het bestand."
         },
         {
           "text": "**OBJ**: geometrie, textuurcoördinaten, normaalvectoren, objectnamen en vertexkleuren, met de posities op hun plaats gezet. Er wordt geen `.mtl`-bestand geschreven, dus materialen en texturen gaan verloren."
