@@ -171,8 +171,12 @@ function chordToWin(mods: string, key: string | undefined, lang: Lang): string {
 export function macShortcutsToWin(text: string, lang: Lang = 'en'): string {
   return localizeKeyNames(text, lang)
     .replace(/⌘\/(?=\p{L}{2})/gu, '') // "⌘/Ctrl+Enter" dual-platform listings: keep the Ctrl side
-    .replace(CHORD, (_m, mods: string, key: string | undefined) =>
-      key === '+' ? `${chordToWin(mods, undefined, lang)}+` : chordToWin(mods, key, lang),
+    .replace(CHORD, (chord, mods: string, key: string | undefined, at: number, all: string) =>
+      // "+" or "-" before a word joins a mouse action ("⌥-drag", "⌘+Click": Alt+drag, Ctrl+Click);
+      // anywhere else they are the plus and minus keys ("⌘+": Ctrl++, "⌘-": Ctrl+-)
+      /^[+-]$/.test(key ?? '') && /\p{L}/u.test(all[at + chord.length] ?? '')
+        ? `${chordToWin(mods, undefined, lang)}+`
+        : chordToWin(mods, key, lang),
     )
     .replace(/[⌫⌦⏎↩␣⎋]/g, (glyph) => KEY_NAMES[lang][MAC_KEY_NAMES[glyph]!])
 }
@@ -206,7 +210,12 @@ export const IS_MAC = (() => {
   )
 })()
 
-/** Platform-aware shortcut display; macOS keeps its modifier glyphs. */
+/**
+ * The one shortcut formatter (docs/spec/quality.md, Shortcut display): a UI string's
+ * chords, written in Mac notation, in the user's system's form: as written on Apple
+ * systems ("⇧⌘S", "⌥-drag"), "Ctrl+Shift+S" and "Alt+drag" in the UI language's key
+ * names elsewhere.
+ */
 export function platformShortcuts(text: string, lang: Lang = 'en', isMac = IS_MAC): string {
   return isMac ? localizeKeyNames(text, lang) : macShortcutsToWin(text, lang)
 }

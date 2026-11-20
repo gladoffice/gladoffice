@@ -115,7 +115,7 @@ Alpha ships it on, with no Preview label. With it off:
   `width` and `height` in CSS px, with physical units converted as a browser does (96 px
   to the inch: `in`, `cm`, `mm`, `pt`, `pc`), so a drawing of `width="100mm"` keeps its
   look. Acceptance (`io/svg-import.test.ts`): `width and height in physical units become
-  CSS px when there is no viewBox` (test depth, 2026-11-19).
+CSS px when there is no viewBox` (test depth, 2026-11-19).
 - **Library assets:** an SVG with `<gladoffice:asset>` metadata and no editor metadata
   opens rigged (bones, IK, swatches; svg-asset-library.md, 11); the model keeps the
   optional `swatches` and `asset` fields, and the Bones panel offers the rig's motions.
@@ -323,17 +323,19 @@ Alpha ships it on, with no Preview label. With it off:
 - **Path points:** the Node tool's rail icon is Lucide `spline-pointer` (an arrow on a
   curve), so it is not mistaken for the Pen. In Properties › Path the point type is a
   labelled segmented control: Corner, Smooth, Symmetric.
-- **Shortcut labels:** menus and the Keyboard Shortcuts list show the platform's modifier,
-  as the shared File menu does: Ctrl on Windows and Linux, ⌘ on macOS (`⇧⌘Z`), never
-  "Ctrl/Cmd". The dialog lists the shortcuts in groups: Tools, Edit, View, Timeline, Path;
-  Edit includes the move modifiers (Shift + drag constrains a move, Alt + drag duplicates,
-  Ctrl/Cmd + drag moves without snapping).
+- **Shortcut labels:** menus and the Keyboard Shortcuts list show the system's keys through
+  the shared formatter (quality.md, Shortcut display): Ctrl+Shift+Z on Windows and Linux,
+  ⇧⌘Z on macOS, never "Ctrl/Cmd"; the dictionaries write them in Mac notation (`⇧⌘Z`,
+  `⌥-drag`). The dialog lists the shortcuts in groups: Tools, Edit, View, Timeline, Path;
+  Edit includes the move modifiers (Shift+drag constrains a move, Alt+drag duplicates,
+  Ctrl+drag, ⌘-drag on a Mac, moves without snapping). Ctrl+wheel (⌘-wheel) zooms the
+  canvas and the timeline.
   View shows Shift+A once, on the mode it would switch to.
 - **Keyboard Shortcuts list** (owner request, 2026-11-20): the shared button and list
   (editors.md, Keyboard shortcuts button). The button is the zoom bar's first control, the
   last before Zoom out; `?` opens the list too. The Help menu, which held only this list,
   is gone. Test (`hooks/edit-commands.test.ts`): `the shortcuts button, File › Export and
-  the mode switch open what they name`.
+the mode switch open what they name`.
 - **Drawing tools:** while a shape, text, polygon or pen tool is active, one hint line at the
   bottom of the canvas says how to use it. The pen and polygon tools draw a line from the
   last point to the pointer between clicks; while their draft has points, Ctrl/Cmd+Z and
@@ -1056,7 +1058,7 @@ dotLottie as the app's headless export`.
   - **`convert` routes** (`packages/cli/src/exports/svg-routes.ts`, the CLI's
     headless export routes): `.svg` → `pdf`, `png`, `gif`, `mp4`, `webm`, `lottie` (dotLottie)
     and `zip` (the frame sequence as the dialog's ZIP); WebP and Lottie JSON stay `svg
-    export` formats (the MCP schema budget lists every route in `convert`'s `to`), each the same
+export` formats (the MCP schema budget lists every route in `convert`'s `to`), each the same
     code as `svg export` with its defaults (`--time` for a frame, `--fps`, and
     `--resolution` for the output height in px of a video or GIF, `page` the artboard's).
   - **MCP** (decision, agent Alpha pack 2026-11-18): no `svg_export` tool; the `convert`
@@ -1179,7 +1181,7 @@ edge`, `Ctrl suspends snapping and View › Snap turns it off`, `the guides go w
 ends`
 - Move modifiers (`hooks/CanvasInteraction.snap.svelte.test.ts`): `Shift constrains a move to its
 axis`, `Shift-dragging a shape that is already selected moves it along its axis`,
-`Alt-drag duplicates and moves the copies as one undo step`, `an Alt-click without a
+  `Alt-drag duplicates and moves the copies as one undo step`, `an Alt-click without a
 drag copies nothing`
 - Place image: the seven tests listed under Editing (`store/place-image.test.ts`)
 - Boolean operations (`store/boolean-actions.test.ts`): `union of two overlapping shapes is

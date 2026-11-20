@@ -2,7 +2,9 @@
 // The Sheets Keyboard shortcuts list (docs/spec/editors.md, Keyboard shortcuts button): only
 // keys Sheets really binds, each checked by tests/shortcut-rows.test.ts against the code
 // that binds it. Keys are in Mac notation; the list shows them in the system's own names
-// (`platformShortcuts`). Loaded with the list, never in the first open.
+// (`platformShortcuts`). ⌃ where macOS keeps ⌘ for itself (⌘H hides the app, ⌘` cycles its
+// windows) and Sheets also takes Control, as Excel for Mac does. Loaded with the list, never
+// in the first open.
 import type { SheetsKey } from '../i18n'
 import type { en } from './locales/en'
 
@@ -72,7 +74,7 @@ export function sheetsShortcutRows(inApp: boolean, mac: boolean): SheetsShortcut
     row('scGroupEdit', 'clear', 'appClearContents', ['Delete', 'Backspace']),
     row('scGroupEdit', 'repeat', 'scRepeat', ['F4']),
     row('scGroupEdit', 'find', 'appFind', ['⌘F']),
-    row('scGroupEdit', 'replace', 'dlgFrReplace', ['⌘H']),
+    row('scGroupEdit', 'replace', 'dlgFrReplace', ['⌃H']),
     row('scGroupEdit', 'go-to', 'appGoTo', ['⌘G', 'F5']),
     row('scGroupEdit', 'flash-fill', 'appFlashFill', ['⌘E']),
 
@@ -103,10 +105,10 @@ export function sheetsShortcutRows(inApp: boolean, mac: boolean): SheetsShortcut
     row('scGroupFormat', 'format-cells', 'appFormatCells', ['⌘1']),
     row('scGroupFormat', 'font-bigger', 'scFontBigger', ['⇧⌘.']),
     row('scGroupFormat', 'font-smaller', 'scFontSmaller', ['⇧⌘,']),
-    row('scGroupFormat', 'outline-border', 'scOutlineBorder', ['⇧⌘7', ...onMac(['⌘⌥0'])]),
-    row('scGroupFormat', 'no-border', 'scNoBorder', ['⇧⌘-', ...onMac(['⌘⌥-'])]),
+    row('scGroupFormat', 'outline-border', 'scOutlineBorder', ['⇧⌘7', ...onMac(['⌥⌘0'])]),
+    row('scGroupFormat', 'no-border', 'scNoBorder', ['⇧⌘-', ...onMac(['⌥⌘-'])]),
 
-    row('scGroupNumber', 'general', 'dlgFcNumGeneral', ['⇧⌘`']),
+    row('scGroupNumber', 'general', 'dlgFcNumGeneral', ['⌃⇧`']),
     row('scGroupNumber', 'number', 'dlgFcNumNumber', ['⇧⌘1']),
     row('scGroupNumber', 'time', 'dlgFcNumTime', ['⇧⌘2']),
     row('scGroupNumber', 'date', 'dlgFcNumDate', ['⇧⌘3']),
@@ -127,7 +129,7 @@ export function sheetsShortcutRows(inApp: boolean, mac: boolean): SheetsShortcut
     row('scGroupFormulas', 'autosum', 'appAutoSum', ['⌥=', ...onMac(['⇧⌘T'])]),
     row('scGroupFormulas', 'insert-function', 'appInsertFunction', ['⇧F3']),
     row('scGroupFormulas', 'name-manager', 'appNameManager', ['⌘F3']),
-    row('scGroupFormulas', 'show-formulas', 'appShowFormulas', ['⌘`']),
+    row('scGroupFormulas', 'show-formulas', 'appShowFormulas', ['⌃`']),
     row('scGroupFormulas', 'calculate-now', 'appCalculateNow', ['F9']),
     row('scGroupFormulas', 'calculate-sheet', 'appCalculateSheet', ['⇧F9']),
     row('scGroupFormulas', 'trace-precedents', 'appTracePrecedents', ['⌘[']),
@@ -141,7 +143,7 @@ export function sheetsShortcutRows(inApp: boolean, mac: boolean): SheetsShortcut
     row('scGroupInsert', 'sheet', 'scSheet', ['⇧F11']),
 
     row('scGroupView', 'zoom-in', 'appZoomIn', ['⌘=']),
-    row('scGroupView', 'zoom-reset', 'appResetZoom', ['⌘⌥1']),
+    row('scGroupView', 'zoom-reset', 'appResetZoom', ['⌥⌘1']),
     row('scGroupView', 'next-sheet', 'scNextSheet', [
       ...(inApp ? ['⌘PageDown', '⌘PageUp'] : ['⌥PageDown', '⌥PageUp']),
       ...onMac(['⌥→', '⌥←']),

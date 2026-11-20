@@ -35,8 +35,8 @@ export const PDF_SHORTCUT_ROWS: readonly PdfShortcutRow[] = [
   { id: 'zoom-in', group: 'scGroupView', label: 'ribbon.home.zoomIn', keys: ['⌘='] },
   { id: 'zoom-out', group: 'scGroupView', label: 'ribbon.home.zoomOut', keys: ['⌘-'] },
   { id: 'fit-page', group: 'scGroupView', label: 'status.fitWidthHeight', keys: ['⌘0'] },
-  { id: 'fit-width', group: 'scGroupView', label: 'status.fitWidth', keys: ['⌘⌥0'] },
-  { id: 'actual-size', group: 'scGroupView', label: 'ribbon.home.actualSize', keys: ['⌘⌥1'] },
+  { id: 'fit-width', group: 'scGroupView', label: 'status.fitWidth', keys: ['⌥⌘0'] },
+  { id: 'actual-size', group: 'scGroupView', label: 'ribbon.home.actualSize', keys: ['⌥⌘1'] },
   { id: 'find', group: 'scGroupView', label: 'scFind', keys: ['⌘F'] },
 
   { id: 'page', group: 'scGroupMove', label: 'scPage', keys: ['←', '→'] },
@@ -59,7 +59,8 @@ export const PDF_SHORTCUT_ROWS: readonly PdfShortcutRow[] = [
 
   { id: 'duplicate', group: 'scGroupText', label: 'scDuplicate', keys: ['⌘D'] },
   { id: 'select-all', group: 'scGroupText', label: 'scSelectAll', keys: ['⌘A'] },
-  { id: 'merge', group: 'scGroupText', label: 'scMerge', keys: ['⌘M'] },
+  // ⌃M: macOS keeps ⌘M for Minimize; the editor takes Control too
+  { id: 'merge', group: 'scGroupText', label: 'scMerge', keys: ['⌃M'] },
   { id: 'delete-text', group: 'scGroupText', label: 'scDeleteText', keys: ['Delete'] },
   { id: 'leave', group: 'scGroupText', label: 'scLeave', keys: ['Esc'] },
 ];

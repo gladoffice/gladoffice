@@ -28,7 +28,7 @@ export default {
   'Your page is empty': 'Vaše stránka je prázdná',
   'Press T for text, R for a rectangle — or drop an image here':
     'Stiskněte T pro text, R pro obdélník — nebo sem přetáhněte obrázek',
-  'Right-click or press Ctrl+K for every command':
+  'Right-click or press ⌘K for every command':
     'Všechny příkazy zobrazíte pravým kliknutím nebo stisknutím Ctrl+K',
   Zoom: 'Přiblížení',
   Done: 'Hotovo',
@@ -329,12 +329,12 @@ export default {
   'Zoom in / out': 'Přiblížit / oddálit',
   'All commands': 'Všechny příkazy',
   'This list': 'Tento seznam',
-  'Alt + drag': 'Alt + tažení',
+  '⌥-drag': 'Alt + tažení',
   'Double-click': 'Dvojité kliknutí',
-  'Shift + arrows': 'Shift + šipky',
-  'Shift + drag': 'Shift + tažení',
-  'Ctrl + drag': 'Ctrl + tažení',
-  'Ctrl + scroll / pinch': 'Ctrl + kolečko myši / sevření prstů',
+  '⇧-arrows': 'Shift + šipky',
+  '⇧-drag': 'Shift + tažení',
+  '⌘-drag': 'Ctrl + tažení',
+  '⌘-scroll / pinch': 'Ctrl + kolečko myši / sevření prstů',
   'Space + drag / two fingers': 'Mezerník + tažení / dva prsty',
   'Animate…': 'Animovat…',
   HTML: 'HTML',
@@ -577,7 +577,7 @@ export default {
   'Locked — unlock to edit': 'Zamčeno — pro úpravy odemkněte',
   'Ungroup elements': 'Zrušit seskupení prvků',
   'Group elements': 'Seskupit prvky',
-  'Paste style (Ctrl+Alt+V)': 'Vložit styl (Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': 'Vložit styl (Ctrl+Alt+V)',
   Opacity: 'Krytí',
   'Position, alignment & layer order': 'Pozice, zarovnání a pořadí vrstev',
   'Align to page': 'Zarovnat na stránku',
@@ -589,7 +589,7 @@ export default {
   'Layer order': 'Pořadí vrstev',
   Transform: 'Transformovat',
   Rotate: 'Otočit',
-  'Duplicate (Ctrl+D)': 'Duplikovat (Ctrl+D)',
+  'Duplicate (⌘D)': 'Duplikovat (Ctrl+D)',
   Color: 'Barva',
   Blur: 'Rozostření',
   Thickness: 'Tloušťka',
@@ -659,12 +659,12 @@ export default {
   Uppercase: 'Velká písmena',
   'Bulleted list': 'Odrážky',
   'Numbered list': 'Číslování',
-  'Search all commands (Ctrl+K)': 'Hledat ve všech příkazech (Ctrl+K)',
+  'Search all commands (⌘K)': 'Hledat ve všech příkazech (Ctrl+K)',
   'You have unsaved changes — click to save now': 'Máte neuložené změny — kliknutím je uložíte',
   'All changes saved — click to save again': 'Všechny změny jsou uloženy — kliknutím uložíte znovu',
   'Unsaved changes': 'Neuložené změny',
   Saved: 'Uloženo',
-  'Present full screen (Ctrl+Alt+P)': 'Prezentovat na celou obrazovku (Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': 'Prezentovat na celou obrazovku (Ctrl+Alt+P)',
   'Export design': 'Exportovat návrh',
   'Page background color': 'Barva pozadí stránky',
   'Text color': 'Barva textu',
@@ -896,9 +896,9 @@ export default {
   'Pick the effect to add.': 'Vyberte efekt, který chcete přidat.',
   // ── slide show tools
   Pen: 'Pero',
-  'Pen (Ctrl+P)': 'Pero (Ctrl+P)',
+  'Pen (⌘P)': 'Pero (Ctrl+P)',
   'Laser pointer': 'Laserové ukazovátko',
-  'Laser pointer (Ctrl+L)': 'Laserové ukazovátko (Ctrl+L)',
+  'Laser pointer (⌘L)': 'Laserové ukazovátko (Ctrl+L)',
   'Black screen': 'Černá obrazovka',
   'Black screen (B)': 'Černá obrazovka (B)',
   'Slide show tools': 'Nástroje prezentace',
@@ -929,7 +929,7 @@ export default {
   Dissolve: 'Rozpuštění',
   Random: 'Náhodně',
   // ── more commands
-  'Format Painter (Ctrl+Shift+C)': 'Kopírovat formát (Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': 'Kopírovat formát (Ctrl+Shift+C)',
   'Reset slide': 'Obnovit snímek',
   'Dash dot': 'Čerchovaná',
   // ── find and replace
@@ -2502,7 +2502,7 @@ export default {
   'Add auto layout': 'Přidat automatické rozvržení',
   'Removes auto layout; every element stays where it is':
     'Odebere automatické rozvržení; všechny prvky zůstanou na místě',
-  'Lays out the group as a row or a column (Shift+A)':
+  'Lays out the group as a row or a column (⇧A)':
     'Uspořádá skupinu do řádku nebo sloupce (Shift+A)',
   'Ungroup (keeps positions)': 'Zrušit seskupení (zachovat pozice)',
   'Fixes the laid-out positions first, so nothing moves':
@@ -2839,7 +2839,7 @@ export default {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     'Přidejte text nebo sem přetáhněte video. Scény se přehrávají jedna po druhé; jejich délku nastavíte na časové ose.',
   'Play full screen': 'Přehrát na celou obrazovku',
-  'Play full screen (Ctrl+Alt+P)': 'Přehrát na celou obrazovku (Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': 'Přehrát na celou obrazovku (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': 'Přetáhněte sem svůj obrázek',
   'Drop your video here': 'Přetáhněte sem své video',

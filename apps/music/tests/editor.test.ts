@@ -2,6 +2,7 @@
 /// <reference types="node" />
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { flushSync } from 'svelte'
+import { platformShortcuts } from '@gladoffice/i18n'
 import { createClassComponent } from 'svelte/legacy'
 import {
   CLIP_MIME,
@@ -977,7 +978,9 @@ describe('music editor interaction fixes', () => {
     const { surface } = await open()
     expect(surface.hasAttribute('title')).toBe(false)
     const described = document.getElementById(surface.getAttribute('aria-describedby')!)
-    expect(described?.textContent).toBe(en.keyboardShortcuts)
+    // in the system's key names (Alt off the Mac, ⌥ on it)
+    expect(described?.textContent).toBe(platformShortcuts(en.keyboardShortcuts))
+    expect(described?.textContent).toContain('Alt+Up/Down')
   })
 
   it('an empty score says so instead of playing silence', async () => {

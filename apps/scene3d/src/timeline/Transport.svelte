@@ -12,6 +12,8 @@
     ZoomOut,
   } from 'lucide'
   import { FRAME_RATES } from '@gladoffice/scene3d-core/anim'
+  import { platformShortcuts } from '@gladoffice/i18n'
+  import { uiLang } from '@gladoffice/i18n/lazy-strings'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ZOOM, type TimelineState } from './model.svelte'
 
@@ -28,7 +30,8 @@
   const readout = $derived(
     t.tlTime.replace('{seconds}', seconds).replace('{frame}', String(s.frame)),
   )
-  const tip = (label: string, key: string) => `${label} (${key})`
+  /** a control's name and its key, in the system's form (quality.md, Shortcut display) */
+  const tip = (label: string, key: string) => `${label} (${platformShortcuts(key, uiLang(s.lang))})`
 </script>
 
 <div class="tl-transport" role="toolbar" aria-label={t.tlTimeline}>

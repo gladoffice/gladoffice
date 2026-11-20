@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { platformShortcuts, type Lang } from '@gladoffice/i18n'
 import { isRibbonToggleShortcut, readRibbonCollapsed, RIBBON_TOGGLE_SHORTCUT } from '@gladoffice/ui'
 
 /**
@@ -47,9 +48,14 @@ export class RibbonCollapse {
     return isActive && !this.collapsed
   }
 
-  tabTip(isActive: boolean, labels: { collapse: string; expand: string }): string | undefined {
-    if (this.collapsed) return `${labels.expand} (${RIBBON_TOGGLE_SHORTCUT})`
-    return isActive ? `${labels.collapse} (${RIBBON_TOGGLE_SHORTCUT})` : undefined
+  tabTip(
+    isActive: boolean,
+    labels: { collapse: string; expand: string },
+    lang: Lang = 'en',
+  ): string | undefined {
+    const keys = platformShortcuts(RIBBON_TOGGLE_SHORTCUT, lang)
+    if (this.collapsed) return `${labels.expand} (${keys})`
+    return isActive ? `${labels.collapse} (${keys})` : undefined
   }
 
   /** Ctrl+F1 / ⌥⌘R; returns the listener's teardown. */

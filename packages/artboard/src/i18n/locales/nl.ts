@@ -28,7 +28,7 @@ export default {
   'Your page is empty': 'Je pagina is leeg',
   'Press T for text, R for a rectangle — or drop an image here':
     'Druk op T voor tekst, R voor een rechthoek — of sleep hier een afbeelding naartoe',
-  'Right-click or press Ctrl+K for every command':
+  'Right-click or press ⌘K for every command':
     'Klik met de rechtermuisknop of druk op Ctrl+K voor alle opdrachten',
   Zoom: 'Zoom',
   Done: 'Klaar',
@@ -331,12 +331,12 @@ export default {
   'Zoom in / out': 'Inzoomen / uitzoomen',
   'All commands': 'Alle opdrachten',
   'This list': 'Deze lijst',
-  'Alt + drag': 'Alt + slepen',
+  '⌥-drag': 'Alt + slepen',
   'Double-click': 'Dubbelklikken',
-  'Shift + arrows': 'Shift + pijltoetsen',
-  'Shift + drag': 'Shift + slepen',
-  'Ctrl + drag': 'Ctrl + slepen',
-  'Ctrl + scroll / pinch': 'Ctrl + scrollen / knijpen',
+  '⇧-arrows': 'Shift + pijltoetsen',
+  '⇧-drag': 'Shift + slepen',
+  '⌘-drag': 'Ctrl + slepen',
+  '⌘-scroll / pinch': 'Ctrl + scrollen / knijpen',
   'Space + drag / two fingers': 'Spatie + slepen / twee vingers',
   'Animate…': 'Animeren…',
   HTML: 'HTML',
@@ -581,7 +581,7 @@ export default {
   'Locked — unlock to edit': 'Vergrendeld — ontgrendel om te bewerken',
   'Ungroup elements': 'Groepering van elementen opheffen',
   'Group elements': 'Elementen groeperen',
-  'Paste style (Ctrl+Alt+V)': 'Stijl plakken (Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': 'Stijl plakken (Ctrl+Alt+V)',
   Opacity: 'Dekking',
   'Position, alignment & layer order': 'Positie, uitlijning & laagvolgorde',
   'Align to page': 'Uitlijnen op pagina',
@@ -593,7 +593,7 @@ export default {
   'Layer order': 'Laagvolgorde',
   Transform: 'Transformeren',
   Rotate: 'Roteren',
-  'Duplicate (Ctrl+D)': 'Dupliceren (Ctrl+D)',
+  'Duplicate (⌘D)': 'Dupliceren (Ctrl+D)',
   Color: 'Kleur',
   Blur: 'Vervagen',
   Thickness: 'Dikte',
@@ -663,14 +663,14 @@ export default {
   Uppercase: 'Hoofdletters',
   'Bulleted list': 'Lijst met opsommingstekens',
   'Numbered list': 'Genummerde lijst',
-  'Search all commands (Ctrl+K)': 'Alle opdrachten zoeken (Ctrl+K)',
+  'Search all commands (⌘K)': 'Alle opdrachten zoeken (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'Je hebt niet-opgeslagen wijzigingen — klik om nu op te slaan',
   'All changes saved — click to save again':
     'Alle wijzigingen opgeslagen — klik om opnieuw op te slaan',
   'Unsaved changes': 'Niet-opgeslagen wijzigingen',
   Saved: 'Opgeslagen',
-  'Present full screen (Ctrl+Alt+P)': 'Presenteren op volledig scherm (Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': 'Presenteren op volledig scherm (Ctrl+Alt+P)',
   'Export design': 'Ontwerp exporteren',
   'Page background color': 'Achtergrondkleur van pagina',
   'Text color': 'Tekstkleur',
@@ -901,9 +901,9 @@ export default {
   'Pick the effect to add.': 'Kies het effect dat je wilt toevoegen.',
   // ── slide show tools
   Pen: 'Pen',
-  'Pen (Ctrl+P)': 'Pen (Ctrl+P)',
+  'Pen (⌘P)': 'Pen (Ctrl+P)',
   'Laser pointer': 'Laserpointer',
-  'Laser pointer (Ctrl+L)': 'Laserpointer (Ctrl+L)',
+  'Laser pointer (⌘L)': 'Laserpointer (Ctrl+L)',
   'Black screen': 'Zwart scherm',
   'Black screen (B)': 'Zwart scherm (B)',
   'Slide show tools': 'Hulpmiddelen voor diavoorstelling',
@@ -934,7 +934,7 @@ export default {
   Dissolve: 'Oplossen',
   Random: 'Willekeurig',
   // ── more commands
-  'Format Painter (Ctrl+Shift+C)': 'Opmaak kopiëren/plakken (Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': 'Opmaak kopiëren/plakken (Ctrl+Shift+C)',
   'Reset slide': 'Dia opnieuw instellen',
   'Dash dot': 'Streep-punt',
   // ── find and replace
@@ -2524,8 +2524,7 @@ export default {
   'Add auto layout': 'Automatische indeling toevoegen',
   'Removes auto layout; every element stays where it is':
     'Verwijdert de automatische indeling; elk element blijft op zijn plek',
-  'Lays out the group as a row or a column (Shift+A)':
-    'Plaatst de groep in een rij of kolom (Shift+A)',
+  'Lays out the group as a row or a column (⇧A)': 'Plaatst de groep in een rij of kolom (Shift+A)',
   'Ungroup (keeps positions)': 'Groepering opheffen (posities behouden)',
   'Fixes the laid-out positions first, so nothing moves':
     'Legt eerst de berekende posities vast, zodat er niets verschuift',
@@ -2864,7 +2863,7 @@ export default {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     'Voeg tekst toe of sleep een video hierheen. Scènes worden na elkaar afgespeeld; stel hun lengte in op de tijdlijn.',
   'Play full screen': 'Afspelen op volledig scherm',
-  'Play full screen (Ctrl+Alt+P)': 'Afspelen op volledig scherm (Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': 'Afspelen op volledig scherm (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': 'Sleep je afbeelding hierheen',
   'Drop your video here': 'Sleep je video hierheen',

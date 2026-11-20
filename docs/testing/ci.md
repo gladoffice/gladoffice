@@ -21,7 +21,7 @@ can:
 - `ci.yml` › `checks`: `bun run licenses`, `cargo deny check licenses` (spreadsheet engine),
   `format:check`, `check:theme-colors`, `check:core-env`, `check:file-size`,
   `check:duplicates`, `check:skill-version`, `check:binaries`, `check:english-comments`,
-  `check:imports`, `check:layers`, `check:cycles`, `lint`, the committed docx fixtures
+  `check:shortcut-notation`, `check:imports`, `check:layers`, `check:cycles`, `lint`, the committed docx fixtures
   against their generator, `check:dead-code`. The changed-file checks compare with the pull
   request's base (`HEAD^1` of its merge commit) or the push's `before`.
 - `ci.yml` › `typecheck`: `typecheck:all`, in a job of its own as it is the longest check
@@ -250,7 +250,7 @@ bun run test:affected -- --run   # runs the unit checks
 FORMAT_BASE_REF=next bun run format:check
 bun run licenses && bun run check:theme-colors && bun run check:core-env && bun run check:file-size \
   && bun run check:skill-version && bun run check:binaries && bun run check:english-comments \
-  && bun run check:imports && bun run check:layers && bun run check:cycles && bun run check:duplicates
+  && bun run check:shortcut-notation && bun run check:imports && bun run check:layers && bun run check:cycles && bun run check:duplicates
 bun run lint && bun run typecheck:all
 bun run fixtures && git diff --exit-code -- fixtures/generated
 NODE_OPTIONS=--max-old-space-size=8192 bun run check:dead-code

@@ -28,7 +28,7 @@ export default {
   'Your page is empty': 'このページは空です',
   'Press T for text, R for a rectangle — or drop an image here':
     'Tキーでテキスト、Rキーで長方形を追加できます。画像をここにドロップしても追加できます',
-  'Right-click or press Ctrl+K for every command': '右クリックまたはCtrl+Kですべてのコマンドを表示',
+  'Right-click or press ⌘K for every command': '右クリックまたはCtrl+Kですべてのコマンドを表示',
   Zoom: 'ズーム',
   Done: '完了',
   'Upload image': '画像をアップロード',
@@ -328,12 +328,12 @@ export default {
   'Zoom in / out': '拡大 / 縮小',
   'All commands': 'すべてのコマンド',
   'This list': 'この一覧',
-  'Alt + drag': 'Alt +ドラッグ',
+  '⌥-drag': 'Alt +ドラッグ',
   'Double-click': 'ダブルクリック',
-  'Shift + arrows': 'Shift +矢印キー',
-  'Shift + drag': 'Shift +ドラッグ',
-  'Ctrl + drag': 'Ctrl +ドラッグ',
-  'Ctrl + scroll / pinch': 'Ctrl +スクロール / ピンチ',
+  '⇧-arrows': 'Shift +矢印キー',
+  '⇧-drag': 'Shift +ドラッグ',
+  '⌘-drag': 'Ctrl +ドラッグ',
+  '⌘-scroll / pinch': 'Ctrl +スクロール / ピンチ',
   'Space + drag / two fingers': 'Space +ドラッグ / 2本指ドラッグ',
   'Animate…': 'アニメーション…',
   HTML: 'HTML',
@@ -577,7 +577,7 @@ export default {
   'Locked — unlock to edit': 'ロック中：編集するにはロックを解除してください',
   'Ungroup elements': '要素のグループを解除',
   'Group elements': '要素をグループ化',
-  'Paste style (Ctrl+Alt+V)': 'スタイルを貼り付け(Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': 'スタイルを貼り付け(Ctrl+Alt+V)',
   Opacity: '不透明度',
   'Position, alignment & layer order': '位置・整列・重なり順',
   'Align to page': 'ページに揃える',
@@ -589,7 +589,7 @@ export default {
   'Layer order': '重なり順',
   Transform: '変形',
   Rotate: '回転',
-  'Duplicate (Ctrl+D)': '複製(Ctrl+D)',
+  'Duplicate (⌘D)': '複製(Ctrl+D)',
   Color: '色',
   Blur: 'ぼかし',
   Thickness: '太さ',
@@ -659,12 +659,12 @@ export default {
   Uppercase: '大文字',
   'Bulleted list': '箇条書き',
   'Numbered list': '番号付きリスト',
-  'Search all commands (Ctrl+K)': 'すべてのコマンドを検索(Ctrl+K)',
+  'Search all commands (⌘K)': 'すべてのコマンドを検索(Ctrl+K)',
   'You have unsaved changes — click to save now': '未保存の変更があります。クリックして今すぐ保存',
   'All changes saved — click to save again': 'すべての変更を保存しました。クリックでもう一度保存',
   'Unsaved changes': '未保存',
   Saved: '保存済み',
-  'Present full screen (Ctrl+Alt+P)': '全画面でプレゼン(Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': '全画面でプレゼン(Ctrl+Alt+P)',
   'Export design': 'デザインをエクスポート',
   'Page background color': 'ページの背景色',
   'Text color': '文字色',
@@ -895,9 +895,9 @@ export default {
   'Pick the effect to add.': '追加するエフェクトを選んでください。',
   // ── slide show tools
   Pen: 'ペン',
-  'Pen (Ctrl+P)': 'ペン(Ctrl+P)',
+  'Pen (⌘P)': 'ペン(Ctrl+P)',
   'Laser pointer': 'レーザーポインター',
-  'Laser pointer (Ctrl+L)': 'レーザーポインター(Ctrl+L)',
+  'Laser pointer (⌘L)': 'レーザーポインター(Ctrl+L)',
   'Black screen': '黒い画面',
   'Black screen (B)': '黒い画面(B)',
   'Slide show tools': 'スライドショーツール',
@@ -928,7 +928,7 @@ export default {
   Dissolve: 'ディゾルブ',
   Random: 'ランダム',
   // ── more commands
-  'Format Painter (Ctrl+Shift+C)': '書式のコピー/貼り付け(Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': '書式のコピー/貼り付け(Ctrl+Shift+C)',
   'Reset slide': 'スライドのリセット',
   'Dash dot': '一点鎖線',
   // ── find and replace
@@ -2488,7 +2488,7 @@ export default {
   'Add auto layout': 'オートレイアウトを追加',
   'Removes auto layout; every element stays where it is':
     'オートレイアウトを削除し、各要素の位置を保ちます',
-  'Lays out the group as a row or a column (Shift+A)':
+  'Lays out the group as a row or a column (⇧A)':
     'グループを横並びまたは縦並びに配置します（Shift+A）',
   'Ungroup (keeps positions)': 'グループ解除（位置を保持）',
   'Fixes the laid-out positions first, so nothing moves':
@@ -2826,7 +2826,7 @@ export default {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     'テキストを追加するか、ビデオをここにドロップしてください。シーンは順番に再生され、長さはタイムラインで設定できます。',
   'Play full screen': '全画面で再生',
-  'Play full screen (Ctrl+Alt+P)': '全画面で再生(Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': '全画面で再生(Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': '画像をここにドロップ',
   'Drop your video here': 'ビデオをここにドロップ',

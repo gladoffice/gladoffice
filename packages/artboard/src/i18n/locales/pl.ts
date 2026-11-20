@@ -28,7 +28,7 @@ export default {
   'Your page is empty': 'Twoja strona jest pusta',
   'Press T for text, R for a rectangle — or drop an image here':
     'Naciśnij T, aby dodać tekst, R — prostokąt, lub upuść tutaj obraz',
-  'Right-click or press Ctrl+K for every command':
+  'Right-click or press ⌘K for every command':
     'Kliknij prawym przyciskiem myszy lub naciśnij Ctrl+K, aby zobaczyć wszystkie polecenia',
   Zoom: 'Powiększenie',
   Done: 'Gotowe',
@@ -330,12 +330,12 @@ export default {
   'Zoom in / out': 'Powiększ / pomniejsz',
   'All commands': 'Wszystkie polecenia',
   'This list': 'Ta lista',
-  'Alt + drag': 'Alt + przeciągnij',
+  '⌥-drag': 'Alt + przeciągnij',
   'Double-click': 'Dwukrotne kliknięcie',
-  'Shift + arrows': 'Shift + strzałki',
-  'Shift + drag': 'Shift + przeciągnij',
-  'Ctrl + drag': 'Ctrl + przeciągnij',
-  'Ctrl + scroll / pinch': 'Ctrl + przewijanie / szczypanie',
+  '⇧-arrows': 'Shift + strzałki',
+  '⇧-drag': 'Shift + przeciągnij',
+  '⌘-drag': 'Ctrl + przeciągnij',
+  '⌘-scroll / pinch': 'Ctrl + przewijanie / szczypanie',
   'Space + drag / two fingers': 'Spacja + przeciągnij / dwa palce',
   'Animate…': 'Animuj…',
   HTML: 'HTML',
@@ -580,7 +580,7 @@ export default {
   'Locked — unlock to edit': 'Zablokowane — odblokuj, aby edytować',
   'Ungroup elements': 'Rozgrupuj elementy',
   'Group elements': 'Grupuj elementy',
-  'Paste style (Ctrl+Alt+V)': 'Wklej styl (Ctrl+Alt+V)',
+  'Paste style (⌥⌘V)': 'Wklej styl (Ctrl+Alt+V)',
   Opacity: 'Krycie',
   'Position, alignment & layer order': 'Położenie, wyrównanie i kolejność warstw',
   'Align to page': 'Wyrównaj do strony',
@@ -592,7 +592,7 @@ export default {
   'Layer order': 'Kolejność warstw',
   Transform: 'Przekształć',
   Rotate: 'Obróć',
-  'Duplicate (Ctrl+D)': 'Duplikuj (Ctrl+D)',
+  'Duplicate (⌘D)': 'Duplikuj (Ctrl+D)',
   Color: 'Kolor',
   Blur: 'Rozmycie',
   Thickness: 'Grubość',
@@ -662,14 +662,14 @@ export default {
   Uppercase: 'Wielkie litery',
   'Bulleted list': 'Lista punktowana',
   'Numbered list': 'Lista numerowana',
-  'Search all commands (Ctrl+K)': 'Szukaj wszystkich poleceń (Ctrl+K)',
+  'Search all commands (⌘K)': 'Szukaj wszystkich poleceń (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'Masz niezapisane zmiany — kliknij, aby zapisać teraz',
   'All changes saved — click to save again':
     'Wszystkie zmiany zapisano — kliknij, aby zapisać ponownie',
   'Unsaved changes': 'Niezapisane zmiany',
   Saved: 'Zapisano',
-  'Present full screen (Ctrl+Alt+P)': 'Prezentuj na pełnym ekranie (Ctrl+Alt+P)',
+  'Present full screen (⌥⌘P)': 'Prezentuj na pełnym ekranie (Ctrl+Alt+P)',
   'Export design': 'Eksportuj projekt',
   'Page background color': 'Kolor tła strony',
   'Text color': 'Kolor tekstu',
@@ -899,9 +899,9 @@ export default {
   'Pick the effect to add.': 'Wybierz efekt do dodania.',
   // ── slide show tools
   Pen: 'Pióro',
-  'Pen (Ctrl+P)': 'Pióro (Ctrl+P)',
+  'Pen (⌘P)': 'Pióro (Ctrl+P)',
   'Laser pointer': 'Wskaźnik laserowy',
-  'Laser pointer (Ctrl+L)': 'Wskaźnik laserowy (Ctrl+L)',
+  'Laser pointer (⌘L)': 'Wskaźnik laserowy (Ctrl+L)',
   'Black screen': 'Czarny ekran',
   'Black screen (B)': 'Czarny ekran (B)',
   'Slide show tools': 'Narzędzia pokazu slajdów',
@@ -932,7 +932,7 @@ export default {
   Dissolve: 'Rozpuszczanie',
   Random: 'Losowo',
   // ── more commands
-  'Format Painter (Ctrl+Shift+C)': 'Malarz formatów (Ctrl+Shift+C)',
+  'Format Painter (⇧⌘C)': 'Malarz formatów (Ctrl+Shift+C)',
   'Reset slide': 'Resetuj slajd',
   'Dash dot': 'Kreska-kropka',
   // ── find and replace
@@ -2526,7 +2526,7 @@ export default {
   'Add auto layout': 'Dodaj układ automatyczny',
   'Removes auto layout; every element stays where it is':
     'Usuwa układ automatyczny; każdy element pozostaje na swoim miejscu',
-  'Lays out the group as a row or a column (Shift+A)':
+  'Lays out the group as a row or a column (⇧A)':
     'Rozmieszcza grupę w wierszu lub kolumnie (Shift+A)',
   'Ungroup (keeps positions)': 'Rozgrupuj (zachowaj pozycje)',
   'Fixes the laid-out positions first, so nothing moves':
@@ -2866,7 +2866,7 @@ export default {
   'Add text or drop a video. Scenes play one after the other; set their length on the timeline.':
     'Dodaj tekst lub upuść tutaj wideo. Sceny odtwarzają się jedna po drugiej; ich długość ustawisz na osi czasu.',
   'Play full screen': 'Odtwórz na pełnym ekranie',
-  'Play full screen (Ctrl+Alt+P)': 'Odtwórz na pełnym ekranie (Ctrl+Alt+P)',
+  'Play full screen (⌥⌘P)': 'Odtwórz na pełnym ekranie (Ctrl+Alt+P)',
   // ── slots for the user's material (docs/spec/video.md, 11, Slots)
   'Drop your picture here': 'Upuść tutaj swój obraz',
   'Drop your video here': 'Upuść tutaj swoje wideo',

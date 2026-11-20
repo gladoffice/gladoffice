@@ -5,7 +5,7 @@
  * keeps its own `import.meta.glob` (Vite resolves it relative to that file) and passes the
  * loaders here.
  */
-import { format, isLang, normalizeLang, type Lang, type Params } from './index'
+import { format, isLang, normalizeLang, platformShortcuts, type Lang, type Params } from './index'
 
 /** the UI language for any code (`fr-CA`, `zh-Hant`, …) */
 export function uiLang(code: string): Lang {
@@ -41,9 +41,12 @@ export function lazyStrings<S extends Record<string, string>>(
     return tables[lang] ?? en
   }
 
-  /** a string in `lang` from `strings`, its `{placeholders}` filled; English for a missing key */
+  /**
+   * a string in `lang` from `strings`, its shortcuts in the system's form and its
+   * `{placeholders}` filled; English for a missing key
+   */
   function text(strings: S, lang: Lang, key: keyof S, params?: Params): string {
-    return format(strings[key] ?? en[key] ?? String(key), params, lang)
+    return format(platformShortcuts(strings[key] ?? en[key] ?? String(key), lang), params, lang)
   }
 
   return { stringsFor, text }

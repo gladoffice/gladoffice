@@ -101,7 +101,7 @@
     <button
       type="button"
       onclick={() => (ui.dialog = 'commands')}
-      title={t('Search all commands (Ctrl+K)')}
+      title={t('Search all commands (⌘K)')}
       class="commands"
     >
       <Icon icon={Command} size={14} />
@@ -158,9 +158,7 @@
 
     <button
       type="button"
-      title={isVideo(editor.doc)
-        ? t('Play full screen (Ctrl+Alt+P)')
-        : t('Present full screen (Ctrl+Alt+P)')}
+      title={isVideo(editor.doc) ? t('Play full screen (⌥⌘P)') : t('Present full screen (⌥⌘P)')}
       aria-label={isVideo(editor.doc) ? t('Play full screen') : t('Present')}
       onclick={() => (ui.presenting = true)}
       class="present"

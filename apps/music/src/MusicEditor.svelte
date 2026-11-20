@@ -1371,6 +1371,7 @@
         {controller}
         {player}
         {strings}
+        lang={normalizeLang(lang)}
         onChord={(section, bar, beat, at) => {
           if (!listening) chord = { section, bar, beat, at }
         }}
@@ -1604,7 +1605,7 @@
       <ShortcutsList
         title={t('shortcutsHelp')}
         closeLabel={t('close')}
-        summary={t('keyboardShortcuts')}
+        summary={shortcut(t('keyboardShortcuts'))}
         onClose={() => (shortcutsOpen = false)}
       />
     {/await}

@@ -37,7 +37,7 @@ export const editorStrings = defineStrings({
     editorOlePdf: 'PDF document (embedded)',
     editorOleGeneric: 'Embedded object',
     editorPageBreak: 'Page Break',
-    editorJumpHintMac: '⌘+Click to follow heading',
+    editorJumpHintMac: '⌘-click to follow heading',
     editorJumpHintWin: 'Ctrl+Click to follow heading',
     editorChartSeries: 'Series {num}',
     editorInsertedBy: 'Inserted: {author}',
