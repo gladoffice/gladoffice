@@ -67,7 +67,7 @@ export function selectedPixels(p: Pixels, mask: Uint8Array | null): Pixels | nul
 }
 
 /** `p` as a PNG */
-function toPng(p: Pixels): Promise<Blob> {
+export function toPng(p: Pixels): Promise<Blob> {
   const canvas = document.createElement('canvas')
   canvas.width = p.width
   canvas.height = p.height

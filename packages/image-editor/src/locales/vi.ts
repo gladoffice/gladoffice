@@ -433,4 +433,5 @@ export default {
   yellow: 'Vàng',
   black: 'Đen',
   absolute: 'Tuyệt đối',
+  recogniseText: 'Recognise text (OCR)',
 } satisfies Record<keyof typeof en, string>

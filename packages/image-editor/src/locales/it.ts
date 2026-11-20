@@ -437,4 +437,5 @@ export default {
   yellow: 'Giallo',
   black: 'Nero',
   absolute: 'Assoluto',
+  recogniseText: 'Recognise text (OCR)',
 } satisfies Record<keyof typeof en, string>

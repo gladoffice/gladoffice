@@ -19,6 +19,7 @@ export const en = {
   hand: 'Hand',
   removeBackground: 'Remove background',
   removingBackground: 'Removing the background…',
+  recogniseText: 'Recognise text (OCR)',
   size: 'Size',
   opacity: 'Opacity',
   hardness: 'Hardness',

@@ -48,6 +48,7 @@ export const SOURCES = [
   'packages/cutout/src/locales/zh.ts',
   'packages/image-editor/src/locales/zh.ts',
   'packages/image-editor/src/library/locales/zh.ts',
+  'packages/image-editor/src/ocr/locales/zh.ts',
   'packages/viewer-model/src/locales/zh.ts',
   'packages/viewer-paged/src/locales/zh.ts',
   'packages/viewer-cad/src/locales/zh.ts',
