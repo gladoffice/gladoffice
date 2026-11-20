@@ -284,7 +284,7 @@ technology, education, health, nature, holidays, travel, abstract, city, food, a
 sport, home, industry); the second, PX2 (2026-11-18), has 415 more (soft and texture
 backgrounds, abstract backgrounds, everyday people, secular celebrations, 13 industries,
 education levels, cuisines, weather and seasons, life events); the third, PX3 (2026-11-18),
-has 507 more, about four in five of them portrait or square (calm backdrops, lifestyle,
+has 511 more (four of them redrawn in package R5), about four in five of them portrait or square (calm backdrops, lifestyle,
 work, family and sport people, still life, dishes and drinks, interiors, workspaces, nature
 and city details, secular seasons); each was reviewed by eye before the import.
 
