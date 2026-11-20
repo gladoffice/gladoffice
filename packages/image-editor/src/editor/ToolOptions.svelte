@@ -5,13 +5,27 @@
   import { flipH, flipV, rotate } from '../transform'
   import { contentAwareFill, removeBackground } from './actions'
   import type { EditorState } from './state.svelte'
-  import { cancelTransform, commitTransform, transformBy } from './transform'
+  import { cancelTransform, commitTransform, startTransform, transformBy } from './transform'
+  // the Move tool's Rotate by angle… and Transform buttons
+  import { IS_MAC } from '@gladoffice/i18n'
+  import { formatCombo } from '../keys'
+  import { lateText } from '../late/strings.svelte'
+  import { RotateCwSquare } from '../vendor/lucide/icons'
 
   /**
    * the options of the editor's own tools other than the brush, the eraser and the smudge
    * (docs/spec/image-editor.md, Options bar), loaded when one is first chosen (Budgets)
    */
   let { ed }: { ed: EditorState } = $props()
+
+  /** the key table's free transform keys (src/keys.ts), for the Transform button's tooltip */
+  const TRANSFORM_KEYS = ['Mod+T', 'Mod+Alt+Shift+T']
+
+  /** Rotate by angle…'s dialog, loaded on the click; OK turns the free transform's frame (started if need be) */
+  async function rotateFrame() {
+    const { default: dialog } = await import('../rotate/RotateAngle.svelte')
+    ed.ctx.dialog(dialog, { apply: (degrees: number) => transformBy(ed, (q) => rotate(q, degrees)) })
+  }
 </script>
 
 {#if ed.tool === 'text'}
@@ -36,13 +50,26 @@
   <button type="button" title={ed.t('flipV')} aria-label={ed.t('flipV')} onclick={() => transformBy(ed, flipV)}><Icon icon={FlipVertical2} size={16} /></button>
   <button type="button" title={ed.t('rotateLeft')} aria-label={ed.t('rotateLeft')} onclick={() => transformBy(ed, (q) => rotate(q, -90))}><Icon icon={RotateCcw} size={16} /></button>
   <button type="button" title={ed.t('rotateRight')} aria-label={ed.t('rotateRight')} onclick={() => transformBy(ed, (q) => rotate(q, 90))}><Icon icon={RotateCw} size={16} /></button>
+  <button type="button" title={`${lateText(ed.code, 'rotateAngle')}…`} aria-label={`${lateText(ed.code, 'rotateAngle')}…`} onclick={() => void rotateFrame()} disabled={ed.busy} data-pe-rotate-frame
+    ><Icon icon={RotateCwSquare} size={16} /></button
+  >
+  <!-- after the options bar's Warp button (a mode, drawn after these options): `order` puts
+       it, the pending Cancel and Apply and the hint there, with no change to the bar itself -->
+  <button
+    type="button"
+    class="pe-text-button pe-after-modes"
+    title={`${lateText(ed.code, 'transform')} (${TRANSFORM_KEYS.map((k) => formatCombo(k, IS_MAC)).join(', ')})`}
+    onclick={() => ed.moving || startTransform(ed)}
+    disabled={ed.busy}
+    data-pe-transform>{lateText(ed.code, 'transform')}</button
+  >
   {#if ed.moving?.framed}
-    <span class="pe-pending"
+    <span class="pe-pending pe-after-modes"
       ><button type="button" class="pe-text-button" onclick={() => cancelTransform(ed)} data-pe-cancel>{ed.t('cancel')}</button
       ><button type="button" class="pe-text-button pe-primary" onclick={() => commitTransform(ed)} data-pe-transform-apply>{ed.t('apply')}</button></span
     >
+    <span class="pe-hint pe-after-modes" data-pe-transform-hint>{ed.t('transformHint')}</span>
   {/if}
-  <span class="pe-hint">{ed.t('transformHint')}</span>
 {:else if ed.tool === 'selectRect' || ed.tool === 'lasso'}
   <span class="pe-hint">{ed.t('selectHint')}</span>
 {:else if ed.tool === 'patch'}
@@ -50,3 +77,9 @@
 {:else if ed.tool === 'contentAwareFill'}
   <button type="button" class="pe-text-button" onclick={() => contentAwareFill(ed)} disabled={ed.busy || !ed.hasSelection} data-pe-fill>{ed.t('fillSelection')}</button>
 {/if}
+
+<style>
+  .pe-after-modes {
+    order: 1;
+  }
+</style>

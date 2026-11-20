@@ -7,6 +7,7 @@
 import { IS_MAC } from '@gladoffice/i18n'
 import type { MenuBarAction, MenuBarEntry } from '@gladoffice/ui/svelte/MenuBar.svelte'
 import type { Key } from '../i18n'
+import { rotateAngleRow } from '../rotate/row'
 import type { CommandDef } from '../tools/context'
 import { formatCombo } from '../keys'
 import { contentAwareFill, copyFromMenu, fitCanvas, pasteFromMenu, removeBackground, turnImage } from './actions'
@@ -82,6 +83,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
                 turn('rotate-left', 'rotateLeft', 'left', 'data-pe-rotate-left'),
                 turn('rotate-right', 'rotateRight', 'right', 'data-pe-rotate-right'),
                 turn('rotate-180', 'rotate180', 'half', 'data-pe-rotate-180'),
+                rotateAngleRow(ed),
                 turn('flip-horizontal', 'flipH', 'flipH', 'data-pe-flip-image-h'),
                 turn('flip-vertical', 'flipV', 'flipV', 'data-pe-flip-image-v'),
                 { id: 'fit-canvas', label: ed.t('fitCanvas'), run: () => void fitCanvas(ed), disabled: ed.busy, mark: 'data-pe-fit-canvas' },

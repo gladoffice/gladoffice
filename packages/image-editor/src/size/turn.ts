@@ -46,9 +46,9 @@ function turnPixels(p: Pixels, turn: Turn): Pixels {
   return side ? { width: p.height, height: p.width, data } : { width: p.width, height: p.height, data }
 }
 
-/** every layer and mask of `doc` (and its selection) turned or mirrored, as one undo step */
-export function turnImage(doc: PictureDoc, turn: Turn): void {
+/** every layer and mask of `doc` (and its selection) turned or mirrored, as one undo step named `label` */
+export function turnImage(doc: PictureDoc, turn: Turn, label: Key = LABELS[turn]): void {
   const side = turn === 'left' || turn === 'right'
   const selection = doc.selection && turnInto(doc.selection, new Uint8Array(doc.selection.length), doc.width, doc.height, turn)
-  doc.resize(side ? doc.height : doc.width, side ? doc.width : doc.height, (p) => turnPixels(p, turn), LABELS[turn], selection)
+  doc.resize(side ? doc.height : doc.width, side ? doc.width : doc.height, (p) => turnPixels(p, turn), label, selection)
 }

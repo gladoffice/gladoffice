@@ -16,7 +16,7 @@ function anchorOffset(width: number, height: number, newWidth: number, newHeight
 }
 
 /** `p` placed at (dx, dy) on a new w × h buffer filled with `fill` (a byte, or an RGBA colour) */
-function place(p: Pixels, w: number, h: number, dx: number, dy: number, fill: number | readonly number[]): Pixels {
+export function place(p: Pixels, w: number, h: number, dx: number, dy: number, fill: number | readonly number[]): Pixels {
   const out = blank(w, h)
   if (typeof fill !== 'number') for (let i = 0; i < out.data.length; i += 4) out.data.set(fill, i)
   else if (fill) out.data.fill(fill)
