@@ -31,3 +31,14 @@ export function blobToDataUrl(blob: Blob): Promise<string> {
     reader.readAsDataURL(blob)
   })
 }
+
+/**
+ * A picture's bytes from its data, blob or same-origin URL: a `data:` URL is decoded here,
+ * not fetched (the app's Content-Security-Policy does not let a page fetch one).
+ */
+export async function blobOf(src: string): Promise<Blob> {
+  const data = /^data:([^;,]*)(;base64)?,(.*)$/s.exec(src)
+  if (!data) return (await fetch(src)).blob()
+  const text = data[2] ? atob(data[3]!) : decodeURIComponent(data[3]!)
+  return new Blob([Uint8Array.from(text, (c) => c.charCodeAt(0))], { type: data[1] || 'image/png' })
+}
