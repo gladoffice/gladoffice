@@ -48,6 +48,8 @@
         <button type="button" class="pe-text-button" title={`${ed.t(def.name)}${keys}`} onclick={() => void startMode(ed, def)} data-pe-mode={def.id}>{ed.t(def.name)}</button>
       {/if}
     {/each}
+    <!-- what comes after the modes (Move: Transform, a pending frame's Cancel and Apply, its hint) -->
+    {#if ToolOptions}<ToolOptions {ed} after />{/if}
   {/if}
 </div>
 

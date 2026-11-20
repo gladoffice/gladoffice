@@ -14,9 +14,10 @@
 
   /**
    * the options of the editor's own tools other than the brush, the eraser and the smudge
-   * (docs/spec/image-editor.md, Options bar), loaded when one is first chosen (Budgets)
+   * (docs/spec/image-editor.md, Options bar), loaded when one is first chosen (Budgets);
+   * `after`: the part the options bar draws after the tool's modes (Move: after Warp)
    */
-  let { ed }: { ed: EditorState } = $props()
+  let { ed, after = false }: { ed: EditorState; after?: boolean } = $props()
 
   /** the key table's free transform keys (src/keys.ts), for the Transform button's tooltip */
   const TRANSFORM_KEYS = ['Mod+T', 'Mod+Alt+Shift+T']
@@ -28,7 +29,25 @@
   }
 </script>
 
-{#if ed.tool === 'text'}
+{#if after}
+  {#if ed.tool === 'move'}
+    <button
+      type="button"
+      class="pe-text-button"
+      title={`${lateText(ed.code, 'transform')} (${TRANSFORM_KEYS.map((k) => formatCombo(k, IS_MAC)).join(', ')})`}
+      onclick={() => ed.moving || startTransform(ed)}
+      disabled={ed.busy}
+      data-pe-transform>{lateText(ed.code, 'transform')}</button
+    >
+    {#if ed.moving?.framed}
+      <span class="pe-pending"
+        ><button type="button" class="pe-text-button" onclick={() => cancelTransform(ed)} data-pe-cancel>{ed.t('cancel')}</button
+        ><button type="button" class="pe-text-button pe-primary" onclick={() => commitTransform(ed)} data-pe-transform-apply>{ed.t('apply')}</button></span
+      >
+      <span class="pe-hint" data-pe-transform-hint>{ed.t('transformHint')}</span>
+    {/if}
+  {/if}
+{:else if ed.tool === 'text'}
   <label>{ed.t('font')}
     <select bind:value={ed.font}>
       {#each ed.fonts as family (family)}<option value={family}>{family}</option>{/each}
@@ -53,23 +72,6 @@
   <button type="button" title={`${lateText(ed.code, 'rotateAngle')}…`} aria-label={`${lateText(ed.code, 'rotateAngle')}…`} onclick={() => void rotateFrame()} disabled={ed.busy} data-pe-rotate-frame
     ><Icon icon={RotateCwSquare} size={16} /></button
   >
-  <!-- after the options bar's Warp button (a mode, drawn after these options): `order` puts
-       it, the pending Cancel and Apply and the hint there, with no change to the bar itself -->
-  <button
-    type="button"
-    class="pe-text-button pe-after-modes"
-    title={`${lateText(ed.code, 'transform')} (${TRANSFORM_KEYS.map((k) => formatCombo(k, IS_MAC)).join(', ')})`}
-    onclick={() => ed.moving || startTransform(ed)}
-    disabled={ed.busy}
-    data-pe-transform>{lateText(ed.code, 'transform')}</button
-  >
-  {#if ed.moving?.framed}
-    <span class="pe-pending pe-after-modes"
-      ><button type="button" class="pe-text-button" onclick={() => cancelTransform(ed)} data-pe-cancel>{ed.t('cancel')}</button
-      ><button type="button" class="pe-text-button pe-primary" onclick={() => commitTransform(ed)} data-pe-transform-apply>{ed.t('apply')}</button></span
-    >
-    <span class="pe-hint pe-after-modes" data-pe-transform-hint>{ed.t('transformHint')}</span>
-  {/if}
 {:else if ed.tool === 'selectRect' || ed.tool === 'lasso'}
   <span class="pe-hint">{ed.t('selectHint')}</span>
 {:else if ed.tool === 'patch'}
@@ -78,8 +80,3 @@
   <button type="button" class="pe-text-button" onclick={() => contentAwareFill(ed)} disabled={ed.busy || !ed.hasSelection} data-pe-fill>{ed.t('fillSelection')}</button>
 {/if}
 
-<style>
-  .pe-after-modes {
-    order: 1;
-  }
-</style>
