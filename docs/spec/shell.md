@@ -2612,7 +2612,7 @@ keep their own controls in the top bar.
   - **The file.** `gladoffice-settings-<YYYY-MM-DD>.json`, saved like an exported document
     (`platform.files.export`): `{ "gladoffice-settings": 1, "exported": <ISO time>,
     "version": <the app's version>, "categories": { <category>: { "local": {<key>: <value>},
-    "stored": {<key>: <value>}, "updateMode": … } }, "recent": [...] }`. The categories:
+    "stored": {<key>: <value>}, "updateMode": … } } }` (an older file's `"recent"`, the recent files' names, is ignored). The categories:
     **settings** (this dialog's choices: middle click, Home heading, card descriptions, your
     name, Motion), **home** (the Home layout: card and section order and what is hidden, and
     the recent files' sort), **appearance** (theme and interface language), **ocr** (the
@@ -2628,9 +2628,6 @@ keep their own controls in the top bar.
     (connected hosts, the page bridge), signatures and trusted certificates, reading
     positions, recent-use lists, caches, the session and thumbnails. A line under the button
     says "AI provider keys are never exported."
-  - **Include the recent-files list (names only)**, a checkbox, off by default: the names,
-    kinds, sizes and dates of the recent files, for the reader's own record; an import shows
-    it and restores nothing from it (a name without its file opens nothing).
   - **Also back up documents stored in this browser**, a checkbox, off by default (the web
     app only): the export becomes a zip, `gladoffice-backup-<YYYY-MM-DD>.zip`, with
     `settings.json` and the documents of the browser's storage, each as its bytes and a
