@@ -26,8 +26,6 @@ export const source = (ctx: CodeSearchContext) =>
       },
     ],
     dictionaries: () => [[ctx.strings(), en]],
-    // pickers: the encoding or line ending is chosen in their menus
-    noRun: ['status.encoding', 'status.lineEnding'],
     more: () => [
       {
         id: 'shortcut.gotoLine',

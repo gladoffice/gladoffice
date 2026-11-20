@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+/// <reference types="node" />
 // Search commands in the Audio editor (docs/spec/command-search.md): the adapter lists the
 // toolbar, the Edit and Effects menus, the transport and the track's controls, and shows each
 // where it lives, through the toolbar's More menu when its group is folded.
