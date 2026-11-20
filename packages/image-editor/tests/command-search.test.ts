@@ -163,7 +163,6 @@ const DIRECT = [
   'image.tool.stamp',
   'image.tool.text',
   'image.tool.zoomTool',
-  'image.transform',
   'shortcuts.list',
   'zoom.fit-page',
   'zoom.fit-width',

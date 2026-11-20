@@ -42,17 +42,14 @@ test('music: search, Enter and the target is highlighted', async ({ page }) => {
   await expect(metronome).toBeFocused()
   await expect(metronome).toHaveClass(PULSE)
 
-  // the key: Lyrics switches the panel to Marks and points at its button; no lyrics open
+  // the key: "lyrics" finds the Marks tab that holds them (an alias of the tab); it is shown, not opened
   await page.keyboard.press(process.platform === 'darwin' ? 'Control+Meta+KeyU' : 'Alt+KeyQ')
-  await search(page, root, 'words')
-  const lyrics = root.locator('[data-command="music.lyrics"]')
-  await expect(lyrics).toBeVisible()
-  await expect(lyrics).toBeFocused()
-  await expect(lyrics).toHaveClass(PULSE)
-  await expect(root.locator('[role="tab"][data-command="music.tab.marks"]')).toHaveAttribute(
-    'aria-selected',
-    'true',
-  )
+  await search(page, root, 'lyrics')
+  const marks = root.locator('[role="tab"][data-command="music.tab.marks"]')
+  await expect(marks).toBeVisible()
+  await expect(marks).toBeFocused()
+  await expect(marks).toHaveClass(PULSE)
+  await expect(marks).not.toHaveAttribute('aria-selected', 'true')
 
   // nothing ran: no step to undo, the metronome kept its state
   await expect(undo).toBeDisabled()

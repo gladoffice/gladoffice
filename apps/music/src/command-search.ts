@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // The music editor's command search (docs/spec/command-search.md, The index and the adapters),
-// loaded when the search first opens: the shared reading of the editor's drawn controls, plus
-// what is not drawn now (File › Export ▸, the panel's other tabs, the folded note values, the
-// right-click-only rows and the Keyboard shortcuts list's rows).
+// loaded when the search first opens: the shared reading of the editor's drawn controls and
+// File's items, plus what is not drawn now (the folded note values and the Keyboard shortcuts
+// list's rows). The panel's closed tabs are found by their aliases.
 import {
   commandSelector,
   domSource,
-  revealFileMenuRow,
   waitForElement,
   type CommandSearchSource,
   type SearchCommand,
@@ -28,87 +27,20 @@ export interface MusicSearchContext {
   fileItems(): readonly FileMenuItem[]
 }
 
-/** The panel's controls by tab, drawn only while their tab is open (Panel, MarksPanel). */
-const PANEL: Readonly<Record<'tracks' | 'song' | 'marks', readonly MusicKey[]>> = {
-  tracks: ['addTrack'],
-  song: ['newSection'],
-  marks: [
-    'addSlur',
-    'removeSlur',
-    'dynamic',
-    'hairpin',
-    'ornament',
-    'tremolo',
-    'technique',
-    'ottava',
-    'lyrics',
-    'expressionText',
-    'rehearsalMark',
-  ],
-}
-/** of those, the values chosen in place (no Run) */
-const FIELDS = new Set([
-  'dynamic',
-  'hairpin',
-  'ornament',
-  'tremolo',
-  'technique',
-  'ottava',
-  'expressionText',
-  'rehearsalMark',
-])
-/** the bar's right-click menu's rows that no button does (MusicEditor.svelte, the bar menu) */
-const CONTEXT_ONLY: readonly MusicKey[] = ['addBarBefore', 'pasteAsNewBars']
-
 export function source(ctx: MusicSearchContext): CommandSearchSource {
   const root = () => ctx.row()?.parentElement
-  const exports = () =>
-    ctx
-      .fileItems()
-      .flatMap((item) => (item.children ?? []).map((child) => ({ child, parent: item })))
-  const tabOf = (id: string) =>
-    (Object.keys(PANEL) as (keyof typeof PANEL)[]).find((tab) =>
-      PANEL[tab].some((key) => id === `music.${key}`),
-    )
 
   function more(): SearchCommand[] {
     const t = ctx.t
-    const file =
-      ctx.row()?.querySelector('.gladoffice-file-menu-trigger')?.textContent?.trim() ?? ''
     const named = new Set<string>()
-    const commands: SearchCommand[] = [
-      ...exports().map(({ child, parent }) => ({
-        id: child.command!,
-        name: child.label,
-        path: [file, parent.label],
-        place: 'menu' as const,
-        direct: true,
-      })),
-      ...(Object.entries(PANEL) as [keyof typeof PANEL, readonly MusicKey[]][]).flatMap(
-        ([tab, keys]) =>
-          keys.map((key) => ({
-            id: `music.${key}`,
-            name: t(key),
-            path: [t('panel'), t(tab)],
-            place: 'ribbon' as const,
-            ...(FIELDS.has(key) || key === 'removeSlur' ? {} : { direct: true }),
-          })),
-      ),
-      ...MORE_VALUES.map((value) => ({
-        id: `music.${value.key}`,
-        name: t(value.key),
-        path: [t('notePalette'), t('duration'), t('moreValues')],
-        shortcut: value.digit,
-        place: 'toolbar' as const,
-        direct: true,
-      })),
-      ...CONTEXT_ONLY.map((key) => ({
-        id: `music.context.${key}`,
-        name: t(key),
-        path: [],
-        place: 'context' as const,
-      })),
-    ]
+    const commands: SearchCommand[] = MORE_VALUES.map((value) => ({
+      id: `music.${value.key}`,
+      name: t(value.key),
+      path: [t('notePalette'), t('duration'), t('moreValues')],
+      shortcut: value.digit,
+      place: 'toolbar' as const,
+      direct: true,
+    }))
     for (const command of commands) named.add(command.name.toLowerCase())
     for (const control of root()?.querySelectorAll('[data-command]') ?? [])
       named.add((control.getAttribute('aria-label') ?? '').toLowerCase())
@@ -128,22 +60,12 @@ export function source(ctx: MusicSearchContext): CommandSearchSource {
     return commands
   }
 
+  /** a folded note value: More values first, as a click would */
   async function reveal(id: string): Promise<Element | null> {
     const editor = root()
-    const exported = exports().find(({ child }) => child.command === id)
-    const group = ctx.row()?.querySelector('.gladoffice-quick-access')
-    if (exported) return group ? revealFileMenuRow(group, id, exported.parent.command) : null
-    if (!editor) return null
-    // a panel control: its tab first; a folded note value: More values first, as a click would
-    const tab = tabOf(id)
-    const opener = editor.querySelector<HTMLButtonElement>(
-      commandSelector(tab ? `music.tab.${tab}` : 'music.moreValues'),
-    )
-    const open = tab
-      ? opener?.getAttribute('aria-selected') === 'true'
-      : opener?.getAttribute('aria-expanded') === 'true'
-    if (opener && !opener.disabled && !open) opener.click()
-    return waitForElement(() => editor.querySelector(commandSelector(id)))
+    const more = editor?.querySelector<HTMLButtonElement>(commandSelector('music.moreValues'))
+    if (more && !more.disabled && more.getAttribute('aria-expanded') !== 'true') more.click()
+    return waitForElement(() => editor?.querySelector(commandSelector(id)))
   }
 
   return domSource({
@@ -155,6 +77,7 @@ export function source(ctx: MusicSearchContext): CommandSearchSource {
     ],
     // removals that ask nothing first
     noRun: ['music.deleteBar', 'music.removeSlur'],
+    fileItems: ctx.fileItems,
     more,
     reveal,
   })
