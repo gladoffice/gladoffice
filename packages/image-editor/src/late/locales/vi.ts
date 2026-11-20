@@ -9,4 +9,5 @@ export default {
   transform: 'Biến đổi',
   adjustments: 'Adjustments',
   imageRotation: 'Image rotation',
+  searchCommands: 'Search commands',
 } satisfies Record<keyof typeof en, string>

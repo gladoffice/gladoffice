@@ -1,4 +1,15 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
+<script lang="ts" module>
+  /** the menus beside File in the bar's order, with their names (the command search reads it too) */
+  export const barMenus = (filters: boolean) =>
+    [
+      ['edit', 'editMenu'],
+      ['select', 'selectMenu'],
+      ['image', 'imageMenu'],
+      ...(filters ? ([['filter', 'filterMenu']] as const) : []),
+    ] as const
+</script>
+
 <script lang="ts">
   import MenuBar, { type MenuBarMenu } from '@gladoffice/ui/svelte/MenuBar.svelte'
   import type { EditorState } from './state.svelte'
@@ -14,7 +25,7 @@
    */
   let { ed, canUndo, canRedo }: { ed: EditorState; canUndo: boolean; canRedo: boolean } = $props()
 
-  let rows = $state<typeof import('./menu-rows')>()
+  let rows = $state<Pick<typeof import('./menu-rows'), 'entries' | 'FeatherRow'>>()
   let loading = false
   function load() {
     if (loading) return
@@ -26,14 +37,7 @@
   })
 
   const menus = $derived<MenuBarMenu[]>(
-    (
-      [
-        ['edit', 'editMenu'],
-        ['select', 'selectMenu'],
-        ['image', 'imageMenu'],
-        ...(ed.hasFilters ? ([['filter', 'filterMenu']] as const) : []),
-      ] as const
-    ).map(([id, name]) => ({
+    barMenus(ed.hasFilters).map(([id, name]) => ({
       id,
       label: ed.t(name),
       entries: () => rows?.entries(ed, id, canUndo, canRedo) ?? [],

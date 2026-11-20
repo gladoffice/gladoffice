@@ -389,6 +389,7 @@ export default {
   'shortcuts.group.timeline': 'Временная шкала',
   'shortcuts.group.path': 'Контур',
   'shortcuts.open': 'Открыть сочетания клавиш',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Отменить',
   'shortcuts.redo': 'Повторить',
   'shortcuts.save': 'Сохранить проект',

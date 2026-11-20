@@ -578,6 +578,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'ปัญหา',
   shortcutsHelp: 'แป้นพิมพ์ลัด',
+  searchCommands: 'Search commands',
   pasteAsNewBars: 'วางเป็นห้องเพลงใหม่',
   pasteNothing: 'คัดลอกโน้ตหรือห้องเพลงก่อน แล้วจึงวาง',
   // owner decision #5, 2026-11-14

@@ -8,4 +8,5 @@ export const en = {
   transform: 'Transform',
   adjustments: 'Adjustments',
   imageRotation: 'Image rotation',
+  searchCommands: 'Search commands',
 }

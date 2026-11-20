@@ -133,7 +133,9 @@ describe('music top row', () => {
     // the shared library button right after quick access, with Music's icon and label
     const library = row.querySelector<HTMLAnchorElement>('[data-music-library]')!
     expect(library.classList.contains('gladoffice-library-button')).toBe(true)
-    expect(library.previousElementSibling?.classList.contains('gladoffice-quick-access')).toBe(true)
+    // (its labelled group, for the command search's path, draws no box: display: contents)
+    const item = library.closest('.music-toolbar-item') ?? library
+    expect(item.previousElementSibling?.classList.contains('gladoffice-quick-access')).toBe(true)
     expect(library.querySelector('.gladoffice-library-button-label')?.textContent).toBe(
       en.libraryShort,
     )

@@ -574,6 +574,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: '问题',
   shortcutsHelp: '键盘快捷键',
+  searchCommands: 'Search commands',
   pasteAsNewBars: '粘贴为新小节',
   pasteNothing: '请先复制音符或小节，再粘贴。',
   // owner decision #5, 2026-11-14

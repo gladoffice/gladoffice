@@ -591,6 +591,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'Problemen',
   shortcutsHelp: 'Sneltoetsen',
+  searchCommands: 'Search commands',
   pasteAsNewBars: 'Plakken als nieuwe maten',
   pasteNothing: 'Kopieer eerst noten of maten en plak ze daarna.',
   // owner decision #5, 2026-11-14

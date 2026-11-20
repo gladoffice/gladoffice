@@ -383,6 +383,7 @@ export default {
   'shortcuts.group.timeline': '타임라인',
   'shortcuts.group.path': '패스',
   'shortcuts.open': '키보드 단축키 열기',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': '실행 취소',
   'shortcuts.redo': '다시 실행',
   'shortcuts.save': '프로젝트 저장',

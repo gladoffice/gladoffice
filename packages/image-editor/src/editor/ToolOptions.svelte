@@ -38,7 +38,8 @@
       title={`${lateText(ed.code, 'transform')} (${TRANSFORM_KEYS.map((k) => formatCombo(k, IS_MAC)).join(', ')})`}
       onclick={() => ed.moving || startTransform(ed)}
       disabled={ed.busy}
-      data-pe-transform>{lateText(ed.code, 'transform')}</button
+      data-pe-transform
+      data-command="image.transform">{lateText(ed.code, 'transform')}</button
     >
     {#if ed.moving?.framed}
       <span class="pe-pending"

@@ -584,6 +584,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'Masalah',
   shortcutsHelp: 'Pintasan keyboard',
+  searchCommands: 'Search commands',
   pasteAsNewBars: 'Tempel sebagai birama baru',
   pasteNothing: 'Salin not atau birama terlebih dahulu, lalu tempel.',
   // owner decision #5, 2026-11-14

@@ -8,4 +8,5 @@ export default {
   transform: '변형',
   adjustments: 'Adjustments',
   imageRotation: 'Image rotation',
+  searchCommands: 'Search commands',
 } satisfies Record<keyof typeof en, string>
