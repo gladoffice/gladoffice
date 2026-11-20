@@ -1,0 +1,179 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Command search
+
+Owner request, 2026-11-20, for Alpha: every editor can search its own commands and show
+where a command lives. It never runs a command: it opens the menu, toolbar or ribbon that
+holds it and points at it, so people learn where things are.
+
+## The button
+
+- The last button of the shared quick-access group (`packages/ui/src/QuickAccess.svelte`,
+  shell.md › Quick access), after Redo: same size and look as Save, Undo and Redo (30 × 28
+  px, a 16 px glyph in `--text-primary`, `--hover` on hover), tokens only.
+- Its icon is GladOffice's own (`packages/ui/src/command-search/icon.ts`), drawn as lucide
+  draws (24 × 24, stroke 2, round caps and joins, `currentColor`, no fill): a magnifier
+  whose lens holds two short horizontal lines, the rows of a menu, so it reads as "search
+  the menus", not as a plain web search or a terminal prompt (owner, 2026-11-20).
+- Name and tooltip: **Search commands (key)**, the key in the platform's notation (Keys,
+  below). The tooltip is a ScreenTip where the editor shows ScreenTips (Docs, Sheets, PDF),
+  as for the other quick-access buttons.
+- `aria-haspopup="dialog"` and `aria-expanded` while the popover is open.
+- Editors with quick access and so with command search: Docs, Sheets, PDF, Design, Slides,
+  Website & App, Video, Image, SVG Vector, Music, Audio, Code & Text. 3D has quick access
+  but is off in Alpha (`FEATURE_3D`), so it has no search yet. The viewers (the e-book
+  reader included) have a File menu but no quick access and no command menus to search, so
+  they have no search.
+
+## Keys
+
+Owner decision 2026-11-20 with the coordinator's constraint on macOS:
+
+- **Windows and Linux: Alt+Q**, as Office's Search ("Tell me") box. Only a plain Alt+Q
+  opens it: `altKey`, no Ctrl, no ⌘, no Shift, `code === 'KeyQ'` (the physical key, so it
+  works on every layout). AltGr is typing: on Windows it reports Ctrl+Alt (AltGr+Q is @ on
+  German keyboards), on Linux the `AltGraph` modifier; either is left to the field.
+  No browser on these systems uses Alt+Q (Firefox's menu access keys are F, E, V, S, B, T
+  and H; Chrome and Edge use Alt+F and Alt+E), and no GladOffice editor or the desktop
+  app binds it.
+- **macOS: ⌃⌘U** (Control-Command-U), Office for Mac's own key for its Search box. The
+  other candidates are taken: ⌥Q types a character on most layouts (œ on US and French),
+  ⌘Q quits the browser, ⌃Q is Docs' Clear paragraph formatting (Word's Ctrl+Q), and ⌃⌥Q
+  is VoiceOver's Quick Nav toggle (VO-Q). ⌃⌘U is used by no browser and no macOS command,
+  and no editor binds it; a Control-Command chord types no character.
+- The key works wherever the focus is in the editor's document, a text field included,
+  as it types nothing there. It is caught on `window` in the capture phase before any
+  editor handler and goes no further. While the search is open, the key moves the focus
+  back to its field. A hidden editor (another tab) never answers it.
+- The key is listed in every editor's Keyboard shortcuts list, in the platform's notation.
+
+## The popover
+
+- Opens below the button (the dropdown placement, `dropdownOf`), kept in the window, 360 px
+  wide or the window less its margins. A search field (placeholder **Search commands**)
+  takes the focus; the results list is below it.
+- Esc closes it and gives the button the focus back; a press outside closes it (the shared
+  `installPopoverDismiss`).
+- ↑ ↓ move through the results (wrapping), Home and End go to the first and last, the
+  active row is scrolled into view; Enter acts on the active row; a click on any part of a
+  row acts on it.
+- Each row shows the command's **name**, its **path** ("Image › Image rotation"), and its
+  **shortcut** at the end if it has one. A disabled command is dimmed and shows its reason
+  if one is known. A command with no visible place shows "Shortcut: X" (shortcut only) or
+  "In the right-click menu" (context menu only) as its path.
+- With an empty field the list shows the recently used results first, then the rest in the
+  editor's order. No match shows **No results**.
+- ARIA: the field is a `combobox` with `aria-controls` and `aria-activedescendant`; the list
+  a `listbox` of `option`s.
+- Code: the popover, the matcher, the index, the strings and the aliases load on first use
+  (one dynamic import from the quick-access group), never in a first open. Its styles go
+  into the document once from that chunk (`stylesOnce`), so it needs no stylesheet request.
+
+## Acting on a result: show it, never run it
+
+Acting on a row closes the popover and reveals the command where it lives, then
+highlights it:
+
+- **Menu bar rows** (the SVG family's `MenuBar`, the File menu): the menu opens, any
+  submenu on the way opens, the row takes the focus and pulses.
+- **Toolbar buttons**: the button is scrolled into view; a button folded into a toolbar's
+  More (…) menu opens that menu first and the row there pulses. The button takes the focus.
+- **Ribbon controls** (Docs, Sheets, PDF): the ribbon switches to the tab that holds the
+  control (a collapsed ribbon shows it), then the control takes the focus and pulses.
+- **Artboard top bar and panels**: as toolbar buttons; a command in a top-bar menu opens it.
+- **Commands with no visible place**: a shortcut-only command shows a short note "Shortcut:
+  X", a context-menu-only one "In the right-click menu"; nothing opens.
+- A command whose place cannot be shown right now (its panel is closed by the document's
+  state) shows "Not available here right now".
+
+The pulse: a 2 px outline in the editor's accent (`--accent`) with a 2 px offset, three
+soft pulses over about 1.5 s; with reduced motion it is a steady outline for 1.5 s.
+The note is a small `role="status"` bubble under the button for about 3 s, drawn by the
+search's own code in every editor (the editors' toast hosts differ).
+
+## The index and the adapters
+
+- Each editor gives `QuickAccess` a `search` function returning its **adapter**
+  (`CommandSearchSource`, `packages/ui/src/command-search/types.ts`), usually through a
+  dynamic import so its code is on use too:
+  - `editor`: the alias file's key (`docs`, `sheets`, `pdf`, `design`, `image`, …);
+  - `commands()`: the commands, read **at open time from the editor's live command data**
+    (its menu model, toolbar and ribbon definitions, shortcut list), never from a
+    hand-written list, so a command that moves is found where it now is;
+  - `reveal(id)`: opens what holds the command and returns its element, or null.
+- Each command has a stable **command id**, the same string as its control's
+  `data-command` attribute (or, where a control already has a stable attribute of its own,
+  that attribute, which the adapter's `reveal` finds). The shared code adds the File menu's
+  rows (from the File menu in the same row) and quick access's Save, Undo and Redo to every
+  editor's list.
+- A command is `{ id, name, nameEn, path, shortcut?, disabled?, reason?, place }`;
+  `place` is `menu`, `toolbar`, `ribbon`, `panel`, `shortcut` or `context`.
+- Shared helpers for adapters (`@gladoffice/ui/command-search`): `menuBarCommands` walks a
+  `MenuBar` model (submenus included) and `revealMenuBarRow` opens a menu and its submenus
+  and returns the row; `revealInToolbar` finds a button, through a More menu if folded;
+  `waitForElement` waits for a control to render.
+
+## Search quality
+
+- **Fields matched:** the name in the interface language, the English name, and the
+  aliases in both languages.
+- **Aliases** are keyed by command id in one file per editor,
+  `packages/ui/src/command-search/aliases/<lang>/<editor>.ts` (English written by us; other
+  languages translated later, Translation process in i18n.md), each value a comma-separated
+  list: `'image.rotate': 'turn, angle, tilt'`. Only the open editor's English file and its
+  interface language's file load.
+- **Normalisation:** lower case, Unicode compatibility forms (full-width Latin), Latin,
+  Greek, Cyrillic and Arabic diacritics dropped (accent-insensitive), punctuation as spaces,
+  the trailing "…" dropped. Japanese voiced marks stay.
+- **Ranking**, best first: exact match; prefix of the whole name; every query word a prefix
+  of a word of the name in order (word prefix); substring (CJK has no spaces, so this is how
+  Chinese and Japanese match); a fuzzy subsequence, scored down by the gaps between the
+  matched letters. The name in the interface language counts a little more than the English
+  name, and either more than an alias. Recently used results get a small boost (the last
+  eight per editor, kept in `localStorage` where it is available). Ties keep the editor's
+  order. At most 50 rows show.
+
+## Strings
+
+All new strings are in lazy dictionaries, `packages/ui/src/command-search/locales/<lang>.ts`,
+English as the source, loaded with the popover. The button's name in English ships with the
+quick-access group; in another language the button loads its dictionary the first time it is
+pointed at or focused, and its name and tooltip follow. Keys: `search`, `placeholder`,
+`noResults`, `shortcut`, `contextMenu`, `unavailable`, `quickAccess`, `results`, `disabled`.
+The aliases are translated with them (the TR12 package).
+
+## Acceptance (test names)
+
+Unit and component tests:
+
+- `matcher ranks exact, prefix, word prefix, substring, then fuzzy`
+  (`packages/ui/tests/command-search-match.test.ts`)
+- `matcher ignores case and accents and matches CJK by substring`
+- `matcher matches English names and aliases in both languages`
+- `recently used results rank first among equals`
+- `the popover lists results with name, path, shortcut and a dimmed disabled reason`
+  (`packages/ui/tests/command-search.test.ts`)
+- `arrow keys move through results; Enter or a click anywhere on a row reveals it`
+- `Escape and a press outside close the popover`
+- `acting on a shortcut-only or context-menu command shows a note and runs nothing`
+- `Search commands is the last quick-access button with its name and key`
+  (`packages/ui/tests/quick-access.test.ts`)
+- `Alt+Q opens the search on Windows and Linux; AltGr+Q and Alt+Shift+Q do not`
+- `Control-Command-U opens the search on macOS; Option-Q does not`
+- `the File menu rows and quick access are in every editor's index`
+- `menuBarCommands lists every row and submenu row with its path, and revealMenuBarRow opens them`
+- `the reveal pulses with an accent outline and respects reduced motion`
+- `every alias key is a command id and the alias files have no empty entries`
+- Per editor (`<editor>: every searchable command can be located in the UI`, in each
+  editor's tests): every command of the adapter has a non-empty id and name and a path;
+  ids are unique; `reveal(id)` returns a connected element carrying that command id; every
+  alias key of the editor is one of its command ids. A command added without a locatable
+  id fails it.
+- `every editor with quick access passes command search` (`packages/ui/tests/quick-access.test.ts`,
+  reads the sources that draw `QuickAccess`).
+
+End to end (`e2e/web/command-search.spec.ts`, one test per editor family; run in the final
+run): `<editor>: search, Enter and the target is highlighted` for Docs, Sheets, PDF, Design,
+Slides, Image, SVG, Music, Audio and Code & Text: open with the button and with the key,
+type a query, press Enter, the target is visible, focused and carries the highlight, and
+nothing ran (the document is unchanged).

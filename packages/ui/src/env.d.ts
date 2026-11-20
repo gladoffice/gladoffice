@@ -16,3 +16,8 @@ declare module '*.css?inline' {
   const css: string
   export default css
 }
+
+/** Vite's lazy glob import (the command search's dictionaries and aliases) */
+interface ImportMeta {
+  glob<T>(pattern: string | string[]): Record<string, () => Promise<T>>
+}

@@ -38,7 +38,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (middleClick.test(path)) return 'middle-click'
   // the shape gallery and its clip paths: one request for Sheets' opening (config/shared-helpers.ts)
   if (uiShapes.test(path)) return 'shapes'
-  // the File menu, the quick-access group beside it with its icons and the icon component
+  // the File menu, the quick-access group beside it with its icons (Search commands' own and
+  // its key test, command-search/button.ts, which the editors' shortcut lists read too) and the icon component
   // they draw with, the Keyboard shortcuts button of the bottom bars (editors.md, Keyboard
   // shortcuts button): every editor's opening loads them all, so one request instead of several;
   // with the small helpers the editors share (config/shared-helpers.ts, editorHelpers) and the
@@ -65,4 +66,4 @@ const offThread =
   /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/timed-worker\.ts$|\/node_modules\/w3c-keyname\//
 const exportFonts = /\/packages\/artboard\/src\/(?:fonts\/embed|text\/list)\.ts$/
 const fileMenuParts =
-  /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|svelte\/(?:Icon|MenuBar|LibraryButton|ShortcutsButton)\.svelte|strings-file-menu\.ts|file-menu\.css|menu-bar-styles\.ts|menu-bar\.css\?inline)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/
+  /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|command-search\/button\.ts|svelte\/(?:Icon|MenuBar|LibraryButton|ShortcutsButton)\.svelte|strings-file-menu\.ts|file-menu\.css|menu-bar-styles\.ts|menu-bar\.css\?inline)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/
