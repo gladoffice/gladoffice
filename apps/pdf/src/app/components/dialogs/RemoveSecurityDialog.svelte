@@ -38,10 +38,9 @@
     >
       <label class={field}>
         <span class="pdf-label">{t('dialogs.removeSecurity.ownerPassword')}</span>
-        <!-- svelte-ignore a11y_autofocus -->
         <input
           type="password"
-          autofocus
+          data-autofocus
           data-testid="remove-security-password"
           class={input}
           bind:value={password}

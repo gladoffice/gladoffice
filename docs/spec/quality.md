@@ -1135,8 +1135,12 @@ Native browser features over hand-written ones, from the Modern Web Guidance sca
   on its padding does not. It focuses its first control and gives focus back on close. A
   choice asked from inside a modal (the artboard's `choiceDialog`, e.g. the font warning
   of Export and Print) is a modal `<dialog>` of its own, so it opens above; a toast is a
-  manual popover, so it shows over a modal. The artboard's `Modal.svelte` and
-  `OverlayHost.svelte`, the PDF editor's `Modal.svelte`, the Docs dialog shell
+  manual popover, so it shows over a modal (the shared toast, shell.md › One editor toast).
+  The artboard's `Modal.svelte` and
+  `OverlayHost.svelte`, the PDF editor's dialog frame (`Modal.svelte`, through the `modal`
+  action since 2026-11-20, like its XFA warning and CJK region dialogs: Tab wraps, the
+  Escape keydown closes, the `[data-autofocus]` control takes the first focus, else the
+  first control after the close button), the Docs dialog shell
   (`apps/docs/src/web-svelte/Dialog.svelte`, about 30 dialogs; a press on the backdrop
   closes, a dialog's own control may take the first focus) and the Sheets one
   (`apps/sheets/src/chrome/dialogs/Dialog.svelte`, through the `modal` action: the
@@ -1168,7 +1172,9 @@ frame` (`packages/ui/tests/dialog-tab.test.ts`), `an artboard modal keeps Tab in
 editor frame` (`e2e/web/artboard-modal-frame.spec.ts`), `Sheets dialogs are native modal dialogs:
 Escape (cancel) closes and focus returns to the opener`, `Escape in a search field that has
 text closes the dialog`, `a click on the Sheets backdrop cancels; one on the card or its padding does
-not` (`apps/sheets/tests/modal-dialog.test.ts`).
+not` (`apps/sheets/tests/modal-dialog.test.ts`), `a PDF dialog keeps Tab inside, closes on
+Escape and gives focus back to its opener`, `a PDF dialog's data-autofocus control takes the
+first focus` (`apps/pdf/tests/app/svelte-modal.test.ts`).
 - **One modal action** does all of the above for the dialogs the editors open on use: `modal`
   in `@gladoffice/ui/modal` (from the Sheets one, reuse audit 2026-11-15), with `onBackdrop`
   for the backdrop press. It listens for keys after the dialog's controls, Svelte's delegated

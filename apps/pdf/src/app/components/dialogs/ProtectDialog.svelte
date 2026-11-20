@@ -46,8 +46,7 @@
   <div class="pdf-fields">
     <label class={field}>
       <span class="pdf-label">{t('dialogs.protect.userPassword')}</span>
-      <!-- svelte-ignore a11y_autofocus -->
-      <input type="password" autofocus data-testid="protect-user" class={input} bind:value={user} />
+      <input type="password" data-autofocus data-testid="protect-user" class={input} bind:value={user} />
       <span class="pdf-hint">{t('dialogs.protect.userHint')}</span>
     </label>
     <label class={field}>

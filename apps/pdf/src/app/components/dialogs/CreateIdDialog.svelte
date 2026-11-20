@@ -57,8 +57,7 @@
   >
     <label class={field}>
       <span class="caption">{t('dialogs.createId.name')}</span>
-      <!-- svelte-ignore a11y_autofocus -->
-      <input autofocus data-testid="create-id-name" class={input} bind:value={name} />
+      <input data-autofocus data-testid="create-id-name" class={input} bind:value={name} />
     </label>
     <div class="pdf-pair">
       <label class={[field, 'cell']}>
