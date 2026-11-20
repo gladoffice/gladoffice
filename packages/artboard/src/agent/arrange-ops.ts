@@ -164,7 +164,7 @@ export const ARRANGE_OP_SCHEMAS = {
       grain: z
         .object({
           kind: z.enum(GRAIN_KINDS),
-          amount: z.number().min(0).max(1),
+          amount: z.number().min(0).max(1).describe('fraction 0–1: the strength'),
           size: z
             .number()
             .positive()

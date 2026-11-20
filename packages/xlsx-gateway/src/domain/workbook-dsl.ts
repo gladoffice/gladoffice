@@ -1145,7 +1145,7 @@ const groupRowsSchema = z
     sheetId: z.string().min(1),
     /** 1-based first row of the span */
     row: rowStartSchema,
-    count: z.number().int().min(1).max(100_000),
+    count: z.number().int().min(1).max(100_000).describe('number of rows, 1-100000'),
     /** default "group" */
     action: outlineActionSchema.optional(),
   })
@@ -1155,7 +1155,7 @@ const groupColsSchema = z.object({
   op: z.literal('group_cols'),
   sheetId: z.string().min(1),
   column: columnLabelSchema,
-  count: z.number().int().min(1).max(16_384),
+  count: z.number().int().min(1).max(16_384).describe('number of columns, 1-16384'),
   action: outlineActionSchema.optional(),
 })
 
