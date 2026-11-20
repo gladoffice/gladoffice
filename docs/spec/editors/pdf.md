@@ -35,7 +35,7 @@ Part of [editors.md](../editors.md).
 language download in a browser, never in the desktop app`
   (`tests/app/svelte-dialogs.test.ts`). The driver (word boxes, the best
   orientation) and its own-origin files are `@gladoffice/ocr`, shared with the image
-  editor's Recognise text (image-editor.md); `src/engine/ocr/` keeps the PDF parts
+  editor's Recognize text (image-editor.md); `src/engine/ocr/` keeps the PDF parts
   (rendering a page, the invisible text layer).
 - **OCR language** (owner, 2026-11-20): the OCR dialog starts in the language last chosen
   in either OCR dialog, the PDF editor's or the image editor's (localStorage

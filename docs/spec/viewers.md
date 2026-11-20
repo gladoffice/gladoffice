@@ -981,15 +981,19 @@ dark ground the viewer opens with (`@gladoffice/viewer-cad/svg`).
 
 - **Apple Keynote** (`key`) opens through the LibreOffice converter
   (`packages/office-convert`) as a new copy in Slides (`openOnly`: saved as pptx), like
-  `.ppt` (owner decision, 2026-11-11). **Pages and Numbers are Beta**: the converter build
-  lacks their filters, so `.pages` and `.numbers` are not routed in Alpha (no file kind,
-  no picker entry, no file handler). Where the
+  `.ppt` (owner decision, 2026-11-11). **Apple Pages, Numbers and Keynote, Visio and
+  Publisher are Alpha** (owner, 2026-11-20): each is routed in the web app as an open-only
+  format of its editor (`kindRegistry`, `apps/web/src/shell-registry.ts`: `pages` in Docs,
+  `numbers` in Sheets, `key` in Slides, `vsdx`, `vsd` and `pub` in Design), with no feature
+  switch, and read through the converter (the two items below); the desktop app carries the
+  same converter package (`apps/desktop/converter.json`, [desktop.md](desktop.md#release-workflow)). Where the
   converter is not deployed, or its build does not read the format (only formats listed
   in `convert/manifest.json` `reads` are tried), the existing `ConverterUnavailableError`
   text is shown. Finding (2026-11-11): the deployed Impress module has libetonyek's
   Keynote filter; the stock WebAssembly configuration strips the Pages and Numbers
-  filters from Writer and Calc (`ENABLE_WASM_STRIP_SWEXPORTS`, `…_SCEXPORTS`).
-- **Apple Pages and Numbers (Beta; owner, 2026-11-11).** `.pages` opens in Docs and
+  filters from Writer and Calc (`ENABLE_WASM_STRIP_SWEXPORTS`, `…_SCEXPORTS`); the rebuild below
+  restores them.
+- **Apple Pages and Numbers (owner, 2026-11-11; Alpha since 2026-11-20).** `.pages` opens in Docs and
   `.numbers` in Sheets through the converter as a new copy (`openOnly`, saved as docx and
   xlsx), like Keynote: the Writer and Calc modules are rebuilt keeping libetonyek and its
   `PagesImportFilter` and `NumbersImportFilter` (`tools/lo-wasm/patches/iwork-filters.patch`;
@@ -1009,7 +1013,7 @@ dark ground the viewer opens with (`@gladoffice/viewer-cad/svg`).
   +107 KB (26.80 MB). An owner's Pages file (2013+ format) opened in Docs in Chromium; no
   Numbers file was available, so Numbers is checked only as far as the filter is in the
   wasm and registered.
-- **Visio and Publisher into Design (Beta; owner, 2026-11-11).** `.vsdx`, `.vsd` (the same
+- **Visio and Publisher into Design (owner, 2026-11-11; Alpha since 2026-11-20).** `.vsdx`, `.vsd` (the same
   filter reads both) and `.pub` open as a **new design** (`openOnly`, saved as `.glad`):
   one design page per drawing or publication page, at the page's size, with shapes, text
   and pictures editable as far as the conversion keeps them. Route (lead decision,
@@ -1073,7 +1077,7 @@ dark ground the viewer opens with (`@gladoffice/viewer-cad/svg`).
   its legacy-modes package, each loaded on use. `.log` and other delimiter-separated
   text stay text. They are not added to the Home card's bubbles beyond the existing rule.
 
-Acceptance (Beta): `Pages files route to Docs and Numbers files to Sheets as open-only
+Acceptance (Alpha since 2026-11-20): `Pages files route to Docs and Numbers files to Sheets as open-only
 formats`, `Visio and Publisher files route to Design as open-only formats`, `a .pub file
 that is text opens in Code & Text` (`apps/web/tests/file-kind.test.ts`); `a format the
 deployed converter does not list is not tried` (`packages/office-convert/tests/convert.test.ts`);

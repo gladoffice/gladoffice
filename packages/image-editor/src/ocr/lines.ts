@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Recognised words as lines of text, in picture pixels, and the text layers they become
-// (docs/spec/image-editor.md, Recognise text).
+// Recognized words as lines of text, in picture pixels, and the text layers they become
+// (docs/spec/image-editor.md, Recognize text).
 import type { OcrRotation, OcrWord } from '@gladoffice/ocr'
 import type { TextSpec } from '../text/commit'
 import type { Box } from './area'

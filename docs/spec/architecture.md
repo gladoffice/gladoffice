@@ -24,7 +24,7 @@
 | `packages/i18n`            | Language list, formatting, shortcut notation                                                                                                                                                                                                   | Apache-2.0       |
 | `packages/office-convert`  | doc/rtf/odt, ppt/odp, xls/ods to and from OOXML through LibreOffice (WebAssembly, one module per family, loaded on use); `ConverterUnavailableError` until deployed                                                                            | Apache-2.0              |
 | `packages/pdf-text`        | Real text in PDFs made from laid-out pages: words read from the DOM, drawn over a page picture in hb-subset fonts (Sheets and Docs Export PDF)                                                                                                 | Apache-2.0              |
-| `packages/ocr`             | Text recognition shared by the PDF editor's OCR and the image editor's Recognise text: the tesseract.js driver and its own-origin files, loaded on use                                                                                         | Apache-2.0              |
+| `packages/ocr`             | Text recognition shared by the PDF editor's OCR and the image editor's Recognize text: the tesseract.js driver and its own-origin files, loaded on use                                                                                         | Apache-2.0              |
 | `packages/fonts`           | One font system for every editor: GladOffice fonts (files, catalogue, loader), device fonts, `sfntBytes`, the shared `FontPicker` ([fonts.md](fonts.md))                                                                                       | Apache-2.0              |
 | `packages/ai-web`          | BYOK provider settings and transport                                                                                                                                                                                                           | Apache-2.0              |
 | `packages/agent-core`      | ReAct agent loop                                                                                                                                                                                                                               | Apache-2.0       |
@@ -241,7 +241,7 @@ never stall in Converting`.
   (Writer / Impress / Calc), about 3% smaller. `tools/lo-wasm/README.md` records
   the measurements and why further data trimming and code splitting were not kept.
   The packaged release is
-  `../convert-release-2026-10-15/convert`; set
+  `../convert-release-2026-11-13/convert`; set
   `GLADOFFICE_CONVERT_DIR` to that folder for the web build. The 2026-10-14 package
   remains the baseline for the browser comparison tests.
   Acceptance: `LibreOffice's main thread converts each job from its message port`,

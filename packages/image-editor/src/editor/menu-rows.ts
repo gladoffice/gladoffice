@@ -22,7 +22,7 @@ import type { EditorState } from './state.svelte'
 /** Select › Feather, the row with its radius field */
 export { default as FeatherRow } from './FeatherRow.svelte'
 
-/** Recognise text's dialog beside the canvas (src/ocr/), loaded when the row is chosen */
+/** Recognize text's dialog beside the canvas (src/ocr/), loaded when the row is chosen */
 async function recogniseText(ed: EditorState) {
   settle(ed)
   const { default: dialog } = await import('../ocr/OcrDialog.svelte')
@@ -70,7 +70,7 @@ const packSections = (ed: EditorState, id: BarMenu): Section[] =>
 /**
  * The Image menu (docs/spec/image-editor.md, Menus beside File; owner decision, 2026-11-21):
  * Adjustments ▸ | Image size…, Canvas size…, Fit canvas to content | Image rotation ▸ |
- * Remove background…, Recognise text… | what other packs add (Insert from picture library…)
+ * Remove background…, Recognize text… | what other packs add (Insert from picture library…)
  */
 function imageSections(ed: EditorState, rotation: Section[], tools: Section): Section[] {
   const packs = packSections(ed, 'image')
