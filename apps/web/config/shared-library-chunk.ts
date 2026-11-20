@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import {
   artboardShared,
+  commandSearch,
   editorHelpers,
   middleClick,
   opCatalog,
@@ -36,6 +37,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (opCatalog.test(path)) return 'op-catalog'
   // the rule for middle, Ctrl and ⌘ clicks, loaded after the first paint (config/shared-helpers.ts)
   if (middleClick.test(path)) return 'middle-click'
+  // command search, one chunk on first use (config/shared-helpers.ts)
+  if (commandSearch.test(path)) return 'command-search'
   // the shape gallery and its clip paths: one request for Sheets' opening (config/shared-helpers.ts)
   if (uiShapes.test(path)) return 'shapes'
   // the File menu, the quick-access group beside it with its icons (Search commands' own and
