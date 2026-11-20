@@ -100,12 +100,10 @@ describe('UI consistency', () => {
   it('the card dialogs and the shortcuts list take the shared dialog frame', () => {
     // the stylesheet itself comes with the shell (apps/web/src/main.ts, packages/ui/src/dialog-frame.css)
     expect(editor).toContain("'pe-dialog gladoffice-dialog'")
-    expect(shortcuts).toMatch(/class="pe-sc gladoffice-dialog"/)
+    // the shortcuts list is the shared one (docs/spec/editors.md, Keyboard shortcuts button)
+    expect(shortcuts).toContain("from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'")
     // so neither draws the frame again: no padding, border, radius, fill or shadow of its own
-    for (const [source, selector] of [
-      [editor, '.pe-dialog {'],
-      [shortcuts, '.pe-sc {'],
-    ] as const) {
+    for (const [source, selector] of [[editor, '.pe-dialog {']] as const) {
       const decls = rule(style(source), selector)
       expect(decls, selector).not.toMatch(/padding|border|background|box-shadow|color:/)
     }
@@ -116,8 +114,6 @@ describe('UI consistency', () => {
     expect(dialogHeader).toContain('class="gladoffice-dialog-header"')
     expect(dialogHeader).toContain('class="gladoffice-dialog-title"')
     expect(dialogHeader).toMatch(/class="gladoffice-dialog-close"[^>]*aria-label=\{close\}/)
-    expect(shortcuts).toContain('<DialogHeader')
-    expect(shortcuts).not.toMatch(/<h2|\n {2}button \{/)
     // the library browser is the shared gallery dialog; its close button is the frame's
     expect(libraryDialog).toMatch(/class="gallery-dialog-close gladoffice-dialog-close"/)
     expect(style(library)).not.toContain('.pe-library-close')

@@ -83,7 +83,7 @@ it('a dialog loads when it first opens and shows the same content once loaded', 
   await vi.waitFor(() => expect(controller.sections.length).toBeGreaterThan(0), {
     timeout: 15_000,
   })
-  const dialog = () => target.querySelector('.modal')?.outerHTML
+  const dialog = () => target.querySelector('[data-shortcuts-dialog]')?.outerHTML
   controller.setShowShortcuts(true)
   flushSync()
   // not in the first open: it comes on the first open of the dialog

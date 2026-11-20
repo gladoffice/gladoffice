@@ -57,7 +57,6 @@
     suggest,
     editable,
     transposeAt = $bindable(),
-    shortcutsAt = $bindable(),
   }: {
     controller: MusicController
     player: Player
@@ -99,7 +98,6 @@
     suggest: () => void
     editable: boolean
     transposeAt: { x: number; y: number } | null
-    shortcutsAt: { x: number; y: number } | null
   } = $props()
 </script>
 
@@ -449,18 +447,6 @@
       <span class="music-tool-label">{t('ai')}</span>
     </button>
   {/if}
-  <button
-    type="button"
-    class="gladoffice-tool-button music-shortcuts-button"
-    aria-haspopup="dialog"
-    aria-expanded={!!shortcutsAt}
-    aria-label={t('shortcutsHelp')}
-    title={t('shortcutsHelp')}
-    onclick={(event) => {
-      const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
-      shortcutsAt = shortcutsAt ? null : { x: box.left, y: box.bottom }
-    }}>?</button
-  >
   <span
     class="music-render-state"
     aria-live="polite"
@@ -489,11 +475,5 @@
      field to 30 px and moved File's line down (docs/spec/shell.md, The File row) */
   .music-tempo {
     max-block-size: var(--control-height);
-  }
-  @media (pointer: coarse) {
-    .music-shortcuts-button {
-      min-width: 44px;
-      min-height: 44px;
-    }
   }
 </style>

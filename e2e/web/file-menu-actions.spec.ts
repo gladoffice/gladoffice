@@ -179,7 +179,6 @@ const targets: Record<string, Target> = {
       },
       'Export/EPUB (.epub)': { download: true, name: 'Untitled.epub', magic: zip, slow: true },
       Preferences: { dialog: /^Preferences/ },
-      'Keyboard Shortcuts': { dialog: /^Keyboard Shortcuts/ },
     },
   },
   sheets: {

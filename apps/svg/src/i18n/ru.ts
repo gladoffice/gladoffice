@@ -6,7 +6,6 @@ export default {
 
   'menu.edit': 'Правка',
   'menu.view': 'Вид',
-  'menu.help': 'Справка',
   'menu.file.placeImage': 'Вставить изображение…',
   'menu.file.importLottie': 'Импортировать Lottie…',
   'menu.file.export': 'Экспортировать…',
@@ -28,7 +27,6 @@ export default {
   'menu.view.designMode': 'Режим дизайна',
   'menu.view.animateMode': 'Режим анимации',
   'menu.view.snap': 'Привязка',
-  'menu.help.shortcuts': 'Сочетания клавиш',
   'menu.assets': 'Ресурсы',
   'menu.assetsTip': 'Вставить из ресурсов SVG',
 
@@ -384,10 +382,7 @@ export default {
   'panel.timeline': 'Временная шкала',
 
   'shortcuts.title': 'Сочетания клавиш',
-  'shortcuts.description': 'Сочетания клавиш, доступные в редакторе.',
   'shortcuts.close': 'Закрыть сочетания клавиш',
-  'shortcuts.shortcut': 'Сочетание',
-  'shortcuts.action': 'Действие',
   'shortcuts.group.tools': 'Инструменты',
   'shortcuts.group.edit': 'Правка',
   'shortcuts.group.view': 'Вид',

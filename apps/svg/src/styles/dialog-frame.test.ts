@@ -21,10 +21,6 @@ function rule(selector: string): string {
 
 const dialogs = {
   export: ['components/ExportDialog/ExportDialog.svelte', '.gladoffice-svg .export-dialog'],
-  shortcuts: [
-    'components/ShortcutsModal/ShortcutsModal.svelte',
-    '.gladoffice-svg .shortcuts-modal',
-  ],
   easing: ['components/EasingEditor/EasingEditor.svelte', '.gladoffice-svg .easing-editor'],
 } as const
 
@@ -81,12 +77,20 @@ describe('SVG dialog frame', () => {
     expect(rule('.gladoffice-svg .export-dialog-tabs button')).toContain('min-height: 38px')
   })
 
-  it('toasts sit above the export dialog and the shortcuts sheet', () => {
+  // the shortcuts list is the shared one (editors.md, Keyboard shortcuts button), a modal
+  // <dialog> in the top layer
+  it('the shortcuts list is the shared one', () => {
+    expect(read('components/ShortcutsModal/ShortcutsModal.svelte')).toContain(
+      "from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'",
+    )
+    expect(css).not.toContain('.shortcuts-modal')
+  })
+
+  it('toasts sit above the export dialog', () => {
     // the PDF notices are shown while the dialog is still open
     const layer = (selector: string) => Number(/z-index: (\d+)/.exec(rule(selector))![1])
     const toasts = layer('.gladoffice-svg .toast-list')
     expect(toasts).toBeGreaterThan(layer('.gladoffice-svg .export-dialog-backdrop'))
-    expect(toasts).toBeGreaterThan(layer('.gladoffice-svg .shortcuts-modal-backdrop'))
   })
 
   it('the SVG root states the on-accent colour the frame reads', () => {

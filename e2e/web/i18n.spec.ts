@@ -128,7 +128,7 @@ test('switching language updates shortcut labels live', async ({ page }) => {
   await page.keyboard.press('Escape')
   await frame.locator('.tiptap').first().click()
   await page.keyboard.press('Control+/')
-  const shortcuts = frame.locator('.modal-shortcuts')
+  const shortcuts = frame.locator('[data-shortcuts-dialog]')
   await expect(shortcuts.locator('kbd').filter({ hasText: /^Ctrl\+Entrée$/ })).toBeVisible()
   await expect(shortcuts.locator('kbd').filter({ hasText: /^Ctrl\+Maj\+S$/ })).toBeVisible()
 

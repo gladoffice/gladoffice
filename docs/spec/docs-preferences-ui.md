@@ -2,8 +2,11 @@
 
 # Docs preferences dialogs in Svelte
 
-Preferences, Keyboard Shortcuts and AutoCorrect Options use the shared Svelte
-Dialog. Their original React exports remain temporary mounting adapters; the
+Preferences and AutoCorrect Options use the shared Svelte Dialog; Keyboard
+Shortcuts is the editors' shared list with its filter field
+(`@gladoffice/ui/svelte/ShortcutsDialog.svelte`, editors.md, Keyboard shortcuts button),
+opened by Ctrl/⌘+/ and by the status bar's Keyboard shortcuts button, the last control
+before Zoom out (owner request, 2026-11-20; it left the File menu). Their original React exports remain temporary mounting adapters; the
 Svelte components and their runtime dependencies do not import React.
 
 Preferences preserves all five measurement units: inches, centimeters,

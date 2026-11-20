@@ -454,7 +454,6 @@ export default {
   'Show pages': 'Zobrazit stránky',
   'Hide pages': 'Skrýt stránky',
   'Page {n} / {total}': 'Stránka {n} / {total}',
-  'Keyboard shortcuts (?)': 'Klávesové zkratky (?)',
   'Zoom out': 'Oddálit',
   'Reset zoom to 100%': 'Obnovit přiblížení na 100 %',
   'Zoom in': 'Přiblížit',

@@ -47,9 +47,9 @@ describe('Music dialog frame', () => {
     expect(rule('.music-popover,\n.music-menu')).not.toMatch(
       /padding|border:|border-radius|background|box-shadow/,
     )
-    // the menu and the two lists keep the menu look
+    // the menu and the problems list keep the menu look
     expect(rule('.music-menu,\n.music-list-popover')).toMatch(/border-radius: var\(--radius-lg\)/)
-    for (const marker of ['music-issue-list', 'music-shortcuts'])
+    for (const marker of ['music-issue-list'])
       expect(read('MusicEditor.svelte')).toMatch(
         new RegExp(`class="music-popover music-list-popover ${marker}"`),
       )

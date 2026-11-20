@@ -31,12 +31,13 @@ const key = (el: HTMLElement, k: string) => {
   flushSync()
 }
 
-it('the status bar zoom group reads Present, zoom out, slider, zoom in, percentage, fit width, fit page', () => {
+it('the status bar zoom group reads Present, keyboard shortcuts, zoom out, slider, zoom in, percentage, fit width, fit page', () => {
   const names = [...zoomGroup().querySelectorAll<HTMLElement>('button, [role="slider"]')].map(
     (el) => el.getAttribute('aria-label') ?? el.textContent?.trim(),
   )
   expect(names).toEqual([
     'Present',
+    'Keyboard shortcuts',
     'Zoom out',
     'Zoom',
     'Zoom in',
@@ -50,6 +51,20 @@ it('the status bar zoom group reads Present, zoom out, slider, zoom in, percenta
     'Present full screen (Ctrl+Alt+P)',
   )
   expect(percent().textContent?.trim()).toBe('49%')
+})
+
+it('the shortcuts button is the last control before Zoom out', async () => {
+  const controls = [
+    ...document.querySelectorAll<HTMLElement>('.status-bar button, .status-bar [role="slider"]'),
+  ]
+  const zoomOut = controls.findIndex((el) => el.getAttribute('aria-label') === 'Zoom out')
+  const button = controls[zoomOut - 1]!
+  expect(button.hasAttribute('data-shortcuts-button')).toBe(true)
+  expect(button.title).toBe('Keyboard shortcuts (?)')
+  expect(document.querySelectorAll('[data-shortcuts-button]')).toHaveLength(1)
+  await fireEvent.click(button)
+  expect(ui.dialog).toBe('shortcuts')
+  ui.dialog = null
 })
 
 it('Present in the status bar starts the show like the top bar', async () => {

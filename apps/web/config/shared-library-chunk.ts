@@ -36,7 +36,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   // the shape gallery and its clip paths: one request for Sheets' opening (config/shared-helpers.ts)
   if (uiShapes.test(path)) return 'shapes'
   // the File menu, the quick-access group beside it with its icons and the icon component
-  // they draw with: every editor's opening loads them all, so one request instead of several;
+  // they draw with, the Keyboard shortcuts button of the bottom bars (editors.md, Keyboard
+  // shortcuts button): every editor's opening loads them all, so one request instead of several;
   // with the small helpers the editors share (config/shared-helpers.ts, editorHelpers) and the
   // SVG family's menu bar and library button with their stylesheet as text, which only a
   // family piece puts into its document (about 3 KB Brotli; Image, Audio, Music, Code & Text,
@@ -61,4 +62,4 @@ const offThread =
   /\/packages\/markdown-docx\/src\/(?:off-thread|markup-jobs|diagrams-core)\.ts$|\/packages\/platform\/src\/timed-worker\.ts$|\/node_modules\/w3c-keyname\//
 const exportFonts = /\/packages\/artboard\/src\/(?:fonts\/embed|text\/list)\.ts$/
 const fileMenuParts =
-  /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|svelte\/(?:Icon|MenuBar|LibraryButton)\.svelte|strings-file-menu\.ts|file-menu\.css|menu-bar-styles\.ts|menu-bar\.css\?inline)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/
+  /\/packages\/ui\/src\/(?:FileMenu\.svelte|QuickAccess\.svelte|svelte\/(?:Icon|MenuBar|LibraryButton|ShortcutsButton)\.svelte|strings-file-menu\.ts|file-menu\.css|menu-bar-styles\.ts|menu-bar\.css\?inline)(?:\?|$)|\/node_modules\/lucide\/dist\/esm\/icons\/(?:save|undo-2|redo-2)\.mjs\?lucide-for=ui$/

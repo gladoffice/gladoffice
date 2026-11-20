@@ -6,7 +6,6 @@ export default {
 
   'menu.edit': '编辑',
   'menu.view': '视图',
-  'menu.help': '帮助',
   'menu.file.placeImage': '置入图片…',
   'menu.file.importLottie': '导入Lottie…',
   'menu.file.export': '导出…',
@@ -28,7 +27,6 @@ export default {
   'menu.view.designMode': '设计模式',
   'menu.view.animateMode': '动画模式',
   'menu.view.snap': '吸附',
-  'menu.help.shortcuts': '键盘快捷键',
   'menu.assets': '素材',
   'menu.assetsTip': '从SVG素材库插入',
 
@@ -374,10 +372,7 @@ export default {
   'panel.timeline': '时间轴',
 
   'shortcuts.title': '键盘快捷键',
-  'shortcuts.description': '编辑器中可用的快捷键。',
   'shortcuts.close': '关闭键盘快捷键',
-  'shortcuts.shortcut': '快捷键',
-  'shortcuts.action': '操作',
   'shortcuts.group.tools': '工具',
   'shortcuts.group.edit': '编辑',
   'shortcuts.group.view': '视图',

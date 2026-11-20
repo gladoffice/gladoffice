@@ -6,7 +6,6 @@ export default {
 
   'menu.edit': 'Bewerken',
   'menu.view': 'Weergave',
-  'menu.help': 'Help',
   'menu.file.placeImage': 'Afbeelding plaatsen…',
   'menu.file.importLottie': 'Lottie importeren…',
   'menu.file.export': 'Exporteren…',
@@ -28,7 +27,6 @@ export default {
   'menu.view.designMode': 'Ontwerpmodus',
   'menu.view.animateMode': 'Animatiemodus',
   'menu.view.snap': 'Magnetisch uitlijnen',
-  'menu.help.shortcuts': 'Sneltoetsen',
   'menu.assets': 'Grafische elementen',
   'menu.assetsTip': 'Invoegen vanuit SVG-assets',
 
@@ -385,10 +383,7 @@ export default {
   'panel.timeline': 'Tijdlijn',
 
   'shortcuts.title': 'Sneltoetsen',
-  'shortcuts.description': 'Beschikbare sneltoetsen in de editor.',
   'shortcuts.close': 'Sneltoetsen sluiten',
-  'shortcuts.shortcut': 'Sneltoets',
-  'shortcuts.action': 'Actie',
   'shortcuts.group.tools': 'Gereedschappen',
   'shortcuts.group.edit': 'Bewerken',
   'shortcuts.group.view': 'Weergave',

@@ -884,20 +884,14 @@
 .music-issues:hover {
   text-decoration: underline;
 }
-/* the problems list and the keyboard shortcuts help (Check; Keyboard) */
-.music-issue-list,
-.music-shortcuts {
+/* the problems list (Check) */
+.music-issue-list {
   width: 360px;
 }
-.music-issue-list ul,
-.music-shortcuts ul {
+.music-issue-list ul {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.music-shortcuts li {
-  padding: var(--space-1) 0;
-  font-size: var(--text-sm);
 }
 .music-issue-list button {
   width: 100%;

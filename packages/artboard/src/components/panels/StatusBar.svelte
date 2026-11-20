@@ -1,14 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
-  import {
-    BookOpen,
-    GalleryHorizontal,
-    Keyboard,
-    LayoutGrid,
-    ListTree,
-    PanelsTopLeft,
-    Play,
-  } from 'lucide'
+  import { BookOpen, GalleryHorizontal, LayoutGrid, ListTree, PanelsTopLeft, Play } from 'lucide'
   import { platformShortcuts } from '@gladoffice/i18n'
   import { locale } from '../../i18n/locale.svelte'
   import { resolveKind } from '../../export/html/kind'
@@ -21,6 +13,7 @@
   import { isVideo } from '../../video/model'
   import { fitCanvas } from '../actions'
   import ZoomGroup from '@gladoffice/ui/svelte/ZoomGroup.svelte'
+  import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
 
   /** Slim footer: page indicator + zoom controls. */
   /** a phone-width window (the editor's own breakpoint); read from the width so test
@@ -120,9 +113,6 @@
         <Icon icon={LayoutGrid} size={14} />
       </IconBtn>
     {/if}
-    <IconBtn label={t('Keyboard shortcuts (?)')} onclick={() => (ui.dialog = 'shortcuts')}>
-      <Icon icon={Keyboard} size={14} />
-    </IconBtn>
   </div>
 
   <ZoomGroup
@@ -161,6 +151,12 @@
       >
         <Icon icon={Play} size={14} />
       </IconBtn>
+      <!-- the last control before Zoom out (editors.md, Keyboard shortcuts button) -->
+      <ShortcutsButton
+        label={t('Keyboard shortcuts')}
+        class="shortcuts"
+        onclick={() => (ui.dialog = 'shortcuts')}
+      />
     {/snippet}
   </ZoomGroup>
 </div>
@@ -240,7 +236,8 @@
 
   /* Present (an IconBtn) and the zoom group (@gladoffice/ui ZoomGroup) take these classes
      as props */
-  .status-bar :global(.present) {
+  .status-bar :global(.present),
+  .status-bar :global(.shortcuts) {
     display: none;
   }
 
@@ -256,7 +253,8 @@
   }
 
   @media (width >= 40rem) {
-    .status-bar :global(.present) {
+    .status-bar :global(.present),
+    .status-bar :global(.shortcuts) {
       display: flex;
     }
 

@@ -457,7 +457,6 @@ export default {
   'Show pages': 'Pagina’s tonen',
   'Hide pages': 'Pagina’s verbergen',
   'Page {n} / {total}': 'Pagina {n} / {total}',
-  'Keyboard shortcuts (?)': 'Sneltoetsen (?)',
   'Zoom out': 'Uitzoomen',
   'Reset zoom to 100%': 'Zoom terugzetten naar 100%',
   'Zoom in': 'Inzoomen',

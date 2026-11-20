@@ -6,7 +6,6 @@ export default {
 
   'menu.edit': 'Edit',
   'menu.view': 'Tampilan',
-  'menu.help': 'Bantuan',
   'menu.file.placeImage': 'Sisipkan gambar…',
   'menu.file.importLottie': 'Impor Lottie…',
   'menu.file.export': 'Ekspor…',
@@ -28,7 +27,6 @@ export default {
   'menu.view.designMode': 'Mode Desain',
   'menu.view.animateMode': 'Mode Animasi',
   'menu.view.snap': 'Snap',
-  'menu.help.shortcuts': 'Pintasan Keyboard',
   'menu.assets': 'Aset',
   'menu.assetsTip': 'Sisipkan dari aset SVG',
 
@@ -382,10 +380,7 @@ export default {
   'panel.timeline': 'Timeline',
 
   'shortcuts.title': 'Pintasan Keyboard',
-  'shortcuts.description': 'Pintasan yang tersedia di editor.',
   'shortcuts.close': 'Tutup pintasan keyboard',
-  'shortcuts.shortcut': 'Pintasan',
-  'shortcuts.action': 'Tindakan',
   'shortcuts.group.tools': 'Alat',
   'shortcuts.group.edit': 'Edit',
   'shortcuts.group.view': 'Tampilan',

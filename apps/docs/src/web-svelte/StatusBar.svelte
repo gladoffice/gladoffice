@@ -1,11 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Modified by GladOffice. -->
 <script lang="ts">
-  import type { Lang } from '@gladoffice/i18n'
+  import { platformShortcuts, type Lang } from '@gladoffice/i18n'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
   import { BookOpen, FileText, Globe, ListTree } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import ZoomGroup from '@gladoffice/ui/svelte/ZoomGroup.svelte'
+  import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
   import type { ViewMode } from '../renderer/doc-state'
   import {
     clampDocsZoom,
@@ -31,6 +32,7 @@
     onReadMode,
     onZoom,
     onZoomFit,
+    onShortcuts,
     lang,
   }: {
     hasDoc: boolean
@@ -49,6 +51,8 @@
     onReadMode(value: boolean): void
     onZoom(value: number): void
     onZoomFit(mode: ZoomFitMode): void
+    /** opens the Keyboard Shortcuts list (editors.md, Keyboard shortcuts button) */
+    onShortcuts(): void
     lang: Lang
   } = $props()
   const t: TFunc = (key, values) => translate(lang, key, values)
@@ -120,6 +124,12 @@
           onclick={() => onReadMode(!readMode)}><Icon icon={BookOpen} /></button
         >
       </div>
+      <!-- the last control before Zoom out (docs/spec/editors.md, Keyboard shortcuts button) -->
+      <ShortcutsButton
+        label={t('appScTitle')}
+        keys={platformShortcuts('⌘/', lang)}
+        onclick={onShortcuts}
+      />
       <ZoomGroup
         zoom={zoom / 100}
         min={DOCS_ZOOM_MIN / 100}

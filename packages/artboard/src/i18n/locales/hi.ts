@@ -454,7 +454,6 @@ export default {
   'Show pages': 'पेज दिखाएँ',
   'Hide pages': 'पेज छिपाएँ',
   'Page {n} / {total}': 'पेज {n} / {total}',
-  'Keyboard shortcuts (?)': 'कीबोर्ड शॉर्टकट (?)',
   'Zoom out': 'ज़ूम आउट',
   'Reset zoom to 100%': 'ज़ूम 100% पर रीसेट करें',
   'Zoom in': 'ज़ूम इन',

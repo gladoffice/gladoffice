@@ -15,9 +15,9 @@ function render(onClose = () => {}, aiAvailable = true) {
   const { container, unmount } = mountSvelte(ShortcutsDialog, { onClose, lang: 'en', aiAvailable })
   return {
     container,
-    rows: () => [...container.querySelectorAll('.sc-row')],
+    rows: () => [...container.querySelectorAll('.shortcuts-row')],
     type: (value: string) => {
-      const input = container.querySelector<HTMLInputElement>('.sc-filter')!
+      const input = container.querySelector<HTMLInputElement>('.shortcuts-filter')!
       const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
       act(() => {
         setter.call(input, value)
@@ -32,13 +32,13 @@ describe('ShortcutsDialog', () => {
   it('lists every registry entry under a group heading', () => {
     const view = render()
     expect(view.rows().length).toBe(SHORTCUTS.length)
-    expect(view.container.querySelectorAll('.sc-group h3').length).toBeGreaterThan(3)
+    expect(view.container.querySelectorAll('.shortcuts-group h3').length).toBeGreaterThan(3)
     view.unmount()
   })
 
   it('Docs Shortcuts hides the AI shortcuts until AI is configured', () => {
     const labels = (view: ReturnType<typeof render>) =>
-      view.rows().map((row) => row.querySelector('.sc-label')!.textContent)
+      view.rows().map((row) => row.querySelector('.shortcuts-label')!.textContent)
     const off = render(undefined, false)
     expect(labels(off)).not.toContain(t('appScProofread'))
     expect(off.rows().length).toBe(SHORTCUTS.filter((def) => !def.ai).length)
@@ -53,13 +53,13 @@ describe('ShortcutsDialog', () => {
     view.type(t('ribbonPageBreak'))
     expect(view.rows().length).toBe(1)
     view.type('F9')
-    expect(view.rows().map((row) => row.querySelector('.sc-label')!.textContent)).toEqual([
+    expect(view.rows().map((row) => row.querySelector('.shortcuts-label')!.textContent)).toEqual([
       t('appUpdateField'),
       t('appToggleFieldCodes'),
     ])
     view.type('nothing here')
     expect(view.rows().length).toBe(0)
-    expect(view.container.querySelector('.sc-empty')).not.toBeNull()
+    expect(view.container.querySelector('.shortcuts-empty')).not.toBeNull()
     view.unmount()
   })
 
@@ -69,7 +69,7 @@ describe('ShortcutsDialog', () => {
     const dialog = view.container.querySelector('dialog')!
     act(() => {
       view.container
-        .querySelector<HTMLElement>('[role=dialog]')!
+        .querySelector<HTMLElement>('dialog')!
         .dispatchEvent(
           new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
         )

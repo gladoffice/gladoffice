@@ -916,16 +916,41 @@ describe('music editor interaction fixes', () => {
     expect(host.querySelector('.music-bar-number.selected')?.textContent?.trim()).toBe('3')
   })
 
-  it("the toolbar's ? button lists the keyboard shortcuts", async () => {
-    const { host, button } = await open()
-    const help = button(en.shortcutsHelp)
-    expect(help.textContent?.trim()).toBe('?')
+  it('the shortcuts button is the last control before Zoom out and opens the list', async () => {
+    const { host } = await open()
+    expect(host.querySelector('.music-toolbar [data-shortcuts-button]')).toBeNull()
+    const zoomOut = await vi.waitFor(() => {
+      const found = host.querySelector<HTMLElement>(
+        `.music-status button[aria-label="${en.zoomOut}"]`,
+      )
+      expect(found).not.toBeNull()
+      return found!
+    })
+    const controls = [
+      ...host.querySelectorAll<HTMLElement>('.music-status button, .music-status [role="slider"]'),
+    ]
+    const help = controls[controls.indexOf(zoomOut) - 1]!
+    expect(help.hasAttribute('data-shortcuts-button')).toBe(true)
+    expect(help.getAttribute('aria-label')).toBe(en.shortcutsHelp)
+    expect(help.title).toBe(`${en.shortcutsHelp} (?)`)
     help.click()
     flushSync()
-    const rows = [...host.querySelectorAll('.music-shortcuts li')].map((li) => li.textContent)
-    expect(rows[0]).toBe('A–G: write a note')
-    expect(rows.at(-1)).toBe('Space: play or stop')
+    const list = await vi.waitFor(() => {
+      const found = document.querySelector<HTMLElement>('[data-shortcuts-dialog]')
+      expect(found).not.toBeNull()
+      return found!
+    })
+    expect(list.querySelector('h2')?.textContent).toBe(en.shortcutsHelp)
+    const rows = [...list.querySelectorAll('.shortcuts-row')].map((row) => [
+      row.querySelector('dt')?.textContent,
+      row.querySelector('kbd')?.textContent,
+    ])
+    expect(rows[0]).toEqual(['write a note', 'A–G'])
+    expect(rows.at(-1)).toEqual(['play or stop', 'Space'])
     expect(rows).toHaveLength(en.keyboardShortcuts.split(';').length)
+    list.querySelector<HTMLButtonElement>('[data-close]')!.click()
+    flushSync()
+    expect(document.querySelector('[data-shortcuts-dialog]')).toBeNull()
   })
 
   it('a double click on the title renames the song in place', async () => {

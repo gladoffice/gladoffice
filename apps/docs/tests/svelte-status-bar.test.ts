@@ -16,6 +16,7 @@ afterEach(() => {
 
 function setup(zoom = 100) {
   const fit = vi.fn()
+  const shortcuts = vi.fn()
   const props: ComponentProps<typeof StatusBar> = createComponentProps({
     hasDoc: true,
     lang: 'en',
@@ -40,6 +41,7 @@ function setup(zoom = 100) {
       props.zoom = value
     },
     onZoomFit: fit,
+    onShortcuts: shortcuts,
   })
   const target = document.body.appendChild(document.createElement('div'))
   const component = mount(StatusBar, { target, props })
@@ -49,7 +51,7 @@ function setup(zoom = 100) {
     [...target.querySelectorAll<HTMLElement>('[aria-label]')].find(
       (el) => el.getAttribute('aria-label') === translate('en', key),
     )!
-  return { target, props, fit, named }
+  return { target, props, fit, shortcuts, named }
 }
 
 it('Docs status bar view icons are lucide icons in 28 px buttons with the pressed view', async () => {
@@ -151,4 +153,20 @@ it('the status message is a live region that is there before any message', async
   await tick()
   expect(target.querySelector('[role="status"]')).toBe(region)
   expect(region!.textContent).toContain('Exporting HTML…')
+})
+
+it('the shortcuts button is the last control before Zoom out', () => {
+  const ui = setup()
+  const controls = [
+    ...ui.target.querySelectorAll<HTMLElement>(
+      '.status-right button, .status-right [role="slider"]',
+    ),
+  ]
+  const zoomOut = controls.indexOf(ui.named('ribbonZoomOut'))
+  const button = controls[zoomOut - 1]!
+  expect(button.hasAttribute('data-shortcuts-button')).toBe(true)
+  expect(button.getAttribute('aria-label')).toBe(translate('en', 'appScTitle'))
+  expect(button.title).toMatch(/^Keyboard Shortcuts \((Ctrl\+\/|⌘\/)\)$/)
+  button.click()
+  expect(ui.shortcuts).toHaveBeenCalledOnce()
 })

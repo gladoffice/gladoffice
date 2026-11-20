@@ -716,6 +716,10 @@ Owner request, 2026-11-09: the bottom right of the status bar reads, left to rig
 
 - **Present** (Play icon, icon only) does what the top bar's Present does (`ui.presenting`),
   with the same tooltip "Present full screen (Ctrl+Alt+P)" and name "Present".
+- **Keyboard shortcuts** (owner request, 2026-11-20) follows Present, the last control before
+  Zoom out: the shared button and list (editors.md, Keyboard shortcuts button); like Present it
+  is hidden on a phone, where the command palette opens the list. Test
+  (`StatusBar.test.ts`): `the shortcuts button is the last control before Zoom out`.
 - **Zoom out / Zoom in** step the zoom by 1.2 about the canvas centre, as before.
 - **The slider** is a short track (96 px) with a draggable thumb and a centre tick that
   stands for 100 %. Like PowerPoint, the left half maps the minimum zoom (10 %) linearly up

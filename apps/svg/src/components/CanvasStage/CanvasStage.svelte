@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
   import { setContext, untrack } from 'svelte'
   import { createRenderIdScope } from '../../io/render-ids'
   import { hasBackground } from '../../model/background'
@@ -441,6 +442,12 @@
       aria-label={t('canvas.zoomControls')}
       onpointerdown={(event) => event.stopPropagation()}
     >
+      <!-- the last control before Zoom out (docs/spec/editors.md, Keyboard shortcuts button) -->
+      <ShortcutsButton
+        label={t('shortcuts.title')}
+        keys={t('shortcuts.keys.open')}
+        onclick={() => (editor.view.shortcutsOpen = true)}
+      />
       {#await zoomGroup then { default: ZoomGroup }}
         <ZoomGroup
           {zoom}

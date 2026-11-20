@@ -48,6 +48,7 @@
   import Panel from './Panel.svelte'
   import PianoKeyboard from './PianoKeyboard.svelte'
   import ScoreView from './ScoreView.svelte'
+  import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
   /** the shared zoom group and its keys, loaded after the editor's first open (quality.md, Budgets) */
   const zoomGroup = import('@gladoffice/ui/svelte/ZoomGroup.svelte')
   let zoomKeys = $state.raw<Awaited<typeof zoomGroup>>()
@@ -1038,15 +1039,8 @@
   )
   /** the problems list, open above the count (docs/spec/music.md, Problems list) */
   let issuesAt = $state<{ x: number; y: number; gap: number } | null>(null)
-  /** the keyboard shortcuts help, open below its toolbar button */
-  let shortcutsAt = $state<{ x: number; y: number } | null>(null)
-  /** the shortcut summary as rows: split at its semicolons (Latin, CJK, Arabic) */
-  const shortcutRows = $derived(
-    t('keyboardShortcuts')
-      .split(/\s*[;；؛]\s*/u)
-      .map((row) => row.replace(/[.。．]\s*$/u, ''))
-      .filter(Boolean),
-  )
+  /** the Keyboard shortcuts list, opened from the status bar (editors.md, Keyboard shortcuts button) */
+  let shortcutsOpen = $state(false)
   /** A problem's row: its note or bar is selected, a setting opens its panel tab. */
   function goToIssue(issue: Issue): void {
     issuesAt = null
@@ -1317,7 +1311,6 @@
     {suggest}
     {editable}
     bind:transposeAt
-    bind:shortcutsAt
   />
 
   <NotePalette
@@ -1519,6 +1512,8 @@
         })}</span
       >
       <span>{controller.doc.global.timeSig.join('/')}</span>
+      <!-- the last control before Zoom out (docs/spec/editors.md, Keyboard shortcuts button) -->
+      <ShortcutsButton label={t('shortcutsHelp')} onclick={() => (shortcutsOpen = true)} />
       {#await zoomGroup then { default: ZoomGroup }}
         <ZoomGroup
           {zoom}
@@ -1597,23 +1592,16 @@
     </div>
   {/if}
 
-  {#if shortcutsAt}
-    <div
-      class="music-popover music-list-popover music-shortcuts"
-      popover="auto"
-      role="dialog"
-      aria-label={t('shortcutsHelp')}
-      tabindex="-1"
-      use:showPopover
-      use:fitOverlay={shortcutsAt}
-      ontoggle={(event) => event.newState === 'closed' && (shortcutsAt = null)}
-    >
-      <ul>
-        {#each shortcutRows as row, index (index)}
-          <li>{row}</li>
-        {/each}
-      </ul>
-    </div>
+  {#if shortcutsOpen}
+    <!-- the list loads when first opened, never in the first open (quality.md, Budgets) -->
+    {#await import('./ShortcutsList.svelte') then { default: ShortcutsList }}
+      <ShortcutsList
+        title={t('shortcutsHelp')}
+        closeLabel={t('close')}
+        summary={t('keyboardShortcuts')}
+        onClose={() => (shortcutsOpen = false)}
+      />
+    {/await}
   {/if}
 
   {#if menu}

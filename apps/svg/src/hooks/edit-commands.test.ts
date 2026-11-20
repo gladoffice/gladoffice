@@ -351,13 +351,29 @@ describe('panel buttons and menus that open things', { timeout: 30_000 }, () => 
     expect(node).toMatchObject({ type: 'path', name: 'low' })
   })
 
-  it('Help › Keyboard Shortcuts, File › Export and the mode switch open what they name', async () => {
-    const { editor, view, menu } = mountApp()
-    menu('Help', 'Keyboard Shortcuts')
-    await vi.waitFor(() => expect(document.querySelector('.shortcuts-modal')).not.toBeNull())
+  it('the shortcuts button, File › Export and the mode switch open what they name', async () => {
+    const { editor, view } = mountApp()
+    // the last control before Zoom out (editors.md, Keyboard shortcuts button); no Help menu
+    expect(view.queryByRole('button', { name: 'Help' })).toBeNull()
+    const zoomOut = await vi.waitFor(() => {
+      const found = view.container.querySelector<HTMLElement>(
+        '.zoom-controls button[aria-label="Zoom out"]',
+      )
+      expect(found).not.toBeNull()
+      return found!
+    })
+    const shortcuts = zoomOut
+      .closest('.zoom-controls')!
+      .querySelector<HTMLButtonElement>(':scope > button')!
+    expect(shortcuts.hasAttribute('data-shortcuts-button')).toBe(true)
+    expect(shortcuts.title).toBe('Keyboard Shortcuts (?)')
+    expect([...view.container.querySelectorAll('.zoom-controls button')].indexOf(zoomOut)).toBe(1)
+    shortcuts.click()
+    flushSync()
+    await vi.waitFor(() => expect(document.querySelector('[data-shortcuts-dialog]')).not.toBeNull())
     view.getByRole('button', { name: 'Close keyboard shortcuts' }).click()
     flushSync()
-    await vi.waitFor(() => expect(document.querySelector('.shortcuts-modal')).toBeNull())
+    await vi.waitFor(() => expect(document.querySelector('[data-shortcuts-dialog]')).toBeNull())
 
     view.container.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
     flushSync()

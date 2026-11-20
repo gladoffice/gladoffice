@@ -2986,89 +2986,6 @@
   background: var(--hover);
 }
 
-.gladoffice-svg .shortcuts-modal-backdrop {
-  position: fixed;
-  z-index: 55;
-  inset: 0;
-  display: grid;
-  padding: var(--space-6);
-  background: var(--color-bg-overlay);
-  place-items: center;
-}
-
-.gladoffice-svg .shortcuts-modal {
-  display: grid;
-  width: min(620px, calc(100vw - 48px));
-  max-height: min(700px, calc(100dvh - 48px));
-  grid-template-rows: auto minmax(0, 1fr);
-  overflow: hidden;
-}
-
-/* the title and its one line of description; the frame's title bar holds them */
-.gladoffice-svg .shortcuts-modal-heading {
-  flex: 1;
-  min-width: 0;
-}
-
-.gladoffice-svg .shortcuts-modal-heading p {
-  margin: 2px 0 0;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-}
-
-.gladoffice-svg .shortcuts-table-wrap {
-  min-height: 0;
-  overflow: auto;
-}
-
-.gladoffice-svg .shortcuts-modal h3 {
-  margin: 0;
-  padding: var(--space-4) 0 var(--space-2);
-  color: var(--text);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-
-.gladoffice-svg .shortcuts-modal table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-sm);
-}
-
-.gladoffice-svg .shortcuts-modal th,
-.gladoffice-svg .shortcuts-modal td {
-  padding: var(--space-3) var(--space-2);
-  border-bottom: 1px solid var(--border-subtle);
-  text-align: start;
-}
-
-.gladoffice-svg .shortcuts-modal th {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  color: var(--text-tertiary);
-  background: var(--surface);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.gladoffice-svg .shortcuts-modal th:first-child,
-.gladoffice-svg .shortcuts-modal td:first-child {
-  width: 210px;
-}
-
-.gladoffice-svg .shortcuts-modal kbd {
-  display: inline-block;
-  padding: 2px var(--space-2);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  background: var(--hover);
-  font: var(--text-xs) var(--font-ui);
-}
-
 /* --------------------------------------------------------------------------
    GladOffice suite layer: type, sizes and states from packages/ui/src/tokens.css,
    as in Code & Text (40px bars, 28px controls); panels laid out like Design.
@@ -3702,18 +3619,12 @@
   font-size: var(--text-md);
 }
 
-.gladoffice-svg :is(.shortcuts-modal kbd) {
-  font-family: var(--font-ui);
-  font-size: var(--text-xs);
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .gladoffice-svg .layer-context-menu,
   .gladoffice-svg .timeline-context-menu,
   .gladoffice-svg .timeline-easing-submenu,
   .gladoffice-svg .color-popover,
   .gladoffice-svg .easing-editor,
-  .gladoffice-svg .shortcuts-modal,
   .gladoffice-svg .property-section > :not(h2):not(.property-section-heading) {
     /* backwards, not both: a transform left on a menu would hold its fixed submenu
        (docs/spec/shell.md, Menus stay in the window) */

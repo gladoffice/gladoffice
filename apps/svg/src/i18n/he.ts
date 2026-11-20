@@ -6,7 +6,6 @@ export default {
 
   'menu.edit': 'עריכה',
   'menu.view': 'תצוגה',
-  'menu.help': 'עזרה',
   'menu.file.placeImage': 'הוספת תמונה…',
   'menu.file.importLottie': 'ייבוא Lottie…',
   'menu.file.export': 'ייצוא…',
@@ -28,7 +27,6 @@ export default {
   'menu.view.designMode': 'מצב עיצוב',
   'menu.view.animateMode': 'מצב אנימציה',
   'menu.view.snap': 'הצמדה',
-  'menu.help.shortcuts': 'קיצורי מקלדת',
   'menu.assets': 'משאבים',
   'menu.assetsTip': 'הוספה ממשאבי SVG',
 
@@ -375,10 +373,7 @@ export default {
   'panel.timeline': 'ציר זמן',
 
   'shortcuts.title': 'קיצורי מקלדת',
-  'shortcuts.description': 'קיצורים הזמינים בעורך.',
   'shortcuts.close': 'סגור את קיצורי המקלדת',
-  'shortcuts.shortcut': 'קיצור',
-  'shortcuts.action': 'פעולה',
   'shortcuts.group.tools': 'כלים',
   'shortcuts.group.edit': 'עריכה',
   'shortcuts.group.view': 'תצוגה',

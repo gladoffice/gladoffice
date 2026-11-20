@@ -123,8 +123,8 @@ Part of [music.md](../music.md).
   shade (`--kind-music-accent-hover`), which reaches 4.5:1 on that fill in both themes where
   the plain accent does not in dark (3.9:1). Test: `a pressed toolbar button's label reaches
   4.5:1 on its kind fill in both themes` (`apps/music/tests/theme.test.ts`). The groups (view, transport, marks, bars) are parted
-  by the shared 16 px divider (`.gladoffice-tool-separator`) and Keyboard shortcuts (?) is
-  a shared icon button (`.gladoffice-tool-button`). Library, right after quick access, is
+  by the shared 16 px divider (`.gladoffice-tool-separator`); Keyboard shortcuts left the
+  row for the status bar (owner request, 2026-11-20). Library, right after quick access, is
   the shared library button (shell.md, Editor families › Library button), whose look was
   lifted from Music's. The row keeps its wrapping on desktop.
   Test: `the top row takes the SVG family's buttons and dividers`
@@ -432,13 +432,16 @@ one left).
   A text field (a track name, the chord symbol) keeps them for its own text. Test for
   Ctrl/⌘+A (`apps/music/tests/editor.test.ts`): `Ctrl or Command A selects every bar`.
   N (insert a copy) is retired: auto-advance and A–G cover it.
-  **Keyboard shortcuts help** (owner decision #26, M-N9, 2026-11-14): a "?" button at
-  the end of the toolbar ("Keyboard shortcuts") opens a popover that lists the keys, one
-  row per entry of the `keyboardShortcuts` summary (the text the score gives assistive
-  technology, split at its semicolons, Latin, CJK or Arabic), so the keys are reachable
-  by keyboard and touch; Escape and a press outside close it. Test
-  (`apps/music/tests/editor.test.ts`): `the toolbar's ? button lists the keyboard
-  shortcuts`.
+  **Keyboard shortcuts help** (owner decision #26, M-N9, 2026-11-14; moved by the owner's
+  request, 2026-11-20): the shared Keyboard shortcuts button in the status bar, the last
+  control before the zoom group's Zoom out (editors.md, Keyboard shortcuts button), opens
+  the shared list: the `keyboardShortcuts` summary (the text the score gives assistive
+  technology) split at its separators (semicolons in Latin, CJK and Arabic, Japanese 、,
+  Korean commas) and each part at its first colon into keys and name, in two columns
+  (`src/shortcut-rows.ts`, loaded with the list on first use). Escape and its close button
+  close it. Tests: (`apps/music/tests/editor.test.ts`) `the shortcuts button is the last
+  control before Zoom out and opens the list`; (`apps/music/tests/shortcut-rows.test.ts`)
+  `the shortcut summary splits into keys and names in every language`.
 
 - **Selection**: click a note, Shift-click to extend, or drag a box over the staff
   (rubber band, mouse and pen) to select the notes of one voice it touches. The

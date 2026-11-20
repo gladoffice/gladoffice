@@ -451,7 +451,6 @@ export default {
   'Show pages': 'הצגת עמודים',
   'Hide pages': 'הסתרת עמודים',
   'Page {n} / {total}': 'עמוד {n} / {total}',
-  'Keyboard shortcuts (?)': 'קיצורי מקלדת (?)',
   'Zoom out': 'הקטנה',
   'Reset zoom to 100%': 'איפוס הזום ל-100%',
   'Zoom in': 'הגדלה',

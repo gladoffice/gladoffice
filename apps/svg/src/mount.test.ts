@@ -335,11 +335,11 @@ describe('SVG editor', () => {
       flushSync()
       expect(tab.host.querySelector('.export-dialog-backdrop')).not.toBeNull()
     })
-    expect(tab.host.querySelector('.shortcuts-modal')).toBeNull()
+    expect(tab.host.querySelector('[data-shortcuts-dialog]')).toBeNull()
     key(tab, { key: '?' })
     await vi.waitFor(() => {
       flushSync()
-      expect(tab.host.querySelector('.shortcuts-modal')).not.toBeNull()
+      expect(tab.host.querySelector('[data-shortcuts-dialog]')).not.toBeNull()
     })
     tab.handle.dispose()
   })

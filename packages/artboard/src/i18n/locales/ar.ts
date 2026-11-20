@@ -452,7 +452,6 @@ export default {
   'Show pages': 'إظهار الصفحات',
   'Hide pages': 'إخفاء الصفحات',
   'Page {n} / {total}': 'الصفحة {n} / {total}',
-  'Keyboard shortcuts (?)': 'اختصارات لوحة المفاتيح (?)',
   'Zoom out': 'تصغير',
   'Reset zoom to 100%': 'إعادة التكبير إلى 100%',
   'Zoom in': 'تكبير',

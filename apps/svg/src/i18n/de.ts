@@ -6,7 +6,6 @@ export default {
 
   'menu.edit': 'Bearbeiten',
   'menu.view': 'Ansicht',
-  'menu.help': 'Hilfe',
   'menu.file.placeImage': 'Bild platzieren…',
   'menu.file.importLottie': 'Lottie importieren…',
   'menu.file.export': 'Exportieren…',
@@ -28,7 +27,6 @@ export default {
   'menu.view.designMode': 'Gestaltungsmodus',
   'menu.view.animateMode': 'Animationsmodus',
   'menu.view.snap': 'Einrasten',
-  'menu.help.shortcuts': 'Tastenkombinationen',
   'menu.assets': 'Grafikelemente',
   'menu.assetsTip': 'Aus SVG-Assets einfügen',
 
@@ -388,10 +386,7 @@ export default {
   'panel.timeline': 'Zeitleiste',
 
   'shortcuts.title': 'Tastenkombinationen',
-  'shortcuts.description': 'Im Editor verfügbare Belegungen.',
   'shortcuts.close': 'Tastenkombinationen schließen',
-  'shortcuts.shortcut': 'Tastenkombination',
-  'shortcuts.action': 'Aktion',
   'shortcuts.group.tools': 'Werkzeuge',
   'shortcuts.group.edit': 'Bearbeiten',
   'shortcuts.group.view': 'Ansicht',

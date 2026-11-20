@@ -30,31 +30,22 @@ function setup() {
 }
 
 it('Docs document command launchers share enabled state and dispatch', async () => {
+  // Keyboard Shortcuts left the File menu for the status bar (editors.md, Keyboard shortcuts button)
   const { actions, commands, unload } = setup()
   const items = documentFileItems(commands)
-  expect(items.map((item) => item.label)).toEqual([
-    'Print',
-    'Export',
-    'Preferences',
-    'Keyboard Shortcuts',
-  ])
+  expect(items.map((item) => item.label)).toEqual(['Print', 'Export', 'Preferences'])
   for (const item of items) {
     if (item.children) for (const child of item.children) await child.onSelect()
     else await item.onSelect()
   }
-  for (const action of [actions.print, actions.preferences, actions.shortcuts]) {
+  for (const action of [actions.print, actions.preferences]) {
     expect(action).toHaveBeenCalledOnce()
   }
   expect(actions.exportHtml).toHaveBeenCalledTimes(2)
   expect(actions.exportHtml).toHaveBeenNthCalledWith(1, 'single')
   expect(actions.exportHtml).toHaveBeenNthCalledWith(2, 'folder')
   unload()
-  expect(documentFileItems(commands).map((item) => item.disabled)).toEqual([
-    true,
-    true,
-    false,
-    false,
-  ])
+  expect(documentFileItems(commands).map((item) => item.disabled)).toEqual([true, true, false])
   expect(await commands.execute('print')).toBe(false)
   expect(await commands.execute('export-html')).toBe(false)
   expect(actions.print).toHaveBeenCalledOnce()
@@ -138,21 +129,13 @@ it('Docs File menu offers Export PDF and Export Pages as Images when the host ca
     'Export Pages as Images…',
     'Export',
     'Preferences',
-    'Keyboard Shortcuts',
   ])
   expect(items[3]!.children!.map((item) => item.label)).toEqual([
     'HTML (single file)',
     'HTML (website folder .zip)',
   ])
-  expect(items.map((item) => item.document)).toEqual([true, true, true, true, false, false])
-  expect(items.map((item) => item.separatorBefore)).toEqual([
-    true,
-    false,
-    false,
-    false,
-    true,
-    false,
-  ])
+  expect(items.map((item) => item.document)).toEqual([true, true, true, true, false])
+  expect(items.map((item) => item.separatorBefore)).toEqual([true, false, false, false, true])
   await items[1]!.onSelect()
   await items[2]!.onSelect()
   expect(actions.exportPdf).toHaveBeenCalledOnce()
@@ -163,7 +146,6 @@ it('Docs File menu offers Export PDF and Export Pages as Images when the host ca
     true,
     true,
     true,
-    false,
     false,
   ])
   expect(await commands.execute('export-pdf')).toBe(false)
