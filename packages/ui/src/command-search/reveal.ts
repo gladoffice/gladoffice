@@ -78,6 +78,8 @@ function walk(
         ...place,
         ...(entry.shortcut ? { shortcut: entry.shortcut } : {}),
         ...(entry.disabled ? { disabled: true } : {}),
+        // a row runs when clicked; a submenu row has no action of its own
+        ...(entry.entries ? {} : { direct: true }),
       })
     if (entry.entries) walk(entry.entries, [...path, entry.label], out, missing)
   }

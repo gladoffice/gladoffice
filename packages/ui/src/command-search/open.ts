@@ -49,6 +49,8 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
   }
   const { button, provider, lang, onchange } = options
   const group = button.parentElement!
+  // where the person was working: a command that runs acts there (a text selection, a shape)
+  const previous = button.ownerDocument.activeElement as HTMLElement | null
   stylesOnce(button, 'data-gladoffice-command-search', css)
   const [strings, source] = await Promise.all([searchStrings.stringsFor(lang), provider()])
   const [own, aliases] = await Promise.all([source.commands(), aliasesFor(source.editor, lang)])
@@ -73,6 +75,11 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
         close(false)
         remember(source.editor, command.id)
         void show(command)
+      },
+      onrun: (command: SearchCommand) => {
+        close(false)
+        remember(source.editor, command.id)
+        void run(command)
       },
     },
   })
@@ -104,15 +111,34 @@ export async function openCommandSearch(options: OpenOptions): Promise<void> {
   await frame()
   field.focus()
 
+  /** The command's control, opened where it lives (a menu, a ribbon tab, a More menu). */
+  function locate(command: SearchCommand) {
+    return sharedIds.has(command.id) ? revealShared(group, command.id) : source.reveal(command.id)
+  }
+
+  /**
+   * Run (docs/spec/command-search.md, Run): the very control the search shows is activated, as
+   * a click on it would, after the focus goes back to where the person was working; never a
+   * second path to the command, so it is undone like any edit.
+   */
+  async function run(command: SearchCommand) {
+    const element = (await locate(command)) as HTMLElement | null | undefined
+    if (!element) {
+      note(button, strings.unavailable)
+      return
+    }
+    if (previous?.isConnected && previous !== button.ownerDocument.body)
+      previous.focus({ preventScroll: true })
+    element.click()
+  }
+
   async function show(command: SearchCommand) {
     if (command.place === 'shortcut' || command.place === 'context') {
       note(button, place(command, strings, lang))
       button.focus()
       return
     }
-    const element = sharedIds.has(command.id)
-      ? await revealShared(group, command.id)
-      : await source.reveal(command.id)
+    const element = await locate(command)
     if (element) await highlight(element)
     else {
       note(button, strings.unavailable)

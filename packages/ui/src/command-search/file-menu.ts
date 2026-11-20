@@ -33,6 +33,9 @@ export function sharedCommands(group: Element, quickAccess: string): SearchComma
       ...(shortcut ? { shortcut } : {}),
       ...((row as HTMLButtonElement).disabled ? { disabled: true } : {}),
       place: 'menu',
+      // a row acts when clicked (a dialog or picker may follow, as a click does); a submenu
+      // parent (Open with) has no action of its own
+      ...(row.hasAttribute('aria-haspopup') ? {} : { direct: true }),
     })
   }
   for (const button of group.querySelectorAll<HTMLButtonElement>(
@@ -47,6 +50,7 @@ export function sharedCommands(group: Element, quickAccess: string): SearchComma
       ...(shortcut ? { shortcut } : {}),
       ...(button.disabled ? { disabled: true } : {}),
       place: 'toolbar',
+      direct: true,
     })
   }
   return commands

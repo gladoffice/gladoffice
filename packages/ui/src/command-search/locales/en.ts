@@ -14,6 +14,8 @@ export const en = {
   contextMenu: 'In the right-click menu',
   /** a command whose place cannot be shown now */
   unavailable: 'Not available here right now',
+  /** the Run button's name and tooltip, before its key: "Run command (Shift+Enter)" */
+  runCommand: 'Run command',
   /** the path of quick access's Save, Undo and Redo */
   quickAccess: 'Quick access',
 }

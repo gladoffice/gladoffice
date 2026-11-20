@@ -94,11 +94,32 @@ highlights it:
 - A command whose place cannot be shown right now (its panel is closed by the document's
   state) shows "Not available here right now".
 
-**Ready for an execute mode, not built** (owner, 2026-11-20): if running a command from the
-search is added later, it is a programmatic activation of the very control `reveal(id)`
-returns (its `click()`, a menu row's own click), never a second path to the command. So every
-adapter's `reveal` returns the activatable control itself (the button or menu row whose click
-runs the command), not a wrapper around it.
+## Run (owner, 2026-11-20)
+
+- A click anywhere on a row, or Enter, shows the command (above), as before.
+- A row whose command Run can activate has a small **Run** button at its end (a 24 px icon
+  button, lucide `play`, the toolbar buttons' look; every row keeps that column, so rows line
+  up with or without it). Its name and tooltip: **Run command (Shift+Enter)**, the key in the
+  platform's notation. Run, or Shift+Enter on the active row, closes the search, gives the
+  focus back to where the person was working (a text selection, a shape), opens what holds
+  the command as showing it does, and activates **the very control** `reveal(id)` returns
+  (its `click()`, a menu row's own click): never a second path to the command, so the result
+  is what a click does and is undone like any edit. Shift+Enter on a row without Run shows it.
+- Run = exactly what clicking that control does. So a command whose control opens a dialog,
+  panel or file picker has Run (Export…, Resize…, Keyboard shortcuts, Show layers): the
+  dialog opens as a click would. **No Run** for: (a) a control whose value is chosen in place
+  (a font or size list, a colour picker, a slider, a number or text field, a segmented value
+  picker), which a click only focuses or opens; (b) a submenu parent, which has no action of
+  its own; (c) a command disabled at that moment; (d) a destructive command whose control does
+  not ask for confirmation. The adapter marks each command (`direct`); when unsure, no Run.
+  The File menu's rows (but Open with, a submenu) and quick access's buttons have Run.
+- Each adapter's `reveal` returns the activatable control itself, never a wrapper.
+- Tests: `Run activates the shown control of a direct command, and Shift+Enter does too`,
+  `Run is offered only where a click on the control acts and it is enabled; Shift+Enter
+shows the others` (`packages/ui/tests/command-search.test.ts`); per editor `<editor>: the
+commands Run can activate`, the exact list of its direct command ids for review; E2E: Run
+  executes and Undo reverts it, Run is absent on a value-picker command, a click on the row
+  outside Run shows it.
 
 **The artboard editors' Ctrl/⌘K** (Design, Slides, Website & App, Video; owner, 2026-11-20):
 their own command list is merged into this search. Ctrl/⌘K opens the same search as the
@@ -161,7 +182,7 @@ All new strings are in lazy dictionaries, `packages/ui/src/command-search/locale
 English as the source, loaded with the popover. The button's name in English ships with the
 quick-access group; in another language the button loads its dictionary the first time it is
 pointed at or focused, and its name and tooltip follow. Keys: `search`, `placeholder`,
-`noResults`, `shortcut`, `contextMenu`, `unavailable`, `quickAccess`, `results`, `disabled`.
+`noResults`, `shortcut`, `contextMenu`, `unavailable`, `quickAccess`, `results`, `runCommand`.
 The aliases are translated with them (the TR12 package).
 
 ## Acceptance (test names)
