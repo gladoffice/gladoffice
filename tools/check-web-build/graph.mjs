@@ -242,3 +242,17 @@ export function firstOpenRequestErrors(preload, budgets = FIRST_OPEN_REQUESTS) {
   }
   return errors
 }
+
+/**
+ * The rule for middle, Ctrl and ⌘ clicks loads after the first paint (apps/web/config/
+ * shared-helpers.ts, middleClick; coordinator, owner-delegated, 2026-11-20): its chunk is in no
+ * editor's first open.
+ */
+export function middleClickOpeningErrors(preload) {
+  const errors = []
+  for (const [kind, files] of Object.entries(preload.opening ?? {}))
+    for (const file of files)
+      if (/(?:^|\/)middle-click-[\w-]+\.js$/.test(file))
+        errors.push(`${kind} first open loads ${file}, which loads after the first paint.`)
+  return errors
+}

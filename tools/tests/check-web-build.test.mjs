@@ -30,6 +30,7 @@ import {
   ENGINE_GZIP,
   FIRST_OPEN_REQUESTS,
   firstOpenRequestErrors,
+  middleClickOpeningErrors,
   PICKER_BROWSE_GZIP,
   PICKER_SEARCH_GZIP,
   preloadErrors,
@@ -200,6 +201,19 @@ test('each editor first open stays within its request budget', () => {
   // a file listed twice is one request
   over.opening.docs = [...files(FIRST_OPEN_REQUESTS.docs), 'assets/f0.js']
   assert.deepEqual(firstOpenRequestErrors(over), [])
+})
+
+test('the middle-click chunk is in no first open', () => {
+  assert.deepEqual(
+    middleClickOpeningErrors({ opening: { image: ['assets/FileMenu-ab12CD34.js'] } }),
+    [],
+  )
+  assert.match(
+    middleClickOpeningErrors({
+      opening: { audio: ['assets/FileMenu-ab12CD34.js', 'assets/middle-click-Xy9_Ab12.js'] },
+    }).join(),
+    /audio first open loads assets\/middle-click-Xy9_Ab12\.js/,
+  )
 })
 
 test('Docs first open stays within its Brotli budget', () => {

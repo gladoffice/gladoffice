@@ -788,7 +788,8 @@ without scrolling on a laptop window` (`e2e/web/layout.spec.ts`).
     as a plain primary click. Shift and Alt clicks, and a Ctrl or ⌘ click on other links,
     stay the browser's. Links to other sites (`target="_blank"`) and links that open a page
     of ours in a new tab are not in-app links and keep the browser's behaviour. One listener
-    on the document (`inAppClicks`, in the shell and in each editor's frame) turns such a
+    on the document (`inAppClicks`, in the shell and in each editor's frame, loaded after
+    the first paint in a lazy chunk of its own, so it is in no first open) turns such a
     click into a plain one on the same control, so every control keeps one handler.
   - **With "Open links in a new browser tab on middle click" on** (web only), a middle,
     Ctrl or ⌘ click is the browser's again: a new browser tab (the rule of 2026-10-29).

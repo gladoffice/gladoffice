@@ -16,7 +16,6 @@ import { shouldDeferBackgroundCapture } from './capture-state'
 import { captureEditor } from './capture-editor'
 import { focusClickedEditable } from './editable-focus'
 import { installFocusGuard } from './focus-guard'
-import { followMiddleClicks } from './middle-click'
 import { isLang, type Lang } from '@gladoffice/i18n'
 import {
   captureFailure,
@@ -50,8 +49,9 @@ import type { StylePickerService } from '@gladoffice/artboard/style-picker'
 import './ai-gate.css'
 
 const focusGuard = installFocusGuard(window)
-// middle, Ctrl and ⌘ clicks on links inside the editor follow the shell's setting
-followMiddleClicks()
+// middle, Ctrl and ⌘ clicks on links inside the editor follow the shell's setting; the rule
+// loads after the first paint, so it is in no first open (config/shared-helpers.ts, middleClick)
+setTimeout(() => void import('./middle-click').then((module) => module.followMiddleClicks()), 0)
 // File › New lists Ctrl+N only where the page receives it (docs/spec/shell.md)
 globalThis.gladofficeFileMenu = { app: !!platform.app, fromTemplate: false, openWith: [] }
 // uncaught errors in this frame show nothing; the next report names the last one

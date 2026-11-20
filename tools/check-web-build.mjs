@@ -13,6 +13,7 @@ import {
   featureSvgOffErrors,
   FIRST_OPEN_REQUESTS,
   firstOpenRequestErrors,
+  middleClickOpeningErrors,
   preloadErrors,
   slidesCssErrors,
 } from './check-web-build/graph.mjs'
@@ -81,6 +82,7 @@ export {
   featureLivingOffErrors,
   featureSvgOffErrors,
   firstOpenRequestErrors,
+  middleClickOpeningErrors,
 } from './check-web-build/graph.mjs'
 export {
   PICKER_BROWSE_GZIP,
@@ -241,6 +243,7 @@ async function main() {
   for (const kind of Object.keys(preload.editors))
     if (!preload.opening?.[kind]?.length) errors.push(`No opening list recorded for ${kind}`)
   errors.push(...firstOpenRequestErrors(preload))
+  errors.push(...middleClickOpeningErrors(preload))
   for (const [kind, files] of Object.entries(preload.opening ?? {}))
     console.log(
       `${kind} first open: ${new Set(files).size} files (budget ${FIRST_OPEN_REQUESTS[kind] ?? 'none'}), ${(

@@ -2,6 +2,7 @@
 import {
   artboardShared,
   editorHelpers,
+  middleClick,
   opCatalog,
   sharedHelpers,
   shellEditorShared,
@@ -33,6 +34,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (shellEditorShared.test(path)) return 'renamed-kinds'
   // the op catalogue with its alias normalizer (config/shared-helpers.ts)
   if (opCatalog.test(path)) return 'op-catalog'
+  // the rule for middle, Ctrl and ⌘ clicks, loaded after the first paint (config/shared-helpers.ts)
+  if (middleClick.test(path)) return 'middle-click'
   // the shape gallery and its clip paths: one request for Sheets' opening (config/shared-helpers.ts)
   if (uiShapes.test(path)) return 'shapes'
   // the File menu, the quick-access group beside it with its icons and the icon component
