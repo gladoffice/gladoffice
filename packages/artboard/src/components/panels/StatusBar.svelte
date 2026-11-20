@@ -41,7 +41,7 @@
   const scenes = $derived(isVideo(editor.doc))
 </script>
 
-<div class="status-bar">
+<div class="status-bar" role="group" aria-label={t('Status bar')}>
   <button
     type="button"
     onclick={() => ui.toggleStrip(railed, scenes)}

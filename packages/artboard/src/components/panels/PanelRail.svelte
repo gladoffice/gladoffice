@@ -14,7 +14,7 @@
 </script>
 
 <div class="panel-rail">
-  <div class="rail">
+  <div class="rail" role="group" aria-label={t('Side panel')}>
     {#each shownTabs() as tab (tab.id)}
       {@const active = editor.activePanel === tab.id}
       <button

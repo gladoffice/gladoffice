@@ -101,3 +101,43 @@ for (const item of cases)
     await expect(undo).toBeDisabled()
     expect(await root.locator('[data-command="panel.status.Pages"]').innerText()).toBe(pages)
   })
+
+/** the result row of `query`'s first result */
+async function search(root: EditorRoot, query: string) {
+  await root.locator('[data-command="quick.search"]').click()
+  await root.locator('.gladoffice-command-search-field').fill(query)
+  const row = root.locator('.gladoffice-command-search [role="option"]').first()
+  await expect(row).toBeVisible()
+  return row
+}
+
+for (const item of cases)
+  test(`${item.name}: Run runs a command and Undo takes it back; a value picker has no Run`, async ({
+    page,
+  }) => {
+    test.skip(item.card === 'movie' && !featureVideo, 'Video is off in this build')
+    test.slow()
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await fallbackFileApis(page)
+    const root = await open(page, item)
+    const pages = root.locator('[data-command="panel.status.Pages"]')
+    const before = await pages.innerText()
+
+    // Run on Duplicate page (Duplicate scene in a video) adds a page; Undo removes it
+    const row = await search(root, item.card === 'movie' ? 'Duplicate scene' : 'Duplicate page')
+    await row.locator('.gladoffice-command-search-run').click()
+    await expect(root.locator('.gladoffice-command-search')).toHaveCount(0)
+    await expect(pages).not.toHaveText(before)
+    await root.locator('.gladoffice-quick-access [data-command="quick.undo"]').click()
+    await expect(pages).toHaveText(before)
+
+    // the page background colour is chosen in place: no Run
+    const picker = await search(root, 'Page background color')
+    await expect(picker.locator('.gladoffice-command-search-run')).toHaveCount(0)
+    // a click on the row outside Run shows the command and runs nothing
+    await picker.locator('.gladoffice-command-search-name').click()
+    const swatch = root.locator('[data-command="picker.color.Page background color"]')
+    await expect(swatch).toBeFocused()
+    await expect(swatch).toHaveClass(/\bgladoffice-command-search-pulse\b/)
+    await expect(pages).toHaveText(before)
+  })

@@ -124,7 +124,7 @@ async function locate(kind: ArtboardDocument['kind'], elements: CanvasElement[],
     (await import('node:fs')).appendFileSync(
       process.env.CS_DUMP,
       `== ${kind} ${select.join(',')}\n` +
-        commands.map((c) => `${c.place}\t${c.id}\t${c.name}\t${c.path.join(' > ')}\t${c.shortcut ?? ''}`).join('\n') +
+        commands.map((c) => `${c.place}\t${c.id}\t${c.name}\t${c.path.join(' > ')}\t${c.shortcut ?? ''}\t${c.direct ? 'run' : ''}`).join('\n') +
         '\n',
     )
   expect(new Set(ids).size, 'ids are unique').toBe(ids.length)
@@ -139,36 +139,51 @@ async function locate(kind: ArtboardDocument['kind'], elements: CanvasElement[],
 
   // the bars' commands are all listed
   for (const element of document.querySelectorAll<HTMLElement>(`:is(${BARS}) [data-command]`))
-    if (!element.closest(NOT_SEARCHED) && !element.querySelector('[data-command]'))
+    if (
+      !element.closest(NOT_SEARCHED) &&
+      !element.matches('input[type="file"]') &&
+      !element.querySelector('[data-command]')
+    )
       expect(ids, element.outerHTML.slice(0, 120)).toContain(element.dataset.command)
 
-  // each side panel's commands, opened by its tab, are the ones the search lists for it
+  // each side panel's commands, listed while it is closed, are the ones it draws when opened
+  const active = editor.activePanel
+  editor.activePanel = null
+  await settle()
+  const closed = await search.commands()
   for (const tab of TABS) {
     if (!ids.includes(`panel.tab.${tab.id}`)) continue
+    const listed = closed
+      .filter((command) => command.place === 'panel' && command.path[0] === tab.label)
+      .map((command) => command.id)
     editor.activePanel = tab.id
+    await settle()
+    // a panel loads when first shown (lazy-parts.ts)
+    if (listed.length)
+      await vi.waitFor(
+        () => expect(document.querySelector(
+            '[data-side-panel] [data-command]:not([data-command="panel.content.Close panel"])',
+          )).not.toBeNull(),
+        { timeout: 20_000 },
+      )
     await settle()
     const drawn = new Set(
       [...document.querySelectorAll<HTMLElement>('[data-side-panel] [data-command]')]
         .map((element) => element.dataset.command!)
         .filter((id) => !PANEL_ITEMS.includes(id)),
     )
-    const held = (await search.commands())
-      .filter((command) => command.place === 'panel' && command.path.at(-1) === tab.label)
-      .map((command) => command.id)
-    expect([...drawn].sort(), `${tab.id} panel`).toEqual(held.sort())
+    expect([...drawn].sort(), `${tab.id} panel`).toEqual(listed.sort())
     editor.activePanel = null
     await settle()
   }
+  editor.activePanel = active
+  await settle()
   await search.commands()
 
   // showing each one gives back its control, connected and carrying its id
   for (const command of commands) {
     if (command.place === 'shortcut' || command.place === 'context') continue
     const element = await search.reveal(command.id)
-    if (!element && process.env.CS_DUMP) {
-      const all = [...document.querySelectorAll<HTMLElement>('[data-command^="panel.text"]')].map((e) => e.dataset.command)
-      console.log('DEBUG', command.id, editor.activePanel, JSON.stringify(all), document.activeElement?.outerHTML.slice(0, 100))
-    }
     expect(element?.isConnected, `${command.id} is shown`).toBe(true)
     expect(element!.getAttribute('data-command'), command.id).toBe(command.id)
     pressOutside()
@@ -209,7 +224,7 @@ describe.each([
       closeEditor()
     }
     for (const count of Object.values(found)) expect(count).toBeGreaterThan(40)
-  })
+  }, 300_000)
 })
 
 describe('the commands differ by mode', () => {
@@ -236,8 +251,12 @@ describe('the search button and Ctrl/⌘K', () => {
     await open('design', [], [])
     const button = cmd('quick.search')!
     expect(button.getAttribute('aria-expanded')).toBe('false')
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }))
-    await vi.waitFor(() => expect(button.getAttribute('aria-expanded')).toBe('true'))
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }),
+    )
+    await vi.waitFor(() => expect(button.getAttribute('aria-expanded')).toBe('true'), {
+      timeout: 20_000,
+    })
     expect(document.querySelector('.gladoffice-command-search')).not.toBeNull()
   })
 

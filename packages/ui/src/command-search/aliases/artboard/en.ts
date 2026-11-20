@@ -56,7 +56,7 @@ export default {
   'panel.text.preset.subheading': 'subtitle, h2',
   'panel.text.preset.body': 'paragraph, body copy, small text',
   'panel.text.Slide number': 'page number, numbering',
-  'panel.text.Header & Footer…': 'footer, header, date, page numbers',
+  'panel.text.header-footer': 'footer, header, date, page numbers',
   'panel.uploads.Upload': 'import, add image, add photo, open file, picture, file',
   'panel.draw.Eraser': 'erase, rubber',
   'panel.draw.Erase all ink on the slide': 'clear drawing, clear ink, remove ink',

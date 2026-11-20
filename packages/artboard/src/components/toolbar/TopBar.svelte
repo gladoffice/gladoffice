@@ -94,7 +94,7 @@
 
   <!-- right cluster: tighter on a phone, so a long File label (ファイル) leaves Export on screen;
        below 640 px it may shrink and slide in its own row, never the page (320 px) -->
-  <div class="cluster">
+  <div class="cluster" role="group" aria-label={t('Top bar')}>
     {#if preview.offered}
       <!-- a website's preview width (loaded when first shown) -->
       {#await import('../responsive/WidthSwitch.svelte') then { default: WidthSwitch }}

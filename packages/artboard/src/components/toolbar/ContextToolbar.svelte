@@ -106,7 +106,7 @@
   const DISTRIBUTE = 'distribute'
 </script>
 
-<div class="artboard-scroll context-toolbar">
+<div class="artboard-scroll context-toolbar" role="group" aria-label={t('Toolbar')}>
   {#if !first}
     <PageControls />
   {:else if els.some((e) => e.locked)}

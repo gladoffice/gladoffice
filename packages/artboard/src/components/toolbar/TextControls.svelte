@@ -162,6 +162,8 @@
   </IconBtn>
   <NumberField
     label=""
+    ariaLabel={t('Font size')}
+    command="toolbar.text.Font size value"
     value={fontSizeShown(sizePx, deck)}
     min={fontSizeShown(FONT_PX_MIN, deck)}
     max={fontSizeShown(FONT_PX_MAX, deck)}

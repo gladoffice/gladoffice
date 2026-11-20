@@ -457,7 +457,7 @@
   {:else if resolveKind(doc) === 'deck'}
     <!-- a new slide takes the current slide's layout (Title and Content after a title);
          the menu picks another, as PowerPoint's New Slide gallery -->
-    <div class="add-row" class:vertical>
+    <div class="add-row" class:vertical role="group" aria-label={t('Slides')}>
       <button
         type="button"
         data-add-slide
@@ -498,7 +498,11 @@
       </Popover>
     </div>
   {:else}
-    <div class="add-scene">
+    <div
+      class="add-scene"
+      role="group"
+      aria-label={isVideo(editor.doc) ? t('Scenes') : t('Pages')}
+    >
       <button
         type="button"
         data-add-slide

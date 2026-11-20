@@ -18,6 +18,7 @@
 </script>
 
 <section
+  role="region"
   data-notes-pane
   class="notes-pane"
   style:height={open ? `${ui.notesShown}px` : undefined}

@@ -166,7 +166,7 @@
     <button
       type="button"
       data-open-header-footer
-      data-command="panel.text.Header & Footer…"
+      data-command="panel.text.header-footer"
       class="card"
       onclick={() => (ui.dialog = 'footer')}
     >
