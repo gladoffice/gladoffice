@@ -125,6 +125,9 @@ describe('track names after re-orchestration', () => {
     expect(byPiece.size).toBe(657)
     for (const [id, renamed] of byPiece) {
       const text = readFileSync(join(PACKAGE, 'library', 'pieces', `${id}.gladmusic`), 'utf8')
+      // M1 (2026-11-19) replaced these pieces with new ones written at their final instruments:
+      // the record describes the pieces they replaced
+      if (parseMusicFile(text).meta.composer === 'GPT 6.2 Astra max') continue
       const old = renameInFile(
         text,
         renamed.map(([, , track, from, to, preset]) => ({

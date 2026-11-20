@@ -144,7 +144,9 @@ function positionGain(index: number, strike: number) {
   // Only the centre was recorded. Normal-position weights estimate mode-shape changes
   // while keeping the tuned principal audible (Fletcher & Rossing, The Physics of Musical Instruments).
   if (index === 0) return 1 + 6 * Math.sin(Math.PI * strike) ** 2
-  if (index === 1) return 1 - 1.8 * Math.sin(Math.PI * strike) ** 2
+  // The first overtone has a nodal circle about a quarter of the way out: past it the
+  // estimate would turn negative (NaN in decibels), so it stays a faint -60 dB there.
+  if (index === 1) return Math.max(1e-3, 1 - 1.8 * Math.sin(Math.PI * strike) ** 2)
   if (index < 5) return 1 + 1.2 * Math.sin(Math.PI * strike) ** 2
   return Math.max(0.12, Math.cos((Math.PI * strike) / 2) ** 2)
 }
