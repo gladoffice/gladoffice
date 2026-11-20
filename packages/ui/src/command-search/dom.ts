@@ -71,16 +71,23 @@ function labelOf(element: Element): string {
   ).trim()
 }
 
+/**
+ * The containers that name a part of the editor: toolbars, groups, tab panels and regions, and
+ * the landmarks a labelled `aside` or `section` is (complementary, region).
+ */
+const GROUPS =
+  '[role="toolbar"], [role="group"], [role="tabpanel"], [role="region"], [role="complementary"], aside[aria-label], aside[aria-labelledby], section[aria-label], section[aria-labelledby]'
+
 /** The labelled groups a control is in, outermost first (a ribbon tab, then its group). */
 function pathOf(control: Element, root: Element): string[] {
   const path: string[] = []
   for (
     let at = control.parentElement?.closest(
-      '[role="toolbar"], [role="group"], [role="tabpanel"], [role="region"]',
+      GROUPS,
     );
     at && root.contains(at) && at !== root;
     at = at.parentElement?.closest(
-      '[role="toolbar"], [role="group"], [role="tabpanel"], [role="region"]',
+      GROUPS,
     )
   ) {
     const label = labelOf(at)
