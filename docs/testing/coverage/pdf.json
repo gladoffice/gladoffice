@@ -117,7 +117,7 @@
       "files": [
         "apps/pdf/src/app/components/StatusBar.svelte"
       ],
-      "pattern": "(?:aria-label=\\{t\\('(?:status|view)\\.|\\son(?=Zoom|Fit))(\\w+)(?:'\\)\\}|=\\{)",
+      "pattern": "(?:aria-label=\\{t\\('(?:status|view)\\.(?!bar')|\\son(?=Zoom|Fit))(\\w+)(?:'\\)\\}|=\\{)",
       "prefix": "status.",
       "min": 9
     },
