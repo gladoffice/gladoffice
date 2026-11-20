@@ -1,0 +1,113 @@
+// SPDX-License-Identifier: Apache-2.0
+/** @vitest-environment jsdom */
+import './setup-popover'
+import { afterEach, expect, it, vi } from 'vitest'
+import { flushSync, mount, unmount } from 'svelte'
+import MenuBar, { type MenuBarMenu } from '../src/svelte/MenuBar.svelte'
+import { domSource } from '../src/command-search/dom'
+
+// docs/spec/command-search.md, The index and the adapters: the generic adapter
+const dispose: (() => void)[] = []
+afterEach(() => {
+  for (const cleanup of dispose.splice(0)) cleanup()
+  document.body.replaceChildren()
+})
+
+function editor() {
+  const root = document.body.appendChild(document.createElement('div'))
+  root.innerHTML = `
+    <div class="gladoffice-quick-access"><button data-command="quick.undo" aria-label="Undo"></button></div>
+    <div class="bar"></div>
+    <div role="toolbar" aria-label="Format">
+      <button data-command="text.bold" aria-label="Fett" title="Fett (Ctrl+B)"></button>
+      <button data-command="text.clear" title="Clear all"></button>
+      <button data-command="text.style" aria-haspopup="menu">Styles</button>
+      <select data-command="text.font" aria-label="Font"></select>
+      <button data-command="text.strike" aria-label="Strike" disabled></button>
+      <div data-toolbar-group="more" hidden><button data-command="text.code" aria-label="Code"></button></div>
+      <div hidden><button data-command="text.gone" aria-label="Gone"></button></div>
+    </div>
+    <div role="tablist"><button role="tab" id="tab-home">Home</button></div>
+    <div role="tabpanel" aria-labelledby="tab-home">
+      <div role="group" aria-label="Paragraph"><button data-command="para.left" aria-label="Align left"></button></div>
+    </div>`
+  const run = vi.fn()
+  const menus: MenuBarMenu[] = [
+    {
+      id: 'edit',
+      label: 'Bearbeiten',
+      entries: () => [
+        { label: 'Fett', command: 'text.bold', run },
+        { label: 'Alles löschen', command: 'edit.clear', run },
+      ],
+    },
+  ]
+  const component = mount(MenuBar, {
+    target: root.querySelector('.bar')!,
+    props: { label: 'Menu', menus },
+  })
+  dispose.push(() => void unmount(component))
+  flushSync()
+  const source = domSource({
+    editor: 'test',
+    root: () => root,
+    menus: () => [{ bar: '.bar nav', menus }],
+    dictionaries: () => [
+      [
+        { bold: 'Fett', menu: { edit: 'Bearbeiten' } },
+        { bold: 'Bold', menu: { edit: 'Edit' } },
+      ],
+    ],
+    noRun: ['edit.clear', 'text.clear'],
+    more: () => [
+      { id: 'view.zoom', name: 'Zoom', path: [], shortcut: 'Ctrl+0', place: 'shortcut' },
+    ],
+  })
+  return { root, source, run }
+}
+
+it('the generic adapter lists drawn controls and menu rows with their names, places and Run', async () => {
+  const { source } = editor()
+  const commands = await source.commands()
+  const byId = Object.fromEntries(commands.map((command) => [command.id, command]))
+  // a menu row and a button with one id: shown in its menu; English by the dictionaries
+  expect(byId['text.bold']).toEqual({
+    id: 'text.bold',
+    name: 'Fett',
+    nameEn: 'Bold',
+    path: ['Bearbeiten'],
+    place: 'menu',
+    direct: true,
+  })
+  expect(byId['edit.clear']!.direct).toBe(false)
+  // a button named by its tooltip, its key from it; destructive without asking: no Run
+  expect(byId['text.clear']).toEqual({
+    id: 'text.clear',
+    name: 'Clear all',
+    path: ['Format'],
+    place: 'toolbar',
+  })
+  // a menu button acts when clicked (it opens its menu); a value picker does not
+  expect(byId['text.style']!.direct).toBe(true)
+  expect(byId['text.font']!.direct).toBeUndefined()
+  expect(byId['text.strike']!.disabled).toBe(true)
+  // folded into More: listed; hidden otherwise: not
+  expect(byId['text.code']).toBeDefined()
+  expect(byId['text.gone']).toBeUndefined()
+  // a ribbon control: its tab and group as its path
+  expect(byId['para.left']).toMatchObject({ path: ['Home', 'Paragraph'], place: 'ribbon' })
+  // the shared parts are not the editor's
+  expect(byId['quick.undo']).toBeUndefined()
+  expect(byId['view.zoom']!.place).toBe('shortcut')
+})
+
+it('the generic adapter reveals a menu row, a drawn control, and nothing for an unknown id', async () => {
+  const { root, source, run } = editor()
+  await source.commands()
+  const row = await source.reveal('edit.clear')
+  expect(row?.getAttribute('data-command')).toBe('edit.clear')
+  expect(row?.closest('.gladoffice-menu')).not.toBeNull()
+  expect(run).not.toHaveBeenCalled()
+  expect(await source.reveal('para.left')).toBe(root.querySelector('[data-command="para.left"]'))
+  expect(await source.reveal('nothing')).toBeNull()
+})

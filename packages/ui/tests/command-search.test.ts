@@ -21,6 +21,7 @@ import {
 const dispose: (() => void)[] = []
 // the search's code loads on first use, which takes a moment in a test
 const WAIT = { timeout: 5000 }
+const until = (check: () => void, _options?: unknown) => vi.waitFor(check, WAIT)
 beforeEach(() => localStorage.clear())
 afterEach(() => {
   for (const cleanup of dispose.splice(0)) cleanup()
@@ -69,9 +70,7 @@ function editor(extra: SearchCommand[] = []) {
     // in place, which Run cannot do
     commands: () => [
       ...menuBarCommands(menus).commands.map((command) =>
-        command.id === 'image.rotate' || command.id === 'image.flip'
-          ? { ...command, direct: true }
-          : command,
+        command.id === 'image.crop' ? { ...command, direct: false } : command,
       ),
       { id: 'text.bold', name: 'Bold', path: ['Toolbar'], place: 'toolbar', direct: true },
       ...extra,
@@ -107,7 +106,7 @@ function editor(extra: SearchCommand[] = []) {
   ]
   async function open() {
     button.click()
-    await vi.waitFor(() => expect(document.activeElement).toBe(field()), WAIT)
+    await until(() => expect(document.activeElement).toBe(field()), WAIT)
   }
   function type(text: string) {
     const input = field()!
@@ -191,7 +190,7 @@ it(
     view.type('rotate 90')
     keyDown(field, { key: 'Enter' })
     expect(view.popover()).toBeNull()
-    await vi.waitFor(() =>
+    await until(() =>
       expect(document.activeElement?.getAttribute('data-command')).toBe('image.rotate'),
     )
     const target = document.activeElement!
@@ -205,7 +204,7 @@ it(
     await view.open()
     view.type('bold')
     view.rows()[0]!.querySelector<HTMLElement>('.gladoffice-command-search-path')!.click()
-    await vi.waitFor(() => expect(document.activeElement).toBe(view.bold))
+    await until(() => expect(document.activeElement).toBe(view.bold))
     expect(view.bold.classList.contains('gladoffice-command-search-pulse')).toBe(true)
     expect(view.ran.bold).not.toHaveBeenCalled()
 
@@ -213,7 +212,7 @@ it(
     await view.open()
     view.type('save as')
     keyDown(view.field()!, { key: 'Enter' })
-    await vi.waitFor(() =>
+    await until(() =>
       expect(document.activeElement?.getAttribute('data-command')).toBe('file-menu.saveAs'),
     )
     expect(
@@ -242,7 +241,7 @@ it('Escape and a press outside close the popover', { timeout: 30_000 }, async ()
   // a second click on the button closes it too
   await view.open()
   view.button.click()
-  await vi.waitFor(() => expect(view.popover()).toBeNull())
+  await until(() => expect(view.popover()).toBeNull())
 })
 
 it(
@@ -262,7 +261,7 @@ it(
     expect(view.rows()[0]!.querySelector('kbd')).toBeNull()
     keyDown(view.field()!, { key: 'Enter' })
     const note = () => view.row.querySelector('.gladoffice-command-search-note')
-    await vi.waitFor(() => expect(note()?.textContent).toBe('Shortcut: Ctrl+0'))
+    await until(() => expect(note()?.textContent).toBe('Shortcut: Ctrl+0'))
     expect(note()?.getAttribute('role')).toBe('status')
     expect(document.activeElement).toBe(view.button)
 
@@ -272,7 +271,7 @@ it(
       'In the right-click menu',
     )
     keyDown(view.field()!, { key: 'Enter' })
-    await vi.waitFor(() => expect(note()?.textContent).toBe('In the right-click menu'))
+    await until(() => expect(note()?.textContent).toBe('In the right-click menu'))
   },
 )
 
@@ -313,6 +312,7 @@ it('menuBarCommands lists every row and submenu row with its path and names rows
       path: ['Edit'],
       shortcut: '⌘X',
       place: 'menu',
+      direct: true,
     },
     { id: 'edit.more', name: 'More', path: ['Edit'], place: 'menu' },
     {
@@ -322,6 +322,7 @@ it('menuBarCommands lists every row and submenu row with its path and names rows
       path: ['Edit', 'More'],
       disabled: true,
       place: 'menu',
+      direct: true,
     },
   ])
   expect(missing).toEqual(['Edit › Nameless'])
@@ -368,11 +369,11 @@ it('Alt+Q opens the search on Windows and Linux; AltGr+Q and Alt+Shift+Q do not'
   const event = keyDown(input, { altKey: true, code: 'KeyQ', key: 'q' })
   expect(event.defaultPrevented).toBe(true)
   expect(editorHandler).not.toHaveBeenCalled()
-  await vi.waitFor(() => expect(document.activeElement).toBe(view.field()), WAIT)
+  await until(() => expect(document.activeElement).toBe(view.field()), WAIT)
   // pressed again while open: the field keeps the focus, the popover stays
   view.type('crop')
   keyDown(view.field()!, { altKey: true, code: 'KeyQ', key: 'q' })
-  await vi.waitFor(() => expect(view.popover()).not.toBeNull())
+  await until(() => expect(view.popover()).not.toBeNull())
   expect(view.field()!.value).toBe('crop')
 })
 
@@ -407,7 +408,7 @@ it(
     )
     view.type('bold')
     keyDown(view.field()!, { key: 'Enter' })
-    await vi.waitFor(() =>
+    await until(() =>
       expect(view.bold.classList.contains('gladoffice-command-search-pulse')).toBe(true),
     )
     // the outline goes after about 1.5 s
@@ -433,7 +434,7 @@ it(
     expect(run.title).toBe('Run command (Shift+Enter)')
     run.click()
     expect(view.popover()).toBeNull()
-    await vi.waitFor(() => expect(view.ran.bold).toHaveBeenCalledOnce(), WAIT)
+    await until(() => expect(view.ran.bold).toHaveBeenCalledOnce(), WAIT)
     // the control ran with the focus back where the person was working
     expect(focusAtRun).toEqual([text])
     expect(view.bold.classList.contains('gladoffice-command-search-pulse')).toBe(false)
@@ -443,7 +444,7 @@ it(
     await view.open()
     view.type('rotate 90')
     keyDown(view.field()!, { key: 'Enter', shiftKey: true })
-    await vi.waitFor(() => expect(view.ran.rotate).toHaveBeenCalledOnce(), WAIT)
+    await until(() => expect(view.ran.rotate).toHaveBeenCalledOnce(), WAIT)
     // the row ran and closed its menu, as a click on it does
     expect(view.row.querySelector('.gladoffice-menu')).toBeNull()
   },
@@ -471,7 +472,7 @@ it(
     // Shift+Enter on Crop shows it and runs nothing
     view.type('crop')
     keyDown(view.field()!, { key: 'Enter', shiftKey: true })
-    await vi.waitFor(
+    await until(
       () => expect(document.activeElement?.getAttribute('data-command')).toBe('image.crop'),
       WAIT,
     )
