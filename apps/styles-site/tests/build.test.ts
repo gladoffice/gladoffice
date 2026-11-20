@@ -296,7 +296,7 @@ describe.skipIf(!full)('the built style site', () => {
         const html = read(file)
         expect(html, file).toContain('<header class="shell-bar">')
         expect(html, file).toContain('id="theme-button"')
-        // Download & settings into the app; no Information menu or About dialog (shell.md, Header)
+        // Download & storage into the app; no Information menu or About dialog (shell.md, Header)
         expect(html, file).toContain('id="download-button" href="/#/install"')
         expect(html, file).not.toContain('id="info-button"')
         expect(html, file).not.toContain('about-dialog')

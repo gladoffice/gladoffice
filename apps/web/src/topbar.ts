@@ -14,7 +14,8 @@ const keys = [
   'aiSettings',
   'aiSettingsTip',
   'info',
-  'downloadSettings',
+  'downloadStorage',
+  'settings',
   'github',
   'menu',
 ] as const satisfies readonly ShellKey[]
@@ -63,9 +64,11 @@ export interface TopBarProps {
   homeHref: string
   homeFileHref?: string
   aiHref?: string
-  /** the Install dialog's address for Download & settings; none hides the button */
+  /** the Install dialog's address for Download & storage; none hides the button */
   installHref?: string
   installFileHref?: string
+  /** the Settings dialog's address; none (outside the app) hides the button */
+  settingsHref?: string
   /** the Information menu's links; none (outside the app) hides the menu */
   info?: InfoLink[]
   homeActive?: boolean
@@ -73,8 +76,12 @@ export interface TopBarProps {
   onLanguage?: (lang: Lang) => Promise<unknown>
   onTheme?: (event: MouseEvent & { currentTarget: HTMLButtonElement }) => void
   onAiSettings?: (event: MouseEvent) => void
-  /** a plain click on Download & settings, in the app */
+  /** a plain click on Download & storage, in the app */
   onInstall?: (event: MouseEvent) => void
+  /** a plain click on Settings */
+  onSettings?: (event: MouseEvent) => void
+  /** the app's Open button right after the tabs, while Home's heading is hidden */
+  afterTabs?: Snippet
   tabs?: Snippet
   /** the app's own rows in the narrow bar's Menu (the AI assistant's toggle) */
   menuItems?: Snippet

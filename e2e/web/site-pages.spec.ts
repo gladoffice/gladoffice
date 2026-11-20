@@ -364,28 +364,32 @@ test("the header's Download button opens the Install dialog in the app", async (
 }) => {
   await page.goto('/')
   await expect(page.locator('#panels')).toBeVisible()
-  const download = page.getByRole('button', { name: 'Download & settings' })
+  const download = page.getByRole('button', { name: 'Download & storage' })
   await expect(download).toHaveAttribute('id', 'download-button')
   await expect(download).toHaveAttribute('href', '#/install')
-  await expect(download).toHaveAttribute('title', 'Download & settings')
-  // just before the GitHub link
+  await expect(download).toHaveAttribute('title', 'Download & storage')
+  // then Settings, then the GitHub link
   expect(
     await page
       .locator('#download-button')
-      .evaluate((button) => button.nextElementSibling?.id ?? null),
-  ).toBe('github-link')
+      .evaluate((button) => [
+        button.nextElementSibling?.id ?? null,
+        button.nextElementSibling?.nextElementSibling?.id ?? null,
+      ]),
+  ).toEqual(['settings-button', 'github-link'])
   await download.click()
-  const install = page.getByRole('dialog', { name: 'Install GladOffice' })
+  const install = page.getByRole('dialog', { name: 'Download & storage' })
   await expect(install).toBeVisible()
   await expect(page).toHaveURL(/#\/install$/)
   await expect(install.locator('#install-version')).toHaveText(/^Version \d+\.\d+\.\d+/)
   await page.keyboard.press('Escape')
   await expect(install).toBeHidden()
-  // a modified click is the browser's: the address in a new tab, the dialog there
+  // a Ctrl or ⌘ click on a link that opens no document is the browser's: the address in a
+  // new tab, the dialog there (shell.md, Home › Links to routes)
   const opened = context.waitForEvent('page')
   await page.locator('#download-button').click({ modifiers: ['ControlOrMeta'] })
   const tab = await opened
-  await expect(tab.getByRole('dialog', { name: 'Install GladOffice' })).toBeVisible()
+  await expect(tab.getByRole('dialog', { name: 'Download & storage' })).toBeVisible()
   await expect(install).toBeHidden()
   await tab.close()
   // the About page, which the dialog used to link, still shows the version
@@ -747,14 +751,14 @@ test('static top bars share Home controls without AI or Information, and Downloa
     await expect(download, path).not.toHaveAttribute('role', /./)
     await expect(download, path).toHaveAttribute(
       'title',
-      path.startsWith('/zh/') ? /.+/ : 'Download & settings',
+      path.startsWith('/zh/') ? /.+/ : 'Download & storage',
     )
   }
   // a plain click goes into the app with the dialog over Home
   await page.goto('/privacy')
   await page.locator('#download-button').click()
   await expect(page).toHaveURL(/\/#\/install$/)
-  const install = page.getByRole('dialog', { name: 'Install GladOffice' })
+  const install = page.getByRole('dialog', { name: 'Download & storage' })
   await expect(install).toBeVisible()
   await expect(page.locator('#home-panel')).toBeVisible()
   // a modified click opens the same address in a new tab
@@ -938,7 +942,7 @@ test('the narrow bar collapses every icon into the Menu, with submenus, in both 
     const list = await openBarMenu(page)
     await expect(button).toHaveAttribute('aria-expanded', 'true')
     // the rows: the site links (the current page marked), Language, the theme switch,
-    // Download & settings and GitHub
+    // Download & storage and GitHub
     const rows = list.locator('[data-bar-item]:visible')
     await expect(rows).toHaveCount(10)
     const pages = list.locator('a.bar-menu-page')

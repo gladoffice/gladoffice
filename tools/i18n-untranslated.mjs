@@ -110,6 +110,7 @@ export const SETS = [
     en: 'packages/image-editor/src/ocr/locales/en.ts',
     dir: 'packages/image-editor/src/ocr/locales',
   },
+  { en: 'apps/web/src/settings/locales/en.ts', dir: 'apps/web/src/settings/locales' },
   { en: 'packages/ai-web/src/locales/en.ts', dir: 'packages/ai-web/src/locales' },
   {
     en: 'packages/ai-web/src/agent-attachments-strings.ts',
@@ -143,7 +144,10 @@ export const SETS = [
   { en: 'packages/viewer-notebook/src/locales/en.ts', dir: 'packages/viewer-notebook/src/locales' },
   { en: 'packages/viewer-video/src/locales/en.ts', dir: 'packages/viewer-video/src/locales' },
   { en: 'packages/viewer-model/src/locales/en.ts', dir: 'packages/viewer-model/src/locales' },
-  { en: 'packages/image-editor/src/late/locales/en.ts', dir: 'packages/image-editor/src/late/locales' },
+  {
+    en: 'packages/image-editor/src/late/locales/en.ts',
+    dir: 'packages/image-editor/src/late/locales',
+  },
   { en: 'apps/music/src/late/locales/en.ts', dir: 'apps/music/src/late/locales' },
   // Beta viewers: no language has a file yet (`--apply` starts each from English)
   ...['viewer-paged', 'viewer-cad'].map((name) => ({

@@ -24,10 +24,12 @@
     aiHref,
     installHref,
     installFileHref,
+    settingsHref,
     onLanguage,
     onTheme,
     onAiSettings,
     onInstall,
+    onSettings,
     items,
   }: {
     labels: TopBarLabels
@@ -39,10 +41,12 @@
     aiHref?: string
     installHref?: string
     installFileHref?: string
+    settingsHref?: string
     onLanguage?: (lang: Lang) => Promise<unknown>
     onTheme?: (event: MouseEvent & { currentTarget: HTMLButtonElement }) => void
     onAiSettings?: (event: MouseEvent) => void
     onInstall?: (event: MouseEvent) => void
+    onSettings?: (event: MouseEvent) => void
     /** the app's own rows, such as the AI assistant's toggle */
     items?: Snippet
   } = $props()
@@ -204,7 +208,18 @@
         href={installHref}
         data-file-href={installFileHref}
         onclick={(event) => plainClick(event) && onInstall?.(event)}
-        >{@html trustedHtml(icon('install'))}<span>{labels.downloadSettings}</span></a
+        >{@html trustedHtml(icon('install'))}<span>{labels.downloadStorage}</span></a
+      >
+    {/if}
+    {#if settingsHref}
+      <a
+        class="bar-menu-item"
+        data-bar-item
+        role="menuitem"
+        tabindex="-1"
+        href={settingsHref}
+        onclick={(event) => plainClick(event) && onSettings?.(event)}
+        >{@html trustedHtml(icon('settings'))}<span>{labels.settings}</span></a
       >
     {/if}
     <a

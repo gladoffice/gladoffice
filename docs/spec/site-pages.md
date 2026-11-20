@@ -24,15 +24,15 @@ Three plain pages beside the app (owner decisions, 2026-10-15): **About**
   and Twitter tags in the page language (`docs/spec/architecture.md`, Site metadata ›
   Head tags).
 - **Body.** Home and every static page render the same `TopBar.svelte` component
-  with the brand, language, theme, Download & settings and GitHub controls. Static pages
+  with the brand, language, theme, Download & storage and GitHub controls. Static pages
   have no AI settings button and no Information menu (owner decision, 2026-11-20: the
   Information menu is the app's; the site links name the same pages). The build uses
   `svelte/server`'s `render` with language, theme
   and link props; there is no second top-bar template or client framework on static
-  pages. Home supplies its live actions and editor tabs. The Download & settings button
+  pages. Home supplies its live actions and editor tabs. The Download & storage button
   is a link into the app at `#/install`, which opens the Install dialog over Home
   (shell.md, Header and Install › Address). There is no About dialog (shell.md, Version).
-  Acceptance (`apps/web/tests/site-pages.test.ts`): `static pages link Download & settings
+  Acceptance (`apps/web/tests/site-pages.test.ts`): `static pages link Download & storage
 to the app's Install address and carry no About dialog`.
   The component owns the language disclosure markup too: app choices switch live,
   static choices link to the same page in another language.

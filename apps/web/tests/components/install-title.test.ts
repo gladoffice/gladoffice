@@ -40,7 +40,7 @@ it("the Install dialog's title shows the version after its name", async () => {
   const dialog = document.querySelector('#install-dialog')!
   // the dialog is named by its name alone
   expect(dialog.getAttribute('aria-labelledby')).toBe('install-title')
-  expect(document.getElementById('install-title')?.textContent).toBe('Install GladOffice')
+  expect(document.getElementById('install-title')?.textContent).toBe('Download & storage')
   const version = document.getElementById('install-version')!
   expect(version.closest('h2')).toBe(document.getElementById('install-title')!.closest('h2'))
   expect(version.textContent).toBe('Version 1.0.0-alpha.1 (8c36c41c7c)Alpha')

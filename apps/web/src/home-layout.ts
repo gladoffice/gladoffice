@@ -13,7 +13,7 @@ interface HomeLayout {
   sections: HomeSection[]
   cards: HomeCard[]
 }
-const homeLayoutKey = 'gladoffice-home-layout'
+export const homeLayoutKey = 'gladoffice-home-layout'
 const sectionIds: HomeSection[] = ['templates', 'music', 'recent']
 /** the page cards' ids, in their order (shell-registry.ts) */
 const pageCardIds: HomePageId[] = homePageCards.map(({ id }) => id)

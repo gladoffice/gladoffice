@@ -37,7 +37,7 @@ visual reference; this spec is what the built site must do.
   names, is unchanged. The app's static pages and the style site pass no menu and are
   unchanged.
 - **One Astro project.** The site is built inside `apps/styles-site`: the same top bar (with
-  Download & settings and no Information menu or About dialog, owner decision 2026-11-20;
+  Download & storage and no Information menu or About dialog, owner decision 2026-11-20;
   shell.md, Header), footer, theme switch, language menu and daily palette as the styles site
   (`.cache/chrome.json`, `todayHeadScript`). It has its own Astro configuration
   (`astro.knowledge.config.mjs`: `srcDir` `src/knowledge`, `base` `/`, `outDir`

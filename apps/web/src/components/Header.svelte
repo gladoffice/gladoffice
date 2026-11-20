@@ -21,6 +21,7 @@
     moveTab,
     renameTab,
     type Tab,
+    openFiles,
   } from '../lib/workspace.svelte'
   import { ui } from '../lib/ui.svelte'
   import { kindKey, tabTooltip } from '../doc-name'
@@ -28,7 +29,7 @@
   import { agentDock, toggleAgentDock } from '../lib/agent-dock.svelte'
   import { disconnectPageBridge, pageBridge } from '../lib/page-bridge.svelte'
   import TopBar from './TopBar.svelte'
-  import { LANGS } from '@gladoffice/i18n'
+  import { LANGS, platformShortcuts } from '@gladoffice/i18n'
   import { topBarLabels } from '../topbar'
   import { changeLanguage } from '../lib/language-switch'
   import { syncThemeColor, titleBar } from '../lib/title-bar.svelte'
@@ -41,6 +42,8 @@
 
   // the Information menu (docs/spec/shell.md, Header): the site's pages in the interface language
   const info = $derived(infoLinks(t, currentLang()))
+  // the Open button after the tabs while Home's heading is hidden (shell.md, Settings › Home)
+  const openTip = $derived(`${t('openOrDropFile')} (${platformShortcuts('⌘O', currentLang())})`)
   /** the AI assistant's panel icon, on its button and in the narrow bar's Menu */
   const dockIcon =
     '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>'
@@ -264,9 +267,36 @@
     event.preventDefault()
     openInstall()
   }}
+  settingsHref="#/settings"
+  onSettings={(event) => {
+    event.preventDefault()
+    ui.settingsOpen = true
+  }}
   dragRegion={titleBar.frame !== undefined}
   bind:strip
 >
+  {#snippet afterTabs()}
+    {#if !ui.homeHeading}
+      <button
+        class="icon-button"
+        id="bar-open-button"
+        type="button"
+        data-opens-document
+        aria-label={openTip}
+        title={openTip}
+        onclick={() => openFiles()}
+        ><svg
+          class="icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg
+        ></button
+      >
+    {/if}
+  {/snippet}
   {#snippet tabs()}
     {#each workspace.tabs as tab (tab.id)}
       {#if ui.renaming === tab.id}

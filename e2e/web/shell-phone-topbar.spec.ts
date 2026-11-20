@@ -74,6 +74,7 @@ test("the app's Home keeps the wordmark on a phone until a document opens, its i
     '#ai-button',
     '.info-menu',
     '#download-button',
+    '#settings-button',
     '#github-link',
   ]
   const menu = page.locator('header #bar-menu-button')

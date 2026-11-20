@@ -29,6 +29,7 @@
     aiHref,
     installHref,
     installFileHref,
+    settingsHref,
     info,
     homeActive,
     onHome,
@@ -36,6 +37,8 @@
     onTheme,
     onAiSettings,
     onInstall,
+    onSettings,
+    afterTabs,
     tabs,
     menuItems,
     status,
@@ -44,6 +47,13 @@
     windowControls,
     strip = $bindable(),
   }: TopBarProps = $props()
+
+  /** a link that opens a dialog in place is a button, which Space presses too */
+  const pressOnSpace = (event: KeyboardEvent & { currentTarget: HTMLElement }) => {
+    if (event.key !== ' ') return
+    event.preventDefault()
+    event.currentTarget.click()
+  }
 </script>
 
 <!-- the desktop app drags its window by the bar's empty parts (shell.md, Header, The bar is
@@ -67,12 +77,7 @@
     <a
       class="brand"
       role="button"
-      onkeydown={(event) => {
-        if (event.key === ' ') {
-          event.preventDefault()
-          event.currentTarget.click()
-        }
-      }}
+      onkeydown={pressOnSpace}
       href={homeHref}
       data-file-href={homeFileHref}
       aria-label={labels.brandHome}
@@ -88,6 +93,7 @@
   <div class="tab-strip" role="tablist" aria-label={labels.openTabs} bind:this={strip}>
     {@render tabs?.()}
   </div>
+  {@render afterTabs?.()}
   <div class="shell-tools">
     {@render status?.()}
     {#if siteLinks}
@@ -120,7 +126,9 @@
             data-label={brandText(link.label)}
             aria-current={link.current ? 'page' : undefined}
             ><!-- one grid item: the link is an inline grid with its hidden bold copy
-            --><span><BrandText text={link.label} /></span></a
+            --><span
+              ><BrandText text={link.label} /></span
+            ></a
           >
         {/each}
       </nav>
@@ -146,12 +154,7 @@
         class="icon-button"
         id="ai-button"
         role="button"
-        onkeydown={(event) => {
-          if (event.key === ' ') {
-            event.preventDefault()
-            event.currentTarget.click()
-          }
-        }}
+        onkeydown={pressOnSpace}
         href={aiHref}
         aria-label={labels.aiSettings}
         title={labels.aiSettingsTip}
@@ -167,19 +170,26 @@
         class="icon-button"
         id="download-button"
         role={onInstall ? 'button' : undefined}
-        onkeydown={(event) => {
-          // in the app it opens a dialog: a button, which Space presses too
-          if (onInstall && event.key === ' ') {
-            event.preventDefault()
-            event.currentTarget.click()
-          }
-        }}
+        onkeydown={onInstall ? pressOnSpace : undefined}
         href={installHref}
         data-file-href={installFileHref}
-        aria-label={labels.downloadSettings}
-        title={labels.downloadSettings}
+        aria-label={labels.downloadStorage}
+        title={labels.downloadStorage}
         onclick={(event) => plainClick(event) && onInstall?.(event)}
         >{@html trustedHtml(icon('install'))}</a
+      >
+    {/if}
+    {#if settingsHref}
+      <a
+        class="icon-button"
+        id="settings-button"
+        role="button"
+        onkeydown={pressOnSpace}
+        href={settingsHref}
+        aria-label={labels.settings}
+        title={labels.settings}
+        onclick={(event) => plainClick(event) && onSettings?.(event)}
+        >{@html trustedHtml(icon('settings'))}</a
       >
     {/if}
     <a
@@ -207,6 +217,8 @@
       {onTheme}
       {onAiSettings}
       {onInstall}
+      {settingsHref}
+      {onSettings}
       items={menuItems}
     />
   </div>

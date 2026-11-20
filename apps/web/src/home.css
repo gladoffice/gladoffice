@@ -381,6 +381,10 @@ a.create-card.drop-target {
   overflow: hidden;
   height: calc(2em * 1.45);
 }
+/* Settings › Home: no descriptions, at every card height (docs/spec/shell.md, Settings) */
+.home-panel.no-card-descriptions .create-card .card-description {
+  display: none;
+}
 /* Compact cards on a short desktop window, so the Templates heading stays above the fold
    (docs/spec/shell.md, Home › Compact create cards on short windows): the description
    takes exactly one line, ending in an ellipsis (its full text is its title); the format

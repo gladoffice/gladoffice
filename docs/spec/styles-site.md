@@ -192,13 +192,13 @@ and sharing data of Search engines, below.
   the app's own `TopBar.svelte` with the props the static About and Privacy pages give it
   (shell.md, Top bar; site-pages.md): the GladOffice logo (here merged with the style site's
   section, below), the site links, the
-  language menu, the theme switch, the Download & settings icon and the GitHub icon (no
+  language menu, the theme switch, the Download & storage icon and the GitHub icon (no
   Information menu: shell.md, Header), identical in look and
   behaviour to `/zh/about`. It is rendered at build time by the static pages' own renderer
   (`siteChrome`, `apps/web/config/site-pages.ts`, run by `scripts/data.ts` into
   `.cache/chrome.json`), and the static pages' own inline scripts: the theme script (the reveal from the
   toggle, the choice in `localStorage['gladoffice-theme']`, shared with the app and its
-  static pages on this origin) and the language menu. The Download & settings icon is a link
+  static pages on this origin) and the language menu. The Download & storage icon is a link
   to the app's `/#/install` (shell.md, Install › Address). Its CSS is the app's `tokens.css`, `topbar.css`,
   `dialog.css` and the static pages' `site/chrome.css` and `packages/ui/src/wordmark.css` (the brand
   wordmark in Open GladOffice, shell.md, Brand wordmark: its two font files are hashed
@@ -242,7 +242,7 @@ and sharing data of Search engines, below.
     works before the island runs and without JavaScript. With the search in the bar the
     site links fold into their menu at 1200 px (on Home at 1050 px, as on the static
     pages). At 650 px and narrower the site links' menu, the language menu, the theme
-    switch, Download & settings and GitHub are all in the bar's one Menu (shell.md, Header ›
+    switch, Download & storage and GitHub are all in the bar's one Menu (shell.md, Header ›
     Narrow bar; owner decision 2026-11-20), while the search and the contents button stay in
     the bar; on a style page the contents button sits between the site links' menu and the
     language menu below 1280 px, and before the Menu on a phone (Style page, Contents); at 470 px and narrower the
@@ -1402,7 +1402,7 @@ contents' in `contents.spec.ts`, Chromium, against the built site served on port
 `/styles/`):
 
 - `the home page opens with the browser, without a hero`
-- `the top bar is the main site's: language menu, theme switch, Download & settings into the app`
+- `the top bar is the main site's: language menu, theme switch, Download & storage into the app`
 - `the top bar names the style site and holds its search, folding to an icon on a phone`
 - `the brand link goes to the style site's home in the page language`
 - `a style page's top bar wears the style's colours in both schemes`

@@ -87,6 +87,7 @@ test("with the window controls overlay on the tab row stays clear of the browser
       '#theme-button',
       '#info-button',
       '#download-button',
+      '#settings-button',
     ])
       expect(await appRegion(page, control), `${theme} ${control}`).toBe('no-drag')
     // the browser's buttons sit on the bar's own background

@@ -63,6 +63,22 @@ describe("the editors' shared helpers", () => {
         imports.every((name) => name === './index' || name === '@gladoffice/ui/toast-bus'),
       ).toBe(true)
     }
+    // the app's rule for middle, Ctrl and ⌘ clicks: every editor frame runs it, the shell loads
+    // it once idle (docs/spec/shell.md, Links to routes); it imports only the platform, which
+    // the shell's first paint holds, and its own rule
+    for (const file of ['packages/ui/src/in-app-clicks.ts', 'apps/web/src/middle-click.ts']) {
+      expect(sharedLibraryChunk(`/repo/${file}`)).toBe('FileMenu')
+      const imports = [
+        ...readFileSync(resolve(repo, file), 'utf8').matchAll(
+          /^\s*import\s(?!type\s)[^'"]*['"]([^'"]+)['"]/gm,
+        ),
+      ].map((match) => match[1])
+      expect(
+        imports.every(
+          (name) => name === '@gladoffice/platform' || name === '@gladoffice/ui/in-app-clicks',
+        ),
+      ).toBe(true)
+    }
     // the package part path loads on use only (PowerPoint and 3D import)
     expect(editorHelpers.test('/repo/packages/platform/src/part-path.ts')).toBe(false)
     expect(editorHelpers.test('/repo/packages/platform/tests/escape.test.ts')).toBe(false)

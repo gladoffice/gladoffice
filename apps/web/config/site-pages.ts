@@ -224,7 +224,7 @@ function topbar(component: Component<TopBarProps>, options: BarOptions): string 
       staticPage: true,
       homeHref: home,
       homeFileHref: `${root}index.html`,
-      // Download & settings opens the Install dialog over the app's Home (shell.md, Header)
+      // Download & storage opens the Install dialog over the app's Home (shell.md, Header)
       installHref: `${home}${INSTALL_ROUTE}`,
       installFileHref: `${root}index.html${INSTALL_ROUTE}`,
       // the Information menu's order (docs/spec/shell.md, Header; owner decision 2026-11-20)

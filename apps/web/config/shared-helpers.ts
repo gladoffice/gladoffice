@@ -25,10 +25,14 @@ export const sharedHelpers =
  * Design and Slides load the chunk too since the loader of first-use parts joined. None
  * imports anything but Svelte, `@gladoffice/i18n` and the toast bus. The one-time stylesheet
  * helper (`@gladoffice/ui` styles-once, about 0.2 KB) that the SVG family's menu bar and the
- * speech dialog's frame share joined them too, so it is no request of its own.
+ * speech dialog's frame share joined them too, so it is no request of its own. The app's rule
+ * for middle, Ctrl and ⌘ clicks (`@gladoffice/ui/in-app-clicks` and the web app's
+ * `middle-click.ts`, about 0.5 KB; shell.md, Links to routes) is here as well: every editor's
+ * frame runs it, and the shell loads it once idle after its first paint, so it costs the
+ * shell's initial JavaScript nothing.
  */
 export const editorHelpers =
-  /\/packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|svelte\/lazy-part\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings)\.ts$/
+  /\/(?:packages\/(?:ui\/src\/(?:editable-target|toast-bus|styles-once|in-app-clicks|svelte\/lazy-part\.svelte)|platform\/src\/(?:escape|base64|lazy-agent-surface)|i18n\/src\/lazy-strings)|apps\/web\/src\/middle-click)\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard

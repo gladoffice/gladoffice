@@ -168,6 +168,10 @@
   })
 
   let layout = $state(readHomeLayout())
+  // Settings › Home: Restore default Home layout, and its Undo, replace the stored layout
+  $effect(() => {
+    if (ui.homeLayout) layout = readHomeLayout()
+  })
   const visibleCards = $derived(layout.cards.filter((id) => !layout.hidden.includes(id)))
   /** each card with its editor's category, or its page (shell.md, Batch convert page) */
   const cards = $derived(
@@ -395,32 +399,34 @@
   id="home-panel"
   aria-label={t('home')}
   class="home-panel"
+  class:no-card-descriptions={!ui.homeDescriptions}
   hidden={workspace.active !== 'home' || !!ui.page}
 >
-  <div class="home-heading">
-    <div>
-      <h1>{t('slogan')}</h1>
-      <p class="subtitle">{t('sloganNote')}</p>
-    </div>
-    <button class="primary-button home-open" onclick={() => openFiles()}
-      ><svg
-        class="icon"
-        data-icon="open"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.6"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-        ><path d="M3 19V5a2 2 0 0 1 2-2h4l3 3h4a2 2 0 0 1 2 2v2" /><path
-          class="folder-front"
-          d="M3 19V8h15v11H3Z"
-        /></svg
-      >{t('openOrDropFile')}<span class="keyboard-hint" aria-hidden="true">{openShortcut}</span
-      ></button
-    >
-  </div>
+  <!-- Settings › Home can hide it; the top bar then shows its Open button (shell.md) -->
+  {#if ui.homeHeading}<div class="home-heading">
+      <div>
+        <h1>{t('slogan')}</h1>
+        <p class="subtitle">{t('sloganNote')}</p>
+      </div>
+      <button class="primary-button home-open" data-opens-document onclick={() => openFiles()}
+        ><svg
+          class="icon"
+          data-icon="open"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          ><path d="M3 19V5a2 2 0 0 1 2-2h4l3 3h4a2 2 0 0 1 2 2v2" /><path
+            class="folder-front"
+            d="M3 19V8h15v11H3Z"
+          /></svg
+        >{t('openOrDropFile')}<span class="keyboard-hint" aria-hidden="true">{openShortcut}</span
+        ></button
+      >
+    </div>{/if}
   <section class="create-section" aria-label={t('startNew')}>
     {#if hiddenItems.length}
       <div class="home-layout-bar">
@@ -441,6 +447,7 @@
               class:drop-target={id === 'pdf' && dropDepth > 0}
               href={category ? newCardRoute(category.id) : page?.route}
               data-kind={id}
+              data-opens-document={category ? '' : undefined}
               data-file-drop={id === 'pdf' ? '' : undefined}
               {...id === 'pdf' ? dropZone : {}}
               aria-label={category ? t(`action_${category.id}`) : undefined}
@@ -662,6 +669,7 @@
                 <li class:is-starred={starred}>
                   <button
                     class="recent-file {kindOf(file)}"
+                    data-opens-document
                     onclick={() => openFile(file)}
                     oncontextmenu={(event) => {
                       if (!editorChoiceFor(file.name)) return
