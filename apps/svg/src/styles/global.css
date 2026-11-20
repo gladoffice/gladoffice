@@ -457,9 +457,10 @@
   background: var(--active-bg);
 }
 
+/* The label column grows past 58px for a longer label ("Blend mode"), so it keeps its gap. */
 .gladoffice-svg .wide-property-field {
   display: grid;
-  grid-template-columns: 58px minmax(0, 1fr);
+  grid-template-columns: minmax(58px, max-content) minmax(0, 1fr);
   align-items: center;
   gap: var(--space-3);
   margin-top: var(--space-3);
