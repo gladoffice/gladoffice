@@ -84,6 +84,7 @@ const PAGE_KEYS = [
   'layout',
   'autoLayout',
   'responsive',
+  'grain',
 ] as const
 const ELEMENT_KEYS = [
   'type',

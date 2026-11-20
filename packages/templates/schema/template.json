@@ -302,7 +302,11 @@
         "hidden": { "type": "boolean" },
         "layout": { "type": "string" },
         "autoLayout": { "description": "docs/spec/auto-layout.md", "type": "object" },
-        "responsive": { "type": "object" }
+        "responsive": { "type": "object" },
+        "grain": {
+          "description": "film grain or halftone over the page (editors/design-styles.md, Grain and halftone)",
+          "type": "object"
+        }
       }
     },
     "element": {
