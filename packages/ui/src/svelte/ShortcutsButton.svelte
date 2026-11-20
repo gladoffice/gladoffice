@@ -10,16 +10,13 @@
     keys = '?',
     onclick,
     class: className = '',
-    ...hooks
   }: {
     /** "Keyboard shortcuts", in the editor's strings */
     label: string
-    /** the key that opens the list, shown in the tooltip: "Keyboard shortcuts (?)" */
+    /** the key that opens the list, in the tooltip: "Keyboard shortcuts (?)" */
     keys?: string
     onclick: (event: MouseEvent) => void
     class?: string
-    /** `data-*` hooks for an editor's own tests */
-    [hook: `data-${string}`]: string | boolean | undefined
   } = $props()
 </script>
 
@@ -28,10 +25,9 @@
   class="gladoffice-shortcuts-button {className}"
   aria-label={label}
   aria-haspopup="dialog"
-  title={keys ? `${label} (${keys})` : label}
+  title="{label} ({keys})"
   data-shortcuts-button
   {onclick}
-  {...hooks}
   ><svg
     xmlns="http://www.w3.org/2000/svg"
     width="14"
@@ -57,19 +53,16 @@
   /* the design editor's status bar icon button (IconBtn) */
   .gladoffice-shortcuts-button {
     display: inline-flex;
-    flex: none;
     align-items: center;
     justify-content: center;
     width: 2rem;
     height: 2rem;
-    margin: 0;
     padding: 0;
     border: 0;
     border-radius: 0.5rem;
     background: transparent;
     color: var(--color-ink-700, var(--text));
     cursor: pointer;
-    transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
   }
   @media (hover: hover) {
     .gladoffice-shortcuts-button:hover {

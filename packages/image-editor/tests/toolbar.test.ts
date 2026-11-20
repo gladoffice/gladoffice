@@ -125,7 +125,7 @@ describe('tool rail', () => {
     }
     expect($('[data-pe-swap]')!.title).toBe('Swap colors (X)')
     expect($('[data-pe-reset]')!.title).toBe('Default colors (D)')
-    expect($('[data-pe-shortcuts]')!.title).toBe('Keyboard shortcuts (?)')
+    expect($('[data-shortcuts-button]')!.title).toBe('Keyboard shortcuts (?)')
     // the menus show the keys at the end of their rows
     await clickMenu($, 'select')
     expect(root.querySelector('[data-pe-menu="select"]')!.textContent).toContain('Ctrl+Shift+D')

@@ -160,7 +160,7 @@ describe('keys', () => {
     // Escape closes it; the status bar's keyboard button opens it
     await press('Escape')
     expect(document.querySelector('[data-shortcuts-dialog]')).toBeNull()
-    await fireEvent.click($('[data-pe-shortcuts]')!)
+    await fireEvent.click($('[data-shortcuts-button]')!)
     await waitFor(() => expect(document.querySelector('[data-shortcuts-dialog]')).not.toBeNull())
     // macOS writes ⌘ for Ctrl and ⌥ for Alt
     expect(formatCombo('Mod+Shift+D', true)).toBe('⇧⌘D')

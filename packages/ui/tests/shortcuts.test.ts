@@ -40,13 +40,12 @@ it('the shortcuts button names the list and its key', () => {
   const onclick = vi.fn()
   host = mount(ShortcutsButton, {
     target: document.body,
-    props: { label: 'Keyboard shortcuts', onclick, 'data-pe-shortcuts': true },
+    props: { label: 'Keyboard shortcuts', onclick },
   })
   const button = document.querySelector<HTMLButtonElement>('[data-shortcuts-button]')!
   expect(button.getAttribute('aria-label')).toBe('Keyboard shortcuts')
   expect(button.title).toBe('Keyboard shortcuts (?)')
   expect(button.classList.contains('gladoffice-shortcuts-button')).toBe(true)
-  expect(button.hasAttribute('data-pe-shortcuts')).toBe(true)
   expect(button.querySelector('svg')).not.toBeNull()
   button.click()
   expect(onclick).toHaveBeenCalledOnce()

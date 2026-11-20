@@ -16,11 +16,7 @@
     >{/if}
   <span class="pe-spacer"></span>
   <!-- the last control before Zoom out (docs/spec/editors.md, Keyboard shortcuts button) -->
-  <ShortcutsButton
-    label={ed.t('shortcuts')}
-    onclick={() => (ed.shortcutsOpen = true)}
-    data-pe-shortcuts
-  />
+  <ShortcutsButton label={ed.t('shortcuts')} onclick={() => (ed.shortcutsOpen = true)} />
   {#await zoomBar then bar}<bar.default {ed} />{/await}
   <button
     type="button"
