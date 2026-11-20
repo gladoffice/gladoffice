@@ -1,0 +1,387 @@
+{
+ "mood_bright": [
+  "Stralend",
+  "Sprankelend",
+  "Zonnig"
+ ],
+ "mood_calm": [
+  "Vredig",
+  "Sereen",
+  "Evenwichtig",
+  "Geduldig",
+  "Ongehaast"
+ ],
+ "mood_confident": [
+  "Gedurfd",
+  "Assertief"
+ ],
+ "mood_cool": [
+  "Soepel",
+  "Strak"
+ ],
+ "mood_dark": [
+  "Somber"
+ ],
+ "mood_determined": [
+  "Resoluut"
+ ],
+ "mood_dreamy": [
+  "Zwevend",
+  "Ruimtelijk",
+  "Betoverend",
+  "Verwonderd"
+ ],
+ "mood_elegant": [
+  "Sierlijk",
+  "Beheerst",
+  "Verfijnd"
+ ],
+ "mood_energetic": [
+  "Spannend"
+ ],
+ "mood_epic": [
+  "Heldhaftig",
+  "Triomfantelijk",
+  "Avontuurlijk"
+ ],
+ "mood_flowing": [
+  "Lyrisch"
+ ],
+ "mood_focused": [
+  "Zuiver",
+  "Geordend"
+ ],
+ "mood_gentle": [
+  "Fragiel",
+  "Stil"
+ ],
+ "mood_happy": [
+  "Vrolijk",
+  "Uitgelaten"
+ ],
+ "mood_hopeful": [
+  "Open"
+ ],
+ "mood_light": [
+  "Luchtig",
+  "Onbezorgd"
+ ],
+ "mood_lively": [
+  "Opgewekt",
+  "Beweeglijk",
+  "Springerig",
+  "Pittig",
+  "Gezellig"
+ ],
+ "mood_mysterious": [
+  "Intrigerend"
+ ],
+ "mood_playful": [
+  "Plezierig",
+  "Kwiek",
+  "Charmant"
+ ],
+ "mood_quirky": [
+  "Brutaal"
+ ],
+ "mood_reflective": [
+  "Bedachtzaam"
+ ],
+ "mood_relaxed": [
+  "Zwoel",
+  "Gemoedelijk"
+ ],
+ "mood_steady": [
+  "Aards"
+ ],
+ "mood_tender": [
+  "Intiem"
+ ],
+ "mood_tense": [
+  "Alert",
+  "Rusteloos",
+  "Dramatisch"
+ ],
+ "mood_uplifting": [
+  "Verheven"
+ ],
+ "mood_warm": [
+  "Uitnodigend",
+  "Vriendelijk",
+  "Tevreden",
+  "Voldaan",
+  "Bezield"
+ ],
+ "mood_wistful": [
+  "Bitterzoet"
+ ],
+ "style_documentary": [
+  "documentairemuziek",
+  "natuurfilmmuziek",
+  "wetenschapsdocumentaire"
+ ],
+ "style_game-dungeon": [
+  "kerkertocht",
+  "dungeon crawler",
+  "grottenthema"
+ ],
+ "style_game-racing": [
+  "racegame",
+  "arcaderacer",
+  "kartrace"
+ ],
+ "style_game-romance": [
+  "otomegame",
+  "liefdesthema",
+  "romantische scène"
+ ],
+ "style_game-space": [
+  "ruimteschietspel",
+  "ruimtelevel",
+  "ruimtegevecht"
+ ],
+ "style_game-town": [
+  "dorpsmuziek",
+  "herbergmuziek",
+  "fantasystad",
+  "winkelthema"
+ ],
+ "style_inspirational": [
+  "motiverende muziek",
+  "muziek bij prijsuitreiking",
+  "emotionele opbouw"
+ ],
+ "style_presentation-underscore": [
+  "webinarmuziek",
+  "achtergrond voor voice-over",
+  "muziek voor lezingen"
+ ],
+ "style_upbeat-pop": [
+  "opgewekte pop",
+  "zonnige popmuziek",
+  "feelgoodpop"
+ ],
+ "tag_arcade": [
+  "Speelhal",
+  "arcadekast"
+ ],
+ "tag_autumn": [
+  "Herfst"
+ ],
+ "tag_birthday": [
+  "Verjaardag",
+  "verjaardagsfeest",
+  "verjaardagsuitnodiging"
+ ],
+ "tag_business": [
+  "Bedrijf",
+  "zakelijk",
+  "onderneming",
+  "bedrijfsleven"
+ ],
+ "tag_christmas": [
+  "Kerst",
+  "kerstmis",
+  "kerstkaart",
+  "kerstfeest",
+  "kerstsfeer",
+  "kerstthema"
+ ],
+ "tag_city": [
+  "Stad"
+ ],
+ "tag_cute": [
+  "Schattig",
+  "lief",
+  "snoezig",
+  "aanbiddelijk"
+ ],
+ "tag_documentary": [
+  "Documentaire"
+ ],
+ "tag_easter": [
+  "Pasen",
+  "paasfeest"
+ ],
+ "tag_fantasy": [
+  "Fantasy",
+  "fantasie",
+  "magisch",
+  "betoverd",
+  "sprookjesachtig"
+ ],
+ "tag_farming": [
+  "Landbouw",
+  "boerderij"
+ ],
+ "tag_fashion": [
+  "Mode",
+  "kleding",
+  "kledij",
+  "kledingstuk"
+ ],
+ "tag_food": [
+  "Eten",
+  "voedsel",
+  "culinair",
+  "horeca"
+ ],
+ "tag_funny": [
+  "Grappig",
+  "leuk",
+  "hilarisch",
+  "komisch",
+  "humoristisch"
+ ],
+ "tag_game-festival": [
+  "Muziekfestival"
+ ],
+ "tag_game-puzzle": [
+  "Puzzel",
+  "raadsel"
+ ],
+ "tag_game-town": [
+  "Dorp"
+ ],
+ "tag_graduation": [
+  "Afstuderen",
+  "diploma-uitreiking",
+  "geslaagd"
+ ],
+ "tag_halloween": [
+  "Halloween"
+ ],
+ "tag_horror": [
+  "Eng",
+  "angstaanjagend",
+  "gruwelijk",
+  "huiveringwekkend"
+ ],
+ "tag_inspiring": [
+  "Motiverend",
+  "motivatie"
+ ],
+ "tag_lunar-new-year": [
+  "Lunar nieuwjaar",
+  "chinees nieuwjaar"
+ ],
+ "tag_morning": [
+  "Ochtend",
+  "morgen"
+ ],
+ "tag_nature": [
+  "Natuur"
+ ],
+ "tag_new-year": [
+  "Nieuwjaar",
+  "oud en nieuw",
+  "oudejaarsavond"
+ ],
+ "tag_news": [
+  "Nieuws"
+ ],
+ "tag_night": [
+  "Nacht",
+  "Nachtelijk"
+ ],
+ "tag_ocean": [
+  "Oceaan",
+  "zee"
+ ],
+ "tag_party": [
+  "Feest",
+  "feestje"
+ ],
+ "tag_pixel": [
+  "Pixel",
+  "pixelkunst",
+  "gepixeld",
+  "pixelstijl"
+ ],
+ "tag_racing": [
+  "Racen",
+  "autosport"
+ ],
+ "tag_rain": [
+  "Regen"
+ ],
+ "tag_romantic": [
+  "Romantisch",
+  "liefdevol",
+  "verliefd",
+  "amoureus",
+  "romantiek"
+ ],
+ "tag_rpg": [
+  "JRPG",
+  "Japans rollenspel"
+ ],
+ "tag_sad": [
+  "Melancholisch",
+  "weemoedig",
+  "droevig",
+  "treurig",
+  "mistroostig"
+ ],
+ "tag_sleep": [
+  "Slaap",
+  "slapen"
+ ],
+ "tag_space": [
+  "Ruimte",
+  "heelal"
+ ],
+ "tag_sports": [
+  "Sport",
+  "sporten"
+ ],
+ "tag_spring": [
+  "Lente",
+  "voorjaar"
+ ],
+ "tag_summer": [
+  "Zomer"
+ ],
+ "tag_technology": [
+  "Technologie",
+  "techniek",
+  "technologisch",
+  "ict"
+ ],
+ "tag_thanksgiving": [
+  "Oogstdankfeest"
+ ],
+ "tag_travel": [
+  "Reizen",
+  "reis",
+  "vakantie",
+  "toerisme",
+  "uitstapje"
+ ],
+ "tag_tutorial": [
+  "Handleiding",
+  "instructie"
+ ],
+ "tag_valentines": [
+  "Valentijn",
+  "valentijnsdag"
+ ],
+ "tag_visual-novel": [
+  "Visual novel",
+  "interactief beeldverhaal"
+ ],
+ "tag_wedding": [
+  "Bruiloft",
+  "huwelijk",
+  "trouwfeest",
+  "bruid",
+  "bruidspaar"
+ ],
+ "tag_winter": [
+  "Winters"
+ ],
+ "tag_workout": [
+  "Training",
+  "oefening"
+ ]
+}

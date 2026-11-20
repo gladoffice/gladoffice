@@ -1,0 +1,395 @@
+{
+ "mood_bright": [
+  "Zářivá",
+  "Prozářená",
+  "Slunečná"
+ ],
+ "mood_calm": [
+  "Poklidná",
+  "Pokojná",
+  "Uklidněná",
+  "Trpělivá",
+  "Nespěchavá"
+ ],
+ "mood_confident": [
+  "Odvážná",
+  "Průbojná"
+ ],
+ "mood_cool": [
+  "Sametová",
+  "Uhlazená"
+ ],
+ "mood_dark": [
+  "Zádumčivá"
+ ],
+ "mood_determined": [
+  "Rozhodná"
+ ],
+ "mood_dreamy": [
+  "Vznášivá",
+  "Prostorová",
+  "Kouzelná",
+  "Plná úžasu"
+ ],
+ "mood_elegant": [
+  "Půvabná",
+  "Vyrovnaná",
+  "Vytříbená"
+ ],
+ "mood_energetic": [
+  "Vzrušující"
+ ],
+ "mood_epic": [
+  "Hrdinská",
+  "Vítězná",
+  "Dobrodružná"
+ ],
+ "mood_flowing": [
+  "Lyrická"
+ ],
+ "mood_focused": [
+  "Průzračná",
+  "Uspořádaná"
+ ],
+ "mood_gentle": [
+  "Měkká",
+  "Křehká",
+  "Tichá"
+ ],
+ "mood_happy": [
+  "Veselá",
+  "Radostná"
+ ],
+ "mood_hopeful": [
+  "Otevřená"
+ ],
+ "mood_light": [
+  "Vzdušná",
+  "Bezstarostná"
+ ],
+ "mood_lively": [
+  "Optimistická",
+  "Svižná",
+  "Hopsavá",
+  "Temperamentní",
+  "Společenská"
+ ],
+ "mood_mysterious": [
+  "Podmanivá"
+ ],
+ "mood_playful": [
+  "Zábavná",
+  "Rozverná",
+  "Okouzlující"
+ ],
+ "mood_quirky": [
+  "Drzá"
+ ],
+ "mood_reflective": [
+  "Hloubavá"
+ ],
+ "mood_relaxed": [
+  "Pohodová",
+  "Nenucená"
+ ],
+ "mood_steady": [
+  "Zemitá"
+ ],
+ "mood_tender": [
+  "Intimní"
+ ],
+ "mood_tense": [
+  "Ostražitá",
+  "Neklidná",
+  "Dramatická"
+ ],
+ "mood_uplifting": [
+  "Vzletná"
+ ],
+ "mood_warm": [
+  "Přívětivá",
+  "Přátelská",
+  "Spokojená",
+  "Procítěná"
+ ],
+ "mood_wistful": [
+  "Hořkosladká"
+ ],
+ "style_documentary": [
+  "hudba k dokumentu",
+  "přírodopisný film",
+  "vědecký dokument"
+ ],
+ "style_game-dungeon": [
+  "průzkum podzemí",
+  "hudba do jeskyně",
+  "kobka v RPG"
+ ],
+ "style_game-racing": [
+  "závodní hra",
+  "arkádové závody",
+  "motokáry"
+ ],
+ "style_game-romance": [
+  "romantická herní hudba",
+  "milostný motiv",
+  "hry otome"
+ ],
+ "style_game-space": [
+  "vesmírná arkáda",
+  "arkádové střílení ve vesmíru",
+  "vesmírná úroveň"
+ ],
+ "style_game-town": [
+  "melodie vesnice",
+  "hudba z krčmy",
+  "hudba v obchodě"
+ ],
+ "style_inspirational": [
+  "motivační hudba",
+  "slavnostní předávání cen",
+  "dojemná gradace"
+ ],
+ "style_presentation-underscore": [
+  "hudba k přednášce",
+  "podkres k webináři",
+  "doprovod k výkladu"
+ ],
+ "style_upbeat-pop": [
+  "veselý pop",
+  "energický pop",
+  "pohodový pop"
+ ],
+ "tag_arcade": [
+  "Arkáda",
+  "herní automat"
+ ],
+ "tag_autumn": [
+  "Podzim",
+  "podzimní"
+ ],
+ "tag_birthday": [
+  "Narozeniny",
+  "oslava narozenin"
+ ],
+ "tag_business": [
+  "Byznys",
+  "podnikání",
+  "korporátní"
+ ],
+ "tag_christmas": [
+  "Vánoce",
+  "vánoční",
+  "vánoční čas",
+  "štědrý den",
+  "vánoční svátky"
+ ],
+ "tag_city": [
+  "Město"
+ ],
+ "tag_cute": [
+  "Roztomilý",
+  "milý",
+  "rozkošný",
+  "sladký"
+ ],
+ "tag_documentary": [
+  "Dokument",
+  "dokumentární"
+ ],
+ "tag_easter": [
+  "Velikonoce",
+  "velikonoční"
+ ],
+ "tag_fantasy": [
+  "Fantasy",
+  "fantastický",
+  "kouzelný",
+  "magický",
+  "začarovaný"
+ ],
+ "tag_farming": [
+  "Zemědělství",
+  "pěstování"
+ ],
+ "tag_fashion": [
+  "Móda",
+  "módní",
+  "oblečení",
+  "oděvy",
+  "odívání"
+ ],
+ "tag_food": [
+  "Jídlo",
+  "potraviny",
+  "gastronomie",
+  "stravování",
+  "kulinářský"
+ ],
+ "tag_funny": [
+  "Vtipný",
+  "zábavný",
+  "legrační",
+  "humoristický",
+  "k popukání"
+ ],
+ "tag_game-festival": [
+  "Festival",
+  "slavnost"
+ ],
+ "tag_game-puzzle": [
+  "Puzzle",
+  "hádanka"
+ ],
+ "tag_game-town": [
+  "Vesnice",
+  "obec"
+ ],
+ "tag_graduation": [
+  "Promoce",
+  "absolvování"
+ ],
+ "tag_halloween": [
+  "Halloween",
+  "dušičky"
+ ],
+ "tag_horror": [
+  "Horor",
+  "hororový",
+  "hrůza",
+  "hrůzostrašný",
+  "děsivý"
+ ],
+ "tag_inspiring": [
+  "Motivační",
+  "povzbudivý"
+ ],
+ "tag_lunar-new-year": [
+  "Lunární nový rok",
+  "čínský nový rok"
+ ],
+ "tag_morning": [
+  "Ráno",
+  "ranní"
+ ],
+ "tag_nature": [
+  "Příroda",
+  "přírodní"
+ ],
+ "tag_new-year": [
+  "Nový rok",
+  "silvestr"
+ ],
+ "tag_news": [
+  "Zprávy",
+  "noviny"
+ ],
+ "tag_night": [
+  "Noc",
+  "noční"
+ ],
+ "tag_ocean": [
+  "Oceán",
+  "moře"
+ ],
+ "tag_party": [
+  "Párty",
+  "oslava"
+ ],
+ "tag_pixel": [
+  "Pixel",
+  "pixelový",
+  "pixelová grafika",
+  "pixelovaný"
+ ],
+ "tag_racing": [
+  "Závodění"
+ ],
+ "tag_rain": [
+  "Déšť",
+  "deštivý"
+ ],
+ "tag_romantic": [
+  "Romantický",
+  "romantika",
+  "milostný",
+  "láskyplný",
+  "zamilovaný"
+ ],
+ "tag_rpg": [
+  "Jrpg"
+ ],
+ "tag_sad": [
+  "Melancholický",
+  "smutný",
+  "truchlivý",
+  "zádumčivý",
+  "teskný"
+ ],
+ "tag_sleep": [
+  "Spánek",
+  "spaní"
+ ],
+ "tag_space": [
+  "Vesmír",
+  "kosmos"
+ ],
+ "tag_sports": [
+  "Sport",
+  "sportovní"
+ ],
+ "tag_spring": [
+  "Jaro",
+  "jarní"
+ ],
+ "tag_summer": [
+  "Léto",
+  "letní"
+ ],
+ "tag_technology": [
+  "Technologie",
+  "technika",
+  "technologický",
+  "it",
+  "informační technologie"
+ ],
+ "tag_thanksgiving": [
+  "Díkůvzdání",
+  "den díkůvzdání"
+ ],
+ "tag_travel": [
+  "Cestování",
+  "cesty",
+  "turismus",
+  "cestovní ruch",
+  "výlet",
+  "dovolená"
+ ],
+ "tag_tutorial": [
+  "Návod",
+  "tutoriál"
+ ],
+ "tag_valentines": [
+  "Valentýn",
+  "valentýnský"
+ ],
+ "tag_visual-novel": [
+  "Vizuální novela",
+  "visual novel"
+ ],
+ "tag_wedding": [
+  "Svatba",
+  "svatební",
+  "sňatek",
+  "nevěsta",
+  "novomanželé"
+ ],
+ "tag_winter": [
+  "Zima",
+  "zimní"
+ ],
+ "tag_workout": [
+  "Trénink",
+  "cvičení"
+ ]
+}

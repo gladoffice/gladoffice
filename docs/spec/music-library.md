@@ -86,8 +86,18 @@ Inspirational and Presentation underscore; Genres › Upbeat pop; Games › Dung
 Romance, Space shooter and Town and tavern. Their labels are English in every language until
 translated. `light-electronic-f1` was renamed "Glass Lift", as `house-02` is "Glass Elevator".
 
-The next 135 (owner approval, 2026-11-19; delivery M2) are new pieces by GPT 6.2 Astra at
-max effort (author "GPT 6.2 Astra max", jobs `m2-B01-max` to `m2-B09-max`), 15 in each of the
+**M1 (owner approval, 2026-11-19).** The 1,100 pieces of the first three generator authors
+("GPT 6 Astra high", "GPT 6 Astra xhigh", "GPT 6.1 Sol xhigh") were composed again by GPT-6.2
+Astra at max effort (author "GPT 6.2 Astra max", 86 styles, jobs `m1-B01-max` to `m1-B11-max`)
+and replaced in place: the same ids, names, descriptions, moods, uses, tags, loop and meter,
+so translations and links stay valid. The 186 pieces a template or a video plan uses keep
+their tempo and stay within 5 % of their length. Each new piece was written at its final
+instruments and balanced to the library level at import, so Re-orchestration and Re-balance
+below describe the passes over the pieces it replaced. The three old author names left the
+catalogue's authors list.
+
+**M2 (owner approval, 2026-11-19).** The next 135 are new pieces by GPT 6.2 Astra at
+max effort (author "GPT 6.2 Astra max", as M1's, jobs `m2-B01-max` to `m2-B09-max`), 15 in each of the
 nine styles that came with the Fable pieces, ids `<style>-01` to `<style>-15` beside
 `<style>-f1`, so each of those styles now has 16 pieces. Their titles, descriptions, moods,
 uses and tags were written inside the vocabularies; the intro of each piece is already in its

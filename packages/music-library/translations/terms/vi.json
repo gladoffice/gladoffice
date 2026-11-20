@@ -1,0 +1,391 @@
+{
+ "mood_bright": [
+  "Lung linh",
+  "Rạng rỡ",
+  "Tươi vui"
+ ],
+ "mood_calm": [
+  "Yên bình",
+  "Thanh bình",
+  "Yên ổn",
+  "Nhẫn nại",
+  "Thong thả"
+ ],
+ "mood_confident": [
+  "Táo bạo",
+  "Quyết đoán"
+ ],
+ "mood_cool": [
+  "Mượt mà",
+  "Bóng bẩy"
+ ],
+ "mood_dark": [
+  "U uất"
+ ],
+ "mood_determined": [
+  "Kiên định"
+ ],
+ "mood_dreamy": [
+  "Bồng bềnh",
+  "Rộng mở",
+  "Mê hoặc",
+  "Diệu kỳ"
+ ],
+ "mood_elegant": [
+  "Uyển chuyển",
+  "Điềm tĩnh",
+  "Trau chuốt"
+ ],
+ "mood_energetic": [
+  "Hào hứng"
+ ],
+ "mood_epic": [
+  "Hào hùng",
+  "Khải hoàn",
+  "Phiêu lưu"
+ ],
+ "mood_flowing": [
+  "Trữ tình"
+ ],
+ "mood_focused": [
+  "Trong trẻo",
+  "Quy củ"
+ ],
+ "mood_gentle": [
+  "Dịu nhẹ",
+  "Tinh tế",
+  "Yên tĩnh"
+ ],
+ "mood_happy": [
+  "Vui tươi",
+  "Hân hoan"
+ ],
+ "mood_hopeful": [
+  "Khoáng đạt"
+ ],
+ "mood_light": [
+  "Thoáng nhẹ",
+  "Thảnh thơi"
+ ],
+ "mood_lively": [
+  "Phấn chấn",
+  "Nhanh nhẹn",
+  "Nhún nhảy",
+  "Hăng hái",
+  "Hòa đồng"
+ ],
+ "mood_mysterious": [
+  "Gợi tò mò"
+ ],
+ "mood_playful": [
+  "Nhí nhảnh",
+  "Duyên dáng"
+ ],
+ "mood_quirky": [
+  "Tinh nghịch"
+ ],
+ "mood_reflective": [
+  "Sâu lắng"
+ ],
+ "mood_relaxed": [
+  "Êm ái",
+  "Thư thái"
+ ],
+ "mood_steady": [
+  "Vững vàng"
+ ],
+ "mood_tender": [
+  "Gần gũi"
+ ],
+ "mood_tense": [
+  "Tỉnh táo",
+  "Bồn chồn",
+  "Kịch tính"
+ ],
+ "mood_uplifting": [
+  "Bay bổng"
+ ],
+ "mood_warm": [
+  "Thân tình",
+  "Thân thiện",
+  "Mãn nguyện",
+  "Hài lòng",
+  "Da diết"
+ ],
+ "mood_wistful": [
+  "Vui buồn đan xen"
+ ],
+ "style_documentary": [
+  "nhạc phim tài liệu",
+  "phim thiên nhiên",
+  "phim khoa học"
+ ],
+ "style_game-dungeon": [
+  "nhạc thám hiểm hầm ngục",
+  "nhạc hang động"
+ ],
+ "style_game-racing": [
+  "nhạc game đua xe",
+  "đua xe kart",
+  "đua xe arcade"
+ ],
+ "style_game-romance": [
+  "nhạc game hẹn hò",
+  "nhạc cảnh tỏ tình"
+ ],
+ "style_game-space": [
+  "nhạc bắn tàu vũ trụ",
+  "nhạc màn vũ trụ"
+ ],
+ "style_game-town": [
+  "nhạc làng trong game",
+  "nhạc quán rượu",
+  "nhạc cửa hàng trong game"
+ ],
+ "style_inspirational": [
+  "nhạc truyền động lực",
+  "nhạc lễ trao giải"
+ ],
+ "style_presentation-underscore": [
+  "nhạc nền hội thảo",
+  "nhạc nền bài giảng"
+ ],
+ "style_upbeat-pop": [
+  "nhạc pop vui tươi",
+  "pop tươi sáng"
+ ],
+ "tag_arcade": [
+  "Máy chơi game",
+  "trò chơi điện tử"
+ ],
+ "tag_autumn": [
+  "Mùa thu",
+  "thu"
+ ],
+ "tag_birthday": [
+  "Sinh nhật",
+  "chúc mừng sinh nhật"
+ ],
+ "tag_business": [
+  "Kinh doanh",
+  "doanh nghiệp",
+  "tập đoàn"
+ ],
+ "tag_christmas": [
+  "Giáng sinh",
+  "noel",
+  "lễ giáng sinh",
+  "mùa giáng sinh",
+  "lễ noel"
+ ],
+ "tag_city": [
+  "Thành phố"
+ ],
+ "tag_cute": [
+  "Dễ thương",
+  "đáng yêu",
+  "ngộ nghĩnh",
+  "xinh xắn"
+ ],
+ "tag_documentary": [
+  "Phim tài liệu",
+  "tài liệu"
+ ],
+ "tag_easter": [
+  "Lễ phục sinh",
+  "phục sinh"
+ ],
+ "tag_fantasy": [
+  "Kỳ ảo",
+  "giả tưởng",
+  "huyền ảo",
+  "phép thuật",
+  "huyền diệu"
+ ],
+ "tag_farming": [
+  "Nông nghiệp",
+  "canh tác"
+ ],
+ "tag_fashion": [
+  "Thời trang",
+  "trang phục",
+  "quần áo",
+  "may mặc",
+  "y phục"
+ ],
+ "tag_food": [
+  "Ẩm thực",
+  "đồ ăn",
+  "thực phẩm",
+  "nấu nướng"
+ ],
+ "tag_funny": [
+  "Hài hước",
+  "vui nhộn",
+  "buồn cười",
+  "hài",
+  "ảnh chế"
+ ],
+ "tag_game-festival": [
+  "Lễ hội",
+  "hội chợ"
+ ],
+ "tag_game-puzzle": [
+  "Câu đố",
+  "xếp hình"
+ ],
+ "tag_game-town": [
+  "Làng",
+  "thôn quê"
+ ],
+ "tag_graduation": [
+  "Tốt nghiệp",
+  "lễ tốt nghiệp"
+ ],
+ "tag_halloween": [
+  "Lễ hội ma",
+  "đêm halloween"
+ ],
+ "tag_horror": [
+  "Kinh dị",
+  "đáng sợ",
+  "kinh hoàng",
+  "khiếp sợ",
+  "hãi hùng"
+ ],
+ "tag_inspiring": [
+  "Truyền cảm hứng",
+  "tạo động lực"
+ ],
+ "tag_lunar-new-year": [
+  "Tết nguyên đán",
+  "tết âm lịch"
+ ],
+ "tag_morning": [
+  "Buổi sáng",
+  "sáng sớm"
+ ],
+ "tag_nature": [
+  "Thiên nhiên",
+  "cảnh thiên nhiên"
+ ],
+ "tag_new-year": [
+  "Năm mới",
+  "tân niên"
+ ],
+ "tag_news": [
+  "Tin tức",
+  "bản tin"
+ ],
+ "tag_night": [
+  "Đêm",
+  "ban đêm",
+  "Đậm chất đêm"
+ ],
+ "tag_ocean": [
+  "Đại dương",
+  "biển cả"
+ ],
+ "tag_party": [
+  "Bữa tiệc",
+  "tiệc tùng"
+ ],
+ "tag_pixel": [
+  "Điểm ảnh",
+  "pixel",
+  "nghệ thuật pixel",
+  "đồ họa pixel",
+  "tranh pixel"
+ ],
+ "tag_racing": [
+  "Đua xe",
+  "cuộc đua"
+ ],
+ "tag_rain": [
+  "Mưa",
+  "cơn mưa"
+ ],
+ "tag_romantic": [
+  "Lãng mạn",
+  "tình yêu",
+  "tình tứ",
+  "tình cảm",
+  "ngọt ngào",
+  "nồng nàn"
+ ],
+ "tag_rpg": [
+  "Jrpg",
+  "game nhập vai nhật"
+ ],
+ "tag_sad": [
+  "U sầu",
+  "u buồn",
+  "ưu tư",
+  "sầu muộn",
+  "buồn bã"
+ ],
+ "tag_sleep": [
+  "Giấc ngủ",
+  "ngủ"
+ ],
+ "tag_space": [
+  "Vũ trụ",
+  "không gian"
+ ],
+ "tag_sports": [
+  "Thể thao",
+  "vận động"
+ ],
+ "tag_spring": [
+  "Mùa xuân",
+  "xuân"
+ ],
+ "tag_summer": [
+  "Mùa hè",
+  "hè"
+ ],
+ "tag_technology": [
+  "Công nghệ",
+  "kỹ thuật",
+  "ngành công nghệ"
+ ],
+ "tag_thanksgiving": [
+  "Lễ tạ ơn",
+  "ngày tạ ơn"
+ ],
+ "tag_travel": [
+  "Du lịch",
+  "chuyến đi",
+  "lữ hành",
+  "du khách",
+  "tham quan"
+ ],
+ "tag_tutorial": [
+  "Hướng dẫn",
+  "bài hướng dẫn"
+ ],
+ "tag_valentines": [
+  "Lễ tình nhân",
+  "ngày valentine"
+ ],
+ "tag_visual-novel": [
+  "Visual novel",
+  "tiểu thuyết trực quan"
+ ],
+ "tag_wedding": [
+  "Đám cưới",
+  "hôn lễ",
+  "lễ cưới",
+  "tiệc cưới",
+  "cô dâu chú rể"
+ ],
+ "tag_winter": [
+  "Mùa đông",
+  "đông",
+  "Lạnh giá"
+ ],
+ "tag_workout": [
+  "Bài tập",
+  "tập thể dục"
+ ]
+}

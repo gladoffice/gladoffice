@@ -1,0 +1,374 @@
+{
+ "mood_bright": [
+  "Lumineux",
+  "Rayonnant",
+  "Ensoleillé"
+ ],
+ "mood_calm": [
+  "Paisible",
+  "Serein",
+  "Apaisé",
+  "Patient",
+  "Tranquille"
+ ],
+ "mood_confident": [
+  "Audacieux",
+  "Affirmé"
+ ],
+ "mood_cool": [
+  "Velouté",
+  "Épuré"
+ ],
+ "mood_dark": [
+  "Ténébreux"
+ ],
+ "mood_determined": [
+  "Résolu"
+ ],
+ "mood_dreamy": [
+  "Flottant",
+  "Ample",
+  "Émerveillé"
+ ],
+ "mood_elegant": [
+  "Gracieux",
+  "Posé",
+  "Raffiné"
+ ],
+ "mood_energetic": [
+  "Palpitant"
+ ],
+ "mood_epic": [
+  "Héroïque",
+  "Triomphant",
+  "Aventureux"
+ ],
+ "mood_flowing": [
+  "Lyrique"
+ ],
+ "mood_focused": [
+  "Clair",
+  "Ordonné"
+ ],
+ "mood_gentle": [
+  "Délicat",
+  "Discret"
+ ],
+ "mood_happy": [
+  "Gai",
+  "Joyeux"
+ ],
+ "mood_hopeful": [
+  "Ouvert"
+ ],
+ "mood_light": [
+  "Aérien",
+  "Insouciant"
+ ],
+ "mood_lively": [
+  "Enjoué",
+  "Agile",
+  "Bondissant",
+  "Fougueux",
+  "Sociable"
+ ],
+ "mood_mysterious": [
+  "Intrigant"
+ ],
+ "mood_playful": [
+  "Guilleret",
+  "Charmant"
+ ],
+ "mood_quirky": [
+  "Espiègle"
+ ],
+ "mood_reflective": [
+  "Pensif"
+ ],
+ "mood_relaxed": [
+  "Feutré",
+  "Décontracté"
+ ],
+ "mood_steady": [
+  "Ancré"
+ ],
+ "mood_tender": [
+  "Intime"
+ ],
+ "mood_tense": [
+  "Alerte",
+  "Agité",
+  "Dramatique"
+ ],
+ "mood_uplifting": [
+  "Planant"
+ ],
+ "mood_warm": [
+  "Accueillant",
+  "Amical",
+  "Satisfait",
+  "Comblé",
+  "Émouvant"
+ ],
+ "mood_wistful": [
+  "Doux-amer"
+ ],
+ "style_documentary": [
+  "musique de reportage",
+  "documentaire animalier",
+  "film scientifique"
+ ],
+ "style_game-dungeon": [
+  "exploration de donjon",
+  "donjon de RPG",
+  "thème de caverne"
+ ],
+ "style_game-racing": [
+  "jeu de course",
+  "course de kart",
+  "course d’arcade"
+ ],
+ "style_game-romance": [
+  "jeu otome",
+  "thème amoureux",
+  "scène romantique"
+ ],
+ "style_game-space": [
+  "shoot spatial",
+  "combat de vaisseaux",
+  "niveau spatial"
+ ],
+ "style_game-town": [
+  "thème de village",
+  "musique de taverne",
+  "ville de RPG",
+  "thème de boutique"
+ ],
+ "style_inspirational": [
+  "musique motivante",
+  "envolée émouvante",
+  "remise de prix"
+ ],
+ "style_presentation-underscore": [
+  "fond de webinaire",
+  "musique pour voix off",
+  "fond de conférence"
+ ],
+ "style_upbeat-pop": [
+  "pop joyeuse",
+  "pop ensoleillée",
+  "pop feel good"
+ ],
+ "tag_arcade": [
+  "Salle d'arcade"
+ ],
+ "tag_autumn": [
+  "Automne"
+ ],
+ "tag_birthday": [
+  "Anniversaire"
+ ],
+ "tag_business": [
+  "Entreprise",
+  "affaires"
+ ],
+ "tag_christmas": [
+  "Noël",
+  "de noël",
+  "fêtes de fin d'année",
+  "esprit de noël",
+  "féerie de noël"
+ ],
+ "tag_city": [
+  "Ville",
+  "urbain"
+ ],
+ "tag_cute": [
+  "Mignon",
+  "adorable",
+  "chou",
+  "craquant"
+ ],
+ "tag_documentary": [
+  "Documentaire"
+ ],
+ "tag_easter": [
+  "Pâques"
+ ],
+ "tag_fantasy": [
+  "Fantasy",
+  "fantastique",
+  "féerique",
+  "magique",
+  "enchanté"
+ ],
+ "tag_farming": [
+  "Agriculture"
+ ],
+ "tag_fashion": [
+  "Mode",
+  "vêtements",
+  "couture",
+  "prêt-à-porter",
+  "habillement"
+ ],
+ "tag_food": [
+  "Nourriture",
+  "alimentation",
+  "gastronomie",
+  "restauration",
+  "culinaire"
+ ],
+ "tag_funny": [
+  "Drôle",
+  "amusant",
+  "rigolo",
+  "humoristique",
+  "hilarant",
+  "mème"
+ ],
+ "tag_game-festival": [
+  "Festivals",
+  "festival de musique"
+ ],
+ "tag_game-puzzle": [
+  "Puzzle",
+  "casse-tête"
+ ],
+ "tag_game-town": [
+  "Village"
+ ],
+ "tag_graduation": [
+  "Remise de diplômes"
+ ],
+ "tag_halloween": [
+  "Fête d'halloween"
+ ],
+ "tag_horror": [
+  "Horreur",
+  "épouvante",
+  "terrifiant",
+  "horrifique",
+  "effroyable"
+ ],
+ "tag_inspiring": [
+  "Motivant",
+  "motivationnel"
+ ],
+ "tag_lunar-new-year": [
+  "Nouvel an lunaire"
+ ],
+ "tag_morning": [
+  "Matin"
+ ],
+ "tag_nature": [
+  "Paysage naturel"
+ ],
+ "tag_new-year": [
+  "Nouvel an"
+ ],
+ "tag_news": [
+  "Actualités",
+  "informations"
+ ],
+ "tag_night": [
+  "Nuit",
+  "nocturne"
+ ],
+ "tag_ocean": [
+  "Océan"
+ ],
+ "tag_party": [
+  "Fête",
+  "soirée"
+ ],
+ "tag_pixel": [
+  "Pixel",
+  "pixelisé",
+  "art pixel"
+ ],
+ "tag_racing": [
+  "Course",
+  "compétition"
+ ],
+ "tag_rain": [
+  "Pluie"
+ ],
+ "tag_romantic": [
+  "Romantique",
+  "amoureux",
+  "tendre",
+  "passionné",
+  "sentimental"
+ ],
+ "tag_rpg": [
+  "JRPG",
+  "RPG japonais"
+ ],
+ "tag_sad": [
+  "Mélancolique",
+  "triste",
+  "morose",
+  "chagrin",
+  "mélancolie"
+ ],
+ "tag_sleep": [
+  "Sommeil"
+ ],
+ "tag_space": [
+  "Espace"
+ ],
+ "tag_sports": [
+  "Sportif"
+ ],
+ "tag_spring": [
+  "Printemps",
+  "printanier"
+ ],
+ "tag_summer": [
+  "Été",
+  "estival"
+ ],
+ "tag_technology": [
+  "Technologie",
+  "technologique",
+  "high-tech",
+  "nouvelles technologies"
+ ],
+ "tag_thanksgiving": [
+  "Action de grâce"
+ ],
+ "tag_travel": [
+  "Voyage",
+  "voyages",
+  "tourisme",
+  "vacances",
+  "escapade",
+  "séjour"
+ ],
+ "tag_tutorial": [
+  "Tutoriel",
+  "pas à pas"
+ ],
+ "tag_valentines": [
+  "Saint-valentin"
+ ],
+ "tag_visual-novel": [
+  "Visual novel",
+  "roman visuel"
+ ],
+ "tag_wedding": [
+  "Mariage",
+  "noces",
+  "mariés",
+  "mariée"
+ ],
+ "tag_winter": [
+  "Hiver",
+  "Hivernal"
+ ],
+ "tag_workout": [
+  "Entraînement",
+  "séance de sport"
+ ]
+}
