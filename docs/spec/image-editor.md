@@ -133,7 +133,8 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   editors.md, Zoom keys), wherever focus is in the editor except in a text field:
   Ctrl/⌘+= (or +) and Ctrl/⌘+− step the zoom in and out, Ctrl/⌘+0 is Fit width & height,
   Ctrl/⌘+Alt+0 Fit width (as in the design and PDF editors; it was 100 % before) and
-  Ctrl/⌘+Alt+1 100 % (Ctrl/⌘+1 too, as before), by key or key code (`Equal`, `Minus`,
+  Ctrl/⌘+Alt+1 100 % (Ctrl/⌘+1 too where the page gets it: a browser tab keeps Ctrl+1, so
+  Ctrl/⌘+Alt+1 is the 100 % key that always works), by key or key code (`Equal`, `Minus`,
   `NumpadAdd`, `NumpadSubtract`, `Digit0`, `Numpad0`, `Digit1`), so any layout works; the
   browser never zooms the page with them. Plain + and − still step the zoom.
   **Status bar** (#17, I-N7; owner request, 2026-11-20): the picture's size, and while a
@@ -1071,9 +1072,8 @@ canvas sides in one undo step`, `flipping the image mirrors every layer and the
 selection`, `rotating 180° turns every layer mask with its layer`, `the Image menu turns
 the image after applying a pending transform`; E2E (`e2e/web/image-editor-rotate.spec.ts`):
   `Image › Rotate 90° right makes a landscape image portrait and undo brings it back`.
-- **Fit canvas to content** (Image menu, right under Canvas size…, in the group of Image
-  size… and Canvas size…, owner decision 2026-11-20; the rotate and flip rows above are a
-  group of their own; owner decision, 2026-11-13): the canvas becomes the smallest box that holds every pixel layer's content
+- **Fit canvas to content** (Image menu, after the five rows above; owner decision,
+  2026-11-13): the canvas becomes the smallest box that holds every pixel layer's content
   (each pixel whose alpha is not 0, hidden layers included; masks, groups and adjustment
   layers do not count). A layer holds exactly the canvas's size and keeps no pixels beyond
   it (Document), so there is nothing outside to grow the canvas to: the command trims the
@@ -1084,8 +1084,11 @@ the image after applying a pending transform`; E2E (`e2e/web/image-editor-rotate
   no step is recorded. A pending edit is applied first, as for Rotate. No keyboard
   shortcut. Acceptance (`tests/turn.test.ts`): `fitting the canvas trims the transparent
 edges of every layer in one undo step`, `fitting the canvas leaves an empty or a full
-picture as it is`; (`tests/image-size.test.ts`) `the Image menu reads Image size…, Canvas
-size…, Fit canvas to content in one group, then rotate and flip`.
+picture as it is`. **Its place** (owner decision, 2026-11-20): the row is no longer after
+the rotate and flip rows but right under Canvas size…, in the group of Image size… and
+Canvas size…; the rotate and flip rows stay a group of their own. Acceptance
+(`tests/image-size.test.ts`): `the Image menu reads Image size…, Canvas size…, Fit canvas
+to content in one group, then rotate and flip`.
 - OpenEXR and Radiance HDR come later. Batch convert, resize and compress is the conversions
   work (conversions.md, Batch images), built on these exports.
 - The Image kind's file pickers and the system file handlers list the new types (shell.md,
