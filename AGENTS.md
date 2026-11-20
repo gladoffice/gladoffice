@@ -152,6 +152,6 @@ Owner-approved, 2026-11-15 (from the architecture refactor):
 See `docs/spec/architecture.md`. In short: `apps/web` is the Svelte 5 shell and
 static build; `apps/*` are editors; `packages/*` are engines and shared libraries;
 `packages/cli` is the Node CLI and MCP server for outside agents. `apps/styles-site` is the style site at gladoffice.com/styles, deployed with the main site (Astro, static, a page per
-style in ten languages; docs/spec/styles-site.md).
+style in 21 languages; docs/spec/styles-site.md).
 
 Where to change common things (a new editor kind, UI string, style, template, effect, export format, AI op, viewer, feature switch, theme colour): `docs/spec/map.md`. Every package and app has a README.md with its API, tests, rules and specs.
