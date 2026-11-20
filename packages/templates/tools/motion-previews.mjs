@@ -82,15 +82,13 @@ if (!ids.length) {
 
 /** @type {Record<string, { t: number, source: string }>} */
 const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {}
-const saveManifest = () =>
-  writeFileSync(
-    manifestPath,
-    JSON.stringify(
-      Object.fromEntries(Object.keys(manifest).sort().map((k) => [k, manifest[k]])),
-      null,
-      1,
-    ) + '\n',
-  )
+/** records one moment, re-reading the file so parallel runs keep each other's entries */
+function record(id, entry) {
+  const now = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : {}
+  now[id] = manifest[id] = entry
+  const sorted = Object.fromEntries(Object.keys(now).sort().map((k) => [k, now[k]]))
+  writeFileSync(manifestPath, JSON.stringify(sorted, null, 1) + '\n')
+}
 
 // the browser Playwright installed, unless CHROME_PATH names another
 const env = { ...process.env }
@@ -227,8 +225,7 @@ for (const id of ids) {
     cli('design', 'create', '--template', id, '--out', glad, '--force')
     const length = filmLength(glad)
     if (!manifest[id]) {
-      manifest[id] = { t: autoPick(id, glad, work, size, length), source: 'auto' }
-      saveManifest()
+      record(id, { t: autoPick(id, glad, work, size, length), source: 'auto' })
     }
     const made = makeFiles(id, glad, work, size, length, manifest[id].t)
     console.log(
