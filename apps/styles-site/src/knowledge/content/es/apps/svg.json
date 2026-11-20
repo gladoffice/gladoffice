@@ -21,14 +21,18 @@
     },
     {
       "label": "Exporta",
-      "text": "SVG estático y animado, PNG, Lottie, dotLottie, vídeo MP4 o WebM, GIF animado y secuencia de fotogramas"
+      "text": "SVG estático y animado, PNG, PDF, Lottie, dotLottie, vídeo MP4 o WebM, GIF animado y secuencia de fotogramas"
+    },
+    {
+      "label": "Zoom",
+      "text": "Del 10 % al 800 % con los controles de zoom de la esquina inferior derecha del lienzo, Ctrl y la rueda o un gesto de pellizco. Ctrl+0 ajusta la mesa de trabajo a la vista; Ctrl+Alt+0 ajusta su anchura; Ctrl+1 o Ctrl+Alt+1 muestra el 100 %."
     }
   ],
   "features": [
     {
       "glyph": "pen-tool",
       "title": "Formas, trazados y texto",
-      "text": "Dibuja rectángulos, elipses, líneas, polígonos, trazados con pluma y texto, y agrúpalos. Edita los puntos de un trazado con la herramienta Nodo, como puntos de esquina, suaves o simétricos."
+      "text": "Dibuja y agrupa rectángulos, elipses, líneas, polígonos, trazados con pluma y texto. Con Nodos puedes convertir los nodos de un trazado en nodos de esquina, suaves o simétricos, dividir el trazado, unir dos extremos o abrir un trazado cerrado. En Edición, Simplificar trazado e Invertir dirección del trazado permiten depurarlo."
     },
     {
       "glyph": "squares-unite",
@@ -39,6 +43,11 @@
       "glyph": "magnet",
       "title": "Ajuste y guías",
       "text": "Al mover o redimensionar, los bordes y centros se ajustan a otras formas y a la mesa de trabajo, con líneas guía. Mantén Ctrl (⌘ en Mac) para colocar libremente. Ver › Ajuste lo desactiva."
+    },
+    {
+      "glyph": "layers",
+      "title": "Efectos, marcadores y recorte",
+      "text": "En **Efectos** puedes aplicar a una forma un modo de fusión, un desenfoque o una sombra paralela. Las líneas y los trazados admiten flechas, triángulos, círculos, cuadrados o barras como **Marcador inicial** y **Marcador final**. Puedes usar rellenos con degradado lineal o radial. Edición › Crear máscara de recorte muestra una forma solo dentro de otra."
     },
     {
       "glyph": "clock",
@@ -53,7 +62,7 @@
     {
       "glyph": "library",
       "title": "Biblioteca de recursos",
-      "text": "Archivo › Nuevo a partir de recurso… abre una biblioteca de unos 1.240 dibujos en cuatro estilos (Recortes de papel, Trazo uniforme, Cartoon redondeado y Arte de juego sombreado) y siete categorías: personas, animales, objetos, vehículos, edificios, naturaleza y símbolos. Como en la galería de plantillas, en el lateral aparecen las categorías con el número de recursos de cada una; también hay un filtro de Estilo y un selector **Animados o con esqueleto** para los recursos que se mueven o tienen huesos. Las personas y los animales ya tienen esqueleto, de modo que el menú **Movimiento** del panel Huesos permite hacer que caminen, corran o se sienten a partir de la posición del cabezal de reproducción. Al cambiar un color en la pestaña **Muestras**, se actualiza en todas las partes del dibujo que lo usan."
+      "text": "Archivo › Nuevo a partir de un recurso… abre una biblioteca con más de 2000 dibujos en cinco estilos: papel recortado plano, dibujo monolineal, caricatura redondeada, juego con sombreado y arte de píxeles. Hay ocho categorías: personas, animales, objetos, vehículos, edificios, naturaleza, símbolos y teselas. Busca, filtra por estilo o muestra solo los recursos **Animados o con esqueleto**. El botón **Recursos** inserta el dibujo como grupo de formas editables. Las personas y animales ya tienen esqueleto: con el menú **Movimiento** del panel Huesos puedes hacer que caminen, corran o se sienten a partir del cabezal de reproducción. En **Muestras** puedes cambiar un color en todo el dibujo."
     },
     {
       "glyph": "repeat",
@@ -93,7 +102,7 @@
       "h2": "Con otras aplicaciones",
       "paragraphs": [
         "Un dibujo SVG se puede colocar como imagen en un documento de [Diseño](apps/design) o [Vídeo](apps/movie), y su animación se reproduce allí. Haz clic derecho y elige **Editar en el editor de vector SVG** para cambiarlo en su propia pestaña.",
-        "También encontrarás la biblioteca en **Recursos SVG**, en el panel Subidas de Diseño, Presentación, Sitio web y aplicación y Vídeo. Cada recurso se inserta como formas editables agrupadas por partes; puedes cambiar sus colores en conjunto desde la barra de herramientas."
+        "En las aplicaciones Diseño, Presentación, Sitio web y aplicación y Vídeo, la **Biblioteca de recursos vectoriales SVG** del panel Elementos permite insertar los mismos recursos. Se insertan como formas editables, agrupadas por parte; puedes cambiar sus colores a la vez desde la barra de herramientas."
       ]
     },
     {
@@ -104,9 +113,6 @@
         },
         {
           "text": "Los degradados se ajustan con un campo de ángulo; se prevén controles de degradado en el lienzo."
-        },
-        {
-          "text": "Los rellenos pueden ser ninguno, color uniforme o degradado lineal."
         }
       ]
     }

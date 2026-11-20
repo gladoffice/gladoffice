@@ -22,6 +22,10 @@
     {
       "label": "Plantillas",
       "text": "Plantillas de sitios web y pantallas de aplicaciones móviles listas para usar; la tarjeta Sitio web y aplicación de Inicio indica cuántas hay"
+    },
+    {
+      "label": "En común con Diseño",
+      "text": "Las mismas herramientas de texto, imagen, efectos, filtros y bibliotecas que en la aplicación [Diseño](apps/design), incluidas Quitar fondo y Editar imagen"
     }
   ],
   "features": [
@@ -33,7 +37,7 @@
     {
       "glyph": "layout-grid",
       "title": "Diseño automático y puntos de ruptura",
-      "text": "Los grupos con diseño automático se redistribuyen como en la web. Cambia un elemento a anchura de tableta o móvil y solo cambia esa anchura."
+      "text": "Los grupos con disposición automática se reorganizan como en una página web. Si modificas un elemento en el ancho de tableta o de teléfono, el cambio solo afecta a ese ancho: puedes ocultarlo, adelantarlo o retrasarlo, o convertir una fila en una **Fila deslizable** o un **Acordeón**."
     },
     {
       "glyph": "scaling",
@@ -48,7 +52,12 @@
     {
       "glyph": "text-cursor-input",
       "title": "Controles de formulario",
-      "text": "Añade campos de texto, correo y números, áreas de texto, casillas, botones de opción, listas desplegables y botones. Se exportan como elementos HTML de formulario reales con etiquetas. Un **Resultado calculado** muestra el resultado de una fórmula que usa los campos numéricos y se actualiza mientras el visitante escribe."
+      "text": "Añade campos de texto, correo electrónico y número, áreas de texto, casillas, botones de opción, listas desplegables y botones. Se exportan como controles de formulario HTML reales con etiquetas, que envían los datos a la dirección indicada en la configuración del sitio. Un **Resultado calculado** muestra el valor de una fórmula que usa los campos numéricos y se actualiza mientras el visitante escribe."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Configuración del sitio web",
+      "text": "Archivo › Configuración del sitio web… define el **Título del sitio**, la dirección, una descripción, la **Imagen para compartir** en las vistas previas de enlaces, el **Favicon** y el idioma. La exportación incluye estos datos en cada página para que el sitio se muestre correctamente en los resultados de búsqueda y al compartir enlaces. **Enviar formularios a** define el destino y permite elegir POST o GET."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +93,7 @@
   "faq": [
     {
       "q": "¿Los formularios envían datos a algún lugar?",
-      "a": "No. Los controles se exportan como campos reales que el visitante puede rellenar, pero GladOffice no añade funciones de envío ni de validación; el único script que genera para esos campos actualiza los resultados calculados. Tú o un desarrollador podéis conectarlos después."
+      "a": "Solo adonde tú indiques. En Archivo › Configuración del sitio web…, **Enviar formularios a** permite introducir una dirección web o una dirección `mailto:` y elegir el método POST o GET. Los formularios exportados envían los datos allí. Sin dirección no envían nada. GladOffice no ofrece ningún servicio de formularios y el editor nunca envía formularios por sí mismo."
     },
     {
       "q": "¿Puedo diseñar pantallas de aplicaciones móviles?",

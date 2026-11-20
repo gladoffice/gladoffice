@@ -52,7 +52,7 @@
       "h2": "O que o GladOffice grava como FLAC",
       "paragraphs": [
         "O app Áudio tem seu próprio codificador FLAC, com preditores fixos e LPC e codificação Rice. Mantém todos os canais, até oito, e a taxa de amostragem do arquivo e grava 16 ou 24 bits. Decodificar o arquivo recupera todas as amostras.",
-        "Ele grava 24 bits quando o som veio de um WAV de 24 bits, 32 bits ou ponto flutuante e 16 bits nos demais casos. O único bloco de metadados é `STREAMINFO` com a soma MD5; não há tags nem imagem de capa."
+        "Salvar mantém a profundidade de bits do arquivo aberto, 16 ou 24 bits, lida no próprio cabeçalho. Salvar como lista **Áudio FLAC, 16 bits** e **Áudio FLAC, 24 bits**, com a profundidade original em primeiro lugar. O único bloco de metadados é `STREAMINFO`, com a soma MD5. Não há tags nem imagem de capa."
       ]
     }
   ],
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Um FLAC de 24 bits continua com 24 bits no GladOffice?",
-      "a": "Não com Salvar. O navegador decodifica um FLAC sem informar sua profundidade de bits, então o app Áudio salva FLAC em 16 bits. Para manter 24 bits, escolha Arquivo › Salvar Como… e **Áudio WAV, 24 bits**."
+      "a": "Sim. O aplicativo Áudio lê a profundidade de bits no cabeçalho do FLAC, pois o decodificador do navegador não a informa. Salvar grava novamente em 24 bits. Um FLAC de 16 bits continua com 16 bits, a menos que você escolha **Áudio FLAC, 24 bits** em Salvar como."
     },
     {
       "q": "Tags e imagem de capa são mantidas?",

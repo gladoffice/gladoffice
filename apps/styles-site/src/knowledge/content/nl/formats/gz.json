@@ -51,7 +51,7 @@
           "text": "Elke andere `.gz` wordt getoond als het ene bestand dat die bevat, met de naam uit de header of de bestandsnaam zonder `.gz`. Open het van daaruit, bijvoorbeeld een logbestand in [Code en tekst](apps/text)."
         },
         {
-          "text": "Een `.tar.gz` of `.tgz` die uitgepakt groter is dan 2 GB wordt als te groot geweigerd. Een afzonderlijk bestand groter dan 500 MB wordt vermeld maar niet uitgepakt."
+          "text": "Een `.tar.gz` of `.tgz` die uitgepakt groter is dan 500 MB, wordt geweigerd. Een afzonderlijk bestand groter dan 500 MB staat wel in de lijst, maar wordt niet uitgepakt."
         }
       ]
     }

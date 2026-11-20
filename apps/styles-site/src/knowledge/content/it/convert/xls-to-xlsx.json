@@ -41,7 +41,7 @@
       "text": "Il convertitore non elenca ancora ciò che non ha potuto trasferire: controlla quindi grafici e formattazioni insolite dopo la conversione."
     },
     {
-      "text": "Dove il convertitore non può funzionare, il file si apre come nuovo `.xlsx` con soli valori, formule e formati di data, senza gli stili."
+      "text": "Se il convertitore non può funzionare, il file si apre come un nuovo `.xlsx` con valori e date ma senza stili. Per la maggior parte delle formule viene mantenuto solo l’ultimo risultato."
     }
   ],
   "sections": [

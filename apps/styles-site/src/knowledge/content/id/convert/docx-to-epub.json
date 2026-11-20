@@ -64,6 +64,12 @@
         "Berkas berupa EPUB 3 dengan `toc.ncx` EPUB 2, sehingga pembaca lama juga menemukan daftar isi. Isinya diawali entri `mimetype`, lalu sampul, halaman daftar isi, dan satu berkas per bab.",
         "Untuk Kindle, buka EPUB di aplikasi [Buku Elektronik](apps/ebook) lalu simpan sebagai AZW3; perangkat Kindle tidak membaca EPUB yang disalin melalui kabel."
       ]
+    },
+    {
+      "h2": "EPUB di Konversi massal",
+      "paragraphs": [
+        "Konversi massal membuat buku dengan cara yang sama dari banyak berkas Word, dengan satu perbedaan: judul buku diambil dari judul pertama dalam dokumen. Nama berkas hanya digunakan jika tidak ada judul. Di Pengaturan › EPUB, hapus centang **Daftar isi** jika Anda hanya ingin mencantumkan bab."
+      ]
     }
   ],
   "faq": [

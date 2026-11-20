@@ -50,7 +50,7 @@
           "text": "Soubor › Exportovat jako Word… převede rozložení stránky na `.docx`: nadpisy, odstavce, seznamy a tabulky se stanou obsahem Wordu a to, co Word neumí vyjádřit, například přechody, se změní na obrázek."
         },
         {
-          "text": "Soubor › Tisk vytiskne vykreslenou stránku a tiskový dialog prohlížeče ji může uložit jako PDF."
+          "text": "Soubor › Tisk… vytiskne vykreslenou stránku. Tiskový dialog prohlížeče ji může uložit do PDF."
         }
       ]
     },

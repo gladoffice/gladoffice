@@ -55,8 +55,8 @@
   ],
   "faq": [
     {
-      "q": "Perché Salva come JSON non è pronto per una cartella di lavoro grande?",
-      "a": "Una cartella di lavoro grande carica le righe in background. Il salvataggio in JSON attende il caricamento completo e lo segnala se provi prima."
+      "q": "Perché il salvataggio in JSON si interrompe con una cartella di lavoro grande?",
+      "a": "Servono tutte le righe. Se il resto di una cartella di lavoro grande è ancora in caricamento, l’operazione si ferma con «Per esportare in JSON, carica l’intera cartella di lavoro». Salva di nuovo al termine del caricamento."
     },
     {
       "q": "Posso modificare il JSON come tabella e salvarlo di nuovo?",

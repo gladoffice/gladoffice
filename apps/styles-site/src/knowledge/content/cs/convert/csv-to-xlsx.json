@@ -67,6 +67,10 @@
     {
       "q": "Mohu místo toho přidat CSV do existujícího sešitu?",
       "a": "Ano. V sešitu vyberte buňku a zvolte Data › Z textu/CSV. Importuje až 50 000 buněk na místo výběru."
+    },
+    {
+      "q": "Co když mému souboru stejně dobře odpovídají dvě znakové sady?",
+      "a": "Rozhoduje jazyk rozhraní: japonština upřednostňuje Shift_JIS, zjednodušená čínština GBK, tradiční čínština Big5 a korejština EUC-KR. Značka pořadí bajtů, platné UTF-8 a lépe odpovídající znaková sada mají vždy přednost."
     }
   ],
   "related": [

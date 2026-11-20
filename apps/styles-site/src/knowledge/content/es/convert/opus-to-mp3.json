@@ -19,7 +19,7 @@
     },
     {
       "title": "Guarda como MP3",
-      "text": "Elige Archivo › Guardar como…, selecciona **Audio MP3 (.mp3)** en Guardar como tipo y guarda."
+      "text": "Elige Archivo › Guardar como y selecciona **Audio MP3 (.mp3)** en Tipo. En el diálogo **Guardar como MP3**, elige una **Tasa de bits** de 96 a 320 kbit/s (192 de inicio) y pulsa **Guardar**."
     }
   ],
   "kept": [
@@ -35,13 +35,13 @@
   ],
   "changes": [
     {
-      "text": "El sonido se descodifica y vuelve a codificarse como MP3 a 192 kbit/s: un segundo paso con pérdidas."
+      "text": "El sonido se decodifica y vuelve a codificarse como MP3 a la tasa de bits que elijas: es una segunda compresión con pérdidas."
     },
     {
       "text": "Un mensaje mono pasa a ser MP3 estéreo con el mismo sonido en ambos canales."
     },
     {
-      "text": "Los mensajes de voz suelen codificarse a baja tasa de bits, así que el MP3 de 192 kbit/s suele ser varias veces mayor que el `.opus`."
+      "text": "Los mensajes de voz suelen tener una tasa de bits baja. Por eso, el MP3 suele ocupar varias veces más que el archivo `.opus`, incluso a 96 kbit/s."
     },
     {
       "text": "No se copian las etiquetas de la cabecera `OpusTags`."

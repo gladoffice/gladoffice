@@ -53,7 +53,8 @@
       "h2": "Imágenes de página o imágenes interiores",
       "paragraphs": [
         "A imágenes dibuja páginas completas. Si solo quieres las fotos y gráficos colocados en el PDF, elige Convertir › Extraer imágenes. Guarda cada imagen en su propio formato (JPEG intactos, otras como PNG), permite omitir iconos diminutos y conserva una copia de las imágenes repetidas. También puedes elegir **Convertir todo a PNG** allí.",
-        "Para copiar una sola imagen, elige Seleccionar, haz clic en ella y elige **Copiar imagen** o **Guardar imagen como…** en su menú."
+        "Para copiar una sola imagen, elige Seleccionar, haz clic en ella y elige **Copiar imagen** o **Guardar imagen como…** en su menú.",
+        "La conversión por lotes a PNG solo toma la primera página de cada PDF, a 150 dpi. Para exportar todas las páginas de un PDF, usa aquí Convertir › A imágenes."
       ]
     }
   ],

@@ -33,7 +33,7 @@
     {
       "glyph": "download",
       "title": "Rozbalte do složky",
-      "text": "Vyberte soubory a stiskněte **Rozbalit**, nebo stiskněte **Rozbalit vše**. Pokud prohlížeč umí zapisovat do složky, vyberete ji a soubory se do ní uloží se svými cestami ke složkám."
+      "text": "Vyberte soubory a klikněte na **Rozbalit**, nebo použijte **Rozbalit vše**. Pokud prohlížeč může zapisovat do složky, vyberte ji. Soubory se do ní uloží se zachovanou strukturou složek. Soubory, které nelze rozbalit, se přeskočí a stavový řádek uvede jejich názvy."
     },
     {
       "glyph": "file-down",
@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Uložte jako ZIP",
-      "text": "Soubor › Uložit jako… › Archiv ZIP (.zip) zapíše archiv 7z, TAR nebo GZ jako ZIP se stejnými soubory a složkami. ZIP se uloží beze změn."
+      "text": "Soubor › Uložit jako › Archiv ZIP (.zip) uloží archiv 7z, TAR nebo GZ jako ZIP se stejnými soubory a složkami. Soubory, které nelze rozbalit, se vynechají. Po uložení se zobrazí jejich názvy. Archiv ZIP se uloží beze změn."
     },
     {
       "glyph": "shield-check",
@@ -88,10 +88,10 @@
           "text": "Některé soubory uvnitř jinak podporovaných archivů: 7z s kompresí PPMd, BZip2 nebo BCJ2 a ZIP s jinou metodou než Deflate nebo bez komprese. Tyto soubory jsou v seznamu, ale při otevření hlásí „Tato položka je zkomprimována způsobem, který GladOffice nedokáže rozbalit.“"
         },
         {
-          "text": "`.tar.gz` nebo `.tgz`, který by po rozbalení překročil 2 GB, je odmítnut s hlášením „Tento archiv je příliš velký k otevření.“"
+          "text": "Pokud velikost rozbaleného souboru `.tar.gz` nebo `.tgz` přesahuje 500 MB, soubor se neotevře a zobrazí se hlášení „Tento archiv je příliš velký a nelze ho otevřít.“ Při výpisu obsahu musí být v paměti celý TAR."
         },
         {
-          "text": "V solid archivu 7z jsou soubory komprimovány společně v blocích. Pokud má blok po rozbalení více než 2 GB, nelze rozbalit žádný soubor v něm."
+          "text": "V solidním archivu 7z jsou soubory společně komprimovány v blocích. K načtení jediného souboru se musí rozbalit celý blok. Pokud má rozbalený blok přes 500 MB, nelze rozbalit žádný jeho soubor."
         }
       ]
     }

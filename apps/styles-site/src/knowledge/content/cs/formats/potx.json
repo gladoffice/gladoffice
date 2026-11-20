@@ -76,7 +76,7 @@
   "faq": [
     {
       "q": "Mohu upravit samotnou šablonu?",
-      "a": "Ne jako `.potx`: GladOffice šablony otevírá, ale nezapisuje. Můžete změnit předlohy nové prezentace v Zobrazení › Předloha snímků a uložit ji jako PPTX."
+      "a": "Ne jako `.potx`: GladOffice šablony otevírá, ale nezapisuje. Předlohy nové prezentace můžete upravit tlačítkem Předloha snímků na stavovém řádku a uložit jako PPTX."
     },
     {
       "q": "Zachovají se předlohy a rozložení?",

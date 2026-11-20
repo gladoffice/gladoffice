@@ -34,6 +34,9 @@
     },
     {
       "text": "Les liens web (`http`, `https` et `mailto`) restent cliquables."
+    },
+    {
+      "text": "Chaque titre de `#` à `######` devient un signet imbriqué selon son niveau."
     }
   ],
   "changes": [
@@ -44,9 +47,6 @@
       "text": "Chaque page contient une image à 192 dpi de tout ce qui n’est pas du texte : le fichier est donc plus gros qu’un PDF purement textuel."
     },
     {
-      "text": "Les titres ne deviennent pas des signets PDF."
-    },
-    {
       "text": "Les formules font partie de l’image de page : leurs caractères ne sont pas recherchables."
     }
   ],
@@ -54,7 +54,7 @@
     {
       "h2": "Autres façons de créer un PDF depuis Markdown",
       "paragraphs": [
-        "Dans l’[application Code et texte](apps/text), Fichier › Imprimer… imprime l’aperçu Markdown rendu, avec formules et schémas. La boîte d’impression du navigateur permet de l’enregistrer en PDF.",
+        "Dans l’[application Code et texte](apps/text), Fichier › Imprimer… imprime le rendu Markdown avec les formules et les diagrammes. La boîte de dialogue d’impression du navigateur permet d’enregistrer le résultat en PDF.",
         "L’[application PDF](apps/pdf) accepte aussi le Markdown dans Accueil › Combiner, pratique pour le réunir avec d’autres fichiers. Elle dessine chaque page comme image : le texte n’y est pas sélectionnable."
       ]
     }

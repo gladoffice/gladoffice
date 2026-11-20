@@ -1,6 +1,6 @@
 {
   "title": "MP4 na MP3 za darmo, bez wysyłania | GladOffice",
-  "description": "Wyodrębnij dźwięk MP4 i zapisz MP3 na swoim urządzeniu. Opcjonalnie najpierw przytnij. Stereo 192 kbit/s. Za darmo, bez wysyłania i konta.",
+  "description": "Wyodrębnij dźwięk z MP4 i zapisz go na urządzeniu jako MP3, 96–320 kbit/s. Możesz go wcześniej przyciąć. Bezpłatnie, bez wysyłania i konta.",
   "h1": "Konwersja MP4 na MP3",
   "lead": "Zapisz dźwięk wideo, nagranego wystąpienia lub klipu jako MP3.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Zapisz jako MP3",
-      "text": "Wybierz Plik › Zapisz jako…, **Audio MP3 (.mp3)** w polu Zapisz jako typ i miejsce zapisu."
+      "text": "Wybierz Plik › Zapisz jako i wybierz **Dźwięk MP3 (.mp3)** jako typ pliku. W oknie **Zapisz jako MP3** ustaw **Przepływność** od 96 do 320 kbit/s (domyślnie 192), kliknij **Zapisz** i wybierz miejsce zapisu."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
       "text": "Obraz jest pomijany: MP3 zawiera tylko dźwięk."
     },
     {
-      "text": "MP3 jest kodowany ze stałym bitrate 192 kbit/s. Dźwięk w wideo jest już skompresowany, więc druga kompresja dodaje straty."
+      "text": "MP3 jest kodowany z wybraną stałą przepływnością. Dźwięk wideo jest już skompresowany, więc druga kompresja powoduje niewielką dodatkową utratę jakości."
     },
     {
       "text": "Dźwięk przestrzenny zachowuje tylko dwa pierwsze kanały, przedni lewy i prawy. Mowa w środkowym kanale filmu 5.1 ginie."

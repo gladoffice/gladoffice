@@ -22,6 +22,10 @@
     {
       "label": "Modelli",
       "text": "Modelli pronti di siti web e schermate di app mobili; la scheda Sito web e app nella Home ne mostra il numero"
+    },
+    {
+      "label": "Strumenti in comune con Design",
+      "text": "Gli stessi strumenti per testo, immagini, effetti, filtri e librerie dell’app [Design](apps/design), tra cui Rimuovi sfondo e Modifica immagine"
     }
   ],
   "features": [
@@ -33,7 +37,7 @@
     {
       "glyph": "layout-grid",
       "title": "Layout automatico e breakpoint",
-      "text": "I gruppi con layout automatico si ridispongono come sul web. Modifica un elemento alla larghezza tablet o telefono e cambia solo quella larghezza."
+      "text": "I gruppi con layout automatico si ridispongono come sul web. Se modifichi un elemento alla larghezza del tablet o del telefono, il cambiamento vale solo per quella larghezza: puoi nasconderlo, spostarlo prima o dopo gli altri, oppure convertire una riga in una **Riga scorrevole** o una **Fisarmonica**."
     },
     {
       "glyph": "scaling",
@@ -48,7 +52,12 @@
     {
       "glyph": "text-cursor-input",
       "title": "Controlli modulo",
-      "text": "Aggiungi campi di testo, email e numeri, aree di testo, caselle di controllo, pulsanti di opzione, elenchi a discesa e pulsanti. Vengono esportati come veri elementi di modulo HTML con etichette. Un **Risultato calcolato** mostra il valore di una formula basata sui campi numerici e si aggiorna man mano che il visitatore digita."
+      "text": "Aggiungi campi di testo, email e numeri, aree di testo, caselle di controllo, pulsanti di opzione, menu di selezione e pulsanti. Vengono esportati come veri elementi di un modulo HTML con etichette e inviano i dati all’indirizzo indicato nelle impostazioni. Un **Risultato calcolato** mostra il valore di una formula che usa i campi numerici e si aggiorna mentre il visitatore digita."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Impostazioni del sito web",
+      "text": "File › Impostazioni del sito web… imposta il **Titolo del sito**, l’indirizzo, una descrizione, l’**Immagine di condivisione** per le anteprime dei collegamenti, la **Favicon** e la lingua. L’esportazione li scrive in ogni pagina affinché il sito appaia correttamente nei risultati di ricerca e nei collegamenti condivisi. **Invia moduli a** imposta la destinazione dei moduli e il metodo POST o GET."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +93,7 @@
   "faq": [
     {
       "q": "I moduli inviano dati da qualche parte?",
-      "a": "No. I controlli vengono esportati come campi che il visitatore può compilare, ma GladOffice non aggiunge funzioni di invio o convalida; l’unico script che genera per questi campi aggiorna i risultati calcolati. Tu o uno sviluppatore li collegherete in seguito."
+      "a": "Solo all’indirizzo che indichi. In File › Impostazioni del sito web…, **Invia moduli a** accetta un indirizzo web o un indirizzo `mailto:` e un metodo, POST o GET. I moduli esportati inviano i dati lì. Senza indirizzo non inviano nulla. GladOffice non gestisce un servizio di moduli e l’editor stesso non invia mai moduli."
     },
     {
       "q": "Posso progettare schermate di app mobili?",

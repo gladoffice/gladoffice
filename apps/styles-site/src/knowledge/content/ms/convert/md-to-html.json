@@ -58,7 +58,7 @@
     {
       "h2": "Cara lain berkongsi Markdown",
       "paragraphs": [
-        "Untuk mengekalkan penampilan pratonton, cetak kepada PDF: dalam aplikasi Kod & Teks, pilih Fail › Cetak…. Untuk fail Word, gunakan Fail › Eksport sebagai Word ([Markdown kepada DOCX](convert/md-to-docx)). Untuk e-buku, gunakan Fail › Eksport sebagai EPUB ([Markdown kepada EPUB](convert/md-to-epub))."
+        "Untuk mengekalkan rupa pratonton, cetaknya ke PDF. Dalam apl Kod & Teks, pilih Fail › Cetak…. Untuk fail Word, pilih Fail › Eksport sebagai Word… ([Markdown ke DOCX](convert/md-to-docx)). Untuk e-buku, pilih Fail › Eksport sebagai EPUB… ([Markdown ke EPUB](convert/md-to-epub))."
       ]
     }
   ],

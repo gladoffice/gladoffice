@@ -30,6 +30,9 @@
     },
     {
       "text": "Tekst, który można zaznaczać i przeszukiwać, oraz aktywne łącza internetowe."
+    },
+    {
+      "text": "Nagłówki dokumentu jako zagnieżdżone zakładki, które możesz kliknąć w czytniku PDF."
     }
   ],
   "changes": [
@@ -41,9 +44,6 @@
     },
     {
       "text": "Czcionki nieobecne na urządzeniu są zastępowane podobnymi, których nazwy pojawią się w komunikacie po eksporcie."
-    },
-    {
-      "text": "Nagłówki nie są zamieniane w zakładki PDF."
     }
   ],
   "sections": [

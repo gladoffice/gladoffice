@@ -47,7 +47,13 @@
       "text": "`<font color>` en andere tags worden verwijderd, waardoor kleuren verloren gaan. De tekst erin blijft."
     },
     {
-      "text": "Positiecodes zoals `{\\an8}` worden niet omgezet en blijven in de tekst. Verwijder ze of stel handmatig een `line:`-positie voor het ondertitelblok in."
+      "text": "Positiecodes zoals `{\\an8}` worden verwijderd. Daardoor staat een ondertitel die bovenaan hoort onderaan. Voeg handmatig een `line:`-instelling toe aan het ondertitelsegment om het te verplaatsen."
+    },
+    {
+      "text": "De tekens `&`, `<` en `>` worden volgens WebVTT geschreven als `&amp;`, `&lt;` en `&gt;`. `&nbsp;` wordt een vaste spatie."
+    },
+    {
+      "text": "Lege regels binnen een ondertitelsegment worden verwijderd, omdat een lege regel in WebVTT het einde van een segment aangeeft."
     },
     {
       "text": "Het bestand wordt als UTF-8 geschreven, ongeacht de codering van de SRT."
@@ -68,7 +74,7 @@
     },
     {
       "q": "Wat als mijn SRT-bestand een ongeldig ondertitelblok bevat?",
-      "a": "Een blok zonder geldige tijdregel wordt overgeslagen. De andere ondertitelblokken worden omgezet."
+      "a": "Een blok zonder geldige regel met tijdcodes, of met een eindtijd die niet na de begintijd ligt, wordt overgeslagen. De andere ondertitelsegmenten worden geconverteerd."
     }
   ],
   "related": [

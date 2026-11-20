@@ -43,7 +43,7 @@
           "text": "Berkas berpengodean lama, atau UTF-16 tanpa penanda urutan byte, disimpan sebagai UTF-8 kecuali Anda memilih pengodean asli pada Simpan dengan pengodean. UTF-8 dan UTF-16 dengan penanda urutan byte mempertahankannya; berkas yang tidak diedit disimpan kembali persis byte demi byte."
         },
         {
-          "text": "Menawarkan Cari dan Ganti, Bungkus baris, Periksa ejaan, serta File › Cetak…."
+          "text": "Menyediakan Cari dan Ganti, Bungkus baris, Periksa ejaan (nonaktif sampai diaktifkan), dan File › Cetak… untuk mencetak teks."
         },
         {
           "text": "Dokumen teks baru bernama `Untitled.txt`. Jika baris pertamanya judul Markdown, berkas dinamai berdasarkan judul dan menjadi `.md`."

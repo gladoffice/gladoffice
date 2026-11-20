@@ -47,7 +47,13 @@
       "text": "`<font color>` dan tag lain dibuang, jadi warna hilang. Teks di dalamnya kekal."
     },
     {
-      "text": "Kod kedudukan seperti `{\\an8}` tidak ditukar dan kekal dalam teks. Buangnya atau tetapkan kedudukan `line:` pada segmen secara manual."
+      "text": "Kod kedudukan seperti `{\\an8}` dibuang, jadi sari kata yang sepatutnya berada di bahagian atas imej muncul di bahagian bawah. Tambah tetapan `line:` pada segmen sari kata secara manual untuk mengalihkannya."
+    },
+    {
+      "text": "Aksara `&`, `<` dan `>` dalam teks ditulis sebagai `&amp;`, `&lt;` dan `&gt;`, seperti yang diperlukan oleh WebVTT. Aksara `&nbsp;` menjadi ruang tidak putus."
+    },
+    {
+      "text": "Baris kosong dalam segmen sari kata dibuang kerana baris kosong menamatkan segmen dalam WebVTT."
     },
     {
       "text": "Fail ditulis sebagai UTF-8 tanpa mengira pengekodan SRT."
@@ -68,7 +74,7 @@
     },
     {
       "q": "Bagaimana jika SRT saya mempunyai segmen rosak?",
-      "a": "Blok tanpa baris masa yang sah dilangkau. Segmen lain ditukar."
+      "a": "Blok tanpa baris masa yang sah, atau dengan masa tamat yang tidak selepas masa mula, dilangkau. Segmen sari kata lain ditukar."
     }
   ],
   "related": [

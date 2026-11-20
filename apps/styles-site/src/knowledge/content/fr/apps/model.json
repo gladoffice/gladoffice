@@ -15,8 +15,8 @@
       "text": "Uniquement autonomes : un `.gltf` dont le `.bin` ou les images sont dans d’autres fichiers s’ouvre sans eux, ou ne s’ouvre pas"
     },
     {
-      "label": "Non inclus",
-      "text": "Décodeurs Draco, KTX2 et meshopt ; un modèle qui en nécessite un le signale"
+      "label": "glTF compressé",
+      "text": "Draco, meshopt et KTX2 sont pris en charge ; chaque décodeur ne se charge que si le fichier l’utilise"
     },
     {
       "label": "Nécessite",
@@ -83,7 +83,7 @@
       "h2": "Enregistrement et exportation",
       "list": [
         {
-          "text": "**GLB** : maillages, matériaux, textures, couleurs des sommets et arborescence des nœuds. Les animations ne sont pas enregistrées. Désactivez d’abord **Fil de fer** : lorsqu’il est actif, le GLB est écrit sous forme de lignes."
+          "text": "**GLB** : maillages, matériaux, textures, couleurs des sommets et arborescence des nœuds. Ni les animations ni la compression Draco ou meshopt ne sont enregistrées. Le mode fil de fer, la grille et les axes sont propres à l’affichage et n’apparaissent jamais dans le fichier."
         },
         {
           "text": "**OBJ** : géométrie, coordonnées de texture, normales, noms des objets et couleurs des sommets, avec les positions transformées. Aucun `.mtl` n’est écrit : les matériaux et textures sont perdus."

@@ -61,7 +61,8 @@
       "h2": "Cách GladOffice xử lý PPTX",
       "paragraphs": [
         "[Ứng dụng Bản trình bày](apps/slides) mở PPTX để chỉnh sửa và lưu thay đổi vào chính gói đó. Mỗi trang chiếu và đối tượng bạn không sửa đều giữ nguyên XML, nên trang chiếu cái, bố trí, biểu đồ, SmartArt, nội dung đa phương tiện và đối tượng nhúng vẫn được giữ lại. Đối tượng trình soạn thảo chưa sửa được sẽ hiện dưới dạng ảnh đã lưu và được giữ nguyên.",
-        "Bản trình bày mới có kích thước 1920 × 1080 px, tương ứng trang chiếu 16:9 của PowerPoint với 6350 EMU mỗi pixel. Phông chữ không được nhúng trong tệp."
+        "Bản trình bày mới có kích thước 1920 × 1080 px, tương ứng trang chiếu 16:9 của PowerPoint với 6350 EMU mỗi pixel. Phông chữ không được nhúng trong tệp.",
+        "PPTX, PPTM, PPSX, PPT và ODP cũng có thể đưa vào PDF. Trong ứng dụng PDF, Trang chủ › Gộp tệp và Trang › Chèn gửi từng bản trình bày sang ứng dụng Bản trình bày. Ứng dụng này dùng chức năng xuất PDF riêng để trả về một trang PDF cho mỗi trang chiếu."
       ]
     }
   ],

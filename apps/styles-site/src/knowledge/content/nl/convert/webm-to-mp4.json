@@ -1,6 +1,6 @@
 {
   "title": "WebM gratis naar MP4 omzetten, zonder upload | GladOffice",
-  "description": "Sla WebM-scherm- en browseropnamen op je apparaat op als MP4. Knip eerst desgewenst een deel uit. Gratis, zonder upload. Behoud en afspeelbeperkingen.",
+  "description": "Sla WebM-scherm- en browseropnamen op als MP4 met H.264-video, op je eigen apparaat. Snijd eerst bij als je wilt. Gratis, geen upload of account.",
   "h1": "WebM naar MP4 omzetten",
   "lead": "Zet een WebM-opname om naar een MP4-bestand.",
   "app": "video",
@@ -24,35 +24,27 @@
   ],
   "kept": [
     {
-      "text": "De beeldafmetingen van de opname."
+      "text": "De afmetingen van de opname, zolang de H.264-encoder van je browser die ondersteunt."
     },
     {
-      "text": "Als je de hele video opslaat: het VP9-, VP8- of AV1-beeld, gekopieerd zonder opnieuw te coderen."
+      "text": "De hele opname of het gedeelte tussen Begin instellen en Einde instellen."
     },
     {
-      "text": "Het Opus- of Vorbis-geluid, gekopieerd naar de MP4."
+      "text": "Het geluid blijft behouden: in AAC als je browser die codec ondersteunt voor codering, anders in Opus."
     }
   ],
   "changes": [
     {
-      "text": "Omdat MP4 VP9, VP8 en AV1 kan bevatten, behoudt de hele video die codec in plaats van H.264 te worden. Spelers die H.264 verwachten, zoals sommige oudere telefoons, tv's en editors, spelen die mogelijk niet af. H.264 kiezen is momenteel niet mogelijk."
+      "text": "Beeld in VP9, VP8 of AV1 wordt altijd opnieuw gecodeerd als H.264, de codec die MP4-spelers, telefoons en editors verwachten. Dat kost wat kwaliteit."
     },
     {
-      "text": "Een gedeelte dat niet precies op een sleutelframe begint, wordt opnieuw gecodeerd als H.264."
+      "text": "Als de encoder de afmetingen van de opname niet aankan, wordt de MP4 verkleind tot maximaal 1920 × 1080 en krijg je een melding."
     },
     {
       "text": "Transparantie in een VP9- of VP8-WebM wordt weggelaten."
     },
     {
       "text": "In een browser zonder WebCodecs wordt de video opgenomen terwijl die afspeelt: opslaan duurt even lang als de video en het beeld wordt opnieuw gecodeerd."
-    }
-  ],
-  "sections": [
-    {
-      "h2": "Als de MP4 ergens niet afspeelt",
-      "paragraphs": [
-        "De Video-app kopieert het beeld van de WebM naar de MP4 en heeft momenteel geen instelling om de hele video opnieuw als H.264 te coderen. Als een programma H.264 nodig heeft, opent de MP4 daar mogelijk niet. De meeste browsers en veel mediaspelers spelen de WebM zelf af."
-      ]
     }
   ],
   "related": [

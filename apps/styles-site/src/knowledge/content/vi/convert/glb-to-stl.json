@@ -61,8 +61,8 @@
       "a": "Không. STL không có màu, ứng dụng ghi STL nhị phân thông thường. Định dạng như 3MF chứa màu nhưng ứng dụng Mô hình 3D không ghi được."
     },
     {
-      "q": "GLB báo cần bộ giải mã. Tôi làm gì?",
-      "a": "Tệp nén bằng Draco, meshopt hoặc KTX2 mà ứng dụng Mô hình 3D không đọc. Xuất lại không nén từ chương trình tạo tệp."
+      "q": "Khi mở GLB, ứng dụng báo không tải được bộ giải mã. Tôi phải làm gì?",
+      "a": "Mô hình dùng dữ liệu nén bằng Draco hoặc meshopt, hoặc dùng họa tiết KTX2. Ứng dụng tải bộ giải mã khi lần đầu có tệp cần dùng. Nếu đang ngoại tuyến và bộ giải mã chưa từng được tải, ứng dụng sẽ báo, chẳng hạn “Không tải được bộ giải mã Draco”. Hãy mở lại tệp khi có mạng."
     },
     {
       "q": "Mô hình có hoạt ảnh sẽ in ở một tư thế chứ?",

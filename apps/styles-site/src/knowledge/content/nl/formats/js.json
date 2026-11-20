@@ -44,7 +44,7 @@
           "text": "Koppelt en sluit haken, springt in met de Tab-toets en biedt Zoeken en vervangen met reguliere expressies en Ga naar regel."
         },
         {
-          "text": "Schakelt spellingcontrole uit voor code; je kunt die inschakelen voor opmerkingen en tekenreeksen."
+          "text": "Spelling controleren staat standaard uit, zodat code niet wordt onderstreept. Zet de optie aan om de browser verkeerd gespelde woorden te laten markeren."
         }
       ]
     }

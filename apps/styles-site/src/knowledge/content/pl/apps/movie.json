@@ -21,7 +21,7 @@
     },
     {
       "label": "Eksport wideo",
-      "text": "MP4 lub WebM w 720p, 1080p lub rozmiarze filmu, 30 lub 60 klatek na sekundę"
+      "text": "MP4 lub WebM w 720p, 1080p lub w rozmiarze filmu, 30 lub 60 klatek na sekundę; także animowany GIF, APNG lub WebP"
     }
   ],
   "features": [
@@ -36,19 +36,29 @@
       "text": "Efekty wejścia, wyróżnienia, wyjścia i pętli pojawiają się jako odcinki w wierszu elementu; przeciągaj je, aby zmienić czas. Sceny mają przejścia, a polecenie Animuj tę scenę automatycznie ustawia czas całej sceny."
     },
     {
+      "glyph": "step-forward",
+      "title": "Klatki kluczowe",
+      "text": "Polecenie **Dodaj klatkę kluczową** w wierszu elementu ustawia w bieżącej pozycji odtwarzania jego pozycję, skalę, obrót, krycie, rozmycie, pochylenie i przycięcie. Każda klatka kluczowa ma własną krzywą przejścia. Element zmienia się pomiędzy klatkami kluczowymi."
+    },
+    {
       "glyph": "music",
       "title": "Muzyka, efekty dźwiękowe i głos",
-      "text": "Trzy tory dźwięku: Muzyka z biblioteki lub własnego pliku, wbudowane Efekty dźwiękowe i Głos nagrywany mikrofonem podczas odtwarzania. Każdy klip ma głośność, narastanie i zanikanie oraz pętlę."
+      "text": "Trzy ścieżki dźwiękowe: Muzyka z biblioteki lub twojego pliku, wbudowane Efekty dźwiękowe i Głos z mikrofonu, przesłanego pliku lub syntezy mowy. Każdy klip ma ustawienia głośności, narastania i zanikania, pętli i prędkości. Opcja **Ścisz muzykę podczas mowy** zmniejsza głośność klipu muzycznego, gdy ktoś mówi."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Narracja z tekstu",
+      "text": "Na ścieżce Głos wybierz **+** › **Utwórz narrację z tekstu…**. Wbudowany model mowy Kokoro odczytuje scenariusz z wybraną prędkością jednym z 8 chińskich lub 4 angielskich głosów. Kliknij **Podgląd**, aby odsłuchać początek, i **Utwórz**. Narracja wraz z napisami zsynchronizowanymi słowo po słowie pojawi się w bieżącej pozycji odtwarzania."
     },
     {
       "glyph": "captions",
       "title": "Napisy",
-      "text": "Dodawaj wiersze napisów na osobnym torze lub importuj `.srt` albo `.vtt`. Są trwale wkomponowane w eksportowane wideo, a **Plik napisów** dodatkowo zapisuje obok `.srt`."
+      "text": "Dodaj napisy w osobnym wierszu lub zaimportuj plik `.srt` lub `.vtt`. Oba formaty są też dostępne przy eksporcie. **Styl napisów…** ustawia czcionkę, rozmiar i kolory. Opcje **Wypowiedziane słowa** i **Nadchodzące słowa** pozwalają podświetlać napisy słowo po słowie. Napisy są trwale naniesione na eksportowane wideo. **Plik napisów (.srt)** zapisuje obok wideo także plik `.srt`."
     },
     {
       "glyph": "scissors",
-      "title": "Klipy wideo i audio",
-      "text": "Plik wideo lub audio umieszczony w scenie odtwarza się sam, gdy jest widoczny. Przycinaj, dziel w pozycji głowicy klawiszem S, ustaw prędkość od 0.25× do 4×, głośność oraz narastanie i zanikanie."
+      "title": "Klipy wideo",
+      "text": "Plik wideo umieszczony w scenie odtwarza się automatycznie, gdy jest widoczny. Przytnij go, podziel klawiszem S w bieżącej pozycji odtwarzania, wycisz lub ustaw jego prędkość od 0,25× do 4×, głośność, narastanie i zanikanie dźwięku. Dodany plik dźwiękowy trafia na ścieżkę Muzyka."
     },
     {
       "glyph": "play",
@@ -86,7 +96,7 @@
           "text": "Prędkość klipu zmienia też wysokość dźwięku; nie ma rozciągania czasu bez zmiany wysokości."
         },
         {
-          "text": "Bez kluczowania koloru i klatek kluczowych właściwości na obszarze roboczym."
+          "text": "Brak kluczowania kolorem. Klatki kluczowe zmieniają pozycję, skalę, obrót, krycie, rozmycie, pochylenie i przycięcie, ale nie inne właściwości, np. kolory."
         }
       ]
     }
@@ -99,6 +109,10 @@
     {
       "q": "Czy mogę tu otworzyć i edytować MP4?",
       "a": "Nie jako samodzielny plik. Umieść MP4 w scenie jako klip, a tam go przycinaj, dziel i przyspieszaj. Eksport tworzy nowy film; MP4 pozostaje bez zmian."
+    },
+    {
+      "q": "Co pobiera funkcja narracji z tekstu i w jakich językach mówi?",
+      "a": "Odczytuje tekst po chińsku i angielsku, a angielskie słowa w chińskim scenariuszu wymawia po angielsku. Przy pierwszym użyciu okno pokazuje pobieranie około 60 MB z witryny GladOffice: modelu mowy i danych wymowy. Pliki pozostają w przeglądarce, a każdy dodatkowy głos zajmuje około 0,5 MB. Funkcja działa na urządzeniu, bez asystenta AI i klucza dostawcy."
     }
   ],
   "related": [

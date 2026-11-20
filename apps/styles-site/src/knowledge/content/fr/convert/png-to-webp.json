@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format WebP",
-      "text": "Choisissez Fichier › Enregistrer sous…, puis **Image WebP (.webp)** dans **Type de fichier**. La boîte **Qualité** affiche un curseur de 1 à 100, réglé sur 90, et la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez l’emplacement."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Image WebP (.webp)** sous **Type de fichier**. Le volet **Options WebP** affiche un curseur de **Qualité** de 1 à 100, réglé sur 90, et la taille du fichier obtenu. Cochez **Sans perte** pour conserver chaque pixel. Appuyez sur **OK**, puis choisissez l’emplacement du fichier."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "Le WebP est écrit avec perte, à la qualité choisie, pas sans perte. Les petits textes et traits fins peuvent légèrement s’adoucir."
+      "text": "Sauf si vous cochez **Sans perte**, le WebP est compressé avec perte à la qualité choisie. Les petits caractères et les traits fins peuvent perdre un peu de netteté."
     },
     {
-      "text": "L’encodeur WebP du navigateur écrit le fichier. Chrome, Edge et Firefox en possèdent un. Safari n’en a pas : il produit des données PNG sous un nom `.webp`. Utilisez un autre navigateur pour cette conversion."
+      "text": "Le WebP avec perte utilise l’encodeur du navigateur ; le WebP sans perte utilise celui de GladOffice. Safari ne peut pas écrire de WebP et Enregistrer sous ne l’y propose pas. Utilisez Chrome, Edge ou Firefox pour cette conversion."
     },
     {
       "text": "Un PNG 16 bits est enregistré sur 8 bits par canal, limite de WebP."
@@ -42,9 +42,9 @@
   ],
   "sections": [
     {
-      "h2": "Image écrit du WebP avec perte",
+      "h2": "WebP avec ou sans perte",
       "paragraphs": [
-        "WebP propose un mode sans perte, mais Image utilise le mode avec perte. Gardez PNG pour les captures textuelles et le pixel art devant rester exacts."
+        "Le WebP avec perte donne les fichiers les plus légers pour les photos et les grands visuels. Pour des captures de texte ou du pixel art à préserver à l’identique, cochez **Sans perte** : le WebP conserve chaque pixel du PNG et le curseur de qualité est désactivé."
       ]
     }
   ],

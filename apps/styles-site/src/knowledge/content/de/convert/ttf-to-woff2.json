@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Kann ich eine TTC-Schriftsammlung umwandeln?",
-      "a": "Nein. Die App Schriftart öffnet nur einzelne Schriften und meldet „Schriftsammlungen werden nicht unterstützt.“"
+      "a": "Nur die erste Schrift. Eine `.ttc` öffnet sich mit der ersten enthaltenen Schrift. „Speichern unter“ schreibt diese als WOFF2. Die übrigen Schriften der Sammlung werden nicht konvertiert."
     }
   ]
 }

@@ -57,7 +57,7 @@
     {
       "h2": "Exporter en CSV ou Enregistrer sous",
       "paragraphs": [
-        "Fichier › Exporter en CSV… écrit une copie et laisse votre `.xlsx` ouvert pour continuer à modifier le classeur. Il ne demande pas d’abord de confirmer la perte des formules, car le menu indique déjà CSV.",
+        "Fichier › Exporter en CSV… crée une copie et laisse votre `.xlsx` ouvert pour que vous puissiez continuer à le modifier. Comme le menu annonce déjà le format CSV, aucun avertissement ne s’affiche sur la perte des formules. Fichier › Enregistrer sous… avec CSV sous **Type de fichier** produit le même fichier mais demande d’abord confirmation. Dans les deux cas, l’onglet reste sur le classeur.",
         "Un fichier ouvert en `.csv` est différent : Enregistrer réécrit du CSV, et l’application avertit si le classeur contient désormais plus que des valeurs. Voir [CSV en XLSX](convert/csv-to-xlsx)."
       ]
     }
@@ -72,8 +72,12 @@
       "a": "Ils devraient être identiques à l’écran, car l’export écrit le texte affiché. Une valeur affichée `1,234.50` est écrite `\"1,234.50\"`. Définissez d’abord un format numérique simple si l’autre programme a besoin de nombres bruts."
     },
     {
-      "q": "Pourquoi Exporter en CSV n’est-il pas encore prêt sur un gros classeur ?",
-      "a": "Un gros classeur charge ses lignes en arrière-plan. L’export attend que tout le classeur soit chargé et le signale si vous essayez plus tôt."
+      "q": "Pourquoi l’exportation CSV ne démarre-t-elle pas tout de suite pour un gros classeur ?",
+      "a": "L’exportation nécessite toutes les lignes. Si vous la lancez pendant le chargement du reste du classeur, la barre d’état l’indique et l’exportation démarre automatiquement à la fin du chargement."
+    },
+    {
+      "q": "Quelle feuille la conversion par lots enregistre-t-elle ?",
+      "a": "Une feuille par classeur : celle qui est active à l’ouverture. La conversion par lots l’enregistre en CSV sans ouvrir la boîte de dialogue sur la perte des formules."
     }
   ],
   "related": [

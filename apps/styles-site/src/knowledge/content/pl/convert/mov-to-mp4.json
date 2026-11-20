@@ -1,6 +1,6 @@
 {
   "title": "MOV na MP4 za darmo, bez wysyłania | GladOffice",
-  "description": "Zamień MOV z iPhone i Mac na MP4 na swoim urządzeniu. Przy zapisie całości obraz jest kopiowany bez przekodowania. Za darmo, bez wysyłania i konta.",
+  "description": "Konwertuj MOV z iPhone’a i Maca na MP4 lokalnie. Przy zapisie od początku obraz H.264 jest kopiowany bez ponownego kodowania. Bezpłatnie, bez wysyłania.",
   "h1": "Konwersja MOV na MP4",
   "lead": "Zapisz QuickTime MOV jako MP4 akceptowany przez więcej aplikacji i witryn.",
   "app": "video",
@@ -24,10 +24,10 @@
   ],
   "kept": [
     {
-      "text": "Rozmiar obrazu wideo."
+      "text": "Wymiary obrazu, o ile obsługuje je koder H.264 w przeglądarce."
     },
     {
-      "text": "Przy zapisie całości: obraz H.264 lub H.265 i dźwięk AAC skopiowane bez zmian i strat."
+      "text": "Przy zapisie od początku wideo obraz H.264 i dźwięk AAC są kopiowane bez zmian i bez strat."
     },
     {
       "text": "Ścieżka dźwiękowa skopiowana lub przekodowana do zgodności z MP4."
@@ -38,13 +38,13 @@
   ],
   "changes": [
     {
-      "text": "Fragment niezaczynający się dokładnie na klatce kluczowej jest kodowany ponownie jako H.264 z niewielką utratą jakości."
+      "text": "Fragment, który nie zaczyna się od początku wideo, jest ponownie kodowany w H.264, co powoduje niewielką utratę jakości."
     },
     {
       "text": "Bez WebCodecs wideo jest nagrywane podczas odtwarzania: zapis trwa tyle co wideo, a obraz jest ponownie kodowany."
     },
     {
-      "text": "MOV H.265 (HEVC) pozostaje H.265 w MP4, więc gra tylko tam, gdzie działa H.265."
+      "text": "Obraz H.265 (HEVC) lub ProRes jest ponownie kodowany w H.264. Dzięki temu MP4 odtwarza się niemal wszędzie, kosztem niewielkiej utraty jakości."
     },
     {
       "text": "MP4 jest dostępny tylko wtedy, gdy przeglądarka koduje H.264, nawet przy kopiowaniu obrazu."

@@ -66,7 +66,7 @@
       "h2": "PDF's met tekst en gescande PDF's",
       "paragraphs": [
         "Een PDF die uit een document is gemaakt bevat echte tekst: je kunt die doorzoeken, kopiëren en omzetten. Een gescande PDF bevat alleen pagina-afbeeldingen, dus er is geen tekst om te zoeken of te kopiëren. Als geen van de eerste pagina's (maximaal vijf) tekst bevat en minstens één een afbeelding heeft, toont de app PDF een balk die meldt dat de PDF gescand lijkt en **Tekst herkennen** aanbiedt.",
-        "Converteren › Tekst herkennen leest de pagina-afbeeldingen en voegt er een onzichtbare, doorzoekbare tekstlaag aan toe. Engels is inbegrepen; de andere interfacetalen worden bij het eerste gebruik van de eigen website van GladOffice gedownload. Converteren › Naar Word en Naar PowerPoint herkennen gescande pagina's automatisch; Naar Excel niet, dus voer eerst Tekst herkennen uit."
+        "Converteren › Tekst herkennen leest de pagina-afbeeldingen en voegt een onzichtbare, doorzoekbare tekstlaag toe in een van de 21 interfacetalen. Het taalbestand komt bij het eerste gebruik van de eigen site van GladOffice en blijft beschikbaar voor offlinegebruik. Het venster opent in de taal die je hier of in de app Afbeelding het laatst koos. Converteren › Naar Word en Naar PowerPoint herkennen gescande pagina's automatisch in je interfacetaal en Engels. Naar Excel doet dat niet. Gebruik daarvoor eerst Tekst herkennen."
       ]
     },
     {
@@ -80,7 +80,7 @@
   "apps": [
     {
       "app": "pdf",
-      "text": "Leest, bewerkt, annoteert, vult en ondertekent PDF's, herkent gescande tekst en zet PDF's om naar Word, Excel, PowerPoint, afbeeldingen en platte tekst."
+      "text": "Lees en bewerk PDF's, plaats opmerkingen, vul formulieren in en onderteken documenten. Verwijder gevoelige inhoud definitief, herken gescande tekst en converteer PDF's naar Word, Excel, PowerPoint, afbeeldingen of tekst zonder opmaak. Start › Bestanden combineren maakt een nieuwe PDF van andere PDF's, afbeeldingen, Word-, Excel- en PowerPoint-bestanden, webpagina's en Markdown."
     }
   ],
   "compare": {

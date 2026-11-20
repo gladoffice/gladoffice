@@ -15,7 +15,7 @@
     },
     {
       "title": "Als JPEG speichern",
-      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100 mit dem Startwert 90 sowie die resultierende Dateigröße. Drücken Sie **OK** und wählen Sie den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter… und als **Dateityp** die Option **JPEG-Bild (.jpg)**. Die **JPEG-Optionen** zeigen einen Regler für die **Qualität** von 1 bis 100 (Vorgabe: 90) und die resultierende Dateigröße. Klicken Sie auf **OK** und wählen Sie den Speicherort."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "Transparente Bereiche, häufig bei WebP-Logos und Stickern, werden weiß."
     },
     {
-      "text": "Von einer animierten WebP wird nur das erste Einzelbild geöffnet; die JPG ist deshalb ein Standbild."
+      "text": "Ein JPG enthält ein einziges Standbild. Ein animiertes WebP öffnet sich als Bildfolge. Beim Speichern werden die Bilder übereinandergelegt und zusammengefügt. Das oberste verdeckt die anderen. Möchten Sie ein anderes behalten, blenden Sie unerwünschte Bilder über das Augensymbol in der Bildleiste aus."
     },
     {
       "text": "Das Bild wird bei der gewählten Qualität ein zweites Mal komprimiert. Eine verlustbehaftete WebP hat bereits Details verloren, und JPG fügt weitere kleine Verluste hinzu."
@@ -47,7 +47,7 @@
     {
       "h2": "Transparenz oder Animation behalten",
       "paragraphs": [
-        "Hat die WebP einen transparenten Hintergrund, speichern Sie sie stattdessen als PNG: siehe [WebP in PNG](convert/webp-to-png). Animierte WebP-Dateien können ihre Bewegung derzeit in der App Bild nicht behalten, da nur das erste Einzelbild geöffnet wird."
+        "Hat das WebP einen transparenten Hintergrund, speichern Sie es als PNG: siehe [WebP in PNG](convert/webp-to-png). Um die Bewegung eines animierten WebP zu erhalten, speichern Sie es als GIF oder PNG. Die Bild-App schreibt beide als Animationen mit denselben Bilddauern."
       ]
     }
   ],

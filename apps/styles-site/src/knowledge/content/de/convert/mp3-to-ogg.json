@@ -1,6 +1,6 @@
 {
   "title": "MP3 kostenlos in OGG mit Opus umwandeln | GladOffice",
-  "description": "Wandeln Sie MP3 lokal in Ogg mit Opus und 160 kbit/s um. Gratis, ohne Upload oder Konto. Warum Opus statt Vorbis und was sich ändert.",
+  "description": "MP3 lokal in Ogg mit Opus-Ton bei 64 bis 256 kbit/s umwandeln. Kostenlos, ohne Upload und Konto. Warum Opus statt Vorbis und was sich ändert.",
   "h1": "MP3 in OGG umwandeln",
   "lead": "Erstellen Sie eine Ogg-Kopie von MP3 für Spiele, Webseiten oder Programme, die Ogg verlangen. Die Audio-App schreibt Ogg Opus mit dem Browserencoder.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Als Ogg Opus speichern",
-      "text": "Wählen Sie Datei › Speichern unter…, unter Dateityp **Ogg-Opus-Audio (.ogg)** und speichern Sie. Fehlt es in der Liste, kann Ihr Browser Opus nicht codieren."
+      "text": "Wählen Sie Datei › Speichern unter und als Dateityp **Ogg-Opus-Audio (.ogg)**. Im Dialog **Als Ogg Opus speichern** wählen Sie eine **Bitrate** von 64 bis 256 kbit/s (Vorgabe: 160) und klicken auf **Speichern**. Fehlt das Format in der Liste, kann Ihr Browser Opus nicht codieren."
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
       "text": "Der enthaltene Klang ist Opus, nicht Vorbis. Reine Ogg-Vorbis-Player können ihn nicht abspielen."
     },
     {
-      "text": "MP3 wird decodiert und erneut als Opus mit 160 kbit/s codiert: ein zweiter verlustbehafteter Schritt."
+      "text": "Das MP3 wird decodiert und als Opus mit der gewählten Bitrate neu codiert (voreingestellt: 160 kbit/s). Das ist ein zweiter verlustbehafteter Schritt."
     },
     {
       "text": "Audio wird auf 48 kHz umgerechnet, die von Opus stets verwendete Rate."

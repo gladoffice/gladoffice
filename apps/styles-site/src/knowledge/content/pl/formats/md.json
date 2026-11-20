@@ -50,10 +50,10 @@
           "text": "Rysuje bloki ` ```mermaid ` jako diagramy, a ` ```wavedrom ` jako wykresy czasowe. Blok, którego nie można przeanalizować, pokazuje błąd nad źródłem."
         },
         {
-          "text": "**Konspekt** wyświetla nagłówki i przechodzi do wybranego. Nowy plik, którego pierwszy wiersz jest nagłówkiem, otrzymuje jego nazwę jako `<heading>.md`."
+          "text": "Menu **Konspekt** wyświetla nagłówki i pozwala przejść do wybranego. Jeśli pierwszy wiersz nowego pliku jest nagłówkiem, plik przyjmuje jego nazwę w postaci `<heading>.md`."
         },
         {
-          "text": "Eksportuje do Worda (Plik › Eksportuj jako Word…) i EPUB (Plik › Eksportuj jako EPUB…) oraz drukuje wyrenderowaną stronę przez Plik › Drukuj."
+          "text": "Eksportuje do Worda (Plik › Eksportuj jako Word…) i EPUB (Plik › Eksportuj jako EPUB…). Plik › Drukuj… (Ctrl+P) drukuje wyrenderowaną stronę, a nie kod źródłowy."
         }
       ]
     },
@@ -78,11 +78,11 @@
   "apps": [
     {
       "app": "text",
-      "text": "Otwiera domyślnie: źródło z podświetlaniem, podgląd na żywo ze wzorami i diagramami oraz eksport do Word, EPUB i PDF."
+      "text": "Otwiera plik domyślnie z podświetlaniem składni, podglądem na żywo z formułami i diagramami oraz opcjami eksportu do Worda i EPUB."
     },
     {
       "app": "doc",
-      "text": "Przez Plik › Otwórz w edytorze › Dokument: edytuje jako sformatowany dokument i zapisuje z powrotem jako Markdown."
+      "text": "Wybierz Plik › Otwórz za pomocą › Dokument lub **Edytuj jako dokument** na pasku nad kodem źródłowym. Zmieniaj plik jak sformatowany dokument i zapisz ponownie jako Markdown. Możesz też wyeksportować sformatowaną stronę jako PDF."
     }
   ],
   "compare": {

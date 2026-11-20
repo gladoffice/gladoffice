@@ -51,7 +51,7 @@
           "text": "`.gz` lainnya ditampilkan sebagai satu berkas yang dimuatnya, dengan nama dari header atau nama berkas tanpa `.gz`. Buka dari sana, misalnya log di [Kode & Teks](apps/text)."
         },
         {
-          "text": "`.tar.gz` atau `.tgz` yang hasil ekstraksinya melebihi 2 GB ditolak karena terlalu besar. Berkas tunggal di atas 500 MB dicantumkan tetapi tidak diekstrak."
+          "text": "Berkas `.tar.gz` atau `.tgz` dengan hasil ekstraksi lebih dari 500 MB ditolak karena terlalu besar. Berkas tunggal dengan hasil ekstraksi di atas 500 MB dicantumkan, tetapi tidak diekstrak."
         }
       ]
     }

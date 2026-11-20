@@ -30,6 +30,9 @@
     },
     {
       "text": "Testo selezionabile e ricercabile e collegamenti web cliccabili."
+    },
+    {
+      "text": "I titoli del documento diventano segnalibri annidati su cui puoi fare clic in un lettore PDF."
     }
   ],
   "changes": [
@@ -41,9 +44,6 @@
     },
     {
       "text": "I font assenti dal dispositivo vengono resi con un font simile, indicato in un avviso dopo l'esportazione."
-    },
-    {
-      "text": "I titoli non generano segnalibri PDF."
     }
   ],
   "sections": [

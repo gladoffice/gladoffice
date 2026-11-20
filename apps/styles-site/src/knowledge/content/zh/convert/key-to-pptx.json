@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "打开Keynote文件",
-      "text": "点击本页的**打开幻灯片**，然后选择文件 › 打开，选取`.key`。办公转换器会读取文件，并打开同名、以`.pptx`结尾的PowerPoint副本。"
+      "text": "在本页按**打开幻灯片**，再选择“文件 › 打开…”并选取`.key`文件。办公文档转换器会读取它，打开一个同名、扩展名为`.pptx`的PowerPoint副本。"
     },
     {
       "title": "检查幻灯片",
@@ -49,15 +49,6 @@
       "h2": "如果你有Mac",
       "paragraphs": [
         "Keynote本身可通过文件 › 导出为 › PowerPoint导出。由于Keynote了解自身格式，这是最忠实的转换方式。GladOffice适合手边没有Apple设备时使用。"
-      ]
-    },
-    {
-      "h2": "Pages和Numbers",
-      "list": [
-        {
-          "text": "目前尚不能打开Apple Pages和Numbers文件，Beta版本即将提供支持。",
-          "coming": true
-        }
       ]
     }
   ],

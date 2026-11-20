@@ -57,7 +57,7 @@
   "faq": [
     {
       "q": "Adakah terdapat had saiz?",
-      "a": "Ya. Satu fail boleh diekstrak kepada 500 MB dan semua fail bersama-sama kepada 2 GB. Fail melebihi had disenaraikan tetapi tidak boleh diekstrak, lalu ZIP tidak boleh ditulis."
+      "a": "Ya. Satu fail boleh mencapai 500 MB selepas dinyahmampat dan semua fail bersama-sama boleh mencapai 2 GB. Fail yang melebihi had disenaraikan tetapi tidak diekstrak. ZIP ditulis tanpa fail itu dan namanya dinyatakan dalam notis."
     }
   ]
 }

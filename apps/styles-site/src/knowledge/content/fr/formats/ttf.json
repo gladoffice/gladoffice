@@ -109,7 +109,7 @@
   "faq": [
     {
       "q": "Pourquoi mon TTF ne s’ouvre-t-il pas ?",
-      "a": "L’application Police refuse les collections contenant plusieurs polices dans un fichier, généralement en `.ttc`. Un fichier endommagé affiche « La police est endommagée et ne peut pas être lue. »"
+      "a": "S’il est endommagé, l’application indique « La police est endommagée et illisible. » Si ce n’est pas un fichier de police, elle indique « Ce fichier n’est pas une police que GladOffice peut lire. » Une collection de polices nommée `.ttf` s’ouvre bien et affiche sa première police."
     }
   ]
 }

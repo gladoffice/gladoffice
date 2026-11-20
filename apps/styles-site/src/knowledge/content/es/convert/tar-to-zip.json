@@ -57,7 +57,7 @@
   "faq": [
     {
       "q": "¿Hay límite de tamaño?",
-      "a": "Sí. Un archivo puede descomprimirse a 500 MB y todos juntos a 2 GB. Uno que supere el límite aparece en la lista, pero no puede extraerse y entonces no puede escribirse el ZIP."
+      "a": "Sí. Un archivo descomprimido puede ocupar hasta 500 MB y el conjunto, hasta 2 GB. Los archivos que superan el límite aparecen en la lista, pero no se descomprimen. El ZIP se guarda sin ellos y un aviso indica cuáles son."
     }
   ]
 }

@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai WebP",
-      "text": "Pilih File › Simpan Sebagai… lalu pilih **Gambar WebP (.webp)** pada **Simpan sebagai jenis**. Dialog **Kualitas** menampilkan penggeser dari 1 hingga 100, mulai dari 90, beserta ukuran berkas yang dihasilkan. Tekan **OK**, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai… dan pilih **Gambar WebP (.webp)** di **Simpan sebagai jenis**. Kartu **Opsi WebP** menampilkan penggeser **Kualitas** dari 1 hingga 100, dengan nilai awal 90, serta ukuran berkas hasilnya. Centang **Tanpa kehilangan** untuk mempertahankan semua piksel. Tekan **OK**, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "WebP memakai kompresi lossy: foto dikompresi ulang, sehingga sedikit detail tambahan hilang."
     },
     {
-      "text": "Enkoder WebP bawaan browser menulis berkas. Chrome, Edge, dan Firefox memilikinya. Safari tidak: di sana berkas berupa data PNG dengan nama `.webp`, jadi pakai browser lain untuk konversi ini."
+      "text": "Safari tidak dapat menulis WebP. Simpan Sebagai hanya menawarkannya di Chrome, Edge, Firefox, dan browser lain yang dapat mengodekan WebP. Berkas dengan kehilangan data ditulis menggunakan pengode bawaan browser."
     },
     {
       "text": "Data EXIF foto (tanggal pengambilan, kamera, lokasi) tidak disalin, sehingga juga tidak masuk ke situs Anda."

@@ -54,6 +54,23 @@
   ],
   "sections": [
     {
+      "h2": "Enregistrement et exportation",
+      "list": [
+        {
+          "text": "Le fichier **EPUB** utilise EPUB 3 et inclut aussi une table des matières EPUB 2 pour que les anciennes liseuses affichent les chapitres. Il contient la couverture et un fichier par chapitre."
+        },
+        {
+          "text": "**AZW3** est le format Kindle. Une liseuse Kindle peut lire un AZW3 copié par câble et l’affiche dans Livres, mais ne lit pas un EPUB copié de cette façon."
+        },
+        {
+          "text": "Le **PDF** met le livre en pages au format A5 pour l’impression. Le chinois, le japonais, le coréen, l’arabe, le thaï et les autres écritures restent du texte dans lequel vous pouvez effectuer une recherche."
+        },
+        {
+          "text": "En **DOCX**, chaque chapitre commence par un Titre 1 et conserve ses titres, paragraphes et images."
+        }
+      ]
+    },
+    {
       "h2": "Avec les autres applications",
       "paragraphs": [
         "Un bouton transforme le livre en document Word et l’ouvre dans l’[application Document](apps/doc). Corrigez les fautes, réécrivez un chapitre ou ajoutez une couverture, puis exportez de nouveau en EPUB."

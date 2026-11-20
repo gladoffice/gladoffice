@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Evidenzia",
-      "text": "28 linguaggi, da Markdown, HTML, JSON e Python a C, Go, Rust, SQL e LaTeX, oltre a `Dockerfile` e `Makefile` riconosciuti dal nome"
+      "text": "28 linguaggi, da Markdown, HTML, JSON e Python a C, Go, Rust, SQL e LaTeX; `Dockerfile` e `Makefile` sono riconosciuti dal nome"
     },
     {
       "label": "Apre anche",
@@ -29,7 +29,7 @@
     {
       "glyph": "eye",
       "title": "Anteprima Markdown e HTML",
-      "text": "I file Markdown, HTML e SVG mostrano un'anteprima renderizzata accanto al sorgente, che segue ciò che scrivi. Il pulsante **Anteprima** la disattiva."
+      "text": "I file Markdown, HTML e SVG mostrano accanto al sorgente un’anteprima che si aggiorna mentre digiti. Il pulsante **Anteprima** la disattiva. Un SVG si apre in prima battuta nell’[app SVG](apps/svg). Per vederne il sorgente qui, scegli File › Apri con › Codice e testo."
     },
     {
       "glyph": "shield-check",
@@ -69,12 +69,12 @@
     {
       "glyph": "list-tree",
       "title": "Struttura di un file Markdown",
-      "text": "**Struttura** elenca i titoli di un file Markdown e passa a quello scelto. Un nuovo file la cui prima riga è un titolo ne prende il nome e diventa Markdown."
+      "text": "Il menu **Struttura** elenca i titoli di un file Markdown e passa a quello che scegli. Se la prima riga di un nuovo file è un titolo, il file viene chiamato come il titolo e diventa Markdown."
     },
     {
       "glyph": "printer",
       "title": "Stampa e salva in PDF",
-      "text": "File › Stampa stampa l'anteprima renderizzata di Markdown, HTML e SVG, oppure il testo per gli altri file. Nella finestra di stampa del browser puoi scegliere di salvare in PDF."
+      "text": "File › Stampa… stampa l’anteprima di Markdown, HTML e SVG, oppure il testo per gli altri formati. Dalla finestra di stampa del browser puoi scegliere di salvare come PDF."
     },
     {
       "glyph": "file-check",
@@ -84,7 +84,7 @@
     {
       "glyph": "sparkles",
       "title": "L'AI legge e modifica il file",
-      "text": "Dopo aver aggiunto un fornitore di AI, l'assistente legge e modifica il file aperto. Le sue modifiche sono normali modifiche annullabili."
+      "text": "Dopo aver aggiunto la chiave del tuo fornitore di AI, l’assistente legge e modifica il file aperto. Può farlo anche un agente che colleghi tramite MCP o riga di comando. Le loro modifiche si annullano come quelle normali."
     }
   ],
   "sections": [

@@ -16,8 +16,8 @@
       "text": "Non. L’application Police est une visionneuse."
     },
     {
-      "label": "Formats non ouverts",
-      "text": "Collections de polices (`.ttc`, `.otc`)"
+      "label": "Collections de polices (`.ttc`, `.otc`)",
+      "text": "Seule la première police du fichier s’ouvre et peut être enregistrée avec Enregistrer sous ; les autres ne peuvent pas être sélectionnées"
     }
   ],
   "features": [

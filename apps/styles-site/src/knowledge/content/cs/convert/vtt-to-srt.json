@@ -51,6 +51,9 @@
     },
     {
       "text": "Hlavička `WEBVTT` a bloky `NOTE`, `STYLE` a `REGION` se vynechají."
+    },
+    {
+      "text": "Řádky končí znakem LF. Pokud starší přehrávač potřebuje konce řádků CRLF pro Windows, otevřete nový soubor a na stavovém řádku zvolte zakončení CRLF."
     }
   ],
   "sections": [

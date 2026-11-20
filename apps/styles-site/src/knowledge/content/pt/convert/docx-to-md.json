@@ -48,6 +48,9 @@
     },
     {
       "text": "Uma imagem que o Markdown não consegue incorporar vira seu texto alternativo, e os avisos informam isso."
+    },
+    {
+      "text": "Alterações controladas ainda pendentes são gravadas como aceitas: o texto inserido permanece e o excluído é removido."
     }
   ],
   "sections": [

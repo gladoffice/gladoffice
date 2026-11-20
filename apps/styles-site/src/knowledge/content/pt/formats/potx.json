@@ -76,7 +76,7 @@
   "faq": [
     {
       "q": "Posso editar o próprio modelo?",
-      "a": "Não como `.potx`: o GladOffice abre modelos, mas não os grava. Você pode alterar os mestres da nova apresentação em Exibir › Slide mestre e salvar como PPTX."
+      "a": "Não como `.potx`: o GladOffice abre modelos, mas não grava nesse formato. Altere os mestres da nova apresentação pelo botão Slide Mestre na barra de status e salve como PPTX."
     },
     {
       "q": "Mestres e layouts são mantidos?",

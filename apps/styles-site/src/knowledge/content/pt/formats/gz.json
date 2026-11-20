@@ -51,7 +51,7 @@
           "text": "Qualquer outro `.gz` é listado como o único arquivo que contém, com o nome armazenado no cabeçalho ou o nome do arquivo sem `.gz`. Abra a partir dali, por exemplo um log em [Código e texto](apps/text)."
         },
         {
-          "text": "Um `.tar.gz` ou `.tgz` que ultrapasse 2 GB ao ser descompactado é recusado por ser grande demais. Um arquivo individual acima de 500 MB aparece na lista, mas não é descompactado."
+          "text": "Um `.tar.gz` ou `.tgz` que ultrapasse 500 MB após a descompactação é recusado por ser grande demais. Um arquivo individual acima de 500 MB é listado, mas não extraído."
         }
       ]
     }

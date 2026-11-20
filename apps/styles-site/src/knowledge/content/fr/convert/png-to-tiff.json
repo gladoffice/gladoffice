@@ -15,12 +15,12 @@
     },
     {
       "title": "Enregistrez au format TIFF",
-      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Image TIFF (.tif)** dans **Type de fichier**, puis l’emplacement. Le module TIFF se charge la première fois."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Image TIFF (.tif)** sous **Type de fichier**. Dans le volet **Options TIFF**, réglez la **Compression** sur **Aucune**, **LZW** ou **Deflate**. Appuyez sur **OK** et choisissez l’emplacement du fichier. Le module TIFF se charge à la première utilisation."
     }
   ],
   "kept": [
     {
-      "text": "Chaque pixel à l’identique : le TIFF est non compressé et sans perte."
+      "text": "Chaque pixel à l’identique : le TIFF est sans perte, avec ou sans compression."
     },
     {
       "text": "La transparence, stockée comme canal alpha."
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "Le TIFF est non compressé, à 4 octets par pixel, donc bien plus gros que le PNG. Une image de 3000 × 2000 devient environ 24 MB."
+      "text": "Avec la **Compression** réglée sur Aucune, le TIFF occupe 4 octets par pixel. Une image de 3000 × 2000 pèse donc environ 24 Mo. LZW et Deflate réduisent sa taille sans perte."
     },
     {
       "text": "Le fichier est écrit sur 8 bits par canal ; un PNG 16 bits est réduit à 8."

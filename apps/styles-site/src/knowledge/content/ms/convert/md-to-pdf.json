@@ -34,6 +34,9 @@
     },
     {
       "text": "Pautan web (`http`, `https` dan `mailto`) kekal boleh klik."
+    },
+    {
+      "text": "Setiap tajuk daripada `#` hingga `######` menjadi penanda buku yang disarang mengikut arasnya."
     }
   ],
   "changes": [
@@ -44,9 +47,6 @@
       "text": "Setiap halaman membawa imej 192 dpi bagi semua kandungan selain teksnya, jadi fail lebih besar daripada PDF teks sahaja."
     },
     {
-      "text": "Tajuk tidak menjadi penanda buku PDF."
-    },
-    {
       "text": "Formula sebahagian daripada imej halaman, jadi aksaranya tidak boleh dicari."
     }
   ],
@@ -54,7 +54,7 @@
     {
       "h2": "Cara lain menghasilkan PDF daripada Markdown",
       "paragraphs": [
-        "Dalam [aplikasi Kod & Teks](apps/text), Fail › Cetak… mencetak pratonton Markdown yang dirender, dengan formula dan rajah. Dialog cetak pelayar anda boleh menyimpannya sebagai PDF.",
+        "Dalam [apl Kod & Teks](apps/text), Fail › Cetak… mencetak pratonton Markdown yang telah dipaparkan, termasuk formula dan rajah. Dialog cetak pelayar boleh menyimpannya sebagai PDF.",
         "[Aplikasi PDF](apps/pdf) juga menerima Markdown dalam Laman Utama › Gabung fail, berguna untuk memasukkannya ke dalam satu PDF bersama fail lain. Ia melukis setiap halaman sebagai imej, jadi teks tidak boleh dipilih di situ."
       ]
     }

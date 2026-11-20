@@ -58,6 +58,12 @@
         "**72 dpi** gera arquivos pequenos para prévia ou miniatura. **150 dpi**, o padrão, fica nítido na maioria das telas e serve para conversas e e-mail. **300 dpi** é para impressão e ampliação de texto pequeno; os arquivos têm quatro vezes os pixels de 150 dpi.",
         "Para obter fotos dentro de um PDF na qualidade original, use Converter › Extrair imagens. Ele salva cada imagem como está armazenada, com fotos JPEG intactas."
       ]
+    },
+    {
+      "h2": "Vários PDFs de uma vez",
+      "paragraphs": [
+        "A conversão em lote grava cada página de cada PDF como JPG e gera um ZIP por PDF (`<name>-jpg.zip`), mesmo para PDFs de uma página. Em Configurações › Imagens das páginas, defina a **Qualidade** de 1 a 100 (inicialmente 92) e a **Escala**: 1× equivale a 72 dpi; 2×, o padrão, a 144 dpi; e 3×, a 216 dpi."
+      ]
     }
   ],
   "related": [

@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Bolehkah saya menukar koleksi fon TTC?",
-      "a": "Tidak. Aplikasi Fon membuka fon tunggal sahaja dan menyatakan \"Koleksi fon tidak disokong.\""
+      "a": "Hanya fon pertama. Fail `.ttc` dibuka sebagai fon pertama dalam fail tersebut, dan Simpan Sebagai menulis fon itu sahaja sebagai WOFF2. Fon lain dalam koleksi tidak ditukar."
     }
   ]
 }

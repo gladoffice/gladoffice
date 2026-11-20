@@ -60,7 +60,7 @@
   "faq": [
     {
       "q": "Bisakah GladOffice mengubah .tex menjadi PDF?",
-      "a": "Tidak. Itu memerlukan program TeX seperti pdfLaTeX. File › Cetak… di Kode & Teks mencetak teks sumber, bukan dokumen hasil tata huruf."
+      "a": "Tidak. Anda memerlukan program TeX seperti pdfLaTeX. File › Cetak… di Kode & Teks mencetak teks sumber, bukan dokumen yang telah ditata."
     },
     {
       "q": "Bisakah Periksa ejaan melewati perintah LaTeX?",

@@ -18,14 +18,16 @@ export default {
   // About
   aboutTitle: '关于{brand}',
   aboutDescription:
-    'GladOffice是在浏览器中运行的免费办公套件，无需账号。你的文件始终留在你的设备上。',
-  aboutIntro: '{brand}是在浏览器中运行的免费办公套件。',
-  aboutApps: '提供文档、表格、幻灯片、PDF、设计、网页和App原型、代码和文本功能。',
-  aboutNoAccount: '无需账号。',
+    'GladOffice是一款适用于浏览器和桌面的免费开源办公套件，无需账号，不做追踪。你的文件始终留在自己的设备上。',
+  aboutIntro: '{brand}是一款适用于浏览器和桌面的免费开源办公套件。',
+  aboutApps:
+    '你可以处理文档、电子表格、幻灯片和PDF，制作设计稿、网站和应用原型、视频、图像、矢量图和音乐，也可以编辑音频、代码和文本。',
+  aboutNoAccount: '无需账号，不做追踪。',
   aboutOffline: '可离线使用。',
   aboutLocal: '你的文件始终留在你的设备上。',
   aboutFormats: '可打开和保存Word、Excel、PowerPoint和PDF文件。',
-  aboutAi: '可选用AI，服务商由你自行配置。',
+  aboutAi:
+    '可自行选择是否接入自己的AI服务商。文字识别、去背景（抠图）、物体移除和文本转语音都在你的设备上运行。',
   versionHeading: '版本',
   version: '版本{version}',
   licensesPointer: '源代码、许可证和使用授权：{licenses}。',
@@ -82,12 +84,14 @@ export default {
     'Mainfunc, Inc.（Genspark）的GenOffice（Apache-2.0）（文档编辑器，以及.docx、.xlsx和.pptx文件的读取、写入与转换引擎）；',
   builtOnDocs: 'Tiptap和ProseMirror（文档）；',
   builtOnSheets: 'Univer、React、IronCalc和Calamine（表格）；',
-  builtOnPdf: 'PDFium、PDF.js、pdf-lib、Tesseract和QuickJS（PDF）；',
+  builtOnPdf:
+    'PDFium、PDF.js、pdf-lib、Tesseract和QuickJS（用于PDF；Tesseract也用于识别图片中的文字）；',
   builtOnCode: 'CodeMirror、marked、KaTeX和Mermaid（代码与文本）；',
   builtOnMusic: 'VexFlow和tonal（音乐）；',
   builtOnLayout: 'Pretext、opentype.js、HarfBuzz和Mediabunny（排版、字体和视频）；',
   builtOn3d: 'three.js（3D模型和场景）；',
-  builtOnPictures: 'ONNX Runtime、U²-Net（删除图片背景）和MI-GAN（删除物体和瑕疵）；',
+  builtOnPictures:
+    'ONNX Runtime、U²-Net（用于去除图片背景）和MI-GAN（用于去除物体和瑕疵；该模型使用Places2数据集训练，数据集作者将其提供给学术研究和教育使用）；',
   builtOnSpeech:
     'Kokoro、CMUdict、jieba和pypinyin（离线文字转语音；Kokoro中文语音的训练数据已获LongMaoData授权）；',
   enginesText: '其许可证和署名见{notices}，其他致谢见{notice}。',
@@ -132,32 +136,32 @@ export default {
   noneTracking: '没有广告，也没有社交媒体插件追踪。',
   noneAccounts: '没有账号。',
   noneCookies:
-    '不向服务器发送Cookie或类似数据。GladOffice在你的浏览器中保存的内容（语言和主题等设置、最近的文件、恢复副本）仅用于应用运行：这些内容保留在你的浏览器中，绝不在设备之间同步，并会在你清除此网站的浏览器数据时删除。网站本身是静态的；应用在你的浏览器中本地运行。',
+    '不会向服务器发送Cookie或类似数据。GladOffice在浏览器中保存的内容仅用于维持应用运行，包括设置（如语言、主题和你用于批注的姓名）、最近文件列表和恢复副本。这些数据始终保存在当前浏览器中，不会跨设备同步；清除此网站的浏览器数据时，这些数据也会被删除。你可以在设置中将设置导出到文件，也可以选择一并导出存储在浏览器中的文档，之后可重新导入。导出的文件保存在你选择的位置，绝不会包含AI服务商的密钥。网站本身是静态的；应用在你的浏览器中本地运行。',
   noneFonts:
     '没有外部字体。所有字体都托管在我们自己的域名下；我们不使用Google Fonts或任何其他字体服务。',
   noneResources:
     '没有外部资源。模板和其他文件都托管在我们自己的域名下；我们不直接引用或嵌入其他网站的内容。',
   documentsHeading: '你的文档',
   documentsText:
-    '你打开、创建和编辑的文档始终留在你的设备上。最近的文件列表，以及用于保护未保存内容的恢复副本，都保存在你的浏览器存储（IndexedDB）中。离线缓存只保存应用、模板和字体，绝不保存你的文档。',
+    '你打开、创建和编辑的文档始终留在自己的设备上。最近文件列表以及用于保护未保存内容的恢复副本都保存在浏览器存储空间（IndexedDB）中。离线缓存仅包含应用本身及其从我们自有站点下载的文件（模板、图像、音乐和字体，以及你使用过的转换器、文字识别数据、AI模型和语音），绝不包含你的文档。',
   aiHeading: 'AI',
   aiText:
-    'AI默认关闭。只有在你配置自己的AI服务商并点击“发送”后，内容才会从你的浏览器直接发送给该服务商，并受其隐私政策约束。我们的服务器不会参与中转，你的密钥始终留在你的设备上。',
+    'AI默认关闭。只有在你配置了自己的AI服务商并按下“发送”后，浏览器才会将内容直接发送给该服务商，并适用其隐私政策。数据不经过我们的服务器，密钥始终留在你的设备上。文字识别、去背景（抠图）、使用AI移除物体和文本转语音不需要接入服务商：这些功能都在你的设备上运行，所需的模型和数据在首次使用时从我们的自有站点下载，处理的内容始终留在你的设备上。',
   externalHeading: '文档中的外部内容',
   externalText:
-    '文档中链接到其他网站的图片不会被加载：GladOffice会显示占位符或链接，因此打开文档绝不会连接其他网站。',
+    'GladOffice不会加载文档中来自其他网站的外链图片，而是显示占位符或链接，因此打开文档不会连接其他网站。你在Design、Website & App和Slides中自行嵌入的视频、地图等内容，只有在按下“预览”后才会从来源网站加载；导出的网站则会照常加载这些内容。为文档签名并添加时间戳时，只有签名的指纹会发送到你指定的时间戳服务器。',
   logsHeading: '服务器日志',
   logsText:
     '本网站由托管在Cloudflare上的静态页面组成；我们不运行自己的服务器，也不保留访问日志。为提供页面和阻止攻击，Cloudflare会依据{cloudflarePolicy}处理每次访问的技术信息（例如IP地址、浏览器信息，以及必要时使用的安全Cookie），这一处理不受我们控制。我们已关闭Cloudflare所有可选的统计功能（例如Web Analytics和浏览器性能洞察），页面中也没有任何分析脚本；控制面板只显示平台内置的汇总数据，绝不显示单个访客的信息。',
   cloudflarePolicy: 'Cloudflare自己的隐私政策',
   logsOtherSites:
-    '我们在gladoffice.com域名下的其他网站（模板网站tmpl…、字体网站font…、图片网站img…）和文档转换器的文件也采用相同的托管方式。',
+    '我们在gladoffice.com下的其他站点（模板站点tmpl…、字体站点font…、图片站点img…、样式站点使用的图片站点thumb…和preview…、桌面版的软件包仓库apt…），以及文档转换器的文件，也采用相同的托管方式。',
   extensionHeading: '浏览器扩展与你电脑上的AI工具',
   extensionText:
     'GladOffice浏览器扩展是可选的。它只在gladoffice.com上运行，仅申请一项权限（与你电脑上的程序通信），不收集任何信息，也不向互联网发送任何内容。它只在GladOffice页面与你电脑上的GladOffice命令行工具之间传递消息，你自己运行的AI工具可以通过该命令行工具读取和编辑页面中打开的文档。在你于页面上允许之前不会建立任何连接；有工具连接时页面会显示提示，你也可以随时断开。桌面应用接受同样的连接，但仅限来自你自己的电脑。此类工具再向其AI服务商发送什么内容，由该工具及该服务商决定。',
   desktopHeading: '桌面应用、移动应用与命令行',
   desktopText:
-    '桌面应用、移动应用和命令行工具不收集任何信息。在应用中，AI的工作方式如上所述，只是请求由应用发出而不是由浏览器发出，你选择记住的密钥保存在系统的安全存储中。命令行工具本身不发起任何网络请求。',
+    '桌面版、手机App和命令行工具均不收集任何数据。应用中的AI按上述方式工作，不同之处在于请求由应用而非浏览器发出，你选择记住的密钥会保存在系统的安全存储区。桌面版大约每天到发布新版本的GitHub检查一次更新，除版本号外不发送任何标识符；你可以在“更新与存储”中选择先收到提示，或完全不检查更新。命令行工具本身不会发出网络请求。',
   changesHeading: '变更',
   changesText: '本页面内容变更时，我们会更新页面末尾的日期。',
   questionsHeading: '建议与问题',

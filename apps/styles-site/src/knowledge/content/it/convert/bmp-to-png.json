@@ -15,7 +15,7 @@
     },
     {
       "title": "Salvalo",
-      "text": "Scegli File › Salva con nome… e seleziona **Immagine PNG (.png)** in **Tipo di file**. Il semplice File › Salva riscriverebbe il BMP."
+      "text": "Scegli File › Salva con nome…, seleziona **Immagine PNG (.png)** in **Tipo di file** e premi **OK** nella scheda **Opzioni PNG**, il cui valore iniziale è **Tutti i colori**. Con File › Salva verrebbe riscritto il BMP."
     },
     {
       "title": "Scegli la destinazione",

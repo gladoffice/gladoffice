@@ -44,7 +44,7 @@
           "text": "Páruje a uzavírá závorky, odsazuje klávesou Tab a nabízí Najít a nahradit s regulárními výrazy a Přejít na řádek."
         },
         {
-          "text": "Vypíná kontrolu pravopisu pro kód; můžete ji zapnout pro komentáře a řetězce."
+          "text": "Kontrola pravopisu je nejprve vypnutá, aby se kód nepodtrhával. Zapněte ji, pokud má prohlížeč označovat pravopisné chyby."
         }
       ]
     }

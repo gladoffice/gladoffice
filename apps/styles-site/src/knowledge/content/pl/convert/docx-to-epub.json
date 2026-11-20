@@ -64,6 +64,12 @@
         "Plik to EPUB 3 z `toc.ncx` EPUB 2, aby starsze czytniki też znalazły spis treści. Zawiera najpierw wpis `mimetype`, potem okładkę, stronę spisu treści i plik na rozdział.",
         "Dla Kindle otwórz EPUB w aplikacji [E-book](apps/ebook) i zapisz jako AZW3; Kindle nie czyta EPUB skopiowanego kablem."
       ]
+    },
+    {
+      "h2": "EPUB w konwersji wsadowej",
+      "paragraphs": [
+        "Konwersja wsadowa tworzy takie same e-booki z wielu plików Word, z jedną różnicą: pierwszego nagłówka używa jako tytułu, a nazwy pliku tylko wtedy, gdy brak nagłówka. W sekcji Ustawienia › EPUB wyłącz **Spis treści**, jeśli w nawigacji książki mają pozostać tylko rozdziały."
+      ]
     }
   ],
   "faq": [

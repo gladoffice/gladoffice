@@ -15,7 +15,7 @@
     },
     {
       "title": "Als JPEG speichern",
-      "text": "Wählen Sie **Datei › Speichern unter…** und unter **Dateityp** **JPEG-Bild (.jpg)**. Der Dialog **Qualität** zeigt einen Regler von 1 bis 100, anfangs 90, und die entstehende Dateigröße. Klicken Sie auf **OK**. Einfaches **Speichern** schreibt bei HEIC ein PNG; nutzen Sie daher Speichern unter…."
+      "text": "Wählen Sie **Datei › Speichern unter…** und als **Dateityp** die Option **JPEG-Bild (.jpg)**. Die **JPEG-Optionen** zeigen einen Regler für die **Qualität** von 1 bis 100 (Vorgabe: 90) und die resultierende Dateigröße. Bestätigen Sie mit **OK**. Ein einfaches **Speichern** eines HEIC-Fotos erzeugt ein PNG. Verwenden Sie daher „Speichern unter“."
     },
     {
       "title": "Speicherort wählen",

@@ -109,7 +109,7 @@
   "faq": [
     {
       "q": "Vì sao tệp TTF của tôi không mở được?",
-      "a": "Ứng dụng Phông chữ từ chối bộ sưu tập phông, loại chứa nhiều phông trong một tệp và thường có đuôi `.ttc`. Tệp hỏng hiện thông báo \"Phông chữ bị hỏng và không thể đọc.\""
+      "a": "Nếu phông bị hỏng, ứng dụng báo “Phông chữ bị hỏng và không đọc được”. Nếu tệp không phải phông phù hợp, ứng dụng báo “Đây không phải là tệp phông chữ GladOffice đọc được”. Bộ phông mang đuôi `.ttf` vẫn mở được và hiển thị phông đầu tiên trong bộ."
     }
   ]
 }

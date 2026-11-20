@@ -41,7 +41,7 @@
       "text": "De converter vermeldt nog niet wat niet kon worden overgenomen, dus controleer grafieken en ongebruikelijke opmaak na de omzetting."
     },
     {
-      "text": "Als de converter niet kan draaien, opent het bestand als een nieuwe `.xlsx` met alleen waarden, formules en datumnotaties, zonder de stijlen."
+      "text": "Als de converter niet kan draaien, opent het bestand als een nieuwe `.xlsx` met de waarden en datums, maar zonder stijlen. Van de meeste formules wordt alleen het laatste resultaat geïmporteerd."
     }
   ],
   "sections": [

@@ -51,7 +51,7 @@
     {
       "h2": "O que o GladOffice faz com OGG",
       "paragraphs": [
-        "O app Áudio abre Ogg Vorbis e Ogg Opus quando o navegador os decodifica. Grava apenas Ogg Opus: estéreo, 48 kHz e 160 kbit/s, com as amostras iniciais do codificador marcadas para serem puladas pelos players.",
+        "O aplicativo Áudio abre Ogg Vorbis e Ogg Opus quando o navegador consegue decodificá-los. Grava apenas Ogg Opus, em estéreo a 48 kHz e na taxa de bits escolhida em Salvar como (64 a 256 kbit/s, inicialmente 160). As amostras iniciais do codificador são marcadas para o player ignorá-las. Em um Ogg Vorbis, Salvar abre Salvar como com Ogg Opus selecionado. Assim, o original não é substituído por outro codec sem a sua escolha.",
         "Assim, ao editar Ogg Vorbis e pressionar Salvar, ele é regravado como Ogg Opus sob o mesmo nome `.ogg`. Ogg Opus é gravado pelo codificador WebCodecs do navegador; quando ele não codifica Opus, Salvar cria um WAV de mesmo nome."
       ]
     }

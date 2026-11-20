@@ -36,7 +36,7 @@
       "text": "Verschijneffecten bij scrollen, aanwijseffecten en animaties en zowel lichte als donkere kleuren."
     },
     {
-      "text": "Formulierelementen als echte HTML-invoervelden met labels die zonder JavaScript werken."
+      "text": "Formulierbesturingselementen worden echte HTML-invoervelden met labels, die werken zonder JavaScript. Ze sturen de gegevens naar het adres in Bestand › Website-instellingen…, als er een is ingesteld."
     }
   ],
   "changes": [

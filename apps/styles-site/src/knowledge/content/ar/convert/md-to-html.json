@@ -58,7 +58,7 @@
     {
       "h2": "طرق أخرى لمشاركة Markdown",
       "paragraphs": [
-        "للحفاظ على مظهر المعاينة، اطبعها إلى PDF: في تطبيق الكود والنص، اختر ملف › طباعة…. لملف Word، استخدم ملف › تصدير كـWord ([Markdown إلى DOCX](convert/md-to-docx)). ولكتاب إلكتروني، استخدم ملف › تصدير كـEPUB ([Markdown إلى EPUB](convert/md-to-epub))."
+        "للحفاظ على مظهر المعاينة، اطبعها إلى PDF من ملف › طباعة… في تطبيق الشيفرة والنص. للحصول على ملف Word، اختر ملف › تصدير بصيغة Word… ([من Markdown إلى DOCX](convert/md-to-docx)). وللحصول على كتاب إلكتروني، اختر ملف › تصدير بصيغة EPUB… ([من Markdown إلى EPUB](convert/md-to-epub))."
       ]
     }
   ],

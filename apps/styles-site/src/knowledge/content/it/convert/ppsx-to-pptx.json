@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Apri il PPSX",
-      "text": "Premi **Apri Presentazione** su questa pagina, poi scegli File › Apri e seleziona il file. Si apre nell'editor, non come show."
+      "text": "Premi **Apri Presentazione** in questa pagina, poi scegli File › Apri… e seleziona il file. Si apre nell’editor, non in modalità presentazione."
     },
     {
       "title": "Esporta PowerPoint",

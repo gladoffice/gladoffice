@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Otwórz ODP",
-      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, wybierz Plik › Otwórz… i plik. Konwerter biurowy zmienia go w XML PowerPoint dla edytora; za pierwszym razem pobiera się około 35 MB."
+      "text": "Na tej stronie kliknij **Otwórz prezentację**, a następnie wybierz Plik › Otwórz… i wskaż plik. Konwerter biurowy przekształci go w PowerPoint XML dla edytora. Przy pierwszym użyciu aplikacja pobiera konwerter (około 35 MB)."
     },
     {
       "title": "Zapisz jako PPTX",
-      "text": "Wybierz Plik › Zapisz jako… i `.pptx` na liście Zapisz jako typ."
+      "text": "Wybierz Plik › Zapisz jako… i wskaż `.pptx` na liście typów plików."
     },
     {
       "title": "Wybierz miejsce zapisu",

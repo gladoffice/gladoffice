@@ -64,6 +64,12 @@
         "Soubor je EPUB 3 s `toc.ncx` pro EPUB 2, aby obsah našly i starší čtečky. Má nejprve položku `mimetype`, obálku, stránku obsahu a soubor pro každou kapitolu.",
         "Pro Kindle otevřete EPUB v aplikaci [E-kniha](apps/ebook) a uložte jej jako AZW3; zařízení Kindle nečtou EPUB zkopírovaný kabelem."
       ]
+    },
+    {
+      "h2": "EPUB při hromadném převodu",
+      "paragraphs": [
+        "Hromadný převod vytvoří stejný typ knihy z více souborů Word s jediným rozdílem: za název bere text prvního nadpisu a název souboru použije jen tehdy, když dokument nadpis nemá. V Nastavení › EPUB vypněte **Obsah**, pokud má navigace knihy uvádět jen kapitoly."
+      ]
     }
   ],
   "faq": [

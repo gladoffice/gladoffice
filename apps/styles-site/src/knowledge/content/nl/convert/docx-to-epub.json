@@ -64,6 +64,12 @@
         "Het bestand is EPUB 3 met een EPUB 2-`toc.ncx`, zodat ook oudere readers de inhoudsopgave vinden. Het bevat eerst het item `mimetype`, daarna de omslag, een inhoudspagina en een bestand per hoofdstuk.",
         "Open voor Kindle de EPUB in de app [E-book](apps/ebook) en sla op als AZW3. Kindle-apparaten lezen geen via een kabel gekopieerde EPUB."
       ]
+    },
+    {
+      "h2": "EPUB met Batchconversie",
+      "paragraphs": [
+        "Batchconversie maakt hetzelfde type boek van meerdere Word-bestanden, met één verschil: de eerste kop wordt de boektitel. Alleen als er geen kop is, wordt de bestandsnaam gebruikt. Schakel onder Instellingen › EPUB **Inhoudsopgave** uit als de inhoudsopgave alleen de hoofdstukken moet tonen."
+      ]
     }
   ],
   "faq": [

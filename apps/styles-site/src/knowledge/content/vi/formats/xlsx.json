@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Mở, sửa và lưu sổ làm việc thành `.xlsx`. Xuất trang tính hiện hành thành PDF, CSV hoặc TSV và sổ làm việc thành trang web; lưu trang tính hiện hành thành JSON, hoặc sổ làm việc thành `.xls` hay `.ods` qua bộ chuyển đổi tài liệu."
+      "text": "Mở, chỉnh sửa và lưu sổ làm việc dưới dạng `.xlsx`. Tệp › Lưu dưới dạng… ghi trang tính hiện hành thành CSV, TSV hoặc JSON, hoặc toàn bộ sổ làm việc thành `.xls` hay `.ods` qua bộ chuyển đổi. Tệp › Xuất PDF… tạo PDF của trang tính hiện hành, còn Xuất HTML… tạo trang web có mọi trang tính. Khi gộp tệp trong ứng dụng PDF, XLSX (hoặc XLSM, XLS, ODS hay CSV) cho các trang giống kết quả xuất PDF của trang tính hiện hành trong ứng dụng này."
     }
   ],
   "compare": {

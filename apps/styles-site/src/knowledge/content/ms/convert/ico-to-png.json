@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan ikon",
-      "text": "Pilih Fail › Simpan Sebagai…, pilih **Imej PNG (.png)** di bawah **Simpan sebagai jenis**, kemudian pilih lokasi simpanan. Fail › Simpan biasa akan menulis ICO semula."
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej PNG (.png)** di bawah **Simpan sebagai jenis**. Kad **Pilihan PNG** bermula dengan **Warna penuh**, yang mengekalkan setiap piksel. Tekan **OK** dan pilih tempat simpanan. Jika anda hanya memilih Fail › Simpan, fail ICO ditulis semula."
     }
   ],
   "kept": [

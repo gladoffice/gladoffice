@@ -67,6 +67,10 @@
     {
       "q": "Bisakah saya menambahkan CSV ke buku kerja yang ada?",
       "a": "Ya. Di buku kerja, pilih sel lalu pilih Data › Dari Teks/CSV. Aplikasi mengimpor hingga 50,000 sel pada pilihan tersebut."
+    },
+    {
+      "q": "Bagaimana jika dua set karakter sama-sama cocok untuk berkas saya?",
+      "a": "Bahasa antarmuka yang menentukan: Shift_JIS diutamakan untuk bahasa Jepang, GBK untuk bahasa Tionghoa Sederhana, Big5 untuk bahasa Tionghoa Tradisional, dan EUC-KR untuk bahasa Korea. Pilihan ini tidak mengesampingkan penanda urutan bita, UTF-8 yang valid, atau set karakter yang lebih cocok."
     }
   ],
   "related": [

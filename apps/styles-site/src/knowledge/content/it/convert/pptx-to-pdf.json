@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Apri la presentazione",
-      "text": "Premi **Apri Presentazione** su questa pagina, poi scegli File › Apri e seleziona il `.pptx`. Si apre nell'editor, dove puoi ancora modificarlo."
+      "text": "Premi **Apri Presentazione** in questa pagina, poi scegli File › Apri… e seleziona il file `.pptx`. Si apre nell’editor e puoi ancora modificarlo."
     },
     {
       "title": "Scegli PDF",

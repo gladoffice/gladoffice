@@ -60,8 +60,8 @@
       "a": "Thao tác xuất lấy mọi trang tính đang hiển thị. Trang ẩn bị bỏ, nên trang bạn ẩn trước khi xuất không có trong trang web."
     },
     {
-      "q": "Vì sao Xuất HTML chưa sẵn sàng với sổ làm việc lớn?",
-      "a": "Sổ làm việc lớn tải các hàng ở chế độ nền. Thao tác xuất đợi toàn bộ sổ được tải và sẽ thông báo nếu bạn thử sớm hơn."
+      "q": "Vì sao Xuất HTML phải chờ khi sổ làm việc lớn?",
+      "a": "Trang web cần chứa tất cả trang tính đang hiện, nên phải đọc toàn bộ sổ làm việc. Nếu chọn xuất khi còn đang tải, thanh trạng thái sẽ hiển thị thông báo. Quá trình xuất bắt đầu khi tải xong."
     },
     {
       "q": "Trang có hoạt động trên điện thoại không?",

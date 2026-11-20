@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Có thể đưa mỗi khung GIF lên trang riêng không?",
-      "a": "Không trong một bước: chỉ khung đầu vào PDF. [Ứng dụng Hình ảnh](apps/image) mở mỗi khung GIF động thành một lớp; Tệp › Xuất các lớp thành hình ảnh… lưu chúng thành PNG trong ZIP. Giải nén ZIP rồi thêm PNG vào PDF."
+      "a": "Không thể làm trong một bước: PDF chỉ nhận khung hình đầu tiên. [Ứng dụng Ảnh](apps/image) mở mỗi khung GIF động thành một lớp. Tệp › Xuất các lớp thành ảnh… lưu chúng dưới dạng PNG trong ZIP. Giải nén ZIP rồi thêm các PNG đó vào PDF."
     },
     {
       "q": "Tôi có thể thêm GIF vào PDF có sẵn không?",

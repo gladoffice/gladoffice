@@ -21,7 +21,7 @@
     },
     {
       "label": "Exportação de vídeo",
-      "text": "MP4 ou WebM em 720p, 1080p ou no tamanho do vídeo, a 30 ou 60 quadros por segundo"
+      "text": "MP4 ou WebM em 720p, 1080p ou no tamanho original do vídeo, a 30 ou 60 quadros por segundo; também GIF, APNG ou WebP animado"
     }
   ],
   "features": [
@@ -36,19 +36,29 @@
       "text": "Os efeitos de entrada, ênfase, saída e repetição aparecem como segmentos na linha de cada elemento, onde você os arrasta para ajustar os tempos. As cenas recebem transições, e Animar esta cena automaticamente define os tempos de uma cena inteira para você."
     },
     {
+      "glyph": "step-forward",
+      "title": "Quadros-chave",
+      "text": "**Adicionar quadro-chave** na linha de um elemento define posição, escala, rotação, opacidade, desfoque, inclinação e recorte na posição do cursor de reprodução. Cada quadro-chave tem sua própria curva de aceleração. O elemento se move entre eles."
+    },
+    {
       "glyph": "music",
       "title": "Música, efeitos sonoros e voz",
-      "text": "Três pistas de som: Música da biblioteca musical ou do seu próprio arquivo, Efeitos sonoros integrados e Voz, gravada pelo microfone enquanto o vídeo toca. Cada clipe tem volume, transições graduais de volume e repetição."
+      "text": "Há três faixas de áudio: Música, da biblioteca ou de um arquivo seu; Efeitos sonoros, com sons integrados; e Voz, gravada pelo microfone, importada ou gerada a partir de texto. Cada clipe tem volume, fades, repetição e velocidade. Em um clipe musical, **Reduzir volume durante a fala** baixa a música enquanto alguém fala."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Narração a partir de texto",
+      "text": "Na faixa Voz, **+** › **Gerar narração a partir de texto…** lê o roteiro com o modelo integrado Kokoro. Escolha entre 8 vozes em chinês e 4 em inglês e defina a velocidade. Clique em **Ouvir prévia** para ouvir o início e em **Gerar**: a narração entra no cursor de reprodução, com legendas sincronizadas palavra por palavra."
     },
     {
       "glyph": "captions",
       "title": "Legendas",
-      "text": "Adicione linhas de legenda em uma pista própria ou importe um arquivo `.srt` ou `.vtt`. Elas são incorporadas à imagem do vídeo exportado, e **Arquivo de legendas** também salva um `.srt` ao lado dele."
+      "text": "Adicione as legendas em sua própria linha ou importe um arquivo `.srt` ou `.vtt`. Você pode exportar nos dois formatos. **Estilo da legenda…** define fonte, tamanho e cores. **Palavras faladas** e **Palavras a seguir** permitem destacar as palavras à medida que são ditas. As legendas são gravadas na imagem do vídeo exportado. **Arquivo de legenda (.srt)** também salva um `.srt` separado ao lado dele."
     },
     {
       "glyph": "scissors",
-      "title": "Clipes de vídeo e áudio",
-      "text": "Um arquivo de vídeo ou áudio colocado em uma cena toca automaticamente enquanto aparece. Apare, divida no cursor de reprodução com S e defina velocidade de 0.25× a 4×, volume e transições graduais de volume."
+      "title": "Clipes de vídeo",
+      "text": "Um vídeo inserido na cena é reproduzido automaticamente enquanto está visível. Você pode apará-lo, dividi-lo no cursor de reprodução com S, silenciá-lo e ajustar a velocidade de 0,25× a 4×, o volume e os fades. Um arquivo de áudio adicionado entra na faixa Música."
     },
     {
       "glyph": "play",
@@ -86,7 +96,7 @@
           "text": "A velocidade de um clipe também muda sua altura; não há alteração de duração com preservação da altura."
         },
         {
-          "text": "Sem chroma key nem quadros-chave para propriedades na tela."
+          "text": "Não há chroma key. Os quadros-chave animam posição, escala, rotação, opacidade, desfoque, inclinação e recorte, mas não outras propriedades, como as cores."
         }
       ]
     }
@@ -99,6 +109,10 @@
     {
       "q": "Posso abrir um MP4 e editá-lo aqui?",
       "a": "Não como arquivo independente. Coloque o MP4 em uma cena como clipe e então apare, divida e acelere ali. A exportação é um novo vídeo; seu MP4 não é alterado."
+    },
+    {
+      "q": "O que a narração a partir de texto baixa e quais idiomas fala?",
+      "a": "Fala chinês e inglês. Uma palavra em inglês dentro de um roteiro em chinês é pronunciada em inglês. No primeiro uso, a janela informa que serão baixados cerca de 60 MB do próprio site do GladOffice, para o modelo de fala e os dados de pronúncia. Os arquivos ficam no navegador, e cada voz extra acrescenta cerca de 0,5 MB. Tudo funciona no dispositivo, sem assistente de IA nem chave de provedor."
     }
   ],
   "related": [

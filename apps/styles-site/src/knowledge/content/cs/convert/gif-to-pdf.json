@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Mohu dát každý snímek GIF na vlastní stránku?",
-      "a": "Ne v jednom kroku: do PDF jde jen první snímek. [Aplikace Obrázek](apps/image) otevře každý snímek animovaného GIF jako vrstvu a Soubor › Exportovat vrstvy jako obrázky je uloží jako PNG do ZIP. Rozbalte ZIP a přidejte PNG do PDF."
+      "a": "Ne jediným krokem: do PDF se vloží jen první snímek. [Editor obrázků](apps/image) otevře všechny snímky animovaného GIF jako vrstvy a Soubor › Exportovat vrstvy jako obrázky… je uloží jako PNG v ZIP. Rozbalte ZIP a přidejte PNG do PDF."
     },
     {
       "q": "Mohu přidat GIF do existujícího PDF?",

@@ -58,7 +58,7 @@
       "h2": "Hoe de 7z-lezer werkt",
       "paragraphs": [
         "GladOffice leest 7z met eigen TypeScript-code, geschreven naar de LZMA SDK in het publieke domein, zonder WebAssembly. De lezer wordt pas geladen wanneer je het eerste 7z-bestand opent.",
-        "Een blok dat uitgepakt groter is dan 2 GB verhindert het uitpakken van alle bestanden erin; elk afzonderlijk bestand groter dan 500 MB wordt vermeld maar niet uitgepakt."
+        "Als een uitgepakt blok groter is dan 500 MB, kan geen enkel bestand eruit worden uitgepakt. Een afzonderlijk bestand groter dan 500 MB staat wel in de lijst, maar wordt niet uitgepakt."
       ]
     }
   ],

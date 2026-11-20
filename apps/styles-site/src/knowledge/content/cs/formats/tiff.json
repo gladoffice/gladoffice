@@ -56,14 +56,14 @@
       "h2": "Co dělá aplikace Obrázek s TIFF",
       "paragraphs": [
         "Aplikace Obrázek čte TIFF vlastní čtečkou načtenou z webu GladOffice při prvním otevření, takže TIFF se otevře v každém prohlížeči, komprimovaný i nekomprimovaný. Soubor s více stránkami se otevře jako největší stránka; ostatní se neotevřou. Editor pracuje s 8 bity na kanál.",
-        "Uložení jako TIFF zapíše jeden nekomprimovaný obrázek RGBA s průhledností. Zachová každý pixel, ale vytvoří velké soubory: obrázek 4000 × 3000 px má asi 48 MB. Pro mnohem menší bezeztrátový soubor uložte jako PNG."
+        "Při uložení jako TIFF se zapíše jeden obrázek RGBA s průhledností, bez komprese, pokud v dialogu Uložit jako v části **Komprese** nezvolíte LZW nebo Deflate. Bez komprese se zachová každý pixel, ale soubory jsou velké: obrázek 4000 × 3000 px má asi 48 MB. LZW i Deflate jsou také bezztrátové a výrazně menší."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Otevírá největší stránku TIFF v každém prohlížeči a ukládá nekomprimovaný TIFF. Ukládá TIFF jako PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP nebo ICO."
+      "text": "Otevře největší stránku TIFF ve všech prohlížečích a uloží TIFF bez komprese nebo s LZW či Deflate. Uloží TIFF jako PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP nebo ICO."
     }
   ],
   "compare": {

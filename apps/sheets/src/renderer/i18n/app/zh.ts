@@ -1200,5 +1200,5 @@ export const zh = {
   appPicture: '图片',
   appClipboardAccess: '请允许GladOffice访问剪贴板。',
   appAdvancedOptions: '高级选项',
-  appKeyboardShortcuts: 'Keyboard shortcuts',
+  appKeyboardShortcuts: '键盘快捷键',
 }

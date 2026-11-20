@@ -47,7 +47,13 @@
       "text": "`<font color>` und andere Tags werden entfernt, sodass Farben verloren gehen. Der Text darin bleibt."
     },
     {
-      "text": "Positionscodes wie `{\\an8}` werden nicht umgewandelt und bleiben im Text. Entfernen Sie sie oder legen Sie für den Untertitel von Hand eine Position mit `line:` fest."
+      "text": "Positionscodes wie `{\\an8}` werden entfernt. Ein für den oberen Bildrand vorgesehener Untertitel erscheint daher unten. Fügen Sie von Hand die Cue-Einstellung `line:` hinzu, um ihn zu verschieben."
+    },
+    {
+      "text": "`&`, `<` und `>` im Text werden wie von WebVTT vorgeschrieben als `&amp;`, `&lt;` und `&gt;` geschrieben. Aus `&nbsp;` wird ein geschütztes Leerzeichen."
+    },
+    {
+      "text": "Leerzeilen innerhalb eines Untertitels werden entfernt, da eine Leerzeile in WebVTT einen Untertitel beendet."
     },
     {
       "text": "Die Datei wird als UTF-8 geschrieben, unabhängig von der Codierung der SRT."
@@ -68,7 +74,7 @@
     },
     {
       "q": "Was passiert bei einem fehlerhaften Untertitel in meiner SRT-Datei?",
-      "a": "Ein Block ohne gültige Zeitzeile wird übersprungen. Die anderen Untertitel werden umgewandelt."
+      "a": "Ein Block ohne gültige Zeitzeile oder mit einer Endzeit, die nicht nach dem Anfang liegt, wird übersprungen. Die übrigen Untertitel werden konvertiert."
     }
   ],
   "related": [

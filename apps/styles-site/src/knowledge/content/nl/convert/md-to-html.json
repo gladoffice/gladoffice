@@ -58,7 +58,7 @@
     {
       "h2": "Andere manieren om Markdown te delen",
       "paragraphs": [
-        "Druk het voorbeeld af naar PDF om het uiterlijk te behouden: kies in Code en tekst Bestand › Afdrukken…. Gebruik voor Word Bestand › Exporteren als Word ([Markdown naar DOCX](convert/md-to-docx)). Gebruik voor een e-book Bestand › Exporteren als EPUB ([Markdown naar EPUB](convert/md-to-epub))."
+        "Wil je het voorbeeld behouden zoals het eruitziet, druk het dan af naar PDF via Bestand › Afdrukken… in Code & tekst. Kies voor Word Bestand › Exporteren als Word… ([Markdown naar DOCX](convert/md-to-docx)), of voor een e-boek Bestand › Exporteren als EPUB… ([Markdown naar EPUB](convert/md-to-epub))."
       ]
     }
   ],

@@ -30,6 +30,9 @@
     },
     {
       "text": "Teks yang bisa dipilih dan dicari, serta tautan web yang bisa diklik."
+    },
+    {
+      "text": "Judul dokumen menjadi penanda bertingkat yang dapat diklik di pembaca PDF."
     }
   ],
   "changes": [
@@ -41,9 +44,6 @@
     },
     {
       "text": "Font yang tidak ada di perangkat Anda digambar dengan font serupa, yang disebutkan dalam pemberitahuan setelah ekspor."
-    },
-    {
-      "text": "Tidak ada markah PDF yang dibuat dari judul bagian."
     }
   ],
   "sections": [

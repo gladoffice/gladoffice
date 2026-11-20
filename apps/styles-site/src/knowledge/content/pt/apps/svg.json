@@ -21,14 +21,18 @@
     },
     {
       "label": "Exporta",
-      "text": "SVG estático e animado, PNG, Lottie, dotLottie, vídeo MP4 ou WebM, GIF animado e sequência de quadros"
+      "text": "SVG estático e animado, PNG, PDF, Lottie, dotLottie, vídeo MP4 ou WebM, GIF animado e sequência de quadros"
+    },
+    {
+      "label": "Zoom",
+      "text": "De 10% a 800%, pelos controles no canto inferior direito da tela, com Ctrl + roda do mouse ou com o gesto de pinça. Ctrl+0 ajusta a prancheta inteira; Ctrl+Alt+0 ajusta a largura; Ctrl+1 ou Ctrl+Alt+1 exibe a 100%."
     }
   ],
   "features": [
     {
       "glyph": "pen-tool",
       "title": "Formas, caminhos e texto",
-      "text": "Desenhe retângulos, elipses, linhas, polígonos, caminhos com caneta e texto e agrupe-os. Edite os pontos de um caminho com a ferramenta Nó, como pontos de canto, suaves ou simétricos."
+      "text": "Desenhe e agrupe retângulos, elipses, linhas, polígonos, caminhos de caneta e texto. A ferramenta Nó define os nós do caminho como angulares, suaves ou simétricos; também pode separar o caminho, unir duas extremidades ou abrir um caminho fechado. Para ajustar um caminho, use Editar › Simplificar caminho e Inverter direção do caminho."
     },
     {
       "glyph": "squares-unite",
@@ -39,6 +43,11 @@
       "glyph": "magnet",
       "title": "Encaixe e guias",
       "text": "Ao mover ou redimensionar, bordas e centros se encaixam em outras formas e na prancheta, com linhas-guia. Segure Ctrl (⌘ no Mac) para posicionar livremente. Exibir › Ajuste desativa o encaixe."
+    },
+    {
+      "glyph": "layers",
+      "title": "Efeitos, marcadores e recorte",
+      "text": "Em **Efeitos**, aplique a uma forma um modo de mesclagem, desfoque ou sombra projetada. Uma linha ou caminho pode começar ou terminar com seta, triângulo, círculo, quadrado ou barra: defina o **Marcador inicial** e o **Marcador final**. O preenchimento aceita gradiente linear ou radial. Editar › Criar máscara de recorte mostra uma forma apenas dentro de outra."
     },
     {
       "glyph": "clock",
@@ -53,7 +62,7 @@
     {
       "glyph": "library",
       "title": "Biblioteca de recursos",
-      "text": "Arquivo › Novo a partir de recurso… abre uma biblioteca com cerca de 1.240 desenhos em quatro estilos (Recorte plano de papel, Traço uniforme, Cartum arredondado e Arte de jogo sombreada) e sete categorias: Pessoas, Animais, Objetos, Veículos, Edifícios, Natureza e Símbolos. Assim como na galeria de modelos, as categorias aparecem na lateral com a contagem de itens. Você pode usar o filtro Estilo ou ativar **Animados ou com esqueleto** para ver os recursos que se movem ou têm ossos. Pessoas e animais já vêm com esqueleto: o menu **Movimento** do painel Ossos permite fazê-los andar, correr ou sentar a partir da posição do cursor de reprodução. Na aba **Amostras**, você pode trocar uma cor em todos os pontos do desenho em que ela aparece."
+      "text": "Arquivo › Novo a partir de recurso… abre uma biblioteca com mais de 2.000 desenhos em cinco estilos (papel recortado plano, traço único, cartoon arredondado, arte de jogo com sombras e pixel art) e oito categorias: pessoas, animais, objetos, veículos, edifícios, natureza, símbolos e blocos. Pesquise, filtre por estilo ou mostre apenas os recursos **Animados ou com esqueleto**. O botão **Recursos** insere um recurso no desenho aberto como um grupo de formas editáveis. Pessoas e animais já têm esqueleto: use o menu **Movimento** do painel Ossos para fazê-los andar, correr ou sentar a partir do cursor de reprodução. A guia **Amostras de cor** troca uma cor em todo o desenho."
     },
     {
       "glyph": "repeat",
@@ -93,7 +102,7 @@
       "h2": "Com outros apps",
       "paragraphs": [
         "Um desenho SVG pode ser colocado em um documento de [Design](apps/design) ou [Vídeo](apps/movie) como imagem, e sua animação toca ali. Clique com o botão direito e escolha **Editar no editor de vetor SVG** para alterá-lo em uma aba própria.",
-        "A biblioteca de recursos também fica em **Recursos SVG**, no painel Arquivos enviados dos editores Design, Apresentação, Site e aplicativo e Vídeo. O recurso entra como formas editáveis, com um grupo por peça, e você pode alterar as cores em conjunto pela barra de ferramentas."
+        "Nos aplicativos Design, Apresentação, Site e Aplicativo e Vídeo, a **Biblioteca de recursos vetoriais SVG** do painel Elementos insere os mesmos recursos. Cada um entra como formas editáveis, com um grupo por parte. Suas cores podem ser alteradas em conjunto pela barra de ferramentas."
       ]
     },
     {
@@ -104,9 +113,6 @@
         },
         {
           "text": "Gradientes são definidos por um campo de ângulo; alças de gradiente na tela estão planejadas."
-        },
-        {
-          "text": "Preenchimentos podem ser nenhum, uma cor sólida ou um gradiente linear."
         }
       ]
     }

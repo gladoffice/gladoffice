@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Resalta",
-      "text": "28 lenguajes, desde Markdown, HTML, JSON y Python hasta C, Go, Rust, SQL y LaTeX, además de `Dockerfile` y `Makefile` por nombre"
+      "text": "28 lenguajes, desde Markdown, HTML, JSON y Python hasta C, Go, Rust, SQL y LaTeX; los archivos `Dockerfile` y `Makefile` se reconocen por su nombre"
     },
     {
       "label": "También abre",
@@ -29,7 +29,7 @@
     {
       "glyph": "eye",
       "title": "Vista previa de Markdown y HTML",
-      "text": "Los archivos Markdown, HTML y SVG muestran una vista previa renderizada junto al código fuente que sigue lo que escribes. El botón **Vista previa** la desactiva."
+      "text": "Los archivos Markdown, HTML y SVG muestran junto al código fuente una vista previa que se actualiza mientras escribes. El botón **Vista previa** la desactiva. Los SVG se abren primero en la [aplicación SVG](apps/svg); Archivo › Abrir con › Código y texto permite ver aquí su código fuente."
     },
     {
       "glyph": "shield-check",
@@ -69,12 +69,12 @@
     {
       "glyph": "list-tree",
       "title": "Esquema de un archivo Markdown",
-      "text": "**Esquema** enumera los títulos de un Markdown y salta al que elijas. Un archivo nuevo cuya primera línea es un título toma su nombre y se convierte en Markdown."
+      "text": "El menú **Esquema** enumera los títulos de un archivo Markdown y salta al que elijas. Si la primera línea de un archivo nuevo es un título, se usa como nombre y el archivo pasa a ser Markdown."
     },
     {
       "glyph": "printer",
       "title": "Imprime y guarda como PDF",
-      "text": "Archivo › Imprimir… imprime la vista previa renderizada de Markdown, HTML y SVG, o el propio texto en otros archivos. En el cuadro de impresión del navegador puedes elegir guardar como PDF."
+      "text": "Archivo › Imprimir… imprime la vista previa de Markdown, HTML y SVG, o el propio texto en otros archivos. En el cuadro de impresión del navegador puedes elegir guardar como PDF."
     },
     {
       "glyph": "file-check",
@@ -84,7 +84,7 @@
     {
       "glyph": "sparkles",
       "title": "La IA lee y edita el archivo",
-      "text": "Tras añadir un proveedor de IA, el asistente lee y edita el archivo abierto. Sus cambios son ediciones normales que puedes deshacer."
+      "text": "Si añades la clave de tu propio proveedor de IA, el asistente puede leer y editar el archivo abierto. Un agente que conectes mediante MCP o la línea de comandos puede hacer lo mismo. Sus cambios se pueden deshacer como cualquier otra edición."
     }
   ],
   "sections": [

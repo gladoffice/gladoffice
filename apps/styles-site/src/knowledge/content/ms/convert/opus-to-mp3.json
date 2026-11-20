@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan sebagai MP3",
-      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio MP3 (.mp3)** dalam Simpan sebagai jenis, dan simpan."
+      "text": "Pilih Fail › Simpan Sebagai, kemudian pilih **Audio MP3 (.mp3)** di bawah Simpan sebagai jenis. Dalam dialog **Simpan sebagai MP3**, pilih **Kadar bit** antara 96 hingga 320 kbit/s (nilai awal 192) dan tekan **Simpan**."
     }
   ],
   "kept": [
@@ -35,13 +35,13 @@
   ],
   "changes": [
     {
-      "text": "Bunyi dinyahkod dan dikodkan semula sebagai MP3 pada 192 kbit/s: langkah kedua yang kehilangan data."
+      "text": "Audio dinyahkod dan dikodkan semula sebagai MP3 pada kadar bit yang anda pilih. Ini langkah kedua yang mengurangkan kualiti."
     },
     {
       "text": "Mesej suara mono menjadi MP3 stereo dengan bunyi yang sama pada kedua-dua saluran."
     },
     {
-      "text": "Mesej suara sering dikodkan pada kadar bit rendah, jadi MP3 192 kbit/s biasanya beberapa kali lebih besar daripada fail `.opus`."
+      "text": "Mesej suara sering dikodkan pada kadar bit rendah, jadi MP3 biasanya beberapa kali lebih besar daripada fail `.opus`, walaupun pada 96 kbit/s."
     },
     {
       "text": "Tag dalam pengepala `OpusTags` tidak disalin."

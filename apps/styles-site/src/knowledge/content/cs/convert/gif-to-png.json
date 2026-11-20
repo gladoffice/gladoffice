@@ -15,7 +15,7 @@
     },
     {
       "title": "Uložte jako PNG",
-      "text": "Pro jeden obrázek zvolte Soubor › Uložit jako…, v **Uložit jako typ** vyberte **Obrázek PNG (.png)** a místo uložení. Pro všechny snímky animace zvolte místo toho Soubor › Exportovat vrstvy jako obrázky."
+      "text": "Pro jediný PNG zvolte Soubor › Uložit jako… a v poli **Typ souboru** vyberte **Obrázek PNG (.png)**. V **Možnostech PNG** klikněte na **OK** a zvolte umístění. Chcete-li každý snímek do samostatného souboru, použijte Soubor › Exportovat vrstvy jako obrázky…."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "PNG obsahuje jeden obrázek. Uložit jako sloučí viditelné vrstvy, takže v animaci uvidíte horní snímek a pod ním ostatní tam, kde je průhledný. Pro uložení jednoho snímku nejprve ostatní vrstvy skryjte."
+      "text": "Animovaný GIF uložený jako PNG se změní na animovaný PNG (APNG) se stejnými prodlevami a opakováním. Programy bez podpory APNG zobrazí první snímek. Pro statický obrázek zvolte v pruhu snímků **Převést snímky na vrstvy** a skryjte vrstvy, které nechcete."
     },
     {
-      "text": "Exportovat snímky… zapíše každou vrstvu jako `frame-001.png`, `frame-002.png` atd. do jednoho ZIP. Časování snímků GIF se nezachová."
+      "text": "Exportovat vrstvy jako obrázky… zapíše každý snímek jako `frame-001.png`, `frame-002.png` atd. do jednoho ZIP, bez údajů o prodlevách."
     },
     {
       "text": "PNG může být o něco větší či menší než GIF podle obrázku."
@@ -41,8 +41,7 @@
     {
       "h2": "Animované GIF",
       "paragraphs": [
-        "PNG obsahuje jeden obrázek, takže animaci nelze převést na jediný PNG. Aplikace Obrázek otevírá každý snímek animovaného GIF jako vlastní vrstvu: každá obsahuje celý obrázek v daném snímku. **Soubor › Exportovat vrstvy jako obrázky** uloží všechny vrstvy jako očíslované PNG do jednoho ZIP.",
-        "Aplikace Obrázek umí také vytvořit animovaný GIF: každá viditelná vrstva se stane snímkem po 100 ms, opakovaně ve smyčce."
+        "Editor obrázků otevře animovaný GIF jako pruh snímků pod plátnem. Každý ukazuje celý obraz v daném okamžiku a jeho prodlevu. Při uložení jako PNG zůstanou animací. **Soubor › Exportovat vrstvy jako obrázky…** uloží očíslované soubory PNG v jednom ZIP."
       ]
     }
   ],

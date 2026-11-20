@@ -110,7 +110,7 @@
   "faq": [
     {
       "q": "Bisakah saya membuka berkas SVG atau MusicXML di sini?",
-      "a": "SVG dibuka di Kode & Teks dengan pratinjau gambar. Partitur `.musicxml` dibuka di [aplikasi Musik & partitur](apps/music)."
+      "a": "Gambar `.svg` dibuka di [aplikasi Vektor SVG](apps/svg). File › Buka dengan › Kode & Teks menampilkan sumber XML di samping pratinjau gambar. Partitur `.musicxml` dibuka di [aplikasi Musik & Partitur](apps/music)."
     }
   ]
 }

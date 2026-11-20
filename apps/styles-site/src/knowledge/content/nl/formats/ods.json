@@ -37,7 +37,8 @@
     {
       "h2": "Hoe GladOffice ODS opent",
       "paragraphs": [
-        "De Spreadsheet-app opent `.ods` via de documentconverter, hetzelfde LibreOffice dat het formaat maakt, zodat stijlen, samengevoegde cellen en kolombreedtes worden meegenomen. De werkmap blijft een `.ods`: Opslaan schrijft die terug als `.ods`."
+        "De Spreadsheet-app opent `.ods` via de documentconverter, hetzelfde LibreOffice dat het formaat maakt, zodat stijlen, samengevoegde cellen en kolombreedtes worden meegenomen. De werkmap blijft een `.ods`: Opslaan schrijft die terug als `.ods`.",
+        "Zonder de converter neemt een eenvoudigere ingebouwde lezer het over en maakt die een nieuwe `.xlsx`-kopie. OpenFormula-formules worden omgezet naar Excel-syntaxis en blijven werken. Een formule zonder equivalent in Excel, zoals een functie die alleen ODF heeft of een bereik over meerdere werkbladen, behoudt alleen de waarde."
       ]
     }
   ],

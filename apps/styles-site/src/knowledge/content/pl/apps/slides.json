@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Eksportuje",
-      "text": "PowerPoint (`.pptx`), materiały informacyjne w programie Word, PDF, PNG, JPG, wideo (MP4 lub WebM), animowany GIF, HTML, SVG i `.glad` przez Plik › Eksportuj projekt"
+      "text": "PowerPoint (`.pptx`), materiały dla uczestników jako plik Word, PDF, PNG, JPG, wideo (MP4 lub WebM), animowany GIF, APNG lub WebP, HTML, kompozycja HyperFrames, SVG i `.glad`, przez Plik › Eksportuj projekt"
     },
     {
       "label": "Zapisz jako",
@@ -62,12 +62,12 @@
     {
       "glyph": "layout-template",
       "title": "Wzorzec slajdów i układy",
-      "text": "Widok › Wzorzec slajdów pozwala edytować wzorzec i jego układy, a slajdy dostosowują się do zmian. Polecenie Zapisz jako szablon zachowuje wygląd prezentacji w sekcji Moje szablony."
+      "text": "Przycisk **Wzorzec slajdów** na pasku stanu pokazuje wzorzec i jego układy zamiast slajdów. Po zamknięciu wzorca slajdy odzwierciedlają zmiany. Polecenie Zapisz jako szablon zachowuje wygląd prezentacji w sekcji Moje szablony."
     },
     {
       "glyph": "film",
       "title": "Wideo i animowany GIF",
-      "text": "Eksportuj prezentację jako wideo MP4 lub WebM albo animowany GIF odtwarzający animacje i przejścia tak jak pokaz."
+      "text": "Eksportuj prezentację do MP4 lub WebM. Animacje i przejścia odtwarzają się jak w pokazie slajdów, a ścieżka dźwiękowa zawiera dźwięki prezentacji, muzykę w tle i dźwięk klipów. Animowane GIF, APNG i WebP zachowują ruch, ale nie dźwięk."
     },
     {
       "glyph": "file-text",
@@ -81,8 +81,8 @@
     },
     {
       "glyph": "message-square-text",
-      "title": "Komentarze oraz znajdowanie i zamienianie",
-      "text": "Dodawaj komentarze do slajdów i szukaj lub zamieniaj tekst w całej prezentacji."
+      "title": "Obrazy, komentarze oraz znajdowanie i zamienianie",
+      "text": "Dodawaj komentarze do slajdów oraz wyszukuj i zamieniaj tekst w prezentacji. Na pasku narzędzi obrazu polecenie **Usuń tło** zawiera opcję Usuń jednym kliknięciem, która wykrywa obiekt za pomocą U²-Net, modelu AI działającego na urządzeniu (około 5 MB pobieranych raz z witryny GladOffice). **Edytuj obraz** otwiera [aplikację Obraz](apps/image) nad slajdem."
     },
     {
       "glyph": "image-off",
@@ -102,7 +102,8 @@
       "h2": "Zapisywanie i eksport",
       "paragraphs": [
         "Nowa prezentacja zapisuje się jako `.glad`, format GladOffice zachowujący wszystko, co potrafi edytor. Prezentacja otwarta z PowerPoint zapisuje się jako PowerPoint. Zawsze możesz wyeksportować drugi format: PowerPoint przez Plik › Eksportuj projekt lub **Plik projektu** dla `.glad`.",
-        "Niektóre funkcje istnieją tylko w `.glad`, np. grubości czcionek inne niż zwykła i pogrubiona oraz animacja maszyny do pisania, która w PowerPoint staje się ścieraniem. Eksport informuje, ilu elementów nie mógł zapisać."
+        "Niektóre funkcje istnieją tylko w `.glad`, np. grubości czcionek inne niż zwykła i pogrubiona oraz animacja maszyny do pisania, która w PowerPoint staje się ścieraniem. Eksport informuje, ilu elementów nie mógł zapisać.",
+        "Eksport MP4 używa dźwięku AAC, jeśli przeglądarka potrafi go kodować, a w przeciwnym razie Opus."
       ]
     }
   ],
@@ -110,10 +111,6 @@
     {
       "q": "Czy widok prezentera wymaga dwóch ekranów?",
       "a": "Nie, ale jest dla nich przeznaczony. Widok publiczności otwiera się w osobnym oknie; przeciągnij je na projektor i naciśnij tam F, aby włączyć pełny ekran."
-    },
-    {
-      "q": "Czy eksport wideo ma dźwięk?",
-      "a": "Jeszcze nie. Eksport wideo zapisuje tylko obraz; powiadomienie informuje o tym, jeśli prezentacja zawiera klipy."
     },
     {
       "q": "Czy widzowie mogą wpisywać liczby na slajdzie?",

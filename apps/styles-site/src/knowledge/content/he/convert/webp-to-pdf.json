@@ -55,7 +55,7 @@
     },
     {
       "q": "האם אפשר לשלב WebP עם JPG ו-PNG ב-PDF אחד?",
-      "a": "כן. תיבת הדו-שיח שילוב קבצים מקבלת יחד תמונות PNG, JPEG, GIF, BMP ו-WebP, לצד קובצי PDF ו-Office."
+      "a": "כן. חלון שילוב הקבצים מקבל תמונות WebP לצד PNG, ‏JPEG, ‏GIF, ‏BMP, ‏AVIF, ‏TIFF, ‏HEIC ו-PSD, וגם קובצי PDF ו-Office."
     }
   ],
   "related": [

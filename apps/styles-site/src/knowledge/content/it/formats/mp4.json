@@ -55,7 +55,7 @@
       "h2": "MP4 in GladOffice",
       "paragraphs": [
         "L'[app Video](apps/video) riproduce MP4 con il lettore del browser, quindi supporta i codec che il browser decodifica.",
-        "Salvare in MP4 richiede un codificatore H.264 nel browser. Se manca, MP4 viene escluso da File › Salva con nome. Un MP4 scritto tramite WebCodecs ha l'indice all'inizio."
+        "Per salvare in MP4, serve un codificatore H.264 nel browser. Se non c’è, MP4 non compare in File › Salva con nome. L’audio è AAC oppure Opus se il browser non codifica AAC. Un MP4 scritto tramite WebCodecs del browser contiene l’indice all’inizio."
       ]
     }
   ],

@@ -53,7 +53,8 @@
       "h2": "Obrázky stránek, nebo obrázky uvnitř",
       "paragraphs": [
         "Na obrázky vykresluje celé stránky. Pokud chcete jen fotografie a grafiku vložené do PDF, zvolte Převod › Extrahovat obrázky. Každý obrázek uloží ve vlastním formátu (fotografie JPEG beze změny, ostatní jako PNG), může vynechat drobné ikony a ponechá jednu kopii opakovaných obrázků. Můžete tam také zvolit **Převést vše na PNG**.",
-        "Chcete-li zkopírovat jeden obrázek, zvolte nástroj Výběr, klikněte na obrázek a z jeho nabídky vyberte **Kopírovat obrázek** nebo **Uložit obrázek jako…**."
+        "Chcete-li zkopírovat jeden obrázek, zvolte nástroj Výběr, klikněte na obrázek a z jeho nabídky vyberte **Kopírovat obrázek** nebo **Uložit obrázek jako…**.",
+        "Hromadný převod na PNG použije jen první stránku každého PDF v 150 dpi. Pro všechny stránky PDF použijte zde Převést › Na obrázky."
       ]
     }
   ],

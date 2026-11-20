@@ -63,16 +63,16 @@
       "h2": "Speichern und exportieren",
       "list": [
         {
-          "text": "WebM oder MP4 behält die Bildgröße des Videos."
+          "text": "Ein WebM oder MP4 behält die Bildgröße des Videos, sofern der Browser-Encoder sie unterstützt. Andernfalls wird das Video auf höchstens 1920 × 1080 verkleinert. Nach dem Speichern erscheint ein entsprechender Hinweis."
         },
         {
-          "text": "Mit WebCodecs werden Bild und Ton ohne erneutes Encodieren kopiert, wenn Sie das ganze Video speichern und das neue Format seinen Codec aufnehmen kann."
+          "text": "Mit WebCodecs werden Bild oder Ton ohne Neucodierung kopiert, wenn sie bereits in einem Codec des Zielformats vorliegen und der gespeicherte Ausschnitt am Videoanfang beginnt."
         },
         {
-          "text": "Andernfalls wird MP4 als H.264 und WebM als VP9, AV1 oder VP8 encodiert, mit dem ersten von Ihrem Browser unterstützten Encoder."
+          "text": "Andernfalls erhält ein MP4 H.264-Video und AAC-Ton. Kann der Browser kein AAC codieren, wird Opus verwendet. Ein WebM erhält VP9-Video oder, falls der Encoder VP9 nicht unterstützt, VP8 sowie Ton in Opus oder Vorbis."
         },
         {
-          "text": "Der Ton bleibt erhalten, wenn das neue Format ihn aufnehmen oder der Browser ihn neu encodieren kann. Andernfalls wird die Datei ohne Ton geschrieben."
+          "text": "Kann Ihr Browser keinen vom Zielformat unterstützten Audiocodec codieren, wird die Datei ohne Ton geschrieben. Ein Hinweis macht darauf aufmerksam."
         },
         {
           "text": "Transparenz in WebM bleibt nicht erhalten."
@@ -85,7 +85,8 @@
     {
       "h2": "Browserunterstützung",
       "paragraphs": [
-        "Die App Video spielt Dateien mit dem browserinternen Videoplayer ab. Welche Codecs funktionieren, hängt von Browser und Gerät ab. Kann der Browser eine Datei nicht decodieren, erscheint „Dieses Video kann in diesem Browser nicht abgespielt werden“. Ein MOV von Smartphone oder Kamera kann einen Codec verwenden, den Ihr Browser nicht hat.",
+        "Die Video-App verwendet den Videoplayer des Browsers. Welche Codecs sich abspielen lassen, hängt daher vom Browser und Gerät ab. Kann der Browser eine Datei nicht öffnen, prüft die App selbst den Grund. Bei fehlendem Codec erscheint „Dieses Video kann in diesem Browser nicht abgespielt werden“, bei unlesbarer Datei „Diese Datei scheint beschädigt oder kein Video zu sein“.",
+        "Manchmal lässt sich der Ton abspielen, aber das Bild nicht decodieren, etwa bei H.265 (HEVC) oder ProRes in vielen Browsern. Dann erscheint beim Öffnen „Dieser Browser kann das Videobild nicht anzeigen; der Ton wird weiterhin abgespielt“. Die beiden Schaltflächen für Einzelbilder sind deaktiviert.",
         "WebM und MP4 werden auf eine von zwei Arten geschrieben. Hat der Browser WebCodecs, wird das Video so schnell umgewandelt, wie Ihr Gerät es erlaubt. Andernfalls zeichnet der Browser den Ausschnitt auf, während eine verborgene Kopie ihn abspielt. Das Speichern dauert dann so lange wie der Ausschnitt. Ein Format, das der Browser auf keine der beiden Arten schreiben kann, fehlt unter Speichern unter…."
       ]
     }

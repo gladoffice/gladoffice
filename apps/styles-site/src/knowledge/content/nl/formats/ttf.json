@@ -109,7 +109,7 @@
   "faq": [
     {
       "q": "Waarom opent mijn TTF-bestand niet?",
-      "a": "De app Lettertype weigert een lettertypeverzameling, die meerdere lettertypen in één bestand bevat en meestal eindigt op `.ttc`. Bij een beschadigd bestand verschijnt \"Het lettertype is beschadigd en kan niet worden gelezen.\""
+      "a": "Het bestand is beschadigd en de app meldt ‘Het lettertype is beschadigd en kan niet worden gelezen’, of het is geen lettertype: ‘Dit bestand is geen lettertype dat GladOffice kan lezen’. Een lettertypeverzameling met de extensie `.ttf` wordt wel geopend en toont het eerste lettertype."
     }
   ]
 }

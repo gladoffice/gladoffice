@@ -37,7 +37,7 @@
     {
       "glyph": "chart-column",
       "title": "Grafieken en sparklines",
-      "text": "Voeg kolom-, staaf-, lijn-, vlak-, cirkel-, spreidings-, radar-, ring- en combinatiegrafieken toe of Aanbevolen grafieken op basis van de selectie. Sparklines tekenen een kleine lijn-, kolom- of winst/verliesgrafiek in een cel."
+      "text": "Voeg kolom-, staaf-, lijn-, vlak-, cirkel-, spreidings-, radar-, ring- en combinatiegrafieken toe of kies Aanbevolen grafieken op basis van de selectie. Op Grafiekontwerp wijzig je type, indeling en kleuren. Via het **Opmaakvenster** stel je de legenda, gegevenslabels, rasterlijnen en het minimum en maximum van de waardeas in. Sparklines tekenen een kleine lijn-, kolom- of winst/verliesgrafiek in een cel."
     },
     {
       "glyph": "table",
@@ -47,12 +47,12 @@
     {
       "glyph": "paintbrush",
       "title": "Opmaak zoals in Excel",
-      "text": "Getalnotaties, celstijlen, randen, opvullingen, samengevoegde cellen, Opmaak kopiëren/plakken en Voorwaardelijke opmaak. Celeigenschappen heeft dezelfde tabbladen als Excel: Getal, Uitlijning, Lettertype, Rand, Opvulling en Bescherming."
+      "text": "Getalnotaties, celstijlen, randen, opvullingen, samengevoegde cellen, Opmaak kopiëren/plakken en Voorwaardelijke opmaak met gegevensbalken, kleurenschalen en pictogrammensets. Celeigenschappen heeft dezelfde tabbladen als Excel: Getal, Uitlijning, Lettertype, Rand, Opvulling en Bescherming."
     },
     {
       "glyph": "funnel",
       "title": "Gegevens sorteren, filteren en opschonen",
-      "text": "Het tabblad Gegevens heeft Sorteren, Aangepast sorteren…, Filteren, Dubbele waarden verwijderen, Tekst naar kolommen, Snel aanvullen, Gegevensvalidatie, Consolideren, Subtotaal en Doelzoeken."
+      "text": "Het tabblad Gegevens biedt Sorteren, Aangepast sorteren, Filteren, Dubbele waarden verwijderen, Tekst naar kolommen, Snel aanvullen, Gegevensvalidatie, Consolideren, Subtotaal, Groeperen en Doelzoeken. Met **Uit tekst/CSV** importeer je een tekstbestand. **Werkmappen samenvoegen** voegt de werkbladen van andere Excel-bestanden aan deze werkmap toe."
     },
     {
       "glyph": "file-spreadsheet",
@@ -62,7 +62,7 @@
     {
       "glyph": "braces",
       "title": "JSON en HTML",
-      "text": "Een `.json`-lijst met records opent als werkblad via Bestand › Openen met; Opslaan schrijft terug als JSON. Opslaan als biedt JSON voor het actieve werkblad; HTML exporteren… schrijft één webpagina met een tabel per werkblad. Zie [XLSX naar JSON](convert/xlsx-to-json) en [XLSX naar HTML](convert/xlsx-to-html)."
+      "text": "Een `.json`-lijst met records open je als werkblad via Bestand › Openen met. Opslaan schrijft het terug als JSON. Opslaan als schrijft het actieve werkblad als JSON, CSV of TSV. HTML exporteren… maakt één webpagina met een tabel per werkblad. Zie [XLSX naar JSON](convert/xlsx-to-json) en [XLSX naar HTML](convert/xlsx-to-html)."
     },
     {
       "glyph": "printer",
@@ -75,14 +75,14 @@
       "text": "Blad beveiligen, Werkmap beveiligen en Bewerken van bereiken toestaan staan op het tabblad Controleren, met notities en opmerkingen."
     },
     {
-      "glyph": "file-cog",
-      "title": "Macro's blijven behouden",
-      "text": "Een `.xlsm`-werkmap opent en bewaart als `.xlsm` met de macro's ongewijzigd behouden. GladOffice voert ze nooit uit."
+      "glyph": "image-minus",
+      "title": "Afbeeldingen invoegen en achtergronden verwijderen",
+      "text": "Voeg afbeeldingen, pictogrammen, selectievakjes, tekstvakken, links, vergelijkingen en symbolen in. Klik met rechts op een afbeelding en kies **Achtergrond verwijderen**. **In één klik verwijderen** vindt het onderwerp met U²-Net, een AI-model dat op je apparaat draait. Met **Op kleur** verwijder je een gekozen kleur. Het model wordt eenmaal gedownload van de eigen site van GladOffice (ongeveer 5 MB) en bewaard voor offlinegebruik. **Afbeelding bewerken** opent de afbeelding in de [app Afbeelding](apps/image)."
     },
     {
       "glyph": "sparkles",
-      "title": "AI-controle, AI-analyse en Vertalen",
-      "text": "Nadat je een AI-provider hebt toegevoegd, verschijnen AI-controle en AI-analyse op Start en Vertalen op Controleren."
+      "title": "AI-assistent",
+      "text": "Nadat je de sleutel van je eigen AI-aanbieder toevoegt, verschijnen AI-controle en AI-analyse op Start en Vertalen op Controleren. De assistent, of een agent die je via MCP of de opdrachtregel koppelt, kan ook het schaalinterval van een grafiekas instellen, een reeks naar een secundaire as verplaatsen of een lineaire trendlijn toevoegen."
     },
     {
       "glyph": "image-off",
@@ -95,7 +95,8 @@
       "h2": "Opslaan en exporteren",
       "paragraphs": [
         "Als je een `.xlsx` opslaat, worden je bewerkingen in het oorspronkelijke bestand geschreven. Onderdelen die de app niet wijzigt, zoals grafieken die niet bewerkbaar zijn, blijven ongewijzigd. Opslaan eindigt met een compatibiliteitscontrole die herstelt wat Excel zou weigeren of repareren.",
-        "Een `.xls`- of `.ods`-bestand behoudt zijn formaat: Opslaan schrijft terug als `.xls` of `.ods`. Een `.csv` of `.tsv` bewaart ook in het eigen formaat. Als de werkmap meer dan waarden bevat, vraagt de app eerst of je het tekstformaat wilt behouden of als `.xlsx` wilt opslaan."
+        "Een `.xls`- of `.ods`-bestand behoudt zijn formaat: Opslaan schrijft terug als `.xls` of `.ods`. Een `.csv` of `.tsv` bewaart ook in het eigen formaat. Als de werkmap meer dan waarden bevat, vraagt de app eerst of je het tekstformaat wilt behouden of als `.xlsx` wilt opslaan.",
+        "Een `.xlsm`-werkmap wordt met ongewijzigde macro's opgeslagen als `.xlsm`. GladOffice voert ze nooit uit."
       ]
     },
     {
@@ -105,14 +106,10 @@
           "text": "Een `.xlsb`-bestand opent als nieuwe `.xlsx`-kopie met alleen waarden, formules en datumnotaties. Andere opmaak gaat niet mee."
         },
         {
-          "text": "Waar de documentconverter niet kan draaien, opent een `.xls`- of `.ods`-bestand als nieuwe `.xlsx`-kopie met alleen waarden, formules en datumnotaties."
+          "text": "Als de documentconverter niet kan draaien, opent een `.xls`- of `.ods`-bestand als een nieuwe `.xlsx`-kopie met de waarden en datumnotaties. Een `.ods` behoudt zijn formules. De meeste formules in een `.xls` worden vervangen door hun waarden."
         },
         {
           "text": "Afdrukken en PDF exporteren verwerken maximaal 50,000 cellen tegelijk; stel voor grotere werkbladen een Afdrukbereik in."
-        },
-        {
-          "text": "Ondersteuning voor Apple Numbers-bestanden komt in de Beta-release.",
-          "coming": true
         }
       ]
     }

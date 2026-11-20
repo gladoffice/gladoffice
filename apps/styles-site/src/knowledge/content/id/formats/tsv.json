@@ -55,7 +55,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Membuka TSV sebagai lembar dan menyimpannya kembali sebagai TSV. Menyimpan sebagai `.xlsx` atau JSON, mengekspor CSV, PDF, atau halaman web; File › Buka dengan › Kode & Teks menampilkan teks mentah."
+      "text": "Membuka TSV sebagai lembar dan menyimpannya kembali sebagai TSV. File › Simpan Sebagai… juga menulis `.xlsx`, CSV, JSON, atau `.xls` dan `.ods` melalui konverter dokumen. Aplikasi dapat mengekspor PDF atau halaman web, dan File › Buka dengan › Kode & Teks menampilkan teks mentahnya."
     },
     {
       "app": "text",

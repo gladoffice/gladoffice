@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Esporta",
-      "text": "PowerPoint (`.pptx`), stampati in un file Word, PDF, PNG, JPG, video (MP4 o WebM), GIF animata, HTML, SVG e `.glad`, da File › Esporta design"
+      "text": "PowerPoint (`.pptx`), stampati in un file Word, PDF, PNG, JPG, video (MP4 o WebM), animazioni GIF, APNG o WebP, HTML, composizione HyperFrames, SVG e `.glad`, da File › Esporta design"
     },
     {
       "label": "Salva con nome",
@@ -62,12 +62,12 @@
     {
       "glyph": "layout-template",
       "title": "Schema diapositiva e layout",
-      "text": "Visualizza › Schema diapositiva modifica lo schema e i layout e le diapositive si aggiornano. Salva come modello conserva l'aspetto della presentazione in I miei modelli."
+      "text": "Il pulsante **Schema diapositiva** nella barra di stato mostra lo schema e i suoi layout al posto delle diapositive. Quando lo chiudi, le diapositive riflettono le modifiche. Salva come modello conserva l’aspetto della presentazione in I miei modelli."
     },
     {
       "glyph": "film",
       "title": "Video e GIF animata",
-      "text": "Esporta la presentazione come video MP4 o WebM o GIF animata che riproduce animazioni e transizioni come durante la presentazione."
+      "text": "Esporta la presentazione come video MP4 o WebM. Riproduce animazioni e transizioni come durante la presentazione, con suoni, musica di sottofondo e clip nella traccia audio. Le animazioni GIF, APNG e WebP mantengono il movimento ma non il suono."
     },
     {
       "glyph": "file-text",
@@ -81,8 +81,8 @@
     },
     {
       "glyph": "message-square-text",
-      "title": "Commenti e Trova e sostituisci",
-      "text": "Lascia commenti sulle diapositive e trova o sostituisci testo in tutta la presentazione."
+      "title": "Immagini, commenti e Trova e sostituisci",
+      "text": "Inserisci commenti nelle diapositive e cerca o sostituisci testo in tutta la presentazione. La barra degli strumenti di un’immagine offre **Rimuovi sfondo**, la cui Rimozione con un clic individua il soggetto con U²-Net, un modello AI che funziona sul tuo dispositivo (circa 5 MB, scaricati una volta dal sito di GladOffice), e **Modifica immagine**, che apre l’[app Immagine](apps/image) sopra la diapositiva."
     },
     {
       "glyph": "image-off",
@@ -102,7 +102,8 @@
       "h2": "Salvataggio ed esportazione",
       "paragraphs": [
         "Una nuova presentazione si salva in `.glad`, il formato GladOffice che conserva tutto ciò che l'editor può fare. Una presentazione aperta da PowerPoint si salva in PowerPoint. Puoi sempre esportare nell'altro formato: PowerPoint da File › Esporta design o **File di progetto** per `.glad`.",
-        "Alcune funzioni esistono solo in `.glad`: ad esempio pesi dei caratteri diversi da normale e grassetto e l'animazione macchina da scrivere, che in PowerPoint diventa una comparsa a scorrimento. L'esportazione indica quanti elementi non ha potuto scrivere."
+        "Alcune funzioni esistono solo in `.glad`: ad esempio pesi dei caratteri diversi da normale e grassetto e l'animazione macchina da scrivere, che in PowerPoint diventa una comparsa a scorrimento. L'esportazione indica quanti elementi non ha potuto scrivere.",
+        "L’esportazione MP4 contiene audio AAC se il browser può codificarlo, altrimenti Opus."
       ]
     }
   ],
@@ -110,10 +111,6 @@
     {
       "q": "La visualizzazione relatore richiede due schermi?",
       "a": "No, ma è pensata per quelli. La vista del pubblico si apre in una finestra propria, che trascini sul proiettore e dove premi F per lo schermo intero."
-    },
-    {
-      "q": "L'esportazione video ha audio?",
-      "a": "Non ancora. L'esportazione video scrive solo l'immagine e l'avviso lo segnala quando la presentazione contiene clip."
     },
     {
       "q": "Il pubblico può inserire numeri in una diapositiva?",

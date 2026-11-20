@@ -37,7 +37,7 @@
     {
       "glyph": "chart-column",
       "title": "Gráficos y minigráficos",
-      "text": "Inserta gráficos de columnas, barras, líneas, áreas, sectores, dispersión, radar, anillos y combinados, o Gráficos recomendados a partir de la selección. Los minigráficos dibujan una línea, columna o gráfico de ganancias y pérdidas en una celda."
+      "text": "Inserta gráficos de columnas, barras, líneas, áreas, circulares, de dispersión, radiales, de anillos o combinados, o usa Gráficos recomendados para la selección. En Diseño de gráfico puedes cambiar el tipo, la disposición y los colores. En el **Panel de formato** puedes configurar la leyenda, las etiquetas de datos, las líneas de cuadrícula y los valores mínimo y máximo del eje de valores. Los minigráficos muestran líneas, columnas o ganancias y pérdidas dentro de una celda."
     },
     {
       "glyph": "table",
@@ -47,12 +47,12 @@
     {
       "glyph": "paintbrush",
       "title": "Formato como en Excel",
-      "text": "Formatos numéricos, estilos de celda, bordes, rellenos, celdas combinadas, Copiar formato y Formato condicional. Formato de celdas tiene las mismas pestañas que Excel: Número, Alineación, Fuente, Borde, Relleno y Protección."
+      "text": "Formatos de número, estilos de celda, bordes, rellenos, celdas combinadas, Copiar formato y Formato condicional con barras de datos, escalas de color y conjuntos de iconos. Formato de celdas tiene las mismas pestañas que Excel: Número, Alineación, Fuente, Borde, Relleno y Protección."
     },
     {
       "glyph": "funnel",
       "title": "Ordena, filtra y limpia datos",
-      "text": "La pestaña Datos incluye Ordenar, Orden personalizado…, Filtro, Quitar duplicados, Texto en columnas, Relleno rápido, Validación de datos, Consolidar, Subtotal y Buscar objetivo."
+      "text": "La pestaña Datos incluye Ordenar, Orden personalizado, Filtro, Quitar duplicados, Texto en columnas, Relleno rápido, Validación de datos, Consolidar, Subtotal, Agrupar y Buscar objetivo. **Desde texto/CSV** importa un archivo de texto y **Combinar libros** añade a este libro las hojas de otros archivos de Excel."
     },
     {
       "glyph": "file-spreadsheet",
@@ -62,7 +62,7 @@
     {
       "glyph": "braces",
       "title": "JSON y HTML",
-      "text": "Una lista de registros `.json` se abre como hoja con Archivo › Abrir con, y Guardar la escribe de nuevo como JSON. Guardar como ofrece JSON para la hoja activa; Exportar HTML… escribe una página web con una tabla por hoja. Consulta [XLSX a JSON](convert/xlsx-to-json) y [XLSX a HTML](convert/xlsx-to-html)."
+      "text": "Puedes abrir una lista de registros `.json` como hoja de cálculo desde Archivo › Abrir con. Guardar la vuelve a escribir como JSON. Guardar como exporta la hoja activa a JSON, CSV o TSV; Exportar HTML… crea una página web con una tabla por hoja. Consulta [XLSX a JSON](convert/xlsx-to-json) y [XLSX a HTML](convert/xlsx-to-html)."
     },
     {
       "glyph": "printer",
@@ -75,14 +75,14 @@
       "text": "Proteger hoja, Proteger libro y Permitir editar rangos están en Revisar, junto con notas y comentarios."
     },
     {
-      "glyph": "file-cog",
-      "title": "Las macros se conservan",
-      "text": "Un libro `.xlsm` se abre y guarda como `.xlsm`, conservando intactas sus macros. GladOffice nunca las ejecuta."
+      "glyph": "image-minus",
+      "title": "Imágenes y eliminación del fondo",
+      "text": "Inserta imágenes, iconos, casillas, cuadros de texto, enlaces, ecuaciones y símbolos. Haz clic derecho en una imagen y elige **Quitar fondo**: **Quitar con un clic** detecta el sujeto con U²-Net, un modelo de IA que se ejecuta en tu dispositivo; **Por color** borra el color que elijas. El modelo se descarga una sola vez del sitio de GladOffice (unos 5 MB) y se conserva para usarlo sin conexión. **Editar imagen** abre la imagen en la [aplicación Imagen](apps/image)."
     },
     {
       "glyph": "sparkles",
-      "title": "Revisión IA, Análisis IA y Traducir",
-      "text": "Tras añadir un proveedor de IA, Revisión IA y Análisis IA aparecen en Inicio y Traducir en Revisar."
+      "title": "Asistente de IA",
+      "text": "Cuando añades la clave de tu proveedor de IA, en Inicio aparecen Comprobar con IA y Analizar con IA, y en Revisar aparece Traducir. El asistente, o un agente que conectes mediante MCP o la línea de comandos, también puede ajustar el intervalo de un eje de gráfico, mover una serie a un eje secundario o añadir una línea de tendencia lineal."
     },
     {
       "glyph": "image-off",
@@ -95,7 +95,8 @@
       "h2": "Guardar y exportar",
       "paragraphs": [
         "Al guardar un `.xlsx`, tus cambios se escriben en el archivo original. Las partes que la aplicación no modifica, como gráficos que no puede editar, se conservan. El guardado termina con una comprobación de compatibilidad que corrige lo que Excel rechazaría o repararía.",
-        "Un `.xls` u `.ods` conserva su formato: Guardar lo escribe como `.xls` u `.ods`. Un `.csv` o `.tsv` también se guarda en su formato. Si el libro tiene algo más que valores, la aplicación pregunta primero si conservar el formato de texto o guardar como `.xlsx`."
+        "Un `.xls` u `.ods` conserva su formato: Guardar lo escribe como `.xls` u `.ods`. Un `.csv` o `.tsv` también se guarda en su formato. Si el libro tiene algo más que valores, la aplicación pregunta primero si conservar el formato de texto o guardar como `.xlsx`.",
+        "Un libro `.xlsm` se guarda como `.xlsm` con sus macros intactas. GladOffice nunca las ejecuta."
       ]
     },
     {
@@ -105,14 +106,10 @@
           "text": "Un `.xlsb` se abre como copia `.xlsx` nueva solo con valores, fórmulas y formatos de fecha. No se traslada el resto del formato."
         },
         {
-          "text": "Si el conversor de documentos no puede ejecutarse, un `.xls` u `.ods` se abre como copia `.xlsx` nueva solo con valores, fórmulas y formatos de fecha."
+          "text": "Si no se puede ejecutar el conversor de documentos, un archivo `.xls` u `.ods` se abre como una copia nueva en `.xlsx` con sus valores y formatos de fecha. Un `.ods` conserva sus fórmulas; la mayoría de las fórmulas de un `.xls` se importan como valores."
         },
         {
           "text": "Imprimir y Exportar PDF procesan hasta 50,000 celdas a la vez; define un Área de impresión para hojas mayores."
-        },
-        {
-          "text": "Los archivos Apple Numbers llegarán en la versión Beta.",
-          "coming": true
         }
       ]
     }

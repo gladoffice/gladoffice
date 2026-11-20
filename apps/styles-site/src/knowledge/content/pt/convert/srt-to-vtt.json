@@ -47,7 +47,13 @@
       "text": "`<font color>` e outras tags são removidos, então as cores se perdem. O texto dentro permanece."
     },
     {
-      "text": "Códigos de posição como `{\\an8}` não são convertidos e ficam no texto. Remova ou defina uma posição `line:` no bloco à mão."
+      "text": "Códigos de posição como `{\\an8}` são removidos. Uma legenda que deveria ficar no alto da imagem aparece embaixo. Para movê-la, acrescente manualmente a configuração `line:` à entrada de legenda."
+    },
+    {
+      "text": "Os caracteres `&`, `<` e `>` no texto são gravados como `&amp;`, `&lt;` e `&gt;`, como exige o WebVTT. Já `&nbsp;` se torna um espaço inquebrável."
+    },
+    {
+      "text": "Linhas em branco dentro de uma entrada de legenda são removidas porque, no WebVTT, uma linha em branco encerra a entrada."
     },
     {
       "text": "O arquivo é gravado em UTF-8, qualquer que fosse a codificação do SRT."
@@ -68,7 +74,7 @@
     },
     {
       "q": "E se meu SRT tiver um bloco inválido?",
-      "a": "Um bloco sem linha de tempo válida é ignorado. Os outros são convertidos."
+      "a": "Blocos sem uma linha válida de marcação dos tempos ou cujo tempo final não seja posterior ao inicial são ignorados. As demais entradas são convertidas."
     }
   ],
   "related": [

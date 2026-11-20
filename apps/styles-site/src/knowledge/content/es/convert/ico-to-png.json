@@ -15,7 +15,7 @@
     },
     {
       "title": "Guárdalo",
-      "text": "Elige Archivo › Guardar como…, selecciona **Imagen PNG (.png)** en **Guardar como tipo** y elige dónde guardarlo. Archivo › Guardar volvería a escribir un ICO."
+      "text": "Elige Archivo › Guardar como… y selecciona **Imagen PNG (.png)** en **Tipo**. **Opciones de PNG** empieza en **Color completo**, que conserva cada píxel. Pulsa **Aceptar** y elige dónde guardarlo. Archivo › Guardar volvería a crear un ICO."
     }
   ],
   "kept": [

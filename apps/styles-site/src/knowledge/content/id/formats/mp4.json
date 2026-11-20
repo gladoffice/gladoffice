@@ -55,7 +55,7 @@
       "h2": "MP4 di GladOffice",
       "paragraphs": [
         "[Aplikasi Video](apps/video) memutar MP4 dengan pemutar browser, sehingga mendukung codec yang dapat didekode browser Anda.",
-        "Menyimpan MP4 memerlukan encoder H.264 pada browser. Jika tidak ada, MP4 tidak muncul di File › Simpan Sebagai…. MP4 yang ditulis melalui WebCodecs browser memiliki indeks di awal."
+        "Untuk menyimpan sebagai MP4, browser memerlukan pengode H.264. Jika tidak ada, MP4 tidak muncul di File › Simpan Sebagai. Audio menggunakan AAC, atau Opus jika browser tidak dapat mengodekan AAC. MP4 yang ditulis melalui WebCodecs di browser menempatkan indeksnya di awal berkas."
       ]
     }
   ],

@@ -15,7 +15,7 @@
     },
     {
       "title": "Sla op als JPEG",
-      "text": "Kies **Bestand › Opslaan als…** en selecteer **JPEG-afbeelding (.jpg)** bij **Opslaan als type**. Het dialoogvenster **Kwaliteit** toont een schuifregelaar van 1 tot 100, met beginwaarde 90, en de resulterende bestandsgrootte. Druk op **OK**. Gewoon **Opslaan** van een HEIC-foto schrijft PNG, dus gebruik Opslaan als."
+      "text": "Kies **Bestand › Opslaan als…** en selecteer **JPEG-afbeelding (.jpg)** bij **Opslaan als type**. In **JPEG-opties** staat een schuifregelaar voor **Kwaliteit** van 1 tot 100, met 90 als beginwaarde en de resulterende bestandsgrootte. Druk op **OK**. Met alleen **Opslaan** wordt een HEIC-foto een PNG. Gebruik dus Opslaan als."
     },
     {
       "title": "Kies waar je het opslaat",

@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Apri la presentazione",
-      "text": "Premi **Apri Presentazione** su questa pagina, poi scegli File › Apri e seleziona la presentazione."
+      "text": "Premi **Apri Presentazione** in questa pagina, poi scegli File › Apri… e seleziona la presentazione."
     },
     {
       "title": "Scegli HTML",
-      "text": "Scegli File › Esporta design e seleziona **HTML** (Presentazione con animazioni). Per una presentazione è selezionato **File HTML unico**; scegli **Cartella del sito web (.zip)** se vuoi file separati."
+      "text": "Scegli File › Esporta design e seleziona **HTML** (presentazione con animazioni), con **Esporta come** su **Diapositive**. Per una presentazione, **Singolo file HTML** rimane selezionato finché non scegli **Cartella sito web (.zip)**. La finestra ricorda la scelta."
     },
     {
       "title": "Esporta",
@@ -34,6 +34,9 @@
     },
     {
       "text": "La lingua del testo delle diapositive, dichiarata per lettori di schermo e motori di ricerca."
+    },
+    {
+      "text": "I campi numerici e i risultati calcolati che aggiungi a una diapositiva continuano a funzionare: digita un numero nella pagina e i risultati si aggiornano."
     }
   ],
   "changes": [

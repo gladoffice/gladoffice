@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Mở ODP",
-      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn tệp. Bộ chuyển đổi văn phòng tạo XML PowerPoint cho trình chỉnh sửa; lần đầu tải khoảng 35 MB."
+      "text": "Bấm **Mở Bản trình bày** trên trang này, rồi chọn Tệp › Mở… và chọn tệp. Bộ chuyển đổi tài liệu đổi tệp sang PowerPoint XML cho trình chỉnh sửa. Trong lần đầu sử dụng, bộ chuyển đổi được tải xuống, khoảng 35 MB."
     },
     {
       "title": "Lưu dưới dạng PPTX",
-      "text": "Chọn Tệp › Lưu dưới dạng… và chọn `.pptx` trong Loại tệp."
+      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn `.pptx` trong danh sách Loại tệp."
     },
     {
       "title": "Chọn nơi lưu",

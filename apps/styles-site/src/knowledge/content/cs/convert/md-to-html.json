@@ -58,7 +58,7 @@
     {
       "h2": "Další způsoby sdílení Markdownu",
       "paragraphs": [
-        "Chcete-li zachovat vzhled náhledu, vytiskněte ho do PDF: v aplikaci Kód a text zvolte Soubor › Tisk. Pro soubor Word použijte Soubor › Exportovat jako Word ([Markdown do DOCX](convert/md-to-docx)). Pro e-knihu použijte Soubor › Exportovat jako EPUB ([Markdown do EPUB](convert/md-to-epub))."
+        "Chcete-li zachovat vzhled náhledu, v aplikaci Kód a text zvolte Soubor › Tisk… a tiskněte do PDF. Pro Word použijte Soubor › Exportovat jako Word… ([Markdown na DOCX](convert/md-to-docx)). Pro e-knihu použijte Soubor › Exportovat jako EPUB… ([Markdown na EPUB](convert/md-to-epub))."
       ]
     }
   ],

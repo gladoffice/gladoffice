@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Hebt hervor",
-      "text": "28 Sprachen, von Markdown, HTML, JSON und Python bis C, Go, Rust, SQL und LaTeX, außerdem `Dockerfile` und `Makefile` anhand des Namens"
+      "text": "28 Sprachen, von Markdown, HTML, JSON und Python bis C, Go, Rust, SQL und LaTeX; `Dockerfile` und `Makefile` werden am Namen erkannt"
     },
     {
       "label": "Öffnet außerdem",
@@ -29,7 +29,7 @@
     {
       "glyph": "eye",
       "title": "Markdown- und HTML-Vorschau",
-      "text": "Markdown-, HTML- und SVG-Dateien zeigen neben dem Quelltext eine gerenderte Vorschau, die Ihrer Eingabe folgt. Die Schaltfläche **Vorschau** schaltet sie aus."
+      "text": "Bei Markdown-, HTML- und SVG-Dateien sehen Sie neben dem Quelltext eine gerenderte Vorschau, die sich bei der Eingabe aktualisiert. **Vorschau** blendet sie aus. SVG öffnet sich zunächst in der [SVG-App](apps/svg). Über Datei › Öffnen mit › Code & Text sehen Sie hier den Quelltext."
     },
     {
       "glyph": "shield-check",
@@ -69,12 +69,12 @@
     {
       "glyph": "list-tree",
       "title": "Gliederung einer Markdown-Datei",
-      "text": "**Gliederung** listet die Überschriften einer Markdown-Datei auf und springt zur gewählten Überschrift. Eine neue Datei, deren erste Zeile eine Überschrift ist, wird danach benannt und zu Markdown."
+      "text": "Das Menü **Gliederung** listet die Überschriften einer Markdown-Datei auf. Wählen Sie eine aus, um dorthin zu springen. Beginnt die erste Zeile einer neuen Datei mit einer Überschrift, wird sie als Markdown erkannt und nach der Überschrift benannt."
     },
     {
       "glyph": "printer",
       "title": "Drucken und als PDF speichern",
-      "text": "Datei › Drucken… druckt die gerenderte Vorschau von Markdown, HTML und SVG oder bei anderen Dateien den Text selbst. Im Druckdialog Ihres Browsers können Sie Als PDF speichern wählen."
+      "text": "Datei › Drucken… druckt bei Markdown, HTML und SVG die gerenderte Vorschau, bei anderen Dateien den Text selbst. Im Druckdialog Ihres Browsers können Sie als PDF speichern."
     },
     {
       "glyph": "file-check",
@@ -84,7 +84,7 @@
     {
       "glyph": "sparkles",
       "title": "KI liest und bearbeitet die Datei",
-      "text": "Nachdem Sie einen KI-Anbieter hinzugefügt haben, liest und bearbeitet der Assistent die offene Datei. Seine Änderungen sind gewöhnliche Bearbeitungen, die Sie rückgängig machen können."
+      "text": "Nach Eingabe Ihres KI-Anbieterschlüssels liest und bearbeitet der Assistent die geöffnete Datei. Ein per MCP oder Befehlszeile verbundener Agent kann das ebenfalls. Änderungen beider lassen sich wie gewöhnliche Bearbeitungen rückgängig machen."
     }
   ],
   "sections": [

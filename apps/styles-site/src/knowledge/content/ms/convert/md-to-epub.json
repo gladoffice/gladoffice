@@ -15,11 +15,11 @@
     },
     {
       "title": "Semak tajuk",
-      "text": "Gunakan butang Rangka untuk melihat tajuk. Setiap tajuk `#` memulakan bab baharu."
+      "text": "Buka menu **Rangka** untuk melihat tajuk. Setiap tajuk `#` memulakan bab baharu."
     },
     {
       "title": "Eksport sebagai EPUB",
-      "text": "Pilih Fail › Eksport sebagai EPUB."
+      "text": "Pilih Fail › Eksport sebagai EPUB…. Buku dihasilkan daripada teks dalam editor, termasuk perubahan yang belum disimpan."
     },
     {
       "title": "Pilih lokasi simpanan",
@@ -48,7 +48,7 @@
       "text": "Hanya imej yang disimpan dalam Markdown sebagai alamat `data:` dimasukkan ke dalam buku. Imej yang dipautkan melalui laluan fail atau alamat web menjadi teks alternatifnya."
     },
     {
-      "text": "Tajuk ialah nama fail. Tiada pengarang ditetapkan."
+      "text": "Apabila menggunakan menu Fail, judul buku ialah nama fail. Penukaran kelompok menggunakan tajuk pertama sebagai judul atau menggunakan nama fail apabila tiada tajuk. Tiada pengarang ditetapkan."
     },
     {
       "text": "Bahasa buku ditetapkan kepada bahasa antara muka GladOffice anda."
@@ -70,6 +70,10 @@
     {
       "q": "Mengapa Eksport sebagai EPUB tiada dalam menu Fail saya?",
       "a": "Ia hanya muncul untuk fail Markdown (`.md` atau `.markdown`). Untuk fail `.txt` yang ditulis dalam Markdown, gunakan Fail › Simpan Sebagai… dengan nama `.md` dahulu."
+    },
+    {
+      "q": "Bolehkah saya mengecualikan jadual kandungan?",
+      "a": "Tidak melalui menu Fail. Buku yang dibuat melalui menu itu sentiasa menyenaraikan Tajuk 1 dan 2. Dalam Penukaran kelompok, matikan **Jadual kandungan** di bawah Tetapan › EPUB. Navigasi buku hanya menyenaraikan babnya."
     }
   ],
   "related": [

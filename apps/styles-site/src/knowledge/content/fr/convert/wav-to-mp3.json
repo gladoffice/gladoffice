@@ -1,6 +1,6 @@
 {
   "title": "Convertir WAV en MP3 gratuit, sans envoi | GladOffice",
-  "description": "Convertissez WAV en MP3 sur votre appareil : stéréo, 192 kbit/s, fréquence d’échantillonnage conservée. Gratuit, sans envoi ni compte. Étapes et réponses.",
+  "description": "Convertissez du WAV en MP3 sur votre appareil : stéréo, 96 à 320 kbit/s, fréquence conservée. Gratuit, sans envoi ni compte. Étapes, changements et réponses.",
   "h1": "Convertir WAV en MP3",
   "lead": "Réduisez un gros enregistrement WAV pour pouvoir l’envoyer ou le publier en ligne.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez en MP3",
-      "text": "Choisissez Fichier › Enregistrer sous…, sélectionnez **Audio MP3 (.mp3)** dans Type de fichier, puis enregistrez."
+      "text": "Choisissez Fichier › Enregistrer sous et sélectionnez **Audio MP3 (.mp3)** comme type de fichier. Dans **Enregistrer en MP3**, choisissez un **Débit** de 96 à 320 kbit/s (192 par défaut), puis appuyez sur **Enregistrer**."
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "MP3 est avec perte. Le fichier est encodé à un débit constant de 192 kbit/s et certains détails sont définitivement perdus."
+      "text": "Le MP3 utilise une compression avec perte. Le fichier est encodé au débit constant choisi ; certains détails sont définitivement perdus."
     },
     {
       "text": "Toute autre fréquence d’échantillonnage, comme 96 kHz, est rééchantillonnée à 48 kHz."

@@ -55,8 +55,8 @@
   ],
   "faq": [
     {
-      "q": "Proč Uložit jako JSON není připravené u velkého sešitu?",
-      "a": "Velký sešit načítá řádky na pozadí. Uložení jako JSON čeká na načtení celého sešitu a při dřívějším pokusu to oznámí."
+      "q": "Proč se u velkého sešitu zastaví uložení jako JSON?",
+      "a": "Export potřebuje každý řádek. Pokud se zbytek velkého sešitu načítá, export se zastaví s hlášením „Export do JSON vyžaduje plně načtený sešit“. Po načtení uložení zopakujte."
     },
     {
       "q": "Mohu JSON upravit jako tabulku a znovu uložit?",

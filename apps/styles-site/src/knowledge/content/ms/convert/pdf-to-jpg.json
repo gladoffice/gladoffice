@@ -58,6 +58,12 @@
         "**72 dpi** menghasilkan fail kecil untuk pratonton atau lakaran kecil. **150 dpi**, pilihan lalai, tajam pada kebanyakan skrin dan sesuai untuk sembang serta e-mel. **300 dpi** untuk cetakan dan zum ke teks kecil; fail mempunyai empat kali bilangan piksel berbanding 150 dpi.",
         "Untuk mendapatkan foto dalam PDF pada kualiti asalnya, gunakan Tukar › Ekstrak imej. Ia menyimpan setiap imej seperti disimpan dalam fail, dengan foto JPEG tidak berubah."
       ]
+    },
+    {
+      "h2": "Banyak PDF sekali gus",
+      "paragraphs": [
+        "Penukaran kelompok menulis setiap halaman pada setiap PDF sebagai JPG, dalam satu ZIP bagi setiap PDF (`<name>-jpg.zip`), walaupun PDF hanya mempunyai satu halaman. Tetapan › Imej halaman menetapkan **Kualiti** antara 1 hingga 100 (nilai awal 92) dan **Skala**: 1× ialah 72 dpi, 2× (nilai awal) 144 dpi dan 3× 216 dpi."
+      ]
     }
   ],
   "related": [

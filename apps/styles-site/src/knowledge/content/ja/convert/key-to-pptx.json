@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Keynoteファイルを開く",
-      "text": "このページの**プレゼンテーションを開く**を押し、ファイル › 開く…から`.key`を選びます。Office変換機能が読み込み、元の名前に`.pptx`を付けたPowerPointのコピーを開きます。"
+      "text": "このページで**プレゼンテーションを開く**を押し、ファイル › 開く…で`.key`を選びます。Office変換ツールが読み込み、元と同じ名前で拡張子が`.pptx`のPowerPointコピーを開きます。"
     },
     {
       "title": "スライドを確認する",
@@ -49,15 +49,6 @@
       "h2": "Macがある場合",
       "paragraphs": [
         "Keynote自体では、ファイル › 書き出す › PowerPointで書き出せます。Keynoteは自身の形式を把握しているため、これが最も忠実な変換方法です。GladOfficeは手元にApple製デバイスがない場合に使えます。"
-      ]
-    },
-    {
-      "h2": "PagesとNumbers",
-      "list": [
-        {
-          "text": "Apple PagesとNumbersのファイルはまだ開けません。Betaリリースで対応予定です。",
-          "coming": true
-        }
       ]
     }
   ],

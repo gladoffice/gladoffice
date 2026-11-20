@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Membuka, menyunting dan menyimpan buku kerja sebagai `.xlsx`. Mengeksport helaian aktif sebagai PDF, CSV atau TSV dan buku kerja sebagai halaman web, serta menyimpan helaian aktif sebagai JSON, atau buku kerja sebagai `.xls` atau `.ods` melalui penukar dokumen."
+      "text": "Membuka, menyunting dan menyimpan buku kerja sebagai `.xlsx`. Fail › Simpan Sebagai… menulis helaian aktif sebagai CSV, TSV atau JSON, atau seluruh buku kerja sebagai `.xls` atau `.ods` melalui penukar dokumen. Fail › Eksport PDF… membuat PDF bagi helaian aktif dan Eksport HTML… membuat halaman web dengan semua helaian. Apabila anda menggabungkan fail dalam apl PDF, XLSX (atau XLSM, XLS, ODS atau CSV) menjadi halaman yang dihasilkan oleh eksport PDF apl ini bagi helaian aktifnya."
     }
   ],
   "compare": {

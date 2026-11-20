@@ -47,7 +47,13 @@
       "text": "`<font color>` a další značky se odstraní, takže barvy se ztratí. Text uvnitř zůstane."
     },
     {
-      "text": "Kódy pozice jako `{\\an8}` se nepřevádějí a zůstanou v textu. Odstraňte je nebo titulku ručně nastavte pozici `line:`."
+      "text": "Kódy polohy, například `{\\an8}`, se odstraní. Titulek určený pro horní okraj se proto zobrazí dole. Chcete-li ho přemístit, ručně přidejte k titulku nastavení `line:`."
+    },
+    {
+      "text": "Znaky `&`, `<` a `>` v textu se zapisují jako `&amp;`, `&lt;` a `&gt;`, jak vyžaduje WebVTT. `&nbsp;` se změní na nezlomitelnou mezeru."
+    },
+    {
+      "text": "Prázdné řádky uvnitř titulku se odstraní, protože ve WebVTT prázdný řádek titulek ukončuje."
     },
     {
       "text": "Soubor se zapisuje v UTF-8 bez ohledu na kódování SRT."
@@ -68,7 +74,7 @@
     },
     {
       "q": "Co když můj SRT obsahuje poškozený titulek?",
-      "a": "Blok bez platného řádku s časy se přeskočí. Ostatní titulky se převedou."
+      "a": "Blok bez platného časového řádku nebo s koncovým časem, který není pozdější než počáteční, se přeskočí. Ostatní titulky se převedou."
     }
   ],
   "related": [

@@ -34,7 +34,7 @@
       "h2": "Jak GladOffice otevírá šablony",
       "paragraphs": [
         "Aplikace Tabulka dělá totéž co Excel. Otevření `budget.xltx` vytvoří nový sešit `budget.xlsx` se stejnými listy, vzorci a styly. První Uložit se zeptá, kam ho umístit, takže šablona se nikdy nepřepíše.",
-        "Šablona `.xltm` se stejně otevře jako nový sešit `.xlsm` se zachovanými makry. GladOffice neukládá soubory jako šablony."
+        "Šablona `.xltm` se stejným způsobem otevře jako nový sešit `.xlsm` se zachovanými makry."
       ]
     }
   ],

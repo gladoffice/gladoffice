@@ -61,7 +61,8 @@
       "h2": "Jak GladOffice obsługuje PPTX",
       "paragraphs": [
         "[Aplikacja Prezentacja](apps/slides) otwiera PPTX do edycji i zapisuje zmiany w tym samym pakiecie. Każdy niezmieniony slajd i obiekt zachowuje dokładny XML, więc wzorce, układy, wykresy, SmartArt, multimedia i obiekty osadzone przetrwają. Obiekty, których edytor nie potrafi jeszcze edytować, są pokazywane jako zapisany obraz i zachowywane bez zmian.",
-        "Nowa prezentacja ma 1920 × 1080 px, czyli slajd 16:9 PowerPoint przy 6350 EMU na piksel. Czcionki nie są osadzone w pliku."
+        "Nowa prezentacja ma 1920 × 1080 px, czyli slajd 16:9 PowerPoint przy 6350 EMU na piksel. Czcionki nie są osadzone w pliku.",
+        "Pliki PPTX, PPTM, PPSX, PPT i ODP też można dołączyć do PDF-a. W aplikacji PDF polecenia Strona główna › Połącz pliki i Strony › Wstaw przekazują prezentację do aplikacji Prezentacja, która za pomocą własnego eksportu PDF zwraca jedną stronę na slajd."
       ]
     }
   ],

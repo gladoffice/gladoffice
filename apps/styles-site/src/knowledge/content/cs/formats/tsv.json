@@ -55,7 +55,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Otevírá TSV jako list a ukládá ho zpět jako TSV. Ukládá ho jako `.xlsx` či JSON, exportuje CSV, PDF nebo webovou stránku a Soubor › Otevřít v editoru › Kód a text zobrazí surový text."
+      "text": "Otevírá TSV jako list a ukládá jej zpět jako TSV. Soubor › Uložit jako… zapíše i `.xlsx`, CSV, JSON nebo přes převodník dokumentů `.xls` a `.ods`. Lze exportovat jako PDF nebo webovou stránku. Soubor › Otevřít v aplikaci › Kód a text zobrazí nezpracovaný text."
     },
     {
       "app": "text",

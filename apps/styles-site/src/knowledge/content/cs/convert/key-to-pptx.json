@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otevřete soubor Keynote",
-      "text": "Na této stránce stiskněte **Otevřít Prezentaci**, zvolte Soubor › Otevřít… a vyberte `.key`. Kancelářský převodník ho načte a otevře kopii pro PowerPoint pojmenovanou podle souboru s koncovkou `.pptx`."
+      "text": "Na této stránce klikněte na **Otevřít prezentaci**, zvolte Soubor › Otevřít… a vyberte `.key`. Převodník ho načte a otevře kopii PowerPoint se stejným názvem a příponou `.pptx`."
     },
     {
       "title": "Zkontrolujte snímky",
@@ -49,15 +49,6 @@
       "h2": "Pokud máte Mac",
       "paragraphs": [
         "Samotný Keynote exportuje PowerPoint přes Soubor › Exportovat do › PowerPoint. To je nejvěrnější převod, protože Keynote zná vlastní formát. GladOffice se hodí, když nemáte po ruce zařízení Apple."
-      ]
-    },
-    {
-      "h2": "Pages a Numbers",
-      "list": [
-        {
-          "text": "Soubory Apple Pages a Numbers zatím nelze otevřít; jejich podpora přijde ve vydání Beta.",
-          "coming": true
-        }
       ]
     }
   ],

@@ -49,7 +49,7 @@
       "h2": "Límites",
       "list": [
         {
-          "text": "Se rechaza un `.tar.gz` o `.tgz` que descomprimido supere 2 GB: «Este archivo comprimido es demasiado grande para abrirlo»."
+          "text": "Si un archivo `.tar.gz` o `.tgz` supera los 500 MB al descomprimirse, se rechaza con el aviso «Este archivo comprimido es demasiado grande para abrirlo»."
         },
         {
           "text": "Un `.gz` individual que descomprimido supere 500 MB aparece en la lista, pero no puede extraerse ni convertirse."

@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Mengeksport",
-      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 atau WebM), GIF beranimasi, PowerPoint (`.pptx`) dan Word (`.docx`), melalui Fail › Eksport reka bentuk atau butang **Eksport**"
+      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 atau WebM), GIF, APNG atau WebP beranimasi, PowerPoint (`.pptx`), Word (`.docx`) dan fail projek `.glad`, melalui Fail › Eksport reka bentuk atau butang **Eksport**"
     },
     {
       "label": "Saiz imej",
@@ -43,12 +43,12 @@
     {
       "glyph": "image-minus",
       "title": "Alih keluar latar belakang imej",
-      "text": "**Alih keluar latar belakang** pada bar alat imej atau menu klik kanannya memisahkan subjek daripada foto pada peranti anda."
+      "text": "**Alih keluar latar belakang** pada bar alat imej atau menu klik kanan membuka dialog dengan dua kaedah. **Alih keluar dengan sekali klik** mengesan subjek dengan model kecil terbina dalam (U²-Net) dan menjadikan selebihnya lutsinar. **Mengikut warna** memadam warna yang anda klik, mengikut toleransi yang ditetapkan. Penggunaan pertama bagi kaedah sekali klik memuat turun model dan persekitaran pelaksanaannya, kira-kira 5 MB, daripada laman GladOffice. Selepas itu ia berfungsi di luar talian."
     },
     {
       "glyph": "images",
       "title": "Pustaka imej, ikon dan kod QR",
-      "text": "Gantikan imej dengan imej lain daripada pustaka terbina dalam, tambah ikon dan aset SVG, atau sisipkan kod QR untuk pautan atau teks."
+      "text": "Di bahagian Pustaka dalam panel Elemen, **Pustaka imej** dan **Pustaka aset vektor SVG** menyisipkan imej dan lukisan yang boleh disunting. Panel itu juga menyediakan set ikon yang boleh dicari dan kod QR untuk pautan atau teks. Pilihan **Ganti** pada imej mencadangkan imej daripada pustaka."
     },
     {
       "glyph": "chart-column",
@@ -56,14 +56,19 @@
       "text": "Sisipkan carta dan jadual, dan ubah nombor carta dengan **Edit data**."
     },
     {
-      "glyph": "sparkles",
+      "glyph": "film",
       "title": "Animasi dan video",
-      "text": "Animasikan unsur, kemudian eksport reka bentuk sebagai video MP4 atau WebM atau GIF beranimasi pada 720p, 1080p atau saiz asal halaman."
+      "text": "Animasikan elemen dan eksport reka bentuk sebagai video MP4 atau WebM pada 720p, 1080p atau saiz asal halaman, atau sebagai GIF, APNG atau WebP beranimasi sehingga 720p."
     },
     {
       "glyph": "pen-tool",
       "title": "Lukis dan edit bentuk",
-      "text": "Lukis dengan pen atau penyerlah, dan ubah isian, garis luar, bayang, kecerunan dan tekstur."
+      "text": "Lukis dengan pen atau pen penyerlah serta ubah isian, garis luar, kecerunan dan tekstur."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Kesan, penapis dan butiran",
+      "text": "Anda boleh menambah bayang, cahaya, tepi lembut, pantulan atau garis luar pada bentuk dan imej. Teks juga boleh diberi cahaya. **Penapis** pada imej menukar kecerahan, kontras, ketepuan, kekaburan dan warna. **Tekstur** menambah **Butiran filem** atau corak **Separuh tona** pada imej atau latar belakang halaman."
     },
     {
       "glyph": "layers",
@@ -87,6 +92,12 @@
       "paragraphs": [
         "Setiap halaman menjadi satu halaman PDF pada 96 piksel seinci, supaya reka bentuk A4 atau US Letter menjadi halaman bersaiz A4 atau Letter sebenar. Teks ialah teks sebenar yang boleh dipilih dalam fonnya sendiri apabila fon boleh dibenamkan; jika tidak, ia menjadi sebahagian imej halaman dan notis menamakan fon itu. Pautan kekal boleh diklik.",
         "Eksport HTML dan SVG membenamkan fail fon yang diperlukan."
+      ]
+    },
+    {
+      "h2": "Dengan apl lain",
+      "paragraphs": [
+        "Klik kanan pada imej dan pilih **Sunting imej** untuk menyuntingnya dalam editor [Imej](apps/image) di atas reka bentuk, dengan lapisan, sentuhan semula, isian AI dan pengecaman teks. Tekan **Gunakan** untuk mengembalikan hasilnya. **Sunting imej dalam tab baharu** membuka tab Imej. Menyimpan di situ mengemas kini reka bentuk. Untuk lukisan SVG, **Sunting dalam editor Vektor SVG** membuka [editor Vektor SVG](apps/svg). Untuk audio, **Sunting dalam editor Audio** membuka [editor Audio](apps/audio)."
       ]
     }
   ],

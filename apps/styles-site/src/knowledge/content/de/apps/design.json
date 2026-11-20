@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Exportiert",
-      "text": "PNG, JPG, PDF, SVG, HTML, Video (MP4 oder WebM), animiertes GIF, PowerPoint (`.pptx`) und Word (`.docx`) über Datei › Design exportieren oder die Schaltfläche **Exportieren**"
+      "text": "PNG, JPG, PDF, SVG, HTML, Video (MP4 oder WebM), animiertes GIF, APNG oder WebP, PowerPoint (`.pptx`), Word (`.docx`) und die `.glad`-Projektdatei über Datei › Design exportieren oder **Exportieren**"
     },
     {
       "label": "Bildgröße",
@@ -43,12 +43,12 @@
     {
       "glyph": "image-minus",
       "title": "Bildhintergrund entfernen",
-      "text": "**Hintergrund entfernen** in der Bildsymbolleiste oder im Kontextmenü schneidet das Motiv eines Fotos auf Ihrem Gerät frei."
+      "text": "**Hintergrund entfernen** in der Bildsymbolleiste oder im Kontextmenü bietet zwei Methoden. **Mit einem Klick entfernen** erkennt das Motiv mit dem kleinen integrierten Modell U²-Net und macht den Rest transparent. **Nach Farbe** entfernt eine angeklickte Farbe mit einstellbarer Toleranz. Beim ersten Entfernen per Klick werden Modell und Laufzeitumgebung (etwa 5 MB) von der GladOffice-Website geladen. Danach funktioniert es offline."
     },
     {
       "glyph": "images",
       "title": "Bildbibliothek, Symbole und QR-Codes",
-      "text": "Ersetzen Sie ein Bild durch eines aus der integrierten Bildbibliothek, fügen Sie Symbole und SVG-Assets hinzu oder erstellen Sie einen QR-Code für einen Link oder Text."
+      "text": "Unter „Bibliotheken“ im Bereich „Elemente“ fügen Sie über die **Bildbibliothek** Bilder und über die **Bibliothek für SVG-Vektorgrafiken** bearbeitbare Zeichnungen ein. Dort können Sie auch Symbolsätze durchsuchen oder einen QR-Code für einen Link oder Text erstellen. **Ersetzen** schlägt für ein Bild Alternativen aus der Bibliothek vor."
     },
     {
       "glyph": "chart-column",
@@ -56,14 +56,19 @@
       "text": "Fügen Sie Diagramme und Tabellen ein und ändern Sie die Zahlen eines Diagramms mit **Daten bearbeiten**."
     },
     {
-      "glyph": "sparkles",
+      "glyph": "film",
       "title": "Animation und Video",
-      "text": "Animieren Sie Elemente und exportieren Sie das Design als MP4- oder WebM-Video oder animiertes GIF in 720p, 1080p oder der Seitengröße."
+      "text": "Animieren Sie Elemente und exportieren Sie das Design als MP4- oder WebM-Video in 720p, 1080p oder der Seitengröße. Animiertes GIF, APNG und WebP unterstützen bis zu 720p."
     },
     {
       "glyph": "pen-tool",
       "title": "Formen zeichnen und bearbeiten",
-      "text": "Zeichnen Sie mit Stift oder Textmarker und ändern Sie Füllungen, Konturen, Schatten, Verläufe und Texturen."
+      "text": "Zeichnen Sie mit Stift oder Textmarker und ändern Sie Füllungen, Konturen, Farbverläufe und Texturen."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Effekte, Filter und Körnung",
+      "text": "Formen und Bilder können Schatten, Leuchteffekte, weiche Kanten, Spiegelungen oder Konturen erhalten; auch Text kann leuchten. Mit **Filter** ändern Sie Helligkeit, Kontrast, Sättigung, Unschärfe und Farbe eines Bildes. **Textur** versieht ein Bild oder den Seitenhintergrund mit **Filmkorn** oder einem **Halbtonraster**."
     },
     {
       "glyph": "layers",
@@ -87,6 +92,12 @@
       "paragraphs": [
         "Jede Seite wird zu einer PDF-Seite mit 96 Pixeln pro Zoll, sodass ein Design in A4 oder US Letter eine Seite mit den tatsächlichen Maßen von A4 oder Letter ergibt. Text bleibt echter, auswählbarer Text in seiner Schrift, wenn diese eingebettet werden kann. Andernfalls wird er Teil des Seitenbildes, und ein Hinweis nennt die Schrift. Links bleiben anklickbar.",
         "HTML- und SVG-Exporte betten die benötigten Schriftdateien ein."
+      ]
+    },
+    {
+      "h2": "Zusammenspiel mit anderen Apps",
+      "paragraphs": [
+        "Klicken Sie ein Bild rechts an und wählen Sie **Bild bearbeiten**. Über dem Design öffnet sich der [Bildeditor](apps/image) mit Ebenen, Retusche, KI-Füllung und Texterkennung. **Anwenden** übernimmt das Ergebnis. **Bild in neuem Tab bearbeiten** öffnet einen Bild-Tab; Speichern aktualisiert das Design. Mit **Im SVG-Vektorgrafik-Editor bearbeiten** öffnen Sie SVG-Zeichnungen im [SVG-Vektorgrafik-Editor](apps/svg), mit **Im Audioeditor bearbeiten** Klänge im [Audioeditor](apps/audio)."
       ]
     }
   ],

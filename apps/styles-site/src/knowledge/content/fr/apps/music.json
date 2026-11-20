@@ -21,19 +21,23 @@
     },
     {
       "label": "Bibliothèque musicale",
-      "text": "Plus de 1,300 morceaux prêts à ouvrir comme copies, dont des œuvres classiques de sources du domaine public."
+      "text": "1 502 morceaux prêts à ouvrir sous forme de copie : 1 270 originaux et 232 œuvres classiques tirées de partitions du domaine public."
+    },
+    {
+      "label": "Zoom",
+      "text": "De 50 % à 200 %. À l’ouverture d’une partition, **Ajuster à la largeur (jusqu’à 100 %)** est activé. Ctrl+molette, Ctrl+= et Ctrl+− règlent le zoom, Ctrl+0 réajuste la largeur et Ctrl+Alt+1 affiche la taille à 100 %."
     }
   ],
   "features": [
     {
       "glyph": "pencil-line",
       "title": "Écrivez des notes sur la portée",
-      "text": "Cliquez sur la portée ou tapez A à G pour écrire une note ; choisissez sa durée avec les touches 1 à 7. Liaisons de prolongation, triolets, points, accords sur une hampe et jusqu’à huit voix par portée sont pris en charge."
+      "text": "Cliquez sur la portée ou tapez de A à G pour écrire une note. Choisissez sa durée avec les touches 1 à 7. Vous pouvez utiliser des liaisons de prolongation, des triolets, des notes pointées, des accords sur une même hampe et une seconde voix. Une partition importée peut afficher jusqu’à huit voix par portée."
     },
     {
       "glyph": "layers",
       "title": "Accords avec accompagnement",
-      "text": "Saisissez des symboles comme Am7 ou D/F# au-dessus des mesures. Les pistes de nappe, arpège, ligne de basse et batterie suivent ces accords ; convertissez chacune en notes pour la modifier."
+      "text": "Saisissez des accords comme Am7 ou D/F# au-dessus des mesures. Ils servent de base aux pistes de nappe, d’arpège, de basse et de batterie dans le style choisi (pop, ballade, rock, disco, bossa nova ou valse). Convertissez n’importe laquelle de ces pistes en notes pour la modifier."
     },
     {
       "glyph": "lightbulb",
@@ -48,12 +52,12 @@
     {
       "glyph": "repeat",
       "title": "Reprises, fins et renvois",
-      "text": "La partition conserve les signes de reprise, premières et secondes fins, D.C., D.S., segno et coda tels qu’écrits. La lecture les suit et **Boucle** répète les mesures sélectionnées."
+      "text": "La partition conserve les barres de reprise, les fins de première et de seconde fois, les indications D.C. et D.S., le segno et la coda tels qu’ils sont écrits. Les paramètres du morceau permettent d’ajouter des débuts et fins de reprise ainsi que des fins alternatives à n’importe quelle mesure. La lecture en tient compte ; **Boucle** répète les mesures sélectionnées."
     },
     {
       "glyph": "music-4",
-      "title": "Nuances, liaisons et ornements",
-      "text": "L’onglet **Signes** ajoute liaisons de phrasé, nuances, soufflets, trilles, gruppettos, mordants, trémolos, lignes d’octave, pizz., arco et indications d’expression. Les paroles apparaissent sous la portée."
+      "title": "Nuances, liaisons, paroles et autres signes",
+      "text": "L’onglet **Signes** ajoute liaisons de phrasé, nuances, soufflets, accents, trilles, gruppettos, mordants, trémolos, lignes d’octave, indications pizz. et arco, expressions et repères de répétition. Appuyez sur L ou sur **Paroles** pour saisir le texte sous les notes, syllabe par syllabe."
     },
     {
       "glyph": "arrow-up-down",
@@ -62,8 +66,8 @@
     },
     {
       "glyph": "metronome",
-      "title": "Métronome et décompte",
-      "text": "Le métronome marque chaque temps pendant la lecture ; un décompte d’une ou deux mesures précède le départ."
+      "title": "Lecture, métronome et décompte",
+      "text": "La barre d’espace lance la lecture ou la met en pause. Les boutons Arrêter et Boucle se trouvent à côté de Lecture. Le métronome marque chaque temps pendant la lecture ; un décompte d’une ou deux mesures précède le début du morceau."
     },
     {
       "glyph": "keyboard",
@@ -73,7 +77,7 @@
     {
       "glyph": "library",
       "title": "Une bibliothèque de morceaux prêts à l’emploi",
-      "text": "Recherchez par mots ou étiquettes dans la bibliothèque, écoutez un morceau et ouvrez une copie pour le modifier. Les fichiers de partition sont sous CC0, libres pour tout usage."
+      "text": "Ouvrez la bibliothèque avec Fichier › Bibliothèque musicale… ou le bouton **Bibliothèque**. Recherchez par nom, ambiance, usage, instrument ou pays. Sous **Jeux**, filtrez par type de scène. Écoutez un morceau, puis ouvrez-en une copie pour le modifier. Les fichiers de partition sont sous licence CC0 et libres pour tout usage."
     },
     {
       "glyph": "printer",
@@ -83,14 +87,14 @@
     {
       "glyph": "sparkles",
       "title": "L’IA lit et modifie la partition",
-      "text": "Avec un fournisseur d’IA configuré, l’assistant peut lire, écrire et vérifier la partition. Chaque modification constitue une étape annulable."
+      "text": "L’assistant IA est facultatif et reste masqué tant que vous n’avez pas ajouté votre fournisseur d’IA ou connecté un agent. Il peut ensuite lire, écrire et vérifier la partition. Chacune de ses modifications s’annule séparément."
     }
   ],
   "sections": [
     {
       "h2": "Ouverture d’autres fichiers de notation",
       "paragraphs": [
-        "À l’ouverture d’un MusicXML, MIDI ou ABC, l’application le convertit en partition interne et affiche un **Rapport de conversion** indiquant tout ce qui n’a pas été repris exactement, par partie et mesure. Les notes ne sont jamais inventées ni corrigées.",
+        "À l’ouverture d’un fichier MusicXML, compressé (`.mxl`) ou non, MIDI ou ABC, l’application le convertit dans son propre format de partition. Le **Rapport de conversion** signale par partie et par mesure tout ce qui n’a pas pu être repris à l’identique. Aucune note n’est ajoutée ni corrigée.",
         "Un fichier `.xml` ordinaire s’ouvre dans Code et texte depuis l’accueil. Pour ouvrir un MusicXML enregistré en `.xml`, utilisez Fichier › Importer… dans Musique et partitions."
       ]
     },

@@ -55,15 +55,15 @@
     {
       "h2": "Cara aplikasi Imej mengendalikan WebP",
       "paragraphs": [
-        "Aplikasi Imej membuka WebP dengan penyahkod pelayar sendiri dan menyimpan WebP dengan ketelusan pada kualiti yang anda pilih dalam Simpan Sebagai (90 pada awalnya). WebP beranimasi dibuka sebagai bingkai pertama. Apabila imej yang diubah disimpan, metadata EXIF dan XMP serta profil warna tidak ditulis.",
-        "WebP disimpan dengan pengekod pelayar sendiri, yang tersedia dalam Chrome, Edge dan Firefox; hasil mungkin berbeza sedikit antara pelayar. Safari tiada pengekod WebP, jadi imej yang disimpan sebagai WebP di situ mendapat data PNG dengan nama `.webp`. Simpan sebagai WebP dalam pelayar lain."
+        "Apl Imej membuka WebP dengan penyahkod pelayar dan menyimpan WebP dengan kelutsinaran. Simpan dengan kehilangan pada kualiti pilihan anda (nilai awal 90) atau tandakan **Tanpa kehilangan** untuk mengekalkan setiap piksel. WebP beranimasi dibuka sebagai bingkai dengan masa tundanya dan disimpan semula sebagai animasi. Apabila imej yang diubah disimpan, metadata EXIF dan XMP serta profil warna tidak ditulis.",
+        "WebP dengan kehilangan ditulis menggunakan pengekod pelayar yang tersedia pada Chrome, Edge dan Firefox. Oleh itu, hasilnya mungkin sedikit berbeza antara pelayar. WebP tanpa kehilangan menggunakan pengekod GladOffice. Safari tidak boleh menulis WebP: Simpan Sebagai tidak menawarkan WebP di situ dan fail `.webp` yang disunting disimpan sebagai PNG di sebelah asal."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Membuka dan menyunting WebP serta menyimpannya dengan ketelusan pada kualiti pilihan anda. Menyimpan WebP sebagai PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP atau ICO."
+      "text": "Membuka dan menyunting WebP pegun atau beranimasi serta menyimpannya dengan kelutsinaran, dengan atau tanpa kehilangan. Menyimpan WebP sebagai PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP atau ICO."
     }
   ],
   "compare": {

@@ -35,6 +35,9 @@
     },
     {
       "text": "L’ordre des lignes de la boîte de dialogue, une page par photo."
+    },
+    {
+      "text": "L’orientation de la prise de vue : si les données EXIF indiquent une rotation, la photo est tournée ou retournée en miroir pour apparaître à l’endroit sur sa page."
     }
   ],
   "changes": [
@@ -64,5 +67,11 @@
     "convert/webp-to-pdf",
     "formats/jpg",
     "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Puis-je créer un PDF distinct pour chaque photo ?",
+      "a": "Oui. La conversion par lots, accessible sous les étapes, crée un PDF par photo. **Format de page** propose par défaut **Adapter à l’image** ; **Marge (mm)** s’applique aux formats A4 et Lettre."
+    }
   ]
 }

@@ -47,6 +47,12 @@
           "text": "Bij omzetting naar SRT verdwijnen de header, ondertitelidentificaties, ondertitelinstellingen en `NOTE`-, `STYLE`- en `REGION`-blokken. `<i>`, `<b>` en `<u>` blijven behouden; spreker- en klassetags worden verwijderd."
         }
       ]
+    },
+    {
+      "h2": "WebVTT in de video-editor",
+      "paragraphs": [
+        "Een `.vtt`-bestand kan als ondertiteling dienen voor video's die je maakt in de [Video-editor](apps/movie). Sleep het bestand naar de video of kies Ondertiteling importeren… in het menu van de rij Ondertiteling. Segmentinstellingen en opmaak worden niet overgenomen. Met Ondertiteling exporteren (.vtt) in dat menu sla je de ondertiteling weer op als WebVTT. HyperFrames-export voegt een bestand `captions.vtt` toe aan de ZIP."
+      ]
     }
   ],
   "apps": [
@@ -89,7 +95,7 @@
   "faq": [
     {
       "q": "Kan ik de video met deze ondertitels bekijken in GladOffice?",
-      "a": "Nee. De [app Video](apps/video) speelt de video af maar laadt geen ondertitelbestanden."
+      "a": "Niet in de [Video-app](apps/video): die speelt een videobestand af zonder ondertiteling te laden. Ondertiteling die je in de video-editor importeert, wordt over de door jou gemaakte video weergegeven."
     }
   ]
 }

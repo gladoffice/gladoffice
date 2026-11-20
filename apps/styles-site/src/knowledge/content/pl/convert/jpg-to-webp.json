@@ -15,7 +15,7 @@
     },
     {
       "title": "Zapisz jako WebP",
-      "text": "Wybierz Plik › Zapisz jako… i **Obraz WebP (.webp)** w polu **Zapisz jako typ**. Okno **Jakość** ma suwak od 1 do 100, początkowo 90, i wynikowy rozmiar. Naciśnij **OK** i wybierz miejsce zapisu."
+      "text": "Wybierz Plik › Zapisz jako…, a w polu **Typ pliku** wybierz **Obraz WebP (.webp)**. Karta **Opcje WebP** pokazuje suwak **Jakość** od 1 do 100 (domyślnie 90) oraz wynikowy rozmiar pliku. Zaznacz **Bezstratnie**, by zachować każdy piksel. Kliknij **OK** i wybierz miejsce zapisu."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "WebP jest stratny: zdjęcie jest ponownie kompresowane, więc traci nieco więcej szczegółów."
     },
     {
-      "text": "Plik zapisuje koder WebP przeglądarki. Chrome, Edge i Firefox go mają. Safari nie: tam plik zawiera dane PNG pod nazwą `.webp`, więc do konwersji użyj innej przeglądarki."
+      "text": "Safari nie zapisuje WebP, więc Zapisz jako oferuje go tylko w Chrome, Edge, Firefoksie i innych przeglądarkach kodujących WebP. Plik stratny zapisuje koder przeglądarki."
     },
     {
       "text": "Dane EXIF zdjęcia (data, aparat, lokalizacja) nie są kopiowane, więc nie trafią też do witryny."

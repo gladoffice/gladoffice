@@ -110,7 +110,7 @@
   "faq": [
     {
       "q": "Tôi có thể mở SVG hoặc MusicXML ở đây không?",
-      "a": "SVG mở trong Mã và văn bản cùng bản xem trước ảnh. Bản nhạc `.musicxml` mở trong [ứng dụng Âm nhạc và bản nhạc](apps/music)."
+      "a": "Bản vẽ `.svg` mở trong [ứng dụng Đồ họa vectơ SVG](apps/svg). Tệp › Mở bằng › Mã và văn bản hiện mã nguồn XML cạnh bản xem trước. Bản nhạc `.musicxml` mở trong [ứng dụng Âm nhạc và bản nhạc](apps/music)."
     }
   ]
 }

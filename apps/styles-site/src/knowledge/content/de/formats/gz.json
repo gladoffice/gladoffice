@@ -51,7 +51,7 @@
           "text": "Jede andere `.gz` wird als die eine enthaltene Datei angezeigt, mit dem im Header gespeicherten Namen oder dem Dateinamen ohne `.gz`. Öffnen Sie sie von dort, etwa eine Protokolldatei in [Code & Text](apps/text)."
         },
         {
-          "text": "Eine `.tar.gz` oder `.tgz`, die entpackt über 2 GB groß ist, wird als zu groß abgelehnt. Eine einzelne Datei über 500 MB wird aufgelistet, aber nicht entpackt."
+          "text": "Eine `.tar.gz`- oder `.tgz`-Datei, die entpackt mehr als 500 MB ergibt, wird als zu groß abgelehnt. Einzeldateien über 500 MB werden aufgelistet, aber nicht entpackt."
         }
       ]
     }

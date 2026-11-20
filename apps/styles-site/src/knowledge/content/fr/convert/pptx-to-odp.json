@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez au format ODP",
-      "text": "Choisissez Fichier › Enregistrer sous…, puis `.odp` dans la liste Type de fichier. La liste avertit que la présentation sera convertie."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis `.odp` dans la liste des types de fichier. Un avertissement dans la liste indique que la présentation sera convertie."
     },
     {
       "title": "Choisissez l’emplacement",

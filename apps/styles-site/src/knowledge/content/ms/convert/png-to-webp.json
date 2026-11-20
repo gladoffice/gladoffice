@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai WebP",
-      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej WebP (.webp)** di bawah **Simpan sebagai jenis**. Dialog **Kualiti** menunjukkan peluncur dari 1 hingga 100, bermula pada 90, bersama saiz fail yang terhasil. Tekan **OK**, kemudian pilih tempat simpanan."
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej WebP (.webp)** di bawah **Simpan sebagai jenis**. Kad **Pilihan WebP** menunjukkan peluncur **Kualiti** dari 1 hingga 100, bermula pada 90, serta saiz fail yang terhasil. Tandakan **Tanpa kehilangan** untuk mengekalkan setiap piksel. Tekan **OK**, kemudian pilih tempat simpanan."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "WebP ditulis dengan kehilangan data pada kualiti pilihan anda, bukan tanpa kehilangan. Teks halus dan garis nipis mungkin sedikit kabur."
+      "text": "WebP dimampatkan dengan kehilangan pada kualiti yang anda pilih, kecuali jika anda menandakan **Tanpa kehilangan**. Pemampatan dengan kehilangan boleh mengurangkan sedikit ketajaman teks halus dan garis nipis."
     },
     {
-      "text": "Pengekod WebP pelayar anda sendiri menulis fail. Chrome, Edge dan Firefox mempunyainya. Safari tiada: di situ fail ialah data PNG dengan nama `.webp`, jadi gunakan pelayar lain untuk penukaran ini."
+      "text": "WebP dengan kehilangan ditulis oleh pengekod pelayar, manakala WebP tanpa kehilangan ditulis oleh pengekod GladOffice. Safari tidak boleh menulis WebP langsung, jadi format itu tidak ditawarkan dalam Simpan Sebagai. Gunakan Chrome, Edge atau Firefox untuk penukaran ini."
     },
     {
       "text": "PNG 16 bit disimpan dengan 8 bit setiap saluran, iaitu had WebP."
@@ -42,9 +42,9 @@
   ],
   "sections": [
     {
-      "h2": "Aplikasi Imej menulis WebP berkehilangan",
+      "h2": "WebP dengan atau tanpa kehilangan",
       "paragraphs": [
-        "WebP mempunyai mod tanpa kehilangan data, tetapi aplikasi Imej menulis WebP berkehilangan. Untuk tangkap layar teks dan seni piksel yang mesti kekal tepat, simpan PNG."
+        "WebP dengan kehilangan menghasilkan fail paling kecil untuk foto dan grafik besar. Untuk tangkapan skrin teks atau seni piksel yang perlu kekal tepat, tandakan **Tanpa kehilangan**. WebP mengekalkan setiap piksel PNG, dan peluncur kualiti dimatikan."
       ]
     }
   ],

@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Eksportuje",
-      "text": "PNG, JPG, PDF, SVG, HTML, wideo (MP4 lub WebM), animowany GIF, PowerPoint (`.pptx`) i Word (`.docx`) przez Plik › Eksportuj projekt lub przycisk **Eksportuj**"
+      "text": "PNG, JPG, PDF, SVG, HTML, wideo (MP4 lub WebM), animowany GIF, APNG lub WebP, PowerPoint (`.pptx`), Word (`.docx`) i plik projektu `.glad`, przez Plik › Eksportuj projekt lub przycisk **Eksportuj**"
     },
     {
       "label": "Rozmiar obrazu",
@@ -43,12 +43,12 @@
     {
       "glyph": "image-minus",
       "title": "Usuwanie tła obrazu",
-      "text": "**Usuń tło** na pasku obrazu lub w jego menu kontekstowym wycina obiekt ze zdjęcia na Twoim urządzeniu."
+      "text": "**Usuń tło** na pasku narzędzi obrazu lub w menu kontekstowym otwiera okno z dwiema metodami. **Usuń jednym kliknięciem** znajduje obiekt za pomocą małego wbudowanego modelu U²-Net i zamienia resztę obrazu w przezroczyste tło. **Według koloru** usuwa wskazany kolor z wybraną tolerancją. Przy pierwszym użyciu usuwania jednym kliknięciem aplikacja pobiera model i środowisko uruchomieniowe z witryny GladOffice (około 5 MB). Później działa bez połączenia."
     },
     {
       "glyph": "images",
       "title": "Biblioteka obrazów, ikony i kody QR",
-      "text": "Zastąp obraz innym z wbudowanej biblioteki obrazów, dodaj ikony i zasoby SVG lub wstaw kod QR z linkiem albo tekstem."
+      "text": "W sekcji Biblioteki panelu Elementy **Biblioteka obrazów** i **Biblioteka zasobów wektorowych SVG** pozwalają wstawiać obrazy i edytowalne rysunki. W panelu można też wyszukiwać zestawy ikon i tworzyć kody QR z linku lub tekstu. Polecenie **Zastąp** przy obrazie proponuje inne obrazy z biblioteki."
     },
     {
       "glyph": "chart-column",
@@ -56,14 +56,19 @@
       "text": "Wstawiaj wykresy i tabele oraz zmieniaj liczby na wykresie za pomocą **Edytuj dane**."
     },
     {
-      "glyph": "sparkles",
+      "glyph": "film",
       "title": "Animacja i wideo",
-      "text": "Animuj elementy, a następnie eksportuj projekt jako wideo MP4 lub WebM albo animowany GIF, w 720p, 1080p lub w rozmiarze strony."
+      "text": "Animuj elementy, a następnie wyeksportuj projekt jako wideo MP4 lub WebM w 720p, 1080p albo w rozmiarze strony. Możesz też zapisać animowany GIF, APNG lub WebP o rozdzielczości do 720p."
     },
     {
       "glyph": "pen-tool",
       "title": "Rysowanie i edycja kształtów",
-      "text": "Rysuj piórem lub zakreślaczem, zmieniaj wypełnienia, kontury, cienie, gradienty i tekstury."
+      "text": "Rysuj piórem lub zakreślaczem i zmieniaj wypełnienia, kontury, gradienty i tekstury."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Efekty, filtry i ziarnistość",
+      "text": "Do kształtów i obrazów możesz dodać cień, poświatę, miękkie krawędzie, odbicie lub kontur. Poświatę można też zastosować do tekstu. **Filtry** zmieniają jasność, kontrast, nasycenie, rozmycie i kolor obrazu. Opcja **Tekstura** dodaje **Ziarno filmowe** lub wzór **Półtony** do obrazu albo tła strony."
     },
     {
       "glyph": "layers",
@@ -87,6 +92,12 @@
       "paragraphs": [
         "Każda strona staje się jedną stroną PDF, w skali 96 pikseli na cal, dzięki czemu projekt A4 lub US Letter daje stronę o rzeczywistych wymiarach A4 lub Letter. Tekst pozostaje zaznaczalny i we własnej czcionce, jeśli można ją osadzić; w przeciwnym razie staje się częścią obrazu strony, a powiadomienie wskazuje czcionkę. Linki pozostają klikalne.",
         "Eksport HTML i SVG osadza potrzebne pliki czcionek."
+      ]
+    },
+    {
+      "h2": "Współpraca z innymi aplikacjami",
+      "paragraphs": [
+        "Kliknij obraz prawym przyciskiem i wybierz **Edytuj obraz**. Nad projektem otworzy się edytor [Obraz](apps/image) z warstwami, retuszem, wypełnianiem przez AI i rozpoznawaniem tekstu. **Zastosuj** wstawia wynik z powrotem do projektu. **Edytuj obraz w nowej karcie** otwiera kartę aplikacji Obraz, a zapis w tej karcie aktualizuje projekt. Rysunek SVG otworzysz w edytorze [Grafika wektorowa SVG](apps/svg) poleceniem **Edytuj w edytorze grafiki wektorowej SVG**, a dźwięk w edytorze [Audio](apps/audio) poleceniem **Edytuj w edytorze audio**."
       ]
     }
   ],

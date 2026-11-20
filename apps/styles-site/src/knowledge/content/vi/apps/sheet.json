@@ -37,7 +37,7 @@
     {
       "glyph": "chart-column",
       "title": "Biểu đồ và biểu đồ thu nhỏ",
-      "text": "Chèn biểu đồ cột, thanh, đường, miền, tròn, phân tán, radar, vành khuyên và kết hợp, hoặc Biểu đồ đề xuất từ vùng chọn. Biểu đồ thu nhỏ vẽ đường, cột hoặc biểu đồ thắng/thua nhỏ trong ô."
+      "text": "Chèn biểu đồ cột, thanh, đường, vùng, tròn, phân tán, ra đa, vành khuyên hoặc kết hợp, hoặc dùng Biểu đồ đề xuất cho vùng chọn. Thẻ Thiết kế biểu đồ đổi loại, bố cục và màu. **Ngăn định dạng** đặt chú giải, nhãn dữ liệu, đường lưới và giá trị tối thiểu, tối đa của trục giá trị. Biểu đồ thu nhỏ hiển thị đường, cột hoặc thắng/thua trong một ô."
     },
     {
       "glyph": "table",
@@ -47,12 +47,12 @@
     {
       "glyph": "paintbrush",
       "title": "Định dạng như Excel",
-      "text": "Định dạng số, kiểu ô, viền, màu tô, ô gộp, Sao chép định dạng và Định dạng có điều kiện. Định dạng ô có cùng các tab như Excel: Số, Căn chỉnh, Phông chữ, Viền, Tô màu và Bảo vệ."
+      "text": "Định dạng số, kiểu ô, đường viền, màu tô, ô gộp, Sao chép định dạng và Định dạng có điều kiện với thanh dữ liệu, thang màu và bộ biểu tượng. Định dạng ô có các thẻ như trong Excel: Số, Căn chỉnh, Phông chữ, Đường viền, Tô màu và Bảo vệ."
     },
     {
       "glyph": "funnel",
       "title": "Sắp xếp, lọc và làm sạch dữ liệu",
-      "text": "Tab Dữ liệu có Sắp xếp, Sắp xếp tùy chỉnh…, Bộ lọc, Xóa trùng lặp, Chuyển văn bản thành cột, Điền nhanh, Xác thực dữ liệu, Hợp nhất dữ liệu, Tổng phụ và Dò tìm mục tiêu."
+      "text": "Thẻ Dữ liệu có Sắp xếp, Sắp xếp tùy chỉnh, Lọc, Xóa mục trùng, Tách văn bản thành cột, Điền nhanh, Xác thực dữ liệu, Hợp nhất, Tổng phụ, Nhóm và Tìm giá trị mục tiêu. **Từ văn bản/CSV** nhập tệp văn bản và **Gộp sổ làm việc** thêm các trang tính từ tệp Excel khác vào sổ hiện tại."
     },
     {
       "glyph": "file-spreadsheet",
@@ -62,7 +62,7 @@
     {
       "glyph": "braces",
       "title": "JSON và HTML",
-      "text": "Danh sách bản ghi `.json` mở thành trang tính qua Tệp › Mở bằng; Lưu ghi lại thành JSON. Lưu dưới dạng có JSON cho trang tính hiện tại; Xuất HTML… ghi một trang web với một bảng mỗi trang tính. Xem [XLSX sang JSON](convert/xlsx-to-json) và [XLSX sang HTML](convert/xlsx-to-html)."
+      "text": "Danh sách bản ghi `.json` mở thành trang tính qua Tệp › Mở bằng; Lưu ghi lại dưới dạng JSON. Lưu dưới dạng ghi trang tính hiện hành thành JSON, CSV hoặc TSV. Xuất HTML… tạo một trang web có một bảng cho mỗi trang tính. Xem [XLSX sang JSON](convert/xlsx-to-json) và [XLSX sang HTML](convert/xlsx-to-html)."
     },
     {
       "glyph": "printer",
@@ -75,14 +75,14 @@
       "text": "Bảo vệ trang tính, Bảo vệ sổ làm việc và Cho phép chỉnh sửa các vùng nằm trên tab Xem lại, cùng ghi chú và nhận xét."
     },
     {
-      "glyph": "file-cog",
-      "title": "Giữ macro",
-      "text": "Sổ làm việc `.xlsm` mở và lưu thành `.xlsm` với macro nguyên trạng. GladOffice không bao giờ chạy chúng."
+      "glyph": "image-minus",
+      "title": "Ảnh và xóa nền",
+      "text": "Chèn ảnh, biểu tượng, ô đánh dấu, hộp văn bản, liên kết, phương trình và ký hiệu. Bấm chuột phải vào ảnh rồi chọn **Xóa nền**. **Xóa bằng một lần bấm** dùng mô hình AI U²-Net chạy trên thiết bị để nhận diện chủ thể. **Theo màu** xóa màu bạn chọn. Mô hình khoảng 5 MB, tải một lần từ trang GladOffice rồi dùng được ngoại tuyến. **Chỉnh sửa ảnh** mở ảnh trong [ứng dụng Ảnh](apps/image)."
     },
     {
       "glyph": "sparkles",
-      "title": "Kiểm tra bằng AI, Phân tích bằng AI và Dịch",
-      "text": "Sau khi bạn thêm nhà cung cấp AI, Kiểm tra bằng AI và Phân tích bằng AI xuất hiện trên tab Trang đầu, còn Dịch trên tab Xem lại."
+      "title": "Trợ lý AI",
+      "text": "Sau khi thêm khóa của nhà cung cấp AI, Kiểm tra bằng AI và Phân tích bằng AI xuất hiện trong thẻ Trang chủ, còn Dịch trong thẻ Xem lại. Trợ lý hoặc tác nhân bạn kết nối qua MCP hay dòng lệnh còn có thể đặt bước chia trục, chuyển chuỗi dữ liệu sang trục phụ hoặc thêm đường xu hướng tuyến tính."
     },
     {
       "glyph": "image-off",
@@ -95,7 +95,8 @@
       "h2": "Lưu và xuất",
       "paragraphs": [
         "Khi lưu `.xlsx`, chỉnh sửa được ghi vào tệp gốc. Phần ứng dụng không thay đổi, như biểu đồ không sửa được, giữ nguyên. Lưu kết thúc bằng kiểm tra tương thích, sửa những gì Excel sẽ từ chối hoặc sửa chữa.",
-        "Tệp `.xls` hoặc `.ods` giữ định dạng: Lưu ghi lại thành `.xls` hoặc `.ods`. `.csv` và `.tsv` cũng lưu đúng định dạng gốc. Nếu sổ làm việc có nhiều hơn các giá trị, ứng dụng hỏi trước có giữ định dạng văn bản hay lưu thành `.xlsx`."
+        "Tệp `.xls` hoặc `.ods` giữ định dạng: Lưu ghi lại thành `.xls` hoặc `.ods`. `.csv` và `.tsv` cũng lưu đúng định dạng gốc. Nếu sổ làm việc có nhiều hơn các giá trị, ứng dụng hỏi trước có giữ định dạng văn bản hay lưu thành `.xlsx`.",
+        "Sổ làm việc `.xlsm` được lưu thành `.xlsm` và giữ nguyên macro. GladOffice không bao giờ chạy chúng."
       ]
     },
     {
@@ -105,14 +106,10 @@
           "text": "`.xlsb` mở thành bản sao `.xlsx` mới chỉ với giá trị, công thức và định dạng ngày. Định dạng khác không đi kèm."
         },
         {
-          "text": "Nếu bộ chuyển đổi tài liệu không chạy được, `.xls` hoặc `.ods` mở thành bản sao `.xlsx` mới chỉ có giá trị, công thức và định dạng ngày."
+          "text": "Khi bộ chuyển đổi tài liệu không chạy được, tệp `.xls` hoặc `.ods` mở dưới dạng bản sao `.xlsx` mới, giữ các giá trị và định dạng ngày. `.ods` giữ công thức; hầu hết công thức `.xls` chỉ giữ kết quả."
         },
         {
           "text": "In và Xuất PDF nhận tối đa 50,000 ô một lần; đặt Vùng in cho trang tính lớn hơn."
-        },
-        {
-          "text": "Sắp hỗ trợ tệp Apple Numbers trong bản Beta.",
-          "coming": true
         }
       ]
     }

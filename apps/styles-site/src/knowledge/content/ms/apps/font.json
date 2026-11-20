@@ -16,8 +16,8 @@
       "text": "Tidak. Aplikasi Fon ialah pemapar."
     },
     {
-      "label": "Tidak membuka",
-      "text": "Koleksi fon (`.ttc`, `.otc`)"
+      "label": "Koleksi fon (`.ttc`, `.otc`)",
+      "text": "Fon pertama dalam fail dibuka dan ditulis oleh Simpan Sebagai; fon yang lain tidak boleh dipilih"
     }
   ],
   "features": [

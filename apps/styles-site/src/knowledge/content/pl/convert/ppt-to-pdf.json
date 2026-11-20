@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz PPT",
-      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz… i plik `.ppt`. Za pierwszym razem pobiera się konwerter biurowy (około 35 MB); widać postęp i przycisk Anuluj."
+      "text": "Na tej stronie kliknij **Otwórz prezentację**, a następnie wybierz Plik › Otwórz… i wskaż `.ppt`. Przy pierwszym użyciu pobierze się konwerter biurowy (około 35 MB). Obok paska postępu pojawi się przycisk Anuluj."
     },
     {
       "title": "Sprawdź slajdy",

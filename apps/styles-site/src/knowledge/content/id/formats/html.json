@@ -50,7 +50,7 @@
           "text": "File › Ekspor sebagai Word… mengonversi tata letak halaman menjadi `.docx`: judul, paragraf, daftar, dan tabel menjadi konten Word, sedangkan hal yang tidak didukung Word, seperti gradasi, menjadi gambar."
         },
         {
-          "text": "File › Cetak… mencetak halaman hasil render; dialog cetak browser dapat menyimpannya sebagai PDF."
+          "text": "File › Cetak… mencetak tampilan halaman, dan dialog cetak browser dapat menyimpannya sebagai PDF."
         }
       ]
     },

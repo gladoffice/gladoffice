@@ -48,6 +48,9 @@
     },
     {
       "text": "Gambar yang tidak bisa ditanam Markdown menjadi teks alternatifnya, dan catatan memberi tahu hal itu."
+    },
+    {
+      "text": "Perubahan yang dilacak dan belum ditinjau disimpan seolah-olah sudah diterima: teks yang disisipkan tetap ada, sedangkan teks yang dihapus tidak disertakan."
     }
   ],
   "sections": [

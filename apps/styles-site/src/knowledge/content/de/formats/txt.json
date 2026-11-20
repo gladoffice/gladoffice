@@ -43,7 +43,7 @@
           "text": "Speichert Dateien aus älteren Codierungen oder UTF-16 ohne Byte-Reihenfolgemarkierung als UTF-8, sofern Sie unter Mit Codierung speichern nicht die ursprüngliche Codierung wählen. UTF-8- und UTF-16-Dateien mit Byte-Reihenfolgemarkierung behalten ihre Codierung; unbearbeitete Dateien werden Byte für Byte zurückgespeichert."
         },
         {
-          "text": "Bietet Suchen und Ersetzen, Zeilen umbrechen, Rechtschreibung prüfen und Datei › Drucken."
+          "text": "Bietet Suchen und Ersetzen, Zeilenumbruch, Rechtschreibprüfung (zunächst ausgeschaltet) und Datei › Drucken… zum Drucken des Texts."
         },
         {
           "text": "Ein neues Textdokument heißt `Untitled.txt`. Ist die erste Zeile eine Markdown-Überschrift, wird es nach ihr benannt und zu einer `.md`-Datei."

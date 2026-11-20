@@ -55,7 +55,7 @@
     },
     {
       "q": "هل يمكنني مزج WebP مع JPG وPNG في PDF واحد؟",
-      "a": "نعم. يقبل مربع حوار دمج الملفات صور PNG وJPEG وGIF وBMP وWebP معًا، إلى جانب ملفات PDF وOffice."
+      "a": "نعم. يقبل مربع حوار دمج الملفات صور WebP وPNG وJPEG وGIF وBMP وAVIF وTIFF وHEIC وPSD، إلى جانب ملفات PDF وOffice."
     }
   ],
   "related": [

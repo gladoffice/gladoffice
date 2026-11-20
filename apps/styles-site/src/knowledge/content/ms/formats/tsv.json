@@ -55,7 +55,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Membuka TSV sebagai helaian dan menyimpannya semula sebagai TSV. Menyimpannya sebagai `.xlsx` atau JSON, mengeksport CSV, PDF atau halaman web, dan Fail › Buka dengan › Kod & Teks memaparkan teks mentah."
+      "text": "Membuka TSV sebagai helaian dan menyimpannya semula sebagai TSV. Fail › Simpan Sebagai… juga menghasilkan `.xlsx`, CSV, JSON, atau `.xls` dan `.ods` melalui penukar dokumen. Apl boleh mengeksport PDF atau halaman web, dan Fail › Buka dengan › Kod & Teks memaparkan teks mentah."
     },
     {
       "app": "text",

@@ -30,6 +30,9 @@
     },
     {
       "text": "Selecteerbare, doorzoekbare tekst en klikbare weblinks."
+    },
+    {
+      "text": "De koppen van het document worden geneste bladwijzers waarop je in een PDF-lezer kunt klikken."
     }
   ],
   "changes": [
@@ -41,9 +44,6 @@
     },
     {
       "text": "Lettertypen die op je apparaat ontbreken, worden met een vergelijkbaar lettertype getekend; een melding na de export vermeldt dit."
-    },
-    {
-      "text": "Er worden geen PDF-bladwijzers van de koppen gemaakt."
     }
   ],
   "sections": [

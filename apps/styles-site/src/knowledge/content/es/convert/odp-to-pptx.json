@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Abre el ODP",
-      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona el archivo. El conversor ofimático lo transforma en XML PowerPoint para el editor; la primera vez se descarga, unos 35 MB."
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona el archivo. El conversor de documentos lo transforma en PowerPoint XML para el editor. La primera vez se descarga el conversor, que ocupa unos 35 MB."
     },
     {
       "title": "Guarda como PPTX",
-      "text": "Elige Archivo › Guardar como… y selecciona `.pptx` en la lista Guardar como tipo."
+      "text": "Elige Archivo › Guardar como… y selecciona `.pptx` en la lista Tipo."
     },
     {
       "title": "Elige dónde guardarlo",

@@ -41,7 +41,7 @@
       "text": "Le convertisseur ne répertorie pas encore les éléments non conservés : vérifiez donc les graphiques et mises en forme inhabituelles après conversion."
     },
     {
-      "text": "Si le convertisseur ne peut pas s’exécuter, le fichier s’ouvre comme nouveau `.xlsx` avec uniquement les valeurs, formules et formats de date, sans ses styles."
+      "text": "Si le convertisseur ne peut pas s’exécuter, le fichier s’ouvre comme un nouveau `.xlsx`, avec ses valeurs et ses dates mais sans ses styles. Pour la plupart des formules, seul le dernier résultat est conservé."
     }
   ],
   "sections": [

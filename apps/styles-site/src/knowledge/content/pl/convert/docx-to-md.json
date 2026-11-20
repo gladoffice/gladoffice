@@ -48,6 +48,9 @@
     },
     {
       "text": "Obraz, którego Markdown nie może osadzić, staje się tekstem alternatywnym; uwagi o tym informują."
+    },
+    {
+      "text": "Nierozstrzygnięte zmiany śledzone są zapisywane jako zaakceptowane. Dodany tekst pozostaje, a usunięty znika."
     }
   ],
   "sections": [

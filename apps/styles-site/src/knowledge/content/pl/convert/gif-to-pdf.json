@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "Czy każdą klatkę GIF mogę umieścić na osobnej stronie?",
-      "a": "Nie w jednym kroku: do PDF trafia tylko pierwsza klatka. [Aplikacja Obraz](apps/image) otwiera każdą klatkę GIF jako warstwę, a Plik › Eksportuj warstwy jako obrazy… zapisuje je jako PNG w ZIP. Wypakuj ZIP i dodaj PNG do PDF."
+      "a": "Nie w jednym kroku: do pliku PDF trafia tylko pierwsza klatka. [Aplikacja Obraz](apps/image) otwiera każdą klatkę animowanego GIF-a jako warstwę. Plik › Eksportuj warstwy jako obrazy… zapisuje je jako PNG w archiwum ZIP. Wypakuj archiwum i dodaj te pliki PNG do PDF-a."
     },
     {
       "q": "Czy mogę dodać GIF do istniejącego PDF?",

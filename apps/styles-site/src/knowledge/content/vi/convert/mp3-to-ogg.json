@@ -1,6 +1,6 @@
 {
   "title": "Đổi MP3 sang OGG (Opus) miễn phí trong trình duyệt | GladOffice",
-  "description": "Đổi MP3 thành Ogg có âm thanh Opus 160 kbit/s trên thiết bị. Miễn phí, không tải lên hay tài khoản. Vì sao dùng Opus không phải Vorbis và thay đổi.",
+  "description": "Chuyển MP3 sang Ogg dùng Opus ở 64–256 kbit/s trên thiết bị. Miễn phí, không tải lên, không cần tài khoản. Vì sao dùng Opus thay Vorbis và điều gì thay đổi?",
   "h1": "Đổi MP3 sang OGG",
   "lead": "Tạo bản Ogg từ MP3 cho trò chơi, trang web hoặc chương trình cần Ogg. Ứng dụng Âm thanh ghi Ogg Opus bằng bộ mã hóa trình duyệt.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Lưu dưới dạng Ogg Opus",
-      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh Ogg Opus (.ogg)** trong Loại tệp rồi lưu. Nếu không có, trình duyệt không mã hóa được Opus."
+      "text": "Chọn Tệp › Lưu dưới dạng, chọn **Âm thanh Ogg Opus (.ogg)** trong Loại tệp. Trong **Lưu thành Ogg Opus**, chọn **Tốc độ bit** từ 64 đến 256 kbit/s (mặc định 160) rồi bấm **Lưu**. Nếu không có trong danh sách, trình duyệt không mã hóa được Opus."
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
       "text": "Âm thanh bên trong là Opus, không phải Vorbis. Trình phát chỉ biết Ogg Vorbis không phát được."
     },
     {
-      "text": "MP3 giải mã rồi mã hóa lại Opus 160 kbit/s: bước mất dữ liệu thứ hai."
+      "text": "MP3 được giải mã rồi mã hóa lại thành Opus ở tốc độ bit bạn chọn (mặc định 160 kbit/s). Đây là lần nén mất dữ liệu thứ hai."
     },
     {
       "text": "Âm thanh lấy mẫu lại về 48 kHz, tần số Opus luôn dùng."

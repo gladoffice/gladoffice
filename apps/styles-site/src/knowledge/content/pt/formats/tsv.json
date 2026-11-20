@@ -55,7 +55,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Abre TSV como planilha e salva novamente como TSV. Salva como `.xlsx` ou JSON, exporta CSV, PDF ou página da web, e Arquivo › Abrir com › Código e texto mostra o texto bruto."
+      "text": "Abre um TSV como planilha e o salva novamente como TSV. Arquivo › Salvar como… também grava `.xlsx`, CSV, JSON ou, pelo conversor de documentos, `.xls` e `.ods`. Há exportação para PDF ou página da web. Arquivo › Abrir com › Código e Texto exibe o texto bruto."
     },
     {
       "app": "text",

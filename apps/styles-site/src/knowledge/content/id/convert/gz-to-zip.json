@@ -49,7 +49,7 @@
       "h2": "Batasan",
       "list": [
         {
-          "text": "`.tar.gz` atau `.tgz` yang terurai menjadi lebih dari 2 GB ditolak: \"Arsip ini terlalu besar untuk dibuka.\""
+          "text": "Berkas `.tar.gz` atau `.tgz` dengan hasil ekstraksi lebih dari 500 MB ditolak dengan pesan “Arsip ini terlalu besar untuk dibuka.”"
         },
         {
           "text": "Berkas `.gz` tunggal yang terurai menjadi lebih dari 500 MB ditampilkan tetapi tidak bisa diuraikan atau dikonversi."

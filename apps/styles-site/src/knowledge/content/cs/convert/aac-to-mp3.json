@@ -1,6 +1,6 @@
 {
   "title": "AAC na MP3 zdarma, bez nahrávání | GladOffice",
-  "description": "Převeďte samotný zvukový proud .aac na MP3 na vlastním zařízení, stereo při 192 kbit/s. Zdarma, bez nahrávání a účtu. Co se změní a odpovědi.",
+  "description": "Převeďte surový zvukový proud .aac na MP3 při 96 až 320 kbit/s přímo na svém zařízení. Zdarma, bez nahrávání a účtu. Co se změní a odpovědi na dotazy.",
   "h1": "Převod AAC na MP3",
   "lead": "Převeďte samotný `.aac` z rekordéru, streamu nebo nástroje pro video na MP3, který přehraje každé zařízení.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Uložte jako MP3",
-      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **Zvuk MP3 (.mp3)** a uložte."
+      "text": "Zvolte Soubor › Uložit jako a jako typ souboru vyberte **Zvuk MP3 (.mp3)**. V dialogu **Uložit jako MP3** nastavte **Datový tok** od 96 do 320 kbit/s (výchozí je 192) a klikněte na **Uložit**."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
   ],
   "changes": [
     {
-      "text": "AAC se dekóduje a znovu zakóduje jako MP3 při 192 kbit/s: druhý ztrátový krok."
+      "text": "AAC se dekóduje a znovu zakóduje jako MP3 se zvoleným datovým tokem. Jde o druhý ztrátový krok."
     },
     {
       "text": "MP3 má 32, 44,1 nebo 48 kHz; jiná frekvence se převzorkuje na 48 kHz."

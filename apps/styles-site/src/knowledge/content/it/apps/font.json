@@ -16,8 +16,8 @@
       "text": "No. L'app Carattere è un visualizzatore."
     },
     {
-      "label": "Non apre",
-      "text": "Raccolte di font (`.ttc`, `.otc`)"
+      "label": "Raccolte di font (`.ttc`, `.otc`)",
+      "text": "Si apre il primo carattere del file, che è anche l’unico scritto da Salva con nome. Non puoi scegliere gli altri."
     }
   ],
   "features": [

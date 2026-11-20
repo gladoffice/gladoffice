@@ -57,7 +57,7 @@
   "faq": [
     {
       "q": "Czy jest limit rozmiaru?",
-      "a": "Tak. Jeden plik może po rozpakowaniu mieć 500 MB, a wszystkie razem 2 GB. Plik przekraczający limit jest na liście, ale nie można go rozpakować, przez co nie można zapisać ZIP."
+      "a": "Tak. Po wypakowaniu jeden plik może mieć 500 MB, a wszystkie pliki łącznie 2 GB. Plik przekraczający limit znajduje się na liście, ale nie jest wypakowywany. ZIP zapisuje się bez niego, a komunikat podaje jego nazwę."
     }
   ]
 }

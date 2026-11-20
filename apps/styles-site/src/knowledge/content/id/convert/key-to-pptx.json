@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka berkas Keynote",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih `.key`. Konverter perkantoran membacanya dan membuka salinan PowerPoint dengan nama mengikuti berkas, berakhiran `.pptx`."
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.key`. Konverter dokumen membacanya dan membuka salinan PowerPoint dengan nama yang sama tetapi berekstensi `.pptx`."
     },
     {
       "title": "Periksa slide",
@@ -49,15 +49,6 @@
       "h2": "Jika Anda memiliki Mac",
       "paragraphs": [
         "Keynote sendiri mengekspor PowerPoint melalui File › Ekspor Ke › PowerPoint. Itu konversi paling setia, karena Keynote mengenal formatnya sendiri. GladOffice berguna ketika tidak ada perangkat Apple di dekat Anda."
-      ]
-    },
-    {
-      "h2": "Pages dan Numbers",
-      "list": [
-        {
-          "text": "Berkas Apple Pages dan Numbers belum terbuka; dukungannya segera hadir dalam rilis Beta.",
-          "coming": true
-        }
       ]
     }
   ],

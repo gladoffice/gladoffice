@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Jede Datei, Byte für Byte."
+      "text": "Jede entpackbare Datei, Byte für Byte."
     },
     {
       "text": "Die Ordner einschließlich leerer Ordner sowie der Pfad jeder Datei."
@@ -44,21 +44,21 @@
       "text": "Dateiattribute bleiben nicht erhalten. Ordner und Dateien ohne Datum erhalten das Datum der Umwandlung."
     },
     {
-      "text": "Die Umwandlung bricht ab, wenn sich eine Datei nicht entpacken lässt: bei PPMd, BZip2 oder BCJ2 sowie bei Überschreitung der Größenlimits."
+      "text": "Dateien, die sich nicht entpacken lassen, etwa wegen PPMd-, BZip2- oder BCJ2-Komprimierung oder überschrittener Größenlimits, fehlen im ZIP. Ein Hinweis nennt sie."
     }
   ],
   "sections": [
     {
       "h2": "Grenzen",
       "paragraphs": [
-        "Das gesamte Archiv wird im Browser entpackt. Eine Datei darf entpackt höchstens 500 MB groß sein, alle Dateien zusammen 2 GB. Verschlüsselte 7z-Archive lassen sich nicht öffnen und daher nicht umwandeln."
+        "Das gesamte Archiv wird im Browser entpackt. Eine Datei darf entpackt maximal 500 MB groß sein, alle Dateien zusammen 2 GB. Ein solider Block wird als Ganzes entpackt und darf daher ebenfalls höchstens 500 MB ergeben. Verschlüsselte 7z-Archive lassen sich nicht öffnen und somit nicht konvertieren."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Warum ist die Umwandlung fehlgeschlagen?",
-      "a": "Für die ZIP-Datei muss jede Datei entpackt werden. Eine Datei mit einer von GladOffice nicht unterstützten Kompressionsmethode (PPMd, BZip2, BCJ2) oder eine als **Zu groß zum Entpacken** markierte Datei stoppt den Vorgang. Die anderen Dateien können Sie weiterhin extrahieren."
+      "q": "Warum fehlen Dateien im ZIP?",
+      "a": "Für die Aufnahme ins ZIP muss sich eine Datei entpacken lassen. Verwendet sie ein von GladOffice nicht unterstütztes Verfahren (PPMd, BZip2, BCJ2) oder ist sie als **Zu groß zum Entpacken** markiert, wird sie ausgelassen. Der Hinweis nach dem Speichern nennt die ersten drei ausgelassenen Dateien. Die übrigen Dateien werden geschrieben."
     }
   ],
   "related": [

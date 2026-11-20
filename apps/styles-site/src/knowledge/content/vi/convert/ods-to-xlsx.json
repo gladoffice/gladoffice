@@ -41,7 +41,7 @@
       "text": "Bộ chuyển đổi chưa liệt kê nội dung không giữ được nên kiểm tra biểu đồ, định dạng đặc biệt sau lưu."
     },
     {
-      "text": "Nơi bộ chuyển đổi không chạy, tệp mở thành `.xlsx` mới chỉ có giá trị, công thức, định dạng ngày."
+      "text": "Nếu bộ chuyển đổi không chạy được, tệp mở dưới dạng `.xlsx` mới, không có kiểu định dạng. Công thức được viết lại theo cú pháp Excel, còn ngày vẫn là ngày. Công thức không có dạng tương đương trong Excel, ví dụ dùng hàm chỉ có trong LibreOffice, chỉ giữ kết quả."
     }
   ],
   "sections": [

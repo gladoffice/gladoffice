@@ -24,7 +24,7 @@
     {
       "glyph": "file-text",
       "title": "Otwieranie i zapisywanie plików programie Word",
-      "text": "DOCX, DOCM, DOTX i DOTM otwierają się i zapisują we własnych formatach. Niezmieniane części pliku są zapisywane bez zmian, a każdy zapis kończy się naprawą zapewniającą zgodność z Office."
+      "text": "Pliki DOCX, DOCM, DOTX i DOTM otwierają się i zapisują w swoim formacie. Niezmienione części pliku są zapisywane bez zmian. Każdy zapis kończy się naprawą pliku w celu zachowania zgodności z Office. Makra w plikach DOCM i DOTM są zachowywane przy zapisie, ale nigdy nie są uruchamiane. Polecenie Zapisz jako ostrzega przed usunięciem makr przy zapisie w DOCX."
     },
     {
       "glyph": "history",
@@ -34,7 +34,7 @@
     {
       "glyph": "download",
       "title": "Eksport PDF, obrazów, stron internetowych i e-booków",
-      "text": "Plik › Eksportuj PDF tworzy PDF z prawdziwym, zaznaczalnym tekstem. Eksportuj strony jako obrazy… zapisuje PNG dla każdej strony, a Plik › Eksportuj tworzy stronę HTML, folder witryny lub książkę EPUB."
+      "text": "Plik › Eksportuj PDF tworzy PDF z tekstem, który można zaznaczyć, i zakładką do każdego nagłówka. Eksportuj strony jako obrazy… zapisuje po jednym PNG na stronę. Plik › Eksportuj tworzy stronę HTML, folder witryny lub książkę EPUB."
     },
     {
       "glyph": "message-square-text",
@@ -48,28 +48,28 @@
     },
     {
       "glyph": "layout-grid",
-      "title": "Układ strony",
-      "text": "Sekcje mogą mieć własny rozmiar i orientację papieru. Kolumny, nagłówki i stopki z numerami stron, kolor strony, obramowania i znaki wodne są pokazywane tak jak na wydruku."
+      "title": "Układ i wygląd strony",
+      "text": "Każda sekcja może mieć własny rozmiar papieru, marginesy i orientację. Kolumny, podziały, nagłówki i stopki z numerami stron, kolor strony, obramowania i znaki wodne są widoczne tak, jak na wydruku. Karta **Projekt** pozwala zmienić motyw, kolory i czcionki dokumentu. **Importuj DESIGN.md…** pobiera je z pliku projektu."
     },
     {
-      "glyph": "sigma",
-      "title": "Równania",
-      "text": "Wstawiaj i edytuj równania. Są rysowane czcionką Cambria Math, jeśli urządzenie ją ma, a w przeciwnym razie STIX Two Math, matematyczną czcionką udostępnianą przez GladOffice."
+      "glyph": "table",
+      "title": "Tabele, obrazy, kształty i równania",
+      "text": "Na karcie **Wstawianie** dodasz tabele, obrazy, wykresy, kształty, WordArt, pola tekstowe, inicjały, strony tytułowe, symbole, linki, zakładki, odsyłacze oraz rysunki lub ikony z biblioteki **Zasoby SVG**. Równania wpisuje się w LaTeX. Jeśli urządzenie ma czcionkę Cambria Math, równania są wyświetlane w niej. W przeciwnym razie używana jest czcionka matematyczna STIX Two Math udostępniana przez GladOffice."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Usuwanie tła i edycja obrazów",
+      "text": "Zaznacz obraz i wybierz Format obrazu › **Usuń tło**. **Usuń jednym kliknięciem** wykrywa obiekt za pomocą małego modelu AI U²-Net, który działa na urządzeniu, i zamienia resztę obrazu w przezroczyste tło. **Według koloru** usuwa kliknięty kolor. Model (około 5 MB) pobiera się raz z witryny GladOffice, a później działa offline. **Edytuj obraz** otwiera obraz w [aplikacji Obraz](apps/image) nad stroną."
+    },
+    {
+      "glyph": "highlighter",
+      "title": "Rysowanie i czytanie",
+      "text": "Karta **Rysowanie** udostępnia pióro, zakreślacz i gumkę do odręcznych adnotacji na stronie. Karta **Widok** pozwala przełączać się między układem wydruku, układem internetowym, konspektem, trybem do czytania i podglądem strony. Można też wyświetlić okienko nawigacji, linijkę, linie siatki lub podzielone okno."
     },
     {
       "glyph": "lock-keyhole",
-      "title": "Pliki chronione hasłem",
-      "text": "Pliki DOCX, DOCM, DOTX i DOTM zaszyfrowane przez Word 2007 lub nowszy albo LibreOffice są odszyfrowywane w przeglądarce po wpisaniu hasła i zachowują je przy zapisie. Inne metody szyfrowania są odrzucane."
-    },
-    {
-      "glyph": "shield-check",
-      "title": "Makra są zachowywane, nigdy uruchamiane",
-      "text": "Makra w pliku DOCM lub DOTM są przechowywane jako dane i zapisywane ponownie, ale nigdy się nie uruchamiają. Zapis jako DOCX je usuwa, o czym wcześniej informuje okno Zapisz jako."
-    },
-    {
-      "glyph": "type",
-      "title": "Czcionki na każdym komputerze",
-      "text": "Czcionki GladOffice wyglądają tak samo wszędzie; dostępne są też czcionki zainstalowane na urządzeniu."
+      "title": "Hasła i ograniczenia edycji",
+      "text": "Pliki DOCX, DOCM, DOTX i DOTM zaszyfrowane w Word 2007 lub nowszym albo w LibreOffice są odszyfrowywane w przeglądarce po wpisaniu hasła i zachowują je po zapisie. Inne metody szyfrowania nie są obsługiwane. Recenzja › Chroń dokument pozwala ograniczyć pracę do zmian śledzonych, komentowania, wypełniania formularzy lub odczytu, ustawić hasło do modyfikacji oraz usunąć dane autora i organizacji z pliku."
     },
     {
       "glyph": "file-code",
@@ -78,8 +78,8 @@
     },
     {
       "glyph": "sparkles",
-      "title": "Pisanie i tłumaczenie z AI",
-      "text": "Po dodaniu dostawcy AI asystent pisze i tłumaczy w dokumencie. Zmiany AI można cofać tak samo jak własne."
+      "title": "Asystent AI",
+      "text": "Gdy dodasz klucz własnego dostawcy AI, pojawi się asystent. Może pisać, tłumaczyć, oznaczać komentarze jako rozwiązane i podsumowywać poprawki. Jego zmiany można cofać tak samo jak własne. Agent, którego uruchamiasz, np. Claude Code lub Codex, może też pracować z otwartym dokumentem przez MCP lub wiersz poleceń. Usuń tło nie wymaga żadnego z nich: model jest częścią aplikacji."
     }
   ],
   "sections": [
@@ -87,13 +87,22 @@
       "h2": "Otwieranie plików programie Word",
       "paragraphs": [
         "Aplikacja Dokument sama układa strony w przeglądarce. Podziały stron mogą wypadać inaczej niż w programie Word, najczęściej gdy na urządzeniu brakuje czcionki wskazanej przez dokument.",
-        "Brakujące Calibri, Cambria i inne czcionki Office są wyświetlane przy użyciu zamienników o tej samej szerokości."
+        "Brakujące czcionki Office, np. Calibri lub Cambria, są zastępowane czcionkami o tej samej szerokości. Lista zawiera czcionki GladOffice, które wyglądają tak samo na każdym komputerze, oraz czcionki zainstalowane na twoim urządzeniu."
       ]
     },
     {
       "h2": "Zapisywanie i eksport",
       "paragraphs": [
-        "Plik › Eksportuj PDF i Drukuj zapisują strony dokładnie jak na podglądzie. Eksport 38-stronicowego dokumentu do PDF zajmuje około pięciu sekund na nieobciążonym komputerze."
+        "Plik › Eksportuj PDF i Drukuj zapisują strony dokładnie jak na podglądzie. Eksport 38-stronicowego dokumentu do PDF zajmuje około pięciu sekund na nieobciążonym komputerze.",
+        "Zakładki PDF odpowiadają nagłówkom od poziomu 1 do 6 i są zagnieżdżone według poziomu. Widać je po otwarciu PDF. Nagłówki w tabelach, polach tekstowych, nagłówkach stron i stopkach nie mają zakładek. W konwersji wsadowej wyłączysz je w Ustawienia › **Zakładki z nagłówków**.",
+        "Obraz SVG jest zapisywany tak jak w Word: jako rysunek z kopią PNG dla starszych programów. Animowany SVG wyświetla się jako obraz statyczny.",
+        "Tylko formaty Word zachowują hasło. Gdy zapiszesz chroniony plik w innym formacie, kopia zostanie zapisana bez hasła. Aplikacja poinformuje cię o tym."
+      ]
+    },
+    {
+      "h2": "Współpraca z innymi aplikacjami",
+      "paragraphs": [
+        "Kliknij obraz prawym przyciskiem i wybierz **Edytuj obraz w nowej karcie**, aby edytować go w osobnej karcie [aplikacji Obraz](apps/image). Zapis w tej karcie wstawi zaktualizowany obraz do dokumentu. W przypadku obrazu SVG polecenie **Edytuj w edytorze grafiki wektorowej SVG** otwiera rysunek w ten sam sposób w [aplikacji SVG](apps/svg)."
       ]
     },
     {

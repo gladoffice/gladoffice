@@ -62,14 +62,15 @@
       "h2": "Wie GladOffice DOCX behandelt",
       "paragraphs": [
         "Die App Dokument liest und schreibt DOCX in Ihrem Browser. Beim Speichern werden unveränderte Teile so zurückgeschrieben, wie sie waren. Jeder Speichervorgang endet mit einem Reparaturschritt, der die Datei für Office gültig hält.",
-        "Eine DOCX mit Öffnungspasswort wird nach Eingabe des Passworts im Browser entschlüsselt und behält ihr Passwort beim Speichern."
+        "Ein zum Öffnen kennwortgeschütztes DOCX wird nach Eingabe des Kennworts im Browser entschlüsselt und behält es beim Speichern. Speichern Sie es als DOC, ODT, RTF, Markdown, Text oder Webseite, entsteht eine Kopie ohne Kennwort. Die App weist darauf hin.",
+        "In der PDF-App akzeptieren Start › Dateien zusammenführen und Seiten › Einfügen auch DOCX, DOCM, DOC, ODT und RTF. Die Dokument-App setzt jede Datei im Hintergrund und liefert dieselben Seiten wie ihr PDF-Export."
       ]
     }
   ],
   "apps": [
     {
       "app": "doc",
-      "text": "Öffnet und bearbeitet DOCX mit Kommentaren, Änderungsverfolgung und Seitenlayout, speichert zurück und exportiert PDF, PNG-Seiten, HTML und EPUB."
+      "text": "Öffnet und bearbeitet DOCX mit Kommentaren, Änderungsverfolgung und Seitenlayout und speichert es wieder im selben Format. Datei › PDF exportieren schreibt ein PDF mit Lesezeichen aus Ihren Überschriften. „Seiten als Bilder exportieren“ und Datei › Exportieren (HTML, EPUB) erstellen weitere Kopien. „Speichern unter“ schreibt DOC, ODT, RTF, eine Vorlage oder Markdown."
     }
   ],
   "compare": {

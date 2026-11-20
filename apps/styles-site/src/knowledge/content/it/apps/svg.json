@@ -21,14 +21,18 @@
     },
     {
       "label": "Esporta",
-      "text": "SVG statico e animato, PNG, Lottie, dotLottie, video MP4 o WebM, GIF animata e sequenza di fotogrammi"
+      "text": "SVG statici e animati, PNG, PDF, Lottie, dotLottie, video MP4 o WebM, GIF animate e sequenze di fotogrammi"
+    },
+    {
+      "label": "Zoom",
+      "text": "Dal 10 % all’800 % con i comandi di zoom in basso a destra nell’area di lavoro, Ctrl con la rotellina o un gesto a due dita. Ctrl+0 adatta la tavola da disegno, Ctrl+Alt+0 la adatta in larghezza e Ctrl+1 o Ctrl+Alt+1 la mostra al 100 %."
     }
   ],
   "features": [
     {
       "glyph": "pen-tool",
       "title": "Forme, tracciati e testo",
-      "text": "Disegna rettangoli, ellissi, linee, poligoni, tracciati a penna e testo e raggruppali. Modifica i punti di un tracciato con lo strumento Nodo, come punti angolari, morbidi o simmetrici."
+      "text": "Disegna rettangoli, ellissi, linee, poligoni, tracciati a penna e testo; puoi anche raggrupparli. Lo strumento Nodi imposta i punti di un tracciato come angolari, morbidi o simmetrici. Puoi interrompere un tracciato, unirne due estremità o aprirne uno chiuso. In Modifica, Semplifica tracciato e Inverti direzione tracciato aiutano a sistemarlo."
     },
     {
       "glyph": "squares-unite",
@@ -39,6 +43,11 @@
       "glyph": "magnet",
       "title": "Aggancio e guide",
       "text": "Durante spostamento o ridimensionamento, bordi e centri si agganciano alle altre forme e alla tavola, con linee guida. Tieni premuto Ctrl (⌘ su Mac) per posizionare liberamente. Visualizza › Aggancio lo disattiva."
+    },
+    {
+      "glyph": "layers",
+      "title": "Effetti, marcatori e ritaglio",
+      "text": "Da **Effetti** puoi applicare a una forma un metodo di fusione, una sfocatura o un’ombra esterna. Come **Marcatore iniziale** e **Marcatore finale** di una linea o di un tracciato puoi scegliere una freccia, un triangolo, un cerchio, un quadrato o una barra. I riempimenti possono avere una sfumatura lineare o radiale. Modifica › Crea maschera di ritaglio mostra una forma solo all’interno di un’altra."
     },
     {
       "glyph": "clock",
@@ -53,7 +62,7 @@
     {
       "glyph": "library",
       "title": "Libreria di risorse",
-      "text": "File › Nuovo da risorsa… apre una libreria di circa 1.240 disegni in quattro stili (Ritagli di carta, Tratto uniforme, Cartoon arrotondato e Grafica di gioco ombreggiata) e sette categorie: Persone, Animali, Oggetti, Veicoli, Edifici, Natura e Simboli. Come nella galleria dei modelli, le categorie sono elencate di lato con il numero di disegni; puoi usare il filtro Stile e attivare **Animate o con scheletro** per vedere le risorse che si muovono o hanno ossa. Persone e animali hanno già uno scheletro: con il menu **Movimento** del pannello Ossa puoi farli camminare, correre o sedere a partire dalla posizione dell’indicatore di riproduzione. Nella scheda **Campioni** puoi modificare un colore in tutti i punti del disegno in cui compare."
+      "text": "File › Nuovo da risorsa… apre una libreria di oltre 2.000 disegni in cinque stili: carta ritagliata piatta, linea singola, cartone animato dalle forme tonde, grafica di gioco con ombreggiatura e pixel art. Le otto categorie sono persone, animali, oggetti, veicoli, edifici, natura, simboli e tessere. Cerca, filtra per stile o mostra solo le risorse **Animate o con scheletro**. Il pulsante **Risorse** inserisce il disegno come gruppo di forme modificabili. Persone e animali hanno già uno scheletro: dal menu **Movimento** del pannello Ossa puoi farli camminare, correre o sedere a partire dalla testina di riproduzione. Con la scheda **Campioni** cambi un colore ovunque sia usato nel disegno."
     },
     {
       "glyph": "repeat",
@@ -93,7 +102,7 @@
       "h2": "Con altre app",
       "paragraphs": [
         "Un disegno SVG può essere inserito in un documento [Design](apps/design) o [Video](apps/movie) come immagine e l'animazione viene riprodotta lì. Fai clic destro e scegli **Modifica nell’editor SVG vettoriale** per cambiarlo in una scheda propria.",
-        "Puoi aprire la libreria anche da **Risorse SVG** nel pannello Caricamenti delle app «Design», «Presentazione», «Sito web e app» e «Video». Ogni risorsa viene inserita come insieme di forme modificabili, con un gruppo per ogni parte. Puoi cambiarne i colori insieme dalla barra degli strumenti."
+        "In Design, Presentazione, Sito web e app e Video, la **Libreria di risorse vettoriali SVG** del pannello Elementi inserisce le stesse risorse come forme modificabili, con un gruppo per parte. Puoi cambiarne i colori insieme dalla barra degli strumenti."
       ]
     },
     {
@@ -104,9 +113,6 @@
         },
         {
           "text": "Le sfumature si impostano con un campo angolo; le maniglie sulla tela sono previste."
-        },
-        {
-          "text": "I riempimenti possono essere assenti, a colore uniforme o a sfumatura lineare."
         }
       ]
     }

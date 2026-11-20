@@ -15,8 +15,8 @@
       "text": "Hanya yang mandiri: `.gltf` dengan `.bin` atau gambar dalam berkas lain dibuka tanpa bagian itu atau tidak terbuka sama sekali"
     },
     {
-      "label": "Tidak disertakan",
-      "text": "Decoder Draco, KTX2, dan meshopt; model yang memerlukannya akan memberi tahu"
+      "label": "glTF terkompresi",
+      "text": "Mendukung Draco, meshopt, dan KTX2. Setiap dekoder hanya dimuat jika berkas menggunakannya."
     },
     {
       "label": "Memerlukan",
@@ -83,7 +83,7 @@
       "h2": "Menyimpan dan mengekspor",
       "list": [
         {
-          "text": "**GLB**: mesh, material, tekstur, warna titik sudut, dan pohon node. Animasi tidak disimpan. Nonaktifkan **Kerangka kawat** dahulu: selama aktif, GLB ditulis sebagai garis."
+          "text": "**GLB**: mesh, material, tekstur, warna titik sudut, dan pohon node. Animasi dan kompresi Draco atau meshopt tidak disimpan. Kerangka kawat, kisi, dan sumbu hanya ada pada tampilan dan tidak disertakan dalam berkas."
         },
         {
           "text": "**OBJ**: geometri, koordinat tekstur, normal, nama objek, dan warna titik sudut, dengan posisi dipindahkan ke tempatnya. Tidak ada berkas `.mtl` yang ditulis, sehingga material dan tekstur hilang."

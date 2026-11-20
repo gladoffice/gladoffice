@@ -67,6 +67,10 @@
     {
       "q": "Posso invece aggiungere un CSV a una cartella esistente?",
       "a": "Sì. Nella cartella di lavoro, seleziona una cella e scegli Dati › Da testo/CSV. Importa fino a 50.000 celle nella selezione."
+    },
+    {
+      "q": "Che succede se due codifiche sono ugualmente adatte al mio file?",
+      "a": "Decide la lingua dell’interfaccia: giapponese preferisce Shift_JIS, cinese semplificato GBK, cinese tradizionale Big5 e coreano EUC-KR. Questa preferenza non prevale su un indicatore dell’ordine dei byte, un UTF-8 valido o una codifica più adatta."
     }
   ],
   "related": [

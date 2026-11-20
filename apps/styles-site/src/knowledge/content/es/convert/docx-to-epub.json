@@ -64,6 +64,12 @@
         "El archivo es EPUB 3 con un `toc.ncx` de EPUB 2, para que los lectores antiguos también encuentren el índice. Tiene primero la entrada `mimetype`, la portada, una página de índice y un archivo por capítulo.",
         "Para Kindle, abre el EPUB en la aplicación [Libro electrónico](apps/ebook) y guárdalo como AZW3; los dispositivos Kindle no leen un EPUB copiado por cable."
       ]
+    },
+    {
+      "h2": "EPUB en la conversión por lotes",
+      "paragraphs": [
+        "La conversión por lotes crea el mismo tipo de libro a partir de varios archivos de Word, con una diferencia: usa como título el primer título del documento y solo recurre al nombre del archivo si no hay títulos. En Configuración › EPUB, desmarca **Índice** si quieres que el índice solo enumere los capítulos."
+      ]
     }
   ],
   "faq": [

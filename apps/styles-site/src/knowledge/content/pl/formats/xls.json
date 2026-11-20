@@ -41,7 +41,8 @@
     {
       "h2": "Jak GladOffice otwiera XLS",
       "paragraphs": [
-        "Aplikacja Arkusz kalkulacyjny otwiera `.xls` przez konwerter dokumentów, wersję LibreOffice działającą w przeglądarce; okno nad arkuszem pokazuje pobieranie i konwersję z przyciskiem Anuluj. Style, scalone komórki i szerokości kolumn są przenoszone, a Zapisz zapisuje skoroszyt ponownie jako `.xls`."
+        "Aplikacja Arkusz kalkulacyjny otwiera `.xls` przez konwerter dokumentów, wersję LibreOffice działającą w przeglądarce; okno nad arkuszem pokazuje pobieranie i konwersję z przyciskiem Anuluj. Style, scalone komórki i szerokości kolumn są przenoszone, a Zapisz zapisuje skoroszyt ponownie jako `.xls`.",
+        "Jeśli konwerter nie może działać na stronie, plik nadal otwiera się przez prostszy wbudowany czytnik. Tworzy nową kopię `.xlsx` z wartościami i formatami dat. Zapis w formacie `.xls` nie jest dostępny. Czytnik nie odczytuje większości formuł XLS, więc takie komórki zachowują tylko wyniki."
       ]
     },
     {

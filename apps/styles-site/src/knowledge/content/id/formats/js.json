@@ -44,7 +44,7 @@
           "text": "Mencocokkan dan menutup kurung, menginden dengan Tab, serta menawarkan Cari dan Ganti dengan ekspresi reguler dan Buka baris."
         },
         {
-          "text": "Mematikan pemeriksaan ejaan untuk kode; Anda dapat menyalakannya untuk komentar dan string."
+          "text": "Periksa ejaan awalnya nonaktif agar kode tidak digarisbawahi. Aktifkan agar browser menandai kata yang salah eja."
         }
       ]
     }

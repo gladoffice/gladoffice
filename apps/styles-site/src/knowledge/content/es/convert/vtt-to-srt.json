@@ -51,6 +51,9 @@
     },
     {
       "text": "Se omiten la cabecera `WEBVTT` y los bloques `NOTE`, `STYLE` y `REGION`."
+    },
+    {
+      "text": "Las líneas terminan en LF. Si un reproductor antiguo necesita el formato CRLF de Windows, abre el archivo nuevo y selecciona CRLF en el control de finales de línea de la barra de estado."
     }
   ],
   "sections": [

@@ -1,6 +1,6 @@
 {
   "title": "Đổi M4A sang MP3 miễn phí trong trình duyệt | GladOffice",
-  "description": "Đổi M4A từ iPhone, iTunes hoặc Ghi âm sang MP3 192 kbit/s trên thiết bị. Miễn phí, không tải lên hay tài khoản. Thay đổi và giải đáp.",
+  "description": "Chuyển M4A từ iPhone, iTunes hoặc Ghi âm sang MP3 ở 96–320 kbit/s trên thiết bị. Miễn phí, không tải lên, không cần tài khoản. Thay đổi và giải đáp.",
   "h1": "Đổi M4A sang MP3",
   "lead": "Chuyển M4A từ iPhone, máy ghi âm hoặc thư viện nhạc thành MP3 phát được mọi nơi.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Lưu dưới dạng MP3",
-      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh MP3 (.mp3)** trong Loại tệp rồi lưu."
+      "text": "Chọn Tệp › Lưu dưới dạng, chọn **Âm thanh MP3 (.mp3)** trong Loại tệp. Trong hộp thoại **Lưu thành MP3**, chọn **Tốc độ bit** từ 96 đến 320 kbit/s (mặc định 192) rồi bấm **Lưu**."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "M4A AAC được giải mã và mã hóa lại thành MP3 192 kbit/s: bước mất dữ liệu thứ hai làm mất thêm ít chi tiết."
+      "text": "M4A chứa AAC được giải mã rồi mã hóa lại thành MP3 ở tốc độ bit bạn chọn. Lần nén mất dữ liệu thứ hai này làm mất thêm một ít chi tiết."
     },
     {
       "text": "Bản thu mono như ghi âm giọng nói thành MP3 stereo có âm thanh giống nhau ở hai kênh."
@@ -63,7 +63,7 @@
     },
     {
       "q": "MP3 có tốc độ bit bao nhiêu?",
-      "a": "192 kbit/s cố định, stereo. Cao hơn nhiều bản ghi giọng nói nên MP3 có thể lớn hơn M4A."
+      "a": "Tốc độ bạn chọn trong **Lưu thành MP3**: 96, 128, 160, 192, 256 hoặc 320 kbit/s, cố định và ở chế độ stereo. Mặc định là 192, cao hơn mức phần lớn bản ghi giọng nói cần. Chọn 96 hoặc 128 để có tệp nhỏ hơn."
     }
   ],
   "related": [

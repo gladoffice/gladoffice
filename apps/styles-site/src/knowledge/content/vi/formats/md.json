@@ -50,10 +50,10 @@
           "text": "Vẽ khối ` ```mermaid ` thành sơ đồ, ` ```wavedrom ` thành giản đồ thời gian. Khối không phân tích được hiện lỗi phía trên nguồn."
         },
         {
-          "text": "**Dàn bài** liệt kê tiêu đề và nhảy đến tiêu đề chọn. Tệp mới có dòng đầu là tiêu đề được đặt tên theo nó, dạng `<heading>.md`."
+          "text": "Menu **Dàn ý** liệt kê các tiêu đề và chuyển tới tiêu đề bạn chọn. Nếu dòng đầu trong tệp mới là tiêu đề, tệp sẽ lấy tên đó dưới dạng `<heading>.md`."
         },
         {
-          "text": "Xuất Word (Tệp › Xuất sang Word…), EPUB (Tệp › Xuất sang EPUB…) và in trang kết xuất qua Tệp › In."
+          "text": "Xuất được sang Word (Tệp › Xuất dưới dạng Word…) và EPUB (Tệp › Xuất dưới dạng EPUB…). Tệp › In… (Ctrl+P) in trang đã dựng, không phải mã nguồn."
         }
       ]
     },
@@ -78,11 +78,11 @@
   "apps": [
     {
       "app": "text",
-      "text": "Mở mặc định: nguồn tô màu, xem trước trực tiếp với công thức, sơ đồ, xuất Word, EPUB, PDF."
+      "text": "Mở tệp theo mặc định và hiển thị mã nguồn có tô sáng, xem trước trực tiếp với công thức và sơ đồ, cùng tùy chọn xuất sang Word hoặc EPUB."
     },
     {
       "app": "doc",
-      "text": "Qua Tệp › Mở bằng › Tài liệu: sửa như tài liệu có định dạng, lưu lại Markdown."
+      "text": "Dùng Tệp › Mở bằng › Tài liệu, hoặc **Chỉnh sửa như tài liệu** trên dải phía trên mã nguồn, để chỉnh sửa dưới dạng tài liệu đã định dạng và lưu lại thành Markdown. Bạn cũng có thể xuất trang đã định dạng thành PDF."
     }
   ],
   "compare": {

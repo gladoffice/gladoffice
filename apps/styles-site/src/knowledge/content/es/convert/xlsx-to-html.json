@@ -60,8 +60,8 @@
       "a": "Se exportan todas las hojas visibles. Las ocultas se omiten, así que una que ocultes antes de exportar no estará en la página."
     },
     {
-      "q": "¿Por qué Exportar HTML aún no está disponible en un libro grande?",
-      "a": "Un libro grande carga sus filas en segundo plano. La exportación espera a que se cargue entero y lo indica si lo intentas antes."
+      "q": "¿Por qué tarda en iniciarse Exportar HTML con un libro grande?",
+      "a": "La página incluye todas las hojas visibles, por lo que la exportación necesita el libro completo. Si la eliges durante la carga, verás un mensaje en la barra de estado y la exportación empezará cuando termine la carga."
     },
     {
       "q": "¿Funciona la página en un teléfono?",

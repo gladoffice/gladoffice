@@ -55,7 +55,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Opent een TSV als werkblad en slaat het terug op als TSV. Slaat het op als `.xlsx` of JSON, exporteert CSV, PDF of een webpagina; Bestand › Openen met › Code en tekst toont de ruwe tekst."
+      "text": "Opent een TSV als werkblad en slaat het weer op als TSV. Bestand › Opslaan als… schrijft ook `.xlsx`, CSV en JSON, of `.xls` en `.ods` via de documentconverter. De app exporteert naar PDF of een webpagina. Bestand › Openen met › Code & tekst toont de ruwe tekst."
     },
     {
       "app": "text",

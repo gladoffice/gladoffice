@@ -41,7 +41,8 @@
     {
       "h2": "Wie GladOffice XLS öffnet",
       "paragraphs": [
-        "Die App Tabelle öffnet `.xls` über den Dokumentkonverter, eine im Browser laufende LibreOffice-Version. Ein Kasten über dem Tabellenblatt zeigt Download und Umwandlung sowie die Schaltfläche Abbrechen an. Formatierungen, verbundene Zellen und Spaltenbreiten werden übernommen. Speichern schreibt die Arbeitsmappe wieder als `.xls`."
+        "Die App Tabelle öffnet `.xls` über den Dokumentkonverter, eine im Browser laufende LibreOffice-Version. Ein Kasten über dem Tabellenblatt zeigt Download und Umwandlung sowie die Schaltfläche Abbrechen an. Formatierungen, verbundene Zellen und Spaltenbreiten werden übernommen. Speichern schreibt die Arbeitsmappe wieder als `.xls`.",
+        "Kann der Konverter auf der Seite nicht ausgeführt werden, öffnet ein kleineres integriertes Leseverfahren die Datei als neue `.xlsx`-Kopie mit Werten und Datumsformaten. `.xls` steht dann nicht zum Speichern zur Verfügung. Da das Verfahren die meisten XLS-Formeln nicht auslesen kann, behalten diese Zellen nur ihre Ergebnisse."
       ]
     },
     {

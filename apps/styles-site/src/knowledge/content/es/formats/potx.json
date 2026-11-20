@@ -76,7 +76,7 @@
   "faq": [
     {
       "q": "¿Puedo editar la propia plantilla?",
-      "a": "No como `.potx`: GladOffice abre plantillas pero no las escribe. Puedes cambiar los patrones de la presentación nueva en Ver › Patrón de diapositivas y guardarla como PPTX."
+      "a": "No como `.potx`: GladOffice abre plantillas, pero no las guarda en ese formato. Puedes modificar los patrones de la nueva presentación con el botón Patrón de diapositivas de la barra de estado y guardarla como PPTX."
     },
     {
       "q": "¿Se conservan patrones y diseños?",

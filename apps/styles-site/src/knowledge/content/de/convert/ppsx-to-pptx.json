@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Die PPSX öffnen",
-      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die Datei. Sie öffnet sich im Editor, nicht als Vorführung."
+      "text": "Klicken Sie auf dieser Seite auf **Präsentation öffnen** und wählen Sie unter Datei › Öffnen… die Datei aus. Sie öffnet sich im Editor, nicht als Bildschirmpräsentation."
     },
     {
       "title": "PowerPoint exportieren",

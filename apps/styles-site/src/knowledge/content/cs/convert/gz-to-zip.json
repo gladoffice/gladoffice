@@ -49,7 +49,7 @@
       "h2": "Omezení",
       "list": [
         {
-          "text": "`.tar.gz` či `.tgz`, který se rozbalí na více než 2 GB, je odmítnut: „Tento archiv je příliš velký k otevření.“"
+          "text": "Pokud velikost rozbaleného souboru `.tar.gz` nebo `.tgz` přesáhne 500 MB, soubor se neotevře a zobrazí se „Tento archiv je příliš velký a nelze ho otevřít.“"
         },
         {
           "text": "Samostatný `.gz`, který se rozbalí na více než 500 MB, se zobrazí v seznamu, ale nelze jej rozbalit ani převést."

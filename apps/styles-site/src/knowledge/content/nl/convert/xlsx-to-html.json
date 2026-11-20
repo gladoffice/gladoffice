@@ -60,8 +60,8 @@
       "a": "De export neemt elk zichtbaar werkblad mee. Verborgen werkbladen worden weggelaten, dus een werkblad dat je vóór het exporteren verbergt, komt niet op de pagina."
     },
     {
-      "q": "Waarom is HTML exporteren nog niet beschikbaar bij een grote werkmap?",
-      "a": "Een grote werkmap laadt de rijen op de achtergrond. De export wacht totdat de hele werkmap is geladen en meldt dat als je het eerder probeert."
+      "q": "Waarom wacht HTML exporteren bij een grote werkmap?",
+      "a": "Alle zichtbare werkbladen komen op de pagina, dus voor de export is de hele werkmap nodig. Kies je de export tijdens het laden, dan zie je een melding in de statusbalk. De export start zodra het laden klaar is."
     },
     {
       "q": "Werkt de pagina op een telefoon?",

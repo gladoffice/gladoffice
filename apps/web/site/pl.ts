@@ -18,15 +18,17 @@ export default {
   // About
   aboutTitle: 'O {brand}',
   aboutDescription:
-    'GladOffice to bezpłatny pakiet biurowy działający w Twojej przeglądarce, bez konta. Twoje pliki pozostają na Twoim urządzeniu.',
-  aboutIntro: '{brand} to bezpłatny pakiet biurowy działający w Twojej przeglądarce.',
+    'GladOffice to bezpłatny pakiet biurowy o otwartym kodzie, dostępny w przeglądarce i na komputerze. Nie wymaga konta i nie śledzi użytkowników. Pliki pozostają na twoim urządzeniu.',
+  aboutIntro:
+    '{brand} to bezpłatny pakiet biurowy o otwartym kodzie, dostępny w przeglądarce i na komputerze.',
   aboutApps:
-    'Obejmuje dokumenty, arkusze kalkulacyjne, prezentacje, PDF, projekty, makiety witryn i aplikacji oraz kod i tekst.',
-  aboutNoAccount: 'Nie wymaga konta.',
+    'Obsługuje dokumenty, arkusze kalkulacyjne, prezentacje, PDF, projekty graficzne, makiety witryn i aplikacji, wideo, obrazy, rysunki wektorowe, muzykę, dźwięk, kod i tekst.',
+  aboutNoAccount: 'Bez konta i bez śledzenia.',
   aboutOffline: 'Działa offline.',
   aboutLocal: 'Twoje pliki pozostają na Twoim urządzeniu.',
   aboutFormats: 'Otwiera i zapisuje pliki Word, Excel, PowerPoint i PDF.',
-  aboutAi: 'Opcjonalna AI z własnym dostawcą.',
+  aboutAi:
+    'Z AI możesz korzystać opcjonalnie u wybranego przez siebie dostawcy. Rozpoznawanie tekstu, usuwanie tła i obiektów oraz synteza mowy działają na twoim urządzeniu.',
   versionHeading: 'Wersja',
   version: 'Wersja {version}',
   licensesPointer: 'Kod źródłowy, licencje i zezwolenia: {licenses}.',
@@ -88,13 +90,14 @@ export default {
     'GenOffice autorstwa Mainfunc, Inc. (Genspark), Apache-2.0 (edytor dokumentów oraz silniki odczytujące, zapisujące i konwertujące pliki .docx, .xlsx i .pptx);',
   builtOnDocs: 'Tiptap i ProseMirror (Docs);',
   builtOnSheets: 'Univer, React, IronCalc i Calamine (Sheets);',
-  builtOnPdf: 'PDFium, PDF.js, pdf-lib, Tesseract i QuickJS (PDF);',
+  builtOnPdf:
+    'PDFium, PDF.js, pdf-lib, Tesseract i QuickJS (obsługa PDF; Tesseract rozpoznaje też tekst na obrazach);',
   builtOnCode: 'CodeMirror, marked, KaTeX i Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow i tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz i Mediabunny (układ, czcionki i wideo).',
   builtOn3d: 'three.js (modele i sceny 3D).',
   builtOnPictures:
-    'ONNX Runtime, U²-Net (usuwanie tła obrazów) i MI-GAN (usuwanie obiektów i niedoskonałości).',
+    'ONNX Runtime, U²-Net (usuwanie tła obrazów) oraz MI-GAN (usuwanie obiektów i skaz; model wytrenowano na zbiorze Places2, udostępnianym przez jego autorów na potrzeby badań naukowych i edukacji);',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba i pypinyin (synteza mowy offline; dane treningowe chińskich głosów Kokoro uzyskano na licencji od LongMaoData).',
   enginesText:
@@ -144,32 +147,32 @@ export default {
   noneTracking: 'Żadnych reklam ani śledzenia przez wtyczki mediów społecznościowych.',
   noneAccounts: 'Żadnych kont.',
   noneCookies:
-    'Żadne pliki cookie ani podobne dane nie są wysyłane na serwer. To, co GladOffice przechowuje w Twojej przeglądarce (ustawienia takie jak język i motyw, ostatnie pliki, kopie odzyskiwania), służy wyłącznie działaniu aplikacji: pozostaje w Twojej przeglądarce, nigdy nie jest synchronizowane między urządzeniami i jest usuwane, gdy wyczyścisz dane przeglądarki dla tej witryny. Sama witryna jest statyczna; aplikacja działa lokalnie w Twojej przeglądarce.',
+    'Pliki cookie ani podobne dane nie są wysyłane do serwera. GladOffice przechowuje w przeglądarce wyłącznie dane potrzebne do działania aplikacji: ustawienia (np. język, motyw i nazwę wyświetlaną przy komentarzach), listę ostatnich plików i kopie odzyskiwania. Dane te pozostają w przeglądarce i nigdy nie są synchronizowane między urządzeniami. Znikają, gdy wyczyścisz dane tej witryny w przeglądarce. W Ustawieniach możesz wyeksportować ustawienia do pliku, w razie potrzeby wraz z dokumentami zapisanymi w przeglądarce, a następnie zaimportować je ponownie. Plik pozostaje tam, gdzie go zapiszesz, a klucze dostawców AI nigdy nie są eksportowane. Sama witryna jest statyczna. Aplikacja działa lokalnie w przeglądarce.',
   noneFonts:
     'Żadnych zewnętrznych czcionek. Wszystkie czcionki są hostowane w naszej własnej domenie; nie korzystamy z Google Fonts ani z żadnej innej usługi udostępniającej czcionki.',
   noneResources:
     'Żadnych zewnętrznych zasobów. Szablony i inne pliki są hostowane w naszej własnej domenie; nie stosujemy bezpośrednich odwołań do zasobów innych witryn ani nie osadzamy ich treści.',
   documentsHeading: 'Twoje dokumenty',
   documentsText:
-    'Dokumenty, które otwierasz, tworzysz i edytujesz, nigdy nie opuszczają Twojego urządzenia. Lista ostatnich plików i kopie odzyskiwania chroniące niezapisaną pracę są przechowywane w pamięci Twojej przeglądarki (IndexedDB). Pamięć podręczna offline zawiera tylko aplikację, szablony i czcionki, nigdy Twoje dokumenty.',
+    'Dokumenty, które otwierasz, tworzysz i edytujesz, nigdy nie opuszczają twojego urządzenia. Lista ostatnich plików i kopie chroniące niezapisane zmiany znajdują się w pamięci przeglądarki (IndexedDB). Pamięć podręczna trybu offline zawiera tylko aplikację i pliki pobrane z naszych witryn: szablony, obrazy, muzykę i czcionki oraz, po pierwszym użyciu odpowiednich funkcji, konwerter, dane do rozpoznawania tekstu, modele AI i głosy. Twoje dokumenty nigdy tam nie trafiają.',
   aiHeading: 'AI',
   aiText:
-    'AI jest domyślnie wyłączona. Dopiero gdy skonfigurujesz własnego dostawcę AI i naciśniesz „Wyślij”, treść trafia bezpośrednio z Twojej przeglądarki do tego dostawcy, zgodnie z jego polityką prywatności. Nie pośredniczy w tym żaden nasz serwer, a Twoje klucze pozostają na Twoim urządzeniu.',
+    'AI jest domyślnie wyłączona. Dopiero gdy skonfigurujesz własnego dostawcę AI i klikniesz Wyślij, treść trafi prosto z przeglądarki do tego dostawcy. Obowiązuje jego polityka prywatności. Żaden nasz serwer nie pośredniczy w transmisji, a klucze pozostają na twoim urządzeniu. Rozpoznawanie tekstu, usuwanie tła, usuwanie obiektów za pomocą AI i synteza mowy nie wymagają dostawcy. Funkcje te działają na twoim urządzeniu, a przy pierwszym użyciu pobierają modele i dane z naszej witryny. Przetwarzana treść nie opuszcza urządzenia.',
   externalHeading: 'Zewnętrzne treści w dokumentach',
   externalText:
-    'Obrazy z innych witryn, do których odwołuje się dokument, nie są wczytywane: GladOffice wyświetla zamiast nich symbol zastępczy lub link, więc otwarcie dokumentu nigdy nie powoduje połączenia z inną witryną.',
+    'Obrazy, do których dokument odsyła w innych witrynach, nie są wczytywane. GladOffice pokazuje zamiast nich symbol zastępczy lub link, więc samo otwarcie dokumentu nigdy nie powoduje połączenia z inną witryną. Treści osadzone przez ciebie w Design, Website & App i Slides, takie jak wideo lub mapa, wczytują się ze źródłowej witryny dopiero po kliknięciu Podgląd. Wyeksportowana witryna wczytuje je jak zwykle. Gdy opatrujesz podpis dokumentu znacznikiem czasu, do wskazanego serwera znakowania czasem trafia wyłącznie odcisk cyfrowy podpisu.',
   logsHeading: 'Dzienniki serwera',
   logsText:
     'Witryna składa się ze statycznych stron hostowanych w Cloudflare; nie prowadzimy własnego serwera ani nie przechowujemy dzienników dostępu. Aby dostarczać strony i blokować ataki, Cloudflare przetwarza szczegóły techniczne każdej wizyty (takie jak adres IP i dane przeglądarki, a w razie potrzeby także plik cookie związany z bezpieczeństwem) zgodnie z {cloudflarePolicy}, bez naszej kontroli. Wyłączyliśmy wszystkie opcjonalne funkcje statystyczne Cloudflare (takie jak Web Analytics i dane o wydajności przeglądarki), a nasze strony nie zawierają żadnego skryptu analitycznego; panel pokazuje wyłącznie zbiorcze liczniki wbudowane w platformę, nigdy poszczególnych odwiedzających.',
   cloudflarePolicy: 'własną polityką prywatności',
   logsOtherSites:
-    'Nasze pozostałe witryny w domenie gladoffice.com (witryny szablonów, tmpl…; witryny czcionek, font…; witryny obrazów, img…) oraz pliki konwertera dokumentów są hostowane w ten sam sposób.',
+    'Tak samo hostujemy inne nasze witryny w domenie gladoffice.com (witryny szablonów: tmpl…; czcionek: font…; obrazów: img…; obrazy witryny ze stylami: thumb… i preview…; repozytorium pakietów aplikacji komputerowej: apt…) oraz pliki konwertera dokumentów.',
   extensionHeading: 'Rozszerzenie przeglądarki i narzędzia AI na Twoim komputerze',
   extensionText:
     'Rozszerzenie przeglądarki GladOffice jest opcjonalne. Działa tylko w domenie gladoffice.com, prosi o jedno uprawnienie (do komunikacji z programem na Twoim komputerze), niczego nie zbiera i niczego nie wysyła do internetu. Przekazuje jedynie wiadomości między stroną GladOffice a narzędziem wiersza poleceń GladOffice na Twoim komputerze, za pośrednictwem którego samodzielnie uruchomione przez Ciebie narzędzie AI może odczytywać i edytować dokumenty otwarte na stronie. Nic się nie łączy, dopóki nie zezwolisz na to na stronie; gdy narzędzie jest połączone, strona o tym informuje, a Ty możesz rozłączyć je w dowolnym momencie. Aplikacja komputerowa akceptuje te same połączenia, wyłącznie z Twojego własnego komputera. To, co takie narzędzie przesyła dalej swojemu dostawcy AI, zależy od tego narzędzia i tego dostawcy.',
   desktopHeading: 'Aplikacje komputerowe i mobilne, wiersz poleceń',
   desktopText:
-    'Aplikacje komputerowe i mobilne oraz narzędzie wiersza poleceń niczego nie zbierają. W aplikacjach AI działa tak, jak opisano powyżej, z tą różnicą, że żądania są wysyłane z aplikacji zamiast z przeglądarki, a klucze, które polecisz zapamiętać, są przechowywane w bezpiecznym magazynie systemowym. Narzędzie wiersza poleceń nie wysyła żadnych własnych żądań sieciowych.',
+    'Aplikacje komputerowe i mobilne oraz narzędzie wiersza poleceń nie zbierają żadnych danych. W aplikacjach AI działa tak, jak opisano powyżej, z tym że żądania są wysyłane z aplikacji, a nie z przeglądarki. Klucze, które zechcesz zapamiętać, są przechowywane w bezpiecznym magazynie systemu. Mniej więcej raz dziennie aplikacja komputerowa sprawdza, czy na GitHub, gdzie publikowane są jej wydania, pojawiła się nowsza wersja. Przesyła przy tym tylko swój numer wersji, bez innych identyfikatorów. W sekcji Aktualizacje i pamięć możesz włączyć powiadomienie przed sprawdzeniem albo całkowicie z niego zrezygnować. Narzędzie wiersza poleceń nie wysyła samodzielnie żądań sieciowych.',
   changesHeading: 'Zmiany',
   changesText: 'Gdy ta strona się zmienia, aktualizujemy datę na jej końcu.',
   questionsHeading: 'Sugestie i pytania',

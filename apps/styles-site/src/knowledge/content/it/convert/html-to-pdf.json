@@ -58,7 +58,7 @@
     {
       "h2": "Altri modi per creare un PDF da HTML",
       "paragraphs": [
-        "Per un PDF con testo selezionabile, apri l'HTML nell'[app Codice e testo](apps/text) e scegli File › Stampa. La finestra di stampa del browser può salvarlo come PDF. L'anteprima mostra la pagina senza script e senza caricare nulla da altri siti.",
+        "Per ottenere un PDF con testo selezionabile, apri l’HTML nell’[app Codice e testo](apps/text) e scegli File › Stampa…. Nella finestra di stampa del browser puoi salvarlo come PDF. L’anteprima mostra la pagina senza script e senza caricare nulla da altri siti.",
         "Per modificare prima il contenuto, apri il file nell'[app Documento](apps/doc) con File › Apri con › Documento. Trasforma la pagina in documento modificabile, senza il layout originale della pagina web, e File › Esporta PDF scrive un PDF con vero testo."
       ]
     }

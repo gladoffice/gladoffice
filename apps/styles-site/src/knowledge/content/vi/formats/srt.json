@@ -45,13 +45,19 @@
       ]
     },
     {
+      "h2": "Phụ đề trong trình chỉnh sửa Video",
+      "paragraphs": [
+        "Trong trình chỉnh sửa [Video](apps/movie), chọn Nhập phụ đề… trong menu rãnh Phụ đề hoặc thả tệp `.srt` lên video. Ứng dụng nhập mã thời gian, văn bản và chỗ xuống dòng, nhưng không nhập thẻ hoặc mã vị trí. Xuất phụ đề (.srt) trong cùng menu ghi phụ đề ra tệp."
+      ]
+    },
+    {
       "h2": "Giới hạn",
       "list": [
         {
           "text": "Không có dòng thời gian hoặc xem trước video: bạn sửa thời gian dưới dạng văn bản."
         },
         {
-          "text": "[Ứng dụng Video](apps/video) không hiển thị tệp phụ đề trên video."
+          "text": "Trình phát trong [ứng dụng Video](apps/video) không tải tệp phụ đề nằm cạnh video."
         }
       ]
     }

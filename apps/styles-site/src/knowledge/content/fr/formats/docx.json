@@ -62,14 +62,15 @@
       "h2": "Comment GladOffice traite DOCX",
       "paragraphs": [
         "L’application Document lit et écrit DOCX dans votre navigateur. À l’enregistrement, les parties non modifiées sont réécrites telles quelles, et chaque enregistrement se termine par une réparation qui maintient la validité du fichier pour Office.",
-        "Un DOCX nécessitant un mot de passe à l’ouverture est déchiffré dans le navigateur après votre saisie, et garde son mot de passe à l’enregistrement."
+        "Un DOCX protégé par un mot de passe à l’ouverture est déchiffré dans le navigateur une fois le mot de passe saisi et le conserve à l’enregistrement. L’enregistrer en DOC, ODT, RTF, Markdown, texte ou page web crée une copie sans mot de passe. L’application vous en avertit.",
+        "Dans l’application PDF, Accueil › Combiner des fichiers et Pages › Insérer acceptent aussi les DOCX, DOCM, DOC, ODT et RTF. L’application Document effectue leur mise en page en arrière-plan ; les pages obtenues sont identiques à celles de son exportation PDF."
       ]
     }
   ],
   "apps": [
     {
       "app": "doc",
-      "text": "Ouvre et modifie DOCX avec commentaires, suivi des modifications et mise en page, le réenregistre et exporte en PDF, pages PNG, HTML et EPUB."
+      "text": "Ouvre, modifie et réenregistre les DOCX avec leurs commentaires, leurs révisions suivies et leur mise en page. Fichier › Exporter en PDF crée un PDF dont les signets reprennent vos titres. Exporter les pages en images et Fichier › Exporter (HTML, EPUB) produisent les autres copies. Enregistrer sous permet de choisir DOC, ODT, RTF, un modèle ou Markdown."
     }
   ],
   "compare": {

@@ -41,10 +41,10 @@
           "text": "Die [App Video](apps/video) spielt WebM mit dem eigenen Player Ihres Browsers. Eine Browseraufnahme hat im WebM-Header oft keine Dauer; die App ermittelt sie vor der Wiedergabe."
         },
         {
-          "text": "Sie speichert WebM mit VP9, AV1 oder VP8, dem ersten vom Browser kodierbaren Codec, und Opus- oder Vorbis-Ton."
+          "text": "WebM wird mit VP9-Video gespeichert, bei fehlendem VP9-Encoder mit VP8. Der Ton wird als Opus oder Vorbis codiert."
         },
         {
-          "text": "Als MP4 gespeichertes WebM behält beim Speichern des ganzen Videos sein VP9-, AV1- oder VP8-Bild, da MP4 diese Codecs ebenfalls enthalten kann."
+          "text": "Beim Speichern eines WebM als MP4 wird ein VP9-, VP8- oder AV1-Bild als H.264 neu codiert. Opus-Ton wird zu AAC, wenn Ihr Browser AAC codieren kann."
         },
         {
           "text": "Transparenz in VP9- oder VP8-WebM bleibt beim Speichern nicht erhalten."

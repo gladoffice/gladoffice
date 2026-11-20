@@ -51,7 +51,7 @@
           "text": "Tout autre `.gz` est affiché comme le fichier unique qu’il contient, nommé selon l’en-tête ou le nom sans `.gz`. Ouvrez-le depuis cette liste, par exemple un journal dans [Code et texte](apps/text)."
         },
         {
-          "text": "Un `.tar.gz` ou `.tgz` dépassant 2 Go une fois décompressé est refusé comme trop gros. Un fichier unique de plus de 500 Mo est répertorié mais pas extrait."
+          "text": "Un fichier `.tar.gz` ou `.tgz` de plus de 500 Mo après décompression est refusé car trop volumineux. Un fichier individuel de plus de 500 Mo apparaît dans la liste mais n’est pas extrait."
         }
       ]
     }

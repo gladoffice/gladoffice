@@ -41,7 +41,7 @@
       "text": "Formatowanie, scalone komórki, wykresy i makra nie są częścią CSV."
     },
     {
-      "text": "Gdy konwerter nie może działać, plik nadal otwiera się przez prostszy czytnik; wartości i formuły są przenoszone, a daty mają standardowy format."
+      "text": "Jeśli konwerter nie może działać, plik nadal otwiera się przez prostszy czytnik. Zachowuje wartości i daty, lecz dla większości formuł odczytuje tylko ostatnie wyniki. Nie zostaną więc ponownie obliczone przed eksportem."
     }
   ],
   "related": [

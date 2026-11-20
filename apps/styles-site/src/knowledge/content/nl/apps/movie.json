@@ -21,7 +21,7 @@
     },
     {
       "label": "Video-export",
-      "text": "MP4 of WebM op 720p, 1080p of de eigen videogrootte, 30 of 60 frames per seconde"
+      "text": "MP4 of WebM op 720p, 1080p of het oorspronkelijke videoformaat, met 30 of 60 frames per seconde; ook geanimeerde GIF, APNG of WebP"
     }
   ],
   "features": [
@@ -36,19 +36,29 @@
       "text": "Begin-, nadruk-, eind- en herhaaleffecten verschijnen als segmenten op de rij van elk element; versleep ze om hun timing te wijzigen. Scènes krijgen overgangen en Deze scène automatisch animeren bepaalt de timing van een hele scène voor je."
     },
     {
+      "glyph": "step-forward",
+      "title": "Sleutelframes",
+      "text": "Met **Sleutelframe toevoegen** in de rij van een element leg je op de positie van de afspeelkop de plaats, schaal, rotatie, dekking, vervaging, scheeftrekking en uitsnede vast. Elk sleutelframe heeft een eigen interpolatiecurve. Het element verandert tussen de sleutelframes."
+    },
+    {
       "glyph": "music",
       "title": "Muziek, geluidseffecten en stem",
-      "text": "Drie geluidsbanen: Muziek uit de muziekbibliotheek of je eigen bestand, ingebouwde Geluidseffecten en Stem, opgenomen via je microfoon terwijl de video afspeelt. Elke clip heeft volume, fades en herhaling."
+      "text": "Er zijn drie geluidssporen: Muziek uit de muziekbibliotheek of uit een eigen bestand, ingebouwde Geluidseffecten en Stem, opgenomen met je microfoon, geïmporteerd of gemaakt van tekst. Per clip stel je volume, fades, herhaling en snelheid in. Met **Muziek zachter bij spraak** verlaag je het volume van een muziekclip terwijl iemand spreekt."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Voice-over uit tekst",
+      "text": "Kies op het spoor Stem **+** › **Voice-over genereren uit tekst…**. Het ingebouwde spraakmodel Kokoro leest je script voor op de gekozen snelheid, met een van 8 Chinese of 4 Engelse stemmen. Druk op **Voorbeeld** om het begin te horen en daarna op **Genereren**. De voice-over komt op de positie van de afspeelkop, met ondertiteling die per woord is gesynchroniseerd."
     },
     {
       "glyph": "captions",
       "title": "Ondertitels",
-      "text": "Voeg ondertitelregels toe op hun eigen rij of importeer een `.srt`- of `.vtt`-bestand. Ze worden ingebrand in de geëxporteerde video; **Ondertitelbestand** slaat er ook een `.srt` naast op."
+      "text": "Voeg ondertitelregels toe op hun eigen rij of importeer een `.srt`- of `.vtt`-bestand. Je kunt ze naar beide indelingen exporteren. **Ondertitelstijl…** stelt lettertype, grootte en kleuren in, met **Gesproken woorden** en **Volgende woorden** voor ondertiteling die woord voor woord oplicht. Ondertiteling wordt ingebrand in de geëxporteerde video. **Ondertitelbestand (.srt)** slaat daarnaast een `.srt` op."
     },
     {
       "glyph": "scissors",
-      "title": "Video- en audioclips",
-      "text": "Een video- of audiobestand op een scène speelt vanzelf af zolang het zichtbaar is. Trim het, splits het bij de afspeelkop met S en stel snelheid van 0.25× tot 4×, volume en fades in."
+      "title": "Videoclips",
+      "text": "Een videobestand op een scène speelt vanzelf af zolang het zichtbaar is. Snijd het bij, splits het met S bij de afspeelkop of demp het geluid. Stel de snelheid in van 0,25× tot 4× en pas het volume en de fades aan. Een audiobestand komt in plaats daarvan op het spoor Muziek."
     },
     {
       "glyph": "play",
@@ -86,7 +96,7 @@
           "text": "De clipsnelheid verandert ook de toonhoogte; er is geen tijdrekken."
         },
         {
-          "text": "Geen chromakey en geen keyframes voor eigenschappen op het canvas."
+          "text": "Geen chromakey. Sleutelframes veranderen de plaats, schaal, rotatie, dekking, vervaging, scheeftrekking en uitsnede, maar geen andere eigenschappen zoals kleuren."
         }
       ]
     }
@@ -99,6 +109,10 @@
     {
       "q": "Kan ik hier een MP4 openen en bewerken?",
       "a": "Niet als zelfstandig bestand. Plaats de MP4 als clip op een scène en trim, splits of versnel deze daar. De export is een nieuwe video; je MP4 blijft ongewijzigd."
+    },
+    {
+      "q": "Wat downloadt de voice-overfunctie en welke talen spreekt die?",
+      "a": "De functie spreekt Chinees en Engels. Engelse woorden in een Chinees script worden op zijn Engels uitgesproken. Bij het eerste gebruik toont het dialoogvenster een download van ongeveer 60 MB: het spraakmodel en uitspraakgegevens van GladOffice zelf. De bestanden blijven in je browser voor later gebruik. Elke extra stem kost ongeveer 0,5 MB. Alles draait op je apparaat, dus je hebt geen AI-assistent of sleutel van een aanbieder nodig."
     }
   ],
   "related": [

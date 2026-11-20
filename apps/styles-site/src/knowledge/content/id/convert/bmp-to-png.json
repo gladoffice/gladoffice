@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan",
-      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Gambar PNG (.png)** pada **Simpan sebagai jenis**. File › Simpan biasa akan menulis BMP lagi."
+      "text": "Pilih File › Simpan Sebagai…, pilih **Gambar PNG (.png)** di **Simpan sebagai jenis**, dan tekan **OK** pada kartu **Opsi PNG** yang awalnya menggunakan **Warna penuh**. File › Simpan saja akan menyimpan kembali BMP."
     },
     {
       "title": "Pilih tujuannya",

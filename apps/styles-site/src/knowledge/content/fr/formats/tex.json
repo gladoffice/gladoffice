@@ -60,7 +60,7 @@
   "faq": [
     {
       "q": "GladOffice peut-il transformer un .tex en PDF ?",
-      "a": "Non. Cela exige un programme TeX comme pdfLaTeX. Fichier › Imprimer… dans Code et texte imprime la source, pas le document composé."
+      "a": "Non. Il faut pour cela un logiciel TeX comme pdfLaTeX. Dans Code et texte, Fichier › Imprimer… imprime le texte source, pas le document composé."
     },
     {
       "q": "La vérification orthographique peut-elle ignorer les commandes LaTeX ?",

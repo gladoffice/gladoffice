@@ -53,7 +53,7 @@
     {
       "h2": "GLB in GladOffice",
       "paragraphs": [
-        "Die [App 3D-Modell](apps/model) öffnet GLB und zeigt sie mit Umlaufansicht, Drahtgitter, Raster und Achsen sowie Größe, Dreiecken und Vertices. Eine mit Draco, KTX2 oder meshopt komprimierte GLB lässt sich nicht öffnen: Die App meldet, dass ein nicht enthaltener Decoder benötigt wird. Animationen werden nicht abgespielt.",
+        "Die [3D-Modell-App](apps/model) öffnet GLB und zeigt es mit drehbarer Ansicht, Drahtgitter, Raster und Achsen sowie Angaben zu Größe, Dreiecken und Eckpunkten. Auch GLB mit Draco- oder meshopt-Komprimierung oder KTX2-Texturen werden geöffnet. Der benötigte Decoder wird nur für solche Dateien geladen. Animationen werden nicht abgespielt.",
         "Datei › Speichern unter… schreibt sie wieder als GLB oder als OBJ oder STL. OBJ und STL behalten nur die Formen, wie auf den Umwandlungsseiten erklärt."
       ]
     }

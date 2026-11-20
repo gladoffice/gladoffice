@@ -55,8 +55,8 @@
   ],
   "faq": [
     {
-      "q": "Mengapa Simpan sebagai JSON belum tersedia pada buku kerja besar?",
-      "a": "Buku kerja besar memuatkan baris di latar belakang. Simpan sebagai JSON menunggu sehingga seluruh buku kerja dimuatkan dan memaklumkannya jika anda mencuba lebih awal."
+      "q": "Mengapakah Simpan Sebagai JSON terhenti untuk buku kerja yang besar?",
+      "a": "Operasi ini memerlukan setiap baris. Jika baki buku kerja besar masih dimuatkan, operasi terhenti dengan mesej «Eksport JSON memerlukan seluruh buku kerja dimuatkan». Simpan semula selepas pemuatan selesai."
     },
     {
       "q": "Bolehkah saya menyunting JSON sebagai jadual dan menyimpannya semula?",

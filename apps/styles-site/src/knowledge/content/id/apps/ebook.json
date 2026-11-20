@@ -54,6 +54,23 @@
   ],
   "sections": [
     {
+      "h2": "Menyimpan dan mengekspor",
+      "list": [
+        {
+          "text": "**EPUB** disimpan sebagai EPUB 3 dengan daftar isi EPUB 2 agar pembaca lama juga menampilkan daftar bab. Ekspor ini menyertakan sampul dan satu berkas untuk setiap bab."
+        },
+        {
+          "text": "**AZW3** adalah format Kindle. Perangkat Kindle dapat membaca AZW3 yang disalin lewat kabel dan menampilkannya di bagian Buku, tetapi tidak dapat membaca EPUB yang disalin dengan cara itu."
+        },
+        {
+          "text": "**PDF** menata buku pada halaman A5 untuk dicetak. Aksara Tionghoa, Jepang, Korea, Arab, Thai, dan lainnya tetap berupa teks yang dapat dicari."
+        },
+        {
+          "text": "**DOCX** memakai gaya Judul 1 untuk awal setiap bab dan mempertahankan judul, paragraf, serta gambarnya."
+        }
+      ]
+    },
+    {
       "h2": "Dengan aplikasi lain",
       "paragraphs": [
         "Satu tombol mengubah buku menjadi dokumen Word dan membukanya di [aplikasi Dokumen](apps/doc). Perbaiki salah ketik, tulis ulang bab, atau tambahkan sampul, lalu ekspor kembali sebagai EPUB."

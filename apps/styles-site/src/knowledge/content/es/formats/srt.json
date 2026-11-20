@@ -45,13 +45,19 @@
       ]
     },
     {
+      "h2": "Subtítulos en el editor de vídeo",
+      "paragraphs": [
+        "En el editor de [Vídeo](apps/movie), Importar subtítulos… en el menú de la fila Subtítulos carga un archivo `.srt` como subtítulos del vídeo. Arrastrar el archivo al vídeo da el mismo resultado. Se importan los tiempos, el texto y los saltos de línea, pero no las etiquetas ni los códigos de posición. Exportar subtítulos (.srt), en el mismo menú, vuelve a guardarlos en un archivo."
+      ]
+    },
+    {
       "h2": "Límites",
       "list": [
         {
           "text": "Sin línea de tiempo ni vista previa de vídeo: editas los tiempos como texto."
         },
         {
-          "text": "[Vídeo](apps/video) no muestra archivos de subtítulos sobre el vídeo."
+          "text": "El reproductor de la [aplicación Vídeo](apps/video) no carga archivos de subtítulos situados junto a un vídeo."
         }
       ]
     }

@@ -15,11 +15,11 @@
     },
     {
       "title": "Sprawdź nagłówki",
-      "text": "Użyj przycisku Konspekt, aby zobaczyć nagłówki. Każdy nagłówek `#` rozpoczyna nowy rozdział."
+      "text": "Otwórz menu **Konspekt**, aby zobaczyć nagłówki. Każdy nagłówek `#` rozpoczyna nowy rozdział."
     },
     {
       "title": "Eksportuj jako EPUB",
-      "text": "Wybierz Plik › Eksportuj jako EPUB."
+      "text": "Wybierz Plik › Eksportuj jako EPUB…. Książka powstanie z tekstu w edytorze, łącznie z niezapisanymi zmianami."
     },
     {
       "title": "Wybierz miejsce zapisu",
@@ -48,7 +48,7 @@
       "text": "Do książki trafiają tylko obrazy zapisane w Markdown jako adresy `data:`. Obraz podlinkowany ścieżką lub adresem internetowym staje się tekstem alternatywnym."
     },
     {
-      "text": "Tytułem jest nazwa pliku. Autor nie jest ustawiany."
+      "text": "Przy eksporcie z menu Plik tytułem książki jest nazwa pliku. Konwersja wsadowa używa pierwszego nagłówka lub nazwy pliku, jeśli nie ma nagłówków. Autor nie jest ustawiany."
     },
     {
       "text": "Język książki to język interfejsu GladOffice."
@@ -70,6 +70,10 @@
     {
       "q": "Dlaczego w menu Plik nie ma Eksportuj jako EPUB?",
       "a": "Pojawia się tylko dla Markdown (`.md` lub `.markdown`). Dla `.txt` napisanego w Markdown najpierw użyj Plik › Zapisz jako… z nazwą `.md`."
+    },
+    {
+      "q": "Czy można pominąć spis treści?",
+      "a": "Nie z menu Plik: utworzone w nim książki zawsze uwzględniają style Nagłówek 1 i Nagłówek 2. W konwersji wsadowej wyłącz **Spis treści** w Ustawienia › EPUB. W nawigacji książki zostaną wtedy tylko rozdziały."
     }
   ],
   "related": [

@@ -51,7 +51,7 @@
     {
       "h2": "Ce que GladOffice fait avec OGG",
       "paragraphs": [
-        "L’application Audio ouvre Ogg Vorbis et Ogg Opus si votre navigateur les décode. Elle n’écrit que de l’Ogg Opus : stéréo, 48 kHz et 160 kbit/s, avec les échantillons de démarrage de l’encodeur indiqués pour que les lecteurs les ignorent.",
+        "L’application Audio ouvre les Ogg Vorbis et Ogg Opus que le navigateur sait décoder. Elle écrit uniquement de l’Ogg Opus en stéréo à 48 kHz, au débit choisi dans Enregistrer sous (de 64 à 256 kbit/s, 160 par défaut). Les échantillons de démarrage de l’encodeur sont signalés pour que le lecteur les ignore. Sur un Ogg Vorbis, Enregistrer ouvre Enregistrer sous au format Ogg Opus : l’original n’est pas écrasé avec un codec différent sans votre accord.",
         "Modifier un Ogg Vorbis puis appuyer sur Enregistrer le réécrit donc en Ogg Opus sous le même nom `.ogg`. Ogg Opus est écrit avec l’encodeur WebCodecs du navigateur ; si celui-ci n’encode pas Opus, Enregistrer crée plutôt un WAV du même nom."
       ]
     }

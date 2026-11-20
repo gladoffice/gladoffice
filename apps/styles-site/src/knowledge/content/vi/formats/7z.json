@@ -58,7 +58,7 @@
       "h2": "Cách bộ đọc 7z hoạt động",
       "paragraphs": [
         "GladOffice đọc 7z bằng mã TypeScript riêng, viết dựa theo LZMA SDK thuộc phạm vi công cộng, không dùng WebAssembly. Bộ đọc chỉ tải khi bạn mở 7z đầu tiên.",
-        "Khối có kích thước giải nén trên 2 GB khiến mọi tệp trong khối không giải nén được; từng tệp trên 500 MB được liệt kê nhưng không giải nén."
+        "Nếu một khối sau khi giải nén lớn hơn 500 MB, không tệp nào trong khối được trích xuất. Từng tệp riêng lẻ lớn hơn 500 MB cũng chỉ xuất hiện trong danh sách, không được giải nén."
       ]
     }
   ],

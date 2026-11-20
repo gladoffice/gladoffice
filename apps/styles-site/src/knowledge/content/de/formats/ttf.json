@@ -109,7 +109,7 @@
   "faq": [
     {
       "q": "Warum öffnet sich meine TTF nicht?",
-      "a": "Die App Schriftart lehnt Schriftsammlungen ab, die mehrere Schriften in einer Datei enthalten und meist auf `.ttc` enden. Bei einer beschädigten Datei erscheint „Die Schrift ist beschädigt und kann nicht gelesen werden.“"
+      "a": "Entweder ist die Schrift beschädigt, dann erscheint „Die Schrift ist beschädigt und kann nicht gelesen werden“, oder die Datei ist gar keine lesbare Schrift: „Diese Datei enthält keine von GladOffice lesbare Schrift.“ Eine Schriftsammlung mit der Endung `.ttf` wird geöffnet und zeigt die erste enthaltene Schrift."
     }
   ]
 }

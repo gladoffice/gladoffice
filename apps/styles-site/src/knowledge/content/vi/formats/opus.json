@@ -51,7 +51,7 @@
     {
       "h2": "GladOffice làm gì với Opus",
       "paragraphs": [
-        "Ứng dụng Âm thanh mở `.opus` nếu trình duyệt giải mã được. Nếu có bộ mã hóa Opus, Lưu ghi tệp đã sửa thành Ogg Opus dưới tên `.opus`: stereo, 48 kHz, 160 kbit/s, khung 20 ms, pre-skip theo bộ mã hóa. Nếu không có, Lưu tạo WAV cùng tên.",
+        "Ứng dụng Âm thanh mở `.opus` nếu trình duyệt giải mã được. Khi có bộ mã hóa Opus, Lưu ghi tệp đã sửa ở dạng Ogg Opus với tên `.opus` cũ: stereo, 48 kHz, khung âm thanh 20 ms, 160 kbit/s trừ khi bạn chọn tốc độ khác trong Lưu dưới dạng. Bộ mã hóa xác định số mẫu đầu cần bỏ qua. Nếu không có bộ mã hóa Opus, Lưu tạo WAV cùng tên.",
         "Tệp › Lưu dưới dạng… liệt kê định dạng **Âm thanh Ogg Opus (.ogg)**. Tệp mới có đuôi `.ogg`, được nhiều trình phát nhận diện hơn."
       ]
     }

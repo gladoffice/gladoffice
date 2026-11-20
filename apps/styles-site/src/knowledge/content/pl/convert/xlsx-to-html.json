@@ -60,8 +60,8 @@
       "a": "Eksport obejmuje każdy widoczny arkusz. Ukryte są pomijane, więc arkusz ukryty przed eksportem nie trafi na stronę."
     },
     {
-      "q": "Dlaczego Eksportuj HTML nie jest gotowe dla dużego skoroszytu?",
-      "a": "Duży skoroszyt ładuje wiersze w tle. Eksport czeka na wczytanie całego skoroszytu i informuje o tym przy wcześniejszej próbie."
+      "q": "Dlaczego eksport HTML dla dużego skoroszytu nie zaczyna się od razu?",
+      "a": "Na stronę trafiają wszystkie widoczne arkusze, więc eksport wymaga całego skoroszytu. Jeśli wybierzesz go w trakcie wczytywania, pojawi się komunikat na pasku stanu. Eksport ruszy po wczytaniu."
     },
     {
       "q": "Czy strona działa na telefonie?",

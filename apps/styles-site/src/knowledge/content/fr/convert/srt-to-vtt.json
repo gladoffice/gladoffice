@@ -47,7 +47,13 @@
       "text": "`<font color>` et les autres balises sont supprimés : les couleurs sont donc perdues. Le texte qu’elles contiennent reste."
     },
     {
-      "text": "Les codes de position comme `{\\an8}` ne sont pas convertis et restent dans le texte. Supprimez-les ou définissez manuellement une position `line:` sur le sous-titre."
+      "text": "Les codes de position tels que `{\\an8}` sont supprimés : un sous-titre prévu en haut de l’image s’affiche donc en bas. Pour le déplacer, ajoutez manuellement le paramètre `line:` au sous-titre."
+    },
+    {
+      "text": "Dans le texte, `&`, `<` et `>` deviennent `&amp;`, `&lt;` et `&gt;`, comme l’exige WebVTT. L’entité `&nbsp;` devient une espace insécable."
+    },
+    {
+      "text": "Les lignes vides à l’intérieur d’un sous-titre sont supprimées, car une ligne vide marque la fin du sous-titre en WebVTT."
     },
     {
       "text": "Le fichier est écrit en UTF-8, quel que soit l’encodage du SRT."
@@ -68,7 +74,7 @@
     },
     {
       "q": "Que se passe-t-il si mon SRT contient un sous-titre incorrect ?",
-      "a": "Un bloc sans ligne d’horodatage valide est ignoré. Les autres sous-titres sont convertis."
+      "a": "Un bloc sans ligne de minutage valide ou dont la fin ne suit pas le début est ignoré. Les autres sous-titres sont convertis."
     }
   ],
   "related": [

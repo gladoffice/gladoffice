@@ -1,6 +1,6 @@
 {
   "title": "M4A na MP3 zdarma, bez nahrávání | GladOffice",
-  "description": "Převeďte M4A z iPhonu, iTunes či Voice Memos na MP3 na svém zařízení s tokem 192 kbit/s. Zdarma, bez nahrávání a účtu. Změny a odpovědi.",
+  "description": "Převeďte M4A z iPhonu, iTunes či Diktafonu na MP3 při 96 až 320 kbit/s na svém zařízení. Zdarma, bez nahrávání a účtu. Změny a odpovědi.",
   "h1": "Převod M4A na MP3",
   "lead": "Převeďte M4A z iPhonu, diktafonu nebo hudební knihovny na MP3, které přehrajete všude.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Uložte jako MP3",
-      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **Zvuk MP3 (.mp3)** a uložte."
+      "text": "Zvolte Soubor › Uložit jako a jako typ souboru vyberte **Zvuk MP3 (.mp3)**. V dialogu **Uložit jako MP3** nastavte **Datový tok** od 96 do 320 kbit/s (výchozí je 192) a klikněte na **Uložit**."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "M4A s AAC se dekóduje a znovu zakóduje jako MP3 při 192 kbit/s: jde o druhý ztrátový krok, který odstraní trochu dalších detailů."
+      "text": "M4A s AAC se dekóduje a znovu zakóduje jako MP3 se zvoleným datovým tokem. Tento druhý ztrátový krok mírně sníží množství detailů."
     },
     {
       "text": "Monofonní nahrávka, například hlasová poznámka, se změní na stereofonní MP3 se stejným zvukem v obou kanálech."
@@ -63,7 +63,7 @@
     },
     {
       "q": "Jaký datový tok má MP3?",
-      "a": "Konstantních 192 kbit/s ve stereu. To je více než u mnoha hlasových poznámek, takže MP3 může být větší než M4A."
+      "a": "Datový tok zvolený v dialogu **Uložit jako MP3**: 96, 128, 160, 192, 256 nebo 320 kbit/s, konstantní a ve stereu. Výchozích 192 je více, než potřebuje většina hlasových záznamů. Pro menší soubor vyberte 96 nebo 128."
     }
   ],
   "related": [

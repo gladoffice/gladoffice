@@ -43,7 +43,7 @@
           "text": "Salva in UTF-8 un file letto in una vecchia codifica o UTF-16 senza indicatore dell'ordine dei byte, salvo scelta della codifica originale in Salva con codifica. UTF-8 e UTF-16 con indicatore lo mantengono e un file non modificato viene risalvato byte per byte."
         },
         {
-          "text": "Offre Trova e sostituisci, A capo automatico, Controllo ortografico e File › Stampa."
+          "text": "Offre Trova e sostituisci, A capo automatico, Controllo ortografico (inizialmente disattivato) e File › Stampa… per stampare il testo."
         },
         {
           "text": "Un nuovo documento di testo si chiama `Untitled.txt`. Se la prima riga è un titolo Markdown, ne prende il nome e diventa `.md`."

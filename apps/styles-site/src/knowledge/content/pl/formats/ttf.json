@@ -109,7 +109,7 @@
   "faq": [
     {
       "q": "Dlaczego mój plik TTF się nie otwiera?",
-      "a": "Aplikacja Czcionka odrzuca kolekcję czcionek, która zawiera kilka czcionek w jednym pliku i zwykle ma rozszerzenie `.ttc`. Dla uszkodzonego pliku pokazuje komunikat „Czcionka jest uszkodzona i nie można jej odczytać”."
+      "a": "Jeśli plik jest uszkodzony, aplikacja wyświetli „Czcionka jest uszkodzona i nie można jej odczytać”. Jeśli nie jest to czcionka, wyświetli „Ten plik nie jest czcionką, którą GladOffice może odczytać”. Kolekcja czcionek z rozszerzeniem `.ttf` otworzy się i pokaże pierwszą zawartą w niej czcionkę."
     }
   ]
 }

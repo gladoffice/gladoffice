@@ -15,7 +15,7 @@
     },
     {
       "title": "Uložte jako WebP",
-      "text": "Zvolte Soubor › Uložit jako… a v poli **Uložit jako typ** vyberte **Obrázek WebP (.webp)**. Dialog **Kvalita** zobrazí posuvník od 1 do 100 s výchozí hodnotou 90 a velikost výsledného souboru. Stiskněte **OK** a zvolte místo uložení."
+      "text": "Zvolte Soubor › Uložit jako… a v poli **Typ souboru** vyberte **Obrázek WebP (.webp)**. **Možnosti WebP** zobrazí posuvník **Kvalita** od 1 do 100 (výchozí 90) a výslednou velikost souboru. Pro zachování každého pixelu zapněte **Bezztrátově**. Klikněte na **OK** a zvolte umístění."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "WebP se zapisuje ztrátově při zvolené kvalitě, ne bezztrátově. Jemný text a tenké čáry mohou trochu změknout."
+      "text": "Pokud nezapnete **Bezztrátově**, použije WebP ztrátovou kompresi ve zvolené kvalitě. Jemný text a tenké čáry mohou být méně ostré."
     },
     {
-      "text": "Soubor zapíše vlastní kodér WebP v prohlížeči. Chrome, Edge a Firefox ho mají. Safari ho nemá: tam soubor obsahuje data PNG s názvem `.webp`, proto pro tento převod použijte jiný prohlížeč."
+      "text": "Ztrátový WebP vytváří vlastní kodér prohlížeče, bezztrátový kodér GladOffice. Safari WebP zapisovat neumí, takže jej Uložit jako nenabídne. Pro tento převod použijte Chrome, Edge nebo Firefox."
     },
     {
       "text": "16bitové PNG se uloží s 8 bity na kanál, což je maximum WebP."
@@ -42,9 +42,9 @@
   ],
   "sections": [
     {
-      "h2": "Aplikace Obrázek zapisuje ztrátové WebP",
+      "h2": "Ztrátový a bezztrátový WebP",
       "paragraphs": [
-        "WebP má bezztrátový režim, ale aplikace Obrázek zapisuje ztrátové WebP. Pro snímky obrazovky s textem a pixel art, které musejí zůstat přesné, si ponechte PNG."
+        "Ztrátový WebP dává nejmenší soubory u fotografií a velké grafiky. U snímků obrazovky s textem a pixel artu, které musí zůstat přesné, zapněte **Bezztrátově**. WebP pak zachová každý pixel PNG a posuvník kvality se vypne."
       ]
     }
   ],

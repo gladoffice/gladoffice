@@ -21,14 +21,18 @@
     },
     {
       "label": "Exportations",
-      "text": "SVG fixe et animé, PNG, Lottie, dotLottie, vidéo MP4 ou WebM, GIF animé et séquence d’images"
+      "text": "SVG statique ou animé, PNG, PDF, Lottie, dotLottie, vidéo MP4 ou WebM, GIF animé et séquence d’images"
+    },
+    {
+      "label": "Zoom",
+      "text": "De 10 % à 800 %, avec les commandes de zoom en bas à droite de la zone de travail, Ctrl+molette ou un pincement. Ctrl+0 ajuste le plan de travail, Ctrl+Alt+0 l’ajuste en largeur, Ctrl+1 ou Ctrl+Alt+1 affiche la taille à 100 %."
     }
   ],
   "features": [
     {
       "glyph": "pen-tool",
       "title": "Formes, tracés et texte",
-      "text": "Dessinez rectangles, ellipses, lignes, polygones, tracés à la plume et texte, puis associez-les. Modifiez les points d’un tracé avec l’outil Nœuds, en points d’angle, lisses ou symétriques."
+      "text": "Tracez des rectangles, des ellipses, des lignes, des polygones et des tracés à la plume, ajoutez du texte et groupez les éléments. L’outil Nœuds transforme les points d’un tracé en points d’angle, lisses ou symétriques. Il permet aussi de scinder un tracé, d’en joindre les extrémités ou d’ouvrir un tracé fermé. Édition › Simplifier le tracé et Inverser le sens du tracé permettent de le retravailler."
     },
     {
       "glyph": "squares-unite",
@@ -39,6 +43,11 @@
       "glyph": "magnet",
       "title": "Magnétisme et repères",
       "text": "Pendant un déplacement ou redimensionnement, bords et centres s’alignent sur les autres formes et le plan de travail, avec des repères. Maintenez Ctrl (⌘ sur Mac) pour placer librement. Affichage › Alignement magnétique le désactive."
+    },
+    {
+      "glyph": "layers",
+      "title": "Effets, marqueurs et découpage",
+      "text": "Sous **Effets**, appliquez un mode de fusion, un flou ou une ombre portée à une forme. Choisissez une flèche, un triangle, un cercle, un carré ou une barre comme **Marqueur de début** et **Marqueur de fin** d’une ligne ou d’un tracé. Un remplissage peut utiliser un dégradé linéaire ou radial. Édition › Créer un masque d’écrêtage n’affiche une forme qu’à l’intérieur d’une autre."
     },
     {
       "glyph": "clock",
@@ -53,7 +62,7 @@
     {
       "glyph": "library",
       "title": "Bibliothèque de ressources",
-      "text": "Fichier › Nouveau à partir d’une ressource… ouvre une bibliothèque d’environ 1 240 dessins répartis en quatre styles (Papier découpé, Trait uniforme, Cartoon arrondi et Graphisme de jeu ombré) et sept catégories : Personnes, Animaux, Objets, Véhicules, Bâtiments, Nature et Symboles. Comme dans la galerie de modèles, les catégories et le nombre de dessins figurent sur le côté ; le filtre Style et le sélecteur **Animées ou avec squelette** vous permettent notamment de retrouver les ressources qui bougent ou qui ont des os. Les personnages et les animaux disposent déjà d’un squelette : le menu **Mouvement** du panneau Os permet de les faire marcher, courir ou s’asseoir à partir de la position de la tête de lecture. L’onglet **Nuancier** modifie une couleur partout où elle apparaît dans le dessin."
+      "text": "Fichier › Nouveau à partir d’une ressource… ouvre une bibliothèque de plus de 2 000 dessins répartis en cinq styles (papier découpé à plat, trait simple, dessin animé arrondi, jeu vidéo ombré et pixel art) et huit catégories : personnages, animaux, objets, véhicules, bâtiments, nature, symboles et tuiles. Recherchez par mot, filtrez par style ou limitez la liste aux ressources **Animées ou dotées d’un squelette**. Le bouton **Ressources** insère le dessin choisi comme groupe de formes modifiables. Les personnages et les animaux possèdent déjà un squelette : dans le panneau Os, le menu **Mouvement** permet de les faire marcher, courir ou s’asseoir à partir de la tête de lecture. L’onglet **Nuancier** remplace une couleur partout où le dessin l’utilise."
     },
     {
       "glyph": "repeat",
@@ -93,7 +102,7 @@
       "h2": "Avec les autres applications",
       "paragraphs": [
         "Un dessin SVG peut être placé comme image dans un document [Design](apps/design) ou [Vidéo](apps/movie), où son animation est lue. Cliquez dessus avec le bouton droit et choisissez **Modifier dans l’éditeur SVG vectoriel** pour le modifier dans un onglet distinct.",
-        "Vous trouverez aussi la bibliothèque sous **Ressources SVG** dans le panneau Imports des applications Design, Présentation, Site web et application et Vidéo. Lorsque vous insérez une ressource, ses formes restent modifiables, avec un groupe par partie ; vous pouvez modifier ses couleurs en une seule opération depuis la barre d’outils."
+        "Dans Design, Présentation, Site web et application et Vidéo, la **Bibliothèque de ressources vectorielles SVG** du panneau Éléments donne accès aux mêmes ressources. Chaque ressource est insérée sous forme de groupes de formes modifiables, un par partie. La barre d’outils permet de changer leurs couleurs ensemble."
       ]
     },
     {
@@ -104,9 +113,6 @@
         },
         {
           "text": "Les dégradés se règlent avec un champ d’angle ; des poignées sur le canevas sont prévues."
-        },
-        {
-          "text": "Les remplissages peuvent être absents, unis ou en dégradé linéaire."
         }
       ]
     }

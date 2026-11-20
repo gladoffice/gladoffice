@@ -37,7 +37,7 @@
       "h2": "Cuatro formas de trabajar con SVG en GladOffice",
       "list": [
         {
-          "text": "**SVG** abre SVG por defecto y lo edita como dibujo: formas, trazados, texto y animación con fotogramas clave. Guarda un `.svg` normal y exporta PNG, Lottie, vídeo y GIF animado."
+          "text": "La aplicación **SVG** abre los SVG de forma predeterminada y permite editarlos como dibujos: formas, trazados, texto y animación con fotogramas clave. Guarda de nuevo un `.svg` estándar y exporta a PNG, PDF, Lottie, vídeo y GIF animado."
         },
         {
           "text": "**Código y texto** edita el código SVG con vista previa al lado. La vista se sanea y se ejecuta en un entorno aislado sin scripts."

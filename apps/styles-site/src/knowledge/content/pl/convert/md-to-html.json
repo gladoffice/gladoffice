@@ -58,7 +58,7 @@
     {
       "h2": "Inne sposoby udostępniania Markdown",
       "paragraphs": [
-        "Aby zachować wygląd podglądu, wydrukuj PDF: w Kod i tekst wybierz Plik › Drukuj. Dla Word użyj Plik › Eksportuj jako Word ([Markdown na DOCX](convert/md-to-docx)). Dla e-booka użyj Plik › Eksportuj jako EPUB ([Markdown na EPUB](convert/md-to-epub))."
+        "Aby zachować wygląd podglądu, wydrukuj go do PDF-a przez Plik › Drukuj… w aplikacji Kod i tekst. Aby utworzyć plik Word, wybierz Plik › Eksportuj jako Word… ([Markdown na DOCX](convert/md-to-docx)). Aby utworzyć e-book, wybierz Plik › Eksportuj jako EPUB… ([Markdown na EPUB](convert/md-to-epub))."
       ]
     }
   ],

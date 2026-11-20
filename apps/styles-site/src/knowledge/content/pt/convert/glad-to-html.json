@@ -36,7 +36,7 @@
       "text": "Revelações ao rolar, efeitos ao passar o ponteiro e animações, além de cores claras e escuras."
     },
     {
-      "text": "Controles de formulário como campos HTML reais, com rótulos, que funcionam sem JavaScript."
+      "text": "Controles de formulário como campos HTML reais, com rótulos, que funcionam sem JavaScript e enviam dados ao endereço definido em Arquivo › Configurações do site…, se houver."
     }
   ],
   "changes": [

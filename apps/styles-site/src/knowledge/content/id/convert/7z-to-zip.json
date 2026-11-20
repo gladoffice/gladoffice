@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Setiap berkas, byte demi byte."
+      "text": "Setiap berkas yang bisa diekstrak dipertahankan, bita demi bita."
     },
     {
       "text": "Folder, termasuk yang kosong, dan jalur setiap berkas."
@@ -44,21 +44,21 @@
       "text": "Atribut berkas tidak dipertahankan. Folder dan berkas tanpa tanggal diberi tanggal konversi."
     },
     {
-      "text": "Konversi berhenti jika ada berkas yang tidak bisa diuraikan: berkas yang dikemas dengan PPMd, BZip2, atau BCJ2, atau yang melewati batas ukuran."
+      "text": "Berkas yang tidak dapat diekstrak, dikompresi dengan PPMd, BZip2, atau BCJ2, atau melampaui batas ukuran tidak dimasukkan ke ZIP. Pemberitahuan mencantumkan namanya."
     }
   ],
   "sections": [
     {
       "h2": "Batasan",
       "paragraphs": [
-        "Seluruh arsip diuraikan di browser. Satu berkas boleh terurai hingga maksimal 500 MB dan semua berkas total 2 GB. Arsip 7z terenkripsi tidak bisa dibuka, jadi tidak bisa dikonversi."
+        "Seluruh arsip diekstrak di browser. Hasil ekstraksi satu berkas dibatasi hingga 500 MB dan total semua berkas hingga 2 GB. Blok solid diekstrak secara utuh, jadi hasil ekstraksinya juga tidak boleh melebihi 500 MB. Arsip 7z terenkripsi tidak dapat dibuka atau dikonversi."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Mengapa konversinya gagal?",
-      "a": "Setiap berkas harus diuraikan untuk membuat ZIP. Berkas yang dikemas dengan metode yang tidak dimiliki GladOffice (PPMd, BZip2, BCJ2) atau ditandai **Terlalu besar untuk diekstrak** akan menghentikannya. Anda masih bisa mengekstrak berkas lainnya."
+      "q": "Mengapa ada berkas yang tidak disertakan dalam ZIP?",
+      "a": "Berkas harus diekstrak agar dapat dimasukkan ke ZIP. Berkas yang menggunakan metode kompresi yang tidak didukung GladOffice (PPMd, BZip2, BCJ2) atau bertanda **Terlalu besar untuk diekstrak** tidak disertakan. Pemberitahuan setelah penyimpanan mencantumkan tiga berkas pertama yang dilewati. Berkas lain tetap disimpan."
     }
   ],
   "related": [

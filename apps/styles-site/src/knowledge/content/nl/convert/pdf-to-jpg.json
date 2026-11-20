@@ -58,6 +58,12 @@
         "**72 dpi** geeft kleine bestanden voor een voorbeeld of miniatuur. **150 dpi**, de standaard, is scherp op de meeste schermen en geschikt voor chat en e-mail. **300 dpi** is voor afdrukken en inzoomen op kleine tekst; de bestanden hebben vier keer zoveel pixels als op 150 dpi.",
         "Gebruik Converteren › Afbeeldingen extraheren om de foto's in een PDF in hun oorspronkelijke kwaliteit te krijgen. Het slaat elke afbeelding op zoals die is opgeslagen, met ongewijzigde JPEG-foto's."
       ]
+    },
+    {
+      "h2": "Meerdere PDF's tegelijk",
+      "paragraphs": [
+        "Batchconversie schrijft elke pagina van elke PDF als JPG, in één ZIP per PDF (`<name>-jpg.zip`), ook bij een PDF van één pagina. Onder Instellingen › Pagina-afbeeldingen stel je **Kwaliteit** in van 1 tot 100 (92 als beginwaarde) en **Schaal**: 1× is 72 dpi, 2× (de beginwaarde) 144 dpi en 3× 216 dpi."
+      ]
     }
   ],
   "related": [

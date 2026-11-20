@@ -36,7 +36,7 @@
       "text": "Odhalování při posouvání, efekty při najetí a animace i světlé a tmavé barvy."
     },
     {
-      "text": "Formulářové prvky jako skutečná vstupní pole HTML s popisky, fungující bez JavaScript."
+      "text": "Ovládací prvky formuláře se exportují jako skutečná pole HTML s popisky, která fungují bez JavaScriptu. Při odeslání formuláře se data odešlou na adresu uvedenou v nabídce Soubor › Nastavení webu…, pokud je vyplněna."
     }
   ],
   "changes": [

@@ -2,7 +2,7 @@
   "title": "Đổi DOC sang PDF miễn phí, tệp Word cũ | GladOffice",
   "description": "Tạo PDF từ .doc Word 97-2003 cũ trong trình duyệt. Văn bản chọn được, giữ khổ trang và đầu trang. Miễn phí, không tải lên hay tài khoản.",
   "h1": "Đổi DOC sang PDF",
-  "lead": "Chuyển tài liệu Word 97-2003 cũ thành PDF mở được ở mọi nơi. DOC được đọc và PDF được ghi ngay trong trình duyệt.",
+  "lead": "Chuyển tài liệu Word 97-2003 cũ thành PDF có thể mở ở bất cứ đâu.",
   "app": "doc",
   "why": {
     "h2": "Vì sao đổi DOC sang PDF",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Liên kết web và email vẫn bấm được."
+    },
+    {
+      "text": "Tiêu đề được lưu thành dấu trang để đọc từng phần trong báo cáo hoặc sổ tay cũ dài."
     }
   ],
   "changes": [

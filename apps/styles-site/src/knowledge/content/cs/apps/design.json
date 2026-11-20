@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Exportuje",
-      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 nebo WebM), animovaný GIF, PowerPoint (`.pptx`) a Word (`.docx`) přes Soubor › Exportovat návrh nebo tlačítko **Exportovat**"
+      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 nebo WebM), animovaný GIF, APNG či WebP, PowerPoint (`.pptx`), Word (`.docx`) a projekt `.glad` přes Soubor › Exportovat návrh nebo tlačítko **Exportovat**"
     },
     {
       "label": "Velikost obrázku",
@@ -43,12 +43,12 @@
     {
       "glyph": "image-minus",
       "title": "Odstraňte pozadí obrázku",
-      "text": "**Odstranit pozadí** na panelu nástrojů obrázku nebo v nabídce pravého tlačítka vyřízne objekt z fotografie přímo na vašem zařízení."
+      "text": "Příkaz **Odstranit pozadí** na panelu nástrojů obrázku či v místní nabídce otevírá dvě možnosti. **Odstranit jedním kliknutím** najde motiv malým vestavěným modelem U²-Net a zbytek zprůhlední. **Podle barvy** odstraní barvu, na kterou kliknete, s nastavitelnou tolerancí. První odstranění jedním kliknutím stáhne asi 5 MB (model a jeho běhové prostředí) z webu GladOffice. Další fungují offline."
     },
     {
       "glyph": "images",
       "title": "Knihovna obrázků, ikony a QR kódy",
-      "text": "Nahraďte obrázek jiným z vestavěné knihovny obrázků, přidejte ikony a SVG grafiky nebo vložte QR kód s odkazem či textem."
+      "text": "V panelu Prvky v části Knihovny vkládá **Knihovna obrázků** obrázky a **Knihovna vektorové grafiky SVG** upravitelné kresby. Panel umožňuje i prohledávání sad ikon a vytvoření QR kódu z odkazu nebo textu. Příkaz **Nahradit** u obrázku nabízí obrázky z knihovny."
     },
     {
       "glyph": "chart-column",
@@ -56,14 +56,19 @@
       "text": "Vkládejte grafy a tabulky a měňte čísla grafu pomocí **Upravit data**."
     },
     {
-      "glyph": "sparkles",
+      "glyph": "film",
       "title": "Animace a video",
-      "text": "Animujte prvky a potom exportujte návrh jako video MP4 či WebM nebo animovaný GIF, v 720p, 1080p nebo ve vlastní velikosti stránky."
+      "text": "Animujte prvky a vyexportujte návrh jako video MP4 či WebM v 720p, 1080p nebo ve velikosti stránky, případně jako animovaný GIF, APNG nebo WebP až v 720p."
     },
     {
       "glyph": "pen-tool",
       "title": "Kreslete a upravujte tvary",
-      "text": "Kreslete perem nebo zvýrazňovačem a měňte výplně, obrysy, stíny, přechody a textury."
+      "text": "Kreslete perem nebo zvýrazňovačem a měňte výplně, obrysy, přechody a textury."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Efekty, filtry a zrno",
+      "text": "Tvary a obrázky mohou mít stín, záři, měkké okraje, odraz nebo obrys. Zářit může i text. **Filtry** mění jas, kontrast, sytost, rozostření a barvu obrázku. **Textura** přidává **Filmové zrno** nebo **Polotónový rastr** na obrázek nebo pozadí stránky."
     },
     {
       "glyph": "layers",
@@ -87,6 +92,12 @@
       "paragraphs": [
         "Každá stránka se změní na jednu stránku PDF v měřítku 96 pixelů na palec, takže návrh A4 nebo US Letter vytvoří stránku o skutečných rozměrech A4 nebo Letter. Pokud lze písmo vložit, text zůstane skutečným, označitelným textem ve vlastním písmu; jinak je součástí obrázku stránky a upozornění uvede název písma. Odkazy zůstanou klikatelné.",
         "Exporty HTML a SVG vkládají potřebné soubory písem."
+      ]
+    },
+    {
+      "h2": "Spolupráce s dalšími aplikacemi",
+      "paragraphs": [
+        "Klikněte pravým tlačítkem na obrázek a zvolte **Upravit obrázek**. Editor [Obrázek](apps/image) se otevře nad návrhem a nabídne vrstvy, retuš, výplň pomocí AI a rozpoznávání textu. **Použít** přenese výsledek zpět. **Upravit obrázek na nové kartě** otevře kartu editoru obrázků, a uložením obrázku na ní aktualizujete návrh. Kresbu SVG otevřete v editoru [Vektorová grafika SVG](apps/svg) příkazem **Upravit v editoru vektorové grafiky SVG**, zvuk v editoru [Zvuk](apps/audio) příkazem **Upravit ve zvukovém editoru**."
       ]
     }
   ],

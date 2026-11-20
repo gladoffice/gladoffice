@@ -35,6 +35,9 @@
     },
     {
       "text": "Die Reihenfolge der Dialogzeilen, ein Foto pro Seite."
+    },
+    {
+      "text": "Die Ausrichtung bei der Aufnahme: Ist im EXIF-Eintrag eine Drehung vermerkt, wird das Foto auf der Seite entsprechend gedreht oder gespiegelt und aufrecht dargestellt."
     }
   ],
   "changes": [
@@ -64,5 +67,11 @@
     "convert/webp-to-pdf",
     "formats/jpg",
     "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Kann ich für jedes Foto ein eigenes PDF erstellen?",
+      "a": "Ja. Die unter der Anleitung verlinkte Stapelkonvertierung erstellt ein PDF je Bild. Die **Seitengröße** ist auf **An Bild anpassen** voreingestellt. **Rand (mm)** gilt für A4 und Letter."
+    }
   ]
 }

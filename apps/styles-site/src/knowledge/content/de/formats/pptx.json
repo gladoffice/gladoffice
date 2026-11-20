@@ -61,7 +61,8 @@
       "h2": "Wie GladOffice PPTX behandelt",
       "paragraphs": [
         "Die [App Präsentation](apps/slides) öffnet PPTX zum Bearbeiten und speichert Ihre Änderungen in dasselbe Paket zurück. Jede unveränderte Folie und jedes unveränderte Objekt behält die exakte XML. Dadurch bleiben Master, Layouts, Diagramme, SmartArt, Medien und eingebettete Objekte erhalten. Noch nicht bearbeitbare Objekte erscheinen als ihr gespeichertes Bild und bleiben unverändert.",
-        "Eine neue Präsentation hat 1920 × 1080 px, entsprechend PowerPoints 16:9-Folie bei 6350 EMU pro Pixel. Schriften werden nicht in die Datei eingebettet."
+        "Eine neue Präsentation hat 1920 × 1080 px, entsprechend PowerPoints 16:9-Folie bei 6350 EMU pro Pixel. Schriften werden nicht in die Datei eingebettet.",
+        "Auch PPTX, PPTM, PPSX, PPT und ODP lassen sich in ein PDF übernehmen. In der PDF-App übergeben Start › Dateien zusammenführen und Seiten › Einfügen jede Präsentation an die Präsentations-App. Deren PDF-Export liefert eine Seite je Folie zurück."
       ]
     }
   ],

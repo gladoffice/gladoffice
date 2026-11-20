@@ -130,7 +130,7 @@
     },
     {
       "q": "Come riduco le dimensioni di un JPG?",
-      "a": "Risalvalo in JPEG a qualità inferiore: la finestra Qualità mostra le dimensioni mentre sposti il cursore. Immagine › Dimensione immagine… lo riduce in pixel."
+      "a": "Salvala di nuovo come JPEG con una qualità inferiore: la scheda **Opzioni JPEG** mostra le dimensioni del file mentre sposti il cursore. Immagine › Dimensione immagine… riduce le dimensioni in pixel."
     }
   ],
   "related": [

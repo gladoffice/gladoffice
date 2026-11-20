@@ -15,11 +15,7 @@
     },
     {
       "title": "Simpan sebagai JPEG",
-      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej JPEG (.jpg)** dalam **Simpan sebagai jenis**. Dialog **Kualiti** memaparkan peluncur 1 hingga 100, bermula pada 90, dengan saiz fail yang dihasilkannya. Tekan **OK**, kemudian pilih tempat untuk menyimpan."
-    },
-    {
-      "title": "Teruskan mengerjakan JPG",
-      "text": "Tab kini memaparkan fail `.jpg` baharu, dan Simpan seterusnya menulis ke situ."
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej JPEG (.jpg)** di bawah **Simpan sebagai jenis**. Kad **Pilihan JPEG** menunjukkan peluncur **Kualiti** dari 1 hingga 100, bermula pada 90, serta saiz fail yang terhasil. Tekan **OK**, kemudian pilih tempat simpanan."
     }
   ],
   "kept": [

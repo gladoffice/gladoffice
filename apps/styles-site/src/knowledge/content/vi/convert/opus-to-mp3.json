@@ -19,7 +19,7 @@
     },
     {
       "title": "Lưu dưới dạng MP3",
-      "text": "Chọn Tệp › Lưu dưới dạng…, chọn **Âm thanh MP3 (.mp3)** trong Loại tệp rồi lưu."
+      "text": "Chọn Tệp › Lưu dưới dạng, chọn **Âm thanh MP3 (.mp3)** trong Loại tệp. Trong hộp thoại **Lưu thành MP3**, chọn **Tốc độ bit** từ 96 đến 320 kbit/s (mặc định 192) rồi bấm **Lưu**."
     }
   ],
   "kept": [
@@ -35,13 +35,13 @@
   ],
   "changes": [
     {
-      "text": "Âm thanh giải mã rồi mã hóa lại MP3 192 kbit/s: bước mất dữ liệu thứ hai."
+      "text": "Âm thanh được giải mã rồi mã hóa lại thành MP3 ở tốc độ bit bạn chọn. Đây là lần nén mất dữ liệu thứ hai."
     },
     {
       "text": "Tin nhắn mono thành MP3 stereo với tiếng giống nhau ở hai kênh."
     },
     {
-      "text": "Tin nhắn thoại thường có tốc độ bit thấp nên MP3 192 kbit/s thường lớn gấp nhiều lần `.opus`."
+      "text": "Tin nhắn thoại thường được mã hóa ở tốc độ bit thấp nên tệp MP3 thường lớn gấp vài lần tệp `.opus`, ngay cả ở 96 kbit/s."
     },
     {
       "text": "Thẻ trong phần đầu `OpusTags` không được chép."

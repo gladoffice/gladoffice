@@ -60,8 +60,8 @@
       "a": "Eksport mengambil setiap helaian yang kelihatan. Helaian tersembunyi ditinggalkan, jadi helaian yang anda sembunyikan sebelum eksport tidak berada dalam halaman."
     },
     {
-      "q": "Mengapa Eksport HTML belum tersedia pada buku kerja besar?",
-      "a": "Buku kerja besar memuatkan baris di latar belakang. Eksport menunggu sehingga seluruh buku kerja dimuatkan dan memaklumkannya jika anda mencuba lebih awal."
+      "q": "Mengapakah Eksport HTML mengambil masa untuk buku kerja yang besar?",
+      "a": "Semua helaian yang kelihatan dimasukkan dalam halaman, maka eksport memerlukan seluruh buku kerja. Jika dipilih ketika pemuatan sedang berjalan, mesej dipaparkan pada bar status dan eksport bermula selepas pemuatan selesai."
     },
     {
       "q": "Adakah halaman berfungsi pada telefon?",

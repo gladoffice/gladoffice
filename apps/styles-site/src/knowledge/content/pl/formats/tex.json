@@ -60,7 +60,7 @@
   "faq": [
     {
       "q": "Czy GladOffice zamieni .tex w PDF?",
-      "a": "Nie. Wymaga to programu TeX, np. pdfLaTeX. Plik › Drukuj w Kod i tekst drukuje tekst źródłowy, nie złożony dokument."
+      "a": "Nie. Do tego potrzebujesz programu TeX, np. pdfLaTeX. Plik › Drukuj… w aplikacji Kod i tekst drukuje tekst źródłowy, a nie złożony dokument."
     },
     {
       "q": "Czy sprawdzanie pisowni może pomijać polecenia LaTeX?",

@@ -56,14 +56,14 @@
       "h2": "Qué hace Imagen con TIFF",
       "paragraphs": [
         "Imagen lee TIFF con su lector, cargado del sitio de GladOffice la primera vez, así que se abre en cualquier navegador, comprimido o no. Un archivo multipágina abre su página mayor; las demás no se abren. El editor trabaja con 8 bits por canal.",
-        "Guardar como TIFF escribe una imagen RGBA sin comprimir y con transparencia. Conserva cada píxel pero crea archivos grandes: 4000 × 3000 px ocupan unos 48 MB. Guarda como PNG para obtener un archivo sin pérdidas mucho menor."
+        "Guardar como TIFF crea una imagen RGBA con transparencia, sin comprimir salvo que elijas LZW o Deflate en **Compresión** en Guardar como. Sin compresión se conserva cada píxel, pero los archivos son grandes: una imagen de 4000 × 3000 px ocupa unos 48 MB. LZW y Deflate tampoco tienen pérdidas y ocupan mucho menos."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Abre la página mayor de TIFF en cualquier navegador y guarda TIFF sin comprimir. Guarda como PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP o ICO."
+      "text": "Abre en cualquier navegador la página más grande de un TIFF y guarda TIFF sin comprimir o con LZW o Deflate. Guarda un TIFF como PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP o ICO."
     }
   ],
   "compare": {

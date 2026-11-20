@@ -47,6 +47,12 @@
           "text": "Khi chuyển sang SRT, phần đầu, mã định danh đoạn, thiết lập đoạn và các khối `NOTE`, `STYLE`, `REGION` bị bỏ. `<i>`, `<b>` và `<u>` được giữ; thẻ giọng nói và lớp bị loại bỏ."
         }
       ]
+    },
+    {
+      "h2": "WebVTT trong trình chỉnh sửa Video",
+      "paragraphs": [
+        "Có thể dùng tệp `.vtt` làm phụ đề cho video tạo trong trình chỉnh sửa [Video](apps/movie): thả tệp lên video hoặc chọn Nhập phụ đề… trong menu rãnh Phụ đề. Thiết lập vị trí và kiểu của các đoạn không được nhập. Xuất phụ đề (.vtt) trong cùng menu lưu lại phụ đề dưới dạng WebVTT. Khi xuất HyperFrames, gói ZIP có tệp `captions.vtt`."
+      ]
     }
   ],
   "apps": [
@@ -89,7 +95,7 @@
   "faq": [
     {
       "q": "Tôi có thể xem video với các phụ đề này trong GladOffice không?",
-      "a": "Không. [Ứng dụng Video](apps/video) phát video nhưng không nạp tệp phụ đề."
+      "a": "Không dùng được trong [ứng dụng Video](apps/video), vì trình phát không tải phụ đề. Phụ đề nhập vào trình chỉnh sửa Video sẽ được vẽ lên video bạn tạo trong đó."
     }
   ]
 }

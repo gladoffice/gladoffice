@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Bisakah saya mengonversi koleksi font TTC?",
-      "a": "Tidak. Aplikasi Font hanya membuka font tunggal dan menampilkan \"Koleksi font tidak didukung.\""
+      "a": "Hanya font pertama. Berkas `.ttc` membuka font pertama dalam berkas, dan Simpan Sebagai menulis font tersebut sebagai WOFF2. Font lain dalam koleksi tidak dikonversi."
     }
   ]
 }

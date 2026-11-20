@@ -15,7 +15,7 @@
     },
     {
       "title": "Uložte jako JPEG",
-      "text": "Zvolte Soubor › Uložit jako… a v **Uložit jako typ** vyberte **Obrázek JPEG (.jpg)**. Dialog **Kvalita** ukáže posuvník od 1 do 100, začínající na 90, a výslednou velikost. Stiskněte **OK** a vyberte místo uložení."
+      "text": "Zvolte Soubor › Uložit jako… a v poli **Typ souboru** vyberte **Obrázek JPEG (.jpg)**. **Možnosti JPEG** zobrazí posuvník **Kvalita** od 1 do 100 (výchozí 90) a výslednou velikost souboru. Klikněte na **OK** a zvolte umístění."
     }
   ],
   "kept": [

@@ -21,19 +21,23 @@
     },
     {
       "label": "Musikbibliothek",
-      "text": "Mehr als 1,300 fertige Stücke zum Öffnen als Kopie, darunter klassische Werke aus gemeinfreien Quellen."
+      "text": "1.502 fertige Stücke zum Öffnen als Kopie: 1.270 Originalkompositionen und 232 klassische Werke nach gemeinfreien Notenausgaben."
+    },
+    {
+      "label": "Zoom",
+      "text": "50 % bis 200 %. Beim Öffnen einer Partitur ist **Breite einpassen (bis 100 %)** aktiv. Strg+Mausrad, Strg+= und Strg+− ändern den Zoom. Strg+0 passt die Breite erneut ein, Strg+Alt+1 zeigt 100 %."
     }
   ],
   "features": [
     {
       "glyph": "pencil-line",
       "title": "Noten auf dem Notensystem schreiben",
-      "text": "Klicken Sie auf das Notensystem oder tippen Sie A bis G, um eine Note zu schreiben, und wählen Sie mit den Tasten 1 bis 7 ihren Wert. Unterstützt werden Haltebögen, Triolen, Punktierungen, Akkorde an einem Hals und bis zu acht Stimmen je Notensystem."
+      "text": "Klicken Sie ins Notensystem oder tippen Sie A bis G, um eine Note zu setzen. Die Länge wählen Sie mit den Tasten 1 bis 7. Unterstützt werden Haltebögen, Triolen, Punktierungen, Akkorde an einem Hals und eine zweite Stimme. Importierte Partituren zeigen bis zu acht Stimmen pro System."
     },
     {
       "glyph": "layers",
       "title": "Akkorde mit Begleitband",
-      "text": "Schreiben Sie Akkordsymbole wie Am7 oder D/F# über die Takte. Spuren der Typen Fläche, Arpeggio, Basslinie und Schlagzeug spielen anhand dieser Akkorde. Sie können jede davon zum Bearbeiten in Noten umwandeln."
+      "text": "Geben Sie Akkordsymbole wie Am7 oder D/F# über den Takten ein. Flächensound, Arpeggio, Bass und Schlagzeug begleiten diese Akkorde im gewählten Stil (Pop, Ballade, Rock, Disco, Bossa nova oder Walzer). Jede Begleitspur lässt sich zur Bearbeitung in Noten umwandeln."
     },
     {
       "glyph": "lightbulb",
@@ -48,12 +52,12 @@
     {
       "glyph": "repeat",
       "title": "Wiederholungen, Endungen und Sprünge",
-      "text": "Die Partitur erhält Wiederholungszeichen, erste und zweite Klammern, D.C., D.S., Segno und Coda wie notiert. Die Wiedergabe folgt ihnen. **Schleife** wiederholt die ausgewählten Takte."
+      "text": "Wiederholungszeichen, erste und zweite Klammer, D.C., D.S., Segno und Coda bleiben wie notiert erhalten. In den Stückeinstellungen können Sie an jedem Takt Wiederholungsanfänge und -enden sowie Klammern einfügen. Die Wiedergabe folgt diesen Zeichen. **Schleife** wiederholt die ausgewählten Takte."
     },
     {
       "glyph": "music-4",
-      "title": "Dynamik, Bindebögen und Verzierungen",
-      "text": "Der Tab **Zeichen** ergänzt Bindebögen, Dynamik, Crescendo- und Decrescendo-Gabeln, Triller, Doppelschläge, Mordente, Tremolo, Oktavierungslinien, pizz. und arco sowie Vortragsangaben. Liedtext erscheint unter dem Notensystem."
+      "title": "Dynamik, Bindebögen, Liedtext und weitere Zeichen",
+      "text": "Unter **Zeichen** fügen Sie Bindebögen, Dynamikangaben, Crescendo- und Decrescendo-Gabeln, Akzente, Triller, Doppelschläge, Mordente, Tremoli, Oktavierungslinien, pizz. und arco, Vortragsbezeichnungen und Probenzeichen ein. Drücken Sie L oder wählen Sie **Liedtext**, um den Text silbenweise unter die Noten zu schreiben."
     },
     {
       "glyph": "arrow-up-down",
@@ -62,8 +66,8 @@
     },
     {
       "glyph": "metronome",
-      "title": "Metronom und Einzählen",
-      "text": "Ein Metronom klickt bei jeder Zählzeit während der Wiedergabe. Vor dem Start kann ein oder zwei Takte lang eingezählt werden."
+      "title": "Wiedergabe, Metronom und Einzählen",
+      "text": "Die Leertaste startet und pausiert die Wiedergabe. Neben „Wiedergabe“ finden Sie „Stopp“ und „Schleife“. Das Metronom markiert bei der Wiedergabe jeden Schlag mit einem Klick. Vor dem Start können Sie einen oder zwei Takte einzählen lassen."
     },
     {
       "glyph": "keyboard",
@@ -73,7 +77,7 @@
     {
       "glyph": "library",
       "title": "Eine Bibliothek fertiger Stücke",
-      "text": "Durchsuchen Sie die Musikbibliothek nach Wörtern oder Tags, hören Sie ein Stück an und öffnen Sie eine Kopie zum Ändern. Die Notendateien stehen unter CC0 und sind für jede Nutzung frei."
+      "text": "Mit Datei › Musikbibliothek… oder **Bibliothek** öffnen Sie die Sammlung. Suchen Sie nach Name, Stimmung, Verwendung, Instrument oder Land. Unter **Spiele** filtern Sie nach Spielszene. Hören Sie ein Stück an und öffnen Sie eine Kopie zum Bearbeiten. Die Notendateien stehen unter CC0 und sind frei verwendbar."
     },
     {
       "glyph": "printer",
@@ -83,14 +87,14 @@
     {
       "glyph": "sparkles",
       "title": "KI liest und bearbeitet die Partitur",
-      "text": "Mit eingerichtetem KI-Anbieter kann der Assistent die Partitur lesen, schreiben und prüfen. Jede KI-Änderung ist ein rückgängig machbarer Schritt."
+      "text": "Der KI-Assistent ist optional. Er bleibt verborgen, bis Sie Ihren KI-Anbieter hinzufügen oder einen Agenten verbinden. Dann kann er die Partitur lesen, schreiben und prüfen. Jede KI-Änderung lässt sich in einem Schritt rückgängig machen."
     }
   ],
   "sections": [
     {
       "h2": "Andere Notationsdateien öffnen",
       "paragraphs": [
-        "Beim Öffnen einer MusicXML-, MIDI- oder ABC-Datei wandelt die App sie in ihre eigene Partitur um. Ein **Konvertierungsbericht** zeigt nach Stimme und Takt alles, was nicht exakt übernommen werden konnte. Noten werden niemals erfunden oder korrigiert.",
+        "Beim Öffnen von MusicXML, auch komprimiert (`.mxl`), MIDI oder ABC wandelt die App die Datei in eine eigene Partitur um. Im **Konvertierungsbericht** steht nach Stimme und Takt gegliedert, was sich nicht genau übernehmen ließ. Noten werden weder erfunden noch korrigiert.",
         "Eine gewöhnliche `.xml`-Datei öffnet sich von der Startseite aus in Code & Text. Um eine als `.xml` gespeicherte MusicXML-Datei zu öffnen, nutzen Sie Datei › Importieren… in der App Musik & Noten."
       ]
     },

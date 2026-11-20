@@ -44,7 +44,7 @@
           "text": "Associe et ferme les crochets, indente avec la touche Tab et propose Rechercher et remplacer avec expressions régulières et Atteindre la ligne."
         },
         {
-          "text": "Désactive la vérification orthographique du code ; vous pouvez l’activer pour les commentaires et chaînes."
+          "text": "La vérification de l’orthographe est désactivée par défaut pour éviter de souligner le code. Activez-la pour que le navigateur signale les mots mal orthographiés."
         }
       ]
     }

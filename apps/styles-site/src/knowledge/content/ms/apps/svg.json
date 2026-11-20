@@ -21,14 +21,18 @@
     },
     {
       "label": "Mengeksport",
-      "text": "SVG statik dan beranimasi, PNG, Lottie, dotLottie, video MP4 atau WebM, GIF beranimasi dan jujukan bingkai"
+      "text": "SVG statik dan beranimasi, PNG, PDF, Lottie, dotLottie, video MP4 atau WebM, GIF animasi dan jujukan bingkai"
+    },
+    {
+      "label": "Zum",
+      "text": "10% hingga 800% melalui kawalan zum di bahagian bawah kanan kanvas, Ctrl dengan roda tetikus atau gerak isyarat cubit. Ctrl+0 memuatkan papan seni, Ctrl+Alt+0 memuatkan lebarnya dan Ctrl+1 atau Ctrl+Alt+1 menunjukkan 100%."
     }
   ],
   "features": [
     {
       "glyph": "pen-tool",
       "title": "Bentuk, laluan dan teks",
-      "text": "Lukis segi empat tepat, elips, garisan, poligon, laluan pen dan teks, kemudian kumpulkan. Edit titik laluan dengan alat Nod sebagai titik sudut, licin atau simetri."
+      "text": "Lukis segi empat tepat, elips, garis, poligon dan laluan dengan pen, tambah teks dan kumpulkannya. Alat Nod menetapkan titik laluan sebagai bucu, licin atau simetri. Anda juga boleh memutuskan laluan, menyambungkan dua titik hujung atau membuka laluan tertutup. Sunting › Permudah Laluan dan Songsangkan Arah Laluan membantu mengemaskan laluan."
     },
     {
       "glyph": "squares-unite",
@@ -39,6 +43,11 @@
       "glyph": "magnet",
       "title": "Lekapan dan panduan",
       "text": "Semasa anda memindah atau mengubah saiz, tepi dan pusat melekap pada bentuk lain dan papan seni dengan garis panduan. Tahan Ctrl (⌘ pada Mac) untuk meletakkan secara bebas. Paparan › Lekap mematikannya."
+    },
+    {
+      "glyph": "layers",
+      "title": "Kesan, penanda dan pemangkasan bentuk",
+      "text": "Dalam **Kesan**, anda boleh menambah mod adunan, kabur atau bayang jatuh pada bentuk. Mula atau akhir garis atau laluan boleh menggunakan anak panah, segi tiga, bulatan, segi empat sama atau sengkang melalui **Penanda mula** dan **Penanda akhir**. Isian boleh menggunakan kecerunan linear atau jejari. Sunting › Cipta Topeng Klip memaparkan satu bentuk hanya di dalam bentuk yang lain."
     },
     {
       "glyph": "clock",
@@ -53,7 +62,7 @@
     {
       "glyph": "library",
       "title": "Pustaka aset",
-      "text": "Fail › Baharu daripada aset… membuka pustaka yang mengandungi kira-kira 1,240 lukisan dalam empat gaya (Potongan kertas rata, Garisan seragam, Kartun bulat dan Seni permainan berlorek) dan tujuh kategori: Orang, Haiwan, Benda, Kenderaan, Bangunan, Alam dan Simbol. Seperti dalam galeri templat, senarai di tepi menunjukkan bilangan lukisan bagi setiap kategori. Anda boleh menapis lukisan mengikut Gaya. Hidupkan suis **Beranimasi atau mempunyai rig** untuk memaparkan lukisan yang bergerak atau mempunyai tulang. Watak manusia dan haiwan sudah mempunyai rangka. Menu **Gerakan** dalam panel Tulang membolehkan anda membuat watak berjalan, berlari atau duduk bermula pada kedudukan penunjuk main balik. Apabila anda menukar warna dalam tab **Swatch**, warna itu berubah di semua bahagian lukisan yang menggunakannya."
+      "text": "Fail › Baharu daripada aset… membuka pustaka dengan lebih daripada 2,000 lukisan dalam lima gaya: potongan kertas rata, garis tunggal, kartun berbentuk bulat, grafik permainan berlorek dan seni piksel. Terdapat lapan kategori: manusia, haiwan, objek, kenderaan, bangunan, alam semula jadi, simbol dan jubin. Cari aset, tapis mengikut Gaya atau papar hanya aset **Beranimasi atau mempunyai rangka**. Butang **Aset** menyisipkannya ke dalam lukisan terbuka sebagai kumpulan bentuk yang boleh disunting. Manusia dan haiwan mempunyai rangka sedia guna, jadi menu **Gerakan** dalam panel Tulang boleh membuatnya berjalan, berlari atau duduk dari kedudukan penanda main balik. Tab **Sampel warna** menukar warna di semua tempat yang menggunakannya dalam lukisan."
     },
     {
       "glyph": "repeat",
@@ -93,7 +102,7 @@
       "h2": "Dengan aplikasi lain",
       "paragraphs": [
         "Lukisan SVG boleh diletakkan dalam dokumen [Reka bentuk](apps/design) atau [Video](apps/movie) sebagai gambar, dan animasinya dimainkan di situ. Klik kanan dan pilih **Sunting dalam editor vektor SVG** untuk mengubahnya dalam tab sendiri.",
-        "Pustaka aset juga boleh dibuka melalui **Aset SVG** dalam panel Muat naik pada aplikasi Reka bentuk, Persembahan, Laman Web & Apl dan Video. Aset disisipkan sebagai bentuk yang boleh disunting, dengan satu kumpulan bagi setiap bahagian. Anda boleh menukar warnanya serentak melalui bar alat."
+        "Dalam Reka bentuk, Persembahan, Laman Web & Apl dan Video, **Pustaka aset vektor SVG** dalam panel Elemen menyisipkan aset yang sama. Aset disisipkan sebagai bentuk yang boleh disunting, dengan satu kumpulan bagi setiap bahagian. Warnanya boleh ditukar serentak daripada bar alat."
       ]
     },
     {
@@ -104,9 +113,6 @@
         },
         {
           "text": "Kecerunan ditetapkan dengan medan sudut; pemegang kecerunan pada kanvas dirancang."
-        },
-        {
-          "text": "Isian ialah tiada, warna padu atau kecerunan linear."
         }
       ]
     }

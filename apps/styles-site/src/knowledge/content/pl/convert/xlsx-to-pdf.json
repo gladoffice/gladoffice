@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Jak umieścić wszystkie arkusze skoroszytu w jednym PDF?",
-      "a": "Wyeksportuj każdy arkusz przez Plik › Eksportuj PDF…, a następnie połącz pliki za pomocą Połącz pliki w [aplikacji PDF](apps/pdf). Aplikacja PDF może też bezpośrednio przyjmować `.xlsx` i konwertować je w ten sam sposób."
+      "a": "Wyeksportuj każdy arkusz przez Plik › Eksportuj PDF…, a następnie połącz pliki w [aplikacji PDF](apps/pdf) przez Strona główna › Utwórz › Połącz pliki. Aplikacja PDF przyjmuje też bezpośrednio pliki `.xlsx` i konwertuje je w ten sam sposób."
     },
     {
       "q": "Jakiego rozmiaru papieru używa PDF?",

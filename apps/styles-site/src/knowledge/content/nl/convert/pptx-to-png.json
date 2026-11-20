@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Je presentatie openen en naar een dia gaan",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer de presentatie. Klik op de gewenste dia in de diazijbalk."
+      "text": "Druk op deze pagina op **Presentatie openen**, kies Bestand › Openen… en selecteer de presentatie. Klik op de gewenste dia in de zijbalk met dia's."
     },
     {
       "title": "PNG en de grootte kiezen",
@@ -63,6 +63,10 @@
     {
       "q": "Zien mijn lettertypen er goed uit in de afbeelding?",
       "a": "Ja, voor lettertypen die de app heeft: de export verwerkt de lettertypedeelbestanden die de dia nodig heeft in de afbeelding. Lettertypen die ontbreken, worden met een vergelijkbaar lettertype getekend, net als in de editor."
+    },
+    {
+      "q": "Slaat Batchconversie elke dia op als PNG?",
+      "a": "Nee. Per presentatie maakt Batchconversie één PNG van de eerste dia. Wil je alle dia's, stel dan in het exportdialoogvenster **Pagina's** in op **Alle**. Ze worden in één ZIP opgeslagen."
     }
   ]
 }

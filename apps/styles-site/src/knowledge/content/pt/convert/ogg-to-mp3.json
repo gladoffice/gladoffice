@@ -1,6 +1,6 @@
 {
   "title": "Converta OGG em MP3 grátis no navegador, sem envio | GladOffice",
-  "description": "Converta OGG com som Vorbis ou Opus em MP3 no dispositivo, a 192 kbit/s estéreo. Grátis, sem envio nem conta. Mudanças e respostas.",
+  "description": "Converta OGG com áudio Vorbis ou Opus em MP3 de 96 a 320 kbit/s no dispositivo. Grátis, sem upload nem conta. Veja o que muda e tire dúvidas.",
   "h1": "Converta OGG em MP3",
   "lead": "Transforme um Ogg Vorbis ou Ogg Opus em MP3 que qualquer reprodutor aceita.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como MP3",
-      "text": "Escolha Arquivo › Salvar Como…, selecione **Áudio MP3 (.mp3)** em Salvar como tipo e salve."
+      "text": "Em Arquivo › Salvar como, escolha **Áudio MP3 (.mp3)** em Tipo de arquivo. Na janela **Salvar como MP3**, selecione uma **Taxa de bits** de 96 a 320 kbit/s (inicialmente 192) e clique em **Salvar**."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
   ],
   "changes": [
     {
-      "text": "O som é decodificado e codificado novamente como MP3 a 192 kbit/s: uma segunda etapa com perdas."
+      "text": "O áudio é decodificado e recodificado como MP3 na taxa de bits escolhida: uma segunda etapa de compactação com perdas."
     },
     {
       "text": "Os comentários Vorbis (título, artista) não são copiados para o MP3."
@@ -55,7 +55,7 @@
     },
     {
       "q": "O MP3 é maior que o OGG?",
-      "a": "Muitas vezes, sim. Arquivos Ogg costumam ser codificados com taxas menores que 192 kbit/s, a taxa fixa do MP3."
+      "a": "Muitas vezes, sim. Arquivos Ogg costumam ter taxas de bits menores que os 192 kbit/s padrão do MP3. Escolha 96 ou 128 kbit/s na janela **Salvar como MP3** para reduzir o arquivo."
     }
   ],
   "related": [

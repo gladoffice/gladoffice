@@ -49,7 +49,7 @@
       "h2": "Giới hạn",
       "list": [
         {
-          "text": "`.tar.gz` hoặc `.tgz` giải nén vượt 2 GB bị từ chối: \"Kho lưu trữ này quá lớn để mở.\""
+          "text": "Tệp `.tar.gz` hoặc `.tgz` lớn hơn 500 MB sau khi giải nén sẽ bị từ chối với thông báo “Gói nén này quá lớn để mở”."
         },
         {
           "text": "Tệp `.gz` đơn giải nén vượt 500 MB được liệt kê nhưng không giải nén hoặc chuyển đổi được."
