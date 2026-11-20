@@ -17,6 +17,8 @@ Many subpath exports (see `package.json`); the ones that matter:
   `./svelte/GalleryGrid.svelte`, `./svelte/GalleryFilterSelect.svelte`, `./svelte/GalleryFilterToggle.svelte`.
 - Helpers: `./plain-click`, `./popover-dismiss`, `./menu-position`, `./screentip`,
   `./safe-external-url`, `./wheel-zoom`, `./font-list`, `./shape-library`, `./color-palette`.
+- `./zoom-keys`: the zoom keys of Music, the picture editor and SVG (`zoomKey`, `editorZoomKey`;
+  docs/spec/editors.md, Zoom keys); `ZoomGroup` re-exports them, so they load with the group.
 - `./convert-map-core`: `mountConvertMap`, the conversion map's choosing (plain JavaScript, no
   imports), shared by the Knowledge site's maps and Batch convert's formats map
   (docs/spec/conversions.md, 10.8).

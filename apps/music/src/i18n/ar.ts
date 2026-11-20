@@ -576,7 +576,6 @@ export default {
   zoomOut: 'تصغير',
   zoomIn: 'تكبير',
   zoomLevel: 'مستوى التكبير/التصغير',
-  fitWidthHeight: 'ملاءمة العرض والارتفاع',
   partTooLarge: 'أحد أجزائه أكبر من {limit} م.ب',
   // owner decisions #26, 2026-11-14
   issuesList: 'المشكلات',

@@ -87,6 +87,58 @@ test('svg opens, edits and saves', async ({ page }, testInfo) => {
   await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
 })
 
+test('SVG zoom: the zoom group at the bottom right, Ctrl+wheel and the keys, never the page', async ({
+  page,
+}) => {
+  // svg-editor.md, Zoom (owner request, 2026-11-20)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New SVG Vector', exact: true }).click()
+  const svg = await editor(page, 'svg')
+  const group = svg.locator('.zoom-controls [data-zoom-group]')
+  await expect(group.locator('button, [role="slider"]')).toHaveCount(6)
+  const labels = await group
+    .locator('button, [role="slider"]')
+    .evaluateAll((all) => all.map((c) => c.getAttribute('aria-label')))
+  expect(labels).toEqual([
+    'Zoom out',
+    'Zoom',
+    'Zoom in',
+    'Zoom level',
+    'Fit width',
+    'Fit width & height',
+  ])
+  const percent = group.locator('[data-zoom-percent]')
+  const value = async () => parseInt((await percent.textContent()) ?? '', 10)
+  // the keys, focus on the canvas, by key code: Ctrl+Alt+1 is 100 %, Ctrl+= one step in
+  await svg.getByRole('img', { name: /artboard/ }).click()
+  await page.keyboard.press('Control+Alt+Digit1')
+  await expect(percent).toHaveText('100%')
+  await page.keyboard.press('Control+Equal')
+  await expect(percent).toHaveText('125%')
+  await page.keyboard.press('Control+Minus')
+  await expect(percent).toHaveText('100%')
+  // Ctrl+wheel over the canvas zooms it
+  const box = (await svg.locator('.canvas-viewport').boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.keyboard.down('Control')
+  await page.mouse.wheel(0, -100)
+  await page.keyboard.up('Control')
+  await expect.poll(value).toBeGreaterThan(100)
+  // the two fits, and the slider's centre is 100 %
+  await group.getByRole('button', { name: 'Fit width & height' }).click()
+  const page100 = await value()
+  await group.getByRole('button', { name: 'Fit width', exact: true }).click()
+  expect(await value()).toBeGreaterThanOrEqual(page100)
+  const slider = (await group.getByRole('slider').boundingBox())!
+  await page.mouse.click(slider.x + slider.width / 2, slider.y + slider.height / 2)
+  await expect(percent).toHaveText('100%')
+  // the page itself never zoomed
+  expect(await page.evaluate(() => window.devicePixelRatio)).toBe(1)
+  // a phone: no slider
+  await page.setViewportSize({ width: 600, height: 800 })
+  await expect(group.getByRole('slider')).toBeHidden()
+})
+
 test('SVG editor follows language and theme live', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' })
   await page.goto('/#/new/svg')

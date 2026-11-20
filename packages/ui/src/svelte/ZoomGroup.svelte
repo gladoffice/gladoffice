@@ -6,6 +6,13 @@
      tooltip attributes, the classes and the actions come in as props, so the component knows
      neither app's stores, strings nor styling. Docs and Sheets use it too; a group without
      fit actions (Sheets) shows no fit buttons. -->
+<script module lang="ts">
+  // the shared zoom keys come with the group (docs/spec/editors.md, Zoom keys): an editor
+  // that loads the group after its first open (Music, the picture editor, SVG) gets its
+  // keys from this chunk, so no first open grows
+  export { editorZoomKey, zoomKey } from '../zoom-keys'
+</script>
+
 <script lang="ts">
   import { tick, type Snippet } from 'svelte'
   import { positionToZoom, zoomToPosition } from '../zoom-slider'

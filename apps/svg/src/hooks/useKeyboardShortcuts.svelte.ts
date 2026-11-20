@@ -19,6 +19,7 @@ import {
 import { toggleMode } from '../store/mode'
 import { pictureFileOf, placeDomFile } from '../store/place-image'
 import { isEditableTarget } from '@gladoffice/ui/editable-target'
+import type { ZoomKey } from '@gladoffice/ui/zoom-keys'
 import { handleNodeEditKeyDown } from './useNodeEditing'
 
 function isAnimationSurface(target: EventTarget | null): boolean {
@@ -29,8 +30,8 @@ function isAnimationSurface(target: EventTarget | null): boolean {
 const NUDGE_STEP = 1
 const NUDGE_STEP_LARGE = 10
 
-/** Zoom keys: Ctrl/Cmd with =, + or -; one step is 125 %. */
-const ZOOM_STEP = 1.25
+/** Zoom in and out: one step is 125 %. */
+export const ZOOM_STEP = 1.25
 
 function onKeyDown(editor: Editor, event: KeyboardEvent): void {
   if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'z') {
@@ -146,16 +147,10 @@ function onKeyDown(editor: Editor, event: KeyboardEvent): void {
       )
       return
     }
-    if (event.key === '=' || event.key === '+' || event.key === '-') {
+    // Ctrl/Cmd+1 is 100 % too (the shared zoom keys below have Ctrl/Cmd+Alt+1)
+    if (!event.shiftKey && event.key === '1') {
       event.preventDefault()
-      const factor = event.key === '-' ? 1 / ZOOM_STEP : ZOOM_STEP
-      editor.viewport.zoomTo(editor.viewport.zoom * factor)
-      return
-    }
-    if (!event.shiftKey && (event.key === '0' || event.key === '1')) {
-      event.preventDefault()
-      if (event.key === '0') editor.viewport.zoomToFit()
-      else editor.viewport.zoomTo(1)
+      editor.viewport.zoomTo(1)
       return
     }
     if (!event.shiftKey && event.key.toLowerCase() === 'a') {
@@ -246,9 +241,32 @@ function onPaste(editor: Editor, event: ClipboardEvent): void {
   void placeDomFile(editor, file)
 }
 
+/**
+ * The zoom keys (docs/spec/svg-editor.md, Zoom): the shared ones, wherever focus is in the
+ * editor or on nothing, on the window's way down so no control keeps them; never the
+ * browser's page zoom. They come with the zoom group, after the first open.
+ */
+function onZoomKey(editor: Editor, action: ZoomKey | undefined, event: KeyboardEvent): void {
+  if (!action) return
+  event.preventDefault()
+  const { viewport } = editor
+  if (action === 'fit') viewport.zoomToFit('page')
+  else if (action === 'fitWidth') viewport.zoomToFit('width')
+  else if (action === 'actual') viewport.zoomTo(1)
+  else viewport.zoomTo(viewport.zoom * (action === 'in' ? ZOOM_STEP : 1 / ZOOM_STEP))
+}
+
 /** The editor's shortcuts, on this tab's key target for as long as the caller lives. */
 export function useKeyboardShortcuts(editor: Editor): void {
   $effect(() => {
+    let zoomKey: ((event: KeyboardEvent) => ZoomKey | undefined) | undefined
+    void import('@gladoffice/ui/svelte/ZoomGroup.svelte').then(({ editorZoomKey }) => {
+      const root = editor.keyTarget instanceof Element ? editor.keyTarget : null
+      zoomKey = (event) => editorZoomKey(event, root)
+    })
+    const offZoom = on(window, 'keydown', (event) => onZoomKey(editor, zoomKey?.(event), event), {
+      capture: true,
+    })
     const offKeyDown = on(editor.keyTarget, 'keydown', (event) =>
       onKeyDown(editor, event as KeyboardEvent),
     )
@@ -256,6 +274,7 @@ export function useKeyboardShortcuts(editor: Editor): void {
       onPaste(editor, event as ClipboardEvent),
     )
     return () => {
+      offZoom()
       offKeyDown()
       offPaste()
     }

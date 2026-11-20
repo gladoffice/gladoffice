@@ -238,18 +238,55 @@
   overflow: hidden;
 }
 
-.gladoffice-svg .zoom-controls button {
-  align-self: stretch;
+/* the shared zoom group (`@gladoffice/ui/svelte/ZoomGroup.svelte`, svg-editor.md, Zoom) */
+.gladoffice-svg .zoom-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 2px;
+}
+
+.gladoffice-svg .zoom-button,
+.gladoffice-svg .zoom-percent {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-height);
+  padding: 0;
   border: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
 }
 
-.gladoffice-svg .zoom-controls output {
-  text-align: center;
+.gladoffice-svg .zoom-button {
+  width: var(--control-height);
 }
 
-.gladoffice-svg .zoom-divider {
-  width: 1px;
+.gladoffice-svg .zoom-percent {
+  width: 48px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.gladoffice-svg .zoom-button:hover:where(:not(:disabled)),
+.gladoffice-svg .zoom-percent:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.gladoffice-svg .zoom-slider {
+  display: flex;
+}
+
+/* a phone: no slider, as in the other editors */
+@media (max-width: 639px) {
+  .gladoffice-svg .zoom-slider {
+    display: none;
+  }
 }
 
 .gladoffice-svg .side-panel {
@@ -1526,34 +1563,6 @@
 
 .gladoffice-svg .zoom-controls {
   border-color: var(--border);
-}
-
-.gladoffice-svg .zoom-controls button {
-  min-width: var(--control-height);
-  padding: 0 var(--space-2);
-}
-
-.gladoffice-svg .zoom-controls button:hover:where(:not(:disabled)) {
-  color: var(--text);
-  background: var(--hover);
-}
-
-.gladoffice-svg .zoom-controls output {
-  min-width: 50px;
-  padding: 0 var(--space-2);
-  color: var(--text);
-  font-size: var(--text-sm);
-}
-
-.gladoffice-svg .zoom-divider {
-  align-self: stretch;
-  background: var(--border);
-}
-
-.gladoffice-svg .zoom-controls .zoom-fit {
-  min-width: auto;
-  padding: 0 9px;
-  font-size: var(--text-sm);
 }
 
 /* Inspector */
@@ -3262,17 +3271,6 @@
   border-radius: var(--radius-8);
   background: var(--surface);
   box-shadow: none;
-}
-
-.gladoffice-svg .zoom-controls button {
-  height: var(--control-height);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-}
-
-.gladoffice-svg .zoom-controls output {
-  font-family: var(--font-ui);
-  font-weight: 600;
 }
 
 /* the secondary text that reaches 4.5:1 on the canvas (--canvas) */

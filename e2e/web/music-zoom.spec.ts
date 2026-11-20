@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Zoom and system spacing (docs/spec/music.md): the status bar's zoom group, Ctrl+wheel,
 // the keys and a two-finger pinch zoom the score; clicks still write at the right pitch;
-// a twelve-track score opens fitted.
+// a twelve-track score opens fitted (no fit button: Ctrl/⌘+0).
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { writeFile } from 'node:fs/promises'
 import { newScore, serializeText, type MusicDoc } from '@gladoffice/music-core'
@@ -65,17 +65,16 @@ test('music zoom: the status bar and Ctrl+wheel zoom the score, clicks still wri
   const music = await open(page, testInfo.outputPath('zoom.gladmusic'), emptySong())
   const group = music.locator('.music-status [data-zoom-group]')
   const percent = group.locator('[data-zoom-percent]')
-  const fit = group.getByRole('button', { name: 'Fit width & height' })
   const paper = music.locator('.music-paper')
   // a melody opens fitted at 100 %
   await expect(percent).toHaveText('100%')
-  await expect(fit).toHaveAttribute('aria-pressed', 'true')
+  // no fit button: Ctrl/⌘+0 is the zoom a score opens with (owner decision, 2026-11-20)
+  await expect(group.getByRole('button', { name: 'Fit width & height' })).toHaveCount(0)
   const before = (await music.locator('.vf-stave').first().boundingBox())!
 
   await group.getByRole('button', { name: 'Zoom in' }).click()
   await group.getByRole('button', { name: 'Zoom in' }).click()
   await expect(percent).toHaveText('120%')
-  await expect(fit).toHaveAttribute('aria-pressed', 'false')
   await expect(paper).toHaveCSS('zoom', '1.2')
   // the staff is drawn larger and the systems still fit the width
   await expect
@@ -119,10 +118,24 @@ test('music zoom: the status bar and Ctrl+wheel zoom the score, clicks still wri
   await expect(percent).toHaveText('110%')
   await page.keyboard.press('Control+Digit0')
   await expect(percent).toHaveText('100%')
-  await expect(fit).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Control+Equal')
   await page.keyboard.press('Control+Alt+Digit1')
   await expect(percent).toHaveText('100%')
-  await expect(fit).toHaveAttribute('aria-pressed', 'false')
+
+  // Ctrl+wheel over the banner above the score and over the status bar zooms the score too,
+  // never the page (the owner's bug: there the browser zoomed the page)
+  for (const place of [music.locator('.music-banner').first(), music.locator('.music-status')]) {
+    if (!(await place.count())) continue
+    const box = (await place.boundingBox())!
+    await page.mouse.move(box.x + 20, box.y + box.height / 2)
+    await page.keyboard.down('Control')
+    await page.mouse.wheel(0, -100)
+    await page.keyboard.up('Control')
+    await expect(percent).toHaveText('110%')
+    await page.waitForTimeout(300)
+    await page.keyboard.press('Control+Alt+Digit1')
+    await expect(percent).toHaveText('100%')
+  }
 
   // zoomed out, more bars on a line: the slider's left end is 50 %
   await page.keyboard.press('Control+Minus')
@@ -153,10 +166,7 @@ test('music zoom: a twelve-track score opens fitted with a whole system in view'
   const music = await open(page, testInfo.outputPath('twelve.gladmusic'), doc)
   const group = music.locator('.music-status [data-zoom-group]')
   const percent = group.locator('[data-zoom-percent]')
-  await expect(group.getByRole('button', { name: 'Fit width & height' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
+  await expect(group.getByRole('button', { name: 'Fit width & height' })).toHaveCount(0)
   await expect.poll(async () => parseInt((await percent.textContent()) ?? '', 10)).toBeLessThan(100)
   const zoom = parseInt((await percent.textContent())!, 10)
   expect(zoom).toBeGreaterThanOrEqual(50)

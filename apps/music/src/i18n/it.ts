@@ -588,7 +588,6 @@ export default {
   zoomOut: 'Riduci',
   zoomIn: 'Ingrandisci',
   zoomLevel: 'Livello di zoom',
-  fitWidthHeight: 'Adatta a larghezza e altezza',
   partTooLarge: 'una delle sue parti supera {limit} MB',
   // owner decisions #26, 2026-11-14
   issuesList: 'Problemi',

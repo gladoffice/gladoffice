@@ -580,7 +580,6 @@ export default {
   zoomOut: '縮小',
   zoomIn: '拡大',
   zoomLevel: 'ズームレベル',
-  fitWidthHeight: '幅と高さに合わせる',
   partTooLarge: '一部が{limit}MBを超えています',
   // owner decisions #26, 2026-11-14
   issuesList: '問題',

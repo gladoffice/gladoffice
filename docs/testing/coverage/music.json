@@ -60,11 +60,11 @@
     {
       "id": "zoom-keys",
       "files": [
-        "apps/music/src/zoom.ts"
+        "packages/ui/src/zoom-keys.ts"
       ],
       "pattern": "(?:return|\\?) '(\\w+)'",
       "prefix": "zoom-key.",
-      "min": 4
+      "min": 5
     },
     {
       "id": "lyrics-keys",
@@ -1337,42 +1337,50 @@
     {
       "id": "zoom-key.actual",
       "surface": "shortcut",
-      "defined": "apps/music/src/zoom.ts",
+      "defined": "packages/ui/src/zoom-keys.ts",
       "tests": [
-        "apps/music/tests/zoom.test.ts › music zoom keys: Ctrl+=, Ctrl+−, Ctrl+0 and Ctrl+Alt+1 by key code",
-        "apps/music/tests/zoom.test.ts › music zoom steps ten points within 50–200 %"
+        "packages/ui/tests/zoom-keys.test.ts › zoom keys: Ctrl+=, Ctrl+−, Ctrl+0, Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code",
+        "apps/music/tests/editor.test.ts › music zoom keys work wherever focus is in the editor, even where a control keeps its keys"
       ],
       "status": "covered"
     },
     {
       "id": "zoom-key.in",
       "surface": "shortcut",
-      "defined": "apps/music/src/zoom.ts",
+      "defined": "packages/ui/src/zoom-keys.ts",
       "tests": [
-        "apps/music/tests/zoom.test.ts › music zoom keys: Ctrl+=, Ctrl+−, Ctrl+0 and Ctrl+Alt+1 by key code",
-        "apps/music/tests/zoom.test.ts › music zoom steps ten points within 50–200 %"
+        "packages/ui/tests/zoom-keys.test.ts › zoom keys: Ctrl+=, Ctrl+−, Ctrl+0, Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code",
+        "apps/music/tests/editor.test.ts › music zoom keys work wherever focus is in the editor, even where a control keeps its keys"
       ],
       "status": "covered"
     },
     {
       "id": "zoom-key.out",
       "surface": "shortcut",
-      "defined": "apps/music/src/zoom.ts",
+      "defined": "packages/ui/src/zoom-keys.ts",
       "tests": [
-        "apps/music/tests/zoom.test.ts › music zoom keys: Ctrl+=, Ctrl+−, Ctrl+0 and Ctrl+Alt+1 by key code",
-        "apps/music/tests/zoom.test.ts › music zoom steps ten points within 50–200 %"
+        "packages/ui/tests/zoom-keys.test.ts › zoom keys: Ctrl+=, Ctrl+−, Ctrl+0, Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code",
+        "apps/music/tests/editor.test.ts › music zoom keys work wherever focus is in the editor, even where a control keeps its keys"
       ],
       "status": "covered"
     },
     {
       "id": "zoom-key.fit",
       "surface": "shortcut",
-      "defined": "apps/music/src/zoom.ts",
+      "defined": "packages/ui/src/zoom-keys.ts",
       "tests": [
-        "apps/music/tests/zoom.test.ts › music zoom keys: Ctrl+=, Ctrl+−, Ctrl+0 and Ctrl+Alt+1 by key code",
-        "apps/music/tests/zoom.test.ts › music zoom steps ten points within 50–200 %"
+        "packages/ui/tests/zoom-keys.test.ts › zoom keys: Ctrl+=, Ctrl+−, Ctrl+0, Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code",
+        "apps/music/tests/editor.test.ts › music zoom keys work wherever focus is in the editor, even where a control keeps its keys"
       ],
       "status": "covered"
+    },
+    {
+      "id": "zoom-key.fitWidth",
+      "surface": "shortcut",
+      "defined": "packages/ui/src/zoom-keys.ts",
+      "tests": [],
+      "status": "exempt",
+      "note": "Music has no Fit width: the systems always fill the width, so Ctrl/⌘+Alt+0 does nothing there (docs/spec/music/editor.md, Zoom and system spacing)."
     },
     {
       "id": "lyrics.space",
@@ -2160,7 +2168,7 @@
       "surface": "status",
       "defined": "apps/music/src/MusicEditor.svelte",
       "tests": [
-        "apps/music/tests/editor.test.ts › music status bar zoom group reads zoom out, slider, zoom in, percentage and fit width & height",
+        "apps/music/tests/editor.test.ts › music status bar zoom group reads zoom out, slider, zoom in and percentage, with no fit button",
         "e2e/web/music-zoom.spec.ts › music zoom: the status bar and Ctrl+wheel zoom the score, clicks still write at the right pitch"
       ],
       "status": "covered",

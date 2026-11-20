@@ -576,7 +576,6 @@ export default {
   zoomOut: 'Thu nhỏ',
   zoomIn: 'Phóng to',
   zoomLevel: 'Mức thu phóng',
-  fitWidthHeight: 'Vừa chiều rộng và chiều cao',
   partTooLarge: 'một phần của tệp vượt quá {limit} MB',
   // owner decisions #26, 2026-11-14
   issuesList: 'Vấn đề',

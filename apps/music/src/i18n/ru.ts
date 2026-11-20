@@ -585,7 +585,6 @@ export default {
   zoomOut: 'Уменьшить',
   zoomIn: 'Увеличить',
   zoomLevel: 'Уровень масштаба',
-  fitWidthHeight: 'Вписать по ширине и высоте',
   partTooLarge: 'одна из его частей больше {limit} МБ',
   // owner decisions #26, 2026-11-14
   issuesList: 'Проблемы',

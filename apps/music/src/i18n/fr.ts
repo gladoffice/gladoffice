@@ -589,7 +589,6 @@ export default {
   zoomOut: 'Zoom arrière',
   zoomIn: 'Zoom avant',
   zoomLevel: 'Niveau de zoom',
-  fitWidthHeight: 'Ajuster à la largeur et à la hauteur',
   partTooLarge: 'une de ses parties dépasse {limit} Mo',
   // owner decisions #26, 2026-11-14
   issuesList: 'Problèmes',

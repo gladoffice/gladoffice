@@ -35,8 +35,8 @@ afterEach(() => {
   document.body.replaceChildren()
 })
 
-function setup() {
-  const editor = new Editor()
+function setup(keyTarget?: HTMLElement) {
+  const editor = new Editor(keyTarget ? { keyTarget } : {})
   const hidden = { ...rect('hidden', {}), visible: false }
   const locked = { ...rect('locked', {}), locked: true }
   editor.document.replaceProject(
@@ -47,7 +47,10 @@ function setup() {
     true,
   )
   enterMode(editor, 'design')
-  const view = render(App, { props: { editor, onImportLottie: () => undefined } })
+  const view = render(App, {
+    props: { editor, onImportLottie: () => undefined },
+    ...(keyTarget ? { target: keyTarget } : {}),
+  })
   const viewport = view.container.querySelector<HTMLElement>('.canvas-viewport')!
   const key = (init: KeyboardEventInit) => {
     const event = new KeyboardEvent('keydown', { cancelable: true, ...init })
@@ -174,20 +177,96 @@ describe('navigation', { timeout: 30_000 }, () => {
     expect(editor.viewport.zoom).toBeGreaterThan(1)
   })
 
-  it('Ctrl+0, Ctrl+1 and Ctrl+= set the zoom', () => {
-    const { editor, key } = setup()
+  it('Ctrl+0, Ctrl+Alt+0, Ctrl+Alt+1, Ctrl+1 and Ctrl+= set the zoom, by key code and wherever focus is in the editor', async () => {
+    const root = document.body.appendChild(document.createElement('div'))
+    const { editor, viewport } = setup(root)
+    const key = (init: KeyboardEventInit, target: EventTarget = viewport) => {
+      const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init })
+      target.dispatchEvent(event)
+      flushSync()
+      return event
+    }
+    // the zoom keys come with the zoom group, after the first open
+    await vi.waitFor(() => {
+      editor.viewport.setViewport(3, 0, 0)
+      key({ key: '1', code: 'Digit1', ctrlKey: true, altKey: true })
+      expect(editor.viewport.zoom).toBe(1)
+    })
     editor.viewport.setViewport(2, 40, 20)
-    key({ key: '1', ctrlKey: true })
+    key({ key: '1', code: 'Digit1', ctrlKey: true })
     expect(editor.viewport).toMatchObject({ zoom: 1, panX: 20, panY: 10 })
-    key({ key: '=', ctrlKey: true })
+    expect(key({ key: '=', code: 'Equal', ctrlKey: true }).defaultPrevented).toBe(true)
     expect(editor.viewport.zoom).toBeCloseTo(1.25)
-    key({ key: '-', ctrlKey: true })
+    // AZERTY's ) is the Minus key; the numeric keypad's + and −
+    key({ key: ')', code: 'Minus', ctrlKey: true })
     expect(editor.viewport.zoom).toBeCloseTo(1)
-    const fit = vi.fn(() => ({ zoom: 0.5, panX: 0, panY: 0 }))
+    key({ key: '+', code: 'NumpadAdd', metaKey: true })
+    expect(editor.viewport.zoom).toBeCloseTo(1.25)
+    key({ key: '1', code: 'Digit1', ctrlKey: true, altKey: true })
+    expect(editor.viewport.zoom).toBe(1)
+    const fit = vi.fn((mode?: string) => ({
+      zoom: mode === 'width' ? 0.75 : 0.5,
+      panX: 0,
+      panY: 0,
+    }))
     editor.viewport.fitHandler = fit
-    key({ key: '0', ctrlKey: true })
-    expect(fit).toHaveBeenCalled()
+    key({ key: '0', code: 'Digit0', ctrlKey: true })
+    expect(fit).toHaveBeenLastCalledWith('page')
     expect(editor.viewport.zoom).toBe(0.5)
+    key({ key: 'º', code: 'Digit0', ctrlKey: true, altKey: true })
+    expect(fit).toHaveBeenLastCalledWith('width')
+    expect(editor.viewport.zoom).toBe(0.75)
+    // on nothing (the page's body) the keys are the editor's; a text field keeps them
+    key({ key: '-', code: 'Minus', ctrlKey: true }, document.body)
+    expect(editor.viewport.zoom).toBeCloseTo(0.6)
+    const field = root.appendChild(document.createElement('input'))
+    expect(key({ key: '=', code: 'Equal', ctrlKey: true }, field).defaultPrevented).toBe(false)
+    expect(editor.viewport.zoom).toBeCloseTo(0.6)
+  })
+
+  it('the zoom group reads −, slider, +, percentage, Fit width and Fit width & height', async () => {
+    const { editor, view } = setup()
+    await vi.waitFor(() => expect(view.container.querySelector('[data-zoom-group]')).not.toBeNull())
+    const group = view.container.querySelector<HTMLElement>('.zoom-controls [data-zoom-group]')!
+    const controls = [...group.querySelectorAll<HTMLElement>('button, [role="slider"]')]
+    expect(controls.map((c) => c.getAttribute('aria-label'))).toEqual([
+      'Zoom out',
+      'Zoom',
+      'Zoom in',
+      'Zoom level',
+      'Fit width',
+      'Fit width & height',
+    ])
+    // the slider spans 10–800 % with 100 % at its centre
+    expect(controls[1]!.getAttribute('aria-valuemin')).toBe('10')
+    expect(controls[1]!.getAttribute('aria-valuemax')).toBe('800')
+    expect(controls[4]!.title).toMatch(/^Fit width \((Ctrl\+Alt\+0|⌥⌘0)\)$/)
+    editor.viewport.setViewport(1, 0, 0)
+    flushSync()
+    const percent = () => group.querySelector('[data-zoom-percent]')!.textContent!.trim()
+    controls[2]!.click()
+    flushSync()
+    expect(percent()).toBe('125%')
+    controls[0]!.click()
+    flushSync()
+    expect(percent()).toBe('100%')
+    const fit = vi.fn((mode?: string) => ({ zoom: mode === 'width' ? 1.5 : 0.5, panX: 0, panY: 0 }))
+    editor.viewport.fitHandler = fit
+    controls[4]!.click()
+    expect(fit).toHaveBeenLastCalledWith('width')
+    expect(editor.viewport.zoom).toBe(1.5)
+    controls[5]!.click()
+    expect(fit).toHaveBeenLastCalledWith('page')
+    expect(editor.viewport.zoom).toBe(0.5)
+    // the percentage takes a typed zoom, within 10–800 %
+    ;(group.querySelector('[data-zoom-percent]') as HTMLElement).click()
+    await vi.waitFor(() => expect(group.querySelector('[data-zoom-percent-field]')).not.toBeNull())
+    const input = group.querySelector<HTMLInputElement>('[data-zoom-percent-field]')!
+    input.value = '2000'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    flushSync()
+    expect(editor.viewport.zoom).toBe(8)
   })
 })
 

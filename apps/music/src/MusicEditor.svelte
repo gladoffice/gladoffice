@@ -48,9 +48,11 @@
   import Panel from './Panel.svelte'
   import PianoKeyboard from './PianoKeyboard.svelte'
   import ScoreView from './ScoreView.svelte'
-  /** the shared zoom group, loaded after the editor's first open (quality.md, Budgets) */
+  /** the shared zoom group and its keys, loaded after the editor's first open (quality.md, Budgets) */
   const zoomGroup = import('@gladoffice/ui/svelte/ZoomGroup.svelte')
-  import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomKey, zoomStep, zoomTo } from './zoom'
+  let zoomKeys = $state.raw<Awaited<typeof zoomGroup>>()
+  void zoomGroup.then((group) => (zoomKeys = group))
+  import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomStep, zoomTo } from './zoom'
   import Transpose from './Transpose.svelte'
   import NotePalette from './NotePalette.svelte'
   import MusicToolbar from './MusicToolbar.svelte'
@@ -719,22 +721,21 @@
     })
   }
 
-  /** the score's zoom and whether Fit width & height holds (docs/spec/music.md, Zoom) */
+  /** the score's zoom and whether the fit a score opens with holds (docs/spec/music.md, Zoom) */
   let zoom = $state(1)
   let fitted = $state(true)
   const zoomBy = (next: number) => {
     fitted = false
     zoom = next
   }
-  /** The zoom keys wherever focus is in the editor; never the browser's page zoom. */
+  /**
+   * The zoom keys wherever focus is in the editor; never the browser's page zoom. On the
+   * window's way down, so no control that keeps its keys on their way up swallows them.
+   */
   function zoomKeydown(event: KeyboardEvent): void {
-    if (event.defaultPrevented || !editor?.isConnected || editor.checkVisibility?.() === false)
-      return
-    const target = event.target
-    if (target instanceof Node && target !== document.body && !editor.contains(target)) return
-    if (target instanceof HTMLElement && target.closest('[aria-modal="true"]')) return
-    const action = zoomKey(event)
-    if (!action) return
+    const action = zoomKeys?.editorZoomKey(event, editor)
+    // Ctrl/⌘+Alt+0 (Fit width) has nothing to do: the systems always fill the width
+    if (!action || action === 'fitWidth') return
     event.preventDefault()
     if (action === 'fit') fitted = true
     else zoomBy(action === 'actual' ? 1 : zoomStep(zoom, action === 'in' ? 1 : -1))
@@ -1255,12 +1256,7 @@
   const pianoKeyInfo = $derived(parseKey(controller.doc.global.key) ?? parseKey('C major')!)
 </script>
 
-<svelte:window
-  onkeydown={(event) => {
-    historyKeydown(event)
-    zoomKeydown(event)
-  }}
-/>
+<svelte:window onkeydown={historyKeydown} onkeydowncapture={zoomKeydown} />
 
 <!-- svelte-ignore a11y_no_static_element_interactions, a11y_click_events_have_key_events -->
 <div
@@ -1533,17 +1529,13 @@
             zoomOut: t('zoomOut'),
             zoomIn: t('zoomIn'),
             zoomLevel: t('zoomLevel'),
-            fitPage: t('fitWidthHeight'),
           }}
           tip={(label, keys) => ({ title: keys ? `${label} (${shortcut(keys)})` : label })}
           onZoomTo={(next) => zoomBy(zoomTo(next))}
           onZoomOut={() => zoomBy(zoomStep(zoom, -1))}
           onZoomIn={() => zoomBy(zoomStep(zoom, 1))}
-          onFitPage={() => (fitted = true)}
-          fit={fitted ? 'page' : null}
           class="music-zoom"
           buttonClass="music-zoom-button"
-          pressedClass="pressed"
           sliderClass="music-zoom-slider"
           percentClass="music-zoom-percent"
           fieldClass="music-zoom-percent music-zoom-field"

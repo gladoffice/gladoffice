@@ -6,11 +6,18 @@
   import { CanvasInteraction, penPath } from '../../hooks/CanvasInteraction.svelte'
   import { coarsePointer } from '../../hooks/coarse-pointer'
   import { getNodeWorldBBox } from '../../model/geometry'
-  import { getEditor, type ToolName } from '../../store/editor.svelte'
+  import {
+    ZOOM_MAX,
+    ZOOM_MIN,
+    getEditor,
+    type FitMode,
+    type ToolName,
+  } from '../../store/editor.svelte'
+  import { ZOOM_STEP } from '../../hooks/useKeyboardShortcuts.svelte'
+  import { normalizeLang, platformShortcuts } from '@gladoffice/i18n'
   import { loadTextFonts, textFaces } from '../../utils/text-fonts'
   import { ikTargetOf } from '../../store/bone-actions'
   import { boneParts } from '../BonesPanel/tree'
-  import Icon from '../Icon.svelte'
   import LayerContextMenu from '../LayersPanel/LayerContextMenu.svelte'
   import BoneOverlay from './BoneOverlay.svelte'
   import CanvasNode from './CanvasNode.svelte'
@@ -131,15 +138,22 @@
   $effect(() => {
     const width = artboardWidth
     const height = artboardHeight
-    const fit = () => {
+    /**
+     * no mode: the fit an artboard comes up with, never above 100 %; Fit width & height
+     * and Fit width as in the design editor, up to 200 % (docs/spec/svg-editor.md, Zoom)
+     */
+    const fit = (mode?: FitMode) => {
       if (!workspace || workspace.clientWidth <= 112 || workspace.clientHeight <= 194) return null
       const availableWidth = Math.max(100, workspace.clientWidth - 112)
       const availableHeight = Math.max(100, workspace.clientHeight - 194)
-      return {
-        zoom: Math.min(1, availableWidth / width, availableHeight / height),
-        panX: 0,
-        panY: 0,
-      }
+      const zoom = Math.min(
+        mode ? 2 : 1,
+        availableWidth / width,
+        mode === 'width' ? Infinity : availableHeight / height,
+      )
+      // a fitted width taller than the view starts at its top, where a fitted page would
+      const over = height * zoom - availableHeight
+      return { zoom, panX: 0, panY: over > 0 ? over / 2 : 0 }
     }
 
     editor.viewport.fitHandler = fit
@@ -179,9 +193,8 @@
     return () => cancelAnimationFrame(frame)
   })
 
-  function zoomFromCenter(factor: number) {
-    editor.viewport.zoomTo(zoom * factor)
-  }
+  /** the shared zoom group (`@gladoffice/ui`), out of the editor's first open (Budgets) */
+  const zoomGroup = import('@gladoffice/ui/svelte/ZoomGroup.svelte')
 </script>
 
 <main class="canvas-stage">
@@ -421,32 +434,43 @@
       />
     {/if}
 
+    <!-- the shared zoom group, loaded after the editor's first open (svg-editor.md, Zoom) -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="zoom-controls"
       aria-label={t('canvas.zoomControls')}
       onpointerdown={(event) => event.stopPropagation()}
     >
-      <button
-        type="button"
-        aria-label={t('canvas.zoomOut')}
-        title={t('canvas.zoomOut')}
-        onclick={() => zoomFromCenter(0.8)}><Icon name="zoomOut" /></button
-      >
-      <output aria-label={t('canvas.zoomLevel')}>{Math.round(zoom * 100)}%</output>
-      <button
-        type="button"
-        aria-label={t('canvas.zoomIn')}
-        title={t('canvas.zoomIn')}
-        onclick={() => zoomFromCenter(1.25)}><Icon name="zoomIn" /></button
-      >
-      <span class="zoom-divider" aria-hidden="true"></span>
-      <button
-        class="zoom-fit"
-        type="button"
-        title={t('canvas.fitArtboard')}
-        onclick={() => editor.viewport.zoomToFit()}>{t('canvas.fit')}</button
-      >
+      {#await zoomGroup then { default: ZoomGroup }}
+        <ZoomGroup
+          {zoom}
+          min={ZOOM_MIN}
+          max={ZOOM_MAX}
+          labels={{
+            zoom: t('canvas.zoomSlider'),
+            zoomOut: t('canvas.zoomOut'),
+            zoomIn: t('canvas.zoomIn'),
+            zoomLevel: t('canvas.zoomLevel'),
+            fitWidth: t('canvas.fitWidth'),
+            fitPage: t('canvas.fitPage'),
+          }}
+          tip={(label, keys) => ({
+            title: keys
+              ? `${label} (${platformShortcuts(keys, normalizeLang(editor.locale))})`
+              : label,
+          })}
+          onZoomTo={(next) => editor.viewport.zoomTo(next)}
+          onZoomOut={() => editor.viewport.zoomTo(zoom / ZOOM_STEP)}
+          onZoomIn={() => editor.viewport.zoomTo(zoom * ZOOM_STEP)}
+          onFitWidth={() => editor.viewport.zoomToFit('width')}
+          onFitPage={() => editor.viewport.zoomToFit('page')}
+          class="zoom-group"
+          buttonClass="zoom-button"
+          sliderClass="zoom-slider"
+          percentClass="zoom-percent"
+          fieldClass="zoom-percent"
+        />
+      {/await}
     </div>
   </div>
 </main>
