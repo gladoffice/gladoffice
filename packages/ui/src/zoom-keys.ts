@@ -4,7 +4,7 @@
 // fits the width and Ctrl/⌘+Alt+1 is 100 %, by key or key code so they work on any
 // layout; a field keeps them. Music, the picture editor and SVG share it, loaded with the
 // zoom group (svelte/ZoomGroup.svelte re-exports it), so no editor's first open grows.
-import { isEditableTarget } from './editable-target'
+import { editorKeyTarget, isEditableTarget } from './editable-target'
 
 export type ZoomKey = 'in' | 'out' | 'fit' | 'fitWidth' | 'actual'
 
@@ -28,9 +28,5 @@ export function zoomKey(event: KeyboardEvent): ZoomKey | undefined {
  * editor is hidden (another tab in front), nor in a modal dialog or a field.
  */
 export function editorZoomKey(event: KeyboardEvent, root: Element | null | undefined) {
-  if (event.defaultPrevented || !root?.isConnected || root.checkVisibility?.() === false) return
-  const target = event.target
-  if (target instanceof Node && target !== root.ownerDocument.body && !root.contains(target)) return
-  if (target instanceof Element && target.closest('[aria-modal="true"]')) return
-  return zoomKey(event)
+  return editorKeyTarget(event, root) ? zoomKey(event) : undefined
 }
