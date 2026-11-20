@@ -57,6 +57,8 @@
   const folded = provideCollapsedGroups();
 
   let root = $state<HTMLDivElement>();
+  /** the tabs' ids: the panel is labelled by its tab (the command search's path) */
+  const uid = $props.id();
   let strip = $state<HTMLDivElement>();
   let panel = $state<HTMLDivElement>();
   let moreMenu = $state<ActionMenu>();
@@ -184,6 +186,7 @@
           role="tab"
           type="button"
           aria-selected={tab === id}
+          id={`${uid}-tab-${id}`}
           data-testid={`tab-${id}`}
           data-command={`ribbon.tab-switch.${id}`}
           onclick={() => choose(id)}
@@ -235,6 +238,7 @@
     style:display={collapsed ? 'none' : undefined}
     class="ribbon-panel"
     role="tabpanel"
+    aria-labelledby={`${uid}-tab-${tab}`}
     data-testid="ribbon-panel"
   >
     <Content />

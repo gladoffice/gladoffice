@@ -26,8 +26,6 @@ export const en = {
   scMerge: 'Merge the selected text boxes',
   scDeleteText: 'Delete the selected text or picture',
   scLeave: 'Clear the selection or leave text editing',
-  // Search commands (docs/spec/command-search.md): its row here, and where it says the
-  // status bar's controls are
+  // Search commands' key (docs/spec/command-search.md)
   scSearchCommands: 'Search commands',
-  scStatusBar: 'Status bar',
 };

@@ -18,7 +18,13 @@
   let open = $state(false);
 </script>
 
-<div class="pdf-group" data-ribbon-group={label}>
+<!-- a labelled group (folded, its menu is): the command search's path -->
+<div
+  class="pdf-group"
+  data-ribbon-group={label}
+  role={folded ? undefined : 'group'}
+  aria-label={folded ? undefined : label}
+>
   {#if folded}
     <div class="folded">
       <RibbonButton

@@ -228,7 +228,8 @@
     "zoomLevel": "ज़ूम स्तर",
     "fitWidth": "चौड़ाई में फ़िट करें",
     "fitWidthHeight": "चौड़ाई और ऊँचाई में फ़िट करें",
-    "shortcuts": "Keyboard shortcuts"
+    "shortcuts": "Keyboard shortcuts",
+    "bar": "Status bar"
   },
   "dialogs": {
     "password": {

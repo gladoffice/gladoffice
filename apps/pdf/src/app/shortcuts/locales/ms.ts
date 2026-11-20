@@ -26,5 +26,4 @@ export default {
   scDeleteText: 'Delete the selected text or picture',
   scLeave: 'Clear the selection or leave text editing',
   scSearchCommands: 'Search commands',
-  scStatusBar: 'Status bar',
 } satisfies Record<keyof typeof en, string>;
