@@ -1331,7 +1331,7 @@
       "defined": "packages/ui/src/zoom-keys.ts",
       "tests": [
         "packages/ui/tests/zoom-keys.test.ts › zoom keys: Ctrl+=, Ctrl+−, Ctrl+0, Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code",
-        "apps/music/tests/editor.test.ts › music zoom keys work wherever focus is in the editor, even where a control keeps its keys"
+        "apps/music/tests/editor-keys.test.ts › music zoom keys work wherever focus is in the editor, even where a control keeps its keys"
       ],
       "status": "covered"
     },
@@ -1341,7 +1341,7 @@
       "defined": "packages/ui/src/zoom-keys.ts",
       "tests": [
         "packages/ui/tests/zoom-keys.test.ts › zoom keys: Ctrl+=, Ctrl+−, Ctrl+0, Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code",
-        "apps/music/tests/editor.test.ts › music zoom keys work wherever focus is in the editor, even where a control keeps its keys"
+        "apps/music/tests/editor-keys.test.ts › music zoom keys work wherever focus is in the editor, even where a control keeps its keys"
       ],
       "status": "covered"
     },
@@ -1351,7 +1351,7 @@
       "defined": "packages/ui/src/zoom-keys.ts",
       "tests": [
         "packages/ui/tests/zoom-keys.test.ts › zoom keys: Ctrl+=, Ctrl+−, Ctrl+0, Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code",
-        "apps/music/tests/editor.test.ts › music zoom keys work wherever focus is in the editor, even where a control keeps its keys"
+        "apps/music/tests/editor-keys.test.ts › music zoom keys work wherever focus is in the editor, even where a control keeps its keys"
       ],
       "status": "covered"
     },
@@ -1361,7 +1361,7 @@
       "defined": "packages/ui/src/zoom-keys.ts",
       "tests": [
         "packages/ui/tests/zoom-keys.test.ts › zoom keys: Ctrl+=, Ctrl+−, Ctrl+0, Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code",
-        "apps/music/tests/editor.test.ts › music zoom keys work wherever focus is in the editor, even where a control keeps its keys"
+        "apps/music/tests/editor-keys.test.ts › music zoom keys work wherever focus is in the editor, even where a control keeps its keys"
       ],
       "status": "covered"
     },

@@ -1088,10 +1088,10 @@ divided by the zoom`, `music Fit width fits a full page to the width, at most 10
 least 50 %`, `music plain +, = and − stay the sharpen and flatten keys, never zoom
 keys`; (`apps/music/tests/editor.test.ts`) `music status bar zoom group reads zoom out,
 slider, zoom in, percentage and Fit width (up to 100 %), selected`, `music Fit width
-settles after a resize: a scrollbar that comes and goes never swings the zoom`, `music zoom keys work wherever focus
-is in the editor, even where a control keeps its keys`, `music Ctrl+wheel anywhere in the
+settles after a resize: a scrollbar that comes and goes never swings the zoom`, `music Ctrl+wheel anywhere in the
 editor zooms the score and never the page`, `music pinch: a second finger writes, adds or
-drags no note`; the keys themselves: `@gladoffice/ui`'s `tests/zoom-keys.test.ts`;
+drags no note`; (`apps/music/tests/editor-keys.test.ts`) `music zoom keys work wherever focus
+is in the editor, even where a control keeps its keys`; the keys themselves: `@gladoffice/ui`'s `tests/zoom-keys.test.ts`;
 browser (`e2e/web/music-zoom.spec.ts`, Chromium): `music zoom: the status bar and
 Ctrl+wheel zoom the score, clicks still write at the right pitch` (Ctrl+wheel over the
 banner and the status bar too), `music zoom: Fit width (up to 100 %) is selected on open,
