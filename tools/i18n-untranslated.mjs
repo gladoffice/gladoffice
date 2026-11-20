@@ -105,18 +105,10 @@ export const SETS = [
     en: 'apps/sheets/src/renderer/i18n/dialogs/en.ts',
     dir: 'apps/sheets/src/renderer/i18n/dialogs',
   },
-  {
-    en: 'packages/image-editor/src/tools/ai-fill/locales/en.ts',
-    dir: 'packages/image-editor/src/tools/ai-fill/locales',
-  },
   { en: 'packages/image-editor/src/locales/en.ts', dir: 'packages/image-editor/src/locales' },
   {
     en: 'packages/image-editor/src/library/locales/en.ts',
     dir: 'packages/image-editor/src/library/locales',
-  },
-  {
-    en: 'packages/image-editor/src/ocr/locales/en.ts',
-    dir: 'packages/image-editor/src/ocr/locales',
   },
   { en: 'apps/web/src/settings/locales/en.ts', dir: 'apps/web/src/settings/locales' },
   { en: 'packages/ai-web/src/locales/en.ts', dir: 'packages/ai-web/src/locales' },

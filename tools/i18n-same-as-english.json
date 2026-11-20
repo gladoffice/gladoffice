@@ -2726,6 +2726,8 @@
   "packages/ebook/src/locales|notes": ["fr"],
   "packages/ebook/src/locales|pageColors": ["fr"],
   "packages/ebook/src/locales|sepia": ["de", "es", "nl", "pl", "id", "ms"],
+  "packages/image-editor/src/late/locales|aiFill": ["ar"],
+  "packages/image-editor/src/late/locales|ocrArea": ["it", "id"],
   "packages/image-editor/src/late/locales|rotateAngleField": ["fr"],
   "packages/image-editor/src/library/locales|colorOrange": ["fr", "de"],
   "packages/image-editor/src/library/locales|kindPicture": ["fr"],
@@ -2877,8 +2879,6 @@
   "packages/image-editor/src/locales|transparent": ["de", "fr"],
   "packages/image-editor/src/locales|vertical": ["es", "pt"],
   "packages/image-editor/src/locales|zoomTool": ["de", "es", "fr", "it", "nl", "pt"],
-  "packages/image-editor/src/ocr/locales|ocrArea": ["it", "id"],
-  "packages/image-editor/src/tools/ai-fill/locales|aiFill": ["ar"],
   "packages/music-library/src/i18n|bpmValue": [
     "ja",
     "ko",

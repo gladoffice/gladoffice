@@ -117,7 +117,7 @@
       "text": "Tick **AI** in the options of Content-aware fill or the Spot healing brush, then select or paint over what should go. A built-in model (MI-GAN) paints in the area and follows lines and edges that cross it, where the texture fill can break them. It suits small and medium areas: a large hole in a large photo comes back softer, so leave **AI** off there.",
       "src": [
         "docs/spec/image-editor.md › Tools (Content-aware fill, AI mode)",
-        "packages/image-editor/src/tools/ai-fill/locales/en.ts aiFill aiFillHint",
+        "packages/image-editor/src/late/locales/en.ts aiFill aiFillHint",
         "packages/image-editor/tests/ai-fill-mode.test.ts",
         "e2e/web/image-editor-ai-fill.spec.ts"
       ]
@@ -140,7 +140,7 @@
       "text": "**Image › Recognize text (OCR)…** reads the text in the selection, or in the whole image, in one of 21 languages, with English always read too. Copy the result in one click, or **Add as text layers** to get one editable text layer per line, placed over the original. The language you pick is remembered, and the PDF app's OCR starts with it too.",
       "src": [
         "docs/spec/image-editor.md › Recognize text",
-        "packages/image-editor/src/ocr/locales/en.ts ocrMenu ocrAreaWhole ocrAddLayers",
+        "packages/image-editor/src/late/locales/en.ts ocrMenu ocrAreaWhole ocrAddLayers",
         "packages/i18n/src/ocr-languages.ts OCR_LANGUAGE_KEY",
         "packages/image-editor/tests/ocr.test.ts",
         "e2e/web/image-ocr.spec.ts"

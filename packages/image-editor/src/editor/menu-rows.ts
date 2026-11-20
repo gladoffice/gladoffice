@@ -20,7 +20,6 @@ import {
   removeBackground,
   turnImage,
 } from './actions'
-import { ocrText } from '../ocr/strings.svelte'
 import { redo, settle, undo } from './commands'
 import { runCommand } from './context'
 import { deselect, invert, reselect, selectAll } from './select'
@@ -237,7 +236,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
                 },
                 {
                   id: 'recognise-text',
-                  label: `${ocrText(ed.code, 'ocrMenu')}…`,
+                  label: `${lateText(ed.code, 'ocrMenu')}…`,
                   run: () => void recogniseText(ed),
                   disabled: ed.busy,
                   mark: 'data-pe-recognise-text',

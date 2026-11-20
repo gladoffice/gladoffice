@@ -325,8 +325,8 @@ per offset, not at every redraw`, `tests/long-actions.test.ts`); on release the 
   blemish with an AI model." (`aiFillHintInApp`, chosen by `filesInApp` of
   `@gladoffice/heavy-files/in-app`; acceptance `its tooltip names the first-use download in a
   browser, none in the desktop app, which carries the model`, `tests/ai-fill-mode.test.ts`);
-  the strings are a dictionary of their own, `src/tools/ai-fill/locales/`, in the options' chunk, so the editor's
-  first open does not carry them). PatchMatch stays the
+  the strings are in the late dictionary (`src/late/`, Budgets), loaded with the options, so the
+  editor's first open does not carry them). PatchMatch stays the
   default: it keeps full resolution and is better on large textured areas and small blemishes;
   the model is better where an object crosses lines and edges. The wording is always removing
   an object or blemish, never anything else. This reverses the 2026-11-11 "no AI model, no
@@ -594,7 +594,7 @@ the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
   architecture.md, Heavy files on use). The driver lives in `@gladoffice/ocr`, which the PDF
   editor uses too. Nothing of it loads before the dialog's **Recognize** is pressed; the
   dialog itself (`src/ocr/`) loads when the menu row is chosen, and the row's label is in
-  Recognize text's own dictionary (`src/ocr/locales/`), which loads with the menu rows, so
+  the late dictionary (`src/late/`, Budgets), which loads with the menu rows, so
   the first open does not grow at all.
 - **Language** (owner, 2026-11-20). The dialog starts in the language last chosen in either
   OCR dialog, this one or the PDF editor's (one localStorage key, `gladoffice-ocr-language`,

@@ -12,12 +12,12 @@
   import { ocrArea } from './area'
   import { recognize as read } from './engine'
   import { lineSpec, linesOf, textOf, type LineStyle, type OcrLine } from './lines'
-  import { ocrText, type OcrKey } from './strings.svelte'
+  import { lateText, type LateKey } from '../late/strings.svelte'
 
   let { ctx, close, style }: DialogProps & { style: LineStyle } = $props()
 
   /** the dialog's own strings, in the UI language as it is now */
-  const ot = (key: OcrKey, params?: Record<string, string | number>) => ocrText(ctx.lang ?? 'en', key, params)
+  const ot = (key: LateKey, params?: Record<string, string | number>) => lateText(ctx.lang ?? 'en', key, params)
 
   /** the last language chosen in either OCR dialog, else the UI language's */
   // svelte-ignore state_referenced_locally
