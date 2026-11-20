@@ -584,6 +584,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'Masalah',
   shortcutsHelp: 'Pintasan papan kekunci',
+  searchCommands: 'Search commands',
   pasteAsNewBars: 'Tampal sebagai bar baharu',
   pasteNothing: 'Salin not atau bar dahulu, kemudian tampal.',
   // owner decision #5, 2026-11-14

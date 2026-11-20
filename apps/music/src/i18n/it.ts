@@ -592,6 +592,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'Problemi',
   shortcutsHelp: 'Scorciatoie da tastiera',
+  searchCommands: 'Search commands',
   pasteAsNewBars: 'Incolla come nuove battute',
   pasteNothing: 'Copia prima note o battute, poi incollale.',
   // owner decision #5, 2026-11-14

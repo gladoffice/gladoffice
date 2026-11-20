@@ -578,6 +578,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'בעיות',
   shortcutsHelp: 'קיצורי מקלדת',
+  searchCommands: 'Search commands',
   pasteAsNewBars: 'הדבקה כתיבות חדשות',
   pasteNothing: 'יש להעתיק תחילה תווים או תיבות ואז להדביק אותם.',
   // owner decision #5, 2026-11-14
