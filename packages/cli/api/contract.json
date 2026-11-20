@@ -248,9 +248,10 @@
         "data": "value",
         "force": "switch",
         "on-missing": "value",
-        "out": "value"
+        "out": "value",
+        "split": "switch"
       },
-      "usage": "merge <template.docx|pptx|xlsx> --data <json-file|inline-json|-> --out <path> [--force] [--on-missing keep|error]"
+      "usage": "merge <template.docx|pptx|xlsx> --data <json-file|inline-json|-> --out <path> [--split] [--force] [--on-missing keep|error]"
     },
     "music": {
       "options": {
@@ -666,8 +667,18 @@
     "live_status": null,
     "merge": {
       "data": {
-        "required": true,
-        "type": "object"
+        "anyOf": [
+          {
+            "type": "object"
+          },
+          {
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          }
+        ],
+        "required": true
       },
       "file": {
         "required": true,
@@ -685,6 +696,9 @@
       },
       "out": {
         "type": "string"
+      },
+      "split": {
+        "type": "boolean"
       }
     },
     "music_create": {
@@ -4252,6 +4266,11 @@
                     "required": true,
                     "type": "string"
                   },
+                  "opacity": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
                   "size": {
                     "required": true,
                     "type": "number"
@@ -4578,6 +4597,57 @@
           }
         },
         "group": "video"
+      },
+      "setGrain": {
+        "fields": {
+          "grain": {
+            "anyOf": [
+              {
+                "properties": {
+                  "amount": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "required": true,
+                    "type": "number"
+                  },
+                  "kind": {
+                    "enum": [
+                      "film",
+                      "halftone"
+                    ],
+                    "required": true,
+                    "type": "string"
+                  },
+                  "size": {
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "required": true
+          },
+          "id": {
+            "type": "string"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "maximum": 9007199254740991,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "unit": "0-based"
+          }
+        },
+        "group": "format"
       },
       "setHidden": {
         "fields": {
@@ -4973,6 +5043,127 @@
           }
         },
         "group": "video"
+      },
+      "setSiteSettings": {
+        "fields": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "favicon": {
+            "anyOf": [
+              {
+                "properties": {
+                  "image": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "enum": [
+                      "stretch",
+                      "tile"
+                    ],
+                    "type": "string"
+                  },
+                  "src": {
+                    "type": "string"
+                  },
+                  "transparency": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "form": {
+            "anyOf": [
+              {
+                "properties": {
+                  "action": {
+                    "required": true,
+                    "type": "string"
+                  },
+                  "method": {
+                    "enum": [
+                      "post",
+                      "get"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lang": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "unit": "pt"
+          },
+          "shareImage": {
+            "anyOf": [
+              {
+                "properties": {
+                  "image": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "enum": [
+                      "stretch",
+                      "tile"
+                    ],
+                    "type": "string"
+                  },
+                  "src": {
+                    "type": "string"
+                  },
+                  "transparency": {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "group": "document"
       },
       "setSlideLayout": {
         "fields": {
@@ -13051,12 +13242,93 @@
                     "required": true,
                     "type": "string"
                   },
+                  "max": {
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "min",
+                          "max",
+                          "num",
+                          "percent",
+                          "percentile",
+                          "formula"
+                        ],
+                        "required": true,
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "type": "object"
+                  },
                   "maxColor": {
                     "required": true,
                     "type": "string"
                   },
+                  "mid": {
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "min",
+                          "max",
+                          "num",
+                          "percent",
+                          "percentile",
+                          "formula"
+                        ],
+                        "required": true,
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "type": "object"
+                  },
                   "midColor": {
                     "type": "string"
+                  },
+                  "min": {
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "min",
+                          "max",
+                          "num",
+                          "percent",
+                          "percentile",
+                          "formula"
+                        ],
+                        "required": true,
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "type": "object"
                   },
                   "minColor": {
                     "required": true,
@@ -13074,6 +13346,133 @@
                     "const": "dataBar",
                     "required": true,
                     "type": "string"
+                  },
+                  "max": {
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "min",
+                          "max",
+                          "num",
+                          "percent",
+                          "percentile",
+                          "formula"
+                        ],
+                        "required": true,
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "min": {
+                    "properties": {
+                      "type": {
+                        "enum": [
+                          "min",
+                          "max",
+                          "num",
+                          "percent",
+                          "percentile",
+                          "formula"
+                        ],
+                        "required": true,
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "icons": {
+                    "enum": [
+                      "3Arrows",
+                      "3ArrowsGray",
+                      "3Flags",
+                      "3TrafficLights1",
+                      "3TrafficLights2",
+                      "3Signs",
+                      "3Symbols",
+                      "3Symbols2",
+                      "4Arrows",
+                      "4ArrowsGray",
+                      "4RedToBlack",
+                      "4Rating",
+                      "4TrafficLights",
+                      "5Arrows",
+                      "5ArrowsGray",
+                      "5Quarters",
+                      "5Rating"
+                    ],
+                    "required": true,
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "iconSet",
+                    "required": true,
+                    "type": "string"
+                  },
+                  "reverse": {
+                    "type": "boolean"
+                  },
+                  "showValue": {
+                    "type": "boolean"
+                  },
+                  "thresholds": {
+                    "items": {
+                      "properties": {
+                        "gte": {
+                          "type": "boolean"
+                        },
+                        "type": {
+                          "enum": [
+                            "min",
+                            "max",
+                            "num",
+                            "percent",
+                            "percentile",
+                            "formula"
+                          ],
+                          "required": true,
+                          "type": "string"
+                        },
+                        "value": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        }
+                      },
+                      "type": "object"
+                    },
+                    "maxItems": 4,
+                    "type": "array"
                   }
                 },
                 "type": "object"
@@ -13840,11 +14239,44 @@
             ],
             "type": "string"
           },
+          "seriesAxis": {
+            "type": "object"
+          },
           "seriesColors": {
             "type": "object"
           },
           "title": {
             "type": "string"
+          },
+          "trendlines": {
+            "type": "object"
+          },
+          "valueAxis": {
+            "properties": {
+              "majorUnit": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "max": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "min": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "type": "object"
           }
         },
         "group": "visuals"
@@ -14467,14 +14899,61 @@
         "needs": "app"
       },
       "group_cols": {
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "action": {
+            "enum": [
+              "group",
+              "ungroup",
+              "hide_detail",
+              "show_detail"
+            ],
+            "type": "string"
+          },
+          "column": {
+            "required": true,
+            "type": "string"
+          },
+          "count": {
+            "maximum": 16384,
+            "minimum": 1,
+            "required": true,
+            "type": "integer"
+          },
+          "sheet": {
+            "type": "string"
+          }
+        },
+        "group": "layout"
       },
       "group_rows": {
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "action": {
+            "enum": [
+              "group",
+              "ungroup",
+              "hide_detail",
+              "show_detail"
+            ],
+            "type": "string"
+          },
+          "count": {
+            "maximum": 100000,
+            "minimum": 1,
+            "required": true,
+            "type": "integer"
+          },
+          "row": {
+            "maximum": 1048576,
+            "minimum": 1,
+            "required": true,
+            "type": "integer",
+            "unit": "1-based"
+          },
+          "sheet": {
+            "type": "string"
+          }
+        },
+        "group": "layout"
       },
       "insert_cells": {
         "fields": {},
@@ -15210,14 +15689,67 @@
         "group": "content"
       },
       "subtotal": {
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "columns": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "required": true,
+            "type": "array"
+          },
+          "function": {
+            "enum": [
+              "sum",
+              "count",
+              "average"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "groupBy": {
+            "required": true,
+            "type": "string"
+          },
+          "range": {
+            "required": true,
+            "type": "string"
+          },
+          "sheet": {
+            "type": "string"
+          }
+        },
+        "group": "data"
       },
       "text_to_columns": {
-        "fields": {},
-        "group": "editor-only",
-        "needs": "app"
+        "fields": {
+          "custom": {
+            "type": "string"
+          },
+          "delimiter": {
+            "enum": [
+              "comma",
+              "semicolon",
+              "space",
+              "tab",
+              "custom"
+            ],
+            "required": true,
+            "type": "string"
+          },
+          "range": {
+            "required": true,
+            "type": "string"
+          },
+          "sheet": {
+            "type": "string"
+          },
+          "treatConsecutiveAsOne": {
+            "type": "boolean"
+          }
+        },
+        "group": "content"
       },
       "unmerge_cells": {
         "fields": {
@@ -21569,8 +22101,18 @@
       },
       "params": {
         "data": {
-          "required": true,
-          "type": "object"
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "items": {
+                "type": "object"
+              },
+              "type": "array"
+            }
+          ],
+          "required": true
         },
         "file": {
           "required": true,
@@ -21589,6 +22131,9 @@
         "out": {
           "required": true,
           "type": "string"
+        },
+        "split": {
+          "type": "boolean"
         }
       }
     },

@@ -50,25 +50,13 @@
 - Image ops for the picture editor's new tools: retouch (`spotHeal`, `healingBrush`, `cloneStamp`, `tone` for dodge and burn, `focusBrush` for the blur and sharpen brushes), `layerStyle`, the adjustments `channelMixer`, `hslRanges`, `photoFilter`, `selectiveColor` and `temperatureTint`, and the filters `emboss`, `findEdges`, `highPass`, `median` and `motionBlur`.
 - The warning codes `csv_truncated` (a CSV larger than a sheet), `pictures_not_converted` (a design export) and `scaled_down` (a picture over 4096 px) are listed in the contract, as the commands already gave them; svg `breakPath`/`joinPath` anchors say they are 0-based.
 
+- `merge` mail merge: `data` (CLI `--data`) takes an array of records (one document of a section per record for .docx, or `--split` / MCP `split` for a file per record; a docx table row naming an array field repeats per entry).
+- Design ops `setGrain` (film grain or halftone on a picture or a page) and `setSiteSettings` (a website's title, description, share picture, favicon and language); `setEffects` `glow` takes an `opacity`.
+- Sheets ops without the app: `group_rows`, `group_cols`, `subtotal` and `text_to_columns` run headless with their fields (`sheet`, `range`, …); `add_conditional_format` rules take icon sets and colour-scale / data-bar thresholds; `edit_chart` takes `valueAxis`, `seriesAxis` and `trendlines`.
+
 ### Changed
 
 - The `audio`, `music` and `render` usage lines gain their new optional flags (`--labels`; `--tag`; `--every`, `--around`, `--step`, `--span`); no flag was removed or changed.
 - The design `sound` fields (`addAnimation`, `setAnimation`, `setTransition`) list the 101 sounds; their choice list only grew, no sound was removed.
-
-### Deprecated
-
-- CLI `archive list` and `font info`: use `archive read` and `font read` (the old verbs still work).
-
-### Fixed
-
-- A dry run's `retry.note` no longer says the other ops were written.
-- `create_pptx` no longer suggests a `mode` it does not have; executor prose ("Nothing was applied (atomic) …") no longer reaches messages.
-- `pdf_read` on a file that is not a PDF names the MCP read tools.
-- Public help, tool descriptions, guides and errors no longer name repository paths, internal packages or build steps (a missing library is "not in this installation"), and no longer call batches atomic (they are strict by default, or best-effort). The README's tool-count claim is corrected.
-- HTTP mode: `merge`, `svg_create`, `music_create` and `music_library_open` get a default `out` like the other creating tools; `music_render` and `audio_render` default to a file with the format's extension. URLs are fetched for every file parameter (`convert.files`, `spec_file`, `outline_file`, `template`, `brief`), not only `file`, `from`, `outline` and `ops`.
-- Named styles work in the npm package: it carries the English style prompts and briefs, so `style_prompt`, `design create --style` and `guide style` no longer need a checkout; a missing style says so without naming internal folders.
-- `readOnlyHint` is false on `render`, `music_render`, `audio_render` and `design_check`, which write files.
-- MCP parameter descriptions no longer carry command-line terms (`--out`, `(required)`, other verbs' clauses); every `*_apply` describes `mode`.
-- `music harmonize --track <id>` (MCP `music_harmonize.track`) is read again: a flag is boolean only in the command that declares it, so docs' bare `--track` no longer swallows it.
-- The skill's error table lists every error code with its exit code, and it no longer says that PDF output of Word and Excel needs the app (it needs a local Chrome, Chromium or Edge).
-- The guide no longer reads the word "in" as inches in a field's description (`transpose.steps` printed `n(-28..28 in)`).
+- `merge`'s usage line gains `--split`, and MCP `merge.data` is an object or an array of records (was an object only); an object still works as before.
+- `group_rows`, `group_cols`, `subtotal` and `text_to_columns` list their fields now that they run without the app (they needed the app before, so no CLI call changes); the `add_conditional_format` rule and `setEffects` `glow` schemas only gained choices and an optional field.
