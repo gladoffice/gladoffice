@@ -127,8 +127,8 @@ search's own code in every editor (the editors' toast hosts differ).
   the trailing "…" dropped. Japanese voiced marks stay.
 - **Ranking**, best first: exact match; prefix of the whole name; every query word a prefix
   of a word of the name in order (word prefix); substring (CJK has no spaces, so this is how
-  Chinese and Japanese match); a fuzzy subsequence, scored down by the gaps between the
-  matched letters. The name in the interface language counts a little more than the English
+  Chinese and Japanese match); a fuzzy subsequence whose first letter starts a word and
+  which skips at most one and a half letters per query letter, scored down by the skips. The name in the interface language counts a little more than the English
   name, and either more than an alias. Recently used results get a small boost (the last
   eight per editor, kept in `localStorage` where it is available). Ties keep the editor's
   order. At most 50 rows show.
@@ -172,8 +172,9 @@ Unit and component tests:
 - `every editor with quick access passes command search` (`packages/ui/tests/quick-access.test.ts`,
   reads the sources that draw `QuickAccess`).
 
-End to end (`e2e/web/command-search.spec.ts`, one test per editor family; run in the final
-run): `<editor>: search, Enter and the target is highlighted` for Docs, Sheets, PDF, Design,
-Slides, Image, SVG, Music, Audio and Code & Text: open with the button and with the key,
+End to end (`e2e/web/command-search-<family>.spec.ts`: `office` for Docs, Sheets and PDF,
+`artboard` for Design, Slides, Website & App and Video, `family` for Image, SVG, Music,
+Audio and Code & Text; run in the final run): `<editor>: search, Enter and the target is
+highlighted` for each editor: open with the button and with the key,
 type a query, press Enter, the target is visible, focused and carries the highlight, and
 nothing ran (the document is unchanged).
