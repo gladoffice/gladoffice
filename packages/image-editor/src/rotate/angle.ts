@@ -11,7 +11,7 @@ import { turnImage, type Turn } from '../size/turn'
 import { boxQuad, rotate, transformPixels, type Box, type Quad } from '../transform'
 
 /** the angle in degrees brought into (−180°, 180°] */
-const normal = (degrees: number) => {
+export const normal = (degrees: number) => {
   const a = (((degrees % 360) + 360) % 360)
   return a > 180 ? a - 360 : a
 }

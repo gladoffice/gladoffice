@@ -39,6 +39,7 @@
 - Design ops: the `draw-on` animation effect; `duck` and `rate` on audio clips; caption `words` (`addCaption`, `setCaption`, `setCaptions` cues) and `setCaptionStyle` `readColor` / `unreadColor`; `setFilm.loudness`; `setNotes`.
 - The guide resource `gladoffice://guide/design/video-explainer`.
 - The warning `opacity_scale` when image `setLayer.opacity` (a percent) is between 0 and 1.
+- Image `rotate` takes `angle` (degrees, -359.9 to 359.9, clockwise; the canvas grows to the turned picture, new corners transparent) beside `direction`, which is no longer required: give one of the two.
 - The README's Stability section: the `api` version, the prerelease and 1.0.0 rules, closed inputs and open outputs, the promised `detail` fields, and how to read `api` and `features`. The skill (4.0.0) names the `api` it is written for (`metadata.api`) in place of the stale `cli` range.
 
 - `music search --tag` (MCP `music_library_search.tag`, also on the live tool): filter the music library by its tags (game-battle, wedding, christmas…); search words match tags too.

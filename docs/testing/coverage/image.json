@@ -3105,7 +3105,9 @@
       "defined": "packages/image-editor/src/agent/catalog.ts",
       "tests": [
         "packages/image-editor/tests/agent.test.ts › crop, image size, flip and rotate change the picture through the agent",
-        "packages/image-editor/tests/agent-ops.test.ts › flip vertical and rotate left turn the picture"
+        "packages/image-editor/tests/agent-ops.test.ts › flip vertical and rotate left turn the picture",
+        "packages/image-editor/tests/agent-ops.test.ts › rotate takes any angle as Image › Rotate by angle… does, and a multiple of 90° losslessly",
+        "packages/image-editor/tests/agent-ops.test.ts › rotate is rejected without direction or angle, or with both"
       ],
       "status": "covered"
     },
