@@ -59,7 +59,9 @@ global outside `src/worker.ts` and `src/client.ts`.
   (streaming), and stops at once when its `AbortSignal` fires (Cancel).
 - `src/timing.ts`: word times from the model's per-token durations (frames of 600 samples
   at 24 kHz, 25 ms): each word's start and end are the frame edges of its first and last
-  token, accurate to one frame. Punctuation and spaces belong to no word.
+  token, accurate to one frame. Punctuation and spaces belong to no word. Times are whole
+  samples over the rate, so a word never ends past the audio (test: `a word's end never
+  passes the end of the audio before and with it`).
 - Output: mono 24 kHz float PCM; WAV (16-bit) through the existing WAV writer
   (`@gladoffice/audio-core`, never a new one), written where the model runs (the speech
   worker, or Node) and handed over as `SpeechResult.wav`: the Audio editor opens with that
@@ -155,8 +157,15 @@ enG2P(text, enData) }`); in English text a run of Han characters and CJK marks, 
   `ASS times round to centiseconds and never overlap` (`packages/platform/tests/subtitles.test.ts`).
 - Words are grouped into cues of at most about 42 characters (English) or 20 characters
   (Chinese), breaking at sentence and clause marks first, each cue at least 200 ms.
-- A caption cue may carry `words?: { t0, t1, text }[]` (ms on the cue's clock, the
-  video-gaps line's item 7 field; added minimally here if that line has not landed).
+- A caption cue may carry `words?: { t0, t1, text }[]` (ms on the video's clock, the
+  video-gaps line's item 7 field, `docs/spec/video.md` 10, Word-timed captions), and the
+  words made here keep its rules, so the captions keep them (`fitCues` drops a table that
+  breaks one): a word starts no earlier than the word before ends; a word left without
+  time (all its tokens zero frames) joins the next word's text (the last one the word
+  before); a cue that would end within 200 ms of its start joins the next, so cues never
+  overlap. Tests: `cues from speech never overlap and their words keep the caption word
+  rules` (platform), `keep every cue and its word times through fitCues`
+  (`packages/artboard/src/video/subtitles.test.ts`).
 
 - **As built:** `wordsToCues(words, lang, at = 0)` and `writeAss(cues, { width, height })` in
   `@gladoffice/platform/subtitles` (pure); artboard's `video/subtitles.ts`

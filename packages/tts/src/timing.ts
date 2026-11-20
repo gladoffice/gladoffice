@@ -31,9 +31,12 @@ export function wordTimes(
   // frame edges: edge[i] is where token i starts
   const edge = [0]
   for (let i = 0; i < durations.length; i++) edge.push(edge[i]! + Number(durations[i]))
+  // whole samples from the result's start, divided once: a time never passes the audio's end
+  // (the samples so far over the rate) by a rounding
+  const before = Math.round(offset * SAMPLE_RATE)
   const at = (token: number) => {
     const sample = (edge[Math.min(token, edge.length - 1)] ?? 0) * FRAME_SAMPLES - trimmed
-    return offset + Math.min(Math.max(sample, 0), length) / SAMPLE_RATE
+    return (before + Math.min(Math.max(sample, 0), length)) / SAMPLE_RATE
   }
   const out: WordTime[] = []
   let opening = ''

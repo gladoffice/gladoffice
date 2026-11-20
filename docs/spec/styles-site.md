@@ -1396,8 +1396,9 @@ The calendar's day card (`apps/styles-site/tests/day-card.test.ts`):
 - `This month moves the month and keeps the choice`
 - `the card offers show-month, the default look and back to today only when they apply`
 
-Browser (`e2e/styles-site/styles-site.spec.ts`, Chromium, against the built site served on
-port 4263 at `/styles/`):
+Browser (`e2e/styles-site/styles-site.spec.ts`, the top preview's in `preview.spec.ts` and the
+contents' in `contents.spec.ts`, Chromium, against the built site served on port 4263 at
+`/styles/`):
 
 - `the home page opens with the browser, without a hero`
 - `the top bar is the main site's: language menu, theme switch, About in place`

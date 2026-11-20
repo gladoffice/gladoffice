@@ -198,4 +198,34 @@ describe('subtitle files', () => {
     ))
       expect(cue.end - cue.start).toBeGreaterThanOrEqual(200)
   })
+
+  it('cues from speech never overlap and their words keep the caption word rules', () => {
+    const cues = wordsToCues(
+      [
+        { t0: 0, t1: 0.05, text: 'Hi.' },
+        { t0: 0.1, t1: 0.15, text: 'Yo.' },
+        // a word without frames (all its tokens last zero) and one over its neighbour
+        { t0: 0.4, t1: 0.4, text: 'a' },
+        { t0: 0.4, t1: 0.7, text: 'big' },
+        { t0: 0.65, t1: 1.0, text: 'day.' },
+      ],
+      'en',
+      250,
+    )
+    expect(cues.map((c) => c.text).join(' ')).toBe('Hi. Yo. a big day.')
+    cues.forEach((cue, i) => {
+      expect(cue.end - cue.start).toBeGreaterThanOrEqual(200)
+      if (cues[i + 1]) expect(cue.end).toBeLessThanOrEqual(cues[i + 1]!.start)
+      let last = cue.start
+      for (const w of cue.words) {
+        expect(w.t1).toBeGreaterThan(w.t0)
+        expect(w.t0).toBeGreaterThanOrEqual(last)
+        last = w.t1
+      }
+      expect(last).toBeLessThanOrEqual(cue.end)
+      expect(cue.words.map((w) => w.text).join('').replace(/[\s\p{P}]/gu, '')).toBe(
+        cue.text.replace(/[\s\p{P}]/gu, ''),
+      )
+    })
+  })
 })

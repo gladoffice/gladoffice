@@ -535,7 +535,8 @@ describe('mcp server', () => {
     // agent pack (pdf_apply's ops too): 71,441 off, 75,695 on (2026-11-19), back under the 79 KiB cap.
     // With fix/audit-bugs (setChart documented, image_apply's refusal line shorter): 71,425
     // off, 75,679 on (2026-11-19).
-    // With batch33 (render every, around, step and span; the tts op): measured on the merge.
+    // With batch32's render every, around, step and span, batch33's tts op and the API
+    // renames (api/alpha-int): measured on the merge.
     expect(bytes).toBeLessThanOrEqual(79 * 1024)
     expect(with3d).toBeLessThanOrEqual(79 * 1024)
     expect(bytes).toBeLessThan(with3d)

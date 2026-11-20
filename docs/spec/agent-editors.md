@@ -1178,14 +1178,14 @@ local browser: the Docs pagination or the Sheets print layout writes the PDF the
 Export PDF writes (conversions.md, Word and Excel to PDF), and its pages are rasterized
 with PDFium as a PDF's (`detail.via` is `browser`). Other formats answer `unsupported`
 with the formats `render` takes. With `grid`,
-the MCP result attaches only the contact sheet; the pages stay on disk (`detail.files`).
+the MCP result attaches only the contact sheet; the pages stay on disk (`detail.files`). A video
+`.glad` also renders frames over time: `--every <ms>` (a labelled contact sheet) and
+`--around <ms> [--step] [--span]` (an action strip) (video.md, 6, Frames over time); the MCP
+result then attaches only that sheet.
 The same page runs the Export dialog's own exports for `convert` (PDF, page pictures,
 PowerPoint, the website, HyperFrames; [conversions.md](conversions.md), Headless exports):
 it then opens at the secure address the CLI answers itself, which also serves the
 GladOffice font files and the font subsetter from local files, and still reaches no network.
-A video `.glad` also renders frames over time: `--every <ms>` (a labelled contact sheet) and
-`--around <ms> [--step] [--span]` (an action strip) (video.md, 6, Frames over time); the MCP
-result then attaches only that sheet.
 
 - `render draws a deck and a design with the editor renderer in a local browser`,
   `render draws GladOffice fonts from their files and warns of a family the machine lacks`,

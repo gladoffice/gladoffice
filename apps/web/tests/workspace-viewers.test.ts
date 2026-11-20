@@ -179,7 +179,7 @@ it('choosing a viewer asks for a file of its formats; cancelling leaves things a
   f.files.open.mockRejectedValueOnce(new DOMException('canceled', 'AbortError'))
   await workspace.openFilesIn('font')
   expect(f.files.open).toHaveBeenCalledWith({
-    accept: ['.ttf', '.otf', '.woff', '.woff2'],
+    accept: ['.ttf', '.otf', '.woff', '.woff2', '.ttc', '.otc'],
     multiple: true,
   })
   expect(workspace.workspace.tabs).toEqual([])

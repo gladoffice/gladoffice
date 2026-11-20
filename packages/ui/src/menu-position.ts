@@ -3,7 +3,8 @@
 // menu, its submenus and the menus opened by a long press or Shift+F10 are placed here. A menu
 // opens at the pointer, flips left or up when there is no room, is clamped to the window (or
 // the editor's area it is shown in) with an 8 px margin, and scrolls when that is shorter than
-// the menu.
+// the menu. A dropdown list (the shared MenuSelect) is placed below or above its trigger the
+// same way.
 
 /** The gap kept between a menu and the window's edges. */
 export const MENU_MARGIN = 8
@@ -99,6 +100,43 @@ export function placeSubmenu(
   }
 }
 
+/** The box of a dropdown's trigger, in viewport pixels. */
+export interface MenuAnchor extends MenuTrigger {
+  readonly bottom: number
+}
+
+/**
+ * Where a dropdown list goes: below its trigger and aligned to its start edge; aligned to its
+ * end edge, or shifted, when that runs past the window; above it when only that side has
+ * room, else on the side with more room, with that room as its max height.
+ */
+export function placeDropdown(
+  trigger: MenuAnchor,
+  size: MenuSize,
+  viewport: MenuViewport,
+  options: { rtl?: boolean; margin?: number; gap?: number } = {},
+): MenuPlacement {
+  const margin = options.margin ?? MENU_MARGIN
+  const gap = options.gap ?? 4
+  const room = Math.max(0, viewport.width - 2 * margin)
+  const w = Math.min(size.width, room)
+  const fits = (x: number): boolean => x >= margin && x + w <= viewport.width - margin
+  const start = options.rtl ? trigger.right - w : trigger.left
+  const end = options.rtl ? trigger.left : trigger.right - w
+  const x = fits(start) ? start : fits(end) ? end : start
+  const below = Math.max(0, viewport.height - margin - trigger.bottom - gap)
+  const above = Math.max(0, trigger.top - gap - margin)
+  const down = size.height <= below || (size.height > above && below >= above)
+  const maxHeight = down ? below : above
+  const h = Math.min(size.height, maxHeight)
+  return {
+    left: Math.max(margin, Math.min(x, viewport.width - margin - w)),
+    top: down ? trigger.bottom + gap : trigger.top - gap - h,
+    maxWidth: room,
+    maxHeight,
+  }
+}
+
 type Place = (size: MenuSize, viewport: MenuViewport, origin: MenuPoint) => MenuPlacement
 
 /**
@@ -133,7 +171,7 @@ function frame(node: HTMLElement): { left: number; top: number; area: DOMRectRea
   }
 }
 
-function fit(node: HTMLElement, place: Place): () => void {
+function fit(node: HTMLElement, place: Place, follow = false): () => void {
   const style = node.style
   // a menu's own, smaller limits stay (a 260 px wide menu, a 320 px high submenu)
   const own = getComputedStyle(node)
@@ -163,6 +201,8 @@ function fit(node: HTMLElement, place: Place): () => void {
     )
     style.left = `${at.left + area.left - left}px`
     style.top = `${at.top + area.top - top}px`
+    // a dropdown may have less room on the side it opens to
+    style.maxHeight = limit(ownHeight, at.maxHeight)
   }
   update()
   // arrow keys move the focus: keep the focused item in sight in a scrolling menu
@@ -179,6 +219,8 @@ function fit(node: HTMLElement, place: Place): () => void {
   node.addEventListener('focusin', focusin)
   node.addEventListener('wheel', wheel, { passive: true })
   window.addEventListener('resize', update)
+  // a dropdown stays at its trigger when the page or a dialog scrolls
+  if (follow) window.addEventListener('scroll', update, { capture: true, passive: true })
   const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update)
   observer?.observe(node)
   return () => {
@@ -186,6 +228,7 @@ function fit(node: HTMLElement, place: Place): () => void {
     node.removeEventListener('focusin', focusin)
     node.removeEventListener('wheel', wheel)
     window.removeEventListener('resize', update)
+    window.removeEventListener('scroll', update, { capture: true })
     observer?.disconnect()
   }
 }
@@ -214,4 +257,31 @@ export function submenuOf(trigger: Element | null | undefined, options: { rtl?: 
       }
       return placeSubmenu(local, size, viewport, options)
     })
+}
+
+/**
+ * Keeps a dropdown list below (or above) its trigger element, at least as wide as the trigger
+ * (or its own min width) and inside the window. Right to left follows the trigger's direction.
+ */
+export function dropdownOf(trigger: Element | null | undefined) {
+  return (node: HTMLElement): (() => void) => {
+    const own = getComputedStyle(node).minWidth
+    const width = trigger?.getBoundingClientRect().width ?? 0
+    node.style.minWidth = own.endsWith('px') ? `max(${own}, ${width}px)` : `${width}px`
+    const rtl = trigger ? getComputedStyle(trigger).direction === 'rtl' : false
+    return fit(
+      node,
+      (size, viewport, origin) => {
+        const box = trigger?.getBoundingClientRect() ?? { left: 0, right: 0, top: 0, bottom: 0 }
+        const local = {
+          left: box.left - origin.x,
+          right: box.right - origin.x,
+          top: box.top - origin.y,
+          bottom: box.bottom - origin.y,
+        }
+        return placeDropdown(local, size, viewport, { rtl })
+      },
+      true,
+    )
+  }
 }

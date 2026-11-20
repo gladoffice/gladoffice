@@ -189,10 +189,13 @@ it('a cue keeps its word times, moves them with it and drops them when its text 
     { t0: 100, t1: 400, text: 'Hi' },
     { t0: 500, t1: 900, text: 'there.' },
   ]
-  const kept = sanitizeCaptions({
+  const kept = sanitizeCaptions({ cues: [{ ...cue('a', 100, 900, 'Hi there.'), words }] })
+  expect(kept!.cues[0]!.words).toEqual(words)
+  // a table with a word that breaks a rule is dropped whole, the cue kept (video.md, 10)
+  const broken = sanitizeCaptions({
     cues: [{ ...cue('a', 100, 900, 'Hi there.'), words: [...words, { t0: 'x', t1: 1, text: 2 }] }],
   })
-  expect(kept!.cues[0]!.words).toEqual(words)
+  expect(broken!.cues[0]).not.toHaveProperty('words')
   // a file's cue without word times stays without them
   expect(sanitizeCaptions({ cues: [cue('b', 0, 500)] })!.cues[0]).not.toHaveProperty('words')
   const doc = video(kept!.cues)

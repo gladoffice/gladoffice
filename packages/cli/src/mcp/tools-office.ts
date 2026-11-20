@@ -409,7 +409,7 @@ export const OFFICE_TOOLS: ToolSpec[] = [
     command: 'render',
     images: true,
     description:
-      'One PNG per page, in out, returned as images (maybe smaller): a PDF via PDFium; a .pptx, .glad, .docx or .xlsx laid out by its editor in a local Chrome or Edge. page: one page; time, every, around: .glad frames.',
+      'One PNG per page, in out, returned as images (maybe smaller): a PDF via PDFium; a .pptx, .glad, .docx or .xlsx laid out by its editor in a local Chrome or Edge. page: one page; time, every, around: .glad frames; grid: a contact sheet of every page.',
     positionals: [{ key: 'file', description: 'path of the file' }],
     options: [
       { key: 'out', description: 'directory for the PNGs', required: true },

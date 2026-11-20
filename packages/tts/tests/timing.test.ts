@@ -47,4 +47,11 @@ describe('timing', () => {
     expect(cut[0]!.t0).toBe(0)
     expect(cut[1]!.t1).toBeCloseTo(10 * frame, 9)
   })
+
+  it("a word's end never passes the end of the audio before and with it", () => {
+    // a chunk after 254 samples: 254 / 24000 + 18000 / 24000 rounds past 18254 / 24000
+    const length = 30 * FRAME_SAMPLES
+    const times = wordTimes(spans, durations, { length, offset: 254 / SAMPLE_RATE })
+    expect(times[1]!.t1).toBeLessThanOrEqual((254 + length) / SAMPLE_RATE)
+  })
 })

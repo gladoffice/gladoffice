@@ -348,6 +348,21 @@ bottom of the window` (`packages/ui/tests/menu-position.test.ts`); E2E
   (`e2e/web/menus-in-window.spec.ts`, Chromium, Firefox and WebKit): `<editor>'s longest
 right-click menu stays inside a short window` and `... inside a narrow window`, opened
   near the bottom-right corner, with a submenu where the editor has one.
+  A dropdown list (the shared `MenuSelect`: the Batch convert, Save As and Export formats)
+  follows the same rule: it opens below its trigger, aligned to the trigger's start edge,
+  at least as wide as the trigger; right-aligned to the trigger, or shifted, when that runs
+  past the window's edge; above the trigger when only that side has room for it, else on the
+  side with more room with a max height of that room; never wider than the window less both
+  8 px margins, its long rows wrapping instead (`dropdownOf`, which follows the trigger when
+  the page scrolls). Tests: `dropdown opens below its trigger when there is room`, `dropdown
+flips above its trigger when only that side has room`, `dropdown on neither side gets the
+larger room as max height`, `dropdown wider than a phone shifts inside the window`
+  (`packages/ui/tests/menu-position.test.ts`); E2E: `a format menu stays inside the viewport
+at phone width` (`e2e/web/ui-consistency.spec.ts`).
+  The shared File menu places its list and its submenu (Docs File › Export, Open with) with the
+  same helpers (`placeDropdown`, `placeSubmenu`), so they keep the 8 px margin on a phone too
+  (`File menu and its submenu keep the 8 px margin at phone width`,
+  `packages/ui/tests/file-menu.test.ts`).
 
 - **Disabled controls** (owner report 2026-11-10). A disabled control looks disabled:
   greyed label and icon, no hover, no pointer cursor, in both themes. It applies to
@@ -2732,8 +2747,9 @@ screenshots in `../tmp/ui-consistency/`). Phase 2 is listed in TODO.md under Alp
   formats, the Save As and Export formats, the template filters) is cut off by the desktop
   app's webview, so it is the shared `MenuSelect` (`packages/ui/src/svelte/MenuSelect.svelte`).
   Inside a `gladoffice-form` container `@gladoffice/ui/menu-select.css` gives its trigger the
-  closed select's look and its list the menu look below; where the browser has anchor
-  positioning the list is fixed to its trigger, so no dialog or scrolling page cuts it off.
+  closed select's look and its list the menu look below; the list is fixed to its trigger
+  and kept inside the window (Menus stay in the window, `dropdownOf`), so no dialog, scrolling
+  page or phone-wide window cuts it off.
   The short native selects (Resize, Page size, bitrates) stay native, in the shared form look.
   The AI settings panel lives in a shadow root: the shell passes the page's
   `form-controls.css` rules in as text, so its fields look like every other form.

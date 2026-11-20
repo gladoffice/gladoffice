@@ -61,7 +61,7 @@
     {
       "id": "op.select",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › select sets the selection in frames and changes nothing"
       ],
@@ -70,7 +70,7 @@
     {
       "id": "op.cut",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops.test.ts › a batch applies as one undo step or not at all",
         "apps/audio/tests/agent.test.ts › audio_apply cuts and fades through the editor's undo"
@@ -80,7 +80,7 @@
     {
       "id": "op.copy",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › copy puts the range on the clipboard and leaves the sound"
       ],
@@ -89,7 +89,7 @@
     {
       "id": "op.paste",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › paste inserts the clipboard at a time, or over the selected range"
       ],
@@ -98,7 +98,7 @@
     {
       "id": "op.delete",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › delete removes the range in seconds and leaves the cursor there"
       ],
@@ -107,7 +107,7 @@
     {
       "id": "op.trim",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › trim keeps the range in seconds and selects all that is left"
       ],
@@ -116,7 +116,7 @@
     {
       "id": "op.split",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › split cuts the clip at a time and keeps every sample"
       ],
@@ -125,7 +125,7 @@
     {
       "id": "op.crossfade",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops.test.ts › crossfade overlaps the sound on both sides of the point and shortens the track"
       ],
@@ -134,7 +134,7 @@
     {
       "id": "op.join",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › join appends the loaded file to the end of the track"
       ],
@@ -143,7 +143,7 @@
     {
       "id": "op.silence",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › silence zeroes the range only and keeps the length"
       ],
@@ -152,7 +152,7 @@
     {
       "id": "op.gain",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › gain raises the range by its dB and nothing else"
       ],
@@ -161,7 +161,7 @@
     {
       "id": "op.normalize",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops.test.ts › a batch applies as one undo step or not at all",
         "packages/cli/tests/audio.test.ts › audio_apply trims and normalizes a WAV"
@@ -171,7 +171,7 @@
     {
       "id": "op.fadeIn",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › fadeIn ramps the range up from silence, leaves the rest, and one undo restores it",
         "packages/audio-core/tests/ops.test.ts › a batch applies as one undo step or not at all"
@@ -181,7 +181,7 @@
     {
       "id": "op.fadeOut",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › fadeOut ends the range at silence and leaves what is before it"
       ],
@@ -190,7 +190,7 @@
     {
       "id": "op.loudnessMatch",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › loudnessMatch brings the range to the target and refuses a silent range"
       ],
@@ -199,7 +199,7 @@
     {
       "id": "op.noiseReduction",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › noiseReduction takes its profile from the given seconds and lowers the noise"
       ],
@@ -208,7 +208,7 @@
     {
       "id": "op.removeSilence",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › removeSilence drops the quiet stretch longer than the minimum"
       ],
@@ -217,7 +217,7 @@
     {
       "id": "op.eq",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › eq boosts the band it is given on the range"
       ],
@@ -226,7 +226,7 @@
     {
       "id": "op.tempo",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › tempo at 200 % halves the range and keeps the pitch"
       ],
@@ -235,7 +235,7 @@
     {
       "id": "op.pitch",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › pitch moves the frequency by its semitones and keeps the length"
       ],
@@ -244,7 +244,7 @@
     {
       "id": "op.reverse",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › reverse turns the range round and leaves the rest"
       ],
@@ -253,7 +253,7 @@
     {
       "id": "op.addTrack",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › addTrack adds an empty track, or one holding a file from a time"
       ],
@@ -262,7 +262,7 @@
     {
       "id": "op.removeTrack",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › removeTrack removes the named track and moves the selection off it"
       ],
@@ -271,7 +271,7 @@
     {
       "id": "op.setTrack",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-each.test.ts › setTrack changes the track"
       ],
@@ -1140,7 +1140,7 @@
       "id": "op.insertSound",
       "label": "insertSound",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops.test.ts › insertSound puts a built-in sound in at the cursor as one undo step, or on a new track"
       ],
@@ -1150,7 +1150,7 @@
       "id": "op.tts",
       "label": "tts",
       "surface": "ai-op",
-      "defined": "packages/audio-core/src/ops.ts",
+      "defined": "packages/audio-core/src/op-specs.ts",
       "tests": [
         "packages/audio-core/tests/ops-tts.test.ts › tts inserts the speech at the cursor as one undo step",
         "packages/audio-core/tests/ops-tts.test.ts › tts without a speech engine is refused and changes nothing",
