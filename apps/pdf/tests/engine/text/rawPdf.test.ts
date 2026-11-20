@@ -65,6 +65,22 @@ describe('RawPdf.parse', () => {
     expect(pdf?.objectBody(12)).toContain('/Decoy true');
     expect(pdf?.pageNumbers()).toEqual([912]);
   });
+
+  it('indexes a file with a long run of digits in linear time, as a signature placeholder has', async () => {
+    // a signature's /Contents is a hex string of tens of thousands of zeros; an object scan
+    // that retries the number at every digit of such a run is quadratic and takes seconds
+    const pdf = await RawPdf.parse(
+      buildClassicPdf(
+        [
+          { num: 1, body: '<< /Type /Catalog /Pages 2 0 R >>' },
+          { num: 2, body: '<< /Type /Pages /Kids [] /Count 0 >>' },
+          { num: 3, body: `<< /Contents <${'0'.repeat(60_000)}> >>` },
+        ],
+        1,
+      ),
+    );
+    expect(pdf?.objectBody(3)).toContain('/Contents');
+  }, 2000);
 });
 
 describe('RawPdf.valueSpan', () => {
