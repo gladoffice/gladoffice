@@ -698,6 +698,27 @@
       "note": "the CASES row setTransition of surface-ops.test.ts: applies it, checks the document and that Undo run restores it"
     },
     {
+      "id": "op.setGrain",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/arrange-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it"
+      ],
+      "status": "covered",
+      "note": "the CASES row setGrain of surface-ops.test.ts"
+    },
+    {
+      "id": "op.setSiteSettings",
+      "surface": "ai-op",
+      "defined": "packages/artboard/src/agent/arrange-ops.ts",
+      "tests": [
+        "packages/artboard/src/agent/surface-ops.test.ts › design_apply ${name} changes the document and undo run restores it",
+        "packages/artboard/src/site/settings.test.ts › setSiteSettings writes the settings and refuses a malformed language"
+      ],
+      "status": "covered",
+      "note": "the CASES row setSiteSettings of surface-ops.test.ts"
+    },
+    {
       "id": "op.splitElement",
       "surface": "ai-op",
       "defined": "packages/artboard/src/agent/video-clips.ts",

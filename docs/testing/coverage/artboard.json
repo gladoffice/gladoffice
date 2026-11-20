@@ -4878,6 +4878,16 @@
       "status": "covered"
     },
     {
+      "id": "toolbar.top.Website settings…",
+      "label": "Website settings…",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
+      "tests": [
+        "e2e/web/design-site-settings.spec.ts › Website settings are saved with the website and written into its export"
+      ],
+      "status": "covered"
+    },
+    {
       "id": "dialog.bulk.Undo",
       "label": "Undo",
       "surface": "dialog",
