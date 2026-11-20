@@ -149,7 +149,9 @@ search's own code in every editor (the editors' toast hosts differ).
   path is the labels (`aria-label`, `aria-labelledby`) of the `toolbar`, `group`, `tabpanel`
   and `region` roles around it, outermost first; the place is `ribbon` inside a tab panel, else
   `toolbar`; Run is offered unless it is a value picker (an input, select, slider, spin button,
-  combobox or listbox popup) or listed in `noRun`. The editor's menu bar models add their rows
+  combobox or listbox popup, or marked `data-picker`), a menu's or popover's button
+  (`aria-haspopup` menu or true, which only opens what holds the commands, like a submenu
+  parent) or listed in `noRun`; a key at the end of a name or tooltip is the shortcut. The editor's menu bar models add their rows
   (menu rows first, so a command that is a row and a button is shown in its menu); English
   names come by key from the editor's dictionaries ([interface language, English] pairs). The
   editor gives only data: its root, its menu bars, its dictionaries, `noRun`, `skip`, and

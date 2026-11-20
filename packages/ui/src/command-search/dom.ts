@@ -107,13 +107,9 @@ const GROUPS =
 function pathOf(control: Element, root: Element): string[] {
   const path: string[] = []
   for (
-    let at = control.parentElement?.closest(
-      GROUPS,
-    );
+    let at = control.parentElement?.closest(GROUPS);
     at && root.contains(at) && at !== root;
-    at = at.parentElement?.closest(
-      GROUPS,
-    )
+    at = at.parentElement?.closest(GROUPS)
   ) {
     const label = labelOf(at)
     if (label) path.unshift(label)
