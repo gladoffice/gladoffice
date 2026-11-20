@@ -32,7 +32,9 @@ come later. Proof of concept and licence review: `../tmp/tts-poc/` (not in git).
     per-token durations correlate 0.97, its pitch is 119 Hz and nothing clips. The owner
     included it in Alpha (2026-11-19); `am_michael` and `bm_george` measured worse. Only its
     style vector is shipped (`voices/am_adam.bin`, about 0.5 MB, downloaded when first used).
-  - Each voice is its own file (about 0.5 MB), downloaded the first time it is used.
+  - Each voice is its own file (about 0.5 MB), downloaded the first time it is used (in a
+    browser; the desktop app carries them all, 6). Twelve voices in all: eight Chinese,
+    four English.
 - **No GPL in shipped code.** espeak-ng and misaki may be used only at development time, to
   generate the expected outputs of the golden tests. English uses CMUdict (BSD); misaki's
   dictionaries are not shipped (their source is unconfirmed). Chinese uses the jieba
@@ -180,7 +182,7 @@ enG2P(text, enData) }`); in English text a run of Han characters and CJK marks, 
 
 - Nothing is downloaded or bundled for any editor's first open; `node
 tools/check-web-build.mjs` passes with unchanged budgets.
-- The model (q4), the five voices and the G2P data live in a packed folder,
+- The model (q4), the twelve voices and the G2P data live in a packed folder,
   `packages/tts/files/`, group `tts` (`tools/packs`, optional until its pack is published:
   recorded for push day), fetched by `bun run assets:fetch`.
 - The build copies them into `tts/<hash>/` (named by their content), cut into pieces of
@@ -201,6 +203,14 @@ the host already unpacked (Content-Encoding: gzip) as it is`.
 - **First use:** a dialog says what will be downloaded and its size, with a progress bar
   and Cancel; Cancel stops the download and keeps nothing partial; a failed download says
   so and offers Retry.
+- **The desktop app** carries the speech files and the runtime in its embedded build
+  (desktop.md, What the app carries) and has no service worker, so nothing downloads there:
+  `availability()` answers `ready` whenever the build has the files (`filesInApp`,
+  `@gladoffice/heavy-files/in-app`), the client passes no progress to `onDownload`, the
+  dialog never shows the download notice or "Downloading…", and the agent's `tts` op (9) is
+  never refused for a download. Acceptance (`packages/tts/tests/client.test.ts`): `on the web
+the first use reports its download size until the model is stored`, `in the desktop app the
+speech files are built in: ready, and loading them shows no download`.
 - **The speech dialog** (`@gladoffice/tts-ui`, `openSpeechDialog`, 11; Svelte 5, loaded
   only when opened, bringing the shared dialog frame and form styles into its document when that
   document lacks them (`@gladoffice/ui/dialog-frame-styles`: the artboard island loads neither),
@@ -264,14 +274,14 @@ closes the dialog with null`.
   request at once. The model opens once per worker and is kept; a failed open is forgotten.
   The client (`src/client.ts`) keeps one worker for the page and never terminates it on
   Cancel. `availability()` reads `files.json`: `ready` when the model's first piece is in the
-  cache. The Node entry (`src/node.ts`) runs the same `speakOpened` on onnxruntime-web's own
+  cache, or always in the desktop app (above). The Node entry (`src/node.ts`) runs the same `speakOpened` on onnxruntime-web's own
   Node build (its WebAssembly), reading `packages/tts/files/` directly, with no new
   dependency.
 
 ## 7. Video editor: Voice lane
 
 - The Voice lane's menu gains **Generate narration from text…**: a dialog with the text,
-  the voice (the five voices, by language), the speed (0.5 to 2, absent 1) and **Preview**
+  the voice (the twelve voices, by language), the speed (0.5 to 2, absent 1) and **Preview**
   (plays the first sentence). Generate adds one audio clip on the Voice lane at the
   playhead and captions with word timing for its span (replacing captions it overlaps
   after a confirmation), as one undo step.
@@ -300,9 +310,10 @@ narration adds a voice clip and word-timed captions`.
 
 ## 8. Audio editor
 
-- **Insert speech…** (Edit's last row, after a separator, beside Paste; lead, 2026-11-19: a
-  menu of its own widened the menus group so that at 390 px the Edit and Effects menus folded
-  into More, `e2e/web/toolbar-family.spec.ts`): opens the dialog in mode `insert` (the module imported on click; nothing
+- **Insert speech…** (in Edit, after a separator below the edit rows and above the labels'
+  rows, Add label and Export labels, audio.md, Labels; lead, 2026-11-19: a menu of its own
+  widened the menus group so that at 390 px the Edit and Effects menus folded into More,
+  `e2e/web/toolbar-family.spec.ts`): opens the dialog in mode `insert` (the module imported on click; nothing
   of `@gladoffice/tts-ui` or `@gladoffice/tts/client` in the editor's first-open bundle,
   `node tools/check-web-build.mjs`), prefilled with nothing. Its result goes in through the
   `tts` op (9) with the speech already made: resampled to the document's rate, a mono clip
@@ -327,7 +338,8 @@ lang?, track?, at?, name? }` speaks `text` and inserts it as `insertSound` inser
   document's clock. In the app the agent never starts the first-use download: when the
   files are not stored, the op is refused with "the speech files are not downloaded: Insert
   speech… downloads them once" (`missing`: "speech is not available in this build"), so the
-  person decides about the download in the dialog (decision of the E2 worker).
+  person decides about the download in the dialog (decision of the E2 worker). In the
+  desktop app the files are always there (6), so this refusal never happens.
 - **Video** (the video op group, `packages/artboard/src/agent/video-speech.ts`, in the app
   and in `design apply`): `tts { text, voice?, speed?, lang?, at? }` is the Voice lane action
   of 7: `addNarration` at `at` ms (default 0; the agent's ops do not see the timeline's

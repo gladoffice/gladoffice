@@ -44,3 +44,15 @@ it('an aborted request terminates the worker and rejects as a cancellation', asy
   })
   expect(workers[1]!.postMessage).toHaveBeenCalledOnce()
 })
+
+it('the model counts as stored in the desktop app, which carries it, and in a browser only once cached', async () => {
+  const match = vi.fn(async () => undefined)
+  vi.stubGlobal('caches', { match })
+  const web = await import('../src/client')
+  expect(await web.isStored()).toBe(false)
+  vi.resetModules()
+  vi.doMock('@gladoffice/heavy-files/in-app', () => ({ filesInApp: () => true }))
+  const desktop = await import('../src/client')
+  expect(await desktop.isStored()).toBe(true)
+  vi.doUnmock('@gladoffice/heavy-files/in-app')
+})

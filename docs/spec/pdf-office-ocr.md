@@ -11,7 +11,7 @@ undo history do not change.
 Recognition uses the current interface language followed by English
 (`ocrLanguagesFor`, docs/spec/i18n.md), at the existing
 300 dpi default with orientation detection. For another document language, the
-user can first run Convert → OCR with the desired language. Models, workers and
+user can first run Convert › Recognize text with the desired language. Models, workers and
 fonts come from the application's origin, and load only when recognition is needed.
 
 On each newly recognized page, visible editable text replaces the original page

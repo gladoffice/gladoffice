@@ -920,7 +920,7 @@ it as `via: 'export'` and the AI's export and the workspace control reach it too
   editor's job.
 - **Settings** on the Batch convert page: one expander, below Options, collapsed by default,
   shown only when a chosen target has an option group. Open, it shows one group per chosen
-  group (Video, Animated GIF, Page images, EPUB), each option prefilled with its start value,
+  group (Video, Animated GIF, Page images, EPUB, PDF), each option prefilled with its start value,
   built from `packages/ui` pieces (the segmented control or select, the number input, the
   switch), every string keyed, theme tokens only, `cursor: pointer` on every control. The
   chosen values go to every file of that group in the run. Nothing else is added.

@@ -19,16 +19,20 @@ The app embeds the web build (`dist/`, Tauri's `frontendDist`) made by
 `node scripts/app-web.mjs --desktop` (`apps/desktop/scripts/app-web.mjs`, the
 `beforeBuildCommand`), the same script the mobile app builds with:
 
-| Part                                                                                                                       | Where it comes from                                                           |
-| -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| The shell and the editors (Docs, Sheets, Slides, PDF, Design, Website & App, Code, Music), their WASM engines and PDF data | in the app                                                                    |
-| The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)                                                      | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`                  |
-| OCR language data, all 21 languages (`pdf/tessdata/`)                                                                      | in the app                                                                    |
-| Remove Background's model and runtime (`cutout/`)                                                                          | in the app                                                                    |
-| Templates, their pictures, the image library                                                                               | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |
-| GladOffice fonts                                                                                                           | on use, from `font0` and `font1.gladoffice.com`, as on the web                |
+| Part                                                                                 | Where it comes from                                                           |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| The shell, every editor and viewer, their WASM engines and PDF data                  | in the app                                                                    |
+| The office converter (LibreOffice, `convert/`: Writer, Calc, Impress)                | in the app; the build takes it from `GLADOFFICE_CONVERT_DIR`                  |
+| OCR language data, all 21 languages (`pdf/tessdata/`)                                | in the app                                                                    |
+| Remove Background's model and the picture editor's AI fill model, MI-GAN (`cutout/`) | in the app (AI fill only when the `inpaint` pack was there at build)          |
+| Speech's model, its twelve voices and the G2P data (`tts/`)                          | in the app (when the `tts` pack was there at build)                           |
+| The onnxruntime-web runtime shared by those models and speech (`ort/`)               | in the app                                                                    |
+| Templates, their pictures, the image library                                         | on use, from `tmpl0`, `img0`, `img1` and `img2.gladoffice.com`, as on the web |
+| GladOffice fonts                                                                     | on use, from `font0` and `font1.gladoffice.com`, as on the web                |
 
-- **Bundled, not downloaded on first launch** (decided 2026-11-10 by size): the
+- **Bundled, not downloaded on first launch** (decided 2026-11-10 by size; speech and
+  the AI fill model, added to the web build's heavy files on 2026-11-18 and 2026-11-20,
+  come with the same build): the
   converter's packed pieces, the OCR data and Remove Background add about 175 MB to the
   embedded build and do not compress further in an installer; downloading them on first
   launch would need a second copy of the web build's loading and caching code for one
@@ -82,11 +86,14 @@ offline machinery off at run time, on `platform.app === 'desktop'` (owner decisi
 | Install dialog, its palette entry, the Home install hint, the install prompt     | none (`watchInstall`, `installEntry`, `installHintVisible`); the top bar's Download & storage button and the palette offer **Updates & storage** instead ([Updates and storage](#updates-and-storage)) |
 | Web app · full download and its resume                                                       | never starts (`resumesFullDownload`)                                                                                                                                   |
 | Safari's 7-day notice on recovery copies                                                     | none (`copiesExpire`)                                                                                                                                                  |
+| First-use download notices and progress: speech, Remove Background, AI fill, PDF OCR         | none: the files are on disk (`filesInApp`, `@gladoffice/heavy-files/in-app`); speech is `ready`, so the agent's `tts` op is never refused for a download               |
 
 The Docs and Sheets editors' old `-webkit-app-region` rules (from an Electron frame) are
 gone: the editors run in frames under the shell's bar, which alone drags the window
 ([Window frame](#window-frame)). Acceptance: `the desktop app shows none of the web-only
-install and offline features` (`apps/web/tests/components/desktop-web-only.test.ts`).
+install and offline features` (`apps/web/tests/components/desktop-web-only.test.ts`);
+for the heavy files' notices, the tests named in tts.md (6), editors/design-slide-tools.md
+(Remove Background), image-editor.md (AI mode) and editors/pdf.md (OCR).
 
 ## Native integration
 
@@ -406,6 +413,9 @@ Measured on Linux, 2026-11-10 (`next` at `ebb9f55367` plus this work):
 
 Without the converter, OCR and Remove Background the packages would be about 170 MB
 smaller; downloading them on first launch was rejected (What the app carries).
+Speech (`tts/`, about 49 MB gzipped as served) and the AI fill model (14 MB) came after this
+measurement and add about 63 MB to the embedded build when their packs are present; not
+measured in a package yet.
 
 ## Agent connector
 
