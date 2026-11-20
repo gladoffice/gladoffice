@@ -6,7 +6,6 @@ export default {
 
   'menu.edit': 'संपादन',
   'menu.view': 'देखें',
-  'menu.help': 'सहायता',
   'menu.file.placeImage': 'इमेज सम्मिलित करें…',
   'menu.file.importLottie': 'Lottie आयात करें…',
   'menu.file.export': 'निर्यात करें…',
@@ -28,7 +27,6 @@ export default {
   'menu.view.designMode': 'डिज़ाइन मोड',
   'menu.view.animateMode': 'ऐनिमेट मोड',
   'menu.view.snap': 'स्नैप',
-  'menu.help.shortcuts': 'कीबोर्ड शॉर्टकट',
   'menu.assets': 'एसेट',
   'menu.assetsTip': 'SVG एसेट से सम्मिलित करें',
 
@@ -381,10 +379,7 @@ export default {
   'panel.timeline': 'टाइमलाइन',
 
   'shortcuts.title': 'कीबोर्ड शॉर्टकट',
-  'shortcuts.description': 'एडिटर में उपलब्ध कुंजी-बंधन।',
   'shortcuts.close': 'कीबोर्ड शॉर्टकट बंद करें',
-  'shortcuts.shortcut': 'शॉर्टकट',
-  'shortcuts.action': 'क्रिया',
   'shortcuts.group.tools': 'टूल',
   'shortcuts.group.edit': 'संपादन',
   'shortcuts.group.view': 'देखें',

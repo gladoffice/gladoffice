@@ -6,7 +6,6 @@ export default {
 
   'menu.edit': 'تحرير',
   'menu.view': 'عرض',
-  'menu.help': 'مساعدة',
   'menu.file.placeImage': 'إدراج صورة…',
   'menu.file.importLottie': 'استيراد Lottie…',
   'menu.file.export': 'تصدير…',
@@ -28,7 +27,6 @@ export default {
   'menu.view.designMode': 'وضع التصميم',
   'menu.view.animateMode': 'وضع التحريك',
   'menu.view.snap': 'الالتصاق',
-  'menu.help.shortcuts': 'اختصارات لوحة المفاتيح',
   'menu.assets': 'موارد',
   'menu.assetsTip': 'إدراج من موارد SVG',
 
@@ -377,10 +375,7 @@ export default {
   'panel.timeline': 'الخط الزمني',
 
   'shortcuts.title': 'اختصارات لوحة المفاتيح',
-  'shortcuts.description': 'الاختصارات المتاحة في المحرر.',
   'shortcuts.close': 'إغلاق اختصارات لوحة المفاتيح',
-  'shortcuts.shortcut': 'الاختصار',
-  'shortcuts.action': 'الإجراء',
   'shortcuts.group.tools': 'الأدوات',
   'shortcuts.group.edit': 'تحرير',
   'shortcuts.group.view': 'عرض',

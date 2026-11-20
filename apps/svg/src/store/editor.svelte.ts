@@ -362,6 +362,10 @@ class ViewState {
   setSnap(snap: boolean): void {
     this.snap = snap
   }
+
+  /** the Keyboard shortcuts list is open: `?` or the zoom bar's button (editors.md,
+   * Keyboard shortcuts button) */
+  shortcutsOpen = $state(false)
 }
 
 class ToolState {

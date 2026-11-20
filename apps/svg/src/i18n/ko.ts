@@ -6,7 +6,6 @@ export default {
 
   'menu.edit': '편집',
   'menu.view': '보기',
-  'menu.help': '도움말',
   'menu.file.placeImage': '이미지 배치…',
   'menu.file.importLottie': 'Lottie 가져오기…',
   'menu.file.export': '내보내기…',
@@ -28,7 +27,6 @@ export default {
   'menu.view.designMode': '디자인 모드',
   'menu.view.animateMode': '애니메이션 모드',
   'menu.view.snap': '스냅',
-  'menu.help.shortcuts': '키보드 단축키',
   'menu.assets': '에셋',
   'menu.assetsTip': 'SVG 에셋에서 삽입',
 
@@ -378,10 +376,7 @@ export default {
   'panel.timeline': '타임라인',
 
   'shortcuts.title': '키보드 단축키',
-  'shortcuts.description': '편집기에서 사용할 수 있는 단축키입니다.',
   'shortcuts.close': '키보드 단축키 닫기',
-  'shortcuts.shortcut': '단축키',
-  'shortcuts.action': '동작',
   'shortcuts.group.tools': '도구',
   'shortcuts.group.edit': '편집',
   'shortcuts.group.view': '보기',

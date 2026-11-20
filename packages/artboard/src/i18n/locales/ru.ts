@@ -456,7 +456,6 @@ export default {
   'Show pages': 'Показать страницы',
   'Hide pages': 'Скрыть страницы',
   'Page {n} / {total}': 'Страница {n} / {total}',
-  'Keyboard shortcuts (?)': 'Сочетания клавиш (?)',
   'Zoom out': 'Уменьшить',
   'Reset zoom to 100%': 'Сбросить масштаб до 100%',
   'Zoom in': 'Увеличить',

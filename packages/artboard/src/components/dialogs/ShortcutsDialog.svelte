@@ -1,15 +1,15 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import { IS_MAC } from '@gladoffice/i18n'
   import { t } from '../../i18n'
   import { resolveKind } from '../../export/html/kind'
   import { editor } from '../../store/editorStore.svelte'
-  import Modal from '../ui/Modal.svelte'
+  import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
   import { ui } from '../uiState.svelte'
 
   type Group = { title: string; rows: [string, string][] }
 
-  /** "?" — the keyboard cheat sheet */
+  /** "?" — the keyboard cheat sheet, drawn by the shared list (editors.md, Keyboard shortcuts button) */
   const SHORTCUT_GROUPS: Group[] = [
     {
       title: 'Insert',
@@ -101,110 +101,15 @@
   )
 </script>
 
-<Modal
-  open={ui.dialog === 'shortcuts'}
-  onClose={() => (ui.dialog = null)}
-  title={t('Keyboard shortcuts')}
-  width={640}
->
-  <div class="groups">
-    {#each groups as g (g.title)}
-      <div class="group">
-        <h3 class="group-title">
-          {t(g.title)}
-        </h3>
-        <dl class="keys">
-          {#each g.rows as [keys, label] (keys)}
-            <div class="key-row">
-              <dt class="key-label">{t(label)}</dt>
-              <dd class="key-value">
-                <kbd class="key">
-                  {t(keys)}
-                </kbd>
-              </dd>
-            </div>
-          {/each}
-        </dl>
-      </div>
-    {/each}
-  </div>
-  <p class="mac-note">{t('On a Mac, use ⌘ for Ctrl and ⌥ for Alt.')}</p>
-</Modal>
-
-<style>
-  .groups {
-    display: grid;
-    column-gap: 2rem;
-    row-gap: 1.25rem;
-  }
-
-  @media (width >= 40rem) {
-    .groups {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  .group {
-    min-width: 0;
-  }
-
-  .group-title {
-    margin-bottom: 0.375rem;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    color: var(--color-ink-400);
-    text-transform: uppercase;
-  }
-
-  .keys {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  .key-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    column-gap: 0.75rem;
-    row-gap: 0.25rem;
-    font-size: 0.75rem;
-    line-height: calc(1 / 0.75);
-  }
-
-  .key-label {
-    max-width: 100%;
-    min-width: 0;
-    color: var(--color-ink-700);
-  }
-
-  .key-value {
-    margin-inline-start: auto;
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  .key {
-    display: inline-block;
-    max-width: 100%;
-    border-radius: 0.25rem;
-    border-style: solid;
-    border-width: 1px;
-    border-color: var(--color-ink-200);
-    background-color: var(--color-ink-50);
-    padding-inline: 0.375rem;
-    padding-block: 0.125rem;
-    font-size: 10px;
-    font-weight: 600;
-    white-space: normal;
-    color: var(--color-ink-600);
-  }
-
-  .mac-note {
-    margin-top: 1.25rem;
-    font-size: 11px;
-    color: var(--color-ink-400);
-  }
-</style>
+{#if ui.dialog === 'shortcuts'}
+  <ShortcutsDialog
+    title={t('Keyboard shortcuts')}
+    closeLabel={t('Close')}
+    groups={groups.map((g) => ({
+      title: t(g.title),
+      rows: g.rows.map(([keys, label]) => ({ label: t(label), keys: [t(keys)] })),
+    }))}
+    note={t('On a Mac, use ⌘ for Ctrl and ⌥ for Alt.')}
+    onClose={() => (ui.dialog = null)}
+  />
+{/if}

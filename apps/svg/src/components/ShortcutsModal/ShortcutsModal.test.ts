@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Help › Keyboard Shortcuts (docs/spec/svg-editor.md, Shortcut labels).
+// The Keyboard Shortcuts list (docs/spec/svg-editor.md, Shortcut labels).
 import { render } from '@testing-library/svelte'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Editor, editorContext } from '../../store/editor.svelte'
@@ -15,7 +15,10 @@ describe('the shortcuts dialog', () => {
     })
     const groups = view.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
     expect(groups).toEqual(['Tools', 'Edit', 'View', 'Timeline', 'Path'])
-    const table = (name: string) => view.getByRole('table', { name })
+    const table = (name: string) => {
+      const heading = view.getByRole('heading', { level: 3, name })
+      return heading.closest('section')!
+    }
     expect(table('Tools').textContent).toContain('Rectangle')
     expect(table('Edit').textContent).toContain('Undo')
     expect(table('View').textContent).toContain('Zoom in')
@@ -30,7 +33,9 @@ describe('the shortcuts dialog', () => {
       context: editorContext(new Editor()),
       props: { onClose: () => {} },
     })
-    const edit = view.getByRole('table', { name: 'Edit' }).textContent
+    const edit = view
+      .getByRole('heading', { level: 3, name: 'Edit' })
+      .closest('section')!.textContent
     expect(edit).toContain('Constrain a move to one axis')
     expect(edit).toContain('Duplicate the selection and move the copies')
     expect(edit).toContain('Move without snapping')

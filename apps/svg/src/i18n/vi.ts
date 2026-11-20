@@ -6,7 +6,6 @@ export default {
 
   'menu.edit': 'Chỉnh sửa',
   'menu.view': 'Xem',
-  'menu.help': 'Trợ giúp',
   'menu.file.placeImage': 'Chèn hình ảnh…',
   'menu.file.importLottie': 'Nhập Lottie…',
   'menu.file.export': 'Xuất…',
@@ -28,7 +27,6 @@ export default {
   'menu.view.designMode': 'Chế độ thiết kế',
   'menu.view.animateMode': 'Chế độ hoạt ảnh',
   'menu.view.snap': 'Căn khớp',
-  'menu.help.shortcuts': 'Phím tắt',
   'menu.assets': 'Tài nguyên',
   'menu.assetsTip': 'Chèn từ tài nguyên SVG',
 
@@ -383,10 +381,7 @@ export default {
   'panel.timeline': 'Dòng thời gian',
 
   'shortcuts.title': 'Phím tắt',
-  'shortcuts.description': 'Các phím tắt có sẵn trong trình chỉnh sửa.',
   'shortcuts.close': 'Đóng phím tắt',
-  'shortcuts.shortcut': 'Phím tắt',
-  'shortcuts.action': 'Thao tác',
   'shortcuts.group.tools': 'Công cụ',
   'shortcuts.group.edit': 'Chỉnh sửa',
   'shortcuts.group.view': 'Xem',

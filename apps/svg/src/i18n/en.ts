@@ -4,7 +4,6 @@ export const en = {
 
   'menu.edit': 'Edit',
   'menu.view': 'View',
-  'menu.help': 'Help',
   'menu.file.placeImage': 'Place image…',
   'menu.file.importLottie': 'Import Lottie…',
   'menu.file.export': 'Export…',
@@ -30,7 +29,6 @@ export const en = {
   'menu.view.designMode': 'Design Mode',
   'menu.view.animateMode': 'Animate Mode',
   'menu.view.snap': 'Snap',
-  'menu.help.shortcuts': 'Keyboard Shortcuts',
   'menu.assets': 'Assets',
   'menu.assetsTip': 'Insert from SVG assets',
 
@@ -344,7 +342,8 @@ export const en = {
   'export.dotLottie': 'dotLottie',
   'export.png': 'PNG',
   'export.pdf': 'PDF',
-  'export.pdf.keptMarkup': 'Clip paths, masks, filters and other kept SVG markup are left out of the PDF.',
+  'export.pdf.keptMarkup':
+    'Clip paths, masks, filters and other kept SVG markup are left out of the PDF.',
   'export.pdf.textFont': 'Text in {fonts} is drawn in Helvetica; characters it lacks are left out.',
   'export.pdf.pictures': 'Pictures other than PNG and JPEG are left out of the PDF.',
   'export.pdf.stopOpacity': 'Gradient stop transparency is drawn opaque in the PDF.',
@@ -417,10 +416,7 @@ export const en = {
   'panel.timeline': 'Timeline',
 
   'shortcuts.title': 'Keyboard Shortcuts',
-  'shortcuts.description': 'Bindings available in the editor.',
   'shortcuts.close': 'Close keyboard shortcuts',
-  'shortcuts.shortcut': 'Shortcut',
-  'shortcuts.action': 'Action',
   'shortcuts.group.tools': 'Tools',
   'shortcuts.group.edit': 'Edit',
   'shortcuts.group.view': 'View',

@@ -1,7 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { Keyboard } from '../vendor/lucide/icons'
-  import Icon from '../Icon.svelte'
+  import ShortcutsButton from '@gladoffice/ui/svelte/ShortcutsButton.svelte'
   import type { EditorState } from './state.svelte'
 
   /** the picture's size, the selection's, the zoom group and the Layers sheet's button (docs/spec/image-editor.md, Status bar) */
@@ -13,10 +12,11 @@
 
 <div class="pe-status">
   <span>{ed.t('pictureSize', ed.size)}</span>
-  {#if ed.selectionSize}<span data-pe-selection-size>{ed.t('selectionSize', ed.selectionSize)}</span>{/if}
+  {#if ed.selectionSize}<span data-pe-selection-size>{ed.t('selectionSize', ed.selectionSize)}</span
+    >{/if}
   <span class="pe-spacer"></span>
-  <!-- right before Zoom out, as Present in the design editor -->
-  <button type="button" aria-label={ed.t('shortcuts')} title={`${ed.t('shortcuts')} (?)`} onclick={() => (ed.shortcutsOpen = true)} data-pe-shortcuts><Icon icon={Keyboard} size={14} /></button>
+  <!-- the last control before Zoom out (docs/spec/editors.md, Keyboard shortcuts button) -->
+  <ShortcutsButton label={ed.t('shortcuts')} onclick={() => (ed.shortcutsOpen = true)} />
   {#await zoomBar then bar}<bar.default {ed} />{/await}
   <button
     type="button"

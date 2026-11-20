@@ -127,7 +127,8 @@ const FILE_ITEMS = [
   'export-html-folder',
   'export-epub',
   'preferences',
-  'shortcuts',
+  // Keyboard Shortcuts is the status bar's button and Ctrl/⌘+/ (editors.md, Keyboard
+  // shortcuts button), in no menu
 ]
 /** File menu items that act on the open document (the rest work without one). */
 const DOCUMENT_ITEMS = new Set([

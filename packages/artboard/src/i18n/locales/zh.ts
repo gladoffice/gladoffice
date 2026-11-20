@@ -448,7 +448,6 @@ export default {
   'Show pages': '显示页面栏',
   'Hide pages': '隐藏页面栏',
   'Page {n} / {total}': '第{n} / {total}页',
-  'Keyboard shortcuts (?)': '键盘快捷键(?)',
   'Zoom out': '缩小',
   'Reset zoom to 100%': '重置缩放为100%',
   'Zoom in': '放大',

@@ -139,29 +139,29 @@ describe('keys', () => {
     const { $ } = mountEditor({ packs: [] })
     await press('?', { shiftKey: true })
     const list = await waitFor(() => {
-      const found = document.querySelector<HTMLElement>('[data-pe-shortcuts-list]')
+      const found = document.querySelector<HTMLElement>('[data-shortcuts-dialog]')
       expect(found).not.toBeNull()
       return found!
     })
     const rows = keyTable(railGroups(BUILTIN), [])
     expect(rows.length).toBeGreaterThan(40)
     for (const row of rows) {
-      const shown = list.querySelector(`[data-pe-key-row="${row.id}"]`)
+      const shown = list.querySelector(`[data-shortcut-row="${row.id}"]`)
       expect(shown, row.id).not.toBeNull()
       if (row.id === 'toolNext') continue
       expect([...shown!.querySelectorAll('kbd')].map((k) => k.textContent)).toEqual(shownKeys(row, false))
     }
     // the next tool of a group: one plain sentence, not eighteen letters
-    expect([...list.querySelectorAll('[data-pe-key-row="toolNext"] kbd')].map((k) => k.textContent)).toEqual([
+    expect([...list.querySelectorAll('[data-shortcut-row="toolNext"] kbd')].map((k) => k.textContent)).toEqual([
       "Shift + the tool's letter",
     ])
-    expect(list.querySelector('[data-pe-key-row="tool:blur"] dt')!.textContent).toBe('Smudge')
+    expect(list.querySelector('[data-shortcut-row="tool:blur"] dt')!.textContent).toBe('Smudge')
     expect(list.textContent).toContain('Ctrl+Alt+Shift+N')
     // Escape closes it; the status bar's keyboard button opens it
     await press('Escape')
-    expect(document.querySelector('[data-pe-shortcuts-list]')).toBeNull()
-    await fireEvent.click($('[data-pe-shortcuts]')!)
-    await waitFor(() => expect(document.querySelector('[data-pe-shortcuts-list]')).not.toBeNull())
+    expect(document.querySelector('[data-shortcuts-dialog]')).toBeNull()
+    await fireEvent.click($('[data-shortcuts-button]')!)
+    await waitFor(() => expect(document.querySelector('[data-shortcuts-dialog]')).not.toBeNull())
     // macOS writes ⌘ for Ctrl and ⌥ for Alt
     expect(formatCombo('Mod+Shift+D', true)).toBe('⇧⌘D')
     expect(formatCombo('Alt+Backspace', true)).toBe('⌥Backspace')

@@ -576,6 +576,7 @@
         onReadMode={setUiReadMode}
         onZoom={vm.setZoom}
         onZoomFit={vm.zoomFit}
+        onShortcuts={() => vm.setShowShortcuts(true)}
         {lang}
       />
     </div>

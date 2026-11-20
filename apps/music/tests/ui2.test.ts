@@ -144,9 +144,8 @@ describe('music top row', () => {
     for (const group of row.querySelectorAll(':scope > .music-group'))
       expect(group.firstElementChild?.classList.contains('gladoffice-tool-separator')).toBe(true)
     expect(row.querySelectorAll(':scope > .music-group')).toHaveLength(4)
-    // Keyboard shortcuts is a shared icon button
-    const help = row.querySelector<HTMLButtonElement>(`button[aria-label="${en.shortcutsHelp}"]`)!
-    expect(help.classList.contains('gladoffice-tool-button')).toBe(true)
+    // Keyboard shortcuts left the top row for the status bar (editors.md, Keyboard shortcuts button)
+    expect(row.querySelector(`button[aria-label="${en.shortcutsHelp}"]`)).toBeNull()
     handle.dispose()
   })
 })

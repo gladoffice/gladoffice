@@ -160,8 +160,8 @@ Alpha ships it on, with no Preview label. With it off:
   groups; fill (solid, linear or radial gradient), stroke, opacity, transforms; align; layers with
   lock and hide; undo and redo per tab. A disabled Add node (Node tool) says how to add a
   point: "Double-click the path to add a point".
-- **Standard commands** (Edit menu, the shortcuts the other editors use, all listed in Help ›
-  Keyboard Shortcuts): Undo (Ctrl/Cmd+Z), Redo (Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y), Cut
+- **Standard commands** (Edit menu, the shortcuts the other editors use, all listed in the
+  Keyboard Shortcuts list): Undo (Ctrl/Cmd+Z), Redo (Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y), Cut
   (Ctrl/Cmd+X), Copy, Paste, Duplicate, Delete, Select All (Ctrl/Cmd+A: every visible,
   unlocked top-level layer, never the page's text; the Node tool keeps Ctrl/Cmd+A for
   anchors), Group, Ungroup, and the stacking order: Bring Forward (Ctrl/Cmd+]), Send
@@ -278,7 +278,7 @@ Alpha ships it on, with no Preview label. With it off:
   swatch, above it when there is more room there, and scrolls inside itself when neither
   side has room. It draws above the later sections of the panel. Escape closes the
   picker only (the selection stays) and returns focus to its swatch.
-- **Menus:** Edit, View and Help close on Escape (focus back on the menu's button, the
+- **Menus:** Edit and View close on Escape (focus back on the menu's button, the
   selection kept); while one is open, pointing at another opens that one.
 - **Layers:** renaming a layer (double-click) selects the old name, so typing replaces it.
 - **Text:** a double-click on a text layer with the Select tool edits it in place: an input
@@ -323,12 +323,17 @@ Alpha ships it on, with no Preview label. With it off:
 - **Path points:** the Node tool's rail icon is Lucide `spline-pointer` (an arrow on a
   curve), so it is not mistaken for the Pen. In Properties › Path the point type is a
   labelled segmented control: Corner, Smooth, Symmetric.
-- **Shortcut labels:** menus and Help › Keyboard Shortcuts show the platform's modifier,
+- **Shortcut labels:** menus and the Keyboard Shortcuts list show the platform's modifier,
   as the shared File menu does: Ctrl on Windows and Linux, ⌘ on macOS (`⇧⌘Z`), never
   "Ctrl/Cmd". The dialog lists the shortcuts in groups: Tools, Edit, View, Timeline, Path;
   Edit includes the move modifiers (Shift + drag constrains a move, Alt + drag duplicates,
   Ctrl/Cmd + drag moves without snapping).
   View shows Shift+A once, on the mode it would switch to.
+- **Keyboard Shortcuts list** (owner request, 2026-11-20): the shared button and list
+  (editors.md, Keyboard shortcuts button). The button is the zoom bar's first control, the
+  last before Zoom out; `?` opens the list too. The Help menu, which held only this list,
+  is gone. Test (`hooks/edit-commands.test.ts`): `the shortcuts button, File › Export and
+  the mode switch open what they name`.
 - **Drawing tools:** while a shape, text, polygon or pen tool is active, one hint line at the
   bottom of the canvas says how to use it. The pen and polygon tools draw a line from the
   last point to the pointer between clicks; while their draft has points, Ctrl/Cmd+Z and

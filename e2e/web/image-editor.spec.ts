@@ -235,11 +235,11 @@ test("the tool rail's flyout chooses the ellipse and keys switch tools, colours 
   await expect(percent).toHaveText(fitted!)
   // ? opens the shortcuts list, Escape closes it
   await page.keyboard.press('?')
-  await expect(root.locator('[data-pe-shortcuts-list]')).toBeVisible()
-  await expect(root.locator('[data-pe-shortcuts-list]')).toContainText('Ctrl+Alt+0')
-  await expect(root.locator('[data-pe-shortcuts-list]')).toContainText('Ctrl+Alt+1')
+  await expect(root.locator('[data-shortcuts-dialog]')).toBeVisible()
+  await expect(root.locator('[data-shortcuts-dialog]')).toContainText('Ctrl+Alt+0')
+  await expect(root.locator('[data-shortcuts-dialog]')).toContainText('Ctrl+Alt+1')
   await page.keyboard.press('Escape')
-  await expect(root.locator('[data-pe-shortcuts-list]')).toHaveCount(0)
+  await expect(root.locator('[data-shortcuts-dialog]')).toHaveCount(0)
 })
 
 test('a PSD opens with its layers and saves as TIFF', async ({ page }, testInfo) => {

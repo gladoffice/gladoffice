@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Edit, View and Help menus (docs/spec/svg-editor.md, Menus).
+// The Edit and View menus (docs/spec/svg-editor.md, Menus).
 import { fireEvent, render } from '@testing-library/svelte'
 import { flushSync } from 'svelte'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -41,8 +41,10 @@ describe('the menu bar', () => {
       expect(view.queryByRole('menu')).toBeNull()
       expect(document.activeElement).toBe(button('View'))
       expect(editor.selection.selectedIds).toEqual(['card'])
-      // with no menu open, pointing opens nothing
-      fireEvent.pointerEnter(button('Help'))
+      // with no menu open, pointing opens nothing; there is no Help menu (editors.md,
+      // Keyboard shortcuts button)
+      expect(view.queryByRole('button', { name: 'Help' })).toBeNull()
+      fireEvent.pointerEnter(button('Edit'))
       flushSync()
       expect(view.queryByRole('menu')).toBeNull()
     } finally {

@@ -455,7 +455,6 @@ export default {
   'Show pages': 'Seiten anzeigen',
   'Hide pages': 'Seiten ausblenden',
   'Page {n} / {total}': 'Seite {n} / {total}',
-  'Keyboard shortcuts (?)': 'Tastenkürzel (?)',
   'Zoom out': 'Verkleinern',
   'Reset zoom to 100%': 'Zoom auf 100 % zurücksetzen',
   'Zoom in': 'Vergrößern',

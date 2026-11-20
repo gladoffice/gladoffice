@@ -6,7 +6,6 @@ export default {
 
   'menu.edit': 'Edit',
   'menu.view': 'Lihat',
-  'menu.help': 'Bantuan',
   'menu.file.placeImage': 'Sisip imej…',
   'menu.file.importLottie': 'Import Lottie…',
   'menu.file.export': 'Eksport…',
@@ -28,7 +27,6 @@ export default {
   'menu.view.designMode': 'Mod Reka Bentuk',
   'menu.view.animateMode': 'Mod Animasi',
   'menu.view.snap': 'Lekap',
-  'menu.help.shortcuts': 'Pintasan Papan Kekunci',
   'menu.assets': 'Aset',
   'menu.assetsTip': 'Sisipkan daripada aset SVG',
 
@@ -383,10 +381,7 @@ export default {
   'panel.timeline': 'Garis Masa',
 
   'shortcuts.title': 'Pintasan Papan Kekunci',
-  'shortcuts.description': 'Pengikatan kekunci yang tersedia dalam editor.',
   'shortcuts.close': 'Tutup pintasan papan kekunci',
-  'shortcuts.shortcut': 'Pintasan',
-  'shortcuts.action': 'Tindakan',
   'shortcuts.group.tools': 'Alat',
   'shortcuts.group.edit': 'Edit',
   'shortcuts.group.view': 'Lihat',

@@ -122,13 +122,14 @@ it('Docs Svelte Shortcuts lists the complete registry and filters names and plat
   expect(listed(false)).toHaveLength(SHORTCUTS.length - 1)
   for (const aiAvailable of [true, false]) {
     const view = setup(Shortcuts, { aiAvailable })
-    const rows = [...view.target.querySelectorAll('.sc-row')]
+    const rows = [...view.target.querySelectorAll('.shortcuts-row')]
     expect(rows.map((row) => row.querySelector('kbd')!.textContent)).toEqual(
       listed(aiAvailable).map((def) => shortcutKeys(def)),
     )
-    expect(view.target.querySelectorAll('.sc-group')).toHaveLength(SHORTCUT_GROUPS.length)
+    expect(view.target.querySelectorAll('.shortcuts-group')).toHaveLength(SHORTCUT_GROUPS.length)
     const proofread = rows.findIndex(
-      (row) => row.querySelector('.sc-label')!.textContent === translate('en', 'appScProofread'),
+      (row) =>
+        row.querySelector('.shortcuts-label')!.textContent === translate('en', 'appScProofread'),
     )
     if (aiAvailable) {
       // in the Review group, after Word count and before Update field (F9)
@@ -142,11 +143,13 @@ it('Docs Svelte Shortcuts lists the complete registry and filters names and plat
   const ui = setup(Shortcuts)
   const input = ui.target.querySelector<HTMLInputElement>('input')!
   await ui.change(input, '  PAGE BREAK  ')
-  expect(ui.target.querySelectorAll('.sc-row')).toHaveLength(1)
+  expect(ui.target.querySelectorAll('.shortcuts-row')).toHaveLength(1)
   await ui.change(input, 'F9')
-  expect(ui.target.querySelectorAll('.sc-row')).toHaveLength(2)
+  expect(ui.target.querySelectorAll('.shortcuts-row')).toHaveLength(2)
   await ui.change(input, 'does-not-exist')
-  expect(ui.target.querySelector('.sc-empty')!.textContent).toBe(translate('en', 'appScNone'))
+  expect(ui.target.querySelector('.shortcuts-empty')!.textContent).toBe(
+    translate('en', 'appScNone'),
+  )
 })
 it('Docs Svelte preference dialogs preserve focus and state across all 21 languages', async () => {
   for (const View of [Preferences, Shortcuts, AutoCorrect]) {
@@ -165,13 +168,13 @@ it('Docs Svelte preference dialogs preserve focus and state across all 21 langua
       expect(document.activeElement).toBe(control)
       const key =
         View === Preferences ? 'appPrefsTitle' : View === Shortcuts ? 'appScTitle' : 'appAcTitle'
-      expect(ui.target.querySelector('[role=dialog]')!.getAttribute('aria-label')).toBe(
+      expect(ui.target.querySelector('dialog')!.getAttribute('aria-label')).toBe(
         translate(lang, key),
       )
       if (View === Preferences) expect(control.value).toBe('pi')
       else if (View === Shortcuts) {
         expect(control.value).toBe('F9')
-        expect(ui.target.querySelectorAll('.sc-row')).toHaveLength(2)
+        expect(ui.target.querySelectorAll('.shortcuts-row')).toHaveLength(2)
       } else expect((control as HTMLInputElement).checked).toBe(false)
     }
     await ui.dispose()
@@ -180,7 +183,9 @@ it('Docs Svelte preference dialogs preserve focus and state across all 21 langua
 it('Docs Svelte preference dialogs trap focus, respect composition and release listeners', async () => {
   for (const View of [Preferences, Shortcuts, AutoCorrect]) {
     const ui = setup(View)
-    const controls = [...ui.target.querySelectorAll<HTMLElement>('input, select, button:not([data-close])')]
+    const controls = [
+      ...ui.target.querySelectorAll<HTMLElement>('input, select, button:not([data-close])'),
+    ]
     expect(document.activeElement).toBe(controls[0])
     const key = (element: HTMLElement, key: string, shiftKey = false, isComposing = false) =>
       element.dispatchEvent(

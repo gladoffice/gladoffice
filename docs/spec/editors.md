@@ -139,6 +139,38 @@ shared module, `@gladoffice/ui/zoom-keys`:
 - Ctrl/⌘+wheel (a trackpad pinch arrives as Ctrl+wheel) zooms over the canvas or the
   score as each editor's spec says.
 
+## Keyboard shortcuts button
+
+Owner request, 2026-11-20. Every editor that lists its keyboard shortcuts opens the list
+from one button, in one place, with one look:
+
+- **The button** is `@gladoffice/ui/svelte/ShortcutsButton.svelte`: the lucide Keyboard
+  icon, named "Keyboard shortcuts", its tooltip the name and the key that opens the list
+  ("Keyboard shortcuts (?)"; Docs, where `?` is typed text, says Ctrl+/ or ⌘/). It is the
+  last control before the zoom group's Zoom out (−) in the editor's bottom bar: the status
+  bar of Design, Website & App, Slides and Video (after Present), the picture editor, Music
+  and Docs, and SVG's zoom bar. It carries `data-shortcuts-button`.
+- **The list** is `@gladoffice/ui/svelte/ShortcutsDialog.svelte`, the design editor's
+  layout: a modal `<dialog>` in the shared dialog frame titled "Keyboard shortcuts", the
+  groups in two columns (one on a phone), each group's name small and upper-case, each row
+  its name at the start and its keys in key caps at the end, a long name wrapping beside
+  its keys; an optional note under the groups (the design editor's ⌘/⌥ note) and an
+  optional filter field above them (Docs, whose list is long). It carries
+  `data-shortcuts-dialog`. Each editor gives only its rows, in its own strings, as before.
+- The list loads when first opened, never in an editor's first open; the button is a few
+  hundred bytes in the editors' shared `FileMenu` chunk (quality.md, Budgets).
+- No menu holds the list any more (Docs' File menu and SVG's Help menu lose their entry);
+  each editor's key (`?`, Docs' Ctrl/⌘+/) and the design editor's command palette still
+  open it.
+- Editors with no shortcuts list (Sheets, PDF, Audio, Code & Text, the 3D editor, the
+  viewers) get no button until the owner decides.
+
+Acceptance: (`packages/ui/tests/shortcuts.test.ts`) `the shortcuts button names the list
+and its key`, `the shortcuts dialog shows each group's rows with their keys`, `the
+shortcuts dialog filters rows by name or keys`, `the shortcuts dialog closes from its close
+button and Escape`; each editor's status bar test `the shortcuts button is the last control
+before Zoom out`.
+
 Acceptance (`packages/ui/tests/zoom-keys.test.ts`): `zoom keys: Ctrl+=, Ctrl+−, Ctrl+0,
 Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code`, `zoom keys: a field keeps them, a button
 does not`, `editor zoom keys: inside the editor or on the page's body,

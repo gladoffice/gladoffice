@@ -63,12 +63,12 @@ test('Docs shortcuts browser filters and restores editor focus', async ({ page }
   const search = dialog.getByRole('searchbox', { name: 'Search shortcuts', exact: true })
   await expect(search).toBeFocused()
   await search.fill('F9')
-  await expect(dialog.locator('.sc-row')).toHaveCount(2)
+  await expect(dialog.locator('.shortcuts-row')).toHaveCount(2)
   await search.fill('  PAGE BREAK ')
-  await expect(dialog.locator('.sc-row')).toHaveCount(1)
+  await expect(dialog.locator('.shortcuts-row')).toHaveCount(1)
   await search.fill('does-not-exist')
-  await expect(dialog.locator('.sc-row')).toHaveCount(0)
-  await expect(dialog.locator('.sc-empty')).toBeVisible()
+  await expect(dialog.locator('.shortcuts-row')).toHaveCount(0)
+  await expect(dialog.locator('.shortcuts-empty')).toBeVisible()
   // Escape in a filled search field clears it first in Chromium (the native dialog's
   // close request comes after), so the field is emptied before Escape closes the sheet
   await search.fill('')
@@ -77,9 +77,15 @@ test('Docs shortcuts browser filters and restores editor focus', async ({ page }
   await expect(content).toBeFocused()
   await page.keyboard.press('ControlOrMeta+/')
   await expect(search).toHaveValue('')
-  await expect(dialog.locator('.sc-group')).toHaveCount(7)
+  await expect(dialog.locator('.shortcuts-group')).toHaveCount(7)
   await dialog.getByRole('button', { name: 'Close', exact: true }).last().click()
   await expect(content).toBeFocused()
+  // the status bar's button, the last control before Zoom out, opens it too
+  const status = frame.locator('.status-bar')
+  await status.locator('[data-shortcuts-button]').click()
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(dialog).toHaveCount(0)
   await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
 })
 

@@ -453,7 +453,6 @@ export default {
   'Show pages': 'Hiện các trang',
   'Hide pages': 'Ẩn các trang',
   'Page {n} / {total}': 'Trang {n} / {total}',
-  'Keyboard shortcuts (?)': 'Phím tắt (?)',
   'Zoom out': 'Thu nhỏ',
   'Reset zoom to 100%': 'Đặt lại thu phóng về 100%',
   'Zoom in': 'Phóng to',

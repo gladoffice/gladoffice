@@ -6,7 +6,6 @@ export default {
 
   'menu.edit': 'Úpravy',
   'menu.view': 'Zobrazení',
-  'menu.help': 'Nápověda',
   'menu.file.placeImage': 'Vložit obrázek…',
   'menu.file.importLottie': 'Importovat Lottie…',
   'menu.file.export': 'Exportovat…',
@@ -28,7 +27,6 @@ export default {
   'menu.view.designMode': 'Režim návrhu',
   'menu.view.animateMode': 'Režim animace',
   'menu.view.snap': 'Přichytávání',
-  'menu.help.shortcuts': 'Klávesové zkratky',
   'menu.assets': 'Grafiky',
   'menu.assetsTip': 'Vložit z SVG grafik',
 
@@ -383,10 +381,7 @@ export default {
   'panel.timeline': 'Časová osa',
 
   'shortcuts.title': 'Klávesové zkratky',
-  'shortcuts.description': 'Zkratky dostupné v editoru.',
   'shortcuts.close': 'Zavřít klávesové zkratky',
-  'shortcuts.shortcut': 'Zkratka',
-  'shortcuts.action': 'Akce',
   'shortcuts.group.tools': 'Nástroje',
   'shortcuts.group.edit': 'Úpravy',
   'shortcuts.group.view': 'Zobrazení',

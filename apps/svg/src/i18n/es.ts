@@ -6,7 +6,6 @@ export default {
 
   'menu.edit': 'Edición',
   'menu.view': 'Ver',
-  'menu.help': 'Ayuda',
   'menu.file.placeImage': 'Colocar imagen…',
   'menu.file.importLottie': 'Importar Lottie…',
   'menu.file.export': 'Exportar…',
@@ -28,7 +27,6 @@ export default {
   'menu.view.designMode': 'Modo diseño',
   'menu.view.animateMode': 'Modo animación',
   'menu.view.snap': 'Ajuste',
-  'menu.help.shortcuts': 'Atajos de teclado',
   'menu.assets': 'Recursos',
   'menu.assetsTip': 'Insertar desde recursos SVG',
 
@@ -385,10 +383,7 @@ export default {
   'panel.timeline': 'Línea de tiempo',
 
   'shortcuts.title': 'Atajos de teclado',
-  'shortcuts.description': 'Combinaciones disponibles en el editor.',
   'shortcuts.close': 'Cerrar los atajos de teclado',
-  'shortcuts.shortcut': 'Atajo',
-  'shortcuts.action': 'Acción',
   'shortcuts.group.tools': 'Herramientas',
   'shortcuts.group.edit': 'Edición',
   'shortcuts.group.view': 'Ver',

@@ -450,7 +450,6 @@ export default {
   'Show pages': 'แสดงหน้า',
   'Hide pages': 'ซ่อนหน้า',
   'Page {n} / {total}': 'หน้า {n} / {total}',
-  'Keyboard shortcuts (?)': 'แป้นพิมพ์ลัด (?)',
   'Zoom out': 'ซูมออก',
   'Reset zoom to 100%': 'รีเซ็ตการซูมเป็น 100%',
   'Zoom in': 'ซูมเข้า',

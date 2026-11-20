@@ -454,7 +454,6 @@ export default {
   'Show pages': 'ページ一覧を表示',
   'Hide pages': 'ページ一覧を隠す',
   'Page {n} / {total}': 'ページ{n} / {total}',
-  'Keyboard shortcuts (?)': 'キーボードショートカット(?)',
   'Zoom out': '縮小',
   'Reset zoom to 100%': 'ズームを100%に戻す',
   'Zoom in': '拡大',

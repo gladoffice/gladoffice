@@ -18,7 +18,9 @@ export const DOCS_FIRST_OPEN_BROTLI = 946 * 1024
  * quality.md (Budgets): the CSS of the artboard editor's opening (Slides, Design, Website &
  * App), `editor-preload.json` → `opening.slides`, Brotli: the measured size plus about 3 %.
  */
-export const SLIDES_FIRST_OPEN_CSS_BROTLI = 17_760
+// owner 2026-11-20: unified Keyboard shortcuts button (17,760 → 17,810 B: the shared button's
+// rule in the FileMenu CSS measured 17,807 B together; the list itself loads on use)
+export const SLIDES_FIRST_OPEN_CSS_BROTLI = 17_810
 
 /**
  * The Slides first-open CSS budget: the Brotli sizes (`sizeOf`, from gladoffice-build.json)

@@ -51,6 +51,7 @@ function setup(status = false) {
         props.zoom = zoom
       },
       onZoomFit: fit,
+      onShortcuts: () => {},
       onZoomDialog: dialog,
       onPagePreview: preview,
       onViewMode: (mode: ViewMode) => {

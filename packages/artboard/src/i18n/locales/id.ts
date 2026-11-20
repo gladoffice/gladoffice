@@ -453,7 +453,6 @@ export default {
   'Show pages': 'Tampilkan halaman',
   'Hide pages': 'Sembunyikan halaman',
   'Page {n} / {total}': 'Halaman {n} / {total}',
-  'Keyboard shortcuts (?)': 'Pintasan keyboard (?)',
   'Zoom out': 'Perkecil',
   'Reset zoom to 100%': 'Atur ulang zoom ke 100%',
   'Zoom in': 'Perbesar',

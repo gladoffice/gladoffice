@@ -6,7 +6,6 @@ export default {
 
   'menu.edit': 'Édition',
   'menu.view': 'Affichage',
-  'menu.help': 'Aide',
   'menu.file.placeImage': 'Placer une image…',
   'menu.file.importLottie': 'Importer un Lottie…',
   'menu.file.export': 'Exporter…',
@@ -28,7 +27,6 @@ export default {
   'menu.view.designMode': 'Mode Design',
   'menu.view.animateMode': 'Mode Animation',
   'menu.view.snap': 'Alignement magnétique',
-  'menu.help.shortcuts': 'Raccourcis clavier',
   'menu.assets': 'Ressources',
   'menu.assetsTip': 'Insérer depuis les ressources SVG',
 
@@ -388,10 +386,7 @@ export default {
   'panel.timeline': 'Chronologie',
 
   'shortcuts.title': 'Raccourcis clavier',
-  'shortcuts.description': 'Raccourcis disponibles dans l’éditeur.',
   'shortcuts.close': 'Fermer les raccourcis clavier',
-  'shortcuts.shortcut': 'Raccourci',
-  'shortcuts.action': 'Action',
   'shortcuts.group.tools': 'Outils',
   'shortcuts.group.edit': 'Édition',
   'shortcuts.group.view': 'Affichage',

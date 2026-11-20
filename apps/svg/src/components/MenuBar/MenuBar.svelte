@@ -43,11 +43,10 @@
   const editor = getEditor()
   const { t } = editor
 
-  type MenuName = 'edit' | 'view' | 'help'
+  type MenuName = 'edit' | 'view'
 
   let openMenu = $state<string | null>(null)
   let exportOpen = $state(false)
-  let shortcutsOpen = $state(false)
   const project = $derived(editor.document.project)
   const selectedIds = $derived(editor.selection.selectedIds)
   const mode = $derived(editor.mode.mode)
@@ -63,13 +62,14 @@
         return
       event.preventDefault()
       openMenu = null
-      shortcutsOpen = true
+      editor.view.shortcutsOpen = true
     }),
   )
 
   // the menus beside File, drawn by the shared menu bar (docs/spec/shell.md, Editor families)
   const menus = $derived(
-    (['edit', 'view', 'help'] as const).map((id) => ({
+    // no Help menu: the shortcuts list is the zoom bar's button (editors.md, Keyboard shortcuts button)
+    (['edit', 'view'] as const).map((id) => ({
       id,
       label: t(`menu.${id}`),
       entries: () =>
@@ -240,16 +240,6 @@
             run: () => editor.view.setSnap(!editor.view.snap),
           },
         ]
-      case 'help':
-        return [
-          {
-            label: t('menu.help.shortcuts'),
-            shortcut: t('shortcuts.keys.open'),
-            run: () => {
-              shortcutsOpen = true
-            },
-          },
-        ]
     }
   }
 </script>
@@ -338,11 +328,11 @@
     />
   {/await}
 {/if}
-{#if shortcutsOpen}
+{#if editor.view.shortcutsOpen}
   {#await import('../ShortcutsModal/ShortcutsModal.svelte') then { default: ShortcutsModal }}
     <ShortcutsModal
       onClose={() => {
-        shortcutsOpen = false
+        editor.view.shortcutsOpen = false
       }}
     />
   {/await}

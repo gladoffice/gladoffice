@@ -6,7 +6,6 @@ export default {
 
   'menu.edit': '編集',
   'menu.view': '表示',
-  'menu.help': 'ヘルプ',
   'menu.file.placeImage': '画像を配置…',
   'menu.file.importLottie': 'Lottieをインポート…',
   'menu.file.export': 'エクスポート…',
@@ -28,7 +27,6 @@ export default {
   'menu.view.designMode': 'デザインモード',
   'menu.view.animateMode': 'アニメーションモード',
   'menu.view.snap': 'スナップ',
-  'menu.help.shortcuts': 'キーボードショートカット',
   'menu.assets': '素材',
   'menu.assetsTip': 'SVG素材から挿入',
 
@@ -382,10 +380,7 @@ export default {
   'panel.timeline': 'タイムライン',
 
   'shortcuts.title': 'キーボードショートカット',
-  'shortcuts.description': 'エディターで使用できるキー割り当てです。',
   'shortcuts.close': 'キーボードショートカットを閉じる',
-  'shortcuts.shortcut': 'ショートカット',
-  'shortcuts.action': '操作',
   'shortcuts.group.tools': 'ツール',
   'shortcuts.group.edit': '編集',
   'shortcuts.group.view': '表示',

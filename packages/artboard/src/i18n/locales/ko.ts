@@ -453,7 +453,6 @@ export default {
   'Show pages': '페이지 표시',
   'Hide pages': '페이지 숨기기',
   'Page {n} / {total}': '페이지 {n} / {total}',
-  'Keyboard shortcuts (?)': '키보드 단축키(?)',
   'Zoom out': '축소',
   'Reset zoom to 100%': '확대/축소를 100%로 재설정',
   'Zoom in': '확대',

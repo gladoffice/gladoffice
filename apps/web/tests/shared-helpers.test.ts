@@ -109,3 +109,14 @@ describe('the op catalogue chunk', () => {
     expect(opCatalog.test('/repo/packages/platform/src/op-schema.ts')).toBe(false)
   })
 })
+
+describe('the Keyboard shortcuts button', () => {
+  it('the shortcuts button joins the FileMenu chunk and its list loads on use', () => {
+    const button = '/repo/packages/ui/src/svelte/ShortcutsButton.svelte'
+    expect(sharedLibraryChunk(button)).toBe('FileMenu')
+    expect(sharedLibraryChunk(`${button}?svelte&type=style&lang.css`)).toBe('FileMenu')
+    expect(
+      sharedLibraryChunk('/repo/packages/ui/src/svelte/ShortcutsDialog.svelte'),
+    ).toBeUndefined()
+  })
+})

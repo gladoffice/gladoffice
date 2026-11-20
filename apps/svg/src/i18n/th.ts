@@ -6,7 +6,6 @@ export default {
 
   'menu.edit': 'แก้ไข',
   'menu.view': 'มุมมอง',
-  'menu.help': 'ช่วยเหลือ',
   'menu.file.placeImage': 'แทรกรูปภาพ…',
   'menu.file.importLottie': 'นำเข้า Lottie…',
   'menu.file.export': 'ส่งออก…',
@@ -28,7 +27,6 @@ export default {
   'menu.view.designMode': 'โหมดออกแบบ',
   'menu.view.animateMode': 'โหมดแอนิเมชัน',
   'menu.view.snap': 'ยึดติด',
-  'menu.help.shortcuts': 'แป้นพิมพ์ลัด',
   'menu.assets': 'แอสเซ็ต',
   'menu.assetsTip': 'แทรกจากแอสเซ็ต SVG',
 
@@ -375,10 +373,7 @@ export default {
   'panel.timeline': 'ไทม์ไลน์',
 
   'shortcuts.title': 'แป้นพิมพ์ลัด',
-  'shortcuts.description': 'การกำหนดปุ่มที่ใช้ได้ในตัวแก้ไข',
   'shortcuts.close': 'ปิดแป้นพิมพ์ลัด',
-  'shortcuts.shortcut': 'แป้นพิมพ์ลัด',
-  'shortcuts.action': 'การทำงาน',
   'shortcuts.group.tools': 'เครื่องมือ',
   'shortcuts.group.edit': 'แก้ไข',
   'shortcuts.group.view': 'มุมมอง',

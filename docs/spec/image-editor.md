@@ -144,7 +144,8 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   browser never zooms the page with them. Plain + and − still step the zoom.
   **Status bar** (#17, I-N7; owner request, 2026-11-20): the picture's size, and while a
   selection exists the size of its bounds ("Selection 120 × 80 px"); at the right, the
-  **Keyboard shortcuts** button, then the shared zoom group
+  **Keyboard shortcuts** button (the shared one, editors.md, Keyboard shortcuts button),
+  then the shared zoom group
   (`@gladoffice/ui/svelte/ZoomGroup.svelte`, as in the design editor, so the keyboard
   button sits right before Zoom out, where Present sits there): Zoom out, the slider
   (10 % at the left end, 100 % at the centre tick, 3200 % at the right; within 4 % of the
@@ -710,8 +711,8 @@ step: the second counts from the end of the last`.
   only other T key is Shift+T, the text group's next tool. Ctrl+G does nothing until layer groups exist
   (Full picture editor, Layer model).
 - **Keyboard shortcuts list:** a dialog with every shortcut by section (Tools, Colours,
-  Selection, Layers, Image, View, History, File), in the pattern of the design editor's
-  shortcuts dialog; it opens with `?` and from a keyboard button in the status bar, and
+  Selection, Layers, Image, View, History, File), in the shared list
+  (`@gladoffice/ui/svelte/ShortcutsDialog.svelte`, editors.md, Keyboard shortcuts button); it opens with `?` and from a keyboard button in the status bar, and
   loads when first opened. It is built from the same table the key handler reads
   (`src/keys.ts`), so the list and the keys cannot differ. The next tool of a group shows
   as "Shift + the tool's letter", not the eighteen letters; a long name wraps beside its
@@ -1470,8 +1471,8 @@ with a permissive licence); load everything on use.
   which pays for the shared zoom keys (`@gladoffice/ui/zoom-keys`, in the `FileMenu`
   chunk every editor but Design and Slides opens with).
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
-  stays within 93 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
-  2026-11-11); `tools/check-web-build.mjs` checks both, and every final report gives both
+  stays within 93.25 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
+  2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 2026-11-20); `tools/check-web-build.mjs` checks both, and every final report gives both
   sizes. The format modules are counted apart, as before. The whole-editor total counts
   one locale chunk, the largest, since only one loads (owner decision, 2026-11-19); English
   is counted with the editor's own code.

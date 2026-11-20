@@ -745,7 +745,6 @@ export const en = {
   'Show pages': 'Show pages',
   'Hide pages': 'Hide pages',
   'Page {n} / {total}': 'Page {n} / {total}',
-  'Keyboard shortcuts (?)': 'Keyboard shortcuts (?)',
   'Zoom out': 'Zoom out',
   'Reset zoom to 100%': 'Reset zoom to 100%',
   'Zoom in': 'Zoom in',
