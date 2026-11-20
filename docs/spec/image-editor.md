@@ -71,11 +71,12 @@ hint and no way to choose its size.
   blank picture that size and background and hides the card; it is the creation of the
   picture, not an edit, so it records no undo step and the tab stays clean. The card goes
   for good at the first edit of any kind (a stroke, a paste, an AI op), at the first press
-  on the canvas, and when Open image or Paste is chosen; a press on the canvas outside the
-  card's controls passes through to the tool (the card's own surface takes no pointer), so
-  a user who simply starts painting paints at once on the white 1200 × 800 sheet. The card
-  loads with the first new image, not with the editor. A tab opened on a file, and
-  the Edit image modal, show no card.
+  on the canvas, and when Open image or Paste is chosen. The card's whole surface takes the
+  pointer: a press on its blank parts does nothing (the card stays and no tool acts), and
+  only a press on the canvas outside the card reaches the tool (owner decision, 2026-11-20),
+  so a user who simply starts painting beside the card paints at once on the white
+  1200 × 800 sheet. The card loads with the first new image, not with the editor. A tab
+  opened on a file, and the Edit image modal, show no card.
 - **The size dialog is the card** (decided here, 2026-11-14): the size choice the owner
   asked for when a new image is created sits on the start card every new image shows,
   instead of a dialog before it. A dialog first would add a step to every new image and

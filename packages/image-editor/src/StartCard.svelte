@@ -6,8 +6,8 @@
   /**
    * The start card of a new image (docs/spec/image-editor.md, Start card and canvas size):
    * Open image, Paste, and the new picture's size and background with Start drawing. Its
-   * own surface takes no pointer, so a press beside its controls reaches the canvas. Loaded
-   * when a new image first opens.
+   * whole surface takes the pointer, so a press on its blank parts does nothing; only a press
+   * on the canvas outside it reaches the tool. Loaded when a new image first opens.
    */
   let {
     t,
@@ -103,14 +103,6 @@
     background: var(--surface);
     color: var(--color-text-primary);
     box-shadow: var(--shadow-menu);
-    /* the card's surface lets a press through to the canvas; its controls take it */
-    pointer-events: none;
-  }
-  .pe-start :global(button),
-  .pe-start select,
-  .pe-start input,
-  .pe-start label {
-    pointer-events: auto;
   }
   h2 {
     margin: 0;
