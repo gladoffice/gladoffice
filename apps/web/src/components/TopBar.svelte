@@ -5,9 +5,10 @@
   import { githubMark, icon } from '../icons'
   import type { TopBarProps } from '../topbar'
   import LanguageMenu from './LanguageMenu.svelte'
+  import InfoMenu from './InfoMenu.svelte'
   import BrandText from './BrandText.svelte'
   import { brandText } from '../wordmark'
-  // the brand, AI settings and About are links to their routes: the app handles only a
+  // the brand, AI settings and Download are links to their routes: the app handles only a
   // plain primary click, a Ctrl, ⌘ or middle click opens the route in a new tab
   import { plainClick } from '@gladoffice/ui/plain-click'
 
@@ -25,14 +26,15 @@
     homeHref,
     homeFileHref,
     aiHref,
-    aboutHref,
-    aboutFileHref,
+    installHref,
+    installFileHref,
+    info,
     homeActive,
     onHome,
     onLanguage,
     onTheme,
     onAiSettings,
-    onAbout,
+    onInstall,
     tabs,
     status,
     agent,
@@ -119,16 +121,8 @@
             --><span><BrandText text={link.label} /></span></a
           >
         {/each}
-        <!-- on a phone the bar's About, theme switch and GitHub link move into this menu
+        <!-- on a phone the bar's theme switch and GitHub link move into this menu
              (shell.md, Top bar); the bar's own controls are hidden there by CSS -->
-        <a
-          class="site-nav-tool"
-          href={aboutHref}
-          data-file-href={aboutFileHref}
-          data-about
-          aria-haspopup="dialog"
-          >{@html trustedHtml(icon('info'))}<span>{labels.aboutGladOffice}</span></a
-        >
         <button class="site-nav-tool" type="button" data-theme-item hidden={staticPage}
           >{@html trustedHtml(icon('moon', 'theme-to-dark'))}{@html trustedHtml(
             icon('sun', 'theme-to-light'),
@@ -180,24 +174,29 @@
         >{@html trustedHtml(icon('ai'))}</a
       >
     {/if}
-    <a
-      class="icon-button"
-      id="about-button"
-      role="button"
-      onkeydown={(event) => {
-        if (event.key === ' ') {
-          event.preventDefault()
-          event.currentTarget.click()
-        }
-      }}
-      href={aboutHref}
-      data-file-href={aboutFileHref}
-      aria-label={labels.aboutGladOffice}
-      title={labels.aboutGladOffice}
-      aria-haspopup="dialog"
-      onclick={(event) => plainClick(event) && onAbout?.(event)}
-      >{@html trustedHtml(icon('info'))}</a
-    >
+    {#if info}
+      <InfoMenu label={labels.info} links={info} />
+    {/if}
+    {#if installHref}
+      <a
+        class="icon-button"
+        id="download-button"
+        role={onInstall ? 'button' : undefined}
+        onkeydown={(event) => {
+          // in the app it opens a dialog: a button, which Space presses too
+          if (onInstall && event.key === ' ') {
+            event.preventDefault()
+            event.currentTarget.click()
+          }
+        }}
+        href={installHref}
+        data-file-href={installFileHref}
+        aria-label={labels.downloadSettings}
+        title={labels.downloadSettings}
+        onclick={(event) => plainClick(event) && onInstall?.(event)}
+        >{@html trustedHtml(icon('install'))}</a
+      >
+    {/if}
     <a
       class="icon-button"
       id="github-link"

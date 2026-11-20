@@ -792,11 +792,10 @@ when the page finished loading before the call`). The desktop app registers none
       reports `missing`.
   - tesseract.js keeps no copy of its own (`cacheMethod: 'none'`), so the language data
     is stored once, packed.
-  - The About dialog shows how much these caches hold ("Offline files for older formats,
-    text recognition and background removal: 84 MB") with **Remove**, which deletes the
-    caches (speech and the shared runtime included; the line keeps its wording); the next
-    use downloads again. The line is absent while both are empty. The browser's own
-    site settings also clear them.
+  - The Install dialog's Storage shows how much these caches hold (speech and the shared
+    runtime included) as its "Tool files" part, and its **Clear offline downloads** deletes
+    them with the other offline downloads (shell.md, Install › Storage); the next use
+    downloads again. The browser's own site settings also clear them.
   - `_headers` gives the hashed files `Cache-Control: public, max-age=31536000,
 immutable` (`/convert/*.gz`, `/pdf/tessdata/*`, `/cutout/*`, `/ort/*`, `/tts/*`), detaching the site-wide `no-cache`
     first (`! Cache-Control`), as for `/assets/*` and `/pdfjs/*`: Cloudflare Pages joins
@@ -1899,7 +1898,7 @@ Owner decision, 2026-10-25. GladOffice has three named releases:
 
 Versions follow SemVer. The root `package.json` carries the product version, and
 `apps/web/package.json` and `packages/cli/package.json` carry the same one; the build
-shows it with its commit (`shell.md` → About), and the About dialog adds the release
+shows it with its commit (`shell.md` → Version), and the Install dialog's title adds the release
 name, "Alpha" or "Beta", taken from the prerelease tag. Release names, like GladOffice,
 are never translated. The other workspace packages are private and keep `0.1.0`.
 

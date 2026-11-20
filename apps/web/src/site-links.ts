@@ -52,3 +52,14 @@ export const knowledgeSitePath = (lang: Lang): string =>
 /** a style's page on the style site in `lang`, or in English, from the site root */
 export const styleSitePagePath = (style: string, lang: Lang): string =>
   `${stylesSitePath(lang)}${encodeURIComponent(style)}`
+
+/**
+ * A page of the site as the app links it (Home's footer, the Information menu): the style
+ * site, the Knowledge site or a static page, in `lang` or else in English, from the site root.
+ */
+export const appSitePath = (target: SitePage | 'styles' | 'knowledge', lang: Lang): string =>
+  target === 'styles'
+    ? stylesSitePath(lang)
+    : target === 'knowledge'
+      ? knowledgeSitePath(lang)
+      : sitePagePath(target, lang)

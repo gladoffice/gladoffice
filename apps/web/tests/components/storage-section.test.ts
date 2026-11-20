@@ -1,0 +1,82 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Install dialog's Storage (docs/spec/shell.md, Install › Storage): the used size, the
+// breakdown of the offline caches and a line under each button.
+import { afterEach, expect, it } from 'vitest'
+import { flushSync, mount, tick, unmount } from 'svelte'
+import type { StorageStore } from '../../src/components/StorageSection.svelte'
+
+// the shell's theme code reads a media query when it loads
+window.matchMedia ??= ((query: string) =>
+  ({
+    matches: false,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  }) as unknown as MediaQueryList) as typeof window.matchMedia
+
+const { default: StorageSection } = await import('../../src/components/StorageSection.svelte')
+
+let component: ReturnType<typeof mount> | undefined
+afterEach(async () => {
+  if (component) await unmount(component)
+  component = undefined
+  document.body.replaceChildren()
+})
+
+const MB = 1024 * 1024
+const store = (measured: Awaited<ReturnType<StorageStore['measure']>>): StorageStore => ({
+  measure: async () => measured,
+  clearDownloads: async () => '',
+  clearAll: async () => {},
+  downloadsLabel: (size) => (size ? `Clear offline downloads (about ${size})` : 'Clear'),
+  downloadsNote: 'Everything downloaded for offline use goes',
+  clearAllNote: 'Also clears settings',
+})
+const settle = async () => {
+  for (let i = 0; i < 5; i++) await Promise.resolve()
+  await tick()
+  flushSync()
+}
+
+it('Storage shows the used size, the breakdown without empty parts and an explanation under each button', async () => {
+  component = mount(StorageSection, {
+    target: document.body,
+    props: {
+      store: store({
+        used: 300 * MB,
+        downloads: 250 * MB,
+        parts: [
+          { label: 'App & editors', bytes: 200 * MB },
+          { label: 'Templates, pictures & fonts', bytes: 0 },
+          { label: 'Tool files', bytes: 50 * MB },
+        ],
+      }),
+    },
+  })
+  await settle()
+  expect(document.querySelector('.install-storage-used')?.textContent).toBe('Used about 300 MB')
+  expect(
+    [...document.querySelectorAll('#install-storage-parts li')].map((li) => li.textContent),
+  ).toEqual(['App & editors: about 200 MB', 'Tool files: about 50 MB'])
+  const clearOffline = document.getElementById('install-clear-offline')!
+  expect(clearOffline.textContent).toBe('Clear offline downloads (about 250 MB)')
+  expect(clearOffline.getAttribute('aria-describedby')).toBe('install-clear-offline-note')
+  expect(document.getElementById('install-clear-offline-note')?.textContent).toBe(
+    'Everything downloaded for offline use goes',
+  )
+  const clearAll = document.getElementById('install-clear-all')!
+  expect(clearAll.getAttribute('aria-describedby')).toBe('install-clear-all-note')
+  expect(document.getElementById('install-clear-all-note')?.textContent).toBe(
+    'Also clears settings',
+  )
+})
+
+it('without the Cache API Storage shows no breakdown', async () => {
+  component = mount(StorageSection, {
+    target: document.body,
+    props: { store: store({ used: 300 * MB, downloads: 0, parts: undefined }) },
+  })
+  await settle()
+  expect(document.getElementById('install-storage-parts')).toBeNull()
+  expect(document.getElementById('install-clear-offline')).not.toBeNull()
+})

@@ -14,6 +14,8 @@ export default {
   aiSettings: 'Pengaturan AI',
   aiSettingsTip: 'AI dengan kunci API Anda sendiri',
   github: 'GladOffice di GitHub',
+  info: 'Information',
+  downloadSettings: 'Download & settings',
   home: 'Beranda',
   pageTitle: 'GladOffice: Office gratis di browser Anda, AI opsional',
   slogan: 'Office gratis di browser Anda, tanpa akun, tanpa pelacakan',
@@ -453,29 +455,18 @@ export default {
   searchTemplates: 'Cari template',
   templateNotFound:
     'Tautan ini tidak mengarah ke template mana pun. Template mungkin telah dihapus.',
-  aboutGladOffice: 'Tentang GladOffice',
   minimizeWindow: 'Minimalkan',
   maximizeWindow: 'Maksimalkan',
   restoreWindow: 'Pulihkan ke bawah',
   closeWindow: 'Tutup',
   versionLabel: 'Versi {version}',
-  aboutText:
-    'Paket aplikasi perkantoran gratis yang berjalan di browser Anda. File Anda tetap di perangkat Anda.',
-  licenseLink: 'Lisensi',
-  thirdPartyNotices: 'Pemberitahuan pihak ketiga',
-  sourceCode: 'Kode sumber',
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
-  aboutPageLink: 'Selengkapnya tentang GladOffice',
   privacyLink: 'Privasi',
-  licensesLink: 'Licences & credits',
   footerAbout: 'Tentang',
   footerLicenses: 'Lisensi',
   footerStyles: 'Gaya',
   footerKnowledge: 'Panduan',
   opensInNewTab: 'terbuka di tab baru',
-  offlineFiles:
-    'File offline untuk format lama, pengenalan teks, dan penghapusan latar belakang: {size}',
-  removeOfflineFiles: 'Hapus',
   installTitle: 'Instal GladOffice',
   installIntro:
     'Instal GladOffice agar dapat dibuka dari Dock, menu Mulai, atau Layar Utama dalam jendela tersendiri.',
@@ -513,6 +504,10 @@ export default {
   installSwitchLight: 'Beralih ke versi ringan',
   installStorage: 'Penyimpanan',
   installStorageUsed: 'Terpakai sekitar {size}',
+  installStorageApp: 'App & editors',
+  installStorageContent: 'Templates, pictures & fonts',
+  installStorageTools: 'Tool files (older formats, OCR, background removal, AI fill)',
+  installStoragePart: '{name}: about {size}',
   installClearOffline: 'Hapus unduhan offline',
   installClearOfflineWithSize: 'Hapus unduhan offline (sekitar {size})',
   installClearedOffline:
@@ -520,6 +515,10 @@ export default {
   installClearedOfflineLight:
     'Sekitar {size} dibebaskan. Beralih ke Aplikasi web · ringan; pilih versi lengkap lagi agar semua fitur tetap tersedia offline.',
   installClearAll: 'Hapus semua data…',
+  installClearOfflineNote:
+    'Everything downloaded for offline use goes, and downloads again when next used. Your documents, settings and AI keys stay.',
+  installClearAllNote:
+    'Also clears settings, recent files, AI keys and recovery copies of unsaved documents. Files saved on your computer are not affected.',
   installClearAllTitle: 'Hapus semua data GladOffice di perangkat ini?',
   installClearAllSettings: 'Pengaturan: tema, bahasa, tata letak Beranda, dan pilihan lainnya',
   installClearAllRecent: 'Daftar file terbaru',

@@ -79,7 +79,7 @@ offline machinery off at run time, on `platform.app === 'desktop'` (owner decisi
 | Service worker, its "Update ready · Reload" and offline-cache notices                        | not registered (`registerServiceWorker`)                                                                                                                               |
 | Idle prefetch of editors, Home's prefetch of recent editors, an opened editor's likely parts | none: every file is on disk (`prefetch.ts`)                                                                                                                            |
 | An opening editor's download progress ("Downloading … 40 %")                                 | none (`downloadEditor` returns at once)                                                                                                                                |
-| Install dialog, its About and palette entries, the Home install hint, the install prompt     | none (`watchInstall`, `installEntry`, `installHintVisible`); About and the palette offer **Updates and storage** instead ([Updates and storage](#updates-and-storage)) |
+| Install dialog, its palette entry, the Home install hint, the install prompt     | none (`watchInstall`, `installEntry`, `installHintVisible`); the top bar's Download & settings button and the palette offer **Updates and storage** instead ([Updates and storage](#updates-and-storage)) |
 | Web app · full download and its resume                                                       | never starts (`resumesFullDownload`)                                                                                                                                   |
 | Safari's 7-day notice on recovery copies                                                     | none (`copiesExpire`)                                                                                                                                                  |
 
@@ -148,7 +148,7 @@ Acceptance: in [Acceptance](#acceptance-test-names) below, and the shell's in
 
 ## Updates and storage
 
-In the desktop app the About dialog's button and the command palette offer **Updates and
+In the desktop app the top bar's Download & settings button and the command palette offer **Updates and
 storage** where a browser offers Install (owner decision, 2026-11-10). The dialog
 (`AppUpdatesDialog.svelte`, loaded on first open in place of the Install dialog) has no
 comparison table:

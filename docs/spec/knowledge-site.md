@@ -10,7 +10,8 @@ visual reference; this spec is what the built site must do.
 ## Rules
 
 - **Name.** The section is "Knowledge". The top bar has a "Knowledge" link right after
-  "Styles", on the app's static pages (About, Privacy, Licences & credits), on the styles site
+  "Styles" (the site links' order: Styles, Knowledge, Licenses, Privacy, About, Open
+  GladOffice, owner decision 2026-11-20), on the app's static pages (About, Privacy, Licences & credits), on the styles site
   and on the Knowledge pages. On a Knowledge page the bar's section reads "/ Knowledge" and
   links to the hub. The site footer has a "Knowledge" link right after "Styles" too, wherever
   it is shown (shell.md, Site footer; owner decision, 2026-11-12).
@@ -35,8 +36,9 @@ visual reference; this spec is what the built site must do.
   `/_knowledge/site.<hash>.js`), so the static pages' inline script, whose hash their CSP
   names, is unchanged. The app's static pages and the style site pass no menu and are
   unchanged.
-- **One Astro project.** The site is built inside `apps/styles-site`: the same top bar, About
-  dialog, footer, theme switch, language menu and daily palette as the styles site
+- **One Astro project.** The site is built inside `apps/styles-site`: the same top bar (with
+  Download & settings and no Information menu or About dialog, owner decision 2026-11-20;
+  shell.md, Header), footer, theme switch, language menu and daily palette as the styles site
   (`.cache/chrome.json`, `todayHeadScript`). It has its own Astro configuration
   (`astro.knowledge.config.mjs`: `srcDir` `src/knowledge`, `base` `/`, `outDir`
   `dist-knowledge/`, assets in `_knowledge/`), because its pages live at the site root while
@@ -718,7 +720,7 @@ budget` checks the built site when it is there. The 100 KB line holds for the En
   Russian) is heavier for the same text, and the PDF format page in those languages is 100 to
   118 KB while its English page is 98 KB; the site total and the conversions index still count
   every language. The target for the whole site is 250 MB:
-  the main site's chrome (top bar with the logo, About dialog, footer with the logo again,
+  the main site's chrome (top bar with the logo, then an About dialog, footer with the logo again,
   the theme and page scripts inline) was about 38 KB of every page, about 230 MB over the
   site's 6,000 files. On 2026-11-14 the site passed its budget (402 MB, the typical
   conversion page 62.6 KB, after the diagrams and the intro landed), so the Knowledge layout

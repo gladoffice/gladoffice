@@ -63,7 +63,6 @@
         run: () => toggleTheme(),
       },
       { id: 'ai', label: t('aiSettings'), run: onAiSettings },
-      { id: 'about', label: t('aboutGladOffice'), run: () => (ui.aboutOpen = true) },
       ...(installEntry()
         ? [
             {

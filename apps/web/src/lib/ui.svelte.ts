@@ -5,7 +5,6 @@ import { homePageCards, type HomePageId } from '../shell-registry'
 export const ui = $state<{
   aiOpen: boolean
   paletteOpen: boolean
-  aboutOpen: boolean
   /** a template link to show on Home: a template's id, or none for the gallery */
   templateLink: { id?: string; params?: string } | undefined
   /** the tab whose name is a field now (docs/spec/shell.md, Header › Tabs › Names) */
@@ -19,7 +18,6 @@ export const ui = $state<{
 }>({
   aiOpen: false,
   paletteOpen: false,
-  aboutOpen: false,
   templateLink: undefined,
   renaming: undefined,
   page: undefined,
@@ -40,10 +38,9 @@ export function openHomePage(id: HomePageId): void {
   if (location.hash !== route) history.pushState(null, '', route)
 }
 
-/** Static site controls enter Home and open the same dialogs as the live header. */
+/** The AI settings address enters Home and opens the same dialog as the live header. */
 export function followDialogRoute(route: string): boolean {
-  if (route !== 'ai-settings' && route !== 'about') return false
-  ui.aiOpen = route === 'ai-settings'
-  ui.aboutOpen = route === 'about'
+  if (route !== 'ai-settings') return false
+  ui.aiOpen = true
   return true
 }

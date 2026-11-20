@@ -219,11 +219,19 @@
   background: var(--hover);
   color: var(--text);
 }
-/* Opens on hover, tap or keyboard; lists every language in its own script. */
-.language-menu {
+/* Opens on hover, tap or keyboard; lists every language in its own script. The Information
+   menu (docs/spec/shell.md, Header) opens the same way and wears the same list. */
+.language-menu,
+.info-menu {
   position: relative;
 }
 .language-list {
+  grid-template-columns: repeat(3, auto);
+}
+.info-list {
+  grid-template-columns: auto;
+}
+:is(.language-list, .info-list) {
   position: absolute;
   inset-inline-end: 0;
   top: calc(100% + 6px);
@@ -231,7 +239,6 @@
   display: grid;
   /* each column as wide as its longest one-line name */
   width: max-content;
-  grid-template-columns: repeat(3, auto);
   gap: 2px;
   padding: 6px;
   border: 1px solid var(--border);
@@ -267,27 +274,31 @@ details:not([open]) > .menu-pop {
   }
 }
 /* Keep the native disclosure's contents painted throughout the popup's exit. */
-.language-menu::details-content {
+:is(.language-menu, .info-menu)::details-content {
   transition: content-visibility 0.2s allow-discrete;
 }
 @media (prefers-reduced-motion: reduce) {
   .menu-pop,
-  .language-menu::details-content {
+  :is(.language-menu, .info-menu)::details-content {
     transition: none;
   }
 }
 /* The hover bridge keeps the menu open while the pointer crosses the gap. It hangs
    from the button: the list scrolls, so it would clip a bridge of its own. */
-.language-button {
+:is(.language-button, .info-button) {
   position: relative;
 }
-:is(.language-button[aria-expanded='true'], .language-menu[open] .language-button)::after {
+:is(
+  .language-button[aria-expanded='true'],
+  .language-menu[open] .language-button,
+  .info-button[aria-expanded='true']
+)::after {
   content: '';
   position: absolute;
   inset: 100% 0 auto;
   height: 8px;
 }
-.language-list :is(button, a) {
+:is(.language-list, .info-list) :is(button, a) {
   /* every script, whatever its line box, sits centred in the same row height */
   display: flex;
   align-items: center;
@@ -306,8 +317,8 @@ details:not([open]) > .menu-pop {
   line-height: 1.25;
   cursor: pointer;
 }
-.language-list :is(button, a):hover,
-.language-list :is(button, a):focus-visible {
+:is(.language-list, .info-list) :is(button, a):hover,
+:is(.language-list, .info-list) :is(button, a):focus-visible {
   background: var(--hover);
   outline: none;
 }
@@ -319,17 +330,24 @@ details:not([open]) > .menu-pop {
    menu from the header's end edge instead, so it stays inside the window in both
    directions (docs/spec/shell.md). */
 @media (max-width: 640px) {
-  .language-menu {
+  .language-menu,
+  .info-menu {
     position: static;
   }
   .language-list {
     grid-template-columns: repeat(2, 1fr);
+  }
+  :is(.language-list, .info-list) {
     top: calc(100% + 4px);
     inset-inline-end: 12px;
     max-width: calc(100% - 24px);
   }
   /* The menu now starts below the header, further from the button. */
-  :is(.language-button[aria-expanded='true'], .language-menu[open] .language-button)::after {
+  :is(
+    .language-button[aria-expanded='true'],
+    .language-menu[open] .language-button,
+    .info-button[aria-expanded='true']
+  )::after {
     height: 20px;
   }
 }
@@ -353,10 +371,10 @@ details:not([open]) > .menu-pop {
   }
 }
 /* Native disclosure has the same icon control as Home's button. */
-summary.language-button {
+summary:is(.language-button, .info-button) {
   list-style: none;
 }
-summary.language-button::-webkit-details-marker {
+summary:is(.language-button, .info-button)::-webkit-details-marker {
   display: none;
 }
 
@@ -433,13 +451,13 @@ summary.language-button::-webkit-details-marker {
   }
 }
 
-/* The site links' menu takes the bar's About and theme switch on a phone (docs/spec/shell.md,
-   Top bar): icon and text items after the links, hidden wherever the bar keeps them. */
+/* The site links' menu takes the bar's theme switch on a phone (docs/spec/shell.md, Top
+   bar): icon and text items after the links, hidden wherever the bar keeps them. */
 .site-nav .site-nav-tool {
   display: none;
 }
 @media (max-width: 650px) {
-  .shell-bar:has(.site-nav) :is(#about-button, #theme-button) {
+  .shell-bar:has(.site-nav) #theme-button {
     display: none;
   }
   .site-nav .site-nav-tool {
@@ -547,11 +565,11 @@ summary.language-button::-webkit-details-marker {
 
 /* Below 640 px the GitHub link leaves the bar (docs/spec/shell.md, Header; owner decision
    2026-11-05): into the site links' menu, or, in the app while a document tab is open, to
-   the About dialog. With a document open the logo shows its mark only and the tab strip
+   Home's footer; Download & settings leaves the app's bar with it. With a document open the logo shows its mark only and the tab strip
    keeps room for the active tab, its close button included; the icon buttons narrow. */
 @media (max-width: 639.98px) {
   .shell-bar:has(.site-nav) #github-link,
-  .shell-bar:has(.tab-strip > .tab) #github-link {
+  .shell-bar:has(.tab-strip > .tab) :is(#github-link, #download-button) {
     display: none;
   }
   .shell-bar:has(.tab-strip > .tab) .brand:not(.brand-section) {
@@ -638,12 +656,23 @@ summary.language-button::-webkit-details-marker {
 }
 :root[data-title-bar-overlay]
   .shell-bar
-  :is(a, button, input, select, textarea, summary, label, [role='tab'], .language-menu) {
+  :is(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    label,
+    [role='tab'],
+    .language-menu,
+    .info-menu
+  ) {
   -webkit-app-region: no-drag;
   app-region: no-drag;
 }
 /* a drag region swallows the press that closes an open menu */
-:root[data-title-bar-overlay]:has(.language-menu[open]) .shell-bar,
+:root[data-title-bar-overlay]:has(:is(.language-menu, .info-menu)[open]) .shell-bar,
 :root[data-title-bar-overlay].gladoffice-popover-open .shell-bar {
   -webkit-app-region: no-drag;
   app-region: no-drag;

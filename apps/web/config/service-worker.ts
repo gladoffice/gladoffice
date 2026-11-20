@@ -38,7 +38,7 @@ const TEMPLATE_CACHE = 'gladoffice-templates';
 const FONT_CACHE = 'gladoffice-fonts';
 // Not versioned: the converter, the OCR language data and the heavy files (Remove
 // Background's model, the onnxruntime-web runtime, speech's files), stored on first use
-// (docs/spec/architecture.md, Heavy files on use); the About dialog measures and removes them.
+// (docs/spec/architecture.md, Heavy files on use); Install › Storage measures and clears them.
 const CONVERT_CACHE = 'gladoffice-convert';
 const OCR_CACHE = 'gladoffice-ocr';
 const SCOPE = new URL(self.registration.scope);

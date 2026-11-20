@@ -2,7 +2,7 @@
 // The full web app's offline download fails and Try again finishes it (docs/spec/shell.md,
 // Install › Full and light). Chromium: its install prompt.
 import { expect, test } from '@playwright/test'
-import { mockPlan, offerPrompt, openFromAbout, plan } from './install-helpers'
+import { mockPlan, offerPrompt, openFromDownload, plan } from './install-helpers'
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'Chromium install prompt')
 test.use({ serviceWorkers: 'block' })
@@ -13,7 +13,7 @@ test('a failed full download says so and Try again downloads every feature', asy
   const failing = plan.files[1]!.path
   const { requested, release } = await mockPlan(page, { failOnce: failing })
   release()
-  const dialog = await openFromAbout(page, 'Install')
+  const dialog = await openFromDownload(page)
   await offerPrompt(page)
   await dialog.locator('#install-full').click()
   const failed = dialog.locator('#install-failed')

@@ -14,6 +14,8 @@ export default {
   aiSettings: 'Impostazioni AI',
   aiSettingsTip: 'AI con la tua chiave API',
   github: 'GladOffice su GitHub',
+  info: 'Information',
+  downloadSettings: 'Download & settings',
   home: 'Home',
   pageTitle: 'GladOffice: Office gratuito nel browser, AI facoltativa',
   slogan: 'Office gratuito nel browser, senza account, senza tracciamento',
@@ -455,29 +457,18 @@ export default {
   searchTemplates: 'Cerca modelli',
   templateNotFound:
     'Questo link non porta ad alcun modello. Il modello potrebbe essere stato rimosso.',
-  aboutGladOffice: 'Informazioni su GladOffice',
   minimizeWindow: 'Riduci a icona',
   maximizeWindow: 'Ingrandisci',
   restoreWindow: 'Ripristina giù',
   closeWindow: 'Chiudi',
   versionLabel: 'Versione {version}',
-  aboutText:
-    'Una suite per ufficio gratuita che funziona nel browser. I tuoi file restano sul tuo dispositivo.',
-  licenseLink: 'Licenza',
-  thirdPartyNotices: 'Note di terze parti',
-  sourceCode: 'Codice sorgente',
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
-  aboutPageLink: 'Scopri di più su GladOffice',
   privacyLink: 'Privacy',
-  licensesLink: 'Licences & credits',
   footerAbout: 'Informazioni',
   footerLicenses: 'Licenze',
   footerStyles: 'Stili',
   footerKnowledge: 'Guide',
   opensInNewTab: 'si apre in una nuova scheda',
-  offlineFiles:
-    'File offline per i formati meno recenti, il riconoscimento del testo e la rimozione dello sfondo: {size}',
-  removeOfflineFiles: 'Rimuovi',
   installTitle: 'Installa GladOffice',
   installIntro:
     'Installa GladOffice per aprirlo dal Dock, dal menu Start o dalla schermata Home, in una finestra dedicata.',
@@ -517,6 +508,10 @@ export default {
   installSwitchLight: 'Passa alla versione leggera',
   installStorage: 'Archiviazione',
   installStorageUsed: 'Usati circa {size}',
+  installStorageApp: 'App & editors',
+  installStorageContent: 'Templates, pictures & fonts',
+  installStorageTools: 'Tool files (older formats, OCR, background removal, AI fill)',
+  installStoragePart: '{name}: about {size}',
   installClearOffline: 'Cancella i download offline',
   installClearOfflineWithSize: 'Cancella i download offline (circa {size})',
   installClearedOffline:
@@ -524,6 +519,10 @@ export default {
   installClearedOfflineLight:
     'Liberati circa {size}. Passaggio a App web · leggera; scegli di nuovo la versione completa per avere tutte le funzioni offline.',
   installClearAll: 'Cancella tutti i dati…',
+  installClearOfflineNote:
+    'Everything downloaded for offline use goes, and downloads again when next used. Your documents, settings and AI keys stay.',
+  installClearAllNote:
+    'Also clears settings, recent files, AI keys and recovery copies of unsaved documents. Files saved on your computer are not affected.',
   installClearAllTitle: 'Cancellare tutti i dati di GladOffice su questo dispositivo?',
   installClearAllSettings: 'Impostazioni: tema, lingua, layout della Home e altre scelte',
   installClearAllRecent: 'L’elenco dei file recenti',

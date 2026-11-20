@@ -684,9 +684,9 @@ test('the language menu opens the same page in another language', async ({ page 
     'href',
     'https://gladoffice.com/de/formats/epub',
   )
-  // About opens in place
-  await page.locator('#about-button').click()
-  await expect(page.locator('#about-dialog')).toBeVisible()
+  // no About dialog any more: Download & settings is a plain link into the app
+  await expect(page.locator('#about-button, #about-dialog, #info-button')).toHaveCount(0)
+  await expect(page.locator('#download-button')).toHaveAttribute('href', '/#/install')
 })
 
 test('the Knowledge menu opens on hover, focus, keyboard and tap', async ({ page, browser }) => {

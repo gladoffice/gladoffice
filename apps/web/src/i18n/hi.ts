@@ -14,6 +14,8 @@ export default {
   aiSettings: 'AI सेटिंग',
   aiSettingsTip: 'अपनी API कुंजी के साथ AI',
   github: 'GitHub पर GladOffice',
+  info: 'Information',
+  downloadSettings: 'Download & settings',
   home: 'होम',
   pageTitle: 'GladOffice: आपके ब्राउज़र में मुफ़्त ऑफ़िस, वैकल्पिक AI',
   slogan: 'आपके ब्राउज़र में मुफ़्त ऑफ़िस, बिना खाते के, बिना ट्रैकिंग के',
@@ -448,29 +450,18 @@ export default {
   duplicateFailed: '{name} को डुप्लिकेट नहीं किया जा सका: {error}',
   searchTemplates: 'टेम्पलेट खोजें',
   templateNotFound: 'इस लिंक पर कोई टेम्पलेट नहीं है। हो सकता है कि टेम्पलेट हटा दिया गया हो।',
-  aboutGladOffice: 'GladOffice के बारे में',
   minimizeWindow: 'छोटा करें',
   maximizeWindow: 'बड़ा करें',
   restoreWindow: 'नीचे पुनर्स्थापित करें',
   closeWindow: 'बंद करें',
   versionLabel: 'वर्ज़न {version}',
-  aboutText:
-    'एक मुफ़्त ऑफ़िस सूट जो आपके ब्राउज़र में चलता है। आपकी फ़ाइलें आपके डिवाइस पर ही रहती हैं।',
-  licenseLink: 'लाइसेंस',
-  thirdPartyNotices: 'तीसरे पक्ष की सूचनाएँ',
-  sourceCode: 'सोर्स कोड',
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
-  aboutPageLink: 'GladOffice के बारे में और जानें',
   privacyLink: 'गोपनीयता',
-  licensesLink: 'Licences & credits',
   footerAbout: 'परिचय',
   footerLicenses: 'लाइसेंस',
   footerStyles: 'स्टाइल',
   footerKnowledge: 'गाइड',
   opensInNewTab: 'नए टैब में खुलता है',
-  offlineFiles:
-    'पुराने फ़ॉर्मेट, टेक्स्ट की पहचान और बैकग्राउंड हटाने के लिए ऑफ़लाइन फ़ाइलें: {size}',
-  removeOfflineFiles: 'हटाएँ',
   installTitle: 'GladOffice इंस्टॉल करें',
   installIntro:
     'GladOffice इंस्टॉल करें और इसे Dock, प्रारंभ मेनू या होम स्क्रीन से अलग विंडो में खोलें।',
@@ -508,6 +499,10 @@ export default {
   installSwitchLight: 'हल्के संस्करण पर स्विच करें',
   installStorage: 'स्टोरेज',
   installStorageUsed: 'लगभग {size} उपयोग में',
+  installStorageApp: 'App & editors',
+  installStorageContent: 'Templates, pictures & fonts',
+  installStorageTools: 'Tool files (older formats, OCR, background removal, AI fill)',
+  installStoragePart: '{name}: about {size}',
   installClearOffline: 'ऑफ़लाइन डाउनलोड साफ़ करें',
   installClearOfflineWithSize: 'ऑफ़लाइन डाउनलोड साफ़ करें (लगभग {size})',
   installClearedOffline:
@@ -515,6 +510,10 @@ export default {
   installClearedOfflineLight:
     'लगभग {size} खाली हुआ। वेब ऐप · हल्का पर स्विच किया गया; सभी सुविधाएँ ऑफ़लाइन रखने के लिए फिर से पूर्ण संस्करण चुनें।',
   installClearAll: 'सारा डेटा साफ़ करें…',
+  installClearOfflineNote:
+    'Everything downloaded for offline use goes, and downloads again when next used. Your documents, settings and AI keys stay.',
+  installClearAllNote:
+    'Also clears settings, recent files, AI keys and recovery copies of unsaved documents. Files saved on your computer are not affected.',
   installClearAllTitle: 'इस डिवाइस पर GladOffice का सारा डेटा साफ़ करें?',
   installClearAllSettings: 'सेटिंग: थीम, भाषा, होम लेआउट और अन्य चुनाव',
   installClearAllRecent: 'हाल की फ़ाइलों की सूची',

@@ -202,8 +202,8 @@ describe('site pages', () => {
           version: options.version,
           homeHref: page === '404' ? '/' : './',
           homeFileHref: 'index.html',
-          aboutHref: `${page === '404' ? '/' : './'}#/about`,
-          aboutFileHref: 'index.html#/about',
+          installHref: `${page === '404' ? '/' : './'}#/install`,
+          installFileHref: 'index.html#/install',
           lang: 'en',
           languages: siteLangs().map((code) => ({
             code,
@@ -212,19 +212,6 @@ describe('site pages', () => {
           })),
           staticPage: true,
           siteLinks: [
-            ...NAV_PAGES.map((target) => ({
-              label:
-                en[
-                  target === 'about'
-                    ? 'navAbout'
-                    : target === 'privacy'
-                      ? 'navPrivacy'
-                      : 'navLicenses'
-                ],
-              href: `${page === '404' ? '/' : ''}${target}`,
-              fileHref: `${target}.html`,
-              current: target === page,
-            })),
             {
               label: en.navStyles,
               href: `${page === '404' ? '/' : ''}styles/`,
@@ -237,6 +224,19 @@ describe('site pages', () => {
               fileHref: 'knowledge.html',
               current: false,
             },
+            ...(['licenses', 'privacy', 'about'] as const).map((target) => ({
+              label:
+                en[
+                  target === 'about'
+                    ? 'navAbout'
+                    : target === 'privacy'
+                      ? 'navPrivacy'
+                      : 'navLicenses'
+                ],
+              href: `${page === '404' ? '/' : ''}${target}`,
+              fileHref: `${target}.html`,
+              current: target === page,
+            })),
             {
               label: en.openApp,
               href: page === '404' ? '/' : './',
@@ -260,14 +260,13 @@ describe('site pages', () => {
       const bar = doc.querySelector('header')!
       const nav = bar.querySelector('.site-nav')!
       expect(nav, file).not.toBeNull()
-      // the site links; the bar's About, theme switch and GitHub link follow them, for
-      // phones (shell.md)
+      // the site links; the bar's theme switch and GitHub link follow them, for phones
+      // (shell.md)
       const links = [...nav.querySelectorAll<HTMLAnchorElement>('a:not(.site-nav-tool)')]
       expect(
         [...nav.querySelectorAll('.site-nav-tool')].map((item) => item.textContent),
         file,
       ).toEqual([
-        shellStrings[fileLang(file)].aboutGladOffice,
         `${shellStrings[fileLang(file)].switchToDark}${shellStrings[fileLang(file)].switchToLight}`,
         shellStrings[fileLang(file)].github,
       ])
@@ -277,20 +276,23 @@ describe('site pages', () => {
       expect(githubItem.rel, file).toBe('noopener noreferrer')
       const lang = fileLang(file)
       const strings = SITE_DICTIONARIES[lang]!
+      // the Information menu's order (shell.md, Header; owner decision 2026-11-20)
       expect(links.map((a) => a.textContent)).toEqual([
-        strings.navAbout,
-        strings.navPrivacy,
-        strings.navLicenses,
         strings.navStyles,
         strings.navKnowledge,
+        strings.navLicenses,
+        strings.navPrivacy,
+        strings.navAbout,
         brandText(strings.openApp),
       ])
       // Styles and Knowledge: the style site and the Knowledge hub in the page language
       // (docs/spec/styles-site.md, docs/spec/knowledge-site.md)
       expect(links.map((a) => new URL(a.href).pathname)).toEqual([
-        ...NAV_PAGES.map((page) => `/${sitePagePath(page, lang, siteLangs())}`),
         `/styles/${lang === 'en' ? '' : `${lang}/`}`,
         `/${lang === 'en' ? '' : `${lang}/`}knowledge`,
+        ...(['licenses', 'privacy', 'about'] as const).map(
+          (page) => `/${sitePagePath(page, lang, siteLangs())}`,
+        ),
         '/',
       ])
       // "Open GladOffice" is the bar's pill (shell.md, Top bar)
@@ -430,76 +432,27 @@ describe('site pages', () => {
     }
   })
 
-  it("static pages carry the app's About dialog in the page language and open it in place on a plain click", () => {
+  it("static pages link Download & settings to the app's Install address and carry no About dialog", () => {
     for (const [file, html] of Object.entries({ ...files, ...notFound })) {
       const url = `https://gladoffice.com/${file.replace(/\.html$/, '')}`
       const dom = new JSDOM(html, { url })
       const doc = dom.window.document
-      const lang = fileLang(file)
-      const strings = shellStrings[lang]
-      const dialog = doc.querySelector<HTMLDialogElement>('dialog#about-dialog')!
-      expect(dialog, file).not.toBeNull()
-      expect(dialog.hasAttribute('open'), file).toBe(false)
-      expect(dialog.closest('main, header'), file).toBeNull()
-      expect(dialog.classList.contains('shell-dialog')).toBe(true)
-      expect(dialog.querySelector('h2')!.textContent).toBe(strings.aboutGladOffice)
-      expect(dialog.querySelector('.gladoffice-dialog-close')!.getAttribute('aria-label')).toBe(
-        strings.close,
-      )
-      expect(dialog.querySelector('#about-version')!.textContent).toContain(options.version)
-      const langs = siteLangs()
-      for (const page of NAV_PAGES) {
-        const link = dialog.querySelector<HTMLAnchorElement>(`#${page}-page-link`)!
-        expect(new URL(link.href).pathname, file).toBe(`/${sitePagePath(page, lang, langs)}`)
-        const depth = file.split('/').length - 1
-        expect(link.dataset.fileHref, file).toBe(
-          `${'../'.repeat(depth)}${sitePagePath(page, lang, langs)}.html`,
-        )
-      }
-      const license = dialog.querySelector<HTMLAnchorElement>('a[href$="licenses/LICENSE"]')!
-      expect(new URL(license.href).pathname, file).toBe('/licenses/LICENSE')
-      const source = dialog.querySelector<HTMLAnchorElement>(`a[href="${GITHUB}"]`)!
-      expect(source.getAttribute('aria-describedby')).toBe('site-external-link-hint')
-      expect(dialog.querySelector('#about-install, #about-offline'), file).toBeNull()
+      const strings = shellStrings[fileLang(file)]
+      expect(doc.querySelector('#about-dialog, #about-button, [data-about]'), file).toBeNull()
+      expect(doc.querySelector('#info-button'), file).toBeNull()
+      const download = doc.querySelector<HTMLAnchorElement>('header #download-button')!
+      expect(download, file).not.toBeNull()
+      expect(download.getAttribute('aria-label')).toBe(strings.downloadSettings)
+      expect(download.title).toBe(strings.downloadSettings)
+      // the app's Home with the Install dialog over it (shell.md, Install › Address)
+      expect(new URL(download.href).pathname, file).toBe('/')
+      expect(new URL(download.href).hash, file).toBe('#/install')
+      const depth = file.split('/').length - 1
+      expect(download.dataset.fileHref, file).toBe(`${'../'.repeat(depth)}index.html#/install`)
+      // just before the GitHub link
+      expect(download.nextElementSibling?.id, file).toBe('github-link')
       dom.window.close()
     }
-    const dom = new JSDOM(files['zh/about.html']!, {
-      url: 'https://gladoffice.com/zh/about',
-      runScripts: 'dangerously',
-      beforeParse(window) {
-        mockScheme(window)
-        window.HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
-          this.setAttribute('open', '')
-        }
-        window.HTMLDialogElement.prototype.close = function (this: HTMLDialogElement) {
-          this.removeAttribute('open')
-        }
-      },
-    })
-    const doc = dom.window.document
-    doc.dispatchEvent(new dom.window.Event('DOMContentLoaded'))
-    const about = doc.querySelector<HTMLAnchorElement>('#about-button')!
-    const dialog = doc.querySelector<HTMLDialogElement>('#about-dialog')!
-    const click = (init: MouseEventInit = {}) => {
-      const event = new dom.window.MouseEvent('click', { bubbles: true, cancelable: true, ...init })
-      about.dispatchEvent(event)
-      return event
-    }
-    for (const modifier of [
-      { ctrlKey: true },
-      { metaKey: true },
-      { shiftKey: true },
-      { button: 1 },
-    ]) {
-      expect(click(modifier).defaultPrevented, JSON.stringify(modifier)).toBe(false)
-      expect(dialog.hasAttribute('open')).toBe(false)
-    }
-    expect(click().defaultPrevented).toBe(true)
-    expect(dialog.hasAttribute('open')).toBe(true)
-    dialog.querySelector<HTMLButtonElement>('.gladoffice-dialog-close')!.click()
-    expect(dialog.hasAttribute('open')).toBe(false)
-    expect(about.getAttribute('href')).toBe('../#/about')
-    dom.window.close()
   })
 
   it('the site CSP allows the exact theme and language scripts without arbitrary inline scripts', () => {
@@ -555,7 +508,7 @@ describe('site pages', () => {
       expect(bar.querySelector('#github-link')!.getAttribute('aria-label'), file).toBe(
         strings.github,
       )
-      expect(bar.querySelector('#about-button'), file).not.toBeNull()
+      expect(bar.querySelector('#download-button'), file).not.toBeNull()
       expect(bar.querySelector('#ai-button'), file).toBeNull()
       dom.window.close()
     }
@@ -1240,20 +1193,17 @@ describe('site pages', () => {
     }
   })
 
-  it('the About page and dialog isolate the version as left-to-right text in every page language', () => {
+  it('the About page isolates the version as left-to-right text in every page language', () => {
     for (const lang of LANGS) {
       const file = `${sitePagePath('about', lang, LANGS)}.html`
       const dom = new JSDOM(files[file]!, { url: `https://gladoffice.com/${file}` })
       const doc = dom.window.document
-      // the page's version line and the About dialog's: an isolate holding exactly the version
-      const isolates = [...doc.querySelectorAll('main bdi, #about-version bdi')]
+      // the page's version line: an isolate holding exactly the version
+      const isolates = [...doc.querySelectorAll('main bdi')]
       expect(
         isolates.map((b) => [b.getAttribute('dir'), b.textContent]),
         file,
-      ).toEqual([
-        ['ltr', options.version],
-        ['ltr', options.version],
-      ])
+      ).toEqual([['ltr', options.version]])
       dom.window.close()
     }
   })

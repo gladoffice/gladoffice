@@ -14,6 +14,8 @@ export default {
   aiSettings: 'Настройки ИИ',
   aiSettingsTip: 'ИИ с вашим собственным API-ключом',
   github: 'GladOffice на GitHub',
+  info: 'Information',
+  downloadSettings: 'Download & settings',
   home: 'Главная',
   pageTitle: 'GladOffice: Бесплатный офис в браузере, ИИ по желанию',
   slogan: 'Бесплатный офис в браузере, без аккаунта и без слежки',
@@ -452,29 +454,18 @@ export default {
   duplicateFailed: 'Не удалось дублировать {name}: {error}',
   searchTemplates: 'Поиск шаблонов',
   templateNotFound: 'Эта ссылка не ведёт к шаблону. Возможно, шаблон был удалён.',
-  aboutGladOffice: 'О GladOffice',
   minimizeWindow: 'Свернуть',
   maximizeWindow: 'Развернуть',
   restoreWindow: 'Свернуть в окно',
   closeWindow: 'Закрыть',
   versionLabel: 'Версия {version}',
-  aboutText:
-    'Бесплатный офисный пакет, который работает в браузере. Ваши файлы остаются на вашем устройстве.',
-  licenseLink: 'Лицензия',
-  thirdPartyNotices: 'Уведомления третьих сторон',
-  sourceCode: 'Исходный код',
   // English until translated: the owner reviews the About and Privacy pages first (2026-10-15)
-  aboutPageLink: 'Подробнее о GladOffice',
   privacyLink: 'Конфиденциальность',
-  licensesLink: 'Licences & credits',
   footerAbout: 'О программе',
   footerLicenses: 'Лицензии',
   footerStyles: 'Стили',
   footerKnowledge: 'База знаний',
   opensInNewTab: 'откроется в новой вкладке',
-  offlineFiles:
-    'Файлы для старых форматов, распознавания текста и удаления фона без интернета: {size}',
-  removeOfflineFiles: 'Удалить',
   installTitle: 'Установить GladOffice',
   installIntro:
     'Установите GladOffice, чтобы открывать его в отдельном окне из панели Dock, меню «Пуск» или с экрана «Домой».',
@@ -514,6 +505,10 @@ export default {
   installSwitchLight: 'Перейти на лёгкую версию',
   installStorage: 'Хранилище',
   installStorageUsed: 'Занято около {size}',
+  installStorageApp: 'App & editors',
+  installStorageContent: 'Templates, pictures & fonts',
+  installStorageTools: 'Tool files (older formats, OCR, background removal, AI fill)',
+  installStoragePart: '{name}: about {size}',
   installClearOffline: 'Очистить загрузки для работы без интернета',
   installClearOfflineWithSize: 'Очистить загрузки для работы без интернета (около {size})',
   installClearedOffline:
@@ -521,6 +516,10 @@ export default {
   installClearedOfflineLight:
     'Освобождено около {size}. Выполнен переход на «Веб-приложение · лёгкое»; выберите полную версию снова, чтобы все функции работали без интернета.',
   installClearAll: 'Очистить все данные…',
+  installClearOfflineNote:
+    'Everything downloaded for offline use goes, and downloads again when next used. Your documents, settings and AI keys stay.',
+  installClearAllNote:
+    'Also clears settings, recent files, AI keys and recovery copies of unsaved documents. Files saved on your computer are not affected.',
   installClearAllTitle: 'Очистить все данные GladOffice на этом устройстве?',
   installClearAllSettings: 'Настройки: тема, язык, раскладка главной страницы и другие параметры',
   installClearAllRecent: 'Список недавних файлов',

@@ -33,8 +33,14 @@
   import { changeLanguage } from '../lib/language-switch'
   import { syncThemeColor, titleBar } from '../lib/title-bar.svelte'
   import WindowControls from './WindowControls.svelte'
+  import { infoLinks } from '../site-footer'
+  import { INSTALL_ROUTE } from '../install'
+  import { appUpdatesEntry, installEntry, openInstall } from '../lib/install.svelte'
 
-  let { onAiSettings, onAbout }: { onAiSettings(): void; onAbout(): void } = $props()
+  let { onAiSettings }: { onAiSettings(): void } = $props()
+
+  // the Information menu (docs/spec/shell.md, Header): the site's pages in the interface language
+  const info = $derived(infoLinks(t, currentLang()))
 
   let online = $state(navigator.onLine)
   // An outside AI connected through the browser bridge (docs/spec/browser-bridge.md)
@@ -238,7 +244,8 @@
   effectiveTheme={theme.effective}
   homeHref="./"
   aiHref="#/ai-settings"
-  aboutHref="#/about"
+  installHref={installEntry() || appUpdatesEntry() ? INSTALL_ROUTE : undefined}
+  {info}
   homeActive={workspace.active === 'home'}
   onHome={(event) => {
     event.preventDefault()
@@ -250,9 +257,9 @@
     event.preventDefault()
     onAiSettings()
   }}
-  onAbout={(event) => {
+  onInstall={(event) => {
     event.preventDefault()
-    onAbout()
+    openInstall()
   }}
   dragRegion={titleBar.frame !== undefined}
   bind:strip
