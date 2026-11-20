@@ -169,7 +169,9 @@
 </IconBtn>
 <IconBtn
   label={isVideo(editor.doc) ? t('Duplicate scene') : t('Duplicate page')}
-  data-command={isVideo(editor.doc) ? 'toolbar.page.Duplicate scene' : 'toolbar.page.Duplicate page'}
+  data-command={isVideo(editor.doc)
+    ? 'toolbar.page.Duplicate scene'
+    : 'toolbar.page.Duplicate page'}
   onclick={() => editor.duplicatePage(editor.pageIndex)}
 >
   <Icon icon={Copy} size={15} />

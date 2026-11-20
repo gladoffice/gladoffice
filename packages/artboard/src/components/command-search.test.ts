@@ -95,8 +95,19 @@ async function open(kind: ArtboardDocument['kind'], elements: CanvasElement[], s
   await settle()
   // a video's timeline loads when the video opens
   if (kind === 'video')
+    await vi.waitFor(() => expect(document.querySelector('[data-video-timeline]')).not.toBeNull(), {
+      timeout: 30_000,
+    })
+  // a website's preview widths, and with nothing selected Make page responsive, load when
+  // first shown
+  if (kind === 'site')
     await vi.waitFor(
-      () => expect(document.querySelector('[data-video-timeline]')).not.toBeNull(),
+      () =>
+        expect(
+          document.querySelectorAll(
+            '[data-width-switch], [data-command="responsive.page-layout.Make page responsive"]',
+          ).length,
+        ).toBe(select.length ? 1 : 2),
       { timeout: 30_000 },
     )
   const bar = document.querySelector<HTMLElement>('.gladoffice-file-row')!
@@ -120,13 +131,6 @@ async function locate(kind: ArtboardDocument['kind'], elements: CanvasElement[],
 
   const commands = await search.commands()
   const ids = commands.map((command) => command.id)
-  if (process.env.CS_DUMP)
-    (await import('node:fs')).appendFileSync(
-      process.env.CS_DUMP,
-      `== ${kind} ${select.join(',')}\n` +
-        commands.map((c) => `${c.place}\t${c.id}\t${c.name}\t${c.path.join(' > ')}\t${c.shortcut ?? ''}\t${c.direct ? 'run' : ''}`).join('\n') +
-        '\n',
-    )
   expect(new Set(ids).size, 'ids are unique').toBe(ids.length)
   for (const command of commands) {
     listed.add(command.id)
@@ -161,9 +165,12 @@ async function locate(kind: ArtboardDocument['kind'], elements: CanvasElement[],
     // a panel loads when first shown (lazy-parts.ts)
     if (listed.length)
       await vi.waitFor(
-        () => expect(document.querySelector(
-            '[data-side-panel] [data-command]:not([data-command="panel.content.Close panel"])',
-          )).not.toBeNull(),
+        () =>
+          expect(
+            document.querySelector(
+              '[data-side-panel] [data-command]:not([data-command="panel.content.Close panel"])',
+            ),
+          ).not.toBeNull(),
         { timeout: 20_000 },
       )
     await settle()
@@ -227,6 +234,171 @@ describe.each([
   }, 300_000)
 })
 
+/**
+ * The commands Run may click (docs/spec/command-search.md, Run), for the owner's review: with
+ * nothing selected and the side panel closed, in each mode. Not Run: value pickers (colours,
+ * fonts, fields, sliders), popover and menu buttons, and Delete page, Delete scene, Delete,
+ * Erase all ink and Remove auto layout, which do not ask first.
+ */
+const RUN_ALL = [
+  'panel.animate.Auto-animate all pages',
+  'panel.animate.Auto-animate this page',
+  'panel.draw.Eraser',
+  'panel.elements.chart.area',
+  'panel.elements.chart.bar',
+  'panel.elements.chart.column',
+  'panel.elements.chart.combo',
+  'panel.elements.chart.doughnut',
+  'panel.elements.chart.line',
+  'panel.elements.chart.pie',
+  'panel.elements.chart.radar',
+  'panel.elements.chart.scatter',
+  'panel.elements.Embed',
+  'panel.elements.Equation',
+  'panel.elements.Image library',
+  'panel.elements.Insert table',
+  'panel.elements.media.video',
+  'panel.elements.More rows and columns…',
+  'panel.elements.smartart.basic-cycle',
+  'panel.elements.smartart.basic-matrix',
+  'panel.elements.smartart.basic-process',
+  'panel.elements.smartart.basic-pyramid',
+  'panel.elements.smartart.basic-venn',
+  'panel.elements.smartart.org-chart',
+  'panel.elements.smartart.vertical-list',
+  'panel.elements.SVG vector asset library',
+  'panel.icons.Add a QR code',
+  'panel.status.Pages',
+  'panel.tab.animate',
+  'panel.tab.comments',
+  'panel.tab.draw',
+  'panel.tab.elements',
+  'panel.tab.layers',
+  'panel.tab.templates',
+  'panel.tab.text',
+  'panel.tab.uploads',
+  'panel.templates.Open template library',
+  'panel.text.preset.body',
+  'panel.text.preset.heading',
+  'panel.text.preset.subheading',
+  'panel.uploads.Upload',
+  'shortcuts.list',
+  'toolbar.top.Export',
+  'zoom.fit-page',
+  'zoom.fit-width',
+  'zoom.in',
+  'zoom.out',
+]
+const RUN: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
+  design: [
+    'pages.Add page',
+    'panel.elements.Add background music',
+    'panel.elements.media.audio',
+    'panel.elements.Sound effects library',
+    'panel.status.Present',
+    'panel.text.header-footer',
+    'panel.text.Slide number',
+    'toolbar.page.Add page',
+    'toolbar.page.Duplicate page',
+    'toolbar.top.Present',
+    'toolbar.top.Resize design',
+  ],
+  deck: [
+    'notes.toggle',
+    'pages.Add page',
+    'panel.elements.Add background music',
+    'panel.elements.Calculated result',
+    'panel.elements.media.audio',
+    'panel.elements.Number input',
+    'panel.elements.Section Zoom',
+    'panel.elements.Slide Zoom',
+    'panel.elements.Sound effects library',
+    'panel.elements.Summary Zoom',
+    'panel.status.Outline view',
+    'panel.status.Present',
+    'panel.status.Reading View',
+    'panel.status.Slide Master',
+    'panel.status.Slide Sorter',
+    'panel.text.header-footer',
+    'panel.text.Slide number',
+    'toolbar.page.Add page',
+    'toolbar.page.Duplicate page',
+    'toolbar.top.Custom slide show…',
+    'toolbar.top.From beginning',
+    'toolbar.top.From current slide',
+    'toolbar.top.Present',
+    'toolbar.top.Presenter view',
+    'toolbar.top.Resize design',
+  ],
+  site: [
+    'responsive.page-layout.Make page responsive',
+    'responsive.width.Desktop',
+    'responsive.width.Fit to screen',
+    'responsive.width.Laptop',
+    'responsive.width.Phone',
+    'responsive.width.Tablet',
+    'pages.Add page',
+    'panel.elements.Add background music',
+    'panel.elements.Calculated result',
+    'panel.elements.form.button',
+    'panel.elements.form.checkbox',
+    'panel.elements.form.email',
+    'panel.elements.form.number',
+    'panel.elements.form.radio',
+    'panel.elements.form.select',
+    'panel.elements.form.text',
+    'panel.elements.form.textarea',
+    'panel.elements.media.audio',
+    'panel.elements.Sound effects library',
+    'panel.status.Present',
+    'panel.text.header-footer',
+    'panel.text.Slide number',
+    'toolbar.page.Add page',
+    'toolbar.page.Duplicate page',
+    'toolbar.top.Present',
+  ],
+  video: [
+    'panel.status.Play full screen',
+    'scene.add',
+    'timeline.add-caption',
+    'timeline.back-to-start',
+    'timeline.fit',
+    'timeline.fold',
+    'timeline.play',
+    'timeline.snap',
+    'timeline.zoom-in',
+    'timeline.zoom-out',
+    'toolbar.page.Add scene',
+    'toolbar.page.Duplicate scene',
+    'toolbar.top.Play full screen',
+    'toolbar.top.Resize video',
+  ],
+}
+
+describe.each([
+  ['Design', 'design'],
+  ['Slides', 'deck'],
+  ['Website & App', 'site'],
+  ['Video', 'video'],
+] as const)('%s Run', (mode, kind) => {
+  it(`${mode}: the commands Run can activate`, async () => {
+    const search = await open(kind, [], [])
+    editor.activePanel = null
+    await settle()
+    const direct = (await search.commands()).filter((command) => command.direct)
+    expect(direct.map((command) => command.id).sort()).toEqual([...RUN_ALL, ...RUN[kind]].sort())
+    for (const command of direct) {
+      const element = await search.reveal(command.id)
+      expect(
+        element?.matches('button, a[href], [role^="menuitem"], input[type="checkbox"]'),
+        command.id,
+      ).toBe(true)
+      pressOutside()
+      await settle()
+    }
+  }, 120_000)
+})
+
 describe('the commands differ by mode', () => {
   it('Slides lists the show menu, Video the timeline, Website the preview widths', async () => {
     const ids = async (kind: ArtboardDocument['kind']) =>
@@ -243,7 +415,6 @@ describe('the commands differ by mode', () => {
     expect(site.some((id) => id.startsWith('responsive.width.'))).toBe(true)
     expect(deck.some((id) => id.startsWith('responsive.width.'))).toBe(false)
   })
-
 })
 
 describe('the search button and Ctrl/⌘K', () => {

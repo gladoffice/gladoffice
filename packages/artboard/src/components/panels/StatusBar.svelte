@@ -71,7 +71,9 @@
     {#if resolveKind(editor.doc) === 'deck'}
       <IconBtn
         label={editor.masterView ? t('Close Master View') : t('Slide Master')}
-        data-command={editor.masterView ? 'panel.status.Close Master View' : 'panel.status.Slide Master'}
+        data-command={editor.masterView
+          ? 'panel.status.Close Master View'
+          : 'panel.status.Slide Master'}
         active={!!editor.masterView}
         onclick={() => {
           ui.sorter = false
@@ -151,7 +153,9 @@
         onclick={() => (ui.presenting = true)}
         class="present"
         data-status-present
-        data-command={isVideo(editor.doc) ? 'panel.status.Play full screen' : 'panel.status.Present'}
+        data-command={isVideo(editor.doc)
+          ? 'panel.status.Play full screen'
+          : 'panel.status.Present'}
       >
         <Icon icon={Play} size={14} />
       </IconBtn>

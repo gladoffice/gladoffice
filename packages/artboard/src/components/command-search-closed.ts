@@ -74,7 +74,11 @@ function elementsItems(libraries: boolean): Held[] {
     },
     ...media.map(([kind, label]) => ({ id: `panel.elements.media.${kind}`, label })),
     { id: 'panel.elements.Embed', label: 'Embed' },
-    { id: 'panel.elements.Add background music', label: 'Add background music', when: () => !video },
+    {
+      id: 'panel.elements.Add background music',
+      label: 'Add background music',
+      when: () => !video,
+    },
     {
       id: 'panel.elements.Sound effects library',
       label: 'Sound effects library',
@@ -111,7 +115,10 @@ function panelItems(id: PanelId, libraries: boolean): Held[] {
       ]
     case 'design':
       return [
-        { id: 'panel.design.Back to the template’s design', label: 'Back to the template’s design' },
+        {
+          id: 'panel.design.Back to the template’s design',
+          label: 'Back to the template’s design',
+        },
         {
           id: 'panel.design.Import DESIGN.md…',
           label: 'Import DESIGN.md…',
@@ -160,16 +167,14 @@ function panelItems(id: PanelId, libraries: boolean): Held[] {
       ]
     }
     case 'comments':
-      return [{ id: 'panel.comments.New comment', label: 'New comment' }]
+      return [{ id: 'panel.comments.New comment', label: 'New comment', value: true }]
     default:
       return []
   }
 }
 
 /** what a drawn control opens: its opener's command id and the commands inside */
-function holders(
-  libraries: boolean,
-): { opener: string; path: () => string[]; items: Held[] }[] {
+function holders(libraries: boolean): { opener: string; path: () => string[]; items: Held[] }[] {
   const selection = () => editor.selection.length
   return [
     {
@@ -259,7 +264,12 @@ export function notDrawn(root: Element | null | undefined, libraries: boolean): 
   const drawn = [...(root?.querySelectorAll<HTMLElement>('[data-command]') ?? [])].filter(isShown)
   const names = new Set(
     drawn.map((element) =>
-      plain(element.getAttribute('aria-label') ?? element.getAttribute('title')?.replace(/\s*\([^()]*\)$/, '') ?? element.textContent ?? ''),
+      plain(
+        element.getAttribute('aria-label') ??
+          element.getAttribute('title')?.replace(/\s*\([^()]*\)$/, '') ??
+          element.textContent ??
+          '',
+      ),
     ),
   )
   const english = (name: string, label: string) =>
@@ -287,7 +297,14 @@ export function notDrawn(root: Element | null | undefined, libraries: boolean): 
       // the search itself, the list's own key, and what a control does
       if (label === 'Search commands' || label === 'This list' || names.has(plain(name))) continue
       names.add(plain(name))
-      out.push({ id: `shortcut.${label}`, name, ...english(name, label), path: [], shortcut: t(keys), place: 'shortcut' })
+      out.push({
+        id: `shortcut.${label}`,
+        name,
+        ...english(name, label),
+        path: [],
+        shortcut: t(keys),
+        place: 'shortcut',
+      })
     }
   const english_ = new Map(Object.keys(en).map((key) => [t(key), key]))
   for (const item of editor.selectedElements.length ? elementItems() : pageItems()) {
@@ -318,7 +335,10 @@ export async function revealNotDrawn(
   const button = control(root, opener)
   if (!button) return null
   // a pressed side panel tab has its panel open already: a click would close it
-  if (button.getAttribute('aria-pressed') !== 'true' && button.getAttribute('aria-expanded') !== 'true')
+  if (
+    button.getAttribute('aria-pressed') !== 'true' &&
+    button.getAttribute('aria-expanded') !== 'true'
+  )
     button.click()
   return waitForElement(() => control(root, id), 3000)
 }

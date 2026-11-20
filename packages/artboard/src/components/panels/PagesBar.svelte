@@ -498,11 +498,7 @@
       </Popover>
     </div>
   {:else}
-    <div
-      class="add-scene"
-      role="group"
-      aria-label={isVideo(editor.doc) ? t('Scenes') : t('Pages')}
-    >
+    <div class="add-scene" role="group" aria-label={isVideo(editor.doc) ? t('Scenes') : t('Pages')}>
       <button
         type="button"
         data-add-slide

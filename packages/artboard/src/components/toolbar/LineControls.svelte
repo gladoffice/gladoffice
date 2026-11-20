@@ -28,12 +28,7 @@
 )}
   <Popover width={148}>
     {#snippet trigger(open)}
-      <button
-        type="button"
-        {title}
-        data-command={command}
-        class="cap-trigger {open ? 'open' : ''}"
-      >
+      <button type="button" {title} data-command={command} class="cap-trigger {open ? 'open' : ''}">
         <span class="cap-side">{side}</span>
         <span class="cap-name"
           >{t(value === 'stealth' || value === 'diamond' ? 'Custom' : value)}</span

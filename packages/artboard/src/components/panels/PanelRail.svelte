@@ -30,7 +30,9 @@
           <Icon icon={tab.icon} size={16} />
           {#if tab.id === 'comments' && editor.page?.comments?.length}
             <!-- the slide's comment count -->
-            <span data-comment-count class="artboard-comment-count">{editor.page.comments.length}</span>
+            <span data-comment-count class="artboard-comment-count"
+              >{editor.page.comments.length}</span
+            >
           {/if}
         </span>
         <!-- a long word (Kommentare, Animationen) breaks rather than running out of the rail -->

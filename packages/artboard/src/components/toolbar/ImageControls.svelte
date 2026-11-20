@@ -174,7 +174,9 @@
       <IconBtn
         data-crop-to-shape
         data-command="toolbar.image.Crop to shape"
-        label={t('Crop to shape')} active={open || !!maskChoice(img)}>
+        label={t('Crop to shape')}
+        active={open || !!maskChoice(img)}
+      >
         <Icon icon={Squircle} size={15} />
       </IconBtn>
     {/snippet}

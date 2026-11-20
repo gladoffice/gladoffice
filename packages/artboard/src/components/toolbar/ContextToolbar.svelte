@@ -401,7 +401,11 @@
       >
         <Icon icon={Copy} size={15} />
       </IconBtn>
-      <IconBtn label={t('Delete')} data-command="toolbar.context.Delete" onclick={() => deleteWithUndo(ids)}>
+      <IconBtn
+        label={t('Delete')}
+        data-command="toolbar.context.Delete"
+        onclick={() => deleteWithUndo(ids)}
+      >
         <Icon icon={Trash2} size={15} />
       </IconBtn>
     </div>

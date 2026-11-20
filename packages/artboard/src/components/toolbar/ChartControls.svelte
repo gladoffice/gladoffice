@@ -146,7 +146,8 @@
   <IconBtn
     label={t('Switch Row/Column')}
     data-command="toolbar.chart.Switch Row/Column"
-    onclick={() => change(switchRowColumn)}>
+    onclick={() => change(switchRowColumn)}
+  >
     <Icon icon={ArrowLeftRight} size={15} />
   </IconBtn>
 {/if}
