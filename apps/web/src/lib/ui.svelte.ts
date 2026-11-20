@@ -1,9 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 import { homePageCards, type HomePageId } from '../shell-registry'
 
+/** a Home choice of the Settings dialog, `hidden` when off (docs/spec/shell.md, Settings) */
+const hiddenHome = (name: string) => {
+  try {
+    return localStorage.getItem(`gladoffice-home-${name}`) === 'hidden'
+  } catch {
+    return false
+  }
+}
+
 /** Shell-level overlays that editors can also ask for (Ctrl+K inside an editor). */
 export const ui = $state<{
   aiOpen: boolean
+  /** the Settings dialog (docs/spec/shell.md, Settings) and its Home choices, which it writes */
+  settingsOpen: boolean
+  homeHeading: boolean
+  homeDescriptions: boolean
+  /** bumped when Settings replaces the stored Home layout, so Home reads it again */
+  homeLayout: number
   paletteOpen: boolean
   /** a template link to show on Home: a template's id, or none for the gallery */
   templateLink: { id?: string; params?: string } | undefined
@@ -17,6 +32,10 @@ export const ui = $state<{
   pageQuery: string
 }>({
   aiOpen: false,
+  settingsOpen: false,
+  homeHeading: !hiddenHome('heading'),
+  homeDescriptions: !hiddenHome('descriptions'),
+  homeLayout: 0,
   paletteOpen: false,
   templateLink: undefined,
   renaming: undefined,
@@ -38,9 +57,10 @@ export function openHomePage(id: HomePageId): void {
   if (location.hash !== route) history.pushState(null, '', route)
 }
 
-/** The AI settings address enters Home and opens the same dialog as the live header. */
+/** The AI settings and Settings addresses open their dialogs over Home, as the header does. */
 export function followDialogRoute(route: string): boolean {
-  if (route !== 'ai-settings') return false
-  ui.aiOpen = true
+  if (route !== 'ai-settings' && route !== 'settings') return false
+  ui.aiOpen = route === 'ai-settings'
+  ui.settingsOpen = route === 'settings'
   return true
 }

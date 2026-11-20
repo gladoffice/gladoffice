@@ -684,7 +684,7 @@ test('the language menu opens the same page in another language', async ({ page 
     'href',
     'https://gladoffice.com/de/formats/epub',
   )
-  // no About dialog any more: Download & settings is a plain link into the app
+  // no About dialog any more: Download & storage is a plain link into the app
   await expect(page.locator('#about-button, #about-dialog, #info-button')).toHaveCount(0)
   await expect(page.locator('#download-button')).toHaveAttribute('href', '/#/install')
 })

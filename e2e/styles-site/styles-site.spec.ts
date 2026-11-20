@@ -1212,7 +1212,7 @@ test('the home page opens with the browser, without a hero', async ({ page }) =>
   await expect(page.locator('section.home-top-page')).toBeVisible()
 })
 
-test("the top bar is the main site's: language menu, theme switch, Download & settings into the app", async ({
+test("the top bar is the main site's: language menu, theme switch, Download & storage into the app", async ({
   page,
 }) => {
   await guard(page)
@@ -1248,7 +1248,7 @@ test("the top bar is the main site's: language menu, theme switch, Download & se
     '/styles/it/woodcut',
   )
   await page.mouse.move(0, 400)
-  // Download & settings links the app's Install dialog; no About, no Information (shell.md)
+  // Download & storage links the app's Install dialog; no About, no Information (shell.md)
   await expect(bar.locator('#download-button + #github-link')).toBeVisible()
   await expect(bar.locator('#download-button')).toHaveAttribute('href', '/#/install')
   await expect(page.locator('#about-button, #about-dialog, #info-button')).toHaveCount(0)

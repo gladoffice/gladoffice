@@ -60,6 +60,7 @@ units (owner request, 2026-11-14).
 - The picture editor's tool, layer, head and menu icons: 53 Lucide icons (ISC, lucide 1.53.0), vendored in `packages/image-editor/src/vendor/lucide/` with their license.
 - The SVG editor's tool, panel and menu icons: 45 Lucide icons (ISC, lucide 1.53.0), vendored in `apps/svg/src/vendor/lucide/` with their license.
 - The desktop window's own buttons (Minimize, Maximize, Restore): Lucide `minus`, `square` and `copy` (ISC, lucide 1.53.0), vendored the same way.
+- The top bar's Settings button: Lucide `settings` (ISC, lucide 1.53.0), vendored the same way.
 - The Background music dialog's upload button: Lucide `upload` (ISC, lucide 1.53.0), vendored in `packages/artboard/src/vendor/lucide/` with its license.
 - Markdown: the Markdown mark by Dustin Curtis (CC0 1.0, public domain).
 - PDF: the letters P, D and F converted to outlines from the bundled Poppins Bold (SIL OFL 1.1); the font's license ships with the fonts.

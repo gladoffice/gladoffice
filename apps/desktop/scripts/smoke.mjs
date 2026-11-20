@@ -132,22 +132,16 @@ try {
     throw new Error(`the page has no SharedArrayBuffer: ${JSON.stringify(memory)}`)
   pass('the page has shared memory for the converter', `${memory.app}, isolated ${memory.isolated}`)
 
-  // About offers Updates and storage, whose numbers come from the app's own commands
-  // (docs/spec/desktop.md, Updates and storage)
-  await run(`document.querySelector('#about-button').click()`)
-  await until(
-    run,
-    `return !!document.querySelector('#about-app-updates') && !document.querySelector('#about-install')`,
-    'About offers Updates and storage',
-  )
-  await run(`document.querySelector('#about-app-updates').click()`)
+  // the top bar's Download & storage button opens Updates & storage, whose numbers come from
+  // the app's own commands (docs/spec/desktop.md, Updates and storage)
+  await run(`document.querySelector('#download-button').click()`)
   const updates = await until(
     run,
     `const version = document.querySelector('#app-updates-version')?.textContent
     const used = document.querySelector('.install-storage-used')?.textContent
     const mode = document.querySelector('#app-updates-mode input:checked')?.value
     return version && used && mode ? { ok: true, version: version.trim(), used, mode } : { ok: false, version, used, mode }`,
-    'Updates and storage shows the version, storage and setting',
+    'Updates & storage shows the version, storage and setting',
   )
   // the webview's HTTP cache is cleared by the app and the freed size reported
   await run(`document.querySelector('#install-clear-offline').click()`)
@@ -159,7 +153,7 @@ try {
   )
   await run(`document.querySelector('#app-updates-dialog').close()`)
   pass(
-    "About opens Updates and storage with the app's version, storage and update setting",
+    "Download & storage opens Updates & storage with the app's version, storage and update setting",
     `${updates.version}, ${updates.used}, ${updates.mode}`,
   )
   for (const kind of KINDS) {

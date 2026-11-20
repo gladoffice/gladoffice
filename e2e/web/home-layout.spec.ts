@@ -46,7 +46,7 @@ test('hidden Home items open and restore from one persistent dropdown', async ({
     .getByRole('group', { name: 'Install GladOffice', exact: true })
     .getByRole('button', { name: 'Open', exact: true })
     .click()
-  const guide = page.getByRole('dialog', { name: 'Install GladOffice' })
+  const guide = page.getByRole('dialog', { name: 'Download & storage' })
   await expect(guide).toBeVisible()
   await guide.getByRole('button', { name: 'Close', exact: true }).click()
   await trigger.hover()

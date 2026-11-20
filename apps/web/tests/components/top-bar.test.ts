@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The top bar's app links (docs/spec/quality.md, Links to addresses): the brand, AI settings
-// and Download & settings are links to their routes; the app handles only a plain primary
+// and Download & storage are links to their routes; the app handles only a plain primary
 // click on them (docs/spec/shell.md, Header).
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
@@ -9,7 +9,7 @@ import { topBarLabels } from '../../src/topbar'
 const { default: TopBar } = await import('../../src/components/TopBar.svelte')
 
 let component: ReturnType<typeof mount> | undefined
-const handlers = { onHome: vi.fn(), onAiSettings: vi.fn(), onInstall: vi.fn() }
+const handlers = { onHome: vi.fn(), onAiSettings: vi.fn(), onInstall: vi.fn(), onSettings: vi.fn() }
 beforeEach(() => {
   for (const handler of Object.values(handlers)) handler.mockReset()
   component = mount(TopBar, {
@@ -22,6 +22,7 @@ beforeEach(() => {
       homeHref: './',
       aiHref: '#/ai-settings',
       installHref: '#/install',
+      settingsHref: '#/settings',
       info: [{ id: 'about', label: 'About', href: 'about' }],
       ...handlers,
     },
@@ -42,12 +43,32 @@ const click = (element: Element, init: MouseEventInit = {}) => {
 
 it('the Download button links the Install address and opens it in place on a plain click', () => {
   const download = document.querySelector('#download-button')!
-  expect(download.getAttribute('aria-label')).toBe('downloadSettings')
-  expect(download.getAttribute('title')).toBe('downloadSettings')
+  expect(download.getAttribute('aria-label')).toBe('downloadStorage')
+  expect(download.getAttribute('title')).toBe('downloadStorage')
   expect(download.getAttribute('role')).toBe('button')
-  // just before the GitHub link
-  expect(download.nextElementSibling?.id).toBe('github-link')
+  // just before Settings, then the GitHub link
+  expect(download.nextElementSibling?.id).toBe('settings-button')
   expect(download.querySelector('svg')).not.toBeNull()
+})
+
+it('the Settings button links its address after Download & storage and opens in place on a plain click', () => {
+  const settings = document.querySelector<HTMLAnchorElement>('#settings-button')!
+  expect(settings.getAttribute('href')).toBe('#/settings')
+  expect(settings.getAttribute('aria-label')).toBe('settings')
+  expect(settings.getAttribute('title')).toBe('settings')
+  expect(settings.getAttribute('role')).toBe('button')
+  expect(settings.previousElementSibling?.id).toBe('download-button')
+  expect(settings.nextElementSibling?.id).toBe('github-link')
+  expect(settings.querySelector('svg circle')).not.toBeNull()
+  expect(click(settings, { ctrlKey: true }).defaultPrevented).toBe(false)
+  expect(handlers.onSettings).not.toHaveBeenCalled()
+  click(settings)
+  expect(handlers.onSettings).toHaveBeenCalledTimes(1)
+  // its row in the narrow bar's Menu, after Download & storage
+  const rows = [...document.querySelectorAll('.bar-menu [data-bar-item]')]
+  const row = rows.find((item) => item.getAttribute('href') === '#/settings')!
+  expect(row.textContent).toBe('settings')
+  expect(rows[rows.indexOf(row) - 1]!.getAttribute('href')).toBe('#/install')
 })
 
 it('the top bar brand, AI settings and Download are links that handle only a plain click', () => {

@@ -46,13 +46,13 @@ export async function offerPrompt(page: Page) {
   })
 }
 
-/** The top bar's Download & settings button: the Install dialog, open */
+/** The top bar's Download & storage button: the Install dialog, open */
 export async function openFromDownload(page: Page) {
   const button = page.locator('#download-button')
   // a link to the dialog's address (docs/spec/shell.md, Install › Address)
   await expect(button).toHaveAttribute('href', '#/install')
   await button.click()
-  const dialog = page.getByRole('dialog', { name: 'Install GladOffice' })
+  const dialog = page.getByRole('dialog', { name: 'Download & storage' })
   await expect(dialog).toBeVisible()
   return dialog
 }

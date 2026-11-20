@@ -1717,7 +1717,7 @@
     },
     {
       "id": "topbar.download-button",
-      "label": "Download & settings",
+      "label": "Download & storage",
       "surface": "settings",
       "defined": "apps/web/src/components/TopBar.svelte",
       "tests": [
@@ -1726,6 +1726,32 @@
         "e2e/web/site-pages.spec.ts › the header's Download button opens the Install dialog in the app"
       ],
       "status": "covered"
+    },
+    {
+      "id": "topbar.settings-button",
+      "label": "Settings",
+      "surface": "settings",
+      "defined": "apps/web/src/components/TopBar.svelte",
+      "tests": [
+        "apps/web/tests/components/top-bar.test.ts › the Settings button links its address after Download & storage and opens in place on a plain click",
+        "e2e/web/settings.spec.ts › Settings opens from the top bar and the Menu and its choices apply at once and survive a reload"
+      ],
+      "status": "covered"
+    },
+    {
+      "id": "settings.choices",
+      "label": "Settings: middle click, Home heading, card descriptions, restore Home layout",
+      "surface": "settings",
+      "defined": "apps/web/src/components/SettingsDialog.svelte",
+      "tests": [
+        "apps/web/tests/components/settings-dialog.test.ts › the Settings dialog lists Links and Home and applies each change at once",
+        "apps/web/tests/components/settings-dialog.test.ts › Restore default Home layout resets the layout and Undo brings it back",
+        "apps/web/tests/components/header-open.test.ts › hiding the Home heading shows the top bar's Open button, which opens the file picker",
+        "packages/ui/tests/plain-click.test.ts › by default a middle click on an in-app link acts as a plain click and a middle, Ctrl or ⌘ click on a document control opens it in the app",
+        "e2e/web/settings.spec.ts › a middle click on a Home card opens a new document in the app unless the browser setting is on"
+      ],
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "topbar.github-link",
@@ -2864,11 +2890,12 @@
     },
     {
       "id": "route.dialogs",
-      "label": "#/ai-settings",
+      "label": "#/ai-settings and #/settings",
       "surface": "address",
       "defined": "apps/web/src/lib/ui.svelte.ts",
       "tests": [
         "apps/web/tests/components/dialog-routes.test.ts › #/ai-settings opens AI settings",
+        "apps/web/tests/components/dialog-routes.test.ts › #/settings opens Settings",
         "apps/web/tests/components/dialog-routes.test.ts › another address is not a dialog route and opens nothing"
       ],
       "status": "covered",

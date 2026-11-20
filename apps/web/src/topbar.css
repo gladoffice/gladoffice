@@ -303,7 +303,7 @@ details:not([open]) > .menu-pop {
   display: flex;
   align-items: center;
   min-height: 34px;
-  padding: 7px 10px;
+  padding: var(--menu-row-padding);
   /* a two-word name such as Bahasa Indonesia stays on one line; the columns widen */
   white-space: nowrap;
   text-decoration: none;
@@ -496,7 +496,7 @@ summary.bar-menu-button::-webkit-details-marker {
   z-index: 40;
   display: grid;
   gap: 2px;
-  padding: 6px;
+  padding: var(--menu-panel-padding);
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface);
@@ -534,23 +534,35 @@ summary.bar-menu-button::-webkit-details-marker {
   inset-inline-end: 100%;
   width: 8px;
 }
+/* a row: the app's menu row with a mouse (the File menu's padding and type), a 44 px target
+   with nothing more on a touch screen (owner decision, 2026-11-20) */
 .bar-menu-item {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
   min-height: 44px;
-  padding: 8px 10px;
+  padding: 0 10px;
   border: 0;
   border-radius: 6px;
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
-  line-height: 1.25;
+  font-size: var(--menu-row-font-size);
+  line-height: normal;
   text-align: start;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
+}
+@media (pointer: fine) {
+  .bar-menu-item {
+    min-height: 0;
+    padding: var(--menu-row-padding);
+  }
+  :is(.bar-menu-list, .bar-submenu) {
+    gap: 0;
+  }
 }
 .bar-menu-item[hidden] {
   display: none;

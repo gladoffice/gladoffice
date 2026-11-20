@@ -148,7 +148,7 @@ test.describe('install', () => {
     await page.setViewportSize({ width: 740, height: 360 })
     await mockPlan(page)
     const dialog = await openFromDownload(page)
-    const title = dialog.getByRole('heading', { name: 'Install GladOffice' })
+    const title = dialog.getByRole('heading', { name: 'Download & storage' })
     const close = dialog.getByRole('button', { name: 'Close' })
     const body = dialog.locator('.shell-dialog-body')
     // the content scrolls inside the dialog, under the heading row
@@ -303,7 +303,7 @@ test.describe('install', () => {
     const hint = page.locator('#install-hint')
     await expect(hint).toBeVisible()
     await hint.getByRole('link', { name: 'How to install' }).click()
-    const dialog = page.getByRole('dialog', { name: 'Install GladOffice' })
+    const dialog = page.getByRole('dialog', { name: 'Download & storage' })
     await expect(dialog).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
@@ -329,7 +329,7 @@ test.describe('install address', () => {
     page,
   }) => {
     await page.goto('/#/install')
-    const dialog = page.getByRole('dialog', { name: 'Install GladOffice' })
+    const dialog = page.getByRole('dialog', { name: 'Download & storage' })
     await expect(dialog).toBeVisible()
     await expect(page.locator('#home-panel')).toBeVisible()
     await page.keyboard.press('Escape')
@@ -344,9 +344,9 @@ test.describe('install address', () => {
     await expect(page.locator('#panels')).toBeVisible()
     const link = page.locator('#download-button')
     await expect(link).toHaveAttribute('href', '#/install')
-    await expect(link).toHaveAccessibleName('Download & settings')
+    await expect(link).toHaveAccessibleName('Download & storage')
     await link.click()
-    const dialog = page.getByRole('dialog', { name: 'Install GladOffice' })
+    const dialog = page.getByRole('dialog', { name: 'Download & storage' })
     await expect(dialog).toBeVisible()
     await expect(page).toHaveURL(/#\/install$/)
     await page.goBack()

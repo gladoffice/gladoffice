@@ -294,6 +294,7 @@
           disabled={busy || (!template && !failed && !meta.artwork)}
           onclick={onUse}
           class="use"
+          data-opens-document
         >
           {busy ? t('Opening…') : t('Use this template')}
         </button>

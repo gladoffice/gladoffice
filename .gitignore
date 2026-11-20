@@ -86,6 +86,7 @@ packages/templates/.render/
 # Traditional Chinese dictionaries, generated from the zh ones by tools/zh-tw.mjs
 # (docs/spec/i18n.md → Traditional Chinese)
 /apps/code/src/i18n/zh-TW.ts
+/apps/web/src/settings/locales/zh-TW.ts
 /apps/music/src/i18n/zh-TW.ts
 /apps/scene3d/src/locales/zh-TW.ts
 /apps/svg/src/i18n/zh-TW.ts

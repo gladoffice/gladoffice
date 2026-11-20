@@ -210,10 +210,10 @@ test('the Install dialog shows the version', async ({ page }) => {
     /^GladOffice \d+\.\d+\.\d+/,
   )
   await page.locator('#download-button').click()
-  const install = page.getByRole('dialog', { name: 'Install GladOffice' })
+  const install = page.getByRole('dialog', { name: 'Download & storage' })
   await expect(install).toBeVisible()
   // the version follows the name in the title; the accessible name stays the name
-  await expect(install.locator('#install-title')).toHaveText('Install GladOffice')
+  await expect(install.locator('#install-title')).toHaveText('Download & storage')
   await expect(install.locator('#install-version')).toHaveText(/^Version \d+\.\d+\.\d+/)
 })
 

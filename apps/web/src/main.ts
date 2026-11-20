@@ -103,6 +103,8 @@ applyDocumentLanguage(await setLanguage(deepLink.lang ?? resolveLanguage()))
 startTitleBar()
 mount(App, { target: document.querySelector('#app')! })
 startWorkspace()
+// the app's rule for middle, Ctrl and ⌘ clicks, after the first paint (shell.md, Links to routes)
+setTimeout(() => void import('./middle-click').then((module) => module.followMiddleClicks()), 500)
 // An outside AI's messages (docs/spec/browser-bridge.md): through the extension in a
 // browser, from the app's own endpoint on the desktop. The bridge loads on the first one.
 // The mobile app has no bridge (docs/spec/mobile.md).

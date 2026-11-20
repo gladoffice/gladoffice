@@ -1022,14 +1022,18 @@ preview worker, within its gzip budget`.
   `@import`, and a cast stays on one line by naming its type there. In the template
   package's check a `catch` variable is `any` (`useUnknownInCatchVariables` off), as in
   plain JavaScript.
-- **Links to addresses** (owner decision, 2026-10-29). In the app and in the static pages
-  we ship, every control whose action is to go to an address (a route such as `#/about`,
-  `#/music-library` or `#/templates/<id>`, a site page, another site) is an `<a href>` to
-  that address, so a middle, Ctrl or ⌘ click opens it in a new tab and it can be copied
-  as a link. In the app a plain primary click may keep the in-app behaviour (a dialog over
-  the current view, the shell's own navigation): the handler acts only on an unmodified
-  primary click (`plainClick`, `packages/ui/src/plain-click.ts`) and leaves every other
-  click to the browser. Actions that go nowhere (open a file picker, hide, move, toggle,
+- **Links to addresses** (owner decision, 2026-10-29; clicks amended 2026-11-20). In the app
+  and in the static pages we ship, every control whose action is to go to an address (a
+  route such as `#/settings`, `#/music-library` or `#/templates/<id>`, a site page, another
+  site) is an `<a href>` to that address, so it can be copied as a link. In the app a plain
+  primary click may keep the in-app behaviour (a dialog over the current view, the shell's
+  own navigation; `plainClick`, `packages/ui/src/plain-click.ts`). The other clicks follow
+  the Settings dialog's middle-click choice (shell.md, Home › Links to routes): by default,
+  and always in the desktop app, a middle click acts as a plain click on any in-app link,
+  and a middle, Ctrl or ⌘ click on a control that creates or opens a document opens it in a
+  new GladOffice tab (`inAppClicks`); with "Open links in a new browser tab on middle click"
+  on they are the browser's, a new browser tab. Shift and Alt clicks and links to other sites
+  are always the browser's. Actions that go nowhere (open a file picker, hide, move, toggle,
   open a menu or popover, run a command) stay buttons. HTML allows no interactive content
   inside `<a>`, so a card that goes somewhere and also holds action buttons is a stretched
   link: its title is the `<a>`, whose `::after` covers the card, and the buttons sit above

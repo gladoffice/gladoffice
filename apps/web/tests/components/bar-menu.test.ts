@@ -31,6 +31,7 @@ function open(props: Record<string, unknown> = {}) {
       homeHref: './',
       aiHref: '#/ai-settings',
       installHref: '#/install',
+      settingsHref: '#/settings',
       info: infoLinks((key) => en[key], 'en'),
       ...handlers,
       ...props,
@@ -87,6 +88,33 @@ it('at 650 px and narrower every icon of the bar gives way to the one Menu', () 
   expect(css).toMatch(/\.bar-menu \{\s*display: none;/)
 })
 
+it("with a mouse the Menu's rows are the File menu's rows; on a touch screen 44 px and no more", () => {
+  const css = readFileSync(resolve('src/topbar.css'), 'utf8')
+  const fileMenu = readFileSync(resolve('../../packages/ui/src/file-menu.css'), 'utf8')
+  const tokens = readFileSync(resolve('../../packages/ui/src/tokens.css'), 'utf8')
+  // one source for the row: the tokens, which the File menu takes too
+  expect(tokens).toMatch(/--menu-row-padding: 7px 10px;/)
+  expect(tokens).toMatch(/--menu-row-font-size: 13px;/)
+  expect(tokens).toMatch(/--menu-panel-padding: 4px;/)
+  expect(fileMenu).toContain('padding: var(--menu-row-padding, 7px 10px);')
+  expect(fileMenu).toContain('padding: var(--menu-panel-padding, 4px);')
+  // touch: a 44 px target, no padding above or below it
+  const row = /\.bar-menu-item \{([^}]*)\}/.exec(css)![1]!
+  expect(row).toContain('min-height: 44px;')
+  expect(row).toContain('padding: 0 10px;')
+  expect(row).toContain('font-size: var(--menu-row-font-size);')
+  // a mouse: the File menu's row, in the Menu and its submenus alike
+  const fine =
+    /@media \(pointer: fine\) \{\s*\.bar-menu-item \{([^}]*)\}\s*:is\(\.bar-menu-list, \.bar-submenu\) \{([^}]*)\}/.exec(
+      css,
+    )!
+  expect(fine[1]).toContain('min-height: 0;')
+  expect(fine[1]).toContain('padding: var(--menu-row-padding);')
+  expect(css).toMatch(
+    /:is\(\.bar-menu-list, \.bar-submenu\) \{[^}]*padding: var\(--menu-panel-padding\);/,
+  )
+})
+
 it('the Menu lists every icon of the bar as a row with its icon and label', () => {
   open()
   expect(button().getAttribute('aria-label')).toBe('Menu')
@@ -96,7 +124,8 @@ it('the Menu lists every icon of the bar as a row with its icon and label', () =
     'Language',
     'Switch to dark themeSwitch to light theme',
     'AI settings',
-    'Download & settings',
+    'Download & storage',
+    'Settings',
     'GladOffice on GitHub',
   ])
   for (const item of rows()) expect(item.querySelector('svg'), item.textContent!).not.toBeNull()
@@ -104,7 +133,7 @@ it('the Menu lists every icon of the bar as a row with its icon and label', () =
   expect(row('Information').getAttribute('aria-haspopup')).toBe('menu')
   expect(row('Language').getAttribute('aria-haspopup')).toBe('menu')
   // plain rows act directly
-  fireEvent.click(row('Download & settings'))
+  fireEvent.click(row('Download & storage'))
   expect(handlers.onInstall).toHaveBeenCalledTimes(1)
   fireEvent.click(rows()[2]!)
   expect(handlers.onTheme).toHaveBeenCalledTimes(1)
@@ -229,6 +258,7 @@ it("a static page's Menu lists the site's pages first and no app rows", () => {
     staticPage: true,
     info: undefined,
     aiHref: undefined,
+    settingsHref: undefined,
     installHref: './#/install',
     siteLinks: [
       { label: 'Styles', href: 'styles/', fileHref: 'styles/index.html' },
@@ -239,6 +269,7 @@ it("a static page's Menu lists the site's pages first and no app rows", () => {
   expect(names.slice(0, 2)).toEqual(['Styles', 'About'])
   expect(names).not.toContain('Information')
   expect(names).not.toContain('AI settings')
+  expect(names).not.toContain('Settings')
   expect(row('About').getAttribute('aria-current')).toBe('page')
   // the page's script copies the languages in (site/bar-menu.js)
   expect(document.getElementById('bar-menu-language')!.hasAttribute('data-bar-languages')).toBe(

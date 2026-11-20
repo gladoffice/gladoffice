@@ -68,6 +68,18 @@
       })
   })
 
+  // Settings loads the first time it opens (docs/spec/shell.md, Settings)
+  let SettingsDialog = $state<Component>()
+  $effect(() => {
+    if (!ui.settingsOpen || SettingsDialog) return
+    import('./components/SettingsDialog.svelte')
+      .then((module) => (SettingsDialog = module.default))
+      .catch((error) => {
+        ui.settingsOpen = false
+        notify(() => t('settingsLoadFailed', { error: messageForError(error) }), true)
+      })
+  })
+
   // A page card's page, Other viewers or Batch convert, loads the first time it opens
   // (docs/spec/viewers.md, Shell; shell.md, Batch convert page).
   const pageLoaders: Record<HomePageId, () => Promise<{ default: unknown }>> = {
@@ -219,6 +231,7 @@
 <Dialogs />
 <AiDialog bind:open={ui.aiOpen} />
 {#if InstallDialog}<InstallDialog />{/if}
+{#if SettingsDialog}<SettingsDialog />{/if}
 {#if MusicLibraryHost && musicLibrary.open}<MusicLibraryHost />{/if}
 {#if LibraryDialog && libraries.view}<LibraryDialog />{/if}
 <CommandPalette bind:open={ui.paletteOpen} onAiSettings={() => (ui.aiOpen = true)} />

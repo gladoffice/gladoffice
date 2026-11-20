@@ -75,13 +75,11 @@
       } catch {
         used = undefined
       }
-      const parts =
-        groups &&
-        [
-          { label: t('installStorageApp'), bytes: groups.app },
-          { label: t('installStorageContent'), bytes: groups.content },
-          { label: t('installStorageTools'), bytes: groups.tools },
-        ]
+      const parts = groups && [
+        { label: t('installStorageApp'), bytes: groups.app },
+        { label: t('installStorageContent'), bytes: groups.content },
+        { label: t('installStorageTools'), bytes: groups.tools },
+      ]
       return { used, downloads, parts }
     },
     async clearDownloads() {
@@ -155,15 +153,17 @@
   <div class="gladoffice-dialog-header">
     <!-- the version follows the name; the dialog is named by the name alone (shell.md, Version) -->
     <h2 class="gladoffice-dialog-title">
-      <span id="install-title">{t('installTitle')}</span>
+      <span id="install-title">{t('downloadStorage')}</span>
       <span class="install-version" id="install-version"
-        >{versionLabel[0]}<bdi dir="ltr">{version}</bdi>{versionLabel[1]}{#if releaseName(version)}<span
+        >{versionLabel[0]}<bdi dir="ltr">{version}</bdi
+        >{versionLabel[1]}{#if releaseName(version)}<span
             class="install-release"
             id="install-release">{releaseName(version)}</span
           >{/if}</span
       >
     </h2>
-    <button data-close
+    <button
+      data-close
       type="button"
       class="gladoffice-dialog-close"
       aria-label={t('close')}

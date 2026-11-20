@@ -83,7 +83,7 @@ test('a doc opens offline after the converter was used once', async ({
   // Install › Storage shows what the kept files take, and Clear offline downloads frees
   // it (docs/spec/shell.md, Install › Storage)
   await page.locator('#download-button').click()
-  const install = page.getByRole('dialog', { name: 'Install GladOffice' })
+  const install = page.getByRole('dialog', { name: 'Download & storage' })
   const parts = install.locator('#install-storage-parts')
   await expect(parts).toContainText(
     /Tool files \(older formats, OCR, background removal, AI fill\): about [\d.,]+\s?MB/,

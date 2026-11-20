@@ -70,6 +70,8 @@ const base = {
 it('Updates and storage shows the version, the update setting and how to uninstall this package', async () => {
   fakeApp(base)
   await open()
+  // named as the browser's Download & storage (owner decision, 2026-11-20)
+  expect(document.querySelector('#app-updates-title')?.textContent).toBe('Updates & storage')
   expect(document.querySelector('#app-updates-version')?.textContent).toContain('GladOffice 0.1.0')
   const modes = [...document.querySelectorAll<HTMLInputElement>('#app-updates-mode input')]
   expect(modes.map((input) => [input.value, input.checked])).toEqual([

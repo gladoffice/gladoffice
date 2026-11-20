@@ -271,7 +271,7 @@ describe('site pages', () => {
         ...links.map((a) => a.dataset.label),
         shellStrings[fileLang(file)].language,
         `${shellStrings[fileLang(file)].switchToDark}${shellStrings[fileLang(file)].switchToLight}`,
-        shellStrings[fileLang(file)].downloadSettings,
+        shellStrings[fileLang(file)].downloadStorage,
         shellStrings[fileLang(file)].github,
       ])
       const githubItem = menu.querySelector<HTMLAnchorElement>('[data-github]')!
@@ -436,7 +436,7 @@ describe('site pages', () => {
     }
   })
 
-  it("static pages link Download & settings to the app's Install address and carry no About dialog", () => {
+  it("static pages link Download & storage to the app's Install address and carry no About dialog", () => {
     for (const [file, html] of Object.entries({ ...files, ...notFound })) {
       const url = `https://gladoffice.com/${file.replace(/\.html$/, '')}`
       const dom = new JSDOM(html, { url })
@@ -446,8 +446,8 @@ describe('site pages', () => {
       expect(doc.querySelector('#info-button'), file).toBeNull()
       const download = doc.querySelector<HTMLAnchorElement>('header #download-button')!
       expect(download, file).not.toBeNull()
-      expect(download.getAttribute('aria-label')).toBe(strings.downloadSettings)
-      expect(download.title).toBe(strings.downloadSettings)
+      expect(download.getAttribute('aria-label')).toBe(strings.downloadStorage)
+      expect(download.title).toBe(strings.downloadStorage)
       // the app's Home with the Install dialog over it (shell.md, Install › Address)
       expect(new URL(download.href).pathname, file).toBe('/')
       expect(new URL(download.href).hash, file).toBe('#/install')
