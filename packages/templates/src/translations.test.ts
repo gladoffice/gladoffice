@@ -482,6 +482,21 @@ describe('zh-TW', () => {
     expect(needsFont('Montserrat', 'Kim Seo-yeon', 'zh', families)).toBe(true)
   })
 
+  it('a Chinese translation draws pixel faces in Fusion Pixel 12px', () => {
+    // template-semantics.md, Translations: the pixel Chinese face on font1 (2026-11-19)
+    for (const family of ['Jersey 25', 'Pixelify Sans', 'Press Start 2P', 'VT323', 'DotGothic16']) {
+      expect(needsFont(family, '像素冒险', 'zh', families), family).toBe(true)
+      expect(mapFont(family, 'zh', families), family).toBe('Fusion Pixel 12px')
+    }
+    expect(needsFont('Fusion Pixel 12px', '像素冒险', 'zh', families)).toBe(false)
+    // zh-TW keeps it: it draws Traditional characters
+    expect(needsFont('Fusion Pixel 12px', '像素冒險 臺灣', 'zh-TW', families)).toBe(false)
+    // Japanese keeps its own pixel face; a Latin translation takes a Latin pixel face
+    expect(mapFont('Press Start 2P', 'ja', families)).toBe('DotGothic16')
+    expect(needsFont('Fusion Pixel 12px', 'Pixel quest', 'en', families)).toBe(true)
+    expect(mapFont('Fusion Pixel 12px', 'en', families)).toBe('Pixelify Sans')
+  })
+
   it('zh-TW draws ZCOOL QingKe HuangYou text in its condensed Traditional match', () => {
     expect(mapFont('ZCOOL QingKe HuangYou', 'zh-TW', families)).toBe('WDXL Lubrifont TC')
   })

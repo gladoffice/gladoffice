@@ -1601,12 +1601,14 @@ and keeps a language subject`.
   Han Sans, condensed ones Do Hyeon (ko); rounded faces Zen Maru Gothic (ja), Gowun
   Dodum or, for playful ones, Jua (ko); light or geometric display faces the sans;
   display faces with serifs the serif; Chinese brush faces Yuji Syuku (ja) or Nanum
-  Brush Script (ko); pixel faces DotGothic16 (ja); and a family's own sibling for
+  Brush Script (ko); pixel faces DotGothic16 (ja) or Fusion Pixel 12px (zh, which zh-TW
+  keeps, as it draws Traditional characters; Latin translations take Pixelify Sans for it;
+  fonts.md, The pixel Chinese family); and a family's own sibling for
   another CJK language (Noto Sans SC → Noto Sans JP, IBM Plex Sans JP → IBM Plex Sans
   KR, LXGW WenKai TC → Klee One, its source design). A Japanese or Korean family keeps a
   translation it draws. Acceptance: `a Japanese or Korean translation takes a face of
 its kind with kana or hangul`, `a Spanish translation keeps a Latin family that draws
-its letters`.
+its letters`, `a Chinese translation draws pixel faces in Fusion Pixel 12px`.
 
   For English, French and Spanish, a family made for Chinese, Japanese or Korean text is
   replaced too even though it has Latin glyphs, so a translated CJK template takes a

@@ -1177,7 +1177,8 @@ style`). Chromium (`e2e/web/font-css.spec.ts`, its own servers on
     and Knowledge sites fill their `{FONTS}` placeholders per family (`withFontSites`); a style
     prompt names each family's stylesheet and downloads on its own site (`FONT_SITES`,
     `packages/stylepick/src/prompt/style-prompt.ts`). The desktop and mobile apps name both
-    sites. Until the first `font1-` family arrives, `dist-font1/` holds only its `_headers`.
+    sites. The first `font1-` family is Fusion Pixel 12px (`font1-fusionpixel12px`, 2026-11-19;
+    fonts.md, The pixel Chinese family).
     When `font1` nears 20,000 files, raise `NEW_FONT_SITE` and open `font2` the same way.
     Acceptance: `a family's slug gives its font site` (`packages/fonts/tests/urls.test.ts`),
     `puts each family on the font site its slug gives` (`apps/web/tests/font-site.test.ts`),

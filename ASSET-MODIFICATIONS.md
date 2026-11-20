@@ -316,6 +316,19 @@ Profile: `packages/fonts/tools/resource-han-rounded.json`. SHA-256:
 - `ResourceHanRoundedCN-Regular.ttf`: `1c5c623f008eabef10c45135a48b01b46311f9369c28857355872cfe05f48dc0`
 - `ResourceHanRoundedCN-Bold.ttf`: `f713907a21a10701cd68a7ce3e345ccdce46c789e1809d65ace54e095d7107c3`
 
+### Fusion Pixel 12px
+
+Owner decision, 2026-11-19: the pixel Chinese face for pixel-style templates, on the second font site (`packages/fonts/hosted/font1-fusionpixel12px/`). Source: [TakWolf/fusion-pixel-font 2026.11.10](https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10), the latest release. Copyright (c) 2022 TakWolf. OFL-1.1; LICENSE-OFL declares no Reserved Font Name. Only the 12px proportional Simplified Chinese build (`zh_hans`) is hosted, displayed as **Fusion Pixel 12px**, 400; its internal names (`Fusion Pixel 12px Prop zh-Hans`) stay intact. The font is built from Ark Pixel (copyright 2021 TakWolf, OFL-1.1), Cubic 11 (OFL-1.1, carrying the notices of JF Dot M+H 12, copyright 2005 M+ FONTS PROJECT, and of M+ BITMAP FONTS, copyright 2002-2004 COZ) and Galmuri (copyright 2019-2025 Lee Minseo, OFL-1.1); none declares a Reserved Font Name. Their licences, from the release's `LICENSES/` folder, follow LICENSE-OFL verbatim in the shipped LICENSE-OFL, each after a line `=== <archive path> ===` (`bundledLicenses`, `docs/spec/fonts.md`, The pixel Chinese family). Modification: unicode-range WOFF2 slicing as for the families above; all source characters, layout features, hinting and name records are retained.
+
+Profile: `packages/fonts/tools/fusion-pixel.json`. SHA-256:
+
+- [LICENSE-OFL](https://raw.githubusercontent.com/TakWolf/fusion-pixel-font/2026.11.10/LICENSE-OFL): `bc518cf64b8032c07690f33cc270c35c179255a6ac8efa7c165ebae7e8f76a63` (the same bytes as the release's `OFL.txt`)
+- Release archive `fusion-pixel-font-12px-proportional-ttf-v2026.11.10.zip`: `aa6b4da3f80d95af45f41d74b37db0fa3a832d7f428adeb7234b4758d50bbae9` (GitHub's published digest agrees)
+- `fusion-pixel-12px-proportional-zh_hans.ttf`: `7e93fedda2c55bb37badb2262aaf43b08e3cb5976a0e3de2d90986ce59fe902e`
+- `LICENSES/ark-pixel/OFL.txt`: `3ab41567e68e3988ba1ef16dd2644eca95ca5648ea12e7d46e6287fc0bbe5aee`
+- `LICENSES/cubic-11/OFL.txt`: `2b6e5938e5cffa0b9e183bd05f8c363e174e7ebed1a0556e2855fd1707fa2188`
+- `LICENSES/galmuri/LICENSE.txt`: `86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1`
+
 ## Design templates
 
 `packages/templates/` (templates, artwork under `assets/img` with its provenance in

@@ -118,6 +118,7 @@ const CJK_STYLES: Record<string, CjkStyle> = {
   'ZCOOL KuaiLe': 'decorative',
   'ZCOOL QingKe HuangYou': 'decorative',
   DotGothic16: 'decorative',
+  'Fusion Pixel 12px': 'decorative',
   'Rampart One': 'decorative',
   'Reggae One': 'decorative',
   Stick: 'decorative',

@@ -64,6 +64,12 @@ export const FONT_MAP = {
       'LXGW WenKai TC': 'GladOffice WenKai GB',
       Iansui: 'GladOffice WenKai GB',
       'Chiron GoRound TC': 'Resource Han Rounded CN',
+      // pixel faces: the pixel Chinese face on font1 (zh-TW keeps it; it draws Traditional)
+      'Jersey 25': 'Fusion Pixel 12px',
+      'Pixelify Sans': 'Fusion Pixel 12px',
+      'Press Start 2P': 'Fusion Pixel 12px',
+      VT323: 'Fusion Pixel 12px',
+      DotGothic16: 'Fusion Pixel 12px',
     },
   },
   'zh-TW': {
@@ -255,6 +261,7 @@ export const FONT_MAP = {
       'Gowun Dodum': 'Nunito',
       'Ma Shan Zheng': 'Caveat Brush',
       'Nanum Brush Script': 'Caveat Brush',
+      'Fusion Pixel 12px': 'Pixelify Sans',
     },
   },
 }

@@ -231,11 +231,20 @@ the latest stable release
 Source, not Resource Han Rounded. The sliced CN regular/bold faces retain their
 upstream names.
 
+Fusion Pixel 12px derives from TakWolf/fusion-pixel-font 2026.11.10
+(https://github.com/TakWolf/fusion-pixel-font/releases/tag/2026.11.10), copyright 2022
+TakWolf, under SIL OFL 1.1 with no Reserved Font Name; only its 12px proportional
+Simplified Chinese build is used, with its upstream internal names. It is built from
+Ark Pixel (copyright 2021 TakWolf), Cubic 11 (with the notices of JF Dot M+H 12,
+copyright 2005 M+ FONTS PROJECT, and M+ BITMAP FONTS, copyright 2002-2004 COZ) and
+Galmuri (copyright 2019-2025 Lee Minseo), each under SIL OFL 1.1; their license texts
+follow its own in packages/fonts/hosted/font1-fusionpixel12px/LICENSE-OFL.
+
 These modified fonts are unicode-range WOFF2 slices made with FontTools 4.63.0
 and Brotli 1.2.0; all source characters, layout features and hinting are retained.
 Copyright and license records remain intact. Original full license texts are
 beside the families in packages/fonts/hosted/{gladofficewenkaigb,
-gladofficejoysans,zhuquefangsong,resourcehanroundedcn}/ and in the generated
+gladofficejoysans,zhuquefangsong,resourcehanroundedcn,font1-fusionpixel12px}/ and in the generated
 web third-party notices. Pinned source hashes, naming decisions and reproduction
 are recorded in ASSET-MODIFICATIONS.md and packages/fonts/tools/*.json.
 

@@ -26,6 +26,7 @@ class SliceTests(unittest.TestCase):
             'gladofficejoysans': (9440, '1b06545e4e6f97be0cfc1bcab16bdd9e34157df0ed4bf427772ae37b8dfb92e7'),
             'zhuquefangsong': (12882, '274ede2aebcf1fab31c24241846389413b4a850d29c170fe8e372b1acef04211'),
             'resourcehanroundedcn': (30887, '976e37f897170e3d9f117732cb5652c9bf50fb4656e7f071cf9a0c68bf5c120e'),
+            'font1-fusionpixel12px': (38213, '6c363863bd131902bceb28bfab9dc2fa06db75560f807618473e3ce223460b1d'),
         }
         for slug, (count, digest) in expected.items():
             with self.subTest(family=slug):
@@ -188,5 +189,40 @@ class SliceTests(unittest.TestCase):
             profile['archive'] = {'file': archive.name,
                                   'sha256': hashlib.sha256(archive.read_bytes()).hexdigest()}
             family['fonts'][0]['sha256'] = '0' * 64
+            with self.assertRaisesRegex(ValueError, 'SHA-256 mismatch'):
+                build_family(profile, family, ['U+20-7F'], root / 'hosted', 1)
+
+    def bundled_fixture(self, directory):
+        root, profile, family = self.family_fixture(directory)
+        family['fonts'] = family['fonts'][:1]
+        licenses = {'LICENSES/one/OFL.txt': 'First component license',
+                    'LICENSES/two/LICENSE.txt': 'Second component license'}
+        archive = root / 'fonts.zip'
+        with zipfile.ZipFile(archive, 'w') as output:
+            output.write(root / family['fonts'][0]['file'], family['fonts'][0]['file'])
+            for name, text in licenses.items():
+                output.writestr(name, text)
+        profile['archive'] = {'file': archive.name,
+                              'sha256': hashlib.sha256(archive.read_bytes()).hexdigest()}
+        profile['bundledLicenses'] = [
+            {'file': name, 'sha256': hashlib.sha256(text.encode()).hexdigest()}
+            for name, text in licenses.items()]
+        return root, profile, family, licenses
+
+    def test_bundled_licenses_follow_the_pinned_license_verbatim(self):
+        # docs/spec/fonts.md, The pixel Chinese family: a font made from other fonts ships
+        # their licences after its own, in the one license file every notice reads
+        with tempfile.TemporaryDirectory() as directory:
+            root, profile, family, licenses = self.bundled_fixture(directory)
+            build_family(profile, family, ['U+20-7F'], root / 'hosted', 1)
+            shipped = (root / 'hosted/testsans/OFL.txt').read_text()
+            self.assertTrue(shipped.startswith('Fixture license preserved verbatim'))
+            positions = [shipped.index(f'\n\n=== {name} ===\n\n{text}') for name, text in licenses.items()]
+            self.assertEqual(positions, sorted(positions))
+
+    def test_bundled_licenses_must_match_pinned_hashes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root, profile, family, _ = self.bundled_fixture(directory)
+            profile['bundledLicenses'][1]['sha256'] = '0' * 64
             with self.assertRaisesRegex(ValueError, 'SHA-256 mismatch'):
                 build_family(profile, family, ['U+20-7F'], root / 'hosted', 1)

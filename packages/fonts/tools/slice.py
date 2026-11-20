@@ -98,6 +98,19 @@ def slice_font(source, output, points):
         raise RuntimeError(result.stderr)
 
 
+def archive_member(archive_path, asset):
+    """The bytes of `asset['file']` in the release archive, checked against its pin."""
+    if archive_path.suffix == '.zip':
+        with ZipFile(archive_path) as package:
+            data = package.read(asset['file'])
+    else:
+        data = subprocess.run(['7z', 'x', '-so', str(archive_path), asset['file']],
+                              check=True, capture_output=True).stdout
+    if hashlib.sha256(data).hexdigest() != asset['sha256']:
+        raise ValueError(f'SHA-256 mismatch: {asset["file"]} in {archive_path}')
+    return data
+
+
 def build_family(profile, family, reference, output, jobs):
     cache = CACHE / profile['source'].rstrip('/').split('/')[-1] / profile['version']
     license_path = verified_download(profile['licenseUrl'],
@@ -107,19 +120,18 @@ def build_family(profile, family, reference, output, jobs):
     if archive:
         archive_path = verified_download(profile['downloadBase'] + archive['file'],
                                          cache / archive['file'], archive['sha256'])
+    # A font made from other fonts ships their licences (`bundledLicenses`, pinned archive
+    # members) after its own, each under a `=== <archive path> ===` line, in the one license
+    # file (OFL texts hold lines of hyphens themselves).
+    license_text = license_path.read_bytes()
+    for asset in profile.get('bundledLicenses', []):
+        license_text += (f'\n\n=== {asset["file"]} ===\n\n'.encode()
+                         + archive_member(archive_path, asset))
     sources = []
     for asset in family['fonts']:
         source = cache / asset['file']
         if archive:
-            if archive_path.suffix == '.zip':
-                with ZipFile(archive_path) as package:
-                    data = package.read(asset['file'])
-            else:
-                data = subprocess.run(['7z', 'x', '-so', str(archive_path), asset['file']],
-                                      check=True, capture_output=True).stdout
-            if hashlib.sha256(data).hexdigest() != asset['sha256']:
-                raise ValueError(f'SHA-256 mismatch: {asset["file"]} in {archive_path}')
-            source.write_bytes(data)
+            source.write_bytes(archive_member(archive_path, asset))
         else:
             source = verified_download(profile['downloadBase'] + asset['file'],
                                        source, asset['sha256'])
@@ -173,7 +185,7 @@ def build_family(profile, family, reference, output, jobs):
             if path.name not in keep:
                 path.unlink()
     unshare(directory / profile['licenseFile'])
-    shutil.copyfile(license_path, directory / profile['licenseFile'])
+    (directory / profile['licenseFile']).write_bytes(license_text)
     unshare(directory / 'faces.json')
     (directory / 'faces.json').write_text(json.dumps({'ranges': ranges, 'faces': faces},
                                                   separators=(',', ':')) + '\n')

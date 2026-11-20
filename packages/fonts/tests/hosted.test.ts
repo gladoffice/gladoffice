@@ -7,11 +7,15 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { FONT_CATALOG } from '../src/catalog'
 import { HOSTED, MATH_FAMILY, type HostedFaces } from '../src/hosted'
+import { fontSite } from '../src/sites.mjs'
 import { woff2ToSfnt } from '../src/woff2'
 
 const FONTS = fileURLToPath(new URL('../hosted', import.meta.url))
 const PACKAGES = fileURLToPath(new URL('../..', import.meta.url))
 const MiB = 1024 * 1024
+
+// the line before each licence bundled after a family's own (fonts.md, The pixel Chinese family)
+const SEPARATOR = /\n\n=== (.+) ===\n\n/
 
 const facesOf = (slug: string) =>
   JSON.parse(readFileSync(join(FONTS, slug, 'faces.json'), 'utf8')) as HostedFaces
@@ -24,6 +28,7 @@ describe('self-hosted fonts', () => {
       ['joy-sans', 'v2.0.1'],
       ['zhuque-fangsong', 'v0.212'],
       ['resource-han-rounded', 'v0.990'],
+      ['fusion-pixel', '2026.11.10'],
     ]) {
       const profile = JSON.parse(
         readFileSync(join(FONTS, '..', 'tools', `${profileName}.json`), 'utf8'),
@@ -44,11 +49,12 @@ describe('self-hosted fonts', () => {
         expect(info.subsets).toContain('chinese-simplified')
         expect(info.subsets).toEqual([...family.subsets].sort())
         for (const font of family.fonts) expect(font.sha256).toMatch(/^[a-f0-9]{64}$/)
-        expect(
-          createHash('sha256')
-            .update(readFileSync(join(FONTS, info.slug, info.licenseFile)))
-            .digest('hex'),
-        ).toBe(profile.licenseSha256)
+        // the pinned license first; a font made from other fonts appends theirs (below)
+        const license = readFileSync(join(FONTS, info.slug, info.licenseFile))
+        const own = profile.bundledLicenses
+          ? license.subarray(0, license.indexOf('\n\n=== '))
+          : license
+        expect(createHash('sha256').update(own).digest('hex')).toBe(profile.licenseSha256)
         const { ranges, faces } = facesOf(info.slug)
         expect(ranges.slice(0, reference.length)).toEqual(reference)
         expect(new Set(faces.map((face) => face.weight[0]))).toEqual(new Set(info.weights))
@@ -62,6 +68,33 @@ describe('self-hosted fonts', () => {
         ).toBe(info.bytes)
       }
     }
+  })
+
+  it('the pixel Chinese family is on font1 with its component licences', () => {
+    const profile = JSON.parse(
+      readFileSync(join(FONTS, '..', 'tools', 'fusion-pixel.json'), 'utf8'),
+    )
+    const info = HOSTED['Fusion Pixel 12px']!
+    expect(info.slug).toBe('font1-fusionpixel12px')
+    expect(fontSite(info.slug)).toBe(1)
+    expect(info.subsets).toEqual(expect.arrayContaining(['chinese-simplified', 'chinese-traditional']))
+    expect(info.source!.files.map((font) => font.file)).toEqual([
+      'fusion-pixel-12px-proportional-zh_hans.ttf',
+    ])
+    // the bundled licences follow the pinned one verbatim, each under its archive path
+    // (split with a capturing group: own text, then path and text for each bundled one)
+    const [, ...parts] = readFileSync(join(FONTS, info.slug, info.licenseFile), 'utf8').split(
+      SEPARATOR,
+    )
+    const bundled = profile.bundledLicenses as { file: string; sha256: string }[]
+    expect(parts.filter((_, i) => i % 2 === 0)).toEqual(bundled.map((asset) => asset.file))
+    bundled.forEach((asset, i) => {
+      const text = parts[2 * i + 1]!
+      expect(createHash('sha256').update(text).digest('hex'), asset.file).toBe(asset.sha256)
+    })
+    // a font site holds at most 20,000 files (docs/spec/architecture.md, Fonts site)
+    const onFont1 = Object.values(HOSTED).filter((family) => fontSite(family.slug) === 1)
+    expect(onFont1.reduce((sum, family) => sum + family.files + 2, 0)).toBeLessThan(18_000)
   })
 
   it('Xiaolai families have pinned sources and Noto SC ranges with complete script slices', () => {
