@@ -937,7 +937,7 @@
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
       "tests": [
-        "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+0, Ctrl+1 and Ctrl+= set the zoom"
+        "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+0, Ctrl+Alt+0, Ctrl+Alt+1, Ctrl+1 and Ctrl+= set the zoom, by key code and wherever focus is in the editor"
       ],
       "status": "covered"
     },
@@ -957,7 +957,7 @@
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
       "tests": [
-        "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+0, Ctrl+1 and Ctrl+= set the zoom"
+        "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+0, Ctrl+Alt+0, Ctrl+Alt+1, Ctrl+1 and Ctrl+= set the zoom, by key code and wherever focus is in the editor"
       ],
       "status": "covered"
     },
@@ -967,7 +967,7 @@
       "surface": "shortcut",
       "defined": "apps/svg/src/components/ShortcutsModal/ShortcutsModal.svelte",
       "tests": [
-        "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+0, Ctrl+1 and Ctrl+= set the zoom"
+        "apps/svg/src/hooks/commands-shortcuts.test.ts › Ctrl+0, Ctrl+Alt+0, Ctrl+Alt+1, Ctrl+1 and Ctrl+= set the zoom, by key code and wherever focus is in the editor"
       ],
       "status": "covered"
     },

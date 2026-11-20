@@ -52,8 +52,6 @@
     | 'text'
     | 'unlock'
     | 'warning'
-    | 'zoomIn'
-    | 'zoomOut'
 
   /** The icon each layer type wears in the layer lists and the inspector. */
   export const NODE_ICONS: Record<SceneNode['type'], IconName> = {
@@ -93,8 +91,6 @@
     loop: lucide.Repeat,
     record: lucide.Circle,
     snap: lucide.Magnet,
-    zoomIn: lucide.ZoomIn,
-    zoomOut: lucide.ZoomOut,
     plus: lucide.Plus,
     minus: lucide.Minus,
     close: lucide.X,

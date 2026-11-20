@@ -28,7 +28,8 @@ describe('hit areas', () => {
     ['.bone-ik-one', 'min-height', C],
     ['.export-loop-option', 'min-height', C],
     ['.paint-kind-tabs button', 'min-height', C],
-    ['.zoom-controls button', 'height', C],
+    ['.zoom-button', 'height', C],
+    ['.zoom-percent', 'height', C],
   ])('panel and timeline controls are 24 to 28 px: %s %s', (selector, property, value) => {
     expect(last(plain, `.gladoffice-svg ${selector}`, property)).toBe(value)
   })

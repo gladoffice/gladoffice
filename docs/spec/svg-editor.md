@@ -233,9 +233,30 @@ Alpha ships it on, with no Preview label. With it off:
 - **Align** with two or more layers aligns them to each other; with one layer it aligns it
   to the artboard. Distribute horizontally and vertically show beside Align with two or
   more layers and act from three; with two they are disabled.
-- **Navigation:** the wheel pans the canvas (Shift + wheel sideways), Ctrl/Cmd + wheel zooms
-  at the pointer; Ctrl/Cmd+= and Ctrl/Cmd+- zoom in and out, Ctrl/Cmd+0 fits the artboard,
-  Ctrl/Cmd+1 shows it at 100 %.
+- **Navigation:** the wheel pans the canvas (Shift + wheel sideways), Ctrl/Cmd + wheel (and
+  a trackpad pinch, which arrives as Ctrl + wheel) zooms at the pointer, as in the design
+  editor.
+- <a id="zoom"></a>**Zoom** (owner request, 2026-11-20): the zoom runs from 10 % to 800 %.
+  - **Keys**, the shared `editorZoomKey` (`@gladoffice/ui/zoom-keys`, editors.md, Zoom
+    keys, loaded with the zoom group), wherever focus is in the editor or on nothing,
+    except in a field and a modal dialog, and read on the window's way down so no control
+    keeps them: Ctrl/Cmd+=
+    (or +) and Ctrl/Cmd+− zoom in and out by 125 %, Ctrl/Cmd+0 is Fit width & height,
+    Ctrl/Cmd+Alt+0 Fit width and Ctrl/Cmd+Alt+1 100 % (Ctrl/Cmd+1 too, as before). They
+    match the key codes too (`Equal`, `Minus`, `NumpadAdd`, `NumpadSubtract`, `Digit0`,
+    `Numpad0`, `Digit1`), so any layout works, and keep the browser from zooming the page.
+  - **The zoom group** at the canvas's bottom right, in place of the old −/percent/+/Fit
+    widget (no status bar): the shared `@gladoffice/ui/svelte/ZoomGroup.svelte`, as in the
+    design editor: Zoom out, the slider (10 % at the left end, 100 % at the centre tick,
+    800 % at the right), Zoom in, the editable percentage (clamped to 10–800 %), **Fit
+    width** and **Fit width & height**, with the fits' keys in their tooltips. Below 640 px
+    the slider is hidden. The group (and with it the keys) loads after the editor's first
+    open, so the first open does not grow (quality.md, Budgets).
+  - **The fits** mean what they mean in the design editor: Fit width & height puts the
+    whole artboard inside the canvas (the fit margins as when it comes up), Fit width
+    fills the canvas's width with the artboard's width (a taller artboard then starts at
+    the top, where a fitted one would), both at most 200 %. The fit an artboard comes up
+    with, and after a mode change, stays as it was: the whole artboard, never above 100 %.
 - **New documents** are white (`background` `#ffffff`). **Add stroke** gives a dark
   neutral stroke (`#171a21`, 2 px), never the fill's blue, so the click shows.
 - **Artboard settings** (owner decision, 2026-11-12): with nothing selected, Properties
@@ -1034,7 +1055,8 @@ Exclude for two shapes`
 - `the context menu stays inside the window`
 - `one layer aligns to the artboard`
 - `the wheel pans and Ctrl+wheel zooms`
-- `Ctrl+0, Ctrl+1 and Ctrl+= set the zoom`
+- `Ctrl+0, Ctrl+Alt+0, Ctrl+Alt+1, Ctrl+1 and Ctrl+= set the zoom, by key code and wherever focus is in the editor`
+- `the zoom group reads −, slider, +, percentage, Fit width and Fit width & height`
 - `the pen draws a line to the pointer between clicks`
 - `Ctrl+Z and Backspace remove the last pen or polygon point`
 - `the active drawing tool shows its hint`
