@@ -20,15 +20,16 @@ export const en = {
   // About
   aboutTitle: 'About {brand}',
   aboutDescription:
-    'GladOffice is a free office suite that runs in your browser, with no account. Your files stay on your device.',
-  aboutIntro: '{brand} is a free office suite that runs in your browser.',
+    'GladOffice is a free, open-source office suite for your browser and desktop, with no account and no tracking. Your files stay on your device.',
+  aboutIntro: '{brand} is a free, open-source office suite for your browser and desktop.',
   aboutApps:
-    'It has documents, spreadsheets, presentations, PDF, design, web and app mockups, and code and text.',
-  aboutNoAccount: 'No account needed.',
+    'It has documents, spreadsheets, presentations, PDF, design, web and app mockups, video, images, vector drawings, music, audio, and code and text.',
+  aboutNoAccount: 'No account needed, and no tracking.',
   aboutOffline: 'Works offline.',
   aboutLocal: 'Your files stay on your device.',
   aboutFormats: 'Opens and saves Word, Excel, PowerPoint and PDF files.',
-  aboutAi: 'Optional AI with your own provider.',
+  aboutAi:
+    'Optional AI with your own provider. Text recognition, background removal, object removal and text to speech run on your device.',
   versionHeading: 'Version',
   version: 'Version {version}',
   licensesPointer: 'Source code, licences and permissions: {licenses}.',
@@ -89,7 +90,8 @@ export const en = {
     'GenOffice by Mainfunc, Inc. (Genspark), Apache-2.0 (the document editor, and the engines that read, write and convert .docx, .xlsx and .pptx files);',
   builtOnDocs: 'Tiptap and ProseMirror (Docs);',
   builtOnSheets: 'Univer, React, IronCalc and Calamine (Sheets);',
-  builtOnPdf: 'PDFium, PDF.js, pdf-lib, Tesseract and QuickJS (PDF);',
+  builtOnPdf:
+    'PDFium, PDF.js, pdf-lib, Tesseract and QuickJS (PDF; Tesseract also recognises text in images);',
   builtOnCode: 'CodeMirror, marked, KaTeX and Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow and tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz and Mediabunny (layout, fonts and video);',
@@ -145,32 +147,32 @@ export const en = {
   noneTracking: 'No advertising, and no tracking by social media plugins.',
   noneAccounts: 'No accounts.',
   noneCookies:
-    'No cookies or similar data sent to a server. What GladOffice keeps in your browser (settings such as language and theme, recent files, recovery copies) is only there to make the app work: it stays in your browser, is never synced between devices, and is deleted when you clear your browser data for this site. The site itself is static; the app runs locally in your browser.',
+    'No cookies or similar data sent to a server. What GladOffice keeps in your browser (your settings, such as language, theme and the name you give for comments; recent files; recovery copies) is only there to make the app work: it stays in your browser, is never synced between devices, and is deleted when you clear your browser data for this site. The site itself is static; the app runs locally in your browser.',
   noneFonts:
     'No external fonts. All fonts are hosted on our own domain; we do not use Google Fonts or any other font service.',
   noneResources:
     'No external resources. Templates and other files are hosted on our own domain; we do not hotlink or embed content from other sites.',
   documentsHeading: 'Your documents',
   documentsText:
-    'The documents you open, create and edit never leave your device. The list of recent files and the recovery copies that protect unsaved work are kept in your browser’s storage (IndexedDB). The offline cache holds only the app, templates and fonts, never your documents.',
+    'The documents you open, create and edit never leave your device. The list of recent files and the recovery copies that protect unsaved work are kept in your browser’s storage (IndexedDB). The offline cache holds only the app and the files it downloads from our own sites (templates, images, music and fonts, and the converter, text recognition data, AI models and voices once you have used them), never your documents.',
   aiHeading: 'AI',
   aiText:
-    'AI is off by default. Only after you configure your own AI provider and press Send does content go, directly from your browser, to that provider, under its privacy policy. There is no server of ours in between, and your keys stay on your device.',
+    'AI is off by default. Only after you configure your own AI provider and press Send does content go, directly from your browser, to that provider, under its privacy policy. There is no server of ours in between, and your keys stay on your device. Text recognition, background removal, object removal with AI and text to speech need no provider: they run on your device, with models and data downloaded from our own site the first time you use them, and what they process stays on your device.',
   externalHeading: 'External content in documents',
   externalText:
-    'Images that a document links from other sites are not loaded: GladOffice shows a placeholder or a link instead, so opening a document never contacts another site.',
+    'Images that a document links from other sites are not loaded: GladOffice shows a placeholder or a link instead, so opening a document never contacts another site. Embedded content that you add yourself in Design, Website & App and Slides, such as a video or a map, loads from its site only after you press Preview; a site you export loads it as usual. When you sign a document with a timestamp, only a fingerprint of the signature goes to the timestamp server you name.',
   logsHeading: 'Server logs',
   logsText:
     'The site is static pages hosted on Cloudflare; we run no server of our own and keep no access logs. To deliver pages and block attacks, Cloudflare processes technical details of each visit (such as IP address and browser details, and a security cookie when needed) under {cloudflarePolicy}, not under our control. We have switched off every optional Cloudflare statistics feature (such as Web Analytics and browser performance insights), and our pages carry no analytics script of any kind; the dashboard shows only the platform’s built-in totals, never individual visitors.',
   cloudflarePolicy: 'its own privacy policy',
   logsOtherSites:
-    'Our other sites under gladoffice.com (the template sites, tmpl…; the font sites, font…; the image sites, img…) and the files of the document converter are hosted the same way.',
+    'Our other sites under gladoffice.com (the template sites, tmpl…; the font sites, font…; the image sites, img…; the style site’s pictures, thumb… and preview…; the desktop app’s package repository, apt…) and the files of the document converter are hosted the same way.',
   extensionHeading: 'Browser extension and AI tools on your computer',
   extensionText:
     'The GladOffice browser extension is optional. It runs only on gladoffice.com, asks for a single permission (to talk to a program on your computer), collects nothing and sends nothing to the internet. It only passes messages between the GladOffice page and the GladOffice command-line tool on your computer, through which an AI tool you run yourself can read and edit the documents open in the page. Nothing connects until you allow it on the page; while a tool is connected the page says so, and you can disconnect at any time. The desktop app accepts the same connections, only from your own computer. What such a tool sends on to its AI provider is up to that tool and that provider.',
   desktopHeading: 'Desktop and mobile apps, command line',
   desktopText:
-    'The desktop and mobile apps and the command-line tool collect nothing. In the apps, AI works as described above, except that requests go out from the app rather than from a browser, and keys you choose to remember are kept in the system’s secure storage. The command-line tool makes no network requests of its own.',
+    'The desktop and mobile apps and the command-line tool collect nothing. In the apps, AI works as described above, except that requests go out from the app rather than from a browser, and keys you choose to remember are kept in the system’s secure storage. The desktop app looks for a new version on GitHub, where its releases are published, about once a day, sending no identifier beyond its version number; in Updates & storage you can choose to be told first or not to check at all. The command-line tool makes no network requests of its own.',
   changesHeading: 'Changes',
   changesText: 'When this page changes, we update the date at its end.',
   questionsHeading: 'Suggestions and questions',

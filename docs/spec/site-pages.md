@@ -55,7 +55,7 @@ to the app's Install address and carry no About dialog`.
   The bar fits phones and both text directions. Content follows the bar directly,
   with the Privacy update date (`PRIVACY_UPDATED`, never the build date) formatted
   for the page language. After the content every page, 404 included, ends with the site
-  footer (shell.md, Site footer): the logo, Styles, About, Privacy, Licenses and GitHub,
+  footer (shell.md, Site footer): the logo, Styles, Knowledge, About, Privacy, Licenses and GitHub,
   with the current page's link marked `aria-current="page"` (owner decision, 2026-11-02).
 - **Links.** Inside the site, links are relative. External links lead to
   Cloudflare's privacy policy, the GitHub repository (and its source folders),
@@ -155,10 +155,12 @@ The app's own routes are hash routes, so they never reach it.
 
 ## Content
 
-- **About.** What GladOffice is (a free office suite in the browser: documents,
-  spreadsheets, presentations, PDF, design, web and app mockups, code and text; no
-  account; works offline; files stay on the device; opens and saves Word, Excel,
-  PowerPoint and PDF files; optional AI with the user's own provider), the version with
+- **About.** What GladOffice is (a free, open-source office suite for the browser and the
+  desktop: documents, spreadsheets, presentations, PDF, design, web and app mockups, video,
+  images, vector drawings, music, audio, code and text; no account and no tracking; works
+  offline; files stay on the device; opens and saves Word, Excel, PowerPoint and PDF files;
+  optional AI with the user's own provider, while text recognition, background removal,
+  object removal and text to speech run on the device; 2026-11-20), the version with
   its build commit (inserted as a left-to-right isolate, `<bdi dir="ltr">`, so Arabic and
   Hebrew show `1.0.0-alpha.1 (…)` in order; the same in the Install dialog's title; 2026-11-01), the
   contact address and a link to Privacy. The former source and
@@ -169,10 +171,19 @@ The app's own routes are hash routes, so they never reach it.
   with the plain name, and the inline style sheet carries the two font subsets as data URLs.
 - **Privacy** (the owner's outline in `TODO.md`): what we don't have (analytics, ad and
   social tracking, accounts, cookies or similar sent to a server, external fonts,
-  external resources); documents; AI; external content in documents; server logs (the
-  owner's text, naming `tmpl0.gladoffice.com`, `font0.gladoffice.com` and the converter
+  external resources; what stays in the browser: settings, including the name given for
+  comments, recent files and recovery copies); documents (the offline cache holds the app and
+  the files of our own sites, never documents); AI (the user's own provider, and the tools
+  that run on the device with files downloaded from our own origin on first use: text
+  recognition, background removal, AI fill, text to speech); external content in documents
+  (linked images are not loaded, embeds the user added load after Preview
+  ([design-objects.md](editors/design-objects.md#embeds-design-website--app-slides-owner-decision-2026-11-03)),
+  a PDF timestamp sends only the signature's hash to the server the user names); server logs (the
+  owner's text, naming the template, font, image, style-picture and apt sites and the converter
   files); the browser extension and AI tools on the user's computer (the bridge,
-  `docs/spec/browser-bridge.md`); desktop and mobile apps and command line; changes; suggestions and questions; the date.
+  `docs/spec/browser-bridge.md`); desktop and mobile apps and command line (the desktop
+  update check on GitHub and its setting, [desktop.md](desktop.md#updates)); changes;
+  suggestions and questions; the date (2026-11-20 for the Alpha text).
   AI requests go only to the user's own provider; no separate decision service is
   named (owner, 2026-10-26).
 
@@ -182,7 +193,7 @@ The app's own routes are hash routes, so they never reach it.
 head, theme, language fallback and navigation as About and Privacy. The page has these
 short sections: open source (MIT, LICENSE and repository), ownership of users' files,
 additional permission, templates, pictures (CC0), icons (Phosphor Icons, Octicons and Fluent UI
-System Icons under MIT, Lucide under ISC; release audit 2026-11-17), 408 font families (OFL or Apache,
+System Icons under MIT, Lucide under ISC; release audit 2026-11-17), 410 font families (OFL or Apache,
 embedding, reserved names and OFL's ban on selling fonts alone), music and sounds,
 upstream and third-party credits, source offers, trademarks and copyright contact.
 
@@ -202,14 +213,15 @@ third-party components retain their own licences; the permission covers users' w
 
 The music section distinguishes CC0 score data (`.gladmusic`, notes, rhythm and
 instrument choice) from MIT synthesizer code, MIT instrument parameter files and the
-22 MIT slide sound recipes. No recordings ship; instrument models and five sound
+101 MIT slide sound recipes (the first 22 and the SFX1 set; sound-effects.md). No recordings ship; instrument models and five sound
 recipes were analysed from references kept outside the repository. Thank the score
 sources (OpenScore, PDMX, Mutopia and those in NOTICE). Exported MP3, WAV, FLAC, M4A,
 PDF/PNG/SVG scores and videos fall under the additional permission.
 
 Credits name GenOffice (Apache-2.0, Genspark), PDFium, PDF.js, HarfBuzz, QuickJS,
-Tesseract, three.js (3D models and scenes), and ONNX Runtime and U²-Net (Remove Background,
-editors.md). The PDF and design editors are GladOffice code (Apache-2.0), with no separate
+Tesseract (PDF, and text recognition in images), three.js (3D models and scenes), ONNX
+Runtime and U²-Net (Remove Background, editors.md), MI-GAN (the picture editor's AI fill) and
+Kokoro with its pronunciation data (text to speech). The PDF and design editors are GladOffice code (Apache-2.0), with no separate
 internal-project attribution in public notices, READMEs or generated licence files. Links
 lead to `licenses/LICENSE`, `licenses/NOTICE` and `licenses/THIRD-PARTY-NOTICES.txt`.
 Source offers link to the MPL-2.0 MTX decoder's `packages/pptx-engine/src/vendor/mtx`
