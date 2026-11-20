@@ -113,7 +113,7 @@
       "files": [
         "packages/image-editor/src/editor/ToolOptions.svelte"
       ],
-      "pattern": "title=\\{ed\\.t\\('(\\w+)'\\)\\} aria-label",
+      "pattern": "title=\\{ed\\.t\\('(\\w+)'\\)\\}\\s+aria-label",
       "prefix": "options.transform."
     },
     {

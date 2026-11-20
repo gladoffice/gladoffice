@@ -4789,6 +4789,17 @@
       "status": "covered"
     },
     {
+      "id": "toolbar.top.Play full screen (⌥⌘P)",
+      "label": "Play full screen (⌥⌘P)",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/video/PlayFullScreen.test.ts › Play full screen plays the video from the playhead"
+      ],
+      "status": "covered",
+      "note": "the same button's tooltip, which names its keys (quality.md, Shortcut display)"
+    },
+    {
       "id": "toolbar.top.Present",
       "label": "Present",
       "surface": "toolbar",
@@ -4798,6 +4809,18 @@
         "e2e/web/slides-show.spec.ts › a slide number and Enter jump"
       ],
       "status": "covered"
+    },
+    {
+      "id": "toolbar.top.Present full screen (⌥⌘P)",
+      "label": "Present full screen (⌥⌘P)",
+      "surface": "toolbar",
+      "defined": "packages/artboard/src/components/toolbar/TopBar.svelte",
+      "tests": [
+        "e2e/web/slides-show.spec.ts › the pen draws in the show and B blanks the screen",
+        "e2e/web/slides-show.spec.ts › a slide number and Enter jump"
+      ],
+      "status": "covered",
+      "note": "the same button's tooltip, which names its keys (quality.md, Shortcut display)"
     },
     {
       "id": "toolbar.top.Slide show options",
@@ -5853,6 +5876,18 @@
       "note": "same button as Present, labelled for a video"
     },
     {
+      "id": "panel.status.Play full screen (⌥⌘P)",
+      "label": "Play full screen (⌥⌘P)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/StatusBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/video/PlayFullScreen.test.ts › a video's Present reads Play full screen",
+        "packages/artboard/src/components/panels/StatusBar.test.ts › Present in the status bar starts the show like the top bar"
+      ],
+      "status": "covered",
+      "note": "the same button's tooltip, which names its keys (quality.md, Shortcut display)"
+    },
+    {
       "id": "panel.status.Present",
       "label": "Present",
       "surface": "panel",
@@ -5862,6 +5897,18 @@
         "e2e/web/status-zoom.spec.ts › Slides: the fits work with the rail collapsed and in Slide Master view"
       ],
       "status": "covered"
+    },
+    {
+      "id": "panel.status.Present full screen (⌥⌘P)",
+      "label": "Present full screen (⌥⌘P)",
+      "surface": "panel",
+      "defined": "packages/artboard/src/components/panels/StatusBar.svelte",
+      "tests": [
+        "packages/artboard/src/components/panels/StatusBar.test.ts › Present in the status bar starts the show like the top bar",
+        "e2e/web/status-zoom.spec.ts › Slides: the fits work with the rail collapsed and in Slide Master view"
+      ],
+      "status": "covered",
+      "note": "the same button's tooltip, which names its keys (quality.md, Shortcut display)"
     },
     {
       "id": "panel.templates.Preview",

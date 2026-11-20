@@ -949,8 +949,7 @@
   {@attach guardMiddlePaste}
   role="application"
   tabindex="-1"
-  data-file-drop
-  data-command="canvas.marquee"
+  data-file-drop data-command="canvas.marquee"
   class="artboard-viewport"
   style:cursor={viewportCursor({
     panning,
