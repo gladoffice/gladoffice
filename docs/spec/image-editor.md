@@ -224,9 +224,10 @@ transform's frame, applied with Apply`; E2E (`e2e/web/image-editor-rotate.spec.t
   there were. The hint ("Drag a corner to warp, Shift+drag to scale, drag inside to move")
   shows after Cancel and Apply only while the frame is pending, as Warp shows its own; the
   Move tool shows no hint otherwise (owner decision, 2026-11-20). The Transform button's
-  label is a late string (Budgets, the late dictionary `src/late/`), and the button, the
-  pending Cancel and Apply and the hint sit after the Warp button by CSS `order` from the
-  lazily loaded options, so the options bar itself does not grow. Acceptance
+  label is a late string (Budgets, the late dictionary `src/late/`). The button, the pending
+  Cancel and Apply and the hint come after the Warp button in the DOM as on screen, so Tab
+  follows the visual order: the options bar draws the lazily loaded options a second time
+  after the modes (`after`), which costs the bar a few bytes only. Acceptance
   (`tests/rotate-angle.test.ts`): `the Move tool's Transform button starts the free
 transform after Warp and the hint shows only while it is pending`, `the free transform's
 keys are Ctrl/⌘+T and Ctrl/⌘+Alt+Shift+T`; E2E (`e2e/web/image-editor-rotate.spec.ts`):
