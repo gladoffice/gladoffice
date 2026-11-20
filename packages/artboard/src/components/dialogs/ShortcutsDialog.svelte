@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import { IS_MAC } from '@gladoffice/i18n'
-  import { t } from '../../i18n'
+  import { t, tLiteral } from '../../i18n'
   import { resolveKind } from '../../export/html/kind'
   import { editor } from '../../store/editorStore.svelte'
   import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
@@ -109,7 +109,7 @@
       title: t(g.title),
       rows: g.rows.map(([keys, label]) => ({ label: t(label), keys: [t(keys)] })),
     }))}
-    note={t('On a Mac, use ⌘ for Ctrl and ⌥ for Alt.')}
+    note={tLiteral('On a Mac, use ⌘ for Ctrl and ⌥ for Alt.')}
     onClose={() => (ui.dialog = null)}
   />
 {/if}

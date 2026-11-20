@@ -39,13 +39,21 @@ export async function setLang(lang: string): Promise<void> {
  * Svelte tracks it (markup, `$derived`), a plain lookup elsewhere (toasts, handlers).
  */
 export function t(source: string, params?: Params): string {
+  return format(platformShortcuts(lookup(source), locale.current), params, locale.current)
+}
+
+/**
+ * `t` without the shortcut rewrite, for a string that names the Mac keys themselves (the
+ * shortcuts list's "On a Mac, use ⌘ for Ctrl…"), which must keep its ⌘ and ⌥ everywhere.
+ */
+export function tLiteral(source: string, params?: Params): string {
+  return format(lookup(source), params, locale.current)
+}
+
+function lookup(source: string): string {
   const text = tables[locale.current]?.[source as MessageKey] ?? source
   // `Bold|icon weight`: English shows the word, without its context
-  return format(
-    platformShortcuts(text === source ? text.split('|')[0]! : text, locale.current),
-    params,
-    locale.current,
-  )
+  return text === source ? text.split('|')[0]! : text
 }
 
 /**
