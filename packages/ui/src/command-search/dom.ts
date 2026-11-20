@@ -36,7 +36,7 @@ export interface DomSourceOptions {
    * Commands with no control drawn now: shortcut-only and right-click-only ones, and controls
    * of parts not drawn (another ribbon tab), with `reveal` for those that have a place
    */
-  more?: () => readonly SearchCommand[]
+  more?: () => readonly SearchCommand[] | Promise<readonly SearchCommand[]>
   reveal?: (id: string) => Element | null | undefined | Promise<Element | null | undefined>
 }
 

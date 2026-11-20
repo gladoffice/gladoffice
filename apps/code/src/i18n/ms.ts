@@ -20,6 +20,8 @@ export default {
   editorLabel: 'Teks {name}',
   notText: '“{name}” bukan fail teks, jadi tidak boleh diedit di sini.',
   copyErrorDetails: 'Laporkan di GitHub',
+  toolbar: 'Toolbar',
+  statusBar: 'Status bar',
   previewTooLarge: 'Fail terlalu besar untuk pratonton (had {limit} MB).',
   previewTooComplex:
     'Fail terlalu rumit untuk pratonton: sarang terlalu dalam atau bacaan terlalu lama.',

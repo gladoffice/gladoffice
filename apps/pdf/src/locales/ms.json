@@ -228,7 +228,8 @@
     "zoomLevel": "Tahap zum",
     "fitWidth": "Muat pada lebar",
     "fitWidthHeight": "Muat pada lebar dan ketinggian",
-    "shortcuts": "Keyboard shortcuts"
+    "shortcuts": "Keyboard shortcuts",
+    "bar": "Status bar"
   },
   "dialogs": {
     "password": {

@@ -228,7 +228,8 @@
     "zoomLevel": "缩放级别",
     "fitWidth": "适应宽度",
     "fitWidthHeight": "适应宽高",
-    "shortcuts": "Keyboard shortcuts"
+    "shortcuts": "Keyboard shortcuts",
+    "bar": "Status bar"
   },
   "dialogs": {
     "password": {

@@ -3,6 +3,7 @@
 // the PDF editor really handles, each checked by tests/app/shortcut-rows.test.ts against its
 // key handlers. Keys are in Mac notation; the list shows them in the system's own names
 // (`platformShortcuts`). Loaded with the list, never in the first open.
+import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button';
 import type { en } from './locales/en';
 
 export type ShortcutLabel = keyof typeof en;
@@ -56,6 +57,13 @@ export const PDF_SHORTCUT_ROWS: readonly PdfShortcutRow[] = [
   { id: 'hand', group: 'scGroupTools', label: 'ribbon.home.hand', keys: ['H'] },
   { id: 'select', group: 'scGroupTools', label: 'ribbon.home.select', keys: ['V'] },
   { id: 'escape', group: 'scGroupTools', label: 'scEscape', keys: ['Esc'] },
+  // Alt+Q, ⌃⌘U on macOS (docs/spec/command-search.md, Keys)
+  {
+    id: 'search-commands',
+    group: 'scGroupTools',
+    label: 'scSearchCommands',
+    keys: [COMMAND_SEARCH_KEYS],
+  },
 
   { id: 'duplicate', group: 'scGroupText', label: 'scDuplicate', keys: ['⌘D'] },
   { id: 'select-all', group: 'scGroupText', label: 'scSelectAll', keys: ['⌘A'] },

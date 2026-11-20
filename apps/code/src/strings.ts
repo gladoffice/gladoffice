@@ -25,6 +25,9 @@ export const en = {
   editorLabel: 'Text of {name}',
   notText: '“{name}” is not a text file, so it cannot be edited here.',
   copyErrorDetails: 'Report on GitHub',
+  // where Search commands says a command lives (docs/spec/command-search.md)
+  toolbar: 'Toolbar',
+  statusBar: 'Status bar',
   // CodeMirror's search and go-to-line panels (searchPhrases)
   searchFind: 'Find',
   searchReplace: 'Replace',

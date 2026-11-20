@@ -53,14 +53,21 @@
     extraItems={[
       {
         label: t('file.print'),
+        command: 'file.print',
         shortcut: '⌘P',
         disabled: !hasDoc,
         separatorBefore: true,
         onSelect: onPrint,
       },
-      { label: t('file.properties'), disabled: !hasDoc, onSelect: onProperties },
+      {
+        label: t('file.properties'),
+        command: 'file.properties',
+        disabled: !hasDoc,
+        onSelect: onProperties,
+      },
       {
         label: t('file.cjkRegion'),
+        command: 'file.cjkRegion',
         separatorBefore: true,
         onSelect: () => (cjkOpen = true),
       },
