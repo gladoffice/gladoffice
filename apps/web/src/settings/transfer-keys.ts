@@ -4,7 +4,7 @@
  * up): every key the app stores is in one of these lists, which the export, the import and
  * the tests share. A key is a name, or a pattern for the keys made per kind or document.
  */
-export type Key = string | RegExp
+type Key = string | RegExp
 
 /** the categories, in the dialog's order */
 export const CATEGORIES = [

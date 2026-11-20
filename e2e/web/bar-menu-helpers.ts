@@ -4,7 +4,7 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 
 /** whether the bar shows its Menu in place of its icons */
-export const narrowBar = (page: Page) => page.locator('#bar-menu-button').isVisible()
+const narrowBar = (page: Page) => page.locator('#bar-menu-button').isVisible()
 
 /** opens the Menu and returns its list */
 export async function openBarMenu(page: Page): Promise<Locator> {

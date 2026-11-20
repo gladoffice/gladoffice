@@ -8,7 +8,7 @@
 import { reactiveStrings } from '@gladoffice/ui/svelte/reactive-strings'
 import { en } from './locales/en'
 
-export type LateKey = keyof typeof en
+type LateKey = keyof typeof en
 type Strings = Record<LateKey, string>
 
 /** a late string in UI language `code` (English until that language arrives) */

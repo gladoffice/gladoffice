@@ -21,7 +21,7 @@ type Group =
   | 'scGroupInsert'
   | 'scGroupView'
 
-export interface SheetsShortcutRow {
+interface SheetsShortcutRow {
   id: string
   group: Group
   /** a name of the list's own dictionary (`sc…`) or one Sheets already translates */
