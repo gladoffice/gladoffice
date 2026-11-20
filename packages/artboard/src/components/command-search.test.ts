@@ -4,8 +4,8 @@
 // Design, Slides, Website & App and Video, with nothing selected and with a text, a shape, an
 // image or three shapes selected, every command of the adapter (command-search.ts) has an id,
 // a name and a place, and showing it gives back the control that carries its id. Every
-// control drawn in the bars and the side panels has an id the search lists, so a control
-// added without one fails here. The aliases name only real ids.
+// control drawn in the bars has an id the search lists, so a control added without one fails
+// here. The aliases name only real ids.
 import { flushSync } from 'svelte'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -15,7 +15,6 @@ import { createImage, createShape, createText } from '../utils/factory'
 import type { ArtboardDocument, CanvasElement } from '../types'
 import { source } from './command-search'
 import { loadLazyParts } from './lazy-parts'
-import { TABS } from './panels/tabs'
 import { closeEditor, cmd, openEditor, stubBrowser } from './test-editor'
 import { ui } from './uiState.svelte'
 
@@ -60,26 +59,6 @@ const NOT_SEARCHED = [
   '[data-speaker-notes]',
 ].join(', ')
 
-/** in a side panel, the controls that are rows or tiles of a list, not commands */
-const PANEL_ITEMS = [
-  'panel.content.Close panel',
-  'panel.templates.apply',
-  'panel.templates.Size',
-  'panel.templates.Retry',
-  'panel.text.font-combination',
-  'panel.uploads.insert',
-  'panel.uploads.Remove upload',
-  'panel.uploads.Upload images, video or audio',
-  'panel.uploads.Import HyperFrames composition',
-  'panel.icons.insert',
-  'panel.icons.Show more icons',
-  'panel.layers.Show',
-  'panel.layers.Hide',
-  'panel.layers.Lock',
-  'panel.layers.Unlock',
-  'panel.design.Remove shades',
-]
-
 /** the bars as the search reads them */
 const BARS =
   '.gladoffice-file-row, .context-toolbar, .panel-rail > .rail, .pages-bar, [data-video-timeline] [data-transport], .notes-pane, .status-bar'
@@ -111,7 +90,7 @@ async function open(kind: ArtboardDocument['kind'], elements: CanvasElement[], s
       { timeout: 30_000 },
     )
   const bar = document.querySelector<HTMLElement>('.gladoffice-file-row')!
-  return source({ bar: () => bar, libraries: true })
+  return source({ bar: () => bar })
 }
 
 /** every command can be shown where it lives; returns the ids */
@@ -138,7 +117,10 @@ async function locate(kind: ArtboardDocument['kind'], elements: CanvasElement[],
     expect(command.name.trim(), command.id).not.toBe('')
     if (command.place === 'shortcut' || command.place === 'context') continue
     expect(command.path.length, command.id).toBeGreaterThan(0)
-    expect(command.path.every((part) => part.trim()), command.id).toBe(true)
+    expect(
+      command.path.every((part) => part.trim()),
+      command.id,
+    ).toBe(true)
   }
 
   // the bars' commands are all listed
@@ -149,43 +131,6 @@ async function locate(kind: ArtboardDocument['kind'], elements: CanvasElement[],
       !element.querySelector('[data-command]')
     )
       expect(ids, element.outerHTML.slice(0, 120)).toContain(element.dataset.command)
-
-  // each side panel's commands, listed while it is closed, are the ones it draws when opened
-  const active = editor.activePanel
-  editor.activePanel = null
-  await settle()
-  const closed = await search.commands()
-  for (const tab of TABS) {
-    if (!ids.includes(`panel.tab.${tab.id}`)) continue
-    const listed = closed
-      .filter((command) => command.place === 'panel' && command.path[0] === tab.label)
-      .map((command) => command.id)
-    editor.activePanel = tab.id
-    await settle()
-    // a panel loads when first shown (lazy-parts.ts)
-    if (listed.length)
-      await vi.waitFor(
-        () =>
-          expect(
-            document.querySelector(
-              '[data-side-panel] [data-command]:not([data-command="panel.content.Close panel"])',
-            ),
-          ).not.toBeNull(),
-        { timeout: 20_000 },
-      )
-    await settle()
-    const drawn = new Set(
-      [...document.querySelectorAll<HTMLElement>('[data-side-panel] [data-command]')]
-        .map((element) => element.dataset.command!)
-        .filter((id) => !PANEL_ITEMS.includes(id)),
-    )
-    expect([...drawn].sort(), `${tab.id} panel`).toEqual(listed.sort())
-    editor.activePanel = null
-    await settle()
-  }
-  editor.activePanel = active
-  await settle()
-  await search.commands()
 
   // showing each one gives back its control, connected and carrying its id
   for (const command of commands) {
@@ -241,33 +186,6 @@ describe.each([
  * Erase all ink and Remove auto layout, which do not ask first.
  */
 const RUN_ALL = [
-  'panel.animate.Auto-animate all pages',
-  'panel.animate.Auto-animate this page',
-  'panel.draw.Eraser',
-  'panel.elements.chart.area',
-  'panel.elements.chart.bar',
-  'panel.elements.chart.column',
-  'panel.elements.chart.combo',
-  'panel.elements.chart.doughnut',
-  'panel.elements.chart.line',
-  'panel.elements.chart.pie',
-  'panel.elements.chart.radar',
-  'panel.elements.chart.scatter',
-  'panel.elements.Embed',
-  'panel.elements.Equation',
-  'panel.elements.Image library',
-  'panel.elements.Insert table',
-  'panel.elements.media.video',
-  'panel.elements.More rows and columns…',
-  'panel.elements.smartart.basic-cycle',
-  'panel.elements.smartart.basic-matrix',
-  'panel.elements.smartart.basic-process',
-  'panel.elements.smartart.basic-pyramid',
-  'panel.elements.smartart.basic-venn',
-  'panel.elements.smartart.org-chart',
-  'panel.elements.smartart.vertical-list',
-  'panel.elements.SVG vector asset library',
-  'panel.icons.Add a QR code',
   'panel.status.Pages',
   'panel.tab.animate',
   'panel.tab.comments',
@@ -277,11 +195,6 @@ const RUN_ALL = [
   'panel.tab.templates',
   'panel.tab.text',
   'panel.tab.uploads',
-  'panel.templates.Open template library',
-  'panel.text.preset.body',
-  'panel.text.preset.heading',
-  'panel.text.preset.subheading',
-  'panel.uploads.Upload',
   'shortcuts.list',
   'toolbar.top.Export',
   'zoom.fit-page',
@@ -292,12 +205,7 @@ const RUN_ALL = [
 const RUN: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
   design: [
     'pages.Add page',
-    'panel.elements.Add background music',
-    'panel.elements.media.audio',
-    'panel.elements.Sound effects library',
     'panel.status.Present',
-    'panel.text.header-footer',
-    'panel.text.Slide number',
     'toolbar.page.Add page',
     'toolbar.page.Duplicate page',
     'toolbar.top.Present',
@@ -306,26 +214,13 @@ const RUN: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
   deck: [
     'notes.toggle',
     'pages.Add page',
-    'panel.elements.Add background music',
-    'panel.elements.Calculated result',
-    'panel.elements.media.audio',
-    'panel.elements.Number input',
-    'panel.elements.Section Zoom',
-    'panel.elements.Slide Zoom',
-    'panel.elements.Sound effects library',
-    'panel.elements.Summary Zoom',
     'panel.status.Outline view',
     'panel.status.Present',
     'panel.status.Reading View',
     'panel.status.Slide Master',
     'panel.status.Slide Sorter',
-    'panel.text.header-footer',
-    'panel.text.Slide number',
     'toolbar.page.Add page',
     'toolbar.page.Duplicate page',
-    'toolbar.top.Custom slide show…',
-    'toolbar.top.From beginning',
-    'toolbar.top.From current slide',
     'toolbar.top.Present',
     'toolbar.top.Presenter view',
     'toolbar.top.Resize design',
@@ -338,21 +233,7 @@ const RUN: Record<'design' | 'deck' | 'site' | 'video', string[]> = {
     'responsive.width.Phone',
     'responsive.width.Tablet',
     'pages.Add page',
-    'panel.elements.Add background music',
-    'panel.elements.Calculated result',
-    'panel.elements.form.button',
-    'panel.elements.form.checkbox',
-    'panel.elements.form.email',
-    'panel.elements.form.number',
-    'panel.elements.form.radio',
-    'panel.elements.form.select',
-    'panel.elements.form.text',
-    'panel.elements.form.textarea',
-    'panel.elements.media.audio',
-    'panel.elements.Sound effects library',
     'panel.status.Present',
-    'panel.text.header-footer',
-    'panel.text.Slide number',
     'toolbar.page.Add page',
     'toolbar.page.Duplicate page',
     'toolbar.top.Present',
@@ -404,14 +285,14 @@ describe('the commands differ by mode', () => {
     const ids = async (kind: ArtboardDocument['kind']) =>
       (await (await open(kind, [], [])).commands()).map((command) => command.id)
     const deck = await ids('deck')
-    expect(deck).toContain('toolbar.top.From beginning')
-    expect(deck).toContain('panel.elements.Slide Zoom')
+    expect(deck).toContain('toolbar.top.Slide show options')
+    expect(deck).toContain('panel.status.Slide Sorter')
     expect(deck).not.toContain('timeline.play')
     const video = await ids('video')
     expect(video).toContain('timeline.play')
-    expect(video).not.toContain('toolbar.top.From beginning')
+    expect(video).not.toContain('toolbar.top.Slide show options')
     const site = await ids('site')
-    expect(site).toContain('panel.elements.form.text')
+    expect(site).toContain('responsive.page-layout.Make page responsive')
     expect(site.some((id) => id.startsWith('responsive.width.'))).toBe(true)
     expect(deck.some((id) => id.startsWith('responsive.width.'))).toBe(false)
   })

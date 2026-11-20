@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Command search in the artboard editors: Design, Slides, Website & App and Video
 // (docs/spec/command-search.md). Search commands, last in quick access, and its key (Alt+Q,
-// ⌃⌘U on macOS) open the search; Enter on a result shows the command where it lives, opening
-// the menu or panel that holds it, and runs nothing.
+// ⌃⌘U on macOS) open the search; Enter on a result shows the command where it lives (a closed
+// menu or panel by its opener, which its aliases name by what it holds), and runs nothing.
 import { expect, test, type Page } from '@playwright/test'
 import { editor, fallbackFileApis, featureVideo, type EditorRoot } from './helpers'
 
@@ -25,22 +25,23 @@ const cases: Case[] = [
     card: 'design',
     frame: 'design',
     button: ['Export', 'toolbar.top.Export'],
-    // in the Elements panel, which the search opens
-    key: ['Insert table', 'panel.elements.Insert table'],
+    // a side panel's tab, found by what its panel holds (its aliases)
+    key: ['insert table', 'panel.tab.elements'],
   },
   {
     name: 'Slides',
     card: 'slides',
     frame: 'slides',
-    // in the top bar's Slide show menu, which the search opens
-    button: ['From beginning', 'toolbar.top.From beginning'],
-    key: ['Slide Zoom', 'panel.elements.Slide Zoom'],
+    // the top bar's Slide show menu button, found by a row of its menu (its aliases)
+    button: ['custom slide show', 'toolbar.top.Slide show options'],
+    key: ['Slide Sorter', 'panel.status.Slide Sorter'],
   },
   {
     name: 'Website & App',
     card: 'web',
     frame: 'design',
-    button: ['Calculated result', 'panel.elements.Calculated result'],
+    // a preview width in the top bar
+    button: ['Tablet', 'responsive.width.Tablet'],
     key: ['Export', 'toolbar.top.Export'],
   },
   {

@@ -9,59 +9,13 @@ export default {
   'toolbar.top.Present': 'slideshow, slide show, play, full screen, fullscreen, presentation mode',
   'toolbar.top.Play full screen': 'preview, watch, play video, fullscreen, present',
   'toolbar.top.Presenter view': 'speaker view, presenter mode, second screen, notes view',
-  'toolbar.top.Slide show options': 'start show, slideshow menu',
-  'toolbar.top.From beginning': 'start slideshow, play from start, f5',
-  'toolbar.top.From current slide': 'play from here, start here, shift f5',
-  'toolbar.top.Custom slide show…': 'custom show, playlist, subset of slides',
-  'toolbar.top.Resize design': 'change size, dimensions, canvas size, magic resize, format, copies',
   'toolbar.top.Resize video': 'change size, dimensions, aspect ratio, format',
 
   // the side panel's tabs
-  'panel.tab.templates': 'layouts, starter, designs, presets, start',
-  'panel.tab.elements':
-    'insert, shapes, lines, icons, symbols, pictogram, graphics, stickers, objects, table, chart',
-  'panel.tab.text': 'heading, title, typography, words, type',
-  'panel.tab.uploads': 'import, my files, photos, pictures, media',
-  'panel.tab.draw': 'pen, ink, highlighter, freehand, sketch, pencil',
-  'panel.tab.animate': 'animation, motion, transition, entrance, fade, fly in, effects',
-  'panel.tab.layers': 'order, stack, objects list, selection pane',
-  'panel.tab.comments': 'review, feedback, discussion, notes',
 
   // the Elements panel
-  'panel.elements.Insert table': 'grid, rows, columns, cells',
-  'panel.elements.More rows and columns…': 'big table, custom table size',
-  'panel.elements.Equation': 'math, formula, latex, symbols',
-  'panel.elements.Embed': 'iframe, youtube, map, website, widget',
-  'panel.elements.media.video': 'movie, clip, film, mp4',
-  'panel.elements.media.audio': 'sound, music, mp3, voice',
-  'panel.elements.Add background music': 'soundtrack, bgm, song',
-  'panel.elements.Sound effects library': 'sfx, sounds, effects',
-  'panel.elements.Image library': 'stock photos, pictures, images, photos',
-  'panel.elements.SVG vector asset library': 'illustrations, clipart, vectors, graphics, stickers',
-  'panel.icons.Add a QR code': 'qr, barcode, scan code, link, url',
-  'panel.elements.Slide Zoom': 'link to slide, jump to slide, zoom link',
-  'panel.elements.Section Zoom': 'link to section, jump to section',
-  'panel.elements.Summary Zoom': 'overview, table of contents, agenda',
-  'panel.elements.Calculated result': 'formula, calculator, computed value, sum',
-  'panel.elements.Number input': 'number field, counter, interactive',
-  'panel.elements.form.text': 'text field, input box, form field',
-  'panel.elements.form.textarea': 'multiline, message box',
-  'panel.elements.form.select': 'dropdown, combo box, picker',
-  'panel.elements.form.checkbox': 'tick box, toggle',
-  'panel.elements.form.radio': 'option button, choice',
-  'panel.elements.form.button': 'cta, call to action, submit',
 
   // the Text, Uploads, Draw and Animate panels
-  'panel.text.preset.heading': 'title, headline, h1, big text, add text',
-  'panel.text.preset.subheading': 'subtitle, h2',
-  'panel.text.preset.body': 'paragraph, body copy, small text',
-  'panel.text.Slide number': 'page number, numbering',
-  'panel.text.header-footer': 'footer, header, date, page numbers',
-  'panel.uploads.Upload': 'import, add image, add photo, open file, picture, file',
-  'panel.draw.Eraser': 'erase, rubber',
-  'panel.draw.Erase all ink on the slide': 'clear drawing, clear ink, remove ink',
-  'panel.animate.Auto-animate all pages': 'magic animation, animate everything',
-  'panel.comments.New comment': 'add comment, note, feedback',
 
   // the page's toolbar (nothing selected)
   'toolbar.page.Format background': 'background image, backdrop, wallpaper',
@@ -72,17 +26,6 @@ export default {
   'picker.color.Page background color': 'background colour, backdrop color, fill',
 
   // the selection's toolbar
-  'toolbar.context.Position': 'align, alignment, arrange, layer order, x y, coordinates',
-  'toolbar.context.Align center': 'center horizontally, centre',
-  'toolbar.context.Align middle': 'center vertically, centre vertically',
-  'toolbar.context.Bring to front': 'move to top, raise, arrange',
-  'toolbar.context.Send to back': 'move to bottom, lower, arrange',
-  'toolbar.context.Bring forward': 'raise one, move up',
-  'toolbar.context.Send backward': 'lower one, move down',
-  'toolbar.context.Distribute H': 'space evenly, even spacing',
-  'toolbar.context.Distribute V': 'space evenly, even spacing',
-  'toolbar.context.Rotate': 'turn, angle, tilt, spin',
-  'toolbar.context.Opacity': 'transparency, alpha, see-through, fade',
   'toolbar.context.Format Painter (Ctrl+Shift+C)': 'copy formatting, copy style, paintbrush',
   'toolbar.context.Lock': 'freeze, protect',
   'toolbar.context.Duplicate (Ctrl+D)': 'copy, clone',
@@ -105,12 +48,6 @@ export default {
   'toolbar.text.Bulleted list': 'bullets, unordered list',
   'toolbar.text.Numbered list': 'numbering, ordered list',
   'toolbar.text.Uppercase': 'caps, capitals, all caps, upper case',
-  'toolbar.text.Line height & letter spacing': 'spacing, leading, tracking, kerning',
-  'toolbar.text.Line height': 'leading, line spacing',
-  'toolbar.text.Letter spacing': 'tracking, kerning, character spacing',
-  'toolbar.text.Space before': 'paragraph spacing',
-  'toolbar.text.Space after': 'paragraph spacing',
-  'toolbar.text.WordArt styles': 'text effects, fancy text, outline text',
   'toolbar.text.Transform': 'warp, curve text, arc, bend',
   'toolbar.text.Text direction': 'rtl, right to left',
   'toolbar.text.Columns': 'text columns, multi column',
@@ -165,4 +102,24 @@ export default {
   'shortcut.Add rectangle': 'shape, square, box',
   'shortcut.Add circle': 'shape, ellipse, round',
   'shortcut.Add line': 'divider, rule, arrow',
+
+  // what a closed menu, popover or side panel holds: found at its opener
+  'toolbar.context.Position':
+    'align, align left, align center, align right, align top, align middle, align bottom, distribute, distribute horizontally, distribute vertically, arrange, order, layer order, bring to front, bring forward, send backward, send to back, rotate, turn, angle, x y, coordinates',
+  'toolbar.text.Line height & letter spacing':
+    'line height, line spacing, leading, letter spacing, tracking, kerning, space before, space after, paragraph spacing',
+  'toolbar.top.Slide show options':
+    'from beginning, from current slide, custom slide show, custom show, start show, slideshow, present, f5',
+  'panel.tab.templates': 'layouts, starter, designs, presets, start, open template library',
+  'panel.tab.elements':
+    'insert, shapes, lines, arrows, table, insert table, grid, icons, symbols, qr code, charts, graph, smartart, diagram, equation, math, embed, video, audio, background music, sound effects, screen recording, image library, stock photos, svg library, illustrations, slide zoom, section zoom, summary zoom, form controls, calculated result',
+  'panel.tab.text':
+    'heading, title, subheading, body text, paragraph, typography, slide number, page number, header, footer, wordart, font combinations',
+  'panel.tab.uploads':
+    'upload, upload images, video, audio, import, my files, photos, pictures, media',
+  'panel.tab.draw': 'pen, highlighter, ink, freehand, sketch, eraser, erase ink, clear drawing',
+  'panel.tab.animate':
+    'animation, auto-animate, motion, transition, entrance, fade, fly in, effects',
+  'panel.tab.layers': 'order, stack, objects list, selection pane, hide, show, lock',
+  'panel.tab.comments': 'new comment, add comment, review, feedback, discussion, notes',
 } satisfies Record<string, string>

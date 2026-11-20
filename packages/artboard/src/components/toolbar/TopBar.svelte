@@ -86,10 +86,7 @@
     onSave={() => config.request?.('save')}
     onUndo={() => editor.undo()}
     onRedo={() => editor.redo()}
-    search={() =>
-      import('../command-search').then((m) =>
-        m.source({ bar: () => bar, libraries: !!config.openLibrary }),
-      )}
+    search={() => import('../command-search').then((m) => m.source({ bar: () => bar }))}
   />
 
   <!-- right cluster: tighter on a phone, so a long File label (ファイル) leaves Export on screen;

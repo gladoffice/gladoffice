@@ -86,13 +86,13 @@ highlights it:
   More (…) menu opens that menu first and the row there pulses. The button takes the focus.
 - **Ribbon controls** (Docs, Sheets, PDF): the ribbon switches to the tab that holds the
   control (a collapsed ribbon shows it), then the control takes the focus and pulses.
-- **Artboard top bar and panels**: as toolbar buttons; a command in a top-bar menu opens it
-  (the Slide show menu), a command in the toolbar's Position or Line height & letter spacing
-  popover opens that popover, and a side panel's command opens its panel as its tab does.
-  The artboard reads its bars as drawn (the top bar, the context toolbar for what is selected,
-  the side panel's tabs, the page strip, the speaker notes, a video's timeline, the status
-  bar), each control by its `data-command`; the Keyboard shortcuts list gives the
-  shortcut-only commands and the page's or selection's right-click menu the context-only
+- **Artboard top bar and panels**: as toolbar buttons. The artboard lists what it draws now
+  (the top bar, the context toolbar for what is selected, the side panel's tabs and an open
+  panel, the page strip, the speaker notes, a video's timeline, the status bar), each control
+  by its `data-command`; a closed menu, popover or side panel is found by its opener (the
+  Slide show options button, Position, Line height & letter spacing, each panel tab), whose
+  aliases name what it holds ("align left" finds Position). The Keyboard shortcuts list gives
+  the shortcut-only commands and the page's or selection's right-click menu the context-only
   ones. `reveal` returns the control whose click runs the command.
 - **Commands with no visible place**: a shortcut-only command shows a short note "Shortcut:
   X", a context-menu-only one "In the right-click menu"; nothing opens.
