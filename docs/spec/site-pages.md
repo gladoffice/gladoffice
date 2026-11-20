@@ -55,7 +55,8 @@ to the app's Install address and carry no About dialog`.
   The bar fits phones and both text directions. Content follows the bar directly,
   with the Privacy update date (`PRIVACY_UPDATED`, never the build date) formatted
   for the page language. After the content every page, 404 included, ends with the site
-  footer (shell.md, Site footer): the logo, Styles, Knowledge, About, Privacy, Licenses and GitHub,
+  footer (shell.md, Site footer): the logo, Styles, Knowledge, Licenses, Privacy, About and GitHub
+  (the top bar's order, owner decision 2026-11-20),
   with the current page's link marked `aria-current="page"` (owner decision, 2026-11-02).
 - **Links.** Inside the site, links are relative. External links lead to
   Cloudflare's privacy policy, the GitHub repository (and its source folders),
@@ -172,7 +173,8 @@ The app's own routes are hash routes, so they never reach it.
 - **Privacy** (the owner's outline in `TODO.md`): what we don't have (analytics, ad and
   social tracking, accounts, cookies or similar sent to a server, external fonts,
   external resources; what stays in the browser: settings, including the name given for
-  comments, recent files and recovery copies); documents (the offline cache holds the app and
+  comments, recent files and recovery copies; the settings export and import, optionally with
+  the browser's documents, never with AI provider keys, shell.md › Settings › Back up); documents (the offline cache holds the app and
   the files of our own sites, never documents); AI (the user's own provider, and the tools
   that run on the device with files downloaded from our own origin on first use: text
   recognition, background removal, AI fill, text to speech); external content in documents
@@ -220,7 +222,8 @@ PDF/PNG/SVG scores and videos fall under the additional permission.
 
 Credits name GenOffice (Apache-2.0, Genspark), PDFium, PDF.js, HarfBuzz, QuickJS,
 Tesseract (PDF, and text recognition in images), three.js (3D models and scenes), ONNX
-Runtime and U²-Net (Remove Background, editors.md), MI-GAN (the picture editor's AI fill) and
+Runtime and U²-Net (Remove Background, editors.md), MI-GAN (the picture editor's AI fill; trained on Places2 under its research terms, said on
+the page as Kokoro's LongMaoData is, owner decision 2026-11-20) and
 Kokoro with its pronunciation data (text to speech). The PDF and design editors are GladOffice code (Apache-2.0), with no separate
 internal-project attribution in public notices, READMEs or generated licence files. Links
 lead to `licenses/LICENSE`, `licenses/NOTICE` and `licenses/THIRD-PARTY-NOTICES.txt`.

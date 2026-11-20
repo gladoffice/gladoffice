@@ -659,8 +659,9 @@ the style site through `siteChrome`, like its top bar).
   site's home (`/`; the main site's home has no per-language address), named by the shell's
   `brandHome` ("GladOffice home"); then **Styles** (the style site's home in the page
   language, `/styles/<lang>/`), **Knowledge** (the Knowledge site's hub in the page language,
-  `/<lang>/knowledge`; knowledge-site.md, owner decision 2026-11-12), **About**, **Privacy**, **Licenses** (the short label of the
-  top bar, the page itself keeps its title Licences & credits) and last **GitHub**
+  `/<lang>/knowledge`; knowledge-site.md, owner decision 2026-11-12), **Licenses** (the short label of the
+  top bar, the page itself keeps its title Licences & credits), **Privacy**, **About** (the top
+  bar's and the Information menu's order, owner decision 2026-11-20) and last **GitHub**
   (`https://github.com/gladoffice/gladoffice`, never translated).
 - **Labels** are the top bar's: the static pages' `navStyles`, `navKnowledge`, `navAbout`,
   `navPrivacy` and `navLicenses` in the page language; in the app the shell's `footerStyles`,
@@ -684,7 +685,7 @@ the style site through `siteChrome`, like its top bar).
   44 px on touch screens (`pointer: coarse`); no sideways scroll at 320 px (280 px best
   effort). On the style site it reads the page's colours (the style's on a style page, the
   occasion's under Today's style; styles-site.md).
-- Acceptance: `the site footer lists the logo, Styles, Knowledge, About, Privacy, Licenses
+- Acceptance: `the site footer lists the logo, Styles, Knowledge, Licenses, Privacy, About
 and GitHub in that order` (`apps/web/tests/site-footer.test.ts`),
   `Home's footer is the site footer with every link in a new tab`
   (`apps/web/tests/components/home.test.ts`), `the static pages and the style site share
@@ -1704,8 +1705,8 @@ for two seconds`, `Home format bubbles share their hovered card border colour`.
   `Home descriptions use the full card content width below the title row`
   (`e2e/web/home-layout.spec.ts`).
 - **Footer** (owner, 2026-10-31; one footer for every site, 2026-11-02). Home ends with
-  the site footer (Site footer, above): the logo, Styles, Knowledge, About, Privacy,
-  Licenses and GitHub. Each page opens in the interface language, or in English when the site has none
+  the site footer (Site footer, above): the logo, Styles, Knowledge, Licenses, Privacy,
+  About and GitHub. Each page opens in the interface language, or in English when the site has none
   in it, in a new tab so open documents stay. Acceptance:
   `Home's footer is the site footer with every link in a new tab`
   (`apps/web/tests/components/home.test.ts`). Home scrolls once, in its panel: the

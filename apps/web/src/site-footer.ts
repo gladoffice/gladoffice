@@ -9,12 +9,11 @@ import { appSitePath } from './site-links'
 /** the GladOffice repository, the footer's last link */
 export const GITHUB_REPO = 'https://github.com/gladoffice/gladoffice'
 
-/** the footer's own site pages, in its order */
+/** the footer's own site pages */
 export type FooterTarget = 'styles' | 'knowledge' | 'about' | 'privacy' | 'licenses'
-const TARGETS: readonly FooterTarget[] = ['styles', 'knowledge', 'about', 'privacy', 'licenses']
 /**
- * The order of the app's Information menu and of the static pages' site links
- * (docs/spec/shell.md, Header; owner decision, 2026-11-20).
+ * The order of the app's Information menu, the static pages' site links and the site footer
+ * (docs/spec/shell.md, Header and Site footer; owner decisions, 2026-11-20).
  */
 export const INFO_ORDER: readonly FooterTarget[] = [
   'styles',
@@ -68,7 +67,7 @@ export interface SiteFooterProps {
   onHome?: (event: MouseEvent) => void
 }
 
-/** The footer's links: Styles, Knowledge, About, Privacy, Licenses, then GitHub in a new tab. */
+/** The footer's links: Styles, Knowledge, Licenses, Privacy, About, then GitHub in a new tab. */
 export function siteFooterLinks(options: {
   labels: Record<FooterTarget, string>
   link: (target: FooterTarget) => { href: string; fileHref?: string }
@@ -77,7 +76,7 @@ export function siteFooterLinks(options: {
   newTab?: boolean
 }): FooterLink[] {
   return [
-    ...TARGETS.map((id) => ({
+    ...INFO_ORDER.map((id) => ({
       id,
       label: options.labels[id],
       ...options.link(id),

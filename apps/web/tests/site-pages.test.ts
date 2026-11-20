@@ -336,22 +336,24 @@ describe('site pages', () => {
       expect(links.map((a) => a.textContent)).toEqual([
         strings.navStyles,
         strings.navKnowledge,
-        strings.navAbout,
-        strings.navPrivacy,
         strings.navLicenses,
+        strings.navPrivacy,
+        strings.navAbout,
         'GitHub',
       ])
       expect(links.map((a) => new URL(a.href).pathname)).toEqual([
         `/styles/${lang === 'en' ? '' : `${lang}/`}`,
         `/${lang === 'en' ? '' : `${lang}/`}knowledge`,
-        ...NAV_PAGES.map((page) => `/${sitePagePath(page, lang, siteLangs())}`),
+        ...(['licenses', 'privacy', 'about'] as const).map(
+          (page) => `/${sitePagePath(page, lang, siteLangs())}`,
+        ),
         '/gladoffice/gladoffice',
       ])
       const depth = file.split('/').length - 1
       expect(links.slice(0, -1).map((a) => a.dataset.fileHref)).toEqual([
         `${'../'.repeat(depth)}styles/${lang === 'en' ? '' : `${lang}/`}index.html`,
         `${'../'.repeat(depth)}${lang === 'en' ? '' : `${lang}/`}knowledge.html`,
-        ...NAV_PAGES.map(
+        ...(['licenses', 'privacy', 'about'] as const).map(
           (page) => `${'../'.repeat(depth)}${sitePagePath(page, lang, siteLangs())}.html`,
         ),
       ])

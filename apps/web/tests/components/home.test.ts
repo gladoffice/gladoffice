@@ -851,17 +851,17 @@ it("Home's footer is the site footer with every link in a new tab", async () => 
   expect(links.map((link) => link.textContent)).toEqual([
     'Styles',
     'Knowledge',
-    'About',
-    'Privacy',
     'Licenses',
+    'Privacy',
+    'About',
     'GitHub',
   ])
   expect(links.map((link) => link.getAttribute('href'))).toEqual([
     'styles/',
     'knowledge',
-    'about',
-    'privacy',
     'licenses',
+    'privacy',
+    'about',
     'https://github.com/gladoffice/gladoffice',
   ])
   const hint = footer.querySelector('.site-footer-hint')!
