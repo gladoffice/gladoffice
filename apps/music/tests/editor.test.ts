@@ -1078,7 +1078,7 @@ describe('music editor interaction fixes', () => {
       row.querySelector('kbd')?.textContent,
     ])
     expect(rows[0]).toEqual(['write a note', 'A–G'])
-    expect(rows.at(-1)).toEqual(['play or stop', 'Space'])
+    expect(rows.at(-1)).toEqual(['play or pause', 'Space'])
     expect(rows).toHaveLength(en.keyboardShortcuts.split(';').length)
     list.querySelector<HTMLButtonElement>('[data-close]')!.click()
     flushSync()

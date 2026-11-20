@@ -2781,7 +2781,7 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
     (`offlineDownloadGroups`): **App & editors** (the shell's and the editors' files,
     `gladoffice-shell-<version>` and `gladoffice-assets-<version>`), **Templates, pictures &
     fonts** (`gladoffice-templates`, `gladoffice-fonts`) and **Tool files (older formats,
-    OCR, background removal, AI fill)** (`gladoffice-convert`, `gladoffice-ocr`,
+    OCR, background removal, AI fill, speech)** (`gladoffice-convert`, `gladoffice-ocr`,
     `gladoffice-cutout`, which also holds the AI fill model, and speech's `gladoffice-tts`
     with the shared runtime's `gladoffice-ort`). A part of 0 is left out, and
     the whole breakdown where the Cache API is not available.

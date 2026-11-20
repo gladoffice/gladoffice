@@ -498,7 +498,7 @@ export const en = {
   installStorageUsed: 'Used about {size}',
   installStorageApp: 'App & editors',
   installStorageContent: 'Templates, pictures & fonts',
-  installStorageTools: 'Tool files (older formats, OCR, background removal, AI fill)',
+  installStorageTools: 'Tool files (older formats, OCR, background removal, AI fill, speech)',
   installStoragePart: '{name}: about {size}',
   installClearOffline: 'Clear offline downloads',
   installClearOfflineWithSize: 'Clear offline downloads (about {size})',

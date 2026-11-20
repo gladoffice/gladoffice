@@ -57,8 +57,8 @@
           </option>
         {/each}
       </select>
-      <!-- the desktop app carries every language's data: nothing to download there -->
-      {#if lang !== 'eng' && !filesInApp()}
+      <!-- every language downloads on first use in a browser; the desktop and mobile apps carry them -->
+      {#if !filesInApp()}
         <span class="pdf-hint">
           {t('dialogs.ocr.downloadHint')}
         </span>

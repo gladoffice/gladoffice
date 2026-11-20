@@ -262,12 +262,15 @@ it('PDF OCR dialog starts in the remembered language, else the UI language, and 
 });
 
 it('PDF OCR dialog names the language download in a browser, never in the desktop app', async () => {
-  localStorage.setItem(OCR_LANGUAGE_KEY, 'jpn');
   const hint = 'Language data is downloaded the first time it is used.';
-  setup(OcrDialog);
-  expect(document.body.textContent).toContain(hint);
-  for (const component of mounted.splice(0)) await unmount(component);
-  document.body.replaceChildren();
+  // English downloads on first use like every other language
+  for (const code of ['eng', 'jpn']) {
+    localStorage.setItem(OCR_LANGUAGE_KEY, code);
+    setup(OcrDialog);
+    expect(document.body.textContent).toContain(hint);
+    for (const component of mounted.splice(0)) await unmount(component);
+    document.body.replaceChildren();
+  }
   app.desktop = true;
   setup(OcrDialog);
   expect(document.body.textContent).not.toContain(hint);

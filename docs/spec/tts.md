@@ -203,8 +203,9 @@ the host already unpacked (Content-Encoding: gzip) as it is`.
 - **First use:** a dialog says what will be downloaded and its size, with a progress bar
   and Cancel; Cancel stops the download and keeps nothing partial; a failed download says
   so and offers Retry.
-- **The desktop app** carries the speech files and the runtime in its embedded build
-  (desktop.md, What the app carries) and has no service worker, so nothing downloads there:
+- **The desktop app** (and the mobile app, mobile.md) carries the speech files and the runtime
+  in its embedded build (desktop.md, What the app carries) and no service worker keeps
+  them, so nothing downloads there:
   `availability()` answers `ready` whenever the build has the files (`filesInApp`,
   `@gladoffice/heavy-files/in-app`), the client passes no progress to `onDownload`, the
   dialog never shows the download notice or "Downloading…", and the agent's `tts` op (9) is
