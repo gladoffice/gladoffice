@@ -44,7 +44,8 @@ Owner decision 2026-11-20 with the coordinator's constraint on macOS:
 - The key works wherever the focus is in the editor's document, a text field included,
   as it types nothing there. It is caught on `window` in the capture phase before any
   editor handler and goes no further. While the search is open, the key moves the focus
-  back to its field. A hidden editor (another tab) never answers it.
+  back to its field. A hidden editor (another tab) never answers it, nor does an editor
+  whose modal dialog has the focus (`dialog`, `aria-modal`), as in Office.
 - The key is listed in every editor's Keyboard shortcuts list, in the platform's notation.
 - **The artboard editors** (Design, Slides, Website & App, Video; owner decision
   2026-11-20): Ctrl/⌘K opens the same search, as a click on the magnifier does (the editor's
@@ -100,6 +101,17 @@ highlights it:
   X", a context-menu-only one "In the right-click menu"; nothing opens.
 - A command whose place cannot be shown right now (its panel is closed by the document's
   state) shows "Not available here right now".
+
+**Ready for an execute mode, not built** (owner, 2026-11-20): if running a command from the
+search is added later, it is a programmatic activation of the very control `reveal(id)`
+returns (its `click()`, a menu row's own click), never a second path to the command. So every
+adapter's `reveal` returns the activatable control itself (the button or menu row whose click
+runs the command), not a wrapper around it.
+
+**The artboard editors' Ctrl/⌘K** (Design, Slides, Website & App, Video; owner, 2026-11-20):
+their own command list is merged into this search. Ctrl/⌘K opens the same search as the
+button (it activates the quick-access Search button), the old list's UI is gone, and its
+commands are search entries through the artboard's adapter, its keywords as aliases.
 
 The pulse: a 2 px outline in the editor's accent (`--accent`) with a 2 px offset, three
 soft pulses over about 1.5 s; with reduced motion it is a steady outline for 1.5 s.
@@ -167,17 +179,20 @@ Unit and component tests:
 - `matcher matches English names and aliases in both languages`
 - `recently used results rank first among equals`
 - `the popover lists results with name, path, shortcut and a dimmed disabled reason`
-  (`packages/ui/tests/command-search.test.ts`)
-- `arrow keys move through results; Enter or a click anywhere on a row reveals it`
+  (`packages/ui/tests/command-search.test.ts`; the File menu's rows and quick access are in
+  the index too)
+- `arrow keys move through results; Enter or a click anywhere on a row reveals it` (a
+  submenu row, a toolbar button and a File menu row; nothing runs)
 - `Escape and a press outside close the popover`
 - `acting on a shortcut-only or context-menu command shows a note and runs nothing`
+- `menuBarCommands lists every row and submenu row with its path and names rows without a command`
 - `Search commands is the last quick-access button with its name and key`
-  (`packages/ui/tests/quick-access.test.ts`)
-- `Alt+Q opens the search on Windows and Linux; AltGr+Q and Alt+Shift+Q do not`
+- `Alt+Q opens the search on Windows and Linux; AltGr+Q and Alt+Shift+Q do not` (nor from a
+  modal dialog)
 - `Control-Command-U opens the search on macOS; Option-Q does not`
-- `the File menu rows and quick access are in every editor's index`
-- `menuBarCommands lists every row and submenu row with its path, and revealMenuBarRow opens them`
 - `the reveal pulses with an accent outline and respects reduced motion`
+- `every alias key is a command id and the alias files have no empty entries`
+  (`packages/ui/tests/command-search-aliases.test.ts`)
 - `every alias key is a command id and the alias files have no empty entries`
 - Per editor (`<editor>: every searchable command can be located in the UI`, in each
   editor's tests): every command of the adapter has a non-empty id and name and a path;
@@ -187,9 +202,8 @@ Unit and component tests:
 - `every editor with quick access passes command search` (`packages/ui/tests/quick-access.test.ts`,
   reads the sources that draw `QuickAccess`).
 
-End to end (`e2e/web/command-search-<family>.spec.ts`: `office` for Docs, Sheets and PDF,
-`artboard` for Design, Slides, Website & App and Video, `family` for Image, SVG, Music,
-Audio and Code & Text; run in the final run): `<editor>: search, Enter and the target is
+End to end (`e2e/web/command-search-<editor>.spec.ts`, one file per editor; the artboard's
+four modes in `command-search-artboard.spec.ts`; run in the final run): `<editor>: search, Enter and the target is
 highlighted` for each editor: open with the button and with the key,
 type a query, press Enter, the target is visible, focused and carries the highlight, and
 nothing ran (the document is unchanged).
