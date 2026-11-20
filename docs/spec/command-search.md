@@ -141,10 +141,23 @@ search's own code in every editor (the editors' toast hosts differ).
   editor's list.
 - A command is `{ id, name, nameEn, path, shortcut?, disabled?, reason?, place }`;
   `place` is `menu`, `toolbar`, `ribbon`, `panel`, `shortcut` or `context`.
-- Shared helpers for adapters (`@gladoffice/ui/command-search`): `menuBarCommands` walks a
-  `MenuBar` model (submenus included) and `revealMenuBarRow` opens a menu and its submenus
-  and returns the row; `revealInToolbar` finds a button, through a More menu if folded;
-  `waitForElement` waits for a control to render.
+- **The generic adapter** (owner, 2026-11-20: an editor's adapter is a few lines of data;
+  logic two editors need is in the core): `domSource` (`packages/ui/src/command-search/dom.ts`)
+  reads every shown control with a `data-command` in the editor's root, and those folded into
+  a toolbar's More menu: the name is its `aria-label`, else its tooltip without the "(key)",
+  else its text; the shortcut is that "(key)"; disabled is `:disabled` or `aria-disabled`; the
+  path is the labels (`aria-label`, `aria-labelledby`) of the `toolbar`, `group`, `tabpanel`
+  and `region` roles around it, outermost first; the place is `ribbon` inside a tab panel, else
+  `toolbar`; Run is offered unless it is a value picker (an input, select, slider, spin button,
+  combobox or listbox popup) or listed in `noRun`. The editor's menu bar models add their rows
+  (menu rows first, so a command that is a row and a button is shown in its menu); English
+  names come by key from the editor's dictionaries ([interface language, English] pairs). The
+  editor gives only data: its root, its menu bars, its dictionaries, `noRun`, `skip`, and
+  `more` with `reveal` for what is not drawn now (shortcut-only and right-click-only rows,
+  another ribbon tab's controls). Where the generic rule lacks something, the markup is fixed
+  (a `data-command`, a labelled group), not the adapter.
+- Lower-level helpers (`menuBarCommands`, `revealMenuBarRow`, `revealInToolbar`,
+  `revealFileMenuRow`, `waitForElement`) serve `domSource` and an editor's `reveal`.
 
 ## Search quality
 
@@ -197,6 +210,9 @@ Unit and component tests:
   modal dialog)
 - `Control-Command-U opens the search on macOS; Option-Q does not`
 - `the reveal pulses with an accent outline and respects reduced motion`
+- `the generic adapter lists drawn controls and menu rows with their names, places and Run` and
+  `the generic adapter reveals a menu row, a drawn control, and nothing for an unknown id`
+  (`packages/ui/tests/command-search-dom.test.ts`)
 - `every alias key is a command id and the alias files have no empty entries`
   (`packages/ui/tests/command-search-aliases.test.ts`)
 - `every alias key is a command id and the alias files have no empty entries`
