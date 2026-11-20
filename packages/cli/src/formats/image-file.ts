@@ -146,10 +146,10 @@ export async function loadPicture(
   // larger than the editor's largest side: scaled down as the app opens it (src/doc.ts)
   const { width, height } = pixels
   if (layers) {
-    const fitted = fitLayersToEditor(width, height, layers)
+    const fitted = await fitLayersToEditor(width, height, layers)
     layers = fitted.layers
     pixels = blank(fitted.width, fitted.height)
-  } else pixels = fitToEditor(pixels)
+  } else pixels = await fitToEditor(pixels)
   if (pixels.width !== width || pixels.height !== height)
     ctx.warn({
       code: 'scaled_down',

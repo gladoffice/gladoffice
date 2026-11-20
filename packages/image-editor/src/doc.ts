@@ -6,28 +6,34 @@ import type { Decoded } from './codec'
 import { History, TileEdit, type Step } from './history'
 import type { Key } from './i18n'
 import { blank, clone, flatten, flattenBox, isAdvanced, over, type Layer, type Pixels } from './pixels'
-import { resizePixels } from './size/resize'
 
 export const MAX_SIDE = 4096
 
-/** `p` scaled down to at most MAX_SIDE on the longer side, as a picture opens (the app and the CLI) */
-export function fitToEditor(p: Pixels): Pixels {
+/**
+ * `p` scaled down to at most MAX_SIDE on the longer side, as a picture opens (the app and the
+ * CLI). The resampler (src/size/resize.ts) loads only when a picture is too large, so it
+ * stays out of the editor's first open.
+ */
+export async function fitToEditor(p: Pixels): Promise<Pixels> {
   const k = Math.min(1, MAX_SIDE / Math.max(p.width, p.height, 1))
   if (k === 1) return p
+  const { resizePixels } = await import('./size/resize')
   // to exactly the rounded size: no transparent margin when rounding changes the aspect
   return resizePixels(p, Math.max(1, Math.round(p.width * k)), Math.max(1, Math.round(p.height * k)))
 }
 
 /** a layered file's layers (and masks) scaled down together to at most MAX_SIDE, and its new size */
-export function fitLayersToEditor<L extends { pixels: Pixels; mask?: { pixels: Pixels } }>(
+export async function fitLayersToEditor<L extends { pixels: Pixels; mask?: { pixels: Pixels } }>(
   width: number,
   height: number,
   layers: readonly L[],
-): { width: number; height: number; layers: L[] } {
+): Promise<{ width: number; height: number; layers: L[] }> {
   const k = Math.min(1, MAX_SIDE / Math.max(width, height, 1))
   const w = Math.max(1, Math.round(width * k))
   const h = Math.max(1, Math.round(height * k))
-  const fit = (p: Pixels) => (k < 1 && p.width ? resizePixels(p, w, h) : p)
+  // the resampler only for a picture too large (fitToEditor)
+  const resizePixels = k < 1 ? (await import('./size/resize')).resizePixels : undefined
+  const fit = (p: Pixels) => (resizePixels && p.width ? resizePixels(p, w, h) : p)
   return {
     width: w,
     height: h,
