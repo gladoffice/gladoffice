@@ -574,7 +574,6 @@ export default {
   zoomOut: 'ซูมออก',
   zoomIn: 'ซูมเข้า',
   zoomLevel: 'ระดับการซูม',
-  fitWidthHeight: 'พอดีความกว้างและความสูง',
   partTooLarge: 'มีส่วนหนึ่งใหญ่กว่า {limit} MB',
   // owner decisions #26, 2026-11-14
   issuesList: 'ปัญหา',

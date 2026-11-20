@@ -590,7 +590,6 @@ export default {
   zoomOut: 'Diminuir zoom',
   zoomIn: 'Aumentar zoom',
   zoomLevel: 'Nível de zoom',
-  fitWidthHeight: 'Ajustar à largura e à altura',
   partTooLarge: 'uma das suas partes excede {limit} MB',
   // owner decisions #26, 2026-11-14
   issuesList: 'Problemas',

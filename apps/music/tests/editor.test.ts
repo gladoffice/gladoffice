@@ -408,7 +408,7 @@ describe('music editor interaction fixes', () => {
     }
   })
 
-  it('music status bar zoom group reads zoom out, slider, zoom in, percentage and fit width & height', async () => {
+  it('music status bar zoom group reads zoom out, slider, zoom in and percentage, with no fit button', async () => {
     const { host, key } = await open()
     // the zoom group loads after the editor's first open
     await vi.waitFor(() =>
@@ -421,39 +421,95 @@ describe('music editor interaction fixes', () => {
       'Zoom',
       'Zoom in',
       'Zoom level',
-      'Fit width & height',
     ])
     const percent = () => group.querySelector('[data-zoom-percent]')!.textContent!.trim()
-    const fit = controls[4]!
     const paper = () => host.querySelector<HTMLElement>('.music-paper')!.style.zoom
     // a score opens fitted; a melody fits at 100 %
     expect(percent()).toBe('100%')
-    expect(fit.getAttribute('aria-pressed')).toBe('true')
-    expect(fit.title).toBe('Fit width & height (Ctrl+0)')
     controls[2]!.click()
     flushSync()
     expect(percent()).toBe('110%')
     expect(paper()).toBe('1.1')
-    expect(fit.getAttribute('aria-pressed')).toBe('false')
     controls[0]!.click()
     controls[0]!.click()
     flushSync()
     expect(percent()).toBe('90%')
-    fit.click()
-    flushSync()
+    // Ctrl+0 is the zoom a score opens with
+    key('0', { code: 'Digit0', ctrlKey: true })
     expect(percent()).toBe('100%')
-    expect(fit.getAttribute('aria-pressed')).toBe('true')
-    // the keys, wherever focus is in the editor, and never the browser's own zoom
+  })
+
+  it('music zoom keys work wherever focus is in the editor, even where a control keeps its keys', async () => {
+    const { host, key } = await open()
+    await vi.waitFor(() =>
+      expect(host.querySelector('.music-status [data-zoom-percent]')).not.toBeNull(),
+    )
+    const percent = () => host.querySelector('[data-zoom-percent]')!.textContent!.trim()
+    // the keys, and never the browser's own zoom
     const zoomIn = key('=', { code: 'Equal', ctrlKey: true })
     expect(zoomIn.defaultPrevented).toBe(true)
     expect(percent()).toBe('110%')
-    key('1', { code: 'Digit1', ctrlKey: true, altKey: true }, controls[2]! as HTMLElement)
+    const zoomOut = host.querySelector<HTMLElement>('[data-command="zoom.out"]')!
+    key('1', { code: 'Digit1', ctrlKey: true, altKey: true }, zoomOut)
     expect(percent()).toBe('100%')
     key('-', { code: 'Minus', ctrlKey: true })
     expect(percent()).toBe('90%')
     key('0', { code: 'Digit0', ctrlKey: true })
     expect(percent()).toBe('100%')
-    expect(fit.getAttribute('aria-pressed')).toBe('true')
+    // a control that stops its keys on their way up (a popover's own keys) still zooms
+    const sealed = host
+      .querySelector<HTMLElement>('.music-status')!
+      .appendChild(document.createElement('button'))
+    sealed.addEventListener('keydown', (event) => event.stopPropagation())
+    const sealedKey = key('=', { code: 'NumpadAdd', ctrlKey: true }, sealed)
+    expect(sealedKey.defaultPrevented).toBe(true)
+    expect(percent()).toBe('110%')
+    // focus on nothing (the page's body) is the visible editor's
+    key('-', { code: 'Minus', ctrlKey: true }, document.body)
+    expect(percent()).toBe('100%')
+    // a text field keeps them
+    const field = host
+      .querySelector<HTMLElement>('.music-status')!
+      .appendChild(document.createElement('input'))
+    expect(key('=', { code: 'Equal', ctrlKey: true }, field).defaultPrevented).toBe(false)
+    expect(percent()).toBe('100%')
+    sealed.remove()
+    field.remove()
+  })
+
+  it('music Ctrl+wheel anywhere in the editor zooms the score and never the page', async () => {
+    const { host } = await open()
+    await vi.waitFor(() =>
+      expect(host.querySelector('.music-status [data-zoom-percent]')).not.toBeNull(),
+    )
+    const percent = () => host.querySelector('[data-zoom-percent]')!.textContent!.trim()
+    const wheel = (target: Element, init: WheelEventInit) => {
+      const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, ...init })
+      target.dispatchEvent(event)
+      flushSync()
+      return event
+    }
+    // over the score, over the status bar and the toolbar (and the banners above the score)
+    const places = [
+      host.querySelector('.music-score')!,
+      host.querySelector('.music-status')!,
+      host.querySelector('.music-toolbar')!,
+    ]
+    let expected = 100
+    for (const place of places) {
+      const event = wheel(place, {
+        deltaY: -100,
+        deltaMode: 1,
+        ctrlKey: true,
+        clientX: 10,
+        clientY: 10,
+      })
+      expected += 10
+      expect(event.defaultPrevented, place.className).toBe(true)
+      expect(percent()).toBe(`${expected}%`)
+    }
+    // a plain wheel still scrolls
+    expect(wheel(places[0]!, { deltaY: 100 }).defaultPrevented).toBe(false)
   })
 
   it('on a coarse pointer the chord symbols stay below the taller bar-number strip', async () => {

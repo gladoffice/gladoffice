@@ -574,7 +574,6 @@ export default {
   zoomOut: 'הקטנה',
   zoomIn: 'הגדלה',
   zoomLevel: 'רמת זום',
-  fitWidthHeight: 'התאמה לרוחב ולגובה',
   partTooLarge: 'אחד מחלקיו גדול מ-{limit} MB',
   // owner decisions #26, 2026-11-14
   issuesList: 'בעיות',

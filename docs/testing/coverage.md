@@ -107,7 +107,7 @@ The guard runs in the push tier's checks.
 | code | 39 | 39 | 0 | 0 | 0 |
 | docs | 624 | 624 | 0 | 0 | 0 |
 | image | 290 | 288 | 0 | 0 | 2 |
-| music | 223 | 221 | 0 | 0 | 2 |
+| music | 224 | 221 | 0 | 0 | 3 |
 | pdf | 399 | 350 | 0 | 0 | 49 |
 | scene3d | 264 | 259 | 0 | 0 | 5 |
 | sheets | 471 | 451 | 0 | 0 | 20 |
@@ -116,6 +116,6 @@ The guard runs in the push tier's checks.
 | svg | 253 | 253 | 0 | 0 | 0 |
 | video | 147 | 147 | 0 | 0 | 0 |
 | viewers | 168 | 166 | 0 | 0 | 2 |
-| **All** | **4608** | **4467** | **2** | **0** | **139** |
+| **All** | **4609** | **4467** | **2** | **0** | **140** |
 
 <!-- coverage-counts:end -->

@@ -412,7 +412,7 @@ one left).
   | K                                | add or edit the chord symbol at the selected beat (MuseScore: Ctrl/⌘+K, which browsers keep; C, the app's old key, is now a note name)                                                   |
   | S, <, >                          | slur, crescendo, diminuendo (Editing marks)                                                                                                                                              |
   | Ctrl/⌘+Z, Ctrl/⌘+Shift+Z, Ctrl+Y | undo, redo                                                                                                                                                                               |
-  | Ctrl/⌘+=, Ctrl/⌘+−, Ctrl/⌘+0     | zoom in, zoom out, fit width & height; Ctrl/⌘+Alt+1 100 % (Zoom and system spacing)                                                                                                      |
+  | Ctrl/⌘+=, Ctrl/⌘+−, Ctrl/⌘+0     | zoom in, zoom out, the fit a score opens with; Ctrl/⌘+Alt+1 100 % (Zoom and system spacing)                                                                                              |
   | Space                            | play / stop                                                                                                                                                                              |
   | Escape                           | clear the note and bar selection                                                                                                                                                         |
   | Ctrl/⌘+A                         | select every bar (never the page's text)                                                                                                                                                 |
@@ -911,7 +911,7 @@ the drawn staff reports (`DrawnStaff.lyrics`).
   where it is: "Lyrics, verse 1, bar 3, note 2" (`lyricField`), so a screen reader
   announces each move; the status line shows the same place. Selecting a note with the
   mouse or a tap while the field is open moves the field there. When the systems break
-  again while it is open (a resize, a zoom, Fit width & height), the field follows its
+  again while it is open (a resize, a zoom, Ctrl/⌘+0), the field follows its
   note to its new system and keeps what was typed and the caret.
 - **Keys in the field**:
 
@@ -1014,28 +1014,38 @@ Owner decision, 2026-11-13 (Alpha; report M-B3, M-D3, M-N3).
   page's width divided by the zoom, so at any zoom the systems fill the width and never
   run past it: zooming in puts fewer bars on a line, zooming out more. The zoom is view
   state: not saved in the file and not an undo step.
-- **Controls**: the status bar ends with the shared zoom group
+- **Controls**: the status bar ends with the key and time labels and the shared zoom group
   (`@gladoffice/ui/svelte/ZoomGroup.svelte`, as in Docs, Sheets, PDF and the artboard
   editors): Zoom out, the slider (50 % at the left end, 100 % at the centre tick, 200 %
-  at the right), Zoom in, the editable percentage (clamped to 50–200 %) and **Fit width &
-  height**, the one fit: since the systems always fill the width, there is no Fit width
-  button. Zoom out and Zoom in step ten points. Below 640 px the slider is hidden, as in
-  the other editors.
-- **Fit width & height** zooms so the score's tallest system fits the visible height of
-  the score area (never above 100 % and never below 50 %). It shows pressed while it
-  holds, and it holds while the window resizes and the score changes (an added track
-  shrinks the zoom); any other zoom releases it. A score opens fitted, so a melody opens
-  at 100 % as before and a twelve-track score opens small enough to show a whole system
+  at the right), Zoom in and the editable percentage (clamped to 50–200 %). There is no
+  fit button (owner decision, 2026-11-20): the systems always fill the width, so a Fit
+  width would do nothing, and the fit a score opens with is Ctrl/⌘+0. Zoom out and Zoom in
+  step ten points. Below 640 px the slider is hidden, as in the other editors. The key and
+  time labels sit on the bar's middle, level with the zoom group (owner request,
+  2026-11-20).
+- **The fit a score opens with** zooms so the score's tallest system fits the visible
+  height of the score area (never above 100 % and never below 50 %). It holds while the
+  window resizes and the score changes (an added track shrinks the zoom); any other zoom
+  releases it, and Ctrl/⌘+0 brings it back. A score opens fitted, so a melody opens at
+  100 % as before and a twelve-track score opens small enough to show a whole system
   where it can.
-- **Keys** (wherever focus is in the editor, except in a text field, which keeps them):
-  Ctrl/⌘+= (or +) zooms in, Ctrl/⌘+− zooms out, Ctrl/⌘+0 fits width & height, and
-  Ctrl/⌘+Alt+1 zooms to 100 % (by key code `Digit1`), as in the artboard and PDF editors.
+- **Keys** (wherever focus is in the editor or on nothing, except in a field, which keeps
+  them, and a modal dialog): Ctrl/⌘+= (or +) zooms in, Ctrl/⌘+− zooms out,
+  Ctrl/⌘+0 fits (above), and Ctrl/⌘+Alt+1 zooms to 100 % (by key code `Digit1`), as in
+  the artboard and PDF editors; Ctrl/⌘+Alt+0 (the others' Fit width) does nothing here.
   They match the key codes too (`Equal`, `Minus`, `NumpadAdd`, `NumpadSubtract`,
   `Digit0`, `Numpad0`), so they work on any layout, and they keep the browser from
-  zooming the whole page. Plain +, = and − stay the sharpen and flatten keys.
-- **Wheel and pinch**: Ctrl/⌘+wheel over the score zooms in steps (a mouse notch is one
-  step) and a trackpad pinch (Chromium's ctrl+wheel with small fractional deltas) zooms
-  smoothly, with the shared `createZoomWheelClassifier`. On touch, two fingers pinching on
+  zooming the whole page. They are the shared `editorZoomKey` (`@gladoffice/ui/zoom-keys`,
+  docs/spec/editors.md, Zoom keys), loaded with the zoom group and read on the window's way
+  down (capture), so a control that keeps its keys on their way up never swallows them.
+  Plain +, = and − stay the sharpen and flatten keys.
+- **Wheel and pinch**: Ctrl/⌘+wheel anywhere in the editor zooms the score in steps (a
+  mouse notch is one step) and a trackpad pinch (Chromium's ctrl+wheel with small
+  fractional deltas) zooms smoothly, with the shared `createZoomWheelClassifier`; over the
+  score the point under the pointer stays. The browser never zooms the page from inside
+  the editor (bug fixed 2026-11-20: only the score listened, so Ctrl+wheel over the
+  banner above a new song's score, the toolbar or the status bar zoomed the whole page).
+  On touch, two fingers pinching on
   the score zoom it (the browser's own page zoom is not used: `touch-action: pan-x pan-y`
   on the score), around the point between the fingers. A one-finger drag still scrolls,
   writes or drags notes as before. A pinch never edits: the first finger's press is
@@ -1049,13 +1059,16 @@ next as its notes, lyrics and marks need`, `music spacing: high notes, verses an
 push the next staff down so nothing overlaps`, `music spacing: a twelve-staff system of
 plain notes is at least a third shorter than with fixed spacing`; (`apps/music/tests/zoom.test.ts`)
 `music zoom steps ten points within 50–200 %`, `music zoom lays systems out for the width
-divided by the zoom`, `music fit width & height fits the tallest system, at most 100 %`,
-`music zoom keys: Ctrl+=, Ctrl+−, Ctrl+0 and Ctrl+Alt+1 by key code, not in a text
-field, plain +/− still sharpen and flatten`; (`apps/music/tests/editor.test.ts`) `music
-status bar zoom group reads zoom out, slider, zoom in, percentage and fit width & height`,
-`music pinch: a second finger writes, adds or drags no note`;
+divided by the zoom`, `music fit (a score opens with it, Ctrl+0) fits the tallest system,
+at most 100 %`, `music plain +, = and − stay the sharpen and flatten keys, never zoom
+keys`; (`apps/music/tests/editor.test.ts`) `music status bar zoom group reads zoom out,
+slider, zoom in and percentage, with no fit button`, `music zoom keys work wherever focus
+is in the editor, even where a control keeps its keys`, `music Ctrl+wheel anywhere in the
+editor zooms the score and never the page`, `music pinch: a second finger writes, adds or
+drags no note`; the keys themselves: `@gladoffice/ui`'s `tests/zoom-keys.test.ts`;
 browser (`e2e/web/music-zoom.spec.ts`, Chromium): `music zoom: the status bar and
-Ctrl+wheel zoom the score, clicks still write at the right pitch`, `music zoom: a
+Ctrl+wheel zoom the score, clicks still write at the right pitch` (Ctrl+wheel over the
+banner and the status bar too), `music zoom: a
 twelve-track score opens fitted with a whole system in view`, `music zoom: two-finger
 pinch zooms the score on touch`.
 
@@ -1070,7 +1083,7 @@ and a stray tap on a rest wrote a note into a piece the user only wanted to hear
   later does not switch layouts.
 - **What shows**: the toolbar's File menu and Library button, the transport (Play/Pause,
   Stop, Loop, the scrubber, the clock and the metronome) and an **Edit** button
-  (`editScore`), and the score, fitted as every score opens (Zoom, Fit width & height), with
+  (`editScore`), and the score, fitted as every score opens (Zoom, the fit a score opens with), with
   the status bar. Hidden: the score-view toggle, the tempo field, the marks, bar and chord
   commands, the note palette, the panel and the piano keyboard (the root element has the
   class `listening`; CSS hides them, so nothing is mounted twice).

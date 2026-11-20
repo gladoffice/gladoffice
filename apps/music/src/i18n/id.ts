@@ -580,7 +580,6 @@ export default {
   zoomOut: 'Perkecil',
   zoomIn: 'Perbesar',
   zoomLevel: 'Tingkat zoom',
-  fitWidthHeight: 'Sesuaikan lebar dan tinggi',
   partTooLarge: 'salah satu bagiannya melebihi {limit} MB',
   // owner decisions #26, 2026-11-14
   issuesList: 'Masalah',

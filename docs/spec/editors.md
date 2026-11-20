@@ -116,3 +116,30 @@ heading and its acceptance test names; the anchors below keep old links to this 
 
 The music editor (phase 1: notation, chords, a synthesizer, WAV export and AI editing
 through the same undoable operations) is specified in [music.md](music.md).
+
+## Zoom keys
+
+Owner request, 2026-11-20. The editors in the shell page with a canvas or a score (Music,
+the picture editor, SVG) take the zoom keys of the artboard and PDF editors from one
+shared module, `@gladoffice/ui/zoom-keys`:
+
+- Ctrl/⌘+= (or +) zooms in, Ctrl/⌘+− zooms out, Ctrl/⌘+0 is Fit width & height,
+  Ctrl/⌘+Alt+0 Fit width and Ctrl/⌘+Alt+1 100 % (`zoomKey`). They match the key too and
+  the key code (`Equal`, `Minus`, `NumpadAdd`, `NumpadSubtract`, `Digit0`, `Numpad0`,
+  `Digit1`, `Numpad1`), so any keyboard layout works; plain keys are never zoom keys.
+- They work wherever focus is in the editor, or on nothing (the page's body), but not
+  while the editor is hidden behind another tab, in a modal dialog or in a field (an
+  input, a select, a text area or editable content: the shared `isEditableTarget`), which
+  keeps its keys (`editorZoomKey`). An editor reads them on the window's way down
+  (capture), so no control that keeps its keys on their way up swallows them, and
+  prevents the default, so the browser never zooms the page.
+- They load with the zoom group: `ZoomGroup.svelte` re-exports them, and these editors
+  import the group after their first open, so no first open grows (quality.md, Budgets);
+  for the moment before it is there, no zoom key acts.
+- Ctrl/⌘+wheel (a trackpad pinch arrives as Ctrl+wheel) zooms over the canvas or the
+  score as each editor's spec says.
+
+Acceptance (`packages/ui/tests/zoom-keys.test.ts`): `zoom keys: Ctrl+=, Ctrl+−, Ctrl+0,
+Ctrl+Alt+0 and Ctrl+Alt+1 by key or key code`, `zoom keys: a field keeps them, a button
+does not`, `editor zoom keys: inside the editor or on the page's body,
+not another part of the page, a hidden editor or a modal dialog`.

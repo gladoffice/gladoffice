@@ -589,7 +589,6 @@ export default {
   zoomOut: 'Alejar',
   zoomIn: 'Acercar',
   zoomLevel: 'Nivel de zoom',
-  fitWidthHeight: 'Ajustar al ancho y al alto',
   partTooLarge: 'una de sus partes supera los {limit} MB',
   // owner decisions #26, 2026-11-14
   issuesList: 'Problemas',

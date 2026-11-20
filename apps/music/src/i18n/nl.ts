@@ -587,7 +587,6 @@ export default {
   zoomOut: 'Uitzoomen',
   zoomIn: 'Inzoomen',
   zoomLevel: 'Zoomniveau',
-  fitWidthHeight: 'Aanpassen aan breedte en hoogte',
   partTooLarge: 'een onderdeel is groter dan {limit} MB',
   // owner decisions #26, 2026-11-14
   issuesList: 'Problemen',

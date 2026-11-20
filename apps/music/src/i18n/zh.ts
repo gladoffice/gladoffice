@@ -570,7 +570,6 @@ export default {
   zoomOut: '缩小',
   zoomIn: '放大',
   zoomLevel: '缩放级别',
-  fitWidthHeight: '适应宽高',
   partTooLarge: '其中一个部分超过{limit}MB',
   // owner decisions #26, 2026-11-14
   issuesList: '问题',

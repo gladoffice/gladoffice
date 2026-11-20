@@ -578,7 +578,6 @@ export default {
   zoomOut: 'ज़ूम आउट',
   zoomIn: 'ज़ूम इन',
   zoomLevel: 'ज़ूम स्तर',
-  fitWidthHeight: 'चौड़ाई और ऊँचाई में फ़िट करें',
   partTooLarge: 'इसका एक हिस्सा {limit} MB से बड़ा है',
   // owner decisions #26, 2026-11-14
   issuesList: 'समस्याएँ',

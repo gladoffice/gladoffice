@@ -266,8 +266,10 @@
     host.scrollTop += rect.top + place.share * rect.height - place.y
   }
 
-  // Ctrl/⌘+wheel zooms in steps, a trackpad pinch smoothly; two fingers pinch on touch
+  // Ctrl/⌘+wheel anywhere in the editor zooms the score (never the page): in steps, a
+  // trackpad pinch smoothly; two fingers pinch on touch
   $effect(() => {
+    const area = host.closest<HTMLElement>('.gladoffice-music') ?? host
     // the shared wheel classifier loads on the first Ctrl+wheel, not with the editor
     let wheel: { feed: (event: WheelEvent, now: number) => string | null } | undefined
     let loading = false
@@ -283,13 +285,10 @@
         )
       }
       // until it is there, a wheel event is one step
-      const intent = wheel
-        ? wheel.feed(event, event.timeStamp)
-        : event.deltaY < 0
-          ? 'zoom-in'
-          : 'zoom-out'
+      const step = event.deltaY < 0 ? 'zoom-in' : 'zoom-out'
+      const intent = wheel ? wheel.feed(event, event.timeStamp) : step
       if (!intent) return
-      const at = { x: event.clientX, y: event.clientY }
+      const at = host.contains(event.target as Node) ? { x: event.clientX, y: event.clientY } : null
       if (intent === 'pinch') {
         if (Math.abs(exact - zoom) >= 0.01) exact = zoom
         exact = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, exact * Math.exp(-event.deltaY * 0.01)))
@@ -329,14 +328,14 @@
     const hold = (event: TouchEvent) => {
       if (pinch) event.preventDefault()
     }
-    host.addEventListener('wheel', onWheel, { passive: false })
+    area.addEventListener('wheel', onWheel, { passive: false })
     host.addEventListener('pointerdown', down)
     window.addEventListener('pointermove', move)
     window.addEventListener('pointerup', up)
     window.addEventListener('pointercancel', up)
     window.addEventListener('touchmove', hold, { passive: false })
     return () => {
-      host.removeEventListener('wheel', onWheel)
+      area.removeEventListener('wheel', onWheel)
       host.removeEventListener('pointerdown', down)
       window.removeEventListener('pointermove', move)
       window.removeEventListener('pointerup', up)

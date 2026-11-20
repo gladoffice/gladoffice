@@ -583,7 +583,6 @@ export default {
   zoomOut: 'Oddálit',
   zoomIn: 'Přiblížit',
   zoomLevel: 'Úroveň přiblížení',
-  fitWidthHeight: 'Přizpůsobit šířce a výšce',
   partTooLarge: 'jedna z jeho částí je větší než {limit} MB',
   // owner decisions #26, 2026-11-14
   issuesList: 'Problémy',

@@ -576,7 +576,6 @@ export default {
   zoomOut: '축소',
   zoomIn: '확대',
   zoomLevel: '확대/축소 수준',
-  fitWidthHeight: '너비와 높이에 맞추기',
   partTooLarge: '파일의 일부가 {limit}MB를 초과합니다',
   // owner decisions #26, 2026-11-14
   issuesList: '문제',

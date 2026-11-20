@@ -590,7 +590,6 @@ export const en = {
   zoomOut: 'Zoom out',
   zoomIn: 'Zoom in',
   zoomLevel: 'Zoom level',
-  fitWidthHeight: 'Fit width & height',
   // owner decisions #26, 2026-11-14 (docs/spec/music.md, Check; Clipboard; Keyboard)
   issuesList: 'Issues',
   shortcutsHelp: 'Keyboard shortcuts',
