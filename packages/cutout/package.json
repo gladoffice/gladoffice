@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./colour": "./src/colour.ts",
+    "./mask": "./src/mask.ts",
     "./subject": "./src/client.ts",
     "./RemoveBackgroundDialog.svelte": "./src/RemoveBackgroundDialog.svelte"
   },

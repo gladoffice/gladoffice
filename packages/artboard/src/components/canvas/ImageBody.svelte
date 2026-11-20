@@ -11,6 +11,8 @@
   import { maskClipPath, maskOutline } from '../../utils/mask'
   import { effectParams } from '../../animation/parts'
   import { zoomCopies } from '../../animation/effects/infinite-zoom'
+  import { isLiving } from '../../animation/living'
+  import { livingStill, livingStillNow } from '../../animation/living-still'
   import { Clapperboard, ImagePlus, Monitor } from 'lucide'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { t } from '../../i18n'
@@ -65,6 +67,23 @@
         ? t('Drop your screenshot here')
         : t('Drop your picture here'),
   )
+
+  /** a living picture (docs/spec/living-photo.md, 3.2): its still over the photo, in a box
+   * the live canvas mounts in while it plays; until the still is ready, the photo shows */
+  const living = $derived(isLiving(el))
+  let stillDrawn = $state(0)
+  const still = $derived.by(() => {
+    void stillDrawn // read again once the still is drawn
+    return living ? livingStillNow(el) : null
+  })
+  $effect(() => {
+    if (!living || still !== undefined) return
+    let on = true
+    void livingStill(el).then(() => on && stillDrawn++)
+    return () => {
+      on = false
+    }
+  })
 
   const filter = $derived.by(() => {
     const css = imageFilterCss(el.filters)
@@ -171,6 +190,30 @@
            (docs/spec/motion.md, 2.4, Inside the frame) -->
       <div data-motion-part="picture" style:position="absolute" style:inset="0">
         {@render picture(true)}
+        {#if living}
+          <div
+            data-living
+            aria-hidden="true"
+            style:position="absolute"
+            style:inset="0"
+            style:pointer-events="none"
+            style:filter
+            style:transform="scale({el.flipH ? -1 : 1}, {el.flipV ? -1 : 1})"
+          >
+            {#if still}
+              <img
+                src={still}
+                alt=""
+                draggable="false"
+                style:position="absolute"
+                style:inset="0"
+                style:width="100%"
+                style:height="100%"
+                style:max-width="none"
+              />
+            {/if}
+          </div>
+        {/if}
       </div>
       {#each copies as k (k)}
         <div

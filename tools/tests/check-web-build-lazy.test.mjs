@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   feature3dOffErrors,
+  featureLivingOffErrors,
   featureSvgOffErrors,
   codeConvertErrors,
   unknownFileErrors,
@@ -1155,6 +1156,35 @@ test('a build with SVG off holds no SVG editor module but may hold its shared ar
           '/repo/apps/svg/src/assets/AssetPicker.svelte',
           // the library dialog's asset file fetch (libraries.md)
           '/repo/apps/web/src/svg-assets.ts',
+        ],
+      },
+    }),
+    [],
+  )
+})
+
+test('a build with Living Photo off holds no living runtime, analysis, brush or panel but keeps its model', () => {
+  const modules = {
+    'assets/a.js': [
+      '/repo/packages/living-photo/src/runtime.ts',
+      '/repo/packages/living-photo/src/analyse/index.ts',
+    ],
+    'assets/b.js': [
+      '/repo/packages/living-photo/src/brush.ts',
+      '/repo/packages/artboard/src/components/panels/living/LivingPanel.svelte',
+    ],
+  }
+  assert.equal(featureLivingOffErrors({ featureLiving: false, modules }).length, 4)
+  assert.deepEqual(featureLivingOffErrors({ featureLiving: true, modules }), [])
+  assert.deepEqual(
+    featureLivingOffErrors({
+      featureLiving: false,
+      modules: {
+        'assets/c.js': [
+          '/repo/packages/living-photo/src/index.ts',
+          '/repo/packages/living-photo/src/clean.ts',
+          '/repo/packages/living-photo/src/plan.ts',
+          '/repo/packages/artboard/src/animation/living-still.ts',
         ],
       },
     }),

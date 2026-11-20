@@ -43,7 +43,7 @@ const PDFJS = /^pdfjs-dist\//
 
 /**
  * The build-time feature switches (docs/spec/architecture.md, Feature switches), as the CLI
- * and the app define them: 3D and the Beta formats off unless set to on, SVG and Video on
+ * and the app define them: 3D, the Beta formats and Living Photo off unless set to on, SVG and Video on
  * unless set to off.
  */
 export const FEATURE_DEFINES = {
@@ -58,6 +58,9 @@ export const FEATURE_DEFINES = {
   ),
   __GLADOFFICE_FEATURE_BETA_FORMATS__: JSON.stringify(
     process.env.GLADOFFICE_FEATURE_BETA_FORMATS === 'on' ? 'on' : 'off',
+  ),
+  __GLADOFFICE_FEATURE_LIVING__: JSON.stringify(
+    process.env.GLADOFFICE_FEATURE_LIVING === 'on' ? 'on' : 'off',
   ),
 }
 

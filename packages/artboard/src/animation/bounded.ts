@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Loops are bounded (docs/spec/motion.md, 1.5): once a page is still nothing keeps moving. A
 // loop plays the whole periods that fit in five seconds (one to three, a longer period once)
-// and rests; the pause toggle is only needed where motion never ends (WCAG 2.2.2).
+// and rests; the pause toggle is only needed where motion never ends (WCAG 2.2.2). A living
+// photo is the exception: it is never bounded.
 import type { Step, Timeline } from './timeline'
 
 /** how long a loop may move, ms */
@@ -15,15 +16,17 @@ export function loopReps(duration: number): number {
 }
 
 const bound = (s: Step): Step => {
-  if (s.kind !== 'loop') return s
+  // a living photo loops for as long as its page shows (owner decision, 2026-11-19)
+  if (s.kind !== 'loop' || s.effect === 'living-photo') return s
   // a loop that stops by itself (its `stop`) keeps it
   const reps = s.reps ?? loopReps(s.duration)
   return {
     ...s,
     reps,
-    // the shader background's and the lens's clocks rest with it
+    // the shader background's, the lens's and a living picture's clocks rest with it
     ...(s.gl ? { gl: { ...s.gl, r: reps } } : {}),
     ...(s.lens ? { lens: { ...s.lens, n: reps } } : {}),
+    ...(s.lp ? { lp: { ...s.lp, r: reps } } : {}),
   }
 }
 
@@ -39,5 +42,7 @@ export function boundLoops(t: Timeline): Timeline {
  * needs the pause toggle (owner decision, 2026-11-02; a long single pass does not)
  */
 export function endlessMotion(t: Timeline): boolean {
-  return [...t.auto, ...t.clicks.flat(), ...(t.loops ?? [])].some((s) => s.kind === 'loop' && !s.reps)
+  return [...t.auto, ...t.clicks.flat(), ...(t.loops ?? [])].some(
+    (s) => s.kind === 'loop' && !s.reps,
+  )
 }

@@ -524,6 +524,7 @@
         "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
+        "@gladoffice/living-photo": "*",
         "@gladoffice/music": "*",
         "@gladoffice/music-core": "*",
         "@gladoffice/music-library": "*",
@@ -869,6 +870,20 @@
         "svelte-check": "^4.7.6",
         "typescript": "^5.9.3",
         "vite": "^7.3.7",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/living-photo": {
+      "name": "@gladoffice/living-photo",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/cutout": "*",
+        "@gladoffice/platform": "*",
+      },
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "jsdom": "^28.1.0",
+        "typescript": "^5.9.3",
         "vitest": "^4.1.12",
       },
     },
@@ -1851,6 +1866,8 @@
     "@gladoffice/i18n": ["@gladoffice/i18n@workspace:packages/i18n"],
 
     "@gladoffice/image-editor": ["@gladoffice/image-editor@workspace:packages/image-editor"],
+
+    "@gladoffice/living-photo": ["@gladoffice/living-photo@workspace:packages/living-photo"],
 
     "@gladoffice/markdown-docx": ["@gladoffice/markdown-docx@workspace:packages/markdown-docx"],
 

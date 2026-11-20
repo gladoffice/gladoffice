@@ -18,6 +18,8 @@ import type { AudioClip, Captions } from './types-video'
 import type { FormControlElement, TextCalc } from './types-form'
 export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
 export type { AudioClip, CaptionCue, CaptionStyle, Captions } from './types-video'
+import type { ImageFilters, ImageRecolor, ImageZoom, LivingImage } from './types-image'
+export * from './types-image'
 
 export type Fill = string | GradientFill
 
@@ -308,6 +310,8 @@ export type AnimationEffect =
   | 'turntable-3d'
   | 'axis-morph'
   | 'axis-lens'
+  /** Living Photo's clock on a picture (docs/spec/living-photo.md, 2) */
+  | 'living-photo'
   /** the signature effects (docs/spec/motion.md, 9.17) */
   | 'stitch'
   | 'weave'
@@ -998,34 +1002,7 @@ export interface MasterPage {
   page: Page
 }
 
-export interface ImageFilters {
-  brightness: number // 100 = neutral
-  contrast: number // 100
-  saturate: number // 100
-  blur: number // px, 0
-  grayscale: number // 0..100
-  sepia: number // 0..100
-  hueRotate: number // deg, 0
-}
-
-export const NEUTRAL_FILTERS: ImageFilters = {
-  brightness: 100,
-  contrast: 100,
-  saturate: 100,
-  blur: 0,
-  grayscale: 0,
-  sepia: 0,
-  hueRotate: 0,
-}
-
-/** PowerPoint picture colour effects; colours are resolved #RRGGBB or #RRGGBBAA. */
-export type ImageRecolor =
-  | { kind: 'grayscale' }
-  | { kind: 'duotone'; colors: [string, string] }
-  | { kind: 'biLevel'; threshold: number }
-  | { kind: 'clrChange'; from: string; to: string; useA: boolean }
-
-export interface ImageElement extends ElementBase, Effects, AssetProvenance {
+export interface ImageElement extends ElementBase, Effects, AssetProvenance, LivingImage {
   type: 'image'
   /** data URL, blob URL or https URL; empty string = placeholder frame */
   src: string
@@ -1153,14 +1130,6 @@ export interface ShapeElement extends ElementBase, Effects {
   flipV?: boolean
   /** a native SVG asset's shape: the swatches its colours name (svg-asset-library.md, 11) */
   swatch?: SwatchRefs
-}
-
-/** PowerPoint's Slide Zoom and Section Zoom (`section`: the section's id) */
-export interface ImageZoom {
-  kind: 'slide' | 'section'
-  section?: string
-  /** Return to Zoom: back to the zoom's slide after the target */
-  return?: boolean
 }
 
 /** a custom slide show: its slides as page ids, in play order */

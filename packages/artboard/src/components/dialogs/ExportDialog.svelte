@@ -59,9 +59,16 @@
   let htmlFormat = $state<'folder' | 'single' | null>(null)
   const htmlChoice = $derived(htmlFormat ?? htmlOutputFor(kind))
 
-  const doc = $derived(editor.doc)
+  /** the open document, or a document of its own the dialog was opened on (one living
+   *  picture: docs/spec/living-photo.md, 5), whose only page is the current one */
+  const doc = $derived(ui.exportDoc ?? editor.doc)
+  const currentIndex = $derived(ui.exportDoc ? 0 : editor.pageIndex)
   const multiPage = $derived(doc.pages.length > 1)
-  const currentH = $derived(pageHeight(doc, editor.page))
+  const currentH = $derived(pageHeight(doc, doc.pages[currentIndex]))
+  // that document is the dialog's while it is open
+  $effect(() => {
+    if (ui.dialog !== 'export' && ui.exportDoc && !ui.exportPreset) ui.exportDoc = null
+  })
 
   const close = () => {
     ui.dialog = null
@@ -159,7 +166,7 @@
   let frames = $state<{ done: number; total: number; realtime: boolean } | null>(null)
   const animated = $derived(format === 'video' || format === 'gif')
   const videoPages = $derived(
-    range === 'all' && multiPage ? doc.pages.map((_, i) => i) : [editor.pageIndex],
+    range === 'all' && multiPage ? doc.pages.map((_, i) => i) : [currentIndex],
   )
   /** what plays, as the options stand */
   const plan = $derived(
@@ -249,6 +256,11 @@
         if (preset.fps === 30 || preset.fps === 60) videoFps = String(preset.fps) as '30' | '60'
         if (preset.sound !== undefined) soundChoice = preset.sound
       }
+      // the GIF offered beside the video (one living picture: smaller, smoother)
+      if (preset.gif) {
+        gifRes = preset.gif.resolution
+        gifFps = String(preset.gif.fps) as '10' | '15'
+      }
     })
   })
 
@@ -307,7 +319,7 @@
       if (['pdf', 'png', 'jpeg', 'handouts'].includes(format) && !(await confirmExportFonts(doc)))
         return
       const name = safeFileName(doc.name)
-      const pageIndex = editor.pageIndex
+      const pageIndex = currentIndex
       if (format === 'pptx') {
         if (!config.toPptx) return
         // one slide size: a design's pages of other heights fit the first page's
@@ -488,9 +500,9 @@
       const blob = (async () => {
         // the busy Export button paints before the page is drawn
         await nextPaint()
-        if (!(await confirmExportFonts(editor.documentNow)))
+        if (!(await confirmExportFonts(ui.exportDoc ?? editor.documentNow)))
           throw new DOMException('Copy cancelled', 'AbortError')
-        return rasterize(editor.pageIndex, transparent, 'png')
+        return rasterize(currentIndex, transparent, 'png')
       })()
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
       toast(t('Copied — paste it anywhere'))
@@ -569,7 +581,7 @@
     </div>
   {/if}
 
-  {#if format === 'html' && (kind === 'site' || kind === 'app') && editor.doc.pages.some((p) => p.autoLayout)}
+  {#if format === 'html' && (kind === 'site' || kind === 'app') && doc.pages.some((p) => p.autoLayout)}
     <label class="artboard-toggle-row spaced">
       <span class="artboard-option-label">{t('Exact layout')}</span>
       <input

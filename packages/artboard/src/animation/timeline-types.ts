@@ -71,6 +71,8 @@ export interface Step {
   /** batch 4 (docs/spec/motion.md, 9.14): a shader background, an axis lens */
   gl?: RuntimePlan['gl']
   lens?: RuntimePlan['lens']
+  /** Living Photo (docs/spec/living-photo.md, 3): the plan the living runtime draws */
+  lp?: RuntimePlan['lp']
   /** batch 2 (docs/spec/motion.md, 9.10): a later part of an effect on a chart's parts */
   chartPart?: true
   // the scroll half of batch 3 (docs/spec/motion.md, 9.11; scroll.ts reads these)

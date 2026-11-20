@@ -361,7 +361,7 @@ package's folders, licences and convert script and installs the repository's fra
   - Designs (`packages/artboard/src/export/glad-corpus.test.ts`, acceptance
     `every design opens, saves stable, keeps an edit and exports SVG and HTML`, and
     `glad-corpus-pptx.test.ts`, `every design exports PowerPoint that reimports with its
-    pages and text`): every `.glad`, every `.pptx` as Slides imports it and every `.svg`
+pages and text`): every `.glad`, every `.pptx` as Slides imports it and every `.svg`
     or picture placed as an upload places it. A `.glad` saves the same twice and keeps a
     move and a text edit; every page exports SVG and the HTML export (folder or single
     file) has every page, each text box's first word and no outside request; designs and
@@ -811,7 +811,7 @@ converter's other files from the cache when the host answers with an error`, `ne
 caches the host's fallback page in place of the converter frame`;
     (`apps/web/tests/offline-files.test.ts`) `measures and removes the converter, OCR and
 cutout caches`, `measures and removes the speech cache`; (`apps/web/tests/static-headers.test.ts`)
-`hashed converter pieces, OCR, cutout, runtime and speech files are cached for a year`; (E2E, `e2e/web/convert-offline.spec.ts`, Chromium) `a doc
+    `hashed converter pieces, OCR, cutout, runtime and speech files are cached for a year`; (E2E, `e2e/web/convert-offline.spec.ts`, Chromium) `a doc
 opens offline after the converter was used once`.
 - **A release removes the previous release's lazy chunks.** A window opened before the
   release still asks for its own hashed files; one it never loaded is gone from the
@@ -1822,16 +1822,26 @@ default until it is released. Four switches:
 | `FEATURE_SVG`          | `GLADOFFICE_FEATURE_SVG`          | on; `off` turns it off | the SVG editor ([svg-editor.md](svg-editor.md), Feature switch)  |
 | `FEATURE_VIDEO`        | `GLADOFFICE_FEATURE_VIDEO`        | on; `off` turns it off | new Video documents ([video.md](video.md), Feature switch)       |
 | `FEATURE_BETA_FORMATS` | `GLADOFFICE_FEATURE_BETA_FORMATS` | off; `on` turns it on  | the Beta formats in the CLI and MCP server (below, Beta formats) |
+| `FEATURE_LIVING`       | `GLADOFFICE_FEATURE_LIVING`       | off; `on` turns it on  | Living Photo ([living-photo.md](living-photo.md), 1)             |
 
 - **Builds.** Alpha (the deploy, `main`): 3D off, SVG on, Video on. The dev
   preview (port 4180) builds `next` with every switch on (`GLADOFFICE_FEATURE_3D=on`; SVG
   and Video on by default).
 - **One constant per part.** `@gladoffice/platform/features` exports `FEATURE_3D`,
-  `FEATURE_SVG` and `FEATURE_VIDEO`, each read from a bare identifier
+  `FEATURE_SVG`, `FEATURE_VIDEO` and `FEATURE_LIVING`, each read from a bare identifier
   (`__GLADOFFICE_FEATURE_3D__`, …). The web build (`apps/web/vite.config.ts`) and the CLI
   build (`packages/cli/build.mjs`) define them from the environment variables of the same
-  names. Vitest and the dev servers see no value, so each takes its default: 3D off, SVG
-  and Video on.
+  names. Vitest and the dev servers see no value, so each takes its default: 3D and Living
+  Photo off, SVG and Video on. A unit test that needs a switch on mocks the module
+  (`vi.mock('@gladoffice/platform/features', …)`, as `packages/artboard/src/model3d/controls.test.ts`
+  and `packages/artboard/src/animation/living-on.test.ts` do). Living Photo is no kind or Home
+  card, so it is not a `FeatureSwitch` and the entry lists take no parameter for it.
+- **Workers fold at the import.** Vite emits a worker (`new Worker(new URL(…))`) for every
+  module it loads, and it loads the target of an `import()` whose guard is an imported
+  constant, even when the guard folds away later. So an `import()` that reaches a worker
+  behind a switch also tests the bare identifier in its own module, before the constant
+  (`packages/artboard/src/components/lazy-parts.ts`, Living Photo's Detect worker; a unit
+  test that opens the panel sets that identifier on `globalThis` as well); the off-build check (`tools/check-web-build.mjs`) fails on a worker that holds the part.
 - **Off means invisible and unreachable.** Every entry point checks the constant: Home
   cards, File › New, Open with, Insert menus, linked-tab actions, gallery categories,
   routes, the in-app agent's tools and the MCP tool list. A route or link to a hidden part
@@ -1849,8 +1859,10 @@ default until it is released. Four switches:
 - **Off means not referenced.** Each `import()` of the part sits behind `if (FEATURE_…)`,
   which the build folds to `false`, so the part's chunks are not reachable from the first
   open. `node tools/check-web-build.mjs` proves it on the off build: the build report says
-  `feature3d` and `featureSvg`, and the check refuses any chunk that holds the 3D editor or
-  model library (3D off) or the SVG editor's entry, components or samples (SVG off).
+  `feature3d`, `featureSvg` and `featureLiving`, and the check refuses any chunk that holds
+  the 3D editor or model library (3D off), the SVG editor's entry, components or samples
+  (SVG off), or Living Photo's runtime, analysis, brush or panel (Living Photo off; its
+  data model, cleaning and plan stay, so documents that hold it open and save unchanged).
   Shared code that renders existing content (the 3D model viewer, posters, the export
   viewer, the SVG artwork reader `@gladoffice/svg/artwork`) is not behind the switch.
   Video is the design editor on a video document, so its code is shared and nothing is

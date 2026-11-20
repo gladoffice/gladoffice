@@ -90,6 +90,9 @@ const noFrames: Framed = () => false
 const plainFrame = (el: CanvasElement): boolean =>
   el.type === 'image' && !!el.src && el.radius === 0 && !imageMask(el) && !el.shadow
 
+/** Living Photo's clock step (docs/spec/living-photo.md, 5) */
+const LIVING = 'living-photo'
+
 /** a step's parts the compositor draws as layers of their own */
 const nativeParts = (s: Step, framed: Framed = noFrames) =>
   (s.parts ?? []).filter(
@@ -142,6 +145,8 @@ export const sampledStep = (
   scaled = true,
   vectors: Framed = noFrames,
 ): boolean =>
+  // a living picture's clock draws nothing itself: its frames are a clip's (living.ts)
+  s.effect !== LIVING &&
   !(lettered(s.id) && glyphStep(s, scaled)) &&
   (!!(s.seg || s.ov || s.sty || s.count) ||
     (s.parts ?? []).length >
@@ -199,6 +204,8 @@ interface Unit {
   clock?: number
   /** an animated SVG editor picture, drawn at its clock (docs/spec/svg-editor.md) */
   artwork?: true
+  /** a living picture, its frames from the Living Photo runtime (living-photo.md, 5) */
+  living?: true
   /** opted out of motion blur, itself or a group around it (motion/film-post.md, 11.1) */
   still?: true
 }
@@ -304,6 +311,10 @@ export function splitLayers(
       // a picture's part is its frame's inside, known from the model (set below)
       if (p.part !== PICTURE) measured.set(`${key}@${p.part}`, { id: s.id, part: p.part })
     }
+  // the living pictures (their step carries the runtime's plan) and when their clocks start
+  const living = new Map<string, number>()
+  for (const { s, at } of stepTimes(timeline, clicks))
+    if (s.effect === LIVING && s.lp && !living.has(s.id)) living.set(s.id, at)
   const units: Unit[] = []
   const walk = (els: CanvasElement[], chain: string[], parent: Mat, from = 0, quiet = false) => {
     for (const el of els) {
@@ -320,8 +331,12 @@ export function splitLayers(
       // an SVG editor picture plays on its own clock, in a design as in a video
       const art = artworkOf(el)
       const artwork = !!art?.animated && art.sampled
+      const lives = el.type === 'image' && living.has(el.id)
       const media =
-        (el.type === 'media' && el.kind === 'video' && clips.has(el.id)) || model || artwork
+        (el.type === 'media' && el.kind === 'video' && clips.has(el.id)) ||
+        model ||
+        artwork ||
+        lives
       if (targets.has(el.id) || media)
         geoms[el.id] = {
           parent,
@@ -375,6 +390,7 @@ export function splitLayers(
           ...mark,
           ...(media ? { media: el.id } : {}),
           ...(model || artwork ? { clock: start } : {}),
+          ...(lives ? { clock: living.get(el.id)!, living: true as const } : {}),
           ...(artwork ? { artwork: true as const } : {}),
         })
     }
@@ -407,6 +423,7 @@ export function splitLayers(
     ...(g[0]?.media && g[0].el.type === 'media' && g[0].el.fit ? { cover: true as const } : {}),
     ...(g[0]?.clock !== undefined ? { clock: g[0].clock } : {}),
     ...(g[0]?.artwork ? { artwork: true as const } : {}),
+    ...(g[0]?.living ? { living: true as const } : {}),
     ...(g[0]?.still ? { still: true as const } : {}),
   }))
 

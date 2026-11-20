@@ -19,6 +19,7 @@ import type { EffectContext, Kid, Member, RuntimePlan } from './registry'
 import { effectOf } from './effects/index'
 import { seedOf } from './random'
 import { outlineClip, strokeRoute } from './parts'
+import { livingContext } from './living'
 import { partTimes } from './chart-parts'
 import { pathLength, pathPoints } from './effects/path'
 import type { Step, StepPart, TimelineContext } from './timeline-types'
@@ -59,6 +60,8 @@ function effectContext(
     ...(extra.band ? { band: extra.band } : {}),
     // the compiled element is whole (the narrower type is what the rest reads)
     ...(effect.outline ? outlineClip(el as CanvasElement) : {}),
+    // Living Photo's picture: its photo, crop and data (living-photo.md, 3.2)
+    ...(a.effect === 'living-photo' ? livingContext(el) : {}),
     id: el.id,
   }
 }

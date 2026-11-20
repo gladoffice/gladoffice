@@ -22,6 +22,8 @@
   import { getEditorConfig, type PictureChoice } from '../config'
   import SuggestedPictures from './SuggestedPictures.svelte'
   import { errorToast } from '../overlays.svelte'
+  import { FEATURE_LIVING } from '@gladoffice/platform/features'
+  import { openLivingPanel } from '../panels/living-open'
 
   let { els, ids }: { els: ImageElement[]; ids: string[] } = $props()
 
@@ -260,6 +262,15 @@
     class={GHOST_BTN}
     onclick={() => (ui.dialog = 'remove-background')}>{t('Remove background')}</button
   >
+  {#if FEATURE_LIVING}
+    <!-- docs/spec/living-photo.md, 4.1 -->
+    <button
+      type="button"
+      data-command="image.living"
+      class={GHOST_BTN}
+      onclick={() => openLivingPanel(img.id)}>{t('Living Photo')}</button
+    >
+  {/if}
 {/if}
 {#if single && img.equation !== undefined}
   <button

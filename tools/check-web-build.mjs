@@ -9,6 +9,7 @@ import { kindsWith } from '../apps/web/src/shell-registry.ts'
 import {
   checkModuleGraph,
   feature3dOffErrors,
+  featureLivingOffErrors,
   featureSvgOffErrors,
   FIRST_OPEN_REQUESTS,
   firstOpenRequestErrors,
@@ -77,6 +78,7 @@ export {
   SLIDES_FIRST_OPEN_CSS_BROTLI,
   slidesCssErrors,
   feature3dOffErrors,
+  featureLivingOffErrors,
   featureSvgOffErrors,
   firstOpenRequestErrors,
 } from './check-web-build/graph.mjs'
@@ -150,6 +152,7 @@ async function main() {
   const errors = checkModuleGraph(report)
   errors.push(...feature3dOffErrors(report))
   errors.push(...featureSvgOffErrors(report))
+  errors.push(...featureLivingOffErrors(report))
   errors.push(...pickerErrors(report))
   errors.push(...pictureLibraryErrors(report))
   const engine = engineChecks(report)

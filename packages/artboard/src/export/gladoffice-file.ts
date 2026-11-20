@@ -55,6 +55,8 @@ import { sanitizeComposite } from '../animation/clip-shape'
 import { AT_MAX, validParams } from '../animation/params'
 import { refreshEmbed } from '../embed/embed'
 import { sanitizeSlot } from '../media/slot'
+import { sanitizeLiving } from '../animation/living'
+import { ANIMATION_EFFECTS } from '../template-rules/animation-effects.mjs'
 import { model3dProblem, sanitizeModel3d } from '../model3d/glad'
 import { sanitizeAudio, sanitizeCaptions, sanitizeMediaClip, validTime } from '../video/model'
 import { isEffectSound } from '../sound/sounds'
@@ -308,191 +310,6 @@ function sanitizeChart(el: ChartElement) {
 
 const ROLES = new Set<string>(['title', 'subtitle', 'body', 'body2', 'heading', 'heading2'])
 const KINDS = new Set<string>(GLAD_DOC_KINDS)
-const EFFECTS = new Set([
-  'fade',
-  'fly-left',
-  'fly-right',
-  'fly-up',
-  'fly-down',
-  'zoom',
-  'wipe',
-  'typewriter',
-  'count-up',
-  'play',
-  'pause',
-  'stop',
-  'pulse',
-  'spin',
-  'grow',
-  'teeter',
-  'disappear',
-  'fade-out',
-  'fly-out-down',
-  'fly-out-up',
-  'fly-out-left',
-  'fly-out-right',
-  'wipe-out',
-  'zoom-out',
-  'shrink-turn',
-  'path',
-  'scroll-parallax',
-  // batch 1, part 1 (docs/spec/motion.md, 9.7)
-  'rise',
-  'scale-in',
-  'drop',
-  'squash-pop',
-  'stop-motion',
-  'stamp',
-  'tape',
-  'cutout-drop',
-  'draw-on',
-  'line-boil',
-  'underline-draw',
-  'highlighter',
-  'route-draw',
-  'float',
-  'rotate-loop',
-  'heartbeat',
-  'sheen',
-  'hover-lift',
-  'hover-zoom',
-  'hover-fill',
-  'hover-underline',
-  // the humour families (docs/spec/motion.md, 9.8)
-  'window-drag',
-  'popup-slam',
-  'wordart-bounce',
-  'caption-slam',
-  'crash-zoom',
-  'annotate',
-  'tier-drop',
-  'chat-pop',
-  'danmaku',
-  'deep-fry',
-  'blink',
-  'rainbow-cycle',
-  'glitter',
-  'stuck-progress',
-  'hourglass',
-  'fireworks',
-  'cursor-trail',
-  // masks and pictures, text and numbers, material reveals (docs/spec/motion.md, 9.9)
-  'iris',
-  'diagonal-wipe',
-  'blinds',
-  'torn-reveal',
-  'focus-in',
-  'colour-in',
-  'ken-burns',
-  'polaroid',
-  'film-develop',
-  'spotlight',
-  'light-sweep',
-  'text-rise',
-  'text-blur',
-  'text-pop',
-  'word-swap',
-  'track-in',
-  'odometer',
-  'flip-board',
-  'decode',
-  'chalk-write',
-  'neon-on',
-  'ink-roll',
-  'brush-reveal',
-  'hatch-in',
-  'scribble-in',
-  'ink-bleed',
-  'plate-register',
-  'layer-stack',
-  'fold-up',
-  'grid-slide',
-  'grid-push',
-  'parts-reveal',
-  'fan-reveal',
-  'blueprint-build',
-  'glass-focus',
-  'block-slam',
-  // batch 2 (docs/spec/motion.md, 9.10)
-  'chart-grow',
-  'progress-fill',
-  'bar-race',
-  'card-flip',
-  'confetti',
-  'fall-loop',
-  'twinkle',
-  'breeze',
-  'shape-morph',
-  // batch 3, the app and material half (docs/spec/motion.md, 9.12)
-  'tap-press',
-  'infinite-zoom',
-  'carve',
-  'drip',
-  'build-up',
-  'mesh-drift',
-  'film-burn',
-  // batch 3, the scroll half (docs/spec/motion.md, 9.11)
-  'scroll-scrub',
-  'pin-scrub',
-  'sticky-stack',
-  'h-scroll',
-  'fixed-backdrop',
-  'scroll-theme',
-  'scroll-fade',
-  'scroll-value',
-  'marquee',
-  'hover-tilt',
-  // the gallery effects (docs/spec/motion.md, 9.13)
-  'radial-stagger',
-  'ripple-ring',
-  'quake',
-  'needle-sweep',
-  'neon-strike',
-  'skew-settle',
-  'deal',
-  'explode',
-  'callout-draw',
-  'inscribe',
-  'pendulum',
-  'fire-flicker',
-  'lamp-flicker',
-  'letters-converge',
-  'slider-reveal',
-  'row-build',
-  // batch 4 (docs/spec/motion.md, 9.14)
-  'shader-bg',
-  'turntable-3d',
-  'axis-morph',
-  'axis-lens',
-  // the signature effects (docs/spec/motion.md, 9.17)
-  'stitch',
-  'weave',
-  'pull-print',
-  'cut-unfold',
-  'fold-unfold',
-  'tile-flip',
-  'lead-light',
-  'pattern-grow',
-  'backlight',
-  'halftone-develop',
-  'dab-in',
-  'spray-in',
-  'pixel-resolve',
-  'paint-fill',
-  'key-block',
-  'iso-build',
-  'glitch-in',
-  'crt-on',
-  'smear-in',
-  'stomp',
-  'scroll-unroll',
-  // gaps the flagship designers found (docs/spec/motion.md, 9.20)
-  'blur-in',
-  'wiggle',
-  'shake',
-  'glow-up',
-  'keyframes',
-])
 const TRIGGERS = new Set(['auto', 'click', 'loop', 'hover', 'scroll'])
 const SPLITS = new Set(['line', 'word', 'grapheme'])
 const CAMERA_DIRECTIONS = new Set(['right', 'left', 'up', 'down'])
@@ -566,7 +383,7 @@ function validAnimation(v: unknown): boolean {
   return (
     typeof a === 'object' &&
     a !== null &&
-    EFFECTS.has(a.effect as string) &&
+    ANIMATION_EFFECTS.has(a.effect as string) &&
     isFiniteNumber(a.duration) &&
     isFiniteNumber(a.delay) &&
     isFiniteNumber(a.order) &&
@@ -854,8 +671,8 @@ function sanitizeBasics(el: CanvasElement) {
     for (const key of ['picture', 'pictureOrigin'])
       if (e[key] !== undefined && !(typeof e[key] === 'string' && PICTURE_NAME.test(e[key])))
         delete e[key]
-    if (!isFiniteNumber(el.cropX)) el.cropX = 0.5
-    if (!isFiniteNumber(el.cropY)) el.cropY = 0.5
+    for (const k of ['cropX', 'cropY'] as const) if (!isFiniteNumber(el[k])) el[k] = 0.5
+    sanitizeLiving(e) // Living Photo: cleaned, or dropped (living-photo.md, 2)
     if (!(isFiniteNumber(el.cropScale) && el.cropScale > 0)) el.cropScale = 1
   }
   sanitizeSlot(el) // a slot is an empty frame's, a fit a video's (docs/spec/video.md, 11, Slots)

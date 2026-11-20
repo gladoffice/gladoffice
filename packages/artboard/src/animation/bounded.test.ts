@@ -29,6 +29,22 @@ describe('bounded loops', () => {
     expect(t.loops![1]!.lens!.r).toBe(0.2)
   })
 
+  it('a living photo loops as long as its page shows while other loops rest after five seconds', () => {
+    const lp = { d: 15000 } as unknown as NonNullable<Step['lp']>
+    const t = boundLoops({
+      auto: [],
+      clicks: [],
+      loops: [loop('photo', 15000, { effect: 'living-photo', lp }), loop('w', 600)],
+    })
+    const [photo, wiggle] = t.loops!
+    // the living photo has no bound, its clock none either: still moving after 5 s
+    expect(photo!.reps).toBeUndefined()
+    expect(photo!.lp!.r).toBeUndefined()
+    // the wiggle beside it rests after its three periods (1.8 s)
+    expect(wiggle!.reps).toBe(3)
+    expect(endlessMotion(t)).toBe(true)
+  })
+
   it('endless motion is found, a long single pass is not', () => {
     const short: Timeline = boundLoops({ auto: [], clicks: [], loops: [loop('a', 600), loop('b', 5000)] })
     expect(endlessMotion(short)).toBe(false)

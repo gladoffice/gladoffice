@@ -97,6 +97,8 @@ export interface LayerMeta {
   clock?: number
   /** an animated SVG editor picture: its frames are drawn on the page (svg-editor.md) */
   artwork?: true
+  /** a living picture: its frames come from the Living Photo runtime (living-photo.md, 5) */
+  living?: true
   /**
    * page-clock windows [from, to) in which the layer is drawn as the player shows it (an
    * effect canvas 2D cannot draw from one picture: text segments, overlays, a computed

@@ -142,6 +142,7 @@ import { sliderReveal } from './slider-reveal'
 // batch 4: shader backgrounds, the turntable, variable axes (docs/spec/motion.md, 9.14)
 import { axisLens, axisMorph } from './axis'
 import { shaderBg } from './shader-bg'
+import { livingPhoto } from './living-photo'
 import { turntable3d } from './turntable-3d'
 // the signature effects (docs/spec/motion.md, 9.17)
 import { backlight } from './backlight'
@@ -326,6 +327,7 @@ const ALL: MotionEffect[] = [
   rowBuild,
   // batch 4: shader backgrounds, the turntable, variable axes (docs/spec/motion.md, 9.14)
   shaderBg,
+  livingPhoto,
   turntable3d,
   axisMorph,
   axisLens,

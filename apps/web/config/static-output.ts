@@ -23,6 +23,7 @@ import {
   feature3d,
   featureSvg,
   featureVideo,
+  featureLiving,
   fontsUrls,
   imagesUrls,
   musicUrl,
@@ -191,6 +192,7 @@ export function staticOutput(): Plugin {
         feature3d,
         featureSvg,
         featureVideo,
+        featureLiving,
         musicSite: musicUrl ?? null,
         initialJavaScript,
         initialJavaScriptBrotli: initialJavaScript.reduce(
