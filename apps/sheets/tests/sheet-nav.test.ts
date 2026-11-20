@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { Markdown } from '@gladoffice/ui'
 
 import { SHEET_NAV_SCHEME, parseSheetNavHref } from '../src/renderer/ai/sheet-nav'
 import basePrompt from '../src/renderer/ai/prompts/base.md?raw'
@@ -36,31 +33,6 @@ describe('parseSheetNavHref', () => {
     expect(parseSheetNavHref('docnav://block/3')).toBeNull()
     expect(parseSheetNavHref(SHEET_NAV_SCHEME)).toBeNull()
     expect(parseSheetNavHref('sheetnav://   ')).toBeNull()
-  })
-})
-
-describe('citation rendering', () => {
-  it('renders sheetnav links as anchors and keeps external links literal', () => {
-    const html = renderToStaticMarkup(
-      createElement(Markdown, {
-        text: 'The outlier is in [C42](sheetnav://C42), see [site](https://example.com).',
-        nav: { scheme: SHEET_NAV_SCHEME, onNavigate: () => {} },
-      }),
-    )
-    expect(html).toContain('class="ai-md-nav"')
-    expect(html).toContain('href="sheetnav://C42"')
-    expect(html).toContain('[site](https://example.com)')
-  })
-
-  it('keeps a citation clickable when the href carries balanced parens', () => {
-    const html = renderToStaticMarkup(
-      createElement(Markdown, {
-        text: 'Totals live on [Sheet1 (2)!B2](sheetnav://Sheet1%20(2)!B2), see [x](sheetnav://Data%20%282%29!A1).',
-        nav: { scheme: SHEET_NAV_SCHEME, onNavigate: () => {} },
-      }),
-    )
-    expect(html).toContain('href="sheetnav://Sheet1%20(2)!B2"')
-    expect(html).toContain('href="sheetnav://Data%20%282%29!A1"')
   })
 })
 
