@@ -439,6 +439,7 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="zoom-controls"
+      role="group"
       aria-label={t('canvas.zoomControls')}
       onpointerdown={(event) => event.stopPropagation()}
     >

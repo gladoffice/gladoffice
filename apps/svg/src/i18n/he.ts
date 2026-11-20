@@ -380,6 +380,7 @@ export default {
   'shortcuts.group.timeline': 'ציר זמן',
   'shortcuts.group.path': 'נתיב',
   'shortcuts.open': 'פתח את קיצורי המקלדת',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'בטל',
   'shortcuts.redo': 'בצע שוב',
   'shortcuts.save': 'שמור את הפרויקט',
