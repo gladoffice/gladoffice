@@ -2,6 +2,7 @@
 import {
   artboardShared,
   editorHelpers,
+  opCatalog,
   sharedHelpers,
   shellEditorShared,
   uiShapes,
@@ -30,6 +31,8 @@ export function sharedLibraryChunk(id: string): string | undefined {
   if (reactCore.test(path)) return 'react'
   // the shared MenuSelect with the renamed-kinds table (config/shared-helpers.ts)
   if (shellEditorShared.test(path)) return 'renamed-kinds'
+  // the op catalogue with its alias normalizer (config/shared-helpers.ts)
+  if (opCatalog.test(path)) return 'op-catalog'
   // the shape gallery and its clip paths: one request for Sheets' opening (config/shared-helpers.ts)
   if (uiShapes.test(path)) return 'shapes'
   // the File menu, the quick-access group beside it with its icons and the icon component
