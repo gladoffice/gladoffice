@@ -48,6 +48,8 @@ describe("the editors' shared helpers", () => {
       'packages/ui/src/svelte/lazy-part.svelte.ts',
       // the one-time stylesheet helper of the menu bar and the dialog frame styles
       'packages/ui/src/styles-once.ts',
+      // the one author name the PDF editor and the artboard's Comments read
+      'packages/ui/src/user-name.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)

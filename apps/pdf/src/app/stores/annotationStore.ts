@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createStore } from 'zustand/vanilla';
+import { onUserNameChange, readUserName, writeUserName } from '@gladoffice/ui/user-name';
 import type { ImageSource } from '@/engine/pdfium/objects';
 import type { SearchHit } from '@/engine/pdfium/textsel';
 
@@ -108,14 +109,6 @@ interface AnnotationState {
   setFindCurrent(i: number): void;
 }
 
-function loadAuthor(): string {
-  try {
-    return localStorage.getItem('otp.author') || '';
-  } catch {
-    return '';
-  }
-}
-
 export const annotationStore = createStore<AnnotationState>((set, get) => ({
   style: {
     strokeColor: '#e11d1d',
@@ -131,7 +124,8 @@ export const annotationStore = createStore<AnnotationState>((set, get) => ({
   editing: null,
   textSelection: null,
   imageSelection: null,
-  author: loadAuthor(),
+  // the one name of Settings › You (docs/spec/shell.md), which annotations carry
+  author: readUserName(),
   findOpen: false,
   findQuery: '',
   findMatchCase: false,
@@ -159,11 +153,7 @@ export const annotationStore = createStore<AnnotationState>((set, get) => ({
   },
   setAuthor(author) {
     set({ author });
-    try {
-      localStorage.setItem('otp.author', author);
-    } catch {
-      /* ignore */
-    }
+    writeUserName(author);
   },
   setFindOpen(findOpen) {
     set({ findOpen });
@@ -185,3 +175,7 @@ export const annotationStore = createStore<AnnotationState>((set, get) => ({
     set({ findCurrent });
   },
 }));
+
+// a name changed in Settings or another editor reaches annotations made from now on
+if (typeof window !== 'undefined')
+  onUserNameChange((author) => annotationStore.setState({ author }));

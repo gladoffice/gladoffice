@@ -36,6 +36,7 @@
     "./modal": "./src/modal.ts",
     "./pasted-html": "./src/pasted-html.ts",
     "./plain-click": "./src/plain-click.ts",
+    "./user-name": "./src/user-name.ts",
     "./in-app-clicks": "./src/in-app-clicks.ts",
     "./popover-dismiss": "./src/popover-dismiss.ts",
     "./ribbon-collapse.css": "./src/ribbon-collapse.css",

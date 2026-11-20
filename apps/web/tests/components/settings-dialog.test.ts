@@ -65,7 +65,12 @@ it('the Settings dialog lists Links and Home and applies each change at once', a
   expect(dialog.open).toBe(true)
   expect(dialog.classList.contains('gladoffice-dialog')).toBe(true)
   expect(document.getElementById('settings-title')?.textContent).toBe('Settings')
-  expect([...dialog.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['Links', 'Home'])
+  expect([...dialog.querySelectorAll('h3, legend')].map((h) => h.textContent)).toEqual([
+    'You',
+    'Motion',
+    'Links',
+    'Home',
+  ])
   // the defaults
   expect(box('settings-middle-click').checked).toBe(false)
   expect(box('settings-home-heading').checked).toBe(true)
@@ -88,7 +93,37 @@ it('the desktop app has no Links section', async () => {
   app.value = 'desktop'
   const dialog = await open()
   expect(document.getElementById('settings-middle-click')).toBeNull()
-  expect([...dialog.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['Home'])
+  expect([...dialog.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['You', 'Home'])
+})
+
+it('Your name and Motion are stored at once and Follow the system stores nothing', async () => {
+  // the comment author's old name moves over
+  localStorage.setItem('gladoffice-comment-author', 'Ada')
+  await open()
+  const name = box('settings-name')
+  expect(name.value).toBe('Ada')
+  name.value = 'Grace'
+  fireEvent.input(name)
+  expect(localStorage.getItem('gladoffice-name')).toBe('Grace')
+  expect(localStorage.getItem('gladoffice-comment-author')).toBe('Ada')
+
+  const levels = [...document.querySelectorAll<HTMLInputElement>('#settings-motion input')]
+  expect(levels.map((input) => [input.value, input.checked])).toEqual([
+    ['system', true],
+    ['full', false],
+    ['reduced', false],
+    ['off', false],
+  ])
+  expect(levels.map((input) => input.closest('label')?.textContent)).toEqual([
+    'Follow the system',
+    'Full motion',
+    'Reduced motion',
+    'No motion',
+  ])
+  fireEvent.click(levels[2]!)
+  expect(localStorage.getItem('gladoffice-motion')).toBe('reduced')
+  fireEvent.click(levels[0]!)
+  expect(localStorage.getItem('gladoffice-motion')).toBeNull()
 })
 
 it('Restore default Home layout resets the layout and Undo brings it back', async () => {

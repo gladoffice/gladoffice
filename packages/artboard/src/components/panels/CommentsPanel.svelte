@@ -5,20 +5,16 @@
   import { locale, t } from '../../i18n'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import { ui } from '../uiState.svelte'
+  import { onUserNameChange, readUserName, writeUserName } from '@gladoffice/ui/user-name'
 
   /**
    * Comments (docs/spec/editors.md, Comments): the slide's comments, oldest first, and a
-   * box to post one. The author's name is asked once and kept in this browser.
+   * box to post one. The author's name is the app's one name (docs/spec/shell.md, Settings ›
+   * You): asked here when it is not set, and the same as in Settings.
    */
-  const KEY = 'gladoffice-comment-author'
-  const stored = () => {
-    try {
-      return localStorage.getItem(KEY) ?? ''
-    } catch {
-      return ''
-    }
-  }
-  let author = $state(stored())
+  let author = $state(readUserName())
+  // a name changed in Settings or another editor shows here at once
+  $effect(() => onUserNameChange((name) => (author = name)))
   let text = $state('')
   let box = $state<HTMLTextAreaElement>()
   const comments = $derived(editor.page?.comments ?? [])
@@ -35,11 +31,7 @@
     const body = text.trim()
     const name = author.trim()
     if (!body || !name) return
-    try {
-      localStorage.setItem(KEY, name)
-    } catch {
-      /* private mode */
-    }
+    writeUserName(name)
     editor.addComment(name, body)
     text = ''
   }
@@ -75,7 +67,7 @@
     {/each}
   </ol>
   <div class="compose">
-    {#if !stored()}
+    {#if !readUserName()}
       <input
         bind:value={author}
         placeholder={t('Your name')}
