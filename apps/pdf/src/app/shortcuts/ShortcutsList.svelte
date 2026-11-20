@@ -8,21 +8,14 @@
   import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte';
   import { lang, t } from '@/web-svelte/reactive';
   import { GROUPS, PDF_SHORTCUT_ROWS, type PdfShortcutRow } from './rows';
-  import { shortcutStrings, type ShortcutStrings } from './strings';
+  import { shortcutStrings } from './strings';
   import { en } from './locales/en';
 
   let { onClose }: { onClose: () => void } = $props();
 
   const code = $derived(uiLang(lang()));
-  let own = $state.raw<ShortcutStrings>(en);
-  $effect(() => {
-    const wanted = code;
-    void shortcutStrings.stringsFor(wanted).then((strings) => {
-      if (wanted === code) own = strings;
-    });
-  });
   const name = (label: PdfShortcutRow['label']) =>
-    label in en ? shortcutStrings.text(own, code, label as keyof typeof en) : t(label);
+    label in en ? shortcutStrings.text(code, label as keyof typeof en) : t(label);
   const groups = $derived(
     GROUPS.map((group) => ({
       title: name(group),

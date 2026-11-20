@@ -7,7 +7,7 @@
   import ShortcutsDialog from '@gladoffice/ui/svelte/ShortcutsDialog.svelte'
   import type { SheetsKey, Translate } from '../i18n'
   import { GROUPS, sheetsShortcutRows, type ShortcutLabel } from './rows'
-  import { shortcutStrings, type ShortcutStrings } from './strings'
+  import { shortcutStrings } from './strings'
   import { en } from './locales/en'
 
   let {
@@ -24,15 +24,8 @@
     onClose: () => void
   } = $props()
 
-  let own = $state.raw<ShortcutStrings>(en)
-  $effect(() => {
-    const wanted = lang
-    void shortcutStrings.stringsFor(wanted).then((strings) => {
-      if (wanted === lang) own = strings
-    })
-  })
   const name = (label: ShortcutLabel | SheetsKey) =>
-    label in en ? shortcutStrings.text(own, lang, label as ShortcutLabel) : t(label as SheetsKey)
+    label in en ? shortcutStrings.text(lang, label as ShortcutLabel) : t(label as SheetsKey)
   const groups = $derived.by(() => {
     const rows = sheetsShortcutRows(inApp, IS_MAC)
     return GROUPS.map((group) => ({

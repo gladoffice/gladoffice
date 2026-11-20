@@ -50,19 +50,23 @@ describe("the editors' shared helpers", () => {
       'packages/ui/src/styles-once.ts',
       // the one author name the PDF editor and the artboard's Comments read
       'packages/ui/src/user-name.ts',
+      // the lazy dictionary whose labels follow their language (Settings, late strings, lists)
+      'packages/ui/src/svelte/reactive-strings.svelte.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(false)
       expect(sharedLibraryChunk(`/repo/${file}`)).toBe('FileMenu')
-      // nothing outside @gladoffice/i18n, which is in the svelte chunk
+      // nothing outside @gladoffice/i18n, which is in the svelte chunk, and this chunk
       const imports = [
         ...readFileSync(resolve(repo, file), 'utf8').matchAll(
           /^\s*import\s(?!type\s)[^'"]*['"]([^'"]+)['"]/gm,
         ),
       ].map((match) => match[1])
       expect(
-        imports.every((name) => name === './index' || name === '@gladoffice/ui/toast-bus'),
+        imports.every((name) =>
+          ['./index', '@gladoffice/ui/toast-bus', '@gladoffice/i18n/lazy-strings'].includes(name),
+        ),
       ).toBe(true)
     }
     // the app's rule for middle, Ctrl and ⌘ clicks: one lazy chunk the shell and every editor
