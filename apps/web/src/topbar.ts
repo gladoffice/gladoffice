@@ -16,6 +16,7 @@ const keys = [
   'info',
   'downloadSettings',
   'github',
+  'menu',
 ] as const satisfies readonly ShellKey[]
 export type TopBarLabels = Record<(typeof keys)[number], string>
 export const topBarLabels = (translate: (key: (typeof keys)[number]) => string): TopBarLabels =>
@@ -75,6 +76,8 @@ export interface TopBarProps {
   /** a plain click on Download & settings, in the app */
   onInstall?: (event: MouseEvent) => void
   tabs?: Snippet
+  /** the app's own rows in the narrow bar's Menu (the AI assistant's toggle) */
+  menuItems?: Snippet
   status?: Snippet
   agent?: Snippet
   /** the bar's empty parts drag the desktop app's window (docs/spec/desktop.md, Window frame) */

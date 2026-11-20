@@ -5,6 +5,7 @@ import { expect, test, type Page, type Route } from '@playwright/test'
 import { allowClipboard, clipboardTestOptions, editor, fallbackFileApis } from './helpers'
 import { openPdf } from './pdf-helpers'
 import { configureProvider } from './agent-helpers'
+import { openBarMenu } from './bar-menu-helpers'
 
 // Provider requests must reach the route mock instead of the service worker.
 test.use({ ...clipboardTestOptions, serviceWorkers: 'block' })
@@ -266,7 +267,13 @@ test('the agent dock fits a phone screen as a bottom sheet', async ({ page }) =>
   await mockProvider(page, [])
   await configureProvider(page)
   await newDoc(page)
-  await openDock(page)
+  // on a phone the dock's toggle is a row of the bar's Menu (shell.md, Header › Narrow bar)
+  await expect(page.locator('#agent-dock-button')).toBeHidden()
+  const toggle = (await openBarMenu(page)).getByRole('menuitemcheckbox')
+  await expect(toggle).toHaveAttribute('aria-checked', 'false')
+  await toggle.click()
+  await expect(dock(page)).toBeVisible()
+  await expect(page.locator('#bar-menu-list')).toBeHidden()
   const box = (await dock(page).boundingBox())!
   expect(box.x).toBeGreaterThanOrEqual(0)
   expect(box.x + box.width).toBeLessThanOrEqual(390)

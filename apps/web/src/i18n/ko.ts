@@ -16,6 +16,7 @@ export default {
   github: 'GitHub의 GladOffice',
   info: 'Information',
   downloadSettings: 'Download & settings',
+  menu: 'Menu',
   home: '홈',
   pageTitle: 'GladOffice: 브라우저에서 쓰는 무료 오피스, AI는 선택',
   slogan: '브라우저에서 쓰는 무료 오피스. 계정 없이, 추적 없이',

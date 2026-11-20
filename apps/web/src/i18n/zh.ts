@@ -16,6 +16,7 @@ export default {
   github: 'GitHub上的GladOffice',
   info: 'Information',
   downloadSettings: 'Download & settings',
+  menu: 'Menu',
   home: '主页',
   pageTitle: 'GladOffice：在浏览器中使用的免费办公套件，AI可选',
   slogan: '在浏览器中使用的免费办公套件，无需账号，没有追踪',

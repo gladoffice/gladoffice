@@ -1682,12 +1682,10 @@ test('the top bar names the style site and holds its search, folding to an icon 
     const field = bar.getByRole('combobox', { name: 'Search styles' })
     const folded = (await field.boundingBox())!
     expect(folded.width, `${width}`).toBeLessThanOrEqual(40)
-    for (const control of ['#language-button', '.site-navigation-button', '.toc-button'])
+    // the Menu holds the bar's icons on a phone; the page's own tools stay (shell.md, Header)
+    for (const control of ['#bar-menu-button', '.toc-button'])
       await expect(bar.locator(control), control).toBeVisible()
-    await expect(bar.locator('#download-button')).toBeVisible()
-    // the theme switch and GitHub are in the site links' menu on a phone; Download stays
-    // (docs/spec/shell.md, Header: GitHub leaves the bar below 640 px)
-    for (const control of ['#theme-button', '#github-link'])
+    for (const control of ['#language-button', '.site-navigation-button', '#theme-button'])
       await expect(bar.locator(control), control).toBeHidden()
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -1738,10 +1736,10 @@ test("the brand link goes to the style site's home in the page language", async 
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )
     expect(overflow, `${width} ${path}`).toBeLessThanOrEqual(0)
-    // the GitHub link is in the bar from 640 px, in the site links' menu below
-    // (docs/spec/shell.md, Header)
-    if (width >= 640) await expect(page.locator('#github-link'), `${width}`).toBeVisible()
-    else await expect(page.locator('#github-link'), `${width}`).toBeHidden()
+    // the GitHub link is in the bar above 650 px, in the Menu at 650 and narrower
+    // (docs/spec/shell.md, Header › Narrow bar)
+    if (width > 650) await expect(page.locator('#github-link'), `${width}`).toBeVisible()
+    else await expect(page.locator('#bar-menu-button'), `${width}`).toBeVisible()
   }
   expect(foreign).toEqual([])
 })

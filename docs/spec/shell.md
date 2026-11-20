@@ -21,14 +21,16 @@ From the start of the line to the end:
 - the AI assistant toggle, shown only while a provider is configured and an editor tab
   is active (see Agent dock);
 - AI settings;
-- **Information** (an info icon, the app only; owner decision, 2026-11-20, replacing the
-  About button and its About dialog): a menu button (title and accessible name
+- **Information** (an info icon; owner decision, 2026-11-20, replacing the About button
+  and its About dialog): shown everywhere in the app, on Home and inside the editors alike,
+  the same button in the same bar, and not on the static pages, the style site or the
+  Knowledge site. A menu button (title and accessible name
   "Information", `info`) whose dropdown lists **Styles**, **Knowledge**, **Licenses**,
   **Privacy** and **About**, in that order, each a link to that page in the interface
   language, or in English where the page has none (the Home footer's labels and paths,
-  `apps/web/src/site-footer.ts`, `infoMenuLinks`), opening in a new tab so open documents
+  `apps/web/src/site-footer.ts`, `infoLinks`), opening in a new tab so open documents
   stay. It opens on mouse hover, on a tap or click, and on keyboard focus or activation,
-  as the language menu does (`InfoMenu.svelte`): `aria-haspopup="menu"` and
+  as the language menu does (`InfoMenu.svelte`, the shared `src/lib/hover-menu.ts`): `aria-haspopup="menu"` and
   `aria-expanded` on the button, `role="menu"` with `menuitem` links, ArrowDown and
   ArrowUp (Home and End) move between the items, Escape closes it and gives the focus
   back to the button, a press outside closes it. Hover never flickers: the menu closes
@@ -46,28 +48,70 @@ From the start of the line to the end:
   `../#/install` beside a static page, `index.html#/install` as its `data-file-href`), so
   it opens the app with the dialog over Home. In the desktop app it opens Updates and
   storage, the dialog in Install's place (desktop.md); the mobile app, which has neither,
-  has no Download button. Below 640 px it leaves the app's bar while a document tab is
-  open, as the GitHub link does.
-- the GitHub link (https://github.com/gladoffice/gladoffice), in the bar from 640 px
-  wide (owner decision, 2026-11-01, amended 2026-11-05). Below 640 px it leaves the bar
-  for the menu that bar already has, never for a new control: on a bar with the site
-  links' menu (the static pages and the style site) it is that menu's last item, after
-  the theme switch, with the GitHub mark and its own label ("GladOffice on
-  GitHub", `github`); in the app it leaves the bar while a document tab is open and stays
-  one tap away in Home's footer (Site footer). The
-  app's Home with no document open keeps it in the bar. On touch screens
+  has no Download button.
+- the GitHub link (https://github.com/gladoffice/gladoffice), with the GitHub mark and the
+  label "GladOffice on GitHub" (`github`).
+- **Narrow bar** (owner decision, 2026-11-20, replacing the GitHub link leaving the bar on
+  a phone of 2026-11-05 and the site links' menu taking the theme switch of 2026-11-03): at
+  650 px and narrower, where the bar itself narrows, every icon of the bar collapses into
+  one **Menu** button (the three-line icon; title and accessible name "Menu", `menu`) at
+  the bar's end: the language menu, the theme toggle, the AI assistant's toggle and AI
+  settings where the app shows them, Information, Download & settings, GitHub, and on the
+  static pages, the style site and the Knowledge site the site links' menu too. Wider, the
+  Menu is hidden and the bar is as above. The style site's search and a style page's
+  contents button are the page's own tools, not the bar's icons, and stay in the bar. It is
+  one component on every bar (`BarMenu.svelte`, rendered by `TopBar.svelte`, so the static
+  pages, the style site and the Knowledge site get it through the shared chrome) and one
+  script (`src/lib/bar-menu.ts`, on `src/lib/hover-menu.ts`), which the app runs and the
+  static pages' inline script carries.
+  - Its list is a row per control, each with the control's icon and label: on the pages
+    outside the app first the site links (Styles, Knowledge, Licenses, Privacy, About, Open
+    GladOffice; the current page marked) and a rule; then **Information** (the app),
+    **Language**, the theme switch ("Switch to dark theme" or "Switch to light theme", the
+    moon or the sun), **AI settings** and the AI assistant's toggle (the app, where its
+    buttons show), **Download & settings** and **GladOffice on GitHub**.
+  - Information and Language open a **submenu**: Information its five pages (as the
+    Information menu), Language the language list (the page's own languages; on a static
+    page the script copies the language menu's links in, so the page's HTML does not repeat
+    them), the current language checked (`menuitemradio`). The theme switch, AI settings,
+    the assistant's toggle, Download & settings and GitHub act directly and close the Menu.
+  - It opens like the Information menu: on mouse hover, on a tap or click, on keyboard focus
+    or activation; it closes 250 ms after the pointer leaves, on a press outside and on
+    Escape, the focus back on the Menu button. A submenu opens on hovering its row, on a tap
+    on it, on keyboard focus on it, or with Enter, Space or the arrow towards the text's end
+    (ArrowRight, ArrowLeft in right-to-left text), which also moves the focus to its first
+    item (the checked language); one submenu is open at a time. In a submenu ArrowDown,
+    ArrowUp, Home and End move, the arrow back (ArrowLeft, ArrowRight in right-to-left
+    text) and Escape close that submenu only and return the focus to its row.
+    `aria-haspopup="menu"` and `aria-expanded` on the Menu button and on each submenu's row,
+    `role="menu"` lists with `menuitem` rows.
+  - The list hangs from the bar's end, under the button; a submenu opens beside its row
+    towards the middle of the window, so it stays on the screen: to the left in
+    left-to-right text and to the right in right-to-left text, its arrow pointing there.
+    A hover bridge spans each gap. Rows are at least 44 px tall; a long submenu scrolls
+    inside the window.
+  Acceptance (`apps/web/tests/components/bar-menu.test.ts`): `at 650 px and narrower every
+icon of the bar gives way to the one Menu`, `the Menu lists every icon of the bar as a row
+with its icon and label`, `the Menu opens on hover and its submenu on hovering its row`,
+`arrow keys move into and out of a submenu, and Escape closes one level`, `in right-to-left
+text ArrowLeft enters a submenu and ArrowRight leaves it`, `a tap opens the Menu and a
+submenu, and a press outside closes them`, `a static page's Menu lists the site's pages
+first and no app rows`; (`apps/web/tests/site-pages.test.ts`) `a static page's Menu takes
+the language menu's links and opens its submenus like the app`; (`e2e/web/site-pages.spec.ts`)
+`the narrow bar collapses every icon into the Menu, with submenus, in both text directions`.
+- **Touch and small widths.** On touch screens
   (`pointer: coarse`) the bar's icon buttons are 44 px tall and up to 44 px wide,
   narrowing only as far as the bar needs and never below the 32 px of a mouse screen from
   320 px up; no page scrolls sideways from 320 px (280 px best effort).
 - **Phones with documents open** (owner decision, 2026-11-05). Below 640 px, while at
-  least one document tab is open, the logo shows its mark only (no wordmark) and the
-  GitHub link is out of the bar (above), so that at 320 and 390 px the tab strip has room
+  least one document tab is open, the logo shows its mark only (no wordmark), and the
+  bar's icons are in the Menu (Narrow bar, above), so that at 320 and 390 px the tab strip has room
   for at least the active tab: its title truncated and its close button wholly in view
   and not covered. On touch screens the tab's close button is a 44 px target. CSS does
   this from the open tabs (`:has`); nothing measures the bar.
   Acceptance (`e2e/web/shell-phone-topbar.spec.ts`): `on a phone with a document open
 the active tab and its close button fit beside the bar's controls`, `the app's Home
-keeps the GitHub link and the wordmark on a phone until a document opens`.
+keeps the wordmark on a phone until a document opens, its icons in the Menu`.
 
 In right-to-left languages the order mirrors.
 
@@ -134,18 +178,9 @@ in it is the brand wordmark (Brand wordmark, below) in the pill's text colour (o
 button is a plain link into the app (Header above); there is no About dialog any more (owner
 decision, 2026-11-20): the About page is one of the site links.
 Ordinary app actions stay unchanged.
-On a phone (650 px and narrower, where the bar itself narrows) a bar with the site links'
-menu (the static pages and the style site) hides its theme toggle and shows it at the end of
-that menu instead, after a rule, as an icon and text item (owner decision, 2026-11-03): a
-button with the moon and "Switch to dark theme" in the light theme or the sun and "Switch to
-light theme" in the dark one (the toggle's own `switchToDark` and `switchToLight` strings; CSS
-shows the one that fits, so it never flashes), which switches the theme as the toggle does.
-The menu stays open after a switch; its arrow keys reach this item too. Below 640 px the
-GitHub link follows it as the menu's last item, the GitHub mark and "GladOffice on GitHub",
-opening in a new tab like the bar's link (Header above). Items are at least 44 px tall.
-Wider, the items are hidden and the bar keeps its controls. The Download & settings button
-stays in the bar at every width. The app's own Home passes no site links, so its bar has no
-such menu and keeps every control at every width.
+At 650 px and narrower the site links' menu, like every icon of the bar, is in the Menu
+(Header, Narrow bar). The app's own Home passes no site links, so its bar has no site links'
+menu.
 Two optional props serve the style site (styles-site.md, Top bar; owner decision
 2026-10-31): `section`, which turns the logo into one link to the style site's home drawn
 as "logo / Styles" (its own `href`, `fileHref` and accessible `name`, owner decision
@@ -168,9 +203,7 @@ by keyboard and by tap and links the pages in the interface language`,
 `static top bar navigation works on desktop and folds into a keyboard and touch menu on phones`,
 `static site links have no underline, the current page is bold without shifting and body link underlines slide in on hover`,
 `the shared top bar fits desktop and phone widths in both themes and text directions`,
-`on a phone the theme switch is in the site links' menu`,
-`the GitHub link is in the top bar from 640 px and in the site links' menu below, with
-touch-size targets on phones`.
+`the narrow bar collapses every icon into the Menu, with submenus, in both text directions`.
 
 Every HTTP or HTTPS link to another origin in app chrome, dialogs, help text,
 AI settings, installation instructions and error reports uses `target="_blank"`

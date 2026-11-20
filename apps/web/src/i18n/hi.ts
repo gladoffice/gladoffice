@@ -16,6 +16,7 @@ export default {
   github: 'GitHub पर GladOffice',
   info: 'Information',
   downloadSettings: 'Download & settings',
+  menu: 'Menu',
   home: 'होम',
   pageTitle: 'GladOffice: आपके ब्राउज़र में मुफ़्त ऑफ़िस, वैकल्पिक AI',
   slogan: 'आपके ब्राउज़र में मुफ़्त ऑफ़िस, बिना खाते के, बिना ट्रैकिंग के',

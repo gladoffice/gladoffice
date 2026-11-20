@@ -34,7 +34,7 @@
   const navigation = document.querySelector('.site-navigation')
   const navigationButton = navigation.querySelector('summary')
   const navigationList = document.getElementById('site-navigation-list')
-  // the links, then (on a phone) the bar's About and theme switch, whichever are shown
+  // the links that are shown
   const navigationLinks = () =>
     [...navigationList.querySelectorAll('a, button')].filter((item) => item.getClientRects().length)
   const inNavigation = (node) => navigation.contains(node) || navigationList.contains(node)

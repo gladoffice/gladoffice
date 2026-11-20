@@ -16,6 +16,7 @@ export default {
   github: 'GladOffice trên GitHub',
   info: 'Information',
   downloadSettings: 'Download & settings',
+  menu: 'Menu',
   home: 'Trang chủ',
   pageTitle: 'GladOffice: Bộ văn phòng miễn phí trong trình duyệt, AI tùy chọn',
   slogan: 'Bộ văn phòng miễn phí trong trình duyệt, không cần tài khoản, không theo dõi',

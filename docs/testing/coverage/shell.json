@@ -96,7 +96,7 @@
     {
       "id": "top-bar-site-nav",
       "files": [
-        "apps/web/src/components/TopBar.svelte"
+        "apps/web/src/components/BarMenu.svelte"
       ],
       "pattern": "\\bdata-(theme-item|github)\\b",
       "prefix": "topbar.site-nav-",
@@ -1702,31 +1702,46 @@
       "surface": "settings",
       "defined": "apps/web/src/components/TopBar.svelte",
       "tests": [
-        "e2e/web/site-pages.spec.ts › the GitHub link is in the top bar from 640 px and in the site links"
+        "e2e/web/site-pages.spec.ts › the narrow bar collapses every icon into the Menu, with submenus, in both text directions"
       ],
       "status": "exempt",
       "note": "an outside link in a new tab"
     },
     {
       "id": "topbar.site-nav-theme-item",
-      "label": "theme switch in the site links (phone)",
+      "label": "theme switch in the narrow bar's Menu",
       "surface": "settings",
-      "defined": "apps/web/src/components/TopBar.svelte",
+      "defined": "apps/web/src/components/BarMenu.svelte",
       "tests": [
-        "e2e/web/site-pages.spec.ts › on a phone the theme switch is in the site links"
+        "e2e/web/site-pages.spec.ts › the narrow bar collapses every icon into the Menu, with submenus, in both text directions",
+        "apps/web/tests/components/bar-menu.test.ts › the Menu lists every icon of the bar as a row with its icon and label"
       ],
       "status": "covered"
     },
     {
       "id": "topbar.site-nav-github",
-      "label": "GitHub in the site links",
+      "label": "GitHub in the narrow bar's Menu",
       "surface": "settings",
-      "defined": "apps/web/src/components/TopBar.svelte",
+      "defined": "apps/web/src/components/BarMenu.svelte",
       "tests": [
-        "e2e/web/site-pages.spec.ts › the GitHub link is in the top bar from 640 px and in the site links"
+        "e2e/web/site-pages.spec.ts › the narrow bar collapses every icon into the Menu, with submenus, in both text directions"
       ],
       "status": "exempt",
       "note": "an outside link in a new tab"
+    },
+    {
+      "id": "topbar.bar-menu",
+      "label": "Menu (narrow bar) and its submenus",
+      "surface": "settings",
+      "defined": "apps/web/src/components/BarMenu.svelte",
+      "tests": [
+        "apps/web/tests/components/bar-menu.test.ts › the Menu opens on hover and its submenu on hovering its row",
+        "apps/web/tests/components/bar-menu.test.ts › arrow keys move into and out of a submenu, and Escape closes one level",
+        "apps/web/tests/site-pages.test.ts › a static page's Menu takes the language menu's links and opens its submenus like the app",
+        "e2e/web/site-pages.spec.ts › the narrow bar collapses every icon into the Menu, with submenus, in both text directions"
+      ],
+      "status": "covered",
+      "manual": true
     },
     {
       "id": "topbar.brand-home",

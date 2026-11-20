@@ -16,6 +16,7 @@ export const en = {
   github: 'GladOffice on GitHub',
   info: 'Information',
   downloadSettings: 'Download & settings',
+  menu: 'Menu',
   home: 'Home',
   pageTitle: 'GladOffice: Free online & offline office suite + AI',
   slogan: 'One free office to rule them all. No account, no tracking',
