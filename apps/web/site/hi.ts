@@ -94,7 +94,8 @@ export default {
   builtOnMusic: 'VexFlow और tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz और Mediabunny (लेआउट, फ़ॉन्ट और वीडियो).',
   builtOn3d: 'three.js (3D मॉडल और दृश्य).',
-  builtOnPictures: 'ONNX Runtime और U²-Net (इमेज का बैकग्राउंड हटाना).',
+  builtOnPictures:
+    'ONNX Runtime, U²-Net (इमेज का बैकग्राउंड हटाना) और MI-GAN (ऑब्जेक्ट और दाग-धब्बे हटाना).',
   builtOnSpeech:
     'Kokoro, CMUdict, jieba और pypinyin (ऑफ़लाइन टेक्स्ट-टू-स्पीच; Kokoro की चीनी आवाज़ों का प्रशिक्षण डेटा LongMaoData से लाइसेंस पर लिया गया है).',
   enginesText:
