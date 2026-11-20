@@ -13,7 +13,16 @@
   import { getChrome } from '../context'
   import { isSheetsKey } from '../i18n'
 
-  let { label, onPick }: { label: string; onPick: (prst: string) => void } = $props()
+  let {
+    label,
+    onPick,
+    command,
+  }: {
+    label: string
+    onPick: (prst: string) => void
+    /** the trigger's command id (`data-command`) */
+    command?: string
+  } = $props()
 
   const chrome = getChrome()
   /** The library's keys are plain strings; one the dictionaries lack shows as itself. */
@@ -36,6 +45,7 @@
   <button
     type="button"
     class="cover-select"
+    data-command={command}
     aria-label={label}
     aria-haspopup="listbox"
     aria-expanded={open}

@@ -40,6 +40,7 @@ const fitSelect = (axis: 'width' | 'height'): SelectMenu => {
     fitOptions,
     (value) => `page-layout:fit-${axis}:${value}`,
     {
+      values: true,
       value: current,
       text: (c) => fitOptions(c).find((option) => option.value === current(c))?.label ?? current(c),
     },
@@ -53,24 +54,39 @@ export const PAGE_LAYOUT: RibbonTab = {
     {
       label: 'appGroupThemes',
       items: [
-        largeMenu('appGroupThemes', '🎨', 'appThemesTitle', () =>
-          THEME_PRESETS.map((preset) => ({
-            value: `page-layout:theme:${preset.id}`,
-            label: preset.name,
-          })),
+        largeMenu(
+          'appGroupThemes',
+          '🎨',
+          'appThemesTitle',
+          () =>
+            THEME_PRESETS.map((preset) => ({
+              value: `page-layout:theme:${preset.id}`,
+              label: preset.name,
+            })),
+          { values: true },
         ),
         box('row-stack', [
-          rowMenu('appColors', '▤', 'appThemeColorsTitle', () =>
-            COLOR_SCHEMES.map((scheme) => ({
-              value: `page-layout:theme-colors:${scheme.id}`,
-              label: scheme.name,
-            })),
+          rowMenu(
+            'appColors',
+            '▤',
+            'appThemeColorsTitle',
+            () =>
+              COLOR_SCHEMES.map((scheme) => ({
+                value: `page-layout:theme-colors:${scheme.id}`,
+                label: scheme.name,
+              })),
+            { values: true },
           ),
-          rowMenu('appFonts', 'A', 'appThemeFontsTitle', () =>
-            FONT_SCHEMES.map((scheme) => ({
-              value: `page-layout:theme-fonts:${scheme.id}`,
-              label: scheme.name,
-            })),
+          rowMenu(
+            'appFonts',
+            'A',
+            'appThemeFontsTitle',
+            () =>
+              FONT_SCHEMES.map((scheme) => ({
+                value: `page-layout:theme-fonts:${scheme.id}`,
+                label: scheme.name,
+              })),
+            { values: true },
           ),
         ]),
       ],
@@ -108,11 +124,16 @@ export const PAGE_LAYOUT: RibbonTab = {
               ['page-layout:orientation:landscape', 'appLandscape'],
             ]),
         ),
-        largeMenu('appSizeLabel', '▭', 'appPaperSizeTitle', (c) =>
-          PAPER_SIZES.map(([code]) => ({
-            value: `page-layout:paper:${code}`,
-            label: paperName(code, c.t),
-          })),
+        largeMenu(
+          'appSizeLabel',
+          '▭',
+          'appPaperSizeTitle',
+          (c) =>
+            PAPER_SIZES.map(([code]) => ({
+              value: `page-layout:paper:${code}`,
+              label: paperName(code, c.t),
+            })),
+          { values: true },
         ),
         largeMenu(
           'appPrintArea',
@@ -162,12 +183,14 @@ export const PAGE_LAYOUT: RibbonTab = {
           head: 'appGridlines',
           items: [
             {
+              id: 'toggle-gridlines:sheet-options',
               label: 'appViewCheck',
               tip: 'appGridlines',
               checked: (c) => c.s.pageLayout.showGridlines,
               command: 'toggle-gridlines',
             },
             {
+              id: 'page-layout:print-gridlines',
               label: 'appPrintCheck',
               tip: 'appPrintGridlinesTitle',
               checked: (c) => c.s.pageLayout.printGridlines === true,
@@ -181,12 +204,14 @@ export const PAGE_LAYOUT: RibbonTab = {
           head: 'appHeadings',
           items: [
             {
+              id: 'toggle-headings:sheet-options',
               label: 'appViewCheck',
               tip: 'appHeadings',
               checked: (c) => c.s.pageLayout.showHeadings,
               command: 'toggle-headings',
             },
             {
+              id: 'page-layout:print-headings',
               label: 'appPrintCheck',
               tip: 'appPrintHeadingsTitle',
               checked: (c) => c.s.pageLayout.printHeadings === true,
@@ -225,6 +250,7 @@ export const FORMULAS: RibbonTab = {
       items: [
         large('appInsertFunction', 'appBrowseCatalog', 'ƒx', 'insert-function-open'),
         largeMenu('appAutoSum', 'Σ', 'appAutoSumTitle', autoSumOptions, {
+          id: 'appAutoSum:formulas',
           pick: (value) => `autofn:${value}`,
         }),
         ...FUNCTION_CATEGORIES.map(([label, glyph, category]) =>
@@ -243,13 +269,23 @@ export const FORMULAS: RibbonTab = {
       items: [
         large('appNameManager', 'appNameManagerDetail', '🏷', 'name-manager-open'),
         box('row-stack', [
-          { ...row('appDefineName', '🏷', 'appDefineName', 'name-manager-open'), caret: true },
-          rowMenu('appUseInFormula', 'ƒ', 'appUseInFormulaTitle', (c) => {
-            const names = c.formulaNames()
-            return names.length > 0
-              ? names.map((name) => ({ value: `use-in-formula:${name}`, label: name }))
-              : [{ value: 'name-manager-open', label: c.t('appNoNamesYet') }]
-          }),
+          {
+            ...row('appDefineName', '🏷', 'appDefineName', 'name-manager-open'),
+            id: 'name-manager-open:define',
+            caret: true,
+          },
+          rowMenu(
+            'appUseInFormula',
+            'ƒ',
+            'appUseInFormulaTitle',
+            (c) => {
+              const names = c.formulaNames()
+              return names.length > 0
+                ? names.map((name) => ({ value: `use-in-formula:${name}`, label: name }))
+                : [{ value: 'name-manager-open', label: c.t('appNoNamesYet') }]
+            },
+            { values: true },
+          ),
           rowMenu('appCreateFromSelection', '⊞', 'appCreateFromSelectionTitle', (c) =>
             options(c, [
               ['create-names:top', 'appCreateNamesTopRow'],
@@ -297,7 +333,7 @@ export const DATA: RibbonTab = {
     {
       label: 'appPivotTable',
       items: [
-        large('appPivotTable', 'appOoxmlPivot', '⊞', 'pivot-open'),
+        large('appPivotTable', 'appOoxmlPivot', '⊞', 'pivot-open', { id: 'pivot-open:data' }),
         large(
           'appRefresh',
           (c) => c.t(c.s.selectionInPivot ? 'appRefreshHintIn' : 'appRefreshHintOut'),
@@ -405,7 +441,7 @@ export const REVIEW: RibbonTab = {
           'appTranslateTitle',
           () =>
             SHEETS_TRANSLATE_LANGUAGES.map((language) => ({ value: language, label: language })),
-          { ai: true, pick: (language) => `ai-run:${language}` },
+          { ai: true, values: true, pick: (language) => `ai-run:${language}` },
         ),
       ],
     },
@@ -423,7 +459,12 @@ export const REVIEW: RibbonTab = {
     },
     {
       label: 'appGroupNotes',
-      items: [large('appGroupNotes', 'appNotesDetail', '🗨', 'note-open', { caret: true })],
+      items: [
+        large('appGroupNotes', 'appNotesDetail', '🗨', 'note-open', {
+          id: 'note-open:notes',
+          caret: true,
+        }),
+      ],
     },
     {
       label: 'appGroupProtection',
@@ -457,9 +498,11 @@ export const VIEW: RibbonTab = {
       label: 'appGroupWorkbookViews',
       items: [
         large('appNormalView', 'appCurrentViewTitle', '▦', normalView, {
+          id: 'view:normal',
           active: (c) => c.s.pageLayout.pageBreakPreview !== true,
         }),
         large('appPageBreakPreview', 'appPageBreakPreviewTitle', '┆', pageBreakView, {
+          id: 'view:page-break-preview',
           active: (c) => c.s.pageLayout.pageBreakPreview === true,
         }),
       ],
@@ -502,13 +545,19 @@ export const VIEW: RibbonTab = {
       label: 'appZoomLabel',
       items: [
         // the presets, then the Zoom dialog (docs/spec/editors.md, Zoom group)
-        largeMenu('appZoomLabel', '🔍', 'appZoomSheetTitle', (c) => [
-          ...[50, 75, 100, 125, 150, 200].map((percent) => ({
-            value: `zoom:${percent}`,
-            label: `${percent}%`,
-          })),
-          { value: 'zoom-open', label: `${c.t('dlgZoomCustom')}…` },
-        ]),
+        largeMenu(
+          'appZoomLabel',
+          '🔍',
+          'appZoomSheetTitle',
+          (c) => [
+            ...[50, 75, 100, 125, 150, 200].map((percent) => ({
+              value: `zoom:${percent}`,
+              label: `${percent}%`,
+            })),
+            { value: 'zoom-open', label: `${c.t('dlgZoomCustom')}…` },
+          ],
+          { values: true },
+        ),
         large(() => '100%', 'appResetZoom', '⊙', 'zoom-reset'),
         large('appZoomToSelection', 'appZoomToSelectionDetail', '⌖', 'zoom-to-selection'),
       ],

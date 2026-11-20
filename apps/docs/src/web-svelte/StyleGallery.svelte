@@ -181,6 +181,7 @@
   {#if overflow}
     <button
       class="style-gallery-more"
+      data-command="home.more-styles"
       data-tip={t('ribbonMoreStyles')}
       aria-label={t('ribbonMoreStyles')}
       aria-expanded={open}
@@ -195,6 +196,7 @@
     class={`rb-big rb-styles-pane${showStylesPane ? ' active' : ''}`}
     disabled={!hasDoc}
     aria-pressed={!!showStylesPane}
+    data-command="home.styles-pane"
     data-tip={t('ribbonStylesPaneTip')}
     onclick={() => void commands.execute('styles-pane')}
   >

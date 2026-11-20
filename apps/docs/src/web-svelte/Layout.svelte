@@ -295,6 +295,7 @@
   <div class="ribbon-group-items">
     <Menu
       name="margins"
+      command="layout.margins"
       label={t('ribbonMargins')}
       icon="Margins"
       open={dropdown === 'margins' && !!section}
@@ -329,12 +330,14 @@
         >{/each}
       <button
         data-opens="dialog.margins"
+        data-command="layout.margins-custom"
         disabled={!menuEnabled}
         onclick={() => showDialog('margins')}><b>{t('ribbonMarginCustom')}</b></button
       >
     </Menu>
     <Menu
       name="orient"
+      command="layout.orient"
       label={t('ribbonOrientation')}
       icon="Orientation"
       open={dropdown === 'orient' && !!section}
@@ -354,6 +357,7 @@
     </Menu>
     <Menu
       name="paper"
+      command="layout.paper"
       label={t('ribbonPaperSize')}
       icon="PageSize"
       open={dropdown === 'paper' && !!section}
@@ -376,12 +380,14 @@
         >{/each}
       <button
         data-opens="dialog.paper-size"
+        data-command="layout.paper-more"
         disabled={!menuEnabled}
         onclick={() => showDialog('paper')}><b>{t('ribbonMorePaperSizes')}</b></button
       >
     </Menu>
     <Menu
       name="columns"
+      command="layout.columns"
       label={t('ribbonColumns')}
       icon="Columns"
       active={!!section && section.columns > 1}
@@ -411,6 +417,7 @@
     </Menu>
     <Menu
       name="sectbreak"
+      command="layout.sectbreak"
       label={t('ribbonBreaks')}
       tip={t('ribbonBreaksTip')}
       icon="PageBreak"
@@ -450,6 +457,7 @@
             max={section?.pageWidth ?? 12240}
             disabled={!paraEnabled}
             ariaLabel={t(label)}
+            command={`layout.${attr}`}
             {lang}
             onCommit={(value) => commitPara(attr, value)}
             onEnter={() => (document.activeElement as HTMLElement | null)?.blur()}
@@ -466,6 +474,7 @@
             value={Number(paraAttrs[attr]) || 0}
             disabled={!paraEnabled}
             label={t(label)}
+            command={`layout.${attr}`}
             onFocus={captureField}
             onBlur={releaseField}
             onCommit={(value) => commitPara(attr, value)}
@@ -481,6 +490,7 @@
   <div class="ribbon-group-items">
     <Menu
       name="arrange-pos"
+      command="layout.arrange-pos"
       label={t('ribbonPosition')}
       icon="Position"
       open={dropdown === 'arrange-pos'}
@@ -509,6 +519,7 @@
     </Menu>
     <Menu
       name="arrange-wrap"
+      command="layout.arrange-wrap"
       label={t('ribbonWrapText')}
       icon="WrapText"
       open={dropdown === 'arrange-wrap'}

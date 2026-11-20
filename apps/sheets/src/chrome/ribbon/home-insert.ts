@@ -226,7 +226,7 @@ export const HOME: RibbonTab = {
                 ['TableStyleMedium7', 'appTableStyleMedium7'],
                 ['TableStyleDark2', 'appTableStyleDark2'],
               ]),
-            { button: true, pick: (value) => `format-as-table:${value}` },
+            { button: true, values: true, pick: (value) => `format-as-table:${value}` },
           ),
           rowMenu(
             'appCellStyles',
@@ -249,7 +249,7 @@ export const HOME: RibbonTab = {
                 ['accent1-40', 'appStyleAccent140'],
                 ['accent1', 'appStyleAccent1'],
               ]),
-            { button: true, pick: (value) => `cell-style:${value}` },
+            { button: true, values: true, pick: (value) => `cell-style:${value}` },
           ),
         ]),
       ],
@@ -457,7 +457,9 @@ export const INSERT: RibbonTab = {
     },
     {
       label: 'appGroupComments',
-      items: [large('appNewComment', 'appAtSelection', '🗨', 'note-open')],
+      items: [
+        large('appNewComment', 'appAtSelection', '🗨', 'note-open', { id: 'note-open:insert' }),
+      ],
     },
     {
       label: 'appGroupText',

@@ -86,6 +86,7 @@
     class="rb-big"
     data-review-command={label}
     data-opens={`review.${label}`}
+    data-command={`review.${id}`}
     {disabled}
     data-tip={tip}
     aria-expanded={props.dropdown === id}
@@ -154,6 +155,7 @@
           data-tip={`${t('ribbonTranslateTip')} — ${t('ribbonAiCreditNote')}`}
           aria-expanded={props.dropdown === 'translate'}
           data-opens="review.translate"
+          data-command="review.translate"
           aria-haspopup="menu"
           onclick={() => {
             if (props.aiAvailable && loaded && !props.readOnly && !props.isProtected)

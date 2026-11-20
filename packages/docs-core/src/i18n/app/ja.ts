@@ -19,6 +19,7 @@ export const ja = {
   appScAlignRight: '右揃え',
   appScJustify: '両端揃え',
   appScClearPara: '段落書式のクリア',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'ぶら下げインデント',
   appScHangingIndentOff: 'ぶら下げインデントの解除',
   appScMoveUp: '段落を上へ移動',

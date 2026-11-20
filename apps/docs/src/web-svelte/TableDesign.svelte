@@ -75,6 +75,7 @@
         class="table-style-card"
         disabled={!ribbon.editable}
         data-tip={t('ribbonRemoveTableStyleTip')}
+        data-command="table-design.ribbonNoStyle"
         onclick={() => ribbon.actions.run(updateSelectedTableAttrs({ tblStyleId: null }))}
         ><span class="table-style-card-grid plain"></span><span>{t('ribbonNoStyle')}</span></button
       >
@@ -114,6 +115,8 @@
           class={`table-option-toggle table-tool-button${look[key] ? ' active' : ''}`}
           disabled={!ribbon.editable}
           aria-pressed={look[key]}
+          data-command="table-design.look"
+          data-value={key}
           onclick={() => ribbon.actions.run(setTableLookOption(key, !look[key]))}
           ><span class="table-option-check" aria-hidden="true"></span><span>{t(label)}</span
           ></button
@@ -163,6 +166,7 @@
     >
       {#snippet leading()}<button
           class="table-split-main"
+          data-command="table-design.borders"
           disabled={!ribbon.editable}
           data-tip={t(TABLE_BORDER_ITEMS[pen.mode].label)}
           onclick={() => borders(pen.mode)}
@@ -185,6 +189,7 @@
           value={pen.style}
           options={BORDER_STYLE_OPTIONS}
           ariaLabel={t('ribbonBorderStyle')}
+          command="table-design.border-style"
           disabled={!ribbon.editable}
           onPick={(value) => {
             if (ribbon.editable) pen.style = value
@@ -199,6 +204,7 @@
             label: t('ribbonPtValue', { n: value / 8 }),
           }))}
           ariaLabel={t('ribbonBorderWidth')}
+          command="table-design.border-width"
           disabled={!ribbon.editable}
           onPick={(value) => {
             if (ribbon.editable) pen.width = Number(value)

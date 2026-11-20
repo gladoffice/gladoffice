@@ -731,6 +731,7 @@
               <button
                 class="rb-big ai-entry"
                 disabled={!active}
+                data-command="home.ai-open"
                 data-tip={t('aiOpenAssistant')}
                 onclick={() => ai('open')}
                 ><span class="rb-big-icon"><ViewIcon kind="AiPanel" /></span><span
@@ -741,6 +742,7 @@
                 <button
                   class="rb-big ai-entry"
                   disabled={!loaded || fs.docEmpty || (kind !== 'summarize' && !canEdit)}
+                  data-command={`home.ai-${kind}`}
                   data-tip={t(key as StringKey)}
                   onclick={() => ai(kind as 'summarize' | 'polish' | 'tidy')}
                   ><span class="rb-big-icon"><ViewIcon kind="AiPanel" /></span><span
@@ -805,18 +807,21 @@
               class="rb-small"
               disabled={!loaded || !props.onFind}
               data-tip={t('ribbonFindTip')}
+              data-command="home.find"
               onclick={() => editing('find')}><Icon kind="find" />{t('ribbonFind')}</button
             >
             <button
               class="rb-small"
               disabled={!canEdit || !props.onReplace}
               data-tip={t('ribbonReplaceTip')}
+              data-command="home.replace"
               onclick={() => editing('replace')}><Icon kind="replace" />{t('ribbonReplace')}</button
             >
             <button
               class="rb-small"
               disabled={!loaded}
               data-tip={t('ribbonSelectAllTip')}
+              data-command="home.select-all"
               onclick={() => editing('select-all')}
               ><Icon kind="select-all" />{t('ribbonSelectAll')}</button
             >

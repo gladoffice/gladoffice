@@ -66,6 +66,7 @@
             aria-haspopup="true"
             aria-expanded={dropdown === `hf-${kind}`}
             data-opens={`hf.${kind}`}
+            data-command={`hf.${kind}`}
             onclick={() => toggle(`hf-${kind}`)}
           >
             <span class="rb-big-icon"
@@ -104,6 +105,7 @@
           aria-haspopup="true"
           aria-expanded={dropdown === 'hf-pagenum'}
           data-opens="hf.pageNumber"
+          data-command="hf.pageNumber"
           onclick={() => toggle('hf-pagenum')}
         >
           <span class="rb-big-icon"><Icon name="pageNumber" size={28} /><Icon name="caret" /></span
@@ -153,6 +155,7 @@
           data-tip={t('ribbonHfDateTimeTip')}
           aria-haspopup="true"
           aria-expanded={dropdown === 'hf-datetime'}
+          data-command="hf.datetime"
           onclick={() => toggle('hf-datetime')}
         >
           <span class="rb-big-icon"><Icon name="clock" size={28} /><Icon name="caret" /></span><span
@@ -250,6 +253,7 @@
               min={0}
               max={31680}
               ariaLabel={label}
+              command={`hf.distance-${kind}`}
               disabled={!canEdit}
               onCommit={(next) => distance(kind === 'header' ? 'header' : 'footer', next)}
               onEnter={(event) => (event.currentTarget as HTMLInputElement).blur()}

@@ -19,6 +19,7 @@ export const th = {
   appScAlignRight: 'จัดชิดขวา',
   appScJustify: 'จัดชิดขอบ',
   appScClearPara: 'ล้างการจัดรูปแบบย่อหน้า',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'เยื้องแบบแขวน',
   appScHangingIndentOff: 'ลบการเยื้องแบบแขวน',
   appScMoveUp: 'ย้ายย่อหน้าขึ้น',

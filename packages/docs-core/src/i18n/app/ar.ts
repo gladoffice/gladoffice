@@ -19,6 +19,7 @@ export const ar = {
   appScAlignRight: 'محاذاة إلى اليمين',
   appScJustify: 'ضبط',
   appScClearPara: 'مسح تنسيق الفقرة',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'مسافة بادئة معلقة',
   appScHangingIndentOff: 'إزالة المسافة البادئة المعلقة',
   appScMoveUp: 'تحريك الفقرة للأعلى',

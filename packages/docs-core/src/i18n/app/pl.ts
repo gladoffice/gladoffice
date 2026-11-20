@@ -19,6 +19,7 @@ export const pl = {
   appScAlignRight: 'Wyrównaj do prawej',
   appScJustify: 'Wyjustuj',
   appScClearPara: 'Wyczyść formatowanie akapitu',
+  appScCommandSearch: 'Search commands',
   appScHangingIndent: 'Wysunięcie pierwszego wiersza',
   appScHangingIndentOff: 'Usuń wysunięcie pierwszego wiersza',
   appScMoveUp: 'Przenieś akapit w górę',

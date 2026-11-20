@@ -8,6 +8,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { isCommandSearchKey } from '@gladoffice/ui/command-search/button'
 import { isClearSelectionHotkey } from '../src/renderer/clear-selection-keyboard'
 import { resolveGlobalShortcut, type GlobalShortcutGuards } from '../src/renderer/global-shortcuts'
 import { formatShortcutCommand } from '../src/renderer/excel-format-shortcuts'
@@ -40,6 +41,8 @@ type Evidence =
   /** the shell's own key (apps/web/src/shell-keys.ts) */
   | { shell: string }
   | { clear: string }
+  /** quick access's Search commands key (docs/spec/command-search.md, Keys) */
+  | { search: Chord; mac: boolean }
 
 const g = (code: string, mods: Omit<Chord, 'code'> = {}): Evidence => ({
   global: { code, ...mods },
@@ -66,6 +69,10 @@ const EVIDENCE: Record<string, Evidence[]> = {
   replace: [{ univer: 'find-replace', binding: 'binding: KeyCode.H | MetaKeys.CTRL_COMMAND' }],
   'go-to': [g('KeyG', { mod: true }), g('F5')],
   'flash-fill': [g('KeyE', { mod: true })],
+  'command-search': [
+    { search: { code: 'KeyQ', alt: true }, mac: false },
+    { search: { code: 'KeyU', mod: true, meta: true }, mac: true },
+  ],
   'edit-cell': [{ univer: 'sheets-ui', binding: 'binding: KeyCode.F2' }],
   'confirm-down': [{ univer: 'sheets-ui', binding: 'binding: KeyCode.ENTER,' }],
   'confirm-right': [{ univer: 'sheets-ui', binding: 'binding: KeyCode.TAB,' }],
@@ -192,6 +199,11 @@ function holds(evidence: Evidence): boolean {
   if ('univer' in evidence) return univer(evidence.univer).includes(evidence.binding)
   if ('excel' in evidence) return excelShortcuts.includes(evidence.excel)
   if ('shell' in evidence) return shellKeys.includes(evidence.shell)
+  if ('search' in evidence)
+    return isCommandSearchKey(
+      { ...keyEvent(evidence.search), getModifierState: () => false } as never,
+      evidence.mac,
+    )
   return isClearSelectionHotkey({
     key: evidence.clear,
     metaKey: false,

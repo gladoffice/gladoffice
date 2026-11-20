@@ -73,6 +73,15 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
   // Word for Mac's Go To; Windows Word uses Ctrl+G
   { id: 'goto', group: 'edit', labelKey: 'appGoToTitle', keys: '⌥⌘G', win: 'Ctrl+G' },
   { id: 'shortcuts', group: 'edit', labelKey: 'appScTitle', keys: '⌘/' },
+  // quick access's Search commands (docs/spec/command-search.md, Keys): ⌃⌘U on macOS, where
+  // ⌥Q types a character and ⌃Q is Clear Paragraph Formatting; Alt+Q elsewhere
+  {
+    id: 'command-search',
+    group: 'edit',
+    labelKey: 'appScCommandSearch',
+    keys: '⌃⌘U',
+    win: 'Alt+Q',
+  },
 
   // ---- Text formatting ----
   { id: 'bold', group: 'text', labelKey: 'appFontBold', keys: '⌘B' },
