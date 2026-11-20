@@ -2,19 +2,20 @@
 // Command search for Docs (docs/spec/command-search.md) on the generic adapter (`domSource`):
 // the shown tab's controls come from the ribbon itself; the other tabs and the menus' rows
 // come from the ribbon index (ribbon-index.ts; contextual tabs only while the ribbon shows
-// them, AI controls only with a provider), with File › Export's rows and the Keyboard shortcuts
-// list's keys that no control shows. Showing one of those switches to its tab (a collapsed
-// ribbon expands, a tab not loaded yet loads), opens its folded group and its menu.
+// them, AI controls only with a provider), with the Keyboard shortcuts list's keys that no
+// control shows; File › Export's rows from the File menu's items. Showing one of the index's
+// switches to its tab (a collapsed ribbon expands, a tab not loaded yet loads), opens its
+// folded group and its menu.
 import { IS_MAC, type Lang } from '@gladoffice/i18n'
 import {
   commandSelector,
   domSource,
-  revealFileMenuRow,
   waitForElement,
   type SearchCommand,
 } from '@gladoffice/ui/command-search'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import type { DocsCommandRegistry } from '@gladoffice/docs-core/commands'
+import { documentFileItems } from '../../renderer/document-commands'
 import { SHORTCUTS, shortcutKeys } from '../../renderer/shortcuts'
 import {
   DESTRUCTIVE,
@@ -37,8 +38,6 @@ export interface DocsSearchContext {
   documentCommands: () => DocsCommandRegistry | undefined
 }
 
-/** File › Export's rows (renderer/document-commands.ts, `documentFileItems`) */
-const EXPORT_ROWS = ['export-html', 'export-html-folder', 'export-epub']
 /** The shortcut list's rows the File menu and quick access show (the shared code lists them). */
 const SHARED_ROWS = new Set(['open', 'save', 'save-as', 'print', 'undo', 'redo'])
 
@@ -134,29 +133,20 @@ export function source(ctx: DocsSearchContext) {
   const names = (lang?: Lang) =>
     Object.fromEntries(indexed(lang).map(({ command }) => [command.id, command.name]))
 
-  /** the index's commands, File › Export's rows, and the keys no control shows */
+  /** File › Export's rows by id, in the interface language and in English */
+  function fileNames(): [Record<string, string>, Record<string, string>] {
+    const states = ctx.documentCommands()?.list() ?? []
+    return [
+      Object.fromEntries(states.map((state) => [state.id, state.label])),
+      Object.fromEntries(states.map((state) => [state.id, translate('en', state.labelKey)])),
+    ]
+  }
+
+  /** the index's commands and the keys no control shows */
   function more(): SearchCommand[] {
     const lang = ctx.lang()
     const found = indexed()
     const list = found.map((entry) => entry.command)
-    const registry = ctx.documentCommands()
-    if (registry) {
-      const present = new Set(registry.list().map((state) => state.id))
-      const file = ribbon()?.querySelector('.gladoffice-file-menu-trigger')?.textContent?.trim()
-      for (const id of EXPORT_ROWS.filter((row) => present.has(row))) {
-        const state = registry.state(id)
-        const nameEn = translate('en', state.labelKey)
-        list.push({
-          id: `file.${id}`,
-          name: state.label,
-          ...(nameEn !== state.label ? { nameEn } : {}),
-          path: [file ?? '', translate(lang, 'appExport')],
-          ...(state.enabled ? {} : { disabled: true }),
-          place: 'menu',
-          direct: true,
-        })
-      }
-    }
     const shown = new Set(found.flatMap((entry) => (entry.key ? [entry.key] : [])))
     for (const def of SHORTCUTS) {
       if (shown.has(def.id) || SHARED_ROWS.has(def.id) || def.id === 'command-search') continue
@@ -175,14 +165,10 @@ export function source(ctx: DocsSearchContext) {
     return list
   }
 
-  /** a command not drawn now: its tab, its folded group, its menu; or File › Export's row */
+  /** a command not drawn now: its tab, its folded group, its menu */
   async function reveal(id: string): Promise<Element | null> {
     const root = ribbon()
     if (!root) return null
-    if (id.startsWith('file.')) {
-      const slot = root.querySelector('.docs-ribbon-slot')
-      return slot ? revealFileMenuRow(slot, id, 'file.export') : null
-    }
     const place = indexed().find((entry) => entry.command.id === id)?.place
     const tab = place && root.querySelector<HTMLButtonElement>(`[data-ribbon-tab="${place.tab}"]`)
     const body = root.querySelector<HTMLElement>('[data-ribbon-body]')
@@ -210,7 +196,12 @@ export function source(ctx: DocsSearchContext) {
       '[data-command="table.tableBorders"]',
       '[data-command="home.more-styles"]',
     ].join(', '),
-    dictionaries: () => [[names(), names('en')]],
+    // File › Export's rows, from the items the File menu draws them from
+    fileItems: () => {
+      const registry = ctx.documentCommands()
+      return registry ? documentFileItems(registry) : []
+    },
+    dictionaries: () => [[names(), names('en')], fileNames()],
     noRun: [...VALUE_PICKERS, ...DESTRUCTIVE],
     more,
     reveal,
