@@ -21,7 +21,7 @@ import quality from '../src/formats/Quality.svelte?raw'
 import pdfPage from '../src/formats/PdfPage.svelte?raw'
 import discard from '../src/DiscardQuestion.svelte?raw'
 import dialogHeader from '../src/DialogHeader.svelte?raw'
-import actions from '../src/editor/actions.ts?raw'
+import actions from '../src/editor/image-actions.ts?raw'
 
 const sources = import.meta.glob<string>('../src/**/*.svelte', {
   query: '?raw',

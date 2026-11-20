@@ -18,7 +18,6 @@ export default {
   patch: 'Ausbessern',
   hand: 'Hand',
   removeBackground: 'Hintergrund entfernen',
-  removingBackground: 'Hintergrund wird entfernt…',
   size: 'Größe',
   opacity: 'Deckkraft',
   hardness: 'Härte',
@@ -29,7 +28,6 @@ export default {
   font: 'Schriftart',
   fontSize: 'Schriftgröße',
   bold: 'Fett',
-  textHint: 'Text eingeben, dann Strg+Eingabetaste drücken oder außerhalb klicken',
   selectRect: 'Rechteckauswahl',
   lasso: 'Lasso',
   selectHint: 'Umschalt fügt zur Auswahl hinzu, Alt zieht ab',
@@ -49,8 +47,6 @@ export default {
   rotateRight: 'Um 90° nach rechts drehen',
   rotate180: 'Um 180° drehen',
   fitCanvas: 'Arbeitsfläche an Inhalt anpassen',
-  transformHint:
-    'Ecke ziehen zum Verzerren, Umschalt+Ziehen zum Skalieren, innen ziehen zum Verschieben',
   layers: 'Ebenen',
   newLayer: 'Neue Ebene',
   addPicture: 'Bild als Ebene hinzufügen',
@@ -89,8 +85,6 @@ export default {
   cut: 'Ausschneiden',
   copy: 'Kopieren',
   copyFailed: 'Das Bild konnte nicht in die Zwischenablage kopiert werden.',
-  copyPressKeys:
-    'In die Zwischenablage kann hier nicht geschrieben werden. Drücke stattdessen {keys}.',
   reselect: 'Erneut auswählen',
   fillSelection: 'Auswahl füllen',
   shortcuts: 'Tastaturkürzel',
@@ -127,8 +121,6 @@ export default {
   lassoPolygon: 'Polygon-Lasso',
   lassoMagnetic: 'Magnetisches Lasso',
   polygonHint: 'Klicken, um Ecken zu setzen; Doppelklick oder Eingabetaste schließt',
-  magneticHint:
-    'Klicken zum Starten, an der Kante entlangfahren; Doppelklick oder Eingabetaste schließt',
   width: 'Breite',
   contrast: 'Kontrast',
   frequency: 'Frequenz',
@@ -137,7 +129,6 @@ export default {
   aspectFree: 'Frei',
   aspectOriginal: 'Original',
   aspectCustom: 'Benutzerdefiniert',
-  swapSides: 'Breite und Höhe vertauschen',
   straighten: 'Geraderichten',
   height: 'Höhe',
   // paint
@@ -151,7 +142,6 @@ export default {
   diamond: 'Raute',
   gradientColors: 'Farben',
   foregroundToBackground: 'Vordergrund zu Hintergrund',
-  foregroundToTransparent: 'Vordergrund zu Transparent',
   reverse: 'Umkehren',
   shapes: 'Formen',
   shapeRect: 'Rechteck',
@@ -203,7 +193,6 @@ export default {
   ok: 'OK',
   history: 'Protokoll',
   // picture library
-  libraryOpen: 'Neu aus der Bildbibliothek',
   libraryInsert: 'Aus der Bildbibliothek einfügen',
   libraryButton: 'Bildbibliothek',
   menuBar: 'Bildmenüs',
@@ -249,13 +238,10 @@ export default {
   // selection 2
   quickSelect: 'Schnellauswahl',
   selectSubject: 'Motiv auswählen',
-  sampleAllLayers: 'Alle Ebenen aufnehmen',
   pen: 'Zeichenstift',
   makeSelection: 'Auswahl erstellen',
   fillPath: 'Pfad füllen',
   strokePath: 'Pfad nachzeichnen',
-  penHint:
-    'Klicken, um Punkte zu setzen; ziehen für weiche Punkte; zum Schließen auf den ersten Punkt klicken',
   selectSubjectBusy: 'Motiv wird gesucht…',
   selectSubjectFailed: 'Das Motiv konnte nicht gefunden werden.',
   // warps
@@ -269,7 +255,6 @@ export default {
   bloat: 'Aufblasen',
   reconstruct: 'Rekonstruieren',
   fingerPainting: 'Fingermalerei',
-  warpHint: 'Punkt ziehen, um das Bild zu verbiegen; Eingabetaste wendet an, Esc bricht ab',
   // text 2
   textOrientation: 'Ausrichtung',
   horizontal: 'Horizontal',
@@ -359,11 +344,9 @@ export default {
   batchNone: 'Keine',
   batchFit: 'Einpassen in',
   batchRun: 'Konvertieren',
-  batchProgress: '{current} von {total}',
   batchSkipped: 'Übersprungen',
   batchUnreadable: 'Diese Datei kann nicht als Bild gelesen werden.',
   batchCanceled: 'Abgebrochen',
-  batchFailed: 'Die Bilder konnten nicht exportiert werden: {error}',
   discardTitle: 'Änderungen verwerfen?',
   discardChanges: 'Änderungen verwerfen',
   keepEditing: 'Weiter bearbeiten',
@@ -404,7 +387,6 @@ export default {
   delayMs: 'Verzögerung (ms)',
   frameNumber: 'Einzelbild {n}',
   skipFrame: 'Einzelbild überspringen',
-  playFrame: 'Einzelbild abspielen',
   flattenFrames: 'Einzelbilder in Ebenen umwandeln',
   closeFrames: 'Einzelbilder schließen',
   stepFrameDelay: 'Einzelbildverzögerung',

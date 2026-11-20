@@ -45,7 +45,7 @@
     {#each ed.modes as def (def.id)}
       {#if def.tool === ed.tool}
         {@const keys = def.shortcut?.[0] ? ` (${formatCombo(def.shortcut[0], IS_MAC)})` : ''}
-        <button type="button" class="pe-text-button" title={`${ed.t(def.name)}${keys}`} onclick={() => void startMode(ed, def)} data-pe-mode={def.id}>{ed.t(def.name)}</button>
+        <button type="button" class="pe-text-button" title={`${ed.t(def.name)}${keys}`} onclick={() => void startMode(ed, def)} data-pe-mode={def.id} data-command="image.mode.{def.id}">{ed.t(def.name)}</button>
       {/if}
     {/each}
     <!-- what comes after the modes (Move: Transform, a pending frame's Cancel and Apply, its hint) -->

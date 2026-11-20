@@ -1499,6 +1499,16 @@ with a permissive licence); load everything on use.
   status bar's own −, percentage, + and Fit buttons it replaces leave the first open,
   which pays for the shared zoom keys (`@gladoffice/ui/zoom-keys`, in the `FileMenu`
   chunk every editor but Design and Slides opens with).
+- **Command search pays for its button** (2026-11-20, docs/spec/command-search.md): the
+  quick-access Search commands button (in the `FileMenu` chunk) is paid for by code that
+  only runs after a click leaving the first open: the Image and Edit menus' own actions
+  (rotate and flip the image, Fit canvas, Remove background, Cut and Copy from the menu:
+  `src/editor/image-actions.ts`, with the menus' rows; the cut-out tool's options reach
+  Remove background through those rows), the Save As options card's flow
+  (`src/formats/ask-options.ts`, with the card), the icons only the Move tool's options, the
+  full Layers panel and the Edit picture modal draw (`src/vendor/lucide/*-icons.ts`), and
+  the hints and notices only on-use parts show (the late dictionary). The adapter itself
+  (`src/editor/command-search.ts`) loads when the search first opens.
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
   stays within 93.75 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
   2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 93.25 KiB until the

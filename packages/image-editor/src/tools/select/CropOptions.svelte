@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Crop's options: Aspect (with Custom's two numbers and the swap button), Straighten, Cancel and Apply. -->
 <script lang="ts">
+  import { lateText } from '../../late/strings.svelte'
   import { untrack } from 'svelte'
   import Icon from '../../Icon.svelte'
   import { ArrowLeftRight } from '../../vendor/lucide/icons'
@@ -31,7 +32,7 @@
   <span>:</span>
   <input type="number" class="pe-number" min="1" value={s.customHeight} aria-label={ctx.t('height')} oninput={(e) => tool.setCustom(s.customWidth, value(e))} />
 {/if}
-<button type="button" title={ctx.t('swapSides')} aria-label={ctx.t('swapSides')} onclick={() => tool.swap()}><Icon icon={ArrowLeftRight} size={16} /></button>
+<button type="button" title={lateText(ctx.lang ?? 'en', 'swapSides')} aria-label={lateText(ctx.lang ?? 'en', 'swapSides')} onclick={() => tool.swap()}><Icon icon={ArrowLeftRight} size={16} /></button>
 <label
   >{ctx.t('straighten')}
   <input type="range" min="-45" max="45" step="0.1" value={s.angle} oninput={(e) => tool.setAngle(value(e))} />

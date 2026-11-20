@@ -12,7 +12,8 @@ import { lateText } from '../late/strings.svelte'
 import { rotateAngleRow } from '../rotate/row'
 import type { CommandDef } from '../tools/context'
 import { formatCombo } from '../keys'
-import { contentAwareFill, copyFromMenu, fitCanvas, pasteFromMenu, removeBackground, turnImage } from './actions'
+import { contentAwareFill, pasteFromMenu } from './actions'
+import { copyFromMenu, fitCanvas, removeBackground, turnImage } from './image-actions'
 import { ocrText } from '../ocr/strings.svelte'
 import { redo, settle, undo } from './commands'
 import { runCommand } from './context'
@@ -21,6 +22,8 @@ import type { EditorState } from './state.svelte'
 
 /** Select › Feather, the row with its radius field */
 export { default as FeatherRow } from './FeatherRow.svelte'
+/** for the cut-out tool's options, which load these rows to reach it */
+export { removeBackground }
 
 /** Recognise text's dialog beside the canvas (src/ocr/), loaded when the row is chosen */
 async function recogniseText(ed: EditorState) {

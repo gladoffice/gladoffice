@@ -88,6 +88,13 @@ export function settle(ed: EditorState) {
   }
 }
 
+/** what Undo and Redo can do now: they follow a pending operation (the Edit menu, the hosts' buttons, the command search) */
+export function canStep(ed: EditorState): [undo: boolean, redo: boolean] {
+  if (ed.busy) return [false, false]
+  const pending = pendingOp(ed)
+  return [!!pending || ed.doc.history.canUndo, pending ? pending.canRedo : ed.doc.history.canRedo]
+}
+
 /**
  * What is pending that Ctrl/⌘+Z steps back through before the history (docs/spec/
  * image-editor.md, Pending operations): the mode, the Move tool's transform or the tool's own

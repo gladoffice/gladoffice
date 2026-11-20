@@ -290,31 +290,11 @@ export async function mountEditor(
     const editor = props.editor
     if (!editor) return optionsFor(type)
     editor.finishPending()
-    const [{ default: Quality }, start] = await Promise.all([
-      import('./formats/Quality.svelte'),
+    const [{ askOptions: ask }, start] = await Promise.all([
+      import('./formats/ask-options'),
       optionsFor(type),
     ])
-    // the shell's capture waits for an answer: the card keeps it alive
-    const alive = setInterval(() => onProgress?.(), 20_000)
-    try {
-      return await new Promise<SaveOptions | null>((done) =>
-        editor.openDialog(
-          Quality,
-          {
-            type,
-            start,
-            frames: doc.layers.filter((l) => !l.kind && l.visible).length,
-            timed: doc.layers.some((l) => l.delay !== undefined),
-            measure: async (o: SaveOptions) =>
-              (await (await codec()).encodeLayers(doc.layers, doc.width, doc.height, type, o)).size,
-            done,
-          },
-          { centred: true },
-        ),
-      )
-    } finally {
-      clearInterval(alive)
-    }
+    return ask(editor.openDialog, doc, type, start, codec, onProgress)
   }
 
   async function capture(
