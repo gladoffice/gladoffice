@@ -79,6 +79,25 @@ describe('Image size', () => {
     expect([doc.width, doc.height]).toEqual([30, 5])
   })
 
+  it('the Image menu reads Image size…, Canvas size…, Fit canvas to content in one group, then rotate and flip', async () => {
+    const { $ } = mountEditor({ packs: [size] })
+    await clickMenu($, 'image')
+    const menu = $('[data-pe-menu="image"]')!
+    // each group's labels, the groups parted by the separators
+    const groups: string[][] = [[]]
+    for (const item of menu.querySelectorAll('[data-command], [role="separator"]'))
+      if (item.getAttribute('role') === 'separator') groups.push([])
+      else groups.at(-1)!.push(item.getAttribute('data-command')!)
+    expect(groups[0]).toEqual(['image.image.imageSize', 'image.image.canvasSize', 'image.image.fit-canvas'])
+    expect(groups[1]).toEqual([
+      'image.image.rotate-left',
+      'image.image.rotate-right',
+      'image.image.rotate-180',
+      'image.image.flip-horizontal',
+      'image.image.flip-vertical',
+    ])
+  })
+
   it('canvas size extends and cuts every layer and mask about the anchor in one undo step', async () => {
     const doc = new PictureDoc(4, 2, solid(4, 2, [200, 0, 0, 255]))
     model.install(doc)

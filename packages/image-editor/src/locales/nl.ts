@@ -65,7 +65,9 @@ export default {
   background: 'Achtergrond',
   zoomIn: 'Inzoomen',
   zoomOut: 'Uitzoomen',
-  fit: 'Passend',
+  zoomLevel: 'Zoom level',
+  fitWidth: 'Fit width',
+  fitPage: 'Fit width & height',
   pictureSize: '{width} × {height} px',
   cannotOpen: 'Deze afbeelding kan hier niet worden geopend.',
   heicUnsupported:

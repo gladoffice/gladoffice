@@ -65,7 +65,9 @@ export default {
   background: 'Tło',
   zoomIn: 'Powiększ',
   zoomOut: 'Pomniejsz',
-  fit: 'Dopasuj',
+  zoomLevel: 'Zoom level',
+  fitWidth: 'Fit width',
+  fitPage: 'Fit width & height',
   pictureSize: '{width} × {height} px',
   cannotOpen: 'Tego obrazu nie można tutaj otworzyć.',
   heicUnsupported:

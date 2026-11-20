@@ -198,6 +198,8 @@ export function keyHandlers(ed: EditorState) {
     }
     if (e.key === 'Alt') ed.altDown = true
     if (ed.handler?.key?.(e)) return used()
+    // the Ctrl/⌘ zoom keys by key or key code, so any layout works (editors.md, Zoom keys)
+    if (ed.zoomKey?.(e)?.()) return used()
     const row = findRow(ed.keyRows, e)
     if (!row || row.passive || !act(ed, actions, row, e)) return
     used()

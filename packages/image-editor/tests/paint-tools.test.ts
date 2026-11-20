@@ -440,7 +440,7 @@ describe('touch', () => {
     // spreading the fingers to twice their distance zooms to 200 % about their middle
     await fireEvent.pointerMove(canvas, touch(2, 230, 145))
     await fireEvent.pointerMove(canvas, touch(1, 190, 145))
-    expect($('[data-pe-zoom]')!.textContent).toBe('200%')
+    await waitFor(() => expect($('[data-zoom-percent]')!.textContent!.trim()).toBe('200%'))
     await fireEvent.pointerUp(canvas, touch(2, 230, 145))
     await fireEvent.pointerMove(canvas, touch(1, 170, 150))
     await fireEvent.pointerUp(canvas, touch(1, 170, 150))

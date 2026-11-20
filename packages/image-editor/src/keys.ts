@@ -78,8 +78,10 @@ const OWN: readonly KeyRow[] = [
   { id: 'copy', section: 'layers', keys: ['Mod+C'], label: 'copy', passive: true },
   { id: 'paste', section: 'layers', keys: ['Mod+V'], label: 'paste', passive: true },
   { id: 'repeatFilter', section: 'image', keys: ['Mod+Alt+F'], label: 'repeatFilter' },
-  { id: 'fit', section: 'view', keys: ['Mod+0'], label: 'fit' },
-  { id: 'actualSize', section: 'view', keys: ['Mod+1', 'Mod+Alt+0'], label: 'actualSize' },
+  // the shared zoom keys (editor/ZoomBar.svelte) run these by key code too; Fit width only there
+  { id: 'fit', section: 'view', keys: ['Mod+0'], label: 'fitPage' },
+  { id: 'fitWidth', section: 'view', keys: ['Mod+Alt+0'], label: 'fitWidth', passive: true },
+  { id: 'actualSize', section: 'view', keys: ['Mod+1', 'Mod+Alt+1'], label: 'actualSize' },
   { id: 'zoomIn', section: 'view', keys: ['Mod+=', 'Mod++', '+', '='], label: 'zoomIn' },
   { id: 'zoomOut', section: 'view', keys: ['Mod+-', '-'], label: 'zoomOut' },
   { id: 'holdHand', section: 'view', keys: ['Space'], label: 'holdHand' },
