@@ -101,7 +101,7 @@ const radialGradient: JsonSchema = {
 const paint: JsonSchema = {
   anyOf: [{ enum: ['none'] }, color, gradient, radialGradient],
   description:
-    '"none" (or null), a colour #rrggbb(aa), a linear gradient {from, to, stops} or a radial one {type:"radial", center, radius, stops}',
+    '"none" (or null), a colour #rrggbb(aa) or a gradient (guide svg style)',
 }
 const strokeFields: JsonSchema = {
   type: 'object',
@@ -121,7 +121,7 @@ const strokeFields: JsonSchema = {
 }
 const stroke: JsonSchema = {
   anyOf: [{ enum: ['none'] }, strokeFields],
-  description: '"none" (or null) or {paint, width, cap, join, dash, dashOffset} (fields to change)',
+  description: '"none" (or null) or the fields to change',
 }
 const shadowFields: JsonSchema = {
   type: 'object',
@@ -138,11 +138,11 @@ const shadowFields: JsonSchema = {
 }
 const shadow: JsonSchema = {
   anyOf: [{ enum: ['none'] }, shadowFields],
-  description: '"none" or {x, y, blur, color, opacity} (fields to change)',
+  description: '"none" or the fields to change',
 }
 const marker = (where: string): JsonSchema => ({
   enum: ['none', ...MARKER_KINDS],
-  description: `the marker at ${where} of a line, path or polygon with a stroke`,
+  description: `the marker at ${where} of a stroked line, path or polygon`,
 })
 const EASING_PRESETS: EasingPresetName[] = [
   'easeInQuad',
@@ -197,10 +197,8 @@ const time: JsonSchema = num('ms from the start', { minimum: 0 })
 
 /** An anchor of a path: its subpath and its place in it, both from 0 (as the d lists them). */
 const anchorRef: Record<string, JsonSchema> = {
-  subpath: int('the subpath index, from 0 (each M starts one)', { minimum: 0 }),
-  index: int('the anchor in the subpath, from 0 (a closing point on the start is not counted)', {
-    minimum: 0,
-  }),
+  subpath: int('subpath index, 0-based', { minimum: 0 }),
+  index: int('anchor index in the subpath, 0-based', { minimum: 0 }),
 }
 
 /** Fields every add op takes besides its geometry. */
@@ -425,13 +423,13 @@ export const OPS = {
   // style
   setStyle: {
     group: 'style',
-    note: 'Set fill, stroke, opacity, blur, drop shadow, blend mode and end markers of layers',
+    note: 'Set the style of layers',
     fields: {
       ids: refs('layer'),
       fill: paint,
       stroke,
       opacity: unit('0 to 1'),
-      blur: num('Gaussian blur, its standard deviation in px; 0 removes it', {
+      blur: num('standard deviation, px; 0 removes it', {
         minimum: 0,
         maximum: 100,
       }),
@@ -555,7 +553,7 @@ export const OPS = {
     note: 'Grow paths’ filled area by distance px (negative shrinks), round corners; curves are flattened within 0.1 px',
     fields: {
       ids: refs('path'),
-      distance: num('px in the path’s own units', { minimum: -1000, maximum: 1000 }),
+      distance: num('px, own units', { minimum: -1000, maximum: 1000 }),
     },
     required: ['ids', 'distance'],
     examples: ['{"op":"offsetPath","ids":["logo"],"distance":4}'],

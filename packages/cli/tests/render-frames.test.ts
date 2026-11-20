@@ -53,11 +53,11 @@ describe.skipIf(!findBrowser())('render frames over time', () => {
     expect(r.code, r.stdout).toBe(0)
     const { files, grid } = r.json().detail
     expect(files.map((f: { time: number; page: number }) => [f.page, f.time])).toEqual([
+      [0, 0],
+      [0, 500],
       [1, 0],
       [1, 500],
-      [2, 0],
-      [2, 500],
-      [2, 1000],
+      [1, 1000],
     ])
     expect(files[2].path).toBe(join(out, 'clip-t1000.png'))
     expect(grid.path).toBe(join(out, 'clip-every.png'))
@@ -94,11 +94,11 @@ describe.skipIf(!findBrowser())('render frames over time', () => {
     const { files, grid } = r.json().detail
     // 900 to 1300 ms on the video's clock: the end of scene 1, then scene 2 from its start
     expect(files.map((f: { time: number; page: number }) => [f.page, f.time])).toEqual([
-      [1, 900],
-      [2, 0],
-      [2, 100],
-      [2, 200],
-      [2, 300],
+      [0, 900],
+      [1, 0],
+      [1, 100],
+      [1, 200],
+      [1, 300],
     ])
     expect(grid.path).toBe(join(out, 'clip-strip.png'))
     expect(grid).toMatchObject({ cols: 5, rows: 1 })
@@ -108,7 +108,8 @@ describe.skipIf(!findBrowser())('render frames over time', () => {
     const dir = tempDir()
     const file = video(dir)
     const many = await run(['render', file, '--out', dir, '--every', '1', '--json'])
-    expect(many.code).toBe(1)
+    // too many frames is a resource limit (exit 2)
+    expect(many.code).toBe(2)
     expect(many.json().message).toContain('2500 frames')
     const both = await run([
       'render',

@@ -78,6 +78,7 @@ const CREATED: Record<string, (args: Record<string, unknown>) => string> = {
   music_create: () => 'song.gladmusic',
   music_library_open: (args) => `${String(args.id ?? 'piece')}.gladmusic`,
   model3d_create: () => 'scene.glb',
+  tts: () => 'speech.wav',
   // the merged copy keeps the template's name and type
   merge: (args) => basename(String(args.file ?? 'merged.docx')),
 }

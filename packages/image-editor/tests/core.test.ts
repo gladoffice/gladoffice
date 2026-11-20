@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { fitLayersToEditor, fitToEditor, PictureDoc } from '../src/doc'
+import { PictureDoc } from '../src/doc'
+import { fitLayersToEditor, fitToEditor } from '../src/size/fit-editor'
 import { History, TILE } from '../src/history'
 import { Smoother, Stroke, dabRadius } from '../src/paint'
 import { patchFrom } from '../src/clone'

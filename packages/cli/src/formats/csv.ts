@@ -65,3 +65,6 @@ export function sheetNameFromStem(stem: string): string {
     .replace(/'+$/, '')
   return name || 'Sheet1'
 }
+
+/** The warning codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
+export const CSV_WARNING_CODES = ['csv_truncated'] as const

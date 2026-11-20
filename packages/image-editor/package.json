@@ -12,6 +12,7 @@
     "./batch": "./src/batch/batch.ts",
     "./agent/lazy": "./src/agent/lazy.ts",
     "./doc": "./src/doc.ts",
+    "./size/fit-editor": "./src/size/fit-editor.ts",
     "./agent": "./src/agent/index.ts",
     "./pixels": "./src/pixels.ts",
     "./formats/tiff": "./src/formats/tiff.ts",

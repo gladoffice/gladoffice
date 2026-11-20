@@ -19007,12 +19007,14 @@
           "index": {
             "minimum": 0,
             "required": true,
-            "type": "integer"
+            "type": "integer",
+            "unit": "0-based"
           },
           "subpath": {
             "minimum": 0,
             "required": true,
-            "type": "integer"
+            "type": "integer",
+            "unit": "0-based"
           }
         },
         "group": "path"
@@ -22640,6 +22642,7 @@
     "audio_opus",
     "audit_failed",
     "command_not_on_path",
+    "csv_truncated",
     "diagrams_kept_as_code",
     "editor_notice",
     "elements_skipped",
@@ -22666,7 +22669,9 @@
     "parse",
     "pdf_export",
     "pictures_dropped",
+    "pictures_not_converted",
     "save_notice",
+    "scaled_down",
     "silent_render",
     "sound_skipped",
     "svg_import",

@@ -91,8 +91,9 @@ export async function loadPicture(
       suggestion:
         'open the picture in the GladOffice app (Image tab); the command line reads PNG, JPEG, WebP, GIF, TIFF, PSD, TGA, BMP and AVIF',
     })
-  const [{ docFrom, fitLayersToEditor, fitToEditor, MAX_SIDE }, { blank }] = await Promise.all([
+  const [{ docFrom, MAX_SIDE }, { fitLayersToEditor, fitToEditor }, { blank }] = await Promise.all([
     import('@gladoffice/image-editor/doc'),
+    import('@gladoffice/image-editor/size/fit-editor'),
     import('@gladoffice/image-editor/pixels'),
   ])
   let layers: LayerData[] | undefined
@@ -330,4 +331,4 @@ export async function writePreview(doc: PictureDoc, path: string): Promise<Previ
 }
 
 /** The warning and issue codes this module gives (docs/spec/agent-connector.md, Op names and compatibility). */
-export const IMAGE_FILE_WARNING_CODES = ['animation_not_opened'] as const
+export const IMAGE_FILE_WARNING_CODES = ['animation_not_opened', 'scaled_down'] as const

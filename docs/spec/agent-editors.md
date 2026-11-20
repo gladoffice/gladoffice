@@ -478,7 +478,10 @@ as a rename ([agent-connector.md](agent-connector.md#op-names-and-compatibility)
 `normalizeOps` in `packages/platform/src/op-alias.ts` (exported by `@gladoffice/platform/op-catalog`), that the CLI (every `*_apply`,
 `create_pptx` ops; `packages/cli/src/ops-input.ts`) and each editor's own apply (the in-app
 agent and `live_tab_execute`, which runs the tab's tool) call before validating, so an op is
-read the same way everywhere. It turns each op into its canonical form:
+read the same way everywhere. `op-alias.ts` is bundled in the op catalogue's chunk
+(`opCatalog` in `apps/web/config/shared-helpers.ts`): every opening that loads one loads the
+other, and a chunk of its own was one request more for Code, Music and Audio (2026-11-20;
+acceptance: `the op aliases join the op catalogue's chunk`). It turns each op into its canonical form:
 
 - **Name.** In this order: the exact name; an entry of the op's `aliases`
   (`OpEntry.aliases` in the domain's catalogue); the same name in the other casing

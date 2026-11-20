@@ -12,6 +12,17 @@ import FilterDialog from './FilterDialog.svelte'
 
 export type { FilterDef, FilterValues } from './def'
 
+/** every filter's module (`src/filters/<name>.ts`), each loaded when its menu row is first chosen */
+const filterModules = import.meta.glob<{ default: FilterDef }>(['./*.ts', '!./filter.ts', '!./def.ts', '!./blur.ts'])
+
+/**
+ * The filter `src/filters/<name>.ts`. The Filter menu's rows load it through this chunk, so
+ * the editor's first open holds no import of a filter (docs/spec/image-editor.md, Budgets).
+ */
+export async function loadFilter(name: string): Promise<FilterDef> {
+  return (await filterModules[`./${name}.ts`]!()).default
+}
+
 /** false (and a notice) when the active layer has no pixels: a group or an adjustment layer */
 function hasPixels(ctx: ToolContext): boolean {
   if (ctx.doc.layer.pixels.width) return true

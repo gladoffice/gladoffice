@@ -118,11 +118,11 @@ describe('gladoffice pdf read', () => {
       const out = join(dir, `locked.${to}`)
       const locked = await run(['convert', ENCRYPTED, '--to', to, '--out', out, '--json'])
       expect(locked.code, to).toBe(1)
-      expect(locked.json(), to).toMatchObject({ error: 'missing_argument' })
+      expect(locked.json(), to).toMatchObject({ code: 'missing_argument' })
       expect(locked.json().suggestion, to).toContain('--password')
     }
     const wrong = await run(['convert', ENCRYPTED, '--to', 'docx', '--out', join(dir, 'w.docx'), '--password', 'nope', '--json'])
-    expect(wrong.json()).toMatchObject({ error: 'invalid_argument' })
+    expect(wrong.json()).toMatchObject({ code: 'invalid_argument' })
     const ok = await run(['convert', ENCRYPTED, '--to', 'docx', '--out', join(dir, 'ok.docx'), '--password', '    ', '--json'])
     expect(ok.code, ok.stdout).toBe(0)
   })
