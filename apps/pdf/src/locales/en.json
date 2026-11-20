@@ -227,7 +227,8 @@
     "nextPage": "Next page",
     "zoomLevel": "Zoom level",
     "fitWidth": "Fit width",
-    "fitWidthHeight": "Fit width & height"
+    "fitWidthHeight": "Fit width & height",
+    "shortcuts": "Keyboard shortcuts"
   },
   "dialogs": {
     "password": {

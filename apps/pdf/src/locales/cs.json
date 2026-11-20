@@ -227,7 +227,8 @@
     "nextPage": "Další stránka",
     "zoomLevel": "Úroveň přiblížení",
     "fitWidth": "Přizpůsobit šířce",
-    "fitWidthHeight": "Přizpůsobit šířce a výšce"
+    "fitWidthHeight": "Přizpůsobit šířce a výšce",
+    "shortcuts": "Keyboard shortcuts"
   },
   "dialogs": {
     "password": {

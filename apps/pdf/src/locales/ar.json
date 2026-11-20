@@ -227,7 +227,8 @@
     "nextPage": "الصفحة التالية",
     "zoomLevel": "مستوى التكبير/التصغير",
     "fitWidth": "ملاءمة العرض",
-    "fitWidthHeight": "ملاءمة العرض والارتفاع"
+    "fitWidthHeight": "ملاءمة العرض والارتفاع",
+    "shortcuts": "Keyboard shortcuts"
   },
   "dialogs": {
     "password": {

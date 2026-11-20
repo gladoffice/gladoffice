@@ -227,7 +227,8 @@
     "nextPage": "หน้าถัดไป",
     "zoomLevel": "ระดับการซูม",
     "fitWidth": "พอดีความกว้าง",
-    "fitWidthHeight": "พอดีความกว้างและความสูง"
+    "fitWidthHeight": "พอดีความกว้างและความสูง",
+    "shortcuts": "Keyboard shortcuts"
   },
   "dialogs": {
     "password": {

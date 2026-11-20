@@ -1323,4 +1323,5 @@ export const fr = {
   appPicture: 'Image',
   appClipboardAccess: 'Veuillez autoriser GladOffice à accéder à votre presse-papiers.',
   appAdvancedOptions: 'Options avancées',
+  appKeyboardShortcuts: 'Keyboard shortcuts',
 } satisfies Record<keyof typeof zh, string>

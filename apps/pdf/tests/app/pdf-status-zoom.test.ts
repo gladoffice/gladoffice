@@ -5,7 +5,7 @@ import { renderSvelte, cleanupSvelte } from './svelte-render';
 import { flushSync } from 'svelte';
 import '../engine/helpers/pdfium';
 import { fireEvent } from '@testing-library/dom';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import StatusBar from '@/app/components/StatusBar.svelte';
 import HomeTab from '@/app/components/ribbon/tabs/HomeTab.svelte';
 import { command } from './helpers/commands';
@@ -182,4 +182,34 @@ it('PDF Home Zoom menu Fit width and Fit page set the zoom mode, mark the menu r
   click(command('ribbon.home.zoom'));
   expect(command('ribbon-menu.home.fitPage').getAttribute('aria-checked')).toBe('true');
   expect(command('ribbon-menu.home.fitWidth').getAttribute('aria-checked')).toBe('false');
+});
+
+it('the shortcuts button is the last control before Zoom out and opens the list', async () => {
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.setAttribute('open', '');
+  };
+  await open(2);
+  const bar = document.querySelector<HTMLElement>('[data-testid="status-bar"]')!;
+  const all = [...bar.querySelectorAll<HTMLElement>('button, [role="slider"]')];
+  const help = all[all.indexOf(named('Zoom out')) - 1]!;
+  expect(help.hasAttribute('data-shortcuts-button')).toBe(true);
+  expect(help.getAttribute('aria-label')).toBe('Keyboard shortcuts');
+  // no key opens the list in the PDF editor: the tooltip is the name alone
+  expect(help.title).toBe('Keyboard shortcuts');
+  click(help);
+  const list = await vi.waitFor(
+    () => {
+      const found = document.querySelector<HTMLElement>('[data-shortcuts-dialog]');
+      expect(found).not.toBeNull();
+      return found!;
+    },
+    { timeout: 15_000 },
+  );
+  expect(list.querySelector('h2')?.textContent).toBe('Keyboard shortcuts');
+  const zoomIn = list.querySelector('[data-shortcut-row="zoom-in"]')!;
+  expect(zoomIn.querySelector('dt')?.textContent).toBe('Zoom in');
+  expect(zoomIn.querySelector('kbd')?.textContent).toMatch(/^(Ctrl\+=|⌘=)$/);
+  expect(list.querySelectorAll('h3').length).toBe(6);
+  click(list.querySelector<HTMLButtonElement>('[data-close]')!);
+  expect(document.querySelector('[data-shortcuts-dialog]')).toBeNull();
 });

@@ -227,7 +227,8 @@
     "nextPage": "Trang sau",
     "zoomLevel": "Mức thu phóng",
     "fitWidth": "Vừa chiều rộng",
-    "fitWidthHeight": "Vừa chiều rộng và chiều cao"
+    "fitWidthHeight": "Vừa chiều rộng và chiều cao",
+    "shortcuts": "Keyboard shortcuts"
   },
   "dialogs": {
     "password": {

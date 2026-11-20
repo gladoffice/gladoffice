@@ -227,7 +227,8 @@
     "nextPage": "下一页",
     "zoomLevel": "缩放级别",
     "fitWidth": "适应宽度",
-    "fitWidthHeight": "适应宽高"
+    "fitWidthHeight": "适应宽高",
+    "shortcuts": "Keyboard shortcuts"
   },
   "dialogs": {
     "password": {

@@ -227,7 +227,8 @@
     "nextPage": "次のページ",
     "zoomLevel": "ズームレベル",
     "fitWidth": "幅に合わせる",
-    "fitWidthHeight": "幅と高さに合わせる"
+    "fitWidthHeight": "幅と高さに合わせる",
+    "shortcuts": "Keyboard shortcuts"
   },
   "dialogs": {
     "password": {

@@ -13,7 +13,8 @@
   }: {
     /** "Keyboard shortcuts", in the editor's strings */
     label: string
-    /** the key that opens the list, in the tooltip: "Keyboard shortcuts (?)" */
+    /** the key that opens the list, in the tooltip: "Keyboard shortcuts (?)"; empty where no
+     *  key opens it (Sheets, PDF), the tooltip then the name alone */
     keys?: string
     onclick: (event: MouseEvent) => void
     class?: string
@@ -25,7 +26,7 @@
   class="gladoffice-shortcuts-button {className}"
   aria-label={label}
   aria-haspopup="dialog"
-  title="{label} ({keys})"
+  title={keys ? `${label} (${keys})` : label}
   data-shortcuts-button
   {onclick}
   ><svg

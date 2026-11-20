@@ -1279,4 +1279,5 @@ export const ko = {
   appPicture: '이미지',
   appClipboardAccess: 'GladOffice가 클립보드에 액세스하도록 허용해 주세요.',
   appAdvancedOptions: '고급 옵션',
+  appKeyboardShortcuts: 'Keyboard shortcuts',
 } satisfies Record<keyof typeof zh, string>

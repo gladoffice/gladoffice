@@ -110,6 +110,8 @@ packages/templates/.render/
 /packages/artboard/src/i18n/locales/zh-TW.ts
 /packages/cutout/src/locales/zh-TW.ts
 /packages/image-editor/src/tools/ai-fill/locales/zh-TW.ts
+/apps/sheets/src/chrome/shortcuts/locales/zh-TW.ts
+/apps/pdf/src/app/shortcuts/locales/zh-TW.ts
 /packages/tts-ui/src/locales/zh-TW.ts
 /packages/image-editor/src/locales/zh-TW.ts
 /packages/image-editor/src/library/locales/zh-TW.ts

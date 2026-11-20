@@ -90,7 +90,15 @@ export const SETS = [
   { en: 'apps/svg/src/i18n/en.ts', dir: 'apps/svg/src/i18n' },
   { en: 'packages/music-library/src/strings.ts', dir: 'packages/music-library/src/i18n' },
   { en: 'apps/pdf/src/locales/en.json', dir: 'apps/pdf/src/locales' },
+  {
+    en: 'apps/pdf/src/app/shortcuts/locales/en.ts',
+    dir: 'apps/pdf/src/app/shortcuts/locales',
+  },
   { en: 'apps/sheets/src/chrome/strings.ts', dir: 'apps/sheets/src/chrome/i18n' },
+  {
+    en: 'apps/sheets/src/chrome/shortcuts/locales/en.ts',
+    dir: 'apps/sheets/src/chrome/shortcuts/locales',
+  },
   { en: 'apps/sheets/src/renderer/i18n/ai/en.ts', dir: 'apps/sheets/src/renderer/i18n/ai' },
   { en: 'apps/sheets/src/renderer/i18n/app/en.ts', dir: 'apps/sheets/src/renderer/i18n/app' },
   {

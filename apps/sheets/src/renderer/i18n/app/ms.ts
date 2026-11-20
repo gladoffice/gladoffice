@@ -1263,4 +1263,5 @@ export const ms = {
   appPicture: 'Imej',
   appClipboardAccess: 'Sila benarkan GladOffice mengakses papan keratan anda.',
   appAdvancedOptions: 'Opsyen lanjutan',
+  appKeyboardShortcuts: 'Keyboard shortcuts',
 } satisfies Record<keyof typeof zh, string>
