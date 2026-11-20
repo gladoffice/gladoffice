@@ -3,27 +3,21 @@
   "description": "Design websites, landing pages and mobile app screens on a canvas, then export responsive HTML and CSS. Free, in your browser, no upload, no account.",
   "h1": "Design a website or an app and export it as HTML",
   "lead": "Lay out pages on a canvas, check them at desktop, tablet and phone widths, and export a folder of HTML and CSS you can put on any web host.",
-  "fan": [
-    "png",
-    "glad",
-    "html",
-    "css",
-    "pdf"
-  ],
+  "fan": ["png", "glad", "html", "css", "pdf"],
   "glance": [
     {
       "label": "Exports",
       "text": "HTML as a website folder (`.zip`) or a single HTML file; also PNG, JPG, PDF and SVG",
       "src": [
         "packages/artboard/src/components/dialogs/ExportDialog.svelte FORMATS, 'Website folder (.zip)', 'Single HTML file'",
-        "apps/web/src/file-kind.ts homeCategories web exports"
+        "apps/web/src/shell-registry.ts homeCategories web exports"
       ]
     },
     {
       "label": "Canvas",
       "text": "A new website starts at 1440 × 1024 px; app screens come in phone and tablet sizes",
       "src": [
-        "apps/web/src/file-kind.ts homeCategories web blank",
+        "apps/web/src/shell-registry.ts homeCategories web blank",
         "docs/spec/editors.md › Auto layout and breakpoints › Apps"
       ]
     },
@@ -33,6 +27,14 @@
       "src": [
         "apps/web/src/template-counts.ts templateCounts",
         "docs/spec/editors.md › Design › Templates"
+      ]
+    },
+    {
+      "label": "Shared with Design",
+      "text": "The same text, picture, effect, filter and library tools as the [Design](apps/design) app, including Remove background and Edit image",
+      "src": [
+        "packages/artboard (one editor for design, site and app documents)",
+        "docs/spec/editors/website-app.md (intro)"
       ]
     }
   ],
@@ -49,19 +51,19 @@
     {
       "glyph": "layout-grid",
       "title": "Auto layout and breakpoints",
-      "text": "Groups with auto layout reflow like the web does. Change an element at tablet or phone width and only that width changes.",
+      "text": "Groups with auto layout reflow like the web does. Change an element at tablet or phone width and only that width changes: hide it there, move it earlier or later, or turn a row into a **Swipe row** or an **Accordion**.",
       "src": [
         "docs/spec/editors.md › Auto layout and breakpoints",
-        "docs/spec/auto-layout.md"
+        "docs/spec/auto-layout.md",
+        "packages/artboard/src/components/responsive/LayoutPanel.svelte (This breakpoint, mobile patterns)",
+        "docs/spec/editors/website-app.md › Layout popover"
       ]
     },
     {
       "glyph": "scaling",
       "title": "Make page responsive",
       "text": "One command turns a fixed page into auto layout. If the page cannot be converted without moving its design, it stays as it is and a message says so.",
-      "src": [
-        "docs/spec/editors.md › Auto layout and breakpoints › Make page responsive"
-      ]
+      "src": ["docs/spec/editors.md › Auto layout and breakpoints › Make page responsive"]
     },
     {
       "glyph": "rows-3",
@@ -75,10 +77,22 @@
     {
       "glyph": "text-cursor-input",
       "title": "Form controls",
-      "text": "Add text, email and number inputs, text areas, checkboxes, radio buttons, selects and buttons. They export as real HTML form elements with labels. A **Calculated result** shows a formula over the number inputs and updates as a visitor types.",
+      "text": "Add text, email and number inputs, text areas, checkboxes, radio buttons, selects and buttons. They export as real HTML form elements with labels, which submit to the address set in Website settings. A **Calculated result** shows a formula over the number inputs and updates as a visitor types.",
       "src": [
         "docs/spec/editors.md › Website & App design › Form controls",
-        "docs/spec/editors/presentation.md › Interactive slides (Website & App: Calculated result in Form controls; HTML export keeps results live)"
+        "docs/spec/editors/presentation.md › Interactive slides (Website & App: Calculated result in Form controls; HTML export keeps results live)",
+        "docs/spec/editors/website-app.md › Form submission"
+      ]
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Website settings",
+      "text": "File › Website settings… sets the **Site title**, the site's address, a description, the **Share picture** for link previews, the **Favicon** and the language. The export writes them into every page, so search results and shared links show your site properly. **Send forms to** sets where the forms post, by POST or GET.",
+      "src": [
+        "docs/spec/editors/website-app.md › Website settings",
+        "docs/spec/editors/website-app.md › Form submission",
+        "packages/artboard/src/components/dialogs/SiteSettingsDialog.svelte",
+        "packages/artboard/src/i18n/en.ts 'Website settings…' 'Site title' 'Share picture' Favicon 'Send forms to'"
       ]
     },
     {
@@ -94,9 +108,7 @@
       "glyph": "presentation",
       "title": "Present the site as it will run",
       "text": "Present shows the exported pages full screen: they scroll, play their effects and follow links between pages. An app presents as a clickable prototype.",
-      "src": [
-        "docs/spec/editors.md › Website & App design › Present"
-      ]
+      "src": ["docs/spec/editors.md › Website & App design › Present"]
     },
     {
       "glyph": "file-code",
@@ -136,10 +148,11 @@
   "faq": [
     {
       "q": "Do the forms send data anywhere?",
-      "a": "No. Form controls export as real inputs that a visitor can fill in, but GladOffice adds no submission or validation; the only script it writes for them updates calculated results. You or a developer connect them later.",
+      "a": "Only where you send them. In File › Website settings…, **Send forms to** takes a web address or a `mailto:` address and a method, POST or GET, and the exported forms submit there. Without an address the forms send nothing. GladOffice runs no form service, and the editor itself never sends a form.",
       "src": [
-        "docs/spec/editors.md › Website & App design › Form controls",
-        "docs/spec/editors/presentation.md › Interactive slides (Exports: one constant inline script, only on a page with a result)"
+        "docs/spec/editors/website-app.md › Form submission",
+        "packages/artboard/src/components/dialogs/SiteSettingsDialog.svelte",
+        "packages/artboard/src/site/forms.test.ts"
       ]
     },
     {

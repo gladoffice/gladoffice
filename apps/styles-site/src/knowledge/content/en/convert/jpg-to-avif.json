@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert JPG to AVIF",
     "text": "AVIF usually makes smaller files than JPG and WebP for the same look, so photo-heavy pages load faster. Current browsers show AVIF; many desktop programs do not open it yet, so keep your JPG originals.",
-    "src": [
-      "general: AVIF compression and support, AOMedia AV1 Image File Format"
-    ]
+    "src": ["general: AVIF compression and support, AOMedia AV1 Image File Format"]
   },
   "steps": [
     {
@@ -23,7 +21,7 @@
     },
     {
       "title": "Save as AVIF",
-      "text": "Choose File › Save As… and pick **AVIF Image (.avif)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 60, with the size of the file it makes. Press **OK**, then choose where to save it. The first AVIF save loads the encoder; a large photo takes a few seconds.",
+      "text": "Choose File › Save As… and pick **AVIF Image (.avif)** under **Save as type**. The **AVIF options** card shows a **Quality** slider from 1 to 100, starting at 60, with the size of the file it makes. Press **OK**, then choose where to save it. The first AVIF save loads the encoder; a large photo takes a few seconds.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_avif",
@@ -32,7 +30,8 @@
         "packages/image-editor/src/codec.ts QUALITY_START",
         "packages/image-editor/src/shell.svelte.ts askQuality",
         "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
-        "packages/image-editor/src/locales/en.ts quality fileSize ok"
+        "packages/image-editor/src/locales/en.ts quality fileSize ok",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     }
   ],
@@ -69,9 +68,7 @@
     },
     {
       "text": "The photo's EXIF data (date taken, camera, location) is not copied.",
-      "src": [
-        "packages/image-editor/src/codec.ts encodeLayers (pixels only)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encodeLayers (pixels only)"]
     },
     {
       "text": "Saving takes longer than JPG or WebP. The work runs in the background, so the page does not freeze.",

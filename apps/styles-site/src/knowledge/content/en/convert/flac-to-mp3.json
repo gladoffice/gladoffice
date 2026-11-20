@@ -1,15 +1,13 @@
 {
   "title": "Convert FLAC to MP3 free, in your browser, no upload | GladOffice",
-  "description": "Convert lossless FLAC to MP3 on your own device at 192 kbit/s stereo. Free, no upload. What happens to hi-res rates, tags and cover art.",
+  "description": "Convert lossless FLAC to MP3 on your own device at 96 to 320 kbit/s. Free, no upload. What happens to hi-res rates, tags and cover art.",
   "h1": "Convert FLAC to MP3",
   "lead": "Make a small copy of a lossless FLAC for a phone, a car or a player that does not take FLAC.",
   "app": "audio",
   "why": {
     "h2": "Why convert FLAC to MP3",
     "text": "FLAC keeps every sample but needs several times the space of an MP3. Some car stereos, older players and websites do not accept FLAC. An MP3 copy plays everywhere and fills less of a phone, while the FLAC stays as your master.",
-    "src": [
-      "general: FLAC and MP3 device support and file sizes"
-    ]
+    "src": ["general: FLAC and MP3 device support and file sizes"]
   },
   "steps": [
     {
@@ -26,27 +24,25 @@
     {
       "title": "Edit it if you like",
       "text": "Trim silence at the start or end, or use Effects › Loudness match so several tracks play at the same level.",
-      "src": [
-        "docs/spec/audio.md › Editor",
-        "apps/audio/src/locales/en.ts trim, effects"
-      ]
+      "src": ["docs/spec/audio.md › Editor", "apps/audio/src/locales/en.ts trim, effects"]
     },
     {
       "title": "Save as MP3",
-      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type, and save.",
+      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type. In the **Save as MP3** dialog, pick a **Bitrate** from 96 to 320 kbit/s (192 to start) and press **Save**.",
       "src": [
         "packages/ui/src/strings-file-menu.ts en.saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_mp3",
-        "apps/audio/src/mount.svelte.ts save name"
+        "apps/audio/src/mount.svelte.ts save name",
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "apps/audio/src/formats.ts BITRATES",
+        "apps/audio/src/locales/en.ts bitrateTitle bitrate kbps save"
       ]
     }
   ],
   "kept": [
     {
       "text": "The full length, with the MP3's encoder delay and padding recorded so players trim them.",
-      "src": [
-        "tools/mp3-wasm/README.md Info frame, encoder delay 528 and end padding"
-      ]
+      "src": ["tools/mp3-wasm/README.md Info frame, encoder delay 528 and end padding"]
     },
     {
       "text": "A sample rate of 44.1 or 48 kHz, the rate of most music FLAC files.",
@@ -59,19 +55,19 @@
     },
     {
       "text": "Both stereo channels.",
-      "src": [
-        "apps/audio/src/encode/stereo.ts stereo",
-        "packages/audio-core/src/resample.ts remap"
-      ]
+      "src": ["apps/audio/src/encode/stereo.ts stereo", "packages/audio-core/src/resample.ts remap"]
     }
   ],
   "changes": [
     {
-      "text": "The MP3 is lossy, at a constant 192 kbit/s. The FLAC stays lossless.",
+      "text": "The MP3 is lossy, at the constant bitrate you pick. The FLAC stays lossless.",
       "src": [
         "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
         "apps/audio/src/encode/pcm.ts mp3 rates",
-        "apps/audio/src/encode/stereo.ts stereo"
+        "apps/audio/src/encode/stereo.ts stereo",
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "apps/audio/src/formats.ts BITRATES",
+        "apps/audio/src/locales/en.ts bitrateTitle bitrate kbps save"
       ]
     },
     {
@@ -83,9 +79,7 @@
     },
     {
       "text": "24-bit sound is encoded like any other: MP3 has no bit depth to keep.",
-      "src": [
-        "general: MP3 stores frequency-domain data, ISO/IEC 11172-3"
-      ]
+      "src": ["general: MP3 stores frequency-domain data, ISO/IEC 11172-3"]
     },
     {
       "text": "The tags (title, artist, album, track number) and the cover image are not copied into the MP3.",
@@ -97,9 +91,7 @@
     },
     {
       "text": "A surround FLAC keeps only its first two channels.",
-      "src": [
-        "packages/audio-core/src/resample.ts remap"
-      ]
+      "src": ["packages/audio-core/src/resample.ts remap"]
     }
   ],
   "sections": [

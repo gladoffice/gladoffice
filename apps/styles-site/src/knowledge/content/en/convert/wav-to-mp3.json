@@ -1,15 +1,13 @@
 {
   "title": "Convert WAV to MP3 free, in your browser, no upload | GladOffice",
-  "description": "Convert WAV to MP3 on your own device: stereo, 192 kbit/s, the sample rate kept. Free, no upload, no account. Steps, what changes and answers.",
+  "description": "Convert WAV to MP3 on your own device: stereo, 96 to 320 kbit/s, the sample rate kept. Free, no upload, no account. Steps, what changes and answers.",
   "h1": "Convert WAV to MP3",
   "lead": "Make a large WAV recording small enough to send or put online.",
   "app": "audio",
   "why": {
     "h2": "Why convert WAV to MP3",
     "text": "A WAV stores every sample without compression: about 10 MB for a minute of stereo CD-quality sound. An MP3 at 192 kbit/s is about 1.4 MB a minute and plays on almost every device, so it is the usual choice for sharing, podcasts and websites.",
-    "src": [
-      "general: PCM data rate 176,400 bytes per second; 192 kbit/s = 24,000 bytes per second"
-    ]
+    "src": ["general: PCM data rate 176,400 bytes per second; 192 kbit/s = 24,000 bytes per second"]
   },
   "steps": [
     {
@@ -25,11 +23,14 @@
     },
     {
       "title": "Save as MP3",
-      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type, and save.",
+      "text": "Choose File › Save As, pick **MP3 Audio (.mp3)** under Save as type. In the **Save as MP3** dialog, pick a **Bitrate** from 96 to 320 kbit/s (192 to start) and press **Save**.",
       "src": [
         "packages/ui/src/strings-file-menu.ts en.saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_mp3",
-        "apps/audio/src/mount.svelte.ts save name"
+        "apps/audio/src/mount.svelte.ts save name",
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "apps/audio/src/formats.ts BITRATES",
+        "apps/audio/src/locales/en.ts bitrateTitle bitrate kbps save"
       ]
     }
   ],
@@ -51,26 +52,23 @@
     },
     {
       "text": "Both channels of a stereo WAV.",
-      "src": [
-        "apps/audio/src/encode/stereo.ts stereo",
-        "packages/audio-core/src/resample.ts remap"
-      ]
+      "src": ["apps/audio/src/encode/stereo.ts stereo", "packages/audio-core/src/resample.ts remap"]
     },
     {
       "text": "Your edits: the saved MP3 is the mix of all tracks with their volume, mute and solo.",
-      "src": [
-        "apps/audio/src/mount.svelte.ts save mix(doc)",
-        "packages/audio-core/src/mix.ts mix"
-      ]
+      "src": ["apps/audio/src/mount.svelte.ts save mix(doc)", "packages/audio-core/src/mix.ts mix"]
     }
   ],
   "changes": [
     {
-      "text": "MP3 is lossy. The file is encoded at a constant 192 kbit/s, and some detail is lost for good.",
+      "text": "MP3 is lossy. The file is encoded at the constant bitrate you pick, and some detail is lost for good.",
       "src": [
         "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
         "apps/audio/src/encode/pcm.ts mp3 rates",
-        "apps/audio/src/encode/stereo.ts stereo"
+        "apps/audio/src/encode/stereo.ts stereo",
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "apps/audio/src/formats.ts BITRATES",
+        "apps/audio/src/locales/en.ts bitrateTitle bitrate kbps save"
       ]
     },
     {
@@ -82,22 +80,15 @@
     },
     {
       "text": "A mono WAV becomes a stereo MP3 with the same sound in both channels.",
-      "src": [
-        "apps/audio/src/encode/stereo.ts stereo",
-        "packages/audio-core/src/resample.ts remap"
-      ]
+      "src": ["apps/audio/src/encode/stereo.ts stereo", "packages/audio-core/src/resample.ts remap"]
     },
     {
       "text": "A WAV with more than two channels keeps only the first two.",
-      "src": [
-        "packages/audio-core/src/resample.ts remap"
-      ]
+      "src": ["packages/audio-core/src/resample.ts remap"]
     },
     {
       "text": "The bit depth of a 24-bit or floating-point WAV does not carry over: MP3 has no bit depth of its own.",
-      "src": [
-        "general: MP3 stores frequency-domain data, ISO/IEC 11172-3"
-      ]
+      "src": ["general: MP3 stores frequency-domain data, ISO/IEC 11172-3"]
     },
     {
       "text": "Tags in the WAV, such as a title in a `LIST` chunk, are not written into the MP3.",
@@ -133,10 +124,7 @@
     {
       "q": "Can I join several WAV files into one MP3?",
       "a": "Yes. Open the first file, press Join to add each next file after the end, then save as MP3.",
-      "src": [
-        "docs/spec/audio.md › Editor",
-        "apps/audio/src/controller.svelte.ts join"
-      ]
+      "src": ["docs/spec/audio.md › Editor", "apps/audio/src/controller.svelte.ts join"]
     }
   ]
 }

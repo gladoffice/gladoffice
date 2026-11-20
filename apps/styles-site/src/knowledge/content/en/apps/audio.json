@@ -1,15 +1,9 @@
 {
   "title": "Free online audio editor, works offline, no upload | GladOffice",
-  "description": "Cut, trim, record, clean up and mix sound in your browser. Open MP3, WAV, M4A, FLAC and OGG, save as MP3, WAV, FLAC, M4A or Ogg Opus. No upload.",
+  "description": "Cut, trim, record, clean up and mix sound in your browser, add labels and spoken text. Open MP3, WAV, M4A, FLAC and OGG, save as MP3, WAV, FLAC or M4A.",
   "h1": "Edit, record and convert sound in your browser",
   "lead": "Cut and trim recordings, remove noise, match loudness, mix tracks and save as MP3, WAV, FLAC, M4A or Ogg Opus.",
-  "fan": [
-    "wav",
-    "flac",
-    "mp3",
-    "m4a",
-    "ogg"
-  ],
+  "fan": ["wav", "flac", "mp3", "m4a", "ogg"],
   "glance": [
     {
       "label": "Opens video sound",
@@ -30,41 +24,55 @@
     {
       "label": "Loads on use",
       "text": "The MP3, FLAC, M4A and Ogg encoders load only when you save in that format",
-      "src": [
-        "docs/spec/audio.md › Budgets",
-        "apps/audio/src/formats.ts encode"
-      ]
+      "src": ["docs/spec/audio.md › Budgets", "apps/audio/src/formats.ts encode"]
     }
   ],
   "features": [
     {
       "glyph": "scissors",
-      "title": "Cut, copy, paste and trim",
-      "text": "Drag on a track to select a stretch of time. Cut, Copy, Paste, Delete, Trim (keep only the selection), Split at the cursor and Silence work on it, and every edit can be undone.",
+      "title": "Cut, copy, paste, trim and join",
+      "text": "Drag on a track to select a stretch of time. Cut, Copy, Paste, Delete, Trim (keep only the selection), Split at the cursor and Silence work on it. Join adds another sound file after the end of the track, resampled to the document's rate if it differs.",
       "src": [
         "docs/spec/audio.md › Editor",
         "apps/audio/src/locales/en.ts cut, trim, split, silence",
-        "packages/audio-core/tests/edit.test.ts"
+        "packages/audio-core/tests/edit.test.ts",
+        "apps/audio/src/locales/en.ts join",
+        "apps/audio/src/controller.svelte.ts join, #load resample"
       ]
     },
     {
       "glyph": "audio-lines",
       "title": "Waveform with zoom",
-      "text": "Each track shows its waveform under a time ruler; an empty track says how to bring sound in. Zoom in and out, scroll, and play, pause or loop the selection from the transport bar.",
+      "text": "Each track shows its waveform under a time ruler, with the length and the selection's start, end and length beside the transport. Zoom in, zoom out or **Zoom to fit**, or hold Ctrl and turn the wheel, then play, pause or loop the selection.",
       "src": [
         "docs/spec/audio.md › Editor",
-        "docs/spec/audio.md › Editor › Where am I (emptyTrack)",
-        "apps/audio/src/locales/en.ts zoomIn, loop, ruler"
+        "apps/audio/src/locales/en.ts zoomIn zoomOut zoomFit loop totalLength selectionRange",
+        "apps/audio/src/AudioEditor.svelte wheel zoom"
       ]
     },
     {
       "glyph": "sliders-horizontal",
-      "title": "Effects with a preview",
-      "text": "Gain, Normalize, Fade in, Fade out, EQ with five bands and Reverse, on the selection or the whole track. Each effect has a Preview button and is one undo step.",
+      "title": "Effects menu",
+      "text": "Gain, Normalize, Fade in, Fade out, Crossfade, EQ with five bands, Compressor, Limiter, Reverb, Echo, High-pass and Low-pass filter, De-click, Stereo to mono, Swap left and right, Balance, Change speed, Volume envelope and Reverse, on the selection or the whole track. Each opens with a Preview button and is one undo step.",
       "src": [
         "docs/spec/audio.md › Editor › Effects",
+        "docs/spec/audio.md › More effects (Alpha, owner 2026-11-19)",
         "apps/audio/src/effects.ts EFFECTS",
-        "apps/audio/src/locales/en.ts preview, noSettings"
+        "apps/audio/src/locales/en.ts compressor limiter reverb echo highPass lowPass declick toMono swapChannels balance changeSpeed envelope crossfade",
+        "apps/audio/src/EffectDialog.svelte preview"
+      ]
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Insert speech from text",
+      "text": "**Edit › Insert speech…** turns typed text into a voice clip at the cursor, with a built-in speech model (Kokoro). Pick one of 12 voices, 8 Chinese and 4 English (one of them British), and a speed from 0.5× to 2×, press **Preview** to hear the first sentence, then **Insert**. English words inside Chinese text are read the English way.",
+      "src": [
+        "docs/spec/tts.md › 1. Decisions (Voices)",
+        "docs/spec/tts.md › 8 (Audio editor)",
+        "apps/audio/src/locales/en.ts insertSpeech speechTrack",
+        "packages/tts-ui/src/locales/en.ts titleInsert voice speed preview insert",
+        "packages/tts/src/voices.ts VOICES",
+        "packages/tts-ui/src/SpeechDialog.svelte speed 0.5–2, preview first sentence"
       ]
     },
     {
@@ -90,10 +98,11 @@
     {
       "glyph": "timer",
       "title": "Tempo, pitch and silence",
-      "text": "Change the speed from 50 to 200 percent without changing the pitch, move the pitch up to 12 semitones either way, and remove quiet stretches longer than a length you set.",
+      "text": "Tempo changes the speed from 50 to 200 percent without changing the pitch, Pitch moves it up to 12 semitones either way, and Remove silence cuts quiet stretches longer than a length you set.",
       "src": [
         "docs/spec/audio.md › Editor › Effects",
-        "apps/audio/src/effects.ts tempo, pitch, removeSilence"
+        "apps/audio/src/effects.ts tempo, pitch, removeSilence",
+        "apps/audio/src/locales/en.ts tempo pitch removeSilence"
       ]
     },
     {
@@ -117,30 +126,36 @@
       ]
     },
     {
-      "glyph": "sparkles",
-      "title": "Built-in sound effects",
-      "text": "The **Sound effects** button, next to Import audio, lists 22 built-in sounds with their lengths. Play one to hear it, or choose it to put it in as a clip at the cursor, in one undo step. From then on it is sound like any other.",
+      "glyph": "bookmark",
+      "title": "Labels",
+      "text": "**Edit › Add label** (Ctrl+B) marks the cursor, or names the selection as a range, on a strip under the ruler. Drag a label to move it, and press Enter or F2 to rename it. **Export label ranges** saves each range as its own WAV, all in one ZIP.",
       "src": [
-        "docs/spec/audio.md › Editor › Sound effects",
-        "docs/spec/sound-effects.md › Audio editor"
+        "docs/spec/audio.md › Labels",
+        "apps/audio/src/locales/en.ts addLabel exportLabels labelsExported",
+        "apps/audio/src/LabelStrip.svelte",
+        "e2e/web/audio-effects-more.spec.ts"
       ]
     },
     {
-      "glyph": "combine",
-      "title": "Join files",
-      "text": "Join adds another sound file after the end of the track. A file with a different sample rate is resampled to the document's rate.",
+      "glyph": "sparkles",
+      "title": "Built-in sound effects",
+      "text": "The **Sound effects** button lists 101 built-in sounds with their lengths. Play one to hear it, or choose it to put it in as a clip at the cursor, in one undo step. **Sound effects library…** opens the whole library, sorted into eight categories, with search.",
       "src": [
-        "docs/spec/audio.md › Editor, Document",
-        "apps/audio/src/controller.svelte.ts join, #load resample"
+        "docs/spec/audio.md › Editor › Sound effects",
+        "docs/spec/sound-effects.md › Audio editor",
+        "packages/music-core/src/sfx/ids.ts (22 + 79 SFX1)",
+        "apps/audio/src/locales/en.ts soundEffects soundLibrary",
+        "apps/audio/src/sound-library/locales/en.ts"
       ]
     },
     {
       "glyph": "arrow-right-left",
       "title": "Convert between formats",
-      "text": "Open a file and choose File › Save As to write it as WAV, FLAC, MP3, M4A or Ogg Opus.",
+      "text": "Open a file and choose File › Save As to write it as WAV, FLAC, MP3, M4A or Ogg Opus. Save As writes a copy: the tab keeps its own file and format, so the next Save does not replace your lossless original.",
       "src": [
         "docs/spec/audio.md › Formats",
-        "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes"
+        "apps/audio/tests/editor.test.ts Save As lists only the formats this browser encodes",
+        "docs/spec/audio.md › Formats (Save As in another format writes a copy)"
       ]
     }
   ],
@@ -149,45 +164,47 @@
       "h2": "Saving and exporting",
       "list": [
         {
-          "text": "**WAV**: uncompressed PCM, 16-bit or 24-bit, every channel and the document's sample rate.",
+          "text": "**WAV**: uncompressed PCM, 16-bit or 24-bit, every channel and the document's sample rate. It is the only format that keeps the labels, as cue points other sound editors read.",
           "src": [
             "packages/audio-core/src/wav.ts writeWav",
-            "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24"
+            "apps/web/src/i18n/en.ts saveFormat_wav, saveFormat_wav24",
+            "packages/audio-core/src/wav-labels.ts"
           ]
         },
         {
-          "text": "**FLAC**: lossless, 16-bit, or 24-bit when the file came from a 24-bit or floating-point WAV.",
+          "text": "**FLAC**: lossless, 16-bit or 24-bit. Save keeps the depth of the file you opened, and Save As lists that depth first.",
           "src": [
             "packages/audio-core/src/flac.ts encodeFlacFile",
-            "apps/audio/src/decode.ts bits",
-            "apps/audio/src/mount.svelte.ts save"
+            "docs/spec/audio.md › Formats (Save As: FLAC 16-bit or 24-bit)",
+            "apps/web/src/i18n/en.ts saveFormat_flac saveFormat_flac24"
           ]
         },
         {
-          "text": "**MP3**: stereo, constant 192 kbit/s, at 32, 44.1 or 48 kHz.",
+          "text": "**MP3**: stereo at 32, 44.1 or 48 kHz. Save As asks for the bitrate, from 96 to 320 kbit/s, starting at 192.",
           "src": [
-            "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
-            "apps/audio/src/encode/pcm.ts mp3 rates"
+            "docs/spec/audio.md › Formats (Bitrate)",
+            "apps/audio/src/formats.ts",
+            "packages/audio-core/src/encoders/encode.ts MP3_RATES",
+            "apps/audio/src/locales/en.ts bitrateTitle bitrate"
           ]
         },
         {
           "text": "**M4A**: AAC-LC at 192 kbit/s, mono or stereo, at 44.1 or 48 kHz.",
-          "src": [
-            "apps/audio/src/formats.ts aacConfig, AAC_BITRATE"
-          ]
+          "src": ["apps/audio/src/formats.ts aacConfig, AAC_BITRATE"]
         },
         {
           "text": "MP3 and M4A at any other sample rate are resampled to 48 kHz.",
           "src": [
-            "tools/mp3-wasm/src/lib.rs bitrate_kbps: 192",
-            "apps/audio/src/encode/pcm.ts mp3 rates",
+            "packages/audio-core/src/encoders/encode.ts MP3_RATES",
             "apps/audio/src/formats.ts aacConfig, AAC_BITRATE"
           ]
         },
         {
-          "text": "**Ogg Opus**: stereo at 160 kbit/s and 48 kHz.",
+          "text": "**Ogg Opus**: stereo at 48 kHz. Save As asks for the bitrate, from 64 to 256 kbit/s, starting at 160.",
           "src": [
-            "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG"
+            "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG",
+            "docs/spec/audio.md › Formats (Bitrate)",
+            "apps/audio/src/formats.ts"
           ]
         },
         {
@@ -200,6 +217,13 @@
             "packages/audio-core/src/encoders/ogg-mux.ts OpusTags",
             "apps/audio/src/mount.svelte.ts save returns original"
           ]
+        },
+        {
+          "text": "The saved file is the mix you hear: a muted track, or every track but the soloed ones, is left out, and the app says how many.",
+          "src": [
+            "docs/spec/audio.md › Formats (Muted tracks are left out, and a save says so)",
+            "apps/audio/src/locales/en.ts mutedLeftOut"
+          ]
         }
       ]
     },
@@ -207,23 +231,40 @@
       "h2": "Browser support",
       "paragraphs": [
         "The Audio app opens a file with your browser's own decoder, except WAV, which it reads itself. A file the browser cannot decode shows the message \"This browser cannot decode\" with the file name.",
-        "M4A and Ogg Opus are written with the browser's WebCodecs audio encoder. Where a format cannot be written, such as M4A in Firefox, it is left out of the Save As list, and WAV, FLAC and MP3 stay available."
+        "M4A and Ogg Opus are written with the browser's WebCodecs audio encoder. Where a format cannot be written, such as M4A in Firefox or in Chrome on Linux, it is left out of the Save As list, and WAV, FLAC and MP3 stay available.",
+        "Insert speech runs on WebAssembly, so it works in every current browser. The first time, it downloads the speech model (42 MB), its Chinese and English pronunciation data and one voice from GladOffice's own site, and the dialog shows the size before it starts. Each other voice, about 0.5 MB, comes the first time you pick it. The files are then kept in the browser and work without a connection."
       ],
       "src": [
         "apps/audio/src/decode.ts decodeAudio",
         "apps/audio/src/locales/en.ts cannotDecode",
         "apps/audio/src/formats.ts availableFormats",
-        "docs/spec/music.md › M4A (AAC)"
+        "docs/spec/music.md › M4A (AAC)",
+        "TODO.md (Chrome on Linux has no AAC encoder, 2026-11-14)",
+        "docs/spec/tts.md › 1. Decisions (q4, 42 MB), 6 (files, WebAssembly only)",
+        "docs/spec/architecture.md › Heavy files on use (tts/<hash>/, gladoffice-tts cache)",
+        "packages/tts/src/client.ts availability (download bytes)",
+        "packages/tts-ui/src/locales/en.ts download"
       ]
     }
   ],
   "faq": [
     {
       "q": "What happens when I save a file the app cannot write back?",
-      "a": "An AAC file, or a format your browser cannot encode, becomes a WAV of the same name. The tab shows it as unsaved, and the original file is not changed.",
+      "a": "An AAC file, or a format your browser cannot encode, becomes a WAV of the same name, shown as unsaved, and the original is not changed. An Ogg Vorbis file, or an M4A with ALAC, FLAC or Opus inside, opens Save As on Ogg Opus or M4A instead, and a notice says what changed.",
       "src": [
         "docs/spec/audio.md › Formats",
-        "apps/audio/src/mount.svelte.ts converted"
+        "apps/audio/src/mount.svelte.ts converted",
+        "docs/spec/audio.md › Formats (a codec the editor cannot write inside a container)",
+        "apps/audio/src/locales/en.ts cannotWrite"
+      ]
+    },
+    {
+      "q": "Does Insert speech need an AI provider key?",
+      "a": "No. The speech model is part of GladOffice and runs on your device; Insert speech never sends your text anywhere. It is separate from the AI assistant, which needs your own provider key and stays hidden until you set one up.",
+      "src": [
+        "docs/spec/tts.md (intro: speech made on the user's device, no request to anyone else)",
+        "docs/spec/ai.md",
+        "AGENTS.md › UI rules (AI controls hidden until a provider is configured)"
       ]
     }
   ],

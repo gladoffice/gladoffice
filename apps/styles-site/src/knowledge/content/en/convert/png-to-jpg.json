@@ -25,7 +25,7 @@
     },
     {
       "title": "Save as JPEG",
-      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
+      "text": "Choose File › Save As… and pick **JPEG Image (.jpg)** under **Save as type**. The **JPEG options** card shows a **Quality** slider from 1 to 100, starting at 90, with the size of the file it makes. Press **OK**, then choose where to save it.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel saveFormat_jpeg",
@@ -34,14 +34,8 @@
         "packages/image-editor/src/codec.ts QUALITY_START",
         "packages/image-editor/src/shell.svelte.ts askQuality",
         "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
-        "packages/image-editor/src/locales/en.ts quality fileSize ok"
-      ]
-    },
-    {
-      "title": "Keep working on the JPG",
-      "text": "The tab now shows the new `.jpg` file, and its next Save writes there.",
-      "src": [
-        "docs/spec/shell.md › Files, Save as type (a save in another format reopens the tab on the saved file)"
+        "packages/image-editor/src/locales/en.ts quality fileSize ok",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     }
   ],
@@ -85,9 +79,7 @@
     },
     {
       "text": "Text stored in the PNG (title, author, software) is not copied into the JPG.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (pixels only)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (pixels only)"]
     }
   ],
   "sections": [
@@ -106,9 +98,7 @@
     {
       "q": "Can I rename the file from .png to .jpg instead?",
       "a": "Renaming does not convert the image. GladOffice will not save an image under another format's extension; choose the format under **Save as type** instead.",
-      "src": [
-        "docs/spec/shell.md › Files, Saving (renaming is not converting)"
-      ]
+      "src": ["docs/spec/shell.md › Files, Saving (renaming is not converting)"]
     },
     {
       "q": "Can I make the image smaller in pixels too?",

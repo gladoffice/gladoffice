@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert HEIC?",
     "text": "Since iOS 11 in 2017, iPhones and iPads save photos as HEIC (High Efficiency Image Container) by default. It stores a photo at about half the size of a JPG of the same quality. The catch is compatibility: many websites refuse HEIC uploads, Windows cannot show it without an extra extension, and older photo and office software does not know it.",
-    "src": [
-      "general: HEIF/HEIC adoption in iOS 11 (2017), Apple documentation"
-    ]
+    "src": ["general: HEIF/HEIC adoption in iOS 11 (2017), Apple documentation"]
   },
   "steps": [
     {
@@ -23,7 +21,7 @@
     },
     {
       "title": "Save it as JPEG",
-      "text": "Choose **File › Save As…** and pick **JPEG Image (.jpg)** under **Save as type**. A **Quality** dialog shows a slider from 1 to 100, starting at 90, with the size of the file it makes; press **OK**. A plain **Save** of a HEIC photo writes a PNG, so use Save As.",
+      "text": "Choose **File › Save As…** and pick **JPEG Image (.jpg)** under **Save as type**. The **JPEG options** card shows a **Quality** slider from 1 to 100, starting at 90, with the size of the file it makes; press **OK**. A plain **Save** of a HEIC photo writes a PNG, so use Save As.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_jpeg",
@@ -31,15 +29,14 @@
         "packages/image-editor/src/codec.ts QUALITY_START",
         "packages/image-editor/src/shell.svelte.ts askQuality",
         "docs/spec/image-editor.md › Full picture editor › Formats (Quality)",
-        "apps/web/src/file-kind.ts picture openOnly (heic)"
+        "apps/web/src/file-kind.ts picture openOnly (heic)",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     },
     {
       "title": "Choose where to save",
       "text": "Your browser asks for a folder (or downloads the file).",
-      "src": [
-        "docs/spec/image-editor.md › Formats"
-      ]
+      "src": ["docs/spec/image-editor.md › Formats"]
     }
   ],
   "kept": [
@@ -60,9 +57,7 @@
     },
     {
       "text": "**Your original**: the HEIC file stays as it was; Save As writes a new file.",
-      "src": [
-        "docs/spec/image-editor.md › Formats"
-      ]
+      "src": ["docs/spec/image-editor.md › Formats"]
     }
   ],
   "changes": [
@@ -77,9 +72,7 @@
     },
     {
       "text": "**Live Photo motion, bursts and depth** are not kept. Only the main still image is converted.",
-      "src": [
-        "packages/image-editor/src/formats/heic.ts readHeif the primary picture"
-      ]
+      "src": ["packages/image-editor/src/formats/heic.ts readHeif the primary picture"]
     }
   ],
   "sections": [
@@ -100,9 +93,7 @@
     {
       "q": "How do I stop my iPhone taking HEIC photos?",
       "a": "On the iPhone, open Settings › Camera › Formats and choose **Most Compatible**. New photos are then JPG.",
-      "src": [
-        "general: iPhone camera formats, Apple support documentation"
-      ]
+      "src": ["general: iPhone camera formats, Apple support documentation"]
     }
   ],
   "related": [

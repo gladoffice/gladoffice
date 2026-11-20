@@ -1,15 +1,13 @@
 {
   "title": "Convert WAV to OGG (Opus) free, no upload | GladOffice",
-  "description": "Convert WAV to Ogg Opus on your own device: stereo, 48 kHz, 160 kbit/s. Free, no upload. Good for games and web pages. What is kept and what changes.",
+  "description": "Convert WAV to Ogg Opus on your own device: stereo, 48 kHz, 64 to 256 kbit/s. Free, no upload. Good for games and web pages. What is kept and what changes.",
   "h1": "Convert WAV to OGG",
   "lead": "Compress a WAV into a small Ogg Opus file for a game, a web page or an app.",
   "app": "audio",
   "why": {
     "h2": "Why convert WAV to OGG",
     "text": "Ogg Opus is open, free of licence fees and sounds good at modest bit rates. Game engines and web projects use Ogg to keep downloads small, and a WAV becomes about a ninth of its size.",
-    "src": [
-      "general: Opus codec, RFC 6716; PCM data rate 1,411 kbit/s against 160 kbit/s"
-    ]
+    "src": ["general: Opus codec, RFC 6716; PCM data rate 1,411 kbit/s against 160 kbit/s"]
   },
   "steps": [
     {
@@ -26,61 +24,52 @@
     {
       "title": "Edit it if you like",
       "text": "Trim the sound to its start and end, and use Effects › Normalize so short sounds play at the same level.",
-      "src": [
-        "docs/spec/audio.md › Editor",
-        "apps/audio/src/locales/en.ts trim, effects"
-      ]
+      "src": ["docs/spec/audio.md › Editor", "apps/audio/src/locales/en.ts trim, effects"]
     },
     {
       "title": "Save as Ogg Opus",
-      "text": "Choose File › Save As, pick **Ogg Opus Audio (.ogg)** under Save as type, and save. If it is not in the list, your browser cannot encode Opus.",
+      "text": "Choose File › Save As, pick **Ogg Opus Audio (.ogg)** under Save as type. In the **Save as Ogg Opus** dialog, pick a **Bitrate** from 64 to 256 kbit/s (160 to start) and press **Save**. If it is not in the list, your browser cannot encode Opus.",
       "src": [
         "packages/ui/src/strings-file-menu.ts en.saveAs",
         "apps/web/src/i18n/en.ts saveFormatLabel, saveFormat_ogg",
-        "apps/audio/src/mount.svelte.ts save name"
+        "apps/audio/src/mount.svelte.ts save name",
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "apps/audio/src/formats.ts BITRATES",
+        "apps/audio/src/locales/en.ts bitrateTitle bitrate kbps save"
       ]
     }
   ],
   "kept": [
     {
       "text": "The full length, with the encoder's start-up samples recorded in the header so players skip them.",
-      "src": [
-        "packages/audio-core/src/encoders/ogg-mux.ts muxOpus pre-skip"
-      ]
+      "src": ["packages/audio-core/src/encoders/ogg-mux.ts muxOpus pre-skip"]
     },
     {
       "text": "Stereo sound.",
-      "src": [
-        "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG"
-      ]
+      "src": ["packages/audio-core/src/encoders/opus.ts OPUS_CONFIG"]
     },
     {
       "text": "Your edits and the mix of all tracks.",
-      "src": [
-        "apps/audio/src/mount.svelte.ts save mix(doc)",
-        "packages/audio-core/src/mix.ts mix"
-      ]
+      "src": ["apps/audio/src/mount.svelte.ts save mix(doc)", "packages/audio-core/src/mix.ts mix"]
     }
   ],
   "changes": [
     {
-      "text": "Opus is lossy. The WAV is encoded at 160 kbit/s.",
+      "text": "Opus is lossy. The WAV is encoded at the bitrate you pick, 160 kbit/s unless you change it.",
       "src": [
-        "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG"
+        "packages/audio-core/src/encoders/opus.ts OPUS_CONFIG",
+        "docs/spec/audio.md › Formats (Bitrate)",
+        "apps/audio/src/formats.ts BITRATES",
+        "apps/audio/src/locales/en.ts bitrateTitle bitrate kbps save"
       ]
     },
     {
       "text": "The sound is resampled to 48 kHz.",
-      "src": [
-        "packages/audio-core/src/encoders/opus.ts resampleStereo 48000"
-      ]
+      "src": ["packages/audio-core/src/encoders/opus.ts resampleStereo 48000"]
     },
     {
       "text": "A mono WAV becomes stereo; a WAV with more than two channels keeps the first two.",
-      "src": [
-        "apps/audio/src/encode/stereo.ts stereo",
-        "packages/audio-core/src/resample.ts remap"
-      ]
+      "src": ["apps/audio/src/encode/stereo.ts stereo", "packages/audio-core/src/resample.ts remap"]
     },
     {
       "text": "The sound inside is Opus, not Vorbis: check that your game engine or player plays Ogg Opus.",

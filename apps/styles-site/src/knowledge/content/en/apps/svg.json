@@ -3,13 +3,7 @@
   "description": "Draw vector shapes and paths, animate them on a keyframe timeline, rig characters with bones, and export SVG, PNG, Lottie, MP4 or GIF in your browser.",
   "h1": "Draw and animate SVG graphics in your browser",
   "lead": "Draw with shapes, paths and text, then animate them on a timeline. The saved file is an ordinary `.svg` that every browser shows and plays, and the SVG Vector editor opens it again with its keyframes.",
-  "fan": [
-    "png",
-    "gif",
-    "svg",
-    "json",
-    "mp4"
-  ],
+  "fan": ["png", "gif", "svg", "json", "mp4"],
   "glance": [
     {
       "label": "Modes",
@@ -29,10 +23,23 @@
     },
     {
       "label": "Exports",
-      "text": "Static and animated SVG, PNG, Lottie, dotLottie, MP4 or WebM video, animated GIF and a frame sequence",
+      "text": "Static and animated SVG, PNG, PDF, Lottie, dotLottie, MP4 or WebM video, animated GIF and a frame sequence",
       "src": [
         "docs/spec/svg-editor.md › Editing and animation (Export)",
-        "apps/svg/src/i18n/en.ts export.*"
+        "apps/svg/src/i18n/en.ts export.*",
+        "apps/svg/src/i18n/en.ts export.pdf",
+        "docs/spec/svg-editor.md › Export (PDF)"
+      ]
+    },
+    {
+      "label": "Zoom",
+      "text": "10 % to 800 %, from the zoom group at the canvas's lower right, Ctrl+wheel or a pinch. Ctrl+0 fits the artboard, Ctrl+Alt+0 its width, Ctrl+1 or Ctrl+Alt+1 shows 100 %.",
+      "src": [
+        "docs/spec/svg-editor.md › Zoom",
+        "apps/svg/src/store/editor.svelte.ts zoom range",
+        "apps/svg/src/components/Canvas/CanvasStage.svelte ZoomGroup",
+        "packages/ui/src/zoom-keys.ts",
+        "apps/svg/src/hooks/useKeyboardShortcuts.svelte.ts Ctrl+1"
       ]
     }
   ],
@@ -40,35 +47,41 @@
     {
       "glyph": "pen-tool",
       "title": "Shapes, paths and text",
-      "text": "Draw rectangles, ellipses, lines, polygons, pen paths and text, and group them. Edit a path's points with the Node tool, as corner, smooth or symmetric points.",
+      "text": "Draw rectangles, ellipses, lines, polygons, pen paths and text, and group them. The Node tool edits a path's points as corner, smooth or symmetric, and can break a path, join two end points or open a closed path. Edit › Simplify Path and Reverse Path Direction tidy a path.",
       "src": [
         "docs/spec/svg-editor.md › Editing and animation (Shapes, Path points)",
-        "apps/svg/src/i18n/en.ts tool.*"
+        "apps/svg/src/i18n/en.ts tool.*",
+        "apps/svg/src/i18n/en.ts nodeEdit.break nodeEdit.join nodeEdit.openPath menu.edit.simplifyPath menu.edit.reversePath",
+        "docs/spec/svg-effects.md › Path operations"
       ]
     },
     {
       "glyph": "squares-unite",
       "title": "Combine shapes",
       "text": "Union, Subtract, Intersect and Exclude turn two or more shapes into one path, from the Edit menu or the buttons beside Align.",
-      "src": [
-        "docs/spec/svg-editor.md › Editing and animation (Boolean operations)"
-      ]
+      "src": ["docs/spec/svg-editor.md › Editing and animation (Boolean operations)"]
     },
     {
       "glyph": "magnet",
       "title": "Snapping and guides",
       "text": "While you move or resize, edges and centres snap to other shapes and to the artboard, with guide lines. Hold Ctrl (⌘ on a Mac) to place freely. View › Snap turns it off.",
+      "src": ["docs/spec/svg-editor.md › Editing and animation (Snapping)"]
+    },
+    {
+      "glyph": "layers",
+      "title": "Effects, markers and clipping",
+      "text": "Under **Effects** a shape gets a blend mode, a blur or a drop shadow. A line or path can end in an arrow, triangle, circle, square or bar, set as its **Start marker** and **End marker**. Fills can be a linear or radial gradient, and Edit › Make Clipping Mask shows one shape only inside another.",
       "src": [
-        "docs/spec/svg-editor.md › Editing and animation (Snapping)"
+        "docs/spec/svg-effects.md › Filters, Blend modes, Markers, Clipping",
+        "docs/spec/svg-editor.md › Radial gradients",
+        "apps/svg/src/i18n/en.ts props.effects props.blend props.blur props.shadow props.markerStart props.markerEnd color.radial menu.edit.makeClip"
       ]
     },
     {
       "glyph": "clock",
       "title": "Keyframe animation",
       "text": "In Animate, a change at the playhead writes a keyframe. Position, rotation, scale, opacity, fill and stroke colour, stroke width, line drawing and the path's shape itself can move, each with its own easing.",
-      "src": [
-        "docs/spec/svg-editor.md › Editing and animation (Auto-key, Animated properties)"
-      ]
+      "src": ["docs/spec/svg-editor.md › Editing and animation (Auto-key, Animated properties)"]
     },
     {
       "glyph": "bone",
@@ -82,23 +95,21 @@
     {
       "glyph": "library",
       "title": "Asset library",
-      "text": "File › New from asset… opens a library of about 1,240 drawings in four styles, Flat cut-paper, Mono-line, Rounded cartoon and Shaded game, and seven categories: people, animals, objects, vehicles, buildings, nature and symbols. It looks like the template gallery: the categories with their counts down the side, a Style filter and an **Animated or rigged** switch for the assets that move or have bones. People and animals stand on a ready skeleton, so the Bones panel's **Motion** menu makes them walk, run or sit from the playhead. The **Swatches** tab changes a colour everywhere the drawing uses it.",
+      "text": "File › New from asset… opens a library of more than 2,000 drawings in five styles, Flat cut-paper, Mono-line, Rounded cartoon, Shaded game and Pixel art, and eight categories: people, animals, objects, vehicles, buildings, nature, symbols and tiles. Search it, filter by Style, or show only the assets that are **Animated or rigged**. The **Assets** button puts one into the open drawing as a group of editable shapes. People and animals stand on a ready skeleton, so the Bones panel's **Motion** menu makes them walk, run or sit from the playhead. The **Swatches** tab changes a colour everywhere the drawing uses it.",
       "src": [
-        "docs/spec/svg-editor.md › SVG assets (The SVG Vector editor: New from asset)",
-        "docs/spec/svg-asset-library.md › 4. Styles, 5. Categories, 10. Motion library, 11. Opening an asset (Motion menu), 12. Swatch panel",
-        "apps/svg/library/index.json on assets/svg-library-bundles (1,242 assets, 978 with a rig other than none)",
-        "docs/spec/gallery-frame.md › SVG assets picker (rail, Style, Animated or rigged)",
-        "apps/web/src/i18n/en.ts svgAssetsStyle*, svgAssetsCategory*",
-        "apps/svg/src/library/motions/humanoid-v1.json, quadruped-v1.json"
+        "docs/spec/svg-editor.md › SVG assets",
+        "docs/spec/svg-asset-library.md › 4, 12, 15",
+        "docs/spec/libraries.md › 1–3",
+        "apps/web/src/i18n/en.ts svgAssetsStyle* svgAssetsCategory* svgAssetsMoving svgAssetsSearch",
+        "apps/svg/src/i18n/en.ts menu.assets menu.assetsTip",
+        "packs.json svg-library-20261117s-21 (2,043 library assets)"
       ]
     },
     {
       "glyph": "repeat",
       "title": "Loop or play once",
       "text": "The **Loop** setting decides whether the saved file's animation repeats forever or plays once and stops on its last frame.",
-      "src": [
-        "docs/spec/svg-editor.md › File format (Loop or play once)"
-      ]
+      "src": ["docs/spec/svg-editor.md › File format (Loop or play once)"]
     },
     {
       "glyph": "file-json",
@@ -122,9 +133,7 @@
       "glyph": "type",
       "title": "Text that travels",
       "text": "An SVG export can embed the fonts its text needs or turn the text into outlines, so it looks the same on a device without those fonts.",
-      "src": [
-        "docs/spec/svg-editor.md › Editing and animation (Text in exported SVGs)"
-      ]
+      "src": ["docs/spec/svg-editor.md › Editing and animation (Text in exported SVGs)"]
     },
     {
       "glyph": "image-plus",
@@ -143,21 +152,21 @@
         "Save writes a plain `.svg`. Its animation is CSS, so a browser, a web page or an `<img>` plays it without any script. The editor's own model, with keyframes, easing, layer names and bones, rides along inside the file's metadata.",
         "If another program changes the drawing, the SVG Vector editor notices that the artwork no longer matches its model. It then reads the drawing as it is now and says so when timeline animation had to be dropped."
       ],
-      "src": [
-        "docs/spec/svg-editor.md › File format"
-      ]
+      "src": ["docs/spec/svg-editor.md › File format"]
     },
     {
       "h2": "With other apps",
       "paragraphs": [
         "An SVG drawing can be placed in a [Design](apps/design) or [Video](apps/movie) document as a picture, and its animation plays there. Right-click it and choose **Edit in the SVG Vector editor** to change it in a tab of its own.",
-        "The asset library is also under **SVG assets** in the Uploads panel of Design, Slides, Website & App and Video. A library asset goes in as editable shapes, one group per part, and its colours change together from the toolbar."
+        "In Design, Slides, Website & App and Video, the Elements panel's **SVG vector asset library** inserts the same assets. One goes in as editable shapes, one group per part, and its colours change together from the toolbar."
       ],
       "src": [
         "docs/spec/svg-editor.md › Artwork in Design and Video",
-        "docs/spec/svg-editor.md › SVG assets (the Uploads panel's SVG assets button)",
+
         "docs/spec/svg-asset-library.md › 13. Native insert (Recolour)",
-        "packages/artboard/src/components/canvas/contextMenu.ts Edit in the SVG Vector editor"
+        "packages/artboard/src/components/canvas/contextMenu.ts Edit in the SVG Vector editor",
+        "packages/artboard/src/components/panels/ElementsPanel.svelte (Libraries: SVG vector asset library)",
+        "docs/spec/libraries.md › 5"
       ]
     },
     {
@@ -165,20 +174,12 @@
       "list": [
         {
           "text": "One artboard per file; several artboards and exporting only the selection are planned.",
-          "src": [
-            "docs/spec/svg-editor.md › Owner decisions from the usability review (Later)"
-          ]
+          "src": ["docs/spec/svg-editor.md › Owner decisions from the usability review (Later)"]
         },
         {
           "text": "Gradients are set with an angle field; gradient handles on the canvas are planned.",
           "src": [
             "docs/spec/svg-editor.md › Editing and animation (Gradient direction), Owner decisions from the usability review (Later)"
-          ]
-        },
-        {
-          "text": "Fills are none, a solid colour or a linear gradient.",
-          "src": [
-            "docs/spec/svg-editor.md › Editing and animation (Shapes)"
           ]
         }
       ]
@@ -188,9 +189,7 @@
     {
       "q": "Why does my SVG open in Code & Text or Image instead?",
       "a": "An `.svg` opens in the app you chose last time for SVG files, and in the SVG Vector editor the first time. File › Open with switches between the SVG Vector editor, [Code & Text](apps/text) for the source, and [Image](apps/image) for pixels.",
-      "src": [
-        "apps/web/src/file-kind.ts editorChoices svg, chosenEditor"
-      ]
+      "src": ["apps/web/src/file-kind.ts editorChoices svg, chosenEditor"]
     },
     {
       "q": "Why are Video and GIF greyed out in Export?",

@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert ICO to PNG",
     "text": "An ICO file holds one or more small images of an icon, used by Windows and as website favicons. Most image programs, document editors and websites take PNG instead, so you need a PNG to reuse the icon in a document or a design.",
-    "src": [
-      "general: ICO icon file format, Microsoft Windows icon documentation"
-    ]
+    "src": ["general: ICO icon file format, Microsoft Windows icon documentation"]
   },
   "steps": [
     {
@@ -25,20 +23,19 @@
     },
     {
       "title": "Save it",
-      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**, and choose where to save it. A plain File › Save would write an ICO again.",
+      "text": "Choose File › Save As…, pick **PNG Image (.png)** under **Save as type**. The **PNG options** card starts at **Full color**, which keeps every pixel; press **OK** and choose where to save it. A plain File › Save would write an ICO again.",
       "src": [
         "packages/ui/src/strings-file-menu.ts saveAs",
         "apps/web/src/i18n/en.ts saveFormat_png",
-        "packages/image-editor/src/shell.svelte.ts SAVES typeFor"
+        "packages/image-editor/src/shell.svelte.ts SAVES typeFor",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options)"
       ]
     }
   ],
   "kept": [
     {
       "text": "Transparency: the clear parts around the icon stay clear.",
-      "src": [
-        "packages/image-editor/src/codec.ts encode (image/png, no white fill)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts encode (image/png, no white fill)"]
     },
     {
       "text": "The pixels of the icon image your browser opens, without loss.",
@@ -49,9 +46,7 @@
     },
     {
       "text": "Its pixel size: the PNG is as large as that image in the icon, not enlarged.",
-      "src": [
-        "packages/image-editor/src/codec.ts decode (drawn at the source size)"
-      ]
+      "src": ["packages/image-editor/src/codec.ts decode (drawn at the source size)"]
     }
   ],
   "changes": [

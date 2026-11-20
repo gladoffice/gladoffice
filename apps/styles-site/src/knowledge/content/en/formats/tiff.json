@@ -8,44 +8,32 @@
     {
       "label": "Extensions",
       "value": "`.tif`, `.tiff`",
-      "src": [
-        "apps/web/src/file-kind.ts picture"
-      ]
+      "src": ["apps/web/src/file-kind.ts picture"]
     },
     {
       "label": "Media type",
       "value": "`image/tiff`",
-      "src": [
-        "general: RFC 3302, image/tiff"
-      ]
+      "src": ["general: RFC 3302, image/tiff"]
     },
     {
       "label": "Made by",
       "value": "Aldus, now Adobe",
-      "src": [
-        "general: TIFF 6.0 specification, Adobe"
-      ]
+      "src": ["general: TIFF 6.0 specification, Adobe"]
     },
     {
       "label": "First released",
       "value": "1986",
-      "src": [
-        "general: TIFF history, TIFF 6.0 specification"
-      ]
+      "src": ["general: TIFF history, TIFF 6.0 specification"]
     },
     {
       "label": "Kind of file",
       "value": "Raster images described by tags, uncompressed or compressed",
-      "src": [
-        "general: TIFF 6.0 specification"
-      ]
+      "src": ["general: TIFF 6.0 specification"]
     },
     {
       "label": "Standard",
       "value": "TIFF 6.0 (1992); TIFF/EP and TIFF/IT build on it",
-      "src": [
-        "general: TIFF 6.0 specification, Adobe; ISO 12234-2; ISO 12639"
-      ]
+      "src": ["general: TIFF 6.0 specification, Adobe; ISO 12234-2; ISO 12639"]
     }
   ],
   "sections": [
@@ -65,21 +53,15 @@
       "list": [
         {
           "text": "One or more pages (image file directories), each with its own size and settings.",
-          "src": [
-            "general: TIFF 6.0 specification, IFDs"
-          ]
+          "src": ["general: TIFF 6.0 specification, IFDs"]
         },
         {
           "text": "Bilevel, greyscale, palette, RGB or CMYK colour, at 1 to 32 bits a channel.",
-          "src": [
-            "general: TIFF 6.0 specification, photometric interpretation and bits per sample"
-          ]
+          "src": ["general: TIFF 6.0 specification, photometric interpretation and bits per sample"]
         },
         {
           "text": "No compression, or LZW, Deflate, PackBits, CCITT fax or JPEG compression.",
-          "src": [
-            "general: TIFF 6.0 specification, compression tag"
-          ]
+          "src": ["general: TIFF 6.0 specification, compression tag"]
         }
       ]
     },
@@ -87,59 +69,45 @@
       "h2": "What the Image app does with TIFF",
       "paragraphs": [
         "The Image app reads TIFF with its own reader, loaded from GladOffice's site the first time you open one, so TIFF opens in every browser, compressed or not. A file with several pages opens as its largest page; the other pages are not opened. The editor works at 8 bits a channel.",
-        "Saving as TIFF writes one uncompressed RGBA image with transparency. That keeps every pixel but makes large files: a 4000 × 3000 px image is about 48 MB. Save as PNG for a lossless file that is much smaller."
+        "Saving as TIFF writes one RGBA image with transparency, uncompressed unless you pick LZW or Deflate under **Compression** in Save As. Uncompressed keeps every pixel but makes large files: a 4000 × 3000 px image is about 48 MB. LZW and Deflate are lossless too and much smaller."
       ],
       "src": [
         "packages/image-editor/src/formats/tiff.ts decodeTiff encodeTiff",
         "packages/image-editor/src/codec.ts sniff",
         "packages/image-editor/tests/formats.test.ts TIFF round-trips the pixels",
         "packages/image-editor/src/pixels.ts Pixels",
-        "general: 4000 × 3000 px × 4 bytes = 48,000,000 bytes"
+        "general: 4000 × 3000 px × 4 bytes = 48,000,000 bytes",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) TIFF: Compression",
+        "packages/image-editor/src/formats/lzw.ts"
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Opens a TIFF's largest page in every browser and saves uncompressed TIFF. Saves a TIFF as PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP or ICO.",
+      "text": "Opens a TIFF's largest page in every browser and saves TIFF uncompressed, or with LZW or Deflate. Saves a TIFF as PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP or ICO.",
       "src": [
         "apps/web/src/file-kind.ts picture",
         "packages/image-editor/src/formats/tiff.ts",
-        "packages/image-editor/src/shell.svelte.ts FORMATS"
+        "packages/image-editor/src/shell.svelte.ts FORMATS",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) TIFF: Compression"
       ]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Pages",
-      "Compression",
-      "Opens in browsers"
-    ],
+    "columns": ["Format", "Pages", "Compression", "Opens in browsers"],
     "rows": [
       {
         "label": "TIFF",
-        "cells": [
-          "One or more",
-          "None or lossless, or JPEG",
-          "Safari only"
-        ]
+        "cells": ["One or more", "None or lossless, or JPEG", "Safari only"]
       },
       {
         "label": "PNG",
-        "cells": [
-          "One",
-          "Lossless",
-          "All"
-        ]
+        "cells": ["One", "Lossless", "All"]
       },
       {
         "label": "PDF",
-        "cells": [
-          "Many",
-          "Varies",
-          "All, in the PDF viewer"
-        ]
+        "cells": ["Many", "Varies", "All, in the PDF viewer"]
       }
     ],
     "src": [

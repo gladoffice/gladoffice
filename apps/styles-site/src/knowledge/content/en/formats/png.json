@@ -8,44 +8,32 @@
     {
       "label": "Extension",
       "value": "`.png`",
-      "src": [
-        "apps/web/src/file-kind.ts picture"
-      ]
+      "src": ["apps/web/src/file-kind.ts picture"]
     },
     {
       "label": "Media type",
       "value": "`image/png`",
-      "src": [
-        "general: PNG specification, W3C; IANA media types"
-      ]
+      "src": ["general: PNG specification, W3C; IANA media types"]
     },
     {
       "label": "Made by",
       "value": "The PNG Development Group, now maintained at W3C",
-      "src": [
-        "general: PNG specification history, W3C"
-      ]
+      "src": ["general: PNG specification history, W3C"]
     },
     {
       "label": "First released",
       "value": "1996",
-      "src": [
-        "general: PNG 1.0 published as RFC 2083 and W3C Recommendation, 1996"
-      ]
+      "src": ["general: PNG 1.0 published as RFC 2083 and W3C Recommendation, 1996"]
     },
     {
       "label": "Kind of file",
       "value": "Lossless raster image, compressed with DEFLATE",
-      "src": [
-        "general: PNG specification, W3C"
-      ]
+      "src": ["general: PNG specification, W3C"]
     },
     {
       "label": "Standard",
       "value": "ISO/IEC 15948, W3C PNG specification",
-      "src": [
-        "general: ISO/IEC 15948:2004; W3C PNG specification"
-      ]
+      "src": ["general: ISO/IEC 15948:2004; W3C PNG specification"]
     }
   ],
   "sections": [
@@ -55,36 +43,26 @@
         "PNG was made in the 1990s as a free replacement for GIF. It compresses without loss: every pixel you save comes back exactly. A PNG can hold full colour with an alpha channel, so edges can fade into the background.",
         "Because nothing is thrown away, a photo saved as PNG is often several times larger than the same photo as JPG. For photos, JPG, WebP or AVIF are usually the better choice."
       ],
-      "src": [
-        "general: PNG design goals and compression, W3C PNG specification"
-      ]
+      "src": ["general: PNG design goals and compression, W3C PNG specification"]
     },
     {
       "h2": "What is inside",
       "list": [
         {
           "text": "An 8-byte signature, then chunks: `IHDR` with the size and colour type, `IDAT` with the compressed pixels, `IEND` at the end.",
-          "src": [
-            "general: PNG chunk structure, W3C PNG specification"
-          ]
+          "src": ["general: PNG chunk structure, W3C PNG specification"]
         },
         {
           "text": "Colour as greyscale, palette (up to 256 colours) or full RGB, at up to 16 bits a channel, with or without alpha.",
-          "src": [
-            "general: PNG colour types and bit depths, W3C PNG specification"
-          ]
+          "src": ["general: PNG colour types and bit depths, W3C PNG specification"]
         },
         {
           "text": "Optional chunks for a colour profile, gamma and text such as the author or the software.",
-          "src": [
-            "general: PNG ancillary chunks (iCCP, gAMA, tEXt), W3C PNG specification"
-          ]
+          "src": ["general: PNG ancillary chunks (iCCP, gAMA, tEXt), W3C PNG specification"]
         },
         {
           "text": "Animated PNG (APNG) adds frames in extra chunks; programs that do not know them show the first image.",
-          "src": [
-            "general: APNG, W3C PNG specification third edition"
-          ]
+          "src": ["general: APNG, W3C PNG specification third edition"]
         }
       ]
     },
@@ -92,16 +70,17 @@
       "h2": "What the Image app does with PNG",
       "paragraphs": [
         "The Image app opens PNG with the browser's own decoder and saves PNG without loss, transparency included. A new image is saved as PNG unless you choose another format, and SVG, HEIC, JPEG XL and camera RAW files, which the Image app opens but does not write, are saved as PNG too.",
-        "The editor works at 8 bits a channel, so a 16-bit PNG opens at 8 bits. An animated PNG opens as its first image. Text chunks and colour profiles are not written when you save a changed image."
+        "The editor works at 8 bits a channel, so a 16-bit PNG opens at 8 bits. An animated PNG (APNG) opens as frames with their delays, and an animation saved as PNG is written as APNG. Save As can also cut a still PNG to a palette of 256 down to 16 colours, which makes it smaller. Text chunks and colour profiles are not written when you save a changed image."
       ],
       "src": [
         "packages/image-editor/src/codec.ts encode decode",
         "packages/image-editor/src/shell.svelte.ts mountEditor",
         "packages/image-editor/src/pixels.ts Pixels",
         "packages/image-editor/src/doc.ts MAX_SIDE",
-        "general: createImageBitmap takes the first frame of an animated image, HTML Living Standard",
         "apps/web/src/file-kind.ts picture openOnly",
-        "packages/image-editor/src/shell.svelte.ts SAVES"
+        "packages/image-editor/src/shell.svelte.ts SAVES",
+        "docs/spec/image-editor.md › Animation (Formats in and out: APNG)",
+        "docs/spec/image-editor.md › Full picture editor › Formats (Save options) PNG: Colors"
       ]
     }
   ],
@@ -117,49 +96,26 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Compression",
-      "Transparency",
-      "Best for"
-    ],
+    "columns": ["Format", "Compression", "Transparency", "Best for"],
     "rows": [
       {
         "label": "PNG",
-        "cells": [
-          "Lossless",
-          "Yes, smooth",
-          "Screenshots, logos, text, diagrams"
-        ]
+        "cells": ["Lossless", "Yes, smooth", "Screenshots, logos, text, diagrams"]
       },
       {
         "label": "JPG",
-        "cells": [
-          "Lossy",
-          "No",
-          "Photos"
-        ]
+        "cells": ["Lossy", "No", "Photos"]
       },
       {
         "label": "WebP",
-        "cells": [
-          "Lossy or lossless",
-          "Yes, smooth",
-          "Images on web pages"
-        ]
+        "cells": ["Lossy or lossless", "Yes, smooth", "Images on web pages"]
       },
       {
         "label": "GIF",
-        "cells": [
-          "Lossless, 256 colours",
-          "On or off only",
-          "Small animations"
-        ]
+        "cells": ["Lossless, 256 colours", "On or off only", "Small animations"]
       }
     ],
-    "src": [
-      "general: PNG, JPEG, WebP and GIF feature comparison, format specifications"
-    ]
+    "src": ["general: PNG, JPEG, WebP and GIF feature comparison, format specifications"]
   },
   "related": ["formats/jpg", "formats/webp", "formats/gif"],
   "faq": [
