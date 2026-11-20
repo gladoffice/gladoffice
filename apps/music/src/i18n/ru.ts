@@ -589,6 +589,7 @@ export default {
   // owner decisions #26, 2026-11-14
   issuesList: 'Проблемы',
   shortcutsHelp: 'Сочетания клавиш',
+  searchCommands: 'Search commands',
   pasteAsNewBars: 'Вставить как новые такты',
   pasteNothing: 'Сначала скопируйте ноты или такты, затем вставьте их.',
   // owner decision #5, 2026-11-14

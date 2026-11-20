@@ -228,7 +228,8 @@
     "zoomLevel": "רמת זום",
     "fitWidth": "התאמה לרוחב",
     "fitWidthHeight": "התאמה לרוחב ולגובה",
-    "shortcuts": "Keyboard shortcuts"
+    "shortcuts": "Keyboard shortcuts",
+    "bar": "Status bar"
   },
   "dialogs": {
     "password": {

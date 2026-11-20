@@ -391,6 +391,7 @@ export default {
   'shortcuts.group.timeline': 'Oś czasu',
   'shortcuts.group.path': 'Ścieżka',
   'shortcuts.open': 'Otwórz skróty klawiszowe',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Cofnij',
   'shortcuts.redo': 'Ponów',
   'shortcuts.save': 'Zapisz projekt',

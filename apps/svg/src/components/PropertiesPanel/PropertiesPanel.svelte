@@ -467,36 +467,42 @@
           type="button"
           title={t('props.alignLeft')}
           aria-label={t('props.alignLeft')}
+          data-command="svg.align.left"
           onclick={() => align('left')}><Icon name="alignLeft" /></button
         >
         <button
           type="button"
           title={t('props.alignHorizontalCenters')}
           aria-label={t('props.alignHorizontalCenters')}
+          data-command="svg.align.centerX"
           onclick={() => align('centerX')}><Icon name="alignCenterX" /></button
         >
         <button
           type="button"
           title={t('props.alignRight')}
           aria-label={t('props.alignRight')}
+          data-command="svg.align.right"
           onclick={() => align('right')}><Icon name="alignRight" /></button
         >
         <button
           type="button"
           title={t('props.alignTop')}
           aria-label={t('props.alignTop')}
+          data-command="svg.align.top"
           onclick={() => align('top')}><Icon name="alignTop" /></button
         >
         <button
           type="button"
           title={t('props.alignVerticalCenters')}
           aria-label={t('props.alignVerticalCenters')}
+          data-command="svg.align.centerY"
           onclick={() => align('centerY')}><Icon name="alignCenterY" /></button
         >
         <button
           type="button"
           title={t('props.alignBottom')}
           aria-label={t('props.alignBottom')}
+          data-command="svg.align.bottom"
           onclick={() => align('bottom')}><Icon name="alignBottom" /></button
         >
         <!-- shown from two layers, so it is found; it acts from three -->
@@ -506,6 +512,7 @@
             disabled={nodes.length < 3}
             title={t('props.distributeHorizontally')}
             aria-label={t('props.distributeHorizontally')}
+            data-command="svg.distribute.horizontal"
             onclick={() => distribute('horizontal')}><Icon name="distributeHorizontal" /></button
           >
           <button
@@ -513,6 +520,7 @@
             disabled={nodes.length < 3}
             title={t('props.distributeVertically')}
             aria-label={t('props.distributeVertically')}
+            data-command="svg.distribute.vertical"
             onclick={() => distribute('vertical')}><Icon name="distributeVertical" /></button
           >
           {#each BOOLEAN_MODES as mode (mode)}

@@ -228,7 +228,8 @@
     "zoomLevel": "Poziom powiększenia",
     "fitWidth": "Dopasuj do szerokości",
     "fitWidthHeight": "Dopasuj do szerokości i wysokości",
-    "shortcuts": "Keyboard shortcuts"
+    "shortcuts": "Keyboard shortcuts",
+    "bar": "Status bar"
   },
   "dialogs": {
     "password": {

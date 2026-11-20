@@ -129,7 +129,7 @@ export function pictureFormatChecks(report) {
  * templates package's picture library module, which only its library browser loads
  */
 const pictureLazyModule =
-  /packages\/image-editor\/src\/(?:agent\/(?!lazy\.ts)|adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte|editor\/(?:menu-rows\.ts|FeatherRow\.svelte|ToolOptions\.svelte|PopupMenus\.svelte)|codec\.ts$)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
+  /packages\/image-editor\/src\/(?:agent\/(?!lazy\.ts)|adjust\/|library\/|layers\/|filters\/|warp\/|size\/|tools\/(?:magnetic|quick-select)\.ts|tools\/pen[^/]*\.ts|ShortcutsDialog\.svelte|editor\/(?:menu-rows\.ts|command-search\.ts|FeatherRow\.svelte|ToolOptions\.svelte|PopupMenus\.svelte)|codec\.ts$)|packages\/templates\/src\/picture-(?:library|rank|search)\.ts/
 
 /**
  * The adjustments, the magnetic lasso, the Keyboard shortcuts list, the library browser

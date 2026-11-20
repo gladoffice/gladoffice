@@ -228,7 +228,8 @@
     "zoomLevel": "Úroveň přiblížení",
     "fitWidth": "Přizpůsobit šířce",
     "fitWidthHeight": "Přizpůsobit šířce a výšce",
-    "shortcuts": "Keyboard shortcuts"
+    "shortcuts": "Keyboard shortcuts",
+    "bar": "Status bar"
   },
   "dialogs": {
     "password": {

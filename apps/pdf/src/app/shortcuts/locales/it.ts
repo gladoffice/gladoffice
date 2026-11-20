@@ -25,4 +25,5 @@ export default {
   scMerge: 'Merge the selected text boxes',
   scDeleteText: 'Delete the selected text or picture',
   scLeave: 'Clear the selection or leave text editing',
+  scSearchCommands: 'Search commands',
 } satisfies Record<keyof typeof en, string>;

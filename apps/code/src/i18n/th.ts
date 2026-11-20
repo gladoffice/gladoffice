@@ -20,6 +20,8 @@ export default {
   editorLabel: 'ข้อความของ {name}',
   notText: '“{name}” ไม่ใช่ไฟล์ข้อความ จึงแก้ไขที่นี่ไม่ได้',
   copyErrorDetails: 'รายงานบน GitHub',
+  toolbar: 'Toolbar',
+  statusBar: 'Status bar',
   previewTooLarge: 'ไฟล์นี้ใหญ่เกินกว่าจะแสดงตัวอย่าง (จำกัด {limit} MB)',
   previewTooComplex:
     'ไฟล์นี้ซับซ้อนเกินกว่าจะแสดงตัวอย่าง: ซ้อนกันลึกเกินไปหรือใช้เวลาอ่านนานเกินไป',

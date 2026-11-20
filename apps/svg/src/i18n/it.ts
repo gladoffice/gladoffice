@@ -390,6 +390,7 @@ export default {
   'shortcuts.group.timeline': 'Timeline',
   'shortcuts.group.path': 'Tracciato',
   'shortcuts.open': 'Apri le scorciatoie da tastiera',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Annulla',
   'shortcuts.redo': 'Ripeti',
   'shortcuts.save': 'Salva il progetto',

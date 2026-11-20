@@ -71,6 +71,7 @@
     }}
     data-testid="forms-check"
     data-command="forms-fill.check"
+    aria-label={labels.check}
     disabled={busy || !canMark}
     onclick={() => onMark('check')}><span aria-hidden="true">✓</span> {labels.check}</button
   >
@@ -81,6 +82,7 @@
     }}
     data-testid="forms-cross"
     data-command="forms-fill.cross"
+    aria-label={labels.cross}
     disabled={busy || !canMark}
     onclick={() => onMark('cross')}><span aria-hidden="true">✗</span> {labels.cross}</button
   >

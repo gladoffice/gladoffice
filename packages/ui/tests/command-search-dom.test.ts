@@ -16,6 +16,7 @@ afterEach(() => {
 function editor() {
   const root = document.body.appendChild(document.createElement('div'))
   root.innerHTML = `
+    <div class="gladoffice-file-menu"><button class="gladoffice-file-menu-trigger">File</button></div>
     <div class="gladoffice-quick-access"><button data-command="quick.undo" aria-label="Undo"></button></div>
     <div class="bar"></div>
     <div role="toolbar" aria-label="Format">
@@ -29,7 +30,7 @@ function editor() {
     </div>
     <div role="tablist"><button role="tab" id="tab-home">Home</button></div>
     <div role="tabpanel" aria-labelledby="tab-home">
-      <div role="group" aria-label="Paragraph"><button data-command="para.left" aria-label="Align left"></button></div>
+      <div role="group" aria-label="Paragraph"><button data-command="para.left" aria-label="Align left" data-tip="Align left" data-tip-kbd="Ctrl+L"></button></div>
     </div>`
   const run = vi.fn()
   const menus: MenuBarMenu[] = [
@@ -59,6 +60,13 @@ function editor() {
       ],
     ],
     noRun: ['edit.clear', 'text.clear'],
+    fileItems: () => [
+      {
+        label: 'Export',
+        command: 'file.export',
+        children: [{ label: 'PDF', command: 'file.export.pdf' }, { label: 'Nameless' }],
+      },
+    ],
     more: () => [
       { id: 'view.zoom', name: 'Zoom', path: [], shortcut: 'Ctrl+0', place: 'shortcut' },
     ],
@@ -95,10 +103,23 @@ it('the generic adapter lists drawn controls and menu rows with their names, pla
   expect(byId['text.code']).toBeDefined()
   expect(byId['text.gone']).toBeUndefined()
   // a ribbon control: its tab and group as its path
-  expect(byId['para.left']).toMatchObject({ path: ['Home', 'Paragraph'], place: 'ribbon' })
+  // its ScreenTip's key line is its shortcut
+  expect(byId['para.left']).toMatchObject({
+    path: ['Home', 'Paragraph'],
+    place: 'ribbon',
+    shortcut: 'Ctrl+L',
+  })
   // the shared parts are not the editor's
   expect(byId['quick.undo']).toBeUndefined()
   expect(byId['view.zoom']!.place).toBe('shortcut')
+  // a File submenu's rows, drawn only while open, from the File menu's own items
+  expect(byId['file.export.pdf']).toEqual({
+    id: 'file.export.pdf',
+    name: 'PDF',
+    path: ['File', 'Export'],
+    place: 'menu',
+    direct: true,
+  })
 })
 
 it('the generic adapter reveals a menu row, a drawn control, and nothing for an unknown id', async () => {

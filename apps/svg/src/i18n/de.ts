@@ -393,6 +393,7 @@ export default {
   'shortcuts.group.timeline': 'Zeitleiste',
   'shortcuts.group.path': 'Pfad',
   'shortcuts.open': 'Tastenkombinationen öffnen',
+  'shortcuts.searchCommands': 'Search commands',
   'shortcuts.undo': 'Rückgängig',
   'shortcuts.redo': 'Wiederholen',
   'shortcuts.save': 'Projekt speichern',

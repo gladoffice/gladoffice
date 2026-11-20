@@ -1488,7 +1488,7 @@
       <button type="button" class="music-tool music-cancel" onclick={onCancel}>{t('cancel')}</button
       >
     {/if}
-    <span class="music-status-end">
+    <span class="music-status-end" role="group" aria-label={t('scoreView')}>
       {#if controller.issues.length}
         <!-- a button: keyboard and screen-reader users reach the list (Problems list) -->
         <button
@@ -1605,6 +1605,8 @@
         title={t('shortcutsHelp')}
         closeLabel={t('close')}
         summary={t('keyboardShortcuts')}
+        search={t('searchCommands')}
+        {lang}
         onClose={() => (shortcutsOpen = false)}
       />
     {/await}

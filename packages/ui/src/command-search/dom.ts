@@ -11,7 +11,17 @@ import {
   revealMenuBarRow,
   type MenuModel,
 } from './reveal'
+import { revealFileMenuRow } from './file-menu'
 import type { CommandPlace, CommandSearchSource, SearchCommand } from './types'
+
+/** A `FileMenu` item (`FileMenuItem`), as far as the search reads it. */
+interface FileModelItem {
+  label: string
+  command?: string
+  shortcut?: string
+  disabled?: boolean
+  children?: readonly FileModelItem[]
+}
 
 /** A dictionary, flat or nested (`{ menu: { edit: 'Edit' } }`). */
 type Dictionary = { readonly [key: string]: string | Dictionary }
@@ -30,13 +40,19 @@ export interface DomSourceOptions {
   dictionaries?: () => readonly (readonly [Dictionary, Dictionary])[]
   /** commands Run never clicks: destructive ones whose control does not ask first */
   noRun?: readonly string[]
+  /**
+   * The File menu's own items (`FileMenu`'s `extraItems`): their submenus' rows (File › Export ▸)
+   * are drawn only while open, so they are read from here; the File menu's other rows are read
+   * as drawn, for every editor, by the shared code
+   */
+  fileItems?: () => readonly FileModelItem[]
   /** controls left out (a selector): what is no command of its own */
   skip?: string
   /**
    * Commands with no control drawn now: shortcut-only and right-click-only ones, and controls
    * of parts not drawn (another ribbon tab), with `reveal` for those that have a place
    */
-  more?: () => readonly SearchCommand[]
+  more?: () => readonly SearchCommand[] | Promise<readonly SearchCommand[]>
   reveal?: (id: string) => Element | null | undefined | Promise<Element | null | undefined>
 }
 
@@ -54,11 +70,17 @@ const PICKER =
 
 /**
  * A key written at the end of a name or tooltip: "Bold (Ctrl+B)", "Cut ⌘X", "Repeat (F4)" (the
- * platform's notation: a word joined by `+`, a key with ⌘ ⇧ ⌥ ⌃, or a function key); a
- * parenthesis that holds no key ("Header (first page)") stays in the name.
+ * platform's notation: a word joined by `+`, a key with ⌘ ⇧ ⌥ ⌃, or a function key, and in
+ * parentheses a lone key); a parenthesis that holds no key ("Header (first page)") stays in
+ * the name.
  */
 const KEY = String.raw`(?:\S*[⌘⇧⌥⌃]\S*|[^\s+()]+\+[^\s()]+|F\d{1,2})`
-const TRAILING_KEY = new RegExp(String.raw`\s*(?:\((${KEY}(?: / ${KEY})*)\)|(${KEY}))$`, 'u')
+/** in parentheses a lone key is a key too: a tool's letter "Brush (B)", "(?)", "(Delete)" */
+const PAREN_KEY = String.raw`(?:${KEY}|[^\s()]|Delete|Backspace|Escape|Enter|Space|Tab)`
+const TRAILING_KEY = new RegExp(
+  String.raw`\s*(?:\((${PAREN_KEY}(?: / ${PAREN_KEY})*)\)|(${KEY}))$`,
+  'u',
+)
 
 /** The name a control shows or is given, without the shortcut its label or tooltip adds. */
 function nameOf(control: Element): string {
@@ -72,6 +94,9 @@ function nameOf(control: Element): string {
 
 /** The key a control's label or tooltip shows at its end. */
 function keyOf(control: Element): string | undefined {
+  // a ScreenTip's own key line (screentip.ts)
+  const tipKey = control.getAttribute('data-tip-kbd')
+  if (tipKey) return tipKey
   for (const text of [
     control.getAttribute('title') ?? (control as HTMLElement).dataset?.tip,
     control.getAttribute('aria-label'),
@@ -183,6 +208,23 @@ export function domSource(options: DomSourceOptions): CommandSearchSource {
           '',
         )
       }
+      // the File menu's submenu rows, shown by opening their row
+      const file = root?.querySelector('.gladoffice-file-menu-trigger')?.textContent?.trim() ?? ''
+      for (const parent of options.fileItems?.() ?? [])
+        for (const child of parent.children ?? [])
+          if (child.command && parent.command)
+            add(
+              {
+                id: child.command,
+                name: child.label,
+                path: [file, parent.label],
+                ...(child.shortcut ? { shortcut: child.shortcut } : {}),
+                ...(child.disabled ? { disabled: true } : {}),
+                place: 'menu',
+                ...(noRun.has(child.command) ? {} : { direct: true }),
+              },
+              `file:${parent.command}`,
+            )
       for (const command of (await options.more?.()) ?? []) add(command, null)
       // the English names, from the editor's dictionaries
       const english = englishNames(options.dictionaries?.() ?? [])
@@ -202,6 +244,9 @@ export function domSource(options: DomSourceOptions): CommandSearchSource {
       if (place === undefined || !root) return null
       if (place === null) return options.reveal?.(id) ?? null
       if (place === '') return revealInToolbar(root, id)
+      const group = root.querySelector('.gladoffice-quick-access')
+      if (place.startsWith('file:'))
+        return group ? revealFileMenuRow(group, id, place.slice('file:'.length)) : null
       const bar = root.querySelector(place)
       const menus = options.menus?.().find((entry) => entry.bar === place)?.menus ?? []
       // a menu bar folded into a toolbar's More menu shows its rows there

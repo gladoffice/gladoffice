@@ -74,19 +74,19 @@
     /></label
   >
   <div class="pe-layer-actions">
-    <button type="button" aria-label={ed.t('newLayer')} title={`${ed.t('newLayer')} (${ed.keyHint('newLayer')})`} onclick={() => newLayer(ed)} data-pe-new-layer><Icon icon={Plus} size={14} /></button>
+    <button type="button" aria-label={ed.t('newLayer')} title={`${ed.t('newLayer')} (${ed.keyHint('newLayer')})`} onclick={() => newLayer(ed)} data-pe-new-layer data-command="image.layers.new"><Icon icon={Plus} size={14} /></button>
     {#if hasOpenPicture}
-      <button type="button" aria-label={ed.t('addPicture')} title={ed.t('addPicture')} onclick={() => addPicture(ed)}><Icon icon={ImagePlus} size={14} /></button>
+      <button type="button" aria-label={ed.t('addPicture')} title={ed.t('addPicture')} onclick={() => addPicture(ed)} data-command="image.layers.add-picture"><Icon icon={ImagePlus} size={14} /></button>
     {/if}
-    <button type="button" aria-label={ed.t('duplicateLayer')} title={ed.t('duplicateLayer')} onclick={() => ed.doc.duplicateLayer()}><Icon icon={Copy} size={14} /></button>
-    <button type="button" aria-label={ed.t('moveUp')} title={ed.t('moveUp')} onclick={() => ed.doc.moveLayer(ed.doc.active, ed.doc.active + 1)}><Icon icon={ArrowUp} size={14} /></button>
-    <button type="button" aria-label={ed.t('moveDown')} title={ed.t('moveDown')} onclick={() => ed.doc.moveLayer(ed.doc.active, ed.doc.active - 1)}><Icon icon={ArrowDown} size={14} /></button>
-    <button type="button" aria-label={ed.t('mergeDown')} title={`${ed.t('mergeDown')} (${ed.keyHint('mergeDown')})`} onclick={() => ed.doc.mergeDown()} disabled={ed.active < 1}><Icon icon={Merge} size={14} /></button>
-    <button type="button" aria-label={ed.t('addMask')} title={ed.t('addMask')} onclick={async () => (await layersModel(ed)).addMask(ed.doc)} disabled={ed.activeLayer.mask} data-pe-add-mask><Icon icon={RectangleCircle} size={14} /></button>
-    <button type="button" aria-label={ed.t('layerStyle')} title={`${ed.t('layerStyle')}…`} onclick={async () => (await import('../layers/style-dialog.svelte')).openLayerStyle(ed.ctx)} disabled={ed.activeLayer.group || ed.activeLayer.adjustment} data-pe-layer-style><Icon icon={Sparkles} size={14} /></button>
-    <button type="button" aria-label={ed.t('newAdjustmentLayer')} title={ed.t('newAdjustmentLayer')} aria-haspopup="menu" aria-expanded={ed.menu?.id === 'adjustment'} onclick={(e) => void adjustmentMenu(ed, e.currentTarget)} data-pe-new-adjustment><Icon icon={Contrast} size={14} /></button>
+    <button type="button" aria-label={ed.t('duplicateLayer')} title={ed.t('duplicateLayer')} onclick={() => ed.doc.duplicateLayer()} data-command="image.layers.duplicate"><Icon icon={Copy} size={14} /></button>
+    <button type="button" aria-label={ed.t('moveUp')} title={ed.t('moveUp')} onclick={() => ed.doc.moveLayer(ed.doc.active, ed.doc.active + 1)} data-command="image.layers.move-up"><Icon icon={ArrowUp} size={14} /></button>
+    <button type="button" aria-label={ed.t('moveDown')} title={ed.t('moveDown')} onclick={() => ed.doc.moveLayer(ed.doc.active, ed.doc.active - 1)} data-command="image.layers.move-down"><Icon icon={ArrowDown} size={14} /></button>
+    <button type="button" aria-label={ed.t('mergeDown')} title={`${ed.t('mergeDown')} (${ed.keyHint('mergeDown')})`} onclick={() => ed.doc.mergeDown()} disabled={ed.active < 1} data-command="image.layers.merge-down"><Icon icon={Merge} size={14} /></button>
+    <button type="button" aria-label={ed.t('addMask')} title={ed.t('addMask')} onclick={async () => (await layersModel(ed)).addMask(ed.doc)} disabled={ed.activeLayer.mask} data-pe-add-mask data-command="image.layers.mask"><Icon icon={RectangleCircle} size={14} /></button>
+    <button type="button" aria-label={ed.t('layerStyle')} title={`${ed.t('layerStyle')}…`} onclick={async () => (await import('../layers/style-dialog.svelte')).openLayerStyle(ed.ctx)} disabled={ed.activeLayer.group || ed.activeLayer.adjustment} data-pe-layer-style data-command="image.layers.style"><Icon icon={Sparkles} size={14} /></button>
+    <button type="button" aria-label={ed.t('newAdjustmentLayer')} title={ed.t('newAdjustmentLayer')} aria-haspopup="menu" aria-expanded={ed.menu?.id === 'adjustment'} onclick={(e) => void adjustmentMenu(ed, e.currentTarget)} data-pe-new-adjustment data-command="image.layers.adjustment"><Icon icon={Contrast} size={14} /></button>
     <button type="button" aria-label={ed.t('animation')} title={ed.animated ? ed.t('animation') : ed.t('makeAnimation')} aria-pressed={ed.animated ? !ed.framesClosed : undefined} onclick={() => void animation()} data-command="image.layers.animation"><Icon icon={Film} size={14} /></button>
-    <button type="button" aria-label={ed.t('deleteLayer')} title={ed.t('deleteLayer')} onclick={() => ed.doc.removeLayer()} disabled={ed.layersTopFirst.length < 2}><Icon icon={Trash2} size={14} /></button>
+    <button type="button" aria-label={ed.t('deleteLayer')} title={ed.t('deleteLayer')} onclick={() => ed.doc.removeLayer()} disabled={ed.layersTopFirst.length < 2} data-command="image.layers.delete"><Icon icon={Trash2} size={14} /></button>
   </div>
   {#each ed.panels as panel (panel.id)}
     <section class="pe-panel" data-pe-panel={panel.id}>
