@@ -708,7 +708,7 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   so are the shared-library chunks (`shared-library-chunk.ts`, `output.manualChunks`) and
   the workspace aliases (`workspace-aliases.ts`). A new lazy module joins an existing chunk
   (`apps/web/config/shared-helpers.ts`), with one exception:
-  middle-click/in-app-clicks/app-kind: one lazy chunk loaded after first paint by the shell and
+  middle-click/in-app-clicks: one lazy chunk loaded after first paint by the shell and
   the editors (coordinator, owner-delegated, 2026-11-20); `tools/check-web-build.mjs` checks
   that it is in no first open (`middleClickOpeningErrors`). `static-output.ts` runs after the bundle:
   `editor-preload.json` (`editor-preload.ts`), the asset sites and the files written last
