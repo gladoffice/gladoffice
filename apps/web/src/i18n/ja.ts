@@ -123,7 +123,7 @@ export default {
   convertEpub: 'EPUB',
   convertResolution: '解像度',
   convertFrameRate: 'フレームレート',
-  convertFps: '{n} fps',
+  convertFps: 'レート：{n}fps',
   convertPixels: '{n} px',
   convertQualityMedium: '中',
   convertQualityHigh: '高',

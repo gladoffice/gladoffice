@@ -29,7 +29,7 @@ export default {
   'menu.view.animateMode': 'Animationsmodus',
   'menu.view.snap': 'Einrasten',
   'menu.help.shortcuts': 'Tastenkombinationen',
-  'menu.assets': 'Assets',
+  'menu.assets': 'Grafikelemente',
   'menu.assetsTip': 'Aus SVG-Assets einfügen',
 
   'mode.switch': 'Editor-Modus',

@@ -2864,12 +2864,12 @@ export default {
   'Choose from image library': '이미지 라이브러리에서 선택',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
   'Duck under voice': '음성이 나올 때 배경음 줄이기',
-  'Duck (dB)': '더킹 감쇠량 (dB)',
+  'Duck (dB)': '음량 감소 (dB)',
   'Attack (ms)': '어택 (ms)',
   'Release (ms)': '릴리스 (ms)',
-  'Spoken words': '이미 읽은 단어',
-  'Words to come': '아직 읽지 않은 단어',
-  'From start': '시작점부터',
-  'From end': '끝점부터',
+  'Spoken words': '읽은 단어',
+  'Words to come': '읽을 단어',
+  'From start': '처음부터',
+  'From end': '끝부터',
   'Fade at end': '끝에서 서서히 사라짐',
 } satisfies Record<MessageKey, string>

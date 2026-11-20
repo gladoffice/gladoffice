@@ -176,7 +176,7 @@ export default {
   style_rock: 'Rock',
   style_disco: 'Disco',
   style_bossa: 'Bossa nova',
-  style_waltz: 'Waltz',
+  style_waltz: 'Valse',
   editScore: 'Chỉnh sửa',
   reverb: 'Âm vang',
   reverbDecay: 'Thời gian vang',

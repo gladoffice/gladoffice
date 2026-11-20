@@ -2901,7 +2901,7 @@ export default {
   'Sound effects library': 'Geluidseffectenbibliotheek',
   'Choose from image library': 'Kiezen uit afbeeldingenbibliotheek',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
-  'Duck under voice': 'Achtergrondvolume verlagen bij spraak',
+  'Duck under voice': 'Volume verlagen bij spraak',
   'Duck (dB)': 'Volumeverlaging (dB)',
   'Attack (ms)': 'Aanspreektijd (ms)',
   'Release (ms)': 'Hersteltijd (ms)',
@@ -2909,5 +2909,5 @@ export default {
   'Words to come': 'Nog uit te spreken woorden',
   'From start': 'Vanaf het begin',
   'From end': 'Vanaf het einde',
-  'Fade at end': 'Aan het einde uitfaden',
+  'Fade at end': 'Aan het einde vervagen',
 } satisfies Record<MessageKey, string>

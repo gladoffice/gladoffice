@@ -123,7 +123,7 @@ export default {
   convertEpub: 'EPUB',
   convertResolution: 'रिज़ॉल्यूशन',
   convertFrameRate: 'फ़्रेम दर',
-  convertFps: '{n} fps',
+  convertFps: 'फ़्रेम दर: {n} fps',
   convertPixels: '{n} px',
   convertQualityMedium: 'मध्यम',
   convertQualityHigh: 'उच्च',

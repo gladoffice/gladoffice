@@ -21,10 +21,9 @@ export default {
   saveFrame: 'Enregistrer le photogramme en PNG',
   editFrame: 'Modifier le photogramme dans Image',
   cannotPlay: 'Cette vidéo ne peut pas être lue dans ce navigateur',
-  damaged: 'Ce fichier semble endommagé ou n’est pas une vidéo.',
-  noPicture:
-    'Ce navigateur ne peut pas afficher l’image de cette vidéo, mais la lecture du son continue.',
-  noPictureSilent: 'Ce navigateur ne peut pas afficher l’image de cette vidéo.',
+  damaged: 'Ce fichier semble endommagé ou n’est pas une vidéo',
+  noPicture: 'Ce navigateur ne peut pas afficher l’image de la vidéo, mais le son reste audible',
+  noPictureSilent: 'Ce navigateur ne peut pas afficher l’image de la vidéo',
   saveFailed: 'Cette vidéo n’a pas pu être enregistrée dans ce format',
   noSound:
     'Ce navigateur ne peut pas encoder le son pour {format} : la vidéo enregistrée n’a pas de son',

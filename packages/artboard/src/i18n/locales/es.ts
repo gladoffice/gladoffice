@@ -2917,7 +2917,7 @@ export default {
   'Sound effects library': 'Biblioteca de efectos de sonido',
   'Choose from image library': 'Elegir de la biblioteca de imágenes',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
-  'Duck under voice': 'Atenuar el audio cuando haya voz',
+  'Duck under voice': 'Atenuar cuando hay voz',
   'Duck (dB)': 'Atenuación (dB)',
   'Attack (ms)': 'Ataque (ms)',
   'Release (ms)': 'Recuperación (ms)',

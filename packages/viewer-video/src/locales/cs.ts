@@ -22,8 +22,8 @@ export default {
   editFrame: 'Upravit snímek v editoru obrázků',
   cannotPlay: 'Toto video nelze v tomto prohlížeči přehrát',
   damaged: 'Soubor je zřejmě poškozený nebo nejde o video',
-  noPicture: 'Prohlížeč nedokáže zobrazit obraz tohoto videa. Zvuk se přehrává dál.',
-  noPictureSilent: 'Prohlížeč nedokáže zobrazit obraz tohoto videa',
+  noPicture: 'Tento prohlížeč nedokáže zobrazit obraz videa, ale zvuk se přehrává dál.',
+  noPictureSilent: 'Tento prohlížeč nedokáže zobrazit obraz videa',
   saveFailed: 'Toto video se nepodařilo uložit v tomto formátu',
   noSound: 'Tento prohlížeč nedokáže zakódovat zvuk pro {format}: uložené video nemá zvuk',
   scaledDown:

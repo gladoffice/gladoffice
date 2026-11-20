@@ -2114,7 +2114,7 @@ export default {
   'MP4 or WebM, with motion': 'MP4 או WebM, עם תנועה',
   'Animated GIF': 'GIF מונפש',
   'Loops anywhere, no sound': 'מתנגן בלולאה בכל מקום, ללא קול',
-  'HyperFrames (HTML)': 'HyperFrames (HTML)',
+  'HyperFrames (HTML)': 'ייצוא HyperFrames (HTML)',
   'A composition to render as video': 'קומפוזיציה לעיבוד כסרטון',
   'Exported. Some motion stays at its end state: {elements}':
     'הייצוא הושלם. חלק מהתנועות נשארות במצבן הסופי: {elements}',
@@ -2803,13 +2803,13 @@ export default {
   'Sound effects library': 'ספריית אפקטים קוליים',
   'Choose from image library': 'בחירה מספריית התמונות',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
-  'Duck under voice': 'הנמכת העוצמה בזמן דיבור',
-  'Duck (dB)': 'הנמכה (dB)',
-  'Attack (ms)': 'זמן התקף (ms)',
-  'Release (ms)': 'זמן שחרור (ms)',
+  'Duck under voice': 'הנמכת צלילי הרקע בזמן דיבור',
+  'Duck (dB)': 'מידת ההנמכה (dB)',
+  'Attack (ms)': 'זמן הנמכה (ms)',
+  'Release (ms)': 'זמן חזרה לעוצמה המקורית (ms)',
   'Spoken words': 'מילים שכבר נאמרו',
   'Words to come': 'מילים שטרם נאמרו',
   'From start': 'מההתחלה',
   'From end': 'מהסוף',
-  'Fade at end': 'היעלמות הדרגתית בסיום',
+  'Fade at end': 'היעלמות הדרגתית בסוף',
 } satisfies Record<MessageKey, string>

@@ -122,7 +122,7 @@ export default {
   convertEpub: 'EPUB',
   convertResolution: '해상도',
   convertFrameRate: '프레임 속도',
-  convertFps: '{n} fps',
+  convertFps: '프레임률 {n} fps',
   convertPixels: '{n} px',
   convertQualityMedium: '보통',
   convertQualityHigh: '높음',

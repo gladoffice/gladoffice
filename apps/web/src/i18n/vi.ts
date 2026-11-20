@@ -152,7 +152,7 @@ export default {
   convertMapCat_text: 'Văn bản',
   convertMapCat_data: 'Dữ liệu',
   convertMapCat_model: 'Mô hình 3D',
-  convertMapCat_mail: 'Email',
+  convertMapCat_mail: 'Thư điện tử',
   convertMapCat_calendar: 'Lịch và liên hệ',
   convertMapCat_other: 'Khác',
   musicLibrary: 'Thư viện nhạc',

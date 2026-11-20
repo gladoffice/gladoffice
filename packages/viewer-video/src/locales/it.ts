@@ -24,7 +24,7 @@ export default {
   damaged: 'Il file sembra danneggiato o non è un video',
   noPicture:
     'Questo browser non può mostrare le immagini del video, ma l’audio continua a essere riprodotto.',
-  noPictureSilent: 'Questo browser non può mostrare le immagini del video.',
+  noPictureSilent: 'Questo browser non può mostrare le immagini del video',
   saveFailed: 'Impossibile salvare questo video in questo formato',
   noSound:
     'Questo browser non riesce a codificare l’audio per {format}: il video salvato non ha audio',

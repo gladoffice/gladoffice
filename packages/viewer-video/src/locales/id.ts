@@ -22,7 +22,8 @@ export default {
   editFrame: 'Edit frame di Gambar',
   cannotPlay: 'Video ini tidak dapat diputar di browser ini',
   damaged: 'Berkas ini tampaknya rusak atau bukan video',
-  noPicture: 'Peramban ini tidak dapat menampilkan gambar video, tetapi suaranya tetap diputar',
+  noPicture:
+    'Peramban ini tidak dapat menampilkan gambar video ini, tetapi suaranya tetap terdengar',
   noPictureSilent: 'Peramban ini tidak dapat menampilkan gambar video ini',
   saveFailed: 'Video ini tidak dapat disimpan dalam format ini',
   noSound:

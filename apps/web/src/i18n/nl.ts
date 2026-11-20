@@ -648,7 +648,7 @@ export default {
   linkedCloseHost: '{name} heeft wijzigingen die niet in {document} zijn opgeslagen.',
   linkedCloseAnyway: 'Toch sluiten',
   linkedUndo: 'Ongedaan maken',
-  assetCount: '{n} assets',
+  assetCount: '{n} grafische elementen',
   openSvgAssets: 'SVG-assets openen',
   svgAssets: 'SVG-assets',
   svgAssetsSearch: 'SVG-assets zoeken',
