@@ -94,7 +94,8 @@ export const en = {
   builtOnMusic: 'VexFlow and tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz and Mediabunny (layout, fonts and video);',
   builtOn3d: 'three.js (3D models and scenes);',
-  builtOnPictures: 'ONNX Runtime, U²-Net (removing image backgrounds) and MI-GAN (removing objects and blemishes);',
+  builtOnPictures:
+    'ONNX Runtime, U²-Net (removing image backgrounds) and MI-GAN (removing objects and blemishes);',
   builtOnSpeech:
     "Kokoro, CMUdict, jieba and pypinyin (offline text to speech; the training data of Kokoro's Chinese voices was licensed from LongMaoData);",
   enginesText:
