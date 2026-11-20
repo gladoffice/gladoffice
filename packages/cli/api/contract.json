@@ -2340,7 +2340,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "unit": "multiple"
           },
           "sound": {
             "type": "string"
@@ -3819,7 +3820,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "unit": "multiple"
           },
           "start": {
             "type": "number",
