@@ -37,48 +37,38 @@
   import { platform } from '@gladoffice/platform'
   import type {} from '@gladoffice/ui/file-menu-host'
   import type { Component } from 'svelte'
+  import { lazyOnOpen } from './lib/lazy-on-open.svelte'
 
   // The dock and the AI client load only once a provider is configured, and stay.
-  let AgentDock = $state<Component<{ onAiSettings(): void }>>()
-  let dockLoading = false
-  $effect(() => {
-    if (!ai.available || AgentDock || dockLoading) return
-    dockLoading = true
-    import('./components/AgentDock.svelte')
-      .then((module) => (AgentDock = module.default))
-      .catch((error) =>
-        notify(() => t('agentDockLoadFailed', { error: messageForError(error) }), true),
-      )
-      .finally(() => (dockLoading = false))
-  })
+  const agentDock = lazyOnOpen(
+    () => ai.available,
+    () => import('./components/AgentDock.svelte'),
+    (error) => notify(() => t('agentDockLoadFailed', { error: messageForError(error) }), true),
+  )
 
   // The install guide loads the first time it is asked for (docs/spec/shell.md, Install);
   // the desktop app has Updates and storage in its place (docs/spec/desktop.md).
-  let InstallDialog = $state<Component>()
-  $effect(() => {
-    if (!install.open || InstallDialog) return
-    ;(platform.app === 'desktop'
-      ? import('./components/AppUpdatesDialog.svelte')
-      : import('./components/InstallDialog.svelte')
-    )
-      .then((module) => (InstallDialog = module.default))
-      .catch((error) => {
-        installClosed()
-        notify(() => t('installLoadFailed', { error: messageForError(error) }), true)
-      })
-  })
+  const installDialog = lazyOnOpen<Component>(
+    () => install.open,
+    () =>
+      platform.app === 'desktop'
+        ? import('./components/AppUpdatesDialog.svelte')
+        : import('./components/InstallDialog.svelte'),
+    (error) => {
+      installClosed()
+      notify(() => t('installLoadFailed', { error: messageForError(error) }), true)
+    },
+  )
 
   // Settings loads the first time it opens (docs/spec/shell.md, Settings)
-  let SettingsDialog = $state<Component>()
-  $effect(() => {
-    if (!ui.settingsOpen || SettingsDialog) return
-    import('./components/SettingsDialog.svelte')
-      .then((module) => (SettingsDialog = module.default))
-      .catch((error) => {
-        ui.settingsOpen = false
-        notify(() => t('settingsLoadFailed', { error: messageForError(error) }), true)
-      })
-  })
+  const settingsDialog = lazyOnOpen(
+    () => ui.settingsOpen,
+    () => import('./components/SettingsDialog.svelte'),
+    (error) => {
+      ui.settingsOpen = false
+      notify(() => t('settingsLoadFailed', { error: messageForError(error) }), true)
+    },
+  )
 
   // A page card's page, Other viewers or Batch convert, loads the first time it opens
   // (docs/spec/viewers.md, Shell; shell.md, Batch convert page).
@@ -101,27 +91,23 @@
 
   // the picture, SVG asset and sound libraries' dialog, loaded when one first opens
   // (docs/spec/libraries.md, 1)
-  let LibraryDialog = $state<Component>()
-  $effect(() => {
-    if (!libraries.view || LibraryDialog) return
-    import('./components/LibraryDialog.svelte')
-      .then((module) => (LibraryDialog = module.default))
-      .catch((error) => {
-        libraryClosed()
-        notify(() => t('libraryLoadFailed', { error: messageForError(error) }), true)
-      })
-  })
+  const libraryDialog = lazyOnOpen(
+    () => !!libraries.view,
+    () => import('./components/LibraryDialog.svelte'),
+    (error) => {
+      libraryClosed()
+      notify(() => t('libraryLoadFailed', { error: messageForError(error) }), true)
+    },
+  )
   // The music library loads the first time it opens (docs/spec/music-library.md, Shell).
-  let MusicLibraryHost = $state<Component>()
-  $effect(() => {
-    if (!musicLibrary.open || MusicLibraryHost) return
-    import('./components/MusicLibraryHost.svelte')
-      .then((module) => (MusicLibraryHost = module.default))
-      .catch((error) => {
-        musicLibrary.open = false
-        notify(() => t('musicLibraryLoadFailed', { error: messageForError(error) }), true)
-      })
-  })
+  const musicLibraryHost = lazyOnOpen(
+    () => musicLibrary.open,
+    () => import('./components/MusicLibraryHost.svelte'),
+    (error) => {
+      musicLibrary.open = false
+      notify(() => t('musicLibraryLoadFailed', { error: messageForError(error) }), true)
+    },
+  )
 
   $effect(() => {
     const tab = activeTab()
@@ -225,15 +211,15 @@
       <EditorPanel {tab} />
     {/each}
   </main>
-  {#if AgentDock}<AgentDock onAiSettings={() => (ui.aiOpen = true)} />{/if}
+  {#if agentDock.component}<agentDock.component onAiSettings={() => (ui.aiOpen = true)} />{/if}
 </div>
 <DropOverlay />
 <Dialogs />
 <AiDialog bind:open={ui.aiOpen} />
-{#if InstallDialog}<InstallDialog />{/if}
-{#if SettingsDialog}<SettingsDialog />{/if}
-{#if MusicLibraryHost && musicLibrary.open}<MusicLibraryHost />{/if}
-{#if LibraryDialog && libraries.view}<LibraryDialog />{/if}
+{#if installDialog.component}<installDialog.component />{/if}
+{#if settingsDialog.component}<settingsDialog.component />{/if}
+{#if musicLibraryHost.component && musicLibrary.open}<musicLibraryHost.component />{/if}
+{#if libraryDialog.component && libraries.view}<libraryDialog.component />{/if}
 <CommandPalette bind:open={ui.paletteOpen} onAiSettings={() => (ui.aiOpen = true)} />
 
 <style>
