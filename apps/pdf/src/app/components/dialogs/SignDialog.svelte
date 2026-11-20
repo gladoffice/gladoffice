@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import type { Rect } from '@/engine/pdfium/links';
   import { protectActions, signStore } from '@/app/protect/protectActions';
   import { uiStore } from '@/app/stores/uiStore';
@@ -17,9 +17,9 @@
   import type { ValidationFiles } from '@/engine/sign/ltv';
 
   let { onClose, payload }: { onClose: () => void; payload?: Record<string, unknown> } = $props();
-  const sign = watch(signStore);
-  const view = watch(viewStore);
-  const document = watch(documentStore);
+  const sign = signStore;
+  const view = viewStore;
+  const document = documentStore;
   const id = $derived(sign.current.id);
   const doc = $derived(document.current.doc);
   const pageIndex = $derived(

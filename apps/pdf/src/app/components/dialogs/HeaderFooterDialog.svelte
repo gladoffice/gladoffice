@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import { input, field, defaultScope, hexToRgba, resolveScope } from './form';
   import DecorationStyleFields from './DecorationStyleFields.svelte';
   import Button from './Button.svelte';
@@ -10,7 +10,7 @@
   import { documentStore } from '@/app/stores/documentStore';
   import { decorationOperation } from './decoration-operation.svelte';
   let { onClose }: { onClose: () => void } = $props();
-  const document = watch(documentStore);
+  const document = documentStore;
   const operation = decorationOperation(() => onClose());
   const fileName = $derived(document.current.file?.name ?? '');
   let h = $state({ left: '', center: '', right: '' });

@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { uiStore } from '@/app/stores/uiStore';
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
 
-  const ui = watch(uiStore);
+  const ui = uiStore;
   const cls = 'busy';
   // Everything outside an open modal dialog is inert, popovers included, so over a
   // dialog the progress (and its Cancel) must be a later modal dialog itself. Without

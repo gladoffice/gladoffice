@@ -7,9 +7,9 @@ import { PdfDocument } from '../../apps/pdf/src/engine/pdfium/document'
 import { ANNOT, createAnnotation, readAnnotations } from '../../apps/pdf/src/engine/pdfium/annots'
 import { createField, FIELD } from '../../apps/pdf/src/engine/pdfium/forms'
 import { extractPageText } from '../../apps/pdf/src/engine/pdfium/text'
-import en from '../../apps/pdf/src/locales/en.json'
-import de from '../../apps/pdf/src/locales/de.json'
-import ar from '../../apps/pdf/src/locales/ar.json'
+import { en } from '../../apps/pdf/src/locales/en'
+import de from '../../apps/pdf/src/locales/de'
+import ar from '../../apps/pdf/src/locales/ar'
 import { dropFile, editor } from './helpers'
 import { inspectPdf, setPdfZoom, zoomPercent } from './pdf-helpers'
 import {
@@ -200,7 +200,10 @@ for (const profile of mobileProfiles) {
       await expectChromeRegion(fileMenu)
       await inspectControls(fileMenu)
       await clickReachable(
-        fileMenu.getByRole('menuitem', { name: labels[profile.lang].file.cjkRegion, exact: true }),
+        fileMenu.getByRole('menuitem', {
+          name: labels[profile.lang]['file.cjkRegion'],
+          exact: true,
+        }),
       )
       const cjk = frame.getByRole('dialog')
       await expectChromeRegion(cjk)
@@ -246,7 +249,7 @@ for (const profile of mobileProfiles) {
       await run.scrollIntoViewIfNeeded()
       await run.click()
       await expect(
-        properties.getByText(labels[profile.lang].edit.properties.text, { exact: true }),
+        properties.getByText(labels[profile.lang]['edit.properties.text'], { exact: true }),
       ).toBeVisible()
       const image = frame.locator('[data-testid^="pdf-editor-image-"]').first()
       await image.scrollIntoViewIfNeeded()
@@ -385,7 +388,7 @@ for (const profile of mobileProfiles) {
       }
       // Wait for an observable search transition after the debounced option changes.
       await frame.getByTestId('find-input').fill('No matching mobile fixture text')
-      await expect(frame.getByTestId('find-count')).toHaveText(labels[profile.lang].find.none)
+      await expect(frame.getByTestId('find-count')).toHaveText(labels[profile.lang]['find.none'])
       await frame.getByTestId('find-input').fill('Mobile')
       await expect(frame.getByTestId('find-count')).toContainText('2')
       const initial = (await frame.getByTestId('find-count').textContent())!

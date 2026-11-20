@@ -7,7 +7,7 @@ import XfaWarningHost from '@/app/components/dialogs/XfaWarningHost.svelte';
 import { installXfaWarningSession, xfaWarningStore } from '@/app/forms/xfa-session';
 import type { XfaWarningSnapshot } from '@/app/forms/xfa-warning';
 import { PdfDocument } from '@/engine/pdfium/document';
-import { initI18n, i18next } from '@/app/i18n';
+import { initI18n, t, type Key } from '@/app/i18n.svelte';
 import { xfaFixture } from '../engine/helpers/xfa';
 
 const sessions: ReturnType<typeof installXfaWarningSession>[] = [];
@@ -50,8 +50,8 @@ async function install() {
     },
   };
 }
-function button(key: string) {
-  return screen.getByRole('button', { name: i18next.t(key) });
+function button(key: Key) {
+  return screen.getByRole('button', { name: t(key) });
 }
 function beginSave(session: ReturnType<typeof installXfaWarningSession>) {
   let promise!: Promise<boolean>;
@@ -65,7 +65,7 @@ it('mounted XFA host accepts the current save request and removes its modal', as
   const { session } = await install();
   render();
   const result = beginSave(session);
-  expect(screen.getByRole('dialog', { name: i18next.t('forms.xfa.saveTitle') })).toBeVisible();
+  expect(screen.getByRole('dialog', { name: t('forms.xfa.saveTitle') })).toBeVisible();
   expect(button('common.cancel')).toHaveFocus();
   fireEvent.click(button('forms.xfa.continueSave'));
   await expect(result).resolves.toBe(true);
@@ -148,15 +148,15 @@ it('mounted XFA open notice closes without authorizing a later user save', async
   const { session } = await install();
   render();
   flushSync(() => session.sync());
-  expect(screen.getByRole('dialog', { name: i18next.t('forms.xfa.title') })).toBeVisible();
-  expect(screen.queryByRole('button', { name: i18next.t('forms.xfa.continueSave') })).toBeNull();
+  expect(screen.getByRole('dialog', { name: t('forms.xfa.title') })).toBeVisible();
+  expect(screen.queryByRole('button', { name: t('forms.xfa.continueSave') })).toBeNull();
   // the title bar's close button and the footer's Close both dismiss the notice
-  const closers = screen.getAllByRole('button', { name: i18next.t('common.close') });
+  const closers = screen.getAllByRole('button', { name: t('common.close') });
   expect(closers).toHaveLength(2);
   fireEvent.click(closers.at(-1)!);
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   const result = beginSave(session);
-  expect(screen.getByRole('dialog', { name: i18next.t('forms.xfa.saveTitle') })).toBeVisible();
+  expect(screen.getByRole('dialog', { name: t('forms.xfa.saveTitle') })).toBeVisible();
   fireEvent.click(button('common.cancel'));
   await expect(result).resolves.toBe(false);
 });

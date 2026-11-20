@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { watch } from '@/web-svelte/reactive';
   import { DocumentOpCancelled } from '@/app/document/runDocumentOp';
   import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
   import { imageStampSize } from '@/app/annotations/stamp-size';
@@ -12,8 +11,8 @@
   import { annotationActions, hexToRgb } from '@/app/annotations/annotationActions';
 
   type Pt = Point;
-  const view = watch(viewStore);
-  const annotation = watch(annotationStore);
+  const view = viewStore;
+  const annotation = annotationStore;
 
   /** Shape, ink, text-box, note and stamp tools: pointer capture + SVG preview, create on release. */
   let { pageIndex, zoom }: { pageIndex: number; zoom: number } = $props();

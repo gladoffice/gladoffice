@@ -16,7 +16,7 @@ import { viewStore } from '@/app/stores/viewStore';
 import { BUILTIN_STAMPS, annotationStore } from '@/app/stores/annotationStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { blocked, undoDocumentOp } from '@/app/document/runDocumentOp';
-import { initI18n, changeLanguage, i18next } from '@/app/i18n';
+import { initI18n, changeLanguage, t } from '@/app/i18n.svelte';
 
 const picking = vi.hoisted(() => ({
   pickImageFile: vi.fn<() => Promise<File | null>>(),
@@ -81,7 +81,7 @@ it('every built-in stamp chosen from the Review menu is placed centred on the cl
     flushSync();
     expect(viewStore.getState().tool).toBe('stamp');
     expect(annotationStore.getState().stamp).toBe(stamp);
-    expect(command('ribbon-menu.review.stamps')).toHaveTextContent(i18next.t(stamp.labelKey!));
+    expect(command('ribbon-menu.review.stamps')).toHaveTextContent(t(stamp.labelKey!));
     place(layer, 150, 100 + i * 60);
     await committed(i + 1);
   }

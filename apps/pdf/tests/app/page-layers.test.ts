@@ -25,7 +25,7 @@ import { historyStore } from '@/app/stores/historyStore';
 import { annotationActions } from '@/app/annotations/annotationActions';
 import { blocked, redoDocumentOp, undoDocumentOp } from '@/app/document/runDocumentOp';
 import { setPlatform, type Platform } from '@/platform';
-import { initI18n, changeLanguage } from '@/app/i18n';
+import { initI18n, changeLanguage } from '@/app/i18n.svelte';
 
 beforeEach(async () => {
   await initI18n();

@@ -8,7 +8,7 @@
   let { pageIndex, rects, zoom }: { pageIndex: number; rects: DeviceRect[]; zoom: number } =
     $props();
   const entry = watch({ getState: getPdfAgentEntry, subscribe: subscribePdfAgentEntry });
-  const document = watch(documentStore);
+  const document = documentStore;
   const page = $derived(document.current.pages[pageIndex]);
   const last = $derived(rects[rects.length - 1]);
 </script>

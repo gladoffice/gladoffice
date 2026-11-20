@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { t, watch } from '@/web-svelte/reactive';
+  import { t } from '@/web-svelte/reactive';
   import {
     FileImage,
     FileOutput,
@@ -17,7 +17,7 @@
   import { uiStore } from '@/app/stores/uiStore';
   import { convertActions } from '@/app/convert/convertActions';
 
-  const document = watch(documentStore);
+  const document = documentStore;
   const hasDoc = $derived(document.current.doc !== null);
   const openDialog = uiStore.getState().openDialog;
   const d = $derived(!hasDoc);

@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { resetDeviceFonts } from '@gladoffice/fonts/device';
 import FontFamilySelect from '@/app/components/ribbon/FontFamilySelect.svelte';
-import { initI18n } from '@/app/i18n';
+import { initI18n } from '@/app/i18n.svelte';
 
 // The PDF editor's font control mounts the shared picker (docs/spec/fonts.md, Two
 // groups).

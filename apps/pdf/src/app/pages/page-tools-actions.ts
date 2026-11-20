@@ -7,7 +7,7 @@ import { currentDocumentBytes } from '@/app/editor/editorSession';
 import { uiStore } from '@/app/stores/uiStore';
 import { getPlatform } from '@/platform';
 import { errorMessage } from '@/app/error-message';
-import { t } from 'i18next';
+import { t } from '@/app/i18n.svelte';
 
 export interface PageToolGuard {
   document?: PdfDocument;

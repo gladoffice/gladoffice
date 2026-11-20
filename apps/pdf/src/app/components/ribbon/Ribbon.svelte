@@ -42,10 +42,10 @@
   /** A collapsed group: its 64 px menu button, padding and border. */
   const COLLAPSED_GROUP = 77;
   const MORE_BUTTON = 36;
-  const view = watch(viewStore);
-  const documentState = watch(documentStore);
+  const view = viewStore;
+  const documentState = documentStore;
   // quick access follows the one history and the unsaved state (docs/spec/shell.md, Quick access)
-  const history = watch(historyStore);
+  const history = historyStore;
   const editorState = watch(editorStore);
   const hasDoc = $derived(documentState.current.doc !== null);
   // the attached text editor's own steps count too (its history lives beside the store's state)
@@ -240,7 +240,7 @@
     </div>
     <div class="end-slot"><PdfRibbonAiHost /></div>
     <div class="end-slot">
-      <RibbonToggle lang={language} {collapsed} onToggle={() => setCollapsed(!collapsed)} />
+      <RibbonToggle {collapsed} onToggle={() => setCollapsed(!collapsed)} />
     </div>
   </div>
   <div

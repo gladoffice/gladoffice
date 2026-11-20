@@ -4,7 +4,7 @@
  * first behind a cancellable busy bar, then change the document once (Insert) or
  * open a new PDF (Create). docs/spec/editors.md, PDF ribbon and adding pages.
  */
-import { t } from 'i18next';
+import { t } from '@/app/i18n.svelte';
 import type { OpenedFile } from '@/platform';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
