@@ -1,14 +1,16 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { IS_MAC } from '@gladoffice/i18n'
-  import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw, RotateCwSquare } from '../vendor/lucide/icons'
+  import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
-  import { formatCombo } from '../keys'
-  import { lateText } from '../late/strings.svelte'
   import { flipH, flipV, rotate } from '../transform'
   import { contentAwareFill, removeBackground } from './actions'
   import type { EditorState } from './state.svelte'
   import { cancelTransform, commitTransform, startTransform, transformBy } from './transform'
+  // the Move tool's Rotate by angle… and Transform buttons
+  import { IS_MAC } from '@gladoffice/i18n'
+  import { formatCombo } from '../keys'
+  import { lateText } from '../late/strings.svelte'
+  import { RotateCwSquare } from '../vendor/lucide/icons'
 
   /**
    * the options of the editor's own tools other than the brush, the eraser and the smudge
