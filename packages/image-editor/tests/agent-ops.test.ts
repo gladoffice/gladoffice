@@ -484,6 +484,14 @@ describe('layer and paint ops', () => {
       expect(copies(doc)).toEqual(copies(by))
       expect(doc.history.steps.map((s) => s.label)).toEqual([label])
     }
+    // any other angle is one step named as Rotate by angle…, in the user's language when the
+    // host gives its late strings (English without them, as on the command line)
+    const english = make()
+    await ok(english, [{ op: 'rotate', angle: 30 }])
+    expect(english.history.steps.map((s) => s.label)).toEqual(['Rotate by angle'])
+    const named = make()
+    await ok(named, [{ op: 'rotate', angle: 30 }], { late: (key) => `de:${key}` })
+    expect(named.history.steps.map((s) => s.label)).toEqual(['de:rotateAngle'])
     // the old form still works
     const old = make()
     await ok(old, [{ op: 'rotate', direction: 'right' }])

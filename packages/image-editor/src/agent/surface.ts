@@ -17,6 +17,7 @@ import { guideTool, opGroupTopics, opNamesArray, readGuide } from '@gladoffice/p
 import { bounds } from '../adjust/maths'
 import type { PictureDoc } from '../doc'
 import { en, type Key } from '../i18n'
+import { lateTexts } from '../late/strings.svelte'
 import { fitInto, type Pixels } from '../pixels'
 import type { Step } from '../history'
 import type { TextSpec } from '../text/commit'
@@ -40,6 +41,8 @@ export interface PictureAgentHost {
   undo(): void
   /** a dictionary string in the interface language (English without it) */
   name?(key: Key): string
+  /** the interface language (an `@gladoffice/i18n` code; English without it): late step names */
+  lang?(): string
 }
 
 /** the longest side the cut-out model is given, as Select subject does */
@@ -159,10 +162,12 @@ export function createPictureAgentSurface(host: PictureAgentHost): HostedAgentSu
   })
 
   async function apply(ops: unknown, runId: string): Promise<ToolExecution> {
+    // the late strings' language arrives first, so a step named by one is in it
+    const late = await lateTexts(host.lang?.() ?? 'en')
     host.finishPending()
     const doc = host.doc()
     const selection = doc.selection
-    const result = await applyImageOps(doc, ops, env())
+    const result = await applyImageOps(doc, ops, { ...env(), late })
     if (doc.selection !== selection) host.selectionChanged()
     if ('failure' in result)
       return { output: JSON.stringify({ applied: false, failure: result.failure }), isError: true, summary: 'Rejected' }
