@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { makeProject, rect } from '../../bones/testing'
 import type { BoneNode } from '../../bones/types'
 import { Editor, editorContext } from '../../store/editor.svelte'
+import { editorCss, last } from '../../styles/testing'
 import { enterMode } from '../../store/mode'
 import PropertiesPanel from './PropertiesPanel.svelte'
 
@@ -86,5 +87,14 @@ describe('Effects section', () => {
     expect(node().blend).toBe('overlay')
     undo()
     expect(node().blend).toBeUndefined()
+  })
+
+  it('a label wider than the label column widens it, so the Blend mode label keeps its gap to the select', () => {
+    // jsdom lays nothing out, so the rule is read from the stylesheet: the label column of a
+    // label + select row is at least 58px and grows to fit a longer label ("Blend mode",
+    // "Start marker"), which never wraps, instead of running into the select.
+    expect(last(editorCss(), '.gladoffice-svg .wide-property-field', 'grid-template-columns')).toBe(
+      'minmax(58px, max-content) minmax(0, 1fr)',
+    )
   })
 })
