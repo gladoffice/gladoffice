@@ -22,7 +22,7 @@ are `@gladoffice/artboard`; the visual-style catalogue is `@gladoffice/stylepick
 - `assets/manifest.json`, `assets/library.json`: picture records. The pictures (`assets/img/`, `assets/src/`)
   are left out of sparse worktrees; `bun run assets:fetch` fetches the pinned ones (`tools/packs/`).
 - `assets/motion/<id>.webp` and `<id>.mp4`: each video template's poster and 3-second hover clip
-  (made by a separate production run, not by template authors; packed like the pictures, group
+  (made by `node tools/motion-previews.mjs <id…> | --all`, not by template authors; packed like the pictures, group
   `motion`; the folder may be absent). `src/motion-previews.json` is that run's manifest (id →
   `{ t, source }`: poster time in ms, `plan` | `auto` | `checked`); the app never reads it.
   `motionPreview(meta)` gives the URLs (architecture.md, Templates, Motion previews).

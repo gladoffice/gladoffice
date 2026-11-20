@@ -1284,10 +1284,14 @@ the build check`), and when a build without the variable has no `dist/templates/
     own files through `import.meta.glob` (`packages/templates/src/bundled.ts`), which
     loads one template at a time. The CLI reads the template folder from disk.
   - **Motion previews** (owner decision, 2026-11-20). Every video template (categories
-    `video`, `mobile-video` and `social-story`) has two data files, made by a separate
-    production run: a poster `<id>.webp` (a real frame at the film's signature moment) and
-    a 3-second muted looping clip `<id>.mp4` (H.264, about 360 px on the long side, starting
-    at exactly the poster's frame), for the gallery's and Home's video cards (shell.md, Video
+    `video`, `mobile-video` and `social-story`) has two data files, made by
+    `node packages/templates/tools/motion-previews.mjs <id…> | --all` (a new video template
+    gets its pair the same way): a poster `<id>.webp` (640 px on the long side, a real frame
+    at the film's signature moment) and a 3-second muted looping clip `<id>.mp4` (H.264
+    yuv420p, 360 px on the long side, 30 fps, faststart, no audio track, starting at exactly
+    the poster's frame; its last five frames blend back into the first, so the loop returns to
+    the poster without a jump). The frames are the video export's own (the CLI's `render
+    --time` and `--around`); ffmpeg encodes them, for the gallery's and Home's video cards (shell.md, Video
     cards). They live in `packages/templates/assets/motion/`, which git ignores; it is a
     packed folder (group `motion`, optional until its first pack is published; Large files
     outside git, below). A build copies the folder, when present, into the template files'
@@ -1303,8 +1307,13 @@ the build check`), and when a build without the variable has no `dist/templates/
     build rebuilds that site wholesale. A missing folder, or a missing file, is no error: a
     card without a poster draws its live render. The production run keeps its manifest in
     `packages/templates/src/motion-previews.json` (template id → `{ t, source }`: the poster
-    time in ms and whether it came from the plan, automatically or was checked); the app does
-    not read it. Acceptance: `a motion preview is a video template's poster and clip, beside
+    time in ms and whether it came from the film's plan, automatically or was checked); the
+    app does not read it. Without an entry the tool scores frames every 0.5 s (full: detail
+    and coverage; settled: little change from the frames around it; never the opening second
+    or the last 3 s) and writes a sheet of the best candidates to `.render/motion-sheets/` for
+    a check, which records the chosen moment as `checked`. Tool tests: `the automatic poster is
+a full, settled frame, never the opening or the end`, `the clip ends fading into its first
+frame, so the loop does not jump` (`packages/templates/tools/motion-previews.test.mjs`). Acceptance: `a motion preview is a video template's poster and clip, beside
 the template files in every build mode` (`packages/templates/src/template-site.test.ts`),
     `copies the motion previews beside the template files when there are any`, `lets the
 main site play media from the template origin only`
