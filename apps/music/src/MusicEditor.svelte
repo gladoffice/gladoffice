@@ -52,7 +52,7 @@
   /** the shared zoom group and its keys, loaded after the editor's first open (quality.md, Budgets) */
   const zoomGroup = import('@gladoffice/ui/svelte/ZoomGroup.svelte')
   /** the group's late strings (Fit width), loaded with it, never in the first open */
-  const zoomLate = import('./late/strings.svelte')
+  const zoomLate = import('./late/strings.svelte').then((late) => late.lateText)
   let zoomKeys = $state.raw<Awaited<typeof zoomGroup>>()
   void zoomGroup.then((group) => (zoomKeys = group))
   import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomStep, zoomTo } from './zoom'
@@ -1512,7 +1512,7 @@
       <span>{controller.doc.global.timeSig.join('/')}</span>
       <!-- the last control before Zoom out (docs/spec/editors.md, Keyboard shortcuts button) -->
       <ShortcutsButton label={t('shortcutsHelp')} onclick={() => (shortcutsOpen = true)} />
-      {#await Promise.all([zoomGroup, zoomLate]) then [{ default: ZoomGroup }, { lateText }]}
+      {#await Promise.all([zoomGroup, zoomLate]) then [{ default: ZoomGroup }, lateText]}
         <!-- Fit width (up to 100 %) is the group's fit toggle; its key is Ctrl/⌘+0 -->
         <ZoomGroup
           {zoom}

@@ -35,7 +35,7 @@
     "check:duplicates": "node tools/check-duplicates.mjs",
     "check:coverage-map": "node tools/check-coverage-map.mjs",
     "check:asset-sources": "node tools/check-asset-sources.mjs",
-    "check:dead-code": "knip --no-progress --tsConfig knip-reads-no-tsconfig.json",
+    "check:dead-code": "NODE_OPTIONS=--max-old-space-size=10240 knip --no-progress --tsConfig knip-reads-no-tsconfig.json",
     "test:affected": "node tools/test-affected.mjs",
     "api:snapshot": "cd packages/cli && GLADOFFICE_API_SNAPSHOT=write vitest run tests/api-contract.test.ts && cd ../../apps/web && GLADOFFICE_API_SNAPSHOT=write vitest run --config vitest.config.ts tests/control-contract.test.ts",
     "stylepick:vocabulary": "bun packages/stylepick/tools/vocabulary.ts",
