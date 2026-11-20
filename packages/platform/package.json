@@ -22,6 +22,7 @@
     "./part-path": "./src/part-path.ts",
     "./unzip-capped": "./src/unzip-capped.ts",
     "./base64": "./src/base64.ts",
+    "./canonical-json": "./src/canonical-json.ts",
     "./escape": "./src/escape.ts",
     "./expression": "./src/expression.ts",
     "./text": "./src/text.ts",

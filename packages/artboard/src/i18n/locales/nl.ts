@@ -2687,6 +2687,7 @@ export default {
   // ── 3D models (English until translated)
   '3D models': '3D-modellen',
   '3D model': '3D-model',
+  'Light field': 'Light field',
   'Insert 3D model': '3D-model invoegen',
   'Turn|3D model': 'Draaien',
   'View|3D model': 'Bekijken',

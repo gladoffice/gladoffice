@@ -58,6 +58,7 @@ import { sanitizeSlot } from '../media/slot'
 import { sanitizeLiving } from '../animation/living'
 import { ANIMATION_EFFECTS } from '../template-rules/animation-effects.mjs'
 import { model3dProblem, sanitizeModel3d } from '../model3d/glad'
+import { sanitizeLightFields } from '../lightfield/glad'
 import { sanitizeAudio, sanitizeCaptions, sanitizeMediaClip, validTime } from '../video/model'
 import { isEffectSound } from '../sound/sounds'
 import {
@@ -861,6 +862,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
     else delete raw.layouts
   }
   const visit = (els: CanvasElement[]) => {
+    sanitizeLightFields(els) // read through sanitizeField; one without a layer is dropped
     for (const el of els) {
       sanitizeBasics(el)
       const link = el.link as Record<string, unknown> | undefined
