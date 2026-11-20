@@ -122,7 +122,7 @@
       "surface": "file",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
       "tests": [
-        "apps/svg/src/hooks/edit-commands.test.ts › Help › Keyboard Shortcuts, File › Export and the mode switch open what they name",
+        "apps/svg/src/hooks/edit-commands.test.ts › the shortcuts button, File › Export and the mode switch open what they name",
         "apps/svg/src/components/ExportDialog/ExportDialog.test.ts › saves an export through the shell"
       ],
       "status": "covered"
@@ -436,23 +436,12 @@
       "status": "covered"
     },
     {
-      "id": "menu.help.shortcuts",
-      "label": "Keyboard shortcuts",
-      "surface": "menu",
-      "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte",
-      "tests": [
-        "apps/svg/src/hooks/edit-commands.test.ts › Help › Keyboard Shortcuts, File › Export and the mode switch open what they name",
-        "apps/svg/src/components/ShortcutsModal/ShortcutsModal.test.ts › the shortcuts dialog is grouped"
-      ],
-      "status": "covered"
-    },
-    {
       "id": "topbar.modeSwitch",
       "label": "Design / Animate switch",
       "surface": "toolbar",
       "defined": "apps/svg/src/components/MenuBar/MenuBar.svelte (.mode-switch)",
       "tests": [
-        "apps/svg/src/hooks/edit-commands.test.ts › Help › Keyboard Shortcuts, File › Export and the mode switch open what they name",
+        "apps/svg/src/hooks/edit-commands.test.ts › the shortcuts button, File › Export and the mode switch open what they name",
         "apps/svg/src/store/mode.test.ts › enterMode(\"design\") pauses, rewinds to zero and switches auto-key off"
       ],
       "status": "covered",

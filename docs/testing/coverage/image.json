@@ -87,7 +87,7 @@
       "files": [
         "packages/image-editor/src/editor/StatusBar.svelte"
       ],
-      "pattern": "title=\\{`\\$\\{ed\\.t\\('(\\w+)'\\)",
+      "pattern": "(?:title=\\{`\\$\\{|<ShortcutsButton label=\\{)ed\\.t\\('(\\w+)'\\)",
       "prefix": "status."
     },
     {
@@ -2021,6 +2021,7 @@
       "surface": "status-bar",
       "defined": "packages/image-editor/src/editor/StatusBar.svelte",
       "tests": [
+        "packages/ui/tests/shortcuts.test.ts › the shortcuts button names the list and its key",
         "packages/image-editor/tests/keys.test.ts › the shortcuts list shows every key of the key table"
       ],
       "status": "covered"

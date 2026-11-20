@@ -37,7 +37,7 @@
       ],
       "pattern": "(?<!role=\"group\" )(?<!dir=\"ltr\" )(?:aria-label|tooltip)=\\{t\\('(\\w+)'\\)\\}",
       "prefix": "toolbar.",
-      "min": 17
+      "min": 16
     },
     {
       "id": "palette",
@@ -932,15 +932,6 @@
       "tests": [
         "apps/music/tests/mount.test.ts › music AI button opens the shared composer for its mount session",
         "e2e/web/music.spec.ts › music toolbar opens the shared dock and answers with music tools"
-      ],
-      "status": "covered"
-    },
-    {
-      "id": "toolbar.shortcutsHelp",
-      "surface": "toolbar",
-      "defined": "apps/music/src/MusicToolbar.svelte",
-      "tests": [
-        "apps/music/tests/editor.test.ts › the toolbar's ? button lists the keyboard shortcuts"
       ],
       "status": "covered"
     },

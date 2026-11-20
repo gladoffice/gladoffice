@@ -5829,11 +5829,12 @@
       "status": "covered"
     },
     {
-      "id": "panel.status.Keyboard shortcuts (?)",
-      "label": "Keyboard shortcuts (?)",
+      "id": "panel.status.Keyboard shortcuts",
+      "label": "Keyboard shortcuts",
       "surface": "panel",
       "defined": "packages/artboard/src/components/panels/StatusBar.svelte",
       "tests": [
+        "packages/ui/tests/shortcuts.test.ts › the shortcuts button names the list and its key",
         "e2e/web/visual-diff.spec.ts › dialog shortcuts"
       ],
       "status": "covered",
