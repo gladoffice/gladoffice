@@ -49,7 +49,7 @@ import { svgLibraryCount, svgLibraryPacks } from './config/music-library'
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own engine resolution and OCR language files.
 import { gladofficePdf, pdfResolve, tessdataFolder } from '../pdf/vite.gladoffice'
-import { cutoutFiles, heavyFilesDev, ortFiles, speechFiles } from './config/heavy-files'
+import { aiFillShipped, cutoutFiles, heavyFilesDev, ortFiles, speechFiles } from './config/heavy-files'
 
 const require = createRequire(import.meta.url)
 // a dynamic import's preload list without what its importer already loaded (config/preload-deps.ts)
@@ -132,6 +132,8 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.GLADOFFICE_CUTOUT': JSON.stringify(cutoutFiles.folder()),
     'import.meta.env.GLADOFFICE_ORT': JSON.stringify(ortFiles.folder()),
     'import.meta.env.GLADOFFICE_TTS': JSON.stringify(speechFiles.folder()),
+    // 'off' when the build has no AI fill model (the inpaint pack): the AI option stays hidden
+    'import.meta.env.GLADOFFICE_AI_FILL': JSON.stringify(aiFillShipped ? 'on' : 'off'),
     'import.meta.env.GLADOFFICE_SITE_LANGS': JSON.stringify(siteLangs()),
     // the SVG asset library's size, for Home's SVG Vector count (svg-editor.md, SVG assets)
     'import.meta.env.GLADOFFICE_SVG_LIBRARY_COUNT': JSON.stringify(svgLibraryCount(svgLibrary)),

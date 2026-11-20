@@ -7,6 +7,7 @@ import type { Picture } from './patchmatch'
 import type { Pixels } from './pixels'
 import type { PatchRequest } from './patch.worker'
 import { bounds } from './selection'
+import { fillMode } from './fill-mode'
 import { runWorkerTask } from '@gladoffice/platform/worker-task'
 
 /** the share of the fill done, 0–1 */
@@ -78,18 +79,45 @@ export type Fill = (
 /**
  * Fills the selected pixels of `p` (in place) from the rest of it (within `margin` px of
  * the selection's box, when given); a soft selection mixes the fill in by its value.
- * `onProgress` hears the share done; aborting `signal` stops the fill and leaves `p` as it
- * was. False when nothing is selected.
+ * Without `fill`, the AI option (src/fill-mode.ts) chooses the model (src/ai-fill.ts, loaded
+ * then) over the patch worker. `onProgress` hears the share done; aborting `signal` stops
+ * the fill and leaves `p` as it was. False when nothing is selected.
  */
 export async function fillSelection(
   p: Pixels,
   mask: Uint8Array,
-  fill: Fill = (picture, hole, onProgress, signal) => inWorker({ picture, hole }, onProgress, signal),
+  fill?: Fill,
   margin?: number,
   onProgress?: Progress,
   signal?: AbortSignal,
 ): Promise<boolean> {
-  const box = patchRegion(mask, p.width, p.height, margin)
+  if (!fill && fillMode.ai) {
+    const { fillByAi } = await import('./ai-fill')
+    signal?.throwIfAborted()
+    return fillByAi(p, mask, undefined, onProgress, signal)
+  }
+  return fillIn(
+    p,
+    mask,
+    patchRegion(mask, p.width, p.height, margin),
+    fill ?? ((picture, hole, onProgress, signal) => inWorker({ picture, hole }, onProgress, signal)),
+    onProgress,
+    signal,
+  )
+}
+
+/**
+ * Fills the selected pixels of `p` (in place) by `fill` run on the crop `box`: only the
+ * selected pixels change, mixed in by the selection's value. False when `box` is null.
+ */
+export async function fillIn(
+  p: Pixels,
+  mask: Uint8Array,
+  box: [number, number, number, number] | null,
+  fill: Fill,
+  onProgress?: Progress,
+  signal?: AbortSignal,
+): Promise<boolean> {
   if (!box) return false
   const [x0, y0, x1, y1] = box
   const w = x1 - x0

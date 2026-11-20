@@ -786,8 +786,12 @@ when the page finished loading before the call`). The desktop app registers none
       raw, about 2.5 MB compressed on the way) and WebGPU (`ort.webgpu.min.mjs` with the
       asyncify binary, 29 MB raw, about 4.3 MB). A page downloads only the build it uses;
       the worker hands the binary to onnxruntime itself (`env.wasm.wasmBinary`).
-    - `cutout/<hash>/`: Remove Background's U²-Net small (`u2netp_fp16.onnx`, 2.4 MB), read
-      only by onnxruntime, as data.
+    - `cutout/<hash>/`: Remove Background's U²-Net small (`u2netp_fp16.onnx`, 2.4 MB) and the
+      picture editor's AI fill model (MI-GAN 512, `migan_pipeline_fp16.onnx`, 14.2 MB, from the
+      `inpaint` release pack, `packages/cutout/inpaint/`; left out, with a warning, when the
+      pack is missing; image-editor.md, Content-aware fill, AI mode; added
+      2026-11-20), read only by onnxruntime, as data. Each model downloads only when its own
+      tool first needs it; both run on the one runtime of `ort/<hash>/`.
     - `tts/<hash>/` (gzipped): speech's model, voices and G2P data (docs/spec/tts.md, 6);
       absent when the build has none (`packages/tts/files/` empty), and speech then
       reports `missing`.

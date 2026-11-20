@@ -2,6 +2,7 @@
 <script lang="ts">
   import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from '../vendor/lucide/icons'
   import Icon from '../Icon.svelte'
+  import AiFillOption from '../tools/ai-fill/AiFillOption.svelte'
   import { flipH, flipV, rotate } from '../transform'
   import { contentAwareFill, removeBackground } from './actions'
   import type { EditorState } from './state.svelte'
@@ -78,5 +79,6 @@
   <span class="pe-hint">{ed.t('patchSourceHint')}</span>
 {:else if ed.tool === 'contentAwareFill'}
   <button type="button" class="pe-text-button" onclick={() => contentAwareFill(ed)} disabled={ed.busy || !ed.hasSelection} data-pe-fill>{ed.t('fillSelection')}</button>
+  <AiFillOption lang={ed.code} disabled={ed.busy} />
 {/if}
 

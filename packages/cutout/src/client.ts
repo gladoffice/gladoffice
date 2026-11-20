@@ -7,14 +7,8 @@
  * once used (docs/spec/architecture.md, Heavy files on use).
  */
 import type { Pixels } from './colour'
+import { modelFolder as folder, ortFolder } from './folder'
 import { MODEL_FILE, type CutReply, type CutRequest } from './protocol'
-
-/** the folder's absolute URL, ending in `/` */
-function folder(): string {
-  return new URL(import.meta.env.GLADOFFICE_CUTOUT || 'cutout/dev/', document.baseURI).href
-}
-/** the runtime's folder's absolute URL, ending in `/` */
-const ortFolder = () => new URL(import.meta.env.GLADOFFICE_ORT || 'ort/dev/', document.baseURI).href
 
 let worker: Worker | null = null
 let next = 0
