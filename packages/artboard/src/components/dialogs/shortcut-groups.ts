@@ -6,7 +6,7 @@ import { IS_MAC } from '@gladoffice/i18n'
 import { COMMAND_SEARCH_KEYS } from '@gladoffice/ui/command-search/button'
 
 /** a group of the list: its heading and its rows, each [keys, name] (English sources) */
-export type ShortcutGroupRows = { title: string; rows: [string, string][] }
+type ShortcutGroupRows = { title: string; rows: [string, string][] }
 
 /** "?" — the keyboard cheat sheet, drawn by the shared list (editors.md, Keyboard shortcuts button) */
 const SHORTCUT_GROUPS: ShortcutGroupRows[] = [

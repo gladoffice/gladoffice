@@ -247,7 +247,7 @@ export const DESTRUCTIVE = [
 ]
 
 /** a drawn control by command id (compared, not a selector: ids hold any text) */
-export const control = (root: Element | null | undefined, id: string) =>
+const control = (root: Element | null | undefined, id: string) =>
   [...(root?.querySelectorAll<HTMLElement>('[data-command]') ?? [])].find(
     (element) => element.dataset.command === id && isShown(element),
   ) ?? null

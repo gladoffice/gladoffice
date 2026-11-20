@@ -53,7 +53,7 @@ export function openCanvasMenu(
  * `withSvg` the SVG switch (docs/spec/svg-editor.md, Feature switch): without it, no Edit
  * in SVG editor; `withLiving` the Living Photo switch (docs/spec/living-photo.md, 4.1)
  */
-export interface CanvasMenuOptions {
+interface CanvasMenuOptions {
   save?: (blob: Blob, filename: string) => Promise<boolean>
   with3d?: boolean
   withSvg?: boolean

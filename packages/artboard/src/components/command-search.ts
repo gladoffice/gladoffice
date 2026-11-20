@@ -10,7 +10,7 @@ import { en } from '../i18n/en'
 import { locale } from '../i18n/locale.svelte'
 import { DESTRUCTIVE, notDrawn, revealNotDrawn } from './command-search-closed'
 
-export interface ArtboardSearchContext {
+interface ArtboardSearchContext {
   /** the top bar (the File row): the editor is found from it */
   bar: () => HTMLElement | undefined
   /** whether the host has libraries (`EditorConfig.openLibrary`): their buttons show only then */
