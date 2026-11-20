@@ -99,6 +99,7 @@ describe('packing', () => {
     assert.equal(groupOf('packages/model-library/catalogue.json'), null)
     assert.equal(groupOf('apps/svg/library/bundles/objects--flat-cut.json'), 'svg-library')
     assert.equal(groupOf('apps/svg/samples/files/a.svg'), null)
+    assert.equal(groupOf('packages/templates/assets/motion/video-a.mp4'), 'motion')
     const lock = readLock(root)
     const made = pack(root, lock, { outDir: temp(), tag: 'assets-20261018' })
     assert.deepEqual(made, ['img-20261018-01.tar', 'fonts-20261018-01.tar'])
@@ -269,7 +270,7 @@ describe('fetching', () => {
       'fonts-1-01.tar',
       'models-1-01.tar',
     ])
-    assert.deepEqual(OPTIONAL_GROUPS, ['models', 'svg-library', 'tts', 'inpaint'])
+    assert.deepEqual(OPTIONAL_GROUPS, ['models', 'svg-library', 'tts', 'inpaint', 'motion'])
     const clone = tree({})
     writeLock(clone, lock)
     // the models pack is missing at the source: pictures and fonts come, models wait
@@ -365,7 +366,15 @@ describe('fetching', () => {
     assert.deepEqual(got, { packs: 1, files: 2, unpublished: [] })
     assert.deepEqual(readdirSync(cacheDir), ['fonts-1-01.tar'])
     assert.ok(status(clone, lock).missing.every((rel) => rel.startsWith(IMG)))
-    assert.deepEqual(groupsOption(''), ['img', 'fonts', 'models', 'svg-library', 'tts', 'inpaint'])
+    assert.deepEqual(groupsOption(''), [
+      'img',
+      'fonts',
+      'models',
+      'svg-library',
+      'tts',
+      'inpaint',
+      'motion',
+    ])
     assert.throws(() => groupsOption('pictures'), /--only takes img or fonts/)
   })
 

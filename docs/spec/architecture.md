@@ -1283,6 +1283,33 @@ the build check`), and when a build without the variable has no `dist/templates/
   - Dev servers and unit tests have no `dist`: there `loadTemplate` reads the package's
     own files through `import.meta.glob` (`packages/templates/src/bundled.ts`), which
     loads one template at a time. The CLI reads the template folder from disk.
+  - **Motion previews** (owner decision, 2026-11-20). Every video template (categories
+    `video`, `mobile-video` and `social-story`) has two data files, made by a separate
+    production run: a poster `<id>.webp` (a real frame at the film's signature moment) and
+    a 3-second muted looping clip `<id>.mp4` (H.264, about 360 px on the long side, starting
+    at exactly the poster's frame), for the gallery's and Home's video cards (shell.md, Video
+    cards). They live in `packages/templates/assets/motion/`, which git ignores; it is a
+    packed folder (group `motion`, optional until its first pack is published; Large files
+    outside git, below). A build copies the folder, when present, into the template files'
+    `motion/` folder (`dist-tmpl/motion/`, served from tmpl0 in a deploy, or
+    `dist/templates/motion/`); dev servers and unit tests read the package's folder, like the
+    pictures. `motionPreview` (`packages/templates/src/pictures.ts`, beside `pictureUrl`) is
+    the one place that turns an id into these URLs, and the artboard reaches it only through
+    `TemplateLibrary.motion`. In a deploy build the main site's CSP adds the template origin
+    to `media-src` (and to `img-src`, as for the pictures); the template site's CORS and
+    CORP `cross-origin` already let the main site's COEP accept them. The service worker
+    leaves the clips to the network (browsers fetch video in ranges, which a cache cannot
+    hold) and keeps the posters in the template cache. Not on `thumb0`: the style site's
+    build rebuilds that site wholesale. A missing folder, or a missing file, is no error: a
+    card without a poster draws its live render. The production run keeps its manifest in
+    `packages/templates/src/motion-previews.json` (template id → `{ t, source }`: the poster
+    time in ms and whether it came from the plan, automatically or was checked); the app does
+    not read it. Acceptance: `a motion preview is a video template's poster and clip, beside
+the template files in every build mode` (`packages/templates/src/template-site.test.ts`),
+    `copies the motion previews beside the template files when there are any`, `lets the
+main site play media from the template origin only`
+    (`apps/web/tests/template-site.test.ts`), `leaves motion clips to the network and keeps
+posters in the template cache` (`apps/web/tests/service-worker-cache.test.ts`).
   - The main site imports only `src/index.json`, a summary of ids, categories and
     available text translations, and `src/shelf.json`, the Home strip's daily rotation
     pools for every interface language, reduced to what a card needs (shell.md, Home ›
@@ -1571,6 +1598,9 @@ the picture site`, `a picture's name gives its picture site`).
     template files' `svg/library/`. It is optional until its first pack is published.
   - The offline speech files (`packages/tts/files/`: the model, its voices and the G2P data;
     tts.md, 6) are a fifth packed folder, group `tts`, optional until its pack is published.
+  - The video templates' motion previews (`packages/templates/assets/motion/`: posters and
+    clips; Templates, Motion previews, above) are a packed folder, group `motion`, optional
+    until its first pack is published.
   - Stay in git: the editor-bundled fonts (`apps/docs/src/renderer/fonts/`,
     `apps/pdf/assets/fonts/`, `packages/ui/src/fonts/` (the metric-compatible Office faces and the two
     sub-kilobyte brand wordmark subsets, shell.md, Brand wordmark),

@@ -6,6 +6,7 @@
   import { nearView } from '@gladoffice/ui/in-view'
   import { plainClick } from '@gladoffice/ui/plain-click'
   import { ensureDocumentFonts } from '../fonts/loader'
+  import { motionLevel } from '../animation/motion-level'
   import { locale, localized, t } from '../i18n'
   import type { Template, TemplateMeta } from '../types'
   import { cachedTemplate, fetchTemplate, templateLang } from './templateCache'
@@ -113,6 +114,36 @@
   }
   /** a press focuses the card too; only keyboard focus cycles */
   let pressed = false
+
+  /** a video template's poster and hover clip (docs/spec/shell.md, Video cards) */
+  const motion = $derived(library.motion?.(meta))
+  /** the poster did not load (not produced yet): the live render, as for other cards */
+  let posterFailed = $state(false)
+  const poster = $derived(motion && !posterFailed ? motion.poster : undefined)
+  /** the clip's element: made on the first hover or focus, dropped once it has faded out */
+  let clip = $state(false)
+  let clipFailed = false
+  let video = $state<HTMLVideoElement>()
+  /** the clip shows over the poster once it plays */
+  let playing = $state(false)
+  let clipTimer: ReturnType<typeof setTimeout> | undefined
+  function playClip() {
+    if (!poster || clipFailed || motionLevel() !== 'full') return
+    clearTimeout(clipTimer)
+    if (!clip) clip = true
+    else if (video) {
+      video.currentTime = 0
+      void video.play()?.catch(() => undefined)
+    }
+  }
+  function stopClip() {
+    if (!clip) return
+    playing = false
+    video?.pause()
+    // drop the element (and its download) after the fade
+    clipTimer = setTimeout(() => (clip = false), 300)
+  }
+  $effect(() => () => clearTimeout(clipTimer))
   let PageThumbnail = $state<typeof import('../components/canvas/PageThumbnail.svelte').default>()
 
   const ensureLoaded = async () => {
@@ -139,7 +170,7 @@
 
   function loadOnSight() {
     // an entry another editor opens shows its picture (TemplateMeta.thumb), never a render
-    if (meta.thumb || (template && PageThumbnail)) return
+    if (meta.thumb || poster || (template && PageThumbnail)) return
     // Start the JSON request before loading the renderer; offscreen cards need neither.
     const content = ensureLoaded().then((tpl) =>
       ensureDocumentFonts({ pages: tpl.pages.slice(0, 1) }),
@@ -165,20 +196,29 @@
     )}
     href={templateHref(meta.id)}
     onpointerenter={(e) => {
+      if (e.pointerType === 'mouse') playClip()
       if (e.pointerType !== 'mouse' || reducedMotion()) return
       if (scrollBy > 0) full = true
       hovered = true
       startCycle()
     }}
-    onpointerleave={() => (hovered = false)}
+    onpointerleave={() => {
+      hovered = false
+      if (!focused) stopClip()
+    }}
     onpointerdown={() => (pressed = true)}
     onpointerup={() => (pressed = false)}
     onfocusin={() => {
-      if (pressed || reducedMotion()) return
+      if (pressed) return
+      playClip()
+      if (reducedMotion()) return
       focused = true
       startCycle()
     }}
-    onfocusout={() => (focused = false)}
+    onfocusout={() => {
+      focused = false
+      if (!hovered) stopClip()
+    }}
     aria-label={loc.name}
     aria-haspopup="dialog"
     onclick={(e) => {
@@ -230,6 +270,41 @@
           data-card-thumb
           class="card-thumb"
         />
+      {:else if poster && near}
+        <img
+          src={poster}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+          data-card-poster
+          class="card-motion"
+          onerror={() => {
+            posterFailed = true
+            loadOnSight()
+          }}
+        />
+        {#if clip}
+          <video
+            bind:this={video}
+            src={motion!.clip}
+            muted
+            loop
+            playsinline
+            autoplay
+            preload="auto"
+            aria-hidden="true"
+            data-card-clip
+            class="card-motion card-clip"
+            class:shown={playing}
+            onplaying={() => (playing = true)}
+            onerror={() => {
+              clipFailed = true
+              clip = false
+              playing = false
+            }}
+          ></video>
+        {/if}
       {:else if template && near && PageThumbnail}
         <!-- fill the card box with a scaled live render of page 1 -->
         <div bind:contentRect={bounds} class="live">
@@ -353,6 +428,25 @@
     height: 100%;
     width: 100%;
     object-fit: contain;
+  }
+
+  /* a video card's poster and clip fill the box like a live render: the top, cropped */
+  .card-motion {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .card-clip {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .card-clip.shown {
+    opacity: 1;
   }
 
   .live {

@@ -3,10 +3,12 @@
 // Where template files and pictures are served (docs/spec/architecture.md, Templates and
 // Pictures site), without the catalogue: `@gladoffice/templates/pictures` serves hosts
 // that need picture URLs only (the style picker), so they never load the template index.
+import { isVideoCategory } from '@gladoffice/artboard/utils/video-categories'
 import { pictureSite } from '../scripts/picture-sites.mjs'
 
-// a variable, not a literal: the bundler must not resolve the folder as assets
+// variables, not literals: the bundler must not resolve the folders as assets
 const PACKAGE_PICTURES = '../assets/img/'
+const PACKAGE_MOTION = '../assets/motion/'
 
 /**
  * Where the build serves template files (docs/spec/architecture.md, Templates): the
@@ -40,4 +42,25 @@ export function pictureUrl(name: string, { thumb = false }: { thumb?: boolean } 
   const site = sites.split(',')[number]
   if (!site) throw new Error(`Picture ${name}: the build lists no picture site ${number}`)
   return new URL(file, new URL(site, globalThis.document?.baseURI)).href
+}
+
+/**
+ * A video template's poster (`<id>.webp`) and hover clip (`<id>.mp4`), undefined for the
+ * other categories (docs/spec/architecture.md, Templates, Motion previews): in a build,
+ * beside the template files in their `motion/` folder (the template site, or the build's
+ * own `templates/`); dev servers and unit tests read the package's own `assets/motion/`,
+ * like the pictures. The files may be missing (not produced yet): the card falls back to
+ * its live render.
+ */
+export function motionPreview(meta: {
+  id: string
+  category: string
+}): { poster: string; clip: string } | undefined {
+  if (!isVideoCategory(meta.category)) return undefined
+  const url = (file: string) =>
+    import.meta.env.GLADOFFICE_TEMPLATES_URL
+      ? new URL(`motion/${file}`, filesBase()).href
+      : new URL(`${PACKAGE_MOTION}${file}`, import.meta.url).href
+  const name = encodeURIComponent(meta.id)
+  return { poster: url(`${name}.webp`), clip: url(`${name}.mp4`) }
 }

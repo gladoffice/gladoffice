@@ -79,7 +79,8 @@ function writeTemplateShards(templates: string, outDir: string): number {
  * `img/thumb/<name>` for every thumbnail (unless
  * `pictures` is false: a picture site serves them; docs/spec/architecture.md, Pictures
  * site) and the translation shards (`translations/<lang>/<xx>.json`, built by the
- * translations plugin), the catalogue, search and picture index files into `outDir`: the
+ * translations plugin), the video templates' posters and clips (`motion/`, when the checkout
+ * has them), the catalogue, search and picture index files into `outDir`: the
  * template site, or the main site's own `templates/` folder. Returns the number of files.
  */
 export function writeTemplateFiles(
@@ -107,6 +108,13 @@ export function writeTemplateFiles(
         files++
       }
     }
+  // the video templates' posters and clips, when this checkout has them (architecture.md,
+  // Templates, Motion previews)
+  const motion = resolve(templatesPackage, 'assets', 'motion')
+  if (existsSync(motion)) {
+    cpSync(motion, resolve(outDir, 'motion'), { recursive: true })
+    files += readdirSync(motion).length
+  }
   for (const folder of ['catalog', 'search', 'library']) {
     mkdirSync(resolve(outDir, folder), { recursive: true })
     for (const name of readdirSync(resolve(templatesPackage, 'src', folder))) {
@@ -140,10 +148,13 @@ export function allowSiteFetch(headers: string, base: string): string {
   return headers.replace(match[0], `${match[0]} ${origin}`)
 }
 
-/** The main site's headers with the template site allowed as an image source. */
-export function allowTemplateImages(headers: string, base: string): string {
+/**
+ * The main site's headers with the template site allowed as an image source, or with
+ * `directive` `media-src` as a media source (the video cards' clips).
+ */
+export function allowTemplateImages(headers: string, base: string, directive = 'img-src'): string {
   const origin = new URL(base).origin
-  const next = headers.replace(/(img-src [^;]*)/, `$1 ${origin}`)
-  if (next === headers) throw new Error('The main _headers has no img-src to extend.')
+  const next = headers.replace(new RegExp(`(${directive} [^;]*)`), `$1 ${origin}`)
+  if (next === headers) throw new Error(`The main _headers has no ${directive} to extend.`)
   return next
 }

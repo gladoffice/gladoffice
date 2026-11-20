@@ -35,6 +35,7 @@
     SHELF_CANDIDATES,
     SHELF_CATEGORIES as shelfCategories,
     SHELF_POOL,
+    withShelfVideo,
   } from '@gladoffice/templates'
   import type { StylePickerService } from '@gladoffice/artboard/style-picker'
   import { catalogCategories, categoryScope } from '@gladoffice/artboard/template-search'
@@ -46,7 +47,13 @@
   import { theme } from '../lib/theme.svelte'
   import { ui } from '../lib/ui.svelte'
   import { activate, createTab, findTab } from '../lib/workspace.svelte'
-  import { galleryEntries, hiddenCategory, shownLibrary, templateEditor } from '../template-counts'
+  import {
+    galleryEntries,
+    hiddenCategory,
+    homeChips,
+    shownLibrary,
+    templateEditor,
+  } from '../template-counts'
   import { splitOrigin, withOrigin, type LibraryOrigin } from '../libraries'
 
   let { visible = true, sectionTools }: { visible?: boolean; sectionTools?: Snippet } = $props()
@@ -71,20 +78,22 @@
 
   // One template from each of the featured categories, one scrolling row, taking turns
   // by the local date (docs/spec/shell.md, Home › Templates › Home strip); the same
-  // categories are chips, ordered by catalogue counts. The date is the day Home loaded.
+  // categories are chips, ordered by catalogue counts, with Video after Mobile App; the fixed
+  // video example follows the mobile app card. The date is the day Home loaded.
   const today = new Date()
   const curated = Object.values(FEATURED).flat()
-  const chips = catalogCategories({ index: shownLibrary(templateLibrary).index, categories })
+  const chips = homeChips(catalogCategories({ index: shown.index, categories }))
+  const candidates = SHELF_CANDIDATES.filter(({ category }) => !hiddenCategory(category))
   const items = $derived(
-    pickOnePerCategory(
-      SHELF_CANDIDATES.filter(({ category }) => !hiddenCategory(category)),
-      {
+    withShelfVideo(
+      pickOnePerCategory(candidates, {
         categories,
         locale: currentLang(),
         curated,
         pool: SHELF_POOL,
         date: today,
-      },
+      }),
+      candidates,
     ),
   )
   // Browsing and full-page previews load when asked for; the strip starts with cards only.
@@ -340,7 +349,7 @@
     <TemplateStrip
       title={t('templates')}
       {items}
-      library={templateLibrary}
+      library={galleryLibrary}
       onPreview={showPreview}
       total={CATALOGUE_COUNTS.templates}
       styles={CATALOGUE_COUNTS.styles}

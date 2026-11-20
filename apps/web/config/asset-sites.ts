@@ -52,6 +52,8 @@ export function writeAssetSites(): void {
     let main = allowSiteFetch(readFileSync(headers, 'utf8'), templatesUrl)
     if (musicUrl) main = allowSiteFetch(main, musicUrl)
     main = allowTemplateImages(main, templatesUrl)
+    // the video cards' clips (architecture.md, Templates, Motion previews)
+    main = allowTemplateImages(main, templatesUrl, 'media-src')
     writeFileSync(headers, main)
     const count = writeTemplateSite(resolve(repoRoot, 'packages/templates'), templateSiteDir, {
       pictures: !imagesUrls && !sparse,

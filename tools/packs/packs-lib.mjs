@@ -62,6 +62,9 @@ const FOLDERS = {
   tts: 'packages/tts/files/',
   // the picture editor's AI fill model (docs/spec/image-editor.md, Content-aware fill, AI mode)
   inpaint: 'packages/cutout/inpaint/',
+  // the video templates' posters and hover clips (docs/spec/architecture.md, Templates,
+  // Motion previews)
+  motion: 'packages/templates/assets/motion/',
 }
 const GROUPS = Object.keys(FOLDERS)
 /** Groups whose pack is not published yet (optional.mjs): their files may be missing */
