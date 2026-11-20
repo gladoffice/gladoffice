@@ -20,10 +20,10 @@ export default {
   settingsLoadFailed: 'Settings could not load: {error}',
   menu: 'Menü',
   home: 'Startseite',
-  pageTitle: 'GladOffice: Kostenloses Office im Browser, optionale KI',
-  slogan: 'Kostenloses Office im Browser, ohne Konto, ohne Tracking',
+  pageTitle: 'GladOffice: Kostenloses Büropaket mit KI, online und offline',
+  slogan: 'Ein kostenloses Büropaket, sie alle zu knechten. Kein Konto, kein Tracking',
   sloganNote:
-    'Open Source, rein statisch und lokal. Optionale KI mit Ihrem eigenen API-Schlüssel oder per MCP mit einem Abo für Claude, Codex oder andere KI-Dienste',
+    'Quelloffenes Büropaket für Browser und Desktop, rein statisch und lokal. Optionale KI mit eigenem API-Schlüssel oder per MCP mit einem Abo für Claude, Codex oder andere KI-Dienste',
   openFile: 'Datei öffnen',
   openOrDropFile: 'Datei öffnen oder ablegen',
   hiddenHomeItems: 'Ausgeblendete Elemente',

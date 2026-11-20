@@ -20,10 +20,11 @@ export default {
   settingsLoadFailed: 'Settings could not load: {error}',
   menu: 'Menu',
   home: 'Beranda',
-  pageTitle: 'GladOffice: Office gratis di browser Anda, AI opsional',
-  slogan: 'Office gratis di browser Anda, tanpa akun, tanpa pelacakan',
+  pageTitle: 'GladOffice: Paket aplikasi perkantoran gratis, online dan offline + AI',
+  slogan:
+    'Satu paket aplikasi perkantoran gratis untuk menguasai semuanya. Tanpa akun, tanpa pelacakan',
   sloganNote:
-    'Sumber terbuka, sepenuhnya statis dan lokal. AI opsional dengan kunci API Anda sendiri, atau melalui MCP dengan langganan Claude, Codex, atau AI lainnya',
+    'Paket aplikasi perkantoran dengan kode sumber terbuka untuk peramban dan desktop. Berjalan secara lokal hanya dengan berkas statis. AI opsional: gunakan kunci API sendiri atau hubungkan langganan Claude, Codex, atau layanan AI lain melalui MCP',
   openFile: 'Buka file',
   openOrDropFile: 'Buka atau lepas file',
   hiddenHomeItems: 'Item tersembunyi',

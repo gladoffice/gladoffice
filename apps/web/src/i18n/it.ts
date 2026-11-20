@@ -20,10 +20,10 @@ export default {
   settingsLoadFailed: 'Settings could not load: {error}',
   menu: 'Menu',
   home: 'Home',
-  pageTitle: 'GladOffice: Office gratuito nel browser, AI facoltativa',
-  slogan: 'Office gratuito nel browser, senza account, senza tracciamento',
+  pageTitle: 'GladOffice: suite da ufficio gratuita online e offline + AI',
+  slogan: 'Una suite da ufficio gratuita per domarli tutti. Senza account né tracciamento',
   sloganNote:
-    'Open source, interamente statico e locale. AI facoltativa con la tua chiave API o, tramite MCP, con un abbonamento a Claude, Codex o altre AI',
+    'Suite da ufficio open source per browser e desktop, interamente statica e locale. AI facoltativa con la tua chiave API o, tramite MCP, con un abbonamento a Claude, Codex o un’altra AI',
   openFile: 'Apri file',
   openOrDropFile: 'Apri o trascina un file',
   hiddenHomeItems: 'Elementi nascosti',
