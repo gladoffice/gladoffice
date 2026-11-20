@@ -42,20 +42,9 @@ export function patchRegion(
   height: number,
   margin?: number,
 ): [number, number, number, number] | null {
-  let x0 = width
-  let y0 = height
-  let x1 = -1
-  let y1 = -1
-  for (let q = 0; q < hole.length; q++)
-    if (hole[q]) {
-      const x = q % width
-      const y = (q / width) | 0
-      if (x < x0) x0 = x
-      if (x > x1) x1 = x
-      if (y < y0) y0 = y
-      if (y > y1) y1 = y
-    }
-  if (x1 < 0) return null
+  const found = bounds(hole, width, height)
+  if (!found) return null
+  const [x0, y0, x1, y1] = [found[0], found[1], found[2] - 1, found[3] - 1]
   const m = margin ?? Math.max(48, 2 * Math.max(x1 - x0, y1 - y0))
   return [
     Math.max(0, x0 - m),
