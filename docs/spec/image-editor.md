@@ -110,7 +110,8 @@ every layer and mask about the anchor in one undo step`. E2E (`e2e/web/image-edi
   start (as a converted file does), so a Save writes the smaller image only as a change the
   tab shows (usability review, 2026-11-13). The command line and MCP (`image read|apply`)
   open such a picture the same way, by the same code (`fitToEditor` and
-  `fitLayersToEditor`, `src/doc.ts`), with a `scaled_down` warning naming both sizes,
+  `fitLayersToEditor`, `src/size/fit-editor.ts`, loaded only for a format or file that needs it, so the
+  resampler stays out of the editor's first open), with a `scaled_down` warning naming both sizes,
   instead of refusing it (acceptance: `image read and apply scale a picture over 4096 px
   down as the app does`; test depth, 2026-11-19).
 - A file the browser cannot decode as an image fails with the editor's own message ("This
@@ -1299,7 +1300,9 @@ The picture editor works with the AI as Docs, Sheets, Slides, PDF and Music do
 Every AI control is hidden until a provider is configured; AI edits go through the same
 undoable operations as the user's own. Nothing of this is in the editor's first open: the
 agent surface (`src/agent/`) loads when the assistant first talks to an Image tab or the
-CLI/MCP tool is first called.
+CLI/MCP tool is first called. The first open does not even hold the list of the surface's files:
+it imports a small loader (`src/agent/open.ts`) whose chunk lists them for preloading
+(2026-11-20: the list had grown to 31 files, about 0.4 KiB Brotli of the first open).
 
 - **Read** (`image_read {section?}` in the app; `{part?}` over MCP and `--part` on the command line, as the viewers name it): the picture as compact text: its size, the layers
   top first (index, name, kind: pixels, group, adjustment with its values; visibility,

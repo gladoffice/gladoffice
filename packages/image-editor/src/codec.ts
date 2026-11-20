@@ -2,7 +2,7 @@
 // Opening and saving pictures (docs/spec/image-editor.md, Formats): the browser's own
 // codecs; TIFF, PSD, animated GIF in and out and AVIF out in a worker started the first time
 // such a file opens or saves; HEIC on the page (it needs the browser's video decoder).
-import { fitLayersToEditor, fitToEditor, MAX_SIDE } from './doc'
+import { MAX_SIDE } from './doc'
 import { canvasEncode, drawnPixels } from './formats/canvas-codec'
 import type { SaveOptions } from './formats/save-options'
 import { blank, flatten, isAdvanced, type Layer, type Pixels } from './pixels'
@@ -124,7 +124,7 @@ export async function readSource(src: string): Promise<Blob> {
 
 /** a layered file's layers, scaled down together to at most MAX_SIDE, and their picture */
 async function layered(width: number, height: number, layers: LayerData[], type: string): Promise<Decoded> {
-  const fitted = await fitLayersToEditor(width, height, layers)
+  const fitted = (await import('./size/fit-editor')).fitLayersToEditor(width, height, layers)
   const [w, h] = [fitted.width, fitted.height]
   let sized = fitted.layers
   // PSD's adjustment layers as ours (src/layers/psd.ts, loaded only for them)
@@ -143,7 +143,7 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
   const extra = (await import('./formats/sniff')).sniffExtra(all, (blob as Partial<File>).name)
   if (extra === 'tga') {
     const pixels = (await import('./formats/tga')).decodeTga(all)
-    return { pixels: await fitToEditor(pixels), type: 'image/x-tga', ...scaledFrom(pixels.width, pixels.height) }
+    return { pixels: (await import('./size/fit-editor')).fitToEditor(pixels), type: 'image/x-tga', ...scaledFrom(pixels.width, pixels.height) }
   }
   if (extra === 'pdf') {
     const pages = await (await import('./formats/pdf-page')).openPdf(all)
@@ -167,7 +167,7 @@ export async function decode(src: string | Blob, options: DecodeOptions = {}): P
     const { runFormat } = await import('./formats/run')
     const bytes = new Uint8Array(await blob.arrayBuffer())
     const { pixels } = await runFormat<{ pixels: Pixels }>({ op: 'decode-tiff', bytes })
-    return { pixels: await fitToEditor(pixels), type: 'image/tiff', ...scaledFrom(pixels.width, pixels.height) }
+    return { pixels: (await import('./size/fit-editor')).fitToEditor(pixels), type: 'image/tiff', ...scaledFrom(pixels.width, pixels.height) }
   }
   if (kind === 'psd') {
     const { runFormat } = await import('./formats/run')
