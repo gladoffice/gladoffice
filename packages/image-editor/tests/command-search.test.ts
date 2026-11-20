@@ -6,7 +6,8 @@ import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { EditorContext, Platform } from '@gladoffice/platform'
 import type { CommandSearchSource } from '@gladoffice/ui/command-search'
-import aliases from '../../ui/src/command-search/aliases/image/en'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { PACKS } from '../src/packs'
 import { mountEditor as mountTab } from '../src/shell.svelte'
 import { mountEditor, stubBrowser } from './harness'
@@ -38,6 +39,15 @@ async function closeAll(root: HTMLElement) {
   for (const opener of root.querySelectorAll<HTMLElement>('[aria-haspopup="menu"][aria-expanded="true"]'))
     await fireEvent.click(opener)
 }
+
+/** the alias file's keys (packages/ui/src/command-search/aliases/image/en.ts), read as text */
+const aliases = Object.fromEntries(
+  [
+    ...readFileSync(resolve(process.cwd(), '../ui/src/command-search/aliases/image/en.ts'), 'utf8').matchAll(
+      /^\s*'([^']+)':/gm,
+    ),
+  ].map((m) => [m[1]!, '']),
+)
 
 /** the commands Run clicks (command-search.md, Run), for the owner's review */
 const DIRECT = [
