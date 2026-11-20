@@ -379,7 +379,12 @@ describe('fit the window', () => {
 describe('shortcuts list', () => {
   it('a long row keeps its keys beside the first line of its name', async () => {
     // the shared list (docs/spec/editors.md, Keyboard shortcuts button)
-    const { default: dialog } = await import('@gladoffice/ui/svelte/ShortcutsDialog.svelte?raw')
+    const { readFileSync } = await import('node:fs')
+    const { createRequire } = await import('node:module')
+    const dialog = readFileSync(
+      createRequire(import.meta.url).resolve('@gladoffice/ui/svelte/ShortcutsDialog.svelte'),
+      'utf8',
+    )
     const row = /\.shortcuts-row \{([^}]*)\}/.exec(dialog)![1]!
     expect(row).toMatch(/flex-wrap: nowrap/)
     expect(row).toMatch(/align-items: (flex-start|baseline)/)

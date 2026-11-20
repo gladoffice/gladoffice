@@ -67,13 +67,13 @@
     border: 0;
     border-radius: 0.5rem;
     background: transparent;
-    color: var(--color-ink-700);
+    color: var(--color-ink-700, var(--text));
     cursor: pointer;
     transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
   }
   @media (hover: hover) {
     .gladoffice-shortcuts-button:hover {
-      background-color: var(--color-ink-100);
+      background-color: var(--color-ink-100, var(--border));
     }
   }
 </style>

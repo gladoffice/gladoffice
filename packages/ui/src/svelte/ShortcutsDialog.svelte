@@ -152,7 +152,7 @@
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.05em;
-    color: var(--color-ink-400);
+    color: var(--color-ink-400, var(--text-muted));
     text-transform: uppercase;
   }
   .shortcuts-keys {
@@ -175,7 +175,7 @@
   .shortcuts-label {
     flex: 1;
     min-width: 0;
-    color: var(--color-ink-700);
+    color: var(--color-ink-700, var(--text));
   }
   .shortcuts-value {
     display: flex;
@@ -191,18 +191,18 @@
     display: inline-block;
     max-width: 100%;
     padding: 0.125rem 0.375rem;
-    border: 1px solid var(--color-ink-200);
+    border: 1px solid var(--color-ink-200, var(--border-strong));
     border-radius: 0.25rem;
-    background-color: var(--color-ink-50);
+    background-color: var(--color-ink-50, var(--surface-subtle));
     font: inherit;
     font-size: 10px;
     font-weight: 600;
     white-space: normal;
-    color: var(--color-ink-600);
+    color: var(--color-ink-600, var(--text-secondary));
   }
   .shortcuts-note {
     margin: 1.25rem 0 0;
     font-size: 11px;
-    color: var(--color-ink-400);
+    color: var(--color-ink-400, var(--text-muted));
   }
 </style>
