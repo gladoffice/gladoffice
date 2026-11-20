@@ -199,7 +199,7 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
     let seen = 0
     for (const id of [
       'website-aangan-print-fair-g12150',
-      'website-rimba-pulih-g31299',
+      'website-rimba-pulih-morning-walks-g31299',
       'website-one-more-chair-g32496',
     ]) {
       const plan = choreograph(load(id), { ...later, parallax: true })

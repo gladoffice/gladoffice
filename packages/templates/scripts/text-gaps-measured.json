@@ -153,7 +153,7 @@
   "website-ben-cham-hue-g30145": [
     "visit/enquiry-capacity>enquiry-capacity-label@-20"
   ],
-  "website-bep-mua-g31499": [
+  "website-bep-mua-tea-table-g31499": [
     "menu/menu-hero-title>menu-hero-forty-five@-151"
   ],
   "website-between-rows-harvest-g32524": [
@@ -230,6 +230,9 @@
   "website-fieldline-desert-expedition-g32894": [
     "expedition/exp-lead>exp-caption@-23",
     "home/home-next-title>home-price@-95.6"
+  ],
+  "website-five-years-side-by-side-g31566": [
+    "invitation/five>date@-15"
   ],
   "website-fold-echo-harbin-g31098": [
     "room/tm-n1>tm-r1@-0.4"
@@ -491,9 +494,6 @@
   ],
   "website-pohela-colour-courtyard-g32367": [
     "home/home-title>home-salute@-1"
-  ],
-  "website-pyat-let-ryadom-g31566": [
-    "invitation/five>date@-15"
   ],
   "website-qigu-spoonbill-count-g30503": [
     "count/date-d-0>date-w-0@-1.6",
