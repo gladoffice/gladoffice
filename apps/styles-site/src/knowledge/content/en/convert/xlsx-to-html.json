@@ -7,18 +7,13 @@
   "why": {
     "h2": "Why convert XLSX to HTML",
     "text": "A web page opens in any browser, on any phone, without Excel. You can put the table on a website, attach it to an e-mail or keep it as a read-only copy of the data.",
-    "src": [
-      "general: HTML tables, WHATWG HTML Living Standard"
-    ]
+    "src": ["general: HTML tables, WHATWG HTML Living Standard"]
   },
   "steps": [
     {
       "title": "Open your workbook",
       "text": "Press **Open Spreadsheet** on this page, then choose File › Open… or drop the `.xlsx` file on the window.",
-      "src": [
-        "docs/spec/shell.md › New links",
-        "packages/ui/src/strings-file-menu.ts open"
-      ]
+      "src": ["docs/spec/shell.md › New links", "packages/ui/src/strings-file-menu.ts open"]
     },
     {
       "title": "Export HTML",
@@ -55,9 +50,7 @@
     },
     {
       "text": "Bold, italic, underline, font size and colour, fill colours, alignment, wrapped text and cell borders.",
-      "src": [
-        "apps/sheets/src/renderer/print-html.ts textCss cellCss"
-      ]
+      "src": ["apps/sheets/src/renderer/print-html.ts textCss cellCss"]
     }
   ],
   "changes": [
@@ -108,14 +101,14 @@
     {
       "q": "Can I export only one sheet?",
       "a": "The export takes every visible sheet. Hidden sheets are left out, so a sheet you hide before the export is not in the page.",
-      "src": [
-        "apps/sheets/src/renderer/table-export.ts workbookHtmlRequest (isSheetHidden)"
-      ]
+      "src": ["apps/sheets/src/renderer/table-export.ts workbookHtmlRequest (isSheetHidden)"]
     },
     {
-      "q": "Why is Export HTML not ready on a big workbook?",
-      "a": "A large workbook loads its rows in the background. The export waits until the whole workbook is loaded and says so if you try earlier.",
+      "q": "Why does Export HTML wait on a big workbook?",
+      "a": "Every visible sheet goes into the page, so the export needs the whole workbook. Chosen during the load, it shows a message in the status bar and starts once loading is done.",
       "src": [
+        "docs/spec/editors/spreadsheet.md › Spreadsheet › Formats and output › Second step (an export during the full load waits, then runs)",
+        "apps/sheets/src/renderer/after-full-load.ts afterFullLoad",
         "apps/sheets/src/renderer/i18n/app/en.ts appHtmlExportNeedsFullLoad"
       ]
     },

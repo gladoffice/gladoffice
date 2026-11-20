@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why make an EPUB from Markdown",
     "text": "An EPUB reflows to fit any screen and opens in e-book readers and reading apps, which keep your place and let you change the text size. Markdown is a good source for it, because its headings already describe the book's structure.",
-    "src": [
-      "general: EPUB reflowable content, W3C EPUB 3 specification"
-    ]
+    "src": ["general: EPUB reflowable content, W3C EPUB 3 specification"]
   },
   "steps": [
     {
@@ -17,31 +15,28 @@
       "text": "Press **Open Code & Text** on this page, then open your `.md` file with File › Open…, or drop it on the window.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts code md"
+        "apps/web/src/shell-registry.ts kindRegistry code md"
       ]
     },
     {
       "title": "Check the headings",
-      "text": "Use the Outline button to see the headings. Every `#` heading starts a new chapter.",
+      "text": "Open the **Outline** menu to see the headings. Every `#` heading starts a new chapter.",
       "src": [
-        "docs/spec/editors.md › Code & Text \"Outline\"",
+        "docs/spec/editors/code-text.md \"Outline\"",
         "packages/ebook/src/html-epub.ts htmlToBook"
       ]
     },
     {
       "title": "Export as EPUB",
-      "text": "Choose File › Export as EPUB.",
-      "src": [
-        "apps/code/src/strings.ts exportEpub",
-        "apps/code/src/CodeEditor.svelte extraItems"
-      ]
+      "text": "Choose File › Export as EPUB…; the book is made from the text in the editor, unsaved changes included.",
+      "src": ["apps/code/src/strings.ts exportEpub", "apps/code/src/CodeEditor.svelte extraItems"]
     },
     {
       "title": "Pick where to save",
       "text": "The book is named after the Markdown file. Your `.md` file stays open and unchanged.",
       "src": [
         "apps/code/src/mount.svelte.ts onExportEpub",
-        "docs/spec/editors.md › Code & Text \"Export as EPUB\""
+        "docs/spec/editors/code-text.md \"Export as EPUB\""
       ]
     }
   ],
@@ -55,56 +50,46 @@
     },
     {
       "text": "A table of contents with Heading 1 and Heading 2.",
-      "src": [
-        "packages/ebook/src/html-epub.ts htmlToBook toc"
-      ]
+      "src": ["packages/ebook/src/html-epub.ts htmlToBook toc"]
     },
     {
       "text": "Paragraphs, emphasis, lists, quotes, tables and code blocks as the book's text.",
       "src": [
-        "apps/code/src/mount.svelte.ts onExportEpub markdownToHtml",
-        "packages/markdown-docx/src/index.ts markdownToHtml"
+        "apps/code/src/mount.svelte.ts epubFile",
+        "packages/ebook/src/html-epub.ts markdownToEpub"
       ]
     },
     {
       "text": "A cover, when the file starts with an image before any text.",
-      "src": [
-        "packages/ebook/src/html-epub.ts htmlToBook cover",
-        "docs/spec/viewers.md › E-book"
-      ]
+      "src": ["packages/ebook/src/html-epub.ts htmlToBook cover", "docs/spec/viewers.md › E-book"]
     },
     {
       "text": "Links to web pages and email addresses.",
-      "src": [
-        "packages/ebook/src/html-epub.ts htmlToBook a[href]"
-      ]
+      "src": ["packages/ebook/src/html-epub.ts htmlToBook a[href]"]
     }
   ],
   "changes": [
     {
       "text": "Only images stored inside the Markdown as `data:` addresses go into the book. An image linked by a file path or a web address becomes its alt text.",
-      "src": [
-        "packages/ebook/src/html-epub.ts picture"
-      ]
+      "src": ["packages/ebook/src/html-epub.ts picture"]
     },
     {
-      "text": "The title is the file name. No author is set.",
+      "text": "From the File menu, the book's title is the file name. Batch convert titles it with the first heading instead, or the file name when there is none. No author is set.",
       "src": [
+        "apps/code/src/mount.svelte.ts epubFile headingTitle",
+        "packages/ebook/src/html-epub.ts firstHeading",
+        "docs/spec/conversions.md › 10.7 Dialog exports in the batch",
         "apps/code/src/mount.svelte.ts onExportEpub title",
         "packages/ebook/src/html-epub.ts authors"
       ]
     },
     {
       "text": "The book's language is set to your GladOffice interface language.",
-      "src": [
-        "apps/code/src/mount.svelte.ts onExportEpub language: props.lang"
-      ]
+      "src": ["apps/code/src/mount.svelte.ts onExportEpub language: props.lang"]
     },
     {
       "text": "Links to other files lose their address. Scripts, forms, embedded video and audio, and style elements are removed.",
-      "src": [
-        "packages/ebook/src/html-epub.ts DROP"
-      ]
+      "src": ["packages/ebook/src/html-epub.ts DROP"]
     }
   ],
   "sections": [
@@ -127,8 +112,18 @@
       "a": "It appears only for Markdown files (`.md` or `.markdown`). For a `.txt` file written in Markdown, use File › Save As… with a `.md` name first.",
       "src": [
         "apps/code/src/CodeEditor.svelte previewKind markdown",
-        "apps/code/tests/chrome.test.ts plain text has no EPUB export",
-        "docs/spec/editors.md › Code & Text \"Saving under a new name switches the syntax and preview\""
+        "apps/code/src/export-formats.ts codeExportFormats",
+        "docs/spec/editors/code-text.md \"Saving under a new name switches the syntax and preview\""
+      ]
+    },
+    {
+      "q": "Can I leave out the table of contents?",
+      "a": "Not from the File menu, whose books always list Heading 1 and 2. In Batch convert, turn off **Table of contents** under Settings › EPUB; the book's navigation then lists only its chapters.",
+      "src": [
+        "packages/platform/src/export-settings.ts EXPORT_OPTIONS epub toc",
+        "apps/web/src/i18n/en.ts convertSettings, convertEpub, convertToc",
+        "packages/ebook/src/html-epub.ts htmlToBook (toc false)",
+        "docs/spec/conversions.md › 10.7 Dialog exports in the batch"
       ]
     }
   ],

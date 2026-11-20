@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert PDF to PNG",
     "text": "PNG is lossless: text, thin lines and diagrams stay crisp with no blur around the edges. That makes it the better choice than JPG for pages of text, charts, plans and screenshots.",
-    "src": [
-      "general: PNG lossless compression, ISO/IEC 15948"
-    ]
+    "src": ["general: PNG lossless compression, ISO/IEC 15948"]
   },
   "steps": [
     {
@@ -61,29 +59,21 @@
     },
     {
       "text": "The page's proportions, at the resolution you chose. A Letter page at 300 dpi is 2550 × 3300 pixels.",
-      "src": [
-        "apps/pdf/src/engine/convert/pdfToImages.ts renderPages (scale = dpi / 72)"
-      ]
+      "src": ["apps/pdf/src/engine/convert/pdfToImages.ts renderPages (scale = dpi / 72)"]
     }
   ],
   "changes": [
     {
       "text": "PNG files of full pages are larger than JPG files, most of all for pages with photos.",
-      "src": [
-        "general: PNG lossless versus JPEG lossy file sizes, ISO/IEC 15948 and ISO/IEC 10918"
-      ]
+      "src": ["general: PNG lossless versus JPEG lossy file sizes, ISO/IEC 15948 and ISO/IEC 10918"]
     },
     {
       "text": "The page background is white, not transparent, even where the PDF page has no fill.",
-      "src": [
-        "apps/pdf/src/engine/pdfium/render.ts FPDFBitmap_FillRect background 0xffffffff"
-      ]
+      "src": ["apps/pdf/src/engine/pdfium/render.ts FPDFBitmap_FillRect background 0xffffffff"]
     },
     {
       "text": "Text in the image can no longer be selected or searched.",
-      "src": [
-        "general: PNG stores pixels only, ISO/IEC 15948"
-      ]
+      "src": ["general: PNG stores pixels only, ISO/IEC 15948"]
     }
   ],
   "sections": [
@@ -91,13 +81,16 @@
       "h2": "Page images or the images inside",
       "paragraphs": [
         "To images draws whole pages. If you want only the photos and graphics placed in the PDF, choose Convert › Extract images. It saves each image in its own format (JPEG photos unchanged, other images as PNG), can skip tiny icons and keeps one copy of images that repeat. You can also choose **Convert all to PNG** there.",
-        "To copy a single image, choose the Select tool, click the image and choose **Copy image** or **Save image as…** from its menu."
+        "To copy a single image, choose the Select tool, click the image and choose **Copy image** or **Save image as…** from its menu.",
+        "Batch convert to PNG takes only the first page of each PDF, at 150 dpi. For every page of a PDF, use Convert › To images here."
       ],
       "src": [
         "docs/spec/editors.md › PDF ribbon (Extract images)",
         "apps/pdf/src/locales/en.json dialogs.extractImages.*",
         "docs/spec/editors.md › PDF ribbon (Select picks images too)",
-        "apps/pdf/src/locales/en.json view.copyImage, view.saveImageAs"
+        "apps/pdf/src/locales/en.json view.copyImage, view.saveImageAs",
+        "apps/pdf/src/web/control-export.ts exportPdfAs png (the current page, IMAGE_DPI 150)",
+        "apps/pdf/src/web/export-formats.ts PDF_EXPORT_FORMATS png"
       ]
     }
   ],

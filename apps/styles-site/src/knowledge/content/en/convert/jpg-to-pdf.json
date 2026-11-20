@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert JPG to PDF",
     "text": "Forms, offices and schools often ask for one PDF instead of a pile of photos: receipts, a signed page you photographed, ID documents or homework. A PDF keeps the pages in order and opens the same everywhere.",
-    "src": [
-      "general: PDF as the usual format for submitted documents, ISO 32000"
-    ]
+    "src": ["general: PDF as the usual format for submitted documents, ISO 32000"]
   },
   "steps": [
     {
@@ -57,23 +55,26 @@
     },
     {
       "text": "The full pixel size of every photo.",
-      "src": [
-        "apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"
-      ]
+      "src": ["apps/pdf/src/engine/convert/imagesToPdf.ts imagesToPdf"]
     },
     {
       "text": "The order of the rows in the dialog, one page per photo.",
       "src": [
         "docs/spec/editors.md › PDF Acceptance PDF add-files build keeps the list order, ranges and blank pages in a new PDF"
       ]
+    },
+    {
+      "text": "The way the camera held the phone: a photo marked as turned in its EXIF data is turned or mirrored upright on its page.",
+      "src": [
+        "docs/spec/conversions.md › 8 (JPEG orientation)",
+        "apps/pdf/src/engine/convert/orientation.ts"
+      ]
     }
   ],
   "changes": [
     {
       "text": "With **Fit the image**, each page is the size of its photo, using the photo's own resolution when the file records one and 96 pixels per inch otherwise. A 3000-pixel-wide photo without a resolution makes a page over 30 inches wide.",
-      "src": [
-        "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor (JFIF density, else 96)"
-      ]
+      "src": ["apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor (JFIF density, else 96)"]
     },
     {
       "text": "With **A4** or **Letter**, the photo is scaled to fit inside the margin and centred. A photo wider than tall gets a landscape page.",
@@ -83,9 +84,7 @@
     },
     {
       "text": "The PDF has no text, only images. Run Convert › Recognize text on it to make photographed documents searchable.",
-      "src": [
-        "apps/pdf/src/locales/en.json ribbon.convert.ocr, ribbon.hints.ocr"
-      ]
+      "src": ["apps/pdf/src/locales/en.json ribbon.convert.ocr, ribbon.hints.ocr"]
     }
   ],
   "sections": [
@@ -110,5 +109,16 @@
     "convert/webp-to-pdf",
     "formats/jpg",
     "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Can I make a separate PDF for each photo?",
+      "a": "Yes. Batch convert, linked under the steps, makes one PDF per picture. Its **Page size** starts at **Fit to picture**, and **Margin (mm)** applies to A4 and Letter.",
+      "src": [
+        "docs/spec/conversions.md › 10.2 (pictures → PDF: Page size and Margin)",
+        "docs/spec/conversions.md › 10.7 (Images → PDF: one PDF per picture)",
+        "apps/web/src/i18n/en.ts convertPageSize, convertPageFit, convertMargin"
+      ]
+    }
   ]
 }

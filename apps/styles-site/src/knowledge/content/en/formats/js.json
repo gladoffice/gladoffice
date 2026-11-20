@@ -8,37 +8,27 @@
     {
       "label": "Extensions",
       "value": "`.js`, `.mjs`, `.cjs`, `.jsx`",
-      "src": [
-        "apps/web/src/file-kind.ts editors code"
-      ]
+      "src": ["apps/web/src/shell-registry.ts kindRegistry code"]
     },
     {
       "label": "Media type",
       "value": "`text/javascript`",
-      "src": [
-        "general: RFC 9239, Updates to ECMAScript Media Types"
-      ]
+      "src": ["general: RFC 9239, Updates to ECMAScript Media Types"]
     },
     {
       "label": "Made by",
       "value": "Brendan Eich at Netscape, 1995",
-      "src": [
-        "general: JavaScript history, ECMA International"
-      ]
+      "src": ["general: JavaScript history, ECMA International"]
     },
     {
       "label": "Kind of file",
       "value": "Source code as plain text",
-      "src": [
-        "general: ECMA-262"
-      ]
+      "src": ["general: ECMA-262"]
     },
     {
       "label": "Standard",
       "value": "ECMAScript (ECMA-262)",
-      "src": [
-        "general: ECMA-262, ECMAScript Language Specification"
-      ]
+      "src": ["general: ECMA-262, ECMAScript Language Specification"]
     }
   ],
   "sections": [
@@ -59,7 +49,7 @@
           "text": "Shows the code as text with JavaScript highlighting; `.jsx` files get JSX highlighting too. The code is never run.",
           "src": [
             "apps/code/src/languages.ts loadSyntax javascript jsx",
-            "docs/spec/editors.md › Code & Text › Editor"
+            "docs/spec/editors/code-text.md › Editor"
           ]
         },
         {
@@ -70,8 +60,9 @@
           ]
         },
         {
-          "text": "Turns spelling check off for code; you can turn it on for comments and strings.",
+          "text": "Check spelling starts off, so code is not underlined. Turn it on to have the browser mark misspelled words.",
           "src": [
+            "apps/code/src/CodeEditor.svelte spelling",
             "apps/code/tests/chrome.test.ts spelling is off for code and can be turned on"
           ]
         }
@@ -83,7 +74,7 @@
       "app": "text",
       "text": "Opens and saves it with JavaScript highlighting, without running it.",
       "src": [
-        "apps/web/src/file-kind.ts editors code",
+        "apps/web/src/shell-registry.ts kindRegistry code",
         "apps/code/src/languages.ts javascript"
       ]
     }
@@ -100,9 +91,7 @@
     {
       "q": "Can Code & Text format or check my code?",
       "a": "No. There is no formatter, linter or autocomplete; it highlights the syntax and matches brackets.",
-      "src": [
-        "apps/code/src/CodeEditor.svelte extensions"
-      ]
+      "src": ["apps/code/src/CodeEditor.svelte extensions"]
     }
   ],
   "related": ["formats/ts", "formats/json", "formats/html", "formats/css"]

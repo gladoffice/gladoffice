@@ -8,30 +8,22 @@
     {
       "label": "Extension",
       "value": "`.sh`",
-      "src": [
-        "apps/web/src/file-kind.ts editors code"
-      ]
+      "src": ["apps/web/src/shell-registry.ts kindRegistry code"]
     },
     {
       "label": "Runs on",
       "value": "Linux, macOS and other Unix systems; Windows through WSL or Git Bash",
-      "src": [
-        "general: POSIX shell; Microsoft WSL and Git for Windows documentation"
-      ]
+      "src": ["general: POSIX shell; Microsoft WSL and Git for Windows documentation"]
     },
     {
       "label": "Kind of file",
       "value": "Plain text commands",
-      "src": [
-        "general: POSIX Shell Command Language, IEEE Std 1003.1"
-      ]
+      "src": ["general: POSIX Shell Command Language, IEEE Std 1003.1"]
     },
     {
       "label": "Standard",
       "value": "POSIX shell (IEEE Std 1003.1)",
-      "src": [
-        "general: POSIX Shell Command Language, IEEE Std 1003.1"
-      ]
+      "src": ["general: POSIX Shell Command Language, IEEE Std 1003.1"]
     }
   ],
   "sections": [
@@ -41,9 +33,7 @@
         "The first line, called the shebang, names the program that runs the script, for example `/bin/bash`. The lines after it are commands, variables, conditions and loops, and `#` starts a comment.",
         "Install instructions often ask you to run a script, sometimes straight from a web address. A script can install software, change settings or delete files with your permissions, so read it before you run it."
       ],
-      "src": [
-        "general: POSIX Shell Command Language; Bash reference manual"
-      ]
+      "src": ["general: POSIX Shell Command Language; Bash reference manual"]
     },
     {
       "h2": "What Code & Text does with a shell script",
@@ -51,7 +41,7 @@
         {
           "text": "Opens it as plain text, without syntax colours, and never runs it.",
           "src": [
-            "apps/web/src/file-kind.ts editors code",
+            "apps/web/src/shell-registry.ts kindRegistry code",
             "apps/code/src/languages.ts byExtension (no sh)"
           ]
         },
@@ -65,9 +55,7 @@
         },
         {
           "text": "Find and Replace with regular expressions and Go to line help you check what a long script does.",
-          "src": [
-            "apps/code/src/strings.ts searchRegexp, goToLine"
-          ]
+          "src": ["apps/code/src/strings.ts searchRegexp, goToLine"]
         }
       ]
     }
@@ -76,10 +64,7 @@
     {
       "app": "text",
       "text": "Opens and saves it as plain text, without running it, and converts its line endings.",
-      "src": [
-        "apps/web/src/file-kind.ts editors code",
-        "docs/spec/conversions.md §1"
-      ]
+      "src": ["apps/web/src/shell-registry.ts kindRegistry code", "docs/spec/conversions.md §1"]
     }
   ],
   "related": ["formats/py", "formats/txt", "formats/ini"]

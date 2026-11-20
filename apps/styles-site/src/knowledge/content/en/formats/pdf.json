@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.pdf`",
-      "src": [
-        "apps/web/src/file-kind.ts pdf"
-      ]
+      "src": ["apps/web/src/file-kind.ts pdf"]
     },
     {
       "label": "Media type",
@@ -23,30 +21,22 @@
     {
       "label": "Made by",
       "value": "Adobe, now maintained as an ISO standard",
-      "src": [
-        "general: PDF history, ISO 32000-1:2008 foreword"
-      ]
+      "src": ["general: PDF history, ISO 32000-1:2008 foreword"]
     },
     {
       "label": "First released",
       "value": "1993",
-      "src": [
-        "general: PDF 1.0 release by Adobe, 1993"
-      ]
+      "src": ["general: PDF 1.0 release by Adobe, 1993"]
     },
     {
       "label": "Standard",
       "value": "ISO 32000 (PDF 2.0 is ISO 32000-2); PDF/A is ISO 19005",
-      "src": [
-        "general: ISO 32000-1:2008, ISO 32000-2:2017, ISO 19005"
-      ]
+      "src": ["general: ISO 32000-1:2008, ISO 32000-2:2017, ISO 19005"]
     },
     {
       "label": "Kind of file",
       "value": "Fixed-layout pages with their fonts, images and drawings",
-      "src": [
-        "general: ISO 32000, document structure"
-      ]
+      "src": ["general: ISO 32000, document structure"]
     }
   ],
   "sections": [
@@ -90,9 +80,7 @@
         },
         {
           "text": "**Form fields.** The Forms tab fills and creates fields. See the section on forms below.",
-          "src": [
-            "apps/pdf/src/locales/en.json ribbon.forms.*"
-          ]
+          "src": ["apps/pdf/src/locales/en.json ribbon.forms.*"]
         },
         {
           "text": "**Encryption.** A password-protected PDF asks for its password when it opens and keeps it when you save. Protect › Password adds AES-256 encryption with permissions, and Remove security takes it off.",
@@ -115,14 +103,16 @@
       "h2": "Text PDFs and scanned PDFs",
       "paragraphs": [
         "A PDF made from a document holds real text: you can search it, copy it and convert it. A scanned PDF holds only images of pages, so there is no text to find or copy. When none of the first pages (up to five) has text and at least one has an image, the PDF app shows a bar that says the PDF looks scanned and offers **Recognize text**.",
-        "Convert › Recognize text reads the page images and adds an invisible, searchable text layer over them. English is included; the other languages of the interface download from GladOffice's own site the first time you use them. Convert › To Word and To PowerPoint recognize scanned pages on their own; To Excel does not, so run Recognize text first."
+        "Convert › Recognize text reads the page images and adds an invisible, searchable text layer over them, in one of the 21 interface languages. Each language's file comes from GladOffice's own site the first time it is used and stays for offline use; the dialog then starts in the language you chose last, here or in the Image app. Convert › To Word and To PowerPoint recognize scanned pages on their own, in your interface language plus English; To Excel does not, so run Recognize text first."
       ],
       "src": [
         "docs/spec/editors.md › PDF ribbon (Scanned PDFs)",
         "apps/pdf/src/locales/en.json ocrBar.text, ocrBar.action, dialogs.ocr.body, dialogs.ocr.downloadHint",
         "docs/spec/editors.md › PDF OCR",
         "docs/spec/pdf-office-ocr.md",
-        "apps/pdf/src/locales/en.json convert.scannedNotice"
+        "apps/pdf/src/locales/en.json convert.scannedNotice",
+        "docs/spec/architecture.md › Heavy files on use (pdf/tessdata, never precached)",
+        "docs/spec/editors/pdf.md › OCR language"
       ]
     },
     {
@@ -144,21 +134,19 @@
   "apps": [
     {
       "app": "pdf",
-      "text": "Reads, edits, comments on, fills and signs PDFs, recognizes scanned text, and converts PDFs to Word, Excel, PowerPoint, images and plain text.",
+      "text": "Reads, edits, comments on, fills, signs and redacts PDFs, recognizes scanned text, and converts PDFs to Word, Excel, PowerPoint, images and plain text. Home › Combine files builds a new PDF from other PDFs, pictures, Word, Excel and PowerPoint files, web pages and Markdown.",
       "src": [
         "docs/spec/editors.md › PDF ribbon",
+        "docs/spec/editors/pdf.md › Add files dialog",
+        "apps/pdf/src/app/add-files/sources.ts SOURCE_EXTENSIONS",
+        "apps/pdf/src/locales/en.json home.combine, groups.redaction",
         "apps/pdf/src/locales/en.json ribbon.convert.*",
         "apps/web/src/file-kind.ts homeCategories pdf exports"
       ]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Layout",
-      "Editing",
-      "Best for"
-    ],
+    "columns": ["Format", "Layout", "Editing", "Best for"],
     "rows": [
       {
         "label": "PDF",
@@ -178,24 +166,14 @@
       },
       {
         "label": "DOCX",
-        "cells": [
-          "Text reflows when edited",
-          "Made for editing",
-          "Documents you are still writing"
-        ]
+        "cells": ["Text reflows when edited", "Made for editing", "Documents you are still writing"]
       },
       {
         "label": "EPUB",
-        "cells": [
-          "Text reflows to the screen",
-          "Made for reading",
-          "Books on phones and e-readers"
-        ]
+        "cells": ["Text reflows to the screen", "Made for reading", "Books on phones and e-readers"]
       }
     ],
-    "src": [
-      "general: ISO 32000, ISO 19005, ISO/IEC 29500 and EPUB 3 compared"
-    ]
+    "src": ["general: ISO 32000, ISO 19005, ISO/IEC 29500 and EPUB 3 compared"]
   },
   "faq": [
     {

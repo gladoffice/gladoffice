@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert WebP to PDF",
     "text": "Many websites serve their images as WebP, so an image you save from a page often ends in `.webp`. Upload forms, printers and older programs often refuse WebP but accept PDF.",
-    "src": [
-      "general: WebP use on the web and support in other programs, Google WebP documentation"
-    ]
+    "src": ["general: WebP use on the web and support in other programs, Google WebP documentation"]
   },
   "steps": [
     {
@@ -76,15 +74,11 @@
     },
     {
       "text": "A lossy WebP keeps the slight blur it already had; converting cannot add back detail.",
-      "src": [
-        "general: WebP lossy compression, Google WebP documentation"
-      ]
+      "src": ["general: WebP lossy compression, Google WebP documentation"]
     },
     {
       "text": "With **Fit the image**, the page size counts 96 pixels per inch.",
-      "src": [
-        "apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor"
-      ]
+      "src": ["apps/pdf/src/engine/convert/imagesToPdf.ts pageSizeFor"]
     }
   ],
   "faq": [
@@ -98,9 +92,10 @@
     },
     {
       "q": "Can I mix WebP with JPG and PNG in one PDF?",
-      "a": "Yes. The Combine files dialog takes PNG, JPEG, GIF, BMP and WebP images together, along with PDFs and Office files.",
+      "a": "Yes. The Combine files dialog takes WebP with PNG, JPEG, GIF, BMP, AVIF, TIFF, HEIC and PSD pictures, along with PDFs and Office files.",
       "src": [
-        "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS"
+        "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS",
+        "docs/spec/conversions.md › 8 (Images → PDF also takes AVIF, TIFF, HEIC/HEIF and PSD)"
       ]
     }
   ],

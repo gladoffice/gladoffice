@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert YAML to TOML",
     "text": "Some tools accept both formats, and some projects move from YAML to TOML because TOML has fewer surprises: indentation does not change the meaning, and every value has an explicit type.",
-    "src": [
-      "general: TOML design goals, toml.io"
-    ]
+    "src": ["general: TOML design goals, toml.io"]
   },
   "steps": [
     {
@@ -17,7 +15,7 @@
       "text": "Press **Open Code & Text** on this page, then choose File › Open… and pick the `.yaml` or `.yml` file, or drop it on the window.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts code yaml yml"
+        "apps/web/src/shell-registry.ts kindRegistry code yaml yml"
       ]
     },
     {
@@ -53,24 +51,17 @@
     },
     {
       "text": "Anchors and aliases, resolved: each alias becomes a full copy of the anchored value.",
-      "src": [
-        "apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, checked)"
-      ]
+      "src": ["apps/code/src/convert/data.ts read yaml (yaml 2.9.1 parse, checked)"]
     }
   ],
   "changes": [
     {
       "text": "Comments are lost. Add them again with `#` in the TOML file.",
-      "src": [
-        "apps/code/src/convert/data.ts read yaml",
-        "general: TOML comment syntax, toml.io"
-      ]
+      "src": ["apps/code/src/convert/data.ts read yaml", "general: TOML comment syntax, toml.io"]
     },
     {
       "text": "Keys set to `null` or `~` are left out, because TOML has no null.",
-      "src": [
-        "apps/code/src/convert/data.ts withoutNull"
-      ]
+      "src": ["apps/code/src/convert/data.ts withoutNull"]
     },
     {
       "text": "Dates in YAML are read as text, so they become quoted strings, not TOML dates.",
@@ -80,9 +71,7 @@
     },
     {
       "text": "In each table, plain values come first and sub-tables after them, so keys can change places.",
-      "src": [
-        "apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)"
-      ]
+      "src": ["apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)"]
     },
     {
       "text": "A file with several documents separated by `---` is not converted.",

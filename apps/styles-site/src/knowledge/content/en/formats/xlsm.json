@@ -8,30 +8,22 @@
     {
       "label": "Extension",
       "value": "`.xlsm`",
-      "src": [
-        "apps/web/src/file-kind.ts editors sheets"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors sheets"]
     },
     {
       "label": "Media type",
       "value": "`application/vnd.ms-excel.sheet.macroEnabled.12`",
-      "src": [
-        "apps/sheets/src/web/sheets-converter.ts XLSX_TYPES"
-      ]
+      "src": ["apps/sheets/src/web/sheets-converter.ts XLSX_TYPES"]
     },
     {
       "label": "Made by",
       "value": "Microsoft",
-      "src": [
-        "general: Office Open XML macro-enabled formats, Microsoft documentation"
-      ]
+      "src": ["general: Office Open XML macro-enabled formats, Microsoft documentation"]
     },
     {
       "label": "First released",
       "value": "2007, with Excel 2007",
-      "src": [
-        "general: Excel file formats, Microsoft documentation"
-      ]
+      "src": ["general: Excel file formats, Microsoft documentation"]
     },
     {
       "label": "Kind of file",
@@ -57,7 +49,7 @@
       "h2": "How GladOffice handles XLSM",
       "paragraphs": [
         "The Spreadsheet app opens an `.xlsm` file and saves it as `.xlsm`. The macro project is kept exactly as it is, so the macros still work when you open the file in Excel again. GladOffice never runs them.",
-        "File › Save As… offers `.xlsm`, JSON for the active sheet, and `.xls` or `.ods` through the document converter. Saving an `.xlsm` as `.xlsx` is not offered today."
+        "File › Save As… lists `.xlsm` first, then CSV, TSV and JSON, which keep only the active sheet's values, then `.xls` and `.ods` through the document converter. Saving an `.xlsm` as `.xlsx` is not offered today."
       ],
       "src": [
         "docs/spec/editors.md › Spreadsheet › Formats and output",
@@ -88,44 +80,26 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Macros",
-      "Kind of file"
-    ],
+    "columns": ["Format", "Macros", "Kind of file"],
     "rows": [
       {
         "label": "XLSM",
-        "cells": [
-          "Yes, in `xl/vbaProject.bin`",
-          "ZIP of XML parts"
-        ]
+        "cells": ["Yes, in `xl/vbaProject.bin`", "ZIP of XML parts"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "Never",
-          "ZIP of XML parts"
-        ]
+        "cells": ["Never", "ZIP of XML parts"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "Can hold them",
-          "ZIP of binary parts"
-        ]
+        "cells": ["Can hold them", "ZIP of binary parts"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Can hold them",
-          "Binary file"
-        ]
+        "cells": ["Can hold them", "Binary file"]
       }
     ],
-    "src": [
-      "general: Excel file formats, Microsoft documentation"
-    ]
+    "src": ["general: Excel file formats, Microsoft documentation"]
   },
   "related": ["formats/xlsx", "formats/xlsb", "formats/xls"]
 }

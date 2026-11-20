@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.xls`",
-      "src": [
-        "apps/web/src/file-kind.ts editors sheets"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors sheets"]
     },
     {
       "label": "Media type",
@@ -23,16 +21,12 @@
     {
       "label": "Made by",
       "value": "Microsoft",
-      "src": [
-        "general: Excel binary file format (BIFF8), Microsoft Open Specifications [MS-XLS]"
-      ]
+      "src": ["general: Excel binary file format (BIFF8), Microsoft Open Specifications [MS-XLS]"]
     },
     {
       "label": "Used by",
       "value": "Excel 97 to Excel 2003 as the default format",
-      "src": [
-        "general: Excel file formats, Microsoft documentation"
-      ]
+      "src": ["general: Excel file formats, Microsoft documentation"]
     },
     {
       "label": "Kind of file",
@@ -45,9 +39,7 @@
     {
       "label": "Sheet size",
       "value": "65,536 rows by 256 columns",
-      "src": [
-        "general: Excel 97-2003 specifications and limits, Microsoft documentation"
-      ]
+      "src": ["general: Excel 97-2003 specifications and limits, Microsoft documentation"]
     }
   ],
   "sections": [
@@ -65,13 +57,16 @@
     {
       "h2": "How GladOffice opens XLS",
       "paragraphs": [
-        "The Spreadsheet app opens `.xls` through the document converter, a build of LibreOffice that runs in your browser; a box over the sheet shows the download and the conversion, with a Cancel button. Styles, merged cells and column widths come along, and Save writes the workbook back as `.xls`."
+        "The Spreadsheet app opens `.xls` through the document converter, a build of LibreOffice that runs in your browser; a box over the sheet shows the download and the conversion, with a Cancel button. Styles, merged cells and column widths come along, and Save writes the workbook back as `.xls`.",
+        "If the converter cannot run on the page, the file still opens through a smaller built-in reader: you get a new `.xlsx` copy with the values and date formats, and `.xls` is not offered for saving. That reader cannot see most XLS formulas, so those cells keep only their results."
       ],
       "src": [
         "docs/spec/editors.md › Spreadsheet › Through the office converter",
         "docs/spec/architecture.md › Heavy files on use",
         "docs/spec/shell.md › Install",
-        "apps/sheets/src/renderer/i18n/app/en.ts appSheetsConverterDownload"
+        "apps/sheets/src/renderer/i18n/app/en.ts appSheetsConverterDownload",
+        "docs/spec/editors/spreadsheet.md › Through the office converter (calamine fallback)",
+        "docs/spec/editors/spreadsheet.md › Formulas and dates the converter carries over"
       ]
     },
     {
@@ -79,15 +74,11 @@
       "list": [
         {
           "text": "Newer Excel features, such as dynamic-array formulas, do not exist in the format.",
-          "src": [
-            "general: Excel file formats, Microsoft documentation"
-          ]
+          "src": ["general: Excel file formats, Microsoft documentation"]
         },
         {
           "text": "The converter does not yet list what did not carry over when it reads or writes an `.xls`.",
-          "src": [
-            "docs/spec/architecture.md › File formats › The converter"
-          ]
+          "src": ["docs/spec/architecture.md › File formats › The converter"]
         }
       ]
     }
@@ -106,41 +97,22 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Inside",
-      "Rows per sheet",
-      "Opened by"
-    ],
+    "columns": ["Format", "Inside", "Rows per sheet", "Opened by"],
     "rows": [
       {
         "label": "XLS",
-        "cells": [
-          "Binary BIFF8 file",
-          "65,536",
-          "Every Excel version, LibreOffice"
-        ]
+        "cells": ["Binary BIFF8 file", "65,536", "Every Excel version, LibreOffice"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "ZIP of XML parts",
-          "1,048,576",
-          "Excel 2007 and later, most spreadsheet apps"
-        ]
+        "cells": ["ZIP of XML parts", "1,048,576", "Excel 2007 and later, most spreadsheet apps"]
       },
       {
         "label": "XLSB",
-        "cells": [
-          "ZIP of binary parts",
-          "1,048,576",
-          "Excel 2007 and later"
-        ]
+        "cells": ["ZIP of binary parts", "1,048,576", "Excel 2007 and later"]
       }
     ],
-    "src": [
-      "general: Excel specifications and limits, Microsoft documentation"
-    ]
+    "src": ["general: Excel specifications and limits, Microsoft documentation"]
   },
   "related": ["formats/xlsx", "formats/xlsb", "formats/ods"]
 }

@@ -7,14 +7,12 @@
   "why": {
     "h2": "Why convert PPSX to PPTX",
     "text": "A PPSX opens straight into the show in PowerPoint, which gets in the way when you want to reuse or change the slides. A PPTX holds the same deck and opens for editing.",
-    "src": [
-      "general: PowerPoint Show file type, Microsoft documentation"
-    ]
+    "src": ["general: PowerPoint Show file type, Microsoft documentation"]
   },
   "steps": [
     {
       "title": "Open the PPSX",
-      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the file. It opens in the editor, not as a show.",
+      "text": "Press **Open Presentation** on this page, then choose File › Open… and pick the file. It opens in the editor, not as a show.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts editors.slides",
@@ -40,27 +38,19 @@
   "kept": [
     {
       "text": "The slide size and order, backgrounds, and text boxes with every run's style.",
-      "src": [
-        "docs/spec/editors.md › Presentation › PPTX export"
-      ]
+      "src": ["docs/spec/editors.md › Presentation › PPTX export"]
     },
     {
       "text": "Images with their crop, flips and rotation, shapes, and lines with arrowheads.",
-      "src": [
-        "docs/spec/editors.md › Presentation › PPTX export"
-      ]
+      "src": ["docs/spec/editors.md › Presentation › PPTX export"]
     },
     {
       "text": "Links, entrance animations, transitions and speaker notes.",
-      "src": [
-        "docs/spec/editors.md › Presentation › PPTX export"
-      ]
+      "src": ["docs/spec/editors.md › Presentation › PPTX export"]
     },
     {
       "text": "The theme's colours and fonts.",
-      "src": [
-        "docs/spec/pptx-mapping.md › Decisions (the theme round-trips as doc.theme)"
-      ]
+      "src": ["docs/spec/pptx-mapping.md › Decisions (the theme round-trips as doc.theme)"]
     }
   ],
   "changes": [
@@ -110,9 +100,7 @@
     {
       "q": "Why is PPTX not in the Save As list for a PPSX?",
       "a": "Save As keeps a PowerPoint file's own type, plus PPT and ODP through the converter. A new PPTX comes from File › Export design › PowerPoint.",
-      "src": [
-        "packages/artboard/src/mount.ts saveFormats"
-      ]
+      "src": ["packages/artboard/src/mount.ts saveFormats"]
     }
   ],
   "related": [

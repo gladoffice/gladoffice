@@ -14,7 +14,7 @@
   "steps": [
     {
       "title": "Open the PPT",
-      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the file. The office converter turns it into PowerPoint XML; the first time it downloads, about 35 MB.",
+      "text": "Press **Open Presentation** on this page, then choose File › Open… and pick the file. The office converter turns it into PowerPoint XML; the first time it downloads, about 35 MB.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts editors.slides",
@@ -24,11 +24,8 @@
     },
     {
       "title": "Save As PPTX",
-      "text": "Choose File › Save As. In the Save as type list, pick `.pptx`.",
-      "src": [
-        "packages/artboard/src/mount.ts saveFormats",
-        "docs/spec/shell.md › Save as type"
-      ]
+      "text": "Choose File › Save As…. In the Save as type list, pick `.pptx`.",
+      "src": ["packages/artboard/src/mount.ts saveFormats", "docs/spec/shell.md › Save as type"]
     },
     {
       "title": "Choose where to save",
@@ -42,9 +39,7 @@
   "kept": [
     {
       "text": "What the converter reads from the PPT: it is LibreOffice's own PowerPoint import, built for the browser.",
-      "src": [
-        "docs/spec/architecture.md › The converter"
-      ]
+      "src": ["docs/spec/architecture.md › The converter"]
     },
     {
       "text": "Every slide you do not edit is written to the PPTX as the converter made it, so masters, layouts and objects the editor cannot edit yet are kept.",
@@ -55,29 +50,21 @@
     },
     {
       "text": "The file's name: `deck.ppt` becomes `deck.pptx`.",
-      "src": [
-        "packages/artboard/src/mount.ts save (stem and format)"
-      ]
+      "src": ["packages/artboard/src/mount.ts save (stem and format)"]
     },
     {
       "text": "Your original `.ppt` stays as it was.",
-      "src": [
-        "docs/spec/shell.md › Save as type"
-      ]
+      "src": ["docs/spec/shell.md › Save as type"]
     }
   ],
   "changes": [
     {
       "text": "The converter does not yet list what it could not carry over, so look through the deck after opening.",
-      "src": [
-        "docs/spec/architecture.md › The converter (its result has no warnings)"
-      ]
+      "src": ["docs/spec/architecture.md › The converter (its result has no warnings)"]
     },
     {
       "text": "If the editor imports something approximately, the strip above the slides says so, and **Details** lists it by slide.",
-      "src": [
-        "docs/spec/editors.md › Presentation › Opening PowerPoint files"
-      ]
+      "src": ["docs/spec/editors.md › Presentation › Opening PowerPoint files"]
     },
     {
       "text": "Save As shows a caution that the format is converted before you confirm.",
@@ -93,9 +80,7 @@
       "paragraphs": [
         "You do not have to convert to edit. When the converter can also write PPT on your device, the deck stays a PPT: the tab is named `.ppt` and Save writes a `.ppt` again. Where it can only read PPT, the deck opens as a new `.pptx` copy and the first Save asks where to put it."
       ],
-      "src": [
-        "docs/spec/editors.md › Presentation › .ppt and .odp"
-      ]
+      "src": ["docs/spec/editors.md › Presentation › .ppt and .odp"]
     }
   ],
   "related": [

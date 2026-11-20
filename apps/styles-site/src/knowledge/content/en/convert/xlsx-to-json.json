@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert XLSX to JSON",
     "text": "Lists kept in Excel often end up in code: product lists, translations, test data, settings. Programs read JSON directly, but an `.xlsx` file needs a spreadsheet library to read.",
-    "src": [
-      "general: RFC 8259 (JSON); ISO/IEC 29500 (Office Open XML)"
-    ]
+    "src": ["general: RFC 8259 (JSON); ISO/IEC 29500 (Office Open XML)"]
   },
   "steps": [
     {
@@ -51,9 +49,7 @@
     },
     {
       "text": "The result of every formula, also when the sheet shows formulas instead of results.",
-      "src": [
-        "apps/sheets/src/renderer/table-export.ts activeSheetJsonRequest withoutFormulaView"
-      ]
+      "src": ["apps/sheets/src/renderer/table-export.ts activeSheetJsonRequest withoutFormulaView"]
     },
     {
       "text": "Numbers as JSON numbers and TRUE and FALSE as `true` and `false`.",
@@ -64,9 +60,7 @@
     },
     {
       "text": "Text in any language, written as UTF-8.",
-      "src": [
-        "apps/sheets/src/web/bridge.ts save (JSON is UTF-8 without a byte-order mark)"
-      ]
+      "src": ["apps/sheets/src/web/bridge.ts save (JSON is UTF-8 without a byte-order mark)"]
     }
   ],
   "changes": [
@@ -108,9 +102,10 @@
   ],
   "faq": [
     {
-      "q": "Why is Save As JSON not ready on a big workbook?",
-      "a": "A large workbook loads its rows in the background. Saving as JSON waits until the whole workbook is loaded and says so if you try earlier.",
+      "q": "Why does Save As JSON stop on a big workbook?",
+      "a": "It needs every row. While the rest of a large workbook is still loading, it stops with \"JSON export needs the fully loaded workbook\". Save again once the load has finished.",
       "src": [
+        "apps/sheets/src/renderer/table-export.ts activeSheetJsonRequest (preloadComplete)",
         "apps/sheets/src/renderer/i18n/app/en.ts appJsonExportNeedsFullLoad"
       ]
     },
