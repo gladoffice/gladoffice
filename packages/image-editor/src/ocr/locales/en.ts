@@ -2,6 +2,7 @@
 // Recognise text's own strings (docs/spec/image-editor.md, Recognise text), loaded with its
 // dialog, never in the picture editor's first open. English is the source and defines the key set.
 export const en = {
+  ocrMenu: 'Recognise text (OCR)',
   ocrTitle: 'Recognise text',
   ocrLanguage: 'Language',
   ocrArea: 'Area',

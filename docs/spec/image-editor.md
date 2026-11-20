@@ -459,8 +459,9 @@ the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
   languages' `tessdata_fast` files on demand, all from our own origin (`pdf/tessdata/`;
   architecture.md, Heavy files on use). The driver lives in `@gladoffice/ocr`, which the PDF
   editor uses too. Nothing of it loads before the dialog's **Recognise** is pressed; the
-  dialog itself (`src/ocr/`) loads when the menu row is chosen, so the first open carries
-  only the row's label.
+  dialog itself (`src/ocr/`) loads when the menu row is chosen, and the row's label is in
+  Recognise text's own dictionary (`src/ocr/locales/`), which loads with the menu rows, so
+  the first open does not grow at all.
 - **Language** (owner, 2026-11-20). The dialog starts in the language last chosen in either
   OCR dialog, this one or the PDF editor's (one localStorage key, `gladoffice-ocr-language`,
   `rememberedOcrLanguage` and `rememberOcrLanguage` in `@gladoffice/i18n/ocr-languages`);
@@ -1695,9 +1696,10 @@ decoders and encoders (`src/codec.ts`: a new image draws without them; an opened
 Save and an export load them, and the idle preload fetches them after the tab mounts,
 `likelyAfterOpen`). The save formats' list, the quality defaults and the canvas's WebP
 check stay with the tab (`src/save-formats.ts`).
-Recognise text's dialog and its maths (`src/ocr/`, with their own dictionary) load when
-its menu row is chosen, and `@gladoffice/ocr` with tesseract.js only when Recognise is
-pressed; the first open carries only the row's label (2026-11-20).
+Recognise text's dialog and its maths (`src/ocr/`) load when its menu row is chosen, its
+own dictionary (the row's label included) with the menu rows, and `@gladoffice/ocr` with
+tesseract.js and the encoder (`src/codec.ts`) only when Recognise is pressed; the first open
+does not grow (2026-11-20).
 The other new tools are small pixel loops and load with the editor. The spot healing
 brush runs in the patch worker, inside that worker's 20 KB. None of the
 format modules (`src/formats/`, ag-psd, utif2, gifenc, jSquash) is in the editor's first

@@ -434,5 +434,4 @@ export default {
   yellow: 'Žlutá',
   black: 'Černá',
   absolute: 'Absolutní',
-  recogniseText: 'Recognise text (OCR)',
 } satisfies Record<keyof typeof en, string>

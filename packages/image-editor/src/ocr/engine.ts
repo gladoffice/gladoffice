@@ -4,7 +4,6 @@
 // Recognise, reading the area in the best orientation. Abort terminates the worker.
 import type { OcrPass, OcrRotation } from '@gladoffice/ocr'
 import { untilAborted } from '@gladoffice/platform/worker-task'
-import { toPng } from '../clipboard'
 import type { Pixels } from '../pixels'
 import { turnPixels, type Turn } from '../size/turn'
 
@@ -13,7 +12,8 @@ const TURNS: Record<Exclude<OcrRotation, 0>, Turn> = { 1: 'right', 2: 'half', 3:
 /** `pixels` turned `rotation` quarter turns clockwise, as a PNG */
 async function raster(pixels: Pixels, rotation: OcrRotation) {
   const turned = rotation ? turnPixels(pixels, TURNS[rotation]) : pixels
-  const png = new Uint8Array(await (await toPng(turned)).arrayBuffer())
+  const { encode } = await import('../codec')
+  const png = new Uint8Array(await (await encode(turned, 'image/png')).arrayBuffer())
   return { png, width: turned.width, height: turned.height }
 }
 

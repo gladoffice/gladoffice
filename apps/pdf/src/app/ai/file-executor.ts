@@ -10,7 +10,7 @@ import { bookmarkActions } from '@/app/navigation/bookmark-actions';
 import { protectActions } from '@/app/protect/protectActions';
 import { documentStore } from '@/app/stores/documentStore';
 import { readBookmarks, type Bookmark } from '@/engine/pdfium/bookmarks';
-import { OCR_LANGUAGES } from '@/engine/ocr/languages';
+import { PDF_OCR_CODES } from '@/engine/ocr/languages';
 import { edited, opTool, pageIndex, schema, type PdfOpDefinition } from './ops';
 import { PdfAgentFailure } from './page-executor';
 
@@ -171,7 +171,7 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
         pages: { ...schema.pages(1000), description: 'One-based page numbers; default all.' },
         languages: {
           type: 'array',
-          items: { type: 'string', enum: OCR_LANGUAGES.map((language) => language.code) },
+          items: { type: 'string', enum: [...PDF_OCR_CODES] },
           minItems: 1,
           maxItems: 3,
           uniqueItems: true,

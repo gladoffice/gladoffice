@@ -433,5 +433,4 @@ export default {
   yellow: 'เหลือง',
   black: 'ดำ',
   absolute: 'สัมบูรณ์',
-  recogniseText: 'Recognise text (OCR)',
 } satisfies Record<keyof typeof en, string>

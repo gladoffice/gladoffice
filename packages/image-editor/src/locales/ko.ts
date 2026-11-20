@@ -434,5 +434,4 @@ export default {
   yellow: '노란색',
   black: '검은색',
   absolute: '절대값',
-  recogniseText: 'Recognise text (OCR)',
 } satisfies Record<keyof typeof en, string>

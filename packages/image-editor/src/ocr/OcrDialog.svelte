@@ -5,7 +5,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte'
   import { OCR_LANGUAGES, ocrLanguagesWith, rememberedOcrLanguage, rememberOcrLanguage } from '@gladoffice/i18n/ocr-languages'
-  import { uiLang } from '@gladoffice/i18n/lazy-strings'
   import { isPlatformCancellation } from '@gladoffice/platform'
   import { nextPaint } from '@gladoffice/platform/yield-to-main'
   import DialogHeader from '../DialogHeader.svelte'
@@ -13,19 +12,16 @@
   import { ocrArea } from './area'
   import { recognise as read } from './engine'
   import { lineSpec, linesOf, textOf, type LineStyle, type OcrLine } from './lines'
-  import { ocrEn, ocrStringsFor, ocrText, type OcrKey } from './strings'
+  import { ocrText, type OcrKey } from './strings.svelte'
 
   let { ctx, close, style }: DialogProps & { style: LineStyle } = $props()
 
-  // svelte-ignore state_referenced_locally
-  const code = ctx.lang ?? 'en'
-  // the dialog's own strings: English at once, the reader's language when loaded
-  let own = $state.raw<Record<OcrKey, string>>(ocrEn)
-  void ocrStringsFor(code).then((strings) => (own = strings))
-  const ot = (key: OcrKey, params?: Record<string, string | number>) => ocrText(own, uiLang(code), key, params)
+  /** the dialog's own strings, in the UI language as it is now */
+  const ot = (key: OcrKey, params?: Record<string, string | number>) => ocrText(ctx.lang ?? 'en', key, params)
 
   /** the last language chosen in either OCR dialog, else the UI language's */
-  let language = $state(rememberedOcrLanguage(code))
+  // svelte-ignore state_referenced_locally
+  let language = $state(rememberedOcrLanguage(ctx.lang ?? 'en'))
   let phase = $state<'idle' | 'running' | 'done' | 'failed'>('idle')
   let lines = $state.raw<OcrLine[]>([])
   let result = $state('')

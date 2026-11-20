@@ -10,6 +10,7 @@ import type { Key } from '../i18n'
 import type { CommandDef } from '../tools/context'
 import { formatCombo } from '../keys'
 import { contentAwareFill, copyFromMenu, fitCanvas, pasteFromMenu, removeBackground, turnImage } from './actions'
+import { ocrText } from '../ocr/strings.svelte'
 import { redo, settle, undo } from './commands'
 import { runCommand } from './context'
 import { deselect, invert, reselect, selectAll } from './select'
@@ -103,7 +104,7 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
                 },
                 {
                   id: 'recognise-text',
-                  label: `${ed.t('recogniseText')}…`,
+                  label: `${ocrText(ed.code, 'ocrMenu')}…`,
                   run: () => void recogniseText(ed),
                   disabled: ed.busy,
                   mark: 'data-pe-recognise-text',

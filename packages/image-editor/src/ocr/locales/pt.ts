@@ -2,6 +2,7 @@
 import type { en } from './en'
 
 export default {
+  ocrMenu: 'Recognise text (OCR)',
   ocrTitle: 'Recognise text',
   ocrLanguage: 'Language',
   ocrArea: 'Area',
