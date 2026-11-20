@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Czy GladOffice otwiera bazę .db lub .sqlite?",
-      "a": "Nie. To binarne pliki baz danych, nie tekst SQL, i żadna aplikacja GladOffice ich nie otwiera."
+      "a": "Nie jako baza danych. Pliki są binarne, więc otwierają się w przeglądarce szesnastkowej, która pokazuje bajty i rozpoznaje plik SQLite jako SQLite. Nie odczytuje tabel ani wierszy."
     },
     {
       "q": "Jak zobaczyć tabelę ze zrzutu SQL jako arkusz?",

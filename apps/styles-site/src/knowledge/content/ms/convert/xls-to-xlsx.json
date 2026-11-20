@@ -41,7 +41,7 @@
       "text": "Penukar belum menyenaraikan apa yang tidak dapat dibawa, jadi semak carta dan pemformatan luar biasa selepas penukaran."
     },
     {
-      "text": "Jika penukar tidak boleh berjalan, fail dibuka sebagai `.xlsx` baharu dengan nilai, formula dan format tarikh sahaja, tanpa gayanya."
+      "text": "Jika penukar tidak dapat dijalankan, fail dibuka sebagai `.xlsx` baharu dengan nilai dan tarikh tetapi tanpa gaya asal. Kebanyakan formula dibawa masuk sebagai hasil terakhirnya sahaja."
     }
   ],
   "sections": [

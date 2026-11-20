@@ -51,7 +51,7 @@
           "text": "Każdy inny `.gz` jest pokazywany jako jeden zawarty plik, z nazwą zapisaną w nagłówku lub nazwą pliku bez `.gz`. Możesz stamtąd go otworzyć, np. dziennik w [Kod i tekst](apps/text)."
         },
         {
-          "text": "`.tar.gz` lub `.tgz` rozpakowujący się do ponad 2 GB jest odrzucany jako za duży. Pojedynczy plik ponad 500 MB jest na liście, ale nie jest wypakowywany."
+          "text": "Plik `.tar.gz` lub `.tgz`, który po wypakowaniu przekracza 500 MB, jest za duży do otwarcia. Pojedynczy plik większy niż 500 MB pojawia się na liście, ale nie jest wypakowywany."
         }
       ]
     }

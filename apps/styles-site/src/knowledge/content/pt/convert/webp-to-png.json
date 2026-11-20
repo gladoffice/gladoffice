@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como PNG",
-      "text": "Escolha Arquivo › Salvar Como…, selecione **Imagem PNG (.png)** em **Salvar como tipo** e escolha onde salvar."
+      "text": "Em Arquivo › Salvar como…, escolha **Imagem PNG (.png)** em **Tipo de arquivo**. O cartão **Opções de PNG** começa em **Cores completas**, que preserva cada pixel. Clique em **OK** e escolha onde salvar."
     }
   ],
   "kept": [
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "WebP animado abre só no primeiro quadro, então PNG é uma imagem estática."
+      "text": "Um WebP animado abre como quadros e é salvo como PNG animado (APNG) com as mesmas durações. Programas sem suporte a APNG exibem o primeiro quadro."
     },
     {
       "text": "PNG costuma ser maior que WebP, muitas vezes várias vezes maior para fotos."

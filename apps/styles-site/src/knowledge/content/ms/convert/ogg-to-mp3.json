@@ -1,6 +1,6 @@
 {
   "title": "Tukar OGG ke MP3 percuma, tanpa muat naik | GladOffice",
-  "description": "Tukar fail OGG berbunyi Vorbis atau Opus ke MP3 pada peranti anda, stereo 192 kbit/s. Percuma, tanpa muat naik atau akaun. Perubahan dan jawapan soalan.",
+  "description": "Tukar OGG dengan audio Vorbis atau Opus kepada MP3 pada peranti anda, 96 hingga 320 kbit/s. Percuma, tanpa muat naik atau akaun. Perubahan dan jawapan.",
   "h1": "Tukar OGG ke MP3",
   "lead": "Tukar fail Ogg Vorbis atau Ogg Opus menjadi MP3 yang diterima oleh setiap pemain.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai MP3",
-      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio MP3 (.mp3)** dalam Simpan sebagai jenis, dan simpan."
+      "text": "Pilih Fail › Simpan Sebagai, kemudian pilih **Audio MP3 (.mp3)** di bawah Simpan sebagai jenis. Dalam dialog **Simpan sebagai MP3**, pilih **Kadar bit** antara 96 hingga 320 kbit/s (nilai awal 192) dan tekan **Simpan**."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
   ],
   "changes": [
     {
-      "text": "Bunyi dinyahkod dan dikodkan semula sebagai MP3 pada 192 kbit/s: langkah kedua yang kehilangan data."
+      "text": "Audio dinyahkod dan dikodkan semula sebagai MP3 pada kadar bit yang anda pilih. Ini langkah kedua yang mengurangkan kualiti."
     },
     {
       "text": "Komen Vorbis (tajuk, artis) tidak disalin ke MP3."
@@ -55,7 +55,7 @@
     },
     {
       "q": "Adakah MP3 lebih besar daripada OGG?",
-      "a": "Selalunya, ya. Fail Ogg biasanya dikodkan pada kadar bit lebih rendah daripada 192 kbit/s, kadar tetap MP3."
+      "a": "Selalunya, ya. Fail Ogg biasanya menggunakan kadar bit lebih rendah daripada lalai MP3, iaitu 192 kbit/s. Pilih 96 atau 128 kbit/s dalam **Simpan sebagai MP3** untuk mendapatkan fail lebih kecil."
     }
   ],
   "related": [

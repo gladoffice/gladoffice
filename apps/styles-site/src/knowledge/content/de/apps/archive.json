@@ -33,7 +33,7 @@
     {
       "glyph": "download",
       "title": "In einen Ordner entpacken",
-      "text": "Wählen Sie Dateien aus und drücken Sie **Extrahieren** oder **Alle extrahieren**. Kann Ihr Browser in einen Ordner schreiben, wählen Sie einen aus. Die Dateien landen darin mit ihren Ordnerpfaden."
+      "text": "Wählen Sie Dateien aus und klicken Sie auf **Extrahieren** oder direkt auf **Alle extrahieren**. Kann der Browser in einen Ordner schreiben, wählen Sie einen aus. Die Ordnerstruktur bleibt beim Entpacken erhalten. Lässt sich eine Datei nicht entpacken, wird sie übersprungen und in der Statuszeile genannt."
     },
     {
       "glyph": "file-down",
@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Als ZIP speichern",
-      "text": "Datei › Speichern unter… › ZIP-Archiv (.zip) schreibt ein 7z-, TAR- oder GZ-Archiv als ZIP mit denselben Dateien und Ordnern. Eine ZIP-Datei wird unverändert gespeichert."
+      "text": "Mit Datei › Speichern unter › ZIP-Archiv (.zip) speichern Sie ein 7z-, TAR- oder GZ-Archiv als ZIP mit denselben Dateien und Ordnern. Nicht entpackbare Dateien werden ausgelassen und nach dem Speichern in einem Hinweis genannt. Ein ZIP bleibt unverändert."
     },
     {
       "glyph": "shield-check",
@@ -88,10 +88,10 @@
           "text": "Einige Dateien in ansonsten lesbaren Archiven: 7z mit PPMd, BZip2 oder BCJ2 und ZIP-Dateien mit einer anderen Komprimierung als Deflate oder unkomprimierter Speicherung. Solche Dateien werden aufgelistet. Beim Öffnen erscheint „Dieser Eintrag ist auf eine Weise komprimiert, die GladOffice nicht entpacken kann.“"
         },
         {
-          "text": "Eine `.tar.gz`- oder `.tgz`-Datei mit mehr als 2 GB entpacktem Inhalt wird mit „Dieses Archiv ist zu groß zum Öffnen.“ abgelehnt."
+          "text": "Ergibt eine `.tar.gz`- oder `.tgz`-Datei entpackt mehr als 500 MB, erscheint „Dieses Archiv ist zu groß zum Öffnen.“ Beim Auflisten muss das gesamte TAR im Speicher bleiben."
         },
         {
-          "text": "In einem soliden 7z-Archiv werden Dateien gemeinsam in Blöcken komprimiert. Ein Block, der entpackt größer als 2 GB wäre, verhindert das Entpacken aller darin enthaltenen Dateien."
+          "text": "In einem soliden 7z-Archiv sind Dateien blockweise zusammengefasst. Um eine Datei zu lesen, muss ihr ganzer Block entpackt werden. Ist er entpackt größer als 500 MB, lässt sich keine der darin enthaltenen Dateien entpacken."
         }
       ]
     }

@@ -62,14 +62,15 @@
       "h2": "Cara GladOffice menangani DOCX",
       "paragraphs": [
         "Aplikasi Dokumen membaca dan menulis DOCX di browser Anda. Saat menyimpan, bagian yang tidak Anda ubah ditulis kembali apa adanya; setiap penyimpanan diakhiri dengan perbaikan agar berkas tetap valid untuk Office.",
-        "DOCX dengan kata sandi pembuka didekripsi di browser setelah Anda memasukkan kata sandi, dan tetap memakai kata sandi saat disimpan."
+        "DOCX yang meminta kata sandi untuk dibuka didekripsi di browser setelah Anda memasukkan kata sandi. Kata sandi dipertahankan ketika berkas disimpan. Jika Anda menyimpannya sebagai DOC, ODT, RTF, Markdown, teks, atau halaman web, aplikasi membuat salinan tanpa kata sandi dan memberi tahu Anda.",
+        "Beranda › Gabungkan berkas dan Halaman › Sisipkan di aplikasi PDF juga menerima berkas DOCX, DOCM, DOC, ODT, dan RTF. Aplikasi Dokumen menata setiap berkas di latar belakang dan menghasilkan halaman yang sama seperti saat menggunakan Ekspor PDF di aplikasi tersebut."
       ]
     }
   ],
   "apps": [
     {
       "app": "doc",
-      "text": "Membuka dan mengedit DOCX dengan komentar, pelacakan perubahan, dan tata letak halaman, menyimpannya kembali, serta mengekspor PDF, halaman PNG, HTML, dan EPUB."
+      "text": "Membuka dan mengedit DOCX dengan komentar, perubahan terlacak, dan tata letak halaman, lalu menyimpannya kembali. File › Ekspor PDF membuat PDF dengan penanda berdasarkan judul. Ekspor Halaman sebagai Gambar dan File › Ekspor (HTML, EPUB) membuat salinan lain, sedangkan Simpan Sebagai dapat menulis DOC, ODT, RTF, templat, atau Markdown."
     }
   ],
   "compare": {

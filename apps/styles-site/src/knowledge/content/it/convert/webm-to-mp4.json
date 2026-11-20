@@ -1,6 +1,6 @@
 {
   "title": "Converti WebM in MP4 gratis nel browser | GladOffice",
-  "description": "Salva registrazioni WebM in MP4 sul dispositivo. Taglia prima una parte se vuoi. Gratis, senza account. Cosa resta e limiti di riproduzione.",
+  "description": "Salva registrazioni WebM dello schermo o del browser come MP4 con video H.264. Ritagliale se vuoi. Gratis e in locale, senza caricare file né creare un account.",
   "h1": "Converti WebM in MP4",
   "lead": "Trasforma una registrazione WebM in un file MP4.",
   "app": "video",
@@ -24,35 +24,27 @@
   ],
   "kept": [
     {
-      "text": "Le dimensioni dell'immagine della registrazione."
+      "text": "Le dimensioni della registrazione, se il codificatore H.264 del browser le supporta."
     },
     {
-      "text": "Salvando l'intero video: l'immagine VP9, VP8 o AV1, copiata senza ricodifica."
+      "text": "L’intera durata o solo la parte tra Imposta inizio e Imposta fine."
     },
     {
-      "text": "L'audio Opus o Vorbis, copiato nell'MP4."
+      "text": "L’audio, in AAC se il browser può codificarlo, altrimenti in Opus."
     }
   ],
   "changes": [
     {
-      "text": "Poiché MP4 può contenere VP9, VP8 e AV1, il video intero conserva quel codec anziché diventare H.264. I lettori che richiedono H.264, come alcuni vecchi telefoni, TV ed editor, potrebbero non riprodurlo. Al momento non si può scegliere H.264."
+      "text": "Le immagini VP9, VP8 o AV1 vengono sempre ricodificate in H.264, il codec atteso da lettori MP4, telefoni ed editor. C’è una perdita di qualità."
     },
     {
-      "text": "Una parte che non inizia esattamente su un fotogramma chiave viene ricodificata in H.264."
+      "text": "Se il codificatore non supporta le dimensioni della registrazione, l’MP4 viene ridotto per rientrare in 1920 × 1080 e compare un avviso."
     },
     {
       "text": "La trasparenza in un WebM VP9 o VP8 viene rimossa."
     },
     {
       "text": "In un browser senza WebCodecs, il video viene registrato mentre si riproduce: il salvataggio dura quanto il video e l'immagine viene ricodificata."
-    }
-  ],
-  "sections": [
-    {
-      "h2": "Se l'MP4 non si riproduce altrove",
-      "paragraphs": [
-        "L'app Video copia l'immagine WebM nell'MP4 e al momento non ha un'impostazione per ricodificare l'intero video in H.264. Se un programma richiede H.264, l'MP4 potrebbe non aprirsi lì. La maggior parte dei browser e molti lettori multimediali riproducono lo stesso WebM."
-      ]
     }
   ],
   "related": [

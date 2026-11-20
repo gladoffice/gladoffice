@@ -62,14 +62,15 @@
       "h2": "Cara GladOffice mengendalikan DOCX",
       "paragraphs": [
         "Aplikasi Dokumen membaca dan menulis DOCX dalam pelayar anda. Apabila anda menyimpan, bahagian yang tidak anda ubah ditulis semula seperti asal, dan setiap simpanan berakhir dengan langkah pembaikan yang memastikan fail sah untuk Office.",
-        "DOCX yang memerlukan kata laluan untuk dibuka dinyahsulit dalam pelayar selepas anda menaip kata laluan, dan mengekalkan kata laluannya apabila anda menyimpan."
+        "DOCX dengan kata laluan untuk dibuka dinyahsulit dalam pelayar selepas anda memasukkan kata laluan, dan kata laluan dikekalkan apabila disimpan. Menyimpannya sebagai DOC, ODT, RTF, Markdown, teks atau halaman web menghasilkan salinan tanpa kata laluan dan apl memberitahu anda.",
+        "Dalam apl PDF, Laman Utama › Gabung fail dan Halaman › Sisipkan turut menerima fail DOCX, DOCM, DOC, ODT dan RTF. Apl Dokumen menyusun tataletak setiap fail di latar belakang dan menghasilkan halaman yang sama seperti Eksport PDF dalam apl tersebut."
       ]
     }
   ],
   "apps": [
     {
       "app": "doc",
-      "text": "Membuka dan menyunting DOCX dengan komen, perubahan dijejak dan tataletak halaman, menyimpannya semula, serta mengeksport PDF, halaman PNG, HTML dan EPUB."
+      "text": "Membuka dan menyunting DOCX dengan komen, perubahan dijejak dan tataletak halaman, kemudian menyimpannya semula. Fail › Eksport PDF menghasilkan PDF dengan penanda buku berdasarkan tajuk. Eksport Halaman sebagai Imej dan Fail › Eksport (HTML, EPUB) menghasilkan salinan lain. Simpan Sebagai menulis DOC, ODT, RTF, templat atau Markdown."
     }
   ],
   "compare": {

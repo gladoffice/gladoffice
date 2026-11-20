@@ -2,7 +2,7 @@
   "title": "RTF na PDF za darmo, Rich Text w przeglądarce | GladOffice",
   "description": "Utwórz PDF z pliku Rich Text Format z WordPada, TextEdit lub narzędzia do raportów. W przeglądarce, z zachowaniem czcionek i tabel, bez wysyłania.",
   "h1": "Konwersja RTF na PDF",
-  "lead": "Zamień plik Rich Text Format w PDF o stałych stronach. RTF jest odczytywany, a PDF zapisywany w twojej przeglądarce.",
+  "lead": "Zamień plik Rich Text Format na PDF o stałym układzie stron.",
   "app": "doc",
   "why": {
     "h2": "Po co konwertować RTF na PDF",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Łącza internetowe i e-mailowe."
+    },
+    {
+      "text": "Akapity ze stylem nagłówka stają się zakładkami w panelu bocznym PDF-a."
     }
   ],
   "changes": [

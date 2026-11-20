@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como JPEG",
-      "text": "Elige Archivo › Guardar como… y selecciona **Imagen JPEG (.jpg)** en **Guardar como tipo**. El cuadro **Calidad** muestra un control de 1 a 100, inicialmente en 90, y el tamaño del archivo resultante. Pulsa **Aceptar** y elige dónde guardarlo."
+      "text": "Elige Archivo › Guardar como… y selecciona **Imagen JPEG (.jpg)** en **Tipo**. En **Opciones de JPEG**, el control de **Calidad** va de 1 a 100, empieza en 90 y muestra el tamaño del archivo resultante. Pulsa **Aceptar** y elige dónde guardarlo."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "Las zonas transparentes, habituales en logotipos y pegatinas WebP, se vuelven blancas."
     },
     {
-      "text": "Un WebP animado solo abre su primer fotograma, así que JPG es una imagen fija."
+      "text": "Un JPG contiene una imagen fija. Un WebP animado se abre como una serie de fotogramas que se acoplan con el superior sobre los demás. Para conservar otro, oculta los fotogramas que no quieras pulsando el ojo de cada uno en la tira de fotogramas."
     },
     {
       "text": "La imagen se comprime por segunda vez, con la calidad elegida. Un WebP con pérdidas ya perdió detalle y el JPG añade algo más de pérdida."
@@ -47,7 +47,7 @@
     {
       "h2": "Conservar transparencia o animación",
       "paragraphs": [
-        "Si el WebP tiene fondo transparente, guarda como PNG: consulta [WebP a PNG](convert/webp-to-png). Los WebP animados no conservan hoy su movimiento en Imagen porque solo se abre el primer fotograma."
+        "Si el WebP tiene un fondo transparente, guárdalo como PNG: consulta [WebP a PNG](convert/webp-to-png). Para conservar el movimiento de un WebP animado, guárdalo como GIF o PNG. La aplicación Imagen guarda la animación con las mismas duraciones."
       ]
     }
   ],

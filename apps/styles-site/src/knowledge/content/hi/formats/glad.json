@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "design",
-      "text": "डिज़ाइन खोलकर PNG, JPG, PDF, SVG, HTML, वीडियो और एनिमेटेड GIF निर्यात करता है।"
+      "text": "डिज़ाइन खोलता है और PNG, JPG, PDF, SVG, HTML, वीडियो और ऐनिमेटेड GIF, APNG या WebP एक्सपोर्ट करता है।"
     },
     {
       "app": "slides",

@@ -61,8 +61,8 @@
       "a": "Non. STL ne contient pas de couleurs, et l’application écrit un STL binaire ordinaire. Des formats comme 3MF conservent les couleurs, mais l’application Modèle 3D ne les écrit pas."
     },
     {
-      "q": "Mon GLB demande un décodeur. Que faire ?",
-      "a": "Il utilise une compression Draco, meshopt ou KTX2, illisible par l’application Modèle 3D. Réexportez-le sans compression depuis le logiciel qui l’a créé."
+      "q": "Un message indique qu’un décodeur n’a pas pu être chargé pour mon GLB. Que faire ?",
+      "a": "Le modèle utilise la compression Draco, meshopt ou KTX2. L’application charge le décodeur à la première ouverture d’un fichier qui en a besoin. Si vous êtes hors ligne et que ce décodeur n’a jamais été chargé, un message tel que « Impossible de charger le décodeur Draco. » apparaît. Rouvrez le fichier une fois la connexion rétablie."
     },
     {
       "q": "Un modèle animé s’imprime-t-il dans une pose ?",

@@ -54,6 +54,23 @@
   ],
   "sections": [
     {
+      "h2": "Ukládání a export",
+      "list": [
+        {
+          "text": "**EPUB** se zapisuje ve formátu EPUB 3 a obsahuje obálku a samostatný soubor pro každou kapitolu. Obsah je také ve formátu EPUB 2, aby seznam kapitol zobrazily i starší čtečky."
+        },
+        {
+          "text": "**AZW3** je formát čteček Kindle. Kindle soubor AZW3 přenesený kabelem přečte a zobrazí v části Knihy. Soubor EPUB přenesený stejným způsobem nepřečte."
+        },
+        {
+          "text": "**PDF** rozloží knihu na stránky A5 pro tisk. Čínské, japonské, korejské, arabské, thajské i další písmo zůstane skutečným textem, ve kterém lze hledat."
+        },
+        {
+          "text": "**DOCX** začíná každou kapitolu stylem Nadpis 1 a zachovává její nadpisy, odstavce a obrázky."
+        }
+      ]
+    },
+    {
       "h2": "Spolupráce s dalšími aplikacemi",
       "paragraphs": [
         "Jediné tlačítko převede knihu na dokument Word a otevře jej v [aplikaci Dokument](apps/doc). Opravte překlepy, přepište kapitolu nebo přidejte obálku a pak ji znovu exportujte jako EPUB."

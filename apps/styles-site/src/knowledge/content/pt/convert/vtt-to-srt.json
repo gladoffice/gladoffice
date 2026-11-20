@@ -51,6 +51,9 @@
     },
     {
       "text": "O cabeçalho `WEBVTT` e blocos `NOTE`, `STYLE` e `REGION` são descartados."
+    },
+    {
+      "text": "As linhas terminam com LF. Se um player antigo exigir CRLF do Windows, abra o novo arquivo e selecione CRLF no controle de fim de linha da barra de status."
     }
   ],
   "sections": [

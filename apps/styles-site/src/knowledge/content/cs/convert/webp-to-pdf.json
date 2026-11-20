@@ -55,7 +55,7 @@
     },
     {
       "q": "Mohu spojit WebP s JPG a PNG v jednom PDF?",
-      "a": "Ano. Dialog Sloučit soubory přijímá obrázky PNG, JPEG, GIF, BMP a WebP společně s PDF a soubory Office."
+      "a": "Ano. Dialog Sloučit soubory přijímá obrázky WebP, PNG, JPEG, GIF, BMP, AVIF, TIFF, HEIC a PSD i soubory PDF a Office."
     }
   ],
   "related": [

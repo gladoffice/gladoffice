@@ -1,6 +1,6 @@
 {
   "title": "Converti FLAC in MP3 gratis nel browser | GladOffice",
-  "description": "Converti FLAC senza perdita in MP3 sul tuo dispositivo a 192 kbit/s stereo. Gratis, senza caricamenti. Cosa succede a frequenze elevate, tag e copertine.",
+  "description": "Converti FLAC senza perdita in MP3 sul tuo dispositivo, a 96–320 kbit/s. Gratis, senza caricare file. Cosa succede a frequenze elevate, tag e copertine.",
   "h1": "Converti FLAC in MP3",
   "lead": "Crea una piccola copia di un FLAC senza perdita per un telefono, un'autoradio o un lettore che non accetta FLAC.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Salva come MP3",
-      "text": "Scegli File › Salva con nome, seleziona **Audio MP3 (.mp3)** in Tipo di file e salva."
+      "text": "Scegli File › Salva con nome e seleziona **Audio MP3 (.mp3)** in Tipo di file. Nella finestra **Salva come MP3**, scegli un **Bitrate** da 96 a 320 kbit/s (inizialmente 192) e premi **Salva**."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "L'MP3 usa compressione con perdita a 192 kbit/s costanti. Il FLAC resta senza perdita."
+      "text": "L’MP3 ha perdita di qualità e usa il bitrate costante selezionato. Il FLAC resta senza perdita."
     },
     {
       "text": "I FLAC ad alta risoluzione a 88,2, 96 o 192 kHz vengono ricampionati a 48 kHz."

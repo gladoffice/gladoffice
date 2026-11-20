@@ -19,7 +19,7 @@
     },
     {
       "title": "Simpan sebagai PNG",
-      "text": "Pilih File › Simpan Sebagai…, pilih **Gambar PNG (.png)** pada **Simpan sebagai jenis**, lalu pilih lokasi penyimpanan."
+      "text": "Pilih File › Simpan Sebagai…, lalu pilih **Gambar PNG (.png)** di **Simpan sebagai jenis**. Kartu **Opsi PNG** menggunakan **Warna penuh** pada awalnya, sehingga semua piksel dipertahankan. Tekan **OK** dan pilih lokasi penyimpanan."
     }
   ],
   "kept": [

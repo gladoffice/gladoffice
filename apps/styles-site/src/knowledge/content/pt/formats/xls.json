@@ -41,7 +41,8 @@
     {
       "h2": "Como o GladOffice abre XLS",
       "paragraphs": [
-        "O app Planilha abre `.xls` pelo conversor de documentos, uma compilação do LibreOffice que roda no navegador; uma caixa sobre a planilha mostra download e conversão, com botão Cancelar. Estilos, células mescladas e larguras de coluna são transferidos, e Salvar grava `.xls` novamente."
+        "O app Planilha abre `.xls` pelo conversor de documentos, uma compilação do LibreOffice que roda no navegador; uma caixa sobre a planilha mostra download e conversão, com botão Cancelar. Estilos, células mescladas e larguras de coluna são transferidos, e Salvar grava `.xls` novamente.",
+        "Se o conversor não puder rodar na página, um leitor integrado mais simples ainda consegue abrir o arquivo. Ele gera uma nova cópia `.xlsx` com os valores e formatos de data, sem opção de salvar em `.xls`. Como não lê a maioria das fórmulas XLS, nessas células ficam apenas os resultados."
       ]
     },
     {

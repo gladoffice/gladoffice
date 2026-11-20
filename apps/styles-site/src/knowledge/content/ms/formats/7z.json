@@ -58,7 +58,7 @@
       "h2": "Cara pembaca 7z berfungsi",
       "paragraphs": [
         "GladOffice membaca 7z dengan kod TypeScript sendiri yang ditulis berdasarkan LZMA SDK domain awam, tanpa WebAssembly. Pembaca dimuatkan hanya apabila anda membuka fail 7z pertama.",
-        "Blok yang saiznya melebihi 2 GB selepas dinyahmampat menghalang semua fail di dalamnya daripada dinyahmampat, dan mana-mana fail tunggal melebihi 500 MB disenaraikan tetapi tidak dinyahmampat."
+        "Jika saiz blok melebihi 500 MB selepas dinyahmampat, tiada fail di dalamnya boleh diekstrak. Mana-mana fail tunggal yang melebihi 500 MB disenaraikan tetapi tidak diekstrak."
       ]
     }
   ],

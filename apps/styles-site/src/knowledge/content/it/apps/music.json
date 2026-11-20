@@ -21,19 +21,23 @@
     },
     {
       "label": "Libreria musicale",
-      "text": "Più di 1,300 brani pronti da aprire come copia, incluse opere classiche da fonti di pubblico dominio."
+      "text": "1.502 brani pronti da aprire come copie: 1.270 originali e 232 opere classiche da spartiti di pubblico dominio."
+    },
+    {
+      "label": "Zoom",
+      "text": "Dal 50 % al 200 %. Quando apri uno spartito, è attivo **Adatta alla larghezza (fino al 100 %)**. Ctrl con la rotellina, Ctrl+= e Ctrl+− cambiano lo zoom, Ctrl+0 adatta di nuovo la larghezza e Ctrl+Alt+1 mostra il 100 %."
     }
   ],
   "features": [
     {
       "glyph": "pencil-line",
       "title": "Scrivi note sul pentagramma",
-      "text": "Fai clic sul pentagramma o digita da A a G per scrivere una nota e scegli la durata con i tasti da 1 a 7. Sono supportati legature di valore, terzine, punti, accordi su un gambo e fino a otto voci per pentagramma."
+      "text": "Fai clic sul pentagramma o digita una lettera da A a G per scrivere una nota e usa i tasti da 1 a 7 per sceglierne la durata. Puoi usare legature di valore, terzine, punti di valore, accordi su un unico gambo e una seconda voce. Uno spartito importato mostra fino a otto voci per pentagramma."
     },
     {
       "glyph": "layers",
       "title": "Accordi con accompagnamento",
-      "text": "Digita sigle come Am7 o D/F# sopra le battute. Le tracce Pad, Arpeggio, Linea di basso e Batteria suonano in base agli accordi e puoi trasformarle in note per modificarle."
+      "text": "Digita sigle di accordi come Am7 o D/F# sopra le battute. Le tracce di tappeto armonico, arpeggio, linea di basso e batteria seguono gli accordi nello stile scelto (pop, ballata, rock, disco, bossa nova o valzer). Puoi convertirle in note per modificarle."
     },
     {
       "glyph": "lightbulb",
@@ -48,12 +52,12 @@
     {
       "glyph": "repeat",
       "title": "Ritornelli, finali e salti",
-      "text": "Lo spartito conserva come scritti segni di ritornello, prima e seconda volta, D.C., D.S., segno e coda. La riproduzione li segue e **Loop** ripete le battute selezionate."
+      "text": "Lo spartito conserva come sono scritti i segni di ritornello, le caselle di prima e seconda volta, D.C., D.S., segno e coda. Nelle impostazioni del brano puoi aggiungere inizi o fini di ritornello e caselle a qualsiasi battuta. La riproduzione segue queste indicazioni e **Loop** ripete le battute selezionate."
     },
     {
       "glyph": "music-4",
-      "title": "Dinamiche, legature e abbellimenti",
-      "text": "La scheda **Segni** aggiunge legature di frase, dinamiche, forcelle, trilli, gruppetti, mordenti, tremolo, linee d'ottava, pizz. e arco e indicazioni espressive. Il testo cantato è mostrato sotto il pentagramma."
+      "title": "Dinamiche, legature di frase, testo cantato e altri segni",
+      "text": "La scheda **Segni** aggiunge legature di frase, dinamiche, forcelle, accenti, trilli, gruppetti, mordenti, tremoli, linee d’ottava, pizz. e arco, indicazioni espressive e segni di prova. Premi L o **Testo cantato** per scrivere le parole sotto le note, una sillaba alla volta."
     },
     {
       "glyph": "arrow-up-down",
@@ -62,8 +66,8 @@
     },
     {
       "glyph": "metronome",
-      "title": "Metronomo e conteggio iniziale",
-      "text": "Un metronomo scandisce ogni battito mentre il brano suona e un conteggio di una o due battute precede l'inizio."
+      "title": "Riproduzione, metronomo e conteggio iniziale",
+      "text": "La barra spaziatrice avvia o mette in pausa la riproduzione. I pulsanti Interrompi e Loop sono accanto a Riproduci. Il metronomo scandisce ogni movimento e, prima che il brano inizi, può suonare un conteggio di una o due battute."
     },
     {
       "glyph": "keyboard",
@@ -73,7 +77,7 @@
     {
       "glyph": "library",
       "title": "Una libreria di brani pronti",
-      "text": "Cerca nella libreria musicale per parole o tag, ascolta un brano e aprine una copia da modificare. I file degli spartiti sono CC0, liberi per qualsiasi uso."
+      "text": "Apri la libreria da File › Libreria musicale… o dal pulsante **Libreria**. Cerca per nome, atmosfera, uso, strumento o paese; in **Giochi** puoi filtrare per tipo di scena. Ascolta un brano e aprine una copia per modificarlo. Gli spartiti sono CC0, liberi per qualsiasi uso."
     },
     {
       "glyph": "printer",
@@ -83,14 +87,14 @@
     {
       "glyph": "sparkles",
       "title": "L'AI legge e modifica lo spartito",
-      "text": "Con un fornitore di AI configurato, l'assistente può leggere, scrivere e controllare lo spartito. Ogni modifica dell'AI è un passaggio annullabile."
+      "text": "L’assistente AI è facoltativo e resta nascosto finché non aggiungi il tuo fornitore di AI o non colleghi un agente. Allora può leggere, scrivere e controllare lo spartito. Ogni sua modifica si annulla in un passaggio."
     }
   ],
   "sections": [
     {
       "h2": "Apertura di altri file di notazione",
       "paragraphs": [
-        "Quando apri un MusicXML, MIDI o ABC, l'app lo converte nel proprio spartito e mostra un **Rapporto di conversione** di tutto ciò che non ha potuto trasferire esattamente, per parte e battuta. Le note non vengono mai inventate o corrette.",
+        "Quando apri un file MusicXML, compresso (`.mxl`) o no, un file MIDI o un file ABC, l’app lo converte nel proprio formato di spartito. Il **Rapporto di conversione** elenca per parte e battuta tutto ciò che non ha potuto conservare esattamente. Le note non vengono mai inventate o corrette.",
         "Un semplice file `.xml` si apre nell'app Codice e testo dalla Home. Per aprire un MusicXML salvato come `.xml`, usa File › Importa… nell'app Musica e spartiti."
       ]
     },

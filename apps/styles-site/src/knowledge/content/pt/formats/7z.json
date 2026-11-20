@@ -58,7 +58,7 @@
       "h2": "Como funciona o leitor 7z",
       "paragraphs": [
         "O GladOffice lê 7z com seu próprio código TypeScript, escrito com base no LZMA SDK de domínio público, sem WebAssembly. O leitor só carrega quando você abre seu primeiro arquivo 7z.",
-        "Um bloco que ultrapasse 2 GB ao ser descompactado impede a descompactação de todos os arquivos nele contidos, e qualquer arquivo individual acima de 500 MB aparece na lista, mas não é descompactado."
+        "Se um bloco ultrapassar 500 MB após a descompactação, nenhum de seus arquivos poderá ser extraído. Arquivos individuais acima de 500 MB são listados, mas não extraídos."
       ]
     }
   ],

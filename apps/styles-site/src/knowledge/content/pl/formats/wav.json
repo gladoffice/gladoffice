@@ -55,7 +55,7 @@
       "h2": "Jakie pliki WAV GladOffice odczytuje i zapisuje",
       "paragraphs": [
         "Aplikacja Audio samodzielnie odczytuje WAV: całkowitoliczbowy PCM 8-, 16-, 24- i 32-bitowy, zmiennoprzecinkowy 32- i 64-bitowy oraz nagłówek rozszerzalny. Inne kodowania, np. ADPCM lub µ-law, trafiają do dekodera przeglądarki, który może je otworzyć lub nie.",
-        "Zapisuje 16- lub 24-bitowy PCM ze wszystkimi kanałami w częstotliwości próbkowania pliku. WAV 24-bitowy, 32-bitowy lub zmiennoprzecinkowy zapisuje jako 24-bitowy, a 8- lub 16-bitowy jako 16-bitowy. Plik zawiera prosty nagłówek i próbki, bez bloku `LIST`."
+        "Zapisuje wszystkie kanały w 16- lub 24-bitowym PCM z częstotliwością próbkowania pliku. WAV 24-bitowy, 32-bitowy lub zmiennoprzecinkowy zapisuje się jako 24-bitowy, a 8- lub 16-bitowy jako 16-bitowy. Znaczniki pozostają punktami cue z tekstem i długością zakresu. Po otwarciu WAV-a punkty cue są pokazywane jako znaczniki. Inne dane `LIST`, np. tytuł, nie są zapisywane."
       ]
     }
   ],

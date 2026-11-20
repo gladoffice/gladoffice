@@ -47,7 +47,13 @@
       "text": "`<font color>` dan tag lain dihapus, sehingga warna hilang. Teks di dalamnya tetap."
     },
     {
-      "text": "Kode posisi seperti `{\\an8}` tidak dikonversi dan tetap dalam teks. Hapus, atau atur posisi `line:` pada cue secara manual."
+      "text": "Kode posisi seperti `{\\an8}` dihapus, sehingga takarir yang seharusnya berada di atas gambar ditampilkan di bawah. Tambahkan pengaturan `line:` secara manual pada entri takarir untuk memindahkannya."
+    },
+    {
+      "text": "Karakter `&`, `<`, dan `>` dalam teks ditulis sebagai `&amp;`, `&lt;`, dan `&gt;` sesuai aturan WebVTT, dan `&nbsp;` menjadi spasi tak terputus."
+    },
+    {
+      "text": "Baris kosong di dalam entri takarir dihapus karena baris kosong menandai akhir entri di WebVTT."
     },
     {
       "text": "Berkas ditulis sebagai UTF-8, apa pun pengodean yang dipakai SRT."
@@ -68,7 +74,7 @@
     },
     {
       "q": "Bagaimana jika SRT saya memiliki cue rusak?",
-      "a": "Blok tanpa baris waktu valid dilewati. Cue lain dikonversi."
+      "a": "Blok tanpa baris waktu yang valid, atau dengan waktu akhir yang sama dengan atau mendahului waktu awal, dilewati. Entri takarir lainnya tetap dikonversi."
     }
   ],
   "related": [

@@ -41,7 +41,7 @@
       "text": "El conversor aún no enumera lo que no pudo conservar, así que revisa gráficos y formatos especiales tras guardar."
     },
     {
-      "text": "Si el conversor no puede ejecutarse, el archivo se abre como un `.xlsx` nuevo solo con valores, fórmulas y formatos de fecha."
+      "text": "Si el conversor no puede ejecutarse, el archivo se abre como un `.xlsx` nuevo sin sus estilos. Las fórmulas se adaptan a la sintaxis de Excel y las fechas siguen siendo fechas. Si una fórmula no tiene equivalente en Excel, por ejemplo porque utiliza una función exclusiva de LibreOffice, solo se conserva su valor."
     }
   ],
   "sections": [

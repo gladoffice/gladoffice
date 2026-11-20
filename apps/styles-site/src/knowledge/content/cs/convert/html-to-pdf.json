@@ -58,7 +58,7 @@
     {
       "h2": "Další způsoby tvorby PDF z HTML",
       "paragraphs": [
-        "Pro PDF s označitelným textem otevřete HTML v [aplikaci Kód a text](apps/text) a zvolte Soubor › Tisk. Tiskový dialog prohlížeče je pak uloží jako PDF. Náhled ukazuje stránku bez skriptů a načítání z jiných webů.",
+        "Chcete-li PDF s označitelným textem, otevřete HTML v aplikaci [Kód a text](apps/text) a zvolte Soubor › Tisk…. V dialogu prohlížeče pak můžete uložit do PDF. Náhled neobsahuje skripty a nenačítá nic z jiných webů.",
         "Pro úpravy obsahu nejprve otevřete soubor v [aplikaci Dokument](apps/doc) přes Soubor › Otevřít v editoru › Dokument. Změní stránku na upravitelný dokument bez vlastního webového rozložení a Soubor › Exportovat PDF zapíše PDF se skutečným textem."
       ]
     }

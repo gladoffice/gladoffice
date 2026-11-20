@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka persembahan dan pergi ke slaid",
-      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka… dan pilih persembahan. Klik slaid yang dikehendaki dalam jalur slaid."
+      "text": "Tekan **Buka Persembahan** pada halaman ini, pilih Fail › Buka… dan pilih persembahan. Klik slaid yang anda mahu pada jalur slaid."
     },
     {
       "title": "Pilih PNG dan saiz",
@@ -63,6 +63,10 @@
     {
       "q": "Adakah fon saya kelihatan betul dalam imej?",
       "a": "Ya, bagi fon yang ada dalam aplikasi: eksport membawa bahagian fon yang diperlukan oleh slaid ke dalam imej. Fon yang tiada dilukis dengan fon serupa, seperti dalam editor."
+    },
+    {
+      "q": "Adakah Penukaran kelompok menyimpan setiap slaid sebagai PNG?",
+      "a": "Tidak. Satu PNG sahaja dihasilkan bagi setiap persembahan, daripada slaid pertama. Untuk mendapatkan semua slaid, tetapkan **Halaman** kepada **Semua** dalam dialog eksport. Semuanya disimpan dalam satu ZIP."
     }
   ]
 }

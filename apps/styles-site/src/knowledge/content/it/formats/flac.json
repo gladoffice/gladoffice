@@ -52,7 +52,7 @@
       "h2": "Cosa scrive GladOffice in FLAC",
       "paragraphs": [
         "L'app Audio ha un proprio codificatore FLAC, con predittori fissi e LPC e codifica Rice. Mantiene tutti i canali, fino a otto, e la frequenza di campionamento del file e scrive a 16 o 24 bit. Decodificando il file si recupera ogni campione.",
-        "Scrive a 24 bit quando il suono proviene da WAV a 24 bit, 32 bit o in virgola mobile e a 16 bit negli altri casi. L'unico blocco di metadati è `STREAMINFO` con la somma MD5; niente tag né copertina."
+        "Salva mantiene la profondità in bit del file aperto, 16 o 24 bit, letta dalla sua intestazione. Salva con nome propone **Audio FLAC, 16 bit** e **Audio FLAC, 24 bit**, con la profondità del file al primo posto. L’unico blocco di metadati è `STREAMINFO`, con la somma MD5; non si salvano tag né immagini di copertina."
       ]
     }
   ],
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Un FLAC a 24 bit resta a 24 bit in GladOffice?",
-      "a": "Non con Salva. Il browser decodifica FLAC senza indicarne la profondità in bit, quindi l'app Audio lo salva a 16 bit. Per conservare 24 bit, scegli File › Salva con nome e **Audio WAV, 24 bit**."
+      "a": "Sì. L’app Audio legge la profondità in bit dall’intestazione del FLAC, perché il decodificatore del browser non la comunica. Salva scrive di nuovo 24 bit. Un FLAC a 16 bit resta a 16 bit a meno che tu scelga **Audio FLAC, 24 bit** in Salva con nome."
     },
     {
       "q": "Tag e copertina vengono conservati?",

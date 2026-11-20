@@ -110,7 +110,7 @@
   "faq": [
     {
       "q": "Mohu tu otevřít soubor SVG nebo MusicXML?",
-      "a": "SVG se v aplikaci Kód a text otevře s náhledem obrázku. Partitura `.musicxml` se místo toho otevře v aplikaci [Hudba a noty](apps/music)."
+      "a": "Kresba `.svg` se otevře v [editoru Vektorová grafika SVG](apps/svg). Soubor › Otevřít v aplikaci › Kód a text zobrazí zdroj XML vedle náhledu. Partitura `.musicxml` se otevře v aplikaci [Hudba a noty](apps/music)."
     }
   ]
 }

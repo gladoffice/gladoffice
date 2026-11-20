@@ -16,8 +16,8 @@
       "text": "Ne. Aplikace Písmo je prohlížeč."
     },
     {
-      "label": "Neotevře",
-      "text": "Kolekce písem (`.ttc`, `.otc`)"
+      "label": "Kolekce písem (`.ttc`, `.otc`)",
+      "text": "Otevře se první písmo v souboru a příkaz Uložit jako zapíše právě toto písmo. Ostatní nelze vybrat."
     }
   ],
   "features": [

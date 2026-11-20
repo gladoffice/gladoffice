@@ -55,15 +55,15 @@
     {
       "h2": "O que o app Imagem faz com WebP",
       "paragraphs": [
-        "O app Imagem abre WebP com o decodificador do navegador e salva com transparência na qualidade escolhida em Salvar Como (90 inicialmente). WebP animado abre no primeiro quadro. Ao salvar uma imagem alterada, metadados EXIF e XMP e perfil de cor não são gravados.",
-        "WebP é salvo com o codificador do navegador, presente em Chrome, Edge e Firefox; o resultado pode variar um pouco entre eles. Safari não tem codificador WebP, então uma imagem salva como WebP ali recebe dados PNG sob o nome `.webp`. Salve como WebP em outro navegador."
+        "O aplicativo Imagem abre WebP com o decodificador do navegador e o salva com transparência, com perdas na qualidade escolhida (inicialmente 90) ou preservando cada pixel se **Sem perdas** estiver marcado. Um WebP animado abre em quadros com suas durações e é salvo novamente como animação. Ao salvar uma imagem alterada, os metadados EXIF e XMP e o perfil de cor não são gravados.",
+        "WebP com perdas usa o codificador do navegador, disponível no Chrome, Edge e Firefox. O resultado pode variar um pouco entre eles. WebP sem perdas usa o codificador do próprio GladOffice. O Safari não grava WebP: Salvar como não oferece o formato e um `.webp` editado é salvo como PNG ao lado do original."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Abre e edita WebP e salva com transparência na qualidade escolhida. Salva WebP como PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP ou ICO."
+      "text": "Abre e edita WebP estático ou animado. Salva com ou sem perdas, preservando a transparência, ou converte para PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP ou ICO."
     }
   ],
   "compare": {

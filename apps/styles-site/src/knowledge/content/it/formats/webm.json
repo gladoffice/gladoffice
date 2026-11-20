@@ -41,10 +41,10 @@
           "text": "L'[app Video](apps/video) riproduce WebM con il lettore del browser. Un WebM registrato nel browser spesso non ha durata nell'intestazione; l'app la trova prima della riproduzione."
         },
         {
-          "text": "Salva WebM con VP9, AV1 o VP8, il primo che il browser codifica, e audio Opus o Vorbis."
+          "text": "Salva WebM con video VP9, o VP8 se il browser non codifica VP9, e audio Opus o Vorbis."
         },
         {
-          "text": "Un WebM salvato in MP4 conserva le immagini VP9, AV1 o VP8 se si salva l'intero video, perché MP4 può contenere anche questi codec."
+          "text": "Se salvi un WebM come MP4, il video VP9, VP8 o AV1 viene ricodificato in H.264 e l’audio Opus diventa AAC se il browser può codificarlo."
         },
         {
           "text": "La trasparenza di un WebM VP9 o VP8 non viene conservata al salvataggio."

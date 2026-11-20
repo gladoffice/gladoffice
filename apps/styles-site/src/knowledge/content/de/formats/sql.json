@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Kann GladOffice eine .db- oder .sqlite-Datenbank öffnen?",
-      "a": "Nein. Das sind binäre Datenbankdateien, kein SQL-Text. Keine GladOffice-App öffnet sie."
+      "a": "Nicht als Datenbank. Diese Dateien sind binär und öffnen sich daher in der Hex-Ansicht. Sie zeigt die Bytes an und kennzeichnet SQLite-Dateien als SQLite. Tabellen oder Zeilen werden nicht gelesen."
     },
     {
       "q": "Wie sehe ich eine Tabelle aus einem SQL-Dump als Tabellenblatt?",

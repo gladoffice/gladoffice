@@ -35,6 +35,9 @@
     },
     {
       "text": "El orden de las filas del cuadro, una página por foto."
+    },
+    {
+      "text": "La orientación del teléfono al hacer la foto: si los datos EXIF indican una orientación distinta, la foto se gira o se refleja para que aparezca derecha en la página."
     }
   ],
   "changes": [
@@ -64,5 +67,11 @@
     "convert/webp-to-pdf",
     "formats/jpg",
     "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "¿Puedo crear un PDF independiente para cada foto?",
+      "a": "Sí. La conversión por lotes, enlazada debajo de los pasos, crea un PDF por imagen. **Tamaño de página** empieza en **Ajustar a la imagen** y **Margen (mm)** se aplica a A4 y Carta."
+    }
   ]
 }

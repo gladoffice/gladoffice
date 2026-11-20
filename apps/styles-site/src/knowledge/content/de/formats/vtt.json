@@ -47,6 +47,12 @@
           "text": "Bei der SRT-Umwandlung entfallen Header, Untertitelkennungen und -einstellungen sowie `NOTE`-, `STYLE`- und `REGION`-Blöcke. `<i>`, `<b>` und `<u>` bleiben; Sprecher- und Klassen-Tags werden entfernt."
         }
       ]
+    },
+    {
+      "h2": "WebVTT im Videoeditor",
+      "paragraphs": [
+        "Eine `.vtt`-Datei kann die Untertitel für ein im [Videoeditor](apps/movie) erstelltes Video liefern. Ziehen Sie sie auf das Video oder wählen Sie „Untertitel importieren…“ im Menü der Untertitelspur. Cue-Einstellungen und Gestaltung werden nicht übernommen. „Untertitel exportieren (.vtt)“ im selben Menü speichert die Untertitel wieder als WebVTT. Der HyperFrames-Export legt eine Datei `captions.vtt` ins ZIP."
+      ]
     }
   ],
   "apps": [
@@ -89,7 +95,7 @@
   "faq": [
     {
       "q": "Kann ich das Video mit diesen Untertiteln in GladOffice ansehen?",
-      "a": "Nein. Die [App Video](apps/video) spielt das Video, lädt aber keine Untertiteldateien."
+      "a": "Nicht in der [Video-App](apps/video): Sie spielt Videodateien ab, ohne Untertitel zu laden. Im Videoeditor importierte Untertitel werden über das dort erstellte Video gelegt."
     }
   ]
 }

@@ -58,7 +58,7 @@
       "h2": "Cara kerja pembaca 7z",
       "paragraphs": [
         "GladOffice membaca 7z dengan kode TypeScript sendiri yang dibuat berdasarkan LZMA SDK domain publik, tanpa WebAssembly. Pembaca hanya dimuat saat Anda membuka 7z pertama.",
-        "Blok yang hasil ekstraksinya melebihi 2 GB membuat semua berkasnya tidak dapat diekstrak; berkas tunggal di atas 500 MB tetap dicantumkan, tetapi tidak diekstrak."
+        "Jika hasil ekstraksi sebuah blok melebihi 500 MB, seluruh berkas dalam blok itu tidak dapat diekstrak. Berkas tunggal dengan hasil ekstraksi di atas 500 MB dicantumkan, tetapi tidak diekstrak."
       ]
     }
   ],

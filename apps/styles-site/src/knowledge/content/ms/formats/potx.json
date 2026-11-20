@@ -76,7 +76,7 @@
   "faq": [
     {
       "q": "Bolehkah saya menyunting templat itu sendiri?",
-      "a": "Bukan sebagai `.potx`: GladOffice membuka templat tetapi tidak menulisnya. Anda boleh mengubah induk persembahan baharu melalui Paparan › Induk Slaid dan menyimpannya sebagai PPTX."
+      "a": "Bukan sebagai `.potx`: GladOffice membuka templat tetapi tidak menulisnya dalam format itu. Anda boleh mengubah induk persembahan baharu melalui butang Induk Slaid pada bar status dan menyimpannya sebagai PPTX."
     },
     {
       "q": "Adakah induk dan tataletak dikekalkan?",

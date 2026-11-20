@@ -53,7 +53,8 @@
       "h2": "Imagens das páginas ou imagens internas",
       "paragraphs": [
         "Para imagens renderiza páginas inteiras. Se quiser apenas fotos e gráficos inseridos no PDF, escolha Converter › Extrair imagens. Ele salva cada imagem no próprio formato (fotos JPEG intactas, outras imagens como PNG), pode ignorar ícones minúsculos e mantém uma cópia das imagens repetidas. Você também pode escolher **Converter tudo para PNG** ali.",
-        "Para copiar uma imagem, escolha a ferramenta Selecionar, clique na imagem e escolha **Copiar imagem** ou **Salvar imagem como…** no menu."
+        "Para copiar uma imagem, escolha a ferramenta Selecionar, clique na imagem e escolha **Copiar imagem** ou **Salvar imagem como…** no menu.",
+        "A conversão em lote para PNG usa apenas a primeira página de cada PDF, a 150 dpi. Para obter todas as páginas de um PDF, use Converter › Para imagens aqui."
       ]
     }
   ],

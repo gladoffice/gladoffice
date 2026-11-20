@@ -57,7 +57,7 @@
   "faq": [
     {
       "q": "Existuje limit velikosti?",
-      "a": "Ano. Jeden soubor se může rozbalit na 500 MB a všechny dohromady na 2 GB. Soubor nad limitem se vypíše, ale nelze ho rozbalit, a potom nelze zapsat ZIP."
+      "a": "Ano. Jeden rozbalený soubor smí mít nejvýše 500 MB a všechny dohromady 2 GB. Soubor nad limitem se v seznamu zobrazí, ale nerozbalí se. ZIP se zapíše bez něj a oznámení uvede jeho název."
     }
   ]
 }

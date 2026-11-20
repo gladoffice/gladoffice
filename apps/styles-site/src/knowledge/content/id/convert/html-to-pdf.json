@@ -58,7 +58,7 @@
     {
       "h2": "Cara lain membuat PDF dari HTML",
       "paragraphs": [
-        "Untuk PDF dengan teks yang bisa dipilih, buka HTML di [aplikasi Kode & Teks](apps/text) lalu pilih File › Cetak…. Dialog cetak browser lalu bisa menyimpannya sebagai PDF. Pratinjau menampilkan halaman dengan skrip dihapus dan tanpa memuat apa pun dari situs lain.",
+        "Untuk PDF dengan teks yang dapat dipilih, buka berkas HTML di [aplikasi Kode & Teks](apps/text), lalu pilih File › Cetak…. Gunakan dialog cetak browser untuk menyimpannya sebagai PDF. Pratinjau menampilkan halaman tanpa skrip atau konten yang dimuat dari situs lain.",
         "Untuk mengedit konten dahulu, buka berkas di [aplikasi Dokumen](apps/doc) melalui File › Buka dengan › Dokumen. Halaman diubah menjadi dokumen yang bisa diedit, tanpa tata letak asli halaman web, dan File › Ekspor PDF menulis PDF dengan teks asli."
       ]
     }

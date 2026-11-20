@@ -15,11 +15,11 @@
     },
     {
       "title": "Vérifiez les titres",
-      "text": "Utilisez le bouton Plan pour voir les titres. Chaque titre `#` commence un nouveau chapitre."
+      "text": "Ouvrez le menu **Plan** pour afficher les titres. Chaque titre `#` ouvre un nouveau chapitre."
     },
     {
       "title": "Exportez en EPUB",
-      "text": "Choisissez Fichier › Exporter au format EPUB."
+      "text": "Choisissez Fichier › Exporter en EPUB…. Le livre est créé à partir du texte présent dans l’éditeur, y compris les modifications non enregistrées."
     },
     {
       "title": "Choisissez l’emplacement",
@@ -48,7 +48,7 @@
       "text": "Seules les images intégrées au Markdown sous forme d’adresses `data:` entrent dans le livre. Une image liée par chemin ou adresse web devient son texte alternatif."
     },
     {
-      "text": "Le titre est le nom du fichier. Aucun auteur n’est renseigné."
+      "text": "Depuis le menu Fichier, le livre prend le nom du fichier. La conversion par lots utilise plutôt le premier titre du texte, ou le nom du fichier s’il n’y en a pas. Aucun auteur n’est défini."
     },
     {
       "text": "La langue du livre est celle de votre interface GladOffice."
@@ -70,6 +70,10 @@
     {
       "q": "Pourquoi Exporter au format EPUB manque-t-il dans Fichier ?",
       "a": "Cette commande n’apparaît que pour les Markdown (`.md` ou `.markdown`). Pour un `.txt` écrit en Markdown, utilisez d’abord Fichier › Enregistrer sous… avec un nom en `.md`."
+    },
+    {
+      "q": "Puis-je retirer la table des matières ?",
+      "a": "Pas depuis le menu Fichier : les livres qu’il crée listent toujours les titres de niveaux 1 et 2. En conversion par lots, désactivez **Table des matières** sous Paramètres › EPUB : la navigation du livre n’affichera alors que ses chapitres."
     }
   ],
   "related": [

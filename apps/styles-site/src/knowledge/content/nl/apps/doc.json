@@ -24,7 +24,7 @@
     {
       "glyph": "file-text",
       "title": "Word-bestanden openen en opslaan",
-      "text": "DOCX, DOCM, DOTX en DOTM worden geopend en opgeslagen in hun eigen formaat. Onaangeraakte bestandsonderdelen worden ongewijzigd teruggeschreven en elke opslag eindigt met een herstelstap voor Office-compatibiliteit."
+      "text": "DOCX, DOCM, DOTX en DOTM worden in hetzelfde formaat geopend en opgeslagen. Niet-aangepaste onderdelen worden ongewijzigd teruggeschreven. Elke opslagbeurt eindigt met een reparatiestap voor compatibiliteit met Office. Macro's in DOCM en DOTM blijven behouden maar worden nooit uitgevoerd. Opslaan als waarschuwt voordat ze bij omzetting naar DOCX wegvallen."
     },
     {
       "glyph": "history",
@@ -34,7 +34,7 @@
     {
       "glyph": "download",
       "title": "PDF, afbeeldingen, webpagina's en e-books exporteren",
-      "text": "Bestand › PDF exporteren schrijft een PDF met echte, selecteerbare tekst. Pagina's exporteren als afbeeldingen… schrijft één PNG per pagina en Bestand › Exporteren maakt een HTML-pagina, websitemap of EPUB-boek."
+      "text": "Bestand › PDF exporteren maakt een PDF met selecteerbare tekst en een bladwijzer voor elke kop. Pagina's exporteren als afbeeldingen… maakt een PNG per pagina. Bestand › Exporteren maakt een HTML-pagina, een map met een website of een EPUB-boek."
     },
     {
       "glyph": "message-square-text",
@@ -48,28 +48,28 @@
     },
     {
       "glyph": "layout-grid",
-      "title": "Pagina-indeling",
-      "text": "Secties kunnen een eigen papierformaat en afdrukstand hebben. Kolommen, kop- en voetteksten met paginanummers, paginakleur, randen en watermerken verschijnen zoals ze worden afgedrukt."
+      "title": "Pagina-indeling en ontwerp",
+      "text": "Elke sectie kan een eigen papierformaat, marges en afdrukstand hebben. Kolommen, pagina- en sectie-einden, kop- en voetteksten met paginanummers, paginakleur, randen en watermerken worden weergegeven zoals ze worden afgedrukt. Op **Ontwerp** wijzig je het documentthema, de kleuren en lettertypen. Met **DESIGN.md importeren…** neem je die over uit een ontwerpbestand."
     },
     {
-      "glyph": "sigma",
-      "title": "Vergelijkingen",
-      "text": "Voeg vergelijkingen in en bewerk ze. Ze worden getekend met Cambria Math als je apparaat dat heeft, anders met STIX Two Math, een wiskundelettertype dat GladOffice zelf levert."
+      "glyph": "table",
+      "title": "Tabellen, afbeeldingen, vormen en vergelijkingen",
+      "text": "Via het tabblad **Invoegen** voeg je tabellen, afbeeldingen, grafieken, vormen, WordArt, tekstvakken, initiaalletters, voorbladen, symbolen, links, bladwijzers en kruisverwijzingen toe. Uit de bibliotheek **SVG-illustraties** voeg je tekeningen of pictogrammen toe. Vergelijkingen typ je in LaTeX. Ze worden weergegeven in Cambria Math als je apparaat dat lettertype heeft, anders in STIX Two Math, een wiskundelettertype dat GladOffice zelf levert."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Achtergronden verwijderen en afbeeldingen bewerken",
+      "text": "Selecteer een afbeelding en kies Afbeeldingsopmaak › **Achtergrond verwijderen**. **In één klik verwijderen** vindt het onderwerp met U²-Net, een klein AI-model dat op je apparaat draait, en maakt de rest transparant. Met **Op kleur** verwijder je de kleur waarop je klikt. Het model wordt één keer van de eigen site van GladOffice gedownload (ongeveer 5 MB) en werkt daarna offline. **Afbeelding bewerken** opent de afbeelding in de [app Afbeelding](apps/image) over de pagina."
+    },
+    {
+      "glyph": "highlighter",
+      "title": "Tekenen en lezen",
+      "text": "Op **Tekenen** vind je een pen, markeerstift en gum om inkt op de pagina aan te brengen of te wissen. Via **Beeld** wissel je tussen Afdrukweergave, Webindeling, Overzicht, Leesmodus en Paginavoorbeeld. Je kunt ook het navigatiedeelvenster, een liniaal, rasterlijnen of een gesplitst venster weergeven."
     },
     {
       "glyph": "lock-keyhole",
-      "title": "Bestanden met wachtwoordbeveiliging",
-      "text": "DOCX-, DOCM-, DOTX- en DOTM-bestanden die zijn versleuteld door Word 2007 of later of door LibreOffice worden na het invoeren van het wachtwoord in je browser ontsleuteld en behouden het bij opslaan. Andere versleutelingsmethoden worden geweigerd."
-    },
-    {
-      "glyph": "shield-check",
-      "title": "Macro's behouden, nooit uitgevoerd",
-      "text": "Macro's in een DOCM- of DOTM-bestand blijven als gegevens behouden en worden terug opgeslagen, maar nooit uitgevoerd. Opslaan als DOCX verwijdert ze; het dialoogvenster Opslaan als meldt dit vooraf."
-    },
-    {
-      "glyph": "type",
-      "title": "Lettertypen op elke computer",
-      "text": "GladOffice-lettertypen zien er overal hetzelfde uit; ook de geïnstalleerde lettertypen op je apparaat staan in de lijst."
+      "title": "Wachtwoorden en bewerkingsbeperkingen",
+      "text": "DOCX-, DOCM-, DOTX- en DOTM-bestanden die zijn versleuteld met Word 2007 of nieuwer of met LibreOffice, worden na invoer van het wachtwoord in je browser ontsleuteld en behouden het wachtwoord bij het opslaan. Andere versleutelingsmethoden worden geweigerd. Met Controleren › Document beveiligen beperk je bewerkingen tot bijgehouden wijzigingen, opmerkingen, formulieren invullen of alleen lezen. Je kunt ook een wachtwoord voor wijzigen instellen en de auteur en organisatie uit het bestand verwijderen."
     },
     {
       "glyph": "file-code",
@@ -78,8 +78,8 @@
     },
     {
       "glyph": "sparkles",
-      "title": "Schrijven en vertalen met AI",
-      "text": "Nadat je een AI-provider hebt toegevoegd, schrijft en vertaalt de assistent in het document. AI-bewerkingen kun je net als je eigen bewerkingen ongedaan maken."
+      "title": "AI-assistent",
+      "text": "Zodra je de sleutel van je eigen AI-aanbieder toevoegt, verschijnt de assistent. Die kan schrijven, vertalen, opmerkingen oplossen en revisies samenvatten. Zijn bewerkingen kun je net als je eigen werk ongedaan maken. Een agent die je zelf uitvoert, zoals Claude Code of Codex, kan ook aan het geopende document werken via MCP of de opdrachtregel. Achtergrond verwijderen heeft geen van beide nodig: het model is ingebouwd."
     }
   ],
   "sections": [
@@ -87,13 +87,22 @@
       "h2": "Word-bestanden openen",
       "paragraphs": [
         "De app Document maakt zelf de pagina-indeling, in je browser. Pagina-einden kunnen op een andere plaats vallen dan in Word, meestal als een lettertype uit het document niet op je apparaat staat.",
-        "Ontbrekende Calibri-, Cambria- en andere Office-lettertypen worden weergegeven met vervangers met dezelfde breedte."
+        "Ontbrekende Office-lettertypen, zoals Calibri en Cambria, worden weergegeven met vervangende lettertypen van dezelfde breedte. In de lijst staan de eigen lettertypen van GladOffice, die er op elke computer hetzelfde uitzien, en de lettertypen die op je apparaat staan."
       ]
     },
     {
       "h2": "Opslaan en exporteren",
       "paragraphs": [
-        "Bestand › PDF exporteren en Afdrukken schrijven de pagina's exact zoals het paginavoorbeeld ze toont. Een document van 38 pagina's wordt op een verder ongebruikte computer in ongeveer vijf seconden naar PDF geëxporteerd."
+        "Bestand › PDF exporteren en Afdrukken schrijven de pagina's exact zoals het paginavoorbeeld ze toont. Een document van 38 pagina's wordt op een verder ongebruikte computer in ongeveer vijf seconden naar PDF geëxporteerd.",
+        "De bladwijzers in de PDF volgen Kop 1 tot en met Kop 6, ingesprongen per niveau. De PDF opent met de bladwijzers zichtbaar. Koppen in tabellen, tekstvakken, kopteksten of voetteksten krijgen geen bladwijzer. Zet in Batchconversie onder Instellingen de optie **Bladwijzers van koppen** uit om ze weg te laten.",
+        "Een SVG-afbeelding wordt opgeslagen zoals Word dat doet: de tekening met een PNG-kopie voor oudere programma's. Een geanimeerde SVG wordt stilstaand weergegeven.",
+        "Alleen Word-indelingen behouden het wachtwoord. Sla je een beveiligd bestand op in een ander formaat, dan heeft de kopie geen wachtwoord. De app meldt dit."
+      ]
+    },
+    {
+      "h2": "Met andere apps werken",
+      "paragraphs": [
+        "Klik met rechts op een afbeelding en kies **Afbeelding bewerken in een nieuw tabblad** om die op een eigen tabblad van de [app Afbeelding](apps/image) te openen. Als je daar opslaat, wordt de afbeelding in het document bijgewerkt. Voor een SVG-afbeelding opent **Bewerken in de SVG-vectoreditor** op dezelfde manier de [SVG-app](apps/svg)."
       ]
     },
     {

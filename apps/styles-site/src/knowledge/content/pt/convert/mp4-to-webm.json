@@ -1,6 +1,6 @@
 {
   "title": "Converta MP4 em WebM grátis no navegador, sem envio | GladOffice",
-  "description": "Recodifique MP4 como WebM livre de royalties para sua página web, no dispositivo. Vídeo VP9, AV1 ou VP8 com som Opus. Grátis, sem envio nem conta.",
+  "description": "Recodifique um MP4 como WebM livre de royalties para sua página no próprio dispositivo. Vídeo VP9 ou VP8 e áudio Opus. Grátis, sem upload nem conta.",
   "h1": "Converta MP4 em WebM",
   "lead": "Crie uma cópia WebM de um MP4 para uma página web ou site que pede WebM.",
   "app": "video",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "O tamanho da imagem do vídeo."
+      "text": "As dimensões do vídeo, reduzidas para caber em 1920 × 1080 apenas se o codificador do navegador não as aceitar."
     },
     {
       "text": "A duração do vídeo ou da parte marcada."
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "WebM não comporta H.264 ou H.265, então essa imagem sempre é recodificada: como VP9 onde o navegador o codifica, senão AV1, senão VP8. Há alguma perda de qualidade."
+      "text": "WebM não comporta H.264 nem H.265. Vídeos nesses codecs sempre são recodificados: em VP9 quando o navegador permite, ou em VP8 nos demais casos. Há alguma perda de qualidade."
     },
     {
       "text": "Som AAC também não pode entrar em WebM. Se o navegador não conseguir codificar Opus ou Vorbis, o WebM é gravado sem som."
@@ -48,7 +48,7 @@
     {
       "h2": "Quais navegadores gravam WebM",
       "paragraphs": [
-        "Ao abrir o vídeo, o app Vídeo pergunta ao navegador se consegue codificar VP9, VP8 ou AV1 no tamanho do vídeo (no máximo 1080p nessa verificação), primeiro por WebCodecs e depois pelo gravador. WebM só aparece em Salvar Como quando um deles funciona. GIF animado sempre aparece."
+        "Ao abrir o vídeo, o aplicativo Vídeo verifica se o navegador consegue codificar VP9 ou VP8 nas dimensões do vídeo (até 1080p nesse teste). Primeiro consulta WebCodecs e depois o gravador do navegador. WebM só aparece em Salvar como se um dos dois funcionar. GIF animado sempre aparece."
       ]
     }
   ],
@@ -59,7 +59,7 @@
     },
     {
       "q": "Posso escolher a qualidade ou o codec?",
-      "a": "Não. O app Vídeo não tem ajuste de qualidade nem codec. Usa o primeiro codec que o navegador codifica, na ordem VP9, AV1, VP8."
+      "a": "Não. O aplicativo Vídeo não tem ajuste de qualidade nem de codec. Usa o primeiro codec que o navegador conseguir codificar, com preferência por VP9 sobre VP8."
     }
   ],
   "related": [

@@ -37,7 +37,7 @@
     {
       "glyph": "chart-column",
       "title": "Grafici e grafici sparkline",
-      "text": "Inserisci istogrammi, grafici a barre, linee, area, torta, dispersione, radar, anello e combinati oppure Grafici consigliati dalla selezione. I grafici sparkline disegnano in una cella un piccolo grafico a linee, colonne o positivi/negativi."
+      "text": "Inserisci grafici a colonne, a barre, a linee, ad area, a torta, a dispersione, radar, ad anello e combinati, oppure usa Grafici consigliati per la selezione. La scheda Struttura grafico cambia tipo, layout e colori. Il **Riquadro Formato** imposta legenda, etichette dei dati, griglia e valori minimo e massimo dell’asse dei valori. I grafici sparkline tracciano in una cella un piccolo grafico a linee, a colonne o positivo/negativo."
     },
     {
       "glyph": "table",
@@ -47,12 +47,12 @@
     {
       "glyph": "paintbrush",
       "title": "Formattazione come in Excel",
-      "text": "Formati numerici, stili di cella, bordi, riempimenti, celle unite, Copia formato e Formattazione condizionale. Formato celle ha le stesse schede di Excel: Numero, Allineamento, Carattere, Bordo, Riempimento e Protezione."
+      "text": "Formati numerici, stili di cella, bordi, riempimenti, celle unite, Copia formato e Formattazione condizionale con barre dei dati, scale di colori e set di icone. Formato celle ha le stesse schede di Excel: Numero, Allineamento, Carattere, Bordo, Riempimento e Protezione."
     },
     {
       "glyph": "funnel",
       "title": "Ordina, filtra e pulisci dati",
-      "text": "La scheda Dati offre Ordina, Ordinamento personalizzato, Filtro, Rimuovi duplicati, Testo in colonne, Anteprima suggerimenti, Convalida dati, Consolida, Subtotale e Ricerca obiettivo."
+      "text": "La scheda Dati offre Ordina, Ordinamento personalizzato, Filtro, Rimuovi duplicati, Testo in colonne, Anteprima suggerimenti, Convalida dati, Consolida, Subtotale, Raggruppa e Ricerca obiettivo. **Da testo/CSV** importa un file di testo e **Unisci cartelle di lavoro** aggiunge i fogli di altri file Excel a quello corrente."
     },
     {
       "glyph": "file-spreadsheet",
@@ -62,7 +62,7 @@
     {
       "glyph": "braces",
       "title": "JSON e HTML",
-      "text": "Un elenco `.json` di record si apre come foglio con File › Apri con e Salva lo riscrive in JSON. Salva con nome offre JSON per il foglio attivo ed Esporta HTML… scrive una pagina web con una tabella per foglio. Vedi [Da XLSX a JSON](convert/xlsx-to-json) e [Da XLSX a HTML](convert/xlsx-to-html)."
+      "text": "Con File › Apri con puoi aprire un elenco di record `.json` come foglio. Salva lo riscrive in JSON. Salva con nome scrive il foglio attivo in JSON, CSV o TSV. Esporta HTML… crea una pagina web con una tabella per foglio. Vedi [Da XLSX a JSON](convert/xlsx-to-json) e [Da XLSX a HTML](convert/xlsx-to-html)."
     },
     {
       "glyph": "printer",
@@ -75,14 +75,14 @@
       "text": "Proteggi foglio, Proteggi cartella di lavoro e Consenti modifica intervalli sono nella scheda Revisione, con note e commenti."
     },
     {
-      "glyph": "file-cog",
-      "title": "Le macro vengono conservate",
-      "text": "Una cartella di lavoro `.xlsm` si apre e si salva come `.xlsm` con le macro conservate così come sono. GladOffice non le esegue mai."
+      "glyph": "image-minus",
+      "title": "Immagini e rimozione dello sfondo",
+      "text": "Inserisci immagini, icone, caselle di controllo, caselle di testo, collegamenti, equazioni e simboli. Fai clic destro su un’immagine e scegli **Rimuovi sfondo**. **Rimozione con un clic** individua il soggetto con U²-Net, un modello AI in esecuzione sul dispositivo. **Per colore** cancella un colore a tua scelta. Il modello, di circa 5 MB, si scarica una volta dal sito di GladOffice e rimane disponibile offline. **Modifica immagine** apre l’immagine nell’[app Immagine](apps/image)."
     },
     {
       "glyph": "sparkles",
-      "title": "Verifica AI, Analisi AI e Traduci",
-      "text": "Dopo aver aggiunto un fornitore di AI, Verifica AI e Analisi AI compaiono nella scheda Home e Traduci nella scheda Revisione."
+      "title": "Assistente AI",
+      "text": "Dopo aver aggiunto la chiave del tuo fornitore di AI, nella scheda Home appaiono Controlla con AI e Analizza con AI, nella scheda Revisione appare Traduci. L’assistente, o un agente collegato tramite MCP o riga di comando, può anche impostare l’intervallo tra le tacche di un asse, spostare una serie sull’asse secondario o aggiungere una linea di tendenza lineare."
     },
     {
       "glyph": "image-off",
@@ -95,7 +95,8 @@
       "h2": "Salvataggio ed esportazione",
       "paragraphs": [
         "Quando salvi un `.xlsx`, le modifiche vengono scritte nel file originale. Le parti che l'app non modifica, come grafici che non può editare, restano com'erano. Il salvataggio termina con un controllo di compatibilità che corregge ciò che Excel rifiuterebbe o riparerebbe.",
-        "Un file `.xls` o `.ods` mantiene il formato: Salva lo riscrive come `.xls` o `.ods`. Anche `.csv` e `.tsv` si salvano nel proprio formato. Se la cartella contiene più dei soli valori, l'app chiede prima se mantenere il formato di testo o salvare in `.xlsx`."
+        "Un file `.xls` o `.ods` mantiene il formato: Salva lo riscrive come `.xls` o `.ods`. Anche `.csv` e `.tsv` si salvano nel proprio formato. Se la cartella contiene più dei soli valori, l'app chiede prima se mantenere il formato di testo o salvare in `.xlsx`.",
+        "Una cartella di lavoro `.xlsm` viene salvata in `.xlsm` mantenendo inalterate le macro. GladOffice non le esegue mai."
       ]
     },
     {
@@ -105,14 +106,10 @@
           "text": "Un `.xlsb` si apre come nuova copia `.xlsx` con soli valori, formule e formati data. L'altra formattazione non viene trasferita."
         },
         {
-          "text": "Dove il convertitore di documenti non può essere eseguito, un `.xls` o `.ods` si apre come nuova copia `.xlsx` con soli valori, formule e formati data."
+          "text": "Se non si può avviare il convertitore di documenti, il file `.xls` o `.ods` si apre come nuova copia `.xlsx`, con i valori e i formati delle date. Un file `.ods` conserva le formule; la maggior parte delle formule `.xls` viene importata come valore."
         },
         {
           "text": "Stampa ed Esporta PDF elaborano fino a 50,000 celle alla volta; imposta un'Area di stampa per fogli più grandi."
-        },
-        {
-          "text": "Il supporto ai file Apple Numbers è in arrivo nella versione Beta.",
-          "coming": true
         }
       ]
     }

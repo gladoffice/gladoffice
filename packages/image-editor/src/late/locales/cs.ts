@@ -7,8 +7,8 @@ export default {
   rotateAngleHint:
     'Kladná hodnota znamená otočení ve směru hodinových ručiček, záporná proti směru.',
   transform: 'Transformovat',
-  adjustments: 'Adjustments',
-  imageRotation: 'Image rotation',
+  adjustments: 'Úpravy',
+  imageRotation: 'Otočení obrázku',
   ocrMenu: 'Rozpoznat text (OCR)',
   ocrTitle: 'Rozpoznat text',
   ocrLanguage: 'Jazyk',

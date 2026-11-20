@@ -110,7 +110,7 @@
   "faq": [
     {
       "q": "Posso abrir SVG ou MusicXML aqui?",
-      "a": "SVG abre em Código e texto com prévia de imagem. Uma partitura `.musicxml` abre no [app Música e partituras](apps/music)."
+      "a": "Um desenho `.svg` abre no [aplicativo Vetor SVG](apps/svg). Arquivo › Abrir com › Código e Texto mostra o código XML ao lado da prévia da imagem. Uma partitura `.musicxml` abre no [aplicativo Música e Partituras](apps/music)."
     }
   ]
 }

@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Abra sua apresentação",
-      "text": "Pressione **Abrir Apresentação** nesta página, escolha Arquivo › Abrir… e selecione a apresentação."
+      "text": "Clique em **Abrir Apresentação** nesta página e escolha Arquivo › Abrir… para selecionar a apresentação."
     },
     {
       "title": "Escolha HTML",
-      "text": "Escolha Arquivo › Exportar design e selecione **HTML** (Apresentação com animações). Para apresentações, **Arquivo HTML único** fica selecionado; escolha **Pasta do site (.zip)** se quiser arquivos separados."
+      "text": "Em Arquivo › Exportar design, escolha **HTML** (apresentação com animações) e deixe **Exportar como** em **Slides**. Para apresentações, **Arquivo HTML único** vem selecionado até você escolher **Pasta de site (.zip)**. A janela lembra sua escolha."
     },
     {
       "title": "Exporte",
@@ -34,6 +34,9 @@
     },
     {
       "text": "O idioma do texto dos slides, declarado para leitores de tela e mecanismos de busca."
+    },
+    {
+      "text": "Os campos numéricos e resultados calculados que você acrescentar ao slide continuam funcionando: digite um número na página e o resultado será atualizado."
     }
   ],
   "changes": [

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Je presentatie openen",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer de `.pptx`. Die opent in de editor, waar je nog wijzigingen kunt aanbrengen."
+      "text": "Druk op deze pagina op **Presentatie openen**, kies Bestand › Openen… en selecteer het `.pptx`-bestand. Het opent in de editor, waar je het nog kunt wijzigen."
     },
     {
       "title": "PDF kiezen",

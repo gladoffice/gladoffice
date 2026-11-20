@@ -63,16 +63,16 @@
       "h2": "Opslaan en exporteren",
       "list": [
         {
-          "text": "Een WebM of MP4 behoudt de beeldgrootte van de video."
+          "text": "WebM of MP4 behoudt de afmetingen van de video als de encoder van je browser die ondersteunt. Zo niet, dan wordt de video verkleind tot maximaal 1920 × 1080 en krijg je na het opslaan een melding."
         },
         {
-          "text": "Met WebCodecs worden beeld en geluid zonder opnieuw encoderen gekopieerd als je de hele video opslaat en het nieuwe formaat de codec ondersteunt."
+          "text": "Met WebCodecs kan beeld of geluid met een codec die in de nieuwe indeling past, zonder hercodering worden gekopieerd. Dat werkt als het opgeslagen gedeelte aan het begin van de video start."
         },
         {
-          "text": "Anders wordt MP4 geëncodeerd als H.264 en WebM als VP9, AV1 of VP8, de eerste die je browser encodeert."
+          "text": "Anders gebruikt MP4 H.264-video en AAC-audio, of Opus als je browser geen AAC kan coderen. WebM gebruikt VP9-video, of VP8 als VP9 niet beschikbaar is voor codering, met Opus- of Vorbis-audio."
         },
         {
-          "text": "Het geluid blijft behouden als het nieuwe formaat het kan bevatten of de browser het opnieuw kan encoderen. Als dat niet kan, wordt het bestand zonder geluid geschreven."
+          "text": "Kan je browser geen enkele audiocodec van de nieuwe indeling coderen? Dan wordt het bestand zonder geluid opgeslagen en zie je een melding."
         },
         {
           "text": "Transparantie in een WebM blijft niet behouden."
@@ -85,7 +85,8 @@
     {
       "h2": "Browserondersteuning",
       "paragraphs": [
-        "De app Video speelt een bestand af met de eigen videospeler van je browser. Welke codecs werken hangt af van browser en apparaat. Een bestand dat de browser niet kan decoderen toont \"Deze video kan niet in deze browser worden afgespeeld\". Een MOV van een telefoon of camera kan een codec gebruiken die je browser niet heeft.",
+        "De Video-app speelt bestanden af met de videospeler van je browser. De ondersteunde codecs hangen af van je browser en apparaat. Als de browser een bestand niet kan openen, leest de app het zelf om de reden te melden: ‘Deze video kan niet in deze browser worden afgespeeld’ als de codec ontbreekt, of ‘Dit bestand lijkt beschadigd of is geen video’ als het bestand niet leesbaar is.",
+        "Soms werkt het geluid wel maar kan het beeld niet worden gedecodeerd, zoals bij H.265 (HEVC) of ProRes in veel browsers. De video opent dan met de melding ‘Deze browser kan het beeld van deze video niet weergeven; het geluid speelt wel af’. De twee frameknoppen zijn uitgeschakeld.",
         "WebM en MP4 worden op een van twee manieren geschreven. Met WebCodecs wordt de video zo snel omgezet als je apparaat toelaat. Anders neemt de browser het deel op terwijl een verborgen kopie het afspeelt, zodat opslaan even lang duurt als dat deel. Een formaat dat de browser op geen van beide manieren kan schrijven ontbreekt in Opslaan als."
       ]
     }

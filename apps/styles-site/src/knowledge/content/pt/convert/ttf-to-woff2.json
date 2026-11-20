@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Posso converter uma coleção de fontes TTC?",
-      "a": "Não. O app Fonte só abre fontes individuais e informa \"Coleções de fontes não são suportadas.\""
+      "a": "Só a primeira fonte. Ao abrir um `.ttc`, aparece a primeira fonte do arquivo. Salvar como grava apenas essa fonte em WOFF2. As outras fontes da coleção não são convertidas."
     }
   ]
 }

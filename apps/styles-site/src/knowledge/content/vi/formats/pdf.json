@@ -66,7 +66,7 @@
       "h2": "PDF văn bản và PDF quét",
       "paragraphs": [
         "PDF tạo từ tài liệu có văn bản thật: tìm, sao chép, chuyển đổi được. PDF quét chỉ có ảnh trang nên không có chữ để tìm, sao chép. Khi không trang đầu nào (tối đa năm) có văn bản và ít nhất một trang có ảnh, ứng dụng hiện thanh báo PDF có vẻ là bản quét, đề xuất **Nhận dạng văn bản**.",
-        "Chuyển đổi › Nhận dạng văn bản đọc ảnh trang, thêm lớp chữ vô hình tìm kiếm được. Tiếng Anh tích hợp; ngôn ngữ giao diện khác tải từ trang GladOffice khi dùng lần đầu. Chuyển đổi › Sang Word và Sang PowerPoint tự nhận dạng trang quét; Sang Excel không, nên chạy Nhận dạng văn bản trước."
+        "Chuyển đổi › Nhận dạng văn bản đọc ảnh trang và phủ một lớp văn bản vô hình có thể tìm kiếm, bằng một trong 21 ngôn ngữ giao diện. Dữ liệu của mỗi ngôn ngữ được tải từ trang GladOffice khi dùng lần đầu và giữ lại để dùng ngoại tuyến. Hộp thoại chọn sẵn ngôn ngữ dùng lần cuối ở đây hoặc trong ứng dụng Ảnh. Chuyển đổi › Sang Word và Sang PowerPoint tự nhận dạng trang quét theo ngôn ngữ giao diện và tiếng Anh. Sang Excel không tự nhận dạng, nên hãy chạy Nhận dạng văn bản trước."
       ]
     },
     {
@@ -80,7 +80,7 @@
   "apps": [
     {
       "app": "pdf",
-      "text": "Đọc, sửa, nhận xét, điền, ký PDF, nhận dạng chữ quét, chuyển PDF sang Word, Excel, PowerPoint, ảnh và văn bản thuần."
+      "text": "Đọc, chỉnh sửa, nhận xét, điền, ký và xóa nội dung nhạy cảm trong PDF; nhận dạng văn bản trong bản quét; chuyển PDF sang Word, Excel, PowerPoint, ảnh hoặc văn bản thuần. Trang chủ › Gộp tệp tạo PDF mới từ các PDF khác, ảnh, tệp Word, Excel và PowerPoint, trang web và Markdown."
     }
   ],
   "compare": {

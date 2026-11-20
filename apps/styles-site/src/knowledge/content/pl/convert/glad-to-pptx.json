@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Otwórz prezentację",
-      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, wybierz Plik › Otwórz… i wskaż `.glad`."
+      "text": "Na tej stronie kliknij **Otwórz prezentację**, a następnie wybierz Plik › Otwórz… i wskaż plik `.glad`."
     },
     {
       "title": "Eksport PowerPoint",

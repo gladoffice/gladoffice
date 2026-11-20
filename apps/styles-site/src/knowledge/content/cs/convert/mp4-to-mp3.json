@@ -1,6 +1,6 @@
 {
   "title": "MP4 na MP3 zdarma, bez nahrávání | GladOffice",
-  "description": "Získejte zvuk z videa MP4 a uložte ho jako MP3 na svém zařízení. Podle potřeby ho nejprve ořízněte. Stereo 192 kbit/s. Zdarma, bez nahrávání a účtu.",
+  "description": "Uložte zvuk z MP4 jako MP3 při 96 až 320 kbit/s přímo na svém zařízení. Podle potřeby ho nejdřív zkraťte. Zdarma, bez nahrávání a účtu.",
   "h1": "Převod MP4 na MP3",
   "lead": "Uložte zvuk z videa, zaznamenané přednášky nebo klipu jako MP3.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Uložte jako MP3",
-      "text": "Zvolte Soubor › Uložit jako…, v poli Uložit jako typ vyberte **Zvuk MP3 (.mp3)** a zvolte místo uložení."
+      "text": "Zvolte Soubor › Uložit jako a jako typ souboru vyberte **Zvuk MP3 (.mp3)**. V dialogu **Uložit jako MP3** nastavte **Datový tok** od 96 do 320 kbit/s (výchozí je 192), klikněte na **Uložit** a vyberte umístění."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
       "text": "Obraz se vynechá: MP3 obsahuje pouze zvuk."
     },
     {
-      "text": "MP3 se kóduje při konstantních 192 kbit/s. Zvuk videa už je komprimovaný, takže tato druhá komprese přidá trochu dalších ztrát."
+      "text": "MP3 používá zvolený konstantní datový tok. Zvuk videa je už komprimovaný, takže druhá komprese způsobí další mírnou ztrátu kvality."
     },
     {
       "text": "Prostorový zvuk si zachová jen první dva kanály, přední levý a pravý. Řeč ve středovém kanálu filmu 5.1 se ztratí."

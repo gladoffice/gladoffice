@@ -2,7 +2,7 @@
   "title": "免费将RTF转为PDF，在浏览器中转换富文本 | GladOffice",
   "description": "将WordPad、TextEdit或报告工具生成的富文本格式文件制成PDF。在浏览器中运行，保留字体和表格，无需上传。",
   "h1": "将RTF转为PDF",
-  "lead": "将富文本格式文件转为页面固定的PDF。RTF的读取和PDF的写入都在浏览器内完成。",
+  "lead": "将富文本格式文件转为页面固定的PDF。",
   "app": "doc",
   "why": {
     "h2": "为什么要将RTF转为PDF",
@@ -34,6 +34,9 @@
     },
     {
       "text": "网页和电子邮件链接。"
+    },
+    {
+      "text": "应用了标题样式的段落会成为PDF侧边栏中的书签。"
     }
   ],
   "changes": [

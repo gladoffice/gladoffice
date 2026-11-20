@@ -54,6 +54,23 @@
   ],
   "sections": [
     {
+      "h2": "Zapisywanie i eksportowanie",
+      "list": [
+        {
+          "text": "**EPUB** jest zapisywany jako EPUB 3, ale zawiera również spis treści EPUB 2, aby starsze czytniki wyświetlały rozdziały. Plik zawiera też okładkę i osobny plik dla każdego rozdziału."
+        },
+        {
+          "text": "**AZW3** to format Kindle. Czytnik Kindle wyświetla pliki AZW3 skopiowane przez kabel w sekcji Książki i można je czytać. Nie odczytuje EPUB skopiowanego w ten sam sposób."
+        },
+        {
+          "text": "**PDF** składa książkę w formacie A5 do druku. Znaki chińskie, japońskie, koreańskie, arabskie, tajskie i inne pozostają tekstem, który można przeszukiwać."
+        },
+        {
+          "text": "W **DOCX** każdy rozdział zaczyna się od stylu Nagłówek 1. Nagłówki, akapity i obrazy są zachowywane."
+        }
+      ]
+    },
+    {
       "h2": "Współpraca z innymi aplikacjami",
       "paragraphs": [
         "Jeden przycisk zmienia książkę w dokument Word i otwiera go w [aplikacji Dokument](apps/doc). Popraw literówki, przeredaguj rozdział lub dodaj okładkę, a następnie znów wyeksportuj EPUB."

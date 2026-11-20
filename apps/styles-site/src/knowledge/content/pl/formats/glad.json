@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "design",
-      "text": "Otwiera projekty i eksportuje PNG, JPG, PDF, SVG, HTML, wideo i animowany GIF."
+      "text": "Otwiera projekty i eksportuje PNG, JPG, PDF, SVG, HTML, wideo oraz animowany GIF, APNG lub WebP."
     },
     {
       "app": "slides",

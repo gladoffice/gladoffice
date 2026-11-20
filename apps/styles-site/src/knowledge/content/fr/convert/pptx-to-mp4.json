@@ -1,6 +1,6 @@
 {
   "title": "Convertir PowerPoint en vidéo MP4 gratuitement | GladOffice",
-  "description": "Transformez un PPTX en vidéo MP4 ou WebM dans votre navigateur, avec animations et transitions, en 720p ou 1080p. Gratuit, sans envoi. Étapes et limites.",
+  "description": "Convertissez un PPTX en vidéo MP4 ou WebM dans le navigateur, avec animations, transitions et son, en 720p ou 1080p. Gratuit, sans envoi. Étapes et limites.",
   "h1": "Convertir PowerPoint en vidéo MP4",
   "lead": "Créez une vidéo de votre présentation jouant animations et transitions comme le diaporama.",
   "app": "slides",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ouvrez votre présentation",
-      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le fichier. Réglez d’abord les durées si certaines diapositives doivent rester plus longtemps."
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez la présentation. Réglez d’abord la durée des diapositives qui doivent rester plus longtemps à l’écran."
     },
     {
       "title": "Choisissez Vidéo",
-      "text": "Choisissez Fichier › Exporter le design, puis **Vidéo**. Choisissez MP4 ou WebM, 720p ou 1080p, 30 ou 60 images/s et 3, 5, 8 ou 10 secondes par diapositive."
+      "text": "Choisissez Fichier › Exporter le design, puis **Vidéo**. Réglez **Exporter au format** sur MP4 ou WebM, la **Résolution** sur 720p ou 1080p, la **Fréquence d’images** sur 30 ou 60 images/s et les **Secondes par page** sur 3, 5, 8 ou 10. **Son** est activé si la présentation contient du son."
     },
     {
       "title": "Exportez",
@@ -30,6 +30,9 @@
       "text": "Les clips vidéo des diapositives jouent leurs images si le navigateur sait les décoder."
     },
     {
+      "text": "Les sons de la présentation réunis sur une piste : son des clips, des animations et des transitions, et musique de fond, aux mêmes instants que dans le diaporama."
+    },
+    {
       "text": "Les proportions : une présentation 16:9 en 1080p donne 1920 × 1080."
     },
     {
@@ -38,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "La vidéo n’a pas encore de son : aucune piste audio n’est écrite, et l’avis le signale si la présentation contient des clips."
+      "text": "Le format audio dépend du navigateur : un MP4 contient de l’AAC si le navigateur sait l’encoder, comme Chrome, Edge et Safari, et de l’Opus dans Firefox. Si le navigateur ne peut pas encoder de son, la vidéo reste muette et un message le signale."
     },
     {
       "text": "Les diapositives masquées sont ignorées."
@@ -54,7 +57,13 @@
     {
       "h2": "Quels navigateurs exportent de la vidéo",
       "paragraphs": [
-        "Chrome, Edge, Firefox sur ordinateur et Safari 26 utilisent WebCodecs pour encoder plus vite que le temps réel. Les autres enregistrent en temps réel via MediaRecorder, comme l’indique la progression. Si aucune méthode n’est possible, le navigateur signale qu’il ne peut pas exporter. Aucun encodeur n’est téléchargé : celui du navigateur est utilisé."
+        "Sur ordinateur, Chrome, Edge et Firefox, ainsi que Safari 26 et les navigateurs WebKit sous Linux, encodent la vidéo via WebCodecs plus vite que le temps réel. Les autres navigateurs l’enregistrent en temps réel via MediaRecorder, sans son ; cette limite s’affiche pendant l’exportation. Si aucune méthode ne fonctionne, le navigateur signale qu’il ne peut pas exporter de vidéo. Aucun encodeur vidéo n’est téléchargé : celui du navigateur est utilisé."
+      ]
+    },
+    {
+      "h2": "Convertir plusieurs présentations à la fois",
+      "paragraphs": [
+        "La conversion par lots crée la même vidéo sans ouvrir de boîte de dialogue. Sous **Paramètres** › **Vidéo**, choisissez la résolution (hauteur de 720p ou 1080p), la fréquence (30 ou 60 images/s) et la qualité (Moyenne, Élevée ou Très élevée ; Élevée correspond à la boîte de dialogue d’exportation). Les diapositives sans durée définie durent 5 secondes. Si le navigateur n’a pas d’encodeur vidéo, la présentation est ignorée avec le message « Ce navigateur ne peut pas enregistrer de vidéo »."
       ]
     }
   ],

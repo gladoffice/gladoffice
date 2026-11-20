@@ -1202,5 +1202,5 @@ export const he = {
   appPicture: 'תמונה',
   appClipboardAccess: 'נא לאפשר ל-GladOffice גישה ללוח הגזירים שלך.',
   appAdvancedOptions: 'אפשרויות מתקדמות',
-  appKeyboardShortcuts: 'Keyboard shortcuts',
+  appKeyboardShortcuts: 'קיצורי מקשים',
 } satisfies Record<keyof typeof zh, string>

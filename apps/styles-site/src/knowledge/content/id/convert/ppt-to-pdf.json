@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka PPT",
-      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih `.ppt`. Pada kali pertama, konverter perkantoran diunduh (sekitar 35 MB); progres ditampilkan dengan tombol Batal."
+      "text": "Tekan **Buka Presentasi** di halaman ini, lalu pilih File › Buka… dan pilih berkas `.ppt`. Pada penggunaan pertama, konverter dokumen diunduh (sekitar 35 MB). Kemajuan unduhan ditampilkan beserta tombol Batal."
     },
     {
       "title": "Periksa slide",

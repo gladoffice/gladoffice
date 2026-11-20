@@ -51,7 +51,7 @@
     {
       "h2": "Ce que GladOffice écrit en MP3",
       "paragraphs": [
-        "L’application Audio écrit du MP3 stéréo à débit constant de 192 kbit/s, à 32, 44.1 ou 48 kHz. Le son à une autre fréquence est d’abord rééchantillonné à 48 kHz. Un fichier mono est enregistré avec le même son dans les deux canaux.",
+        "L’application Audio écrit du MP3 stéréo à débit constant, entre 96 et 320 kbit/s (192 par défaut) dans Enregistrer sous. Les fréquences prises en charge sont 32, 44,1 et 48 kHz. Les autres sont d’abord rééchantillonnées à 48 kHz. Pour un fichier mono, les deux canaux contiennent le même son.",
         "La première trame indique le retard de l’encodeur et le remplissage final : les lecteurs qui la lisent ramènent le fichier à sa durée exacte. L’application n’écrit pas de balise ID3."
       ]
     }

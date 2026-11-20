@@ -55,15 +55,15 @@
     {
       "h2": "Co dělá aplikace Obrázek s WebP",
       "paragraphs": [
-        "Aplikace Obrázek otevírá WebP vlastním dekodérem prohlížeče a ukládá WebP s průhledností v kvalitě zvolené v Uložit jako (zpočátku 90). Animovaný WebP se otevře jako první snímek. Při uložení změněného obrázku se metadata EXIF a XMP ani barevný profil nezapisují.",
-        "WebP se ukládá vlastním kodérem prohlížeče, který mají Chrome, Edge a Firefox; výsledek se může mírně lišit. Safari nemá kodér WebP, takže obrázek uložený jako WebP v něm dostane data PNG pod názvem `.webp`. Uložte WebP v jiném prohlížeči."
+        "Editor obrázků otevírá WebP vlastním dekodérem prohlížeče a ukládá WebP s průhledností ztrátově ve zvolené kvalitě (výchozí 90) nebo se zapnutou volbou **Bezztrátově** se zachováním všech pixelů. Animovaný WebP se otevře jako snímky s prodlevami a uloží se znovu jako animace. Při uložení změněného obrázku se nezapisují metadata EXIF a XMP ani barevný profil.",
+        "Ztrátový WebP zapisuje vlastní kodér prohlížeče, například v Chrome, Edge a Firefoxu. Výsledky se mohou mírně lišit. Bezztrátový WebP vytváří kodér GladOffice. Safari WebP nezapisuje: Uložit jako ho nenabídne a upravený `.webp` se uloží jako PNG vedle původního souboru."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Otevírá a upravuje WebP a ukládá ho s průhledností ve zvolené kvalitě. Ukládá WebP jako PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP nebo ICO."
+      "text": "Otevírá a upravuje statický i animovaný WebP a ukládá ho ztrátově nebo bezztrátově s průhledností. Ukládá WebP jako PNG, JPEG, AVIF, TIFF, PSD, GIF, TGA, BMP nebo ICO."
     }
   ],
   "compare": {

@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Markeert",
-      "text": "28 talen, van Markdown, HTML, JSON en Python tot C, Go, Rust, SQL en LaTeX, plus `Dockerfile` en `Makefile` op naam"
+      "text": "28 talen, van Markdown, HTML, JSON en Python tot C, Go, Rust, SQL en LaTeX; `Dockerfile` en `Makefile` worden aan hun naam herkend"
     },
     {
       "label": "Opent ook",
@@ -29,7 +29,7 @@
     {
       "glyph": "eye",
       "title": "Markdown- en HTML-voorbeeld",
-      "text": "Markdown-, HTML- en SVG-bestanden tonen naast de broncode een opgemaakt voorbeeld dat volgt wat je typt. De knop **Voorbeeld** schakelt het uit."
+      "text": "Bij Markdown-, HTML- en SVG-bestanden staat naast de bron een gerenderd voorbeeld dat meeverandert terwijl je typt. Schakel het uit met **Voorbeeld**. Een SVG opent eerst in de [SVG-app](apps/svg). Met Bestand › Openen met › Code & tekst zie je hier de bron."
     },
     {
       "glyph": "shield-check",
@@ -69,12 +69,12 @@
     {
       "glyph": "list-tree",
       "title": "Overzicht van een Markdown-bestand",
-      "text": "**Overzicht** toont de koppen van een Markdown-bestand en springt naar de gekozen kop. Een nieuw bestand met een kop op de eerste regel krijgt daarvan de naam en wordt Markdown."
+      "text": "Het menu **Overzicht** toont de koppen in een Markdown-bestand en springt naar de gekozen kop. Begint een nieuw bestand met een kop, dan krijgt het die naam en wordt het een Markdown-bestand."
     },
     {
       "glyph": "printer",
       "title": "Afdrukken en opslaan als PDF",
-      "text": "Bestand › Afdrukken… drukt het opgemaakte voorbeeld van Markdown, HTML en SVG af of de tekst zelf voor andere bestanden. In het afdrukvenster van je browser kun je opslaan als PDF kiezen."
+      "text": "Bestand › Afdrukken… drukt het gerenderde voorbeeld van Markdown, HTML en SVG af. Bij andere bestanden drukt het de tekst zelf af. In het afdrukvenster van je browser kun je ook kiezen voor opslaan als PDF."
     },
     {
       "glyph": "file-check",
@@ -84,7 +84,7 @@
     {
       "glyph": "sparkles",
       "title": "AI leest en bewerkt het bestand",
-      "text": "Nadat je een AI-provider hebt toegevoegd, leest en bewerkt de assistent het open bestand. Dit zijn gewone bewerkingen die je ongedaan kunt maken."
+      "text": "Als je de sleutel van je eigen AI-aanbieder hebt toegevoegd, kan de assistent het geopende bestand lezen en bewerken. Een agent die je via MCP of de opdrachtregel koppelt, kan hetzelfde doen. Je kunt hun bewerkingen gewoon ongedaan maken."
     }
   ],
   "sections": [

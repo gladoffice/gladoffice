@@ -51,7 +51,7 @@
     {
       "h2": "O que o GladOffice faz com Opus",
       "paragraphs": [
-        "O app Áudio abre `.opus` quando o navegador o decodifica. Onde há codificador Opus, Salvar regrava o arquivo editado como Ogg Opus sob o nome `.opus`: estéreo, 48 kHz, 160 kbit/s, quadros de 20 ms, com pré-descarte definido pelo codificador. Onde não há, Salvar cria WAV de mesmo nome.",
+        "O aplicativo Áudio abre arquivos `.opus` compatíveis com o decodificador do navegador. Com um codificador Opus disponível, Salvar grava o arquivo editado como Ogg Opus com seu nome `.opus`: estéreo, 48 kHz, quadros de áudio de 20 ms e 160 kbit/s, salvo se você tiver escolhido outra taxa em Salvar como. O número de amostras iniciais a ignorar vem do codificador. Sem esse codificador, Salvar cria um WAV de mesmo nome.",
         "Arquivo › Salvar Como… lista o formato como **Áudio Ogg Opus (.ogg)**. Um novo arquivo recebe extensão `.ogg`, reconhecida por mais players."
       ]
     }

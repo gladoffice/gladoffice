@@ -41,7 +41,8 @@
     {
       "h2": "Cómo abre GladOffice un XLS",
       "paragraphs": [
-        "Hoja de cálculo abre `.xls` mediante el conversor, LibreOffice ejecutado en tu navegador; un cuadro muestra descarga y conversión con botón Cancelar. Se trasladan estilos, celdas combinadas y anchos de columnas; Guardar escribe `.xls` de nuevo."
+        "Hoja de cálculo abre `.xls` mediante el conversor, LibreOffice ejecutado en tu navegador; un cuadro muestra descarga y conversión con botón Cancelar. Se trasladan estilos, celdas combinadas y anchos de columnas; Guardar escribe `.xls` de nuevo.",
+        "Si el conversor no puede ejecutarse en la página, el archivo se abre con un lector integrado más sencillo. Obtienes una copia nueva en `.xlsx` con los valores y los formatos de fecha. No se ofrece `.xls` al guardar. El lector no reconoce la mayoría de las fórmulas de XLS, por lo que esas celdas solo conservan sus resultados."
       ]
     },
     {

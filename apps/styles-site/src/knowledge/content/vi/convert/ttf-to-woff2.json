@@ -62,7 +62,7 @@
   "faq": [
     {
       "q": "Tôi có thể chuyển đổi bộ phông TTC không?",
-      "a": "Không. Ứng dụng Phông chữ chỉ mở phông đơn và báo \"Không hỗ trợ bộ phông chữ.\""
+      "a": "Chỉ chuyển được phông đầu tiên. Tệp `.ttc` mở dưới dạng phông đầu tiên trong tệp. Lưu dưới dạng chỉ ghi phông đó thành WOFF2. Các phông còn lại trong bộ không được chuyển đổi."
     }
   ]
 }

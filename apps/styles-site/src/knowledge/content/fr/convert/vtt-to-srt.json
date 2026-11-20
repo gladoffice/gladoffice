@@ -51,6 +51,9 @@
     },
     {
       "text": "L’en-tête `WEBVTT` et les blocs `NOTE`, `STYLE` et `REGION` sont supprimés."
+    },
+    {
+      "text": "Les lignes se terminent par LF. Si un ancien lecteur exige les fins de ligne Windows CRLF, ouvrez le nouveau fichier et choisissez CRLF dans le sélecteur de fins de ligne de la barre d’état."
     }
   ],
   "sections": [

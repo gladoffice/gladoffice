@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Mengekspor",
-      "text": "PowerPoint (`.pptx`), handout sebagai berkas Word, PDF, PNG, JPG, video (MP4 atau WebM), GIF animasi, HTML, SVG, dan `.glad`, melalui File › Ekspor desain"
+      "text": "PowerPoint (`.pptx`), materi cetak sebagai berkas Word, PDF, PNG, JPG, video (MP4 atau WebM), GIF, APNG, atau WebP animasi, HTML, komposisi HyperFrames, SVG, dan `.glad` melalui File › Ekspor desain"
     },
     {
       "label": "Simpan Sebagai",
@@ -62,12 +62,12 @@
     {
       "glyph": "layout-template",
       "title": "Master Slide dan tata letak",
-      "text": "Tampilan › Master Slide mengedit master dan tata letaknya, lalu slide mengikutinya. Simpan sebagai template menyimpan tampilan presentasi di Template saya."
+      "text": "Tombol **Master Slide** di bilah status membuka master beserta tata letaknya sebagai ganti slide. Setelah ditutup, slide mengikuti master. Simpan sebagai templat mempertahankan tampilan presentasi di Templat saya."
     },
     {
       "glyph": "film",
       "title": "Video dan GIF animasi",
-      "text": "Ekspor presentasi sebagai video MP4 atau WebM, atau GIF animasi, yang memutar animasi dan transisi seperti saat peragaan."
+      "text": "Ekspor presentasi sebagai video MP4 atau WebM yang memutar animasi dan transisi seperti saat presentasi ditayangkan. Trek audionya mencakup suara, musik latar, dan klip dari presentasi. GIF, APNG, atau WebP animasi mempertahankan gerakan tanpa suara."
     },
     {
       "glyph": "file-text",
@@ -81,8 +81,8 @@
     },
     {
       "glyph": "message-square-text",
-      "title": "Komentar serta Cari dan Ganti",
-      "text": "Tinggalkan komentar pada slide, serta cari atau ganti teks di seluruh presentasi."
+      "title": "Gambar, komentar, serta Cari dan Ganti",
+      "text": "Tambahkan komentar pada slide dan cari atau ganti teks di seluruh presentasi. Bilah alat gambar memiliki **Hapus latar belakang**, dengan opsi Hapus sekali klik yang memisahkan subjek melalui U²-Net. Model AI ini berjalan di perangkat Anda (sekitar 5 MB, diunduh sekali dari situs GladOffice sendiri). **Edit gambar** membuka [aplikasi Gambar](apps/image) di atas slide."
     },
     {
       "glyph": "image-off",
@@ -102,7 +102,8 @@
       "h2": "Menyimpan dan mengekspor",
       "paragraphs": [
         "Presentasi baru disimpan sebagai `.glad`, format GladOffice yang mempertahankan semua kemampuan editor. Presentasi yang dibuka dari PowerPoint disimpan sebagai PowerPoint. Anda selalu dapat mengekspor format lainnya: PowerPoint melalui File › Ekspor desain, atau **File proyek** untuk `.glad`.",
-        "Beberapa hal hanya tersedia dalam `.glad`: misalnya ketebalan font selain reguler dan tebal, serta animasi mesin tik yang menjadi animasi sapuan di PowerPoint. Ekspor memberi tahu jumlah elemen yang tidak dapat ditulis."
+        "Beberapa hal hanya tersedia dalam `.glad`: misalnya ketebalan font selain reguler dan tebal, serta animasi mesin tik yang menjadi animasi sapuan di PowerPoint. Ekspor memberi tahu jumlah elemen yang tidak dapat ditulis.",
+        "Hasil ekspor MP4 menggunakan audio AAC jika browser dapat mengodekannya, dan Opus jika tidak."
       ]
     }
   ],
@@ -110,10 +111,6 @@
     {
       "q": "Apakah tampilan penyaji memerlukan dua layar?",
       "a": "Tidak, tetapi memang dirancang untuk itu. Tampilan audiens dibuka di jendela tersendiri; seret ke proyektor, lalu tekan F di sana untuk layar penuh."
-    },
-    {
-      "q": "Apakah ekspor video memiliki suara?",
-      "a": "Belum. Ekspor video hanya menulis gambar; pemberitahuan menjelaskannya jika presentasi memiliki klip."
     },
     {
       "q": "Bisakah audiens mengetik angka pada slide?",

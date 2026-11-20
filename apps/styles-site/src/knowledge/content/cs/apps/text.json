@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Zvýrazňuje",
-      "text": "28 jazyků od Markdown, HTML, JSON a Python po C, Go, Rust, SQL a LaTeX, navíc `Dockerfile` a `Makefile` podle názvu"
+      "text": "28 jazyků od Markdownu, HTML, JSON a Pythonu po C, Go, Rust, SQL a LaTeX; `Dockerfile` a `Makefile` se rozpoznávají podle názvu"
     },
     {
       "label": "Otevírá také",
@@ -29,7 +29,7 @@
     {
       "glyph": "eye",
       "title": "Náhled Markdown a HTML",
-      "text": "Soubory Markdown, HTML a SVG zobrazují vedle zdroje vykreslený náhled reagující na psaní. Tlačítko **Náhled** jej vypne."
+      "text": "Soubory Markdown, HTML a SVG mají vedle zdrojového kódu vykreslený náhled, který se mění při psaní. Vypne ho tlačítko **Náhled**. SVG se nejprve otevře v [editoru SVG](apps/svg), zdroj zobrazíte přes Soubor › Otevřít v aplikaci › Kód a text."
     },
     {
       "glyph": "shield-check",
@@ -69,12 +69,12 @@
     {
       "glyph": "list-tree",
       "title": "Osnova souboru Markdown",
-      "text": "**Osnova** vypisuje nadpisy Markdown a přeskočí na vybraný. Nový soubor s nadpisem na prvním řádku se podle něj pojmenuje a stane se Markdown."
+      "text": "Nabídka **Osnova** vypíše nadpisy souboru Markdown a přeskočí na vybraný nadpis. Pokud je první řádek nového souboru nadpis, pojmenuje se podle něj a použije formát Markdown."
     },
     {
       "glyph": "printer",
       "title": "Tisk a uložení do PDF",
-      "text": "Soubor › Tisk vytiskne vykreslený náhled Markdown, HTML a SVG, u ostatních souborů samotný text. V tiskovém dialogu prohlížeče můžete zvolit uložení do PDF."
+      "text": "Soubor › Tisk… tiskne vykreslený náhled Markdownu, HTML a SVG nebo u jiných souborů samotný text. V tiskovém dialogu prohlížeče můžete zvolit uložení do PDF."
     },
     {
       "glyph": "file-check",
@@ -84,7 +84,7 @@
     {
       "glyph": "sparkles",
       "title": "AI čte a upravuje soubor",
-      "text": "Po přidání poskytovatele AI asistent čte a upravuje otevřený soubor. Jeho úpravy jsou běžné změny, které lze vrátit zpět."
+      "text": "Po přidání klíče vlastního poskytovatele AI může asistent číst a upravovat otevřený soubor. Totéž umí agent připojený přes MCP nebo příkazový řádek. Jejich úpravy lze vrátit jako běžné změny."
     }
   ],
   "sections": [

@@ -35,6 +35,9 @@
     },
     {
       "text": "Thứ tự hàng trong hộp, mỗi ảnh một trang."
+    },
+    {
+      "text": "Ảnh giữ hướng của điện thoại lúc chụp: nếu EXIF có thông tin hướng, ảnh sẽ được xoay hoặc lật lại cho đúng chiều trên trang."
     }
   ],
   "changes": [
@@ -64,5 +67,11 @@
     "convert/webp-to-pdf",
     "formats/jpg",
     "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Tôi có thể tạo một PDF riêng cho mỗi ảnh không?",
+      "a": "Có. Tính năng chuyển đổi hàng loạt tạo một PDF cho mỗi ảnh. Liên kết nằm bên dưới phần hướng dẫn. **Kích thước trang** mặc định là **Vừa với ảnh** và **Lề (mm)** áp dụng cho khổ A4 và Letter."
+    }
   ]
 }

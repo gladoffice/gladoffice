@@ -34,7 +34,7 @@
       "h2": "Comment GladOffice ouvre les modèles",
       "paragraphs": [
         "L’application Feuille de calcul fait comme Excel. Ouvrir `budget.xltx` donne un nouveau classeur nommé `budget.xlsx`, avec les mêmes feuilles, formules et styles. Le premier Enregistrer demande où le placer : le modèle n’est donc jamais écrasé.",
-        "Un modèle `.xltm` s’ouvre de même comme nouveau classeur `.xlsm`, avec macros conservées. GladOffice n’enregistre pas de fichiers comme modèles."
+        "Un modèle `.xltm` s’ouvre de la même façon sous forme de nouveau classeur `.xlsm`, en conservant les macros."
       ]
     }
   ],

@@ -50,7 +50,7 @@
           "text": "Plik › Eksportuj jako Word… konwertuje układ strony do `.docx`: nagłówki, akapity, listy i tabele stają się zawartością Word, a to, czego Word nie potrafi wyrazić, np. gradienty, staje się obrazem."
         },
         {
-          "text": "Plik › Drukuj drukuje wyrenderowaną stronę, a okno drukowania przeglądarki pozwala zapisać ją jako PDF."
+          "text": "Plik › Drukuj… drukuje wyrenderowaną stronę. W oknie drukowania przeglądarki możesz zapisać ją jako PDF."
         }
       ]
     },

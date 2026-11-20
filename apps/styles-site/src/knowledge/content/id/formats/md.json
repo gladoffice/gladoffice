@@ -50,10 +50,10 @@
           "text": "Menggambar blok ` ```mermaid ` sebagai diagram dan ` ```wavedrom ` sebagai diagram waktu. Blok yang gagal diurai menampilkan kesalahan di atas sumbernya."
         },
         {
-          "text": "**Kerangka** mencantumkan judul dan melompat ke salah satunya. Berkas baru yang baris pertamanya judul dinamai berdasarkan judul itu, sebagai `<heading>.md`."
+          "text": "Menu **Kerangka** mencantumkan judul dan dapat melompat ke judul yang dipilih. Jika baris pertama berkas baru adalah judul, nama berkas mengikuti judul tersebut, seperti `<heading>.md`."
         },
         {
-          "text": "Mengekspor ke Word (File › Ekspor sebagai Word…) dan EPUB (File › Ekspor sebagai EPUB…), serta mencetak halaman hasil render melalui File › Cetak…."
+          "text": "Mengekspor ke Word (File › Ekspor sebagai Word…) dan EPUB (File › Ekspor sebagai EPUB…). File › Cetak… (Ctrl+P) mencetak tampilan halaman, bukan kode sumbernya."
         }
       ]
     },
@@ -78,11 +78,11 @@
   "apps": [
     {
       "app": "text",
-      "text": "Membuka secara bawaan: sumber berwarna, pratinjau langsung dengan rumus dan diagram, serta ekspor Word, EPUB, dan PDF."
+      "text": "Membuka berkas secara bawaan dengan penyorotan kode sumber, pratinjau langsung berisi rumus dan diagram, dan opsi ekspor ke Word dan EPUB."
     },
     {
       "app": "doc",
-      "text": "Melalui File › Buka dengan › Dokumen: mengedit berkas sebagai dokumen berformat dan menyimpannya kembali sebagai Markdown."
+      "text": "Melalui File › Buka dengan › Dokumen, atau **Edit sebagai dokumen** di bilah di atas sumber, Anda dapat mengedit berkas sebagai dokumen berformat dan menyimpannya kembali sebagai Markdown. Halaman berformat itu juga dapat diekspor sebagai PDF."
     }
   ],
   "compare": {

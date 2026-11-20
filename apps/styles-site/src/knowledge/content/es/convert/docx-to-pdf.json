@@ -11,15 +11,11 @@
   "steps": [
     {
       "title": "Abre tu documento Word",
-      "text": "Pulsa **Abrir Documento** en esta página y elige **Archivo › Abrir…**, o suelta el archivo `.docx` sobre la página. Se abre distribuido en páginas tal como se imprimirá. Haz ahora los últimos cambios."
+      "text": "Pulsa **Abrir Documento** en esta página y elige **Archivo › Abrir…**, o arrastra el archivo `.docx` a la página. Se abre distribuido en páginas tal como se imprimirá."
     },
     {
       "title": "Exporta como PDF",
-      "text": "Elige **Archivo › Exportar PDF**. GladOffice compone cada página y escribe el PDF; un documento de 40 páginas tarda unos segundos en un ordenador reciente."
-    },
-    {
-      "title": "Guarda el PDF",
-      "text": "Elige dónde guardarlo."
+      "text": "Elige **Archivo › Exportar PDF**. GladOffice compone cada página y crea el PDF; un documento de 40 páginas tarda unos segundos en un equipo reciente. Después elige dónde guardarlo."
     }
   ],
   "kept": [
@@ -43,6 +39,9 @@
     },
     {
       "text": "Los **enlaces web y de correo** siguen admitiendo clics."
+    },
+    {
+      "text": "**Marcadores** de Título 1 a Título 6, anidados por nivel y vinculados al título correspondiente. El PDF se abre con el panel de marcadores visible."
     }
   ],
   "changes": [
@@ -51,6 +50,9 @@
     },
     {
       "text": "La **paginación** puede diferir de Word: la aplicación Documento compone el documento por sí misma, por lo que uno largo con un diseño poco habitual puede tener saltos de línea o de página en otros puntos."
+    },
+    {
+      "text": "No se crean marcadores para títulos dentro de tablas, cuadros de texto, encabezados o pies de página, ni para un párrafo que solo figure como título por el estilo de una lista numerada."
     }
   ],
   "sections": [
@@ -59,12 +61,18 @@
       "paragraphs": [
         "Usa **Combinar** en la [aplicación PDF](apps/pdf): añade archivos Word, PDF, imágenes, hojas de cálculo y diapositivas, ordénalos y crea un solo PDF."
       ]
+    },
+    {
+      "h2": "Opciones de conversión por lotes",
+      "paragraphs": [
+        "La conversión por lotes crea los mismos PDF a partir de varios archivos de Word. En Configuración › PDF, **Marcadores a partir de títulos** está activado de forma predeterminada. Desmárcalo para crear PDF sin esquema. Cada PDF mantiene los tamaños de página de su documento, así que no tienes que elegir el tamaño del papel."
+      ]
     }
   ],
   "faq": [
     {
       "q": "¿Por qué el PDF es mayor que uno creado con Word?",
-      "a": "GladOffice dibuja cada página como una imagen de alta resolución (192 ppp) y superpone el texto real. Así la página se ve exactamente como en pantalla en cualquier navegador, pero una página con muchos gráficos ocupa más que un PDF puramente vectorial. Si importa el tamaño, abre el PDF en la [aplicación PDF](apps/pdf) y usa **Comprimir**."
+      "a": "GladOffice dibuja cada página como imagen de alta resolución (192 dpi) y superpone el texto real. Así la página se ve exactamente como en pantalla en cualquier navegador, pero si tiene muchas ilustraciones ocupa más que un PDF puramente vectorial. Si necesitas reducir el tamaño, abre el PDF en la [aplicación PDF](apps/pdf) y elige Inicio › **Comprimir**."
     },
     {
       "q": "¿Mis fuentes se verán bien?",

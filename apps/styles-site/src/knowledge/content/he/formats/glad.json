@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "design",
-      "text": "פותח עיצובים ומייצא PNG, JPG, PDF, SVG, HTML, וידאו ו-GIF מונפש."
+      "text": "פותח עיצובים ומייצא PNG, ‏JPG, ‏PDF, ‏SVG, ‏HTML, וידאו וכן GIF, ‏APNG או WebP מונפש."
     },
     {
       "app": "slides",

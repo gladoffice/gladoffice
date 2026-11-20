@@ -49,7 +49,7 @@
       "h2": "Ograniczenia",
       "list": [
         {
-          "text": "`.tar.gz` lub `.tgz` przekraczający po wypakowaniu 2 GB jest odrzucany: „To archiwum jest zbyt duże, aby je otworzyć”."
+          "text": "Plik `.tar.gz` lub `.tgz`, który po wypakowaniu przekracza 500 MB, nie otworzy się. Pojawi się komunikat „To archiwum jest za duże, aby je otworzyć”."
         },
         {
           "text": "Pojedynczy `.gz` przekraczający po wypakowaniu 500 MB jest na liście, ale nie można go wypakować ani konwertować."

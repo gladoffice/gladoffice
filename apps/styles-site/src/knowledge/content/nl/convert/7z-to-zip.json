@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Elk bestand, byte voor byte."
+      "text": "Alle bestanden die kunnen worden uitgepakt, byte voor byte."
     },
     {
       "text": "De mappen, inclusief lege mappen, en het pad van elk bestand."
@@ -44,21 +44,21 @@
       "text": "Bestandskenmerken blijven niet behouden. Mappen en bestanden zonder datum krijgen de datum van de omzetting."
     },
     {
-      "text": "De omzetting stopt als een bestand niet kan worden uitgepakt: een bestand met PPMd, BZip2 of BCJ2, of een bestand boven de groottelimieten."
+      "text": "Bestanden die niet kunnen worden uitgepakt, bijvoorbeeld door PPMd, BZip2 of BCJ2 of door overschrijding van de groottegrenzen, worden weggelaten uit de ZIP. Een melding noemt ze bij naam."
     }
   ],
   "sections": [
     {
       "h2": "Beperkingen",
       "paragraphs": [
-        "Het hele archief wordt in je browser uitgepakt. Eén bestand mag uitgepakt maximaal 500 MB zijn en alle bestanden samen 2 GB. Versleutelde 7z-archieven worden niet geopend en kunnen dus niet worden omgezet."
+        "Het hele archief wordt in je browser uitgepakt. Een uitgepakt bestand mag maximaal 500 MB zijn en alle bestanden samen 2 GB. Een solide blok wordt in zijn geheel uitgepakt en mag daarom ook niet groter zijn dan 500 MB. Versleutelde 7z-archieven kunnen niet worden geopend en dus ook niet worden geconverteerd."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Waarom is de omzetting mislukt?",
-      "a": "Elk bestand moet worden uitgepakt om de ZIP te maken. Een bestand met een methode die GladOffice niet ondersteunt (PPMd, BZip2, BCJ2) of met de melding **Te groot om uit te pakken** stopt de omzetting. Je kunt de andere bestanden nog wel uitpakken."
+      "q": "Waarom ontbreken er bestanden in de ZIP?",
+      "a": "Een bestand moet worden uitgepakt om in de ZIP te komen. Bestanden met een methode die GladOffice niet ondersteunt (PPMd, BZip2, BCJ2) of met de melding **Te groot om uit te pakken** worden weggelaten. De melding na het opslaan noemt de eerste drie. De overige bestanden worden wel opgeslagen."
     }
   ],
   "related": [

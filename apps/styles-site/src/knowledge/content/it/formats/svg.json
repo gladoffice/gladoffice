@@ -37,7 +37,7 @@
       "h2": "Quattro modi in cui GladOffice usa SVG",
       "list": [
         {
-          "text": "L'app **SVG** apre SVG per impostazione predefinita e lo modifica come disegno: forme, tracciati, testo e animazione con fotogrammi chiave. Risalva un semplice `.svg` ed esporta PNG, Lottie, video e GIF animata."
+          "text": "L’app **SVG** apre gli SVG per impostazione predefinita e li modifica come disegni: forme, tracciati, testo e animazioni con fotogrammi chiave. Salva un normale `.svg` ed esporta PNG, PDF, Lottie, video e GIF animate."
         },
         {
           "text": "**Codice e testo** modifica il sorgente SVG con anteprima affiancata. L'anteprima è ripulita e funziona in un ambiente isolato con script disattivati."

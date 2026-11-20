@@ -21,7 +21,7 @@
     },
     {
       "label": "Xuất video",
-      "text": "MP4 hoặc WebM ở 720p, 1080p hoặc kích thước gốc, 30 hoặc 60 khung hình mỗi giây"
+      "text": "MP4 hoặc WebM ở 720p, 1080p hoặc kích thước gốc của video, 30 hoặc 60 khung hình/giây; cũng có ảnh động GIF, APNG hoặc WebP"
     }
   ],
   "features": [
@@ -36,19 +36,29 @@
       "text": "Hiệu ứng xuất hiện, nhấn mạnh, biến mất và lặp hiện thành các đoạn trên hàng của từng thành phần; kéo để chỉnh thời gian. Các cảnh có chuyển tiếp; Tự động tạo hiệu ứng căn thời gian cả cảnh giúp bạn."
     },
     {
+      "glyph": "step-forward",
+      "title": "Khung hình chính",
+      "text": "**Thêm khung hình chính** trên hàng của một thành phần đặt vị trí, tỷ lệ, góc xoay, độ mờ, độ nhòe, độ nghiêng và phần cắt tại đầu phát. Mỗi khung hình chính có đường cong riêng quy định tốc độ chuyển động. Thành phần chuyển động giữa các khung hình chính."
+    },
+    {
       "glyph": "music",
       "title": "Nhạc, hiệu ứng âm thanh và giọng nói",
-      "text": "Ba làn âm thanh: Nhạc từ thư viện hoặc tệp của bạn, Hiệu ứng âm thanh tích hợp và Giọng nói ghi từ micrô trong lúc video phát. Mỗi đoạn có âm lượng, tăng/giảm dần và lặp."
+      "text": "Có ba rãnh âm thanh: Nhạc từ thư viện hoặc tệp của bạn; Hiệu ứng âm thanh tích hợp; và Giọng nói, thu qua micrô, tải lên hoặc tạo từ văn bản. Mỗi đoạn có âm lượng, tăng giảm dần, phát lặp và tốc độ. **Giảm âm lượng khi có lời nói** làm đoạn nhạc nhỏ đi khi có người nói."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Tạo lời thuyết minh từ văn bản",
+      "text": "Trên rãnh Giọng nói, **+** › **Tạo lời thuyết minh từ văn bản…** đọc kịch bản với mô hình tích hợp Kokoro. Chọn một trong 8 giọng tiếng Trung hoặc 4 giọng tiếng Anh và đặt tốc độ. Bấm **Nghe thử** để nghe phần đầu, rồi bấm **Tạo**. Lời thuyết minh được chèn tại đầu phát, kèm phụ đề khớp theo từng từ."
     },
     {
       "glyph": "captions",
       "title": "Phụ đề",
-      "text": "Thêm các dòng phụ đề trên hàng riêng hoặc nhập tệp `.srt` hay `.vtt`. Phụ đề được ghi trực tiếp vào video xuất; **Tệp phụ đề** cũng lưu `.srt` bên cạnh."
+      "text": "Thêm các dòng vào rãnh phụ đề, hoặc nhập tệp `.srt` hay `.vtt`. Bạn có thể xuất phụ đề ở cả hai định dạng. **Kiểu phụ đề…** đặt phông, cỡ và màu, với **Từ đã đọc** và **Từ sắp đọc** để tô sáng từng từ theo lời nói. Phụ đề được ghi trực tiếp lên hình ảnh video xuất ra; **Tệp phụ đề (.srt)** còn lưu thêm tệp `.srt` bên cạnh."
     },
     {
       "glyph": "scissors",
-      "title": "Đoạn video và âm thanh",
-      "text": "Tệp video hoặc âm thanh đặt trên cảnh tự phát khi hiển thị. Tỉa, tách tại đầu phát bằng S, đặt tốc độ từ 0.25× đến 4×, âm lượng và hiệu ứng tăng/giảm dần."
+      "title": "Đoạn video",
+      "text": "Tệp video đặt trong một cảnh sẽ tự phát khi cảnh hiển thị. Bạn có thể xén, nhấn S để tách tại đầu phát, tắt tiếng, chọn tốc độ từ 0,25× đến 4×, chỉnh âm lượng và mức tăng giảm dần. Nếu thêm tệp âm thanh thì tệp vào rãnh Nhạc."
     },
     {
       "glyph": "play",
@@ -86,7 +96,7 @@
           "text": "Tốc độ đoạn cũng thay đổi cao độ; không có kéo giãn thời gian."
         },
         {
-          "text": "Không có tách nền theo màu, không đặt khung hình chính cho bất kỳ thuộc tính nào trên khung vẽ."
+          "text": "Không có tính năng tách nền theo màu. Khung hình chính điều khiển vị trí, tỷ lệ, góc xoay, độ mờ, độ nhòe, độ nghiêng và phần cắt, không điều khiển các thuộc tính khác như màu."
         }
       ]
     }
@@ -99,6 +109,10 @@
     {
       "q": "Tôi có thể mở MP4 và chỉnh sửa ở đây không?",
       "a": "Không dưới dạng tệp riêng. Đặt MP4 lên một cảnh như đoạn phim, rồi tỉa, tách và tăng tốc tại đó. Bản xuất là video mới; MP4 của bạn không thay đổi."
+    },
+    {
+      "q": "Tạo lời thuyết minh từ văn bản tải những gì và đọc được những ngôn ngữ nào?",
+      "a": "Tính năng đọc được tiếng Trung và tiếng Anh. Từ tiếng Anh trong kịch bản tiếng Trung được đọc theo tiếng Anh. Lần đầu, hộp thoại báo tải khoảng 60 MB từ trang GladOffice, gồm mô hình giọng nói và dữ liệu phát âm. Các tệp được giữ trong trình duyệt; mỗi giọng thêm cần khoảng 0,5 MB. Tính năng chạy trên thiết bị nên không cần trợ lý AI hay khóa của nhà cung cấp."
     }
   ],
   "related": [

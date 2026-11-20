@@ -15,12 +15,12 @@
     },
     {
       "title": "Salva come TIFF",
-      "text": "Scegli File › Salva con nome…, seleziona **Immagine TIFF (.tif)** in **Tipo di file** e scegli dove salvarlo. Il modulo TIFF si carica la prima volta."
+      "text": "Scegli File › Salva con nome… e seleziona **Immagine TIFF (.tif)** in **Tipo di file**. Nella scheda **Opzioni TIFF**, scegli **Nessuna**, **LZW** o **Deflate** in **Compressione**. Premi **OK** e scegli dove salvare il file. Il modulo TIFF viene caricato al primo utilizzo."
     }
   ],
   "kept": [
     {
-      "text": "Ogni pixel esattamente: il TIFF è non compresso e senza perdita."
+      "text": "Ogni pixel viene conservato esattamente: TIFF è senza perdita, con o senza compressione."
     },
     {
       "text": "La trasparenza, memorizzata come canale alfa."
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "Il TIFF non è compresso, con 4 byte per pixel, quindi è molto più grande del PNG. Un'immagine 3000 × 2000 diventa circa 24 MB."
+      "text": "Lasciando **Compressione** su Nessuna, il TIFF occupa 4 byte per pixel. Un’immagine da 3000 × 2000 occupa quindi circa 24 MB. LZW e Deflate riducono le dimensioni senza perdita."
     },
     {
       "text": "Il file viene scritto a 8 bit per canale; un PNG a 16 bit viene ridotto a 8."

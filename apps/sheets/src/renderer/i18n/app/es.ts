@@ -1300,5 +1300,5 @@ export const es = {
   appPicture: 'Imagen',
   appClipboardAccess: 'Permite que GladOffice acceda a tu portapapeles.',
   appAdvancedOptions: 'Opciones avanzadas',
-  appKeyboardShortcuts: 'Keyboard shortcuts',
+  appKeyboardShortcuts: 'Métodos abreviados de teclado',
 } satisfies Record<keyof typeof zh, string>

@@ -48,6 +48,9 @@
     },
     {
       "text": "Une image impossible à intégrer dans le Markdown est remplacée par son texte alternatif et signalée dans les remarques."
+    },
+    {
+      "text": "Les modifications suivies en attente sont exportées comme si elles avaient été acceptées : le texte ajouté reste, le texte supprimé disparaît."
     }
   ],
   "sections": [

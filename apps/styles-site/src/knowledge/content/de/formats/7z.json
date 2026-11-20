@@ -58,7 +58,7 @@
       "h2": "Wie der 7z-Leser arbeitet",
       "paragraphs": [
         "GladOffice liest 7z mit eigenem TypeScript-Code, der nach dem gemeinfreien LZMA SDK geschrieben wurde, ohne WebAssembly. Der Leser wird erst beim Öffnen Ihrer ersten 7z-Datei geladen.",
-        "Ein Block, der entpackt mehr als 2 GB umfasst, verhindert das Entpacken aller enthaltenen Dateien. Einzelne Dateien über 500 MB werden aufgelistet, aber nicht entpackt."
+        "Ergibt ein Block entpackt mehr als 500 MB, lässt sich keine seiner Dateien entpacken. Einzeldateien über 500 MB werden aufgelistet, aber nicht entpackt."
       ]
     }
   ],

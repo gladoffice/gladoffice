@@ -38,7 +38,7 @@
       "h2": "Come GladOffice gestisce XLSM",
       "paragraphs": [
         "L'app Foglio di calcolo apre `.xlsm` e lo salva in `.xlsm`. Il progetto macro resta esattamente com'è, così le macro funzionano riaprendo il file in Excel. GladOffice non le esegue mai.",
-        "File › Salva con nome… offre `.xlsm`, JSON per il foglio attivo e `.xls` o `.ods` tramite il convertitore. Salvare `.xlsm` come `.xlsx` non è oggi disponibile."
+        "File › Salva con nome… elenca prima `.xlsm`, poi CSV, TSV e JSON, che conservano solo i valori del foglio attivo, e infine `.xls` e `.ods` tramite il convertitore di documenti. Al momento non puoi salvare un `.xlsm` come `.xlsx`."
       ]
     },
     {

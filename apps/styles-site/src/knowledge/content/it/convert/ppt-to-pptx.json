@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Apri il PPT",
-      "text": "Premi **Apri Presentazione** su questa pagina, poi scegli File › Apri e seleziona il file. Il convertitore per ufficio lo trasforma in XML PowerPoint; la prima volta viene scaricato, circa 35 MB."
+      "text": "Premi **Apri Presentazione** in questa pagina, poi scegli File › Apri… e seleziona il file. Il convertitore di documenti lo trasforma in PowerPoint XML. Al primo utilizzo viene scaricato, per circa 35 MB."
     },
     {
       "title": "Salva come PPTX",
-      "text": "Scegli File › Salva con nome. Nell'elenco Tipo di file, seleziona `.pptx`."
+      "text": "Scegli File › Salva con nome…. Nell’elenco Tipo di file, seleziona `.pptx`."
     },
     {
       "title": "Scegli dove salvare",

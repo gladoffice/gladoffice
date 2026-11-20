@@ -21,19 +21,23 @@
     },
     {
       "label": "Muziekbibliotheek",
-      "text": "Meer dan 1,300 kant-en-klare stukken om als kopie te openen, waaronder klassieke werken uit bronnen in het publieke domein."
+      "text": "1502 kant-en-klare stukken die je als kopie kunt openen: 1270 originele stukken en 232 klassieke werken op basis van partituren in het publieke domein."
+    },
+    {
+      "label": "Zoom",
+      "text": "50% tot 200%. Bij het openen van een partituur staat **Aanpassen aan breedte (tot 100%)** aan. Zoom met Ctrl en het muiswiel, Ctrl+= of Ctrl+−. Ctrl+0 past opnieuw aan en Ctrl+Alt+1 toont 100%."
     }
   ],
   "features": [
     {
       "glyph": "pencil-line",
       "title": "Noten schrijven op de notenbalk",
-      "text": "Klik op de notenbalk of typ A tot G om een noot te schrijven en kies de duur met de toetsen 1 tot 7. Overbindingen, triolen, punten, akkoorden op één stok en maximaal acht stemmen per notenbalk worden ondersteund."
+      "text": "Klik op de notenbalk of druk op A tot en met G om een noot in te voeren. Kies de nootduur met 1 tot en met 7. Je kunt verbindingsbogen, triolen, punten, akkoorden op één stok en een tweede stem gebruiken. Een geïmporteerde partituur toont maximaal acht stemmen per notenbalk."
     },
     {
       "glyph": "layers",
       "title": "Akkoorden met een begeleidingsband",
-      "text": "Typ akkoordsymbolen zoals Am7 of D/F# boven de maten. Pad-, arpeggio-, baslijn- en drumsporen spelen op basis van die akkoorden; je kunt elk spoor omzetten naar bewerkbare noten."
+      "text": "Typ akkoordsymbolen zoals Am7 of D/F# boven de maten. Sporen voor aangehouden akkoorden, arpeggio, baslijn en drums spelen op basis van die akkoorden in de gekozen stijl: pop, ballad, rock, disco, bossa nova of wals. Je kunt elk spoor in noten omzetten om het te bewerken."
     },
     {
       "glyph": "lightbulb",
@@ -48,12 +52,12 @@
     {
       "glyph": "repeat",
       "title": "Herhalingen, volta’s en sprongen",
-      "text": "De partituur bewaart herhalingstekens, eerste en tweede volta’s, D.C., D.S., segno en coda zoals geschreven. Het afspelen volgt ze en **Herhalen** herhaalt de geselecteerde maten."
+      "text": "De partituur behoudt herhalingstekens, eerste en tweede slot, D.C., D.S., segno en coda zoals genoteerd. In de instellingen van het stuk voeg je aan elke maat een begin- of eindherhalingsteken of een slot toe. Afspelen volgt deze tekens. **Herhalen** speelt de geselecteerde maten steeds opnieuw af."
     },
     {
       "glyph": "music-4",
-      "title": "Dynamiek, legatobogen en versieringen",
-      "text": "Het tabblad **Tekens** voegt legatobogen, dynamiek, crescendo- en decrescendotekens, trillers, dubbelslagen, mordenten, tremolo, octaaflijnen, pizz. en arco en expressiewoorden toe. Liedteksten verschijnen onder de notenbalk."
+      "title": "Dynamiek, legatobogen, liedtekst en andere tekens",
+      "text": "Op het tabblad **Tekens** voeg je legatobogen, dynamiek, crescendo- en decrescendotekens, accenten, trillers, dubbelslagen, mordenten, tremolo, octaaflijnen, pizz. en arco, expressieaanduidingen en repetitiemarkeringen toe. Druk op L of op **Liedtekst** om de woorden per lettergreep onder de noten te typen."
     },
     {
       "glyph": "arrow-up-down",
@@ -62,8 +66,8 @@
     },
     {
       "glyph": "metronome",
-      "title": "Metronoom en inteller",
-      "text": "Een metronoom tikt elke tel terwijl het stuk speelt en een inteller van één of twee maten klinkt vóór de start."
+      "title": "Afspelen, metronoom en aftellen",
+      "text": "Met de spatiebalk speel je af of pauzeer je. De knoppen Stoppen en Herhalen staan naast Afspelen. Tijdens het afspelen tikt een metronoom op elke tel. Voor de start klinken één of twee maten als aftelmaat."
     },
     {
       "glyph": "keyboard",
@@ -73,7 +77,7 @@
     {
       "glyph": "library",
       "title": "Een bibliotheek met kant-en-klare stukken",
-      "text": "Doorzoek de muziekbibliotheek met woorden of tags, beluister een stuk en open een kopie om te wijzigen. De partituurbestanden zijn CC0, vrij voor elk gebruik."
+      "text": "Open via Bestand › Muziekbibliotheek… of de knop **Bibliotheek**. Zoek op naam, stemming, toepassing, instrument of land. Filter onder **Games** op het soort spelscène. Beluister een stuk en open een kopie om het te wijzigen. De partituurbestanden zijn CC0 en vrij voor elk gebruik."
     },
     {
       "glyph": "printer",
@@ -83,14 +87,14 @@
     {
       "glyph": "sparkles",
       "title": "AI leest en bewerkt de partituur",
-      "text": "Als een AI-provider is ingesteld, kan de assistent de partituur lezen, schrijven en controleren. Elke AI-wijziging is één stap die je ongedaan kunt maken."
+      "text": "De AI-assistent is optioneel en blijft verborgen totdat je je eigen AI-aanbieder toevoegt of een agent koppelt. Daarna kan de assistent de partituur lezen, schrijven en controleren. Je kunt elke AI-wijziging in één stap ongedaan maken."
     }
   ],
   "sections": [
     {
       "h2": "Andere notatiebestanden openen",
       "paragraphs": [
-        "Wanneer je MusicXML, MIDI of ABC opent, zet de app het om naar de eigen partituur en toont een **Conversierapport** van alles wat niet exact kon worden overgenomen, per partij en maat. Noten worden nooit verzonnen of gecorrigeerd.",
+        "Als je een MusicXML-bestand (ook gecomprimeerd, `.mxl`), MIDI- of ABC-bestand opent, zet de app het om naar zijn eigen partituurindeling. Het **Conversierapport** vermeldt per partij en maat wat niet exact kon worden overgenomen. Er worden nooit noten verzonnen of gecorrigeerd.",
         "Een gewoon `.xml`-bestand opent vanaf de startpagina in de app Code en tekst. Gebruik Bestand › Importeren… in Muziek en partituren om een MusicXML-bestand met de extensie `.xml` te openen."
       ]
     },

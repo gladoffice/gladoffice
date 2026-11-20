@@ -1295,5 +1295,5 @@ export const nl = {
   appPicture: 'Afbeelding',
   appClipboardAccess: 'Geef GladOffice toegang tot je klembord.',
   appAdvancedOptions: 'Geavanceerde opties',
-  appKeyboardShortcuts: 'Keyboard shortcuts',
+  appKeyboardShortcuts: 'Sneltoetsen',
 } satisfies Record<keyof typeof zh, string>

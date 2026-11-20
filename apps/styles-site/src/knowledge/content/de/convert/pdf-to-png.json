@@ -53,7 +53,8 @@
       "h2": "Seitenbilder oder enthaltene Bilder",
       "paragraphs": [
         "In Bilder zeichnet ganze Seiten. Wenn Sie nur die in der PDF platzierten Fotos und Grafiken möchten, wählen Sie Konvertieren › Bilder extrahieren. Jedes Bild wird in seinem eigenen Format gespeichert (JPEG-Fotos unverändert, andere Bilder als PNG); winzige Symbole lassen sich überspringen, wiederholte Bilder werden nur einmal gespeichert. Dort können Sie auch **Alle in PNG umwandeln** wählen.",
-        "Um ein einzelnes Bild zu kopieren, wählen Sie das Auswahlwerkzeug, klicken Sie auf das Bild und wählen Sie im Menü **Bild kopieren** oder **Bild speichern unter…**."
+        "Um ein einzelnes Bild zu kopieren, wählen Sie das Auswahlwerkzeug, klicken Sie auf das Bild und wählen Sie im Menü **Bild kopieren** oder **Bild speichern unter…**.",
+        "Die Stapelkonvertierung in PNG übernimmt nur die erste Seite jedes PDFs mit 150 dpi. Für alle Seiten eines PDFs wählen Sie hier Konvertieren › In Bilder."
       ]
     }
   ],

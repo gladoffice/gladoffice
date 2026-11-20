@@ -37,8 +37,8 @@
     {
       "h2": "MOV dans GladOffice",
       "paragraphs": [
-        "[L’application Vidéo](apps/video) ouvre un MOV et le lit avec le lecteur du navigateur. La lecture dépend du codec : un MOV que le navigateur ne décode pas affiche « Cette vidéo ne peut pas être lue dans ce navigateur ».",
-        "S’il se lit, vous pouvez l’enregistrer en MP4, WebM ou GIF animé. Enregistrer toute la vidéo en MP4 copie l’image et le son sans réencodage si MP4 peut contenir leurs codecs, comme H.264, H.265 et AAC."
+        "L’[application Vidéo](apps/video) ouvre le MOV dans le lecteur du navigateur. La lecture dépend du codec : si le navigateur ne peut pas le décoder, le message « Cette vidéo ne peut pas être lue dans ce navigateur » s’affiche. Lorsque seule l’image pose problème, par exemple avec ProRes, le son est lu et l’application indique qu’elle ne peut pas afficher l’image.",
+        "Si la vidéo est lisible, vous pouvez l’enregistrer en MP4, WebM ou GIF animé. Pour un MP4 enregistré depuis le début, l’image H.264 et le son AAC sont copiés sans réencodage ; l’image H.265 ou ProRes est réencodée en H.264."
       ]
     }
   ],

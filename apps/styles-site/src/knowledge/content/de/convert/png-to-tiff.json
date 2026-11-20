@@ -15,12 +15,12 @@
     },
     {
       "title": "Als TIFF speichern",
-      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** **TIFF-Bild (.tif)** und den Speicherort. Das TIFF-Modul wird beim ersten Mal geladen."
+      "text": "Wählen Sie Datei › Speichern unter… und als **Dateityp** die Option **TIFF-Bild (.tif)**. Wählen Sie in den **TIFF-Optionen** unter **Komprimierung** entweder **Keine**, **LZW** oder **Deflate**. Klicken Sie auf **OK** und wählen Sie den Speicherort. Das TIFF-Modul wird beim ersten Mal geladen."
     }
   ],
   "kept": [
     {
-      "text": "Jeder Pixel exakt: Die TIFF ist unkomprimiert und verlustfrei."
+      "text": "Jedes Pixel bleibt exakt erhalten: TIFF ist mit und ohne Komprimierung verlustfrei."
     },
     {
       "text": "Transparenz, als Alphakanal gespeichert."
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "Die TIFF ist unkomprimiert und benötigt 4 Byte pro Pixel, ist also viel größer als die PNG. Ein Bild mit 3000 × 2000 Pixeln wird etwa 24 MB groß."
+      "text": "Steht **Komprimierung** auf „Keine“, benötigt das TIFF 4 Byte je Pixel. Ein Bild mit 3000 × 2000 Pixeln wird damit etwa 24 MB groß. LZW und Deflate verkleinern es ohne Verluste."
     },
     {
       "text": "Die Datei wird mit 8 Bit pro Kanal geschrieben; eine 16-Bit-PNG wird auf 8 Bit reduziert."

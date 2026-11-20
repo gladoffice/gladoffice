@@ -1,6 +1,6 @@
 {
   "title": "Converta MP4 em MP3 grátis no navegador, sem envio | GladOffice",
-  "description": "Extraia o som de um MP4 e salve como MP3 no dispositivo. Corte antes se quiser. 192 kbit/s estéreo. Grátis, sem envio nem conta.",
+  "description": "Extraia o áudio de um vídeo MP4 e salve em MP3 no dispositivo. Apare antes, se quiser. De 96 a 320 kbit/s. Grátis, sem upload nem conta.",
   "h1": "Converta MP4 em MP3",
   "lead": "Salve o som de um vídeo, palestra gravada ou clipe como MP3.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Salve como MP3",
-      "text": "Escolha Arquivo › Salvar Como…, selecione **Áudio MP3 (.mp3)** em Salvar como tipo e escolha onde salvar."
+      "text": "Em Arquivo › Salvar como, escolha **Áudio MP3 (.mp3)** em Tipo de arquivo. Na janela **Salvar como MP3**, escolha uma **Taxa de bits** de 96 a 320 kbit/s (inicialmente 192), clique em **Salvar** e escolha onde gravar."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
       "text": "A imagem é omitida: MP3 contém apenas som."
     },
     {
-      "text": "O MP3 é codificado a 192 kbit/s constantes. O som de um vídeo já é comprimido, então essa segunda compressão perde um pouco mais."
+      "text": "O MP3 é codificado na taxa de bits constante escolhida. O áudio do vídeo já está compactado, então essa segunda compactação perde um pouco mais de detalhe."
     },
     {
       "text": "Som surround mantém apenas os dois primeiros canais, frontal esquerdo e direito. A fala no canal central de um filme 5.1 é perdida."

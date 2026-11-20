@@ -21,14 +21,18 @@
     },
     {
       "label": "Mengekspor",
-      "text": "SVG statis dan animasi, PNG, Lottie, dotLottie, video MP4 atau WebM, GIF animasi, dan urutan bingkai"
+      "text": "SVG statis dan animasi, PNG, PDF, Lottie, dotLottie, video MP4 atau WebM, GIF animasi, dan rangkaian bingkai"
+    },
+    {
+      "label": "Perbesaran",
+      "text": "10 % hingga 800 %, melalui kontrol perbesaran di kanan bawah kanvas, Ctrl+roda mouse, atau gerakan mencubit. Ctrl+0 menyesuaikan tampilan dengan papan gambar, Ctrl+Alt+0 menyesuaikan lebar, dan Ctrl+1 atau Ctrl+Alt+1 menampilkan 100 %."
     }
   ],
   "features": [
     {
       "glyph": "pen-tool",
       "title": "Bentuk, jalur, dan teks",
-      "text": "Gambar persegi panjang, elips, garis, poligon, jalur pena, serta teks, lalu kelompokkan. Edit titik jalur dengan alat Node sebagai titik sudut, halus, atau simetris."
+      "text": "Gambar persegi panjang, elips, garis, poligon, dan jalur dengan pena. Tambahkan teks dan kelompokkan objek sesuai kebutuhan. Alat Simpul mengubah titik jalur menjadi sudut, halus, atau simetris. Alat ini juga dapat memutus jalur, menghubungkan dua titik ujung, atau membuka jalur tertutup. Edit › Sederhanakan Jalur dan Balik Arah Jalur membantu merapikan jalur."
     },
     {
       "glyph": "squares-unite",
@@ -39,6 +43,11 @@
       "glyph": "magnet",
       "title": "Penempelan dan panduan",
       "text": "Saat memindahkan atau mengubah ukuran, tepi dan pusat menempel ke bentuk lain serta artboard, dengan garis panduan. Tahan Ctrl (⌘ di Mac) untuk menempatkan secara bebas. Tampilan › Penempelan menonaktifkannya."
+    },
+    {
+      "glyph": "layers",
+      "title": "Efek, penanda, dan kliping",
+      "text": "Di **Efek**, bentuk dapat diberi mode campuran, efek buram, atau bayangan jatuh. Ujung garis atau jalur dapat diberi panah, segitiga, lingkaran, persegi, atau palang melalui **Penanda awal** dan **Penanda akhir**. Isian dapat berupa gradien linear atau radial, dan Edit › Buat Masker Kliping menampilkan satu bentuk hanya di dalam bentuk lain."
     },
     {
       "glyph": "clock",
@@ -53,7 +62,7 @@
     {
       "glyph": "library",
       "title": "Pustaka aset",
-      "text": "File › Baru dari aset… membuka pustaka berisi sekitar 1.240 gambar dalam empat gaya: Potongan kertas datar, Garis seragam, Kartun membulat, dan Seni gim berbayang. Gambar terbagi dalam tujuh kategori: Orang, Hewan, Benda, Kendaraan, Bangunan, Alam, dan Simbol. Seperti di galeri templat, daftar kategori di samping menunjukkan jumlah aset di tiap kategori. Ada filter Gaya dan sakelar **Beranimasi atau memiliki rig** untuk menampilkan aset yang bergerak atau memiliki tulang. Orang dan hewan sudah memiliki kerangka, sehingga Anda dapat menggunakan menu **Gerakan** di panel Tulang untuk membuatnya berjalan, berlari, atau duduk mulai dari posisi kepala putar. Melalui tab **Swatch**, Anda dapat mengganti satu warna di semua bagian gambar yang menggunakan warna itu."
+      "text": "File › Baru dari aset… membuka pustaka berisi lebih dari 2.000 gambar dalam lima gaya: Potongan kertas datar, Garis tunggal, Kartun membulat, Gim berarsir, dan Seni piksel. Ada delapan kategori: orang, hewan, objek, kendaraan, bangunan, alam, simbol, dan ubin. Telusuri, filter berdasarkan Gaya, atau tampilkan hanya aset **Beranimasi atau berkerangka**. Tombol **Aset** memasukkan gambar sebagai grup bentuk yang dapat diedit ke gambar yang terbuka. Orang dan hewan memiliki kerangka siap pakai, sehingga menu **Gerakan** di panel Tulang dapat membuatnya berjalan, berlari, atau duduk mulai dari posisi penunjuk putar. Tab **Contoh warna** mengganti warna di semua bagian gambar yang menggunakannya."
     },
     {
       "glyph": "repeat",
@@ -93,7 +102,7 @@
       "h2": "Dengan aplikasi lain",
       "paragraphs": [
         "Gambar SVG dapat ditempatkan dalam dokumen [Desain](apps/design) atau [Video](apps/movie) sebagai gambar, dan animasinya diputar di sana. Klik kanan, lalu pilih **Edit di editor vektor SVG** untuk mengubahnya di tab tersendiri.",
-        "Pustaka aset juga tersedia melalui **Aset SVG** di panel Unggahan pada Desain, Presentasi, Situs Web & Aplikasi, dan Video. Aset dari pustaka disisipkan sebagai bentuk yang dapat diedit, dengan satu grup untuk setiap bagian. Anda dapat mengubah warna-warnanya sekaligus dari bilah alat."
+        "Di Desain, Presentasi, Situs Web & Aplikasi, dan Video, **Pustaka aset vektor SVG** pada panel Elemen menyisipkan aset yang sama. Setiap aset ditambahkan sebagai bentuk yang dapat diedit, dengan satu grup per bagian. Warnanya dapat diubah serentak dari bilah alat."
       ]
     },
     {
@@ -104,9 +113,6 @@
         },
         {
           "text": "Gradasi diatur dengan bidang sudut; pegangan gradasi di kanvas direncanakan."
-        },
-        {
-          "text": "Isian dapat berupa tanpa isian, warna solid, atau gradasi linear."
         }
       ]
     }

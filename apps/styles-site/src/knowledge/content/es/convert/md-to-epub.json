@@ -15,11 +15,11 @@
     },
     {
       "title": "Comprueba los títulos",
-      "text": "Usa el botón Esquema para ver los títulos. Cada título `#` inicia un capítulo nuevo."
+      "text": "Abre el menú **Esquema** para ver los títulos. Cada título con `#` inicia un capítulo nuevo."
     },
     {
       "title": "Exporta como EPUB",
-      "text": "Elige Archivo › Exportar como EPUB."
+      "text": "Elige Archivo › Exportar como EPUB…. El libro se crea a partir del texto del editor, incluidos los cambios sin guardar."
     },
     {
       "title": "Elige dónde guardarlo",
@@ -48,7 +48,7 @@
       "text": "Solo pasan al libro las imágenes almacenadas dentro del Markdown como direcciones `data:`. Una imagen enlazada por ruta o dirección web pasa a ser su texto alternativo."
     },
     {
-      "text": "El título es el nombre de archivo. No se establece autor."
+      "text": "Si lo exportas desde Archivo, el título del libro es el nombre del archivo. La conversión por lotes usa como título el primer título del documento o, si no hay ninguno, el nombre del archivo. No se asigna autor."
     },
     {
       "text": "El idioma del libro se fija al de tu interfaz de GladOffice."
@@ -70,6 +70,10 @@
     {
       "q": "¿Por qué Exportar como EPUB no aparece en Archivo comprimido?",
       "a": "Solo aparece para Markdown (`.md` o `.markdown`). Para un `.txt` escrito en Markdown, usa primero Archivo › Guardar como… con un nombre `.md`."
+    },
+    {
+      "q": "¿Puedo omitir el índice?",
+      "a": "No desde el menú Archivo: sus libros siempre incluyen los títulos de nivel 1 y 2. En Conversión por lotes, desactiva **Índice** en Configuración › EPUB. La navegación del libro solo enumerará los capítulos."
     }
   ],
   "related": [

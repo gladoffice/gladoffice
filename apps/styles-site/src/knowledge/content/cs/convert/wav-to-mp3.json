@@ -1,6 +1,6 @@
 {
   "title": "WAV na MP3 zdarma, bez nahrávání | GladOffice",
-  "description": "Převeďte WAV na MP3 na svém zařízení: stereo, 192 kbit/s, zachovaná vzorkovací frekvence. Zdarma, bez nahrávání a účtu. Postup, změny a odpovědi.",
+  "description": "Převeďte WAV na MP3 na svém zařízení: stereo, 96 až 320 kbit/s, původní vzorkovací frekvence. Zdarma, bez nahrávání a účtu. Postup, změny a odpovědi.",
   "h1": "Převod WAV na MP3",
   "lead": "Zmenšete velkou nahrávku WAV tak, aby šla poslat nebo zveřejnit online.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Uložte jako MP3",
-      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **Zvuk MP3 (.mp3)** a uložte."
+      "text": "Zvolte Soubor › Uložit jako a jako typ souboru vyberte **Zvuk MP3 (.mp3)**. V dialogu **Uložit jako MP3** nastavte **Datový tok** od 96 do 320 kbit/s (výchozí je 192) a klikněte na **Uložit**."
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "MP3 je ztrátové. Soubor se kóduje při konstantních 192 kbit/s a část detailů se nenávratně ztratí."
+      "text": "MP3 je ztrátový formát. Soubor se zakóduje se zvoleným konstantním datovým tokem a část detailů se nenávratně ztratí."
     },
     {
       "text": "Jakákoli jiná vzorkovací frekvence, například 96 kHz, se převzorkuje na 48 kHz."

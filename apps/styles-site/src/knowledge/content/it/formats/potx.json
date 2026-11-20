@@ -76,7 +76,7 @@
   "faq": [
     {
       "q": "Posso modificare il modello stesso?",
-      "a": "Non come `.potx`: GladOffice apre modelli ma non li scrive. Puoi cambiare gli schemi della nuova presentazione in Visualizza › Schema diapositiva e salvarla in PPTX."
+      "a": "Non come `.potx`: GladOffice apre i modelli ma non li scrive. Puoi modificare gli schemi della nuova presentazione dal pulsante Schema diapositiva nella barra di stato e salvarla come PPTX."
     },
     {
       "q": "Schemi e layout vengono mantenuti?",

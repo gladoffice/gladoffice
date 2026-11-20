@@ -60,8 +60,8 @@
       "a": "L'esportazione prende tutti i fogli visibili. Quelli nascosti vengono omessi, quindi un foglio che nascondi prima dell'esportazione non appare nella pagina."
     },
     {
-      "q": "Perché Esporta HTML non è pronto per una cartella di lavoro grande?",
-      "a": "Una cartella di lavoro grande carica le righe in background. L'esportazione attende il caricamento completo e lo segnala se provi prima."
+      "q": "Perché Esporta HTML è in attesa con una cartella di lavoro grande?",
+      "a": "Nella pagina vanno tutti i fogli visibili, quindi l’esportazione richiede l’intera cartella di lavoro. Se la avvii durante il caricamento, appare un messaggio nella barra di stato e l’esportazione parte quando il caricamento è completato."
     },
     {
       "q": "La pagina funziona su un telefono?",

@@ -1,6 +1,6 @@
 {
   "title": "Converti MOV in MP4 gratis nel browser | GladOffice",
-  "description": "Trasforma video MOV di iPhone e Mac in MP4 sul tuo dispositivo. Salvando il video intero, l'immagine viene copiata, non ricodificata. Gratis, senza caricamenti.",
+  "description": "Converti video MOV di iPhone e Mac in MP4 sul tuo dispositivo. Se salvi dall’inizio, il video H.264 non viene ricodificato. Gratis, senza caricare file.",
   "h1": "Converti MOV in MP4",
   "lead": "Salva un MOV QuickTime come MP4 accettato da più app e siti.",
   "app": "video",
@@ -24,10 +24,10 @@
   ],
   "kept": [
     {
-      "text": "Le dimensioni dell'immagine video."
+      "text": "Le dimensioni del video, a meno che il codificatore H.264 del browser non le supporti."
     },
     {
-      "text": "Salvando l'intero video: l'immagine H.264 o H.265 e l'audio AAC, copiati così come sono, senza perdita."
+      "text": "Se salvi dall’inizio del video, il flusso video H.264 e quello audio AAC vengono copiati senza modifiche e senza perdita di qualità."
     },
     {
       "text": "La traccia audio, copiata o ricodificata per adattarla a MP4."
@@ -38,13 +38,13 @@
   ],
   "changes": [
     {
-      "text": "Una parte che non inizia esattamente su un fotogramma chiave viene ricodificata in H.264, con una piccola perdita di qualità."
+      "text": "Un segmento che inizia dopo l’inizio del video viene ricodificato in H.264, con una piccola perdita di qualità."
     },
     {
       "text": "In un browser senza WebCodecs, il video viene registrato mentre si riproduce: il salvataggio dura quanto il video e l'immagine viene ricodificata."
     },
     {
-      "text": "Un MOV H.265 (HEVC) resta H.265 nell'MP4, quindi si riproduce solo dove H.265 è supportato."
+      "text": "Il video H.265 (HEVC) o ProRes viene ricodificato in H.264: l’MP4 si riproduce quasi ovunque, con una certa perdita di qualità."
     },
     {
       "text": "MP4 è offerto solo quando il browser può codificare H.264, anche quando l'immagine viene copiata."

@@ -53,7 +53,8 @@
       "h2": "Images des pages ou images contenues",
       "paragraphs": [
         "Vers images dessine les pages entières. Pour seulement les photos et illustrations du PDF, choisissez Convertir › Extraire les images. Chacune est enregistrée dans son format, JPEG inchangés et autres images en PNG ; l’outil peut ignorer les petites icônes et ne garder qu’une copie des images répétées. Vous pouvez aussi y choisir **Convertir tout en PNG**.",
-        "Pour copier une image, choisissez l’outil Sélection, cliquez dessus et choisissez **Copier l’image** ou **Enregistrer l’image sous…** dans son menu."
+        "Pour copier une image, choisissez l’outil Sélection, cliquez dessus et choisissez **Copier l’image** ou **Enregistrer l’image sous…** dans son menu.",
+        "La conversion par lots en PNG ne prend que la première page de chaque PDF, à 150 ppp. Pour obtenir toutes les pages d’un PDF, utilisez ici Convertir › En images."
       ]
     }
   ],

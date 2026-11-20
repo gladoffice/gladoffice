@@ -57,7 +57,7 @@
   "faq": [
     {
       "q": "Apakah ada batas ukuran?",
-      "a": "Ya. Satu berkas dapat diekstrak hingga 500 MB dan seluruh berkas hingga 2 GB. Berkas yang melebihi batas tercantum tetapi tidak dapat diekstrak, sehingga ZIP tidak dapat ditulis."
+      "a": "Ya. Hasil ekstraksi dibatasi hingga 500 MB per berkas dan 2 GB untuk semua berkas. Berkas yang melebihi batas tercantum dalam daftar, tetapi tidak diekstrak. ZIP dibuat tanpa berkas itu, dan pemberitahuan mencantumkan namanya."
     }
   ]
 }

@@ -55,7 +55,7 @@
       "h2": "Quais WAV o GladOffice lê e grava",
       "paragraphs": [
         "O app Áudio lê WAV por conta própria: PCM inteiro de 8, 16, 24 e 32 bits, ponto flutuante de 32 e 64 bits e cabeçalho extensível. Outras codificações, como ADPCM ou µ-law, vão para o decodificador do navegador, que pode ou não abrir.",
-        "Grava PCM de 16 ou 24 bits com todos os canais na taxa do arquivo. WAV de 24 bits, 32 bits ou ponto flutuante salva como 24 bits; de 8 ou 16 bits, como 16 bits. O arquivo contém só cabeçalho simples e amostras, sem bloco `LIST`."
+        "Grava PCM de 16 ou 24 bits com todos os canais na taxa de amostragem do arquivo. WAV de 24 ou 32 bits ou de ponto flutuante é salvo com 24 bits. WAV de 8 ou 16 bits é salvo com 16 bits. Os marcadores são preservados como pontos de referência com seus textos e durações de intervalo. Ao abrir um WAV com esses pontos, eles aparecem como marcadores. Outros dados de `LIST`, como o título, não são gravados."
       ]
     }
   ],

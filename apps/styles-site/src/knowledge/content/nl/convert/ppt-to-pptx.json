@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "De PPT openen",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer het bestand. De Office-converter zet het om naar PowerPoint XML; de eerste keer wordt ongeveer 35 MB gedownload."
+      "text": "Druk op deze pagina op **Presentatie openen**, kies Bestand › Openen… en selecteer het bestand. De documentconverter zet het om naar PowerPoint XML. De eerste keer wordt de converter gedownload, ongeveer 35 MB."
     },
     {
       "title": "Opslaan als PPTX",

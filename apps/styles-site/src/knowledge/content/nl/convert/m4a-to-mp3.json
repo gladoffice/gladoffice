@@ -1,6 +1,6 @@
 {
   "title": "M4A gratis naar MP3 omzetten, zonder upload | GladOffice",
-  "description": "Zet M4A van iPhone, iTunes of Dictafoon op je apparaat om naar MP3 met 192 kbit/s. Gratis, zonder upload of account. Wat verandert en antwoorden.",
+  "description": "Zet M4A uit iPhone, iTunes of Voice Memos om naar MP3 op je eigen apparaat met 96 tot 320 kbit/s. Gratis, geen upload of account. Wat verandert er?",
   "h1": "M4A naar MP3 omzetten",
   "lead": "Maak van een M4A van een iPhone, voicerecorder of muziekbibliotheek een MP3 die overal afspeelt.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Opslaan als MP3",
-      "text": "Kies Bestand › Opslaan als…, selecteer **MP3-audio (.mp3)** bij Opslaan als type en sla het bestand op."
+      "text": "Kies Bestand › Opslaan als en selecteer **MP3-audio (.mp3)** bij Opslaan als type. Kies in **Opslaan als MP3** een **Bitsnelheid** van 96 tot 320 kbit/s (192 als beginwaarde) en druk op **Opslaan**."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "Een AAC-M4A wordt gedecodeerd en opnieuw gecodeerd als MP3 met 192 kbit/s: een tweede stap met kwaliteitsverlies die wat extra detail kost."
+      "text": "Een M4A met AAC wordt gedecodeerd en opnieuw gecodeerd als MP3 op de gekozen bitsnelheid. Die tweede stap met verlies kost wat extra detail."
     },
     {
       "text": "Een mono-opname, zoals een spraakmemo, wordt een stereo-MP3 met hetzelfde geluid in beide kanalen."
@@ -63,7 +63,7 @@
     },
     {
       "q": "Welke bitsnelheid heeft de MP3?",
-      "a": "Een constante 192 kbit/s in stereo. Dat is hoger dan bij veel spraakmemo's, dus de MP3 kan groter zijn dan de M4A."
+      "a": "Dat kies je in **Opslaan als MP3**: 96, 128, 160, 192, 256 of 320 kbit/s, constant en in stereo. De beginwaarde is 192, meer dan de meeste spraakmemo's nodig hebben. Kies 96 of 128 om een opname klein te houden."
     }
   ],
   "related": [

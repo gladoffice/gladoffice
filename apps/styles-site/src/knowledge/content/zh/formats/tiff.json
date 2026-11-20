@@ -56,14 +56,14 @@
       "h2": "图片应用如何处理TIFF",
       "paragraphs": [
         "图片应用使用自己的解码器读取TIFF，首次打开时从GladOffice网站加载，因此无论是否压缩，TIFF都能在所有浏览器中打开。多页文件只打开其中最大的页面，其他页面不会打开。编辑器使用每通道8位。",
-        "保存为TIFF会写入一幅带透明度的未压缩RGBA图像。这样可保留所有像素，但文件较大：4000 × 3000像素的图像约为48 MB。保存为PNG可获得小得多的无损文件。"
+        "另存为TIFF时会写入一幅带透明度的RGBA图像，默认不压缩，除非在“另存为”的**压缩**选项中选择LZW或Deflate。无压缩可保留每个像素，但文件较大：4000 × 3000 px的图像约为48 MB。LZW和Deflate同样无损，文件小得多。"
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "在所有浏览器中打开TIFF最大的页面，并保存为未压缩TIFF。可将TIFF保存为PNG、JPEG、WebP、AVIF、PSD、GIF、TGA、BMP或ICO。"
+      "text": "可在任何浏览器中打开TIFF尺寸最大的一页，按无压缩、LZW或Deflate方式保存TIFF。也可将TIFF另存为PNG、JPEG、WebP、AVIF、PSD、GIF、TGA、BMP或ICO。"
     }
   ],
   "compare": {

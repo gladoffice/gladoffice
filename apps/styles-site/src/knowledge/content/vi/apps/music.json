@@ -21,19 +21,23 @@
     },
     {
       "label": "Thư viện nhạc",
-      "text": "Hơn 1,300 bản nhạc sẵn để mở thành bản sao, gồm tác phẩm cổ điển từ nguồn thuộc phạm vi công cộng."
+      "text": "1.502 bản nhạc có thể mở dưới dạng bản sao: 1.270 tác phẩm sáng tác mới và 232 tác phẩm cổ điển từ bản nhạc thuộc phạm vi công cộng."
+    },
+    {
+      "label": "Thu phóng",
+      "text": "Từ 50% đến 200%. **Vừa chiều rộng (tối đa 100%)** bật sẵn khi mở bản nhạc. Giữ Ctrl và cuộn con lăn, hoặc dùng Ctrl+= và Ctrl+− để thu phóng. Ctrl+0 đặt lại vừa chiều rộng; Ctrl+Alt+1 hiển thị ở 100%."
     }
   ],
   "features": [
     {
       "glyph": "pencil-line",
       "title": "Viết nốt trên khuông",
-      "text": "Nhấp vào khuông hoặc gõ A đến G để viết nốt, chọn trường độ bằng phím 1 đến 7. Hỗ trợ dấu nối, chùm ba, dấu chấm dôi, hợp âm chung thân nốt và tối đa tám bè trên một khuông."
+      "text": "Bấm vào khuông nhạc hoặc nhập A đến G để viết nốt, rồi dùng phím 1 đến 7 để chọn trường độ. Có dấu nối, chùm ba, dấu chấm dôi, hợp âm chung thân nốt và bè thứ hai. Bản nhạc nhập vào hiển thị tối đa tám bè trên mỗi khuông."
     },
     {
       "glyph": "layers",
       "title": "Hợp âm với ban nhạc đệm",
-      "text": "Gõ ký hiệu hợp âm như Am7 hoặc D/F# phía trên ô nhịp. Các rãnh âm nền, hợp âm rải, bè trầm và trống phát theo hợp âm đó; bạn có thể chuyển bất kỳ rãnh nào thành nốt để chỉnh sửa."
+      "text": "Nhập ký hiệu hợp âm như Am7 hoặc D/F# trên ô nhịp. Các rãnh đệm nền, hợp âm rải, bè trầm và trống chơi theo các hợp âm đó với phong cách đã chọn (Pop, Ballad, Rock, Disco, Bossa nova hoặc Waltz). Bạn có thể chuyển bất kỳ rãnh nào thành nốt để chỉnh sửa."
     },
     {
       "glyph": "lightbulb",
@@ -48,12 +52,12 @@
     {
       "glyph": "repeat",
       "title": "Dấu nhắc lại, khung kết và chuyển đoạn",
-      "text": "Bản nhạc giữ dấu nhắc lại, khung kết thứ nhất và thứ hai, D.C., D.S., segno và coda như đã viết. Phát nhạc tuân theo chúng; **Lặp lại** lặp lại các ô nhịp đã chọn."
+      "text": "Bản nhạc giữ nguyên dấu lặp, ô kết lần một và lần hai, D.C., D.S., dấu segno và coda. Trong Cài đặt bản nhạc, bạn có thể thêm điểm bắt đầu lặp, kết thúc lặp và ô kết ở bất kỳ ô nhịp nào. Khi phát, ứng dụng tuân theo các dấu đó. **Phát lặp** lặp lại các ô nhịp đã chọn."
     },
     {
       "glyph": "music-4",
-      "title": "Cường độ, dấu luyến và nốt hoa mỹ",
-      "text": "Tab **Ký hiệu** thêm dấu luyến, cường độ, dấu biến cường, láy rền, láy chùm, mordent, tremolo, dấu chuyển quãng tám, pizz., arco và lời chỉ dẫn biểu cảm. Lời bài hát hiện dưới khuông."
+      "title": "Sắc thái, dấu luyến, lời ca và ký hiệu khác",
+      "text": "Thẻ **Ký hiệu** thêm dấu luyến, sắc thái, dấu to dần hoặc nhỏ dần, dấu nhấn, láy rung, láy vòng, láy ngắn, vê, dấu quãng tám, pizz. và arco, chỉ dẫn biểu cảm và ký hiệu tập dượt. Nhấn L hoặc chọn **Lời ca** để gõ lời dưới các nốt, từng âm tiết một."
     },
     {
       "glyph": "arrow-up-down",
@@ -62,8 +66,8 @@
     },
     {
       "glyph": "metronome",
-      "title": "Máy đếm nhịp và đếm vào",
-      "text": "Máy đếm nhịp gõ từng phách khi bài phát; một hoặc hai ô nhịp đếm vào phát trước khi bắt đầu."
+      "title": "Phát, máy đếm nhịp và đếm lấy đà",
+      "text": "Phím cách dùng để phát và tạm dừng. Nút Dừng và Phát lặp nằm cạnh nút Phát. Máy đếm nhịp gõ ở mỗi phách khi phát; phần đếm lấy đà gõ một hoặc hai ô nhịp trước khi bắt đầu."
     },
     {
       "glyph": "keyboard",
@@ -73,7 +77,7 @@
     {
       "glyph": "library",
       "title": "Thư viện bản nhạc có sẵn",
-      "text": "Tìm thư viện nhạc theo từ hoặc thẻ, nghe bản nhạc rồi mở bản sao để sửa. Tệp bản nhạc mang giấy phép CC0, tự do sử dụng cho mọi mục đích."
+      "text": "Mở bằng Tệp › Thư viện nhạc… hoặc nút **Thư viện**. Tìm theo tên, tâm trạng, mục đích, nhạc cụ hoặc quốc gia; lọc theo bối cảnh trò chơi trong mục **Trò chơi**; nghe thử và mở bản sao để chỉnh sửa. Các tệp bản nhạc theo CC0, có thể dùng cho mọi mục đích."
     },
     {
       "glyph": "printer",
@@ -83,14 +87,14 @@
     {
       "glyph": "sparkles",
       "title": "AI đọc và sửa bản nhạc",
-      "text": "Khi đã cấu hình nhà cung cấp AI, trợ lý có thể đọc, viết và kiểm tra bản nhạc. Mỗi thay đổi AI là một bước có thể hoàn tác."
+      "text": "Trợ lý AI là tùy chọn và được ẩn cho đến khi bạn thêm nhà cung cấp AI hoặc kết nối một tác nhân. Khi đó, trợ lý có thể đọc, viết và kiểm tra bản nhạc. Mỗi thay đổi của AI có thể hoàn tác trong một bước."
     }
   ],
   "sections": [
     {
       "h2": "Mở tệp ký âm khác",
       "paragraphs": [
-        "Khi bạn mở MusicXML, MIDI hoặc ABC, ứng dụng chuyển thành bản nhạc riêng và hiện **Báo cáo chuyển đổi** về mọi mục không thể giữ nguyên chính xác, theo bè và ô nhịp. Không bao giờ tự thêm hoặc sửa nốt.",
+        "Khi bạn mở MusicXML, bản nén (`.mxl`) hay không nén, MIDI hoặc ABC, ứng dụng chuyển tệp sang định dạng bản nhạc riêng. **Báo cáo chuyển đổi** nêu theo từng phần và ô nhịp những nội dung không thể giữ nguyên. Ứng dụng không tự thêm hoặc sửa nốt.",
         "Tệp `.xml` thông thường mở trong ứng dụng Mã và văn bản từ Trang chủ. Để mở MusicXML lưu dưới đuôi `.xml`, dùng Tệp › Nhập… trong ứng dụng Âm nhạc và bản nhạc."
       ]
     },

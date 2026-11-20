@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Ouvrez le PPT",
-      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.ppt`. La première fois, le convertisseur télécharge environ 35 MB ; la progression s’affiche avec Annuler."
+      "text": "Appuyez sur **Ouvrir Présentation** sur cette page, puis choisissez Fichier › Ouvrir… et sélectionnez le `.ppt`. À la première utilisation, le convertisseur bureautique se télécharge (environ 35 Mo) ; la progression s’affiche avec un bouton Annuler."
     },
     {
       "title": "Vérifiez les diapositives",

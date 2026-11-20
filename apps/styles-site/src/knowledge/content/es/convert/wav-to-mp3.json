@@ -1,6 +1,6 @@
 {
   "title": "Convertir WAV a MP3 gratis, sin subir archivos | GladOffice",
-  "description": "Convierte WAV a MP3 en tu dispositivo: estéreo, 192 kbit/s y frecuencia conservada. Gratis, sin subir archivos ni cuenta. Pasos, cambios y respuestas.",
+  "description": "Pasa WAV a MP3 en tu dispositivo: estéreo a 96–320 kbit/s sin cambiar la frecuencia de muestreo. Gratis, sin subir archivos ni crear cuenta. Pasos y cambios.",
   "h1": "Convertir WAV a MP3",
   "lead": "Reduce una grabación WAV grande para poder enviarla o publicarla.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Guarda como MP3",
-      "text": "Elige Archivo › Guardar como…, selecciona **Audio MP3 (.mp3)** en Guardar como tipo y guarda."
+      "text": "Elige Archivo › Guardar como y selecciona **Audio MP3 (.mp3)** en Tipo. En el diálogo **Guardar como MP3**, elige una **Tasa de bits** de 96 a 320 kbit/s (192 de inicio) y pulsa **Guardar**."
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
   ],
   "changes": [
     {
-      "text": "MP3 tiene pérdidas. Se codifica a 192 kbit/s constantes y parte del detalle se pierde definitivamente."
+      "text": "MP3 tiene pérdidas. El archivo se codifica a la tasa de bits constante que elijas y parte del detalle se pierde de forma irreversible."
     },
     {
       "text": "Cualquier otra frecuencia, como 96 kHz, se remuestrea a 48 kHz."

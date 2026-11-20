@@ -41,10 +41,10 @@
           "text": "[Ứng dụng Video](apps/video) phát WebM bằng trình phát của trình duyệt. WebM ghi trong trình duyệt thường không có thời lượng trong phần đầu; ứng dụng xác định thời lượng trước khi phát."
         },
         {
-          "text": "Ứng dụng lưu WebM bằng VP9, AV1 hoặc VP8, chọn codec đầu tiên trình duyệt mã hóa được, cùng âm thanh Opus hoặc Vorbis."
+          "text": "Lưu WebM với video VP9, hoặc VP8 nếu trình duyệt không mã hóa VP9 được, và âm thanh Opus hoặc Vorbis."
         },
         {
-          "text": "Khi lưu toàn bộ WebM thành MP4, hình VP9, AV1 hoặc VP8 được giữ vì MP4 cũng chứa được các codec này."
+          "text": "Khi lưu WebM thành MP4, hình ảnh VP9, VP8 hoặc AV1 được mã hóa lại thành H.264. Âm thanh Opus chuyển thành AAC nếu trình duyệt mã hóa AAC được."
         },
         {
           "text": "Độ trong suốt trong WebM VP9 hoặc VP8 không được giữ khi lưu."

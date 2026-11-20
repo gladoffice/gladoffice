@@ -68,7 +68,7 @@
   "faq": [
     {
       "q": "Làm sao đưa mọi trang tính của sổ vào một PDF?",
-      "a": "Xuất từng trang tính bằng Tệp › Xuất PDF…, rồi nối tệp bằng Gộp tệp trong [ứng dụng PDF](apps/pdf). Ứng dụng PDF cũng nhận trực tiếp tệp `.xlsx` và chuyển đổi theo cùng cách."
+      "a": "Xuất từng trang tính bằng Tệp › Xuất PDF…, rồi gộp chúng trong [ứng dụng PDF](apps/pdf) bằng Trang chủ › Tạo › Gộp tệp. Ứng dụng PDF cũng nhận trực tiếp các tệp `.xlsx` và chuyển đổi theo cùng cách."
     },
     {
       "q": "PDF dùng khổ giấy nào?",

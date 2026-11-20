@@ -53,7 +53,8 @@
       "h2": "Pagina-afbeeldingen of de afbeeldingen erin",
       "paragraphs": [
         "Naar afbeeldingen tekent hele pagina's. Kies Converteren › Afbeeldingen extraheren als je alleen de foto's en illustraties in de PDF wilt. Het slaat elke afbeelding op in haar eigen formaat (JPEG-foto's ongewijzigd, andere afbeeldingen als PNG), kan kleine pictogrammen overslaan en bewaart één kopie van herhaalde afbeeldingen. Je kunt daar ook **Alles naar PNG converteren** kiezen.",
-        "Om één afbeelding te kopiëren, kies je het gereedschap Selecteren, klik je op de afbeelding en kies je **Afbeelding kopiëren** of **Afbeelding opslaan als…** in het menu ervan."
+        "Om één afbeelding te kopiëren, kies je het gereedschap Selecteren, klik je op de afbeelding en kies je **Afbeelding kopiëren** of **Afbeelding opslaan als…** in het menu ervan.",
+        "Batchconversie naar PNG gebruikt alleen de eerste pagina van elke PDF, op 150 dpi. Wil je alle pagina's van een PDF, gebruik dan hier Converteren › Naar afbeeldingen."
       ]
     }
   ],

@@ -1,6 +1,6 @@
 {
   "title": "Tukar MP3 ke OGG (Opus) percuma dalam pelayar | GladOffice",
-  "description": "Tukar MP3 ke fail Ogg berbunyi Opus pada 160 kbit/s pada peranti anda. Percuma, tanpa muat naik atau akaun. Mengapa Opus, bukan Vorbis, dan apa yang berubah.",
+  "description": "Tukar MP3 kepada Ogg Opus pada peranti anda, 64–256 kbit/s. Percuma tanpa muat naik atau akaun. Mengapa Opus dan bukan Vorbis, serta apa yang berubah.",
   "h1": "Tukar MP3 ke OGG",
   "lead": "Buat salinan Ogg bagi MP3 untuk permainan, halaman web atau program yang meminta Ogg. Aplikasi Audio menulis Ogg Opus dengan pengekod pelayar anda.",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai Ogg Opus",
-      "text": "Pilih Fail › Simpan Sebagai…, pilih **Audio Ogg Opus (.ogg)** dalam Simpan sebagai jenis, dan simpan. Jika ia tiada dalam senarai, pelayar anda tidak boleh mengekod Opus."
+      "text": "Pilih Fail › Simpan Sebagai, kemudian pilih **Audio Ogg Opus (.ogg)** di bawah Simpan sebagai jenis. Dalam dialog **Simpan sebagai Ogg Opus**, pilih **Kadar bit** antara 64 hingga 256 kbit/s (nilai awal 160) dan tekan **Simpan**. Jika format itu tiada dalam senarai, pelayar anda tidak boleh mengekod Opus."
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
       "text": "Bunyi di dalamnya ialah Opus, bukan Vorbis. Pemain yang hanya mengenali Ogg Vorbis tidak boleh memainkannya."
     },
     {
-      "text": "MP3 dinyahkod dan dikodkan semula sebagai Opus pada 160 kbit/s: langkah kedua yang kehilangan data."
+      "text": "MP3 dinyahkod dan dikodkan semula sebagai Opus pada kadar bit yang anda pilih, iaitu 160 kbit/s jika tidak diubah. Ini langkah kedua yang mengurangkan kualiti."
     },
     {
       "text": "Bunyi disampel semula kepada 48 kHz, kadar yang sentiasa digunakan oleh Opus."

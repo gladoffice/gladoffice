@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai JPEG",
-      "text": "Pilih File › Simpan Sebagai… lalu pilih **Gambar JPEG (.jpg)** pada **Simpan sebagai jenis**. Dialog **Kualitas** menampilkan penggeser dari 1 sampai 100, dimulai pada 90, beserta ukuran berkas hasilnya. Tekan **OK**, lalu pilih lokasi penyimpanannya."
+      "text": "Pilih File › Simpan Sebagai… dan pilih **Gambar JPEG (.jpg)** di **Simpan sebagai jenis**. Kartu **Opsi JPEG** menampilkan penggeser **Kualitas** dari 1 hingga 100, dengan nilai awal 90, serta ukuran berkas hasilnya. Tekan **OK**, lalu pilih lokasi penyimpanan."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "Area transparan, yang umum pada logo dan stiker WebP, menjadi putih."
     },
     {
-      "text": "WebP animasi hanya membuka bingkai pertamanya, sehingga JPG menjadi gambar diam."
+      "text": "JPG hanya menyimpan satu gambar diam. WebP animasi dibuka sebagai rangkaian bingkai yang diratakan dengan bingkai teratas di atas bingkai lain. Untuk mempertahankan bingkai lain, sembunyikan bingkai yang tidak diperlukan dengan ikon mata pada bilah bingkai."
     },
     {
       "text": "Gambar dikompresi untuk kedua kalinya, pada kualitas yang Anda pilih. WebP lossy sudah kehilangan sebagian detail, dan JPG menambah sedikit kehilangan lagi."
@@ -47,7 +47,7 @@
     {
       "h2": "Mempertahankan transparansi atau animasi",
       "paragraphs": [
-        "Jika WebP memiliki latar transparan, simpan sebagai PNG: lihat [WebP ke PNG](convert/webp-to-png). Berkas WebP animasi saat ini tidak dapat mempertahankan gerakannya di aplikasi Gambar, karena hanya bingkai pertama yang dibuka."
+        "Jika WebP memiliki latar belakang transparan, simpan sebagai PNG. Lihat [WebP ke PNG](convert/webp-to-png). Untuk mempertahankan gerakan WebP animasi, simpan sebagai GIF atau PNG. Aplikasi Gambar menyimpannya sebagai animasi dengan jeda yang sama."
       ]
     }
   ],

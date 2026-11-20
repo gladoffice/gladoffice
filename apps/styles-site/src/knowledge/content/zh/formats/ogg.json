@@ -51,7 +51,7 @@
     {
       "h2": "GladOffice如何处理OGG",
       "paragraphs": [
-        "音频应用在浏览器可解码的前提下打开Ogg Vorbis和Ogg Opus。只写入Ogg Opus：立体声、48 kHz、160 kbit/s，并标记编码器起始采样，让播放器跳过。",
+        "在浏览器能够解码的前提下，音频应用可打开Ogg Vorbis和Ogg Opus。写入时只使用Ogg Opus，立体声，48 kHz；“另存为”可选择比特率（64至256 kbit/s，默认为160）。编码器起始处的样本会被标记，播放器会跳过它们。对Ogg Vorbis文件点“保存”会打开“另存为”并选中Ogg Opus，不会未经你选择就以其他编码覆盖原文件。",
         "因此，编辑Ogg Vorbis并保存后，会以原`.ogg`名称写回Ogg Opus。编码使用浏览器的WebCodecs编码器，如果浏览器无法编码Opus，保存则生成同名WAV。"
       ]
     }

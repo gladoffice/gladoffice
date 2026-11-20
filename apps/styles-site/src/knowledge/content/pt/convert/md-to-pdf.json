@@ -34,6 +34,9 @@
     },
     {
       "text": "Links da web (`http`, `https` e `mailto`) continuam clicáveis."
+    },
+    {
+      "text": "Os títulos de `#` a `######` se tornam indicadores organizados por nível."
     }
   ],
   "changes": [
@@ -44,9 +47,6 @@
       "text": "Cada página contém uma imagem de 192 dpi de tudo exceto o texto, então o arquivo é maior que um PDF só de texto."
     },
     {
-      "text": "Títulos não viram marcadores de PDF."
-    },
-    {
       "text": "Fórmulas fazem parte da imagem da página, então seus caracteres não são pesquisáveis."
     }
   ],
@@ -54,7 +54,7 @@
     {
       "h2": "Outras formas de criar PDF a partir de Markdown",
       "paragraphs": [
-        "No [app Código e texto](apps/text), Arquivo › Imprimir… imprime a prévia renderizada do Markdown, com fórmulas e diagramas. A caixa de diálogo de impressão do navegador pode salvá-la como PDF.",
+        "No [aplicativo Código e Texto](apps/text), Arquivo › Imprimir… imprime a prévia renderizada do Markdown, incluindo fórmulas e diagramas. A janela de impressão do navegador permite salvar como PDF.",
         "O [app PDF](apps/pdf) também aceita Markdown em Página Inicial › Combinar, útil para juntá-lo em um PDF com outros arquivos. Ele renderiza cada página como imagem, então o texto não é selecionável ali."
       ]
     }

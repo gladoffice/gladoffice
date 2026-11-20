@@ -52,7 +52,7 @@
       "h2": "Ce que GladOffice écrit en FLAC",
       "paragraphs": [
         "L’application Audio a son propre encodeur FLAC avec prédicteurs fixes et LPC et codage Rice. Il garde tous les canaux, jusqu’à huit, et la fréquence d’échantillonnage du fichier, et écrit en 16 ou 24 bits. Le décodage restitue chaque échantillon.",
-        "Il écrit en 24 bits si le son vient d’un WAV de 24 bits, 32 bits ou à virgule flottante, et en 16 bits sinon. Le seul bloc de métadonnées est `STREAMINFO` avec la somme MD5 ; aucune métadonnée descriptive ni pochette."
+        "Enregistrer conserve la profondeur de 16 ou 24 bits indiquée dans l’en-tête du fichier ouvert. Enregistrer sous propose **Audio FLAC, 16 bits** et **Audio FLAC, 24 bits**, en plaçant la profondeur d’origine en premier. Le seul bloc de métadonnées est `STREAMINFO`, avec la somme MD5. Aucun tag ni aucune pochette ne sont enregistrés."
       ]
     }
   ],
@@ -107,7 +107,7 @@
   "faq": [
     {
       "q": "Un FLAC de 24 bits reste-t-il en 24 bits dans GladOffice ?",
-      "a": "Pas avec Enregistrer. Le navigateur décode un FLAC sans indiquer sa profondeur de bits : l’application Audio enregistre donc le FLAC en 16 bits. Pour garder 24 bits, choisissez Fichier › Enregistrer sous… et **Audio WAV, 24 bits**."
+      "a": "Oui. Le décodeur du navigateur n’indiquant pas la profondeur, l’application Audio la lit dans l’en-tête du FLAC ; Enregistrer réécrit donc le fichier en 24 bits. Un FLAC 16 bits reste en 16 bits, sauf si vous sélectionnez **Audio FLAC, 24 bits** dans Enregistrer sous."
     },
     {
       "q": "Les métadonnées et la pochette sont-elles conservées ?",

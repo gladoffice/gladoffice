@@ -34,7 +34,7 @@
       "h2": "Cách GladOffice mở mẫu",
       "paragraphs": [
         "Ứng dụng Bảng tính hoạt động như Excel. Mở `budget.xltx` tạo sổ mới tên `budget.xlsx`, với cùng trang tính, công thức và kiểu. Lần Lưu đầu hỏi nơi đặt tệp nên mẫu không bao giờ bị ghi đè.",
-        "Mẫu `.xltm` cũng mở thành sổ `.xlsm` mới, giữ macro. GladOffice không lưu tệp thành mẫu."
+        "Mẫu `.xltm` cũng mở dưới dạng sổ làm việc `.xlsm` mới và giữ nguyên macro."
       ]
     }
   ],

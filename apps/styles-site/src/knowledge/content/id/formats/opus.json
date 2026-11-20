@@ -51,7 +51,7 @@
     {
       "h2": "Cara GladOffice menangani Opus",
       "paragraphs": [
-        "Aplikasi Audio membuka `.opus` jika browser dapat mendekodenya. Jika tersedia encoder Opus, Simpan menulis kembali berkas yang diedit sebagai Ogg Opus dengan nama `.opus`: stereo, 48 kHz, 160 kbit/s, bingkai 20 ms, serta pre-skip dari encoder. Jika tidak ada encoder, Simpan membuat WAV bernama sama.",
+        "Aplikasi Audio membuka berkas `.opus` sejauh browser mendukung dekodenya. Jika browser memiliki pengode Opus, Simpan menulis kembali berkas yang diedit sebagai Ogg Opus dengan nama `.opus` yang sama: stereo, 48 kHz, bingkai 20 ms, dan laju 160 kbit/s kecuali Anda memilih laju bit lain di Simpan Sebagai. Jumlah sampel awal yang dilewati ditetapkan oleh pengode. Tanpa pengode Opus, Simpan membuat WAV dengan nama yang sama.",
         "File › Simpan Sebagai… mencantumkan format sebagai **Audio Ogg Opus (.ogg)**. Berkas baru mendapat ekstensi `.ogg` yang dikenali lebih banyak pemutar."
       ]
     }

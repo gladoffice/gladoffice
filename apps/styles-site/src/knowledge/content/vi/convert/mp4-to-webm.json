@@ -1,6 +1,6 @@
 {
   "title": "Đổi MP4 sang WebM miễn phí trong trình duyệt | GladOffice",
-  "description": "Mã hóa MP4 thành WebM miễn phí bản quyền cho trang web ngay trên thiết bị. Video VP9, AV1 hoặc VP8 cùng Opus. Miễn phí, không tải lên hay tài khoản.",
+  "description": "Chuyển MP4 sang WebM không thu phí bản quyền cho trang web, ngay trên máy. Hình VP9 hoặc VP8, tiếng Opus. Miễn phí, không tải lên, không cần tài khoản.",
   "h1": "Đổi MP4 sang WebM",
   "lead": "Tạo bản WebM của MP4 cho trang web hoặc nơi yêu cầu WebM.",
   "app": "video",
@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Kích thước hình video."
+      "text": "Kích thước hình ảnh gốc, chỉ thu nhỏ cho vừa 1920 × 1080 nếu bộ mã hóa của trình duyệt không hỗ trợ kích thước đó."
     },
     {
       "text": "Thời lượng video hoặc đoạn đánh dấu."
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "WebM không chứa H.264 hoặc H.265 nên hình loại này luôn mã hóa lại: VP9 nếu trình duyệt mã hóa được, nếu không AV1, rồi VP8. Có mất chất lượng."
+      "text": "WebM không chứa được H.264 hay H.265, nên hình ảnh dạng này luôn được mã hóa lại thành VP9 nếu trình duyệt hỗ trợ, nếu không thì thành VP8. Chất lượng sẽ giảm phần nào."
     },
     {
       "text": "AAC cũng không vào WebM được. Nếu trình duyệt không mã hóa Opus hoặc Vorbis, WebM được ghi không tiếng."
@@ -48,7 +48,7 @@
     {
       "h2": "Trình duyệt nào ghi được WebM",
       "paragraphs": [
-        "Khi mở video, ứng dụng hỏi trình duyệt có mã hóa VP9, VP8 hoặc AV1 ở kích thước video được không (kiểm tra tối đa 1080p), trước qua WebCodecs rồi qua bộ ghi. WebM chỉ có trong Lưu dưới dạng khi một cách hoạt động. GIF động luôn có."
+        "Khi mở video, ứng dụng Video kiểm tra xem trình duyệt có mã hóa VP9 hoặc VP8 ở kích thước của video được không (tối đa 1080p trong phép thử), trước bằng WebCodecs, sau bằng trình ghi của trình duyệt. Lưu dưới dạng chỉ liệt kê WebM nếu một trong hai cách hoạt động. GIF động luôn có sẵn."
       ]
     }
   ],
@@ -59,7 +59,7 @@
     },
     {
       "q": "Tôi có thể chọn chất lượng hoặc codec không?",
-      "a": "Không. Ứng dụng Video không có thiết lập đó. Nó dùng codec đầu tiên trình duyệt mã hóa được theo thứ tự VP9, AV1, VP8."
+      "a": "Không. Ứng dụng Video không có cài đặt chất lượng hoặc kiểu mã hóa. Ứng dụng dùng kiểu đầu tiên trình duyệt mã hóa được, ưu tiên VP9 trước VP8."
     }
   ],
   "related": [

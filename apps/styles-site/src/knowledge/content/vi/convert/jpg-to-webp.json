@@ -15,7 +15,7 @@
     },
     {
       "title": "Lưu dưới dạng WebP",
-      "text": "Chọn Tệp › Lưu dưới dạng… rồi chọn **Hình ảnh WebP (.webp)** trong **Loại tệp**. Hộp **Chất lượng** có thanh trượt 1 đến 100, bắt đầu 90, cùng dung lượng tệp. Bấm **OK** rồi chọn nơi lưu."
+      "text": "Chọn Tệp › Lưu dưới dạng…, rồi chọn **Hình ảnh WebP (.webp)** trong **Loại tệp**. Thẻ **Tùy chọn WebP** hiển thị thanh trượt **Chất lượng** từ 1 đến 100, mặc định 90, cùng dung lượng tệp tương ứng. Bật **Không mất dữ liệu** để giữ từng điểm ảnh. Bấm **OK** rồi chọn nơi lưu."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "WebP mất dữ liệu: ảnh nén lại nên mất thêm một ít chi tiết."
     },
     {
-      "text": "Bộ mã hóa WebP của trình duyệt ghi tệp. Chrome, Edge và Firefox có bộ này. Safari không có: tệp ở đó chứa dữ liệu PNG dưới tên `.webp`, nên hãy dùng trình duyệt khác để chuyển."
+      "text": "Safari không ghi được WebP, nên Lưu dưới dạng chỉ đưa ra tùy chọn này trên Chrome, Edge, Firefox và các trình duyệt mã hóa được WebP. Tệp mất dữ liệu được ghi bằng bộ mã hóa của trình duyệt."
     },
     {
       "text": "Dữ liệu EXIF ảnh (ngày chụp, máy ảnh, vị trí) không được chép, cũng giúp tránh đưa lên trang web."

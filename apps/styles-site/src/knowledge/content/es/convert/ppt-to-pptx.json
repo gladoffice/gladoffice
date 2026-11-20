@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Abre el PPT",
-      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona el archivo. El conversor ofimático lo transforma en XML PowerPoint; la primera vez se descarga, unos 35 MB."
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona el archivo. El conversor de documentos lo transforma en PowerPoint XML. La primera vez se descarga el conversor, que ocupa unos 35 MB."
     },
     {
       "title": "Guarda como PPTX",
-      "text": "Elige Archivo › Guardar como…. En la lista Guardar como tipo, selecciona `.pptx`."
+      "text": "Elige Archivo › Guardar como…. En la lista Tipo, selecciona `.pptx`."
     },
     {
       "title": "Elige dónde guardarlo",

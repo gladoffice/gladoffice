@@ -67,6 +67,10 @@
     {
       "q": "Czy mogę dodać CSV do istniejącego skoroszytu?",
       "a": "Tak. W skoroszycie wybierz komórkę i Dane › Z pliku tekstowego/CSV. Importuje do 50,000 komórek w zaznaczonym miejscu."
+    },
+    {
+      "q": "Co, jeśli dwa kodowania znaków pasują równie dobrze do mojego pliku?",
+      "a": "Rozstrzyga język interfejsu. Japoński preferuje Shift_JIS, chiński uproszczony GBK, chiński tradycyjny Big5, a koreański EUC-KR. To ustawienie nie ma pierwszeństwa przed znacznikiem kolejności bajtów, poprawnym UTF-8 ani lepiej dopasowanym kodowaniem."
     }
   ],
   "related": [

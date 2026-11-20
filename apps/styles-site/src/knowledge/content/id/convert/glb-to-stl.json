@@ -61,8 +61,8 @@
       "a": "Tidak. STL tidak memiliki warna, dan aplikasi menulis STL biner biasa. Format seperti 3MF memuat warna, tetapi aplikasi Model 3D tidak menulisnya."
     },
     {
-      "q": "GLB saya menyatakan perlu dekoder. Apa yang bisa dilakukan?",
-      "a": "Berkas dikompresi dengan Draco, meshopt, atau KTX2, yang tidak bisa dibaca aplikasi Model 3D. Ekspor lagi tanpa kompresi dari program pembuatnya."
+      "q": "Saat membuka GLB, muncul pesan bahwa dekoder tidak dapat dimuat. Apa yang dapat saya lakukan?",
+      "a": "Model dikompresi dengan Draco, meshopt, atau KTX2. Aplikasi memuat dekoder yang sesuai saat pertama kali ada berkas yang memerlukannya. Jika Anda luring dan dekoder belum pernah dimuat, aplikasi menampilkan pesan, misalnya “Dekoder Draco tidak dapat dimuat.” Buka kembali berkas saat Anda terhubung ke internet."
     },
     {
       "q": "Apakah model animasi dicetak dalam suatu pose?",

@@ -60,8 +60,8 @@
       "a": "L’export prend toutes les feuilles visibles. Les feuilles masquées sont omises : une feuille masquée avant l’export ne figurera donc pas dans la page."
     },
     {
-      "q": "Pourquoi Exporter en HTML n’est-il pas prêt sur un gros classeur ?",
-      "a": "Un gros classeur charge ses lignes en arrière-plan. L’export attend que tout le classeur soit chargé et le signale si vous essayez plus tôt."
+      "q": "Pourquoi l’exportation HTML ne démarre-t-elle pas tout de suite pour un gros classeur ?",
+      "a": "Toutes les feuilles visibles figurent sur la page : l’exportation nécessite donc le classeur entier. Si vous la lancez pendant le chargement, un message s’affiche dans la barre d’état et l’exportation démarre dès que le classeur est chargé."
     },
     {
       "q": "La page fonctionne-t-elle sur téléphone ?",

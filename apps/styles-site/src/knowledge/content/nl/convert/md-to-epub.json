@@ -15,11 +15,11 @@
     },
     {
       "title": "Controleer de koppen",
-      "text": "Gebruik de knop Overzicht om de koppen te zien. Elke `#`-kop begint een nieuw hoofdstuk."
+      "text": "Open het menu **Overzicht** om de koppen te zien. Elke kop met `#` begint een nieuw hoofdstuk."
     },
     {
       "title": "Exporteren als EPUB",
-      "text": "Kies Bestand › Exporteren als EPUB."
+      "text": "Kies Bestand › Exporteren als EPUB…. Het boek wordt gemaakt van de tekst in de editor, inclusief niet-opgeslagen wijzigingen."
     },
     {
       "title": "Kies waar je het opslaat",
@@ -48,7 +48,7 @@
       "text": "Alleen afbeeldingen die als `data:`-adressen in de Markdown staan, komen in het boek. Een via bestandspad of webadres gekoppelde afbeelding wordt haar alternatieve tekst."
     },
     {
-      "text": "De titel is de bestandsnaam. Er wordt geen auteur ingesteld."
+      "text": "Via het menu Bestand wordt de bestandsnaam de titel van het boek. Batchconversie gebruikt in plaats daarvan de eerste kop, of de bestandsnaam als er geen kop is. Er wordt geen auteur ingesteld."
     },
     {
       "text": "De boektaal wordt ingesteld op je GladOffice-interfacetaal."
@@ -70,6 +70,10 @@
     {
       "q": "Waarom staat Exporteren als EPUB niet in mijn menu Bestand?",
       "a": "Het verschijnt alleen voor Markdown-bestanden (`.md` of `.markdown`). Gebruik voor een `.txt` met Markdown eerst Bestand › Opslaan als… met een `.md`-naam."
+    },
+    {
+      "q": "Kan ik de inhoudsopgave weglaten?",
+      "a": "Niet via het menu Bestand: de boeken die je daarmee maakt, tonen altijd Kop 1 en Kop 2. Schakel bij Batchconversie onder Instellingen › EPUB **Inhoudsopgave** uit. De navigatie van het boek toont dan alleen de hoofdstukken."
     }
   ],
   "related": [

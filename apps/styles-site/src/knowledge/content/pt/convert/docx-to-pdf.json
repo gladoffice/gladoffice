@@ -11,15 +11,11 @@
   "steps": [
     {
       "title": "Abra seu documento Word",
-      "text": "Pressione **Abrir Documento** nesta página e escolha **Arquivo › Abrir…** ou arraste o arquivo `.docx` para a página. Ele abre diagramado em páginas como será impresso. Faça agora as últimas alterações."
+      "text": "Clique em **Abrir Documento** nesta página e escolha **Arquivo › Abrir…**, ou solte o arquivo `.docx` na página. Ele abre organizado em páginas como na impressão."
     },
     {
       "title": "Exporte como PDF",
-      "text": "Escolha **Arquivo › Exportar PDF**. O GladOffice diagrama cada página e grava o PDF; um documento de 40 páginas leva alguns segundos em um computador recente."
-    },
-    {
-      "title": "Salve o PDF",
-      "text": "Escolha onde salvar."
+      "text": "Escolha **Arquivo › Exportar PDF**. O GladOffice organiza cada página e grava o PDF; um documento de 40 páginas leva alguns segundos em um computador recente. Depois, escolha onde salvar."
     }
   ],
   "kept": [
@@ -43,6 +39,9 @@
     },
     {
       "text": "**Links da web e de e-mail** continuam clicáveis."
+    },
+    {
+      "text": "**Indicadores** dos títulos de nível 1 a 6, organizados por nível e ligados ao título correspondente. O PDF abre com o painel de indicadores visível."
     }
   ],
   "changes": [
@@ -51,6 +50,9 @@
     },
     {
       "text": "**A paginação** pode diferir do Word: o próprio app Documento diagrama o documento, então um documento longo com layout incomum pode ter uma quebra de linha ou de página em outro lugar."
+    },
+    {
+      "text": "Títulos em tabelas, caixas de texto, cabeçalhos ou rodapés não geram indicador. Tampouco gera indicador um parágrafo que só é título por causa de um estilo de lista numerada."
     }
   ],
   "sections": [
@@ -59,12 +61,18 @@
       "paragraphs": [
         "Use **Combinar** no [app PDF](apps/pdf): adicione arquivos Word, PDFs, imagens, planilhas e slides, coloque-os em ordem e crie um único PDF."
       ]
+    },
+    {
+      "h2": "Opções na conversão em lote",
+      "paragraphs": [
+        "A conversão em lote aplica a mesma exportação PDF a vários arquivos do Word. Em Configurações › PDF, **Indicadores a partir dos títulos** vem marcado. Desmarque para gerar PDFs sem essa estrutura. Cada PDF mantém os tamanhos de página do documento, por isso não há tamanho de papel a escolher."
+      ]
     }
   ],
   "faq": [
     {
       "q": "Por que o PDF é maior que o criado pelo Word?",
-      "a": "O GladOffice renderiza cada página como uma imagem de alta resolução (192 dpi), com o texto real sobreposto. Isso mantém a aparência da página exatamente igual ao layout na tela em qualquer navegador, mas uma página com muitas ilustrações ocupa mais espaço que um PDF puramente vetorial. Se o tamanho importar, abra o PDF no [app PDF](apps/pdf) e use **Compactar**."
+      "a": "O GladOffice desenha cada página como imagem de alta resolução (192 dpi), com o texto real por cima. Assim, a página mantém em qualquer navegador a aparência exata do layout na tela. Páginas com muitas ilustrações ficam maiores que um PDF puramente vetorial. Para reduzir o tamanho, abra o PDF no [aplicativo PDF](apps/pdf) e escolha Página Inicial › **Compactar**."
     },
     {
       "q": "Minhas fontes ficarão corretas?",

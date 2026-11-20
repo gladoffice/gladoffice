@@ -55,7 +55,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Öffnet TSV als Tabellenblatt und speichert wieder als TSV. Speichert als `.xlsx` oder JSON, exportiert CSV, PDF oder eine Webseite; Datei › Öffnen mit › Code & Text zeigt den Rohtext."
+      "text": "Öffnet TSV als Tabellenblatt und speichert es wieder als TSV. Datei › Speichern unter… schreibt auch `.xlsx`, CSV, JSON sowie über den Dokumentkonverter `.xls` und `.ods`. Ein Export als PDF oder Webseite ist möglich. Datei › Öffnen mit › Code & Text zeigt den Rohtext."
     },
     {
       "app": "text",

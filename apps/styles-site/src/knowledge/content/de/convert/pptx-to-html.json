@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Ihre Präsentation öffnen",
-      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die Präsentation."
+      "text": "Klicken Sie auf dieser Seite auf **Präsentation öffnen** und wählen Sie unter Datei › Öffnen… die Präsentation aus."
     },
     {
       "title": "HTML wählen",
-      "text": "Wählen Sie Datei › Design exportieren und **HTML** (Präsentation mit Animationen). Für eine Präsentation ist **Einzelne HTML-Datei** ausgewählt; wählen Sie **Website-Ordner (.zip)**, wenn Sie getrennte Dateien möchten."
+      "text": "Wählen Sie Datei › Design exportieren und **HTML** (Präsentation mit Animationen). Setzen Sie **Exportieren als** auf **Folien**. Für Präsentationen ist **Einzelne HTML-Datei** voreingestellt, bis Sie **Website-Ordner (.zip)** wählen. Der Dialog merkt sich die Auswahl."
     },
     {
       "title": "Exportieren",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Die Sprache des Folientextes, für Screenreader und Suchmaschinen angegeben."
+    },
+    {
+      "text": "Auf der Folie eingefügte Zahlenfelder und berechnete Ergebnisse funktionieren weiterhin: Geben Sie auf der Seite eine Zahl ein, werden die Ergebnisse aktualisiert."
     }
   ],
   "changes": [

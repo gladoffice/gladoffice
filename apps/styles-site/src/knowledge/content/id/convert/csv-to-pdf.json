@@ -55,7 +55,7 @@
     },
     {
       "q": "Bisakah saya menggabungkan beberapa CSV menjadi satu PDF?",
-      "a": "Ya. Di [aplikasi PDF](apps/pdf), pilih Gabung file dan tambahkan berkas CSV; masing-masing dikonversi dengan ekspor yang sama."
+      "a": "Ya. Di [aplikasi PDF](apps/pdf), pilih Beranda › Buat › Gabungkan berkas, lalu tambahkan berkas CSV. Semua berkas dikonversi dengan mekanisme ekspor yang sama."
     }
   ],
   "related": [

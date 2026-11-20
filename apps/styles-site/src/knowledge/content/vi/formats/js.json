@@ -44,7 +44,7 @@
           "text": "Ghép và đóng ngoặc, thụt dòng bằng Tab, có Tìm và thay thế với biểu thức chính quy, Đi đến dòng."
         },
         {
-          "text": "Tắt kiểm tra chính tả cho mã; bạn có thể bật cho chú thích và chuỗi."
+          "text": "Kiểm tra chính tả mặc định tắt để không gạch dưới mã. Bật tùy chọn này nếu muốn trình duyệt đánh dấu từ sai chính tả."
         }
       ]
     }

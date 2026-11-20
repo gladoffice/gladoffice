@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "design",
-      "text": "디자인을 열고 PNG, JPG, PDF, SVG, HTML, 동영상과 애니메이션 GIF로 내보냅니다."
+      "text": "디자인을 열고 PNG, JPG, PDF, SVG, HTML, 동영상 및 애니메이션 GIF, APNG 또는 WebP로 내보냅니다."
     },
     {
       "app": "slides",

@@ -61,8 +61,8 @@
       "a": "Nie. STL nie ma kolorów, a aplikacja zapisuje zwykły binarny STL. Formaty, np. 3MF, przechowują kolory, lecz Model 3D ich nie zapisuje."
     },
     {
-      "q": "Mój GLB wymaga dekodera. Co mogę zrobić?",
-      "a": "Jest skompresowany Draco, meshopt lub KTX2, których Model 3D nie czyta. Wyeksportuj ponownie bez kompresji z programu źródłowego."
+      "q": "Przy otwieraniu GLB widzę komunikat o problemie z wczytaniem dekodera. Co zrobić?",
+      "a": "Model korzysta z kompresji Draco, meshopt lub KTX2. Aplikacja wczytuje dekoder, gdy po raz pierwszy trafi na plik, który go wymaga. Jeśli nie masz połączenia z siecią i dekoder nie został wcześniej wczytany, pojawi się np. komunikat „Nie można wczytać dekodera Draco”. Po połączeniu z siecią otwórz plik ponownie."
     },
     {
       "q": "Czy animowany model drukuje się w pozie?",

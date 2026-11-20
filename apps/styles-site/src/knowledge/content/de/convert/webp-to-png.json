@@ -15,7 +15,7 @@
     },
     {
       "title": "Als PNG speichern",
-      "text": "Wählen Sie Datei › Speichern unter…, unter **Dateityp** **PNG-Bild (.png)** und den Speicherort."
+      "text": "Wählen Sie Datei › Speichern unter… und als **Dateityp** die Option **PNG-Bild (.png)**. In den **PNG-Optionen** ist **Vollfarbe** voreingestellt, sodass jedes Pixel erhalten bleibt. Klicken Sie auf **OK** und wählen Sie den Speicherort."
     }
   ],
   "kept": [
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "Von einer animierten WebP wird nur das erste Einzelbild geöffnet; die PNG ist deshalb ein Standbild."
+      "text": "Ein animiertes WebP öffnet sich als Bildfolge und wird als animiertes PNG (APNG) mit denselben Bilddauern gespeichert. Programme ohne APNG-Unterstützung zeigen das erste Bild."
     },
     {
       "text": "Die PNG ist meist größer als die WebP, bei Fotos oft um ein Mehrfaches."

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Abre la presentación y ve a una diapositiva",
-      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona la presentación. Haz clic en la diapositiva deseada en el panel lateral."
+      "text": "Pulsa **Abrir Presentación** en esta página, elige Archivo › Abrir… y selecciona la presentación. Haz clic en la diapositiva que quieras en el panel de miniaturas."
     },
     {
       "title": "Elige PNG y el tamaño",
@@ -63,6 +63,10 @@
     {
       "q": "¿Mis fuentes se verán bien en la imagen?",
       "a": "Sí, si la aplicación las tiene: la exportación incorpora a la imagen los fragmentos de fuente necesarios. Las fuentes ausentes se dibujan con una similar, como en el editor."
+    },
+    {
+      "q": "¿La conversión por lotes guarda cada diapositiva como PNG?",
+      "a": "No. Crea un solo PNG por presentación, de la primera diapositiva. Para exportarlas todas, elige **Todas** en **Páginas** en el diálogo de exportación. Se guardarán en un solo ZIP."
     }
   ]
 }

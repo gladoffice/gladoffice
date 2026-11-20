@@ -51,7 +51,7 @@
     {
       "h2": "O que o GladOffice grava como MP3",
       "paragraphs": [
-        "O app Áudio grava MP3 estéreo a 192 kbit/s constantes, em 32, 44.1 ou 48 kHz. Som em outra taxa é reamostrado para 48 kHz primeiro. Um arquivo mono é salvo com o mesmo som nos dois canais.",
+        "O aplicativo Áudio grava MP3 estéreo com a taxa de bits constante escolhida em Salvar como, de 96 a 320 kbit/s (inicialmente 192), a 32, 44,1 ou 48 kHz. Áudio com outra taxa de amostragem é convertido antes para 48 kHz. Um arquivo mono é salvo com o mesmo som nos dois canais.",
         "O primeiro quadro registra atraso do codificador e preenchimento final, para que players que o leem aparem à duração exata. O app não grava tag ID3."
       ]
     }

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Die PPT öffnen",
-      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die `.ppt`. Beim ersten Mal wird der Office-Konverter heruntergeladen (etwa 35 MB); eine Fortschrittsanzeige mit Abbrechen erscheint."
+      "text": "Klicken Sie auf dieser Seite auf **Präsentation öffnen** und wählen Sie unter Datei › Öffnen… die `.ppt`-Datei. Beim ersten Mal wird der Office-Konverter heruntergeladen (etwa 35 MB). Neben der Fortschrittsanzeige finden Sie eine Schaltfläche zum Abbrechen."
     },
     {
       "title": "Die Folien prüfen",

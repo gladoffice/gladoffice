@@ -24,7 +24,7 @@
     {
       "glyph": "file-text",
       "title": "Otevírejte a ukládejte soubory Word",
-      "text": "DOCX, DOCM, DOTX a DOTM se otevírají a ukládají ve vlastním formátu. Nedotčené části souboru se zapisují beze změn a každý zápis končí opravou pro kompatibilitu s Office."
+      "text": "DOCX, DOCM, DOTX a DOTM se otevírají i ukládají v původním formátu. Neupravené části souboru se zapíšou beze změn a každé uložení končí opravou souboru kvůli kompatibilitě s Office. Makra v DOCM nebo DOTM se zachovávají a nikdy se nespouštějí. Uložit jako vás upozorní, než se při uložení do DOCX zahodí."
     },
     {
       "glyph": "history",
@@ -34,7 +34,7 @@
     {
       "glyph": "download",
       "title": "Exportujte PDF, obrázky, webové stránky a e-knihy",
-      "text": "Soubor › Exportovat PDF zapíše PDF se skutečným, označitelným textem. Exportovat stránky jako obrázky… zapíše PNG pro každou stránku a Soubor › Exportovat vytvoří stránku HTML, složku webu nebo knihu EPUB."
+      "text": "Soubor › Exportovat do PDF vytvoří PDF s textem, který lze označit, a se záložkou pro každý nadpis. Exportovat stránky jako obrázky… zapisuje jeden PNG na stránku. Soubor › Exportovat vytváří stránku HTML, složku webu nebo knihu EPUB."
     },
     {
       "glyph": "message-square-text",
@@ -48,28 +48,28 @@
     },
     {
       "glyph": "layout-grid",
-      "title": "Rozložení stránky",
-      "text": "Oddíly mohou mít vlastní velikost a orientaci papíru. Sloupce, záhlaví a zápatí s čísly stránek, barva stránky, ohraničení a vodoznaky se zobrazují tak, jak se vytisknou."
+      "title": "Rozložení stránky a návrh",
+      "text": "Části dokumentu mohou mít vlastní formát papíru, okraje a orientaci. Sloupce, konce oddílů a stránek, záhlaví a zápatí s čísly stránek, barva stránky, ohraničení a vodoznaky vypadají jako při tisku. Karta **Návrh** mění motiv, barvy a písma dokumentu. **Importovat DESIGN.md…** je načte ze souboru návrhu."
     },
     {
-      "glyph": "sigma",
-      "title": "Rovnice",
-      "text": "Vkládejte a upravujte rovnice. Vykreslují se písmem Cambria Math, pokud je na zařízení, jinak STIX Two Math, matematickým písmem poskytovaným přímo GladOffice."
+      "glyph": "table",
+      "title": "Tabulky, obrázky, tvary a rovnice",
+      "text": "Karta **Vložení** přidává tabulky, obrázky, grafy, tvary, WordArt, textová pole, iniciály, titulní strany, symboly, odkazy, záložky a křížové odkazy i kresby a ikony z knihovny **Grafika SVG**. Rovnice se zadávají v LaTeX a zobrazují se písmem Cambria Math, pokud ho zařízení má. Jinak se použije matematické písmo STIX Two Math poskytované přímo GladOffice."
+    },
+    {
+      "glyph": "image-minus",
+      "title": "Odstranění pozadí a úpravy obrázků",
+      "text": "Vyberte obrázek a zvolte Formát obrázku › **Odstranit pozadí**. **Odstranit jedním kliknutím** najde motiv malým modelem U²-Net běžícím na vašem zařízení a zbytek zprůhlední. **Podle barvy** odstraní barvu, na kterou kliknete. Model (asi 5 MB) se jednou stáhne z webu GladOffice a potom funguje offline. **Upravit obrázek** otevře [editor obrázků](apps/image) nad stránkou."
+    },
+    {
+      "glyph": "highlighter",
+      "title": "Kreslení a čtení",
+      "text": "Na kartě **Kreslení** jsou pero, zvýrazňovač a guma pro kreslení na stránce. Na kartě **Zobrazení** lze přepínat rozložení při tisku, webové rozložení, osnovu, režim čtení a náhled stránky. Lze také zobrazit navigační podokno, pravítko a mřížku nebo rozdělit okno."
     },
     {
       "glyph": "lock-keyhole",
-      "title": "Soubory chráněné heslem",
-      "text": "Soubory DOCX, DOCM, DOTX a DOTM zašifrované ve Word 2007 či novějším nebo v LibreOffice se po zadání hesla dešifrují v prohlížeči a při uložení si heslo zachovají. Jiné způsoby šifrování jsou odmítnuty."
-    },
-    {
-      "glyph": "shield-check",
-      "title": "Makra se zachovají, nikdy nespustí",
-      "text": "Makra v DOCM nebo DOTM se uchovávají jako data a zapisují zpět, ale nikdy se nespouštějí. Uložení jako DOCX je odstraní a dialog Uložit jako vás na to předem upozorní."
-    },
-    {
-      "glyph": "type",
-      "title": "Písma na každém počítači",
-      "text": "Písma GladOffice vypadají všude stejně a v seznamu jsou také písma nainstalovaná na vašem zařízení."
+      "title": "Hesla a omezení úprav",
+      "text": "Soubory DOCX, DOCM, DOTX a DOTM zašifrované v aplikaci Word 2007 či novější nebo v LibreOffice se po zadání hesla dešifrují v prohlížeči a při uložení si heslo zachovají. Jiné způsoby šifrování nejsou podporovány. Revize › Zamknout dokument umožňuje povolit pouze sledované změny, komentáře, vyplňování formulářů nebo čtení, umožňuje nastavit heslo pro úpravy a odebrat autora a organizaci ze souboru."
     },
     {
       "glyph": "file-code",
@@ -78,8 +78,8 @@
     },
     {
       "glyph": "sparkles",
-      "title": "Psaní a překlad pomocí AI",
-      "text": "Po přidání poskytovatele AI asistent píše a překládá v dokumentu. Úpravy AI lze vrátit zpět stejně jako vlastní úpravy."
+      "title": "Asistent AI",
+      "text": "Po přidání klíče vašeho poskytovatele AI se zobrazí asistent, který píše, překládá, označuje komentáře za vyřešené a shrnuje revize. Jeho úpravy lze vrátit stejně jako vaše. Agent, kterého spustíte, například Claude Code nebo Codex, také může pracovat s otevřeným dokumentem přes MCP nebo příkazový řádek. Odstranění pozadí je nepotřebuje: model je součástí aplikace."
     }
   ],
   "sections": [
@@ -87,13 +87,22 @@
       "h2": "Otevírání souborů Word",
       "paragraphs": [
         "Aplikace Dokument sama rozvrhuje stránky v prohlížeči. Konce stránek mohou být jinde než ve Word, nejčastěji když na zařízení chybí písmo uvedené v dokumentu.",
-        "Chybějící Calibri, Cambria a další písma Office se zobrazí pomocí náhrad se stejnou šířkou."
+        "Chybějící písma Office, například Calibri nebo Cambria, nahrazují písma se stejnou šířkou znaků. V seznamu jsou písma GladOffice, která vypadají stejně na všech počítačích, i písma nainstalovaná na vašem zařízení."
       ]
     },
     {
       "h2": "Ukládání a export",
       "paragraphs": [
-        "Soubor › Exportovat PDF a Tisk zapisují stránky přesně podle náhledu. Dokument s 38 stránkami se na nezatíženém počítači exportuje do PDF asi za pět sekund."
+        "Soubor › Exportovat PDF a Tisk zapisují stránky přesně podle náhledu. Dokument s 38 stránkami se na nezatíženém počítači exportuje do PDF asi za pět sekund.",
+        "Záložky PDF odpovídají nadpisům úrovní 1 až 6 a jsou podle úrovní vnořené. Při otevření PDF se zobrazují. Nadpisy v tabulkách, textových polích, záhlaví ani zápatí záložku nemají. Při hromadném převodu je vypnete přes Nastavení › **Záložky z nadpisů**.",
+        "Obrázek SVG se ukládá stejně jako ve Wordu: kresba a kopie PNG pro starší programy. Animovaný SVG se zobrazí jako statický obrázek.",
+        "Heslo zachovávají pouze formáty Wordu. Při uložení chráněného souboru do jiného formátu se heslo nepřenese a aplikace vás na to upozorní."
+      ]
+    },
+    {
+      "h2": "Spolupráce s dalšími aplikacemi",
+      "paragraphs": [
+        "Klikněte pravým tlačítkem na obrázek a zvolte **Upravit obrázek na nové kartě**. Otevře se vlastní karta [editoru obrázků](apps/image). Uložení vrátí nový obrázek do dokumentu. U obrázku SVG příkaz **Upravit v editoru vektorové grafiky SVG** stejným způsobem otevře kresbu v [editoru SVG](apps/svg)."
       ]
     },
     {

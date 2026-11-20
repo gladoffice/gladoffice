@@ -61,8 +61,8 @@
       "a": "No. STL no tiene colores y la aplicación escribe un STL binario sencillo. Formatos como 3MF admiten colores, pero la aplicación Modelo 3D no los escribe."
     },
     {
-      "q": "Mi GLB dice que necesita un descodificador. ¿Qué puedo hacer?",
-      "a": "Está comprimido con Draco, meshopt o KTX2, que la aplicación Modelo 3D no puede leer. Expórtalo otra vez sin compresión desde el programa que lo creó."
+      "q": "Al abrir mi GLB aparece un aviso de que no se ha podido cargar un decodificador. ¿Qué puedo hacer?",
+      "a": "El modelo está comprimido con Draco, meshopt o KTX2. La aplicación carga el decodificador la primera vez que lo necesita un archivo. Si no tienes conexión y nunca se ha cargado, verás un aviso como «No se pudo cargar el decodificador Draco». Vuelve a abrir el archivo cuando tengas conexión."
     },
     {
       "q": "¿Un modelo animado se imprime en una pose?",

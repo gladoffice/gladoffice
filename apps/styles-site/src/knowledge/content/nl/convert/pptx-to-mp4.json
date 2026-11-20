@@ -1,6 +1,6 @@
 {
   "title": "PowerPoint gratis naar MP4-video, zonder upload | GladOffice",
-  "description": "Zet PPTX in je browser om naar MP4- of WebM-video, met animaties en overgangen, op 720p of 1080p. Gratis, zonder upload. Stappen en beperkingen.",
+  "description": "Zet PPTX in je browser om naar MP4- of WebM-video met animaties, overgangen en geluid, op 720p of 1080p. Gratis, geen upload. Stappen en beperkingen.",
   "h1": "PowerPoint naar MP4-video omzetten",
   "lead": "Maak een video van je presentatie die de animaties en overgangen net als de diavoorstelling afspeelt.",
   "app": "slides",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Je presentatie openen",
-      "text": "Druk op **Presentatie openen** op deze pagina, kies vervolgens Bestand › Openen… en selecteer de presentatie. Stel eerst de diatijden in als sommige dia's langer moeten blijven staan."
+      "text": "Druk op deze pagina op **Presentatie openen**, kies Bestand › Openen… en selecteer de presentatie. Stel eerst de tijdsduur in als bepaalde dia's langer in beeld moeten blijven."
     },
     {
       "title": "Video kiezen",
-      "text": "Kies Bestand › Ontwerp exporteren en selecteer **Video**. Kies MP4 of WebM, 720p of 1080p, 30 of 60 fps en het aantal seconden per dia: 3, 5, 8 of 10."
+      "text": "Kies Bestand › Ontwerp exporteren en selecteer **Video**. Stel **Exporteren als** in op MP4 of WebM, **Resolutie** op 720p of 1080p, **Framesnelheid** op 30 of 60 fps en **Seconden per pagina** op 3, 5, 8 of 10. **Geluid** staat aan als de presentatie geluid bevat."
     },
     {
       "title": "Exporteren",
@@ -30,6 +30,9 @@
       "text": "Videoclips op de dia's spelen hun eigen frames af als de browser ze kan decoderen."
     },
     {
+      "text": "Al het geluid uit de presentatie in één spoor: geluid van clips, animatie- en overgangseffecten en achtergrondmuziek, op het moment dat ze in de presentatie klinken."
+    },
+    {
       "text": "De vorm van de dia: 1080p van een 16:9-presentatie is 1920 × 1080."
     },
     {
@@ -38,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "De video heeft nog geen geluid: er wordt geen audiospoor geschreven en de melding geeft dat aan als de presentatie clips bevat."
+      "text": "De audio-indeling hangt af van de browser. Een MP4 bevat AAC als de browser dat kan coderen, zoals Chrome, Edge en Safari, en Opus in Firefox. Als een browser geen audio kan coderen, schrijft de app een stille video en meldt dit."
     },
     {
       "text": "Verborgen dia's worden overgeslagen."
@@ -54,7 +57,13 @@
     {
       "h2": "Welke browsers video kunnen exporteren",
       "paragraphs": [
-        "Chrome, Edge, Firefox op de desktop en Safari 26 coderen de video met WebCodecs van de browser, sneller dan realtime. Andere browsers nemen die realtime op met MediaRecorder en de voortgang vermeldt dat. Een browser die geen van beide kan, meldt dat video-export niet mogelijk is. Er wordt geen video-encoder gedownload; de eigen encoder van de browser wordt gebruikt."
+        "Chrome, Edge en Firefox op de desktop, Safari 26 en WebKit-browsers op Linux coderen video sneller dan realtime met WebCodecs. Andere browsers nemen de video in realtime op met MediaRecorder, zonder geluid. Dat staat ook bij de voortgang. Als geen van beide methoden beschikbaar is, meldt de app dat video niet kan worden geëxporteerd. Er wordt geen video-encoder gedownload; de app gebruikt die van de browser."
+      ]
+    },
+    {
+      "h2": "Meerdere presentaties tegelijk",
+      "paragraphs": [
+        "Batchconversie maakt dezelfde video zonder het dialoogvenster. In **Instellingen** › **Video** kun je resolutie (720p of 1080p, de hoogte van de video), framesnelheid (30 of 60 fps) en kwaliteit (Gemiddeld, Hoog of Zeer hoog; Hoog is de waarde van het exportdialoogvenster) instellen. Dia's zonder eigen tijdsinstelling blijven 5 seconden in beeld. In een browser zonder video-encoder wordt de presentatie overgeslagen met de melding ‘Deze browser kan geen video wegschrijven’."
       ]
     }
   ],

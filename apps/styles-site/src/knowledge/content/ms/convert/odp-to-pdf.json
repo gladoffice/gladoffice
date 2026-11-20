@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Buka ODP",
-      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka… dan pilih `.odp`. Penukar pejabat menukarkannya menjadi dek yang boleh dipaparkan oleh editor; kali pertama, ia memuat turun sekitar 35 MB."
+      "text": "Tekan **Buka Persembahan** pada halaman ini, pilih Fail › Buka… dan pilih fail `.odp`. Penukar dokumen menukarnya kepada persembahan yang boleh dipaparkan dalam editor. Penukar dimuat turun pada penggunaan pertama, kira-kira 35 MB."
     },
     {
       "title": "Eksport sebagai PDF",

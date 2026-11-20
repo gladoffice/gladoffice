@@ -41,7 +41,7 @@
       "text": "Formatação, células mescladas, gráficos e macros não fazem parte de CSV."
     },
     {
-      "text": "Onde o conversor não puder rodar, o arquivo ainda abre por um leitor mais simples; valores e fórmulas são preservados, e datas aparecem em formato padrão."
+      "text": "Se o conversor não puder rodar, o arquivo ainda abre com um leitor mais simples. Valores e datas são preservados, mas a maioria das fórmulas vira seu último resultado e deixa de ser recalculada antes da exportação."
     }
   ],
   "related": [

@@ -15,7 +15,7 @@
     },
     {
       "title": "Salvala come JPEG",
-      "text": "Scegli **File › Salva con nome…** e seleziona **Immagine JPEG (.jpg)** in **Tipo di file**. La finestra **Qualità** mostra un cursore da 1 a 100, inizialmente a 90, con le dimensioni del file risultante; premi **OK**. Il semplice **Salva** su una foto HEIC scrive un PNG, quindi usa Salva con nome."
+      "text": "Scegli **File › Salva con nome…** e seleziona **Immagine JPEG (.jpg)** in **Tipo di file**. La scheda **Opzioni JPEG** mostra un cursore della **Qualità** da 1 a 100, inizialmente a 90, e la dimensione del file risultante. Premi **OK**. Il semplice comando **Salva** scriverebbe una foto HEIC come PNG: usa Salva con nome."
     },
     {
       "title": "Scegli dove salvare",

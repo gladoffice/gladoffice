@@ -15,7 +15,7 @@
     },
     {
       "title": "Simpan sebagai WebP",
-      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej WebP (.webp)** di bawah **Simpan sebagai jenis**. Dialog **Kualiti** memaparkan peluncur dari 1 hingga 100, bermula pada 90, dengan saiz fail yang dihasilkan. Tekan **OK**, kemudian pilih lokasi simpanan."
+      "text": "Pilih Fail › Simpan Sebagai… dan pilih **Imej WebP (.webp)** di bawah **Simpan sebagai jenis**. Kad **Pilihan WebP** menunjukkan peluncur **Kualiti** dari 1 hingga 100, bermula pada 90, serta saiz fail yang terhasil. Tandakan **Tanpa kehilangan** untuk mengekalkan setiap piksel. Tekan **OK**, kemudian pilih tempat simpanan."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "WebP menggunakan mampatan dengan kehilangan data: foto dimampatkan semula, jadi sedikit lagi butiran hilang."
     },
     {
-      "text": "Pengekod WebP pelayar anda sendiri menulis fail. Chrome, Edge dan Firefox mempunyainya. Safari tiada pengekod ini: di situ fail ialah data PNG dengan nama `.webp`, jadi gunakan pelayar lain untuk penukaran ini."
+      "text": "Safari tidak boleh menulis WebP. Simpan Sebagai hanya menawarkannya dalam Chrome, Edge, Firefox dan pelayar lain yang mengekod WebP. Pengekod pelayar menulis fail termampat dengan kehilangan kualiti."
     },
     {
       "text": "Data EXIF foto (tarikh diambil, kamera, lokasi) tidak disalin, maka ia juga tidak masuk ke laman web anda."

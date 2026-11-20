@@ -21,7 +21,7 @@
     },
     {
       "label": "Export videa",
-      "text": "MP4 nebo WebM v 720p, 1080p nebo vlastní velikosti videa, 30 či 60 snímků za sekundu"
+      "text": "MP4 či WebM v 720p, 1080p nebo původní velikosti videa při 30 či 60 snímcích za sekundu; také animovaný GIF, APNG nebo WebP"
     }
   ],
   "features": [
@@ -36,19 +36,29 @@
       "text": "Efekty vstupu, zvýraznění, odchodu a smyčky se zobrazují jako úseky v řádku prvku, kde tažením měníte časování. Scény mají přechody a Automaticky animovat načasuje celou scénu za vás."
     },
     {
+      "glyph": "step-forward",
+      "title": "Klíčové snímky",
+      "text": "**Přidat klíčový snímek** v řádku prvku nastaví jeho polohu, měřítko, otočení, krytí, rozostření, zešikmení a ořez v místě přehrávací hlavy. Každý klíčový snímek má vlastní křivku průběhu. Prvek se mezi snímky pohybuje."
+    },
+    {
       "glyph": "music",
       "title": "Hudba, zvukové efekty a hlas",
-      "text": "Tři zvukové stopy: Hudba z knihovny nebo vlastního souboru, vestavěné Zvukové efekty a Hlas nahraný mikrofonem při přehrávání videa. Každý klip má hlasitost, postupné zesílení a zeslabení a smyčku."
+      "text": "Tři zvukové stopy: Hudba z knihovny nebo vlastního souboru, vestavěné Zvukové efekty a Hlas nahraný mikrofonem, vložený ze souboru nebo vytvořený z textu. U každého klipu lze nastavit hlasitost, náběh a doznění, smyčku a rychlost. **Ztišit při řeči** sníží hlasitost hudebního klipu, když někdo mluví."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Komentář z textu",
+      "text": "Na stopě Hlas použijte **+** › **Vytvořit komentář z textu…**. Vestavěný model Kokoro přečte scénář zvolenou rychlostí jedním z 8 čínských nebo 4 anglických hlasů. Kliknutím na **Náhled** si poslechnete začátek. **Vytvořit** vloží komentář na místo přehrávací hlavy s titulky časovanými po jednotlivých slovech."
     },
     {
       "glyph": "captions",
       "title": "Titulky",
-      "text": "Přidejte řádky titulků do vlastní stopy nebo importujte `.srt` či `.vtt`. Titulky se vypálí do exportovaného videa a volba **Soubor titulků (`.srt`)** uloží soubor také vedle videa."
+      "text": "Přidejte titulky na vlastní stopu nebo importujte soubor `.srt` či `.vtt`. Export podporuje oba formáty. **Styl titulků…** nastavuje písmo, velikost a barvy. Volby **Vyslovená slova** a **Následující slova** určují zvýrazňování po slovech. Titulky se napevno vloží do exportovaného videa. **Soubor titulků (.srt)** vedle něj uloží i samostatný soubor `.srt`."
     },
     {
       "glyph": "scissors",
-      "title": "Video a zvukové klipy",
-      "text": "Video či zvukový soubor vložený do scény se automaticky přehrává po dobu zobrazení. Ořízněte jej, klávesou S rozdělte v místě přehrávací hlavy a nastavte rychlost od 0,25× do 4×, hlasitost a postupné zesílení a zeslabení."
+      "title": "Videoklipy",
+      "text": "Video umístěné ve scéně se samo přehrává, dokud je vidět. Můžete ho zkrátit, klávesou S rozdělit v místě přehrávací hlavy, ztlumit a nastavit rychlost od 0,25× do 4×, hlasitost i náběh a doznění zvuku. Přidaný zvukový soubor se místo toho umístí na stopu Hudba."
     },
     {
       "glyph": "play",
@@ -86,7 +96,7 @@
           "text": "Rychlost klipu mění také výšku tónu; protažení času bez změny výšky není dostupné."
         },
         {
-          "text": "Bez barevného klíčování a bez klíčových snímků pro vlastnosti na plátně."
+          "text": "Klíčování podle barvy není k dispozici. Klíčové snímky mění polohu, měřítko, otočení, krytí, rozostření, zešikmení a ořez, nikoli jiné vlastnosti, například barvy."
         }
       ]
     }
@@ -99,6 +109,10 @@
     {
       "q": "Mohu zde otevřít a upravit MP4?",
       "a": "Ne jako samostatný soubor. Vložte MP4 do scény jako klip a tam jej ořezávejte, rozdělujte a zrychlujte. Export vytvoří nové video; váš MP4 se nezmění."
+    },
+    {
+      "q": "Co se stahuje při převodu textu na mluvený komentář a jaké jazyky jsou k dispozici?",
+      "a": "Funkce předčítá čínsky a anglicky. Anglické slovo v čínském scénáři vysloví anglicky. Při prvním použití dialog oznámí stažení asi 60 MB z webu GladOffice: hlasového modelu a dat výslovnosti. Soubory zůstanou v prohlížeči pro další použití. Každý další hlas přidá asi 0,5 MB. Nástroj běží na zařízení a nepotřebuje asistenta AI ani klíč poskytovatele."
     }
   ],
   "related": [

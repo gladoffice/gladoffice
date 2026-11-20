@@ -41,7 +41,7 @@
       "text": "Bộ chuyển đổi chưa liệt kê những gì không chuyển được, nên hãy kiểm tra biểu đồ và định dạng đặc biệt sau khi chuyển đổi."
     },
     {
-      "text": "Khi bộ chuyển đổi không chạy được, tệp mở thành `.xlsx` mới chỉ có giá trị, công thức và định dạng ngày tháng, không có kiểu định dạng của tệp."
+      "text": "Nếu bộ chuyển đổi không chạy được, tệp mở dưới dạng `.xlsx` mới, có giá trị và ngày nhưng không có kiểu định dạng. Hầu hết công thức chỉ giữ kết quả gần nhất."
     }
   ],
   "sections": [

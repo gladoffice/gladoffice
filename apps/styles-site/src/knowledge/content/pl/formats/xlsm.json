@@ -38,7 +38,7 @@
       "h2": "Jak GladOffice obsługuje XLSM",
       "paragraphs": [
         "Aplikacja Arkusz kalkulacyjny otwiera `.xlsm` i zapisuje jako `.xlsm`. Projekt makr jest zachowywany dokładnie bez zmian, więc makra nadal działają po ponownym otwarciu w programie Excel. GladOffice nigdy ich nie uruchamia.",
-        "Plik › Zapisz jako… oferuje `.xlsm`, JSON dla aktywnego arkusza oraz `.xls` lub `.ods` przez konwerter dokumentów. Zapis `.xlsm` jako `.xlsx` nie jest obecnie oferowany."
+        "Plik › Zapisz jako… pokazuje najpierw `.xlsm`, następnie CSV, TSV i JSON, które zachowują tylko wartości aktywnego arkusza, a na końcu `.xls` i `.ods` obsługiwane przez konwerter dokumentów. Obecnie nie można zapisać `.xlsm` jako `.xlsx`."
       ]
     },
     {

@@ -64,6 +64,12 @@
         "O arquivo é EPUB 3 com um `toc.ncx` de EPUB 2, para que leitores mais antigos também encontrem o sumário. Ele tem a entrada `mimetype` primeiro, a capa, uma página de sumário e um arquivo por capítulo.",
         "Para um Kindle, abra o EPUB no app [E-book](apps/ebook) e salve como AZW3; dispositivos Kindle não leem um EPUB copiado por cabo."
       ]
+    },
+    {
+      "h2": "EPUB na conversão em lote",
+      "paragraphs": [
+        "A conversão em lote aplica a mesma exportação a vários arquivos do Word, com uma diferença: usa o texto do primeiro título como nome do livro e só usa o nome do arquivo se não houver título. Em Configurações › EPUB, desmarque **Sumário** para listar apenas os capítulos."
+      ]
     }
   ],
   "faq": [

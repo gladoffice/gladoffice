@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "design",
-      "text": "Opent ontwerpen en exporteert PNG, JPG, PDF, SVG, HTML, video en geanimeerde GIF."
+      "text": "Opent ontwerpen en exporteert PNG, JPG, PDF, SVG, HTML, video en geanimeerde GIF, APNG of WebP."
     },
     {
       "app": "slides",

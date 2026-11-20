@@ -2,7 +2,7 @@
   "title": "RTF gratis naar PDF, Rich Text naar PDF | GladOffice",
   "description": "Maak een PDF van een Rich Text Format-bestand uit WordPad, TextEdit of een rapporttool. Werkt in je browser, behoudt lettertypen en tabellen, zonder upload.",
   "h1": "RTF naar PDF omzetten",
-  "lead": "Zet een Rich Text Format-bestand om naar een PDF met vaste pagina's. De RTF wordt binnen je browser gelezen en de PDF wordt daar geschreven.",
+  "lead": "Zet een RTF-bestand om naar een PDF met vaste pagina's.",
   "app": "doc",
   "why": {
     "h2": "Waarom RTF naar PDF omzetten",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Web- en e-maillinks."
+    },
+    {
+      "text": "Alinea's met een kopstijl worden bladwijzers in het zijvenster van de PDF."
     }
   ],
   "changes": [

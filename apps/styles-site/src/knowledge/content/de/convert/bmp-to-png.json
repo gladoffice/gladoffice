@@ -15,7 +15,7 @@
     },
     {
       "title": "Speichern",
-      "text": "Wählen Sie Datei › Speichern unter… und unter **Dateityp** **PNG-Bild (.png)**. Datei › Speichern würde erneut die BMP-Datei schreiben."
+      "text": "Wählen Sie Datei › Speichern unter…, als **Dateityp** die Option **PNG-Bild (.png)** und in den **PNG-Optionen** **OK**. Voreingestellt ist **Vollfarbe**. Datei › Speichern würde erneut ein BMP schreiben."
     },
     {
       "title": "Ziel wählen",

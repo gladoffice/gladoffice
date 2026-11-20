@@ -15,11 +15,11 @@
     },
     {
       "title": "Kiểm tra tiêu đề",
-      "text": "Dùng nút Dàn ý để xem tiêu đề. Mọi tiêu đề `#` bắt đầu chương mới."
+      "text": "Mở menu **Dàn ý** để xem tiêu đề. Mỗi tiêu đề `#` bắt đầu một chương mới."
     },
     {
       "title": "Xuất sang EPUB",
-      "text": "Chọn Tệp › Xuất sang EPUB."
+      "text": "Chọn Tệp › Xuất dưới dạng EPUB…. Sách được tạo từ văn bản trong trình chỉnh sửa, gồm cả thay đổi chưa lưu."
     },
     {
       "title": "Chọn nơi lưu",
@@ -48,7 +48,7 @@
       "text": "Chỉ ảnh lưu trong Markdown bằng địa chỉ `data:` vào sách. Ảnh liên kết bằng đường dẫn hoặc địa chỉ web thành văn bản thay thế."
     },
     {
-      "text": "Tiêu đề là tên tệp. Không đặt tác giả."
+      "text": "Khi xuất từ menu Tệp, tên tệp là tên sách. Chuyển đổi hàng loạt lấy tiêu đề đầu tiên, hoặc tên tệp nếu không có tiêu đề. Thông tin tác giả được để trống."
     },
     {
       "text": "Ngôn ngữ sách đặt theo ngôn ngữ giao diện GladOffice."
@@ -70,6 +70,10 @@
     {
       "q": "Vì sao menu Tệp không có Xuất sang EPUB?",
       "a": "Chỉ xuất hiện với Markdown (`.md` hoặc `.markdown`). Nếu `.txt` viết bằng Markdown, dùng Tệp › Lưu dưới dạng… với tên `.md` trước."
+    },
+    {
+      "q": "Tôi có thể bỏ mục lục không?",
+      "a": "Không thể khi xuất từ menu Tệp: sách luôn liệt kê Tiêu đề 1 và 2. Trong chuyển đổi hàng loạt, tắt **Mục lục** ở Cài đặt › EPUB; phần điều hướng của sách sẽ chỉ liệt kê các chương."
     }
   ],
   "related": [

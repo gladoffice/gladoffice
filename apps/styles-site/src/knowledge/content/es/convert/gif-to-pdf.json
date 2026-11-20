@@ -47,7 +47,7 @@
   "faq": [
     {
       "q": "¿Puedo poner cada fotograma del GIF en su propia página?",
-      "a": "No en un solo paso: solo el primer fotograma pasa al PDF. La [aplicación Imagen](apps/image) abre cada fotograma de un GIF animado como capa y Archivo › Exportar capas como imágenes los guarda como PNG en un ZIP. Descomprime el ZIP y añade esos PNG a un PDF."
+      "a": "No en un solo paso: solo el primer fotograma se incluye en el PDF. La [aplicación Imagen](apps/image) abre cada fotograma del GIF animado como una capa. Archivo › Exportar capas como imágenes… los guarda como archivos PNG en un ZIP. Descomprime el ZIP y añade esos PNG al PDF."
     },
     {
       "q": "¿Puedo añadir un GIF a un PDF que ya tengo?",

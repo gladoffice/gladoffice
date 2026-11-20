@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como WebP",
-      "text": "Escolha Arquivo › Salvar Como… e selecione **Imagem WebP (.webp)** em **Salvar como tipo**. A caixa de diálogo **Qualidade** mostra um controle de 1 a 100, inicialmente em 90, com o tamanho do arquivo gerado. Pressione **OK** e escolha onde salvar."
+      "text": "Em Arquivo › Salvar como…, escolha **Imagem WebP (.webp)** em **Tipo de arquivo**. O cartão **Opções de WebP** mostra o controle de **Qualidade**, de 1 a 100 (inicialmente 90), e o tamanho resultante. Marque **Sem perdas** para preservar cada pixel. Clique em **OK** e escolha onde salvar."
     }
   ],
   "kept": [
@@ -28,10 +28,10 @@
   ],
   "changes": [
     {
-      "text": "O WebP é gravado com perdas, na qualidade escolhida, não sem perdas. Texto fino e linhas estreitas podem ficar um pouco menos nítidos."
+      "text": "O WebP é salvo com perdas na qualidade escolhida, a menos que você marque **Sem perdas**. A compactação com perdas pode desfocar um pouco textos pequenos e linhas finas."
     },
     {
-      "text": "O codificador WebP do próprio navegador grava o arquivo. Chrome, Edge e Firefox têm um. Safari não tem: nele, o arquivo é dados PNG com nome `.webp`, então use outro navegador para esta conversão."
+      "text": "WebP com perdas usa o codificador do navegador; sem perdas, o do GladOffice. O Safari não grava nenhum WebP e não oferece o formato em Salvar como. Use Chrome, Edge ou Firefox para essa conversão."
     },
     {
       "text": "Um PNG de 16 bits é salvo com 8 bits por canal, o máximo do WebP."
@@ -42,9 +42,9 @@
   ],
   "sections": [
     {
-      "h2": "O app Imagem grava WebP com perdas",
+      "h2": "WebP com ou sem perdas",
       "paragraphs": [
-        "WebP tem modo sem perdas, mas o app Imagem grava com perdas. Para capturas de texto e pixel art que precisam ficar exatas, mantenha PNG."
+        "WebP com perdas gera arquivos menores para fotos e ilustrações grandes. Em capturas de tela com texto e em pixel art que precise permanecer exata, marque **Sem perdas**. O WebP mantém todos os pixels do PNG e o controle de qualidade fica desativado."
       ]
     }
   ],

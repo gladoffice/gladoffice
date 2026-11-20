@@ -51,7 +51,7 @@
     {
       "h2": "Co GladOffice zapisuje jako MP3",
       "paragraphs": [
-        "Aplikacja Audio zapisuje MP3 stereo ze stałą przepływnością 192 kbit/s, przy 32, 44.1 lub 48 kHz. Dźwięk o innej częstotliwości jest najpierw przeliczany na 48 kHz. Plik mono zapisuje się z tym samym dźwiękiem w obu kanałach.",
+        "Aplikacja Audio zapisuje MP3 stereo ze stałą przepływnością wybieraną w Zapisz jako: od 96 do 320 kbit/s (domyślnie 192), przy 32, 44,1 lub 48 kHz. Dźwięk z inną częstotliwością jest najpierw przepróbkowywany do 48 kHz. Plik mono otrzymuje ten sam dźwięk w obu kanałach.",
         "Pierwsza ramka zapisuje opóźnienie kodera i dopełnienie końca, więc odczytujące ją odtwarzacze przycinają plik do dokładnej długości. Aplikacja nie zapisuje tagu ID3."
       ]
     }

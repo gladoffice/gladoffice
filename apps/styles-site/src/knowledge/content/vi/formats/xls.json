@@ -41,7 +41,8 @@
     {
       "h2": "Cách GladOffice mở XLS",
       "paragraphs": [
-        "Ứng dụng Bảng tính mở `.xls` qua bộ chuyển đổi tài liệu, bản LibreOffice chạy trong trình duyệt; hộp trên trang tính hiển thị tải xuống và chuyển đổi, có nút Hủy. Kiểu, ô gộp và độ rộng cột được chuyển theo; Lưu ghi lại sổ làm việc thành `.xls`."
+        "Ứng dụng Bảng tính mở `.xls` qua bộ chuyển đổi tài liệu, bản LibreOffice chạy trong trình duyệt; hộp trên trang tính hiển thị tải xuống và chuyển đổi, có nút Hủy. Kiểu, ô gộp và độ rộng cột được chuyển theo; Lưu ghi lại sổ làm việc thành `.xls`.",
+        "Nếu bộ chuyển đổi không chạy được trên trang, tệp vẫn mở qua bộ đọc tích hợp đơn giản hơn. Bạn nhận bản sao `.xlsx` mới với các giá trị và định dạng ngày; không có tùy chọn lưu thành `.xls`. Bộ đọc không đọc được hầu hết công thức XLS, nên những ô đó chỉ giữ kết quả."
       ]
     },
     {

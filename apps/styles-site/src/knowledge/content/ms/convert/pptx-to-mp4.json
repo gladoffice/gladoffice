@@ -1,6 +1,6 @@
 {
   "title": "Tukar PowerPoint kepada video MP4 percuma | GladOffice",
-  "description": "Tukar PPTX kepada video MP4 atau WebM dalam pelayar, dengan animasi dan peralihan, pada 720p atau 1080p. Percuma, tanpa muat naik. Langkah dan had.",
+  "description": "Tukar PPTX kepada video MP4 atau WebM dalam pelayar, dengan animasi, peralihan dan bunyi pada 720p atau 1080p. Percuma tanpa muat naik. Langkah dan had.",
   "h1": "Tukar PowerPoint kepada video MP4",
   "lead": "Buat video persembahan yang memainkan animasi dan peralihan seperti tayangan slaid.",
   "app": "slides",
@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Buka persembahan anda",
-      "text": "Tekan **Buka Persembahan** pada halaman ini, kemudian pilih Fail › Buka… dan pilih persembahan. Tetapkan masa slaid dahulu jika sesetengah slaid patut dipaparkan lebih lama."
+      "text": "Tekan **Buka Persembahan** pada halaman ini, pilih Fail › Buka… dan pilih persembahan. Tetapkan masa slaid dahulu jika beberapa slaid perlu kekal lebih lama."
     },
     {
       "title": "Pilih Video",
-      "text": "Pilih Fail › Eksport reka bentuk dan pilih **Video**. Pilih MP4 atau WebM, 720p atau 1080p, 30 atau 60 fps, serta saat setiap slaid: 3, 5, 8 atau 10."
+      "text": "Pilih Fail › Eksport reka bentuk dan pilih **Video**. Tetapkan **Eksport sebagai** kepada MP4 atau WebM, **Resolusi** kepada 720p atau 1080p, **Kadar bingkai** kepada 30 atau 60 fps dan **Saat setiap halaman** kepada 3, 5, 8 atau 10. **Bunyi** dihidupkan jika persembahan mengandungi bunyi."
     },
     {
       "title": "Eksport",
@@ -30,6 +30,9 @@
       "text": "Klip video pada slaid memainkan bingkainya sendiri apabila pelayar boleh menyahkodnya."
     },
     {
+      "text": "Semua bunyi persembahan dalam satu trek: audio klip, kesan bunyi animasi dan peralihan, serta muzik latar, pada masa bunyi itu dimainkan dalam tayangan."
+    },
+    {
       "text": "Bentuk slaid: 1080p bagi persembahan 16:9 ialah 1920 × 1080."
     },
     {
@@ -38,7 +41,7 @@
   ],
   "changes": [
     {
-      "text": "Video belum mempunyai bunyi: tiada trek audio ditulis, dan notis memaklumkannya apabila persembahan mempunyai klip."
+      "text": "Format audio bergantung pada pelayar. MP4 mengandungi AAC jika pelayar boleh mengekodkannya, seperti Chrome, Edge dan Safari, dan Opus dalam Firefox. Jika pelayar tidak boleh mengekod bunyi, apl menulis video senyap dan memaparkan notis."
     },
     {
       "text": "Slaid tersembunyi dilangkau."
@@ -54,7 +57,13 @@
     {
       "h2": "Pelayar yang boleh mengeksport video",
       "paragraphs": [
-        "Chrome, Edge, Firefox pada desktop dan Safari 26 mengekod video dengan WebCodecs pelayar, lebih pantas daripada masa nyata. Pelayar lain merakam dalam masa nyata dengan MediaRecorder, dan kemajuan memaklumkannya. Pelayar yang tidak boleh melakukan kedua-duanya menyatakan bahawa video tidak boleh dieksport. Tiada pengekod video dimuat turun; pengekod pelayar sendiri digunakan."
+        "Chrome, Edge dan Firefox pada desktop, Safari 26 dan pelayar WebKit pada Linux mengekod video dengan WebCodecs lebih pantas daripada masa nyata. Pelayar lain merakamnya dalam masa nyata dengan MediaRecorder, tanpa bunyi, dan paparan kemajuan memaklumkan hal itu. Jika pelayar tidak menyokong kedua-dua kaedah, notis menyatakan video tidak boleh dieksport. Tiada pengekod video dimuat turun; apl menggunakan pengekod pelayar sendiri."
+      ]
+    },
+    {
+      "h2": "Banyak persembahan sekali gus",
+      "paragraphs": [
+        "Penukaran kelompok menghasilkan video yang sama tanpa dialog. Dalam **Tetapan** › **Video**, anda boleh memilih Resolusi (720p atau 1080p, iaitu ketinggian video), Kadar bingkai (30 atau 60 fps) dan Kualiti (Sederhana, Tinggi atau Sangat tinggi; dialog eksport menggunakan Tinggi). Slaid tanpa masa tersendiri dipaparkan selama 5 saat. Dalam pelayar tanpa pengekod video, persembahan dilangkau dengan mesej «Pelayar ini tidak boleh menulis video»."
       ]
     }
   ],

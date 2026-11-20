@@ -55,7 +55,7 @@
     },
     {
       "q": "Tôi có thể ghép nhiều CSV thành một PDF không?",
-      "a": "Có. Trong [ứng dụng PDF](apps/pdf), chọn Gộp tệp rồi thêm CSV; mỗi tệp được chuyển bằng cùng cơ chế xuất."
+      "a": "Có. Trong [ứng dụng PDF](apps/pdf), chọn Trang chủ › Tạo › Gộp tệp rồi thêm các tệp CSV. Mỗi tệp được chuyển thành trang PDF bằng cùng chức năng xuất."
     }
   ],
   "related": [

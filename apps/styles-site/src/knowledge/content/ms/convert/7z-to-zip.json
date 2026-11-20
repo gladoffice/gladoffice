@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Setiap fail, bait demi bait."
+      "text": "Setiap fail yang boleh diekstrak, tanpa mengubah satu bait pun."
     },
     {
       "text": "Folder, termasuk folder kosong, dan laluan setiap fail."
@@ -44,21 +44,21 @@
       "text": "Atribut fail tidak dikekalkan. Folder dan fail tanpa tarikh mendapat tarikh penukaran."
     },
     {
-      "text": "Penukaran berhenti jika mana-mana fail tidak dapat diekstrak: fail yang dimampatkan dengan PPMd, BZip2 atau BCJ2, atau fail yang melebihi had saiz."
+      "text": "Fail yang tidak dapat diekstrak, sama ada kerana dimampatkan menggunakan PPMd, BZip2 atau BCJ2 atau kerana melebihi had saiz, tidak disertakan dalam ZIP. Notis menyatakan namanya."
     }
   ],
   "sections": [
     {
       "h2": "Had",
       "paragraphs": [
-        "Seluruh arkib diekstrak dalam pelayar anda. Satu fail boleh diekstrak kepada saiz maksimum 500 MB dan semua fail bersama-sama kepada 2 GB. Arkib 7z yang disulitkan tidak boleh dibuka, jadi tidak boleh ditukar."
+        "Seluruh arkib dinyahmampat dalam pelayar anda. Selepas dinyahmampat, satu fail boleh mencapai 500 MB dan semua fail bersama-sama boleh mencapai 2 GB. Oleh sebab seluruh blok padu perlu dinyahmampat, setiap blok juga tidak boleh melebihi 500 MB. Arkib 7z yang disulitkan tidak boleh dibuka, jadi ia tidak boleh ditukar."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Mengapa penukaran gagal?",
-      "a": "Setiap fail mesti diekstrak untuk membina ZIP. Fail yang dimampatkan dengan kaedah yang tiada dalam GladOffice (PPMd, BZip2, BCJ2) atau ditandai **Terlalu besar untuk diekstrak** akan menghentikannya. Anda masih boleh mengekstrak fail lain."
+      "q": "Mengapakah sesetengah fail tiada dalam ZIP?",
+      "a": "Fail perlu diekstrak sebelum dimasukkan dalam ZIP. Fail yang dimampatkan dengan kaedah yang tidak disokong oleh GladOffice (PPMd, BZip2, BCJ2), atau ditandai sebagai **Terlalu besar untuk diekstrak**, tidak disertakan. Notis selepas penyimpanan menyenaraikan tiga fail pertama yang tidak disertakan. Fail lain tetap ditulis."
     }
   ],
   "related": [

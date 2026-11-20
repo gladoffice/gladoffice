@@ -53,7 +53,7 @@
     {
       "h2": "GLB trong GladOffice",
       "paragraphs": [
-        "[Ứng dụng Mô hình 3D](apps/model) mở GLB với xoay quanh, khung dây, lưới, trục, kích thước, tam giác và đỉnh. GLB nén bằng Draco, KTX2 hoặc meshopt không mở được: ứng dụng báo cần bộ giải mã không kèm theo. Không phát hoạt ảnh.",
+        "[Ứng dụng Mô hình 3D](apps/model) mở GLB, cho phép xoay góc nhìn quanh mô hình, hiển thị khung dây, lưới căn và các trục, cùng kích thước và số tam giác, đỉnh. Ứng dụng cũng mở GLB nén bằng Draco hoặc meshopt, hay dùng họa tiết KTX2. Bộ giải mã chỉ tải khi có tệp cần dùng. Hoạt ảnh không được phát.",
         "Tệp › Lưu dưới dạng… ghi lại GLB hoặc OBJ, STL. OBJ và STL chỉ giữ hình dạng, như các trang chuyển đổi giải thích."
       ]
     }

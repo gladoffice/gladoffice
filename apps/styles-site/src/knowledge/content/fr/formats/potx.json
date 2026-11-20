@@ -76,7 +76,7 @@
   "faq": [
     {
       "q": "Puis-je modifier le modèle lui-même ?",
-      "a": "Pas en `.potx` : GladOffice ouvre les modèles mais ne les écrit pas. Vous pouvez modifier les masques de la nouvelle présentation dans Affichage › Masque des diapositives et l’enregistrer en PPTX."
+      "a": "Pas en `.potx` : GladOffice ouvre les modèles mais n’écrit pas ce format. Vous pouvez modifier les masques de la nouvelle présentation avec le bouton Masque des diapositives dans la barre d’état et l’enregistrer en PPTX."
     },
     {
       "q": "Les masques et dispositions sont-ils conservés ?",

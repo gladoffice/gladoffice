@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Wyróżnia",
-      "text": "28 języków, od Markdown, HTML, JSON i Python po C, Go, Rust, SQL i LaTeX, oraz `Dockerfile` i `Makefile` według nazwy"
+      "text": "28 języków, od Markdown, HTML, JSON i Python po C, Go, Rust, SQL i LaTeX. Pliki `Dockerfile` i `Makefile` są rozpoznawane po nazwach"
     },
     {
       "label": "Otwiera także",
@@ -29,7 +29,7 @@
     {
       "glyph": "eye",
       "title": "Podgląd Markdown i HTML",
-      "text": "Pliki Markdown, HTML i SVG pokazują renderowany podgląd obok źródła, aktualizowany podczas pisania. Przycisk **Podgląd** go wyłącza."
+      "text": "Pliki Markdown, HTML i SVG pokazują obok kodu podgląd, który aktualizuje się podczas pisania. Przycisk **Podgląd** pozwala go wyłączyć. SVG otwiera się najpierw w [aplikacji SVG](apps/svg). Tutaj kod źródłowy zobaczysz przez Plik › Otwórz za pomocą › Kod i tekst."
     },
     {
       "glyph": "shield-check",
@@ -69,12 +69,12 @@
     {
       "glyph": "list-tree",
       "title": "Konspekt pliku Markdown",
-      "text": "**Konspekt** wylicza nagłówki Markdown i przechodzi do wybranego. Nowy plik z nagłówkiem w pierwszym wierszu otrzymuje jego nazwę i staje się Markdown."
+      "text": "Menu **Konspekt** pokazuje nagłówki pliku Markdown i pozwala przejść do wybranego nagłówka. Jeśli pierwszy wiersz nowego pliku jest nagłówkiem, plik przyjmuje jego nazwę i staje się plikiem Markdown."
     },
     {
       "glyph": "printer",
       "title": "Drukowanie i zapis jako PDF",
-      "text": "Plik › Drukuj drukuje renderowany podgląd Markdown, HTML i SVG albo sam tekst dla innych plików. W oknie drukowania przeglądarki możesz wybrać zapis jako PDF."
+      "text": "Plik › Drukuj… drukuje podgląd Markdown, HTML i SVG, a dla innych plików sam tekst. W oknie drukowania przeglądarki możesz wybrać zapis jako PDF."
     },
     {
       "glyph": "file-check",
@@ -84,7 +84,7 @@
     {
       "glyph": "sparkles",
       "title": "AI czyta i edytuje plik",
-      "text": "Po dodaniu dostawcy AI asystent odczytuje i edytuje otwarty plik. Jego zmiany są zwykłymi zmianami, które można cofnąć."
+      "text": "Po dodaniu klucza własnego dostawcy AI asystent może odczytywać i edytować otwarty plik. To samo może robić agent podłączony przez MCP lub wiersz poleceń. Ich zmiany można cofać jak zwykłe edycje."
     }
   ],
   "sections": [

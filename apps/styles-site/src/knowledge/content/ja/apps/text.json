@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "色分け対応",
-      "text": "Markdown、HTML、JSON、PythonからC、Go、Rust、SQL、LaTeXまで28言語。名前で識別する`Dockerfile`と`Makefile`も対応"
+      "text": "Markdown、HTML、JSON、PythonからC、Go、Rust、SQL、LaTeXまで28言語に対応します。`Dockerfile`と`Makefile`はファイル名で認識します。"
     },
     {
       "label": "その他の読み込み",
@@ -29,7 +29,7 @@
     {
       "glyph": "eye",
       "title": "MarkdownとHTMLのプレビュー",
-      "text": "Markdown、HTML、SVGはソースの横に描画済みプレビューを表示し、入力に追従します。**プレビュー**ボタンで非表示にできます。"
+      "text": "Markdown、HTML、SVGでは、ソースの隣に入力内容を反映したプレビューを表示します。**プレビュー**ボタンで非表示にできます。SVGは最初に[SVGアプリ](apps/svg)で開きます。ここでソースを見るには、ファイル › アプリを指定して開く › コードとテキストを選びます。"
     },
     {
       "glyph": "shield-check",
@@ -69,12 +69,12 @@
     {
       "glyph": "list-tree",
       "title": "Markdownのアウトライン",
-      "text": "**アウトライン**はMarkdownの見出し一覧を表示し、選んだ見出しへ移動します。先頭行が見出しの新規ファイルにはその見出しの名前を付け、Markdownになります。"
+      "text": "**アウトライン**メニューにはMarkdownファイルの見出しが並び、選んだ見出しに移動できます。新規ファイルの最初の行が見出しなら、その見出しがファイル名になり、Markdownとして扱われます。"
     },
     {
       "glyph": "printer",
       "title": "印刷とPDF保存",
-      "text": "ファイル › 印刷…はMarkdown、HTML、SVGの描画済みプレビューを、その他は文字自体を印刷します。ブラウザーの印刷ダイアログでPDF保存を選べます。"
+      "text": "ファイル › 印刷…はMarkdown、HTML、SVGのプレビューを印刷し、その他のファイルではテキスト自体を印刷します。ブラウザーの印刷ダイアログでPDFとして保存することもできます。"
     },
     {
       "glyph": "file-check",
@@ -84,7 +84,7 @@
     {
       "glyph": "sparkles",
       "title": "AIがファイルを読み、編集",
-      "text": "AIプロバイダーを追加すると、アシスタントが開いているファイルを読み、編集します。変更は通常の編集として元に戻せます。"
+      "text": "ご自身のAIプロバイダーのキーを追加すると、アシスタントが開いているファイルを読み取り、編集できます。MCPまたはコマンドライン経由で接続したエージェントも同様です。どちらの編集も通常の編集と同じように元に戻せます。"
     }
   ],
   "sections": [

@@ -51,7 +51,7 @@
           "text": "Každý jiný `.gz` zobrazí jako jediný soubor, který obsahuje, pojmenovaný podle hlavičky nebo podle souboru bez `.gz`. Odtud ho otevřete, například protokol v aplikaci [Kód a text](apps/text)."
         },
         {
-          "text": "Soubor `.tar.gz` nebo `.tgz`, který se rozbalí na více než 2 GB, odmítne jako příliš velký. Jednotlivý soubor nad 500 MB vypíše, ale nerozbalí."
+          "text": "Soubor `.tar.gz` nebo `.tgz`, jehož velikost po rozbalení přesahuje 500 MB, se odmítne jako příliš velký. Jednotlivý soubor přes 500 MB se zobrazí v seznamu, ale nerozbalí."
         }
       ]
     }

@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Apri il PPT",
-      "text": "Premi **Apri Presentazione** su questa pagina, poi scegli File › Apri e seleziona il `.ppt`. La prima volta viene scaricato il convertitore per ufficio (circa 35 MB); l'avanzamento appare con un pulsante Annulla."
+      "text": "Premi **Apri Presentazione** in questa pagina, poi scegli File › Apri… e seleziona il file `.ppt`. Al primo utilizzo si scarica il convertitore di documenti (circa 35 MB): vedi l’avanzamento e un pulsante Annulla."
     },
     {
       "title": "Controlla le diapositive",

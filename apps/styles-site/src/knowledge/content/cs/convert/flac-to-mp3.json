@@ -1,6 +1,6 @@
 {
   "title": "FLAC na MP3 zdarma, bez nahrávání | GladOffice",
-  "description": "Převeďte bezeztrátový FLAC na MP3 na vlastním zařízení, stereo 192 kbit/s. Zdarma, bez nahrávání. Co se stane s vysokými frekvencemi, značkami a obalem.",
+  "description": "Převod bezztrátového FLAC na MP3 při 96 až 320 kbit/s přímo ve vašem zařízení. Zdarma, bez nahrávání. Vysoké vzorkovací frekvence, tagy a obal alba.",
   "h1": "Převod FLAC na MP3",
   "lead": "Vytvořte malou kopii bezeztrátového FLAC pro telefon, auto nebo přehrávač bez podpory FLAC.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Uložte jako MP3",
-      "text": "Zvolte Soubor › Uložit jako…, v Uložit jako typ vyberte **Zvuk MP3 (.mp3)** a uložte."
+      "text": "Zvolte Soubor › Uložit jako a jako typ souboru vyberte **Zvuk MP3 (.mp3)**. V dialogu **Uložit jako MP3** nastavte **Datový tok** od 96 do 320 kbit/s (výchozí je 192) a klikněte na **Uložit**."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "MP3 je ztrátový, s konstantním tokem 192 kbit/s. FLAC zůstane bezeztrátový."
+      "text": "MP3 je ztrátové a má zvolený konstantní datový tok. Původní FLAC zůstává bezztrátový."
     },
     {
       "text": "FLAC s vysokým rozlišením při 88,2, 96 nebo 192 kHz se převzorkuje na 48 kHz."

@@ -50,7 +50,7 @@
           "text": "Fail › Eksport sebagai Word… menukar tataletak halaman kepada `.docx`: tajuk, perenggan, senarai dan jadual menjadi kandungan Word, dan perkara yang tidak dapat diwakili oleh Word, seperti kecerunan, menjadi imej."
         },
         {
-          "text": "Fail › Cetak… mencetak halaman yang dirender, dan dialog cetak pelayar anda boleh menyimpannya sebagai PDF."
+          "text": "Fail › Cetak… mencetak halaman yang telah dipaparkan. Dialog cetak pelayar membolehkan anda menyimpannya sebagai PDF."
         }
       ]
     },

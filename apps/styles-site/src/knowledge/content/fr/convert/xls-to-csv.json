@@ -41,7 +41,7 @@
       "text": "La mise en forme, les cellules fusionnées, graphiques et macros ne font pas partie d’un CSV."
     },
     {
-      "text": "Si le convertisseur ne peut pas s’exécuter, le fichier s’ouvre tout de même via un lecteur plus simple ; valeurs et formules sont conservées, et les dates s’affichent dans un format standard."
+      "text": "Si le convertisseur ne peut pas s’exécuter, un lecteur plus simple ouvre le fichier. Les valeurs et les dates sont conservées, mais la plupart des formules sont remplacées par leur dernier résultat et ne sont donc pas recalculées avant l’exportation."
     }
   ],
   "related": [

@@ -55,7 +55,7 @@
     },
     {
       "q": "하나의 PDF에 WebP, JPG, PNG를 섞어 넣을 수 있나요?",
-      "a": "네. 파일 결합 대화 상자는 PNG, JPEG, GIF, BMP, WebP 이미지와 PDF 및 Office 파일을 함께 받습니다."
+      "a": "네. 파일 결합 대화 상자는 WebP뿐 아니라 PNG, JPEG, GIF, BMP, AVIF, TIFF, HEIC, PSD 그림과 PDF 및 Office 파일도 지원합니다."
     }
   ],
   "related": [

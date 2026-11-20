@@ -55,7 +55,7 @@
     },
     {
       "q": "Mohu spojit několik CSV do jednoho PDF?",
-      "a": "Ano. V [aplikaci PDF](apps/pdf) zvolte Sloučit soubory a přidejte CSV; každý se převede stejným exportem."
+      "a": "Ano. V [aplikaci PDF](apps/pdf) zvolte Domů › Vytvořit › Sloučit soubory a přidejte soubory CSV. Každý se převede stejným způsobem jako při exportu."
     }
   ],
   "related": [

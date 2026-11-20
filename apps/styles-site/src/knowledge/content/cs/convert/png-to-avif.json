@@ -15,7 +15,7 @@
     },
     {
       "title": "Uložte jako AVIF",
-      "text": "Zvolte Soubor › Uložit jako… a v poli **Uložit jako typ** vyberte **Obrázek AVIF (.avif)**. Dialog **Kvalita** zobrazí posuvník od 1 do 100 s výchozí hodnotou 60 a velikost výsledného souboru. Stiskněte **OK** a zvolte místo uložení. Kodér se načte při prvním ukládání AVIF a velký obrázek zabere několik sekund."
+      "text": "Zvolte Soubor › Uložit jako… a v poli **Typ souboru** vyberte **Obrázek AVIF (.avif)**. **Možnosti AVIF** zobrazí posuvník **Kvalita** od 1 do 100 (výchozí 60) a výslednou velikost souboru. Klikněte na **OK** a zvolte umístění. Při prvním uložení do AVIF se načte kodér a velký obrázek zabere několik sekund."
     }
   ],
   "kept": [

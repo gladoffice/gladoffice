@@ -33,7 +33,7 @@
     {
       "glyph": "download",
       "title": "Wypakuj do folderu",
-      "text": "Wybierz pliki i naciśnij **Wyodrębnij** albo **Wyodrębnij wszystko**. Jeśli przeglądarka może zapisywać w folderze, wybierasz go, a pliki trafiają do niego z zachowaniem swoich ścieżek."
+      "text": "Wybierz pliki i kliknij **Wyodrębnij** albo kliknij **Wyodrębnij wszystko**. Jeśli przeglądarka może zapisywać w folderze, wybierz go. Pliki zostaną zapisane z zachowaniem struktury folderów. Plików, których nie da się wypakować, program nie zapisuje i wymienia je na pasku stanu."
     },
     {
       "glyph": "file-down",
@@ -48,7 +48,7 @@
     {
       "glyph": "arrow-right-left",
       "title": "Zapisz jako ZIP",
-      "text": "Plik › Zapisz jako… › Archiwum ZIP (.zip) zapisuje archiwum 7z, TAR lub GZ jako ZIP z tymi samymi plikami i folderami. ZIP jest zapisywany bez zmian."
+      "text": "Plik › Zapisz jako › Archiwum ZIP (.zip) zapisuje archiwum 7z, TAR lub GZ jako ZIP z tymi samymi plikami i folderami. Pliki, których nie uda się wypakować, są pomijane i wymieniane w komunikacie po zapisie. Archiwum ZIP jest zapisywane bez zmian."
     },
     {
       "glyph": "shield-check",
@@ -88,10 +88,10 @@
           "text": "Niektóre pliki wewnątrz otwieranych archiwów: pliki w 7z spakowane metodą PPMd, BZip2 lub BCJ2 oraz pliki w ZIP spakowane metodą inną niż Deflate lub zapis bez kompresji. Takie pliki są na liście, a próba otwarcia wyświetla komunikat „Ten element jest skompresowany w sposób, którego GladOffice nie potrafi rozpakować.”"
         },
         {
-          "text": "Plik `.tar.gz` lub `.tgz`, który po wypakowaniu przekracza 2 GB, jest odrzucany z komunikatem „To archiwum jest za duże, aby je otworzyć.”"
+          "text": "Jeśli plik `.tar.gz` lub `.tgz` po wypakowaniu przekracza 500 MB, pojawia się komunikat „To archiwum jest za duże, aby je otworzyć”. Podczas wyświetlania listy plików całe archiwum TAR musi zmieścić się w pamięci."
         },
         {
-          "text": "W ciągłym archiwum 7z pliki są pakowane wspólnie w bloki. Blok przekraczający 2 GB po wypakowaniu uniemożliwia wypakowanie wszystkich zawartych w nim plików."
+          "text": "W ciągłym archiwum 7z pliki są kompresowane razem w blokach. Aby wypakować pojedynczy plik, trzeba rozpakować cały blok. Jeśli blok po rozpakowaniu przekracza 500 MB, nie można wypakować żadnego z jego plików."
         }
       ]
     }

@@ -109,7 +109,7 @@
   "faq": [
     {
       "q": "Mengapakah fail TTF saya tidak boleh dibuka?",
-      "a": "Aplikasi Fon menolak koleksi fon, yang mengandungi beberapa fon dalam satu fail dan biasanya berakhir dengan `.ttc`. Fail rosak memaparkan “Fon rosak dan tidak dapat dibaca.”"
+      "a": "Sama ada fail rosak dan apl memaparkan «Fon ini rosak dan tidak dapat dibaca», atau fail itu bukan fon: «Fail ini bukan fon yang boleh dibaca oleh GladOffice». Koleksi fon dengan sambungan `.ttf` boleh dibuka dan menunjukkan fon pertama di dalamnya."
     }
   ]
 }

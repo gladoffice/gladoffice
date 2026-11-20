@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Mengekspor",
-      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 atau WebM), GIF animasi, PowerPoint (`.pptx`), dan Word (`.docx`), melalui File › Ekspor desain atau tombol **Ekspor**"
+      "text": "PNG, JPG, PDF, SVG, HTML, video (MP4 atau WebM), GIF, APNG, atau WebP animasi, PowerPoint (`.pptx`), Word (`.docx`), dan berkas proyek `.glad`, melalui File › Ekspor desain atau tombol **Ekspor**"
     },
     {
       "label": "Ukuran gambar",
@@ -43,12 +43,12 @@
     {
       "glyph": "image-minus",
       "title": "Hapus latar gambar",
-      "text": "**Hapus latar belakang** pada bilah alat gambar, atau menu klik kanannya, memisahkan subjek dari foto langsung di perangkat Anda."
+      "text": "**Hapus latar belakang** pada bilah alat atau menu klik kanan gambar membuka dialog dengan dua metode. **Hapus sekali klik** mendeteksi subjek dengan model bawaan berukuran kecil (U²-Net) dan menjadikan bagian lain transparan. **Menurut warna** menghapus warna yang Anda klik, dengan toleransi yang dapat diatur. Saat pertama digunakan, Hapus sekali klik mengunduh model dan lingkungan eksekusinya, sekitar 5 MB, dari situs GladOffice sendiri. Setelah itu fitur ini berfungsi tanpa koneksi."
     },
     {
       "glyph": "images",
       "title": "Pustaka gambar, ikon, dan kode QR",
-      "text": "Ganti gambar dengan gambar lain dari pustaka gambar bawaan, tambahkan ikon dan aset SVG, atau tambahkan kode QR untuk tautan atau teks."
+      "text": "Di bagian Pustaka pada panel Elemen, **Pustaka gambar** dan **Pustaka aset vektor SVG** menyisipkan gambar dan objek vektor yang dapat diedit. Panel ini juga memiliki set ikon yang dapat dicari serta kode QR untuk tautan atau teks. Tombol **Ganti** pada gambar menyarankan gambar dari pustaka."
     },
     {
       "glyph": "chart-column",
@@ -56,14 +56,19 @@
       "text": "Sisipkan bagan dan tabel, lalu ubah angka bagan dengan **Edit data**."
     },
     {
-      "glyph": "sparkles",
+      "glyph": "film",
       "title": "Animasi dan video",
-      "text": "Animasikan elemen, lalu ekspor desain sebagai video MP4 atau WebM atau GIF animasi, pada 720p, 1080p, atau ukuran halaman itu sendiri."
+      "text": "Animasikan elemen, lalu ekspor desain sebagai video MP4 atau WebM dengan ukuran 720p, 1080p, atau ukuran asli halaman, atau sebagai GIF, APNG, atau WebP animasi hingga 720p."
     },
     {
       "glyph": "pen-tool",
       "title": "Gambar dan edit bentuk",
-      "text": "Menggambar dengan pena atau penyorot, serta mengubah isian, garis luar, bayangan, gradasi, dan tekstur."
+      "text": "Gambar dengan pena atau penyorot dan ubah isian, garis luar, gradien, serta tekstur."
+    },
+    {
+      "glyph": "sparkles",
+      "title": "Efek, filter, dan butiran",
+      "text": "Bentuk dan gambar dapat diberi bayangan, pijar, tepi lembut, pantulan, atau garis luar. Teks juga dapat diberi pijar. **Filter** pada gambar mengubah kecerahan, kontras, saturasi, keburaman, dan warna; **Tekstur** menambahkan **Butiran film** atau pola **Halftone** pada gambar atau latar belakang halaman."
     },
     {
       "glyph": "layers",
@@ -87,6 +92,12 @@
       "paragraphs": [
         "Setiap halaman menjadi satu halaman PDF, dengan skala 96 piksel per inci, sehingga desain A4 atau US Letter menjadi halaman dengan ukuran A4 atau Letter yang sebenarnya. Teks tetap berupa teks asli yang dapat dipilih dalam font-nya jika font dapat disematkan; jika tidak, teks menjadi bagian gambar halaman dan pemberitahuan menyebut font tersebut. Tautan tetap dapat diklik.",
         "Ekspor HTML dan SVG menyematkan berkas font yang diperlukan."
+      ]
+    },
+    {
+      "h2": "Dengan aplikasi lain",
+      "paragraphs": [
+        "Klik kanan gambar dan pilih **Edit gambar** untuk mengerjakannya di editor [Gambar](apps/image) di atas desain, dengan lapisan, retus, isian AI, dan pengenalan teks. **Terapkan** memasukkan kembali hasilnya. **Edit gambar di tab baru** membukanya di tab Gambar. Menyimpan di sana akan memperbarui desain. Gambar SVG dibuka di editor [Vektor SVG](apps/svg) dengan **Edit di editor Vektor SVG**, dan audio dibuka di editor [Audio](apps/audio) dengan **Edit di editor Audio**."
       ]
     }
   ],

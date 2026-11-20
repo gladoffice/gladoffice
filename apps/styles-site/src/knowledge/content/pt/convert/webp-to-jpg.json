@@ -15,7 +15,7 @@
     },
     {
       "title": "Salve como JPEG",
-      "text": "Escolha Arquivo › Salvar Como… e selecione **Imagem JPEG (.jpg)** em **Salvar como tipo**. A caixa de diálogo **Qualidade** mostra um controle de 1 a 100, inicialmente em 90, com o tamanho do arquivo gerado. Pressione **OK** e escolha onde salvar."
+      "text": "Em Arquivo › Salvar como…, escolha **Imagem JPEG (.jpg)** em **Tipo de arquivo**. O cartão **Opções de JPEG** mostra o controle de **Qualidade**, de 1 a 100 (inicialmente 90), e o tamanho do arquivo resultante. Clique em **OK** e escolha onde salvar."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "Áreas transparentes, comuns em logotipos e adesivos WebP, ficam brancas."
     },
     {
-      "text": "WebP animado abre só no primeiro quadro, então JPG é uma imagem estática."
+      "text": "Um JPG contém uma única imagem estática. Um WebP animado abre em quadros, que são achatados com o quadro de cima sobre os demais. Para manter outro, use o ícone de olho na tira de quadros para ocultar os indesejados."
     },
     {
       "text": "A imagem é comprimida uma segunda vez na qualidade escolhida. WebP com perdas já perdeu detalhes, e JPG acrescenta um pouco mais de perda."
@@ -47,7 +47,7 @@
     {
       "h2": "Mantenha transparência ou animação",
       "paragraphs": [
-        "Se o WebP tiver fundo transparente, salve como PNG: veja [WebP para PNG](convert/webp-to-png). Hoje, WebPs animados não mantêm o movimento no app Imagem, pois só o primeiro quadro abre."
+        "Para preservar um fundo transparente, salve como PNG: veja [WebP para PNG](convert/webp-to-png). Para preservar o movimento de um WebP animado, salve como GIF ou PNG. O aplicativo Imagem os grava como animações com as mesmas durações dos quadros."
       ]
     }
   ],

@@ -22,6 +22,10 @@
     {
       "label": "Templat",
       "text": "Templat laman web dan skrin aplikasi mudah alih siap; kad Laman Web & Apl pada Laman utama menunjukkan bilangannya"
+    },
+    {
+      "label": "Turut tersedia dalam Reka bentuk",
+      "text": "Alat teks, imej, kesan, penapis dan pustaka yang sama seperti apl [Reka bentuk](apps/design), termasuk Alih keluar latar belakang dan Sunting imej"
     }
   ],
   "features": [
@@ -33,7 +37,7 @@
     {
       "glyph": "layout-grid",
       "title": "Tataletak automatik dan titik putus",
-      "text": "Kumpulan dengan tataletak automatik mengalir semula seperti web. Ubah unsur pada lebar tablet atau telefon dan hanya lebar itu berubah."
+      "text": "Kumpulan dengan tataletak automatik menyusun semula kandungan seperti di web. Apabila anda mengubah elemen pada lebar skrin tablet atau telefon, perubahan itu hanya terpakai pada lebar tersebut. Sembunyikan elemen, ubah susunannya atau tukarkan baris kepada **Baris boleh leret** atau **Akordion**."
     },
     {
       "glyph": "scaling",
@@ -48,7 +52,12 @@
     {
       "glyph": "text-cursor-input",
       "title": "Kawalan borang",
-      "text": "Tambah input teks, e-mel dan nombor, kawasan teks, kotak semak, butang radio, senarai pilihan dan butang. Ia dieksport sebagai unsur borang HTML sebenar dengan label. **Hasil pengiraan** memaparkan nilai formula yang menggunakan medan nombor dan dikemas kini semasa pelawat menaip."
+      "text": "Tambah medan untuk teks, e-mel dan nombor, kawasan teks, kotak semak, butang radio, senarai juntai bawah dan butang. Semuanya dieksport sebagai elemen borang HTML sebenar dengan label dan menghantar data ke alamat yang ditentukan dalam Tetapan laman web. **Hasil pengiraan** menunjukkan hasil formula yang menggunakan medan nombor dan mengemas kini hasil ketika pelawat menaip."
+    },
+    {
+      "glyph": "file-cog",
+      "title": "Tetapan laman web",
+      "text": "Fail › Tetapan laman web… menetapkan **Tajuk laman**, alamat, perihalan, **Imej perkongsian** untuk pratonton pautan, **Favicon** dan bahasa. Eksport menulisnya ke setiap halaman supaya laman anda dipaparkan dengan betul dalam hasil carian dan pautan yang dikongsi. **Hantar borang ke** menentukan destinasi borang melalui POST atau GET."
     },
     {
       "glyph": "sun-moon",
@@ -84,7 +93,7 @@
   "faq": [
     {
       "q": "Adakah borang menghantar data ke mana-mana?",
-      "a": "Tidak. Kawalan borang dieksport sebagai medan yang boleh diisi oleh pelawat, tetapi GladOffice tidak menambah fungsi untuk menghantar atau mengesahkan data. GladOffice menjana satu skrip sahaja untuk medan tersebut, iaitu skrip yang mengemas kini hasil pengiraan. Anda atau pembangun menyambungkannya kemudian."
+      "a": "Hanya ke destinasi yang anda tetapkan. Dalam Fail › Tetapan laman web…, masukkan alamat web atau alamat `mailto:` serta kaedah POST atau GET pada **Hantar borang ke**. Borang yang dieksport menghantar data ke alamat itu. Tanpa alamat, tiada apa-apa dihantar. GladOffice tidak menyediakan perkhidmatan borang dan editor tidak pernah menghantar borang."
     },
     {
       "q": "Bolehkah saya mereka skrin aplikasi mudah alih?",

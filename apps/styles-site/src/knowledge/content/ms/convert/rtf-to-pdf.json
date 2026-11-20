@@ -2,7 +2,7 @@
   "title": "Tukar RTF kepada PDF percuma dalam pelayar | GladOffice",
   "description": "Buat PDF daripada Rich Text Format WordPad, TextEdit atau alat laporan. Berjalan dalam pelayar, mengekalkan fon dan jadual, tanpa muat naik.",
   "h1": "Tukar RTF kepada PDF",
-  "lead": "Tukar fail Rich Text Format kepada PDF dengan halaman tetap. RTF dibaca dan PDF ditulis dalam pelayar anda.",
+  "lead": "Tukar fail Rich Text Format kepada PDF dengan tataletak halaman tetap.",
   "app": "doc",
   "why": {
     "h2": "Mengapa tukar RTF kepada PDF",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Pautan web dan e-mel."
+    },
+    {
+      "text": "Perenggan dengan gaya tajuk menjadi penanda buku dalam panel sisi PDF."
     }
   ],
   "changes": [

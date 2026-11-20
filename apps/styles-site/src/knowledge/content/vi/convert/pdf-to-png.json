@@ -53,7 +53,8 @@
       "h2": "Ảnh trang hay ảnh bên trong",
       "paragraphs": [
         "Sang ảnh vẽ toàn trang. Nếu chỉ cần ảnh chụp, đồ họa trong PDF, chọn Chuyển đổi › Trích xuất ảnh. Lưu từng ảnh ở định dạng riêng (JPEG giữ nguyên, ảnh khác thành PNG), có thể bỏ biểu tượng nhỏ và chỉ giữ một bản ảnh lặp. Bạn cũng có thể chọn **Chuyển tất cả sang PNG** ở đó.",
-        "Muốn sao chép một ảnh, dùng công cụ Chọn, bấm ảnh rồi chọn **Sao chép hình ảnh** hoặc **Lưu hình ảnh dưới dạng…** trong menu."
+        "Muốn sao chép một ảnh, dùng công cụ Chọn, bấm ảnh rồi chọn **Sao chép hình ảnh** hoặc **Lưu hình ảnh dưới dạng…** trong menu.",
+        "Chuyển hàng loạt sang PNG chỉ lấy trang đầu của mỗi PDF ở 150 dpi. Để lấy mọi trang trong PDF, dùng Chuyển đổi › Sang hình ảnh tại đây."
       ]
     }
   ],

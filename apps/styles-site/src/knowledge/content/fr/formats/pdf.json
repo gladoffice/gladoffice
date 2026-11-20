@@ -66,7 +66,7 @@
       "h2": "PDF texte et PDF numérisés",
       "paragraphs": [
         "Un PDF créé depuis un document contient du vrai texte, recherchable, copiable et convertible. Un PDF numérisé ne contient que des images de pages, sans texte à trouver ou copier. Si aucune des premières pages (jusqu’à cinq) n’a de texte et qu’au moins une a une image, l’application PDF indique dans une barre qu’il semble numérisé et propose **Reconnaître le texte**.",
-        "Convertir › Reconnaître le texte lit les images des pages et ajoute une couche de texte invisible et recherchable. L’anglais est inclus ; les autres langues de l’interface sont téléchargées depuis le site de GladOffice à leur première utilisation. Convertir › Vers Word et Vers PowerPoint reconnaissent seuls les pages numérisées ; Vers Excel ne le fait pas, donc lancez d’abord Reconnaître le texte."
+        "Convertir › Reconnaître le texte lit les images des pages et leur superpose du texte invisible dans lequel vous pouvez effectuer des recherches, dans l’une des 21 langues de l’interface. Le fichier de chaque langue est téléchargé une fois depuis le site de GladOffice, puis disponible hors ligne. La boîte de dialogue propose la dernière langue choisie ici ou dans l’application Image. Convertir › Vers Word et Vers PowerPoint reconnaissent automatiquement les pages numérisées dans la langue de l’interface et en anglais. Vers Excel ne le fait pas : lancez d’abord Reconnaître le texte."
       ]
     },
     {
@@ -80,7 +80,7 @@
   "apps": [
     {
       "app": "pdf",
-      "text": "Lit, modifie, annote, remplit et signe les PDF, reconnaît le texte numérisé et convertit en Word, Excel, PowerPoint, images et texte brut."
+      "text": "Lit, modifie, annote, remplit, signe et caviarde les PDF, reconnaît le texte numérisé et convertit les PDF en Word, Excel, PowerPoint, images et texte brut. Accueil › Combiner des fichiers crée un PDF à partir d’autres PDF, d’images, de fichiers Word, Excel et PowerPoint, de pages web et de fichiers Markdown."
     }
   ],
   "compare": {

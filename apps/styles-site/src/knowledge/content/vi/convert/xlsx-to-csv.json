@@ -57,7 +57,7 @@
     {
       "h2": "Xuất CSV hay Lưu dưới dạng",
       "paragraphs": [
-        "Tệp › Xuất CSV… ghi một bản sao và giữ `.xlsx` mở để bạn tiếp tục chỉnh sửa sổ làm việc. Thao tác không hỏi trước về mất công thức vì mục trình đơn đã ghi CSV.",
+        "Tệp › Xuất CSV… ghi bản sao và giữ `.xlsx` đang mở để bạn tiếp tục chỉnh sửa sổ làm việc. Ứng dụng không hỏi về việc mất công thức vì tên lệnh đã ghi rõ CSV. Tệp › Lưu dưới dạng… với CSV ở **Loại tệp** cũng ghi tệp như vậy và giữ nguyên thẻ sổ làm việc, nhưng hỏi xác nhận trước.",
         "Tệp bạn mở dưới dạng `.csv` thì khác: Lưu tiếp tục ghi CSV và ứng dụng cảnh báo khi sổ làm việc có thêm nội dung ngoài giá trị. Xem [CSV sang XLSX](convert/csv-to-xlsx)."
       ]
     }
@@ -72,8 +72,12 @@
       "a": "Chúng phải giống trên màn hình vì thao tác xuất ghi văn bản đang hiển thị. Giá trị hiển thị là `1,234.50` được ghi thành `\"1,234.50\"`. Đặt định dạng số thông thường trước nếu chương trình khác cần số thô."
     },
     {
-      "q": "Vì sao Xuất CSV chưa sẵn sàng với sổ làm việc lớn?",
-      "a": "Sổ làm việc lớn tải các hàng ở chế độ nền. Thao tác xuất đợi toàn bộ sổ được tải và sẽ thông báo nếu bạn thử sớm hơn."
+      "q": "Vì sao Xuất CSV phải chờ khi sổ làm việc lớn?",
+      "a": "Để xuất cần đọc mọi hàng. Nếu chọn xuất trong khi phần còn lại của sổ làm việc đang tải, thanh trạng thái sẽ báo đang chờ. Quá trình xuất tự bắt đầu khi tải xong."
+    },
+    {
+      "q": "Chuyển đổi hàng loạt ghi trang tính nào?",
+      "a": "Với mỗi sổ làm việc, ứng dụng chỉ ghi trang tính hiện hành khi mở tệp. Chuyển đổi hàng loạt lưu nó thành CSV mà không mở hộp thoại hỏi về việc mất công thức."
     }
   ],
   "related": [

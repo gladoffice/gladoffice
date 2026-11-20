@@ -63,16 +63,16 @@
       "h2": "Menyimpan dan mengekspor",
       "list": [
         {
-          "text": "WebM atau MP4 mempertahankan ukuran gambar video."
+          "text": "WebM atau MP4 mempertahankan ukuran gambar video jika pengode browser mendukungnya. Jika tidak, video diperkecil agar muat dalam 1920 × 1080, dan pemberitahuan menjelaskannya setelah penyimpanan."
         },
         {
-          "text": "Dengan WebCodecs, saat Anda menyimpan seluruh video dan format baru mendukung codec-nya, gambar serta suara disalin tanpa pengodean ulang."
+          "text": "Dengan WebCodecs, gambar atau suara yang sudah menggunakan kodek format tujuan disalin tanpa dikodekan ulang jika bagian yang disimpan dimulai dari awal video."
         },
         {
-          "text": "Jika tidak, MP4 dienkode sebagai H.264, dan WebM sebagai VP9, AV1, atau VP8, sesuai yang pertama dapat dienkode browser."
+          "text": "Jika tidak, MP4 menggunakan video H.264 dan audio AAC, atau audio Opus jika browser tidak dapat mengodekan AAC. WebM menggunakan video VP9, atau VP8 jika VP9 tidak dapat dikodekan, dengan audio Opus atau Vorbis."
         },
         {
-          "text": "Suara dipertahankan jika format baru mendukungnya atau browser dapat mengenkode ulang. Jika tidak, berkas ditulis tanpa suara."
+          "text": "Jika browser tidak dapat mengodekan satu pun kodek audio yang didukung format baru, berkas disimpan tanpa suara dan pemberitahuan akan muncul."
         },
         {
           "text": "Transparansi dalam WebM tidak dipertahankan."
@@ -85,7 +85,8 @@
     {
       "h2": "Dukungan browser",
       "paragraphs": [
-        "Aplikasi Video memutar berkas dengan pemutar video bawaan browser. Codec yang dapat diputar bergantung pada browser dan perangkat. Berkas yang tidak dapat didekode menampilkan \"Video ini tidak dapat diputar di browser ini\". MOV dari ponsel atau kamera dapat memakai codec yang tidak dimiliki browser Anda.",
+        "Aplikasi Video memutar berkas dengan pemutar bawaan browser, sehingga dukungan kodek bergantung pada browser dan perangkat. Jika browser tidak dapat membuka berkas, aplikasi membacanya untuk menjelaskan alasan: “Video ini tidak dapat diputar di browser ini” jika browser tidak mendukung kodeknya, atau “Berkas ini tampaknya rusak atau bukan video” jika berkas tidak dapat dibaca.",
+        "Terkadang suara dapat diputar tetapi gambar tidak dapat didekodekan, seperti pada H.265 (HEVC) atau ProRes di banyak browser. Video tetap dibuka dengan pesan “Browser ini tidak dapat menampilkan gambar video ini, tetapi suaranya tetap diputar”, dan kedua tombol perpindahan bingkai dinonaktifkan.",
         "WebM dan MP4 ditulis dengan salah satu dari dua cara. Jika browser memiliki WebCodecs, konversi berjalan secepat kemampuan perangkat. Jika tidak, browser merekam bagian saat salinan tersembunyi memutarnya, sehingga penyimpanan memakan waktu sepanjang durasi bagian. Format yang tidak dapat ditulis dengan kedua cara itu tidak muncul di Simpan Sebagai."
       ]
     }

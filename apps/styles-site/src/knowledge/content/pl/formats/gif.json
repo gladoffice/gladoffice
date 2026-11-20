@@ -55,15 +55,15 @@
     {
       "h2": "Co aplikacja Obraz robi z GIF",
       "paragraphs": [
-        "Nieruchomy GIF otwiera się jako jeden obraz. Animowany GIF otwiera się z jedną warstwą na klatkę, pierwszą na dole; każda warstwa to cały obraz w wyglądzie danej klatki. Opóźnienia klatek i liczba powtórzeń nie są zachowywane. Plik › Eksportuj warstwy jako obrazy… zapisuje warstwy jako `frame-001.png`, `frame-002.png` itd. w jednym ZIP.",
-        "Zapis jako GIF zamienia warstwy w klatki. Jedna widoczna warstwa daje nieruchomy obraz. Kilka widocznych warstw daje animację, po jednej klatce na warstwę od dołu, każdą rysowaną na poprzednich, co 100 ms, zapętloną bez końca. Każda klatka otrzymuje własną paletę do 256 kolorów, a przezroczystość każdego piksela jest włączona lub wyłączona."
+        "Statyczny GIF otwiera się jako pojedynczy obraz. Animowany GIF otwiera się w postaci klatek na pasku pod obszarem roboczym. Każda klatka zawiera pełny obraz w danej chwili i swój czas wyświetlania, a animacja zachowuje liczbę powtórzeń z pliku. Odtwarzaj, zmieniaj czas, przestawiaj, dodawaj i usuwaj klatki. Włącz podgląd sąsiednich klatek, aby zobaczyć klatki obok bieżącej. Plik › Eksportuj warstwy jako obrazy… zapisuje je jako `frame-001.png`, `frame-002.png` itd. w jednym ZIP.",
+        "Przy zapisie GIF-a wybierz od 256 do 16 kolorów na klatkę i opcjonalny dithering. **Zachowaj oryginalny czas** utrzymuje czas każdej klatki. Wyłącz tę opcję, aby zastosować ten sam **Czas wyświetlania klatki** do wszystkich klatek. GIF zaokrągla czasy do setnych sekundy. Obraz z kilkoma widocznymi warstwami i bez klatek również zapisze się jako animacja: po jednej klatce na warstwę od dołu do góry, z każdą klatką nakładaną na poprzednie. Każdy piksel jest albo przezroczysty, albo nieprzezroczysty."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Otwiera animowany GIF z warstwą na klatkę, eksportuje klatki jako PNG i zapisuje GIF, zamieniając każdą widoczną warstwę w klatkę animacji."
+      "text": "Otwiera animowany GIF jako klatki z czasami wyświetlania, odtwarza je i pozwala edytować. Przy zapisie GIF zachowuje czas i liczbę powtórzeń."
     }
   ],
   "compare": {
@@ -108,7 +108,7 @@
   "faq": [
     {
       "q": "Czy mogę zmienić szybkość animacji?",
-      "a": "Nie. Każda klatka zapisana przez aplikację Obraz trwa 100 ms, więc dziesięć klatek odtwarza się w sekundę, niezależnie od czasów w otwartym GIF."
+      "a": "Tak. Pod każdą klatką na pasku jest jej czas w ms. **Ustaw czas wyświetlania** stosuje ten sam czas do wszystkich zaznaczonych klatek. **Prędkość** podglądu (0,5×, 1× lub 2×) zmienia tylko prędkość odtwarzania w trakcie edycji. Plik zachowuje ustawione czasy klatek."
     }
   ]
 }

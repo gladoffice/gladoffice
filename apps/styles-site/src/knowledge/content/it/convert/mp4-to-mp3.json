@@ -1,6 +1,6 @@
 {
   "title": "Converti MP4 in MP3 gratis nel browser | GladOffice",
-  "description": "Estrai l'audio da MP4 e salvalo in MP3 sul tuo dispositivo. Ritaglialo prima se vuoi. Stereo a 192 kbit/s. Gratis, senza caricamenti o account.",
+  "description": "Estrai l’audio da un video MP4 e salvalo in MP3 sul tuo dispositivo, da 96 a 320 kbit/s. Puoi ritagliarlo prima. Gratis, senza upload né account.",
   "h1": "Converti MP4 in MP3",
   "lead": "Salva l'audio di un video, un intervento registrato o una clip in MP3.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Salva come MP3",
-      "text": "Scegli File › Salva con nome, seleziona **Audio MP3 (.mp3)** in Tipo di file e scegli dove salvare."
+      "text": "Scegli File › Salva con nome e seleziona **Audio MP3 (.mp3)** in Tipo di file. Nella finestra **Salva come MP3**, scegli un **Bitrate** da 96 a 320 kbit/s (inizialmente 192), premi **Salva** e indica dove salvarlo."
     }
   ],
   "kept": [
@@ -38,7 +38,7 @@
       "text": "L'immagine viene omessa: MP3 contiene solo audio."
     },
     {
-      "text": "L'MP3 viene codificato a 192 kbit/s costanti. L'audio nel video è già compresso, quindi questa seconda compressione causa un'ulteriore piccola perdita."
+      "text": "L’MP3 viene codificato al bitrate costante scelto. L’audio del video è già compresso, quindi questa seconda compressione comporta un’ulteriore perdita di qualità."
     },
     {
       "text": "Dell'audio surround si conservano solo i primi due canali, anteriore sinistro e destro. Il parlato nel canale centrale di un film 5.1 va perso."

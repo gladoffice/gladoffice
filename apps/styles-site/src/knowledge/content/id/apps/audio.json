@@ -1,6 +1,6 @@
 {
   "title": "Editor audio gratis, offline, tanpa unggah | GladOffice",
-  "description": "Potong, rekam, bersihkan, dan campur suara di browser. Buka MP3, WAV, M4A, FLAC, OGG; simpan sebagai MP3, WAV, FLAC, M4A, atau Ogg Opus. Tanpa unggah.",
+  "description": "Potong, pangkas, rekam, bersihkan, dan campur audio di browser. Tambah label dan suara dari teks. Buka MP3, WAV, M4A, FLAC, OGG. Simpan ke MP3, WAV, FLAC, M4A.",
   "h1": "Edit, rekam, dan konversi suara di browser",
   "lead": "Potong rekaman, kurangi derau, samakan kenyaringan, campur trek, dan simpan sebagai MP3, WAV, FLAC, M4A, atau Ogg Opus.",
   "fan": [
@@ -27,18 +27,23 @@
   "features": [
     {
       "glyph": "scissors",
-      "title": "Potong, salin, tempel, dan pangkas",
-      "text": "Seret pada trek untuk memilih rentang waktu. Gunakan Potong, Salin, Tempel, Hapus, Pangkas (simpan hanya pilihan), Pisahkan di kursor, dan Senyap pada pilihan; setiap pengeditan dapat diurungkan."
+      "title": "Potong, salin, tempel, pangkas, dan gabungkan",
+      "text": "Seret pada trek untuk memilih rentang waktu. Anda dapat memotong, menyalin, menempel, menghapus, memangkas (menyisakan pilihan saja), membagi pada posisi kursor, atau membisukan bagian itu. Gabungkan menambahkan berkas audio lain di akhir trek dan menyesuaikan laju sampelnya dengan dokumen jika berbeda."
     },
     {
       "glyph": "audio-lines",
       "title": "Bentuk gelombang dengan zoom",
-      "text": "Setiap trek menampilkan bentuk gelombangnya di bawah penggaris waktu; trek yang masih kosong menunjukkan cara menambahkan suara. Perbesar, perkecil, gulir, dan putar, jeda, atau ulangi pilihan melalui bilah kontrol pemutaran."
+      "text": "Setiap trek menampilkan bentuk gelombang di bawah penggaris waktu. Durasi trek serta awal, akhir, dan durasi bagian yang dipilih tampil di samping kontrol pemutaran. Perbesar, perkecil, pilih **Sesuaikan tampilan**, atau tahan Ctrl dan putar roda mouse. Lalu putar, jeda, atau putar berulang bagian yang dipilih."
     },
     {
       "glyph": "sliders-horizontal",
-      "title": "Efek dengan pratinjau",
-      "text": "Penguatan, Normalisasi, Fade masuk, Fade keluar, EQ lima pita, dan Balik, untuk pilihan atau seluruh trek. Setiap efek memiliki tombol Pratinjau dan dapat diurungkan dalam satu langkah."
+      "title": "Menu Efek",
+      "text": "Anda dapat menerapkan Penguatan, Normalisasi, Muncul bertahap, Pudar bertahap, Pudar silang, EQ lima pita, Kompresor, Pembatas, Reverb, Gema, Filter lolos tinggi dan rendah, Hapus bunyi klik, Stereo ke mono, Tukar kiri dan kanan, Imbangan, Ubah kecepatan, Kurva volume, dan Balik arah audio pada bagian yang dipilih atau seluruh trek. Masing-masing memiliki tombol Pratinjau dan dapat diurungkan dalam satu langkah."
+    },
+    {
+      "glyph": "message-square-text",
+      "title": "Sisipkan suara dari teks",
+      "text": "**Edit › Sisipkan suara…** mengubah teks yang Anda ketik menjadi klip suara pada posisi kursor dengan model ucapan bawaan (Kokoro). Pilih salah satu dari 12 suara, 8 berbahasa Mandarin dan 4 berbahasa Inggris (salah satunya aksen Britania), serta kecepatan dari 0,5× hingga 2×. Tekan **Pratinjau** untuk mendengar kalimat pertama, lalu **Sisipkan**. Kata berbahasa Inggris dalam teks Mandarin dibaca dengan pelafalan bahasa Inggris."
     },
     {
       "glyph": "volume-2",
@@ -53,7 +58,7 @@
     {
       "glyph": "timer",
       "title": "Tempo, nada, dan keheningan",
-      "text": "Ubah kecepatan dari 50 hingga 200 persen tanpa mengubah nada, naikkan atau turunkan nada hingga 12 semiton, dan hapus bagian hening yang lebih panjang dari durasi pilihan Anda."
+      "text": "Tempo mengubah kecepatan dari 50 hingga 200 persen tanpa mengubah tinggi nada. Tinggi nada dapat dinaikkan atau diturunkan hingga 12 semiton. Hapus bagian hening memotong bagian senyap yang lebih lama daripada durasi yang Anda tetapkan."
     },
     {
       "glyph": "mic",
@@ -66,19 +71,19 @@
       "text": "Tambahkan trek, impor audio ke trek, serta atur volume, bisukan, dan solo tiap trek. Ducking menurunkan volume trek lain saat trek suara manusia berbunyi, dengan pengaturan besaran, waktu masuk, dan waktu pulih."
     },
     {
-      "glyph": "sparkles",
-      "title": "Efek suara bawaan",
-      "text": "Tombol **Efek suara** di sebelah Impor audio menampilkan 22 suara bawaan beserta durasinya. Putar salah satu suara untuk mendengarkannya, atau pilih untuk menyisipkannya sebagai klip di posisi kursor. Penyisipan ini dapat diurungkan dalam satu langkah. Selanjutnya, klip itu dapat diedit seperti klip audio lainnya."
+      "glyph": "bookmark",
+      "title": "Label",
+      "text": "**Edit › Tambah label** (Ctrl+B) menandai posisi kursor atau memberi nama rentang yang dipilih pada bilah di bawah penggaris. Seret label untuk memindahkannya dan tekan Enter atau F2 untuk mengganti namanya. **Ekspor rentang label** menyimpan setiap rentang sebagai WAV tersendiri dalam satu ZIP."
     },
     {
-      "glyph": "combine",
-      "title": "Gabung file",
-      "text": "Gabungkan menambahkan berkas suara lain setelah akhir trek. Berkas dengan laju sampel berbeda disampel ulang mengikuti laju dokumen."
+      "glyph": "sparkles",
+      "title": "Efek suara bawaan",
+      "text": "Tombol **Efek suara** menampilkan 101 suara bawaan beserta durasinya. Putar untuk mendengarnya, atau pilih untuk menambahkan klip pada posisi kursor dalam satu langkah yang dapat diurungkan. **Pustaka efek suara…** membuka seluruh pustaka yang terbagi dalam delapan kategori dan dapat ditelusuri."
     },
     {
       "glyph": "arrow-right-left",
       "title": "Konversi antarformat",
-      "text": "Buka berkas dan pilih File › Simpan Sebagai… untuk menyimpannya sebagai WAV, FLAC, MP3, M4A, atau Ogg Opus."
+      "text": "Buka berkas lalu pilih File › Simpan Sebagai untuk menyimpannya sebagai WAV, FLAC, MP3, M4A, atau Ogg Opus. Simpan Sebagai membuat salinan. Tab tetap menggunakan berkas dan format aslinya, sehingga perintah Simpan berikutnya tidak menimpa berkas asli yang tanpa kehilangan data."
     }
   ],
   "sections": [
@@ -86,13 +91,13 @@
       "h2": "Menyimpan dan mengekspor",
       "list": [
         {
-          "text": "**WAV**: PCM tanpa kompresi, 16-bit atau 24-bit, semua kanal dan laju sampel dokumen."
+          "text": "**WAV**: PCM tanpa kompresi, 16-bit atau 24-bit, dengan semua kanal dan laju sampel dokumen. Hanya format ini yang mempertahankan label sebagai titik isyarat yang dapat dibaca editor audio lain."
         },
         {
-          "text": "**FLAC**: tanpa kehilangan data, 16-bit, atau 24-bit jika berkas berasal dari WAV 24-bit atau floating-point."
+          "text": "**FLAC**: tanpa kehilangan data, 16-bit atau 24-bit. Simpan mempertahankan kedalaman bit berkas yang Anda buka, dan Simpan Sebagai menempatkan kedalaman bit tersebut di urutan pertama."
         },
         {
-          "text": "**MP3**: stereo, konstan 192 kbit/s, pada 32, 44.1, atau 48 kHz."
+          "text": "**MP3**: stereo pada 32, 44,1, atau 48 kHz. Di Simpan Sebagai, pilih laju bit dari 96 hingga 320 kbit/s; nilai awalnya 192."
         },
         {
           "text": "**M4A**: AAC-LC pada 192 kbit/s, mono atau stereo, pada 44.1 atau 48 kHz."
@@ -101,10 +106,13 @@
           "text": "MP3 dan M4A dengan laju sampel lain disampel ulang ke 48 kHz."
         },
         {
-          "text": "**Ogg Opus**: stereo pada 160 kbit/s dan 48 kHz."
+          "text": "**Ogg Opus**: stereo pada 48 kHz. Di Simpan Sebagai, pilih laju bit dari 64 hingga 256 kbit/s; nilai awalnya 160."
         },
         {
           "text": "Tidak ada format yang diberi judul, artis, album, atau gambar sampul: aplikasi hanya menulis suara. Berkas yang Anda buka dan simpan tanpa pengeditan ditulis kembali tanpa perubahan, beserta tag-nya."
+        },
+        {
+          "text": "Berkas yang disimpan berisi campuran yang Anda dengar. Trek yang dibisukan tidak disertakan; jika mode solo aktif, hanya trek solo yang disertakan. Aplikasi menunjukkan jumlah trek yang tidak disertakan."
         }
       ]
     },
@@ -112,14 +120,19 @@
       "h2": "Dukungan browser",
       "paragraphs": [
         "Aplikasi Audio membuka berkas memakai decoder browser, kecuali WAV yang dibacanya sendiri. Berkas yang tidak dapat didekode browser menampilkan pesan \"Browser ini tidak dapat mendekode\" beserta nama berkas.",
-        "M4A dan Ogg Opus ditulis dengan encoder audio WebCodecs pada browser. Format yang tidak dapat ditulis, misalnya M4A di Firefox, tidak muncul dalam daftar Simpan Sebagai; WAV, FLAC, dan MP3 tetap tersedia."
+        "M4A dan Ogg Opus ditulis dengan pengode audio WebCodecs milik browser. Format yang tidak dapat ditulis, seperti M4A di Firefox atau di Chrome pada Linux, tidak muncul di Simpan Sebagai. WAV, FLAC, dan MP3 tetap tersedia.",
+        "Sisipkan suara berjalan di WebAssembly sehingga berfungsi di semua browser terkini. Saat pertama digunakan, fitur ini mengunduh model ucapan (42 MB), data pelafalan Mandarin dan Inggris, dan satu suara dari situs GladOffice sendiri. Dialog menampilkan ukuran sebelum unduhan dimulai. Suara lain, masing-masing sekitar 0,5 MB, diunduh saat pertama kali dipilih. Setelah tersimpan di browser, berkas ini dapat digunakan tanpa koneksi."
       ]
     }
   ],
   "faq": [
     {
       "q": "Apa yang terjadi saat saya menyimpan berkas yang tidak dapat ditulis kembali oleh aplikasi?",
-      "a": "Berkas AAC, atau format yang tidak dapat dienkode browser Anda, menjadi WAV dengan nama yang sama. Tab menandainya sebagai belum disimpan, dan berkas asli tidak berubah."
+      "a": "Berkas AAC atau format yang tidak dapat dikodekan browser Anda dibuka sebagai WAV bernama sama dengan status belum disimpan. Berkas aslinya tidak berubah. Untuk Ogg Vorbis atau M4A yang berisi ALAC, FLAC, atau Opus, dialog Simpan Sebagai akan terbuka dengan pilihan masing-masing Ogg Opus atau M4A. Pemberitahuan menjelaskan perubahannya."
+    },
+    {
+      "q": "Apakah Sisipkan suara memerlukan kunci penyedia AI?",
+      "a": "Tidak. Model ucapan merupakan bagian dari GladOffice dan berjalan di perangkat Anda. Sisipkan suara tidak pernah mengirim teks Anda ke mana pun. Fitur ini terpisah dari asisten AI, yang memerlukan kunci penyedia Anda sendiri dan tidak ditampilkan sebelum dikonfigurasi."
     }
   ],
   "related": [

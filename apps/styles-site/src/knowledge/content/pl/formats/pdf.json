@@ -66,7 +66,7 @@
       "h2": "Tekstowe i zeskanowane PDF",
       "paragraphs": [
         "PDF utworzony z dokumentu zawiera prawdziwy tekst: można go przeszukiwać, kopiować i konwertować. Zeskanowany PDF ma tylko obrazy stron, więc nie ma tekstu do znalezienia ani skopiowania. Gdy żadna z pierwszych stron (maksymalnie pięciu) nie ma tekstu i przynajmniej jedna ma obraz, aplikacja PDF pokazuje pasek informujący, że plik wygląda na skan, i proponuje **Rozpoznaj tekst**.",
-        "Konwertuj › Rozpoznaj tekst odczytuje obrazy stron i dodaje nad nimi niewidoczną, przeszukiwalną warstwę tekstową. Angielski jest dołączony; inne języki interfejsu pobierają się z własnej witryny GladOffice przy pierwszym użyciu. Konwertuj › Do Word i Do PowerPoint same rozpoznają skany; Do Excel tego nie robi, więc najpierw uruchom Rozpoznaj tekst."
+        "Konwertuj › Rozpoznaj tekst odczytuje obrazy stron w jednym z 21 języków interfejsu i nakłada niewidoczną warstwę tekstu, którą można przeszukiwać. Plik języka jest pobierany z witryny GladOffice przy pierwszym użyciu i pozostaje dostępny offline. Okno proponuje język wybrany ostatnio tutaj lub w aplikacji Obraz. Konwertuj › Do Worda oraz Do PowerPointa automatycznie rozpoznają zeskanowane strony w języku interfejsu i po angielsku. Do Excela tego nie robi, więc najpierw użyj polecenia Rozpoznaj tekst."
       ]
     },
     {
@@ -80,7 +80,7 @@
   "apps": [
     {
       "app": "pdf",
-      "text": "Odczytuje, edytuje, komentuje, wypełnia i podpisuje PDF, rozpoznaje zeskanowany tekst i konwertuje PDF na Word, Excel, PowerPoint, obrazy oraz zwykły tekst."
+      "text": "Umożliwia odczyt, edycję, komentowanie, wypełnianie i podpisywanie PDF-ów oraz trwałe usuwanie z nich treści, rozpoznaje tekst ze skanów i konwertuje PDF-y do Worda, Excela, PowerPointa, obrazów i zwykłego tekstu. Strona główna › Połącz pliki tworzy nowy PDF z innych PDF-ów, obrazów, plików Word, Excel i PowerPoint, stron internetowych i Markdown."
     }
   ],
   "compare": {

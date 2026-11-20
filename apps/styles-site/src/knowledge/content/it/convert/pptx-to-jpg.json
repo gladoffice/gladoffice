@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Apri la presentazione",
-      "text": "Premi **Apri Presentazione** su questa pagina, poi scegli File › Apri e seleziona la presentazione, quindi fai clic sulla diapositiva desiderata nel riquadro laterale."
+      "text": "Premi **Apri Presentazione** in questa pagina, poi scegli File › Apri… e seleziona la presentazione. Fai clic sulla diapositiva che vuoi nella barra delle miniature."
     },
     {
       "title": "Scegli JPG",
@@ -54,7 +54,7 @@
   "faq": [
     {
       "q": "Posso scegliere la qualità JPG?",
-      "a": "Non ancora. La qualità è fissa a 0,92. L'impostazione Qualità nella finestra determina le dimensioni dell'immagine, da 1x a 3x."
+      "a": "Non nella finestra Esporta: la qualità è fissa a 92 su 100 e l’impostazione Qualità cambia le dimensioni, da 1x a 3x. In **Impostazioni** › **Immagini delle pagine** della conversione in batch, la qualità va da 1 a 100 (inizialmente 92) e la scala è 1×, 2× o 3× (inizialmente 2×). La conversione in batch salva sempre uno ZIP, anche con una sola diapositiva."
     }
   ]
 }

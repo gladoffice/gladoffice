@@ -11,15 +11,11 @@
   "steps": [
     {
       "title": "Apri il documento Word",
-      "text": "Premi **Apri Documento** su questa pagina, poi scegli **File › Apri** oppure trascina il file `.docx` sulla pagina. Si apre impaginato come verrà stampato. Apporta ora le ultime modifiche."
+      "text": "Premi **Apri Documento** in questa pagina, poi scegli **File › Apri…** oppure trascina il file `.docx` sulla pagina. Si apre con l’impaginazione di stampa."
     },
     {
       "title": "Esporta come PDF",
-      "text": "Scegli **File › Esporta PDF**. GladOffice impagina ogni pagina e scrive il PDF; un documento di 40 pagine richiede pochi secondi su un computer recente."
-    },
-    {
-      "title": "Salva il PDF",
-      "text": "Scegli dove salvarlo."
+      "text": "Scegli **File › Esporta PDF**. GladOffice impagina ogni pagina e scrive il PDF: per un documento di 40 pagine bastano pochi secondi su un computer recente. Poi scegli dove salvare il file."
     }
   ],
   "kept": [
@@ -43,6 +39,9 @@
     },
     {
       "text": "**Collegamenti web ed email** restano cliccabili."
+    },
+    {
+      "text": "**Segnalibri** da Titolo 1 a Titolo 6, organizzati per livello e collegati al titolo corrispondente. Il PDF si apre con il pannello dei segnalibri visibile."
     }
   ],
   "changes": [
@@ -51,6 +50,9 @@
     },
     {
       "text": "**L'impaginazione** può differire da Word: l'app Documento impagina da sé, quindi un documento lungo con layout insolito può interrompere una riga o una pagina in un punto diverso."
+    },
+    {
+      "text": "Non si creano segnalibri per i titoli all’interno di tabelle, caselle di testo, intestazioni o piè di pagina, né per i paragrafi che sono titoli solo per effetto di uno stile di elenco numerato."
     }
   ],
   "sections": [
@@ -59,12 +61,18 @@
       "paragraphs": [
         "Usa **Combina** nell'[app PDF](apps/pdf): aggiungi file Word, PDF, immagini, fogli di calcolo e diapositive, ordinali e crea un unico PDF."
       ]
+    },
+    {
+      "h2": "Opzioni della conversione in batch",
+      "paragraphs": [
+        "La conversione in batch crea gli stessi PDF a partire da più file Word. In Impostazioni › PDF, **Segnalibri dai titoli** è attivo all’inizio. Disattivalo per ottenere PDF senza struttura. Ogni PDF conserva le dimensioni delle pagine del documento, quindi non devi scegliere un formato carta."
+      ]
     }
   ],
   "faq": [
     {
       "q": "Perché il PDF è più grande di quello creato da Word?",
-      "a": "GladOffice disegna ogni pagina come immagine ad alta risoluzione (192 dpi) e vi sovrappone il vero testo. Questo mantiene l'aspetto esatto del layout su schermo in ogni browser, ma una pagina ricca di grafica occupa più spazio di un PDF puramente vettoriale. Se le dimensioni contano, apri il PDF nell'[app PDF](apps/pdf) e usa **Comprimi**."
+      "a": "GladOffice disegna ogni pagina come immagine ad alta risoluzione (192 dpi) e vi sovrappone il testo effettivo. Così la pagina appare esattamente come sullo schermo in ogni browser, ma una pagina ricca di illustrazioni occupa più spazio di un PDF interamente vettoriale. Se contano le dimensioni, apri il PDF nell’[app PDF](apps/pdf) e scegli Home › **Comprimi**."
     },
     {
       "q": "I miei font avranno l'aspetto corretto?",

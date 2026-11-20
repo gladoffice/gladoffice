@@ -15,7 +15,7 @@
     },
     {
       "title": "Zapisz jako JPEG",
-      "text": "Wybierz Plik › Zapisz jako… i **Obraz JPEG (.jpg)** w polu **Zapisz jako typ**. Okno **Jakość** pokazuje suwak od 1 do 100, początkowo 90, i wynikowy rozmiar pliku. Naciśnij **OK** i wybierz miejsce zapisu."
+      "text": "Wybierz Plik › Zapisz jako…, a w polu **Typ pliku** wybierz **Obraz JPEG (.jpg)**. Karta **Opcje JPEG** pokazuje suwak **Jakość** od 1 do 100 (domyślnie 90) oraz wynikowy rozmiar pliku. Kliknij **OK** i wybierz miejsce zapisu."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "Przezroczyste obszary, częste w logo i naklejkach WebP, stają się białe."
     },
     {
-      "text": "Animowany WebP otwiera się tylko jako pierwsza klatka, więc JPG jest nieruchomym obrazem."
+      "text": "JPG mieści jeden obraz statyczny. Animowany WebP otwiera się jako klatki. Przy zapisie są one spłaszczane z górną klatką na wierzchu. Aby zachować inną, ukryj zbędne klatki ikoną oka na pasku klatek."
     },
     {
       "text": "Obraz jest kompresowany po raz drugi, z wybraną jakością. Stratny WebP już utracił część szczegółów, a JPG dodaje nieco dalszych strat."
@@ -47,7 +47,7 @@
     {
       "h2": "Zachowanie przezroczystości lub animacji",
       "paragraphs": [
-        "Jeśli WebP ma przezroczyste tło, zapisz go jako PNG: zobacz [WebP na PNG](convert/webp-to-png). Animowane WebP nie mogą obecnie zachować ruchu w aplikacji Obraz, ponieważ otwiera się tylko pierwsza klatka."
+        "Jeśli WebP ma przezroczyste tło, zapisz go jako PNG. Zobacz [WebP na PNG](convert/webp-to-png). Aby zachować ruch animowanego WebP, zapisz go jako GIF lub PNG. Aplikacja Obraz zapisze animację z tymi samymi czasami wyświetlania klatek."
       ]
     }
   ],

@@ -15,12 +15,12 @@
     },
     {
       "title": "Guarda como TIFF",
-      "text": "Elige Archivo › Guardar como…, selecciona **Imagen TIFF (.tif)** en **Guardar como tipo** y elige dónde guardarlo. El módulo TIFF se carga la primera vez."
+      "text": "Elige Archivo › Guardar como… y selecciona **Imagen TIFF (.tif)** en **Tipo**. En **Opciones de TIFF**, elige **Ninguna**, **LZW** o **Deflate** en **Compresión**. Pulsa **Aceptar** y elige dónde guardarlo. El módulo TIFF se carga la primera vez."
     }
   ],
   "kept": [
     {
-      "text": "Cada píxel exacto: el TIFF no tiene compresión ni pérdidas."
+      "text": "Se conserva cada píxel: TIFF no tiene pérdidas, con o sin compresión."
     },
     {
       "text": "La transparencia, guardada como canal alfa."
@@ -28,7 +28,7 @@
   ],
   "changes": [
     {
-      "text": "El TIFF no tiene compresión, con 4 bytes por píxel, por lo que es mucho mayor que el PNG. Una imagen de 3000 × 2000 ocupa unos 24 MB."
+      "text": "Si dejas **Compresión** en Ninguna, el TIFF ocupa 4 bytes por píxel: una imagen de 3000 × 2000 ocupa unos 24 MB. LZW y Deflate reducen su tamaño sin perder información."
     },
     {
       "text": "El archivo se escribe con 8 bits por canal; un PNG de 16 bits se reduce a 8."

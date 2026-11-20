@@ -38,7 +38,7 @@
       "h2": "Cách GladOffice xử lý XLSM",
       "paragraphs": [
         "Ứng dụng Bảng tính mở `.xlsm` và lưu thành `.xlsm`. Dự án macro được giữ nguyên nên macro vẫn hoạt động khi mở lại trong Excel. GladOffice không bao giờ chạy chúng.",
-        "Tệp › Lưu dưới dạng… cung cấp `.xlsm`, JSON cho trang tính hiện hành, cùng `.xls` hoặc `.ods` qua bộ chuyển đổi tài liệu. Hiện chưa có tùy chọn lưu `.xlsm` thành `.xlsx`."
+        "Tệp › Lưu dưới dạng… liệt kê `.xlsm` trước, rồi đến CSV, TSV và JSON, vốn chỉ giữ giá trị của trang tính hiện hành. Sau đó là `.xls` và `.ods` qua bộ chuyển đổi tài liệu. Hiện không thể lưu `.xlsm` thành `.xlsx`."
       ]
     },
     {

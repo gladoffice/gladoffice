@@ -57,7 +57,7 @@
   "faq": [
     {
       "q": "Há limite de tamanho?",
-      "a": "Sim. Um arquivo pode descompactar para 500 MB, e todos juntos para 2 GB. Um arquivo acima do limite é listado, mas não pode ser descompactado, e o ZIP não pode ser gravado."
+      "a": "Sim. O limite após a extração é de 500 MB por arquivo e 2 GB para o conjunto. Arquivos acima do limite são listados, mas não extraídos. O ZIP é gravado sem eles e um aviso informa seus nomes."
     }
   ]
 }

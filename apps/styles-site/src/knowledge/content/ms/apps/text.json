@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Menyerlahkan",
-      "text": "28 bahasa, daripada Markdown, HTML, JSON dan Python hingga C, Go, Rust, SQL dan LaTeX, serta `Dockerfile` dan `Makefile` mengikut nama"
+      "text": "28 bahasa, daripada Markdown, HTML, JSON dan Python hingga C, Go, Rust, SQL dan LaTeX; `Dockerfile` dan `Makefile` dikenal pasti melalui namanya"
     },
     {
       "label": "Turut membuka",
@@ -29,7 +29,7 @@
     {
       "glyph": "eye",
       "title": "Pratonton Markdown dan HTML",
-      "text": "Fail Markdown, HTML dan SVG menunjukkan pratonton terpapar di sebelah sumber yang mengikuti penaipan anda. Butang **Pratonton** mematikannya."
+      "text": "Fail Markdown, HTML dan SVG memaparkan pratonton terjana di sebelah sumber yang dikemas kini ketika anda menaip. Matikannya dengan butang **Pratonton**. SVG dibuka dalam [apl SVG](apps/svg) dahulu. Fail › Buka dengan › Kod & Teks menunjukkan sumbernya di sini."
     },
     {
       "glyph": "shield-check",
@@ -69,12 +69,12 @@
     {
       "glyph": "list-tree",
       "title": "Rangka fail Markdown",
-      "text": "**Rangka** menyenaraikan tajuk fail Markdown dan melompat ke tajuk pilihan. Fail baharu yang baris pertamanya tajuk dinamakan mengikut tajuk itu dan menjadi Markdown."
+      "text": "Menu **Rangka** menyenaraikan tajuk dalam fail Markdown dan melompat ke tajuk pilihan anda. Jika baris pertama fail baharu ialah tajuk, tajuk itu menjadi nama fail dan fail itu menjadi Markdown."
     },
     {
       "glyph": "printer",
       "title": "Cetak dan simpan sebagai PDF",
-      "text": "Fail › Cetak… mencetak pratonton terpapar Markdown, HTML dan SVG, atau teks itu sendiri untuk fail lain. Dalam dialog cetak pelayar, anda boleh memilih untuk menyimpan sebagai PDF."
+      "text": "Fail › Cetak… mencetak pratonton terjana bagi Markdown, HTML dan SVG, atau teks bagi fail lain. Anda boleh memilih untuk menyimpan sebagai PDF dalam dialog cetak pelayar."
     },
     {
       "glyph": "file-check",
@@ -84,7 +84,7 @@
     {
       "glyph": "sparkles",
       "title": "AI membaca dan mengedit fail",
-      "text": "Selepas anda menambah penyedia AI, pembantu membaca dan mengedit fail terbuka. Suntingannya ialah suntingan biasa yang boleh anda buat asal."
+      "text": "Jika anda telah menambah kunci penyedia AI sendiri, pembantu boleh membaca dan menyunting fail terbuka. Ejen yang disambungkan melalui MCP atau baris perintah juga boleh berbuat demikian. Suntingan itu boleh dibuat asal seperti suntingan biasa."
     }
   ],
   "sections": [

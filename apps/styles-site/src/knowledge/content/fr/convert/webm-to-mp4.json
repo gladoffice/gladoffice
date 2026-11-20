@@ -1,6 +1,6 @@
 {
   "title": "Convertir WebM en MP4 gratuit, sans envoi | GladOffice",
-  "description": "Enregistrez des captures WebM en MP4 sur votre appareil. Découpez un passage au besoin. Gratuit, sans envoi ni compte. Éléments conservés et compatibilité.",
+  "description": "Convertissez vos captures vidéo WebM d’écran ou de navigateur en MP4 H.264 sur votre appareil. Rognez-les d’abord si besoin. Gratuit, sans envoi ni compte.",
   "h1": "Convertir WebM en MP4",
   "lead": "Transformez un enregistrement WebM en fichier MP4.",
   "app": "video",
@@ -24,35 +24,27 @@
   ],
   "kept": [
     {
-      "text": "Les dimensions de l’image de l’enregistrement."
+      "text": "Les dimensions de l’enregistrement, si l’encodeur H.264 du navigateur les accepte."
     },
     {
-      "text": "Si vous enregistrez toute la vidéo : l’image VP9, VP8 ou AV1, copiée sans réencodage."
+      "text": "Toute la durée de l’enregistrement ou seulement le passage entre Définir le début et Définir la fin."
     },
     {
-      "text": "Le son Opus ou Vorbis, copié dans le MP4."
+      "text": "Le son, encodé en AAC si votre navigateur le permet, sinon en Opus."
     }
   ],
   "changes": [
     {
-      "text": "Comme MP4 peut contenir VP9, VP8 et AV1, la vidéo entière garde ce codec au lieu de devenir H.264. Les lecteurs qui attendent H.264, comme certains anciens téléphones, téléviseurs et éditeurs, peuvent ne pas la lire. Il n’est actuellement pas possible de choisir H.264."
+      "text": "L’image VP9, VP8 ou AV1 est toujours réencodée en H.264, le codec attendu par les lecteurs MP4, les téléphones et les éditeurs. La qualité diminue un peu."
     },
     {
-      "text": "Un passage ne commençant pas exactement sur une image clé est réencodé en H.264."
+      "text": "Si l’encodeur n’accepte pas les dimensions de l’enregistrement, le MP4 est réduit pour tenir dans 1920 × 1080 et un message le signale."
     },
     {
       "text": "La transparence d’un WebM VP9 ou VP8 est supprimée."
     },
     {
       "text": "Dans un navigateur sans WebCodecs, la vidéo est enregistrée pendant sa lecture : l’enregistrement prend autant de temps que la vidéo et l’image est réencodée."
-    }
-  ],
-  "sections": [
-    {
-      "h2": "Si le MP4 ne se lit pas quelque part",
-      "paragraphs": [
-        "L’application Vidéo copie l’image du WebM dans le MP4 et ne dispose actuellement d’aucun réglage pour réencoder toute la vidéo en H.264. Si un programme exige H.264, le MP4 peut ne pas s’y ouvrir. La plupart des navigateurs et de nombreux lecteurs multimédias lisent le WebM lui-même."
-      ]
     }
   ],
   "related": [

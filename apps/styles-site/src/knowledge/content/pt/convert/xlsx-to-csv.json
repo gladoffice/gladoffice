@@ -57,7 +57,7 @@
     {
       "h2": "Exportar CSV ou Salvar Como",
       "paragraphs": [
-        "Arquivo › Exportar CSV… grava uma cópia e deixa seu `.xlsx` aberto, para continuar editando a pasta de trabalho. Não pergunta antes sobre fórmulas perdidas, pois o item do menu já diz CSV.",
+        "Arquivo › Exportar CSV… gera uma cópia e mantém o `.xlsx` aberto para você continuar a edição. Não pergunta antes sobre a perda de fórmulas porque o comando já indica CSV. Arquivo › Salvar como… com CSV em **Tipo de arquivo** gera o mesmo arquivo e mantém a pasta de trabalho na guia, mas pede confirmação antes.",
         "Um arquivo aberto como `.csv` é diferente: Salvar grava CSV novamente, e o app avisa quando a pasta de trabalho passou a conter mais que valores. Veja [CSV para XLSX](convert/csv-to-xlsx)."
       ]
     }
@@ -72,8 +72,12 @@
       "a": "Devem ficar como na tela, pois a exportação grava o texto exibido. Um valor mostrado como `1,234.50` é gravado como `\"1,234.50\"`. Defina primeiro um formato numérico simples se o outro programa precisar de números brutos."
     },
     {
-      "q": "Por que Exportar CSV ainda não está pronto em uma pasta de trabalho grande?",
-      "a": "Uma pasta de trabalho grande carrega linhas em segundo plano. A exportação espera até tudo carregar e informa se você tentar antes."
+      "q": "Por que a exportação de CSV fica aguardando em uma pasta de trabalho grande?",
+      "a": "A exportação precisa de todas as linhas. Se você iniciar enquanto parte da pasta de trabalho ainda estiver carregando, a barra de status avisará. A exportação começa automaticamente quando o carregamento termina."
+    },
+    {
+      "q": "Qual planilha a conversão em lote grava?",
+      "a": "Uma por pasta de trabalho: a planilha ativa quando o arquivo é aberto. A conversão em lote a salva como CSV sem mostrar a janela sobre perda de fórmulas."
     }
   ],
   "related": [

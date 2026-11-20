@@ -15,7 +15,7 @@
     },
     {
       "title": "Zapisz",
-      "text": "Wybierz Plik › Zapisz jako…, **Obraz PNG (.png)** w polu **Zapisz jako typ** i miejsce zapisu. Zwykłe Plik › Zapisz ponownie zapisałoby ICO."
+      "text": "Wybierz Plik › Zapisz jako…, a w polu **Typ pliku** wybierz **Obraz PNG (.png)**. Karta **Opcje PNG** domyślnie wybiera **Pełny kolor**, który zachowuje każdy piksel. Kliknij **OK** i wybierz miejsce zapisu. Samo Plik › Zapisz ponownie zapisze ICO."
     }
   ],
   "kept": [

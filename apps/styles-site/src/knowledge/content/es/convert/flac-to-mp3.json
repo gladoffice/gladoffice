@@ -1,6 +1,6 @@
 {
   "title": "Convertir FLAC a MP3 gratis, sin subir archivos | GladOffice",
-  "description": "Convierte FLAC sin pérdidas a MP3 en tu dispositivo a 192 kbit/s estéreo. Gratis, sin subir archivos. Frecuencias de alta resolución, etiquetas y portada.",
+  "description": "Convierte FLAC sin pérdidas a MP3 en tu dispositivo a 96–320 kbit/s. Gratis, sin subir archivos. Qué cambia en audio de alta resolución, etiquetas y carátulas.",
   "h1": "Convertir FLAC a MP3",
   "lead": "Crea una copia pequeña de un FLAC sin pérdidas para un teléfono, un coche o un reproductor que no admita FLAC.",
   "app": "audio",
@@ -19,7 +19,7 @@
     },
     {
       "title": "Guarda como MP3",
-      "text": "Elige Archivo › Guardar como…, selecciona **Audio MP3 (.mp3)** en Guardar como tipo y guarda."
+      "text": "Elige Archivo › Guardar como y selecciona **Audio MP3 (.mp3)** en Tipo. En el diálogo **Guardar como MP3**, elige una **Tasa de bits** de 96 a 320 kbit/s (192 de inicio) y pulsa **Guardar**."
     }
   ],
   "kept": [
@@ -35,7 +35,7 @@
   ],
   "changes": [
     {
-      "text": "El MP3 tiene pérdidas, con una tasa constante de 192 kbit/s. El FLAC sigue sin pérdidas."
+      "text": "El MP3 tiene pérdidas y usa la tasa de bits constante que elijas. El FLAC sigue siendo un archivo sin pérdidas."
     },
     {
       "text": "Un FLAC de alta resolución a 88.2, 96 o 192 kHz se remuestrea a 48 kHz."

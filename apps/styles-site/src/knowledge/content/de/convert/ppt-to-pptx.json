@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Die PPT öffnen",
-      "text": "Drücken Sie auf dieser Seite **Präsentation öffnen**, wählen Sie Datei › Öffnen… und die Datei. Der Office-Konverter wandelt sie in PowerPoint-XML um; beim ersten Mal lädt er etwa 35 MB herunter."
+      "text": "Klicken Sie auf dieser Seite auf **Präsentation öffnen** und wählen Sie unter Datei › Öffnen… die Datei aus. Der Office-Konverter wandelt sie in PowerPoint-XML um. Beim ersten Mal wird er heruntergeladen (etwa 35 MB)."
     },
     {
       "title": "Als PPTX speichern",
-      "text": "Wählen Sie Datei › Speichern unter…. Wählen Sie in der Liste Dateityp `.pptx`."
+      "text": "Wählen Sie Datei › Speichern unter… und als Dateityp `.pptx`."
     },
     {
       "title": "Den Speicherort wählen",

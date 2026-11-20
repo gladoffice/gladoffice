@@ -55,7 +55,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Otwiera TSV jako arkusz i zapisuje ponownie jako TSV. Zapisuje jako `.xlsx` lub JSON, eksportuje CSV, PDF albo stronę internetową, a Plik › Otwórz w edytorze › Kod i tekst pokazuje surowy tekst."
+      "text": "Otwiera TSV jako arkusz i zapisuje go z powrotem jako TSV. Plik › Zapisz jako… zapisuje również `.xlsx`, CSV, JSON, a przez konwerter dokumentów także `.xls` i `.ods`. Umożliwia eksport do PDF-a lub na stronę internetową. Plik › Otwórz za pomocą › Kod i tekst pokazuje surowy tekst."
     },
     {
       "app": "text",

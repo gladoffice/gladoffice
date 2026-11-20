@@ -1,6 +1,6 @@
 {
   "title": "免费在浏览器中将MP3转为OGG（Opus） | GladOffice",
-  "description": "在本机将MP3转换为含160 kbit/s Opus音频的Ogg文件。免费，无需上传或注册账号。了解为何使用Opus而非Vorbis，以及转换变化。",
+  "description": "在自己的设备上将MP3转为采用Opus编码的Ogg文件，比特率为64至256 kbit/s。免费，无需上传或注册账号。了解为何使用Opus而非Vorbis，以及转换后的变化。",
   "h1": "MP3转OGG",
   "lead": "为MP3创建Ogg副本，供游戏、网页或要求Ogg的程序使用。音频应用通过浏览器编码器写入Ogg Opus。",
   "app": "audio",
@@ -15,7 +15,7 @@
     },
     {
       "title": "另存为Ogg Opus",
-      "text": "选择文件 › 另存为，在保存类型中选择**Ogg Opus音频(.ogg)**，然后保存。如果列表中没有，说明浏览器无法编码Opus。"
+      "text": "选择“文件 › 另存为”，在“保存类型”中选择**Ogg Opus音频（.ogg）**。在**另存为Ogg Opus**对话框中选择**比特率**（64至256 kbit/s，默认为160），然后按**保存**。如果列表中没有此项，说明浏览器无法编码Opus。"
     }
   ],
   "kept": [
@@ -34,7 +34,7 @@
       "text": "内部音频为Opus，不是Vorbis。只支持Ogg Vorbis的播放器无法播放。"
     },
     {
-      "text": "MP3先解码，再以160 kbit/s编码为Opus，这是第二次有损处理。"
+      "text": "MP3会先解码，再按所选比特率（默认为160 kbit/s）编码为Opus，因此会经历第二次有损压缩。"
     },
     {
       "text": "音频重采样为Opus始终使用的48 kHz。"

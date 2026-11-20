@@ -15,7 +15,7 @@
     },
     {
       "title": "Uložte jako WebP",
-      "text": "Zvolte Soubor › Uložit jako… a v poli **Uložit jako typ** vyberte **Obrázek WebP (.webp)**. Dialog **Kvalita** zobrazí posuvník od 1 do 100 s výchozí hodnotou 90 a velikost výsledného souboru. Stiskněte **OK** a zvolte místo uložení."
+      "text": "Zvolte Soubor › Uložit jako… a v poli **Typ souboru** vyberte **Obrázek WebP (.webp)**. **Možnosti WebP** zobrazí posuvník **Kvalita** od 1 do 100 (výchozí 90) a výslednou velikost souboru. Pro zachování každého pixelu zapněte **Bezztrátově**. Klikněte na **OK** a zvolte umístění."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "WebP je ztrátový: fotografie se znovu komprimuje, takže ztratí trochu dalších detailů."
     },
     {
-      "text": "Soubor zapíše vlastní kodér WebP v prohlížeči. Chrome, Edge a Firefox ho mají. Safari ho nemá: tam soubor obsahuje data PNG s názvem `.webp`, proto pro tento převod použijte jiný prohlížeč."
+      "text": "Safari neumí zapisovat WebP. Příkaz Uložit jako ho nabízí jen v Chrome, Edge, Firefoxu a dalších prohlížečích s kodérem WebP. Ztrátový soubor zapisuje vlastní kodér prohlížeče."
     },
     {
       "text": "Data EXIF fotografie (datum pořízení, fotoaparát, poloha) se nekopírují, takže se nedostanou ani na váš web."

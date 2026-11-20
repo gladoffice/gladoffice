@@ -62,7 +62,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Abre, edita y guarda `.xlsx`. Exporta la hoja activa como PDF, CSV o TSV y el libro como página web; guarda la hoja activa como JSON o el libro como `.xls` u `.ods` mediante el conversor."
+      "text": "Abre, edita y guarda el libro como `.xlsx`. Archivo › Guardar como… guarda la hoja activa como CSV, TSV o JSON, o todo el libro como `.xls` u `.ods` mediante el conversor de documentos. Archivo › Exportar PDF… crea un PDF de la hoja activa y Exportar HTML… crea una página web con todas las hojas. Si combinas archivos en la aplicación PDF, un XLSX (o XLSM, XLS, ODS o CSV) se convierte en las páginas que generaría esta aplicación al exportar la hoja activa a PDF."
     }
   ],
   "compare": {

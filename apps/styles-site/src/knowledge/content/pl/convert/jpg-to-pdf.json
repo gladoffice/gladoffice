@@ -35,6 +35,9 @@
     },
     {
       "text": "Kolejność wierszy w oknie, po stronie na zdjęcie."
+    },
+    {
+      "text": "Orientacja z chwili robienia zdjęcia: jeśli EXIF wskazuje obrót, zdjęcie jest obracane lub odbijane, aby wyglądało prawidłowo na stronie."
     }
   ],
   "changes": [
@@ -64,5 +67,11 @@
     "convert/webp-to-pdf",
     "formats/jpg",
     "formats/pdf"
+  ],
+  "faq": [
+    {
+      "q": "Czy mogę utworzyć osobny PDF dla każdego zdjęcia?",
+      "a": "Tak. Konwersja wsadowa, dostępna z linku pod instrukcją, tworzy po jednym PDF-ie na obraz. **Rozmiar strony** domyślnie ma wartość **Dopasuj do obrazu**, a **Margines (mm)** dotyczy formatów A4 i Letter."
+    }
   ]
 }

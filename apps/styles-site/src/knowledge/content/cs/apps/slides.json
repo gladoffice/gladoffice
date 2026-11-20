@@ -13,7 +13,7 @@
   "glance": [
     {
       "label": "Exportuje",
-      "text": "PowerPoint (`.pptx`), podklady jako soubor Word, PDF, PNG, JPG, video (MP4 nebo WebM), animovaný GIF, HTML, SVG a `.glad`, přes Soubor › Exportovat návrh"
+      "text": "PowerPoint (`.pptx`), podklady jako soubor Word, PDF, PNG, JPG, video (MP4 nebo WebM), animovaný GIF, APNG či WebP, HTML, kompozice HyperFrames, SVG a `.glad` přes Soubor › Exportovat návrh"
     },
     {
       "label": "Uložit jako",
@@ -62,12 +62,12 @@
     {
       "glyph": "layout-template",
       "title": "Předloha snímků a rozložení",
-      "text": "Zobrazení › Předloha snímků upravuje předlohu a její rozložení; snímky změny převezmou. Uložit jako šablonu uchová vzhled prezentace v Moje šablony."
+      "text": "Tlačítko **Předloha snímků** na stavovém řádku místo snímků otevře předlohu a její rozložení. Po zavření se změny projeví ve snímcích. Uložit jako šablonu zachová vzhled prezentace v části Moje šablony."
     },
     {
       "glyph": "film",
       "title": "Video a animovaný GIF",
-      "text": "Exportujte prezentaci jako video MP4 či WebM nebo animovaný GIF, který přehrává animace a přechody stejně jako promítání."
+      "text": "Exportujte prezentaci jako MP4 nebo WebM. Animace a přechody se přehrají stejně jako při promítání a zvuková stopa obsahuje zvuky prezentace, hudbu na pozadí i zvuk klipů. Animovaný GIF, APNG nebo WebP zachová pohyb bez zvuku."
     },
     {
       "glyph": "file-text",
@@ -81,8 +81,8 @@
     },
     {
       "glyph": "message-square-text",
-      "title": "Komentáře a hledání a nahrazování",
-      "text": "Komentujte snímky a hledejte či nahrazujte text v celé prezentaci."
+      "title": "Obrázky, komentáře a hledání a nahrazování",
+      "text": "Přidávejte komentáře ke snímkům, hledejte a nahrazujte text v celé prezentaci. Panel obrázku má příkaz **Odstranit pozadí**, jehož volba Odstranit jedním kliknutím rozpozná motiv pomocí U²-Net, modelu AI běžícího na vašem zařízení (asi 5 MB se jednou stáhne z webu GladOffice). **Upravit obrázek** otevře [editor obrázků](apps/image) nad snímkem."
     },
     {
       "glyph": "image-off",
@@ -102,7 +102,8 @@
       "h2": "Ukládání a export",
       "paragraphs": [
         "Nová prezentace se ukládá jako `.glad`, formát GladOffice zachovávající vše, co editor umí. Prezentace otevřená z PowerPoint se ukládá jako PowerPoint. Druhý formát můžete vždy exportovat: PowerPoint přes Soubor › Exportovat návrh nebo **Soubor projektu** pro `.glad`.",
-        "Některé věci existují jen v `.glad`: například jiné tloušťky písma než běžná a tučná a animace psacího stroje, která se v PowerPoint změní na setření. Export oznámí, kolik prvků se nepodařilo zapsat."
+        "Některé věci existují jen v `.glad`: například jiné tloušťky písma než běžná a tučná a animace psacího stroje, která se v PowerPoint změní na setření. Export oznámí, kolik prvků se nepodařilo zapsat.",
+        "Export do MP4 používá zvuk AAC, pokud ho prohlížeč umí kódovat, jinak Opus."
       ]
     }
   ],
@@ -110,10 +111,6 @@
     {
       "q": "Vyžaduje zobrazení předvádějícího dvě obrazovky?",
       "a": "Ne, ale je pro ně navržené. Pohled publika se otevře ve vlastním okně, které přetáhnete na projektor a klávesou F přepnete na celou obrazovku."
-    },
-    {
-      "q": "Má exportované video zvuk?",
-      "a": "Zatím ne. Export videa zapisuje pouze obraz a pokud prezentace obsahuje klipy, upozornění to oznámí."
     },
     {
       "q": "Mohou diváci do snímku zadávat čísla?",

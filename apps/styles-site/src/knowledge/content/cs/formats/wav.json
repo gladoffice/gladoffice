@@ -55,7 +55,7 @@
       "h2": "Které soubory WAV GladOffice čte a zapisuje",
       "paragraphs": [
         "Aplikace Zvuk čte WAV sama: 8, 16, 24 a 32bitové celočíselné PCM, 32 a 64bitová čísla s plovoucí desetinnou čárkou a rozšiřitelnou hlavičku. Jiná kódování, například ADPCM či µ-law, předává dekodéru prohlížeče, který je může, ale nemusí otevřít.",
-        "Zapisuje 16bitové nebo 24bitové PCM se všemi kanály v původní vzorkovací frekvenci souboru. 24bitový, 32bitový WAV či WAV s plovoucí desetinnou čárkou ukládá jako 24bitový, 8bitový či 16bitový jako 16bitový. Soubor tvoří jen hlavička a vzorky, bez bloku `LIST`."
+        "Zapisuje 16bitové nebo 24bitové PCM se všemi kanály při původní vzorkovací frekvenci souboru. WAV s 24 či 32 bity nebo plovoucí desetinnou čárkou se uloží jako 24bitový, 8bitový nebo 16bitový jako 16bitový. Značky se uloží jako časové body (cue points) s textem a délkou úseku. Při otevření WAV se tyto body zobrazí jako značky. Jiná data `LIST`, například název, se nezapisují."
       ]
     }
   ],

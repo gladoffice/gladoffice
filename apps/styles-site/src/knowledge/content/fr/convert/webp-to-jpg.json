@@ -15,7 +15,7 @@
     },
     {
       "title": "Enregistrez en JPEG",
-      "text": "Choisissez Fichier › Enregistrer sous… puis **Image JPEG (.jpg)** dans **Type de fichier**. La boîte de dialogue **Qualité** affiche un curseur de 1 à 100, réglé sur 90, et la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez où l’enregistrer."
+      "text": "Choisissez Fichier › Enregistrer sous…, puis **Image JPEG (.jpg)** sous **Type de fichier**. Le volet **Options JPEG** affiche un curseur de **Qualité** de 1 à 100, réglé sur 90, et la taille du fichier obtenu. Appuyez sur **OK**, puis choisissez l’emplacement du fichier."
     }
   ],
   "kept": [
@@ -31,7 +31,7 @@
       "text": "Les zones transparentes, courantes dans les logos et autocollants WebP, deviennent blanches."
     },
     {
-      "text": "Seule la première image d’un WebP animé s’ouvre : le JPG est donc une image fixe."
+      "text": "Un JPG ne contient qu’une image fixe. Un WebP animé s’ouvre en plusieurs images qui sont aplaties, celle du dessus recouvrant les autres. Pour en conserver une autre, masquez les images inutiles avec l’icône en forme d’œil dans la bande d’animation."
     },
     {
       "text": "L’image est compressée une seconde fois, à la qualité choisie. Un WebP avec perte a déjà perdu certains détails, et le JPG ajoute une petite perte supplémentaire."
@@ -47,7 +47,7 @@
     {
       "h2": "Conserver transparence ou animation",
       "paragraphs": [
-        "Si le WebP a un fond transparent, enregistrez-le plutôt en PNG : voir [WebP en PNG](convert/webp-to-png). Les WebP animés ne peuvent pas conserver leur animation dans l’application Image actuellement, car seule la première image s’ouvre."
+        "Si l’arrière-plan du WebP est transparent, enregistrez-le plutôt en PNG : voir [WebP en PNG](convert/webp-to-png). Pour conserver le mouvement d’un WebP animé, enregistrez-le en GIF ou en PNG : l’application Image crée une animation avec les mêmes durées."
       ]
     }
   ],

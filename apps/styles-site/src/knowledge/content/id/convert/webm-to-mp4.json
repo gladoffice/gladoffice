@@ -1,6 +1,6 @@
 {
   "title": "Konversi WebM ke MP4 gratis di browser tanpa unggah | GladOffice",
-  "description": "Simpan rekaman layar dan browser WebM sebagai MP4 di perangkat Anda. Potong bagian jika perlu. Gratis, tanpa unggah atau akun. Hasil dan batas pemutaran.",
+  "description": "Simpan rekaman layar dan browser WebM sebagai MP4 dengan video H.264 di perangkat Anda. Potong dulu jika perlu. Gratis, tanpa unggahan atau akun.",
   "h1": "Konversi WebM ke MP4",
   "lead": "Ubah rekaman WebM menjadi berkas MP4.",
   "app": "video",
@@ -24,35 +24,27 @@
   ],
   "kept": [
     {
-      "text": "Ukuran gambar rekaman."
+      "text": "Ukuran gambar rekaman, selama pengode H.264 browser mendukungnya."
     },
     {
-      "text": "Saat menyimpan seluruh video: gambar VP9, VP8, atau AV1, disalin tanpa pengodean ulang."
+      "text": "Durasi penuh atau hanya bagian antara Tetapkan awal dan Tetapkan akhir."
     },
     {
-      "text": "Suara Opus atau Vorbis, disalin ke MP4."
+      "text": "Audio dipertahankan sebagai AAC jika browser dapat mengodekannya, atau sebagai Opus jika tidak."
     }
   ],
   "changes": [
     {
-      "text": "Karena MP4 dapat menampung VP9, VP8, dan AV1, seluruh video mempertahankan codec tersebut alih-alih menjadi H.264. Pemutar yang mengharapkan H.264, seperti sebagian ponsel lama, TV, dan editor, mungkin tidak dapat memutarnya. Memilih H.264 belum dimungkinkan saat ini."
+      "text": "Gambar VP9, VP8, atau AV1 selalu dikodekan ulang sebagai H.264, kodek yang lazim didukung pemutar MP4, ponsel, dan editor. Kualitas sedikit berkurang."
     },
     {
-      "text": "Bagian yang tidak dimulai tepat pada bingkai kunci dienkode ulang sebagai H.264."
+      "text": "Jika pengode tidak mendukung dimensi gambar rekaman, MP4 diperkecil agar muat dalam 1920 × 1080 dan pemberitahuan menjelaskannya."
     },
     {
       "text": "Transparansi pada WebM VP9 atau VP8 dihapus."
     },
     {
       "text": "Di browser tanpa WebCodecs, video direkam saat diputar: penyimpanan memakan waktu sepanjang video, dan gambar dienkode ulang."
-    }
-  ],
-  "sections": [
-    {
-      "h2": "Jika MP4 tidak dapat diputar di suatu tempat",
-      "paragraphs": [
-        "Aplikasi Video menyalin gambar WebM ke MP4 dan saat ini tidak memiliki pengaturan untuk mengenkode ulang seluruh video sebagai H.264. Jika program memerlukan H.264, MP4 mungkin tidak dapat dibuka di sana. Kebanyakan browser dan banyak pemutar media dapat memutar WebM itu sendiri."
-      ]
     }
   ],
   "related": [

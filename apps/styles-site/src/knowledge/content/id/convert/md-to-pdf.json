@@ -34,6 +34,9 @@
     },
     {
       "text": "Tautan web (`http`, `https`, dan `mailto`) tetap bisa diklik."
+    },
+    {
+      "text": "Setiap judul `#` hingga `######` menjadi penanda yang disusun menurut tingkatnya."
     }
   ],
   "changes": [
@@ -44,9 +47,6 @@
       "text": "Setiap halaman memuat gambar 192 dpi dari semua hal selain teksnya, sehingga berkas lebih besar daripada PDF teks saja."
     },
     {
-      "text": "Judul bagian tidak menjadi markah PDF."
-    },
-    {
       "text": "Rumus menjadi bagian gambar halaman, sehingga karakternya tidak bisa dicari."
     }
   ],
@@ -54,7 +54,7 @@
     {
       "h2": "Cara lain membuat PDF dari Markdown",
       "paragraphs": [
-        "Di [aplikasi Kode & Teks](apps/text), File › Cetak… mencetak pratinjau Markdown yang telah dirender, beserta rumus dan diagram. Dialog cetak browser bisa menyimpannya sebagai PDF.",
+        "Di [aplikasi Kode & Teks](apps/text), File › Cetak… mencetak hasil pratinjau Markdown, termasuk rumus dan diagram. Dialog cetak browser dapat menyimpannya sebagai PDF.",
         "[Aplikasi PDF](apps/pdf) juga menerima Markdown melalui Beranda › Gabung file, praktis untuk memasukkannya ke satu PDF bersama berkas lain. Setiap halaman digambar sebagai gambar, sehingga teks tidak bisa dipilih di sana."
       ]
     }

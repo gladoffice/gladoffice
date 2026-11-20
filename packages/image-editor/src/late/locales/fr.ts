@@ -7,8 +7,8 @@ export default {
   rotateAngleHint:
     'Un angle positif donne une rotation dans le sens horaire, un angle négatif dans le sens inverse.',
   transform: 'Transformer',
-  adjustments: 'Adjustments',
-  imageRotation: 'Image rotation',
+  adjustments: 'Réglages',
+  imageRotation: 'Rotation de l’image',
   ocrMenu: 'Reconnaître le texte (OCR)',
   ocrTitle: 'Reconnaître le texte',
   ocrLanguage: 'Langue',

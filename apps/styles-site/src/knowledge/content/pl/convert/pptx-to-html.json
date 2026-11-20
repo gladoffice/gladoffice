@@ -11,11 +11,11 @@
   "steps": [
     {
       "title": "Otwórz prezentację",
-      "text": "Naciśnij **Otwórz Prezentację** na tej stronie, a następnie wybierz Plik › Otwórz… i wskaż prezentację."
+      "text": "Na tej stronie kliknij **Otwórz prezentację**, a następnie wybierz Plik › Otwórz… i wskaż prezentację."
     },
     {
       "title": "Wybierz HTML",
-      "text": "Wybierz Plik › Eksportuj projekt i wskaż **HTML** (Prezentacja z animacjami). Dla prezentacji wybrany jest **Pojedynczy plik HTML**; wybierz **Folder witryny (.zip)**, jeśli chcesz osobne pliki."
+      "text": "Wybierz Plik › Eksportuj projekt, a następnie **HTML** (prezentacja z animacjami). W polu **Eksportuj jako** ustaw **Slajdy**. Dla prezentacji domyślną opcją jest **Pojedynczy plik HTML**. Jeśli wybierzesz **Folder witryny (.zip)**, okno zapamięta ten wybór."
     },
     {
       "title": "Eksportuj",
@@ -34,6 +34,9 @@
     },
     {
       "text": "Język tekstu slajdów zadeklarowany dla czytników ekranu i wyszukiwarek."
+    },
+    {
+      "text": "Pola liczbowe i wyniki obliczeń dodane do slajdu nadal działają. Po wpisaniu liczby na stronie wyniki zostaną zaktualizowane."
     }
   ],
   "changes": [

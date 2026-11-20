@@ -48,6 +48,9 @@
     },
     {
       "text": "Ein Bild, das Markdown nicht einbetten kann, wird durch seinen Alternativtext ersetzt; der Hinweis meldet dies."
+    },
+    {
+      "text": "Noch offene nachverfolgte Änderungen werden als angenommen ausgegeben: Eingefügter Text bleibt, gelöschter entfällt."
     }
   ],
   "sections": [

@@ -1,6 +1,6 @@
 {
   "title": "Tukar WebM kepada MP4 percuma dalam pelayar | GladOffice",
-  "description": "Simpan rakaman skrin dan pelayar WebM sebagai MP4 pada peranti anda. Potong dahulu jika mahu. Percuma, tanpa muat naik atau akaun. Kandungan dan had main balik.",
+  "description": "Simpan rakaman skrin dan pelayar WebM sebagai MP4 dengan video H.264 pada peranti anda. Pangkas dahulu jika mahu. Percuma tanpa muat naik atau akaun.",
   "h1": "Tukar WebM kepada MP4",
   "lead": "Tukar rakaman WebM kepada fail MP4.",
   "app": "video",
@@ -24,35 +24,27 @@
   ],
   "kept": [
     {
-      "text": "Saiz imej rakaman."
+      "text": "Dimensi imej rakaman dikekalkan jika pengekod H.264 pelayar anda menyokongnya."
     },
     {
-      "text": "Apabila anda menyimpan seluruh video: imej VP9, VP8 atau AV1, disalin tanpa pengekodan semula."
+      "text": "Tempoh penuh rakaman, atau hanya bahagian antara Tetapkan mula dan Tetapkan tamat."
     },
     {
-      "text": "Bunyi Opus atau Vorbis, disalin ke MP4."
+      "text": "Bunyi dikekalkan sebagai AAC jika pelayar boleh mengekodnya, atau sebagai Opus jika tidak."
     }
   ],
   "changes": [
     {
-      "text": "Oleh sebab MP4 boleh menyimpan VP9, VP8 dan AV1, seluruh video mengekalkan kodek itu dan bukannya menjadi H.264. Pemain yang memerlukan H.264, seperti sesetengah telefon, TV dan editor lama, mungkin tidak memainkannya. H.264 belum boleh dipilih."
+      "text": "Imej VP9, VP8 atau AV1 sentiasa dikodkan semula sebagai H.264, kodek yang dijangka oleh pemain MP4, telefon dan editor. Sebahagian kualiti hilang."
     },
     {
-      "text": "Bahagian yang tidak bermula tepat pada bingkai utama dikodkan semula sebagai H.264."
+      "text": "Jika pengekod tidak menyokong dimensi rakaman, MP4 dikecilkan supaya muat dalam 1920 × 1080 dan notis dipaparkan."
     },
     {
       "text": "Ketelusan dalam WebM VP9 atau VP8 dibuang."
     },
     {
       "text": "Dalam pelayar tanpa WebCodecs, video dirakam semasa dimainkan: menyimpan mengambil masa sepanjang video dan imej dikodkan semula."
-    }
-  ],
-  "sections": [
-    {
-      "h2": "Jika MP4 tidak dimainkan di sesuatu tempat",
-      "paragraphs": [
-        "Aplikasi Video menyalin imej WebM ke MP4 dan belum mempunyai tetapan untuk mengekod semula seluruh video sebagai H.264. Jika program memerlukan H.264, MP4 mungkin tidak dibuka di situ. Kebanyakan pelayar dan banyak pemain media memainkan WebM sendiri."
-      ]
     }
   ],
   "related": [

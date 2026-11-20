@@ -56,14 +56,14 @@
       "h2": "Cara aplikasi Imej mengendalikan TIFF",
       "paragraphs": [
         "Aplikasi Imej membaca TIFF dengan pembacanya sendiri, yang dimuatkan dari laman GladOffice apabila anda mula-mula membukanya, jadi TIFF boleh dibuka dalam setiap pelayar, dimampatkan atau tidak. Fail berbilang halaman dibuka sebagai halaman terbesarnya; halaman lain tidak dibuka. Editor berfungsi pada 8 bit setiap saluran.",
-        "Menyimpan sebagai TIFF menulis satu imej RGBA tanpa mampatan dengan ketelusan. Ini mengekalkan setiap piksel tetapi menghasilkan fail besar: imej 4000 × 3000 px kira-kira 48 MB. Simpan sebagai PNG untuk fail tanpa kehilangan data yang jauh lebih kecil."
+        "Penyimpanan sebagai TIFF menghasilkan satu imej RGBA dengan kelutsinaran. Imej tidak dimampatkan melainkan LZW atau Deflate dipilih dalam **Pemampatan** pada Simpan Sebagai. Tanpa pemampatan, setiap piksel dikekalkan tetapi fail menjadi besar: imej 4000 × 3000 px bersaiz kira-kira 48 MB. LZW dan Deflate juga tidak kehilangan maklumat dan jauh lebih kecil."
       ]
     }
   ],
   "apps": [
     {
       "app": "image",
-      "text": "Membuka halaman terbesar TIFF dalam setiap pelayar dan menyimpan TIFF tanpa mampatan. Menyimpan TIFF sebagai PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP atau ICO."
+      "text": "Membuka halaman TIFF yang terbesar dalam semua pelayar serta menyimpan TIFF tanpa pemampatan atau dengan LZW atau Deflate. Menyimpan TIFF sebagai PNG, JPEG, WebP, AVIF, PSD, GIF, TGA, BMP atau ICO."
     }
   ],
   "compare": {

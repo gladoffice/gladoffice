@@ -55,7 +55,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Ouvre un TSV comme feuille et le réenregistre en TSV. L’enregistre en `.xlsx` ou JSON, exporte en CSV, PDF ou page web ; Fichier › Ouvrir avec › Code et texte affiche le texte brut."
+      "text": "Ouvre le TSV comme feuille de calcul et le réenregistre en TSV. Fichier › Enregistrer sous… propose aussi `.xlsx`, CSV, JSON, ou `.xls` et `.ods` via le convertisseur de documents. L’application exporte en PDF ou en page web ; Fichier › Ouvrir avec › Code et texte affiche le texte brut."
     },
     {
       "app": "text",

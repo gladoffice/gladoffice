@@ -37,7 +37,8 @@
     {
       "h2": "Como o GladOffice abre ODS",
       "paragraphs": [
-        "O app Planilha abre `.ods` pelo conversor de documentos, o mesmo LibreOffice que cria o formato, então estilos, células mescladas e larguras de coluna são transferidos. A pasta de trabalho permanece `.ods`: Salvar grava `.ods` novamente."
+        "O app Planilha abre `.ods` pelo conversor de documentos, o mesmo LibreOffice que cria o formato, então estilos, células mescladas e larguras de coluna são transferidos. A pasta de trabalho permanece `.ods`: Salvar grava `.ods` novamente.",
+        "Sem o conversor, o leitor simplificado integrado cria uma nova cópia `.xlsx`. Fórmulas escritas em OpenFormula são convertidas para a sintaxe do Excel e continuam funcionando. Fórmulas sem equivalente no Excel, como funções exclusivas do ODF ou intervalos que atravessam planilhas, mantêm apenas o valor."
       ]
     }
   ],

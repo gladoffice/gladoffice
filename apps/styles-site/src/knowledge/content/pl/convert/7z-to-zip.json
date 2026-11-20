@@ -24,7 +24,7 @@
   ],
   "kept": [
     {
-      "text": "Każdy plik, bajt w bajt."
+      "text": "Wszystkie pliki, które da się wypakować, bez zmiany żadnego bajtu."
     },
     {
       "text": "Foldery, także puste, i ścieżka każdego pliku."
@@ -44,21 +44,21 @@
       "text": "Atrybuty plików nie są zachowywane. Foldery i pliki bez daty otrzymują datę konwersji."
     },
     {
-      "text": "Konwersja zatrzymuje się, jeśli nie można wypakować choćby jednego pliku: spakowanego PPMd, BZip2 lub BCJ2 albo przekraczającego limity rozmiaru."
+      "text": "Plik, którego nie można wypakować, np. skompresowany metodą PPMd, BZip2 lub BCJ2 albo przekraczający limit rozmiaru, jest pomijany w ZIP. Jego nazwa pojawia się w komunikacie."
     }
   ],
   "sections": [
     {
       "h2": "Ograniczenia",
       "paragraphs": [
-        "Całe archiwum jest wypakowywane w przeglądarce. Jeden plik może mieć po wypakowaniu najwyżej 500 MB, a wszystkie razem 2 GB. Zaszyfrowane 7z nie otwierają się, więc nie można ich konwertować."
+        "Całe archiwum jest wypakowywane w przeglądarce. Po wypakowaniu pojedynczy plik może mieć do 500 MB, a wszystkie razem do 2 GB. Blok archiwum ciągłego też jest rozpakowywany w całości, więc nie może przekroczyć 500 MB. Zaszyfrowane archiwa 7z nie otwierają się i nie można ich konwertować."
       ]
     }
   ],
   "faq": [
     {
-      "q": "Dlaczego konwersja się nie udała?",
-      "a": "Aby zbudować ZIP, trzeba wypakować każdy plik. Plik spakowany metodą nieobsługiwaną przez GladOffice (PPMd, BZip2, BCJ2) lub oznaczony **Za duży do rozpakowania** zatrzymuje konwersję. Pozostałe nadal można wypakować."
+      "q": "Dlaczego w ZIP brakuje niektórych plików?",
+      "a": "Plik musi dać się wypakować, zanim trafi do ZIP. Pliki skompresowane metodą nieobsługiwaną w GladOffice (PPMd, BZip2, BCJ2) lub oznaczone jako **Za duży do wypakowania** są pomijane. Komunikat po zapisie podaje nazwy pierwszych trzech pominiętych plików. Pozostałe pliki są zapisywane."
     }
   ],
   "related": [

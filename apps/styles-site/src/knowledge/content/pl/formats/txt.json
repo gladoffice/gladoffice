@@ -43,7 +43,7 @@
           "text": "Plik odczytany w starszym kodowaniu lub UTF-16 bez znacznika kolejności bajtów zapisuje jako UTF-8, chyba że wybierzesz pierwotne kodowanie w Zapisz z kodowaniem. Pliki UTF-8 i UTF-16 ze znacznikiem zachowują swoje kodowanie, a nieedytowany plik jest zapisywany bajt w bajt."
         },
         {
-          "text": "Oferuje Znajdź i zamień, Zawijaj wiersze, Sprawdź pisownię i Plik › Drukuj."
+          "text": "Oferuje znajdowanie i zamienianie, zawijanie wierszy, sprawdzanie pisowni (domyślnie wyłączone) i Plik › Drukuj… do drukowania tekstu."
         },
         {
           "text": "Nowy dokument tekstowy ma nazwę `Untitled.txt`. Jeśli pierwszy wiersz jest nagłówkiem Markdown, dokument otrzymuje jego nazwę i staje się plikiem `.md`."

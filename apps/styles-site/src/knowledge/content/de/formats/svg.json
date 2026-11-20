@@ -37,7 +37,7 @@
       "h2": "Vier Arten, wie GladOffice mit SVG arbeitet",
       "list": [
         {
-          "text": "Die App **SVG** öffnet SVG standardmäßig und bearbeitet sie als Zeichnung: Formen, Pfade, Text und Schlüsselbildanimation. Sie speichert wieder eine einfache `.svg` und exportiert PNG, Lottie, Video und animiertes GIF."
+          "text": "Die **SVG**-App öffnet SVG-Dateien standardmäßig und bearbeitet sie als Zeichnungen mit Formen, Pfaden, Text und Keyframe-Animationen. Sie speichert wieder als normale `.svg` und exportiert PNG, PDF, Lottie, Video und animiertes GIF."
         },
         {
           "text": "**Code & Text** bearbeitet den SVG-Quelltext mit geteilter Vorschau daneben. Die Vorschau wird bereinigt und läuft in einer Sandbox mit deaktivierten Skripten."
