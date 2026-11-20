@@ -1850,7 +1850,7 @@ are in two groups:
 
 The data closure imports another workspace only through a subpath named one by one in the
 test's allow-list, today `@gladoffice/fonts/face-rule` and `@gladoffice/fonts/hosted` (the
-bundle export's font downloads); the scan follows each through that package's `exports` and
+bundle export's font downloads) and `@gladoffice/fonts/sites` (the font site URL, import-free); the scan follows each through that package's `exports` and
 checks its closure too, so an allowed module that reached artboard would still fail.
 
 The two artboard types the item data named, `StrokeKind` and the motion effects, are spelled
