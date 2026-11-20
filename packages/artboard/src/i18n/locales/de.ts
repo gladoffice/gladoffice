@@ -58,7 +58,6 @@ export default {
   'Delete page': 'Seite löschen',
   'Resize design': 'Designgröße ändern',
   Present: 'Präsentieren',
-  'All commands…': 'Alle Befehle…',
   left: 'linksbündig',
   right: 'rechtsbündig',
   arrow: 'Pfeil',
@@ -188,11 +187,7 @@ export default {
   'Keep the original page with the {{fields}}': 'Originalseite mit den {{fields}} behalten',
   'Create {count} pages': '{count} Seiten erstellen',
   'Paste data with matching column names': 'Daten mit passenden Spaltennamen einfügen',
-  Commands: 'Befehle',
-  'Type a command — “text”, “align”, “export”…':
-    'Befehl eingeben — „Text“, „Ausrichten“, „Exportieren“…',
   'Search commands': 'Befehle durchsuchen',
-  'No matching commands': 'Keine passenden Befehle',
   'Exporting page {n}/{total}…': 'Seite {n}/{total} wird exportiert…',
   Exported: 'Exportiert',
   'Export failed: {error}': 'Export fehlgeschlagen: {error}',
@@ -325,7 +320,6 @@ export default {
   'Bring to front / send to back': 'Ganz nach vorn / ganz nach hinten',
   Pan: 'Ansicht verschieben',
   'Zoom in / out': 'Vergrößern / Verkleinern',
-  'All commands': 'Alle Befehle',
   'This list': 'Diese Liste',
   'Alt + drag': 'Alt + Ziehen',
   'Double-click': 'Doppelklick',
@@ -660,7 +654,6 @@ export default {
   Uppercase: 'Großbuchstaben',
   'Bulleted list': 'Aufzählungsliste',
   'Numbered list': 'Nummerierte Liste',
-  'Search all commands (Ctrl+K)': 'Alle Befehle durchsuchen (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'Sie haben ungespeicherte Änderungen — zum Speichern klicken',
   'All changes saved — click to save again':
@@ -2988,4 +2981,8 @@ export default {
   'Without an address the forms send nothing': 'Ohne Zieladresse senden die Formulare keine Daten.',
   'Site address': 'Adresse der Website',
   'Enter an https:// or http:// address': 'Geben Sie eine Adresse mit https:// oder http:// ein.',
+  'Top bar': 'Top bar',
+  Toolbar: 'Toolbar',
+  'Status bar': 'Status bar',
+  'Side panel': 'Side panel',
 } satisfies Record<MessageKey, string>

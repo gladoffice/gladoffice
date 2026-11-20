@@ -244,6 +244,7 @@
           type="button"
           class="zoom-btn"
           data-insert-form={control}
+          data-command="panel.elements.form.{control}"
           onclick={() => addForm(control, label)}>{t(label)}</button
         >
       {/each}
@@ -251,6 +252,7 @@
         type="button"
         class="zoom-btn"
         data-insert-interactive="result"
+        data-command="panel.elements.Calculated result"
         onclick={() => void addResult()}>{t('Calculated result')}</button
       >
     </div>
@@ -262,12 +264,14 @@
         type="button"
         class="zoom-btn"
         data-insert-interactive="number"
+        data-command="panel.elements.Number input"
         onclick={() => addForm('number', 'Number input')}>{t('Number input')}</button
       >
       <button
         type="button"
         class="zoom-btn"
         data-insert-interactive="result"
+        data-command="panel.elements.Calculated result"
         onclick={() => void addResult()}>{t('Calculated result')}</button
       >
     </div>
@@ -279,6 +283,7 @@
       <button
         type="button"
         data-insert-media={kind}
+        data-command="panel.elements.media.{kind}"
         onclick={() => pickMedia(kind)}
         class="insert-media"
       >
@@ -300,6 +305,7 @@
       <button
         type="button"
         data-background-music
+        data-command="panel.elements.Add background music"
         onclick={() => (ui.dialog = 'background-music')}
         class="insert-embed"
       >
@@ -358,6 +364,7 @@
       <button
         type="button"
         data-smartart={layout.id}
+        data-command="panel.elements.smartart.{layout.id}"
         class="zoom-btn"
         onclick={() => addSmartArt(layout.id)}>{t(layout.label)}</button
       >
@@ -408,6 +415,7 @@
       <button
         type="button"
         data-insert-chart={type}
+        data-command="panel.elements.chart.{type}"
         title={t(CHART_TYPE_UI[type].name)}
         aria-label={t(CHART_TYPE_UI[type].name)}
         onclick={() => addChart(type)}
@@ -419,7 +427,13 @@
   </div>
   {@render sectionLabel(t('Table'))}
   <div class="inset">
-    <button type="button" data-insert-table onclick={() => addTable()} class="insert-table">
+    <button
+      type="button"
+      data-insert-table
+      data-command="panel.elements.Insert table"
+      onclick={() => addTable()}
+      class="insert-table"
+    >
       <Icon icon={Table} size={16} />
       {t('Insert table')}
     </button>

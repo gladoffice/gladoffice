@@ -19,10 +19,21 @@
     editor.updateElements(ids, patch as Partial<CanvasElement>, { transient })
 </script>
 
-{#snippet capPicker(title: string, side: string, value: LineCap, onPick: (cap: LineCap) => void)}
+{#snippet capPicker(
+  title: string,
+  side: string,
+  value: LineCap,
+  onPick: (cap: LineCap) => void,
+  command: string,
+)}
   <Popover width={148}>
     {#snippet trigger(open)}
-      <button type="button" {title} class="cap-trigger {open ? 'open' : ''}">
+      <button
+        type="button"
+        {title}
+        data-command={command}
+        class="cap-trigger {open ? 'open' : ''}"
+      >
         <span class="cap-side">{side}</span>
         <span class="cap-name"
           >{t(value === 'stealth' || value === 'diamond' ? 'Custom' : value)}</span
@@ -58,6 +69,8 @@
   }}
 />
 <NumberField
+  ariaLabel={t('Line width')}
+  command="toolbar.line.Line width"
   value={l.strokeWidth}
   min={1}
   max={40}
@@ -89,8 +102,20 @@
     <option value={o.value}>{t(o.label)}</option>
   {/each}
 </select>
-{@render capPicker(t('Start cap style'), t('Start'), l.startCap, (cap) => set({ startCap: cap }))}
-{@render capPicker(t('End cap style'), t('End'), l.endCap, (cap) => set({ endCap: cap }))}
+{@render capPicker(
+  t('Start cap style'),
+  t('Start'),
+  l.startCap,
+  (cap) => set({ startCap: cap }),
+  'toolbar.line.Start cap style',
+)}
+{@render capPicker(
+  t('End cap style'),
+  t('End'),
+  l.endCap,
+  (cap) => set({ endCap: cap }),
+  'toolbar.line.End cap style',
+)}
 
 <style>
   .cap-trigger {

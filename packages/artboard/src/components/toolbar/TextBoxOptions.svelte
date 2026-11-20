@@ -64,7 +64,11 @@
 
 <Popover width={232}>
   {#snippet trigger(open)}
-    <IconBtn label={t('Text box options')} active={open}>
+    <IconBtn
+      label={t('Text box options')}
+      data-command="toolbar.textbox.Text box options"
+      active={open}
+    >
       <Icon icon={SquareDashedText} size={15} />
     </IconBtn>
   {/snippet}

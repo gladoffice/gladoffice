@@ -461,6 +461,7 @@
       <button
         type="button"
         data-add-slide
+        data-command="pages.Add page"
         onclick={() =>
           editor.addPage(editor.pageIndex, nextLayout(layoutsOf(editor.doc), editor.page.layout))}
         class="add-slide"
@@ -473,6 +474,7 @@
           <button
             type="button"
             data-add-slide-layout
+            data-command="pages.New slide with layout"
             aria-label={t('New slide with layout')}
             title={t('New slide with layout')}
             class="add-slide-layout"
@@ -500,6 +502,7 @@
       <button
         type="button"
         data-add-slide
+        data-command="pages.Add page"
         title={label('add')}
         aria-label={label('add')}
         onclick={() => addScene()}

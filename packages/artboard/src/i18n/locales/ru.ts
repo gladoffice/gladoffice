@@ -59,7 +59,6 @@ export default {
   'Delete page': 'Удалить страницу',
   'Resize design': 'Изменить размер дизайна',
   Present: 'Начать показ',
-  'All commands…': 'Все команды…',
   left: 'слева',
   right: 'справа',
   arrow: 'стрелка',
@@ -189,11 +188,7 @@ export default {
   'Keep the original page with the {{fields}}': 'Оставить исходную страницу с {{fields}}',
   'Create {count} pages': 'Создать страниц: {count}',
   'Paste data with matching column names': 'Вставьте данные с подходящими названиями столбцов',
-  Commands: 'Команды',
-  'Type a command — “text”, “align”, “export”…':
-    'Введите команду — «текст», «выровнять», «экспорт»…',
   'Search commands': 'Поиск команд',
-  'No matching commands': 'Подходящих команд нет',
   'Exporting page {n}/{total}…': 'Экспорт страницы {n}/{total}…',
   Exported: 'Экспортировано',
   'Export failed: {error}': 'Не удалось экспортировать: {error}',
@@ -328,7 +323,6 @@ export default {
   'Bring to front / send to back': 'На передний план / на задний план',
   Pan: 'Панорамирование',
   'Zoom in / out': 'Увеличить / уменьшить',
-  'All commands': 'Все команды',
   'This list': 'Этот список',
   'Alt + drag': 'Alt + перетаскивание',
   'Double-click': 'Двойной щелчок',
@@ -660,7 +654,6 @@ export default {
   Uppercase: 'Прописные буквы',
   'Bulleted list': 'Маркированный список',
   'Numbered list': 'Нумерованный список',
-  'Search all commands (Ctrl+K)': 'Поиск по командам (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'Есть несохранённые изменения — нажмите, чтобы сохранить',
   'All changes saved — click to save again':
@@ -2963,4 +2956,8 @@ export default {
   'Without an address the forms send nothing': 'Без адреса формы не отправляют данные',
   'Site address': 'Адрес сайта',
   'Enter an https:// or http:// address': 'Введите адрес, начинающийся с https:// или http://',
+  'Top bar': 'Top bar',
+  Toolbar: 'Toolbar',
+  'Status bar': 'Status bar',
+  'Side panel': 'Side panel',
 } satisfies Record<MessageKey, string>

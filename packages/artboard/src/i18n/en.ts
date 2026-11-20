@@ -101,7 +101,6 @@ export const en = {
   'Delete page': 'Delete page',
   'Resize design': 'Resize design',
   Present: 'Present',
-  'All commands…': 'All commands…',
   left: 'left',
   right: 'right',
   arrow: 'arrow',
@@ -397,10 +396,7 @@ export const en = {
   'Keep the original page with the {{fields}}': 'Keep the original page with the {{fields}}',
   'Create {count} pages': 'Create {count} pages',
   'Paste data with matching column names': 'Paste data with matching column names',
-  Commands: 'Commands',
-  'Type a command — “text”, “align”, “export”…': 'Type a command — “text”, “align”, “export”…',
   'Search commands': 'Search commands',
-  'No matching commands': 'No matching commands',
   'Exporting page {n}/{total}…': 'Exporting page {n}/{total}…',
   Exported: 'Exported',
   'Export failed: {error}': 'Export failed: {error}',
@@ -534,7 +530,6 @@ export const en = {
   'Bring to front / send to back': 'Bring to front / send to back',
   Pan: 'Pan',
   'Zoom in / out': 'Zoom in / out',
-  'All commands': 'All commands',
   'This list': 'This list',
   'Alt + drag': 'Alt + drag',
   'Double-click': 'Double-click',
@@ -1072,7 +1067,6 @@ export const en = {
   Uppercase: 'Uppercase',
   'Bulleted list': 'Bulleted list',
   'Numbered list': 'Numbered list',
-  'Search all commands (Ctrl+K)': 'Search all commands (Ctrl+K)',
   'You have unsaved changes — click to save now': 'You have unsaved changes — click to save now',
   'All changes saved — click to save again': 'All changes saved — click to save again',
   'Unsaved changes': 'Unsaved changes',
@@ -2964,6 +2958,11 @@ export const en = {
   'Without an address the forms send nothing': 'Without an address the forms send nothing',
   'Site address': 'Site address',
   'Enter an https:// or http:// address': 'Enter an https:// or http:// address',
+  // ── command search's places (docs/spec/command-search.md): where a command lives
+  'Top bar': 'Top bar',
+  Toolbar: 'Toolbar',
+  'Status bar': 'Status bar',
+  'Side panel': 'Side panel',
 }
 
 export type MessageKey = keyof typeof en

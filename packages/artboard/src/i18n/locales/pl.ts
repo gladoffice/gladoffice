@@ -59,7 +59,6 @@ export default {
   'Delete page': 'Usuń stronę',
   'Resize design': 'Zmień rozmiar projektu',
   Present: 'Prezentuj',
-  'All commands…': 'Wszystkie polecenia…',
   left: 'do lewej',
   right: 'do prawej',
   arrow: 'strzałka',
@@ -189,11 +188,7 @@ export default {
   'Keep the original page with the {{fields}}': 'Zachowaj oryginalną stronę z polami {{fields}}',
   'Create {count} pages': 'Utwórz strony ({count})',
   'Paste data with matching column names': 'Wklej dane z pasującymi nazwami kolumn',
-  Commands: 'Polecenia',
-  'Type a command — “text”, “align”, “export”…':
-    'Wpisz polecenie — „tekst”, „wyrównaj”, „eksportuj”…',
   'Search commands': 'Szukaj poleceń',
-  'No matching commands': 'Brak pasujących poleceń',
   'Exporting page {n}/{total}…': 'Eksportowanie strony {n}/{total}…',
   Exported: 'Wyeksportowano',
   'Export failed: {error}': 'Eksport nie powiódł się: {error}',
@@ -328,7 +323,6 @@ export default {
   'Bring to front / send to back': 'Przesuń na wierzch / na spód',
   Pan: 'Przesuń widok',
   'Zoom in / out': 'Powiększ / pomniejsz',
-  'All commands': 'Wszystkie polecenia',
   'This list': 'Ta lista',
   'Alt + drag': 'Alt + przeciągnij',
   'Double-click': 'Dwukrotne kliknięcie',
@@ -662,7 +656,6 @@ export default {
   Uppercase: 'Wielkie litery',
   'Bulleted list': 'Lista punktowana',
   'Numbered list': 'Lista numerowana',
-  'Search all commands (Ctrl+K)': 'Szukaj wszystkich poleceń (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'Masz niezapisane zmiany — kliknij, aby zapisać teraz',
   'All changes saved — click to save again':
@@ -2975,4 +2968,8 @@ export default {
   'Without an address the forms send nothing': 'Bez podanego adresu formularze nie wyślą danych.',
   'Site address': 'Adres witryny',
   'Enter an https:// or http:// address': 'Podaj adres zaczynający się od https:// lub http://',
+  'Top bar': 'Top bar',
+  Toolbar: 'Toolbar',
+  'Status bar': 'Status bar',
+  'Side panel': 'Side panel',
 } satisfies Record<MessageKey, string>

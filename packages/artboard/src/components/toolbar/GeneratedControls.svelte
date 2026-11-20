@@ -60,6 +60,7 @@
     value={g.weight ?? 'regular'}
     onchange={(e) => setWeight(e.currentTarget.value as IconWeight)}
     data-icon-weight
+    data-command="toolbar.generated.Icon weight"
     aria-label={t('Icon weight')}
     title={t('Icon weight')}
     class="icon-weight artboard-select"

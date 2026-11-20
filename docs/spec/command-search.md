@@ -46,6 +46,14 @@ Owner decision 2026-11-20 with the coordinator's constraint on macOS:
   editor handler and goes no further. While the search is open, the key moves the focus
   back to its field. A hidden editor (another tab) never answers it.
 - The key is listed in every editor's Keyboard shortcuts list, in the platform's notation.
+- **The artboard editors** (Design, Slides, Website & App, Video; owner decision
+  2026-11-20): Ctrl/⌘K opens the same search, as a click on the magnifier does (the editor's
+  key handler clicks it). The search replaced the design editor's own Commands palette: the
+  palette dialog, its top-bar button, its File-menu and right-click entries are gone; its
+  commands are found at their controls, its search words are the artboard's aliases. Their
+  list shows "Search commands" with both keys. Acceptance: `Ctrl/⌘K opens the command
+  search, as the button does (it was the Commands palette)`
+  (`packages/artboard/src/components/command-search.test.ts`).
 
 ## The popover
 
@@ -80,7 +88,14 @@ highlights it:
   More (…) menu opens that menu first and the row there pulses. The button takes the focus.
 - **Ribbon controls** (Docs, Sheets, PDF): the ribbon switches to the tab that holds the
   control (a collapsed ribbon shows it), then the control takes the focus and pulses.
-- **Artboard top bar and panels**: as toolbar buttons; a command in a top-bar menu opens it.
+- **Artboard top bar and panels**: as toolbar buttons; a command in a top-bar menu opens it
+  (the Slide show menu), a command in the toolbar's Position or Line height & letter spacing
+  popover opens that popover, and a side panel's command opens its panel as its tab does.
+  The artboard reads its bars as drawn (the top bar, the context toolbar for what is selected,
+  the side panel's tabs, the page strip, the speaker notes, a video's timeline, the status
+  bar), each control by its `data-command`; the Keyboard shortcuts list gives the
+  shortcut-only commands and the page's or selection's right-click menu the context-only
+  ones. `reveal` returns the control whose click runs the command.
 - **Commands with no visible place**: a shortcut-only command shows a short note "Shortcut:
   X", a context-menu-only one "In the right-click menu"; nothing opens.
 - A command whose place cannot be shown right now (its panel is closed by the document's

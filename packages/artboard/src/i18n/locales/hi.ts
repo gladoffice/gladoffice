@@ -59,7 +59,6 @@ export default {
   'Delete page': 'पेज हटाएँ',
   'Resize design': 'डिज़ाइन का आकार बदलें',
   Present: 'प्रस्तुत करें',
-  'All commands…': 'सभी कमांड…',
   left: 'बायाँ',
   right: 'दायाँ',
   arrow: 'तीर',
@@ -189,10 +188,7 @@ export default {
   'Keep the original page with the {{fields}}': '{{fields}} वाला मूल पेज रखें',
   'Create {count} pages': '{count} पेज बनाएँ',
   'Paste data with matching column names': 'मेल खाते कॉलम नामों वाला डेटा पेस्ट करें',
-  Commands: 'कमांड',
-  'Type a command — “text”, “align”, “export”…': 'कमांड लिखें — “टेक्स्ट”, “संरेखित”, “निर्यात”…',
   'Search commands': 'कमांड खोजें',
-  'No matching commands': 'कोई मेल खाती कमांड नहीं',
   'Exporting page {n}/{total}…': 'पेज {n}/{total} निर्यात हो रहा है…',
   Exported: 'निर्यात हो गया',
   'Export failed: {error}': 'निर्यात विफल रहा: {error}',
@@ -326,7 +322,6 @@ export default {
   'Bring to front / send to back': 'सबसे आगे लाएँ / सबसे पीछे भेजें',
   Pan: 'पैन',
   'Zoom in / out': 'ज़ूम इन / आउट',
-  'All commands': 'सभी कमांड',
   'This list': 'यह सूची',
   'Alt + drag': 'Alt + खींचें',
   'Double-click': 'डबल-क्लिक',
@@ -659,7 +654,6 @@ export default {
   Uppercase: 'बड़े अक्षर',
   'Bulleted list': 'बुलेट वाली सूची',
   'Numbered list': 'क्रमांकित सूची',
-  'Search all commands (Ctrl+K)': 'सभी कमांड खोजें (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'आपके बदलाव सहेजे नहीं गए हैं — अभी सहेजने के लिए क्लिक करें',
   'All changes saved — click to save again':
@@ -2944,4 +2938,8 @@ export default {
   'Without an address the forms send nothing': 'पता न होने पर फ़ॉर्म का डेटा नहीं भेजा जाएगा',
   'Site address': 'साइट का पता',
   'Enter an https:// or http:// address': 'https:// या http:// से शुरू होने वाला पता डालें',
+  'Top bar': 'Top bar',
+  Toolbar: 'Toolbar',
+  'Status bar': 'Status bar',
+  'Side panel': 'Side panel',
 } satisfies Record<MessageKey, string>

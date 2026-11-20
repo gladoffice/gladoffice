@@ -58,7 +58,6 @@ export default {
   'Delete page': 'Elimina pagina',
   'Resize design': 'Ridimensiona design',
   Present: 'Presenta',
-  'All commands…': 'Tutti i comandi…',
   left: 'a sinistra',
   right: 'a destra',
   arrow: 'freccia',
@@ -188,11 +187,7 @@ export default {
   'Keep the original page with the {{fields}}': 'Mantieni la pagina originale con i {{fields}}',
   'Create {count} pages': 'Crea {count} pagine',
   'Paste data with matching column names': 'Incolla dati con nomi di colonna corrispondenti',
-  Commands: 'Comandi',
-  'Type a command — “text”, “align”, “export”…':
-    'Digita un comando — «testo», «allinea», «esporta»…',
   'Search commands': 'Cerca comandi',
-  'No matching commands': 'Nessun comando corrispondente',
   'Exporting page {n}/{total}…': 'Esportazione della pagina {n}/{total}…',
   Exported: 'Esportato',
   'Export failed: {error}': 'Esportazione non riuscita: {error}',
@@ -327,7 +322,6 @@ export default {
   'Bring to front / send to back': 'Porta in primo piano / in secondo piano',
   Pan: 'Panoramica',
   'Zoom in / out': 'Ingrandisci / riduci',
-  'All commands': 'Tutti i comandi',
   'This list': 'Questo elenco',
   'Alt + drag': 'Alt + trascina',
   'Double-click': 'Doppio clic',
@@ -660,7 +654,6 @@ export default {
   Uppercase: 'Maiuscolo',
   'Bulleted list': 'Elenco puntato',
   'Numbered list': 'Elenco numerato',
-  'Search all commands (Ctrl+K)': 'Cerca tutti i comandi (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'Hai modifiche non salvate — clicca per salvare ora',
   'All changes saved — click to save again':
@@ -2989,4 +2982,8 @@ export default {
   'Without an address the forms send nothing': 'Senza indirizzo i moduli non inviano dati',
   'Site address': 'Indirizzo del sito',
   'Enter an https:// or http:// address': 'Inserisci un indirizzo che inizi con https:// o http://',
+  'Top bar': 'Top bar',
+  Toolbar: 'Toolbar',
+  'Status bar': 'Status bar',
+  'Side panel': 'Side panel',
 } satisfies Record<MessageKey, string>

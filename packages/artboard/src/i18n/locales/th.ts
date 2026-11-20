@@ -58,7 +58,6 @@ export default {
   'Delete page': 'ลบหน้า',
   'Resize design': 'ปรับขนาดดีไซน์',
   Present: 'นำเสนอ',
-  'All commands…': 'คำสั่งทั้งหมด…',
   left: 'ซ้าย',
   right: 'ขวา',
   arrow: 'ลูกศร',
@@ -188,10 +187,7 @@ export default {
   'Keep the original page with the {{fields}}': 'เก็บหน้าต้นฉบับที่มี {{fields}} ไว้',
   'Create {count} pages': 'สร้าง {count} หน้า',
   'Paste data with matching column names': 'วางข้อมูลที่มีชื่อคอลัมน์ตรงกัน',
-  Commands: 'คำสั่ง',
-  'Type a command — “text”, “align”, “export”…': 'พิมพ์คำสั่ง — “ข้อความ”, “จัดแนว”, “ส่งออก”…',
   'Search commands': 'ค้นหาคำสั่ง',
-  'No matching commands': 'ไม่พบคำสั่งที่ตรงกัน',
   'Exporting page {n}/{total}…': 'กำลังส่งออกหน้า {n}/{total}…',
   Exported: 'ส่งออกแล้ว',
   'Export failed: {error}': 'ส่งออกไม่สำเร็จ: {error}',
@@ -323,7 +319,6 @@ export default {
   'Bring to front / send to back': 'นำมาไว้หน้าสุด / ส่งไปไว้หลังสุด',
   Pan: 'เลื่อนมุมมอง',
   'Zoom in / out': 'ซูมเข้า / ออก',
-  'All commands': 'คำสั่งทั้งหมด',
   'This list': 'รายการนี้',
   'Alt + drag': 'Alt + ลาก',
   'Double-click': 'ดับเบิลคลิก',
@@ -653,7 +648,6 @@ export default {
   Uppercase: 'ตัวพิมพ์ใหญ่',
   'Bulleted list': 'รายการหัวข้อย่อย',
   'Numbered list': 'รายการลำดับเลข',
-  'Search all commands (Ctrl+K)': 'ค้นหาคำสั่งทั้งหมด (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'คุณมีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก — คลิกเพื่อบันทึกทันที',
   'All changes saved — click to save again':
@@ -2899,4 +2893,8 @@ export default {
   'Without an address the forms send nothing': 'หากไม่ระบุที่อยู่ แบบฟอร์มจะไม่ส่งข้อมูล',
   'Site address': 'ที่อยู่เว็บไซต์',
   'Enter an https:// or http:// address': 'ป้อนที่อยู่ที่ขึ้นต้นด้วย https:// หรือ http://',
+  'Top bar': 'Top bar',
+  Toolbar: 'Toolbar',
+  'Status bar': 'Status bar',
+  'Side panel': 'Side panel',
 } satisfies Record<MessageKey, string>

@@ -3146,7 +3146,9 @@ Acceptance: `never lists keys a browser keeps` (Docs registry),
 ## Command palette
 
 Ctrl/⌘K opens the palette, unless the focused editor has its own Ctrl/⌘K (Docs and
-Sheets insert a link, Design opens its own commands): the editor's meaning wins, as
+Sheets insert a link; Design, Slides, Website & App and Video open their command search,
+command-search.md, which replaced the design editor's own Commands palette on 2026-11-20):
+the editor's meaning wins, as
 in the desktop suites, and the palette opens from any editor that leaves the key
 unused. It offers: a new document for each of Home's create cards, in Home's order, with the
 card's name and action, then Batch convert (Batch convert page, above) (`homeCategories`, `createNew`: New Website opens a blank website as the

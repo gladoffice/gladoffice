@@ -142,6 +142,7 @@
     <button
       type="button"
       title={t(preset.text)}
+      data-command="panel.text.preset.{preset.id}"
       draggable="true"
       ondragstart={(e) => dragPayload({ kind: 'text', props: presetProps(preset) })(e)}
       onclick={() => insertElements([createText(presetProps(preset))], { edit: true })}
@@ -156,6 +157,7 @@
     <button
       type="button"
       data-insert-slide-number
+      data-command="panel.text.Slide number"
       class="card"
       onclick={() => insertElements([{ ...slideNumberBox(editor.doc), name: 'Slide number' }])}
     >
@@ -164,6 +166,7 @@
     <button
       type="button"
       data-open-header-footer
+      data-command="panel.text.Header & Footer…"
       class="card"
       onclick={() => (ui.dialog = 'footer')}
     >

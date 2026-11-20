@@ -172,7 +172,7 @@
     <!-- PowerPoint's size list: the sizes − and + step through -->
     <Popover width={72}>
       {#snippet trigger(open)}
-        <IconBtn label={t('Font size')} active={open}>
+        <IconBtn label={t('Font size')} data-command="toolbar.text.Font size" active={open}>
           <Icon icon={ChevronDown} size={13} />
         </IconBtn>
       {/snippet}
@@ -194,7 +194,11 @@
       {/snippet}
     </Popover>
   {/if}
-  <IconBtn label={t('Increase font size')} onclick={() => stepFont(ids, 1)}>
+  <IconBtn
+    label={t('Increase font size')}
+    data-command="toolbar.text.Increase font size"
+    onclick={() => stepFont(ids, 1)}
+  >
     <Icon icon={Plus} size={14} />
   </IconBtn>
 </div>
@@ -351,6 +355,7 @@
 
 <IconBtn
   label={t(ALIGN_LABEL[para.align])}
+  data-command="toolbar.text.Align"
   onclick={() =>
     alignText(ids, ALIGN_ORDER[(ALIGN_ORDER.indexOf(para.align) + 1) % ALIGN_ORDER.length]!)}
 >
@@ -376,6 +381,7 @@
 {#if fixedHeight}
   <IconBtn
     label={t(VALIGN_LABEL[valign])}
+    data-command="toolbar.text.Vertical alignment"
     onclick={() =>
       set({
         verticalAlign: VALIGN_ORDER[(VALIGN_ORDER.indexOf(valign) + 1) % VALIGN_ORDER.length],
@@ -665,7 +671,7 @@
 <!-- PowerPoint's WordArt Styles: fill, outline and shadow together -->
 <Popover width={232}>
   {#snippet trigger(open)}
-    <IconBtn label={t('WordArt styles')} active={open}>
+    <IconBtn label={t('WordArt styles')} data-command="toolbar.text.WordArt styles" active={open}>
       <span class="wordart-a">A</span>
     </IconBtn>
   {/snippet}
@@ -683,7 +689,7 @@
 <!-- PowerPoint's Text Effects › Transform: the WordArt warps -->
 <Popover width={232}>
   {#snippet trigger(open)}
-    <IconBtn label={t('Transform')} active={open}>
+    <IconBtn label={t('Transform')} data-command="toolbar.text.Transform" active={open}>
       <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
         <path
           d="M2 5Q8 1 14 5M2 11Q8 15 14 11"

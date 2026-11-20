@@ -286,6 +286,7 @@
     <button
       type="button"
       data-toolbar-effects
+      data-command="toolbar.effects.Effects"
       title={t('Effects: shadow, outline, highlight')}
       class="artboard-tool-btn {active ? 'active' : ''} {open ? 'open' : ''}"
     >

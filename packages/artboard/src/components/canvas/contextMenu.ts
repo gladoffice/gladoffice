@@ -40,30 +40,33 @@ export function openCanvasMenu(
   x: number,
   y: number,
   targetId: string | null,
-  /**
-   * `save` hands a picture to the host (the editor's `saveExport`); `with3d` is the 3D
-   * switch (docs/spec/scene3d.md, Feature switch): without it, no Edit in 3D editor;
-   * `withSvg` the SVG switch (docs/spec/svg-editor.md, Feature switch): without it, no Edit
-   * in SVG editor; `withLiving` the Living Photo switch (docs/spec/living-photo.md, 4.1)
-   */
-  opts: {
-    save?: (blob: Blob, filename: string) => Promise<boolean>
-    with3d?: boolean
-    withSvg?: boolean
-    withLiving?: boolean
-  } = {},
+  opts: CanvasMenuOptions = {},
 ) {
+  if (targetId && !editor.selection.includes(targetId)) editor.select([targetId])
+  const els = targetId ? editor.selectedElements : []
+  showContextMenu(x, y, els.length ? elementItems(opts) : pageItems())
+}
+
+/**
+ * `save` hands a picture to the host (the editor's `saveExport`); `with3d` is the 3D
+ * switch (docs/spec/scene3d.md, Feature switch): without it, no Edit in 3D editor;
+ * `withSvg` the SVG switch (docs/spec/svg-editor.md, Feature switch): without it, no Edit
+ * in SVG editor; `withLiving` the Living Photo switch (docs/spec/living-photo.md, 4.1)
+ */
+export interface CanvasMenuOptions {
+  save?: (blob: Blob, filename: string) => Promise<boolean>
+  with3d?: boolean
+  withSvg?: boolean
+  withLiving?: boolean
+}
+
+/** The selection's right-click menu (also read by command search, command-search.ts) */
+export function elementItems(opts: CanvasMenuOptions = {}): MenuItem[] {
   const with3d = opts.with3d ?? FEATURE_3D
   const withSvg = opts.withSvg ?? FEATURE_SVG
   const withLiving = opts.withLiving ?? FEATURE_LIVING
-  if (targetId && !editor.selection.includes(targetId)) editor.select([targetId])
-  const ids = targetId ? editor.selection : []
-  const els = targetId ? editor.selectedElements : []
-
-  if (!els.length) {
-    showContextMenu(x, y, pageItems())
-    return
-  }
+  const ids = editor.selection
+  const els = editor.selectedElements
 
   const single = els.length === 1 ? els[0] : null
   const locked = els.some((e) => e.locked)
@@ -294,7 +297,7 @@ export function openCanvasMenu(
       onClick: () => deleteWithUndo(ids),
     },
   )
-  showContextMenu(x, y, items)
+  return items
 }
 
 /** New Comment: the comments pane, its box focused */
@@ -393,7 +396,6 @@ export function pageItems(): MenuItem[] {
       shortcut: `${MOD}${ALT}P`,
       onClick: () => (ui.presenting = true),
     },
-    { label: t('All commands…'), shortcut: `${MOD}K`, onClick: () => (ui.dialog = 'commands') },
   ]
 }
 

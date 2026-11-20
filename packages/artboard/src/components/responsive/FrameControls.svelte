@@ -52,13 +52,18 @@
           )}
       />
     {:else}
-      <IconBtn label={t('Replace image')} onclick={() => void pickAndFillImage(ground.id)}>
+      <IconBtn
+        label={t('Replace image')}
+        data-command="responsive.frame.Replace image"
+        onclick={() => void pickAndFillImage(ground.id)}
+      >
         <Icon icon={ImageUp} size={15} />
       </IconBtn>
     {/if}
     {#if radius !== null}
       <NumberField
         label={t('Radius')}
+        command="responsive.frame.Radius"
         value={radius}
         min={0}
         max={500}
@@ -69,7 +74,7 @@
     {#if border}
       <Popover width={220}>
         {#snippet trigger(open)}
-          <IconBtn label={t('Border')} active={open}>
+          <IconBtn label={t('Border')} data-command="responsive.frame.Border" active={open}>
             <Icon icon={Brush} size={15} />
           </IconBtn>
         {/snippet}
@@ -108,6 +113,7 @@
   <button
     type="button"
     data-remove-auto-layout
+    data-command="responsive.frame.Remove auto layout"
     class="{GHOST_BTN} remove-auto-layout"
     disabled={kept || !desktop}
     title={kept

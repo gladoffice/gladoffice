@@ -59,7 +59,6 @@ export default {
   'Delete page': 'Pagina verwijderen',
   'Resize design': 'Ontwerpformaat wijzigen',
   Present: 'Presenteren',
-  'All commands…': 'Alle opdrachten…',
   left: 'links',
   right: 'rechts',
   arrow: 'pijl',
@@ -190,11 +189,7 @@ export default {
   'Keep the original page with the {{fields}}': 'Oorspronkelijke pagina met de {{fields}} behouden',
   'Create {count} pages': '{count} pagina’s maken',
   'Paste data with matching column names': 'Plak gegevens met bijpassende kolomnamen',
-  Commands: 'Opdrachten',
-  'Type a command — “text”, “align”, “export”…':
-    'Typ een opdracht — “tekst”, “uitlijnen”, “exporteren”…',
   'Search commands': 'Opdrachten zoeken',
-  'No matching commands': 'Geen overeenkomende opdrachten',
   'Exporting page {n}/{total}…': 'Pagina {n}/{total} exporteren…',
   Exported: 'Geëxporteerd',
   'Export failed: {error}': 'Exporteren mislukt: {error}',
@@ -329,7 +324,6 @@ export default {
   'Bring to front / send to back': 'Helemaal naar voren / helemaal naar achteren',
   Pan: 'Weergave verschuiven',
   'Zoom in / out': 'Inzoomen / uitzoomen',
-  'All commands': 'Alle opdrachten',
   'This list': 'Deze lijst',
   'Alt + drag': 'Alt + slepen',
   'Double-click': 'Dubbelklikken',
@@ -663,7 +657,6 @@ export default {
   Uppercase: 'Hoofdletters',
   'Bulleted list': 'Lijst met opsommingstekens',
   'Numbered list': 'Genummerde lijst',
-  'Search all commands (Ctrl+K)': 'Alle opdrachten zoeken (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'Je hebt niet-opgeslagen wijzigingen — klik om nu op te slaan',
   'All changes saved — click to save again':
@@ -2975,4 +2968,8 @@ export default {
     'Zonder adres worden er geen formuliergegevens verzonden',
   'Site address': 'Siteadres',
   'Enter an https:// or http:// address': 'Voer een adres in dat begint met https:// of http://',
+  'Top bar': 'Top bar',
+  Toolbar: 'Toolbar',
+  'Status bar': 'Status bar',
+  'Side panel': 'Side panel',
 } satisfies Record<MessageKey, string>

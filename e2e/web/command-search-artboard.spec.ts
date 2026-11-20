@@ -1,0 +1,103 @@
+// SPDX-License-Identifier: Apache-2.0
+// Command search in the artboard editors: Design, Slides, Website & App and Video
+// (docs/spec/command-search.md). Search commands, last in quick access, and its key (Alt+Q,
+// ⌃⌘U on macOS) open the search; Enter on a result shows the command where it lives, opening
+// the menu or panel that holds it, and runs nothing.
+import { expect, test, type Page } from '@playwright/test'
+import { editor, fallbackFileApis, featureVideo, type EditorRoot } from './helpers'
+
+/** the search's key on this system (docs/spec/command-search.md, Keys) */
+const KEY = process.platform === 'darwin' ? 'Control+Meta+KeyU' : 'Alt+KeyQ'
+
+interface Case {
+  name: string
+  /** the Home card and the editor's frame kind */
+  card: string
+  frame: 'design' | 'slides'
+  /** a query typed into the search, and the command id Enter must show */
+  button: [query: string, id: string]
+  key: [query: string, id: string]
+}
+
+const cases: Case[] = [
+  {
+    name: 'Design',
+    card: 'design',
+    frame: 'design',
+    button: ['Export', 'toolbar.top.Export'],
+    // in the Elements panel, which the search opens
+    key: ['Insert table', 'panel.elements.Insert table'],
+  },
+  {
+    name: 'Slides',
+    card: 'slides',
+    frame: 'slides',
+    // in the top bar's Slide show menu, which the search opens
+    button: ['From beginning', 'toolbar.top.From beginning'],
+    key: ['Slide Zoom', 'panel.elements.Slide Zoom'],
+  },
+  {
+    name: 'Website & App',
+    card: 'web',
+    frame: 'design',
+    button: ['Calculated result', 'panel.elements.Calculated result'],
+    key: ['Export', 'toolbar.top.Export'],
+  },
+  {
+    name: 'Video',
+    card: 'movie',
+    frame: 'design',
+    // on the timeline
+    button: ['Snapping', 'timeline.snap'],
+    key: ['Back to start', 'timeline.back-to-start'],
+  },
+]
+
+async function open(page: Page, item: Case): Promise<EditorRoot> {
+  await page.goto('/')
+  await page.locator(`.create-card[data-kind="${item.card}"]`).click()
+  const root = await editor(page, item.frame)
+  await expect(root.locator('.gladoffice-quick-access')).toBeVisible({ timeout: 60_000 })
+  // the template gallery a new document may open with
+  await page.keyboard.press('Escape')
+  return root
+}
+
+/** types `query` into the open search, presses Enter and checks the command is shown */
+async function find(page: Page, root: EditorRoot, [query, id]: [string, string]) {
+  const field = root.locator('.gladoffice-command-search-field')
+  await expect(field).toBeFocused()
+  await field.fill(query)
+  await expect(root.locator('.gladoffice-command-search [role="option"]').first()).toBeVisible()
+  await page.keyboard.press('Enter')
+  await expect(root.locator('.gladoffice-command-search')).toHaveCount(0)
+  const target = root.locator(`[data-command="${id}"]:visible`).first()
+  await expect(target).toBeVisible()
+  await expect(target).toBeFocused()
+  await expect(target).toHaveClass(/\bgladoffice-command-search-pulse\b/)
+}
+
+for (const item of cases)
+  test(`${item.name}: search, Enter and the target is highlighted`, async ({ page }) => {
+    test.skip(item.card === 'movie' && !featureVideo, 'Video is off in this build')
+    test.slow()
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await fallbackFileApis(page)
+    const root = await open(page, item)
+    const undo = root.locator('.gladoffice-quick-access [data-command="quick.undo"]')
+    const pages = await root.locator('[data-command="panel.status.Pages"]').innerText()
+
+    // with the button
+    await root.locator('[data-command="quick.search"]').click()
+    await find(page, root, item.button)
+    await page.keyboard.press('Escape')
+
+    // with the key, from wherever the focus is in the editor
+    await root.locator('[data-command="quick.search"]').focus()
+    await page.keyboard.press(KEY)
+    await find(page, root, item.key)
+
+    // nothing ran: nothing to undo, and the pages are as they were
+    await expect(undo).toBeDisabled()
+    expect(await root.locator('[data-command="panel.status.Pages"]').innerText()).toBe(pages)
+  })

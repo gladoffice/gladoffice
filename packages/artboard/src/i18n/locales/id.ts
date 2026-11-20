@@ -59,7 +59,6 @@ export default {
   'Delete page': 'Hapus halaman',
   'Resize design': 'Ubah ukuran desain',
   Present: 'Presentasikan',
-  'All commands…': 'Semua perintah…',
   left: 'kiri',
   right: 'kanan',
   arrow: 'panah',
@@ -189,10 +188,7 @@ export default {
   'Keep the original page with the {{fields}}': 'Pertahankan halaman asli dengan {{fields}}',
   'Create {count} pages': 'Buat {count} halaman',
   'Paste data with matching column names': 'Tempel data dengan nama kolom yang cocok',
-  Commands: 'Perintah',
-  'Type a command — “text”, “align”, “export”…': 'Ketik perintah — “teks”, “rata”, “ekspor”…',
   'Search commands': 'Cari perintah',
-  'No matching commands': 'Tidak ada perintah yang cocok',
   'Exporting page {n}/{total}…': 'Mengekspor halaman {n}/{total}…',
   Exported: 'Berhasil diekspor',
   'Export failed: {error}': 'Ekspor gagal: {error}',
@@ -326,7 +322,6 @@ export default {
   'Bring to front / send to back': 'Bawa ke paling depan / kirim ke paling belakang',
   Pan: 'Geser tampilan',
   'Zoom in / out': 'Perbesar / perkecil',
-  'All commands': 'Semua perintah',
   'This list': 'Daftar ini',
   'Alt + drag': 'Alt + seret',
   'Double-click': 'Klik dua kali',
@@ -658,7 +653,6 @@ export default {
   Uppercase: 'Huruf kapital',
   'Bulleted list': 'Daftar berpoin',
   'Numbered list': 'Daftar bernomor',
-  'Search all commands (Ctrl+K)': 'Cari semua perintah (Ctrl+K)',
   'You have unsaved changes — click to save now':
     'Ada perubahan yang belum disimpan — klik untuk menyimpan sekarang',
   'All changes saved — click to save again':
@@ -2970,4 +2964,8 @@ export default {
   'Site address': 'Alamat situs',
   'Enter an https:// or http:// address':
     'Masukkan alamat yang diawali dengan https:// atau http://',
+  'Top bar': 'Top bar',
+  Toolbar: 'Toolbar',
+  'Status bar': 'Status bar',
+  'Side panel': 'Side panel',
 } satisfies Record<MessageKey, string>
