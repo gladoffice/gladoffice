@@ -21,9 +21,9 @@ const { stringsFor, text } = lazyStrings<Strings>(
 const loaded = $state<Record<string, Strings>>({ en })
 
 /** a string in the interface language: English until its dictionary has arrived */
-export function settingsText(key: SettingsKey): string {
+export function settingsText(key: SettingsKey, params?: Record<string, string | number>): string {
   const lang = currentLang()
   const strings = loaded[lang]
   if (!strings) void stringsFor(lang).then((s) => (loaded[lang] = s))
-  return text(strings ?? en, lang, key)
+  return text(strings ?? en, lang, key, params)
 }

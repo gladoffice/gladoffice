@@ -17,6 +17,7 @@
   import { middleClickInBrowser } from '../middle-click'
   import { notify } from '../lib/notices.svelte'
   import { settingsText as s } from '../settings/strings.svelte'
+  import SettingsBackup from './SettingsBackup.svelte'
 
   let dialog = $state<HTMLDialogElement>()
   /** read from storage on each click, so it lives here, not in the shell's state */
@@ -129,6 +130,7 @@
         onclick={restoreLayout}>{s('settingsRestoreLayout')}</button
       >
     </section>
+    <SettingsBackup />
   </div>
 </dialog>
 

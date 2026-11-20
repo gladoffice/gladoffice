@@ -1754,6 +1754,19 @@
       "manual": true
     },
     {
+      "id": "settings.backup",
+      "label": "Export settings / Import settings (with documents)",
+      "surface": "settings",
+      "defined": "apps/web/src/components/SettingsBackup.svelte",
+      "tests": [
+        "apps/web/tests/components/settings-backup.test.ts › exporting shows the size and importing lists the categories with the warning",
+        "apps/web/tests/settings-transfer.test.ts › a backup zip carries settings and documents and restores them beside existing ones",
+        "e2e/web/settings.spec.ts › settings export and import round trip in the browser"
+      ],
+      "status": "covered",
+      "manual": true
+    },
+    {
       "id": "topbar.github-link",
       "label": "GitHub",
       "surface": "settings",

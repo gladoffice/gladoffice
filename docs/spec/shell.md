@@ -2562,6 +2562,57 @@ keep their own controls in the top bar.
     a first visit, `gladoffice-home-layout` removed). A notice says "Home layout restored."
     with **Undo**, which brings back the layout it replaced.
 
+- **Back up** (owner decision, 2026-11-20): **Export settings** and **Import settings…**,
+  everything in the code loaded with the dialog (`apps/web/src/settings/transfer.ts`, the
+  key list in `transfer-keys.ts`).
+  - **The file.** `gladoffice-settings-<YYYY-MM-DD>.json`, saved like an exported document
+    (`platform.files.export`): `{ "gladoffice-settings": 1, "exported": <ISO time>,
+    "version": <the app's version>, "categories": { <category>: { "local": {<key>: <value>},
+    "stored": {<key>: <value>}, "updateMode": … } }, "recent": [...] }`. The categories:
+    **settings** (this dialog's choices: middle click, Home heading, card descriptions, your
+    name, Motion), **home** (the Home layout: card and section order and what is hidden, and
+    the recent files' sort), **appearance** (theme and interface language), **ocr** (the
+    text recognition language), **editors** (every editor's own preferences: Docs, Sheets,
+    PDF, Design and Slides, Video, SVG, Music, Ebook; the 3D timeline's height lasts a tab
+    only and is not kept), **ai** (the assistant's instructions and review choice and its
+    panel preferences), **offline** (full or light, and which editor opens a format two
+    editors open), **updates** (the desktop app's update setting, in the desktop app). The
+    exported and the never-exported keys are one list (`transfer-keys.ts`); a key the app
+    stores and neither list names fails a test.
+  - **Never exported**, whatever a file says: AI provider keys and endpoints
+    (`gladoffice.ai.configuration.v1`, the keychain entry), the grants the app was given
+    (connected hosts, the page bridge), signatures and trusted certificates, reading
+    positions, recent-use lists, caches, the session and thumbnails. A line under the button
+    says "AI provider keys are never exported."
+  - **Include the recent-files list (names only)**, a checkbox, off by default: the names,
+    kinds, sizes and dates of the recent files, for the reader's own record; an import shows
+    it and restores nothing from it (a name without its file opens nothing).
+  - **Also back up documents stored in this browser**, a checkbox, off by default (the web
+    app only): the export becomes a zip, `gladoffice-backup-<YYYY-MM-DD>.zip`, with
+    `settings.json` and the documents of the browser's storage, each as its bytes and a
+    small JSON of its metadata: the recent files' copies (`documents/files/`) and the
+    recovery copies of unsaved documents (`documents/recovery/`); never the file handles.
+    Its estimated size shows beside the checkbox. The zip is written with fflate, which the
+    repository already uses.
+  - **Import** takes the `.json` or the `.zip`. A file that is not one (not JSON, not a zip
+    with `settings.json`, another version, a wrong shape) is refused with "This is not a
+    GladOffice settings file." and nothing changes. Otherwise the dialog lists what the file
+    holds, by category, each with a checkbox, all checked, the documents counted, and warns
+    "This replaces your current settings for the checked categories."; **Import** applies
+    them: in each checked category the current keys go and the file's come in, only keys
+    of that category's list (anything else in the file is dropped, a key never exported
+    included). Theme, language, Home, your name and Motion apply at once; an editor's
+    preferences when it next opens. Documents are added to the recent files and to the
+    recovery copies (offered when GladOffice next opens); a document whose id is already
+    stored is kept beside it, the new one under a new id with " (restored)" after its name.
+  Acceptance (`apps/web/tests/settings-transfer.test.ts`): `every stored settings key is
+exported or excluded`, `settings export and import round trip by category`, `keys never
+exported are neither written nor read back`, `invalid files are refused with nothing
+changed`, `a backup zip carries settings and documents and restores them beside existing
+ones`; (`apps/web/tests/components/settings-backup.test.ts`) `exporting shows the size and
+importing lists the categories with the warning`; (`e2e/web/settings.spec.ts`) `settings
+export and import round trip in the browser`.
+
 Acceptance (`apps/web/tests/components/settings.test.ts`): `each setting defaults to the owner's
 choice and stores only a change`, `settings survive blocked storage for the visit`;
 (`packages/ui/tests/user-name.test.ts`) `the name moves over from the comment author, else
