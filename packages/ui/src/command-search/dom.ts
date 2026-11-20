@@ -44,9 +44,13 @@ export interface DomSourceOptions {
 const SHARED =
   '.gladoffice-file-menu, .gladoffice-quick-access, .gladoffice-command-search, .gladoffice-menu, [role="menu"], .gladoffice-menubar'
 
-/** Controls whose click only focuses them or opens a picker: their value is chosen in place. */
+/**
+ * Controls whose click only focuses them or opens a picker: their value is chosen in place; and
+ * a menu's or popover's button (`aria-haspopup` menu or true), whose click only opens what
+ * holds the commands, as a submenu parent.
+ */
 const PICKER =
-  'input:not([type="checkbox"], [type="radio"], [type="button"], [type="file"]), select, textarea, [role="slider"], [role="spinbutton"], [role="combobox"], [aria-haspopup="listbox"], [aria-haspopup="dialog"][data-picker]'
+  'input:not([type="checkbox"], [type="radio"], [type="button"], [type="file"]), select, textarea, [role="slider"], [role="spinbutton"], [role="combobox"], [aria-haspopup="listbox"], [aria-haspopup="menu"], [aria-haspopup="true"], [aria-haspopup="dialog"][data-picker]'
 
 /**
  * A key written at the end of a name or tooltip: "Bold (Ctrl+B)", "Cut ⌘X", "Repeat (F4)" (the
