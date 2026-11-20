@@ -169,7 +169,13 @@ A file no editor or viewer claims is never just refused.
   (`fileKind` of a canonical name such as `x.zip`; the module has no list of kinds of its
   own, so viewers that merge later are picked up without a change here). As built, the
   byte table itself is `sniffMagic` in `@gladoffice/platform/magic` (no kinds, no
-  decompression), so the hex viewer names the type without importing the shell;
+  decompression), so the hex viewer names the type without importing the shell, and the
+  picture editor's decoder reads TIFF, PSD, GIF and HEIC from it too (`sniff` in
+  `packages/image-editor/src/codec.ts`). An ISO file (`ftyp`) is AVIF when any of its brands
+  (the major one and the compatible ones inside the `ftyp` box) is `avif` or `avis`, else
+  HEIC when any is a HEIF brand (`heic`, `heix`, `hevc`, `hevx`, `heim`, `heis`, `mif1`,
+  `msf1`), else named by its major brand (test "an ISO file is HEIC or AVIF by any of its
+  brands, AVIF first");
   `routeFile(file)` applies the order below and is what Open, a drop, a recent file and
   the agent's `openBytes` and recent list call. As built (Budgets): `routeFile` is a few
   lines in `apps/web/src/route-file.ts`, async; it answers step 1 itself and loads

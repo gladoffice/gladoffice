@@ -2,6 +2,7 @@
 // Opening and saving pictures (docs/spec/image-editor.md, Formats): the browser's own
 // codecs; TIFF, PSD, animated GIF in and out and AVIF out in a worker started the first time
 // such a file opens or saves; HEIC on the page (it needs the browser's video decoder).
+import { sniffMagic } from '@gladoffice/platform/magic'
 import { MAX_SIDE } from './doc'
 import { canvasEncode, drawnPixels } from './formats/canvas-codec'
 import type { SaveOptions } from './formats/save-options'
@@ -74,19 +75,9 @@ const named = (name: 'JxlUnsupported' | 'RawNoPreview' | 'WebpUnsupported') => O
 
 /** the format the first bytes name, for those the browser does not open (wholly) itself */
 export function sniff(head: Uint8Array): 'tiff' | 'psd' | 'heic' | 'gif' | null {
-  const text = (from: number, to: number) => String.fromCharCode(...head.subarray(from, to))
-  if (text(0, 4) === 'II*\0' || text(0, 4) === 'MM\0*') return 'tiff'
-  if (text(0, 4) === '8BPS') return 'psd'
+  const id = sniffMagic(head)?.id
   // the browser opens a GIF too, but only its first frame
-  if (text(0, 4) === 'GIF8') return 'gif'
-  if (text(4, 8) === 'ftyp') {
-    const size = Math.min(head.length, (head[0]! << 24) | (head[1]! << 16) | (head[2]! << 8) | head[3]!)
-    const brands = [text(8, 12)]
-    for (let at = 16; at + 4 <= size; at += 4) brands.push(text(at, at + 4))
-    if (brands.some((b) => b === 'avif' || b === 'avis')) return null
-    if (brands.some((b) => /^(?:heic|heix|heim|heis|hevc|hevx|mif1|msf1)$/.test(b))) return 'heic'
-  }
-  return null
+  return id === 'tiff' || id === 'psd' || id === 'heic' || id === 'gif' ? id : null
 }
 
 /** an animated PNG (an `acTL` chunk before the first `IDAT`) or WebP (`VP8X` with the animation flag) */
