@@ -5,7 +5,15 @@
   import { platform } from '@gladoffice/platform'
   import { t } from '../i18n/runtime.svelte'
   import { ui } from '../lib/ui.svelte'
-  import { putHomeLayout, setSetting, storedHomeLayout } from '../settings/store'
+  import {
+    MOTION_LEVELS,
+    putHomeLayout,
+    readMotion,
+    setSetting,
+    storedHomeLayout,
+    writeMotion,
+  } from '../settings/store'
+  import { readUserName, writeUserName } from '@gladoffice/ui/user-name'
   import { middleClickInBrowser } from '../middle-click'
   import { notify } from '../lib/notices.svelte'
   import { settingsText as s } from '../settings/strings.svelte'
@@ -13,6 +21,8 @@
   let dialog = $state<HTMLDialogElement>()
   /** read from storage on each click, so it lives here, not in the shell's state */
   let browserClicks = $state(middleClickInBrowser())
+  let name = $state(readUserName())
+  let motion = $state(readMotion())
 
   $effect(() => {
     if (ui.settingsOpen && dialog && !dialog.open) dialog.showModal()
@@ -48,6 +58,35 @@
     ></button>
   </div>
   <div class="shell-dialog-body">
+    <section class="settings-section" aria-labelledby="settings-you">
+      <h3 id="settings-you">{s('settingsYou')}</h3>
+      <label class="settings-field"
+        >{s('settingsName')}<input
+          type="text"
+          id="settings-name"
+          autocomplete="name"
+          bind:value={name}
+          oninput={() => writeUserName(name)}
+        /></label
+      >
+    </section>
+    <fieldset class="settings-section" id="settings-motion">
+      <legend>{s('settingsMotion')}</legend>
+      {#each MOTION_LEVELS as level (level)}
+        <label class="settings-choice"
+          ><input
+            type="radio"
+            name="settings-motion"
+            value={level}
+            checked={motion === level}
+            onchange={() => {
+              motion = level
+              writeMotion(level)
+            }}
+          />{s(`settingsMotion_${level}`)}</label
+        >
+      {/each}
+    </fieldset>
     <!-- the desktop app always keeps middle clicks in the app (shell.md, Links to routes) -->
     {#if platform.app !== 'desktop'}
       <section class="settings-section" aria-labelledby="settings-links">
@@ -102,9 +141,23 @@
     padding-top: 14px;
     border-top: 1px solid var(--border-subtle);
   }
-  h3 {
+  fieldset.settings-section {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  :is(h3, legend) {
     margin: 0 0 6px;
+    padding: 0;
     font-size: 14px;
+    font-weight: 600;
+  }
+  .settings-field {
+    display: grid;
+    gap: 4px;
+    max-width: 320px;
+    font-size: 13px;
+    color: var(--text-secondary);
   }
   .settings-choice {
     display: flex;

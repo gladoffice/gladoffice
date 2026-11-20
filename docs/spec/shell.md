@@ -2530,6 +2530,21 @@ read the Home choices from `ui`, `apps/web/src/lib/ui.svelte.ts`); without stora
 a change lasts for the visit. A change applies at once, without a reload. Theme and language
 keep their own controls in the top bar.
 
+- **You** (owner decision, 2026-11-20): **Your name**, a text field, empty by default
+  (`gladoffice-name`; `@gladoffice/ui/user-name`). It is the one name the app puts on what
+  you author: the PDF editor's annotations and the Design and Slides comments, which each
+  kept a name of their own before (`otp.author`, `gladoffice-comment-author`). On its first
+  read the name moves over: the comment author's name if it is set (the stores keep no
+  time, so the comment author wins when both differ), else the PDF annotation author's; it
+  is then written under the new key, and the old keys are no longer written. The Comments
+  panel's name box edits the same name, and an open editor follows a change made elsewhere
+  (the `storage` event). Names already in documents and exported files stay as they were.
+- **Motion** (owner decision, 2026-11-20): **Follow the system** (the default, nothing
+  stored), **Full motion**, **Reduced motion** or **No motion**: radio buttons for the
+  player's levels (`gladoffice-motion` = `full`, `reduced` or `off`; motion/principles.md,
+  1.5 Reduced motion). By default the system's `prefers-reduced-motion` decides; a choice
+  overrides it. The player reads it each time it plays (`motionLevel()`), so it applies at
+  once.
 - **Links** (web only; the desktop app has no such section): **Open links in a new browser
   tab on middle click**, a checkbox, off by default (`gladoffice-middle-click` = `browser`
   when on). Off, the app's rule for middle, Ctrl and ⌘ clicks applies (Home › Links to
@@ -2549,8 +2564,14 @@ keep their own controls in the top bar.
 
 Acceptance (`apps/web/tests/components/settings.test.ts`): `each setting defaults to the owner's
 choice and stores only a change`, `settings survive blocked storage for the visit`;
+(`packages/ui/tests/user-name.test.ts`) `the name moves over from the comment author, else
+the PDF author, and the old keys are no longer written`, `a name changed in another
+document reaches this one`; (`packages/artboard/src/components/panels/CommentsPanel-name.test.ts`)
+`the Comments panel shows and edits the one name`; (`packages/artboard/src/animation/reduce.test.ts`)
+`the app's Motion setting overrides the system's and is read on each play`;
 (`apps/web/tests/components/settings-dialog.test.ts`) `the Settings dialog lists Links and
-Home and applies each change at once`, `the desktop app has no Links section`, `Restore
+Home and applies each change at once`, `the desktop app has no Links section`, `Your name and Motion are stored at
+once and Follow the system stores nothing`, `Restore
 default Home layout resets the layout and Undo brings it back`;
 (`apps/web/tests/components/home-settings.test.ts`) `hiding the Home heading and the card
 descriptions applies at once`, `hiding card descriptions hides them on every card`, `a
