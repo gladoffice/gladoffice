@@ -11,7 +11,7 @@ import { setUpdateMode, updateInfo, type UpdateMode } from '../lib/desktop-updat
 import { theme, toggleTheme } from '../lib/theme.svelte'
 import { changeLanguage } from '../lib/language-switch'
 import { currentLang } from '../i18n/runtime.svelte'
-import { ui } from '../lib/ui.svelte'
+import { hiddenHome, ui } from '../lib/ui.svelte'
 import { recent, refreshRecent } from '../lib/workspace.svelte'
 import { chooseOfflineMode } from '../lib/offline-mode.svelte'
 import type { Category } from './transfer-keys'
@@ -48,8 +48,8 @@ export const appHost = (): TransferHost => ({
 /** What an import shows at once: theme, language, Home, the recent files' sort, offline use. */
 export async function applyOnScreen(categories: readonly Category[]): Promise<void> {
   if (categories.includes('settings')) {
-    ui.homeHeading = readLocalPref('gladoffice-home-heading') !== 'hidden'
-    ui.homeDescriptions = readLocalPref('gladoffice-home-descriptions') !== 'hidden'
+    ui.homeHeading = !hiddenHome('heading')
+    ui.homeDescriptions = !hiddenHome('descriptions')
   }
   if (categories.includes('home')) {
     ui.homeLayout++

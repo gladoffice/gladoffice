@@ -12,26 +12,24 @@ import {
   storedMotion,
   writeLocalPref,
 } from '@gladoffice/platform/local-pref'
-import { ui } from '../lib/ui.svelte'
+import { homeKey, ui } from '../lib/ui.svelte'
 import { homeLayoutKey } from '../home-layout'
 import { MIDDLE_CLICK_KEY } from '../middle-click'
 
 type SettingName = 'middleClickInBrowser' | 'homeHeading' | 'homeDescriptions'
 
-/** each choice's key and the value stored while it is not the default */
-const stored: Record<SettingName, [key: string, value: string]> = {
-  middleClickInBrowser: [MIDDLE_CLICK_KEY, 'browser'],
-  homeHeading: ['gladoffice-home-heading', 'hidden'],
-  homeDescriptions: ['gladoffice-home-descriptions', 'hidden'],
+/** each choice's key, the value stored while it is not the default, and its default */
+const stored: Record<SettingName, [key: string, value: string, byDefault: boolean]> = {
+  middleClickInBrowser: [MIDDLE_CLICK_KEY, 'browser', false],
+  homeHeading: [homeKey('heading'), 'hidden', true],
+  homeDescriptions: [homeKey('descriptions'), 'hidden', true],
 }
 
 /** Changes a choice for now and, where storage allows, for later visits. */
 export function setSetting(name: SettingName, on: boolean): void {
   if (name !== 'middleClickInBrowser') ui[name] = on
-  const [key, value] = stored[name]
-  // the middle-click choice is stored when on, the Home choices when off
-  const isDefault = name === 'middleClickInBrowser' ? !on : on
-  if (isDefault) removeLocalPref(key)
+  const [key, value, byDefault] = stored[name]
+  if (on === byDefault) removeLocalPref(key)
   else writeLocalPref(key, value)
 }
 

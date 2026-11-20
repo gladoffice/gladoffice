@@ -2,8 +2,10 @@
 import { readLocalPref } from '@gladoffice/platform/local-pref'
 import { homePageCards, type HomePageId } from '../shell-registry'
 
-/** a Home choice of the Settings dialog, `hidden` when off (docs/spec/shell.md, Settings) */
-const hiddenHome = (name: string) => readLocalPref(`gladoffice-home-${name}`) === 'hidden'
+/** where a Home choice of the Settings dialog is kept, `hidden` when off (docs/spec/shell.md, Settings) */
+export const homeKey = (name: 'heading' | 'descriptions') => `gladoffice-home-${name}`
+/** whether that Home choice is off */
+export const hiddenHome = (name: 'heading' | 'descriptions') => readLocalPref(homeKey(name)) === 'hidden'
 
 /** Shell-level overlays that editors can also ask for (Ctrl+K inside an editor). */
 export const ui = $state<{
