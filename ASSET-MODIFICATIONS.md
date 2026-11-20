@@ -356,6 +356,9 @@ delivery's SHA-256 list and every picture against its sidecar's SHA-256 by the i
 visual review of each picture and of each template rendered before and after (one wrong
 object, two anatomy faults, six that render too small or too pale in their frames); their
 frames keep the stand-ins.
+Those 9 were redone in Dot's package R6B (2026-11-20, same tool, prompts only, CC0-1.0;
+zip and sidecar SHA-256 checked) and are copied unchanged into the same 9 frames, recorded with
+`pack: TP1` like the rest.
 
 ## SVG asset library (apps/svg/library)
 
