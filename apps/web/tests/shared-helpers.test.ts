@@ -145,3 +145,30 @@ describe('the Keyboard shortcuts button', () => {
     ).toBeUndefined()
   })
 })
+
+describe('command search', () => {
+  it('is one chunk on first use, and only its button and key are in the FileMenu chunk', () => {
+    const ui = '/repo/packages/ui/src/command-search/'
+    for (const file of [
+      'open.ts',
+      'build.ts',
+      'match.ts',
+      'dom.ts',
+      'reveal.ts',
+      'file-menu.ts',
+      'recent.ts',
+      'aliases.ts',
+      'strings.ts',
+      'index.ts',
+      'locales/en.ts',
+      'CommandSearch.svelte',
+      'CommandSearch.svelte?svelte&type=style&lang.css',
+      'command-search.css?inline',
+    ])
+      expect(sharedLibraryChunk(ui + file), file).toBe('command-search')
+    expect(sharedLibraryChunk(`${ui}button.ts`)).toBe('FileMenu')
+    // another language's strings and the aliases load for the language and editor that need them
+    expect(sharedLibraryChunk(`${ui}locales/fr.ts`)).toBeUndefined()
+    expect(sharedLibraryChunk(`${ui}aliases/image/en.ts`)).toBeUndefined()
+  })
+})
