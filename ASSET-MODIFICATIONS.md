@@ -341,6 +341,22 @@ SHA-256 list and every picture against its sidecar's SHA-256 by the import tool
 the visual review (two hand or arm defects, one reflection that reads as letters, one
 pasted-looking surface, one headset that copies a known product).
 
+### Slot pictures (template frames)
+
+The 230 slot pictures of Dot's package TP1 (2026-11-19; `packages/templates/IMAGES.md`,
+Slot pictures) were generated for GladOffice by Dot with its own image tool (`image_gen`,
+model not reported), from text prompts only: no reference picture, stock photo or
+third-party asset (the stand-ins and page renders in the package were for looking at only).
+They are copied unchanged, byte for byte, as `assets/img/img2-<template suffix>-<element>.webp`
+and replace the stand-in library pictures in their template frames. Licence CC0-1.0,
+recorded per picture in `assets/manifest.json` with its generator, prompt and `pack: TP1`.
+Source: the 6 TP1 delivery zips (B01 to B03 in their r2 version), each checked against the
+delivery's SHA-256 list and every picture against its sidecar's SHA-256 by the import tool
+(`tools/images/import-slot-pictures.mjs`). Of the 239 delivered, 9 were left out after the
+visual review of each picture and of each template rendered before and after (one wrong
+object, two anatomy faults, six that render too small or too pale in their frames); their
+frames keep the stand-ins.
+
 ## SVG asset library (apps/svg/library)
 
 The SVG asset library (the `svg-library` release pack, served as `svg/library/` beside the
