@@ -50,6 +50,8 @@
   import ScoreView from './ScoreView.svelte'
   /** the shared zoom group and its keys, loaded after the editor's first open (quality.md, Budgets) */
   const zoomGroup = import('@gladoffice/ui/svelte/ZoomGroup.svelte')
+  /** the group's late strings (Fit width), loaded with it, never in the first open */
+  const zoomLate = import('./late/strings.svelte')
   let zoomKeys = $state.raw<Awaited<typeof zoomGroup>>()
   void zoomGroup.then((group) => (zoomKeys = group))
   import { ZOOM_MAX, ZOOM_MIN, isTextField, zoomStep, zoomTo } from './zoom'
@@ -721,7 +723,7 @@
     })
   }
 
-  /** the score's zoom and whether the fit a score opens with holds (docs/spec/music.md, Zoom) */
+  /** the score's zoom and whether Fit width (up to 100 %) holds (docs/spec/music.md, Zoom) */
   let zoom = $state(1)
   let fitted = $state(true)
   const zoomBy = (next: number) => {
@@ -734,10 +736,10 @@
    */
   function zoomKeydown(event: KeyboardEvent): void {
     const action = zoomKeys?.editorZoomKey(event, editor)
-    // Ctrl/⌘+Alt+0 (Fit width) has nothing to do: the systems always fill the width
-    if (!action || action === 'fitWidth') return
+    if (!action) return
     event.preventDefault()
-    if (action === 'fit') fitted = true
+    // Ctrl/⌘+0 selects Fit width (up to 100 %); Ctrl/⌘+Alt+0, the others' Fit width, too
+    if (action === 'fit' || action === 'fitWidth') fitted = true
     else zoomBy(action === 'actual' ? 1 : zoomStep(zoom, action === 'in' ? 1 : -1))
   }
 
@@ -1519,7 +1521,8 @@
         })}</span
       >
       <span>{controller.doc.global.timeSig.join('/')}</span>
-      {#await zoomGroup then { default: ZoomGroup }}
+      {#await Promise.all([zoomGroup, zoomLate]) then [{ default: ZoomGroup }, { lateText }]}
+        <!-- Fit width (up to 100 %) is the group's fit toggle; its key is Ctrl/⌘+0 -->
         <ZoomGroup
           {zoom}
           min={ZOOM_MIN}
@@ -1529,11 +1532,14 @@
             zoomOut: t('zoomOut'),
             zoomIn: t('zoomIn'),
             zoomLevel: t('zoomLevel'),
+            fitWidth: lateText(lang, 'fitWidthUpTo100'),
           }}
-          tip={(label, keys) => ({ title: keys ? `${label} (${shortcut(keys)})` : label })}
+          tip={(label, keys) => ({ title: keys ? `${label} (${shortcut('⌘0')})` : label })}
           onZoomTo={(next) => zoomBy(zoomTo(next))}
           onZoomOut={() => zoomBy(zoomStep(zoom, -1))}
           onZoomIn={() => zoomBy(zoomStep(zoom, 1))}
+          onFitWidth={() => (fitted = !fitted)}
+          fit={fitted ? 'width' : null}
           class="music-zoom"
           buttonClass="music-zoom-button"
           sliderClass="music-zoom-slider"

@@ -81,7 +81,8 @@
   background: var(--hover);
   color: var(--text);
 }
-.music-tool[aria-pressed='true'] {
+.music-tool[aria-pressed='true'],
+.music-zoom-button[aria-pressed='true'] {
   border-color: var(--music-selection);
   background: var(--music-selection);
   color: var(--accent-dark);
@@ -241,6 +242,7 @@
   flex: 1;
   min-width: 0;
   overflow: auto;
+  scrollbar-gutter: stable; /* Fit width's width never moves with the scrollbar (Zoom) */
   padding: var(--space-5);
   background: var(--canvas);
   outline: none;
@@ -915,7 +917,8 @@
   background: var(--hover);
 }
 /* The status bar's zoom group (docs/spec/music.md, Zoom and system spacing). */
-.music-zoom {
+.music-zoom,
+.music-zoom-slider {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -937,9 +940,6 @@
 .music-zoom-percent:hover {
   background: var(--hover);
   color: var(--text);
-}
-.music-zoom-slider {
-  display: flex;
 }
 .music-zoom-percent {
   width: 48px;
