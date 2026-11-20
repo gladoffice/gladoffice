@@ -29,6 +29,11 @@ describe('template author format', () => {
     expect(authorProblem('GPT 6.2 Astra xhigh')).toBeNull()
   })
 
+  it('accepts Claude Fable 5.2 alone as the author of the Fable video run', () => {
+    expect(authorProblem('Claude Fable 5.2')).toBeNull()
+    expect(authorProblem('Claude Fable 5.1')).not.toBeNull()
+  })
+
   it('rejects punctuation, lower-case or hyphenated GPT names, notes and a missing effort', () => {
     for (const author of [
       'GPT-6 Astra xhigh',

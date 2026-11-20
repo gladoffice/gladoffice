@@ -35,6 +35,8 @@ later change to them). Never write or edit `colorScheme.map` by hand.
   - Only the authoring model: no notes such as "copy reviewed by …" or "(configured)".
   - Templates from the video production line name their authoring model like any other
     template (owner decision, 2026-11-18).
+  - The video templates of the owner-approved Fable video run (2026-11-19) carry the author
+    `Claude Fable 5.2`, alone, without an effort (listed in `AUTHOR_NO_EFFORT`).
   - Templates made before 2026-10-08 20:42 (Europe/Paris; `created` before
     `2026-10-08T18:42:00Z`, when the design editor's templates moved into this project) end
     with ` O` (old, original: made without the design rules of TASTE.md):
