@@ -97,7 +97,7 @@ export const en = {
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz and Mediabunny (layout, fonts and video);',
   builtOn3d: 'three.js (3D models and scenes);',
   builtOnPictures:
-    'ONNX Runtime, U²-Net (removing image backgrounds) and MI-GAN (removing objects and blemishes);',
+    'ONNX Runtime, U²-Net (removing image backgrounds) and MI-GAN (removing objects and blemishes; it was trained on the Places2 dataset, which the dataset’s authors offer for academic research and education);',
   builtOnSpeech:
     "Kokoro, CMUdict, jieba and pypinyin (offline text to speech; the training data of Kokoro's Chinese voices was licensed from LongMaoData);",
   enginesText:
@@ -147,7 +147,7 @@ export const en = {
   noneTracking: 'No advertising, and no tracking by social media plugins.',
   noneAccounts: 'No accounts.',
   noneCookies:
-    'No cookies or similar data sent to a server. What GladOffice keeps in your browser (your settings, such as language, theme and the name you give for comments; recent files; recovery copies) is only there to make the app work: it stays in your browser, is never synced between devices, and is deleted when you clear your browser data for this site. The site itself is static; the app runs locally in your browser.',
+    'No cookies or similar data sent to a server. What GladOffice keeps in your browser (your settings, such as language, theme and the name you give for comments; recent files; recovery copies) is only there to make the app work: it stays in your browser, is never synced between devices, and is deleted when you clear your browser data for this site. In Settings you can export your settings to a file, if you choose with the documents stored in your browser, and import them again; the file stays wherever you save it, and AI provider keys are never exported. The site itself is static; the app runs locally in your browser.',
   noneFonts:
     'No external fonts. All fonts are hosted on our own domain; we do not use Google Fonts or any other font service.',
   noneResources:

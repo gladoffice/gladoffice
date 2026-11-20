@@ -21,7 +21,7 @@ const footer = (props: SiteFooterProps) =>
   JSDOM.fragment(render(components.SiteFooter, { props }).body).querySelector('footer')!
 
 describe('site footer', () => {
-  it('the site footer lists the logo, Styles, Knowledge, About, Privacy, Licenses and GitHub in that order', () => {
+  it('the site footer lists the logo, Styles, Knowledge, Licenses, Privacy, About and GitHub in that order', () => {
     const links = siteFooterLinks({
       labels,
       link: (target) => ({ href: `/${target}`, fileHref: `${target}.html` }),
@@ -30,17 +30,17 @@ describe('site footer', () => {
     expect(links.map((link) => link.id)).toEqual([
       'styles',
       'knowledge',
-      'about',
-      'privacy',
       'licenses',
+      'privacy',
+      'about',
       'github',
     ])
     expect(links.map((link) => link.label)).toEqual([
       'Styles',
       'Knowledge',
-      'About',
-      'Privacy',
       'Licenses',
+      'Privacy',
+      'About',
       'GitHub',
     ])
     const el = footer({
@@ -57,12 +57,12 @@ describe('site footer', () => {
     expect(anchors.slice(1).map((a) => a.textContent)).toEqual([
       'Styles',
       'Knowledge',
-      'About',
-      'Privacy',
       'Licenses',
+      'Privacy',
+      'About',
       'GitHub',
     ])
-    expect(anchors.filter((a) => a.getAttribute('aria-current') === 'page')).toEqual([anchors[3]])
+    expect(anchors.filter((a) => a.getAttribute('aria-current') === 'page')).toEqual([anchors[5]])
     expect(anchors[1]!.dataset.fileHref).toBe('styles.html')
     expect(anchors[2]!.dataset.fileHref).toBe('knowledge.html')
     // only GitHub leaves the site, safely and described
