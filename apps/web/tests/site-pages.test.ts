@@ -1260,9 +1260,9 @@ describe('site pages', () => {
       return main.slice(main.lastIndexOf('<p'))
     }
     expect(last(files['privacy.html']!)).toContain(
-      `<time datetime="${PRIVACY_UPDATED}">October 26, 2026</time>`,
+      `<time datetime="${PRIVACY_UPDATED}">November 20, 2026</time>`,
     )
-    expect(last(files['zh/privacy.html']!)).toContain('2026年10月26日')
+    expect(last(files['zh/privacy.html']!)).toContain('2026年11月20日')
     for (const lang of LANGS) {
       const date = new Intl.DateTimeFormat(htmlLang(lang), {
         dateStyle: 'long',
