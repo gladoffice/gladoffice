@@ -19,7 +19,7 @@ export default {
   menu: '菜单',
   home: '主页',
   pageTitle: 'GladOffice：在浏览器中使用的免费办公套件，AI可选',
-  slogan: '在浏览器中使用的免费办公套件，无需账号，没有追踪',
+  slogan: '免费office，统御众需，无需账号，没有追踪',
   sloganNote: '开源、纯静态、本地运行。AI可选：自备API密钥，或通过MCP使用Claude、Codex等AI订阅',
   openFile: '打开文件',
   openOrDropFile: '打开或拖入文件',
