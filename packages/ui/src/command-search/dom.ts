@@ -1,0 +1,179 @@
+// SPDX-License-Identifier: Apache-2.0
+// The generic adapter (docs/spec/command-search.md, The index and the adapters): an editor's
+// commands read from what it draws and from its menu bar models, so an editor's own adapter
+// is a few lines of data. Every control with a `data-command` in the editor's root is a
+// command: its name, shortcut, disabled state, place and whether Run may click it come from
+// the control itself.
+import {
+  isShown,
+  menuBarCommands,
+  revealInToolbar,
+  revealMenuBarRow,
+  type MenuModel,
+} from './reveal'
+import type { CommandPlace, CommandSearchSource, SearchCommand } from './types'
+
+/** A dictionary, flat or nested (`{ menu: { edit: 'Edit' } }`). */
+type Dictionary = { readonly [key: string]: string | Dictionary }
+
+export interface DomSourceOptions {
+  /** the alias file's key */
+  editor: string
+  /** the editor's root: every shown control with a `data-command` in it is a command */
+  root: () => Element | null | undefined
+  /** the menu bars whose rows are drawn only while open: each bar's selector in the root and its model */
+  menus?: () => readonly { bar: string; menus: readonly MenuModel[] }[]
+  /**
+   * The editor's dictionaries, each as [interface language, English]: a command named by a
+   * string of the first gets the same key's string of the second as its English name.
+   */
+  dictionaries?: () => readonly (readonly [Dictionary, Dictionary])[]
+  /** commands Run never clicks: destructive ones whose control does not ask first */
+  noRun?: readonly string[]
+  /** controls left out (a selector): what is no command of its own */
+  skip?: string
+  /**
+   * Commands with no control drawn now: shortcut-only and right-click-only ones, and controls
+   * of parts not drawn (another ribbon tab), with `reveal` for those that have a place
+   */
+  more?: () => readonly SearchCommand[]
+  reveal?: (id: string) => Element | null | undefined | Promise<Element | null | undefined>
+}
+
+/** Controls that are no command: the shared parts, and open menus (read from their models). */
+const SHARED =
+  '.gladoffice-file-menu, .gladoffice-quick-access, .gladoffice-command-search, .gladoffice-menu, [role="menu"], .gladoffice-menubar'
+
+/** Controls whose click only focuses them or opens a picker: their value is chosen in place. */
+const PICKER =
+  'input:not([type="checkbox"], [type="radio"], [type="button"], [type="file"]), select, textarea, [role="slider"], [role="spinbutton"], [role="combobox"], [aria-haspopup="listbox"], [aria-haspopup="dialog"][data-picker]'
+
+/** The name a control shows or is given, without the shortcut its tooltip adds. */
+function nameOf(control: Element): string {
+  const tip = control.getAttribute('title') ?? (control as HTMLElement).dataset?.tip ?? ''
+  return (
+    control.getAttribute('aria-label') ??
+    (tip.replace(/\s*\([^()]*\)$/, '') || control.textContent?.trim() || '')
+  ).trim()
+}
+
+/** The text of an element's label: its `aria-label`, or the elements it is labelled by. */
+function labelOf(element: Element): string {
+  const ids = element.getAttribute('aria-labelledby')
+  return (
+    element.getAttribute('aria-label') ??
+    (ids
+      ? ids
+          .split(/\s+/)
+          .map((id) => element.ownerDocument.getElementById(id)?.textContent?.trim() ?? '')
+          .join(' ')
+      : '')
+  ).trim()
+}
+
+/** The labelled groups a control is in, outermost first (a ribbon tab, then its group). */
+function pathOf(control: Element, root: Element): string[] {
+  const path: string[] = []
+  for (
+    let at = control.parentElement?.closest(
+      '[role="toolbar"], [role="group"], [role="tabpanel"], [role="region"]',
+    );
+    at && root.contains(at) && at !== root;
+    at = at.parentElement?.closest(
+      '[role="toolbar"], [role="group"], [role="tabpanel"], [role="region"]',
+    )
+  ) {
+    const label = labelOf(at)
+    if (label) path.unshift(label)
+  }
+  return path
+}
+
+/** Whether a control is listed: shown, or folded into a toolbar's More menu. */
+function listed(control: Element): boolean {
+  const hidden = control.closest('[hidden]')
+  if (hidden) return hidden.matches('[data-toolbar-group]')
+  return isShown(control)
+}
+
+/** English names by key: the interface language's strings to the English ones. */
+function englishNames(pairs: readonly (readonly [Dictionary, Dictionary])[]): Map<string, string> {
+  const names = new Map<string, string>()
+  const walk = (local: Dictionary, english: Dictionary) => {
+    for (const [key, value] of Object.entries(local)) {
+      const other = english[key]
+      if (typeof value === 'string') {
+        if (typeof other === 'string' && other !== value && !names.has(value))
+          names.set(value, other)
+      } else if (other && typeof other === 'object') walk(value, other)
+    }
+  }
+  for (const [local, english] of pairs) walk(local, english)
+  return names
+}
+
+export function domSource(options: DomSourceOptions): CommandSearchSource {
+  const noRun = new Set(options.noRun)
+  /** where each listed command is shown */
+  const places = new Map<string, string | null>()
+  return {
+    editor: options.editor,
+    async commands() {
+      const root = options.root()
+      const commands: SearchCommand[] = []
+      places.clear()
+      const add = (command: SearchCommand, place: string | null) => {
+        if (places.has(command.id)) return
+        places.set(command.id, place)
+        commands.push(command)
+      }
+      // the menus first: a command that is a menu row and a button is shown in its menu
+      for (const { bar, menus } of options.menus?.() ?? [])
+        for (const command of menuBarCommands(menus).commands)
+          add(noRun.has(command.id) ? { ...command, direct: false } : command, bar)
+      for (const control of root?.querySelectorAll<HTMLElement>('[data-command]') ?? []) {
+        const id = control.dataset.command!
+        if (
+          places.has(id) ||
+          control.closest(SHARED) ||
+          (options.skip && control.matches(options.skip)) ||
+          !listed(control)
+        )
+          continue
+        const tip = control.getAttribute('title') ?? control.dataset.tip ?? ''
+        const shortcut = /\(([^()]+)\)$/.exec(tip)?.[1]
+        const place: CommandPlace = control.closest('[role="tabpanel"]') ? 'ribbon' : 'toolbar'
+        add(
+          {
+            id,
+            name: nameOf(control),
+            path: pathOf(control, root!),
+            ...(shortcut ? { shortcut } : {}),
+            ...(control.matches(':disabled, [aria-disabled="true"]') ? { disabled: true } : {}),
+            place,
+            ...(noRun.has(id) || control.matches(PICKER) ? {} : { direct: true }),
+          },
+          '',
+        )
+      }
+      for (const command of (await options.more?.()) ?? []) add(command, null)
+      // the English names, from the editor's dictionaries
+      const english = englishNames(options.dictionaries?.() ?? [])
+      return commands.map((command) => {
+        const nameEn = command.nameEn ?? english.get(command.name)
+        return nameEn && nameEn !== command.name ? { ...command, nameEn } : command
+      })
+    },
+    reveal(id) {
+      const root = options.root()
+      const place = places.get(id)
+      if (place === undefined || !root) return null
+      if (place === null) return options.reveal?.(id) ?? null
+      if (place === '') return revealInToolbar(root, id)
+      const bar = root.querySelector(place)
+      const menus = options.menus?.().find((entry) => entry.bar === place)?.menus ?? []
+      // a menu bar folded into a toolbar's More menu shows its rows there
+      return bar && isShown(bar) ? revealMenuBarRow(bar, menus, id) : revealInToolbar(root, id)
+    },
+  }
+}

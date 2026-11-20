@@ -87,11 +87,32 @@ highlights it:
 - A command whose place cannot be shown right now (its panel is closed by the document's
   state) shows "Not available here right now".
 
-**Ready for an execute mode, not built** (owner, 2026-11-20): if running a command from the
-search is added later, it is a programmatic activation of the very control `reveal(id)`
-returns (its `click()`, a menu row's own click), never a second path to the command. So every
-adapter's `reveal` returns the activatable control itself (the button or menu row whose click
-runs the command), not a wrapper around it.
+## Run (owner, 2026-11-20)
+
+- A click anywhere on a row, or Enter, shows the command (above), as before.
+- A row whose command Run can activate has a small **Run** button at its end (a 24 px icon
+  button, lucide `play`, the toolbar buttons' look; every row keeps that column, so rows line
+  up with or without it). Its name and tooltip: **Run command (Shift+Enter)**, the key in the
+  platform's notation. Run, or Shift+Enter on the active row, closes the search, gives the
+  focus back to where the person was working (a text selection, a shape), opens what holds
+  the command as showing it does, and activates **the very control** `reveal(id)` returns
+  (its `click()`, a menu row's own click): never a second path to the command, so the result
+  is what a click does and is undone like any edit. Shift+Enter on a row without Run shows it.
+- Run = exactly what clicking that control does. So a command whose control opens a dialog,
+  panel or file picker has Run (Export…, Resize…, Keyboard shortcuts, Show layers): the
+  dialog opens as a click would. **No Run** for: (a) a control whose value is chosen in place
+  (a font or size list, a colour picker, a slider, a number or text field, a segmented value
+  picker), which a click only focuses or opens; (b) a submenu parent, which has no action of
+  its own; (c) a command disabled at that moment; (d) a destructive command whose control does
+  not ask for confirmation. The adapter marks each command (`direct`); when unsure, no Run.
+  The File menu's rows (but Open with, a submenu) and quick access's buttons have Run.
+- Each adapter's `reveal` returns the activatable control itself, never a wrapper.
+- Tests: `Run activates the shown control of a direct command, and Shift+Enter does too`,
+  `Run is offered only where a click on the control acts and it is enabled; Shift+Enter
+shows the others` (`packages/ui/tests/command-search.test.ts`); per editor `<editor>: the
+commands Run can activate`, the exact list of its direct command ids for review; E2E: Run
+  executes and Undo reverts it, Run is absent on a value-picker command, a click on the row
+  outside Run shows it.
 
 **The artboard editors' Ctrl/⌘K** (Design, Slides, Website & App, Video; owner, 2026-11-20):
 their own command list is merged into this search. Ctrl/⌘K opens the same search as the
@@ -120,10 +141,23 @@ search's own code in every editor (the editors' toast hosts differ).
   editor's list.
 - A command is `{ id, name, nameEn, path, shortcut?, disabled?, reason?, place }`;
   `place` is `menu`, `toolbar`, `ribbon`, `panel`, `shortcut` or `context`.
-- Shared helpers for adapters (`@gladoffice/ui/command-search`): `menuBarCommands` walks a
-  `MenuBar` model (submenus included) and `revealMenuBarRow` opens a menu and its submenus
-  and returns the row; `revealInToolbar` finds a button, through a More menu if folded;
-  `waitForElement` waits for a control to render.
+- **The generic adapter** (owner, 2026-11-20: an editor's adapter is a few lines of data;
+  logic two editors need is in the core): `domSource` (`packages/ui/src/command-search/dom.ts`)
+  reads every shown control with a `data-command` in the editor's root, and those folded into
+  a toolbar's More menu: the name is its `aria-label`, else its tooltip without the "(key)",
+  else its text; the shortcut is that "(key)"; disabled is `:disabled` or `aria-disabled`; the
+  path is the labels (`aria-label`, `aria-labelledby`) of the `toolbar`, `group`, `tabpanel`
+  and `region` roles around it, outermost first; the place is `ribbon` inside a tab panel, else
+  `toolbar`; Run is offered unless it is a value picker (an input, select, slider, spin button,
+  combobox or listbox popup) or listed in `noRun`. The editor's menu bar models add their rows
+  (menu rows first, so a command that is a row and a button is shown in its menu); English
+  names come by key from the editor's dictionaries ([interface language, English] pairs). The
+  editor gives only data: its root, its menu bars, its dictionaries, `noRun`, `skip`, and
+  `more` with `reveal` for what is not drawn now (shortcut-only and right-click-only rows,
+  another ribbon tab's controls). Where the generic rule lacks something, the markup is fixed
+  (a `data-command`, a labelled group), not the adapter.
+- Lower-level helpers (`menuBarCommands`, `revealMenuBarRow`, `revealInToolbar`,
+  `revealFileMenuRow`, `waitForElement`) serve `domSource` and an editor's `reveal`.
 
 ## Search quality
 
@@ -151,7 +185,7 @@ All new strings are in lazy dictionaries, `packages/ui/src/command-search/locale
 English as the source, loaded with the popover. The button's name in English ships with the
 quick-access group; in another language the button loads its dictionary the first time it is
 pointed at or focused, and its name and tooltip follow. Keys: `search`, `placeholder`,
-`noResults`, `shortcut`, `contextMenu`, `unavailable`, `quickAccess`, `results`, `disabled`.
+`noResults`, `shortcut`, `contextMenu`, `unavailable`, `quickAccess`, `results`, `runCommand`.
 The aliases are translated with them (the TR12 package).
 
 ## Acceptance (test names)
@@ -176,6 +210,9 @@ Unit and component tests:
   modal dialog)
 - `Control-Command-U opens the search on macOS; Option-Q does not`
 - `the reveal pulses with an accent outline and respects reduced motion`
+- `the generic adapter lists drawn controls and menu rows with their names, places and Run` and
+  `the generic adapter reveals a menu row, a drawn control, and nothing for an unknown id`
+  (`packages/ui/tests/command-search-dom.test.ts`)
 - `every alias key is a command id and the alias files have no empty entries`
   (`packages/ui/tests/command-search-aliases.test.ts`)
 - `every alias key is a command id and the alias files have no empty entries`
