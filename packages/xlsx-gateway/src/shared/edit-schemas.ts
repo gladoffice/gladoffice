@@ -202,12 +202,21 @@ export const workbookChartEditSchema = z
       .object({
         min: z.number().finite().nullable().optional(),
         max: z.number().finite().nullable().optional(),
+        /// GladOffice: the major unit (sheets-core chart-axes); null = automatic.
+        majorUnit: z.number().finite().positive().nullable().optional(),
       })
       .strict()
-      .refine((axis) => axis.min !== undefined || axis.max !== undefined, {
-        message: 'A value-axis edit needs min or max.',
-      })
+      .refine(
+        (axis) => axis.min !== undefined || axis.max !== undefined || axis.majorUnit !== undefined,
+        { message: 'A value-axis edit needs min, max or majorUnit.' },
+      )
       .optional(),
+    /// GladOffice (sheets-core chart-axes): series index → the value axis it plots on.
+    seriesAxis: z
+      .record(z.string().regex(/^[0-9]{1,3}$/), z.enum(['primary', 'secondary']))
+      .optional(),
+    /// GladOffice (sheets-core chart-axes): series index → its trendline; 'none' removes it.
+    trendlines: z.record(z.string().regex(/^[0-9]{1,3}$/), z.enum(['linear', 'none'])).optional(),
     /// Bar family gap between categories, % of one bar width.
     gapWidthPct: z.number().int().min(0).max(500).optional(),
     /// Doughnut hole diameter, % of chart size.
@@ -276,6 +285,8 @@ export const workbookChartEditSchema = z
       edit.grouping !== undefined ||
       edit.gridlines !== undefined ||
       edit.valueAxis !== undefined ||
+      (edit.seriesAxis && Object.keys(edit.seriesAxis).length > 0) ||
+      (edit.trendlines && Object.keys(edit.trendlines).length > 0) ||
       edit.gapWidthPct !== undefined ||
       edit.holeSizePct !== undefined ||
       edit.explosionPct !== undefined ||

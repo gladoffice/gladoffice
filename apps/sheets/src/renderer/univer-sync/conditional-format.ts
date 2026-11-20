@@ -13,7 +13,7 @@ import {
   type ThresholdReader,
   THRESHOLD_RANGE_CELL_CAP,
 } from '../cf-thresholds'
-import { WORST_FIRST_ICON_SETS } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
+import { iconSetConfigs, type CfValueConfig } from '@gladoffice/sheets-core/cf-scale-rules'
 import type {
   WorkbookCfState,
   WorkbookRangeResult,
@@ -400,25 +400,16 @@ export function buildConditionalRule(
   if (rule.ruleType === 'iconSet') {
     if (rule.cfvos.length < 3) return null
     const iconType = rule.iconSetName ?? '3TrafficLights1'
-    const count = rule.cfvos.length
     // xlsx cfvos are ascending thresholds (first one is the catch-all minimum);
-    // Univer wants a descending greaterThanOrEqual chain per icon.
-    const worstFirst = WORST_FIRST_ICON_SETS.has(iconType)
-    const configs = []
-    for (let index = count - 1; index >= 0; index -= 1) {
-      const cfvo = rule.cfvos[index]
-      if (!cfvo) return null
-      // The file's icon order runs worst-first; Univer's iconMap runs
-      // best-first except for the rating sets.
-      const fileIcon = rule.iconReverse ? count - 1 - index : index
-      const iconIndex = worstFirst ? fileIcon : count - 1 - fileIcon
-      configs.push({
-        iconType,
-        iconId: String(iconIndex),
-        operator: index > 0 && cfvo.gte === false ? 'greaterThan' : 'greaterThanOrEqual',
-        value: index === 0 ? { type: CFValueType.min } : toCfValue(cfvo),
-      })
-    }
+    // Univer wants a descending greaterThanOrEqual chain per icon (cf-scale-rules.ts).
+    const configs = iconSetConfigs(
+      iconType,
+      rule.cfvos.map((cfvo) => ({
+        value: toCfValue(cfvo) as CfValueConfig,
+        gte: cfvo.gte ?? undefined,
+      })),
+      rule.iconReverse,
+    )
     return builder
       .setIconSet({
         iconConfigs: configs as Parameters<typeof builder.setIconSet>[0]['iconConfigs'],

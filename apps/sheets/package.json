@@ -29,6 +29,7 @@
     "@gladoffice/pdf-text": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/pptx-render": "*",
+    "@gladoffice/sheets-core": "*",
     "@gladoffice/ui": "*",
     "@gladoffice/xlsx-gateway": "*",
     "@gladoffice/xlsx-wasm": "*",

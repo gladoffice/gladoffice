@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/sheets-agent.md, Chart axes.
+import { describe, expect, it } from 'vitest'
+import { chartAxesPatch, ChartAxesError } from '../src/chart-axes'
+
+const ser = (index: number) =>
+  `<c:ser><c:idx val="${index}"/><c:order val="${index}"/><c:tx><c:v>S${index}</c:v></c:tx>` +
+  `<c:cat><c:numRef><c:f>Sheet1!$A$2:$A$4</c:f></c:numRef></c:cat>` +
+  `<c:val><c:numRef><c:f>Sheet1!$B$2:$B$4</c:f></c:numRef></c:val><c:smooth val="0"/></c:ser>`
+
+const CHART =
+  '<c:chartSpace><c:chart><c:plotArea><c:layout/>' +
+  `<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>${ser(0)}${ser(1)}` +
+  '<c:marker val="1"/><c:axId val="10"/><c:axId val="20"/></c:lineChart>' +
+  '<c:catAx><c:axId val="10"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/>' +
+  '<c:axPos val="b"/><c:crossAx val="20"/></c:catAx>' +
+  '<c:valAx><c:axId val="20"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/>' +
+  '<c:axPos val="l"/><c:crossAx val="10"/><c:crosses val="autoZero"/><c:crossBetween val="between"/></c:valAx>' +
+  '</c:plotArea></c:chart></c:chartSpace>'
+
+describe('chart axes writers', () => {
+  it('the major unit sits after crossBetween and null removes it', () => {
+    const set = chartAxesPatch(CHART, { valueAxis: { majorUnit: 25 } })
+    expect(set).toContain('<c:crossBetween val="between"/><c:majorUnit val="25"/></c:valAx>')
+    expect(chartAxesPatch(set, { valueAxis: { majorUnit: null } })).toBe(CHART)
+    expect(() => chartAxesPatch(CHART, { valueAxis: { majorUnit: 0 } })).toThrow(ChartAxesError)
+  })
+
+  it('a series moves to a secondary axis of its own and back', () => {
+    const secondary = chartAxesPatch(CHART, { seriesAxis: { '1': 'secondary' } })
+    const groups = [...secondary.matchAll(/<c:lineChart>[\s\S]*?<\/c:lineChart>/g)].map((m) => m[0])
+    expect(groups).toHaveLength(2)
+    expect(groups[0]).toContain('<c:idx val="0"/>')
+    expect(groups[0]).not.toContain('<c:idx val="1"/>')
+    expect(groups[1]).toMatch(
+      /^<c:lineChart><c:grouping val="standard"\/><c:varyColors val="0"\/><c:ser><c:idx val="1"\/>[\s\S]*<c:marker val="1"\/><c:axId val="900000101"\/><c:axId val="900000102"\/><\/c:lineChart>$/,
+    )
+    expect(secondary).toContain(
+      '<c:valAx><c:axId val="900000102"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="r"/>',
+    )
+    expect(secondary).toMatch(/<c:catAx><c:axId val="900000101"\/>[\s\S]*?<c:delete val="1"\/>/)
+    const back = chartAxesPatch(secondary, { seriesAxis: { '1': 'primary' } })
+    expect(back).toBe(CHART)
+    expect(() =>
+      chartAxesPatch(back, { seriesAxis: { '0': 'secondary', '1': 'secondary' } }),
+    ).toThrow(/primary axis/)
+  })
+
+  it('a linear trendline goes before the series data and none removes it', () => {
+    const withLine = chartAxesPatch(CHART, { trendlines: { '0': 'linear' } })
+    expect(withLine).toContain(
+      '<c:tx><c:v>S0</c:v></c:tx><c:trendline><c:trendlineType val="linear"/><c:dispRSqr val="0"/><c:dispEq val="0"/></c:trendline><c:cat>',
+    )
+    expect(chartAxesPatch(withLine, { trendlines: { '0': 'none' } })).toBe(CHART)
+    const pie =
+      '<c:plotArea><c:pieChart><c:varyColors val="1"/>' + ser(0) + '</c:pieChart></c:plotArea>'
+    expect(() => chartAxesPatch(pie, { trendlines: { '0': 'linear' } })).toThrow(/trendline/)
+    expect(() => chartAxesPatch(CHART, { trendlines: { '7': 'linear' } })).toThrow(/no series 7/)
+  })
+})

@@ -10,7 +10,11 @@ import { UniverDataValidationPlugin } from '@univerjs/data-validation'
 import { UniverSheetsDataValidationPlugin } from '@univerjs/sheets-data-validation'
 import '@univerjs/sheets-data-validation/facade'
 import { UniverSheetsNotePlugin } from '@univerjs/preset-sheets-note'
-import type { WorkbookOperation } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import type {
+  AddConditionalFormatOperation,
+  WorkbookOperation,
+} from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
+import { iconSetSaveable } from '@gladoffice/xlsx-gateway/gateway/xlsx-cf'
 import { toSaveEdits, toSaveHyperlinkEdits, hyperlinkEditAt } from '../src/renderer/edit-journal'
 import {
   collectCfStates,
@@ -253,7 +257,7 @@ it('set_filter_criteria hides excluded rows and null clears criteria in grid and
   ])
 })
 
-const cfCases = [
+const cfCases: AddConditionalFormatOperation['rule'][] = [
   {
     kind: 'number',
     operator: 'greaterThan',
@@ -263,7 +267,22 @@ const cfCases = [
   { kind: 'text', operator: 'contains', text: 'West', format: { fontColor: '#9C0006' } },
   { kind: 'colorScale', minColor: '#F8696B', midColor: '#FFEB84', maxColor: '#63BE7B' },
   { kind: 'dataBar', color: '#638EC6' },
-] as const
+  // docs/spec/sheets-agent.md, Icon sets and thresholds
+  {
+    kind: 'iconSet',
+    icons: '3Arrows',
+    thresholds: [
+      { type: 'num', value: 2 },
+      { type: 'percent', value: 80, gte: false },
+    ],
+  },
+  {
+    kind: 'dataBar',
+    color: '#63BE7B',
+    min: { type: 'num', value: 0 },
+    max: { type: 'percentile', value: 90 },
+  },
+]
 it.each(cfCases)(
   'add_conditional_format installs a $kind rule for grid and save and undo removes it',
   async (rule) => {
@@ -297,8 +316,35 @@ it.each(cfCases)(
           expect.objectContaining({ color: '#63BE7B' }),
         ],
       })
-    if (rule.kind === 'dataBar')
+    if (rule.kind === 'dataBar' && !('min' in rule))
       expect(detail).toMatchObject({ type: 'dataBar', config: { positiveColor: '#638EC6' } })
+    if (rule.kind === 'dataBar' && 'min' in rule)
+      expect(detail).toMatchObject({
+        type: 'dataBar',
+        config: { min: { type: 'num', value: 0 }, max: { type: 'percentile', value: 90 } },
+      })
+    if (rule.kind === 'iconSet') {
+      expect(detail).toMatchObject({
+        type: 'iconSet',
+        isShowValue: true,
+        config: [
+          {
+            iconType: '3Arrows',
+            iconId: '0',
+            operator: 'greaterThan',
+            value: { type: 'percent', value: 80 },
+          },
+          {
+            iconType: '3Arrows',
+            iconId: '1',
+            operator: 'greaterThanOrEqual',
+            value: { type: 'num', value: 2 },
+          },
+          { iconType: '3Arrows', iconId: '2', value: { type: 'min' } },
+        ],
+      })
+      expect(iconSetSaveable((detail as { config: unknown }).config)).toBe(true)
+    }
     expect(collectCfStates(f.runtime, f.state)).toEqual([
       { sheetId: 'data', rules: [{ ranges: [area], stopIfTrue: false, rule: detail }] },
     ])
@@ -324,7 +370,7 @@ it('clear_conditional_formats removes every rule from grid and save and undo res
   expect(f.sheet().getConditionalFormattingRules()).toEqual([])
   expect(collectCfStates(f.runtime, f.state)).toEqual([{ sheetId: 'data', rules: [] }])
   await undo(f)
-  expect(f.sheet().getConditionalFormattingRules()).toHaveLength(4)
+  expect(f.sheet().getConditionalFormattingRules()).toHaveLength(cfCases.length)
   expect(collectCfStates(f.runtime, f.state)).toEqual(before)
 })
 

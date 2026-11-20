@@ -60,6 +60,18 @@ export function payloadFileSheets(
       ...state,
       autoFilter: filterRange ? { ...state.autoFilter!, range: filterRange } : null,
       hiddenRows: state.hiddenRows.flatMap((row) => cell(row, 0)?.startRow ?? []),
+      rowOutline: new Map(
+        [...state.rowOutline].flatMap(([row, level]) => {
+          const moved = cell(row, 0)
+          return moved ? [[moved.startRow, level] as const] : []
+        }),
+      ),
+      colOutline: new Map(
+        [...state.colOutline].flatMap(([column, level]) => {
+          const moved = cell(0, column)
+          return moved ? [[moved.startColumn, level] as const] : []
+        }),
+      ),
       notes: state.notes.flatMap((note) => {
         const moved = cell(note.row, note.column)
         return moved ? [{ ...note, row: moved.startRow, column: moved.startColumn }] : []

@@ -11,6 +11,12 @@ import { LEGACY_ENCODING_BY_LANG } from '@gladoffice/platform/text'
 
 import { columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import {
+  outlineLevelRuns,
+  SUBTOTAL_FUNCTION,
+  subtotalFormula,
+  subtotalGroups,
+} from '@gladoffice/sheets-core/outline-subtotal'
+import {
   appendSymbol,
   type AdvancedFilterColumn,
   type AdvancedFilterCriteria,
@@ -442,21 +448,12 @@ export function insertSubtotals(
     return { ok: false, message: 'appSubtotalSameColumns' }
   const body = values.slice(1)
   if (body.length === 0) return { ok: false, message: 'appRangeNoDataRows' }
-  // SUBTOTAL function numbers: 9 = SUM, 3 = COUNTA, 1 = AVERAGE.
-  const fn = config.agg === 'sum' ? 9 : config.agg === 'count' ? 3 : 1
-  const groups: { label: string; startAbs: number; endAbs: number }[] = []
-  let currentLabel = String(body[0]?.[groupOffset] ?? '')
-  let groupStart = startRow + 1
-  for (let index = 1; index <= body.length; index++) {
-    const label = index < body.length ? String(body[index]?.[groupOffset] ?? '') : null
-    if (label !== currentLabel) {
-      groups.push({ label: currentLabel, startAbs: groupStart, endAbs: startRow + index })
-      if (label !== null) {
-        currentLabel = label
-        groupStart = startRow + 1 + index
-      }
-    }
-  }
+  const fn = SUBTOTAL_FUNCTION[config.agg]
+  const groups = subtotalGroups(body.map((row) => row[groupOffset])).map((group) => ({
+    label: group.label,
+    startAbs: startRow + 1 + group.start,
+    endAbs: startRow + 1 + group.end,
+  }))
   if (groups.length > 200) return { ok: false, message: 'appSubtotalTooManyGroups' }
   const writeTotalRow = (row: number, label: string, from: number, to: number): void => {
     const labelCell = worksheet.getRange(row, config.groupCol, 1, 1)
@@ -468,7 +465,7 @@ export function insertSubtotals(
       // later style-only mutation loses its original command trigger on Redo
       // and Univer's formula interceptor treats it as a cleared formula.
       valueCell.setValue({
-        f: `=SUBTOTAL(${fn},$${valueColumn}$${from + 1}:$${valueColumn}$${to + 1})`,
+        f: subtotalFormula(fn, valueColumn, from, to),
         s: { bl: 1 },
       })
     }
@@ -705,23 +702,7 @@ export function applyOutline(
 
   // Group/Ungroup shifts each contiguous run of equal levels by ±1
   // (levels clamp to 0-7). Runs already at the boundary are skipped.
-  const delta = action === 'group' ? 1 : -1
-  const ops: { start: number; end: number; level: number }[] = []
-  let runStart = start
-  let runLevel = entries.get(start)?.level ?? 0
-  const closeRun = (runEnd: number): void => {
-    const level = Math.min(7, Math.max(0, runLevel + delta))
-    if (level !== runLevel) ops.push({ start: runStart, end: runEnd, level })
-  }
-  for (let index = start + 1; index <= end; index += 1) {
-    const level = entries.get(index)?.level ?? 0
-    if (level !== runLevel) {
-      closeRun(index - 1)
-      runStart = index
-      runLevel = level
-    }
-  }
-  closeRun(end)
+  const ops = outlineLevelRuns((index) => entries.get(index)?.level ?? 0, start, end, action)
   if (ops.length === 0) {
     return {
       changed: false,

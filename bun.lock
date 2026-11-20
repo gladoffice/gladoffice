@@ -307,6 +307,7 @@
         "@gladoffice/pdf-text": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-render": "*",
+        "@gladoffice/sheets-core": "*",
         "@gladoffice/ui": "*",
         "@gladoffice/xlsx-gateway": "*",
         "@gladoffice/xlsx-wasm": "*",
@@ -628,6 +629,7 @@
         "@gladoffice/pptx-ops": "*",
         "@gladoffice/pptx-render": "*",
         "@gladoffice/scene3d-core": "*",
+        "@gladoffice/sheets-core": "*",
         "@gladoffice/stylepick": "*",
         "@gladoffice/svg": "*",
         "@gladoffice/templates": "*",
@@ -1143,6 +1145,18 @@
         "meshoptimizer": "1.1.1",
         "typescript": "^5.9.3",
         "vite": "^7.3.7",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/sheets-core": {
+      "name": "@gladoffice/sheets-core",
+      "version": "0.1.0",
+      "dependencies": {
+        "@gladoffice/xlsx-gateway": "*",
+      },
+      "devDependencies": {
+        "@types/node": "^24.10.1",
+        "typescript": "^5.9.3",
         "vitest": "^4.1.12",
       },
     },
@@ -1922,6 +1936,8 @@
     "@gladoffice/scene3d-core": ["@gladoffice/scene3d-core@workspace:packages/scene3d-core"],
 
     "@gladoffice/sheets": ["@gladoffice/sheets@workspace:apps/sheets"],
+
+    "@gladoffice/sheets-core": ["@gladoffice/sheets-core@workspace:packages/sheets-core"],
 
     "@gladoffice/stylepick": ["@gladoffice/stylepick@workspace:packages/stylepick"],
 

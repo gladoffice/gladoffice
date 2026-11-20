@@ -74,6 +74,7 @@
     "@gladoffice/pptx-ops": "*",
     "@gladoffice/pptx-render": "*",
     "@gladoffice/scene3d-core": "*",
+    "@gladoffice/sheets-core": "*",
     "@gladoffice/stylepick": "*",
     "@gladoffice/svg": "*",
     "@gladoffice/templates": "*",

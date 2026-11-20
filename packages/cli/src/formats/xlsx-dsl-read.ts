@@ -71,6 +71,7 @@ export async function readWorkbookMeta(source: Buffer): Promise<WorkbookMeta> {
       hiddenRows: [...xml.matchAll(/<row\b[^>]*\br="(\d+)"[^>]*\bhidden="(?:1|true)"/g)].map(
         (m) => Number(m[1]) - 1,
       ),
+      ...outlineLevels(xml),
       notes: await readNotes(zip, sheet.path),
       pivots: await readPivots(zip, sheet.path),
     })
@@ -89,6 +90,28 @@ export async function readWorkbookMeta(source: Buffer): Promise<WorkbookMeta> {
     tableNames,
     sheets: states,
   }
+}
+
+/** The outline levels the worksheet's rows and columns carry (group_rows / group_cols start from them). */
+function outlineLevels(xml: string): {
+  rowOutline: Map<number, number>
+  colOutline: Map<number, number>
+} {
+  const rowOutline = new Map<number, number>()
+  for (const m of xml.matchAll(/<row\b([^>]*)>/g)) {
+    const row = /\br="(\d+)"/.exec(m[1]!)?.[1]
+    const level = Number(/\boutlineLevel="(\d+)"/.exec(m[1]!)?.[1] ?? 0)
+    if (row !== undefined && level > 0) rowOutline.set(Number(row) - 1, level)
+  }
+  const colOutline = new Map<number, number>()
+  for (const m of xml.matchAll(/<col\b([^>]*?)\/?>/g)) {
+    const min = Number(/\bmin="(\d+)"/.exec(m[1]!)?.[1] ?? 0)
+    const max = Number(/\bmax="(\d+)"/.exec(m[1]!)?.[1] ?? min)
+    const level = Number(/\boutlineLevel="(\d+)"/.exec(m[1]!)?.[1] ?? 0)
+    if (min > 0 && level > 0)
+      for (let col = min; col <= max; col += 1) colOutline.set(col - 1, level)
+  }
+  return { rowOutline, colOutline }
 }
 
 /** Name and output area of every pivot table anchored on the worksheet. */

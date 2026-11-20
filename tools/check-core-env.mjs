@@ -52,6 +52,7 @@ const CORE = [
   'ooxml-repair',
   'pipelines',
   'scene3d-core',
+  'sheets-core',
   ...ENGINES,
 ]
 
