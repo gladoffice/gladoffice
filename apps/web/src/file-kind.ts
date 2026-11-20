@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { FEATURE_3D, FEATURE_SVG, FEATURE_VIDEO } from '@gladoffice/platform/features'
+import { writeLocalPref } from '@gladoffice/platform/local-pref'
 import {
   homeCardRegistry,
   kindRegistry,
@@ -240,13 +241,9 @@ function chosenEditor(choice: EditorChoice): EditorKind {
   return choice.editors[0]!
 }
 
-export function rememberEditor(choice: EditorChoice, kind: EditorKind): void {
-  try {
-    localStorage.setItem(choiceKey(choice), kind)
-  } catch {
-    // storage blocked: the choice lasts for this tab only
-  }
-}
+/** with blocked storage, the choice lasts for this tab only */
+export const rememberEditor = (choice: EditorChoice, kind: EditorKind): void =>
+  writeLocalPref(choiceKey(choice), kind)
 
 const GLAD_KINDS = new Set(['deck', 'site', 'app', 'video'])
 

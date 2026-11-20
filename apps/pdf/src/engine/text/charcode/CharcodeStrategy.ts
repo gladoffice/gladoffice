@@ -3,6 +3,7 @@
 // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
 // Strategy for resolving Unicode chars to font-specific charcodes when writing
 // new text into an existing embedded subset font.
+import { readLocalPref } from '@gladoffice/platform/local-pref';
 export type CharcodeStrategy =
   | 'helvetica' // Legacy: always fall back to Helvetica for new chars.
   | 'cmap' // Parse the embedded font's cmap table.
@@ -30,12 +31,8 @@ export function getActiveCharcodeStrategy(): CharcodeStrategy {
   } catch {
     /* ignore malformed URL */
   }
-  try {
-    const fromLs = window.localStorage.getItem(STORAGE_KEY);
-    if (fromLs && isStrategy(fromLs)) return fromLs;
-  } catch {
-    /* localStorage may be disabled */
-  }
+  const fromLs = readLocalPref(STORAGE_KEY);
+  if (fromLs && isStrategy(fromLs)) return fromLs;
   return DEFAULT_CHARCODE_STRATEGY;
 }
 

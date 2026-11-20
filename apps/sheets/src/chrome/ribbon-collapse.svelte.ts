@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { platformShortcuts, type Lang } from '@gladoffice/i18n'
+import { writeLocalPref } from '@gladoffice/platform/local-pref'
 import { isRibbonToggleShortcut, readRibbonCollapsed, RIBBON_TOGGLE_SHORTCUT } from '@gladoffice/ui'
 
 /**
@@ -22,11 +23,7 @@ export class RibbonCollapse {
 
   toggle = (): void => {
     this.collapsed = !this.collapsed
-    try {
-      localStorage.setItem(this.storageKey, this.collapsed ? '1' : '0')
-    } catch {
-      /* private mode or quota: the toggle still works for this session */
-    }
+    writeLocalPref(this.storageKey, this.collapsed ? '1' : '0')
   }
 
   /** Call from every tab's click handler. */

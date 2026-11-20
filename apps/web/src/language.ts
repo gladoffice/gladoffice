@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { htmlDir, htmlLang, isLang, normalizeLang, type Lang } from '@gladoffice/i18n'
+import { readLocalPref } from '@gladoffice/platform/local-pref'
 
 // The reader's explicit choice lives in localStorage so it applies before the
 // first paint and is visible to same-origin editor frames. Until they choose,
@@ -9,12 +10,8 @@ const languageKey = 'gladoffice-lang'
 export { nativeLanguageNames } from './language-names'
 
 function storedLanguage(): Lang | undefined {
-  try {
-    const value = localStorage.getItem(languageKey)
-    return isLang(value) ? value : undefined
-  } catch {
-    return undefined
-  }
+  const value = readLocalPref(languageKey)
+  return isLang(value) ? value : undefined
 }
 
 /** The first browser language GladOffice supports, else English. */

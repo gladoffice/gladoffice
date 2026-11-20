@@ -7,6 +7,7 @@
  * works in blank cells and sheets larger than the used-data extent.
  */
 import type { IRange, IScale } from '@univerjs/core'
+import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 import {
   IRenderManagerService,
   SheetExtension,
@@ -112,22 +113,11 @@ export function crossHighlightRects(
 const STORAGE_KEY = 'ai-sheets-cross-highlight'
 
 /** The persisted View-tab toggle; defaults to off (also headless-safe). */
-export function loadCrossHighlightPreference(): boolean {
-  try {
-    return window.localStorage.getItem(STORAGE_KEY) === '1'
-  } catch {
-    // No localStorage (tests, blocked storage): the safe default is off.
-    return false
-  }
-}
+export const loadCrossHighlightPreference = (): boolean => readLocalPref(STORAGE_KEY) === '1'
 
-export function storeCrossHighlightPreference(enabled: boolean): void {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, enabled ? '1' : '0')
-  } catch {
-    // Preference stays session-only when storage is unavailable.
-  }
-}
+/** without storage the preference stays session-only */
+export const storeCrossHighlightPreference = (enabled: boolean): void =>
+  writeLocalPref(STORAGE_KEY, enabled ? '1' : '0')
 
 interface CrossHighlightOptions {
   readonly theme: () => CrossHighlightTheme

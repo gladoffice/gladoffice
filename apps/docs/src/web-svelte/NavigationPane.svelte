@@ -2,6 +2,7 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { writeLocalPref } from '@gladoffice/platform/local-pref'
   import type { Editor } from '@tiptap/core'
   import type { Node as PmNode } from '@tiptap/pm/model'
   import { TextSelection, type Transaction } from '@tiptap/pm/state'
@@ -279,11 +280,7 @@
       (width = Math.min(maximumWidth, Math.max(minimumWidth, startW + event.clientX - startX)))
     const end = () => {
       resizeCleanup?.()
-      try {
-        localStorage.setItem(WIDTH_KEY, String(width))
-      } catch {
-        /* Storage can be disabled. */
-      }
+      writeLocalPref(WIDTH_KEY, String(width))
     }
     resizeCleanup = () => {
       el.removeEventListener('pointermove', move)
@@ -503,11 +500,7 @@
           maximumWidth,
           Math.max(minimumWidth, displayedWidth + (e.key === 'ArrowLeft' ? -10 : 10)),
         )
-        try {
-          localStorage.setItem(WIDTH_KEY, String(width))
-        } catch {
-          /* Optional preference. */
-        }
+        writeLocalPref(WIDTH_KEY, String(width))
       }
     }}
   ></div>

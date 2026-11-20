@@ -1,27 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
+
 export type RibbonDensity = 'full' | 'compact' | 'collapsed'
 const STORAGE_KEY = 'gladoffice-docs.ribbonCollapsed'
 
 export function readRibbonDensity(): RibbonDensity {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY)
-    return value === '1' || value === 'collapsed'
-      ? 'collapsed'
-      : value === 'compact'
-        ? 'compact'
-        : 'full'
-  } catch {
-    return 'full'
-  }
+  const value = readLocalPref(STORAGE_KEY)
+  return value === '1' || value === 'collapsed'
+    ? 'collapsed'
+    : value === 'compact'
+      ? 'compact'
+      : 'full'
 }
-export function writeRibbonDensity(value: RibbonDensity): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, value)
-  } catch {
-    /* Session preferences still work without storage. */
-  }
-}
+/** without storage, the choice lasts for the session */
+export const writeRibbonDensity = (value: RibbonDensity): void => writeLocalPref(STORAGE_KEY, value)
 export function ribbonDensityShortcut(
   event: KeyboardEvent,
   isMac: boolean,
