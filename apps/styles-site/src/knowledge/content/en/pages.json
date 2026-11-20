@@ -68,11 +68,21 @@
             ]
           },
           {
-            "text": "**Settings**, the gear in the top bar, holds a few choices that apply at once: whether Home shows its heading and the card descriptions, and, in a browser, whether a middle click opens links in a new browser tab.",
+            "text": "**Settings**, the gear in the top bar, holds choices that apply at once: **Your name**, the one name put on your PDF annotations and your Design and Presentation comments; **Motion** (follow the system, full, reduced or none); whether Home shows its heading and the card descriptions; and, in a browser, whether a middle click opens links in a new browser tab.",
             "src": [
               "docs/spec/shell.md › Settings",
               "apps/web/src/settings/locales/en.ts",
-              "apps/web/tests/components/settings-dialog.test.ts the Settings dialog lists Links and Home and applies each change at once"
+              "apps/web/tests/components/settings-dialog.test.ts the Settings dialog lists Links and Home and applies each change at once",
+              "docs/spec/shell.md › Settings (You, Motion)",
+              "apps/web/src/settings/locales/en.ts settingsName settingsMotion"
+            ]
+          },
+          {
+            "text": "Settings › **Back up** has **Export settings**, which saves your choices, Home layout, theme, language and each editor's preferences to a file, and **Import settings…**, which brings them back here or on another device. AI provider keys are never exported. In a browser, the export can also hold the documents stored in that browser.",
+            "src": [
+              "docs/spec/shell.md › Settings (Back up)",
+              "apps/web/src/settings/locales/en.ts settingsBackup settingsExport settingsImport settingsExportKeys settingsExportDocuments",
+              "apps/web/tests/settings-transfer.test.ts settings export and import round trip by category"
             ]
           },
           {
@@ -99,7 +109,7 @@
       {
         "h2": "Built-in AI models",
         "paragraphs": [
-          "A few tools run an AI model on your device. Each model downloads once from GladOffice's own site, the first time you use its tool, and works offline after that. They need no AI provider and are separate from the AI assistant."
+          "A few tools run an AI model on your device. In a browser, each model downloads once from GladOffice's own site, the first time you use its tool, and works offline after that; the desktop app has them built in. They need no AI provider and are separate from the AI assistant."
         ],
         "list": [
           {
