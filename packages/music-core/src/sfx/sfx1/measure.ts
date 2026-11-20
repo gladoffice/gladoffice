@@ -9,25 +9,25 @@ import { renderRaw, renderSfx1 } from './render'
 import { SFX1_AUTHOR, SFX1_CATEGORIES, type Sfx1Module } from './types'
 
 /** a one-shot lasts at most this long */
-export const MAX_ONE_SHOT = 3.5
+const MAX_ONE_SHOT = 3.5
 /** a loop lasts this long */
-export const LOOP_SECONDS = [4, 10] as const
+const LOOP_SECONDS = [4, 10] as const
 /** quieter than this (10 ms RMS, dBFS) is silence */
-export const SILENCE_DB = -60
+const SILENCE_DB = -60
 /** the longest silence allowed at the start, inside and at the end of a one-shot (seconds) */
-export const MAX_LEAD = 0.05
-export const MAX_GAP = 0.4
-export const MAX_TAIL = 0.3
+const MAX_LEAD = 0.05
+const MAX_GAP = 0.4
+const MAX_TAIL = 0.3
 /** the longest silence inside a loop */
-export const MAX_LOOP_GAP = 0.1
+const MAX_LOOP_GAP = 0.1
 /** consecutive samples at the raw peak that count as a flat top (hard clipping) */
-export const FLAT_TOP = 4
+const FLAT_TOP = 4
 /** a laptop loudness under this is a warning */
-export const LAPTOP_WARN = -30
+const LAPTOP_WARN = -30
 
 const db = (v: number) => (v > 0 ? 20 * Math.log10(v) : -Infinity)
 
-export function peak(x: ArrayLike<number>): number {
+function peak(x: ArrayLike<number>): number {
   let p = 0
   for (let i = 0; i < x.length; i++) p = Math.max(p, Math.abs(x[i]!))
   return p
@@ -39,14 +39,14 @@ export function rms(x: ArrayLike<number>, from = 0, to = x.length): number {
   return to > from ? Math.sqrt(s / (to - from)) : 0
 }
 
-export function mean(x: ArrayLike<number>): number {
+function mean(x: ArrayLike<number>): number {
   let s = 0
   for (let i = 0; i < x.length; i++) s += x[i]!
   return s / x.length
 }
 
 /** the longest run of samples within 1e-9 (relative) of the peak */
-export function flatTop(x: ArrayLike<number>): number {
+function flatTop(x: ArrayLike<number>): number {
   const top = peak(x)
   if (!top) return 0
   let run = 0
@@ -59,7 +59,7 @@ export function flatTop(x: ArrayLike<number>): number {
 }
 
 /** 10 ms frames: true where the frame's RMS is under SILENCE_DB */
-export function silentFrames(x: ArrayLike<number>, sr: number): boolean[] {
+function silentFrames(x: ArrayLike<number>, sr: number): boolean[] {
   const hop = Math.max(1, Math.round(0.01 * sr))
   const out: boolean[] = []
   for (let at = 0; at < x.length; at += hop)
@@ -68,7 +68,7 @@ export function silentFrames(x: ArrayLike<number>, sr: number): boolean[] {
 }
 
 /** seconds of silence at the start, the longest inside and at the end */
-export function silences(x: ArrayLike<number>, sr: number): { lead: number; gap: number; tail: number } {
+function silences(x: ArrayLike<number>, sr: number): { lead: number; gap: number; tail: number } {
   const frames = silentFrames(x, sr)
   const hop = Math.max(1, Math.round(0.01 * sr)) / sr
   let lead = 0
@@ -86,7 +86,7 @@ export function silences(x: ArrayLike<number>, sr: number): { lead: number; gap:
 }
 
 /** the 99th percentile of |x[i+1] − x[i]| */
-export function stepP99(x: ArrayLike<number>): number {
+function stepP99(x: ArrayLike<number>): number {
   const d = new Float64Array(x.length - 1)
   for (let i = 0; i < d.length; i++) d[i] = Math.abs(x[i + 1]! - x[i]!)
   d.sort()
@@ -125,7 +125,7 @@ export function loopSeam(x: ArrayLike<number>, sr: number) {
   }
 }
 
-export interface SoundCheck {
+interface SoundCheck {
   errors: string[]
   warnings: string[]
   metrics: {

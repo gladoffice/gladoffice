@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import * as sound from './warning'
+import { info } from './warning'
 import { expectSound } from './expect-sound'
 import { rms } from './measure'
 import { renderSfx1 } from './render'
@@ -14,7 +15,7 @@ describe('warning', () => {
     const sr = 44_100
     const x = renderSfx1(sound, sr)
     const first = Math.round(0.023 * sr)
-    const shift = Math.round(0.52 * sound.info.seconds * sr)
+    const shift = Math.round(0.52 * info.seconds * sr)
     let aa = 0
     let bb = 0
     let ab = 0

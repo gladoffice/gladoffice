@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import * as sound from './paper-rustle'
+import { info } from './paper-rustle'
 import { expectSound } from './expect-sound'
 import { renderSfx1 } from './render'
 import { rms, slopeRms } from './measure'
@@ -25,7 +26,7 @@ describe('paper-rustle', () => {
     }
     let crisp = 0
     for (const fraction of [0.13, 0.46, 0.79]) {
-      const t = fraction * sound.info.seconds
+      const t = fraction * info.seconds
       if (bright(t + 0.002, 0.009) > 1.16 * bright(t - 0.026, 0.017)) crisp++
     }
     expect(crisp).toBeGreaterThanOrEqual(2)

@@ -8,8 +8,8 @@
  * first); a tag's kind only decides where the view lists it.
  */
 
-export const TAG_KINDS = ['game-scene', 'game-genre', 'occasion', 'topic', 'feel'] as const
-export type TagKind = (typeof TAG_KINDS)[number]
+const TAG_KINDS = ['game-scene', 'game-genre', 'occasion', 'topic', 'feel'] as const
+type TagKind = (typeof TAG_KINDS)[number]
 
 const kind = (k: TagKind, ids: readonly string[]) => ids.map((id) => [id, k] as const)
 
@@ -86,7 +86,7 @@ export const TAGS: ReadonlyMap<string, TagKind> = new Map([
 ])
 
 /** the kinds the view's Games filter lists */
-export const GAME_KINDS: readonly TagKind[] = ['game-scene', 'game-genre']
+const GAME_KINDS: readonly TagKind[] = ['game-scene', 'game-genre']
 
 export const isGameTag = (tag: string): boolean => GAME_KINDS.includes(TAGS.get(tag)!)
 

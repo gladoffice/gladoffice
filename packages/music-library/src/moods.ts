@@ -15,7 +15,7 @@ export const MOODS = [
   ...['energetic', 'driving', 'confident', 'determined', 'epic'],
   ...['mysterious', 'tense', 'dark'],
 ] as const
-export type Mood = (typeof MOODS)[number]
+type Mood = (typeof MOODS)[number]
 
 /** an old mood word and the mood it now is (a synonym or a near kind of it) */
 export const MOOD_ALIASES: Readonly<Record<string, Mood>> = {

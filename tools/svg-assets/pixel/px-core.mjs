@@ -143,7 +143,7 @@ function parseTile(value) {
  * `{ errors, warnings, asset }`; `asset` (when there are no errors) is the normalised
  * asset `buildSvg` takes. `expectId`: the id the file name gives.
  */
-export function checkPx(parsed, palettes, { expectId } = {}) {
+function checkPx(parsed, palettes, { expectId } = {}) {
   const errors = parsed.problems.map((p) => ({ ...p }))
   const warnings = []
   const error = (rule, message, line) => errors.push({ rule, message, line })
@@ -279,7 +279,7 @@ export function checkPx(parsed, palettes, { expectId } = {}) {
 }
 
 /** The lowest row with a painted pixel (-1 for an empty frame). */
-export function lowestRow(pixels) {
+function lowestRow(pixels) {
   for (let y = pixels.length - 1; y >= 0; y--) if (pixels[y].some((c) => c !== null)) return y
   return -1
 }
@@ -383,7 +383,7 @@ function assetMetadata(asset, palette) {
  * (`data-gladoffice-slot="sprite"`, `data-gladoffice-skin="<frame>"`); only the first
  * shows, the others have `opacity="0"`.
  */
-export function buildSvg(asset, palette) {
+function buildSvg(asset, palette) {
   const colours = paletteColours(palette)
   const order = [...colours.keys()]
   const [W, H] = asset.grid
@@ -420,7 +420,7 @@ export function compilePx(text, palettes, options) {
 }
 
 /** CIE L* (0–100) of a `#rrggbb` colour. */
-export function lightness(hex) {
+function lightness(hex) {
   const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
   const [r, g, b] = [1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16) / 255))
   const y = 0.2126 * r + 0.7152 * g + 0.0722 * b
