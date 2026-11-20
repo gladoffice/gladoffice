@@ -20,10 +20,10 @@ export default {
   settingsLoadFailed: 'Settings could not load: {error}',
   menu: 'Menu',
   home: 'Início',
-  pageTitle: 'GladOffice: Office gratuito no seu navegador, IA opcional',
-  slogan: 'Office gratuito no seu navegador, sem conta e sem rastreamento',
+  pageTitle: 'GladOffice: suíte de escritório gratuita online e offline + IA',
+  slogan: 'Uma suíte de escritório gratuita para a todos governar. Sem conta, sem rastreamento',
   sloganNote:
-    'Código aberto, totalmente estático e local. IA opcional com sua própria chave de API ou, via MCP, com uma assinatura de Claude, Codex ou outra IA',
+    'Suíte de escritório de código aberto para navegador e desktop, totalmente estática e local. IA opcional com sua própria chave de API ou, via MCP, com uma assinatura do Claude, do Codex ou de outra IA',
   openFile: 'Abrir arquivo',
   openOrDropFile: 'Abrir ou soltar um arquivo',
   hiddenHomeItems: 'Itens ocultos',

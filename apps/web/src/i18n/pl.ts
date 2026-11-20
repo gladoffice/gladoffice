@@ -20,10 +20,10 @@ export default {
   settingsLoadFailed: 'Settings could not load: {error}',
   menu: 'Menu',
   home: 'Strona główna',
-  pageTitle: 'GladOffice: Darmowy pakiet biurowy w przeglądarce, opcjonalna AI',
-  slogan: 'Darmowy pakiet biurowy w przeglądarce, bez konta, bez śledzenia',
+  pageTitle: 'GladOffice: Darmowy pakiet biurowy online i offline + AI',
+  slogan: 'Jeden darmowy pakiet biurowy, by wszystkimi rządzić. Bez konta, bez śledzenia',
   sloganNote:
-    'Otwarty kod, w pełni statyczne i lokalne działanie. Opcjonalna AI z własnym kluczem API lub przez MCP z subskrypcją Claude, Codex albo innej AI',
+    'Pakiet biurowy o otwartym kodzie, w wersji przeglądarkowej i komputerowej, w pełni statyczny i lokalny. Opcjonalna AI z własnym kluczem API lub przez MCP z subskrypcją usługi AI, takiej jak Claude czy Codex',
   openFile: 'Otwórz plik',
   openOrDropFile: 'Otwórz lub upuść plik',
   hiddenHomeItems: 'Ukryte elementy',

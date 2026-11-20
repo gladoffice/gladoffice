@@ -20,10 +20,11 @@ export default {
   settingsLoadFailed: 'Settings could not load: {error}',
   menu: 'Menu',
   home: 'Laman utama',
-  pageTitle: 'GladOffice: Office percuma dalam pelayar anda, AI pilihan',
-  slogan: 'Office percuma dalam pelayar anda, tanpa akaun, tanpa penjejakan',
+  pageTitle: 'GladOffice: Set perisian pejabat percuma dalam talian dan luar talian + AI',
+  slogan:
+    'Satu set perisian pejabat percuma untuk menguasai semuanya. Tanpa akaun, tanpa penjejakan',
   sloganNote:
-    'Sumber terbuka, sepenuhnya statik dan setempat. AI pilihan dengan kunci API anda sendiri, atau melalui MCP dengan langganan Claude, Codex atau AI lain',
+    'Set perisian pejabat sumber terbuka untuk pelayar dan desktop, sepenuhnya statik dan berjalan secara setempat. AI tersedia sebagai pilihan: gunakan kunci API anda sendiri atau sambungkan langganan Claude, Codex atau perkhidmatan AI lain melalui MCP',
   openFile: 'Buka fail',
   openOrDropFile: 'Buka atau lepaskan fail',
   hiddenHomeItems: 'Item tersembunyi',

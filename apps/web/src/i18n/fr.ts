@@ -20,10 +20,10 @@ export default {
   settingsLoadFailed: 'Settings could not load: {error}',
   menu: 'Menu',
   home: 'Accueil',
-  pageTitle: 'GladOffice : Suite bureautique gratuite dans votre navigateur, IA en option',
-  slogan: 'Suite bureautique gratuite dans votre navigateur, sans compte ni pistage',
+  pageTitle: 'GladOffice : suite bureautique gratuite en ligne et hors ligne avec IA',
+  slogan: 'Une suite bureautique gratuite pour les gouverner toutes. Sans compte ni pistage',
   sloganNote:
-    'Open source, entièrement statique et locale. IA en option avec votre clé d’API, ou via MCP avec un abonnement à Claude, Codex ou une autre IA',
+    'Suite bureautique open source, dans le navigateur et en application de bureau, entièrement statique et locale. IA en option avec votre propre clé d’API ou, via MCP, avec un abonnement à Claude, à Codex ou à une autre IA',
   openFile: 'Ouvrir un fichier',
   openOrDropFile: 'Ouvrir ou déposer un fichier',
   hiddenHomeItems: 'Éléments masqués',
