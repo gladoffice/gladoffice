@@ -258,13 +258,25 @@
     <HexAlphaPicker color={normalizeHex(pattern[side])} onChange={pick} height={120} />
     <div class="hex-row">
       <span class="hex-label">HEX</span>
-      <HexField class="hex-input" label="HEX" color={normalizeHex(pattern[side])} onChange={pick} />
+      <HexField
+        class="hex-input"
+        label="HEX"
+        data-command="picker.hex-alpha.Color"
+        color={normalizeHex(pattern[side])}
+        onChange={pick}
+      />
     </div>
   {:else if tab === 'solid' || !gradient}
     <HexAlphaPicker color={normalizeHex(solidColor)} {onChange} height={168} />
     <div class="hex-row">
       <span class="hex-label">HEX</span>
-      <HexField class="hex-input" label="HEX" color={normalizeHex(solidColor)} {onChange} />
+      <HexField
+        class="hex-input"
+        label="HEX"
+        data-command="picker.hex-alpha.Color"
+        color={normalizeHex(solidColor)}
+        {onChange}
+      />
       {#if canEyeDrop}
         <button
           type="button"

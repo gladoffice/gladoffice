@@ -11,6 +11,7 @@
     class: className = '',
     onChange,
     onStart,
+    ...rest
   }: {
     /** any CSS colour `parseColor` reads */
     color: string
@@ -21,6 +22,8 @@
     onChange: (hex: string) => void
     /** typing begins (one undo step for the editors) */
     onStart?: (() => void) | undefined
+    /** other attributes for the input, such as an editor's `data-command` */
+    [attribute: `data-${string}`]: string | undefined
   } = $props()
 
   const clean = (value: string) => value.replace(/[^0-9a-f]+/gi, '').slice(0, 8)
@@ -35,6 +38,7 @@
 </script>
 
 <input
+  {...rest}
   class={className}
   value="#{text}"
   aria-label={label}

@@ -24,7 +24,9 @@ describe('color parsing', () => {
     expect(colorKey('#ABC')).toBe('#aabbcc')
     expect(colorKey('rgba(255, 0, 0, 0.5)')).toBe('#ff0000')
     expect(formatColor(parseColor('rgba(255,0,0,0.5)')!)).toBe('#ff000080')
-    expect(parseColor('hsl(0 0% 0%)')).toBeNull()
+    // hsl() reads too (@gladoffice/ui/color); keywords that are no colour do not
+    expect(parseColor('hsl(0 0% 0%)')).toEqual({ r: 0, g: 0, b: 0, a: 1 })
+    expect(parseColor('currentColor')).toBeNull()
   })
 })
 
