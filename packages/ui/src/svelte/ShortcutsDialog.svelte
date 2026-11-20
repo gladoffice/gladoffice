@@ -116,12 +116,29 @@
 </dialog>
 
 <style>
+  /* the frame's spacing and title are restated with a class's weight: an editor whose own
+     reset beats the zero-specificity frame (the artboard island) still shows the frame
+     (packages/ui/src/dialog-frame.css holds the values) */
   .gladoffice-shortcuts {
     width: 640px;
     max-height: 85vh;
     margin: auto;
+    padding: 20px;
+    border: 1px solid var(--border);
     overflow: auto;
     outline: 0;
+  }
+  .gladoffice-shortcuts .gladoffice-dialog-header {
+    margin: 0 0 16px;
+  }
+  .gladoffice-shortcuts .gladoffice-dialog-title {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .gladoffice-shortcuts .gladoffice-dialog-close {
+    margin-block: -4px;
+    margin-inline-end: -6px;
   }
   .shortcuts-filter {
     box-sizing: border-box;
