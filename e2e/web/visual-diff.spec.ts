@@ -322,13 +322,6 @@ async function selectText(frame: FrameLocator) {
   return element
 }
 
-/** a command from the command palette (Commands in the top bar) */
-async function paletteCommand(frame: FrameLocator, label: string) {
-  await frame.getByTitle('Search all commands (Ctrl+K)').click()
-  await frame.getByRole('textbox', { name: 'Search commands' }).fill(label)
-  await frame.getByRole('dialog', { name: 'Commands' }).getByText(label, { exact: true }).click()
-}
-
 /** a File menu item (its name may end with its shortcut) */
 async function fileMenuItem(frame: FrameLocator, label: string) {
   await frame.locator('.gladoffice-file-menu-trigger').click()
@@ -356,30 +349,24 @@ const loadedOnUse: [string, (frame: FrameLocator) => Promise<void>][] = [
     },
   ],
   [
-    'dialog commands',
-    async (frame) => {
-      await frame.getByTitle('Search all commands (Ctrl+K)').click()
-      await expect(frame.getByRole('dialog', { name: 'Commands' })).toBeVisible()
-    },
-  ],
-  [
     'dialog shortcuts',
     async (frame) => {
-      await paletteCommand(frame, 'Keyboard shortcuts')
+      await frame.locator('[data-command="shortcuts.list"]').click()
       await expect(frame.getByRole('dialog', { name: /shortcuts/i })).toBeVisible()
     },
   ],
   [
     'dialog custom shows',
     async (frame) => {
-      await paletteCommand(frame, 'Custom slide show…')
+      await frame.locator('[data-command="toolbar.top.Slide show options"]').click()
+      await frame.locator('[data-command="toolbar.top.Custom slide show…"]').click()
       await expect(frame.getByRole('dialog', { name: 'Custom Shows' })).toBeVisible()
     },
   ],
   [
     'dialog bulk',
     async (frame) => {
-      await paletteCommand(frame, 'Bulk create from spreadsheet…')
+      await fileMenuItem(frame, 'Bulk create')
       await expect(frame.getByRole('dialog', { name: 'Bulk create' })).toBeVisible()
     },
   ],

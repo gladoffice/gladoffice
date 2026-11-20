@@ -106,9 +106,8 @@ template controls and layout pickers keep every option, including New slide with
 layout in the horizontal phone filmstrip. Slide and Section Zoom stack previews on
 phones so thumbnails stay within their own selectable cards. A native media picker is
 checked by inserting a real clip. My Templates offers a visible delete action on
-touch screens. Resize and Commands remain available through the File menu when
-their toolbar buttons are hidden. The command palette has a touch-accessible Close
-button. Applying a template and cancelling its replacement choices work on phones.
+touch screens. Resize remains available through the File menu when its toolbar button
+is hidden; command search, in quick access, stays on the File row. Applying a template and cancelling its replacement choices work on phones.
 
 Artboard acceptance (`e2e/web/narrow-slides-dialogs.spec.ts` and
 `e2e/web/narrow-design-dialogs.spec.ts`):

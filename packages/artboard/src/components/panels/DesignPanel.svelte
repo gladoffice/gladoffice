@@ -270,6 +270,7 @@
     title={backUnavailable}
     onclick={backToTemplate}
     data-back-to-template
+    data-command="panel.design.Back to the template’s design"
   >
     <Icon icon={Undo2} size={14} />
     {t('Back to the template’s design')}
@@ -341,6 +342,7 @@
           disabled={busy || !!editor.masterView}
           onclick={() => fileInput?.click()}
           data-import-designmd
+          data-command="panel.design.Import DESIGN.md…"
         >
           <Icon icon={FileUp} size={14} />
           {t('Import DESIGN.md…')}
@@ -466,6 +468,7 @@
         disabled={!!editor.masterView}
         onclick={() => (editor.activePanel = 'templates')}
         data-change-layout
+        data-command="panel.design.Change layout"
       >
         <Icon icon={LayoutTemplate} size={14} />
         {t('Change layout')}

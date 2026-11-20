@@ -86,7 +86,14 @@ highlights it:
   More (…) menu opens that menu first and the row there pulses. The button takes the focus.
 - **Ribbon controls** (Docs, Sheets, PDF): the ribbon switches to the tab that holds the
   control (a collapsed ribbon shows it), then the control takes the focus and pulses.
-- **Artboard top bar and panels**: as toolbar buttons; a command in a top-bar menu opens it.
+- **Artboard top bar and panels**: as toolbar buttons. The artboard lists what it draws now
+  (the top bar, the context toolbar for what is selected, the side panel's tabs and an open
+  panel, the page strip, the speaker notes, a video's timeline, the status bar), each control
+  by its `data-command`; a closed menu, popover or side panel is found by its opener (the
+  Slide show options button, Position, Line height & letter spacing, each panel tab), whose
+  aliases name what it holds ("align left" finds Position). The Keyboard shortcuts list gives
+  the shortcut-only commands and the page's or selection's right-click menu the context-only
+  ones. `reveal` returns the control whose click runs the command.
 - **Commands with no visible place**: a shortcut-only command shows a short note "Shortcut:
   X", a context-menu-only one "In the right-click menu"; nothing opens.
 - A command whose place cannot be shown right now (its panel is closed by the document's
@@ -122,7 +129,10 @@ commands Run can activate`, the exact list of its direct command ids for review;
 **The artboard editors' Ctrl/⌘K** (Design, Slides, Website & App, Video; owner, 2026-11-20):
 their own command list is merged into this search. Ctrl/⌘K opens the same search as the
 button (it activates the quick-access Search button), the old list's UI is gone, and its
-commands are search entries through the artboard's adapter, its keywords as aliases.
+commands are search entries through the artboard's adapter, its keywords as aliases. Their
+Keyboard shortcuts list shows "Search commands" with both keys. Acceptance: `Ctrl/⌘K opens
+the command search, as the button does (it was the Commands palette)`
+(`packages/artboard/src/components/command-search.test.ts`).
 
 The pulse: a 2 px outline in the editor's accent (`--accent`) with a 2 px offset, three
 soft pulses over about 1.5 s; with reduced motion it is a steady outline for 1.5 s.
