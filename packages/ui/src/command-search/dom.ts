@@ -254,3 +254,27 @@ export function domSource(options: DomSourceOptions): CommandSearchSource {
     },
   }
 }
+
+/**
+ * The commands of a part that is not drawn now (another ribbon tab), read as `domSource` reads
+ * a drawn one by drawing the part off screen for a moment, as a tab panel named `label`:
+ * `draw` mounts it into the element it is given and returns the function that unmounts it.
+ */
+export async function drawnOffscreen(
+  label: string,
+  draw: (target: HTMLElement) => () => void,
+  options: Omit<DomSourceOptions, 'root' | 'editor'> = {},
+): Promise<SearchCommand[]> {
+  const target = document.body.appendChild(document.createElement('div'))
+  target.style.cssText = 'position: fixed; left: -100000px; top: 0'
+  const panel = target.appendChild(document.createElement('div'))
+  panel.setAttribute('role', 'tabpanel')
+  panel.setAttribute('aria-label', label)
+  const undraw = draw(panel)
+  try {
+    return [...(await domSource({ ...options, editor: '', root: () => target }).commands())]
+  } finally {
+    undraw()
+    target.remove()
+  }
+}

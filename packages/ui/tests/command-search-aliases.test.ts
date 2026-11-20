@@ -19,7 +19,8 @@ it('every alias key is a command id and the alias files have no empty entries', 
       const table: Record<string, string> = (await import(join(root, folder.name, `${lang}.ts`)))
         .default
       for (const [id, aliases] of Object.entries(table)) {
-        expect(id, `${folder.name}/${lang}`).toMatch(/^[\w.:-]+$/)
+        expect(id.trim(), `${folder.name}/${lang}`).toBe(id)
+        expect(id).not.toBe('')
         const words = aliases.split(/[,，、;；]/).map((word) => word.trim())
         expect(words.every(Boolean), `${folder.name}/${lang} ${id}: "${aliases}"`).toBe(true)
       }

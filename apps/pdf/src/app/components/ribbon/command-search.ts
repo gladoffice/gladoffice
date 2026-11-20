@@ -13,6 +13,7 @@ import { uiLang } from '@gladoffice/i18n/lazy-strings';
 import {
   commandSelector,
   domSource,
+  drawnOffscreen,
   waitForElement,
   type SearchCommand,
 } from '@gladoffice/ui/command-search';
@@ -45,37 +46,29 @@ type TabCommand = SearchCommand & { menu?: string };
 /** A ribbon tab's commands, read by `domSource` from the tab drawn off screen. */
 async function tabCommands(tab: RibbonTab): Promise<TabCommand[]> {
   const rows: RibbonMenuRows = new Map();
-  const target = document.body.appendChild(document.createElement('div'));
-  target.style.cssText = 'position: fixed; left: -100000px; top: 0';
-  const panel = target.appendChild(document.createElement('div'));
-  panel.setAttribute('role', 'tabpanel');
-  panel.setAttribute('aria-label', i18next.t(`ribbon.tabs.${tab}`));
-  const drawn = mount(CONTENT[tab], {
-    target: panel,
-    context: new Map([[RIBBON_MENU_ROWS, rows]]),
-  });
-  flushSync();
-  try {
-    const source = domSource({ editor: 'pdf', root: () => target, noRun: NO_RUN });
-    const commands: TabCommand[] = [...(await source.commands())];
-    // a menu button's rows, under the button
-    for (const button of [...commands])
-      for (const row of rows.get(button.id)?.() ?? [])
-        if (row !== 'separator' && row.command)
-          commands.push({
-            id: row.command,
-            name: row.label,
-            path: [...button.path, button.name],
-            ...(button.disabled || row.disabled ? { disabled: true } : {}),
-            place: 'ribbon',
-            direct: !NO_RUN.includes(row.command),
-            menu: button.id,
-          });
-    return commands;
-  } finally {
-    void unmount(drawn);
-    target.remove();
-  }
+  const commands: TabCommand[] = await drawnOffscreen(
+    i18next.t(`ribbon.tabs.${tab}`),
+    (target) => {
+      const drawn = mount(CONTENT[tab], { target, context: new Map([[RIBBON_MENU_ROWS, rows]]) });
+      flushSync();
+      return () => void unmount(drawn);
+    },
+    { noRun: NO_RUN },
+  );
+  // a menu button's rows, under the button
+  for (const button of [...commands])
+    for (const row of rows.get(button.id)?.() ?? [])
+      if (row !== 'separator' && row.command)
+        commands.push({
+          id: row.command,
+          name: row.label,
+          path: [...button.path, button.name],
+          ...(button.disabled || row.disabled ? { disabled: true } : {}),
+          place: 'ribbon',
+          direct: !NO_RUN.includes(row.command),
+          menu: button.id,
+        });
+  return commands;
 }
 
 export function source(ctx: { root: () => HTMLElement | undefined }) {

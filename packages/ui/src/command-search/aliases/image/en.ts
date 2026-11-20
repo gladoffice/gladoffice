@@ -44,8 +44,10 @@ export default {
   'image.image.rotate-angle': 'turn, angle, tilt, straighten, degrees, free rotate',
   'image.image.flip-horizontal': 'mirror, reflect, flip',
   'image.image.flip-vertical': 'mirror, reflect, flip, upside down',
-  'image.image.remove-background': 'cutout, cut out, bg, background eraser, transparent background, isolate',
-  'image.image.recognise-text': 'ocr, recognize text, extract text, read text, scan text, copy text',
+  'image.image.remove-background':
+    'cutout, cut out, bg, background eraser, transparent background, isolate',
+  'image.image.recognise-text':
+    'ocr, recognize text, extract text, read text, scan text, copy text',
   'image.image.libraryInsert': 'stock photo, clip art, picture library, image library',
   // Filter
   'image.filter.liquify': 'warp, push, distort, reshape, slim',
@@ -60,7 +62,8 @@ export default {
   'image.filter.emboss': 'relief, raised, stamp effect',
   'image.filter.findEdges': 'outline, edge detection, sketch',
   // tools
-  'image.tool.move': 'drag, position, arrange, shift, transform, free transform, scale layer, resize layer, rotate layer, skew, perspective',
+  'image.tool.move':
+    'drag, position, arrange, shift, transform, free transform, scale layer, resize layer, rotate layer, skew, perspective',
   'image.tool.selectRect': 'marquee, rectangle selection, box select',
   'image.tool.selectEllipse': 'marquee, circle selection, oval select',
   'image.tool.lasso': 'freehand selection, draw selection',

@@ -38,7 +38,8 @@ export default {
   'music.pianoKeyboard': 'piano, keys, virtual keyboard, midi keyboard',
   'music.tab.tracks': 'instruments, parts, mixer, add track, new track, add instrument, new part',
   'music.tab.master': 'master volume, reverb, mix',
-  'music.tab.song': 'structure, song form, sections, arrangement, new section, add section, verse, chorus, bridge',
+  'music.tab.song':
+    'structure, song form, sections, arrangement, new section, add section, verse, chorus, bridge',
   'music.tab.marks':
     'articulations, slur, add slur, remove slur, legato, phrase, dynamics, forte, piano, hairpin, crescendo, diminuendo, ornament, trill, mordent, tremolo, technique, pizzicato, arco, ottava, 8va, lyrics, words, expression, dolce, rehearsal mark',
   'music.exportMusicXml': 'xml, musescore, sibelius, finale',

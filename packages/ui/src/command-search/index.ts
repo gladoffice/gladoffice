@@ -16,4 +16,4 @@ export {
   waitForElement,
 } from './reveal'
 export { revealFileMenuRow } from './file-menu'
-export { domSource, type DomSourceOptions } from './dom'
+export { domSource, drawnOffscreen, type DomSourceOptions } from './dom'
