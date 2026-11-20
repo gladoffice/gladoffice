@@ -239,6 +239,7 @@ export async function mountEditor(
         finishPending: () => props.editor?.finishPending(),
         undo: () => (props.editor ? props.editor.undo() : doc.undo()),
         name: (key) => text(strings, uiLang(props.lang), key),
+        lang: () => props.lang,
       })
     : undefined
   const loadStrings = async (lang: string) => {

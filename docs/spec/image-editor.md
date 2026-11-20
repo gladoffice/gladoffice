@@ -1545,7 +1545,10 @@ it imports a small loader (`src/agent/open.ts`) whose chunk lists them for prelo
     (`direction` left or right, 90°, or `angle` in degrees, −359.9 to 359.9, clockwise
     positive: Image › Rotate by angle…, the same code, so the canvas grows to the turned
     bounds with transparent corners and white masks, the selection turns with it and a
-    multiple of 90° is the lossless turn; give one of the two; owner request, 2026-11-21);
+    multiple of 90° is the lossless turn; give one of the two; owner request, 2026-11-21;
+    the step of any other angle is named as the dialog's, `rotateAngle` of the late
+    dictionary in the interface language, which the surface loads before it applies;
+    English on the command line);
   - **select:** all, none, invert, feather, rectangle, ellipse, by colour (a point or a
     colour, tolerance, contiguous), subject (the cut-out model), and **by description**
     (only when the provider's model reads pictures: the model answers with a box or points
