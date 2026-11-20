@@ -66,8 +66,13 @@ Owner decision 2026-11-20 with the coordinator's constraint on macOS:
   editor's order. No match shows **No results**.
 - ARIA: the field is a `combobox` with `aria-controls` and `aria-activedescendant`; the list
   a `listbox` of `option`s.
-- Code: the popover, the matcher, the index, the strings and the aliases load on first use
-  (one dynamic import from the quick-access group), never in a first open. Its styles go
+- Code (owner, 2026-11-20): a first open carries only the button and its key handler; the
+  popover, the matcher, the index, the generic adapter, Run and the English strings are ONE
+  lazy chunk shared by every editor (`command-search`, `commandSearch` in
+  `apps/web/config/shared-helpers.ts`), loaded on the first click or key; another language's
+  strings and an editor's aliases are fetched for the one language and editor that need them,
+  and each editor's small adapter loads on use too. The first-open caps grow only by what the
+  button and key handler measure, plus a tiny margin. Its styles go
   into the document once from that chunk (`stylesOnce`), so it needs no stylesheet request.
 
 ## Acting on a result: show it, never run it
