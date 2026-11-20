@@ -12,7 +12,9 @@ export const IMAGE_EDITOR_BROTLI = 260 * 1024
  * (`editor-preload.json` → `opening.image`), Brotli: its size at the end of the tools series
  * rounded up to the next KiB. Nothing of the full editor may add to it.
  */
-export const PICTURE_FIRST_OPEN_BROTLI = 93 * 1024
+// owner 2026-11-20: unified Keyboard shortcuts button (93 → 93.25 KiB: the shared button in
+// the FileMenu chunk measured 95,458 B; the list itself loads on use)
+export const PICTURE_FIRST_OPEN_BROTLI = 93.25 * 1024
 const PICTURE_PATCH_BROTLI = 20 * 1024
 const pictureModule = /packages\/image-editor\/src\//
 const patchModule = /packages\/image-editor\/src\/patch(?:match|\.worker)\.ts/

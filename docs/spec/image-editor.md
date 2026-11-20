@@ -1471,8 +1471,8 @@ with a permissive licence); load everything on use.
   which pays for the shared zoom keys (`@gladoffice/ui/zoom-keys`, in the `FileMenu`
   chunk every editor but Design and Slides opens with).
 - The whole editor with every module loaded may reach 260 KiB Brotli, and the first open
-  stays within 93 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
-  2026-11-11); `tools/check-web-build.mjs` checks both, and every final report gives both
+  stays within 93.25 KiB Brotli (92.3 KiB at the end of the tools series; owner decision,
+  2026-11-11; 93 KiB until the owner's unified Keyboard shortcuts button, 2026-11-20); `tools/check-web-build.mjs` checks both, and every final report gives both
   sizes. The format modules are counted apart, as before. The whole-editor total counts
   one locale chunk, the largest, since only one loads (owner decision, 2026-11-19); English
   is counted with the editor's own code.
