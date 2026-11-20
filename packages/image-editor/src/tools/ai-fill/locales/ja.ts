@@ -4,5 +4,5 @@ import type { en } from './en'
 export default {
   aiFill: 'AI',
   aiFillHint:
-    'Remove an object or blemish with an AI model. The first use downloads it (about 14 MB).',
+    'AIモデルで不要な物や汚れを取り除きます。初回利用時にモデルをダウンロードします（約14 MB）。',
 } satisfies Record<keyof typeof en, string>

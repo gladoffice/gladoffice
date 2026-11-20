@@ -2,8 +2,8 @@
 import type { en } from './en'
 
 export default {
-  rotateAngle: 'Rotate by angle',
-  rotateAngleField: 'Angle',
-  rotateAngleHint: 'Positive turns clockwise, negative counter-clockwise.',
-  transform: 'Transform',
+  rotateAngle: 'Draaien met instelbare hoek',
+  rotateAngleField: 'Hoek',
+  rotateAngleHint: 'Een positieve waarde draait met de klok mee, een negatieve tegen de klok in.',
+  transform: 'Transformeren',
 } satisfies Record<keyof typeof en, string>

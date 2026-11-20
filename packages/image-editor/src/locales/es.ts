@@ -65,9 +65,9 @@ export default {
   background: 'Fondo',
   zoomIn: 'Acercar',
   zoomOut: 'Alejar',
-  zoomLevel: 'Zoom level',
-  fitWidth: 'Fit width',
-  fitPage: 'Fit width & height',
+  zoomLevel: 'Nivel de zoom',
+  fitWidth: 'Ajustar al ancho',
+  fitPage: 'Ajustar al ancho y al alto',
   pictureSize: '{width} × {height} px',
   cannotOpen: 'Esta imagen no se puede abrir aquí.',
   heicUnsupported:

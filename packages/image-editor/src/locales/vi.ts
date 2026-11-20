@@ -63,9 +63,9 @@ export default {
   background: 'Nền',
   zoomIn: 'Phóng to',
   zoomOut: 'Thu nhỏ',
-  zoomLevel: 'Zoom level',
-  fitWidth: 'Fit width',
-  fitPage: 'Fit width & height',
+  zoomLevel: 'Mức thu phóng',
+  fitWidth: 'Vừa chiều rộng',
+  fitPage: 'Vừa chiều rộng và chiều cao',
   pictureSize: '{width} × {height} px',
   cannotOpen: 'Không thể mở hình ảnh này tại đây.',
   heicUnsupported:

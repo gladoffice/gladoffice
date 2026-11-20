@@ -14,8 +14,8 @@ export default {
   aiSettings: 'AI-instellingen',
   aiSettingsTip: 'AI met je eigen API-sleutel',
   github: 'GladOffice op GitHub',
-  info: 'Information',
-  downloadSettings: 'Download & settings',
+  info: 'Informatie',
+  downloadSettings: 'Download en instellingen',
   menu: 'Menu',
   home: 'Start',
   pageTitle: 'GladOffice: Gratis Office in je browser, optionele AI',
@@ -512,10 +512,11 @@ export default {
   installSwitchLight: 'Overschakelen naar de lichte versie',
   installStorage: 'Opslag',
   installStorageUsed: 'Gebruikt: ongeveer {size}',
-  installStorageApp: 'App & editors',
-  installStorageContent: 'Templates, pictures & fonts',
-  installStorageTools: 'Tool files (older formats, OCR, background removal, AI fill)',
-  installStoragePart: '{name}: about {size}',
+  installStorageApp: 'App en editors',
+  installStorageContent: 'Sjablonen, afbeeldingen en lettertypen',
+  installStorageTools:
+    'Bestanden voor hulpfuncties (oudere bestandsindelingen, OCR, achtergrondverwijdering, vullen met AI)',
+  installStoragePart: '{name}: ca. {size}',
   installClearOffline: 'Offline downloads wissen',
   installClearOfflineWithSize: 'Offline downloads wissen (ongeveer {size})',
   installClearedOffline:
@@ -524,9 +525,9 @@ export default {
     'Ongeveer {size} vrijgemaakt. Overgeschakeld naar Web-app · licht; kies opnieuw volledig om alle functies offline te houden.',
   installClearAll: 'Alle gegevens wissen…',
   installClearOfflineNote:
-    'Everything downloaded for offline use goes, and downloads again when next used. Your documents, settings and AI keys stay.',
+    'Alle offline downloads worden verwijderd. Bij het volgende gebruik worden ze opnieuw gedownload. Je documenten, instellingen en API-sleutels voor AI blijven behouden.',
   installClearAllNote:
-    'Also clears settings, recent files, AI keys and recovery copies of unsaved documents. Files saved on your computer are not affected.',
+    'Verwijdert ook de instellingen, de lijst met recente bestanden, API-sleutels voor AI en herstelkopieën van niet-opgeslagen documenten. Bestanden die op je computer zijn opgeslagen, blijven behouden.',
   installClearAllTitle: 'Alle GladOffice-gegevens op dit apparaat wissen?',
   installClearAllSettings:
     'Instellingen: thema, taal, indeling van de startpagina en de andere keuzes',

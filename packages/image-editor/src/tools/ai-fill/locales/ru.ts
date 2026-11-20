@@ -2,7 +2,7 @@
 import type { en } from './en'
 
 export default {
-  aiFill: 'AI',
+  aiFill: 'ИИ',
   aiFillHint:
-    'Remove an object or blemish with an AI model. The first use downloads it (about 14 MB).',
+    'Удалите объект или дефект с помощью модели ИИ. При первом использовании модель скачается (около 14 MB).',
 } satisfies Record<keyof typeof en, string>

@@ -64,9 +64,9 @@ export default {
   background: 'बैकग्राउंड',
   zoomIn: 'ज़ूम इन',
   zoomOut: 'ज़ूम आउट',
-  zoomLevel: 'Zoom level',
-  fitWidth: 'Fit width',
-  fitPage: 'Fit width & height',
+  zoomLevel: 'ज़ूम स्तर',
+  fitWidth: 'चौड़ाई में फ़िट करें',
+  fitPage: 'चौड़ाई और ऊँचाई में फ़िट करें',
   pictureSize: '{width} × {height} पिक्सेल',
   cannotOpen: 'इस इमेज को यहाँ खोला नहीं जा सकता।',
   heicUnsupported:

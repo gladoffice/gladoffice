@@ -2,8 +2,9 @@
 import type { en } from './en'
 
 export default {
-  rotateAngle: 'Rotate by angle',
-  rotateAngleField: 'Angle',
-  rotateAngleHint: 'Positive turns clockwise, negative counter-clockwise.',
-  transform: 'Transform',
+  rotateAngle: 'Xoay theo góc chỉ định',
+  rotateAngleField: 'Góc',
+  rotateAngleHint:
+    'Giá trị dương xoay theo chiều kim đồng hồ, giá trị âm xoay ngược chiều kim đồng hồ.',
+  transform: 'Biến đổi',
 } satisfies Record<keyof typeof en, string>
