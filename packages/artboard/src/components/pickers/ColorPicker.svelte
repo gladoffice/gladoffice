@@ -16,7 +16,7 @@
   import { patternPath } from '../../utils/patterns'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import HexAlphaPicker from './HexAlphaPicker.svelte'
-  import HexInput from './HexInput.svelte'
+  import HexField from '@gladoffice/ui/svelte/HexField.svelte'
   import { resolveKind } from '../../export/html/kind'
   import { themeOf } from '../../utils/theme'
   import { themeColorGrid, type ThemeShade } from '../../utils/themeColors'
@@ -258,13 +258,13 @@
     <HexAlphaPicker color={normalizeHex(pattern[side])} onChange={pick} height={120} />
     <div class="hex-row">
       <span class="hex-label">HEX</span>
-      <HexInput color={normalizeHex(pattern[side])} onChange={pick} />
+      <HexField class="hex-input" label="HEX" color={normalizeHex(pattern[side])} onChange={pick} />
     </div>
   {:else if tab === 'solid' || !gradient}
     <HexAlphaPicker color={normalizeHex(solidColor)} {onChange} height={168} />
     <div class="hex-row">
       <span class="hex-label">HEX</span>
-      <HexInput color={normalizeHex(solidColor)} {onChange} />
+      <HexField class="hex-input" label="HEX" color={normalizeHex(solidColor)} {onChange} />
       {#if canEyeDrop}
         <button
           type="button"
@@ -607,6 +607,25 @@
     line-height: calc(1 / 0.75);
     font-weight: 500;
     color: var(--color-ink-400);
+  }
+
+  .hex-row :global(.hex-input) {
+    width: 100%;
+    border-radius: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--color-ink-200);
+    padding-inline: 0.5rem;
+    padding-block: 0.25rem;
+    font-size: 0.75rem;
+    line-height: calc(1 / 0.75);
+    font-weight: 500;
+    text-transform: uppercase;
+    outline-style: none;
+  }
+
+  .hex-row :global(.hex-input:focus) {
+    border-color: var(--color-brand-400);
   }
 
   .eye-drop {

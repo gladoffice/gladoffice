@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The colour parsing and conversion the editors share (hex notation and the pickers' HSV);
- * the design module's OKLCH maths stays in packages/stylepick. Its users load it on use (the Music
- * score PDF, the design editor's hex and alpha picker); the editors' first-open colour
- * code keeps its own copies, which share no first-open chunk but the one every editor
- * opens with.
+ * The colour parsing and conversion the editors share: CSS colour text (hex, rgb(), hsl()
+ * and the CSS names) to channels and back, and the pickers' HSV. The design module's OKLCH
+ * maths stays in packages/stylepick.
  */
+import { CSS_COLORS } from './css-colors'
 
 /** Channels 0-255, alpha 0-1. */
 export interface Rgba {
@@ -23,6 +22,52 @@ export function parseHexColor(input: string): Rgba | null {
   if (digits.length <= 4) digits = [...digits].map((digit) => digit + digit).join('')
   const byte = (at: number) => parseInt(digits.slice(at, at + 2), 16)
   return { r: byte(0), g: byte(2), b: byte(4), a: digits.length === 8 ? byte(6) / 255 : 1 }
+}
+
+const clamp = (value: number, max: number) => Math.min(max, Math.max(0, value))
+
+/** A number, or a percentage of `whole`; NaN for anything else. */
+function amount(text: string, whole: number): number {
+  return text.endsWith('%') ? (Number(text.slice(0, -1)) / 100) * whole : Number(text || NaN)
+}
+
+/**
+ * Any CSS colour the editors read: `#rgb`, `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`/`rgba()`
+ * and `hsl()`/`hsla()` (commas or spaces, an optional `/ alpha`, numbers or percentages) and
+ * the CSS colour names, in any case. Channels 0-255 and alpha 0-1, clamped, not rounded.
+ * Null for anything else, `transparent` and `currentColor` included (they are no colour of
+ * their own).
+ */
+export function parseColor(input: string): Rgba | null {
+  const text = input.trim().toLowerCase()
+  if (Object.hasOwn(CSS_COLORS, text)) return parseHexColor(`#${CSS_COLORS[text]}`)
+  if (text.startsWith('#')) return parseHexColor(text)
+  const match = /^(rgba?|hsla?)\(([^)]*)\)$/.exec(text)
+  if (!match) return null
+  const parts = match[2]!.split(/[\s,/]+/).filter(Boolean)
+  if (parts.length < 3 || parts.length > 4) return null
+  const a = clamp(parts[3] === undefined ? 1 : amount(parts[3], 1), 1)
+  if (match[1]!.startsWith('rgb')) {
+    const [r, g, b] = parts.map((part) => clamp(amount(part, 255), 255))
+    return [r, g, b, a].some(Number.isNaN) ? null : { r: r!, g: g!, b: b!, a }
+  }
+  const hue = Number(parts[0]!.replace(/deg$/, '') || NaN)
+  const [s, l] = parts
+    .slice(1, 3)
+    .map((part) => (part.endsWith('%') ? clamp(amount(part, 1), 1) : NaN))
+  if ([hue, s!, l!, a].some(Number.isNaN)) return null
+  // HSL → HSV, then the pickers' conversion
+  const v = l! + s! * Math.min(l!, 1 - l!)
+  const rgb = hsvToRgb({ h: ((hue % 360) + 360) % 360, s: v === 0 ? 0 : 2 * (1 - l! / v), v })
+  return { ...rgb, a }
+}
+
+const byte = (value: number) => Math.round(clamp(value, 255)).toString(16).padStart(2, '0')
+
+/** `#rrggbb`, or `#rrggbbaa` when translucent; channels rounded and clamped. */
+export function formatColor({ r, g, b, a }: Rgba): string {
+  const base = `#${byte(r)}${byte(g)}${byte(b)}`
+  return a >= 1 ? base : `${base}${byte(a * 255)}`
 }
 
 /** RGB 0-255 → hue 0-360, saturation and value 0-1 (the colour pickers' square). */

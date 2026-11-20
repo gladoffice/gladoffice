@@ -3,7 +3,7 @@
 import type { ArtboardDocument, CanvasElement, Fill } from '../types'
 import { isGradient } from './fills'
 import { allRuns } from '../text/runs'
-import { CSS_COLORS } from './css-colors'
+import { formatColor, parseColor } from '@gladoffice/ui/color'
 
 /** Collect distinct colors used across the document (for "document colors") */
 export function documentColors(doc: ArtboardDocument): string[] {
@@ -83,50 +83,8 @@ export const DEFAULT_SWATCHES = [
 
 // ───────────────────────────────────────────── parsing & math
 
-interface Rgba {
-  r: number
-  g: number
-  b: number
-  /** 0..1 */
-  a: number
-}
-
-/**
- * Parse #rgb, #rgba, #rrggbb, #rrggbbaa, rgb(), rgba() (numbers or percentages) and the
- * CSS colour names. Null for anything else, `transparent` included.
- */
-export function parseColor(input: string): Rgba | null {
-  let c = input.trim().toLowerCase()
-  if (Object.hasOwn(CSS_COLORS, c)) c = `#${CSS_COLORS[c]}`
-  if (c.startsWith('#')) {
-    let h = c.slice(1)
-    if (h.length === 3 || h.length === 4) h = [...h].map((ch) => ch + ch).join('')
-    if (h.length !== 6 && h.length !== 8) return null
-    const n = (i: number) => parseInt(h.slice(i, i + 2), 16)
-    const rgba = { r: n(0), g: n(2), b: n(4), a: h.length === 8 ? n(6) / 255 : 1 }
-    return Number.isNaN(rgba.r + rgba.g + rgba.b + rgba.a) ? null : rgba
-  }
-  const m = c.match(/^rgba?\(([^)]+)\)$/)
-  if (!m) return null
-  // a percentage is of 255 for a channel and of 1 for the alpha
-  const parts = m[1]
-    .split(/[\s,/]+/)
-    .filter(Boolean)
-    .map((p, i) => (p.endsWith('%') ? (parseFloat(p) / 100) * (i < 3 ? 255 : 1) : parseFloat(p)))
-  if (parts.length < 3 || parts.some((p) => Number.isNaN(p))) return null
-  return { r: parts[0], g: parts[1], b: parts[2], a: parts[3] ?? 1 }
-}
-
-const hex2 = (v: number) =>
-  Math.round(Math.max(0, Math.min(255, v)))
-    .toString(16)
-    .padStart(2, '0')
-
-/** #rrggbb, or #rrggbbaa when translucent */
-export function formatColor({ r, g, b, a }: Rgba): string {
-  const base = `#${hex2(r)}${hex2(g)}${hex2(b)}`
-  return a >= 1 ? base : `${base}${hex2(a * 255)}`
-}
+// one parser for the suite (packages/ui/src/color.ts); re-exported for the editor's importers
+export { formatColor, parseColor } from '@gladoffice/ui/color'
 
 /** a fill's first colour (a gradient's first stop) */
 export const firstColour = (fill: Fill | undefined): string =>

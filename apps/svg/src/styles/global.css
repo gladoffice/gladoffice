@@ -586,6 +586,10 @@
   border-radius: 7px;
   background: var(--surface);
   box-shadow: var(--shadow-menu);
+  /* the suite's colour square and bars (@gladoffice/ui HsvPicker), 24 px bars as every hit area */
+  --hsv-bar: 24px;
+  --hsv-pointer: 18px;
+  --hsv-radius: var(--radius-sm);
 }
 
 .gladoffice-svg .paint-kind-tabs {
@@ -598,71 +602,6 @@
 .gladoffice-svg .paint-kind-tabs button {
   border: 0;
   background: transparent;
-}
-
-.gladoffice-svg .color-hsv-area {
-  position: relative;
-  height: 116px;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
-  cursor: crosshair;
-  background-image:
-    linear-gradient(to top, var(--svg-ramp-black), transparent),
-    linear-gradient(to right, var(--svg-ramp-white), transparent);
-  touch-action: none;
-}
-
-.gladoffice-svg .color-hsv-thumb {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  border: 2px solid var(--svg-thumb);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 1px var(--svg-thumb-ring),
-    0 1px 3px var(--svg-thumb-ring);
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.gladoffice-svg .color-slider-row {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: 7px;
-  color: var(--text-secondary);
-  font-size: 9px;
-}
-
-.gladoffice-svg .color-slider-row input {
-  width: 100%;
-  height: 24px;
-  margin: 0;
-  padding: 7px 0;
-  border-radius: 5px / 12px;
-  background-clip: content-box;
-  appearance: none;
-}
-
-.gladoffice-svg .color-slider-row input::-webkit-slider-thumb {
-  width: 12px;
-  height: 12px;
-  border: 2px solid var(--svg-thumb);
-  border-radius: 50%;
-  box-shadow: 0 1px 3px var(--svg-thumb-ring);
-  appearance: none;
-}
-
-.gladoffice-svg .hue-slider {
-  background: var(--svg-hue-ramp);
-}
-
-.gladoffice-svg .alpha-slider {
-  background:
-    linear-gradient(to right, transparent, var(--svg-alpha-color)),
-    repeating-conic-gradient(var(--svg-checker-dark) 0 25%, var(--svg-checker-light) 0 50%) 0 / 8px
-      8px;
 }
 
 .gladoffice-svg .color-hex-row {
@@ -2016,7 +1955,6 @@
   font-size: var(--text-sm);
 }
 
-.gladoffice-svg .color-slider-row,
 .gladoffice-svg .color-hex-row,
 .gladoffice-svg .gradient-stop-controls label,
 .gladoffice-svg .gradient-vector-grid label,
