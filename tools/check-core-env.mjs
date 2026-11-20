@@ -102,6 +102,9 @@ const ALLOWED_SUBPATHS = new Set([
   '@gladoffice/fonts/scripts',
   '@gladoffice/fonts/hosted/manifest.json',
   '@gladoffice/platform/yield-to-main',
+  // Living Photo's environment-free data model (types, clean, plan); runtime, analyse and
+  // brush stay out
+  '@gladoffice/living-photo',
 ])
 
 const FRAMEWORK = /^(?:svelte|react|react-dom|preact|vue|@tiptap\/react|@sveltejs\/)(?:\/|$)/
@@ -715,12 +718,30 @@ export function checkCore({
       })
     }
   }
-  // the module behind each allowed subpath of a non-core package is checked too (only that file)
+  // the module behind each allowed subpath (or root) of a non-core package is checked too,
+  // with the package's own files it imports
   for (const spec of subpaths) {
-    const [, pkg, sub] = /^@gladoffice\/([^/]+)\/(.+)$/.exec(spec)
+    const [, pkg, sub] = /^@gladoffice\/([^/]+)(?:\/(.+))?$/.exec(spec) ?? []
+    const key = sub ? `./${sub}` : '.'
     const { exports } = JSON.parse(readFileSync(join(packages, pkg, 'package.json'), 'utf8'))
-    if (typeof exports?.[`./${sub}`] !== 'string') problems.push(`${spec} is not exported`)
-    else checkFile(pkg, join(packages, pkg, exports[`./${sub}`]))
+    if (typeof exports?.[key] !== 'string') {
+      problems.push(`${spec} is not exported`)
+      continue
+    }
+    const dir = join(packages, pkg)
+    const queue = [join(dir, exports[key])]
+    const seen = new Set(queue)
+    while (queue.length) {
+      const file = queue.shift()
+      checkFile(pkg, file, (next) => {
+        if (!next.startsWith('.')) return
+        const found = resolveSource(resolve(file, '..', next.replace(/[?#].*$/, '')))
+        if (found && found.startsWith(dir + sep) && !seen.has(found)) {
+          seen.add(found)
+          queue.push(found)
+        }
+      })
+    }
   }
   const stale = [...scanned].flatMap((pkg) =>
     (allowed[pkg] ?? [])
