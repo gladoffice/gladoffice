@@ -144,6 +144,7 @@ export const SETS = [
   { en: 'packages/viewer-video/src/locales/en.ts', dir: 'packages/viewer-video/src/locales' },
   { en: 'packages/viewer-model/src/locales/en.ts', dir: 'packages/viewer-model/src/locales' },
   { en: 'packages/image-editor/src/late/locales/en.ts', dir: 'packages/image-editor/src/late/locales' },
+  { en: 'apps/music/src/late/locales/en.ts', dir: 'apps/music/src/late/locales' },
   // Beta viewers: no language has a file yet (`--apply` starts each from English)
   ...['viewer-paged', 'viewer-cad'].map((name) => ({
     en: `packages/${name}/src/locales/en.ts`,
