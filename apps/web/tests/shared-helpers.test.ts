@@ -19,6 +19,8 @@ describe('shared helpers in the svelte chunk', () => {
       // the menu placement every right-click menu uses: its own 3 KB chunk put Slides,
       // Design and Music one request over their budgets (and cost the shell a request)
       'packages/ui/src/menu-position.ts',
+      // the stored preferences' safe reads and writes: the shell, Docs and the editor helpers
+      'packages/platform/src/local-pref.ts',
     ]
     for (const file of files) {
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(true)
@@ -65,7 +67,13 @@ describe("the editors' shared helpers", () => {
       ].map((match) => match[1])
       expect(
         imports.every((name) =>
-          ['./index', '@gladoffice/ui/toast-bus', '@gladoffice/i18n/lazy-strings'].includes(name),
+          [
+            './index',
+            '@gladoffice/ui/toast-bus',
+            '@gladoffice/i18n/lazy-strings',
+            // in the svelte chunk, which every opening loads
+            '@gladoffice/platform/local-pref',
+          ].includes(name),
         ),
       ).toBe(true)
     }
@@ -82,7 +90,10 @@ describe("the editors' shared helpers", () => {
       ].map((match) => match[1])
       expect(
         imports.every(
-          (name) => name === '@gladoffice/platform' || name === '@gladoffice/ui/in-app-clicks',
+          (name) =>
+            name === '@gladoffice/platform' ||
+            name === '@gladoffice/platform/local-pref' ||
+            name === '@gladoffice/ui/in-app-clicks',
         ),
       ).toBe(true)
     }

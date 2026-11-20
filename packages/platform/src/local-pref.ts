@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
+// A preference in this origin's localStorage, where blocked or missing storage is no error:
+// a read gives unset, a write or removal lasts for this visit only.
+
 /** A stored preference; blocked or missing storage reads as unset. */
 export function readLocalPref(key: string): string | null {
   try {
@@ -12,6 +15,15 @@ export function readLocalPref(key: string): string | null {
 export function writeLocalPref(key: string, value: string): void {
   try {
     localStorage.setItem(key, value)
+  } catch {
+    /* blocked storage */
+  }
+}
+
+/** Removes a preference (back to its default); without storage nothing changes. */
+export function removeLocalPref(key: string): void {
+  try {
+    localStorage.removeItem(key)
   } catch {
     /* blocked storage */
   }

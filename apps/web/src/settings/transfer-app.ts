@@ -5,6 +5,7 @@
  * once on the screen. Loaded with the Settings dialog only.
  */
 import { platform, type OfficeFile } from '@gladoffice/platform'
+import { readLocalPref } from '@gladoffice/platform/local-pref'
 import { isLang } from '@gladoffice/i18n'
 import { setUpdateMode, updateInfo, type UpdateMode } from '../lib/desktop-updates'
 import { theme, toggleTheme } from '../lib/theme.svelte'
@@ -44,19 +45,11 @@ export const appHost = (): TransferHost => ({
   newId: () => crypto.randomUUID(),
 })
 
-const read = (key: string) => {
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
 /** What an import shows at once: theme, language, Home, the recent files' sort, offline use. */
 export async function applyOnScreen(categories: readonly Category[]): Promise<void> {
   if (categories.includes('settings')) {
-    ui.homeHeading = read('gladoffice-home-heading') !== 'hidden'
-    ui.homeDescriptions = read('gladoffice-home-descriptions') !== 'hidden'
+    ui.homeHeading = readLocalPref('gladoffice-home-heading') !== 'hidden'
+    ui.homeDescriptions = readLocalPref('gladoffice-home-descriptions') !== 'hidden'
   }
   if (categories.includes('home')) {
     ui.homeLayout++
@@ -64,13 +57,13 @@ export async function applyOnScreen(categories: readonly Category[]): Promise<vo
     recent.sort = sort === 'name' ? 'name' : 'date'
   }
   if (categories.includes('appearance')) {
-    const stored = read('gladoffice-theme')
+    const stored = readLocalPref('gladoffice-theme')
     if ((stored === 'dark' || stored === 'light') && stored !== theme.effective) toggleTheme()
-    const lang = read('gladoffice-lang')
+    const lang = readLocalPref('gladoffice-lang')
     if (lang && isLang(lang) && lang !== currentLang()) await changeLanguage(lang)
   }
   if (categories.includes('offline'))
-    chooseOfflineMode(read('gladoffice-offline-mode') === 'full' ? 'full' : 'light', {
+    chooseOfflineMode(readLocalPref('gladoffice-offline-mode') === 'full' ? 'full' : 'light', {
       start: false,
     })
 }

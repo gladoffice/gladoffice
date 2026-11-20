@@ -1,14 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readLocalPref } from '@gladoffice/platform/local-pref'
 import { homePageCards, type HomePageId } from '../shell-registry'
 
 /** a Home choice of the Settings dialog, `hidden` when off (docs/spec/shell.md, Settings) */
-const hiddenHome = (name: string) => {
-  try {
-    return localStorage.getItem(`gladoffice-home-${name}`) === 'hidden'
-  } catch {
-    return false
-  }
-}
+const hiddenHome = (name: string) => readLocalPref(`gladoffice-home-${name}`) === 'hidden'
 
 /** Shell-level overlays that editors can also ask for (Ctrl+K inside an editor). */
 export const ui = $state<{

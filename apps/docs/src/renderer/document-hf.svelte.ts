@@ -10,7 +10,7 @@ import {
   subscribeSubEditorState,
   getActiveSubEditor,
 } from '@gladoffice/docs-core/editor/active-editor'
-import { writeLocalPref } from './local-pref'
+import { writeLocalPref } from '@gladoffice/platform/local-pref'
 import { SPELLCHECK_KEY } from './spellcheck-pref'
 import { createZoomWheelClassifier } from '@gladoffice/ui/wheel-zoom'
 import { nextDocsZoom } from './wheel-zoom'
