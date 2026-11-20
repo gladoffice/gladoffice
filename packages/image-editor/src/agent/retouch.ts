@@ -24,13 +24,13 @@ const POINTS: Field = {
   minItems: 1,
   maxItems: 2000,
   required: true,
-  description: 'the stroke path, [x, y] picture pixels in order; one point is one dab',
+  description: 'the stroke path, [x, y] picture pixels (each ≥ 0) in order; one point is one dab',
 }
 const SIZE: Field = { type: 'number', min: 1, max: 300, description: 'dab diameter, px; default 16' }
 const HARDNESS: Field = { type: 'number', min: 0, max: 100, description: 'percent of the radius at full strength; default 70' }
 const PERCENT = (what: string): Field => ({ type: 'number', min: 1, max: 100, description: `${what}, percent; default 50` })
 const LAYER: Field = { type: 'number', min: 0, integer: true, description: 'layer index from image_read; default the active layer' }
-const SOURCE: Field = { ...POINT, required: true, description: '[x, y] the first point copies from (the Alt-click), picture pixels' }
+const SOURCE: Field = { ...POINT, required: true, description: '[x, y] the first point copies from (the Alt-click), picture pixels, each ≥ 0' }
 const SAMPLE_ALL: Field = { type: 'boolean', description: 'copy from the visible picture instead of the layer' }
 
 const op = (name: string, label: Key, note: string, fields: Record<string, Field>, example?: string): OpDef => ({

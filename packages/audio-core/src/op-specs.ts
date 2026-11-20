@@ -117,7 +117,7 @@ const BASE_OPS = {
     fields: {
       text: { type: 'string', description: 'what to say' },
       voice: { type: 'string', description: 'a voice id' },
-      speed: num('1 is normal', 0.5, 2),
+      speed: num('times normal speed, 1 is normal', 0.5, 2),
       lang: { type: 'string', enum: ['zh', 'en'], description: "the text's language" },
       track,
       at: num('where, seconds', 0),

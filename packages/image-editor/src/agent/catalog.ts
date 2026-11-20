@@ -162,6 +162,23 @@ const HINTS: Record<string, Partial<Field>> = {
   'hueSaturation.hue': { description: 'degrees around the colour wheel, 0 unchanged' },
   'hueSaturation.saturation': { description: 'percent, 0 unchanged' },
   'hueSaturation.lightness': { description: 'percent, 0 unchanged' },
+  'hslRanges.hue': { description: 'degrees around the colour wheel, 0 unchanged' },
+  'hslRanges.saturation': { description: 'percent, 0 unchanged' },
+  'hslRanges.lightness': { description: 'percent, 0 unchanged' },
+  'photoFilter.density': { description: 'percent of the filter colour' },
+  'temperatureTint.temperature': { description: 'percent toward warm (+) or cool (-), 0 unchanged' },
+  'temperatureTint.tint': { description: 'percent toward magenta (+) or green (-), 0 unchanged' },
+  'channelMixer.red': { description: 'percent of the source red channel' },
+  'channelMixer.green': { description: 'percent of the source green channel' },
+  'channelMixer.blue': { description: 'percent of the source blue channel' },
+  'channelMixer.constant': { description: 'percent of white added' },
+  'selectiveColor.cyan': { description: 'percent of cyan ink, 0 unchanged' },
+  'selectiveColor.magenta': { description: 'percent of magenta ink, 0 unchanged' },
+  'selectiveColor.yellow': { description: 'percent of yellow ink, 0 unchanged' },
+  'selectiveColor.black': { description: 'percent of black ink, 0 unchanged' },
+  'emboss.angle': { description: 'degrees, the light direction' },
+  'emboss.amount': { description: 'percent strength' },
+  'motionBlur.angle': { description: 'degrees, the direction of the motion' },
   'levels.channels': {
     description:
       'RGB, then red, green and blue: given items change those channels; default {black:0,gamma:1,white:255,low:0,high:255}',
@@ -280,7 +297,10 @@ function adjustOp(def: AdjustmentDef): OpDef {
       : parts.has(key)
         ? {
             type: 'object',
-            fields: Object.fromEntries(def.parts!.sliders.map((s) => [s.key, num(s.min, s.max)])),
+            fields: Object.fromEntries(def.parts!.sliders.map((s) => [
+                s.key,
+                hinted(num(s.min, s.max), `${def.id}.${s.key}`),
+              ])),
           }
         : fieldOf(value, `${def.id}.${key}`)
   }

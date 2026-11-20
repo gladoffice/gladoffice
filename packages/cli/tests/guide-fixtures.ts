@@ -9,6 +9,7 @@ import { PDFDocument, StandardFonts } from 'pdf-lib'
 import { PNG } from 'pngjs'
 import { expect } from 'vitest'
 import { writeWav } from '@gladoffice/audio-core/wav'
+import { withWavLabels } from '@gladoffice/audio-core/wav-labels'
 import type { GuideDomain } from '../src/op-catalog'
 import { run } from './helpers'
 
@@ -284,6 +285,8 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
           { op: 'addRect', id: 'a', x: 100, y: 100, width: 120, height: 120, fill: '#3366ff' },
           { op: 'addRect', id: 'b', x: 160, y: 160, width: 120, height: 120, fill: '#33aa66' },
           { op: 'addEllipse', id: 'ball', cx: 400, cy: 100, rx: 30, ry: 30, fill: '#ff8800' },
+          // a path for the path examples (offsetPath)
+          { op: 'addPath', id: 'logo', d: 'M500 400 L560 400 L560 460 Z', fill: '#663399' },
           // a leg for the bones examples: hip, thigh and shin (addIk makes the foot)
           { op: 'addBone', id: 'hip', from: { x: 400, y: 300 } },
           {
@@ -311,7 +314,9 @@ export const FIXTURES: Record<GuideDomain, (dir: string, cli: Cli) => Promise<Fi
     const rate = 8000
     const tone = new Float32Array(20 * rate)
     for (let i = 0; i < tone.length; i++) tone[i] = 0.2 * Math.sin((2 * Math.PI * 440 * i) / rate)
-    writeFileSync(join(dir, 'a.wav'), writeWav([tone, tone.slice()], rate))
+    // one label for the label examples (setLabel l1)
+    const labels = [{ id: 'l1', at: 2 * rate, end: 4 * rate, text: 'Intro' }]
+    writeFileSync(join(dir, 'a.wav'), withWavLabels(writeWav([tone, tone.slice()], rate), labels))
     writeFileSync(join(dir, 'music.wav'), writeWav([tone.slice(0, 5 * rate)], rate))
     return { command: 'audio', file: 'a.wav' }
   },

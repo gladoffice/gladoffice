@@ -197,7 +197,7 @@ const time: JsonSchema = num('ms from the start', { minimum: 0 })
 
 /** An anchor of a path: its subpath and its place in it, both from 0 (as the d lists them). */
 const anchorRef: Record<string, JsonSchema> = {
-  subpath: int('the subpath, from 0 (each M starts one)', { minimum: 0 }),
+  subpath: int('the subpath index, from 0 (each M starts one)', { minimum: 0 }),
   index: int('the anchor in the subpath, from 0 (a closing point on the start is not counted)', {
     minimum: 0,
   }),

@@ -7130,7 +7130,8 @@
           "angle": {
             "maximum": 180,
             "minimum": -180,
-            "type": "number"
+            "type": "number",
+            "unit": "degrees"
           },
           "embossHeight": {
             "maximum": 10,
@@ -7807,7 +7808,8 @@
           "angle": {
             "maximum": 180,
             "minimum": -180,
-            "type": "number"
+            "type": "number",
+            "unit": "degrees"
           },
           "blurDistance": {
             "maximum": 200,

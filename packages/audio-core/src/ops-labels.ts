@@ -17,14 +17,14 @@ export const LABEL_OPS = {
     note: 'Add a label: a point at `at` seconds, or a range from `at` to `to` (default: the selection, a range when it is one, else the cursor). Labels name parts of the sound; they stay where they are when the sound is edited.',
     fields: { text, at: num('seconds'), to: num('seconds, the end of a range') },
     required: ['text'],
-    example: '{"op":"addLabel","text":"Chorus","at":42,"to":71.5}',
+    example: '{"op":"addLabel","text":"Chorus","at":4,"to":9.5}',
   },
   setLabel: {
     group: 'labels',
     note: 'Change a label: its `text`, or move it to `at` (a range keeps its length unless `to` is given).',
     fields: { label, text, at: num('seconds'), to: num('seconds, the end of a range') },
     required: ['label'],
-    example: '{"op":"setLabel","label":"l2","text":"Verse 2"}',
+    example: '{"op":"setLabel","label":"l1","text":"Verse 2"}',
   },
   removeLabel: {
     group: 'labels',
