@@ -81,7 +81,7 @@ describe('filters and de-click', () => {
     const doc = AudioDoc.fromChannels([left, left.slice()], RATE, 'Voice')
     const result = await applyAudioOps(doc, [
       { op: 'declick', from: 0, to: 1 },
-      // without a range: the selection the op before left
+      // without a range and no select: the whole track (an op's own from/to is not the next op's range)
       { op: 'highPass', frequency: 100, slope: 12 },
       { op: 'lowPass', from: 1, frequency: 4000 },
     ])
@@ -89,7 +89,7 @@ describe('filters and de-click', () => {
     if ('failure' in result) return
     expect(result.summary).toEqual([
       expect.stringMatching(/^removed clicks from 0–1 s of Voice/),
-      expect.stringMatching(/^high-pass at 100 Hz on 0–1 s/),
+      expect.stringMatching(/^high-pass at 100 Hz on 0–2 s .*\(the whole track\)$/),
       expect.stringMatching(/^low-pass at 4000 Hz on 1–2 s/),
     ])
     const [out] = doc.renderTrack(doc.tracks[0]!.id, 0, doc.length)
