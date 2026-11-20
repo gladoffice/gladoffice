@@ -2,7 +2,7 @@
 
 # PDF image tools and visual signatures
 
-P06 adds image crop, edge-connected background removal and opacity. The tools
+P06 adds image crop, background removal and opacity. The tools
 capture one selected, unlocked image and its document before reading pixels.
 Previews use an immutable copy of those pixels and do not modify the PDF, dirty
 state or history. Apply rechecks document identity, image identity, selected
@@ -37,8 +37,13 @@ Image masks and clipping are baked into alpha. This uses PDFium's rendered bitma
 because its raw bitmap explicitly ignores masks; the default existing rendered
 extraction path is unchanged. See the [PDFium image bitmap contract](https://pdfium.googlesource.com/pdfium/+/refs/heads/main/public/fpdf_edit.h).
 
-Background removal reuses the shared pure edge flood-fill implementation and its
-0–100 tolerance. It preserves enclosed matching regions and existing alpha.
+Background removal in the editor (the image's **Remove background**) opens the shared
+Remove Background dialog (`openRemoveBackground` of `@gladoffice/cutout`: One-click remove
+or By color; [design-slide-tools.md](editors/design-slide-tools.md), Remove Background);
+its result replaces the image's pixels through the same replace command, one undo step.
+The agent op `pdf_image_cutout` keeps the edge-connected path: it reuses the shared pure
+edge flood-fill implementation and its 0–100 tolerance, and preserves enclosed matching
+regions and existing alpha.
 Opacity multiplies the original alpha by a 0–100 percentage. Changing a preview
 value never compounds a preceding preview. Alpha is stored in the PDF image and
 survives save/reopen.

@@ -13,6 +13,9 @@ Remove Background (`@gladoffice/cutout`) and speech (`@gladoffice/tts`).
 - `.` (worker and Node): `LIST_FILE`, `pieceUrls`, `download`, `readList`, `loadFile`
   (joins pieces, decompresses `.gz`), `downloadBytes`, `gunzip`, `forgetStored`.
 - `./ort` (worker): `RUNTIMES`, `hasGpu`, `readOrt`, `runtimeBytes`, `openOrt`.
+- `./in-app` (page): `filesInApp()`, true in the desktop app, which carries the heavy files on
+  disk, so no dialog announces a first-use download or shows download progress there
+  (docs/spec/desktop.md, Web-only features).
 - `files.ts` (not an export; the web build's config imports it by path): `heavyFolder`,
   `ortFolder`, `heavyDevFiles` (the dev server's plugin).
 

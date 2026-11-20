@@ -1,11 +1,12 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# SVG editor: 2D bone (skeletal) animation (Beta)
+# SVG editor: 2D bone (skeletal) animation
 
 Owner decision, 2026-11-11: characters made of parts (head, torso, arms, legs) on a bone
 hierarchy with pivots, keyframed rotations and two-bone IK for limbs; exports animated
 SVG, Lottie, video and a frame sequence. Part of the SVG editor
-([svg-editor.md](svg-editor.md)), on the `beta` branch. Mesh deformation (weights, a part
+([svg-editor.md](svg-editor.md)): it was built on the `beta` branch, which was merged into
+`next` and retired on 2026-11-14, and ships with the editor in Alpha behind `FEATURE_SVG`. Mesh deformation (weights, a part
 bending over several bones) comes later and is not in this file.
 
 ## What we take from other tools

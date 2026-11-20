@@ -232,6 +232,7 @@
         "@gladoffice/ai-web": "*",
         "@gladoffice/cutout": "*",
         "@gladoffice/fonts": "*",
+        "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/image-editor": "*",
         "@gladoffice/ocr": "*",
@@ -814,6 +815,7 @@
       "name": "@gladoffice/heavy-files",
       "version": "0.1.0",
       "dependencies": {
+        "@gladoffice/platform": "*",
         "onnxruntime-web": "1.31.1",
       },
       "devDependencies": {

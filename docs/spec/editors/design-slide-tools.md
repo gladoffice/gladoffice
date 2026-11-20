@@ -105,7 +105,13 @@ round-trip through PowerPoint`.
   download on first use from our own origin (architecture.md, Heavy files on use); the
   first time the dialog says "Downloads about 5 MB, once" (7 MB once the worker reports the
   WebGPU runtime, which is bigger) with a progress bar, then "Finding the subject…". Offline after
-  that. Processing: the picture is resized to 320 × 320 (area-averaged), divided by its
+  that. The desktop app carries the model and the runtime (desktop.md, What the app
+  carries): there `isStored()` is true and the dialog names no download and shows no
+  download progress, only "Finding the subject…" (`filesInApp`,
+  `@gladoffice/heavy-files/in-app`). Acceptance: `in the desktop app the model is built in:
+no first-use note and no download progress` (`packages/cutout/tests/dialog.test.ts`), `the
+model counts as stored in the desktop app, which carries it, and in a browser only once
+cached` (`packages/cutout/tests/client.test.ts`). Processing: the picture is resized to 320 × 320 (area-averaged), divided by its
   largest value and normalised with ImageNet's mean and deviation (rembg's
   preprocessing); the first output is stretched to 0–1, scaled back to the picture with
   bilinear sampling, feathered by a pixel per 640 px of the longer side, snapped below 2 %

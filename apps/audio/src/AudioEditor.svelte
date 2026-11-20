@@ -322,7 +322,7 @@
       command: `effect.${entry.id}`,
       run: () => openEffect(entry),
     }))
-  /** Edit's last row: speech from text at the cursor (docs/spec/tts.md, 8); the dialog loads on click */
+  /** Edit's speech row, above the labels: speech from text at the cursor (docs/spec/tts.md, 8); the dialog loads on click */
   const speechEntries = (): MenuBarRow[] => [
     {
       label: t('insertSpeech'),

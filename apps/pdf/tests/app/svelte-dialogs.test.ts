@@ -30,6 +30,9 @@ import ReplacePagesDialog from '@/app/components/dialogs/ReplacePagesDialog.svel
 import OcrDialog from '@/app/components/dialogs/OcrDialog.svelte';
 import { OCR_LANGUAGE_KEY } from '@gladoffice/i18n/ocr-languages';
 
+const app = vi.hoisted(() => ({ desktop: false }));
+vi.mock('@gladoffice/heavy-files/in-app', () => ({ filesInApp: () => app.desktop }));
+
 const mounted: ReturnType<typeof mount>[] = [];
 const saveAs = vi.fn<Platform['saveAs']>();
 beforeEach(async () => {
@@ -255,5 +258,19 @@ it('PDF OCR dialog starts in the remembered language, else the UI language, and 
   // a choice made in either OCR dialog is the next one's default
   setup(OcrDialog);
   expect(language().value).toBe('jpn');
+  localStorage.removeItem(OCR_LANGUAGE_KEY);
+});
+
+it('PDF OCR dialog names the language download in a browser, never in the desktop app', async () => {
+  localStorage.setItem(OCR_LANGUAGE_KEY, 'jpn');
+  const hint = 'Language data is downloaded the first time it is used.';
+  setup(OcrDialog);
+  expect(document.body.textContent).toContain(hint);
+  for (const component of mounted.splice(0)) await unmount(component);
+  document.body.replaceChildren();
+  app.desktop = true;
+  setup(OcrDialog);
+  expect(document.body.textContent).not.toContain(hint);
+  app.desktop = false;
   localStorage.removeItem(OCR_LANGUAGE_KEY);
 });

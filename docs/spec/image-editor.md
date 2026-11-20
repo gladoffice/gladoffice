@@ -320,8 +320,12 @@ per offset, not at every redraw`, `tests/long-actions.test.ts`); on release the 
 - **Content-aware fill, AI mode** (owner, 2026-11-20; Alpha): an **AI** checkbox in the
   options of Content-aware fill and of the Spot healing brush (`data-pe-ai-fill`, one choice
   for both while the page is open, off by default; its tooltip says "Remove an object or
-  blemish with an AI model. The first use downloads it (about 14 MB)."; the two strings are a
-  dictionary of their own, `src/tools/ai-fill/locales/`, in the options' chunk, so the editor's
+  blemish with an AI model. The first use downloads it (about 14 MB)."; in the desktop app,
+  which carries the model (desktop.md, What the app carries), only "Remove an object or
+  blemish with an AI model." (`aiFillHintInApp`, chosen by `filesInApp` of
+  `@gladoffice/heavy-files/in-app`; acceptance `its tooltip names the first-use download in a
+  browser, none in the desktop app, which carries the model`, `tests/ai-fill-mode.test.ts`);
+  the strings are a dictionary of their own, `src/tools/ai-fill/locales/`, in the options' chunk, so the editor's
   first open does not carry them). PatchMatch stays the
   default: it keeps full resolution and is better on large textured areas and small blemishes;
   the model is better where an object crosses lines and edges. The wording is always removing
