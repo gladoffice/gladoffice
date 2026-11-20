@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert XML to YAML",
     "text": "Older systems export settings and data as XML, while newer tools read YAML. YAML shows the same tree with indentation instead of closing tags, so it is shorter and easier to read.",
-    "src": [
-      "general: XML 1.0 (W3C) and YAML 1.2 (yaml.org)"
-    ]
+    "src": ["general: XML 1.0 (W3C) and YAML 1.2 (yaml.org)"]
   },
   "steps": [
     {
@@ -18,7 +16,7 @@
       "src": [
         "docs/spec/shell.md › New links",
         "packages/ui/src/strings-file-menu.ts open",
-        "apps/web/src/file-kind.ts code xml"
+        "apps/web/src/shell-registry.ts kindRegistry code xml"
       ]
     },
     {
@@ -63,9 +61,7 @@
     },
     {
       "text": "Text and CDATA sections. An element with only text becomes a plain value; next to attributes or children, its text is kept under `#text`.",
-      "src": [
-        "apps/code/src/convert/xml.ts elementValue (nodeType 3 and 4)"
-      ]
+      "src": ["apps/code/src/convert/xml.ts elementValue (nodeType 3 and 4)"]
     }
   ],
   "changes": [
@@ -85,9 +81,7 @@
     },
     {
       "text": "Spaces around text are trimmed, and when an element mixes text and child elements, its text is joined into one `#text` value and its place among the children is lost.",
-      "src": [
-        "apps/code/src/convert/xml.ts elementValue (text.trim)"
-      ]
+      "src": ["apps/code/src/convert/xml.ts elementValue (text.trim)"]
     },
     {
       "text": "Words such as `yes` and `no` are written without quotes. YAML 1.2 readers read them as text, but YAML 1.1 readers such as PyYAML read them as true and false.",
@@ -121,9 +115,7 @@
     {
       "q": "Are namespaces kept?",
       "a": "The prefix stays part of the name, so `<dc:title>` becomes the key `dc:title`. Namespace declarations such as `xmlns:dc` become `@` keys like other attributes.",
-      "src": [
-        "apps/code/src/convert/xml.ts elementValue (tagName, attributes)"
-      ]
+      "src": ["apps/code/src/convert/xml.ts elementValue (tagName, attributes)"]
     }
   ],
   "related": [

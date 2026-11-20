@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert JSON to TOML",
     "text": "Many tools read their settings only from TOML, and TOML is easier for people to edit: it allows comments, needs no closing braces, and groups settings under headings such as `[server]`.",
-    "src": [
-      "general: TOML as a configuration format, toml.io"
-    ]
+    "src": ["general: TOML as a configuration format, toml.io"]
   },
   "steps": [
     {
@@ -17,7 +15,7 @@
       "text": "Press **Open Code & Text** on this page, then choose File › Open… and pick the `.json` file, or drop it on the window.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts code json"
+        "apps/web/src/shell-registry.ts kindRegistry code json"
       ]
     },
     {
@@ -47,15 +45,11 @@
     },
     {
       "text": "Strings, numbers, booleans and arrays, including arrays of arrays.",
-      "src": [
-        "apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)"
-      ]
+      "src": ["apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)"]
     },
     {
       "text": "Keys that are not plain words, such as `\"a b\"`, are quoted.",
-      "src": [
-        "apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)"
-      ]
+      "src": ["apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)"]
     },
     {
       "text": "The data itself: converting back to JSON gives the same JSON, unless it held `null`.",
@@ -74,15 +68,11 @@
     },
     {
       "text": "In each table, plain values come first and sub-tables after them, so keys can change places.",
-      "src": [
-        "apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)"
-      ]
+      "src": ["apps/code/src/convert/data.ts write toml (smol-toml 1.9.1 stringify, checked)"]
     },
     {
       "text": "A number such as `1.0` is written as the integer `1`, because JSON does not tell whole-number floats from integers once it is read.",
-      "src": [
-        "apps/code/src/convert/data.ts read json JSON.parse (checked)"
-      ]
+      "src": ["apps/code/src/convert/data.ts read json JSON.parse (checked)"]
     },
     {
       "text": "Dates in the JSON are text and stay quoted strings. They do not become TOML dates.",
@@ -116,9 +106,7 @@
     {
       "q": "What happens if my JSON has an error?",
       "a": "Nothing is written. The status line reads `Not saved as TOML:` with the parser's message.",
-      "src": [
-        "apps/code/src/strings.ts convertFailed"
-      ]
+      "src": ["apps/code/src/strings.ts convertFailed"]
     }
   ],
   "related": [

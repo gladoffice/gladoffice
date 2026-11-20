@@ -7,14 +7,12 @@
   "why": {
     "h2": "Why convert PowerPoint to PDF",
     "text": "A PDF opens on any device without PowerPoint and keeps the layout and fonts of your slides. It is the usual way to send a deck for reading, printing or handing out after a talk, when the reader should not edit it.",
-    "src": [
-      "general: PDF as a fixed-layout exchange format, ISO 32000"
-    ]
+    "src": ["general: PDF as a fixed-layout exchange format, ISO 32000"]
   },
   "steps": [
     {
       "title": "Open your deck",
-      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the `.pptx`. It opens in the editor, where you can still change it.",
+      "text": "Press **Open Presentation** on this page, then choose File › Open… and pick the `.pptx`. It opens in the editor, where you can still change it.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts kindForFile",
@@ -63,9 +61,7 @@
     },
     {
       "text": "Images, charts, tables and backgrounds, drawn by the same renderer as the editor.",
-      "src": [
-        "packages/artboard/src/export/rasterize.ts mountRenderedPage (PageRenderer)"
-      ]
+      "src": ["packages/artboard/src/export/rasterize.ts mountRenderedPage (PageRenderer)"]
     }
   ],
   "changes": [
@@ -92,10 +88,7 @@
     },
     {
       "text": "Speaker notes are not in the PDF. To print them, use File › Print… and choose notes pages.",
-      "src": [
-        "packages/artboard/src/export/pdf.ts",
-        "docs/spec/editors.md › Print"
-      ]
+      "src": ["packages/artboard/src/export/pdf.ts", "docs/spec/editors.md › Print"]
     }
   ],
   "sections": [
@@ -104,27 +97,21 @@
       "paragraphs": [
         "The [PDF app](apps/pdf) can make one PDF from several files at once. Choose Home › Create › Combine files and add your `.pptx`, `.ppt` or `.odp` decks, together with Word files, images or other PDFs. Each deck is converted with the same export as above."
       ],
-      "src": [
-        "docs/spec/editors.md › PDF ribbon and adding pages › Add files dialog"
-      ]
+      "src": ["docs/spec/editors.md › PDF ribbon and adding pages › Add files dialog"]
     },
     {
       "h2": "Printing to PDF instead",
       "paragraphs": [
         "File › Print… prints slides, notes pages, the outline, or handouts with up to 9 slides a sheet. In the print dialog, the browser's Save as PDF gives a PDF of those sheets, with slides and text kept as vectors."
       ],
-      "src": [
-        "docs/spec/editors.md › Print"
-      ]
+      "src": ["docs/spec/editors.md › Print"]
     }
   ],
   "faq": [
     {
       "q": "Can I export only one slide?",
       "a": "Yes. Go to the slide and set Pages to **Current page** in the Export dialog.",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte Range current"
-      ]
+      "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte Range current"]
     },
     {
       "q": "How do I make the PDF smaller?",

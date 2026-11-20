@@ -3,13 +3,7 @@
   "description": "Write and edit Word documents in your browser. Open DOCX, DOC, ODT and RTF, track changes, and export PDF, HTML or EPUB. No upload, no account.",
   "h1": "Write and edit Word documents in your browser",
   "lead": "Open DOCX, DOC, ODT and RTF files, edit them with comments and tracked changes, and export PDF, web pages and e-books.",
-  "fan": [
-    "odt",
-    "doc",
-    "docx",
-    "pdf",
-    "rtf"
-  ],
+  "fan": ["odt", "doc", "docx", "pdf", "rtf"],
   "glance": [
     {
       "label": "Also saves as",
@@ -32,11 +26,13 @@
     {
       "glyph": "file-text",
       "title": "Open and save Word files",
-      "text": "DOCX, DOCM, DOTX and DOTM open and save as themselves. Parts of the file you did not touch are written back unchanged, and every save ends with a repair step for Office compatibility.",
+      "text": "DOCX, DOCM, DOTX and DOTM open and save as themselves. Parts of the file you did not touch are written back unchanged, and every save ends with a repair step for Office compatibility. Macros in a DOCM or DOTM file are kept and saved back but never run; Save As tells you before DOCX drops them.",
       "src": [
-        "docs/spec/editors.md › Document Acceptance",
+        "docs/spec/editors/document.md › Acceptance",
         "docs/spec/docs-format-entry.md",
-        "docs/spec/architecture.md › Office compatibility on save"
+        "docs/spec/architecture.md › Office compatibility on save",
+        "docs/spec/docs-format-entry.md (macros)",
+        "apps/web/src/i18n/en.ts saveFormatNoticeMacros"
       ]
     },
     {
@@ -53,11 +49,12 @@
     {
       "glyph": "download",
       "title": "Export PDF, images, web pages and e-books",
-      "text": "File › Export PDF writes a PDF with real, selectable text. Export Pages as Images… writes a PNG per page, and File › Export makes an HTML page, a website folder or an EPUB book.",
+      "text": "File › Export PDF writes a PDF with real, selectable text and a bookmark for every heading. Export Pages as Images… writes a PNG per page, and File › Export makes an HTML page, a website folder or an EPUB book.",
       "src": [
         "docs/spec/docs-pdf-export.md › Pages",
         "apps/docs/src/renderer/file-actions.ts exportImages, exportHtml, exportEpub",
-        "packages/docs-core/src/i18n/app/en.ts appExportHtmlFolder"
+        "packages/docs-core/src/i18n/app/en.ts appExportHtmlFolder",
+        "docs/spec/docs-pdf-export.md › Bookmarks"
       ]
     },
     {
@@ -80,48 +77,54 @@
     },
     {
       "glyph": "layout-grid",
-      "title": "Page layout",
-      "text": "Sections can have their own paper size and orientation. Columns, headers and footers with page numbers, page colour, borders and watermarks are shown as they print.",
+      "title": "Page layout and design",
+      "text": "Sections can have their own paper size, margins and orientation. Columns, breaks, headers and footers with page numbers, page colour, borders and watermarks are shown as they print. The **Design** tab changes the document's theme, colours and fonts, and **Import DESIGN.md…** takes them from a design file.",
       "src": [
         "docs/spec/docs-pdf-export.md › Pages",
-        "packages/docs-core/src/i18n/ribbon/en.ts ribbonColumns, ribbonWatermark"
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonColumns, ribbonWatermark",
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonTabDesign, importDesignMd",
+        "docs/spec/stylepick.md › Import DESIGN.md (Docs)"
       ]
     },
     {
-      "glyph": "sigma",
-      "title": "Equations",
-      "text": "Insert and edit equations. They are drawn with Cambria Math when your device has it, otherwise with STIX Two Math, a math font GladOffice serves itself.",
+      "glyph": "table",
+      "title": "Tables, pictures, shapes and equations",
+      "text": "The **Insert** tab adds tables, pictures, charts, shapes, WordArt, text boxes, drop caps, cover pages, symbols, links, bookmarks and cross-references, and drawings or icons from the **SVG assets** library. Equations are typed in LaTeX and drawn with Cambria Math when your device has it, otherwise with STIX Two Math, a math font GladOffice serves itself.",
       "src": [
-        "packages/docs-core/src/i18n/ribbon/en.ts ribbonEquation",
-        "docs/spec/docs-pdf-export.md › Pages (equations)",
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonGroupTables, ribbonGroupIllustrations, ribbonCoverPage, ribbonWordArt, ribbonDropCap, ribbonCrossRef, ribbonSvgAssets",
+        "apps/docs/src/web-svelte/Insert.svelte svgAssets",
+        "packages/docs-core/src/i18n/app/en.ts appInsertNewEquation",
         "docs/spec/fonts.md › The math font"
       ]
     },
     {
+      "glyph": "image-minus",
+      "title": "Remove backgrounds and edit pictures",
+      "text": "Select a picture and choose Image Format › **Remove Background**: **One-click remove** finds the subject with U²-Net, a small AI model that runs on your device, and makes the rest transparent; **By color** removes a colour you click. The model downloads once, about 5 MB, from GladOffice's own site, then works offline. **Edit image** opens the picture in the [Image app](apps/image) in front of the page.",
+      "src": [
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonRemoveBg, ribbonEditPicture",
+        "apps/docs/src/renderer/context-menu-model.ts removeBackground, editPicture",
+        "docs/spec/editors/design-slide-tools.md › Remove Background",
+        "docs/spec/architecture.md › Heavy files on use (cutout, ort)"
+      ]
+    },
+    {
+      "glyph": "highlighter",
+      "title": "Draw and read",
+      "text": "The **Draw** tab has a pen, a highlighter and an eraser for ink on the page. The **View** tab switches between Print Layout, Web Layout, Outline, Read Mode and Page Preview, and shows the Navigation Pane, a ruler, gridlines or a split window.",
+      "src": [
+        "docs/spec/editors/document.md › Drawing, Status and preferences",
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonTabDraw, ribbonGroupViews, ribbonGroupShow"
+      ]
+    },
+    {
       "glyph": "lock-keyhole",
-      "title": "Password-protected files",
-      "text": "DOCX, DOCM, DOTX and DOTM files encrypted by Word 2007 or later or by LibreOffice are decrypted in your browser after you type the password, and keep it when you save. Other encryption schemes are refused.",
+      "title": "Passwords and restricted editing",
+      "text": "DOCX, DOCM, DOTX and DOTM files encrypted by Word 2007 or later or by LibreOffice are decrypted in your browser after you type the password, and keep it when you save; other encryption schemes are refused. Review › Protect Document limits editing to tracked changes, comments, form filling or reading, sets a password to modify, and can remove the author and organization from the file.",
       "src": [
-        "docs/spec/docs-encrypted-files.md › Opening, Saving"
-      ]
-    },
-    {
-      "glyph": "shield-check",
-      "title": "Macros kept, never run",
-      "text": "The macros in a DOCM or DOTM file are kept as data and saved back, but they never run. Saving as DOCX removes them, and the Save As dialog tells you first.",
-      "src": [
-        "docs/spec/docs-format-entry.md",
-        "apps/web/src/i18n/en.ts saveFormatNoticeMacros"
-      ]
-    },
-    {
-      "glyph": "type",
-      "title": "Fonts on every computer",
-      "text": "GladOffice fonts look the same everywhere, and the fonts installed on your device are listed too.",
-      "src": [
-        "docs/spec/fonts.md › Two groups",
-        "docs/spec/fonts.md › Bundled metric-compatible faces",
-        "docs/spec/docs-pdf-export.md › Faces"
+        "docs/spec/docs-encrypted-files.md › Opening, Saving",
+        "docs/spec/docs-protection-ui.md",
+        "packages/docs-core/src/i18n/app/en.ts appProtectFor, appProtectModifyPwd, appProtectRemovePersonal"
       ]
     },
     {
@@ -137,11 +140,13 @@
     },
     {
       "glyph": "sparkles",
-      "title": "AI writing and translation",
-      "text": "Once you add an AI provider, the assistant writes and translates in the document. AI edits can be undone like your own edits.",
+      "title": "AI assistant",
+      "text": "Once you add your own AI provider's key, the assistant appears and writes, translates, resolves comments and sums up revisions; its edits can be undone like yours. An agent you run, such as Claude Code or Codex, can also work on the open document through MCP or the command line. Remove Background needs neither: its model is part of the app.",
       "src": [
         "AGENTS.md › UI rules › AI",
-        "packages/docs-core/src/i18n/ribbon/en.ts ribbonTranslate"
+        "docs/spec/ai.md",
+        "docs/spec/agent-connector.md",
+        "packages/docs-core/src/i18n/ribbon/en.ts ribbonTranslate, ribbonAiComments, ribbonAiRevisions"
       ]
     }
   ],
@@ -150,7 +155,7 @@
       "h2": "Opening Word files",
       "paragraphs": [
         "The Document app lays out the pages itself, in your browser. Page breaks can fall in a different place than in Word, most often when a font the document names is not on your device.",
-        "Calibri, Cambria and other Office fonts that are missing are shown with stand-ins of the same width."
+        "Calibri, Cambria and other Office fonts that are missing are shown with stand-ins of the same width. The font list shows GladOffice's own fonts, which look the same on every computer, and the fonts installed on your device."
       ],
       "src": [
         "docs/spec/docs-pdf-export.md › Pages",
@@ -164,12 +169,31 @@
     {
       "h2": "Saving and exporting",
       "paragraphs": [
-        "File › Export PDF and Print write the pages exactly as the page preview shows them. A 38-page document exports to PDF in about five seconds on an idle computer."
+        "File › Export PDF and Print write the pages exactly as the page preview shows them. A 38-page document exports to PDF in about five seconds on an idle computer.",
+        "The PDF's bookmarks follow headings 1 to 6, nested by level, and the PDF opens with them shown. Headings inside tables, text boxes, headers and footers get no bookmark. In Batch convert, Settings › **Bookmarks from headings** turns them off.",
+        "An SVG picture is saved as Word saves one, the drawing with a PNG copy for older programs; an animated SVG shows still.",
+        "Only the Word formats keep a password: saving a protected file as another format writes it without one, and the app tells you so."
       ],
       "src": [
         "docs/spec/docs-pdf-export.md › Pages",
         "docs/spec/docs-pdf-export.md › Speed",
-        "packages/docs-core/src/i18n/app/en.ts appFontsMissing, appPvExportTip"
+        "packages/docs-core/src/i18n/app/en.ts appFontsMissing, appPvExportTip",
+        "docs/spec/docs-pdf-export.md › Bookmarks",
+        "apps/web/src/i18n/en.ts convertBookmarks",
+        "docs/spec/conversions.md 10.7",
+        "docs/spec/docs-insert-ui.md › SVG pictures",
+        "packages/docs-core/src/i18n/app/en.ts appDocsSavedWithoutPassword"
+      ]
+    },
+    {
+      "h2": "With other apps",
+      "paragraphs": [
+        "Right-click a picture and choose **Edit image in a new tab** to work on it in its own [Image app](apps/image) tab; saving there puts the new picture back in the document. An SVG picture also offers **Edit in the SVG Vector editor**, which opens the drawing in the [SVG app](apps/svg) the same way."
+      ],
+      "src": [
+        "apps/docs/src/renderer/context-menu-model.ts editPictureInTab, editSvgInTab",
+        "docs/spec/image-editor.md › Linked tab",
+        "docs/spec/docs-insert-ui.md › SVG pictures (Edit in the SVG Vector editor)"
       ]
     },
     {
@@ -177,9 +201,7 @@
       "paragraphs": [
         "A very large document opens in Read Mode, and you press Esc to edit it. In large documents spelling is not checked as you type until you turn it on under Review › Spelling."
       ],
-      "src": [
-        "packages/docs-core/src/i18n/app/en.ts appDocLargeReadOnly, appDocLargeSpellOff"
-      ]
+      "src": ["packages/docs-core/src/i18n/app/en.ts appDocLargeReadOnly, appDocLargeSpellOff"]
     }
   ],
   "related": ["apps/pdf", "apps/text", "apps/ebook", "apps/sheet", "apps/slides"]

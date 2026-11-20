@@ -8,30 +8,22 @@
     {
       "label": "Extension",
       "value": "`.xltx`",
-      "src": [
-        "apps/web/src/file-kind.ts editors sheets"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors sheets"]
     },
     {
       "label": "Media type",
       "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.template`",
-      "src": [
-        "apps/web/src/file-kind.ts mime map"
-      ]
+      "src": ["apps/web/src/file-kind.ts mime map"]
     },
     {
       "label": "Made by",
       "value": "Microsoft, part of Office Open XML",
-      "src": [
-        "general: Office Open XML, ECMA-376 and ISO/IEC 29500"
-      ]
+      "src": ["general: Office Open XML, ECMA-376 and ISO/IEC 29500"]
     },
     {
       "label": "Kind of file",
       "value": "The same ZIP of XML parts as XLSX, marked as a template",
-      "src": [
-        "apps/web/src/templates.ts TEMPLATES xltx"
-      ]
+      "src": ["apps/web/src/templates.ts TEMPLATES xltx"]
     }
   ],
   "sections": [
@@ -50,7 +42,7 @@
       "h2": "How GladOffice opens templates",
       "paragraphs": [
         "The Spreadsheet app does what Excel does. Opening `budget.xltx` gives you a new workbook called `budget.xlsx`, with the same sheets, formulas and styles. The first Save asks where to put it, so the template is never overwritten.",
-        "An `.xltm` template opens the same way as a new `.xlsm` workbook, with its macros kept. GladOffice does not save files as templates."
+        "An `.xltm` template opens the same way as a new `.xlsm` workbook, with its macros kept."
       ],
       "src": [
         "apps/web/src/templates.ts fromTemplate",
@@ -70,32 +62,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Opens as",
-      "Macros"
-    ],
+    "columns": ["Format", "Opens as", "Macros"],
     "rows": [
       {
         "label": "XLTX",
-        "cells": [
-          "A new workbook",
-          "No"
-        ]
+        "cells": ["A new workbook", "No"]
       },
       {
         "label": "XLTM",
-        "cells": [
-          "A new macro-enabled workbook",
-          "Yes"
-        ]
+        "cells": ["A new macro-enabled workbook", "Yes"]
       },
       {
         "label": "XLSX",
-        "cells": [
-          "The file itself",
-          "No"
-        ]
+        "cells": ["The file itself", "No"]
       }
     ],
     "src": [

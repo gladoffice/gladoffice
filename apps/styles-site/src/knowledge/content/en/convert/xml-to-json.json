@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert XML to JSON",
     "text": "Many older systems, feeds and exports produce XML, while most web APIs and JavaScript code work with JSON. Converting saves you from walking the XML tree in code.",
-    "src": [
-      "general: XML and JSON as data interchange formats, W3C XML 1.0 and RFC 8259"
-    ]
+    "src": ["general: XML and JSON as data interchange formats, W3C XML 1.0 and RFC 8259"]
   },
   "steps": [
     {
@@ -17,7 +15,7 @@
       "text": "Press **Open Code & Text** on this page, then choose File › Open… and pick the `.xml` file, or drop it on the window.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts code xml"
+        "apps/web/src/shell-registry.ts kindRegistry code xml"
       ]
     },
     {
@@ -40,9 +38,7 @@
   "kept": [
     {
       "text": "The root element, as the one key of the JSON object.",
-      "src": [
-        "apps/code/src/convert/xml.ts xmlToValue"
-      ]
+      "src": ["apps/code/src/convert/xml.ts xmlToValue"]
     },
     {
       "text": "Attributes, as keys that start with `@`: `id=\"1\"` becomes `\"@id\": \"1\"`.",
@@ -53,35 +49,25 @@
     },
     {
       "text": "Child elements by name. Elements with the same name become an array.",
-      "src": [
-        "apps/code/src/convert/xml.ts elementValue"
-      ]
+      "src": ["apps/code/src/convert/xml.ts elementValue"]
     },
     {
       "text": "Text, as a plain string for an element with only text, or as `#text` next to attributes and children.",
-      "src": [
-        "apps/code/src/convert/xml.ts elementValue"
-      ]
+      "src": ["apps/code/src/convert/xml.ts elementValue"]
     },
     {
       "text": "CDATA sections, as part of the element's text.",
-      "src": [
-        "apps/code/src/convert/xml.ts elementValue nodeType 4"
-      ]
+      "src": ["apps/code/src/convert/xml.ts elementValue nodeType 4"]
     },
     {
       "text": "Namespace prefixes in names, such as `dc:title`, and `xmlns` attributes as `@xmlns` keys.",
-      "src": [
-        "apps/code/src/convert/xml.ts elementValue tagName"
-      ]
+      "src": ["apps/code/src/convert/xml.ts elementValue tagName"]
     }
   ],
   "changes": [
     {
       "text": "Every value is a string. `<count>3</count>` becomes `\"3\"`, not the number 3.",
-      "src": [
-        "apps/code/src/convert/xml.ts elementValue"
-      ]
+      "src": ["apps/code/src/convert/xml.ts elementValue"]
     },
     {
       "text": "Comments, processing instructions and the document type declaration are dropped.",
@@ -92,15 +78,11 @@
     },
     {
       "text": "Spaces and line breaks around text are trimmed.",
-      "src": [
-        "apps/code/src/convert/xml.ts elementValue trim"
-      ]
+      "src": ["apps/code/src/convert/xml.ts elementValue trim"]
     },
     {
       "text": "In mixed content, such as a paragraph with `<b>` inside, the text pieces are joined into one `#text` and their position among the child elements is lost.",
-      "src": [
-        "apps/code/src/convert/xml.ts elementValue"
-      ]
+      "src": ["apps/code/src/convert/xml.ts elementValue"]
     }
   ],
   "sections": [

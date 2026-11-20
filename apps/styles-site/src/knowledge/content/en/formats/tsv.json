@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.tsv`",
-      "src": [
-        "apps/web/src/file-kind.ts editors sheets"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors sheets"]
     },
     {
       "label": "Media type",
@@ -23,23 +21,17 @@
     {
       "label": "Standard",
       "value": "Registered with IANA; no formal specification beyond that",
-      "src": [
-        "general: IANA media type registration text/tab-separated-values"
-      ]
+      "src": ["general: IANA media type registration text/tab-separated-values"]
     },
     {
       "label": "Kind of file",
       "value": "Plain text",
-      "src": [
-        "general: IANA media type registration text/tab-separated-values"
-      ]
+      "src": ["general: IANA media type registration text/tab-separated-values"]
     },
     {
       "label": "Holds",
       "value": "One table of values, no formatting or formulas",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › CSV and TSV Save"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › CSV and TSV Save"]
     }
   ],
   "sections": [
@@ -80,9 +72,7 @@
         },
         {
           "text": "If the workbook has more than plain values, the app asks before saving whether to keep TSV or save as `.xlsx`.",
-          "src": [
-            "docs/spec/editors.md › Spreadsheet › CSV and TSV Save"
-          ]
+          "src": ["docs/spec/editors.md › Spreadsheet › CSV and TSV Save"]
         }
       ]
     }
@@ -90,7 +80,7 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Opens a TSV as a sheet and saves it back as TSV. Saves it as `.xlsx` or JSON, exports CSV, PDF or a web page, and File › Open with › Code & Text shows the raw text.",
+      "text": "Opens a TSV as a sheet and saves it back as TSV. File › Save As… also writes `.xlsx`, CSV, JSON, or `.xls` and `.ods` through the document converter; it exports a PDF or a web page, and File › Open with › Code & Text shows the raw text.",
       "src": [
         "apps/web/src/file-kind.ts editorChoices delimited",
         "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
@@ -113,42 +103,25 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Delimiter",
-      "Quoting needed",
-      "Common source"
-    ],
+    "columns": ["Format", "Delimiter", "Quoting needed", "Common source"],
     "rows": [
       {
         "label": "TSV",
-        "cells": [
-          "Tab",
-          "Rarely",
-          "Copied cells, database exports"
-        ]
+        "cells": ["Tab", "Rarely", "Copied cells, database exports"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Comma or semicolon",
-          "Often",
-          "Exports from almost any program"
-        ]
+        "cells": ["Comma or semicolon", "Often", "Exports from almost any program"]
       }
     ],
-    "src": [
-      "general: RFC 4180; IANA text/tab-separated-values"
-    ]
+    "src": ["general: RFC 4180; IANA text/tab-separated-values"]
   },
   "related": ["formats/csv", "formats/xlsx", "formats/txt"],
   "faq": [
     {
       "q": "My TSV file has a .txt extension. Can I open it as a table?",
       "a": "Rename it to end in `.tsv` and open it again. A `.txt` file opens in [Code & Text](apps/text) as plain text.",
-      "src": [
-        "apps/web/src/file-kind.ts editors code"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors code"]
     }
   ]
 }

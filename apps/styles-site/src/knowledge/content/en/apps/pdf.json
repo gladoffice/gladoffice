@@ -3,136 +3,220 @@
   "description": "Edit PDF text, fill and sign forms, merge, split, compress, recognize scanned text and convert to Word, Excel or PowerPoint. Runs in your browser.",
   "h1": "Edit, sign and convert PDFs without uploading them",
   "lead": "**Free PDF editor.** Change text, fill and sign forms, add comments, merge and split files, recognize scanned text and convert to Word, Excel or PowerPoint.",
-  "fan": [
-    "docx",
-    "xlsx",
-    "pdf",
-    "pptx",
-    "jpg"
-  ],
+  "fan": ["docx", "xlsx", "pdf", "pptx", "jpg"],
   "glance": [
     {
       "label": "Makes PDFs from",
-      "text": "`docx`, `xlsx`, `pptx`, `jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`, `html`, `md`",
+      "text": "Word (`docx`, `docm`, `doc`, `odt`, `rtf`), Excel (`xlsx`, `xlsm`, `xls`, `ods`, `csv`) and PowerPoint (`pptx`, `pptm`, `ppsx`, `ppt`, `odp`) files, pictures (`jpg`, `png`, `webp`, `gif`, `bmp`, `avif`, `tiff`, `heic`, `psd`), `html` and `md`",
       "src": [
-        "apps/pdf/src/app/add-files/model.ts SOURCE_EXTENSIONS",
+        "apps/pdf/src/app/add-files/sources.ts SOURCE_EXTENSIONS",
         "apps/pdf/src/engine/convert/pictures.ts DECODED_PICTURE_EXTENSIONS",
         "docs/spec/conversions.md §8"
       ]
+    },
+    {
+      "label": "Text recognition",
+      "text": "21 languages, read on your device; 0.4 to 3 MB of data per language, downloaded once",
+      "src": [
+        "packages/i18n/src/ocr-languages.ts OCR_LANGUAGES",
+        "apps/pdf/assets/tessdata (file sizes)",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    },
+    {
+      "label": "Batch",
+      "text": "Up to 100 PDFs, 256 MB in all, in one run",
+      "src": ["apps/pdf/src/locales/en.json batch.help"]
     }
   ],
   "features": [
     {
       "glyph": "pen-line",
       "title": "Edit text and images",
-      "text": "Click into existing text and change it in place, keeping the PDF's own font where it has the letters. Move and resize images, or add new text anywhere.",
+      "text": "On the **Edit** tab, click into existing text and change it in place, keeping the PDF's own font where it has the letters. Change the font, size, colour, alignment and case, add new text, and insert, replace, rotate or flip images. Align, distribute, lock and stack objects. A selected image also has **Crop image** and **Image opacity**.",
       "src": [
-        "docs/spec/editors.md › PDF Browser parity",
-        "apps/pdf/src/locales/en.json ribbon hint Edit text and images on the page"
+        "docs/spec/editors/pdf.md › Browser parity",
+        "apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte",
+        "apps/pdf/src/locales/en.json edit, imageTools",
+        "docs/spec/pdf-image-tools.md"
       ]
     },
     {
       "glyph": "message-square-text",
-      "title": "Comment and mark up",
-      "text": "Highlight, underline, strike out, pinned comments, text boxes, callouts, shapes, arrows, freehand pen and stamps such as Approved or Confidential.",
+      "title": "Comment, compare and measure",
+      "text": "The **Review** tab has highlight, underline, strikeout, squiggly, pinned comments with replies, text boxes, callouts, shapes, a pen and an eraser, and stamps such as Approved or Confidential, or your own from an image. **Compare documents** shows which pages of two PDFs differ. **Measure** gives distances, perimeters and areas at a scale you calibrate.",
       "src": [
-        "apps/pdf/src/locales/en.json ribbon.review"
+        "apps/pdf/src/app/components/ribbon/tabs/ReviewTab.svelte",
+        "apps/pdf/src/locales/en.json ribbon.review, review.customStamp, compare, measure",
+        "docs/spec/pdf-note-margin.md"
       ]
     },
     {
       "glyph": "signature",
       "title": "Fill and sign",
-      "text": "Type into form fields, or anywhere on a page that has none. Draw or type your signature and place it. Add digital signatures with your own digital ID, certify a document and check existing signatures.",
+      "text": "Type into form fields, or anywhere on a page that has none. **Previous field** and **Next field** step through the form, **Check mark** and **Cross mark** stamp a tick or a cross on the page, and **Finish filling** tells you which required fields are still empty. **Sign** places a signature you draw, type or take from an image.",
       "src": [
-        "apps/pdf/src/locales/en.json ribbon.protect",
-        "docs/spec/editors.md › PDF acceptance digital signatures survive save and validate"
-      ]
-    },
-    {
-      "glyph": "combine",
-      "title": "Merge and split",
-      "text": "**Combine files** makes one PDF from PDFs, images (including HEIC, AVIF, TIFF and PSD), Word, Excel, PowerPoint, HTML and Markdown files in the order you choose. **Split** cuts a PDF into several files; **Extract** saves chosen pages as a new one.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon › Add files dialog",
-        "apps/pdf/src/locales/en.json ribbon hints",
-        "docs/spec/conversions.md §8"
-      ]
-    },
-    {
-      "glyph": "layout-grid",
-      "title": "Organise pages",
-      "text": "Insert, delete, replace, rotate, crop and reverse pages; change the page size; print several pages per sheet (N-up) or cut each page into a grid.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon › Pages"
-      ]
-    },
-    {
-      "glyph": "scan-text",
-      "title": "Recognize scanned text (OCR)",
-      "text": "Make scans searchable and copyable. English is built in; the other 20 interface languages download from GladOffice's own site the first time you choose them.",
-      "src": [
-        "docs/spec/editors.md › PDF OCR",
-        "docs/spec/editors.md › Scanned PDFs"
-      ]
-    },
-    {
-      "glyph": "stamp",
-      "title": "Headers, numbers, watermarks",
-      "text": "Add headers and footers, page numbers, Bates numbering, a watermark or a background to every page or a range.",
-      "src": [
-        "docs/spec/editors.md › PDF ribbon › Pages › Decorate"
-      ]
-    },
-    {
-      "glyph": "shield-check",
-      "title": "Protect and redact",
-      "text": "Set or remove a password, permanently remove sensitive text or areas, and clear hidden metadata before you share.",
-      "src": [
-        "apps/pdf/src/locales/en.json ribbon.protect",
-        "docs/spec/editors.md › PDF Redaction removes the underlying content"
-      ]
-    },
-    {
-      "glyph": "minimize-2",
-      "title": "Make files smaller",
-      "text": "**Compress** shrinks a PDF for email. **Batch** applies page tools to many PDFs at once.",
-      "src": [
-        "apps/pdf/src/locales/en.json ribbon hints Compress, Batch"
+        "apps/pdf/src/locales/en.json ribbon.hints.fill, forms.fill, quickSign",
+        "docs/spec/pdf-form-filling.md"
       ]
     },
     {
       "glyph": "text-cursor-input",
       "title": "Build forms",
-      "text": "Add text fields, check boxes, radio buttons, lists, buttons and signature fields; import or export form data; flatten a filled form so it can no longer be changed.",
+      "text": "Add text fields, check boxes, radio buttons, combo and list boxes, buttons and signature fields; import or export form data; flatten a filled form so it can no longer be changed. A form's calculation and validation scripts run only after you turn on **Run scripts**, in a sandbox with time and memory limits.",
       "src": [
-        "apps/pdf/src/locales/en.json ribbon.forms",
-        "docs/spec/editors.md › PDF Forms"
+        "apps/pdf/src/locales/en.json ribbon.forms, forms.scripts.hint",
+        "docs/spec/editors/pdf.md › Browser parity"
       ]
     },
     {
-      "glyph": "bookmark",
-      "title": "Navigate long documents",
-      "text": "Edit bookmarks, links and attachments; search the whole file; read two pages side by side or with a dark page background.",
+      "glyph": "combine",
+      "title": "Combine files and insert pages",
+      "text": "**Combine files** makes a new PDF from PDFs, pictures, Office documents, HTML and Markdown, in the order you drag them into, with a page range for each. **Insert** adds the same kinds of files, or blank pages, to the open PDF at the place you choose.",
       "src": [
-        "docs/spec/editors.md › PDF ribbon › Pages › Navigation",
-        "docs/spec/editors.md › PDF status bar"
+        "docs/spec/editors/pdf.md › Add files dialog",
+        "apps/pdf/src/locales/en.json ribbon.hints.combine, ribbon.hints.insert"
+      ]
+    },
+    {
+      "glyph": "layout-grid",
+      "title": "Organise and decorate pages",
+      "text": "Delete, extract, replace, rotate, crop and reverse pages; split a PDF into several files; scale every page to a paper size; print several pages per sheet (N-up) or cut each page into a grid. Add headers and footers, page numbers, Bates numbering, a watermark or a background, and select and remove them again later.",
+      "src": [
+        "docs/spec/editors/pdf.md › PDF ribbon and adding pages (Pages)",
+        "docs/spec/pdf-page-tools.md",
+        "apps/pdf/src/locales/en.json ribbon.layout, ribbon.hints",
+        "docs/spec/editors/pdf.md › PDF ribbon and adding pages (Decorate)",
+        "docs/spec/pdf-decoration-groups.md"
+      ]
+    },
+    {
+      "glyph": "scan-text",
+      "title": "Recognize scanned text (OCR)",
+      "text": "Convert › **Recognize text** reads scanned pages with the Tesseract engine, which runs on your device, and lays an invisible text layer over them, so you can search and copy the words. Pick one of 21 languages; the first use of each downloads its data from GladOffice's own site, and after that it works offline. The language you choose is remembered, also by the [Image app](apps/image)'s Recognise text.",
+      "src": [
+        "docs/spec/editors/pdf.md › OCR, OCR language",
+        "apps/pdf/src/locales/en.json ribbon.convert.ocr, dialogs.ocr",
+        "packages/ocr/src/browser-assets.ts",
+        "docs/spec/architecture.md › Heavy files on use"
+      ]
+    },
+    {
+      "glyph": "eraser",
+      "title": "Remove image backgrounds",
+      "text": "Select a picture on the Edit tab and choose **Remove background**. **One-click remove** finds the subject with a small AI model, U²-Net, that runs on your device and leaves the rest transparent; **By color** removes a colour you click instead. The model and its runtime download once from GladOffice's own site, about 5 MB (7 MB where the graphics card runs it), and then work offline.",
+      "src": [
+        "apps/pdf/src/app/components/ribbon/tabs/EditTab.svelte imageTools cutout",
+        "apps/pdf/src/app/components/dialogs/ImageToolsHost.svelte openRemoveBackground",
+        "docs/spec/editors/design-slide-tools.md › Remove Background",
+        "packages/cutout/src/locales/en.ts",
+        "docs/spec/architecture.md › Heavy files on use (cutout, ort)"
+      ]
+    },
+    {
+      "glyph": "shield-check",
+      "title": "Protect, redact and sign digitally",
+      "text": "Set or remove a password, permanently remove sensitive text or areas, and clear hidden metadata before you share. Sign or certify with a digital ID from a `.p12` file or a new one you create, and validate the signatures already in a file.",
+      "src": [
+        "apps/pdf/src/locales/en.json ribbon.protect, dialogs.sign",
+        "docs/spec/editors/pdf.md › Acceptance (redaction removes content, digital signatures)"
+      ]
+    },
+    {
+      "glyph": "minimize-2",
+      "title": "Compress and batch",
+      "text": "**Compress** brings images down to 300, 150 or 96 dpi and can remove metadata or flatten forms. **Batch** rotates, watermarks, Bates-numbers, flattens or compresses many PDFs in one run and gives you a ZIP with a report; the original files stay as they are.",
+      "src": ["apps/pdf/src/locales/en.json dialogs.compress, batch"]
+    },
+    {
+      "glyph": "bookmark",
+      "title": "Bookmarks and reading",
+      "text": "Edit bookmarks, links and attachments. A PDF without bookmarks gets a **Headings** list found from its text size, which you can click through without changing the file. Search the whole file, read two pages side by side, or turn on night display.",
+      "src": [
+        "docs/spec/editors/pdf.md › PDF ribbon and adding pages (Navigation)",
+        "docs/spec/pdf-reading-ui.md",
+        "apps/pdf/src/locales/en.json view.headingOutline, view.facingPages, view.night"
       ]
     },
     {
       "glyph": "image-down",
-      "title": "Extract",
-      "text": "Save all images from a PDF (skipping tiny icons and duplicates), or all its text, in one step.",
+      "title": "Convert and extract",
+      "text": "The **Convert** tab saves the PDF as Word, Excel, PowerPoint, images or plain text. **Extract images** saves every picture (skipping tiny icons and duplicates), and **Extract text** copies or saves all the words. With the Select tool, right-click a picture to copy it or save it on its own.",
       "src": [
-        "docs/spec/editors.md › PDF Extract images"
+        "apps/pdf/src/locales/en.json ribbon.convert, dialogs.extractImages, view.copyImage, view.saveImageAs",
+        "docs/spec/editors/pdf.md › Extract images, Select picks images too"
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "h2": "Opening PDF files",
+      "paragraphs": [
+        "A password-protected PDF opens after you type its password, and the password stays on the file when you save. When none of the first five pages has text but there are pictures, a bar says the PDF looks scanned and offers **Recognize text**.",
+        "Editing Chinese, Japanese or Korean text downloads a matching font from GladOffice's font site the first time. If that download fails, the original text is kept."
+      ],
+      "src": [
+        "apps/pdf/src/locales/en.json dialogs.password, ocrBar",
+        "docs/spec/editors/pdf.md › Scanned PDFs",
+        "docs/spec/editors/pdf.md › Acceptance (pdf CJK edits load self-hosted fonts, failed CJK font download keeps the original text)"
+      ]
+    },
+    {
+      "h2": "Saving and exporting",
+      "paragraphs": [
+        "**To Word** and **To PowerPoint** first run text recognition on a temporary copy of any page that has no text, in the interface language and English at 300 dpi. The recognized words replace that page's pictures in the new file; your PDF does not change. **To Excel** keeps scanned pages as they are.",
+        "The conversion cannot read the fonts installed on your device, so the new file names the common Windows and Mac fonts and its lines can break in other places."
+      ],
+      "src": ["docs/spec/pdf-office-ocr.md", "docs/spec/editors/pdf.md › Conversion in the browser"]
+    },
+    {
+      "h2": "With other apps",
+      "paragraphs": [
+        "**Combine files** and **Insert** turn Word, Excel and PowerPoint files into pages through their own GladOffice app, out of sight, with the same result as that app's Export PDF.",
+        "Right-click a picture while editing and choose **Edit image** to work on it in the [Image app](apps/image) in front of the page; **Apply** puts it back as one step you can undo. **Edit image in a new tab** opens it in its own Image tab, and saving there updates the picture in the PDF."
+      ],
+      "src": [
+        "docs/spec/editors/pdf.md › Add files dialog (EditorContext.convertToPdf)",
+        "apps/pdf/src/app/editor/components/ImageHandle.svelte imageMenu",
+        "docs/spec/image-editor.md › intro (Edit image), Linked tab"
+      ]
+    },
+    {
+      "h2": "Limits",
+      "list": [
+        {
+          "text": "XFA forms are not supported. The app warns when it opens one, and again before a save that could lose the form's data.",
+          "src": ["docs/spec/pdf-xfa-warning.md", "apps/pdf/src/locales/en.json forms.xfa"]
+        },
+        {
+          "text": "Recognized text is only as good as the scan and the language you pick. It does not bring back the original fonts or layout, and words read with low confidence are left out.",
+          "src": ["docs/spec/pdf-office-ocr.md (confidence cutoff 30/100)"]
+        },
+        {
+          "text": "Built-in stamps are drawn in English on the page, whatever the interface language, because the standard PDF font they use has Latin letters only.",
+          "src": [
+            "docs/spec/editors/pdf.md › Acceptance (PDF built-in stamp names follow a live language switch)"
+          ]
+        },
+        {
+          "text": "An HTML file larger than 5 MB cannot be turned into a PDF.",
+          "src": ["apps/pdf/src/locales/en.json html.tooLarge"]
+        }
       ]
     }
   ],
   "faq": [
     {
       "q": "Can it edit a scanned PDF?",
-      "a": "A scan is an image of a page, so there is no text to edit at first. GladOffice notices scanned PDFs and offers **Recognize text**, which adds a searchable, copyable text layer. When you convert a scanned PDF to Word or PowerPoint, the text is recognized automatically.",
+      "a": "A scan is an image of a page, so there is no text to edit at first. Run **Recognize text** to add a searchable, copyable text layer. To get editable text, convert the scan to Word or PowerPoint, which recognizes the words itself.",
+      "src": ["docs/spec/editors/pdf.md › Scanned PDFs", "docs/spec/pdf-office-ocr.md"]
+    },
+    {
+      "q": "Which languages can text recognition read?",
+      "a": "The 21 languages of the interface, among them English, Chinese (Simplified and Traditional), Japanese, Korean, Arabic, Hebrew, Hindi, Thai and Russian. Recognize text reads one language at a time. For a scan in another language than the interface, run Recognize text in that language before you convert it to Word or PowerPoint.",
       "src": [
-        "docs/spec/editors.md › Scanned PDFs",
+        "packages/i18n/src/ocr-languages.ts OCR_LANGUAGES",
+        "docs/spec/editors/pdf.md › OCR language",
         "docs/spec/pdf-office-ocr.md"
       ]
     },
@@ -140,16 +224,15 @@
       "q": "Is redaction safe?",
       "a": "Yes. Redaction removes the text and images underneath the black box from the file itself, not just covers them. You can check by searching the saved PDF for the removed words.",
       "src": [
-        "docs/spec/editors.md › PDF acceptance redaction removes content",
+        "docs/spec/editors/pdf.md › Acceptance (redaction removes content)",
         "apps/pdf/src/locales/en.json ribbon.protect"
       ]
     },
     {
-      "q": "Does it open password-protected PDFs?",
-      "a": "Yes, after you type the password. The password stays on the file when you save.",
+      "q": "Is the signature from Sign a digital signature?",
+      "a": "No. **Sign** places a picture of your signature. A digital signature, which a reader can check for changes, comes from Protect › **Sign** with a digital ID.",
       "src": [
-        "docs/spec/editors.md › PDF acceptance",
-        "apps/pdf/src/locales/en.json ribbon.protect"
+        "apps/pdf/src/locales/en.json quickSign.visualHint, ribbon.protect.sign, dialogs.sign"
       ]
     }
   ],

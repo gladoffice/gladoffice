@@ -8,37 +8,27 @@
     {
       "label": "Extensions",
       "value": "`.html`, `.htm`",
-      "src": [
-        "apps/web/src/file-kind.ts editors code"
-      ]
+      "src": ["apps/web/src/shell-registry.ts kindRegistry code"]
     },
     {
       "label": "Media type",
       "value": "`text/html`",
-      "src": [
-        "general: IANA media type registration text/html, WHATWG HTML Living Standard"
-      ]
+      "src": ["general: IANA media type registration text/html, WHATWG HTML Living Standard"]
     },
     {
       "label": "Made by",
       "value": "Tim Berners-Lee at CERN; now maintained by WHATWG",
-      "src": [
-        "general: HTML history, WHATWG HTML Living Standard and W3C"
-      ]
+      "src": ["general: HTML history, WHATWG HTML Living Standard and W3C"]
     },
     {
       "label": "Kind of file",
       "value": "Plain text with tags",
-      "src": [
-        "general: WHATWG HTML Living Standard"
-      ]
+      "src": ["general: WHATWG HTML Living Standard"]
     },
     {
       "label": "Standard",
       "value": "HTML Living Standard (WHATWG)",
-      "src": [
-        "general: WHATWG HTML Living Standard, html.spec.whatwg.org"
-      ]
+      "src": ["general: WHATWG HTML Living Standard, html.spec.whatwg.org"]
     }
   ],
   "sections": [
@@ -48,46 +38,39 @@
         "An HTML file is text. Tags mark headings, paragraphs, lists, tables, links and images. Styles come from CSS, inside the file or in a separate `.css` file, and behaviour from JavaScript. Images are usually separate files the page names by address.",
         "Saved web pages, e-mail newsletters, exported reports and the pages of an EPUB book are HTML. A single `.html` file often depends on files next to it or on other sites, so it can look different when opened on its own."
       ],
-      "src": [
-        "general: WHATWG HTML Living Standard; EPUB 3 content documents (XHTML)"
-      ]
+      "src": ["general: WHATWG HTML Living Standard; EPUB 3 content documents (XHTML)"]
     },
     {
       "h2": "What Code & Text does with HTML",
       "list": [
         {
           "text": "Highlights the tags, attributes and the CSS and JavaScript inside the page, and shows the rendered page beside the source as you type.",
-          "src": [
-            "apps/code/src/languages.ts html",
-            "docs/spec/editors.md › Code & Text › Preview"
-          ]
+          "src": ["apps/code/src/languages.ts html", "docs/spec/editors/code-text.md › Preview"]
         },
         {
           "text": "Never runs the page's scripts. Scripts, frames, forms, `meta` refreshes and every image, style or font from another site are removed before the preview is drawn, and a line says when something was left out.",
           "src": [
-            "docs/spec/editors.md › Code & Text › Remote content",
+            "docs/spec/editors/code-text.md › Remote content",
             "apps/code/src/inert-html.ts",
             "apps/code/src/strings.ts remoteNotLoaded"
           ]
         },
         {
           "text": "Links in the preview do not open. Links to a place in the same page (`#…`) still scroll.",
-          "src": [
-            "docs/spec/editors.md › Code & Text › Remote content"
-          ]
+          "src": ["docs/spec/editors/code-text.md › Remote content"]
         },
         {
           "text": "File › Export as Word… converts the page's layout into a `.docx`: headings, paragraphs, lists and tables become Word content, and what Word cannot express, such as gradients, becomes an image.",
           "src": [
-            "docs/spec/editors.md › Code & Text › HTML to Word",
+            "docs/spec/editors/code-text.md › HTML to Word",
             "packages/html2docx",
             "apps/web/src/html2docx-host.ts"
           ]
         },
         {
-          "text": "File › Print prints the rendered page, and your browser's print dialog can save it as PDF.",
+          "text": "File › Print… prints the rendered page, and your browser's print dialog can save it as PDF.",
           "src": [
-            "docs/spec/editors.md › Code & Text › Print",
+            "docs/spec/editors/code-text.md › Print",
             "apps/code/src/preview.ts printDocument"
           ]
         }
@@ -99,11 +82,11 @@
         "The [Document app](apps/doc) opens an HTML file through File › Open with › Document. It keeps the page's structure (headings, paragraphs, lists, tables and embedded images) and leaves out its styles and scripts; saving writes a plain HTML page. The [PDF app](apps/pdf) adds HTML files to a PDF, laid out on pages without running scripts. The [Website & App](apps/site) app exports your designs as HTML websites."
       ],
       "src": [
-        "apps/web/src/file-kind.ts editorChoices html",
+        "apps/web/src/shell-registry.ts openWithChoices html",
         "apps/docs/src/renderer/html-import.ts importHtml",
         "docs/spec/docs-format-entry.md",
-        "docs/spec/editors.md › PDF",
-        "apps/pdf/src/app/add-files/model.ts html",
+        "docs/spec/editors/pdf.md › Add files dialog",
+        "apps/pdf/src/app/add-files/sources.ts html",
         "apps/web/src/file-kind.ts homeCategories web exports"
       ]
     }
@@ -113,43 +96,30 @@
       "app": "text",
       "text": "Opens it by default: the source with highlighting, a preview that runs no scripts and loads nothing, export to Word, and printing.",
       "src": [
-        "apps/web/src/file-kind.ts editorChoices html",
-        "docs/spec/editors.md › Code & Text"
+        "apps/web/src/shell-registry.ts openWithChoices html",
+        "docs/spec/editors/code-text.md"
       ]
     },
     {
       "app": "doc",
       "text": "Through File › Open with › Document: turns the page's structure into an editable document and saves it as a plain HTML page.",
       "src": [
-        "apps/web/src/file-kind.ts editorChoices html",
+        "apps/web/src/shell-registry.ts openWithChoices html",
         "apps/docs/src/web/text-format-adapter.ts createTextFormatAdapter",
         "docs/spec/docs-format-entry.md"
       ]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "What it holds",
-      "Layout",
-      "Best for"
-    ],
+    "columns": ["Format", "What it holds", "Layout", "Best for"],
     "rows": [
       {
         "label": "HTML",
-        "cells": [
-          "Tags, text, links to styles and images",
-          "Reflows to the window",
-          "Web pages"
-        ]
+        "cells": ["Tags, text, links to styles and images", "Reflows to the window", "Web pages"]
       },
       {
         "label": "Markdown",
-        "cells": [
-          "Text with light marks",
-          "Set by whatever renders it",
-          "Notes and documentation"
-        ]
+        "cells": ["Text with light marks", "Set by whatever renders it", "Notes and documentation"]
       },
       {
         "label": "PDF",
@@ -177,17 +147,14 @@
       "q": "Why are images missing in the preview?",
       "a": "Images that come from another site, or from files next to the page, are not loaded; the preview shows their alternative text. Images stored inside the file as `data:` addresses are shown.",
       "src": [
-        "docs/spec/editors.md › Code & Text › Remote content",
+        "docs/spec/editors/code-text.md › Remote content",
         "apps/code/src/preview.ts policy img-src data: blob:"
       ]
     },
     {
       "q": "What is the difference between .html and .htm?",
       "a": "None. `.htm` comes from systems that allowed only three-letter extensions. GladOffice opens both the same way.",
-      "src": [
-        "apps/web/src/file-kind.ts editorChoices html",
-        "general: DOS 8.3 file names"
-      ]
+      "src": ["apps/web/src/shell-registry.ts openWithChoices html", "general: DOS 8.3 file names"]
     }
   ],
   "related": ["formats/css", "formats/js", "formats/md", "formats/xml"]

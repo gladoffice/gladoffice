@@ -8,37 +8,27 @@
     {
       "label": "Extension",
       "value": "`.key`",
-      "src": [
-        "apps/web/src/file-kind.ts editors.slides"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.slides"]
     },
     {
       "label": "Media type",
       "value": "`application/vnd.apple.keynote`",
-      "src": [
-        "apps/web/src/file-kind.ts mime map"
-      ]
+      "src": ["apps/web/src/file-kind.ts mime map"]
     },
     {
       "label": "Made by",
       "value": "Apple",
-      "src": [
-        "general: Keynote, Apple"
-      ]
+      "src": ["general: Keynote, Apple"]
     },
     {
       "label": "Kind of file",
       "value": "A package of Apple's own data files and preview images",
-      "src": [
-        "general: iWork file packages, Apple"
-      ]
+      "src": ["general: iWork file packages, Apple"]
     },
     {
       "label": "Standard",
       "value": "None; Apple does not publish the format",
-      "src": [
-        "general: iWork file formats are not publicly specified"
-      ]
+      "src": ["general: iWork file formats are not publicly specified"]
     }
   ],
   "sections": [
@@ -47,9 +37,7 @@
       "paragraphs": [
         "Keynote is Apple's presentation app for macOS, iOS and iPadOS, and `.key` is the format it saves. Apple has not published the format, so other programs read it through reverse-engineered importers. Keynote itself can export a deck as PowerPoint or PDF, which is the most faithful way if you have a Mac."
       ],
-      "src": [
-        "general: Keynote and iWork formats, Apple documentation"
-      ]
+      "src": ["general: Keynote and iWork formats, Apple documentation"]
     },
     {
       "h2": "How GladOffice opens KEY",
@@ -75,16 +63,7 @@
         },
         {
           "text": "The converter does not yet list what did not carry over from Keynote, so compare the result with the original.",
-          "src": [
-            "docs/spec/architecture.md › The converter (its result has no warnings)"
-          ]
-        },
-        {
-          "text": "Pages and Numbers files from Apple do not open yet; support is coming in the Beta release.",
-          "src": [
-            "docs/spec/viewers.md › More formats (Pages and Numbers are Beta)"
-          ],
-          "coming": true
+          "src": ["docs/spec/architecture.md › The converter (its result has no warnings)"]
         }
       ]
     }
@@ -100,36 +79,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Made by",
-      "Published standard",
-      "GladOffice saves it"
-    ],
+    "columns": ["Format", "Made by", "Published standard", "GladOffice saves it"],
     "rows": [
       {
         "label": "KEY",
-        "cells": [
-          "Apple",
-          "No",
-          "No, opens as PPTX"
-        ]
+        "cells": ["Apple", "No", "No, opens as PPTX"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "Microsoft",
-          "ECMA-376, ISO/IEC 29500",
-          "Yes"
-        ]
+        "cells": ["Microsoft", "ECMA-376, ISO/IEC 29500", "Yes"]
       },
       {
         "label": "ODP",
-        "cells": [
-          "OASIS",
-          "ISO/IEC 26300",
-          "Yes, through the converter"
-        ]
+        "cells": ["OASIS", "ISO/IEC 26300", "Yes, through the converter"]
       }
     ],
     "src": [

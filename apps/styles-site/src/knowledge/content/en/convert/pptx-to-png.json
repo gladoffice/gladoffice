@@ -7,14 +7,12 @@
   "why": {
     "h2": "Why save slides as PNG",
     "text": "A PNG of a slide drops into a document, a website, a chat or a social post where a deck cannot go. PNG is lossless, so text, lines and charts stay crisp, and it can keep transparency.",
-    "src": [
-      "general: PNG lossless compression and alpha channel, W3C PNG specification"
-    ]
+    "src": ["general: PNG lossless compression and alpha channel, W3C PNG specification"]
   },
   "steps": [
     {
       "title": "Open your deck and go to a slide",
-      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the deck. Click the slide you want in the slide rail.",
+      "text": "Press **Open Presentation** on this page, then choose File › Open… and pick the deck. Click the slide you want in the slide rail.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts editors.slides",
@@ -56,17 +54,13 @@
     },
     {
       "text": "With **Transparent background**, the slide's background is left out and only the content is drawn.",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte rasterize (clear)"
-      ]
+      "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte rasterize (clear)"]
     }
   ],
   "changes": [
     {
       "text": "A PNG is a flat image: text can no longer be edited or selected.",
-      "src": [
-        "general: raster image formats"
-      ]
+      "src": ["general: raster image formats"]
     },
     {
       "text": "With **All**, the slides come as one ZIP, `deck-png.zip`, holding `deck-01.png`, `deck-02.png` and so on.",
@@ -109,6 +103,14 @@
       "src": [
         "docs/spec/fonts.md › Exports (Page pictures)",
         "docs/spec/editors.md › Presentation › Opening PowerPoint files"
+      ]
+    },
+    {
+      "q": "Does Batch convert save every slide as PNG?",
+      "a": "No. For a deck it writes one PNG, of the first slide. To get every slide, use the Export dialog with **Pages** set to **All**, which saves them in one ZIP.",
+      "src": [
+        "packages/artboard/src/mount.ts exportAs png (one page: editor.pageIndex)",
+        "docs/spec/conversions.md › 10.7 Dialog exports in the batch (Several pictures from one file: jpeg and svg only)"
       ]
     }
   ]

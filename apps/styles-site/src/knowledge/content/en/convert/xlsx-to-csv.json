@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert XLSX to CSV",
     "text": "Many systems import data only as CSV: databases, online shops, mailing lists, banking and accounting tools, and most programming languages. CSV is plain text, so any program can read it, but it holds one table of values and nothing else.",
-    "src": [
-      "general: CSV as a data exchange format, RFC 4180"
-    ]
+    "src": ["general: CSV as a data exchange format, RFC 4180"]
   },
   "steps": [
     {
@@ -42,15 +40,11 @@
   "kept": [
     {
       "text": "Every value as the sheet shows it, with its number format applied: dates, currencies and percentages read as on screen.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv getDisplayValues"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv getDisplayValues"]
     },
     {
       "text": "The result of every formula, also when the sheet shows formulas instead of results.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts withoutFormulaView"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts withoutFormulaView"]
     },
     {
       "text": "Text in any language: the file is UTF-8 with a byte-order mark, so Excel reads it correctly.",
@@ -61,15 +55,11 @@
     },
     {
       "text": "Commas, quotes and line breaks inside a cell: such a field is quoted the way Excel quotes it.",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts csvField"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts csvField"]
     },
     {
       "text": "The workbook itself, which is not changed by the export.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › File › Export CSV"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › File › Export CSV"]
     }
   ],
   "changes": [
@@ -89,9 +79,7 @@
     },
     {
       "text": "The delimiter is always a comma, and rows end with Windows line endings (CRLF).",
-      "src": [
-        "apps/sheets/src/renderer/csv-export.ts DELIMITERS csvFromDisplayRows"
-      ]
+      "src": ["apps/sheets/src/renderer/csv-export.ts DELIMITERS csvFromDisplayRows"]
     },
     {
       "text": "A sheet whose text passes 64 million characters is too large to export, and the app says so.",
@@ -105,12 +93,14 @@
     {
       "h2": "Export CSV or Save As",
       "paragraphs": [
-        "File › Export CSV… writes a copy and leaves your `.xlsx` open, so you can go on editing the workbook. It does not ask about lost formulas first, because the menu item already says CSV.",
+        "File › Export CSV… writes a copy and leaves your `.xlsx` open, so you can go on editing the workbook. It does not ask about lost formulas first, because the menu item already says CSV. File › Save As… with CSV in **Save as type** writes the same file, but asks first, and the tab also stays on the workbook.",
         "A file you opened as `.csv` is different: its Save writes CSV again, and the app warns when the workbook has grown more than values. See [CSV to XLSX](convert/csv-to-xlsx)."
       ],
       "src": [
         "docs/spec/editors.md › Spreadsheet › File › Export CSV",
-        "docs/spec/editors.md › Spreadsheet › CSV and TSV Save"
+        "docs/spec/editors.md › Spreadsheet › CSV and TSV Save",
+        "docs/spec/editors/spreadsheet.md › Formats and output (Save As CSV, TSV or JSON writes a copy; Reuse Export CSV/TSV)",
+        "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats (csv: lossy notice, export copy)"
       ]
     }
   ],
@@ -126,15 +116,24 @@
     {
       "q": "Why do my dates or numbers look different in the CSV?",
       "a": "They should look as they do on screen, because the export writes the displayed text. A value shown as `1,234.50` is written as `\"1,234.50\"`. Set a plain number format first if the other program needs raw numbers.",
+      "src": ["apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv csvField"]
+    },
+    {
+      "q": "Why does Export CSV wait on a big workbook?",
+      "a": "The export needs every row. If you choose it while the rest of the workbook is still loading, the status bar says so, and the export runs by itself when the load ends.",
       "src": [
-        "apps/sheets/src/renderer/csv-export.ts serializeActiveSheetCsv csvField"
+        "docs/spec/editors/spreadsheet.md › Spreadsheet › Formats and output › Second step (an export during the full load waits, then runs)",
+        "apps/sheets/src/renderer/after-full-load.ts afterFullLoad",
+        "apps/sheets/src/renderer/i18n/app/en.ts appCsvExportNeedsFullLoad"
       ]
     },
     {
-      "q": "Why is Export CSV not ready yet on a big workbook?",
-      "a": "A large workbook loads its rows in the background. The export waits until the whole workbook is loaded and says so if you try earlier.",
+      "q": "Which sheet does Batch convert write?",
+      "a": "One sheet per workbook: the one that is active when the file opens. Batch convert saves it as CSV without the dialog about lost formulas.",
       "src": [
-        "apps/sheets/src/renderer/i18n/app/en.ts appCsvExportNeedsFullLoad"
+        "docs/spec/conversions.md › 10.3 How a file is converted (Sheets' Save As CSV asks nothing for agent: true)",
+        "docs/spec/editors/spreadsheet.md › Formats and output › CSV and TSV Save (an AI's or a batch's Save As shows no warning)",
+        "apps/sheets/src/renderer/csv-export.ts activeSheetCsvRequest"
       ]
     }
   ],

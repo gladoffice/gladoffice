@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.potx`",
-      "src": [
-        "apps/web/src/file-kind.ts editors.slides"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors.slides"]
     },
     {
       "label": "Media type",
@@ -23,9 +21,7 @@
     {
       "label": "Made by",
       "value": "Microsoft, standardized in ECMA-376",
-      "src": [
-        "general: Office Open XML, ECMA-376 and ISO/IEC 29500"
-      ]
+      "src": ["general: Office Open XML, ECMA-376 and ISO/IEC 29500"]
     },
     {
       "label": "Kind of file",
@@ -71,32 +67,19 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Opening it gives",
-      "Saved by GladOffice"
-    ],
+    "columns": ["Format", "Opening it gives", "Saved by GladOffice"],
     "rows": [
       {
         "label": "POTX",
-        "cells": [
-          "A new deck in the template's style",
-          "No, open only"
-        ]
+        "cells": ["A new deck in the template's style", "No, open only"]
       },
       {
         "label": "PPTX",
-        "cells": [
-          "The deck itself",
-          "Yes"
-        ]
+        "cells": ["The deck itself", "Yes"]
       },
       {
         "label": "My templates",
-        "cells": [
-          "A template inside the app",
-          "Yes, in the browser"
-        ]
+        "cells": ["A template inside the app", "Yes, in the browser"]
       }
     ],
     "src": [
@@ -107,10 +90,11 @@
   "faq": [
     {
       "q": "Can I edit the template itself?",
-      "a": "Not as a `.potx`: GladOffice opens templates but does not write them. You can change the new deck's masters in View › Slide Master and save it as PPTX.",
+      "a": "Not as a `.potx`: GladOffice opens templates but does not write them. You can change the new deck's masters with the Slide Master button in the status bar and save it as PPTX.",
       "src": [
         "apps/web/src/file-kind.ts editors.slides openOnly",
-        "docs/spec/editors.md › Slide Master view"
+        "docs/spec/editors.md › Slide Master view",
+        "packages/artboard/src/components/panels/StatusBar.svelte Slide Master"
       ]
     },
     {

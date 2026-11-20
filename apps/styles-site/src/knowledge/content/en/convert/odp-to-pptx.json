@@ -7,14 +7,12 @@
   "why": {
     "h2": "Why convert ODP to PPTX",
     "text": "Many offices and schools work in PowerPoint, and some online tools accept only PPTX. Impress saves ODP by default, so a deck made there often needs to become a PPTX before you send it.",
-    "src": [
-      "general: OpenDocument and Office Open XML usage, OASIS and ECMA-376"
-    ]
+    "src": ["general: OpenDocument and Office Open XML usage, OASIS and ECMA-376"]
   },
   "steps": [
     {
       "title": "Open the ODP",
-      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the file. The office converter turns it into PowerPoint XML for the editor; the first time it downloads, about 35 MB.",
+      "text": "Press **Open Presentation** on this page, then choose File › Open… and pick the file. The office converter turns it into PowerPoint XML for the editor; the first time it downloads, about 35 MB.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts editors.slides",
@@ -24,46 +22,33 @@
     },
     {
       "title": "Save As PPTX",
-      "text": "Choose File › Save As and pick `.pptx` in the Save as type list.",
-      "src": [
-        "packages/artboard/src/mount.ts saveFormats",
-        "docs/spec/shell.md › Save as type"
-      ]
+      "text": "Choose File › Save As… and pick `.pptx` in the Save as type list.",
+      "src": ["packages/artboard/src/mount.ts saveFormats", "docs/spec/shell.md › Save as type"]
     },
     {
       "title": "Choose where to save",
       "text": "The tab now edits the PPTX; your `.odp` stays as it was.",
-      "src": [
-        "docs/spec/shell.md › Save as type"
-      ]
+      "src": ["docs/spec/shell.md › Save as type"]
     }
   ],
   "kept": [
     {
       "text": "What LibreOffice's import reads from the ODP: the converter is LibreOffice built for the browser.",
-      "src": [
-        "docs/spec/architecture.md › The converter"
-      ]
+      "src": ["docs/spec/architecture.md › The converter"]
     },
     {
       "text": "The slide size, including 4:3 and custom sizes.",
-      "src": [
-        "docs/spec/pptx-mapping.md › Decisions (one fixed design scale)"
-      ]
+      "src": ["docs/spec/pptx-mapping.md › Decisions (one fixed design scale)"]
     },
     {
       "text": "Every slide you do not touch is written as the converter made it.",
-      "src": [
-        "docs/spec/pptx-mapping.md › Saving onto the original"
-      ]
+      "src": ["docs/spec/pptx-mapping.md › Saving onto the original"]
     }
   ],
   "changes": [
     {
       "text": "ODP and PPTX describe slides differently, and the converter does not yet report what did not carry over.",
-      "src": [
-        "docs/spec/architecture.md › The converter (its result has no warnings)"
-      ]
+      "src": ["docs/spec/architecture.md › The converter (its result has no warnings)"]
     },
     {
       "text": "Fonts the app has no face for show in a similar font in the editor. The PPTX still names the original font.",
@@ -74,9 +59,7 @@
     },
     {
       "text": "Without a converter that can write ODP on your device, the ODP opens directly as a new `.pptx` copy.",
-      "src": [
-        "docs/spec/editors.md › Presentation › .ppt and .odp"
-      ]
+      "src": ["docs/spec/editors.md › Presentation › .ppt and .odp"]
     }
   ],
   "related": [

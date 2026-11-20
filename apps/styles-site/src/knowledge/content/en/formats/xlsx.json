@@ -8,37 +8,27 @@
     {
       "label": "Extension",
       "value": "`.xlsx`",
-      "src": [
-        "apps/web/src/file-kind.ts editors sheets"
-      ]
+      "src": ["apps/web/src/file-kind.ts editors sheets"]
     },
     {
       "label": "Media type",
       "value": "`application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`",
-      "src": [
-        "apps/web/src/file-kind.ts mime map"
-      ]
+      "src": ["apps/web/src/file-kind.ts mime map"]
     },
     {
       "label": "Made by",
       "value": "Microsoft, standardized by Ecma and ISO",
-      "src": [
-        "general: Office Open XML, ECMA-376 and ISO/IEC 29500"
-      ]
+      "src": ["general: Office Open XML, ECMA-376 and ISO/IEC 29500"]
     },
     {
       "label": "First released",
       "value": "2007, with Excel 2007",
-      "src": [
-        "general: Office Open XML history, ECMA-376 1st edition"
-      ]
+      "src": ["general: Office Open XML history, ECMA-376 1st edition"]
     },
     {
       "label": "Kind of file",
       "value": "A ZIP archive of XML parts",
-      "src": [
-        "general: ECMA-376 Part 2, Open Packaging Conventions"
-      ]
+      "src": ["general: ECMA-376 Part 2, Open Packaging Conventions"]
     },
     {
       "label": "Sheet size",
@@ -66,21 +56,15 @@
       "list": [
         {
           "text": "`[Content_Types].xml`, which lists the type of every part.",
-          "src": [
-            "general: ECMA-376 Part 2, Open Packaging Conventions"
-          ]
+          "src": ["general: ECMA-376 Part 2, Open Packaging Conventions"]
         },
         {
           "text": "`xl/workbook.xml`, the list of sheets and defined names.",
-          "src": [
-            "general: ECMA-376 Part 1, SpreadsheetML"
-          ]
+          "src": ["general: ECMA-376 Part 1, SpreadsheetML"]
         },
         {
           "text": "`xl/worksheets/sheet1.xml` and so on, one part per sheet with its cells and formulas.",
-          "src": [
-            "general: ECMA-376 Part 1, SpreadsheetML"
-          ]
+          "src": ["general: ECMA-376 Part 1, SpreadsheetML"]
         },
         {
           "text": "`xl/sharedStrings.xml`, the text of the cells, stored once and shared.",
@@ -91,9 +75,7 @@
         },
         {
           "text": "`xl/styles.xml` for number formats, fonts, fills and borders, and further parts for charts, images, tables and PivotTables.",
-          "src": [
-            "general: ECMA-376 Part 1, SpreadsheetML"
-          ]
+          "src": ["general: ECMA-376 Part 1, SpreadsheetML"]
         }
       ]
     }
@@ -101,9 +83,13 @@
   "apps": [
     {
       "app": "sheet",
-      "text": "Opens, edits and saves the workbook as `.xlsx`. Exports the active sheet as PDF, CSV or TSV and the workbook as a web page, and saves the active sheet as JSON, or the workbook as `.xls` or `.ods` through the document converter.",
+      "text": "Opens, edits and saves the workbook as `.xlsx`. File › Save As… writes the active sheet as CSV, TSV or JSON, or the whole workbook as `.xls` or `.ods` through the document converter; File › Export PDF… and Export HTML… make a PDF of the active sheet and a web page of every sheet. When you combine files in the PDF app, an XLSX (or XLSM, XLS, ODS or CSV) becomes the pages this app's PDF export draws for its active sheet.",
       "src": [
         "apps/web/src/file-kind.ts sheets",
+        "apps/sheets/src/renderer/i18n/app/en.ts appMenuExportPdf, appMenuExportHtml",
+        "docs/spec/editors/spreadsheet.md › Formats and output (Save as type)",
+        "apps/pdf/src/app/add-files/sources.ts SOURCE_EXTENSIONS.excel",
+        "docs/spec/editors/pdf.md › Add files dialog (convertToPdf)",
         "apps/sheets/src/chrome/Chrome.svelte extraItems",
         "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats",
         "apps/sheets/src/web/sheets-converter.ts sheetsSaveFormats (JSON)",
@@ -113,66 +99,37 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Inside",
-      "Macros",
-      "Best for"
-    ],
+    "columns": ["Format", "Inside", "Macros", "Best for"],
     "rows": [
       {
         "label": "XLSX",
-        "cells": [
-          "ZIP of XML parts",
-          "No",
-          "Workbooks you share and edit"
-        ]
+        "cells": ["ZIP of XML parts", "No", "Workbooks you share and edit"]
       },
       {
         "label": "XLSM",
-        "cells": [
-          "ZIP of XML parts",
-          "Yes",
-          "Workbooks with VBA macros"
-        ]
+        "cells": ["ZIP of XML parts", "Yes", "Workbooks with VBA macros"]
       },
       {
         "label": "XLS",
-        "cells": [
-          "Binary file",
-          "Yes",
-          "Excel 97 to 2003"
-        ]
+        "cells": ["Binary file", "Yes", "Excel 97 to 2003"]
       },
       {
         "label": "ODS",
-        "cells": [
-          "ZIP of XML parts",
-          "Yes",
-          "LibreOffice and OpenDocument users"
-        ]
+        "cells": ["ZIP of XML parts", "Yes", "LibreOffice and OpenDocument users"]
       },
       {
         "label": "CSV",
-        "cells": [
-          "Plain text",
-          "No",
-          "Moving data between programs"
-        ]
+        "cells": ["Plain text", "No", "Moving data between programs"]
       }
     ],
-    "src": [
-      "general: spreadsheet file formats, ECMA-376, OASIS OpenDocument, RFC 4180"
-    ]
+    "src": ["general: spreadsheet file formats, ECMA-376, OASIS OpenDocument, RFC 4180"]
   },
   "related": ["formats/xls", "formats/xlsm", "formats/ods", "formats/csv"],
   "faq": [
     {
       "q": "Why does my XLSX file open as a ZIP archive?",
       "a": "Some systems show it as a ZIP, the package it really is, when the extension is lost or changed. Rename it to end in `.xlsx` and open it again.",
-      "src": [
-        "general: ECMA-376 Part 2, Open Packaging Conventions"
-      ]
+      "src": ["general: ECMA-376 Part 2, Open Packaging Conventions"]
     }
   ]
 }

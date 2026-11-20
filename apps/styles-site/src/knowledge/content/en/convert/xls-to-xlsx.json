@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert XLS to XLSX",
     "text": "The `.xls` format stops at 65,536 rows and 256 columns and has no room for newer Excel features. XLSX holds a million rows, is an open standard, and is read more reliably by other programs and by online services.",
-    "src": [
-      "general: Excel specifications and limits, Microsoft documentation; ECMA-376"
-    ]
+    "src": ["general: Excel specifications and limits, Microsoft documentation; ECMA-376"]
   },
   "steps": [
     {
@@ -42,9 +40,7 @@
   "kept": [
     {
       "text": "Every sheet with its values and formulas.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Through the office converter"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › Through the office converter"]
     },
     {
       "text": "Cell styles such as bold text and fills, merged cells and column widths, because LibreOffice reads the file.",
@@ -55,28 +51,23 @@
     },
     {
       "text": "Your edits: you can change the workbook before you save it as `.xlsx`.",
-      "src": [
-        "docs/spec/editors.md › Spreadsheet › Through the office converter"
-      ]
+      "src": ["docs/spec/editors.md › Spreadsheet › Through the office converter"]
     }
   ],
   "changes": [
     {
       "text": "VBA macros in the `.xls` are not kept, because an `.xlsx` file cannot hold macros.",
-      "src": [
-        "general: Office Open XML macro-enabled formats, Microsoft documentation"
-      ]
+      "src": ["general: Office Open XML macro-enabled formats, Microsoft documentation"]
     },
     {
       "text": "The converter does not yet list what it could not carry over, so check charts and unusual formatting after the conversion.",
-      "src": [
-        "docs/spec/architecture.md › File formats › The converter"
-      ]
+      "src": ["docs/spec/architecture.md › File formats › The converter"]
     },
     {
-      "text": "Where the converter cannot run, the file opens as a new `.xlsx` with values, formulas and date formats only, without its styles.",
+      "text": "Where the converter cannot run, the file opens as a new `.xlsx` with its values and dates but without its styles, and most formulas come in as their last results only.",
       "src": [
-        "docs/spec/editors.md › Spreadsheet › Through the office converter",
+        "docs/spec/editors/spreadsheet.md › Formats and output › Through the office converter (calamine as a new xlsx copy)",
+        "docs/spec/editors/spreadsheet.md › Formats and output › Formulas and dates the converter carries over (2026-11-19; Left for Beta: xls formulas, values only)",
         "apps/sheets/native/xlsx-engine/src/convert.rs"
       ]
     }

@@ -7,14 +7,12 @@
   "why": {
     "h2": "Why convert ODP to PDF",
     "text": "ODP is the OpenDocument format that LibreOffice Impress saves by default. People without Impress may not open it, and some programs open it with layout changes. A PDF shows the slides the same way for everyone.",
-    "src": [
-      "general: OpenDocument Presentation support, OASIS and LibreOffice documentation"
-    ]
+    "src": ["general: OpenDocument Presentation support, OASIS and LibreOffice documentation"]
   },
   "steps": [
     {
       "title": "Open the ODP",
-      "text": "Press **Open Presentation** on this page, then choose File › Open and pick the `.odp`. The office converter turns it into a deck the editor can show; the first time it downloads, about 35 MB.",
+      "text": "Press **Open Presentation** on this page, then choose File › Open… and pick the `.odp`. The office converter turns it into a deck the editor can show; the first time it downloads, about 35 MB.",
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts editors.slides",
@@ -25,24 +23,18 @@
     {
       "title": "Export as PDF",
       "text": "Choose File › Export design, pick **PDF**, set Quality if you like, and press **Export**.",
-      "src": [
-        "packages/artboard/src/components/dialogs/ExportDialog.svelte pdf, Quality"
-      ]
+      "src": ["packages/artboard/src/components/dialogs/ExportDialog.svelte pdf, Quality"]
     },
     {
       "title": "Save the PDF",
       "text": "Choose where to save it.",
-      "src": [
-        "docs/spec/shell.md › Exports"
-      ]
+      "src": ["docs/spec/shell.md › Exports"]
     }
   ],
   "kept": [
     {
       "text": "The slides as LibreOffice's import reads them: the converter is LibreOffice built for the browser.",
-      "src": [
-        "docs/spec/architecture.md › The converter"
-      ]
+      "src": ["docs/spec/architecture.md › The converter"]
     },
     {
       "text": "One PDF page per slide at the deck's size, including 4:3 and custom sizes.",
@@ -53,17 +45,13 @@
     },
     {
       "text": "Selectable text in fonts the PDF can embed, and links set on slide elements.",
-      "src": [
-        "packages/artboard/src/export/pdf.ts exportPdf"
-      ]
+      "src": ["packages/artboard/src/export/pdf.ts exportPdf"]
     }
   ],
   "changes": [
     {
       "text": "The ODP passes through PowerPoint's format on the way, and the converter does not yet list what did not carry over.",
-      "src": [
-        "docs/spec/architecture.md › The converter (into OOXML; its result has no warnings)"
-      ]
+      "src": ["docs/spec/architecture.md › The converter (into OOXML; its result has no warnings)"]
     },
     {
       "text": "Fonts the app has no face for are drawn in a similar font and named in the import details.",
@@ -73,10 +61,7 @@
     },
     {
       "text": "Animations, transitions and speaker notes are not in the PDF.",
-      "src": [
-        "packages/artboard/src/export/pdf.ts",
-        "packages/artboard/src/export/rasterize.ts"
-      ]
+      "src": ["packages/artboard/src/export/pdf.ts", "packages/artboard/src/export/rasterize.ts"]
     }
   ],
   "sections": [
@@ -85,31 +70,20 @@
       "paragraphs": [
         "LibreOffice Impress exports PDF itself with File › Export as PDF, and it reads its own format best. GladOffice is useful when you cannot install software, or on a computer that only has a browser."
       ],
-      "src": [
-        "general: LibreOffice Impress PDF export, LibreOffice documentation"
-      ]
+      "src": ["general: LibreOffice Impress PDF export, LibreOffice documentation"]
     }
   ],
   "faq": [
     {
       "q": "Can I edit the ODP before exporting?",
       "a": "Yes. It opens in the editor, and when the converter can write ODP on your device, Save keeps it as `.odp`.",
-      "src": [
-        "docs/spec/editors.md › Presentation › .ppt and .odp"
-      ]
+      "src": ["docs/spec/editors.md › Presentation › .ppt and .odp"]
     },
     {
       "q": "Why does opening fail with a message about the converter?",
       "a": "Opening `.odp` files needs the office converter. If it cannot run in your browser or on this site, the app says so and nothing opens.",
-      "src": [
-        "docs/spec/editors.md › Presentation › .ppt and .odp"
-      ]
+      "src": ["docs/spec/editors.md › Presentation › .ppt and .odp"]
     }
   ],
-  "related": [
-    "convert/odp-to-pptx",
-    "convert/pptx-to-pdf",
-    "convert/ppt-to-pdf",
-    "formats/odp"
-  ]
+  "related": ["convert/odp-to-pptx", "convert/pptx-to-pdf", "convert/ppt-to-pdf", "formats/odp"]
 }

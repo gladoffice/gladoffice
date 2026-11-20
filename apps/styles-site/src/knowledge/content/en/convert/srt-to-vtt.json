@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert SRT to VTT",
     "text": "SRT is the most common subtitle file, but browsers do not play it in a web page. The HTML `<track>` element reads WebVTT, so a video on a website needs its subtitles as `.vtt`.",
-    "src": [
-      "general: HTML track element and WebVTT, WHATWG HTML and W3C WebVTT specifications"
-    ]
+    "src": ["general: HTML track element and WebVTT, WHATWG HTML and W3C WebVTT specifications"]
   },
   "steps": [
     {
@@ -17,17 +15,14 @@
       "text": "Press **Open Code & Text** on this page, then choose File › Open… and pick the `.srt` file, or drop it on the window.",
       "src": [
         "docs/spec/shell.md › New links",
-        "apps/web/src/file-kind.ts code srt",
+        "apps/web/src/shell-registry.ts kindRegistry code srt",
         "docs/spec/viewers.md › More formats in the existing editors"
       ]
     },
     {
       "title": "Save as VTT",
       "text": "Choose File › Save As…, then **WebVTT Subtitles (.vtt)** in the Save as type list.",
-      "src": [
-        "apps/code/src/save-formats.ts targets srt",
-        "apps/web/src/i18n/en.ts saveFormat_vtt"
-      ]
+      "src": ["apps/code/src/save-formats.ts targets srt", "apps/web/src/i18n/en.ts saveFormat_vtt"]
     },
     {
       "title": "Pick where to save",
@@ -42,35 +37,31 @@
     {
       "text": "Every cue with its start and end time, to the millisecond.",
       "src": [
-        "apps/code/src/convert/subtitles.ts srtToVtt",
-        "apps/code/tests/convert.test.ts SRT becomes WebVTT and back"
+        "packages/platform/src/subtitles.ts srtToVtt",
+        "packages/platform/tests/subtitles.test.ts SRT to WebVTT and back keep basic tags and write LF"
       ]
     },
     {
       "text": "The text, including line breaks inside a cue.",
       "src": [
-        "apps/code/src/convert/subtitles.ts cues",
-        "apps/code/tests/convert.test.ts SRT becomes WebVTT and back"
+        "packages/platform/src/subtitles.ts readSubtitles",
+        "packages/platform/tests/subtitles.test.ts SRT to WebVTT and back keep basic tags and write LF"
       ]
     },
     {
       "text": "Italic, bold and underline: `<i>`, `<b>` and `<u>`.",
-      "src": [
-        "apps/code/src/convert/subtitles.ts basicTags"
-      ]
+      "src": ["packages/platform/src/subtitles.ts cleanLine"]
     }
   ],
   "changes": [
     {
       "text": "The file starts with the `WEBVTT` line that WebVTT requires.",
-      "src": [
-        "apps/code/src/convert/subtitles.ts srtToVtt"
-      ]
+      "src": ["packages/platform/src/subtitles.ts srtToVtt"]
     },
     {
       "text": "Times use a dot before the milliseconds: `00:00:01,000` becomes `00:00:01.000`.",
       "src": [
-        "apps/code/src/convert/subtitles.ts time",
+        "packages/platform/src/subtitles.ts readTime, writeTime",
         "docs/spec/conversions.md › 5 Subtitles"
       ]
     },
@@ -78,21 +69,36 @@
       "text": "Cue numbers are dropped. They are optional in WebVTT.",
       "src": [
         "docs/spec/conversions.md › 5 Subtitles \"towards WebVTT the cue numbers are dropped too\"",
-        "apps/code/src/convert/subtitles.ts srtToVtt"
+        "packages/platform/src/subtitles.ts srtToVtt"
       ]
     },
     {
       "text": "`<font color>` and other tags are removed, so colours are lost. The text inside them stays.",
       "src": [
-        "apps/code/src/convert/subtitles.ts basicTags",
-        "apps/code/tests/convert.test.ts SRT becomes WebVTT and back"
+        "packages/platform/src/subtitles.ts cleanLine",
+        "packages/platform/tests/subtitles.test.ts SRT to WebVTT and back keep basic tags and write LF"
       ]
     },
     {
-      "text": "Position codes such as `{\\an8}` are not converted and stay in the text. Remove them, or set a `line:` position on the cue by hand.",
+      "text": "Position codes such as `{\\an8}` are removed, so a subtitle meant for the top of the picture shows at the bottom. Add a `line:` cue setting by hand to move it.",
       "src": [
-        "apps/code/src/convert/subtitles.ts basicTags",
+        "packages/platform/src/subtitles.ts cleanLine",
         "general: WebVTT cue settings, W3C WebVTT specification"
+      ]
+    },
+    {
+      "text": "`&`, `<` and `>` in the text are written as `&amp;`, `&lt;` and `&gt;`, as WebVTT requires, and `&nbsp;` becomes a no-break space.",
+      "src": [
+        "packages/platform/src/subtitles.ts escapeCue, decode",
+        "packages/platform/tests/subtitles.test.ts with basic tags, <i>, <b> and <u> stay and the text around them is escaped",
+        "docs/spec/conversions.md › 5 Subtitles (since 2026-11-18)"
+      ]
+    },
+    {
+      "text": "Blank lines inside a cue are removed, because a blank line ends a cue in WebVTT.",
+      "src": [
+        "packages/platform/src/subtitles.ts fileText",
+        "docs/spec/conversions.md › 5 Subtitles (since 2026-11-18)"
       ]
     },
     {
@@ -119,16 +125,12 @@
     {
       "q": "How do I use the VTT file on a web page?",
       "a": "Add a `<track kind=\"subtitles\" src=\"subtitles.vtt\" srclang=\"en\">` element inside your `<video>` element. The browser shows the cues at their times.",
-      "src": [
-        "general: HTML track element, WHATWG HTML specification"
-      ]
+      "src": ["general: HTML track element, WHATWG HTML specification"]
     },
     {
       "q": "What if my SRT file has a broken cue?",
-      "a": "A block without a valid time line is skipped. The other cues are converted.",
-      "src": [
-        "apps/code/src/convert/subtitles.ts cues"
-      ]
+      "a": "A block without a valid time line, or whose end time is not after its start, is skipped. The other cues are converted.",
+      "src": ["packages/platform/src/subtitles.ts readSubtitles"]
     }
   ],
   "related": [

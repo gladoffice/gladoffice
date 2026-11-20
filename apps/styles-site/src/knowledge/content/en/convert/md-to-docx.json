@@ -7,9 +7,7 @@
   "why": {
     "h2": "Why convert Markdown to DOCX",
     "text": "Markdown is quick to write and is the format of README files, notes and many AI answers. Readers outside software teams, reviewers who track changes, and many submission forms expect a Word document.",
-    "src": [
-      "general: Markdown (CommonMark) use for documentation and notes"
-    ]
+    "src": ["general: Markdown (CommonMark) use for documentation and notes"]
   },
   "steps": [
     {
@@ -18,7 +16,7 @@
       "src": [
         "docs/spec/shell.md › New links",
         "apps/web/src/file-kind.ts markdownEditors",
-        "docs/spec/editors.md › Code & Text › Naming a new document"
+        "docs/spec/editors/code-text.md › Naming a new document"
       ]
     },
     {
@@ -26,16 +24,14 @@
       "text": "Choose File › Export as Word… and pick where to save the `.docx`.",
       "src": [
         "apps/code/src/strings.ts exportWord",
-        "docs/spec/editors.md › Code & Text › Export as Word"
+        "docs/spec/editors/code-text.md › Export as Word"
       ]
     }
   ],
   "kept": [
     {
       "text": "Headings as Word headings, levels 1 to 6.",
-      "src": [
-        "packages/markdown-docx/src/docx.ts walkBlock heading"
-      ]
+      "src": ["packages/markdown-docx/src/docx.ts walkBlock heading"]
     },
     {
       "text": "Bulleted, numbered and task lists, block quotes in Word's Quote style, and tables.",
@@ -45,48 +41,36 @@
     },
     {
       "text": "Code blocks in a monospaced font on a shaded background.",
-      "src": [
-        "packages/markdown-docx/src/docx.ts CODE_FONT, CODE_FILL"
-      ]
+      "src": ["packages/markdown-docx/src/docx.ts CODE_FONT, CODE_FILL"]
     },
     {
       "text": "Inline and display LaTeX formulas as editable Word equations.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Export as Word"
-      ]
+      "src": ["docs/spec/editors/code-text.md › Export as Word"]
     },
     {
       "text": "Mermaid and WaveDrom diagrams as images, drawn as in the preview.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Export as Word"
-      ]
+      "src": ["docs/spec/editors/code-text.md › Export as Word"]
     }
   ],
   "changes": [
     {
       "text": "Images linked by an address become their alt text; only images stored in the file as data are embedded. Nothing is fetched.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Export as Word"
-      ]
+      "src": ["docs/spec/editors/code-text.md › Export as Word"]
     },
     {
       "text": "A formula the converter cannot read keeps its LaTeX source as text.",
       "src": [
-        "docs/spec/editors.md › Code & Text › Export as Word",
+        "docs/spec/editors/code-text.md › Export as Word",
         "packages/markdown-docx/src/docx.ts blockMath"
       ]
     },
     {
       "text": "Task list boxes become the characters ☐ and ☑, not clickable boxes.",
-      "src": [
-        "packages/markdown-docx/src/docx.ts walkList taskItem"
-      ]
+      "src": ["packages/markdown-docx/src/docx.ts walkList taskItem"]
     },
     {
       "text": "A diagram that cannot be drawn stays a code block.",
-      "src": [
-        "docs/spec/editors.md › Code & Text › Export as Word"
-      ]
+      "src": ["docs/spec/editors/code-text.md › Export as Word"]
     }
   ],
   "sections": [
