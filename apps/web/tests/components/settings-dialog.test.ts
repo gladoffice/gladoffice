@@ -70,6 +70,7 @@ it('the Settings dialog lists Links and Home and applies each change at once', a
     'Motion',
     'Links',
     'Home',
+    'Back up',
   ])
   // the defaults
   expect(box('settings-middle-click').checked).toBe(false)
@@ -93,7 +94,11 @@ it('the desktop app has no Links section', async () => {
   app.value = 'desktop'
   const dialog = await open()
   expect(document.getElementById('settings-middle-click')).toBeNull()
-  expect([...dialog.querySelectorAll('h3')].map((h) => h.textContent)).toEqual(['You', 'Home'])
+  expect([...dialog.querySelectorAll('h3')].map((h) => h.textContent)).toEqual([
+    'You',
+    'Home',
+    'Back up',
+  ])
 })
 
 it('Your name and Motion are stored at once and Follow the system stores nothing', async () => {

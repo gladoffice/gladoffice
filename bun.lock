@@ -461,6 +461,7 @@
         "@gladoffice/viewer-paged": "*",
         "@gladoffice/viewer-video": "*",
         "@gladoffice/zip-gate": "*",
+        "fflate": "^0.8.3",
         "html2canvas": "1.4.1",
         "svelte": "^5.57.2",
       },
@@ -851,6 +852,7 @@
       "dependencies": {
         "@embedpdf/pdfium": "^2.15.1",
         "@gladoffice/cutout": "*",
+        "@gladoffice/heavy-files": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/ocr": "*",
         "@gladoffice/platform": "*",
