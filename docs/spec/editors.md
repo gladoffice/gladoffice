@@ -154,7 +154,9 @@ from one button, in one place, with one look:
   layout: a modal `<dialog>` in the shared dialog frame titled "Keyboard shortcuts", the
   groups in two columns (one on a phone), each group's name small and upper-case, each row
   its name at the start and its keys in key caps at the end, a long name wrapping beside
-  its keys; an optional note under the groups (the design editor's ⌘/⌥ note) and an
+  its keys; an optional note under the groups (the design editor's "On a Mac, use ⌘ for
+  Ctrl and ⌥ for Alt.", which keeps its ⌘ and ⌥ on every system: the Windows key-name
+  rewrite skips it) and an
   optional filter field above them (Docs, whose list is long). It carries
   `data-shortcuts-dialog`. Each editor gives only its rows, in its own strings, as before.
 - The list loads when first opened, never in an editor's first open; the button is a few
@@ -168,7 +170,8 @@ from one button, in one place, with one look:
 Acceptance: (`packages/ui/tests/shortcuts.test.ts`) `the shortcuts button names the list
 and its key`, `the shortcuts dialog shows each group's rows with their keys`, `the
 shortcuts dialog filters rows by name or keys`, `the shortcuts dialog closes from its close
-button and Escape`; each editor's status bar test `the shortcuts button is the last control
+button and Escape`; (`packages/artboard/src/components/dialogs/shortcuts-note.test.ts`) `the
+footer keeps the Mac symbols ⌘ and ⌥ off a Mac`; each editor's status bar test `the shortcuts button is the last control
 before Zoom out`.
 
 Acceptance (`packages/ui/tests/zoom-keys.test.ts`): `zoom keys: Ctrl+=, Ctrl+−, Ctrl+0,
