@@ -18,6 +18,7 @@ import type { DocsCommandRegistry } from '@gladoffice/docs-core/commands'
 import { SHORTCUTS, shortcutKeys } from '../../renderer/shortcuts'
 import {
   DESTRUCTIVE,
+  OPENERS,
   RIBBON_INDEX,
   TAB_LABELS,
   VALUE_PICKERS,
@@ -107,8 +108,11 @@ function ribbonCommands(ribbon: Element, env: IndexEnv) {
             path: entry.menu ? [...path, text(env.lang, entry.menu.label)] : path,
             ...(def ? { shortcut: shortcutKeys(def, IS_MAC, env.lang) } : {}),
             place: 'ribbon',
-            // Run clicks the control (docs/spec/command-search.md, Run)
-            ...(VALUE_PICKERS.has(entry.id) || DESTRUCTIVE.has(entry.id) ? {} : { direct: true }),
+            // Run clicks the control (docs/spec/command-search.md, Run): no menu button, picker or
+            // destructive command
+            ...([VALUE_PICKERS, OPENERS, DESTRUCTIVE].some((set) => set.has(entry.id))
+              ? {}
+              : { direct: true }),
           },
           place: { tab, ...(entry.menu ? { menu: entry.menu.id } : {}) },
           ...(entry.key ? { key: entry.key } : {}),

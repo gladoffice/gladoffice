@@ -514,6 +514,7 @@
           aria-label={t('ribbonChangeCase')}
           data-tip={t('ribbonChangeCase')}
           aria-expanded={menu === 'case'}
+          aria-haspopup="true"
           data-opens="home.case"
           data-command="home.change-case"
           onclick={() => toggleMenu('case')}

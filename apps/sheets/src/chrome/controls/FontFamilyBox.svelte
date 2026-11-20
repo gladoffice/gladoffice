@@ -16,7 +16,7 @@
   }: {
     label: string
     value: string
-    /** the box's command id (`data-command`) */ command?: string
+    /** the box's command id (`data-command`) */ command?: string | undefined
   } = $props()
 
   const chrome = getChrome()

@@ -823,3 +823,23 @@ export const DESTRUCTIVE: ReadonlySet<string> = new Set([
   'table-layout.ribbonDeleteRow',
   'table-layout.ribbonDeleteTable',
 ])
+
+/**
+ * Buttons that open a menu, gallery or palette (`aria-haspopup`): no Run, as the generic adapter
+ * treats a drawn one; the menus whose rows the index lists, and those it lists as one entry.
+ */
+export const OPENERS: ReadonlySet<string> = new Set([
+  ...Object.values(RIBBON_INDEX).flatMap((groups) =>
+    groups.flatMap((group) => group.entries.flatMap((entry) => entry.menu?.id ?? [])),
+  ),
+  'insert.svgAssets',
+  'insert.shape',
+  'insert.wordArt',
+  'insert.symbol',
+  'insert.equation',
+  'design.themefonts',
+  'design.themecolors',
+  'layout.arrange-pos',
+  'layout.arrange-wrap',
+  'table.cellTextDirection',
+])

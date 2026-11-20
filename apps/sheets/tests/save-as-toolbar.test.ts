@@ -47,7 +47,8 @@ describe('Save As command', () => {
     const quick = [...document.querySelectorAll('.gladoffice-quick-access-button')].map((b) =>
       b.getAttribute('aria-label'),
     )
-    expect(quick).toEqual(['Save', 'Undo', 'Redo'])
+    // quick access ends with Search commands (docs/spec/command-search.md, The button)
+    expect(quick).toEqual(['Save', 'Undo', 'Redo', 'Search commands'])
   })
 
   it('is disabled without a file-backed session', () => {

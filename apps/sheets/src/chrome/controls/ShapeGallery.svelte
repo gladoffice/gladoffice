@@ -21,7 +21,7 @@
     label: string
     onPick: (prst: string) => void
     /** the trigger's command id (`data-command`) */
-    command?: string
+    command?: string | undefined
   } = $props()
 
   const chrome = getChrome()
