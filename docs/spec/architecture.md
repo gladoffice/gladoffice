@@ -831,7 +831,12 @@ opens offline after the converter was used once`.
   fallback answer `index.html`), which the browser rejects as a script.
   - **Reload once.** When a lazy script or style fails to load (Vite's
     `vite:preloadError`, in the shell or an editor frame, or an editor entry that fails
-    to import), the shell reloads the page to pick up the new release. Before reloading
+    to import), the shell reloads the page to pick up the new release. Vite sends
+    `vite:preloadError` for every failed `import()`, also for a lazy module that loaded and
+    then threw while it ran: only a failed load counts (`isStaleChunkError`), since a reload
+    brings such an error back and the notice below would then stay after every reload
+    (`apps/web/tests/stale-build.test.ts`: `an error a lazy module throws is not a new
+release`). Before reloading
     it asks the browser for the newest service worker and lets a new one take over
     (`APPLY_UPDATE`): the worker in control answers page loads with its own release's
     shell, so a plain reload would bring back the old page. A reload is claimed in

@@ -42,6 +42,8 @@ type Release =
   | { kind: 'renamed' }
   /** the chunk is simply gone, nothing else changed */
   | { kind: 'missing' }
+  /** the chunk loads but throws while it runs: a fault in this build, not a release */
+  | { kind: 'throwing' }
 
 function findPresentChunk(): string | undefined {
   try {
@@ -77,6 +79,8 @@ function file(pathname: string): Buffer | undefined {
 function serve(pathname: string): { body: Buffer; type: string } {
   let path = pathname.endsWith('/') ? `${pathname}index.html` : pathname
   const gone = `/assets/${presentChunk}`
+  if (release.kind === 'throwing' && path === gone)
+    return { body: Buffer.from("throw new Error('broken lazy module')\n"), type: types['.js']! }
   if (release.kind !== 'built' && path === gone) path = '/missing'
   if (release.kind === 'renamed' && path.startsWith('/assets/')) {
     const name = path.slice('/assets/'.length)
@@ -222,4 +226,19 @@ test('a chunk that stays missing reloads once, then shows the notice', async ({ 
   // give a second reload time to happen, if it would
   await page.waitForTimeout(2000)
   expect(loads.count).toBe(1)
+})
+
+test('a lazy chunk that throws while it runs neither reloads nor offers a reload', async ({
+  page,
+}) => {
+  const loads = reloads(page)
+  await controlledShell(page)
+  await present(page, { kind: 'throwing' })
+  // give the reload or the notice time to happen, if it would
+  await page.waitForTimeout(3000)
+  expect(loads.count).toBe(0)
+  await expect(notice(page)).toHaveCount(0)
+  expect(
+    await page.evaluate(() => sessionStorage.getItem('gladoffice-stale-build-reload')),
+  ).toBeNull()
 })
