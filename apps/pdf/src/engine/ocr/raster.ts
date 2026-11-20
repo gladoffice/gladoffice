@@ -2,12 +2,9 @@
 import type { PdfDocument, Rotation } from '../pdfium/document';
 import { renderPage } from '../pdfium/render';
 import { encodeRgbaAsPng } from '../convert/png';
+import type { OcrRaster } from '@gladoffice/ocr';
 
-export interface OcrRaster {
-  png: Uint8Array;
-  width: number;
-  height: number;
-}
+export type { OcrRaster };
 
 export async function rasterizeForOcr(
   doc: PdfDocument,

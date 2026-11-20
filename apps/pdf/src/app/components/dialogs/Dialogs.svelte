@@ -25,7 +25,6 @@
   import CreateIdDialog from './CreateIdDialog.svelte';
   import ApplyRedactionsDialog from './ApplyRedactionsDialog.svelte';
   import ToImagesDialog from './ToImagesDialog.svelte';
-  import OcrDialog from './OcrDialog.svelte';
   import ExtractTextDialog from './ExtractTextDialog.svelte';
   import ExtractImagesDialog from './ExtractImagesDialog.svelte';
   import BatesDialog from './BatesDialog.svelte';
@@ -62,7 +61,6 @@
     createId: CreateIdDialog,
     applyRedactions: ApplyRedactionsDialog,
     toImages: ToImagesDialog,
-    ocr: OcrDialog,
     extractText: ExtractTextDialog,
     extractImages: ExtractImagesDialog,
     print: PrintDialog,
@@ -76,6 +74,12 @@
     {#key dialog.kind}
       <PageToolsHost request={dialog} />
     {/key}
+  {:else if dialog.kind === 'ocr'}
+    <!-- loaded when first opened: its language list and the remembered language stay out of
+         the first open (shared with the image editor's Recognise text) -->
+    {#await import('./OcrDialog.svelte') then ocr}
+      <ocr.default onClose={close} />
+    {/await}
   {:else if dialog.kind === 'quickSign'}
     <QuickSignDialog
       onClose={close}

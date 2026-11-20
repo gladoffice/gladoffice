@@ -27,6 +27,8 @@ import HeaderFooterDialog from '@/app/components/dialogs/HeaderFooterDialog.svel
 import ExtractTextDialog from '@/app/components/dialogs/ExtractTextDialog.svelte';
 import ToImagesDialog from '@/app/components/dialogs/ToImagesDialog.svelte';
 import ReplacePagesDialog from '@/app/components/dialogs/ReplacePagesDialog.svelte';
+import OcrDialog from '@/app/components/dialogs/OcrDialog.svelte';
+import { OCR_LANGUAGE_KEY } from '@gladoffice/i18n/ocr-languages';
 
 const mounted: ReturnType<typeof mount>[] = [];
 const saveAs = vi.fn<Platform['saveAs']>();
@@ -237,4 +239,21 @@ it('PDF image dialog exports the chosen page at the selected resolution', async 
   expect(name).toBe('source-1.png');
   const size = new DataView(png.buffer, png.byteOffset, png.byteLength);
   expect([size.getUint32(16), size.getUint32(20)]).toEqual([595, 842]);
+});
+
+it('PDF OCR dialog starts in the remembered language, else the UI language, and remembers a choice', async () => {
+  localStorage.removeItem(OCR_LANGUAGE_KEY);
+  await changeLanguage('de');
+  setup(OcrDialog);
+  const language = () => screen.getByTestId('ocr-language') as HTMLSelectElement;
+  // first use: the UI language's tessdata
+  expect(language().value).toBe('deu');
+  select(language(), 'jpn');
+  expect(localStorage.getItem(OCR_LANGUAGE_KEY)).toBe('jpn');
+  for (const component of mounted.splice(0)) await unmount(component);
+  document.body.replaceChildren();
+  // a choice made in either OCR dialog is the next one's default
+  setup(OcrDialog);
+  expect(language().value).toBe('jpn');
+  localStorage.removeItem(OCR_LANGUAGE_KEY);
 });

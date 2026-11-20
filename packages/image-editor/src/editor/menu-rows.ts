@@ -11,13 +11,21 @@ import { rotateAngleRow } from '../rotate/row'
 import type { CommandDef } from '../tools/context'
 import { formatCombo } from '../keys'
 import { contentAwareFill, copyFromMenu, fitCanvas, pasteFromMenu, removeBackground, turnImage } from './actions'
-import { redo, undo } from './commands'
+import { ocrText } from '../ocr/strings.svelte'
+import { redo, settle, undo } from './commands'
 import { runCommand } from './context'
 import { deselect, invert, reselect, selectAll } from './select'
 import type { EditorState } from './state.svelte'
 
 /** Select › Feather, the row with its radius field */
 export { default as FeatherRow } from './FeatherRow.svelte'
+
+/** Recognise text's dialog beside the canvas (src/ocr/), loaded when the row is chosen */
+async function recogniseText(ed: EditorState) {
+  settle(ed)
+  const { default: dialog } = await import('../ocr/OcrDialog.svelte')
+  ed.ctx.dialog(dialog, { style: { font: ed.font, bold: ed.bold, color: ed.colors.foreground } })
+}
 
 type BarMenu = 'edit' | 'select' | 'image' | 'filter'
 
@@ -95,6 +103,13 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
                   run: () => void removeBackground(ed),
                   disabled: ed.busy,
                   mark: 'data-pe-remove-background',
+                },
+                {
+                  id: 'recognise-text',
+                  label: `${ocrText(ed.code, 'ocrMenu')}…`,
+                  run: () => void recogniseText(ed),
+                  disabled: ed.busy,
+                  mark: 'data-pe-recognise-text',
                 },
               ],
             ]

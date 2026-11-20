@@ -102,6 +102,10 @@ export const SETS = [
     en: 'packages/image-editor/src/library/locales/en.ts',
     dir: 'packages/image-editor/src/library/locales',
   },
+  {
+    en: 'packages/image-editor/src/ocr/locales/en.ts',
+    dir: 'packages/image-editor/src/ocr/locales',
+  },
   { en: 'packages/ai-web/src/locales/en.ts', dir: 'packages/ai-web/src/locales' },
   {
     en: 'packages/ai-web/src/agent-attachments-strings.ts',

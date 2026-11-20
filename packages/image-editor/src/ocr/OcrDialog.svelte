@@ -1,0 +1,160 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Recognise text (docs/spec/image-editor.md, Recognise text): the language, the area, then
+     Recognise; the text in a read-only box with Copy, and Add as text layers. The editor's
+     notice shows the progress with its Cancel while the text is read. -->
+<script lang="ts">
+  import { onDestroy } from 'svelte'
+  import { OCR_LANGUAGES, ocrLanguagesWith, rememberedOcrLanguage, rememberOcrLanguage } from '@gladoffice/i18n/ocr-languages'
+  import { isPlatformCancellation } from '@gladoffice/platform'
+  import { nextPaint } from '@gladoffice/platform/yield-to-main'
+  import DialogHeader from '../DialogHeader.svelte'
+  import type { DialogProps } from '../tools/context'
+  import { ocrArea } from './area'
+  import { recognise as read } from './engine'
+  import { lineSpec, linesOf, textOf, type LineStyle, type OcrLine } from './lines'
+  import { ocrText, type OcrKey } from './strings.svelte'
+
+  let { ctx, close, style }: DialogProps & { style: LineStyle } = $props()
+
+  /** the dialog's own strings, in the UI language as it is now */
+  const ot = (key: OcrKey, params?: Record<string, string | number>) => ocrText(ctx.lang ?? 'en', key, params)
+
+  /** the last language chosen in either OCR dialog, else the UI language's */
+  // svelte-ignore state_referenced_locally
+  let language = $state(rememberedOcrLanguage(ctx.lang ?? 'en'))
+  let phase = $state<'idle' | 'running' | 'done' | 'failed'>('idle')
+  let lines = $state.raw<OcrLine[]>([])
+  let result = $state('')
+  let copied = $state(false)
+  let box = $state<HTMLTextAreaElement>()
+  const selection = $derived.by(() => {
+    void ctx.version
+    return !!ctx.doc.selection
+  })
+  /** stops the reading: the notice's Cancel and Escape, closing the dialog */
+  let stop: AbortController | null = null
+
+  async function recognise() {
+    if (ctx.busy) return
+    phase = 'running'
+    copied = false
+    ctx.busy = true
+    ctx.notice(ot('ocrRecognising', { percent: ctx.percent(0) }))
+    const own = (stop = new AbortController())
+    ctx.cancellable().addEventListener('abort', () => own.abort(), { once: true })
+    try {
+      // the notice paints before the area is flattened and the engine loads
+      await nextPaint()
+      own.signal.throwIfAborted()
+      const area = ocrArea(ctx.doc)
+      const pass = await read(area.pixels, ocrLanguagesWith(language), own.signal, (share) => {
+        if (!own.signal.aborted) ctx.notice(ot('ocrRecognising', { percent: ctx.percent(share) }))
+      })
+      lines = linesOf(pass.words, pass.rotation, area.pixels.width, area.pixels.height, [area.box[0], area.box[1]])
+      result = textOf(lines)
+      phase = 'done'
+    } catch (error) {
+      phase = isPlatformCancellation(error) ? 'idle' : 'failed'
+    } finally {
+      stop = null
+      ctx.notice('')
+      ctx.busy = false
+    }
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(result)
+      copied = true
+    } catch {
+      // the Clipboard API refused: the text is selected for Ctrl/⌘+C
+      box?.select()
+    }
+  }
+
+  /** one text layer a line, as one undo step named as the Text tool's */
+  async function addLayers() {
+    if (ctx.busy || !lines.length) return
+    const { commitText } = await import('../text/commit')
+    await ctx.doc.group('text', async () => {
+      for (const line of lines) await commitText(ctx, lineSpec(line, style))
+    })
+    close()
+  }
+
+  export function cancel() {
+    stop?.abort()
+  }
+  onDestroy(cancel)
+
+  /** Enter in the language list reads the text, and never closes the dialog */
+  function onkeydown(e: KeyboardEvent) {
+    if (e.key !== 'Enter' || (e.target as Element).closest('button')) return
+    e.preventDefault()
+    e.stopPropagation()
+    if (phase !== 'running') void recognise()
+  }
+</script>
+
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="pe-ocr" {onkeydown} data-pe-ocr>
+  <DialogHeader title={ot('ocrTitle')} close={ctx.t('close')} onclose={() => (cancel(), close())} />
+  <div class="pe-ocr-body">
+    <label class="pe-ocr-row"
+      ><span>{ot('ocrLanguage')}</span>
+      <select bind:value={language} onchange={() => rememberOcrLanguage(language)} disabled={phase === 'running'} data-pe-ocr-language>
+        {#each OCR_LANGUAGES as option (option.code)}
+          <option value={option.code}>{option.name}</option>
+        {/each}
+      </select></label
+    >
+    <p class="pe-ocr-row"><span>{ot('ocrArea')}</span><span data-pe-ocr-area>{selection ? ot('ocrAreaSelection') : ot('ocrAreaWhole')}</span></p>
+    {#if phase === 'failed'}
+      <p role="alert" data-pe-ocr-failed>{ot('ocrFailed')}</p>
+    {:else if phase === 'done' && !result}
+      <p role="status" data-pe-ocr-nothing>{ot('ocrNothing')}</p>
+    {:else if phase === 'done'}
+      <label class="pe-ocr-result"
+        ><span>{ot('ocrResult')}</span>
+        <textarea readonly rows="6" bind:this={box} value={result} data-pe-ocr-text></textarea></label
+      >
+    {/if}
+  </div>
+  <div class="gladoffice-dialog-actions">
+    {#if phase === 'done' && result}
+      <button type="button" onclick={copy} data-pe-ocr-copy>{copied ? ot('ocrCopied') : ctx.t('copy')}</button>
+      <button type="button" onclick={addLayers} data-pe-ocr-add>{ot('ocrAddLayers')}</button>
+    {/if}
+    <button type="button" class="gladoffice-dialog-primary" onclick={recognise} disabled={phase === 'running'} data-pe-ocr-recognise
+      >{ot('ocrRecognise')}</button
+    >
+  </div>
+</div>
+
+<style>
+  .pe-ocr-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .pe-ocr-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+  }
+  .pe-ocr-row > span:first-child {
+    flex: 1;
+  }
+  .pe-ocr-result {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pe-ocr-result textarea {
+    box-sizing: border-box;
+    width: min(320px, 100%);
+    resize: vertical;
+    font: inherit;
+  }
+</style>

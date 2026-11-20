@@ -1,0 +1,26 @@
+{
+  "name": "@gladoffice/ocr",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "description": "Text recognition shared by the PDF and image editors: the tesseract.js driver (word boxes, best orientation) and its own-origin files",
+  "exports": {
+    ".": "./src/index.ts",
+    "./browser-assets": "./src/browser-assets.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "tesseract.js": "^7.0.0",
+    "tesseract.js-core": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.7",
+    "vitest": "^4.1.12"
+  }
+}

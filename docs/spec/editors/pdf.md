@@ -26,7 +26,23 @@ Part of [editors.md](../editors.md).
   see [Scanned PDF to Office](../pdf-office-ocr.md) for image fallback and language rules.
   Excel keeps its existing scan behavior.
 - **OCR:** tesseract with English bundled. Other languages are fetched on demand from
-  our origin (tessdata `fast`, the 21 UI languages).
+  our origin (tessdata `fast`, the 21 UI languages). The driver (word boxes, the best
+  orientation) and its own-origin files are `@gladoffice/ocr`, shared with the image
+  editor's Recognise text (image-editor.md); `src/engine/ocr/` keeps the PDF parts
+  (rendering a page, the invisible text layer).
+- **OCR language** (owner, 2026-11-20): the OCR dialog starts in the language last chosen
+  in either OCR dialog, the PDF editor's or the image editor's (localStorage
+  `gladoffice-ocr-language`, `rememberedOcrLanguage` / `rememberOcrLanguage` in
+  `@gladoffice/i18n/ocr-languages`, every read and write guarded); on first use, or with
+  storage blocked, the UI language's tessdata, English when it has none. Choosing a
+  language remembers it for both. The PDF dialog still recognises with the one chosen
+  language. The OCR dialog loads when first opened (`Dialogs.svelte`), so the shared
+  language module stays out of the PDF first open; the AI op's `pdf_ocr` enum keeps its own
+  code list (`src/engine/ocr/languages.ts`, in the first open with the op catalog), checked
+  equal to the shared one. Acceptance: `PDF OCR dialog starts in the remembered language,
+else the UI language, and remembers a choice` (`tests/app/svelte-dialogs.test.ts`),
+  `the PDF agent's OCR codes are the shared OCR language codes`
+  (`tests/engine/ocr-languages.test.ts`).
 - **Languages:** the UI is translated from 4 languages to 21. The last requested
   language wins: a slower locale load that a later switch superseded (including a
   switch back to the current language) is discarded.

@@ -26,6 +26,7 @@
     "@gladoffice/image-editor": "*",
     "@gladoffice/fonts": "*",
     "@gladoffice/i18n": "*",
+    "@gladoffice/ocr": "*",
     "@gladoffice/pdf-text": "*",
     "@gladoffice/pdf2docx": "*",
     "@gladoffice/platform": "*",
@@ -41,8 +42,6 @@
     "pkijs": "3.4.1",
     "quickjs-emscripten-core": "0.32.0",
     "svelte": "^5.57.2",
-    "tesseract.js": "^7.0.0",
-    "tesseract.js-core": "^7.0.0",
     "zustand": "^5.0.15",
     "@gladoffice/ai-web": "*"
   },
