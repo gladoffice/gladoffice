@@ -32,18 +32,27 @@ export interface SearchCommand {
   /** why it is disabled, when the editor knows */
   reason?: string
   place: CommandPlace
+  /**
+   * Run may activate the control (docs/spec/command-search.md, Run): its click does the command
+   * on its own, a dialog, panel or file picker that follows included, as a click would. Not
+   * for a control whose value is chosen in place (a font or size list, a colour picker, a
+   * slider, a field, a segmented value picker), a submenu parent, or a destructive command
+   * whose control does not ask first. Leave it out when unsure; a disabled command never runs.
+   */
+  direct?: boolean
 }
 
 /** An editor's adapter: its live commands and how to show one. */
 export interface CommandSearchSource {
-  /** the alias file's key: `aliases/<lang>/<editor>.ts` */
+  /** the alias file's key: `aliases/<editor>/<lang>.ts` */
   editor: string
   /** read when the search opens, from the editor's live command data */
   commands(): readonly SearchCommand[] | Promise<readonly SearchCommand[]>
   /**
    * Opens what holds the command (a menu, a submenu, a ribbon tab, a More menu) and returns
    * its control, or null when it cannot be shown now. Never runs the command. Not called for
-   * `shortcut` and `context` commands.
+   * `shortcut` and `context` commands. The element returned is the activatable control
+   * itself (its click runs the command): Run activates it (docs/spec/command-search.md, Run).
    */
   reveal(id: string): Element | null | undefined | Promise<Element | null | undefined>
 }

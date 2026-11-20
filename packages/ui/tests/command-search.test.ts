@@ -65,9 +65,15 @@ function editor(extra: SearchCommand[] = []) {
   bold.onclick = ran.bold
   const source: CommandSearchSource = {
     editor: 'test',
+    // Rotate 90°, Flip (disabled now) and Bold act when clicked; Crop stands for a value chosen
+    // in place, which Run cannot do
     commands: () => [
-      ...menuBarCommands(menus).commands,
-      { id: 'text.bold', name: 'Bold', path: ['Toolbar'], place: 'toolbar' },
+      ...menuBarCommands(menus).commands.map((command) =>
+        command.id === 'image.rotate' || command.id === 'image.flip'
+          ? { ...command, direct: true }
+          : command,
+      ),
+      { id: 'text.bold', name: 'Bold', path: ['Toolbar'], place: 'toolbar', direct: true },
       ...extra,
     ],
     reveal: (id) =>
@@ -407,5 +413,68 @@ it(
     // the outline goes after about 1.5 s
     await new Promise((done) => setTimeout(done, 1600))
     expect(view.bold.classList.contains('gladoffice-command-search-pulse')).toBe(false)
+  },
+)
+
+it(
+  'Run activates the shown control of a direct command, and Shift+Enter does too',
+  { timeout: 30_000 },
+  async () => {
+    const view = editor()
+    // the person was typing in the document
+    const text = view.row.appendChild(document.createElement('textarea'))
+    text.focus()
+    const focusAtRun: (Element | null)[] = []
+    view.bold.addEventListener('click', () => focusAtRun.push(document.activeElement))
+    await view.open()
+    view.type('bold')
+    const run = view.rows()[0]!.querySelector<HTMLButtonElement>('.gladoffice-command-search-run')!
+    expect(run.getAttribute('aria-label')).toBe('Run command (Shift+Enter)')
+    expect(run.title).toBe('Run command (Shift+Enter)')
+    run.click()
+    expect(view.popover()).toBeNull()
+    await vi.waitFor(() => expect(view.ran.bold).toHaveBeenCalledOnce(), WAIT)
+    // the control ran with the focus back where the person was working
+    expect(focusAtRun).toEqual([text])
+    expect(view.bold.classList.contains('gladoffice-command-search-pulse')).toBe(false)
+
+    // Shift+Enter on a menu row: the menu and its submenu open and the row's own click runs
+    text.focus()
+    await view.open()
+    view.type('rotate 90')
+    keyDown(view.field()!, { key: 'Enter', shiftKey: true })
+    await vi.waitFor(() => expect(view.ran.rotate).toHaveBeenCalledOnce(), WAIT)
+    // the row ran and closed its menu, as a click on it does
+    expect(view.row.querySelector('.gladoffice-menu')).toBeNull()
+  },
+)
+
+it(
+  'Run is offered only where a click on the control acts and it is enabled; Shift+Enter shows the others',
+  { timeout: 30_000 },
+  async () => {
+    const view = editor()
+    await view.open()
+    const runOf = (query: string) => {
+      view.type(query)
+      return view.rows()[0]!.querySelector('.gladoffice-command-search-run')
+    }
+    // not direct, a submenu parent, disabled now
+    expect(runOf('crop')).toBeNull()
+    expect(runOf('image rotation')).toBeNull()
+    expect(runOf('flip')).toBeNull()
+    expect(runOf('rotate 90')).not.toBeNull()
+    // the shared ones: Save and the File menu's rows act when clicked; Undo has nothing to undo
+    expect(runOf('save as')).not.toBeNull()
+    expect(runOf('save')).not.toBeNull()
+    expect(runOf('undo')).toBeNull()
+    // Shift+Enter on Crop shows it and runs nothing
+    view.type('crop')
+    keyDown(view.field()!, { key: 'Enter', shiftKey: true })
+    await vi.waitFor(
+      () => expect(document.activeElement?.getAttribute('data-command')).toBe('image.crop'),
+      WAIT,
+    )
+    expect(document.activeElement!.classList.contains('gladoffice-command-search-pulse')).toBe(true)
   },
 )
