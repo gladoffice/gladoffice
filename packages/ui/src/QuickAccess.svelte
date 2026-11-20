@@ -45,6 +45,11 @@
 
   const language = $derived(isLang(lang) ? lang : 'en')
   const labels = $derived(FILE_MENU_LABELS[language])
+  // Search commands is named in English until another language's dictionary is fetched, the
+  // first time the button is pointed at or focused (command-search.md, Strings)
+  let named = $state(['en', 'Search commands'])
+  let searchOpen = $state(false)
+  let group = $state<HTMLElement>()
   const buttons = $derived([
     { id: 'save', label: labels.save, keys: '⌘S', icon: Save, enabled: canSave, run: onSave },
     { id: 'undo', label: labels.undo, keys: '⌘Z', icon: Undo2, enabled: canUndo, run: onUndo },
@@ -57,54 +62,61 @@
       enabled: canRedo,
       run: onRedo,
     },
+    ...(search
+      ? [
+          {
+            id: 'search',
+            label: named[0] === language ? named[1]! : 'Search commands',
+            keys: COMMAND_SEARCH_KEYS,
+            icon: CommandSearchIcon,
+            enabled: true,
+            run: () => openSearch(true),
+          },
+        ]
+      : []),
   ])
 
-  // Search commands: its name in English until the dictionary of another language is fetched,
-  // the first time the button is pointed at or focused (command-search.md, Strings)
-  let searchButton = $state<HTMLButtonElement>()
-  let searchOpen = $state(false)
-  let names = $state<Record<string, string>>({ en: 'Search commands' })
   const load = () => import('./command-search/open')
-  const searchTip = $derived(
-    `${names[language] ?? names.en} (${platformShortcuts(COMMAND_SEARCH_KEYS, language)})`,
-  )
   function nameIt() {
-    const lang = language
-    if (!names[lang]) void load().then(async (m) => (names[lang] = await m.searchName(lang)))
+    const want = language
+    if (named[0] !== want)
+      void load()
+        .then((m) => m.searchName(want))
+        .then((name) => (named = [want, name]))
   }
   function openSearch(toggle: boolean) {
-    void load().then((m) => {
-      if (toggle && m.closeCommandSearch()) return
-      if (search && searchButton)
-        void m.openCommandSearch({
-          button: searchButton,
-          provider: search,
+    nameIt()
+    void load().then(
+      (m) =>
+        (toggle && m.closeCommandSearch()) ||
+        m.openCommandSearch({
+          button: group!.querySelector<HTMLButtonElement>('[data-command="quick.search"]')!,
+          provider: search!,
           lang: language,
           onchange: (open) => (searchOpen = open),
-        })
-    })
+        }),
+    )
   }
   // the key works anywhere in the editor's document, before the editor's own handlers, and
   // only while this group is shown (another tab's editor is hidden)
-  $effect(() => {
-    if (!search) return
-    return on(
-      window,
-      'keydown',
-      (event) => {
-        if (!isCommandSearchKey(event) || !searchButton) return
-        if (searchButton.checkVisibility?.() === false) return
-        event.preventDefault()
-        event.stopPropagation()
-        nameIt()
-        openSearch(false)
-      },
-      { capture: true },
-    )
-  })
+  $effect(
+    () =>
+      search &&
+      on(
+        window,
+        'keydown',
+        (event) => {
+          if (!isCommandSearchKey(event) || group?.checkVisibility?.() === false) return
+          event.preventDefault()
+          event.stopPropagation()
+          openSearch(false)
+        },
+        { capture: true },
+      ),
+  )
 </script>
 
-<div class="gladoffice-quick-access" role="group">
+<div class="gladoffice-quick-access" role="group" bind:this={group}>
   {#each buttons as button (button.keys)}
     {@const tip = `${button.label} (${platformShortcuts(button.keys, language)})`}
     <button
@@ -114,27 +126,14 @@
       aria-label={button.label}
       title={screenTips ? undefined : tip}
       data-tip={screenTips ? tip : undefined}
+      aria-haspopup={button.id == 'search' ? 'dialog' : undefined}
+      aria-expanded={button.id == 'search' ? searchOpen : undefined}
       disabled={!button.enabled}
       onmousedown={(event) => event.preventDefault()}
+      onpointerenter={button.id == 'search' ? nameIt : undefined}
+      onfocus={button.id == 'search' ? nameIt : undefined}
       onclick={() => button.run()}><Icon icon={button.icon} size={16} /></button
     >
   {/each}
-  {#if search}
-    <button
-      type="button"
-      class="gladoffice-quick-access-button"
-      data-command="quick.search"
-      aria-label={names[language] ?? names.en}
-      aria-haspopup="dialog"
-      aria-expanded={searchOpen}
-      title={screenTips ? undefined : searchTip}
-      data-tip={screenTips ? searchTip : undefined}
-      bind:this={searchButton}
-      onmousedown={(event) => event.preventDefault()}
-      onpointerenter={nameIt}
-      onfocus={nameIt}
-      onclick={() => openSearch(true)}><Icon icon={CommandSearchIcon} size={16} /></button
-    >
-  {/if}
   {#if separator}<span class="gladoffice-quick-access-separator" aria-hidden="true"></span>{/if}
 </div>
