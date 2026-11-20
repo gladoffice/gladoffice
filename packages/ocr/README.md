@@ -2,7 +2,7 @@
 
 # @gladoffice/ocr
 
-Text recognition shared by the PDF editor's OCR and the image editor's Recognise text:
+Text recognition shared by the PDF editor's OCR and the image editor's Recognize text:
 tesseract.js (one SIMD LSTM core), a PNG in, word boxes out, and the reading of the best
 orientation. Everything loads on first use; this package changes no document.
 
@@ -30,5 +30,5 @@ The language codes, their names and the remembered OCR language are in
 - Import it lazily (`import('@gladoffice/ocr')`): tesseract.js is not in any first open.
 
 Spec: [docs/spec/editors/pdf.md](../../docs/spec/editors/pdf.md) (OCR),
-[docs/spec/image-editor.md](../../docs/spec/image-editor.md) (Recognise text),
+[docs/spec/image-editor.md](../../docs/spec/image-editor.md) (Recognize text),
 [docs/spec/architecture.md](../../docs/spec/architecture.md) (Heavy files on use).

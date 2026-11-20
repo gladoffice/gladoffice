@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Recognise text's own strings (docs/spec/image-editor.md, Recognise text), its menu row's label
+ * Recognize text's own strings (docs/spec/image-editor.md, Recognize text), its menu row's label
  * included: a dictionary of its own, loaded with the menu rows and the dialog, so the picture
  * editor's first open does not carry them. English ships with them; every other language is
  * fetched when first needed, and what shows it follows when it arrives.

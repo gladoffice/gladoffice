@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// Recognise text in the image editor (docs/spec/image-editor.md, Recognise text; owner decision
+// Recognize text in the image editor (docs/spec/image-editor.md, Recognize text; owner decision
 // 2026-11-20): the shared Tesseract reads a generated PNG with known English text from our own
 // origin, the text shows with Copy, and Add as text layers is one undo step.
 import { expect, test } from '@playwright/test'
 import { editor } from './helpers'
 
-test('image editor recognises the text of a generated PNG', async ({ page }) => {
+test('image editor recognizes the text of a generated PNG', async ({ page }) => {
   test.setTimeout(90_000)
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')

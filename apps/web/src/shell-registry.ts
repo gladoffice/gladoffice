@@ -49,7 +49,7 @@ export interface KindEntry {
 /** Every kind, in the order of `listEditorKinds`. */
 export const kindRegistry = {
   // doc, odt and rtf open through the office converter (docs/spec/docs-format-entry.md);
-  // Apple Pages opens through it as a new .docx copy (Beta; docs/spec/viewers.md, More formats)
+  // Apple Pages opens through it as a new .docx copy (Alpha; docs/spec/viewers.md, More formats)
   docs: {
     extensions: ['docx', 'docm', 'dotx', 'dotm', 'doc', 'odt', 'rtf', 'pages'],
     typical: 4,
@@ -69,7 +69,7 @@ export const kindRegistry = {
   // xlsm keeps its macros; xls, xlsb, ods, csv and tsv open as converted workbooks
   // templates (xltx, xltm, potx) open as new documents (templates.ts)
   // csv and tsv save as the active sheet's values (Save As); xlsb opens as a new xlsx copy,
-  // Apple Numbers through the office converter (Beta; docs/spec/viewers.md, More formats)
+  // Apple Numbers through the office converter (Alpha; docs/spec/viewers.md, More formats)
   sheets: {
     extensions: ['xlsx', 'xlsm', 'csv', 'tsv', 'xls', 'ods', 'xltx', 'xltm', 'xlsb', 'numbers'],
     typical: 4,
@@ -105,7 +105,7 @@ export const kindRegistry = {
     ],
   },
   pdf: { extensions: ['pdf'], typical: 1, mimeTypes: ['application/pdf'] },
-  // Visio and Publisher open through the office converter as a new design (Beta;
+  // Visio and Publisher open through the office converter as a new design (Alpha;
   // docs/spec/viewers.md, More formats); a .pub only when its bytes are an OLE file (kindForFile)
   design: {
     extensions: ['glad', 'vsdx', 'vsd', 'pub'],

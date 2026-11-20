@@ -96,13 +96,13 @@
   "faq": [
     {
       "q": "Which languages can Recognize text read?",
-      "a": "It reads 21 languages, one per run. Each language's file, English too, downloads from GladOffice's own site the first time you use it and is kept for offline use. The dialog starts in the language you chose last, there or in Recognise text (OCR) of the [Image app](apps/image).",
+      "a": "It reads 21 languages, one per run. Each language's file, English too, downloads from GladOffice's own site the first time you use it and is kept for offline use. The dialog starts in the language you chose last, there or in Recognize text (OCR) of the [Image app](apps/image).",
       "src": [
         "docs/spec/editors/pdf.md › OCR, OCR language",
         "docs/spec/architecture.md › Heavy files on use (pdf/tessdata, every language)",
         "packages/i18n/src/ocr-languages.ts OCR_FOR_LANG, rememberedOcrLanguage",
         "apps/pdf/src/app/components/dialogs/OcrDialog.svelte",
-        "docs/spec/image-editor.md › Recognise text (one remembered language)"
+        "docs/spec/image-editor.md › Recognize text (one remembered language)"
       ]
     }
   ]
