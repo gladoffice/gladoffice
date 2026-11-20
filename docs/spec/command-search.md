@@ -87,6 +87,17 @@ highlights it:
 - A command whose place cannot be shown right now (its panel is closed by the document's
   state) shows "Not available here right now".
 
+**Ready for an execute mode, not built** (owner, 2026-11-20): if running a command from the
+search is added later, it is a programmatic activation of the very control `reveal(id)`
+returns (its `click()`, a menu row's own click), never a second path to the command. So every
+adapter's `reveal` returns the activatable control itself (the button or menu row whose click
+runs the command), not a wrapper around it.
+
+**The artboard editors' Ctrl/⌘K** (Design, Slides, Website & App, Video; owner, 2026-11-20):
+their own command list is merged into this search. Ctrl/⌘K opens the same search as the
+button (it activates the quick-access Search button), the old list's UI is gone, and its
+commands are search entries through the artboard's adapter, its keywords as aliases.
+
 The pulse: a 2 px outline in the editor's accent (`--accent`) with a 2 px offset, three
 soft pulses over about 1.5 s; with reduced motion it is a steady outline for 1.5 s.
 The note is a small `role="status"` bubble under the button for about 3 s, drawn by the
