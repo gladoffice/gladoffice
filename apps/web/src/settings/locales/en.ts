@@ -18,7 +18,6 @@ export const en = {
   settingsUndo: 'Undo',
   settingsBackup: 'Back up',
   settingsExport: 'Export settings',
-  settingsExportRecent: 'Include the recent-files list (names only)',
   settingsExportDocuments: 'Also back up documents stored in this browser',
   settingsExportSize: 'about {size}',
   settingsExportKeys: 'AI provider keys are never exported.',
@@ -27,8 +26,6 @@ export const en = {
   settingsImportWarning: 'This replaces your current settings for the checked categories.',
   settingsImportApply: 'Import',
   settingsImportDocuments: 'Documents stored in the file: {n}',
-  settingsImportRecent:
-    'Recent-files list: {n} names, kept for your record; nothing to restore from it.',
   settingsImported: 'Settings imported.',
   settingsImportedDocuments:
     'Settings imported. The documents are in Recent files; recovery copies are offered the next time GladOffice opens.',

@@ -5,7 +5,7 @@
  * explicitly the choice sticks across documents, windows and restarts, and a
  * theme change no longer drops it — an explicit "off" cannot come back on its
  * own. */
-import { readLocalPref, writeLocalPref } from './local-pref'
+import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
 
 export const DARK_PAGE_KEY = 'gladoffice-docs.darkPage'
 

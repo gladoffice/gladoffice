@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Settings › Back up (docs/spec/shell.md): Export settings, with the recent files' names or
-     the documents stored in this browser, and Import settings, by category. -->
+<!-- Settings › Back up (docs/spec/shell.md): Export settings, with the documents stored in
+     this browser, and Import settings, by category. -->
 <script lang="ts">
   import { htmlLang } from '@gladoffice/i18n'
   import { platform } from '@gladoffice/platform'
@@ -26,7 +26,6 @@
   const host = appHost()
   /** documents are the browser's: the desktop app keeps them as files on disk */
   const browserDocuments = platform.app !== 'desktop'
-  let withRecent = $state(false)
   let withDocuments = $state(false)
   /** the documents' bytes, measured when the box is checked */
   let documentBytes = $state<number>()
@@ -46,7 +45,7 @@
 
   async function exportSettings(): Promise<void> {
     const now = new Date()
-    const settings = await collectSettings(host, { recent: withRecent, version, now })
+    const settings = await collectSettings(host, { version, now })
     const zip = browserDocuments && withDocuments
     const bytes = zip
       ? backupZip(settings, await collectDocuments(host))
@@ -86,11 +85,6 @@
 
 <section class="settings-section" aria-labelledby="settings-backup">
   <h3 id="settings-backup">{s('settingsBackup')}</h3>
-  <label class="settings-choice"
-    ><input type="checkbox" id="settings-export-recent" bind:checked={withRecent} />{s(
-      'settingsExportRecent',
-    )}</label
-  >
   {#if browserDocuments}
     <label class="settings-choice"
       ><input type="checkbox" id="settings-export-documents" bind:checked={withDocuments} />{s(
@@ -150,11 +144,6 @@
             { n: documents },
           )}</label
         >
-      {/if}
-      {#if incoming.settings.recent?.length}
-        <p class="settings-note" id="settings-import-recent">
-          {s('settingsImportRecent', { n: incoming.settings.recent.length })}
-        </p>
       {/if}
       <p class="settings-warning" id="settings-import-warning">{s('settingsImportWarning')}</p>
       <div class="settings-buttons">

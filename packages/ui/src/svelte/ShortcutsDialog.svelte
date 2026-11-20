@@ -4,6 +4,8 @@
      in two columns, each row its name and its keys. Each editor gives only its rows, already
      in its own strings, and loads this on first use, never in its first open. -->
 <script module lang="ts">
+  import { platformShortcuts, type Lang } from '@gladoffice/i18n'
+
   /** a row: its name and the keys that do it, each shown in its own key cap */
   export interface ShortcutRow {
     /** the row's `data-shortcut-row`, for an editor's tests */
@@ -15,6 +17,28 @@
   export interface ShortcutGroup {
     title?: string
     rows: readonly ShortcutRow[]
+  }
+
+  /**
+   * The groups of a list kept as flat rows (Sheets, PDF): each group in `order` with its
+   * rows, every title and row name through `name`, the keys in the system's own names.
+   */
+  export function shortcutGroups<G extends string, L extends string>(
+    order: readonly G[],
+    rows: readonly { id: string; group: G; label: L; keys: readonly string[] }[],
+    name: (label: G | L) => string,
+    lang: Lang,
+  ): ShortcutGroup[] {
+    return order.map((group) => ({
+      title: name(group),
+      rows: rows
+        .filter((row) => row.group === group)
+        .map((row) => ({
+          id: row.id,
+          label: name(row.label),
+          keys: row.keys.map((keys) => platformShortcuts(keys, lang)),
+        })),
+    }))
   }
 </script>
 

@@ -124,7 +124,7 @@
             "text": "The **AI** option of Content-aware fill and the Spot healing brush in the [Image app](apps/image) removes an object or a blemish.",
             "src": [
               "docs/spec/image-editor.md › Content-aware fill, AI mode (MI-GAN 512)",
-              "packages/image-editor/src/tools/ai-fill/locales/en.ts aiFill"
+              "packages/image-editor/src/late/locales/en.ts aiFill"
             ]
           },
           {
@@ -132,7 +132,7 @@
             "src": [
               "docs/spec/architecture.md › packages/ocr (shared by the PDF and image editors)",
               "apps/pdf/src/locales/en.json ocr",
-              "packages/image-editor/src/ocr/locales/en.ts ocrMenu"
+              "packages/image-editor/src/late/locales/en.ts ocrMenu"
             ]
           },
           {

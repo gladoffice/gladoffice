@@ -278,7 +278,7 @@ export const convertActions = {
     // Loaded on first use, with tesseract.js.
     const [{ ocrPages }, { browserOcrAssets }] = await Promise.all([
       import('@/engine/ocr'),
-      import('@/engine/ocr/browserAssets'),
+      import('@gladoffice/ocr/browser-assets'),
     ]);
     let reported = -1;
     let nothing = false;

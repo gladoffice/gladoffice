@@ -25,19 +25,11 @@ interface CategoryData {
   /** the desktop app's update setting */
   updateMode?: string
 }
-/** a recent file named for the reader's record: nothing is restored from it */
-export interface RecentName {
-  name: string
-  mimeType: string
-  size: number
-  lastModified: number
-}
 export interface SettingsFile {
   [FORMAT_FIELD]: typeof FORMAT
   exported: string
   version: string
   categories: Partial<Record<Category, CategoryData>>
-  recent?: RecentName[]
 }
 /** the documents of a backup zip */
 export interface Documents {
@@ -68,7 +60,7 @@ export interface TransferHost {
 /** Everything this browser keeps that Export settings carries. */
 export async function collectSettings(
   host: TransferHost,
-  options: { recent: boolean; version: string; now?: Date },
+  options: { version: string; now?: Date },
 ): Promise<SettingsFile> {
   const categories: SettingsFile['categories'] = {}
   const entry = (category: Category) => (categories[category] ??= {})
@@ -84,20 +76,12 @@ export async function collectSettings(
       if (value !== undefined && value !== null) (entry(category).stored ??= {})[key] = value
     }
   if (host.updates) entry('updates').updateMode = await host.updates.get()
-  const file: SettingsFile = {
+  return {
     [FORMAT_FIELD]: FORMAT,
     exported: (options.now ?? new Date()).toISOString(),
     version: options.version,
     categories,
   }
-  if (options.recent)
-    file.recent = (await host.recentFiles()).map((recent) => ({
-      name: recent.name,
-      mimeType: recent.mimeType,
-      size: recent.bytes.byteLength,
-      lastModified: recent.lastModified,
-    }))
-  return file
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -130,17 +114,12 @@ export function parseSettings(value: unknown): SettingsFile | undefined {
       clean.updateMode = String(data.updateMode)
     categories[category] = clean
   }
-  const recent = Array.isArray(value.recent)
-    ? value.recent.filter(
-        (item): item is RecentName => isRecord(item) && typeof item.name === 'string',
-      )
-    : undefined
+  // an older file's `recent` (the recent files' names) is ignored
   return {
     [FORMAT_FIELD]: FORMAT,
     exported: typeof value.exported === 'string' ? value.exported : '',
     version: typeof value.version === 'string' ? value.version : '',
     categories,
-    ...(recent ? { recent } : {}),
   }
 }
 

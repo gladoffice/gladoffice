@@ -12,7 +12,7 @@ Remove Background (`@gladoffice/cutout`) and speech (`@gladoffice/tts`).
 
 - `.` (worker and Node): `LIST_FILE`, `pieceUrls`, `download`, `readList`, `loadFile`
   (joins pieces, decompresses `.gz`), `downloadBytes`, `gunzip`, `forgetStored`.
-- `./ort` (worker): `RUNTIMES`, `hasGpu`, `readOrt`, `runtimeBytes`, `openOrt`.
+- `./ort` (worker): `RUNTIMES`, `hasGpu`, `withBackend` (WebGPU first, WebAssembly when it fails), `readOrt`, `runtimeBytes`, `openOrt`.
 - `./in-app` (page): `filesInApp()`, true in the desktop and mobile apps, which carry the heavy
   files, so no dialog announces a first-use download or shows download progress there
   (docs/spec/desktop.md, Web-only features).

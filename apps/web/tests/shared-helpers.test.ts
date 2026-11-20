@@ -19,6 +19,8 @@ describe('shared helpers in the svelte chunk', () => {
       // the menu placement every right-click menu uses: its own 3 KB chunk put Slides,
       // Design and Music one request over their budgets (and cost the shell a request)
       'packages/ui/src/menu-position.ts',
+      // the stored preferences' safe reads and writes: the shell, Docs and the editor helpers
+      'packages/platform/src/local-pref.ts',
     ]
     for (const file of files) {
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(true)
@@ -50,19 +52,29 @@ describe("the editors' shared helpers", () => {
       'packages/ui/src/styles-once.ts',
       // the one author name the PDF editor and the artboard's Comments read
       'packages/ui/src/user-name.ts',
+      // the lazy dictionary whose labels follow their language (Settings, late strings, lists)
+      'packages/ui/src/svelte/reactive-strings.svelte.ts',
     ]
     for (const file of files) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(true)
       expect(sharedHelpers.test(`/repo/${file}`)).toBe(false)
       expect(sharedLibraryChunk(`/repo/${file}`)).toBe('FileMenu')
-      // nothing outside @gladoffice/i18n, which is in the svelte chunk
+      // nothing outside @gladoffice/i18n, which is in the svelte chunk, and this chunk
       const imports = [
         ...readFileSync(resolve(repo, file), 'utf8').matchAll(
           /^\s*import\s(?!type\s)[^'"]*['"]([^'"]+)['"]/gm,
         ),
       ].map((match) => match[1])
       expect(
-        imports.every((name) => name === './index' || name === '@gladoffice/ui/toast-bus'),
+        imports.every((name) =>
+          [
+            './index',
+            '@gladoffice/ui/toast-bus',
+            '@gladoffice/i18n/lazy-strings',
+            // in the svelte chunk, which every opening loads
+            '@gladoffice/platform/local-pref',
+          ].includes(name),
+        ),
       ).toBe(true)
     }
     // the app's rule for middle, Ctrl and ⌘ clicks: one lazy chunk the shell and every editor
@@ -78,7 +90,10 @@ describe("the editors' shared helpers", () => {
       ].map((match) => match[1])
       expect(
         imports.every(
-          (name) => name === '@gladoffice/platform' || name === '@gladoffice/ui/in-app-clicks',
+          (name) =>
+            name === '@gladoffice/platform' ||
+            name === '@gladoffice/platform/local-pref' ||
+            name === '@gladoffice/ui/in-app-clicks',
         ),
       ).toBe(true)
     }

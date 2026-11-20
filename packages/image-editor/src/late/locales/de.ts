@@ -8,4 +8,22 @@ export default {
   transform: 'Transformieren',
   adjustments: 'Adjustments',
   imageRotation: 'Image rotation',
+  ocrMenu: 'Text erkennen (OCR)',
+  ocrTitle: 'Text erkennen',
+  ocrLanguage: 'Sprache',
+  ocrArea: 'Bereich',
+  ocrAreaSelection: 'Auswahl',
+  ocrAreaWhole: 'Ganzes Bild',
+  ocrRecognise: 'Erkennen',
+  ocrRecognising: 'Text wird erkannt… {percent}',
+  ocrResult: 'Erkannter Text',
+  ocrNothing: 'Kein Text gefunden.',
+  ocrFailed:
+    'Der Text konnte nicht erkannt werden. Bitte die Verbindung prüfen und erneut versuchen.',
+  ocrCopied: 'Kopiert',
+  ocrAddLayers: 'Als Textebenen hinzufügen',
+  aiFill: 'AI',
+  aiFillHint:
+    'Entfernt Objekte oder Bildfehler mit einem KI-Modell. Beim ersten Einsatz wird das Modell heruntergeladen (ca. 14 MB).',
+  aiFillHintInApp: 'Remove an object or blemish with an AI model.',
 } satisfies Record<keyof typeof en, string>

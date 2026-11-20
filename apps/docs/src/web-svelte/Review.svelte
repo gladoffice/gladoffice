@@ -6,7 +6,7 @@
   import type { RevisionDisplayMode } from '@gladoffice/docs-core/editor/revision-view'
   import { TRANSLATE_LANGS, ribbonLangKey } from '@gladoffice/docs-core/ai/translate-langs'
   import { AI_REWRITE_ACK_KEY, type ReviewProps } from './review-props'
-  import { readLocalPref, writeLocalPref } from '../renderer/local-pref'
+  import { readLocalPref, writeLocalPref } from '@gladoffice/platform/local-pref'
   import Icon from './ReviewIcon.svelte'
   let props: ReviewProps = $props()
   const t: TFunc = (key, values) => translate(props.lang, key, values)

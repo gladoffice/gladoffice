@@ -34,6 +34,24 @@ export async function hasGpu(): Promise<boolean> {
   }
 }
 
+/**
+ * `run` on WebGPU when the device has a real adapter (`gpu`), else on WebAssembly; on
+ * WebAssembly too when the GPU cannot open or run the model
+ */
+export async function withBackend<T>(
+  run: (backend: Backend) => Promise<T>,
+  gpu: () => Promise<boolean> = hasGpu,
+): Promise<T> {
+  if (await gpu()) {
+    try {
+      return await run('webgpu')
+    } catch {
+      // a GPU the runtime cannot use for this model: WebAssembly instead
+    }
+  }
+  return run('wasm')
+}
+
 /** the runtime's folder (absolute URL, ending in `/`) and its list */
 export interface OrtFolder {
   folder: string
