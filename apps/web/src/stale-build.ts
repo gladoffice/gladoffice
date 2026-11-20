@@ -22,6 +22,15 @@ export function isStaleChunkError(error: unknown): boolean {
 }
 
 /**
+ * Whether Vite's `vite:preloadError` is a build file that failed to load. Vite sends it for
+ * every failed `import()`, also for a lazy module that loaded and then threw while it ran:
+ * that is a fault in this build, which a reload brings back, never a new release.
+ */
+export function isStalePreload(event: Event): boolean {
+  return isStaleChunkError((event as Event & { payload?: unknown }).payload)
+}
+
+/**
  * Takes the one automatic reload `build` gets in this tab's session. False when it was
  * taken already (the reload brought back the same build) or the storage cannot keep the
  * claim, so a chunk that is really missing never reloads in a loop.

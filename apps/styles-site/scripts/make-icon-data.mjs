@@ -5,7 +5,8 @@
  * Lucide glyphs (ISC) the format icons, app tiles and pages draw, and the label letters
  * (Barlow Semi Condensed Bold, OFL, from the font site's files in packages/fonts/hosted) as
  * plain path data, so format-icon.ts needs no dependency and its SVG no font. The glyphs are
- * the icon module's own and every `glyph` an English content file names; a name Lucide does
+ * the icon module's own and every `glyph` a content file of any language names (a translation
+ * can still name a glyph the English dropped until it is translated again); a name Lucide does
  * not have stops the build.
  *   node apps/styles-site/scripts/make-icon-data.mjs [--check]
  * `--check` writes nothing and exits 1 when the file is out of date.
@@ -35,9 +36,9 @@ const BASE = [
   'shield-check', 'download', 'sparkles',
 ]
 
-/** every `glyph` the English content names, with the files that name it */
+/** every `glyph` the content of any language names, with the files that name it */
 function contentGlyphs() {
-  const dir = join(SITE, 'src', 'knowledge', 'content', 'en')
+  const dir = join(SITE, 'src', 'knowledge', 'content')
   const found = new Map()
   const walk = (d) => {
     if (!existsSync(d)) return

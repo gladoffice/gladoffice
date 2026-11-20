@@ -34,15 +34,15 @@ export const editorHelpers =
 
 /**
  * The app's rule for middle, Ctrl and ⌘ clicks (docs/spec/shell.md, Links to routes):
- * `@gladoffice/ui/in-app-clicks`, the web app's `middle-click.ts` and the app-kind check it
- * asks (`@gladoffice/platform/app-kind`), about 0.6 KB Brotli. One lazy chunk, `middle-click`,
- * which the shell and every editor frame load after their first paint, so it is in no first
- * open. An exception to "a new lazy module joins an existing chunk" (AGENTS.md, pitfall 9):
- * middle-click/in-app-clicks/app-kind: one lazy chunk loaded after first paint by the shell and
+ * `@gladoffice/ui/in-app-clicks` and the web app's `middle-click.ts` (with the platform it
+ * asks whether it runs in the desktop app), about 0.6 KB Brotli. One lazy chunk,
+ * `middle-click`, which the shell and every editor frame load after their first paint, so it is
+ * in no first open. An exception to "a new lazy module joins an existing chunk" (AGENTS.md, pitfall 9):
+ * middle-click/in-app-clicks: one lazy chunk loaded after first paint by the shell and
  * the editors (coordinator, owner-delegated, 2026-11-20).
  */
 export const middleClick =
-  /\/(?:packages\/(?:ui\/src\/in-app-clicks|platform\/src\/app-kind)|apps\/web\/src\/middle-click)\.ts$/
+  /\/(?:packages\/ui\/src\/in-app-clicks|apps\/web\/src\/middle-click)\.ts$/
 
 /**
  * The design editor's capability registry (about 1 KB, docs/spec/architecture.md, Artboard

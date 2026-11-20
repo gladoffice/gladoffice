@@ -24,7 +24,7 @@
 | `packages/i18n`            | Language list, formatting, shortcut notation                                                                                                                                                                                                   | Apache-2.0       |
 | `packages/office-convert`  | doc/rtf/odt, ppt/odp, xls/ods to and from OOXML through LibreOffice (WebAssembly, one module per family, loaded on use); `ConverterUnavailableError` until deployed                                                                            | Apache-2.0              |
 | `packages/pdf-text`        | Real text in PDFs made from laid-out pages: words read from the DOM, drawn over a page picture in hb-subset fonts (Sheets and Docs Export PDF)                                                                                                 | Apache-2.0              |
-| `packages/ocr`             | Text recognition shared by the PDF editor's OCR and the image editor's Recognise text: the tesseract.js driver and its own-origin files, loaded on use                                                                                         | Apache-2.0              |
+| `packages/ocr`             | Text recognition shared by the PDF editor's OCR and the image editor's Recognize text: the tesseract.js driver and its own-origin files, loaded on use                                                                                         | Apache-2.0              |
 | `packages/fonts`           | One font system for every editor: GladOffice fonts (files, catalogue, loader), device fonts, `sfntBytes`, the shared `FontPicker` ([fonts.md](fonts.md))                                                                                       | Apache-2.0              |
 | `packages/ai-web`          | BYOK provider settings and transport                                                                                                                                                                                                           | Apache-2.0              |
 | `packages/agent-core`      | ReAct agent loop                                                                                                                                                                                                                               | Apache-2.0       |
@@ -241,7 +241,7 @@ never stall in Converting`.
   (Writer / Impress / Calc), about 3% smaller. `tools/lo-wasm/README.md` records
   the measurements and why further data trimming and code splitting were not kept.
   The packaged release is
-  `../convert-release-2026-10-15/convert`; set
+  `../convert-release-2026-11-13/convert`; set
   `GLADOFFICE_CONVERT_DIR` to that folder for the web build. The 2026-10-14 package
   remains the baseline for the browser comparison tests.
   Acceptance: `LibreOffice's main thread converts each job from its message port`,
@@ -708,7 +708,7 @@ deployed` (`tools/tests/check-deploy.test.mjs`), `the apps are never built spars
   so are the shared-library chunks (`shared-library-chunk.ts`, `output.manualChunks`) and
   the workspace aliases (`workspace-aliases.ts`). A new lazy module joins an existing chunk
   (`apps/web/config/shared-helpers.ts`), with one exception:
-  middle-click/in-app-clicks/app-kind: one lazy chunk loaded after first paint by the shell and
+  middle-click/in-app-clicks: one lazy chunk loaded after first paint by the shell and
   the editors (coordinator, owner-delegated, 2026-11-20); `tools/check-web-build.mjs` checks
   that it is in no first open (`middleClickOpeningErrors`). `static-output.ts` runs after the bundle:
   `editor-preload.json` (`editor-preload.ts`), the asset sites and the files written last
@@ -806,6 +806,11 @@ when the page finished loading before the call`). The desktop app registers none
     runtime included) as its "Tool files" part, and its **Clear offline downloads** deletes
     them with the other offline downloads (shell.md, Install › Storage); the next use
     downloads again. The browser's own site settings also clear them.
+  - The desktop and mobile apps carry all of them in their embedded build, and neither
+    service worker keeps them (desktop.md, What the app carries; mobile.md): nothing
+    downloads there, and no dialog announces a
+    first-use download or shows download progress (`filesInApp`,
+    `@gladoffice/heavy-files/in-app`; desktop.md, Web-only features).
   - `_headers` gives the hashed files `Cache-Control: public, max-age=31536000,
 immutable` (`/convert/*.gz`, `/pdf/tessdata/*`, `/cutout/*`, `/ort/*`, `/tts/*`), detaching the site-wide `no-cache`
     first (`! Cache-Control`), as for `/assets/*` and `/pdfjs/*`: Cloudflare Pages joins
@@ -831,7 +836,12 @@ opens offline after the converter was used once`.
   fallback answer `index.html`), which the browser rejects as a script.
   - **Reload once.** When a lazy script or style fails to load (Vite's
     `vite:preloadError`, in the shell or an editor frame, or an editor entry that fails
-    to import), the shell reloads the page to pick up the new release. Before reloading
+    to import), the shell reloads the page to pick up the new release. Vite sends
+    `vite:preloadError` for every failed `import()`, also for a lazy module that loaded and
+    then threw while it ran: only a failed load counts (`isStaleChunkError`), since a reload
+    brings such an error back and the notice below would then stay after every reload
+    (`apps/web/tests/stale-build.test.ts`: `an error a lazy module throws is not a new
+release`). Before reloading
     it asks the browser for the newest service worker and lets a new one take over
     (`APPLY_UPDATE`): the worker in control answers page loads with its own release's
     shell, so a plain reload would bring back the old page. A reload is claimed in

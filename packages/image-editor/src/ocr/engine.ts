@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Recognise text's reading (docs/spec/image-editor.md, Recognise text): the shared OCR
+// Recognize text's reading (docs/spec/image-editor.md, Recognize text): the shared OCR
 // (`@gladoffice/ocr`, the PDF editor's Tesseract and own-origin files), loaded on the first
-// Recognise, reading the area in the best orientation. Abort terminates the worker.
+// Recognize, reading the area in the best orientation. Abort terminates the worker.
 import type { OcrPass, OcrRotation } from '@gladoffice/ocr'
 import { untilAborted } from '@gladoffice/platform/worker-task'
 import type { Pixels } from '../pixels'
@@ -18,7 +18,7 @@ async function raster(pixels: Pixels, rotation: OcrRotation) {
 }
 
 /** reads `pixels` in `langs`; `progress` hears each stage's share (0–1) */
-export async function recognise(
+export async function recognize(
   pixels: Pixels,
   langs: string[],
   signal: AbortSignal,

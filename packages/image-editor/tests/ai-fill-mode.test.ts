@@ -10,10 +10,13 @@ import AiFillOption from '../src/tools/ai-fill/AiFillOption.svelte'
 
 const byAi = vi.fn(async () => true)
 vi.mock('../src/ai-fill', () => ({ fillByAi: (...args: unknown[]) => byAi(...(args as [])) }))
+const app = vi.hoisted(() => ({ desktop: false }))
+vi.mock('@gladoffice/heavy-files/in-app', () => ({ filesInApp: () => app.desktop }))
 
 afterEach(() => {
   vi.unstubAllEnvs()
   fillMode.ai = false
+  app.desktop = false
   byAi.mockClear()
 })
 
@@ -32,6 +35,17 @@ describe('AI fill option', () => {
     expect(fillMode.ai).toBe(true)
     await fireEvent.click(box)
     expect(fillMode.ai).toBe(false)
+  })
+
+  it('its tooltip names the first-use download in a browser, none in the desktop app, which carries the model', () => {
+    const web = render(AiFillOption, { lang: 'en' })
+    expect(web.container.querySelector('label')!.title).toMatch(/downloads it \(about 14 MB\)/)
+    web.unmount()
+    app.desktop = true
+    const desktop = render(AiFillOption, { lang: 'en' })
+    expect(desktop.container.querySelector('label')!.title).toBe(
+      'Remove an object or blemish with an AI model.',
+    )
   })
 
   it('is absent from a build without the model (the inpaint pack)', () => {

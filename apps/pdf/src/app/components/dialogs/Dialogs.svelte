@@ -76,7 +76,7 @@
     {/key}
   {:else if dialog.kind === 'ocr'}
     <!-- loaded when first opened: its language list and the remembered language stay out of
-         the first open (shared with the image editor's Recognise text) -->
+         the first open (shared with the image editor's Recognize text) -->
     {#await import('./OcrDialog.svelte') then ocr}
       <ocr.default onClose={close} />
     {/await}

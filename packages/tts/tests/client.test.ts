@@ -118,4 +118,69 @@ describe('speech client', () => {
     // the worker is kept: the model stays open
     expect(worker.terminate).not.toHaveBeenCalled()
   })
+
+  /** the folders' lists as the build serves them, and a cache holding `stored` */
+  function serve(stored: boolean) {
+    const lists: Record<string, unknown> = {
+      'tts/abc/files.json': { 'model.onnx.gz': [1_000_000], 'voices/zf_044.bin.gz': [500] },
+      'ort/dev/files.json': { 'ort-wasm-simd-threaded.wasm': [2_000_000] },
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        const found = Object.entries(lists).find(([path]) => url.endsWith(path))
+        return found
+          ? new Response(JSON.stringify(found[1]), {
+              headers: { 'content-type': 'application/json' },
+            })
+          : new Response('', { status: 404 })
+      }),
+    )
+    vi.stubGlobal('caches', { match: vi.fn(async () => (stored ? new Response('') : undefined)) })
+  }
+
+  it('on the web the first use reports its download size until the model is stored', async () => {
+    vi.stubEnv('GLADOFFICE_TTS', 'tts/abc/')
+    serve(false)
+    const { speech } = await import('../src/client')
+    const found = await speech.availability()
+    expect(found.state).toBe('download')
+    expect(found.state === 'download' && found.bytes).toBeGreaterThan(3_000_000)
+    serve(true)
+    expect((await speech.availability()).state).toBe('ready')
+  })
+
+  it('in the desktop app the speech files are built in: ready, and loading them shows no download', async () => {
+    vi.stubEnv('GLADOFFICE_TTS', 'tts/abc/')
+    vi.doMock('@gladoffice/heavy-files/in-app', () => ({ filesInApp: () => true }))
+    vi.stubGlobal('Worker', FakeWorker)
+    FakeWorker.all = []
+    serve(false)
+    const { speech } = await import('../src/client')
+    expect((await speech.availability()).state).toBe('ready')
+    const progress: number[] = []
+    const pending = speech.speakAll(
+      { text: 'hi', lang: 'en' },
+      { onDownload: (p) => progress.push(p.loaded) },
+    )
+    await vi.waitFor(() => expect(FakeWorker.all[0]?.sent).toHaveLength(1))
+    const worker = FakeWorker.all[0]!
+    const id = worker.sent[0]!.id
+    worker.reply({ type: 'progress', id, loaded: 5, total: 10 })
+    worker.reply({
+      type: 'result',
+      id,
+      result: {
+        audio: new Float32Array(1),
+        sampleRate: 24_000,
+        duration: 0,
+        words: [],
+        wav: new Uint8Array(0),
+      },
+    })
+    worker.reply({ type: 'done', id })
+    await pending
+    expect(progress).toEqual([])
+    vi.doUnmock('@gladoffice/heavy-files/in-app')
+  })
 })

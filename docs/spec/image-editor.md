@@ -320,8 +320,12 @@ per offset, not at every redraw`, `tests/long-actions.test.ts`); on release the 
 - **Content-aware fill, AI mode** (owner, 2026-11-20; Alpha): an **AI** checkbox in the
   options of Content-aware fill and of the Spot healing brush (`data-pe-ai-fill`, one choice
   for both while the page is open, off by default; its tooltip says "Remove an object or
-  blemish with an AI model. The first use downloads it (about 14 MB)."; the two strings are a
-  dictionary of their own, `src/tools/ai-fill/locales/`, in the options' chunk, so the editor's
+  blemish with an AI model. The first use downloads it (about 14 MB)."; in the desktop app,
+  which carries the model (desktop.md, What the app carries), only "Remove an object or
+  blemish with an AI model." (`aiFillHintInApp`, chosen by `filesInApp` of
+  `@gladoffice/heavy-files/in-app`; acceptance `its tooltip names the first-use download in a
+  browser, none in the desktop app, which carries the model`, `tests/ai-fill-mode.test.ts`);
+  the strings are a dictionary of their own, `src/tools/ai-fill/locales/`, in the options' chunk, so the editor's
   first open does not carry them). PatchMatch stays the
   default: it keeps full resolution and is better on large textured areas and small blemishes;
   the model is better where an object crosses lines and edges. The wording is always removing
@@ -424,7 +428,7 @@ Shift+letter steps through the group's tools.
 - **Menus beside File** (owner decision, 2026-11-14, #40; usability review I-N11): the
   **Edit**, **Select** (Select all, Deselect, Reselect, Invert selection, Content-aware
   fill, Feather with its radius), **Image** (the adjustments below, the size and turn rows,
-  Remove background, Recognise text) and **Filter** menu buttons sit in the head row, in menu-bar order: in
+  Remove background, Recognize text) and **Filter** menu buttons sit in the head row, in menu-bar order: in
   the Image tab after File and Quick access (Quick access right after File, as in every
   editor; owner, 2026-11-17); in the Edit image modal after its title. The menu buttons,
   their menus and the toolbar buttons are the SVG family's (shell.md, Editor families):
@@ -439,7 +443,7 @@ Shift+letter steps through the group's tools.
   Filter (each pack's filters).
   **The Image menu has submenus** (owner decision, 2026-11-21; Photoshop's Image menu):
   **Adjustments ▸** | Image size…, Canvas size…, Fit canvas to content | **Image rotation ▸**
-  | Remove background…, Recognise text (OCR)… | Insert from picture library… (what other
+  | Remove background…, Recognize text (OCR)… | Insert from picture library… (what other
   packs add to the Image menu, after the owner's list). Adjustments holds every adjustment
   in Photoshop's order and groups: Brightness/Contrast…, Levels…, Curves… | Hue/Saturation…,
   HSL…, Temperature/Tint…, Color balance…, Black & white…, Photo filter…, Channel mixer… |
@@ -460,7 +464,7 @@ Shift+letter steps through the group's tools.
   rows' own chunk, so the editor's first open grows only by the shared bar's few bytes
   that draw a submenu row (shell.md, Editor families › Submenus). Acceptance (`tests/image-size.test.ts`): `the Image
 menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and
-Recognise text…`; (`packages/ui/tests/menu-bar.test.ts`): `a submenu row opens its menu
+Recognize text…`; (`packages/ui/tests/menu-bar.test.ts`): `a submenu row opens its menu
 beside it on hover, click or the arrow key, and Escape closes only the submenu`. The rail's flyouts and the New adjustment layer menu use the same
   surface and rows at their anchor. The editor's kind colour (`--kind-image-accent`) is
   its accent: File, the current tool, the menus' checks and the focus ring are in it.
@@ -578,9 +582,9 @@ Desaturate act at once; the others open a small dialog beside the canvas:
   frame). OK is one undo step; Cancel or Escape leaves the layer as it was.
 - The dialogs and their maths load when the Image menu's first adjustment is used.
 
-## Recognise text (owner, 2026-11-20)
+## Recognize text (owner, 2026-11-20)
 
-The **Image** menu's last group holds **Remove background…** and, after it, **Recognise
+The **Image** menu's last group holds **Remove background…** and, after it, **Recognize
 text (OCR)…** (`data-command="image.image.recognise-text"`). It opens a small dialog beside
 the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
 
@@ -588,17 +592,17 @@ the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
   core (tesseract.js with `tesseract-core-simd-lstm`), English and the other 20 UI
   languages' `tessdata_fast` files on demand, all from our own origin (`pdf/tessdata/`;
   architecture.md, Heavy files on use). The driver lives in `@gladoffice/ocr`, which the PDF
-  editor uses too. Nothing of it loads before the dialog's **Recognise** is pressed; the
+  editor uses too. Nothing of it loads before the dialog's **Recognize** is pressed; the
   dialog itself (`src/ocr/`) loads when the menu row is chosen, and the row's label is in
-  Recognise text's own dictionary (`src/ocr/locales/`), which loads with the menu rows, so
+  Recognize text's own dictionary (`src/ocr/locales/`), which loads with the menu rows, so
   the first open does not grow at all.
 - **Language** (owner, 2026-11-20). The dialog starts in the language last chosen in either
   OCR dialog, this one or the PDF editor's (one localStorage key, `gladoffice-ocr-language`,
   `rememberedOcrLanguage` and `rememberOcrLanguage` in `@gladoffice/i18n/ocr-languages`);
   on first use, or when storage is blocked (every read and write is guarded and never
   fails), the UI language's tessdata, English when it has none. No choice is needed before
-  **Recognise**. The **Language** list (the 21 languages by their own names) changes it and
-  remembers the choice for both editors. This dialog always recognises with English beside
+  **Recognize**. The **Language** list (the 21 languages by their own names) changes it and
+  remembers the choice for both editors. This dialog always recognizes with English beside
   the chosen language (`ocrLanguagesWith`, as `ocrLanguagesFor` does for the UI language);
   English alone when English is chosen.
 - **Area.** The selection's bounding box when there is a selection, else the whole
@@ -611,15 +615,15 @@ the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
   poorly, it is read again turned a quarter, three quarters and a half, and the most
   confident reading is kept (`recognizeBestOrientation`, `@gladoffice/ocr`). The boxes of
   a turned reading are mapped back to the picture.
-- **Recognise** starts it. The editor is busy; the notice says "Recognising text…" with the
+- **Recognize** starts it. The editor is busy; the notice says "Recognizing text…" with the
   percentage of the current pass, and its **Cancel** (and Escape) stop it: the
   recognition worker is terminated and nothing changes. A failure (the core or a language
   file did not load, e.g. offline the first time) says so in the dialog.
-- **Result.** The recognised text, lines in reading order and a blank line between blocks,
+- **Result.** The recognized text, lines in reading order and a blank line between blocks,
   in a read-only text area with **Copy**, which copies all of it in one click (the
   Clipboard API; where it is refused the text area's text is selected for Ctrl/⌘+C). No
   text found says "No text was found."
-- **Add as text layers.** One **text layer** per recognised line (Tools → Text, Text stays
+- **Add as text layers.** One **text layer** per recognized line (Tools → Text, Text stays
   editable), so each line stays editable with the Text tool: its text, the Text tool's
   font and bold, the foreground colour, placed at the line's top-left corner in picture
   pixels (the area's offset plus the line's box) at a size of the line box's height ÷ 1.2
@@ -631,12 +635,12 @@ the canvas, like the other Image-menu dialogs (`ToolContext.dialog`):
 - The AI's image ops have no OCR op yet (TODO.md).
 
 Acceptance (`tests/ocr.test.ts`, with a stub engine, never real tessdata):
-`the Image menu has Recognise text after Remove background`,
-`recognise text starts in the remembered language, else the UI language, with English`,
+`the Image menu has Recognize text after Remove background`,
+`recognize text starts in the remembered language, else the UI language, with English`,
 `a language chosen in the dialog is remembered for both OCR dialogs`,
-`recognise text reads the selection's box with the outside whitened, else the whole picture`,
-`recognise text shows the text and Copy copies all of it`,
-`recognise text says when nothing was found`,
+`recognize text reads the selection's box with the outside whitened, else the whole picture`,
+`recognize text shows the text and Copy copies all of it`,
+`recognize text says when nothing was found`,
 `Cancel stops recognition and changes nothing`,
 `text lines map back from a turned reading`,
 `text layers sit at the lines' boxes with a size from their height`,
@@ -645,7 +649,7 @@ Acceptance (`tests/ocr.test.ts`, with a stub engine, never real tessdata):
 dialogs, the UI language on first use`, `the OCR language falls back when storage throws`.
 `@gladoffice/ocr`: `the best orientation keeps the most confident pass`,
 `words carry their block and line`. E2E (`e2e/web/image-ocr.spec.ts`):
-`image editor recognises the text of a generated PNG`.
+`image editor recognizes the text of a generated PNG`.
 
 ## History panel (owner, 2026-11-11)
 
@@ -1298,7 +1302,7 @@ picture as it is`. **Its place** (owner decision, 2026-11-20): right under Canva
 in the group of Image size… and Canvas size…; the rotate and flip rows are the Image
 rotation submenu (Menus beside File). Acceptance (`tests/image-size.test.ts`): `the Image
 menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and
-Recognise text…`.
+Recognize text…`.
 - OpenEXR and Radiance HDR come later. Batch convert, resize and compress is the conversions
   work (conversions.md, Batch images), built on these exports.
 - The Image kind's file pickers and the system file handlers list the new types (shell.md,
@@ -1965,9 +1969,9 @@ decoders and encoders (`src/codec.ts`: a new image draws without them; an opened
 Save and an export load them, and the idle preload fetches them after the tab mounts,
 `likelyAfterOpen`). The save formats' list, the quality defaults and the canvas's WebP
 check stay with the tab (`src/save-formats.ts`).
-Recognise text's dialog and its maths (`src/ocr/`) load when its menu row is chosen, its
+Recognize text's dialog and its maths (`src/ocr/`) load when its menu row is chosen, its
 own dictionary (the row's label included) with the menu rows, and `@gladoffice/ocr` with
-tesseract.js and the encoder (`src/codec.ts`) only when Recognise is pressed; the first open
+tesseract.js and the encoder (`src/codec.ts`) only when Recognize is pressed; the first open
 does not grow (2026-11-20).
 The other new tools are small pixel loops and load with the editor. The spot healing
 brush runs in the patch worker, inside that worker's 20 KB. None of the

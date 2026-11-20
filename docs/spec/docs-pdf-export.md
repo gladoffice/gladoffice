@@ -411,9 +411,10 @@ small module to the PDF export, which loads only when the user exports).
   { settings })` (the AI's and the workspace control's export) and Batch convert's
   Settings (conversions.md 10.7: "Bookmarks from headings") take. Export Pages as Images
   draws no outline.
-- **Headless docx → PDF:** on `next` there is none that goes through this exporter; the
-  agent pack's docx → PDF (`feat/aap-office`, the app paginator in local Chrome) calls the
-  same `renderSheets`, so it writes bookmarks too once both are merged.
+- **Headless docx → PDF:** the CLI's Word → PDF (`packages/cli/src/exports/office.ts` with
+  `src/office-page.ts`: the file opens in the Docs editor on a page of a local Chrome,
+  Chromium or Edge, and its `exportAs('pdf')` makes the bytes) goes through this exporter
+  (`renderSheets`), so it writes bookmarks too.
 - Acceptance (`apps/docs/tests/docs-pdf-outline.test.ts`): `the outline nests the headings
   by level and points at where each starts`, `a document without headings gets no
   outline`; E2E `e2e/web/docs-pdf-outline.spec.ts` (`Export PDF writes bookmarks from the

@@ -14,7 +14,7 @@ import { fromPsd } from '../src/layers/psd'
 import { adjust } from '../src/packs/adjust'
 import { blank } from '../src/pixels'
 import type { ToolContext } from '../src/tools/context'
-import { clickMenu, mountEditor, press, solid, stubBrowser } from './harness'
+import { clickMenu, mountEditor, openSubmenu, press, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -181,6 +181,8 @@ describe('further adjustments', () => {
   it('the new adjustments are Image menu rows and image_apply ops', async () => {
     const { $ } = mountEditor({ packs: [adjust] })
     await clickMenu($, 'image')
+    // the adjustments are rows of Image › Adjustments (image-editor.md, Menus beside File)
+    await openSubmenu($, 'adjustments')
     for (const id of NEW) expect($(`[data-pe-command-${id}]`), id).not.toBeNull()
     await press('Escape')
     const body = imageOpCatalogBody()

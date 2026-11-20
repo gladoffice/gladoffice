@@ -811,7 +811,7 @@ links to their routes` (`apps/web/tests/components/home.test.ts`), `each Home ca
 chip is a link to its category's address` (`apps/web/tests/components/template-shelf.test.ts`).
 - **Create.** One compact card per category (icon, name, short description), with no
   section heading, in this order: Document, Spreadsheet, Presentation, Design, Web & App,
-  Video ([video.md](video.md), 2; Beta), PDF, Image ([image-editor.md](image-editor.md);
+  Video ([video.md](video.md), 2), PDF, Image ([image-editor.md](image-editor.md);
   kind id `image`; owner decisions, 2026-11-11), SVG Vector ([svg-editor.md](svg-editor.md); kind id `svg`; named on 2026-11-14), Code & Text,
   Music ([music/interchange.md](music/interchange.md)), Audio ([audio.md](audio.md)),
   3D ([scene3d.md](scene3d.md)) and, last, Other viewers
@@ -2781,7 +2781,7 @@ dialog, without ever blocking the page (owner decision, 2026-11-10: it replaces 
     (`offlineDownloadGroups`): **App & editors** (the shell's and the editors' files,
     `gladoffice-shell-<version>` and `gladoffice-assets-<version>`), **Templates, pictures &
     fonts** (`gladoffice-templates`, `gladoffice-fonts`) and **Tool files (older formats,
-    OCR, background removal, AI fill)** (`gladoffice-convert`, `gladoffice-ocr`,
+    OCR, background removal, AI fill, speech)** (`gladoffice-convert`, `gladoffice-ocr`,
     `gladoffice-cutout`, which also holds the AI fill model, and speech's `gladoffice-tts`
     with the shared runtime's `gladoffice-ort`). A part of 0 is left out, and
     the whole breakdown where the Cache API is not available.
@@ -3182,8 +3182,9 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
   models, deactivates the previous model (stopping its run) and keeps every tab's draft,
   transcript and runs. A session that ends (tab closed, editor remounted) disposes
   its model and launcher. Home has no dock.
-- **Editors without an agent surface** (Code, Design, Slides today) show a short note
-  in the open dock instead of a composer.
+- **Editors without an agent surface** (the editor's `agent-ready` says `available: false`;
+  Code & Text and the artboard editors, Design, Slides, Website & App and Video, have one)
+  show a short note in the open dock instead of a composer.
 - **Opening.** The header toggle, the palette entry and an editor's own AI action open
   the dock and focus the composer. Nothing else moves focus: switching tabs, a session
   becoming ready, streaming updates, language and theme changes never take focus from

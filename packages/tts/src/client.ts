@@ -3,9 +3,11 @@
  * The browser client (docs/spec/tts.md, 6 and 11): one speech worker for the page, started on
  * first use and kept (the model stays open). The files live in the build's speech folder
  * (`tts/<hash>/`) and runtime folder (`ort/<hash>/`); the service worker keeps them once used
- * (`gladoffice-tts`). A build without speech files reports `missing`.
+ * (`gladoffice-tts`). A build without speech files reports `missing`. The desktop app carries
+ * them on disk (`filesInApp`): they are `ready` there and their loading is no download.
  */
 import { downloadBytes, pieceUrls, readList } from '@gladoffice/heavy-files'
+import { filesInApp } from '@gladoffice/heavy-files/in-app'
 import { readOrt, runtimeBytes } from '@gladoffice/heavy-files/ort'
 import type { SpeechAvailability, SpeechChunk, SpeechEngine, SpeechResult } from './api'
 import { G2P_FILES } from './g2p/load'
@@ -78,8 +80,10 @@ async function* ask(
       if (!replies.length) await new Promise<void>((resolve) => (wake = resolve))
       wake = null
       const reply = replies.shift()!
-      if (reply.type === 'progress') onDownload?.({ loaded: reply.loaded, total: reply.total })
-      else if (reply.type === 'chunk') yield { type: 'chunk', chunk: reply.chunk }
+      if (reply.type === 'progress') {
+        // the desktop app reads the files from disk: nothing downloads, no progress to show
+        if (!filesInApp()) onDownload?.({ loaded: reply.loaded, total: reply.total })
+      } else if (reply.type === 'chunk') yield { type: 'chunk', chunk: reply.chunk }
       else if (reply.type === 'result') yield { type: 'result', result: reply.result }
       else if (reply.type === 'done') return
       else throw reply.message === 'AbortError' ? abortError() : new Error(reply.message)
@@ -138,6 +142,7 @@ export const speech: SpeechEngine = {
       const bytes =
         downloadBytes(sizes, [MODEL_FILE, ...G2P_FILES, voiceFile(VOICES[0]!.id)]) +
         runtimeBytes(runtime, 'wasm')
+      if (filesInApp()) return { state: 'ready', bytes }
       const served = sizes[`${MODEL_FILE}.gz`] ? `${MODEL_FILE}.gz` : MODEL_FILE
       const stored = await globalThis.caches?.match(pieceUrls(at, served, sizes)[0]!)
       return { state: stored ? 'ready' : 'download', bytes }

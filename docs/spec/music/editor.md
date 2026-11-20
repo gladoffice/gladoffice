@@ -161,7 +161,8 @@ Part of [music.md](../music.md).
   tooltip and accessible name: Play/Pause is “Play (Space)” or “Pause (Space)” as tooltip
   and “Play” or “Pause” as name, pressed while playing; Stop is “Stop”; Loop is named
   “Loop”, with `aria-pressed` and the loop tooltip. The width never changes, so the
-  toolbar never reflows when playback starts. Play and Space toggle playback and pause.
+  toolbar never reflows when playback starts. Play and Space toggle playback and pause;
+  the shortcuts summary says so too (`keyboardShortcuts`: "Space: play or pause").
   Pause silences every current and scheduled source
   and metronome click, keeps the exact position, and leaves the cursor visible and
   draggable; Play resumes from that cursor. Stop returns to the song's start, or the

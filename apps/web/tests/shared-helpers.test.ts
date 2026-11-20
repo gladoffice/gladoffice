@@ -67,13 +67,8 @@ describe("the editors' shared helpers", () => {
     }
     // the app's rule for middle, Ctrl and ⌘ clicks: one lazy chunk the shell and every editor
     // frame load after their first paint (docs/spec/shell.md, Links to routes; coordinator,
-    // owner-delegated, 2026-11-20), never the platform root, which Audio's and the viewers'
-    // first opens do not load
-    for (const file of [
-      'packages/ui/src/in-app-clicks.ts',
-      'apps/web/src/middle-click.ts',
-      'packages/platform/src/app-kind.ts',
-    ]) {
+    // owner-delegated, 2026-11-20); it imports only the platform and its own rule
+    for (const file of ['packages/ui/src/in-app-clicks.ts', 'apps/web/src/middle-click.ts']) {
       expect(editorHelpers.test(`/repo/${file}`)).toBe(false)
       expect(sharedLibraryChunk(`/repo/${file}`)).toBe('middle-click')
       const imports = [
@@ -83,8 +78,7 @@ describe("the editors' shared helpers", () => {
       ].map((match) => match[1])
       expect(
         imports.every(
-          (name) =>
-            name === '@gladoffice/platform/app-kind' || name === '@gladoffice/ui/in-app-clicks',
+          (name) => name === '@gladoffice/platform' || name === '@gladoffice/ui/in-app-clicks',
         ),
       ).toBe(true)
     }

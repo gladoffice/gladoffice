@@ -81,7 +81,7 @@ describe('Image size', () => {
     expect([doc.width, doc.height]).toEqual([30, 5])
   })
 
-  it('the Image menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and Recognise text…', async () => {
+  it('the Image menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and Recognize text…', async () => {
     const { $ } = mountEditor({ packs: [adjust, size, library] })
     await clickMenu($, 'image')
     // each group's commands, the groups parted by the separators

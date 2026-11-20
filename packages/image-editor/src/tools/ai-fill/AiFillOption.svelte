@@ -4,6 +4,7 @@
 <script lang="ts">
   import { uiLang } from '@gladoffice/i18n/lazy-strings'
   import { aiFillShipped } from '@gladoffice/cutout/folder'
+  import { filesInApp } from '@gladoffice/heavy-files/in-app'
   import { fillMode } from '../../fill-mode'
   import { aiFillEn, aiFillStringsFor, aiFillText, type AiFillKey } from './strings'
 
@@ -17,7 +18,7 @@
 </script>
 
 {#if aiFillShipped()}
-  <label title={t('aiFillHint')}
+  <label title={t(filesInApp() ? 'aiFillHintInApp' : 'aiFillHint')}
     ><input type="checkbox" checked={fillMode.ai} {disabled} onchange={(e) => (fillMode.ai = e.currentTarget.checked)} data-pe-ai-fill />
     {t('aiFill')}</label
   >
