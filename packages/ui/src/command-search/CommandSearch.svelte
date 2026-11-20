@@ -2,9 +2,11 @@
 <!-- The command search popover (docs/spec/command-search.md, The popover): a field and the
      results below it, anchored to the quick-access button. It shows a command; it never runs one. -->
 <script lang="ts">
-  import { Play } from 'lucide'
   import { format, isLang, platformShortcuts } from '@gladoffice/i18n'
   import Icon from '../svelte/Icon.svelte'
+
+  /** Run's glyph: a play triangle, GladOffice's own, drawn as lucide draws */
+  const RUN: [string, Record<string, string>][] = [['path', { d: 'M7 4.5v15L19.5 12z' }]]
   import { dropdownOf } from '../menu-position'
   import { search, type IndexEntry } from './build'
   import type { SearchStrings } from './strings'
@@ -150,7 +152,7 @@
             onclick={(event) => {
               event.stopPropagation()
               onrun(command)
-            }}><Icon icon={Play} size={14} /></button
+            }}><Icon icon={RUN} size={14} /></button
           >
         {/if}
       </div>

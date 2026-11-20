@@ -44,9 +44,13 @@ export interface DomSourceOptions {
 const SHARED =
   '.gladoffice-file-menu, .gladoffice-quick-access, .gladoffice-command-search, .gladoffice-menu, [role="menu"], .gladoffice-menubar'
 
-/** Controls whose click only focuses them or opens a picker: their value is chosen in place. */
+/**
+ * Controls whose click only focuses them or opens a picker: their value is chosen in place; and
+ * a menu's or popover's button (`aria-haspopup` menu or true), whose click only opens what
+ * holds the commands, as a submenu parent.
+ */
 const PICKER =
-  'input:not([type="checkbox"], [type="radio"], [type="button"], [type="file"]), select, textarea, [role="slider"], [role="spinbutton"], [role="combobox"], [aria-haspopup="listbox"], [aria-haspopup="dialog"][data-picker]'
+  'input:not([type="checkbox"], [type="radio"], [type="button"], [type="file"]), select, textarea, [role="slider"], [role="spinbutton"], [role="combobox"], [aria-haspopup="listbox"], [aria-haspopup="menu"], [aria-haspopup="true"], [data-picker]'
 
 /**
  * A key written at the end of a name or tooltip: "Bold (Ctrl+B)", "Cut ⌘X", "Repeat (F4)" (the
@@ -92,17 +96,20 @@ function labelOf(element: Element): string {
   ).trim()
 }
 
+/**
+ * The containers that name a part of the editor: toolbars, groups, tab panels and regions, and
+ * the landmarks a labelled `aside` or `section` is (complementary, region).
+ */
+const GROUPS =
+  '[role="toolbar"], [role="group"], [role="tabpanel"], [role="region"], [role="complementary"], aside[aria-label], aside[aria-labelledby], section[aria-label], section[aria-labelledby]'
+
 /** The labelled groups a control is in, outermost first (a ribbon tab, then its group). */
 function pathOf(control: Element, root: Element): string[] {
   const path: string[] = []
   for (
-    let at = control.parentElement?.closest(
-      '[role="toolbar"], [role="group"], [role="tabpanel"], [role="region"]',
-    );
+    let at = control.parentElement?.closest(GROUPS);
     at && root.contains(at) && at !== root;
-    at = at.parentElement?.closest(
-      '[role="toolbar"], [role="group"], [role="tabpanel"], [role="region"]',
-    )
+    at = at.parentElement?.closest(GROUPS)
   ) {
     const label = labelOf(at)
     if (label) path.unshift(label)
@@ -180,7 +187,12 @@ export function domSource(options: DomSourceOptions): CommandSearchSource {
       // the English names, from the editor's dictionaries
       const english = englishNames(options.dictionaries?.() ?? [])
       return commands.map((command) => {
-        const nameEn = command.nameEn ?? english.get(command.name)
+        // a row that opens a dialog adds "…" to its dictionary's name
+        const bare = command.name.replace(/(…|\.\.\.)$/, '')
+        const nameEn =
+          command.nameEn ??
+          english.get(command.name) ??
+          (bare !== command.name && english.has(bare) ? `${english.get(bare)}…` : undefined)
         return nameEn && nameEn !== command.name ? { ...command, nameEn } : command
       })
     },

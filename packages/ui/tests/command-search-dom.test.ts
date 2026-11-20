@@ -87,8 +87,8 @@ it('the generic adapter lists drawn controls and menu rows with their names, pla
     path: ['Format'],
     place: 'toolbar',
   })
-  // a menu button acts when clicked (it opens its menu); a value picker does not
-  expect(byId['text.style']!.direct).toBe(true)
+  // a menu's button only opens what holds the commands, and a value picker is chosen in place
+  expect(byId['text.style']!.direct).toBeUndefined()
   expect(byId['text.font']!.direct).toBeUndefined()
   expect(byId['text.strike']!.disabled).toBe(true)
   // folded into More: listed; hidden otherwise: not
