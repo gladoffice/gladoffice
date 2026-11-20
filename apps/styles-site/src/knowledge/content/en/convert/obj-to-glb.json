@@ -7,10 +7,7 @@
   "why": {
     "h2": "Why convert OBJ to GLB",
     "text": "An OBJ is text, and its materials live in a separate `.mtl` file with images beside it. A GLB is one compact binary file that web pages, AR viewers and game engines load directly.",
-    "src": [
-      "general: Wavefront OBJ and MTL formats",
-      "general: glTF 2.0 and GLB, Khronos Group"
-    ]
+    "src": ["general: Wavefront OBJ and MTL formats", "general: glTF 2.0 and GLB, Khronos Group"]
   },
   "steps": [
     {
@@ -19,17 +16,14 @@
       "src": [
         "docs/spec/viewers.md › The viewer frame",
         "apps/web/src/new-links.ts viewerKinds",
-        "packages/viewer-model/src/load.ts mtllib",
+        "packages/scene3d-core/src/io/load.ts mtllib",
         "packages/viewer-model/src/locales/en.ts missing"
       ]
     },
     {
       "title": "Save as GLB",
       "text": "Choose File › Save As, pick **glTF Binary 3D Model (.glb)** under Save as type, and choose where to save.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_glb",
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["apps/web/src/i18n/en.ts saveFormat_glb", "docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
@@ -37,7 +31,7 @@
       "text": "Every face, split into triangles where it had more corners.",
       "src": [
         "node_modules/three/examples/jsm/loaders/OBJLoader.js addFace triangulation",
-        "packages/viewer-model/tests/model.test.ts Save As STL reads back with the same triangles"
+        "packages/scene3d-core/tests/io.test.ts Save As STL reads back with the same triangles"
       ]
     },
     {
@@ -66,14 +60,14 @@
     {
       "text": "The `.mtl` file is not read, so its colours, shininess and textures do not reach the GLB. Each material is a plain white one under its old name.",
       "src": [
-        "packages/viewer-model/src/load.ts mtllib (named, not read)",
+        "packages/scene3d-core/src/io/load.ts mtllib (named, not read)",
         "node_modules/three/examples/jsm/loaders/OBJLoader.js new MeshPhongMaterial"
       ]
     },
     {
       "text": "OBJ has no units, and glTF reads numbers as metres. The numbers are not changed, so a model made in centimetres is 100 times too large.",
       "src": [
-        "packages/viewer-model/src/save.ts saveModel (no scaling)",
+        "packages/scene3d-core/src/io/save.ts saveModel (no scaling)",
         "general: glTF 2.0 specification, units in metres"
       ]
     },
@@ -82,14 +76,6 @@
       "src": [
         "node_modules/three/examples/jsm/loaders/OBJLoader.js LineSegments, Points",
         "node_modules/three/examples/jsm/exporters/GLTFExporter.js mode"
-      ]
-    },
-    {
-      "text": "Turn **Wireframe** off before you save: while it is on, the GLB is written as lines instead of surfaces.",
-      "src": [
-        "packages/viewer-model/src/scene.ts setWireframe (sets wireframe on the model's materials)",
-        "node_modules/three/examples/jsm/exporters/GLTFExporter.js mode = material.wireframe ? LINES : TRIANGLES",
-        "packages/viewer-model/src/save.ts saveModel(loaded.object)"
       ]
     }
   ],
@@ -101,7 +87,7 @@
       ],
       "src": [
         "docs/spec/viewers.md › Rules for every viewer (never fetches what a file names)",
-        "packages/viewer-model/src/load.ts mtllib"
+        "packages/scene3d-core/src/io/load.ts mtllib"
       ]
     }
   ],

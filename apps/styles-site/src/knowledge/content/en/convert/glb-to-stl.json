@@ -20,22 +20,19 @@
         "docs/spec/viewers.md › The viewer frame",
         "apps/web/src/new-links.ts viewerKinds",
         "apps/web/src/file-kind.ts model",
-        "packages/viewer-model/src/stats.ts modelStats"
+        "packages/scene3d-core/src/io/stats.ts modelStats"
       ]
     },
     {
       "title": "Save as STL",
       "text": "Choose File › Save As, pick **STL 3D Model (.stl)** under Save as type, and choose where to save.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_stl",
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["apps/web/src/i18n/en.ts saveFormat_stl", "docs/spec/viewers.md › The viewer frame"]
     },
     {
       "title": "Scale it in the slicer",
       "text": "Open the STL in your slicer and scale it if it is far too small or too large.",
       "src": [
-        "packages/viewer-model/src/save.ts saveModel (no scaling)",
+        "packages/scene3d-core/src/io/save.ts saveModel (no scaling)",
         "general: STL has no units; slicers assume millimetres"
       ]
     }
@@ -45,41 +42,37 @@
       "text": "Every triangle of every mesh, in the place the model's node tree puts it.",
       "src": [
         "node_modules/three/examples/jsm/exporters/STLExporter.js matrixWorld",
-        "packages/viewer-model/tests/model.test.ts Save As STL reads back with the same triangles"
+        "packages/scene3d-core/tests/io.test.ts Save As STL reads back with the same triangles"
       ]
     },
     {
       "text": "The shape exactly: coordinates are written as they are.",
       "src": [
-        "packages/viewer-model/src/save.ts STLExporter",
+        "packages/scene3d-core/src/io/save.ts STLExporter",
         "node_modules/three/examples/jsm/exporters/STLExporter.js setFloat32"
       ]
     },
     {
       "text": "A normal for each triangle, worked out from its corners.",
-      "src": [
-        "node_modules/three/examples/jsm/exporters/STLExporter.js cb.subVectors, normal"
-      ]
+      "src": ["node_modules/three/examples/jsm/exporters/STLExporter.js cb.subVectors, normal"]
     }
   ],
   "changes": [
     {
       "text": "Materials, textures and colours are left out: STL holds triangles only.",
-      "src": [
-        "node_modules/three/examples/jsm/exporters/STLExporter.js (no colour or texture)"
-      ]
+      "src": ["node_modules/three/examples/jsm/exporters/STLExporter.js (no colour or texture)"]
     },
     {
       "text": "All meshes are merged into one binary STL; names and parts are gone.",
       "src": [
         "node_modules/three/examples/jsm/exporters/STLExporter.js merged into a single mesh",
-        "packages/viewer-model/src/save.ts binary: true"
+        "packages/scene3d-core/src/io/save.ts binary: true"
       ]
     },
     {
       "text": "glTF counts in metres and slicers read STL as millimetres, so a 0.2 m model arrives as 0.2 mm. Scale it by 1,000 in the slicer.",
       "src": [
-        "packages/viewer-model/src/save.ts saveModel (no scaling)",
+        "packages/scene3d-core/src/io/save.ts saveModel (no scaling)",
         "general: glTF 2.0 units in metres; STL slicers assume millimetres"
       ]
     },
@@ -87,7 +80,7 @@
       "text": "Animations are not saved, and lines and points are left out.",
       "src": [
         "node_modules/three/examples/jsm/exporters/STLExporter.js isMesh only",
-        "packages/viewer-model/src/scene.ts (no animation mixer)"
+        "packages/scene3d-core/src/view/scene-view.ts (no animation mixer)"
       ]
     }
   ],
@@ -98,7 +91,7 @@
         "Models made for screens are often not closed solids: they have holes, open edges or faces that only look right from one side. The 3D Model app does not check or repair the mesh. Your slicer usually reports such problems, and many slicers can repair them."
       ],
       "src": [
-        "packages/viewer-model/src/save.ts saveModel (no repair)",
+        "packages/scene3d-core/src/io/save.ts saveModel (no repair)",
         "general: printable meshes must be closed (manifold)"
       ]
     }
@@ -113,19 +106,20 @@
       ]
     },
     {
-      "q": "My GLB says it needs a decoder. What can I do?",
-      "a": "It is compressed with Draco, meshopt or KTX2, which the 3D Model app cannot read. Export it again without compression from the program that made it.",
+      "q": "My GLB says a decoder could not be loaded. What can I do?",
+      "a": "The model is compressed with Draco, meshopt or KTX2, and the app loads that decoder the first time a file needs it. If you are offline and it has never been loaded, the app says, for example, \"The Draco decoder could not be loaded.\" Open the file again once you are online.",
       "src": [
-        "packages/viewer-model/src/gltf.ts DECODERS",
-        "packages/viewer-model/src/locales/en.ts errorDecoder"
+        "docs/spec/viewers.md › 3D model (a decoder that cannot load stops the file with its name)",
+        "packages/viewer-model/src/locales/en.ts errorDecoder",
+        "packages/scene3d-core/tests/io-decoders.test.ts a decoder that cannot load is named in the error"
       ]
     },
     {
       "q": "Does an animated model print in a pose?",
       "a": "The STL gets the model as the viewer shows it, which is its pose without animation. You cannot pick another frame of the animation.",
       "src": [
-        "packages/viewer-model/src/scene.ts (no animation mixer)",
-        "packages/viewer-model/src/save.ts saveModel"
+        "packages/scene3d-core/src/view/scene-view.ts (no animation mixer)",
+        "packages/scene3d-core/src/io/save.ts saveModel"
       ]
     }
   ],

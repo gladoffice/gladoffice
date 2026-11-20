@@ -8,9 +8,7 @@
     {
       "label": "Extension",
       "value": "`.ttf`",
-      "src": [
-        "apps/web/src/file-kind.ts font"
-      ]
+      "src": ["apps/web/src/file-kind.ts font"]
     },
     {
       "label": "Media type",
@@ -23,9 +21,7 @@
     {
       "label": "Made by",
       "value": "Apple, later also developed by Microsoft",
-      "src": [
-        "general: TrueType history, Apple TrueType Reference Manual"
-      ]
+      "src": ["general: TrueType history, Apple TrueType Reference Manual"]
     },
     {
       "label": "Kind of file",
@@ -38,9 +34,7 @@
     {
       "label": "Standard",
       "value": "Part of OpenType and of ISO/IEC 14496-22 (Open Font Format)",
-      "src": [
-        "general: ISO/IEC 14496-22"
-      ]
+      "src": ["general: ISO/IEC 14496-22"]
     }
   ],
   "sections": [
@@ -59,9 +53,7 @@
       "list": [
         {
           "text": "`glyf` and `loca`: the outline of each glyph and where it starts.",
-          "src": [
-            "general: OpenType specification, glyf and loca tables"
-          ]
+          "src": ["general: OpenType specification, glyf and loca tables"]
         },
         {
           "text": "`cmap`: which character maps to which glyph.",
@@ -79,15 +71,11 @@
         },
         {
           "text": "`head`, `hhea`, `hmtx`, `maxp`, `OS/2`, `post`: sizes, spacing and the number of glyphs.",
-          "src": [
-            "general: OpenType specification, required tables"
-          ]
+          "src": ["general: OpenType specification, required tables"]
         },
         {
           "text": "Optional tables such as `GSUB` and `GPOS` for ligatures and kerning, and `fvar` and `gvar` in a variable font.",
-          "src": [
-            "general: OpenType specification, GSUB GPOS fvar gvar tables"
-          ]
+          "src": ["general: OpenType specification, GSUB GPOS fvar gvar tables"]
         }
       ]
     },
@@ -96,67 +84,43 @@
       "paragraphs": [
         "Browsers can load a TTF with `@font-face`, but the file is not compressed. For a website, convert it to WOFF2, which every current browser reads and which is much smaller. See [TTF to WOFF2](convert/ttf-to-woff2)."
       ],
-      "src": [
-        "general: CSS Fonts Module, WOFF2 browser support",
-        "docs/spec/viewers.md › Font"
-      ]
+      "src": ["general: CSS Fonts Module, WOFF2 browser support", "docs/spec/viewers.md › Font"]
     }
   ],
   "apps": [
     {
       "app": "font",
       "text": "Shows the font's names, licence, glyphs and variable axes, draws a sample at seven sizes, and saves it as WOFF2.",
-      "src": [
-        "docs/spec/viewers.md › Font",
-        "packages/viewer-font/src/viewer.svelte.ts converters"
-      ]
+      "src": ["docs/spec/viewers.md › Font", "packages/viewer-font/src/viewer.svelte.ts converters"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Outlines",
-      "Compressed",
-      "Best for"
-    ],
+    "columns": ["Format", "Outlines", "Compressed", "Best for"],
     "rows": [
       {
         "label": "TTF",
-        "cells": [
-          "TrueType (quadratic curves)",
-          "No",
-          "Installing on a computer"
-        ]
+        "cells": ["TrueType (quadratic curves)", "No", "Installing on a computer"]
       },
       {
         "label": "OTF",
-        "cells": [
-          "CFF (cubic curves) or TrueType",
-          "No",
-          "Installing on a computer, print work"
-        ]
+        "cells": ["CFF (cubic curves) or TrueType", "No", "Installing on a computer, print work"]
       },
       {
         "label": "WOFF2",
-        "cells": [
-          "Either, inside a web wrapper",
-          "Yes, Brotli",
-          "Websites"
-        ]
+        "cells": ["Either, inside a web wrapper", "Yes, Brotli", "Websites"]
       }
     ],
-    "src": [
-      "general: OpenType specification; W3C WOFF 2.0 Recommendation"
-    ]
+    "src": ["general: OpenType specification; W3C WOFF 2.0 Recommendation"]
   },
   "related": ["formats/otf", "formats/woff2", "formats/woff"],
   "faq": [
     {
       "q": "Why does my TTF file not open?",
-      "a": "The Font app refuses a font collection, which holds several fonts in one file and usually ends in `.ttc`. A damaged file shows \"The font is damaged and cannot be read.\"",
+      "a": "Either it is damaged, and the app says \"The font is damaged and cannot be read.\", or it is not a font at all: \"This file is not a font GladOffice can read.\" A font collection named `.ttf` does open, showing the first font it holds.",
       "src": [
-        "packages/viewer-font/src/locales/en.ts collection corrupt",
-        "packages/viewer-font/src/sfnt.ts formatOf"
+        "packages/viewer-font/src/locales/en.ts corrupt, unknown",
+        "packages/viewer-font/src/sfnt.ts formatOf (ttcf is a collection)",
+        "packages/viewer-font/src/load.ts fontFile collection"
       ]
     }
   ]

@@ -3,28 +3,17 @@
   "description": "Read EPUB, MOBI, AZW3, FB2 and CBZ books in your browser with bookmarks and notes. Convert EPUB to AZW3 for Kindle, PDF or Word. Offline, no account.",
   "h1": "Read EPUB, MOBI and Kindle books in your browser",
   "lead": "**Free e-book reader.** A calm reader with contents, bookmarks, highlights and notes. Change the font size, line spacing and page colour, and convert books to AZW3 for a Kindle, PDF for printing or Word for editing.",
-  "fan": [
-    "mobi",
-    "azw3",
-    "epub",
-    "fb2",
-    "cbz"
-  ],
+  "fan": ["mobi", "azw3", "epub", "fb2", "cbz"],
   "glance": [
     {
       "label": "Comics (CBZ)",
       "text": "Save as EPUB, AZW3 or PDF, not DOCX",
-      "src": [
-        "docs/spec/viewers.md › Kinds, E-book",
-        "packages/ebook/src/convert/index.ts"
-      ]
+      "src": ["docs/spec/viewers.md › Kinds, E-book", "packages/ebook/src/convert/index.ts"]
     },
     {
       "label": "Does not open",
       "text": "DRM-protected books, KFX, CBR",
-      "src": [
-        "docs/spec/viewers.md › Kinds, E-book"
-      ]
+      "src": ["docs/spec/viewers.md › Kinds, E-book"]
     }
   ],
   "features": [
@@ -32,55 +21,75 @@
       "glyph": "book-open",
       "title": "Turn pages your way",
       "text": "Pages or one long scroll. Turn with the buttons, arrow keys, Page Up and Page Down, or a swipe on a phone or tablet.",
-      "src": [
-        "docs/spec/viewers.md › E-book",
-        "packages/ebook/src/locales/en.ts"
-      ]
+      "src": ["docs/spec/viewers.md › E-book", "packages/ebook/src/locales/en.ts"]
     },
     {
       "glyph": "map-pin",
       "title": "Know where you are",
       "text": "A progress slider shows the chapter and how far you are; drag it to jump. The book opens again where you left it.",
-      "src": [
-        "docs/spec/viewers.md › E-book"
-      ]
+      "src": ["docs/spec/viewers.md › E-book"]
     },
     {
       "glyph": "list",
       "title": "Contents",
       "text": "The book's table of contents in a side panel, with the current chapter marked.",
-      "src": [
-        "docs/spec/viewers.md › E-book"
-      ]
+      "src": ["docs/spec/viewers.md › E-book"]
     },
     {
       "glyph": "highlighter",
       "title": "Bookmarks, highlights, notes",
       "text": "Bookmark a page. Select text to highlight it or add a note. Every note is listed in the side panel and takes you back to its place.",
-      "src": [
-        "docs/spec/viewers.md › E-book",
-        "packages/ebook/src/locales/en.ts"
-      ]
+      "src": ["docs/spec/viewers.md › E-book", "packages/ebook/src/locales/en.ts"]
     },
     {
       "glyph": "a-large-small",
       "title": "Comfortable pages",
       "text": "Font size, line spacing, and Light, Sepia or Night pages. Your choice is remembered for every book.",
-      "src": [
-        "docs/spec/viewers.md › E-book",
-        "packages/ebook/src/locales/en.ts"
-      ]
+      "src": ["docs/spec/viewers.md › E-book", "packages/ebook/src/locales/en.ts"]
     },
     {
       "glyph": "images",
       "title": "Comics",
       "text": "CBZ comic archives open as one image per page.",
-      "src": [
-        "docs/spec/viewers.md › E-book"
-      ]
+      "src": ["docs/spec/viewers.md › E-book"]
     }
   ],
   "sections": [
+    {
+      "h2": "Saving and exporting",
+      "list": [
+        {
+          "text": "**EPUB** is written as EPUB 3 with an EPUB 2 table of contents too, so older readers list the chapters, with the cover and a file per chapter.",
+          "src": [
+            "docs/spec/viewers.md › E-book, Save As EPUB",
+            "packages/ebook/src/epub-write.ts",
+            "packages/ebook/tests/epub-write.test.ts the cover is declared for EPUB 2 and 3 readers"
+          ]
+        },
+        {
+          "text": "**AZW3** is the Kindle format. A Kindle reads an AZW3 copied to it by cable and lists it under Books; it does not read an EPUB copied that way.",
+          "src": [
+            "docs/spec/viewers.md › E-book, Save As AZW3",
+            "packages/ebook/src/kf8-write.ts EXTH 501 EBOK",
+            "packages/ebook/tests/kf8-write.test.ts the AZW3 has PalmDB, MOBI and EXTH headers a Kindle lists as a book"
+          ]
+        },
+        {
+          "text": "**PDF** lays the book out on A5 pages for printing. Chinese, Japanese, Korean, Arabic, Thai and other scripts stay real text you can search.",
+          "src": [
+            "docs/spec/viewers.md › E-book, Save As PDF",
+            "e2e/web/ebook.spec.ts Save As PDF keeps CJK text and the words around an emoji as real text"
+          ]
+        },
+        {
+          "text": "**DOCX** starts each chapter with a Heading 1 and keeps its headings, paragraphs and pictures.",
+          "src": [
+            "docs/spec/viewers.md › E-book, Save As DOCX",
+            "packages/ebook/tests/convert.test.ts a book becomes a DOCX with its chapters as headings"
+          ]
+        }
+      ]
+    },
     {
       "h2": "With other apps",
       "paragraphs": [
@@ -105,17 +114,12 @@
     {
       "q": "Where are my bookmarks and notes kept?",
       "a": "In your browser's storage on this device, for up to 200 books (the oldest are dropped first). They do not follow you to another device or browser. Clearing the browser's site data removes them; the book file itself is never changed.",
-      "src": [
-        "docs/spec/viewers.md › E-book"
-      ]
+      "src": ["docs/spec/viewers.md › E-book"]
     },
     {
       "q": "Is it safe to open books from unknown sources?",
       "a": "Book chapters are shown in a sandbox where scripts cannot run, and the reader never loads images or other content from the internet that a book points to. Links in a book open only when you click them, in a new tab.",
-      "src": [
-        "docs/spec/viewers.md › Rules",
-        "docs/spec/viewers.md › E-book"
-      ]
+      "src": ["docs/spec/viewers.md › Rules", "docs/spec/viewers.md › E-book"]
     }
   ],
   "related": ["apps/doc", "apps/pdf", "apps/text", "apps/archive"]

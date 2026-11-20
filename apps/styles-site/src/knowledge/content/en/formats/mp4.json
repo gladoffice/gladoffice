@@ -8,38 +8,27 @@
     {
       "label": "Extension",
       "value": "`.mp4`",
-      "src": [
-        "apps/web/src/file-kind.ts video"
-      ]
+      "src": ["apps/web/src/file-kind.ts video"]
     },
     {
       "label": "Media type",
       "value": "`video/mp4`",
-      "src": [
-        "apps/web/src/file-kind.ts video/mp4",
-        "general: RFC 4337, IANA media types"
-      ]
+      "src": ["apps/web/src/file-kind.ts video/mp4", "general: RFC 4337, IANA media types"]
     },
     {
       "label": "Made by",
       "value": "MPEG, the Moving Image Experts Group of ISO and IEC",
-      "src": [
-        "general: ISO/IEC 14496-14, MPEG-4 file format"
-      ]
+      "src": ["general: ISO/IEC 14496-14, MPEG-4 file format"]
     },
     {
       "label": "Standard",
       "value": "ISO/IEC 14496-14, built on the ISO base media file format (ISO/IEC 14496-12)",
-      "src": [
-        "general: ISO/IEC 14496-14 and 14496-12"
-      ]
+      "src": ["general: ISO/IEC 14496-14 and 14496-12"]
     },
     {
       "label": "Kind of file",
       "value": "A container for video, audio and subtitle tracks",
-      "src": [
-        "general: ISO/IEC 14496-14"
-      ]
+      "src": ["general: ISO/IEC 14496-14"]
     }
   ],
   "sections": [
@@ -49,36 +38,26 @@
         "An MP4 file is a box of tracks. The file says how the tracks are packed and timed; the tracks themselves are compressed with a codec. The same `.mp4` extension can therefore hold very different video, and a player must have the codec to show it.",
         "The format comes from Apple's QuickTime format, which became the base of the ISO base media file format. That is why MP4, MOV and M4V files are so alike."
       ],
-      "src": [
-        "general: ISO/IEC 14496-12 and 14496-14, derived from the QuickTime file format"
-      ]
+      "src": ["general: ISO/IEC 14496-12 and 14496-14, derived from the QuickTime file format"]
     },
     {
       "h2": "What is inside",
       "list": [
         {
           "text": "Video, most often H.264 (AVC), also H.265 (HEVC), AV1 or VP9.",
-          "src": [
-            "general: MP4 registered codecs, MP4 Registration Authority"
-          ]
+          "src": ["general: MP4 registered codecs, MP4 Registration Authority"]
         },
         {
           "text": "Sound, most often AAC, also MP3, Opus or others.",
-          "src": [
-            "general: MP4 registered codecs, MP4 Registration Authority"
-          ]
+          "src": ["general: MP4 registered codecs, MP4 Registration Authority"]
         },
         {
           "text": "An index (the `moov` box) that says where each frame is. When it comes first in the file, a video can play while it downloads.",
-          "src": [
-            "general: ISO/IEC 14496-12 moov box"
-          ]
+          "src": ["general: ISO/IEC 14496-12 moov box"]
         },
         {
           "text": "Optional subtitles, chapters, title, date and cover art.",
-          "src": [
-            "general: ISO/IEC 14496-12 and 14496-14"
-          ]
+          "src": ["general: ISO/IEC 14496-12 and 14496-14"]
         }
       ]
     },
@@ -86,12 +65,14 @@
       "h2": "MP4 in GladOffice",
       "paragraphs": [
         "The [Video app](apps/video) plays an MP4 with your browser's own player, so it plays the codecs your browser decodes.",
-        "Saving as MP4 needs an H.264 encoder in your browser. When there is none, MP4 is left out of File › Save As. An MP4 written through your browser's WebCodecs has its index at the start."
+        "Saving as MP4 needs an H.264 encoder in your browser. When there is none, MP4 is left out of File › Save As. The sound is AAC, or Opus in a browser that encodes no AAC. An MP4 written through your browser's WebCodecs has its index at the start."
       ],
       "src": [
         "docs/spec/viewers.md › Video",
         "packages/viewer-video/src/formats.ts CONTAINERS mp4 avc",
-        "packages/viewer-video/src/encode.ts Mp4OutputFormat fastStart in-memory"
+        "packages/viewer-video/src/encode.ts Mp4OutputFormat fastStart in-memory",
+        "packages/viewer-video/src/plan.ts TARGETS mp4 audio aac, opus",
+        "packages/viewer-video/src/formats.ts CONTAINERS mp4 recorder"
       ]
     }
   ],
@@ -99,80 +80,46 @@
     {
       "app": "video",
       "text": "Plays it, saves a frame as PNG, cuts a part and saves it as WebM, MP4 or an animated GIF.",
-      "src": [
-        "docs/spec/viewers.md › Video",
-        "packages/viewer-video/src/formats.ts videoFormats"
-      ]
+      "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/formats.ts videoFormats"]
     },
     {
       "app": "audio",
       "text": "Opens its sound through File › Open with › Audio, to edit and save as MP3, WAV, FLAC, M4A or Ogg.",
-      "src": [
-        "apps/web/src/file-kind.ts editorChoices video",
-        "docs/spec/audio.md › Formats"
-      ]
+      "src": ["apps/web/src/file-kind.ts editorChoices video", "docs/spec/audio.md › Formats"]
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Usual video codecs",
-      "Sound",
-      "Best for"
-    ],
+    "columns": ["Format", "Usual video codecs", "Sound", "Best for"],
     "rows": [
       {
         "label": "MP4",
-        "cells": [
-          "H.264, H.265, AV1",
-          "Yes",
-          "Sharing video that plays almost everywhere"
-        ]
+        "cells": ["H.264, H.265, AV1", "Yes", "Sharing video that plays almost everywhere"]
       },
       {
         "label": "WebM",
-        "cells": [
-          "VP8, VP9, AV1",
-          "Yes",
-          "Video on web pages, royalty-free"
-        ]
+        "cells": ["VP8, VP9, AV1", "Yes", "Video on web pages, royalty-free"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "H.264, H.265, ProRes",
-          "Yes",
-          "Apple devices and video editing"
-        ]
+        "cells": ["H.264, H.265, ProRes", "Yes", "Apple devices and video editing"]
       },
       {
         "label": "GIF",
-        "cells": [
-          "None (an image format)",
-          "No",
-          "Short silent loops in chats and documents"
-        ]
+        "cells": ["None (an image format)", "No", "Short silent loops in chats and documents"]
       }
     ],
-    "src": [
-      "general: MP4, WebM, QuickTime and GIF specifications"
-    ]
+    "src": ["general: MP4, WebM, QuickTime and GIF specifications"]
   },
   "faq": [
     {
       "q": "Why does my MP4 not play in the browser?",
       "a": "The MP4 probably uses a codec your browser cannot decode, such as H.265 (HEVC) in some browsers. The Video app then says \"This video cannot be played in this browser\". Try another browser, or convert the video on a device that plays it.",
-      "src": [
-        "docs/spec/viewers.md › Video",
-        "packages/viewer-video/src/locales/en.ts cannotPlay"
-      ]
+      "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/locales/en.ts cannotPlay"]
     },
     {
       "q": "Is MP4 the same as MPEG-4?",
       "a": "Not quite. MPEG-4 is a family of standards for video, sound and files. MP4 is its file format, Part 14. An MP4 file can hold MPEG-4 video, but today it usually holds H.264, which is MPEG-4 Part 10.",
-      "src": [
-        "general: ISO/IEC 14496 parts 10 and 14"
-      ]
+      "src": ["general: ISO/IEC 14496 parts 10 and 14"]
     }
   ],
   "related": ["formats/webm", "formats/mov", "formats/m4v", "formats/gif"]

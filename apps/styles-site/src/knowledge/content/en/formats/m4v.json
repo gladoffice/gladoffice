@@ -8,30 +8,22 @@
     {
       "label": "Extension",
       "value": "`.m4v`",
-      "src": [
-        "apps/web/src/file-kind.ts video"
-      ]
+      "src": ["apps/web/src/file-kind.ts video"]
     },
     {
       "label": "Media type",
       "value": "`video/x-m4v`",
-      "src": [
-        "apps/web/src/file-kind.ts video/x-m4v"
-      ]
+      "src": ["apps/web/src/file-kind.ts video/x-m4v"]
     },
     {
       "label": "Made by",
       "value": "Apple",
-      "src": [
-        "general: Apple M4V file type, Apple"
-      ]
+      "src": ["general: Apple M4V file type, Apple"]
     },
     {
       "label": "Kind of file",
       "value": "An MP4 container, sometimes with Apple's FairPlay copy protection",
-      "src": [
-        "general: M4V format, Apple; FairPlay DRM"
-      ]
+      "src": ["general: M4V format, Apple; FairPlay DRM"]
     }
   ],
   "sections": [
@@ -41,22 +33,21 @@
         "An M4V file has the same structure as an MP4, usually with H.264 or H.265 video and AAC sound. Apple uses the extension for videos sold in the iTunes Store and for some exports, sometimes with chapters.",
         "Films and TV episodes bought from the iTunes Store are protected with Apple's FairPlay DRM. Such a file plays only in Apple's apps on an authorised device."
       ],
-      "src": [
-        "general: M4V format, Apple",
-        "general: FairPlay DRM, Apple"
-      ]
+      "src": ["general: M4V format, Apple", "general: FairPlay DRM, Apple"]
     },
     {
       "h2": "M4V in GladOffice",
       "paragraphs": [
         "The [Video app](apps/video) hands an M4V to your browser as an MP4, so it plays wherever your browser plays the codec inside. A protected M4V does not play: the app says \"This video cannot be played in this browser\".",
-        "Saving the whole video as MP4 copies the image and sound without re-encoding."
+        "As an MP4 saved from the start, H.264 video and AAC sound are copied as they are, while H.265 video is re-encoded as H.264."
       ],
       "src": [
         "packages/viewer-video/src/viewer.svelte.ts TYPES m4v video/mp4",
         "packages/viewer-video/src/locales/en.ts cannotPlay",
         "packages/viewer-video/src/encode.ts copy boundaryTolerance 0",
-        "docs/spec/viewers.md › Video"
+        "docs/spec/viewers.md › Video",
+        "packages/viewer-video/src/plan.ts TARGETS mp4 avc, aac",
+        "packages/viewer-video/src/plan.ts planVideo fromStart"
       ]
     }
   ],
@@ -64,10 +55,7 @@
     {
       "app": "video",
       "text": "Plays an unprotected M4V, cuts a part and saves it as MP4, WebM or an animated GIF.",
-      "src": [
-        "docs/spec/viewers.md › Video",
-        "packages/viewer-video/src/formats.ts videoFormats"
-      ]
+      "src": ["docs/spec/viewers.md › Video", "packages/viewer-video/src/formats.ts videoFormats"]
     },
     {
       "app": "audio",
@@ -79,47 +67,28 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Structure",
-      "Copy protection",
-      "Plays in"
-    ],
+    "columns": ["Format", "Structure", "Copy protection", "Plays in"],
     "rows": [
       {
         "label": "M4V",
-        "cells": [
-          "MP4",
-          "Sometimes (FairPlay)",
-          "Apple apps; other players when unprotected"
-        ]
+        "cells": ["MP4", "Sometimes (FairPlay)", "Apple apps; other players when unprotected"]
       },
       {
         "label": "MP4",
-        "cells": [
-          "MP4",
-          "Rarely in the file",
-          "Almost every device, browser and app"
-        ]
+        "cells": ["MP4", "Rarely in the file", "Almost every device, browser and app"]
       },
       {
         "label": "MOV",
-        "cells": [
-          "QuickTime",
-          "No",
-          "Apple devices, many players and browsers"
-        ]
+        "cells": ["QuickTime", "No", "Apple devices, many players and browsers"]
       }
     ],
-    "src": [
-      "general: M4V format and FairPlay, Apple; ISO/IEC 14496-14; QuickTime File Format"
-    ]
+    "src": ["general: M4V format and FairPlay, Apple; ISO/IEC 14496-14; QuickTime File Format"]
   },
   "related": ["formats/mp4", "formats/mov", "formats/webm"],
   "faq": [
     {
       "q": "Can I rename an M4V file to MP4?",
-      "a": "Often yes, because the structure is the same. Saving it as MP4 in the Video app writes a new MP4 file; when you save the whole video, the image and sound are copied. Neither way removes copy protection.",
+      "a": "Often yes, because the structure is the same. Saving it as MP4 in the Video app writes a new MP4 file. Neither way removes copy protection.",
       "src": [
         "general: M4V and MP4 share ISO/IEC 14496-14",
         "packages/viewer-video/src/encode.ts Mp4OutputFormat"

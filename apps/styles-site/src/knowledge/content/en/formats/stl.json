@@ -8,31 +8,22 @@
     {
       "label": "Extension",
       "value": "`.stl`",
-      "src": [
-        "apps/web/src/file-kind.ts model"
-      ]
+      "src": ["apps/web/src/file-kind.ts model"]
     },
     {
       "label": "Media type",
       "value": "`model/stl`",
-      "src": [
-        "apps/web/src/file-kind.ts model/stl",
-        "general: IANA media types, model/stl"
-      ]
+      "src": ["apps/web/src/file-kind.ts model/stl", "general: IANA media types, model/stl"]
     },
     {
       "label": "Made by",
       "value": "3D Systems, for its stereolithography printers",
-      "src": [
-        "general: STL file format, 3D Systems"
-      ]
+      "src": ["general: STL file format, 3D Systems"]
     },
     {
       "label": "Kind of file",
       "value": "Text (ASCII) or binary: a list of triangles, each with a normal",
-      "src": [
-        "general: STL file format, 3D Systems"
-      ]
+      "src": ["general: STL file format, 3D Systems"]
     }
   ],
   "sections": [
@@ -55,9 +46,9 @@
       ],
       "src": [
         "docs/spec/viewers.md › 3D model",
-        "packages/viewer-model/src/load.ts STLLoader, plain",
-        "packages/viewer-model/src/stats.ts modelStats",
-        "packages/viewer-model/src/save.ts STLExporter binary: true"
+        "packages/scene3d-core/src/io/load.ts STLLoader, plain",
+        "packages/scene3d-core/src/io/stats.ts modelStats",
+        "packages/scene3d-core/src/io/save.ts STLExporter binary: true"
       ]
     }
   ],
@@ -72,20 +63,11 @@
     }
   ],
   "compare": {
-    "columns": [
-      "Format",
-      "Holds",
-      "Units",
-      "Typical use"
-    ],
+    "columns": ["Format", "Holds", "Units", "Typical use"],
     "rows": [
       {
         "label": "STL",
-        "cells": [
-          "Triangles only",
-          "None",
-          "3D printing"
-        ]
+        "cells": ["Triangles only", "None", "3D printing"]
       },
       {
         "label": "OBJ",
@@ -97,19 +79,11 @@
       },
       {
         "label": "GLB",
-        "cells": [
-          "Meshes, materials, textures, animation",
-          "Metres",
-          "Web, AR and games"
-        ]
+        "cells": ["Meshes, materials, textures, animation", "Metres", "Web, AR and games"]
       },
       {
         "label": "3MF",
-        "cells": [
-          "Meshes, colours, materials, print settings",
-          "Set in the file",
-          "3D printing"
-        ]
+        "cells": ["Meshes, colours, materials, print settings", "Set in the file", "3D printing"]
       }
     ],
     "src": [
@@ -120,16 +94,13 @@
     {
       "q": "Does the app repair a broken STL?",
       "a": "No. It shows and converts the mesh as it is. It does not close holes or fix flipped triangles.",
-      "src": [
-        "packages/viewer-model/src/save.ts saveModel",
-        "docs/spec/viewers.md › 3D model"
-      ]
+      "src": ["packages/scene3d-core/src/io/save.ts saveModel", "docs/spec/viewers.md › 3D model"]
     },
     {
       "q": "Why is my STL huge when I open it as GLB elsewhere?",
       "a": "STL numbers are usually millimetres, and glTF reads numbers as metres. The app does not rescale, so a 100 mm part becomes 100 m. Scale it by 0.001 in the other program.",
       "src": [
-        "packages/viewer-model/src/save.ts saveModel (no scaling)",
+        "packages/scene3d-core/src/io/save.ts saveModel (no scaling)",
         "general: glTF 2.0 specification, units in metres"
       ]
     }

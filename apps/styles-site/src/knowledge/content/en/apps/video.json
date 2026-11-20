@@ -3,21 +3,12 @@
   "description": "Play MP4, WebM, MOV and M4V in your browser. Cut a part, save a frame as PNG, and convert to WebM, MP4 or an animated GIF. Free, no upload, no account.",
   "h1": "Play, cut and convert video in your browser",
   "lead": "Open a video, step through it frame by frame, mark the part you need and save it as WebM, MP4 or an animated GIF.",
-  "fan": [
-    "mov",
-    "webm",
-    "mp4",
-    "gif",
-    "m4v"
-  ],
+  "fan": ["mov", "webm", "mp4", "gif", "m4v"],
   "glance": [
     {
       "label": "New document",
       "text": "None. The Video app opens a file; its link asks you for one",
-      "src": [
-        "docs/spec/viewers.md › The viewer frame",
-        "apps/web/src/new-links.ts viewerKinds"
-      ]
+      "src": ["docs/spec/viewers.md › The viewer frame", "apps/web/src/new-links.ts viewerKinds"]
     }
   ],
   "features": [
@@ -107,39 +98,40 @@
       "h2": "Saving and exporting",
       "list": [
         {
-          "text": "A WebM or MP4 keeps the image size of the video.",
+          "text": "A WebM or MP4 keeps the video's image size when your browser's encoder takes it. Where it does not, the video is scaled down to fit 1920 × 1080, and a notice says so after saving.",
           "src": [
-            "packages/viewer-video/src/encode.ts convert (no size option)",
-            "node_modules/mediabunny/src/conversion.ts needsTranscode width, height"
+            "packages/viewer-video/src/plan.ts planVideo, fitWithin",
+            "packages/viewer-video/src/locales/en.ts scaledDown",
+            "packages/viewer-video/tests/plan.test.ts a video larger than the encoder takes is scaled down to fit 1920 × 1080"
           ]
         },
         {
-          "text": "With WebCodecs, when you save the whole video and the new format can hold its codec, the image and sound are copied without re-encoding.",
+          "text": "With WebCodecs, an image or a sound already in a codec of the new format is copied without re-encoding when the saved part starts at the beginning of the video.",
           "src": [
-            "packages/viewer-video/src/encode.ts copy boundaryTolerance 0",
-            "node_modules/mediabunny/src/conversion.ts needsTranscode",
-            "node_modules/mediabunny/src/output-format.ts getSupportedCodecs"
+            "packages/viewer-video/src/plan.ts planVideo fromStart, planAudio",
+            "packages/viewer-video/src/encode.ts convert copy boundaryTolerance 0",
+            "docs/spec/viewers.md › Video (a stream already in a codec of the container keeps it)"
           ]
         },
         {
-          "text": "Otherwise MP4 is encoded as H.264 and WebM as VP9, AV1 or VP8, the first one your browser encodes.",
+          "text": "Otherwise an MP4 gets H.264 video and AAC sound, or Opus sound where your browser encodes no AAC. A WebM gets VP9 video, or VP8 where VP9 is not encoded, and Opus or Vorbis sound.",
           "src": [
-            "packages/viewer-video/src/formats.ts CONTAINERS",
-            "node_modules/mediabunny/src/codec.ts VIDEO_CODECS order"
+            "packages/viewer-video/src/plan.ts TARGETS",
+            "packages/viewer-video/tests/plan.test.ts an MP4 holds H.264 and AAC (Opus where AAC is not encoded), a WebM VP9 or VP8 and Opus or Vorbis",
+            "packages/viewer-video/tests/plan.test.ts MP4 sound is AAC where the browser encodes it, else Opus"
           ]
         },
         {
-          "text": "The sound is kept when the new format can hold it or the browser can re-encode it. If it cannot, the file is written without sound.",
+          "text": "If your browser can encode no sound codec the new format holds, the file is written without sound, and a notice says so.",
           "src": [
-            "node_modules/mediabunny/src/conversion.ts DiscardedTrack no_encodable_target_codec, isValid",
-            "packages/viewer-video/src/encode.ts showWarnings false"
+            "packages/viewer-video/src/plan.ts planAudio null, saveNotices",
+            "packages/viewer-video/src/locales/en.ts noSound",
+            "docs/spec/viewers.md › Video (sound the browser cannot encode is dropped)"
           ]
         },
         {
           "text": "Transparency in a WebM is not kept.",
-          "src": [
-            "node_modules/mediabunny/src/conversion.ts alpha default discard"
-          ]
+          "src": ["node_modules/mediabunny/src/conversion.ts alpha default discard"]
         },
         {
           "text": "An animated GIF takes a frame every 1/15 of a second, so it has at most 15 frames a second. A video wider than 480 px is scaled down to 480 px wide; a smaller one keeps its size. Each frame gets its own palette of up to 256 colours, frames that do not change are merged into one longer frame, and the GIF loops forever. A GIF has no sound. There is no length limit, so mark a short part to keep the file small.",
@@ -153,14 +145,19 @@
     {
       "h2": "Browser support",
       "paragraphs": [
-        "The Video app plays a file with your browser's own video player. Which codecs play depends on the browser and the device. A file the browser cannot decode shows \"This video cannot be played in this browser\". A MOV from a phone or a camera can use a codec your browser does not have.",
+        "The Video app plays a file with your browser's own video player, so which codecs play depends on the browser and the device. When the browser cannot open a file, the app reads the file itself to say why: \"This video cannot be played in this browser\" for a codec the browser lacks, \"This file looks damaged or is not a video\" for a file it cannot read.",
+        "Sometimes the sound plays but the picture cannot be decoded, as with H.265 (HEVC) or ProRes in many browsers. The video then opens with the note \"This browser cannot show this video's picture; the sound still plays\", and the two frame buttons are off.",
         "WebM and MP4 are written in one of two ways. Where the browser has WebCodecs, the video is converted as fast as your device allows. Elsewhere the browser records the part while a hidden copy plays it, so saving takes as long as the part lasts. A format the browser can write in neither way is left out of Save As."
       ],
       "src": [
         "docs/spec/viewers.md › Video",
         "packages/viewer-video/src/locales/en.ts cannotPlay",
         "packages/viewer-video/src/formats.ts videoFormats",
-        "packages/viewer-video/src/encode.ts convert, record"
+        "packages/viewer-video/src/encode.ts convert, record",
+        "packages/viewer-video/src/failure.ts openFailure, pictureNote",
+        "packages/viewer-video/src/locales/en.ts damaged, noPicture",
+        "packages/viewer-video/tests/open.test.ts a video whose picture the browser cannot decode opens with a note on the stage and its controls",
+        "packages/viewer-video/tests/open.test.ts the frame grab is off while the picture cannot be decoded, on when it shows"
       ]
     }
   ],

@@ -1,6 +1,6 @@
 {
   "title": "Convert WebM to MP4 free, in your browser, no upload | GladOffice",
-  "description": "Save WebM screen and browser recordings as MP4 on your device. Cut a part first if you like. Free, no upload, no account. What is kept, what may not play.",
+  "description": "Save WebM screen and browser recordings as MP4 with H.264 video on your device. Cut a part first if you like. Free, no upload, no account.",
   "h1": "Convert WebM to MP4",
   "lead": "Turn a WebM recording into an MP4 file.",
   "app": "video",
@@ -34,74 +34,53 @@
     {
       "title": "Save as MP4",
       "text": "Choose File › Save As, pick **MP4 Video (.mp4)** under Save as type, and choose where to save.",
-      "src": [
-        "apps/web/src/i18n/en.ts saveFormat_mp4",
-        "docs/spec/viewers.md › The viewer frame"
-      ]
+      "src": ["apps/web/src/i18n/en.ts saveFormat_mp4", "docs/spec/viewers.md › The viewer frame"]
     }
   ],
   "kept": [
     {
-      "text": "The image size of the recording.",
+      "text": "The image size of the recording, as long as your browser's H.264 encoder takes it.",
+      "src": ["packages/viewer-video/src/plan.ts planVideo, fitWithin"]
+    },
+    {
+      "text": "Its full length, or only the part between Set start and Set end.",
       "src": [
-        "packages/viewer-video/src/encode.ts convert (no size option)",
-        "node_modules/mediabunny/src/conversion.ts needsTranscode width, height"
+        "packages/viewer-video/src/cut.ts rangeOf",
+        "packages/viewer-video/src/encode.ts trim"
       ]
     },
     {
-      "text": "When you save the whole video: the VP9, VP8 or AV1 image, copied without re-encoding.",
+      "text": "The sound, as AAC where your browser encodes it, else as Opus.",
       "src": [
-        "packages/viewer-video/src/encode.ts copy boundaryTolerance 0",
-        "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat VIDEO_CODECS"
-      ]
-    },
-    {
-      "text": "The Opus or Vorbis sound, copied into the MP4.",
-      "src": [
-        "node_modules/mediabunny/src/output-format.ts Mp4OutputFormat NON_PCM_AUDIO_CODECS",
-        "node_modules/mediabunny/src/conversion.ts needsTranscode audio"
+        "packages/viewer-video/src/plan.ts planAudio",
+        "packages/viewer-video/tests/plan.test.ts MP4 sound is AAC where the browser encodes it, else Opus"
       ]
     }
   ],
   "changes": [
     {
-      "text": "Because MP4 can hold VP9, VP8 and AV1, the whole video keeps that codec rather than becoming H.264. Players that expect H.264, such as some older phones, TVs and editors, may not play it. Choosing H.264 is not possible today.",
+      "text": "The VP9, VP8 or AV1 image is always re-encoded as H.264, the codec MP4 players, phones and editors expect. Some quality is lost.",
       "src": [
-        "node_modules/mediabunny/src/conversion.ts needsTranscode (copy when the container holds the codec)",
-        "packages/viewer-video/src/encode.ts convert (no codec option)"
+        "packages/viewer-video/src/plan.ts TARGETS mp4 avc",
+        "docs/spec/viewers.md › Video (a WebM's VP9 or AV1 becomes H.264 in an MP4, never copied)"
       ]
     },
     {
-      "text": "A part that does not start exactly on a key frame is re-encoded as H.264.",
+      "text": "Where the encoder cannot take the recording's size, the MP4 is scaled down to fit 1920 × 1080, and a notice says so.",
       "src": [
-        "packages/viewer-video/src/encode.ts copy boundaryTolerance 0",
-        "node_modules/mediabunny/src/codec.ts VIDEO_CODECS avc first"
+        "packages/viewer-video/src/plan.ts fitWithin",
+        "packages/viewer-video/src/locales/en.ts scaledDown"
       ]
     },
     {
       "text": "Transparency in a VP9 or VP8 WebM is dropped.",
-      "src": [
-        "node_modules/mediabunny/src/conversion.ts alpha default discard"
-      ]
+      "src": ["node_modules/mediabunny/src/conversion.ts alpha default discard"]
     },
     {
       "text": "In a browser without WebCodecs, the video is recorded while it plays: saving takes as long as the video, and the image is re-encoded.",
       "src": [
         "packages/viewer-video/src/formats.ts Route recorder",
         "packages/viewer-video/src/encode.ts record"
-      ]
-    }
-  ],
-  "sections": [
-    {
-      "h2": "If the MP4 does not play somewhere",
-      "paragraphs": [
-        "The Video app copies the WebM's image into the MP4 and has no setting to re-encode the whole video as H.264 today. If a program needs H.264, the MP4 may not open there. Most browsers and many media players play the WebM itself."
-      ],
-      "src": [
-        "packages/viewer-video/src/encode.ts convert (no codec option)",
-        "node_modules/mediabunny/src/conversion.ts needsTranscode",
-        "general: WebM playback in browsers"
       ]
     }
   ],
@@ -116,9 +95,7 @@
     {
       "q": "Why is MP4 missing from Save As?",
       "a": "Your browser has no H.264 encoder that GladOffice can use. Save as GIF for a short silent clip, or try another browser.",
-      "src": [
-        "packages/viewer-video/src/formats.ts CONTAINERS mp4 avc, videoFormats"
-      ]
+      "src": ["packages/viewer-video/src/formats.ts CONTAINERS mp4 avc, videoFormats"]
     }
   ]
 }
