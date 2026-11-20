@@ -206,14 +206,18 @@
   {/if}
   <div class="music-group music-transport" role="group" aria-label={t('transport')}>
     <span class="gladoffice-tool-separator" aria-hidden="true"></span>
+    <!-- Play/Pause, Stop and Loop are icons only, square at every width (owner, 2026-11-20):
+         the state is in the tooltip and the name -->
     <button
       type="button"
-      class="music-tool music-play"
+      class="music-tool gladoffice-tool-button music-play"
       class:busy={player.waiting}
       aria-pressed={player.playing}
       aria-busy={player.waiting}
       aria-label={player.waiting ? t('preparingSound') : player.playing ? t('pause') : t('play')}
-      title={`${player.waiting ? t('preparingSound') : player.playing ? t('pause') : t('play')} (${t('spaceKey')})`}
+      title={player.waiting
+        ? t('preparingSound')
+        : `${player.playing ? t('pause') : t('play')} (${t('spaceKey')})`}
       onclick={togglePlay}
     >
       {#if player.waiting}
@@ -227,18 +231,10 @@
       {:else}
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" /></svg>
       {/if}
-      <!-- both words share one grid cell, so the toggle keeps the wider one's width (style below) -->
-      <span class="music-play-label">
-        {#if player.waiting}<span>{t('preparingSound')}</span>{/if}
-        <span aria-hidden={player.waiting || player.playing ? 'true' : undefined}>{t('play')}</span>
-        <span aria-hidden={player.waiting || !player.playing ? 'true' : undefined}
-          >{t('pause')}</span
-        >
-      </span>
     </button>
     <button
       type="button"
-      class="music-tool"
+      class="music-tool gladoffice-tool-button"
       aria-label={t('stop')}
       title={t('stop')}
       onclick={() => player.stop()}
@@ -246,12 +242,12 @@
       <svg viewBox="0 0 16 16" aria-hidden="true"
         ><rect class="filled" x="4" y="4" width="8" height="8" /></svg
       >
-      <span class="music-tool-label">{t('stop')}</span>
     </button>
     <button
       type="button"
-      class="music-tool"
+      class="music-tool gladoffice-tool-button"
       aria-pressed={looping}
+      aria-label={t('loop')}
       title={t('loopTooltip')}
       onclick={toggleLoop}
     >
@@ -260,7 +256,6 @@
           d="M3 9V7a3 3 0 0 1 3-3h7m0 0-2-2m2 2-2 2M13 7v2a3 3 0 0 1-3 3H3m0 0 2 2m-2-2 2-2"
         /></svg
       >
-      <span class="music-tool-label">{t('loop')}</span>
     </button>
     <input
       class="music-scrubber"
@@ -482,15 +477,5 @@
      field to 30 px and moved File's line down (docs/spec/shell.md, The File row) */
   .music-tempo {
     max-block-size: var(--control-height);
-  }
-  /* Play and Pause stack in one cell: the toggle is as wide as the wider word in every language */
-  .music-play-label {
-    display: inline-grid;
-  }
-  .music-play-label > * {
-    grid-area: 1 / 1;
-  }
-  .music-play-label > [aria-hidden='true'] {
-    visibility: hidden;
   }
 </style>

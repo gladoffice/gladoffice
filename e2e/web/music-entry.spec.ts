@@ -224,7 +224,7 @@ test("a click on a chord's head selects that note, the stem the chord; an empty 
 
   // the loop: its own band, kept when an empty click clears the selection
   await numbers.nth(1).click()
-  await music.getByRole('button', { name: /^Loop/ }).click()
+  await music.getByRole('button', { name: 'Loop', exact: true }).click()
   const band = music.locator('.music-loop-band')
   await expect(band).toHaveCount(1)
   await expect(band).toHaveAttribute('title', 'Loop: bars 2 to 2')
@@ -240,7 +240,7 @@ test("a click on a chord's head selects that note, the stem the chord; an empty 
     .locator('.music-toolbar')
     .getByRole('button', { name: 'Marks' })
     .screenshot({ path: testInfo.outputPath('marks-icon.png') })
-  await music.getByRole('button', { name: /^Loop/ }).click()
+  await music.getByRole('button', { name: 'Loop', exact: true }).click()
   await expect(band).toHaveCount(0)
 })
 

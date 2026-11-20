@@ -28,7 +28,7 @@ test('music Canon plays within a second, shows preparing, and seeks to 1:00', as
   await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
   const play = music.locator('.music-play')
   const clicked = await play.evaluate(async (button) => {
-    // what the button says one frame after the click (its name: the label stacks Play and Pause)
+    // what the button says one frame after the click (its name: the button shows only an icon)
     const at = performance.now()
     ;(button as HTMLButtonElement).click()
     await new Promise((resolve) => requestAnimationFrame(resolve))
@@ -64,11 +64,11 @@ test('music Canon plays within a second, shows preparing, and seeks to 1:00', as
   await expect(music.getByRole('button', { name: 'Pause', exact: true })).toBeVisible()
 
   // seek while stopped: Play starts there, and the cursor stands there meanwhile
-  await music.getByRole('button', { name: 'Stop' }).click()
+  await music.getByRole('button', { name: 'Stop', exact: true }).click()
   await slider.fill('90')
   await expect(slider).toHaveAttribute('aria-valuetext', /^1:30 of /)
   await expect(music.locator('.music-cursor')).toHaveCount(1)
-  await music.getByRole('button', { name: 'Play' }).click()
+  await music.getByRole('button', { name: 'Play', exact: true }).click()
   await expect.poll(clock, { timeout: 30_000 }).toBeGreaterThanOrEqual(91)
   expect(await clock()).toBeLessThan(105)
   await music.getByRole('button', { name: 'Stop', exact: true }).click()
