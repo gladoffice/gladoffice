@@ -48,13 +48,34 @@ const SHARED =
 const PICKER =
   'input:not([type="checkbox"], [type="radio"], [type="button"], [type="file"]), select, textarea, [role="slider"], [role="spinbutton"], [role="combobox"], [aria-haspopup="listbox"], [aria-haspopup="dialog"][data-picker]'
 
-/** The name a control shows or is given, without the shortcut its tooltip adds. */
+/**
+ * A key written at the end of a name or tooltip: "Bold (Ctrl+B)", "Cut ⌘X", "Repeat (F4)" (the
+ * platform's notation: a word joined by `+`, a key with ⌘ ⇧ ⌥ ⌃, or a function key); a
+ * parenthesis that holds no key ("Header (first page)") stays in the name.
+ */
+const KEY = String.raw`(?:\S*[⌘⇧⌥⌃]\S*|[^\s+()]+\+[^\s()]+|F\d{1,2})`
+const TRAILING_KEY = new RegExp(String.raw`\s*(?:\((${KEY}(?: / ${KEY})*)\)|(${KEY}))$`, 'u')
+
+/** The name a control shows or is given, without the shortcut its label or tooltip adds. */
 function nameOf(control: Element): string {
   const tip = control.getAttribute('title') ?? (control as HTMLElement).dataset?.tip ?? ''
+  const label = control.getAttribute('aria-label')
   return (
-    control.getAttribute('aria-label') ??
-    (tip.replace(/\s*\([^()]*\)$/, '') || control.textContent?.trim() || '')
+    label?.replace(TRAILING_KEY, '') ??
+    (tip.replace(TRAILING_KEY, '') || control.textContent?.trim() || '')
   ).trim()
+}
+
+/** The key a control's label or tooltip shows at its end. */
+function keyOf(control: Element): string | undefined {
+  for (const text of [
+    control.getAttribute('title') ?? (control as HTMLElement).dataset?.tip,
+    control.getAttribute('aria-label'),
+  ]) {
+    const match = text ? TRAILING_KEY.exec(text) : null
+    if (match) return match[1] ?? match[2]
+  }
+  return undefined
 }
 
 /** The text of an element's label: its `aria-label`, or the elements it is labelled by. */
@@ -140,8 +161,7 @@ export function domSource(options: DomSourceOptions): CommandSearchSource {
           !listed(control)
         )
           continue
-        const tip = control.getAttribute('title') ?? control.dataset.tip ?? ''
-        const shortcut = /\(([^()]+)\)$/.exec(tip)?.[1]
+        const shortcut = keyOf(control)
         const place: CommandPlace = control.closest('[role="tabpanel"]') ? 'ribbon' : 'toolbar'
         add(
           {
