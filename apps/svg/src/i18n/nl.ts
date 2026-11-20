@@ -29,7 +29,7 @@ export default {
   'menu.view.animateMode': 'Animatiemodus',
   'menu.view.snap': 'Magnetisch uitlijnen',
   'menu.help.shortcuts': 'Sneltoetsen',
-  'menu.assets': 'Assets',
+  'menu.assets': 'Grafische elementen',
   'menu.assetsTip': 'Invoegen vanuit SVG-assets',
 
   'mode.switch': 'Editormodus',

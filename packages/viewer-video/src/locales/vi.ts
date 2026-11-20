@@ -21,10 +21,9 @@ export default {
   saveFrame: 'Lưu khung hình dưới dạng PNG',
   editFrame: 'Chỉnh sửa khung hình trong Hình ảnh',
   cannotPlay: 'Trình duyệt này không thể phát video này',
-  damaged: 'Tệp này có vẻ bị hỏng hoặc không phải là video',
-  noPicture:
-    'Trình duyệt này không thể hiển thị hình ảnh của video nhưng âm thanh vẫn tiếp tục phát',
-  noPictureSilent: 'Trình duyệt này không thể hiển thị hình ảnh của video',
+  damaged: 'Tệp này có vẻ đã hỏng hoặc không phải là video',
+  noPicture: 'Trình duyệt này không hiển thị được hình ảnh của video nhưng vẫn phát được âm thanh',
+  noPictureSilent: 'Trình duyệt này không hiển thị được hình ảnh của video',
   saveFailed: 'Không thể lưu video này ở định dạng này',
   noSound: 'Trình duyệt này không thể mã hóa âm thanh cho {format}: video đã lưu không có âm thanh',
   scaledDown:

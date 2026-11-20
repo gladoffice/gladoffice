@@ -2719,7 +2719,7 @@ export default {
   'Add music to the video': 'Musik zum Video hinzufügen',
   'Add a sound effect': 'Soundeffekt hinzufügen',
   'Add voice': 'Sprache hinzufügen',
-  Sounds: 'Sounds',
+  Sounds: 'Soundeffekte',
   'Play {name}': '{name} abspielen',
   Record: 'Aufnehmen',
   'Recording starts at the playhead after a count of three.':
@@ -2921,7 +2921,7 @@ export default {
   'Release (ms)': 'Rücklaufzeit (ms)',
   'Spoken words': 'Bereits gesprochene Wörter',
   'Words to come': 'Noch nicht gesprochene Wörter',
-  'From start': 'Vom Anfang',
-  'From end': 'Vom Ende',
+  'From start': 'Vom Anfang aus',
+  'From end': 'Vom Ende aus',
   'Fade at end': 'Am Ende ausblenden',
 } satisfies Record<MessageKey, string>

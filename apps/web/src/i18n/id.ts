@@ -155,7 +155,7 @@ export default {
   convertMapCat_text: 'Teks',
   convertMapCat_data: 'Data',
   convertMapCat_model: 'Model 3D',
-  convertMapCat_mail: 'Email',
+  convertMapCat_mail: 'Surel',
   convertMapCat_calendar: 'Kalender dan kontak',
   convertMapCat_other: 'Lainnya',
   musicLibrary: 'Pustaka musik',

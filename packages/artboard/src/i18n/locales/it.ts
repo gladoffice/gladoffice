@@ -2809,7 +2809,7 @@ export default {
   'Beat grid': 'Griglia ritmica',
   'Sound effects': 'Effetti sonori',
   'This scene has no elements yet.': 'Questa scena non ha ancora elementi.',
-  Timeline: 'Timeline',
+  Timeline: 'Linea temporale',
   Tracks: 'Tracce',
   Transition: 'Transizione',
   Voice: 'Voce',
@@ -2916,7 +2916,7 @@ export default {
   'Sound effects library': 'Libreria di effetti sonori',
   'Choose from image library': 'Scegli dalla libreria di immagini',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
-  'Duck under voice': 'Abbassa il volume durante il parlato',
+  'Duck under voice': 'Attenua l’audio durante il parlato',
   'Duck (dB)': 'Attenuazione (dB)',
   'Attack (ms)': 'Attacco (ms)',
   'Release (ms)': 'Rilascio (ms)',

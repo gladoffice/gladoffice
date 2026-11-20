@@ -148,7 +148,7 @@ export default {
   convertMapCat_audio: 'Áudio',
   convertMapCat_music: 'Música e partituras',
   convertMapCat_video: 'Vídeo',
-  convertMapCat_ebook: 'E-books',
+  convertMapCat_ebook: 'Livros digitais',
   convertMapCat_archive: 'Arquivos compactados',
   convertMapCat_font: 'Fontes',
   convertMapCat_code: 'Código',

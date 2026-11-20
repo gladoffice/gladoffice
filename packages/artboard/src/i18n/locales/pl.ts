@@ -2903,13 +2903,13 @@ export default {
   'Sound effects library': 'Biblioteka efektów dźwiękowych',
   'Choose from image library': 'Wybierz z biblioteki obrazów',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
-  'Duck under voice': 'Ściszaj podczas mowy',
+  'Duck under voice': 'Ściszaj tło podczas mowy',
   'Duck (dB)': 'Ściszenie (dB)',
   'Attack (ms)': 'Czas ataku (ms)',
   'Release (ms)': 'Czas powrotu (ms)',
   'Spoken words': 'Wypowiedziane słowa',
-  'Words to come': 'Następne słowa',
+  'Words to come': 'Kolejne słowa',
   'From start': 'Od początku',
   'From end': 'Od końca',
-  'Fade at end': 'Zanikanie na końcu',
+  'Fade at end': 'Wygaszaj na końcu',
 } satisfies Record<MessageKey, string>

@@ -144,7 +144,7 @@ export default {
   convertMapCat_pdf: 'PDF',
   convertMapCat_picture: 'Obrazy',
   convertMapCat_vector: 'Grafika wektorowa i projektowanie',
-  convertMapCat_audio: 'Audio',
+  convertMapCat_audio: 'Dźwięk',
   convertMapCat_music: 'Muzyka i nuty',
   convertMapCat_video: 'Wideo',
   convertMapCat_ebook: 'E-booki',

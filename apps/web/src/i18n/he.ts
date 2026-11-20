@@ -124,7 +124,7 @@ export default {
   convertEpub: 'EPUB',
   convertResolution: 'רזולוציה',
   convertFrameRate: 'קצב פריימים',
-  convertFps: '{n} fps',
+  convertFps: '{n} תמונות לשנייה',
   convertPixels: '{n} px',
   convertQualityMedium: 'בינונית',
   convertQualityHigh: 'גבוהה',

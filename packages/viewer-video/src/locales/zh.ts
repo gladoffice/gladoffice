@@ -21,7 +21,7 @@ export default {
   saveFrame: '将当前帧保存为PNG',
   editFrame: '在图片中编辑当前帧',
   cannotPlay: '此浏览器无法播放这个视频',
-  damaged: '文件可能已损坏，或不是视频文件',
+  damaged: '此文件可能已损坏，或并非视频文件',
   noPicture: '此浏览器无法显示视频画面，但仍可播放声音',
   noPictureSilent: '此浏览器无法显示视频画面',
   saveFailed: '无法将此视频保存为该格式',

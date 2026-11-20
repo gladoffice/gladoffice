@@ -155,7 +155,7 @@ export default {
   convertMapCat_text: 'Testo',
   convertMapCat_data: 'Dati',
   convertMapCat_model: 'Modelli 3D',
-  convertMapCat_mail: 'Email',
+  convertMapCat_mail: 'Posta elettronica',
   convertMapCat_calendar: 'Calendario e contatti',
   convertMapCat_other: 'Altro',
   musicLibrary: 'Libreria musicale',

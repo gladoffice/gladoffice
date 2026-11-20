@@ -21,8 +21,8 @@ export default {
   saveFrame: 'Salvar quadro como PNG',
   editFrame: 'Editar quadro em Imagem',
   cannotPlay: 'Este vídeo não pode ser reproduzido neste navegador',
-  damaged: 'Este arquivo parece danificado ou não é um vídeo',
-  noPicture: 'Este navegador não consegue exibir a imagem do vídeo, mas o áudio continua tocando',
+  damaged: 'Este arquivo parece estar danificado ou não é um vídeo',
+  noPicture: 'Este navegador não consegue exibir a imagem do vídeo, mas o som continua',
   noPictureSilent: 'Este navegador não consegue exibir a imagem do vídeo',
   saveFailed: 'Não foi possível salvar este vídeo neste formato',
   noSound:

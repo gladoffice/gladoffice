@@ -2168,7 +2168,7 @@ export default {
   'MP4 or WebM, with motion': 'MP4 или WebM, с движением',
   'Animated GIF': 'Анимированный GIF',
   'Loops anywhere, no sound': 'Повторяется везде, без звука',
-  'HyperFrames (HTML)': 'HyperFrames (HTML)',
+  'HyperFrames (HTML)': 'Проект HyperFrames (HTML)',
   'A composition to render as video': 'Композиция для рендера в видео',
   'Exported. Some motion stays at its end state: {elements}':
     'Экспортировано. Часть движения остаётся в конечном состоянии: {elements}',
@@ -2891,13 +2891,13 @@ export default {
   'Sound effects library': 'Библиотека звуковых эффектов',
   'Choose from image library': 'Выбрать из библиотеки изображений',
   // ── video-gap controls in the editor (docs/spec/video.md, 3 and 10; owner decision 2026-11-18)
-  'Duck under voice': 'Приглушать на время речи',
+  'Duck under voice': 'Приглушать фон во время речи',
   'Duck (dB)': 'Приглушение (dB)',
-  'Attack (ms)': 'Атака (ms)',
-  'Release (ms)': 'Восстановление (ms)',
+  'Attack (ms)': 'Время атаки (ms)',
+  'Release (ms)': 'Время восстановления (ms)',
   'Spoken words': 'Произнесённые слова',
   'Words to come': 'Ещё не произнесённые слова',
-  'From start': 'От начала',
-  'From end': 'От конца',
+  'From start': 'С начала',
+  'From end': 'С конца',
   'Fade at end': 'Плавное исчезновение в конце',
 } satisfies Record<MessageKey, string>
