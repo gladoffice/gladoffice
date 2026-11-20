@@ -137,7 +137,10 @@ async function open(doc = score(), suppliedPlayer?: Player) {
   }
   const button = (title: string) =>
     [...host.querySelectorAll<HTMLButtonElement>('button')].find(
-      (b) => b.title === title || b.textContent?.trim() === title,
+      (b) =>
+        b.title === title ||
+        b.getAttribute('aria-label') === title ||
+        b.textContent?.trim() === title,
     )!
   const pick = (index: number) => {
     host.querySelectorAll<HTMLButtonElement>('.music-bar-number')[index]!.click()
@@ -564,6 +567,40 @@ describe('music editor interaction fixes', () => {
         }[label],
       )
     }
+  })
+
+  it('the Play/Pause toggle holds both labels so its width never changes', async () => {
+    const player = new Player()
+    const { host } = await open(score(), player)
+    const toggle = host.querySelector<HTMLButtonElement>('.music-play')!
+    const labels = () =>
+      [...toggle.querySelectorAll<HTMLElement>('.music-play-label > span')].map((span) => ({
+        text: span.textContent,
+        hidden: span.getAttribute('aria-hidden'),
+      }))
+    // both words share one grid cell (MusicToolbar.svelte), so the wider one sets the width in every language
+    expect(labels()).toEqual([
+      { text: en.play, hidden: null },
+      { text: en.pause, hidden: 'true' },
+    ])
+    expect(toggle.getAttribute('aria-label')).toBe(en.play)
+    player.playing = true
+    flushSync()
+    expect(labels()).toEqual([
+      { text: en.play, hidden: 'true' },
+      { text: en.pause, hidden: null },
+    ])
+    expect(toggle.getAttribute('aria-label')).toBe(en.pause)
+    player.playing = false
+    flushSync()
+    expect(toggle.getAttribute('aria-label')).toBe(en.play)
+    const css = readFileSync(
+      resolve(dirname(fileURLToPath(import.meta.url)), '../src/MusicToolbar.svelte'),
+      'utf8',
+    )
+    expect(css).toMatch(/\.music-play-label\s*\{[^}]*display:\s*inline-grid/)
+    expect(css).toMatch(/\.music-play-label > \*\s*\{[^}]*grid-area:\s*1 \/ 1/)
+    expect(css).toMatch(/\.music-play-label > \[aria-hidden='true'\]\s*\{[^}]*visibility:\s*hidden/)
   })
 
   it('keyboard users switch tracks and add or edit a chord at the selected beat', async () => {

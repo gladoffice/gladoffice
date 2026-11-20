@@ -155,12 +155,15 @@ Part of [music.md](../music.md).
   sample requests and WAV exports, and show a message explaining how to retry; out-of-range
   numeric settings block synthesis while the score stays open for correction.
   Play and Space toggle playback and pause. The toggle's icon, tooltip and accessible
-  name change between Play and Pause. Pause silences every current and scheduled source
+  name change between Play and Pause. The visible label holds both words in one grid
+  cell, the inactive one `visibility: hidden` and `aria-hidden`, so the toggle is always as
+  wide as the wider word and the toolbar never reflows when it switches. Pause silences every current and scheduled source
   and metronome click, keeps the exact position, and leaves the cursor visible and
   draggable; Play resumes from that cursor. Stop returns to the song's start, or the
   active loop's start, and leaves the cursor visible and draggable there too.
   Pause, Stop and disposal cancel Play even while it awaits audio activation or the first render.
-  Tests (`apps/music/tests/player-progressive.test.ts`): `music player pauses at its
+  Tests (`apps/music/tests/editor.test.ts`): `the Play/Pause toggle holds both labels so
+its width never changes`; (`apps/music/tests/player-progressive.test.ts`): `music player pauses at its
 position and resumes without overlapping sources`, `music player pause cancels pending
 playback and count-in`; (`apps/music/tests/player.test.ts`): `music player cancels Play
 waiting for audio activation (pause)`. Browser tests (`e2e/web/music.spec.ts`): `music Play and Space

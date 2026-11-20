@@ -229,7 +229,14 @@
       {:else}
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z" /></svg>
       {/if}
-      <span>{player.waiting ? t('preparingSound') : player.playing ? t('pause') : t('play')}</span>
+      <!-- both words share one grid cell, so the toggle keeps the wider one's width (style below) -->
+      <span class="music-play-label">
+        {#if player.waiting}<span>{t('preparingSound')}</span>{/if}
+        <span aria-hidden={player.waiting || player.playing ? 'true' : undefined}>{t('play')}</span>
+        <span aria-hidden={player.waiting || !player.playing ? 'true' : undefined}
+          >{t('pause')}</span
+        >
+      </span>
     </button>
     <button
       type="button"
@@ -489,6 +496,16 @@
      field to 30 px and moved File's line down (docs/spec/shell.md, The File row) */
   .music-tempo {
     max-block-size: var(--control-height);
+  }
+  /* Play and Pause stack in one cell: the toggle is as wide as the wider word in every language */
+  .music-play-label {
+    display: inline-grid;
+  }
+  .music-play-label > * {
+    grid-area: 1 / 1;
+  }
+  .music-play-label > [aria-hidden='true'] {
+    visibility: hidden;
   }
   @media (pointer: coarse) {
     .music-shortcuts-button {
