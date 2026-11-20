@@ -21,6 +21,15 @@ import type { AudioClip, Captions } from './types-video'
 import type { FormControlElement, TextCalc } from './types-form'
 export { FORM_CONTROLS, type FormControlElement, type TextCalc } from './types-form'
 export type { AudioClip, CaptionCue, CaptionStyle, Captions } from './types-video'
+import type { LightField } from './types-lightfield'
+export type {
+  DustShape,
+  FieldCamera,
+  FieldKey,
+  FieldLayer,
+  LightField,
+  StrandForm,
+} from './types-lightfield'
 import type { ImageFilters, ImageRecolor, ImageZoom, LivingImage } from './types-image'
 export * from './types-image'
 
@@ -1501,8 +1510,22 @@ export interface Model3dElement extends ElementBase {
   turn?: number
 }
 
+/**
+ * a light field (docs/spec/video.md, 14): glowing strands, dust and glows in 3D drawn for
+ * each moment of its clock, in a video; a picture of its `still` moment everywhere else
+ */
+export interface LightFieldElement extends ElementBase {
+  type: 'lightfield'
+  field: LightField
+  /** a PNG of the `still` moment, drawn by the editor: what pictures-only exports show */
+  poster?: string
+  /** what the poster was drawn from (`lightfield/poster.ts posterKey`); another: stale */
+  posterOf?: string
+}
+
 export type CanvasElement =
   | MediaElement
+  | LightFieldElement
   | EmbedElement
   | FormControlElement
   | TextElement
