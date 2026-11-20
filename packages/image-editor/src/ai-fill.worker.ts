@@ -66,7 +66,11 @@ export async function runFill(
   return fill('wasm', request, progress)
 }
 
-if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScope)
+// the worker scope's class, looked up so that a page's typecheck without the WebWorker lib
+// (the PDF app's reaches this file) still passes
+const WorkerScope = (globalThis as { WorkerGlobalScope?: abstract new () => object })
+  .WorkerGlobalScope
+if (WorkerScope && self instanceof WorkerScope)
   self.onmessage = async (event: MessageEvent<AiFillRequest>) => {
     try {
       const progress = wholePercents((share) => self.postMessage({ progress: share }))
