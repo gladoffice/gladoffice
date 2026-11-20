@@ -86,16 +86,15 @@
   }
   function openSearch(toggle: boolean) {
     nameIt()
-    void load().then(
-      (m) =>
-        (toggle && m.closeCommandSearch()) ||
-        m.openCommandSearch({
+    void load().then((m) => {
+      if (!toggle || !m.closeCommandSearch())
+        void m.openCommandSearch({
           button: group!.querySelector<HTMLButtonElement>('[data-command="quick.search"]')!,
           provider: search!,
           lang: language,
           onchange: (open) => (searchOpen = open),
-        }),
-    )
+        })
+    })
   }
   // the key works anywhere in the editor's document, before the editor's own handlers, and
   // only while this group is shown (another tab's editor is hidden)
