@@ -9,5 +9,6 @@ export default {
   shortcut: 'Shortcut: {key}',
   contextMenu: 'In the right-click menu',
   unavailable: 'Not available here right now',
+  runCommand: 'Run command',
   quickAccess: 'Quick access',
 } satisfies Record<keyof typeof en, string>
