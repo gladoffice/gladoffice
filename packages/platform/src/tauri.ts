@@ -20,57 +20,8 @@ import type {
   StoredHandle,
 } from './types'
 import type { PlatformOptions } from './platform'
-
-interface TauriInternals {
-  invoke<T>(
-    command: string,
-    args?: unknown,
-    options?: { headers?: Record<string, string> },
-  ): Promise<T>
-  transformCallback(callback: (event: unknown) => void, once?: boolean): number
-}
-type TauriWindow = {
-  __TAURI_INTERNALS__?: TauriInternals
-  /** Set by the mobile app before the page runs (apps/desktop/src-tauri/src/mobile.rs). */
-  __GLADOFFICE_MOBILE__?: unknown
-}
-const own = () => (globalThis as TauriWindow).__TAURI_INTERNALS__
-/**
- * Tauri gives its IPC entry point to the main frame only. An editor frame of the same
- * origin reaches it through the top window, as it could anyway; another origin cannot.
- */
-function topWindow(): TauriWindow | undefined {
-  try {
-    const top = (globalThis as { top?: unknown }).top as TauriWindow | null | undefined
-    return top && top !== (globalThis as unknown) && top.__TAURI_INTERNALS__ ? top : undefined
-  } catch {
-    return undefined // a frame of another origin
-  }
-}
-const topInternals = () => topWindow()?.__TAURI_INTERNALS__
-const internals = () => own() ?? topInternals()
-
-/** The desktop app's main frame (the shell). */
-export function isTauri(): boolean {
-  return own() !== undefined
-}
-
-/** A same-origin frame inside the desktop app (an editor): no files, but keychain and fetch. */
-export function isTauriFrame(): boolean {
-  return own() === undefined && topInternals() !== undefined
-}
-
-/** The mobile app's system, in its main frame or an editor frame; undefined elsewhere. */
-export function tauriMobileSystem(): 'android' | 'ios' | undefined {
-  const app = own() ? (globalThis as TauriWindow) : topWindow()
-  const system = app?.__GLADOFFICE_MOBILE__
-  return system === 'android' || system === 'ios' ? system : undefined
-}
-
-/** The mobile app, in its main frame or an editor frame. */
-export function isTauriMobile(): boolean {
-  return tauriMobileSystem() !== undefined
-}
+import { internals, isTauriMobile, tauriMobileSystem } from './app-kind'
+export { isTauri, isTauriFrame, isTauriMobile, tauriMobileSystem } from './app-kind'
 
 function invoke<T>(command: string, args?: unknown, headers?: Record<string, string>): Promise<T> {
   return internals()!.invoke<T>(command, args, headers ? { headers } : undefined)
