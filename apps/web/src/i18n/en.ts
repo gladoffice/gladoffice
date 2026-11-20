@@ -15,10 +15,10 @@ export const en = {
   aiSettingsTip: 'AI with your own API key',
   github: 'GladOffice on GitHub',
   home: 'Home',
-  pageTitle: 'GladOffice: Free office suite in your browser, optional AI',
-  slogan: 'Free office suite in your browser, no account, no tracking',
+  pageTitle: 'GladOffice: Free online & offline office suite + AI',
+  slogan: 'One free office to rule them all. No account, no tracking',
   sloganNote:
-    'Open-source, purely static & local. Optional AI with your own API key, or Claude / Codex / other AI subscription through MCP',
+    'Open-source office suite, browser & desktop, purely static & local. Optional AI with your own API key, or Claude / Codex / other AI subscription through MCP',
   openFile: 'Open file',
   openOrDropFile: 'Open or drop a file',
   hiddenHomeItems: 'Hidden items',

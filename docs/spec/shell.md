@@ -653,12 +653,14 @@ from eight to eighteen takes ceil(n / r) columns for the fewest rows r that fit`
 desktop windows` (`apps/web/tests/home-compact-cards.test.ts`), `Templates show
 without scrolling on a laptop window` (`e2e/web/layout.spec.ts`).
 - **Heading:**
-  - The slogan as the page heading: "Free office suite in your browser, no account,
-    no tracking" (owner decision, 2026-11-09)
-  - Note: "Open-source, purely static & local. Optional AI with your own API key, or
+  - The slogan as the page heading: "One free office to rule them all. No account, no
+    tracking" (owner decision, 2026-11-20; was "Free office suite in your browser, no
+    account, no tracking", 2026-11-09). Translations adapt the allusion rather than
+    translating it word for word
+  - Note: "Open-source office suite, browser & desktop, purely static & local. Optional AI with your own API key, or
     Claude / Codex / other AI subscription through MCP"
   - Neither the heading nor the note ends with a full stop, in any language (owner,
-    2026-10-26)
+    2026-10-26); nor do the page title and the meta description (owner, 2026-11-20)
   - An **Open or drop a file** button (localized, including the owner-specified Simplified Chinese wording) with the platform shortcut (⌘O on macOS, Ctrl+O elsewhere).
     Hover or keyboard focus folds the front flap fully shut in 120 ms, then opens it
     slowly over 520 ms with ease-out back to its resting, tilted-open shape (owner,
