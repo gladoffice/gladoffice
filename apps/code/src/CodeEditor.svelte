@@ -529,7 +529,7 @@
         <MenuBar label={t('outline')} menus={outlineMenus} bind:open={outlineOpen} />
       </div>
     {/if}
-    <div class="code-tools gladoffice-toolbar" role="group">
+    <div class="code-tools gladoffice-toolbar" role="group" aria-label={t('toolbar')}>
       <button
         type="button"
         class="gladoffice-tool-button"
@@ -632,7 +632,7 @@
     {:else}
       <span>{t('position', { line, col: column })}</span>
     {/if}
-    <span class="code-status-end">
+    <span class="code-status-end" role="group" aria-label={t('statusBar')}>
       <span>{syntax === 'plain' ? t('plainText') : syntaxNames[syntax]}</span>
       <button
         type="button"

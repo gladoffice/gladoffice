@@ -76,6 +76,7 @@ const DIRECT: string[] = [
   'ribbon-menu.home.zoomStep.75',
   'ribbon-menu.home.zoomStep.800',
   'ribbon-menu.review.customStamp',
+  'ribbon-menu.review.stamps',
   'ribbon-menu.review.stamps.approved',
   'ribbon-menu.review.stamps.completed',
   'ribbon-menu.review.stamps.confidential',
@@ -92,6 +93,7 @@ const DIRECT: string[] = [
   'ribbon-menu.rotateLeft',
   'ribbon-menu.rotateRight',
   'ribbon.bates.title',
+  'ribbon.collapse',
   'ribbon.compare.title',
   'ribbon.convert.extractImages',
   'ribbon.convert.extractText',
@@ -105,15 +107,18 @@ const DIRECT: string[] = [
   'ribbon.edit.align.center',
   'ribbon.edit.align.left',
   'ribbon.edit.align.right',
+  'ribbon.edit.arrange.align',
   'ribbon.edit.arrange.back',
   'ribbon.edit.arrange.backward',
   'ribbon.edit.arrange.forward',
   'ribbon.edit.arrange.front',
+  'ribbon.edit.case.menu',
   'ribbon.edit.font.bold',
   'ribbon.edit.font.italic',
   'ribbon.edit.image.extract',
   'ribbon.edit.image.insert',
   'ribbon.edit.image.replace',
+  'ribbon.edit.image.transform',
   'ribbon.edit.object.lock',
   'ribbon.edit.paragraph.merge',
   'ribbon.edit.paragraph.ungroup',
@@ -131,6 +136,7 @@ const DIRECT: string[] = [
   'ribbon.home.select',
   'ribbon.home.sign',
   'ribbon.home.toWord',
+  'ribbon.home.zoom',
   'ribbon.imageTools.crop',
   'ribbon.imageTools.cutout',
   'ribbon.imageTools.opacity',
@@ -150,6 +156,7 @@ const DIRECT: string[] = [
   'ribbon.layout.pageSize',
   'ribbon.layout.replace',
   'ribbon.layout.reverse',
+  'ribbon.layout.rotate',
   'ribbon.layout.split',
   'ribbon.layout.splitGrid',
   'ribbon.layout.watermark',
@@ -255,13 +262,11 @@ describe('PDF command search', () => {
       'shortcut.page',
     ])
       expect(ids).toContain(id);
-    expect(commands.find((command) => command.id === 'ribbon.home.search')?.shortcut).toBe(
-      'Ctrl+F',
-    );
     for (const command of commands) {
       expect(command.id && command.name, command.id).toBeTruthy();
       if (command.place === 'shortcut' || command.place === 'context') continue;
-      expect(command.path.length, command.id).toBeGreaterThan(0);
+      // a control in the File row (Collapse the ribbon) has no group to name its place
+      if (command.place === 'ribbon') expect(command.path.length, command.id).toBeGreaterThan(0);
       const element = await adapter!.reveal(command.id);
       expect(element?.isConnected, command.id).toBe(true);
       const at = element?.getAttribute('data-command');

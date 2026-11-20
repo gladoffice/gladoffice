@@ -6,8 +6,6 @@ export default {
   'toolbar.wrap': 'word wrap, soft wrap, line wrap, long lines, wrap text',
   'toolbar.checkSpelling': 'spell check, spellcheck, spelling, typos, proofread',
   'toolbar.preview': 'render, rendered view, side by side, split view, live preview',
-  'toolbar.outline': 'headings, table of contents, toc, sections, navigate, jump to heading',
-  'toolbar.syntax': 'language, highlighting, syntax highlighting, mode, file type',
   'toolbar.syntax.plain': 'text, txt, no highlighting, none',
   'toolbar.syntax.markdown': 'md, readme',
   'toolbar.syntax.html': 'web page, htm',

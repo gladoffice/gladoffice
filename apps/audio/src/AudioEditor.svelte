@@ -507,7 +507,7 @@
       onRedo={() => c.redo()}
       search={() =>
         import('./command-search').then((m) =>
-          m.source({ root: () => root, controller: () => c, groups, menus: rowMenus }),
+          m.source({ root: () => root, controller: () => c, menus: rowMenus }),
         )}
     />
     <div class="au-sounds-wrap">
