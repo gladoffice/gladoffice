@@ -6,4 +6,6 @@ export default {
   rotateAngleField: 'الزاوية',
   rotateAngleHint: 'القيم الموجبة للتدوير باتجاه عقارب الساعة، والسالبة للتدوير عكس اتجاهها.',
   transform: 'تحويل',
+  adjustments: 'Adjustments',
+  imageRotation: 'Image rotation',
 } satisfies Record<keyof typeof en, string>

@@ -5,8 +5,10 @@
  * module loads when the bar is first pointed at or focused, or a menu opens (Budgets).
  */
 import { IS_MAC } from '@gladoffice/i18n'
-import type { MenuBarAction, MenuBarEntry } from '@gladoffice/ui/svelte/MenuBar.svelte'
+import type { MenuBarEntry, MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
+import MenuBarSubmenu from '@gladoffice/ui/svelte/MenuBarSubmenu.svelte'
 import type { Key } from '../i18n'
+import { lateText } from '../late/strings.svelte'
 import { rotateAngleRow } from '../rotate/row'
 import type { CommandDef } from '../tools/context'
 import { formatCombo } from '../keys'
@@ -29,8 +31,29 @@ async function recogniseText(ed: EditorState) {
 
 type BarMenu = 'edit' | 'select' | 'image' | 'filter'
 
-type Row = { id: string; label: string; keys?: string; run: () => void; disabled?: boolean; mark?: string }
+type Row = {
+  id: string
+  label: string
+  keys?: string
+  run?: () => void
+  disabled?: boolean
+  mark?: string
+  /** a submenu row's groups (Image › Adjustments, Image rotation) */
+  sub?: Section[]
+}
 type Section = Row[]
+
+/**
+ * Image › Adjustments in Photoshop's order and groups (owner decision, 2026-11-21): tone,
+ * colour, the mappings, then Desaturate. An adjustment no pack brings is left out.
+ */
+const ADJUSTMENTS: readonly (readonly string[])[] = [
+  ['brightnessContrast', 'levels', 'curves'],
+  ['hueSaturation', 'hslRanges', 'temperatureTint', 'colorBalance', 'blackAndWhite', 'photoFilter', 'channelMixer'],
+  ['invertColors', 'threshold', 'gradientMap', 'selectiveColor'],
+  ['desaturate'],
+]
+const SIZES = ['imageSize', 'canvasSize']
 
 const commandRow = (ed: EditorState, command: CommandDef): Row => ({
   id: command.id,
@@ -45,16 +68,25 @@ const packSections = (ed: EditorState, id: BarMenu): Section[] =>
   ed.added.map((pack) => pack.commands.filter((c) => c.menu === id).map((c) => commandRow(ed, c)))
 
 /**
- * Fit canvas to content right under Canvas size…, in the size pack's group (owner decision,
- * 2026-11-20); a group of its own when no pack brings Canvas size…
+ * The Image menu (docs/spec/image-editor.md, Menus beside File; owner decision, 2026-11-21):
+ * Adjustments ▸ | Image size…, Canvas size…, Fit canvas to content | Image rotation ▸ |
+ * Remove background…, Recognise text… | what other packs add (Insert from picture library…)
  */
-function withFitCanvas(ed: EditorState, packs: Section[]): Section[] {
+function imageSections(ed: EditorState, rotation: Section[], tools: Section): Section[] {
+  const packs = packSections(ed, 'image')
+  const byId = new Map(packs.flat().map((row) => [row.id, row]))
+  const adjustments = ADJUSTMENTS.map((group) => group.flatMap((id) => byId.get(id) ?? [])).filter((group) => group.length)
+  const taken = new Set([...ADJUSTMENTS.flat(), ...SIZES])
   const fit: Row = { id: 'fit-canvas', label: ed.t('fitCanvas'), run: () => void fitCanvas(ed), disabled: ed.busy, mark: 'data-pe-fit-canvas' }
-  const sized = packs.findIndex((section) => section.some((row) => row.id === 'canvasSize'))
-  if (sized < 0) return [...packs, [fit]]
-  return packs.map((section, at) =>
-    at === sized ? section.flatMap((row) => (row.id === 'canvasSize' ? [row, fit] : [row])) : section,
-  )
+  const sub = (id: string, key: 'adjustments' | 'imageRotation', groups: Section[]): Section =>
+    groups.length ? [{ id, label: lateText(ed.code, key), sub: groups, mark: `data-pe-${id}` }] : []
+  return [
+    sub('adjustments', 'adjustments', adjustments),
+    [...SIZES.flatMap((id) => byId.get(id) ?? []), fit],
+    sub('image-rotation', 'imageRotation', rotation),
+    tools,
+    ...packs.map((section) => section.filter((row) => !taken.has(row.id))),
+  ]
 }
 
 function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boolean): Section[] {
@@ -98,17 +130,18 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
             ],
           ]
         : id === 'image'
-          ? [
-              ...withFitCanvas(ed, packSections(ed, 'image')),
+          ? imageSections(ed, [
               [
-                turn('rotate-left', 'rotateLeft', 'left', 'data-pe-rotate-left'),
-                turn('rotate-right', 'rotateRight', 'right', 'data-pe-rotate-right'),
                 turn('rotate-180', 'rotate180', 'half', 'data-pe-rotate-180'),
+                turn('rotate-right', 'rotateRight', 'right', 'data-pe-rotate-right'),
+                turn('rotate-left', 'rotateLeft', 'left', 'data-pe-rotate-left'),
                 rotateAngleRow(ed),
+              ],
+              [
                 turn('flip-horizontal', 'flipH', 'flipH', 'data-pe-flip-image-h'),
                 turn('flip-vertical', 'flipV', 'flipV', 'data-pe-flip-image-v'),
               ],
-              [
+            ], [
                 {
                   id: 'remove-background',
                   label: `${ed.t('removeBackground')}…`,
@@ -123,25 +156,25 @@ function sections(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boole
                   disabled: ed.busy,
                   mark: 'data-pe-recognise-text',
                 },
-              ],
-            ]
+              ])
           : packSections(ed, id)
   return all.filter((section) => section.length)
 }
 
+/** groups of rows as the shared menu bar's entries, parted by separators; a row with `sub` opens a submenu */
+function toEntries(groups: Section[], id: BarMenu): MenuBarEntry[] {
+  return groups.flatMap((section, at) => [
+    ...(at ? (['separator'] as const) : []),
+    ...section.map((row): MenuBarEntry => {
+      const common = { label: row.label, disabled: row.disabled, command: `image.${id}.${row.id}`, attrs: row.mark ? { [row.mark]: '' } : undefined }
+      return row.sub
+        ? { ...common, entries: toEntries(row.sub, id) as MenuBarRow[], view: MenuBarSubmenu }
+        : { ...common, shortcut: row.keys || undefined, run: row.run! }
+    }),
+  ])
+}
+
 /** a menu's rows as the shared menu bar's entries, its groups parted by separators */
 export function entries(ed: EditorState, id: BarMenu, canUndo: boolean, canRedo: boolean): MenuBarEntry[] {
-  return sections(ed, id, canUndo, canRedo).flatMap((section, at) => [
-    ...(at ? (['separator'] as const) : []),
-    ...section.map(
-      (row): MenuBarAction => ({
-        label: row.label,
-        shortcut: row.keys || undefined,
-        disabled: row.disabled,
-        command: `image.${id}.${row.id}`,
-        attrs: row.mark ? { [row.mark]: '' } : undefined,
-        run: row.run,
-      }),
-    ),
-  ])
+  return toEntries(sections(ed, id, canUndo, canRedo), id)
 }

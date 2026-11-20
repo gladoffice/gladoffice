@@ -6,4 +6,6 @@ export default {
   rotateAngleField: '角度',
   rotateAngleHint: '正の値は時計回り、負の値は反時計回りに回転します。',
   transform: '変形',
+  adjustments: 'Adjustments',
+  imageRotation: 'Image rotation',
 } satisfies Record<keyof typeof en, string>

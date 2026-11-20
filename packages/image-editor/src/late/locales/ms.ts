@@ -7,4 +7,6 @@ export default {
   rotateAngleHint:
     'Sudut positif memutarkan objek mengikut arah jam; sudut negatif melawan arah jam.',
   transform: 'Transformasi',
+  adjustments: 'Adjustments',
+  imageRotation: 'Image rotation',
 } satisfies Record<keyof typeof en, string>

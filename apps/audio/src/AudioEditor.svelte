@@ -24,7 +24,7 @@
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import Icon from '@gladoffice/ui/svelte/Icon.svelte'
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
-  import MenuBar, { type MenuBarEntry } from '@gladoffice/ui/svelte/MenuBar.svelte'
+  import MenuBar, { type MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
   import ToolbarOverflow, { type ToolbarGroup } from '@gladoffice/ui/svelte/ToolbarOverflow.svelte'
   import type { AudioController } from './controller.svelte'
   import EffectDialog from './EffectDialog.svelte'
@@ -285,7 +285,7 @@
 
   /** the edits with an icon are tool buttons too */
   const editIcons = $derived(edits.filter((edit) => 'icon' in edit))
-  const editEntry = (edit: (typeof edits)[number]): MenuBarEntry => ({
+  const editEntry = (edit: (typeof edits)[number]): MenuBarRow => ({
     label: t(edit.key),
     shortcut: 'shortcut' in edit ? keys(edit.shortcut) : undefined,
     disabled: edit.off,
@@ -293,7 +293,7 @@
     run: edit.run,
   })
   /** Edit: every edit command, with its shortcut; the clipboard ones first */
-  const editEntries = (): MenuBarEntry[] => [
+  const editEntries = (): MenuBarRow[] => [
     ...edits.slice(0, 4).map(editEntry),
     'separator',
     ...edits.slice(4).map(editEntry),
@@ -315,7 +315,7 @@
     },
   ]
   /** Effects: each opens its dialog; none while a command runs */
-  const effectEntries = (): MenuBarEntry[] =>
+  const effectEntries = (): MenuBarRow[] =>
     EFFECTS.map((entry) => ({
       label: t(entry.id),
       disabled: c.busy,
@@ -323,7 +323,7 @@
       run: () => openEffect(entry),
     }))
   /** Edit's last row: speech from text at the cursor (docs/spec/tts.md, 8); the dialog loads on click */
-  const speechEntries = (): MenuBarEntry[] => [
+  const speechEntries = (): MenuBarRow[] => [
     {
       label: t('insertSpeech'),
       disabled: c.busy,

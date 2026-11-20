@@ -7,4 +7,6 @@ export default {
   rotateAngleHint:
     'Use um valor positivo para girar no sentido horário e um negativo para girar no sentido anti-horário.',
   transform: 'Transformar',
+  adjustments: 'Adjustments',
+  imageRotation: 'Image rotation',
 } satisfies Record<keyof typeof en, string>

@@ -7,4 +7,6 @@ export default {
   rotateAngleHint:
     'Giá trị dương xoay theo chiều kim đồng hồ, giá trị âm xoay ngược chiều kim đồng hồ.',
   transform: 'Biến đổi',
+  adjustments: 'Adjustments',
+  imageRotation: 'Image rotation',
 } satisfies Record<keyof typeof en, string>

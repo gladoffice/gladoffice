@@ -7,7 +7,7 @@ import { makeLayer, PictureDoc } from '../src/doc'
 import { blank, type Pixels } from '../src/pixels'
 import { fitCanvas } from '../src/size/fit'
 import { turnImage } from '../src/size/turn'
-import { at, clickMenu, found, mountEditor, press, solid, stubBrowser } from './harness'
+import { at, clickMenu, found, openSubmenu, mountEditor, press, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -103,10 +103,11 @@ describe('rotate and flip the image', () => {
     pic.data.set([255, 0, 0, 255], 0)
     const { doc, $, root } = mountEditor({ doc: new PictureDoc(40, 30, pic) })
     await press('v')
-    await fireEvent.click(await found($, '[data-pe-flip-h]'))
+    await fireEvent.click(await found($, '[data-pe-flip-h]', 3000))
     expect($('[data-pe-transform-apply]')).not.toBeNull()
     await clickMenu($, 'image')
-    const rows = [...document.querySelectorAll('[data-pe-menu="image"] [role="menuitem"]')].map((r) => r.textContent)
+    await openSubmenu($, 'image-rotation')
+    const rows = [...document.querySelectorAll('[data-menubar-submenu] [role="menuitem"]')].map((r) => r.textContent?.trim())
     for (const name of ['Rotate 90° left', 'Rotate 90° right', 'Rotate 180°', 'Flip horizontally', 'Flip vertically'])
       expect(rows.some((r) => r?.startsWith(name))).toBe(true)
     await fireEvent.click(document.querySelector('[data-pe-rotate-right]')!)

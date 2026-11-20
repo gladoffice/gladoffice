@@ -31,6 +31,8 @@ test('levels previews, applies and undoes, and Ctrl+L opens it', async ({ page }
 
   // the Image menu lists Levels with its key
   await root.locator('[data-pe-image-menu]').click()
+  // Image › Adjustments ▸ holds the adjustments (owner decision, 2026-11-21)
+  await root.locator('[data-pe-adjustments]').hover()
   await expect(root.locator('[data-pe-command-levels]')).toContainText('Levels…')
   await page.keyboard.press('Escape')
 

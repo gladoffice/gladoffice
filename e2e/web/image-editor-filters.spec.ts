@@ -72,6 +72,7 @@ test('photo filter from the Image menu previews, applies and undoes', async ({ p
     })
   await expect.poll(blue).toBe(255)
   await root.locator('[data-pe-image-menu]').click()
+  await root.locator('[data-pe-adjustments]').hover()
   await root.locator('[data-pe-command-photoFilter]').click()
   const dialog = root.locator('[data-pe-dialog]')
   await expect(dialog.locator('[data-pe-color="color"]')).toHaveValue('#ec8a00')

@@ -6,4 +6,6 @@ export default {
   rotateAngleField: 'Kąt',
   rotateAngleHint: 'Dodatni kąt: zgodnie z ruchem wskazówek zegara. Ujemny: w przeciwnym kierunku.',
   transform: 'Przekształć',
+  adjustments: 'Adjustments',
+  imageRotation: 'Image rotation',
 } satisfies Record<keyof typeof en, string>

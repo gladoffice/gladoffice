@@ -6,4 +6,6 @@ export default {
   rotateAngleField: 'Угол',
   rotateAngleHint: 'Положительный угол — поворот по часовой стрелке, отрицательный — против.',
   transform: 'Преобразовать',
+  adjustments: 'Adjustments',
+  imageRotation: 'Image rotation',
 } satisfies Record<keyof typeof en, string>

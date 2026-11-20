@@ -6,4 +6,6 @@ export const en = {
   rotateAngleField: 'Angle',
   rotateAngleHint: 'Positive turns clockwise, negative counter-clockwise.',
   transform: 'Transform',
+  adjustments: 'Adjustments',
+  imageRotation: 'Image rotation',
 }

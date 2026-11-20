@@ -6,4 +6,6 @@ export default {
   rotateAngleField: 'Winkel',
   rotateAngleHint: 'Positive Werte: im Uhrzeigersinn. Negative Werte: gegen den Uhrzeigersinn.',
   transform: 'Transformieren',
+  adjustments: 'Adjustments',
+  imageRotation: 'Image rotation',
 } satisfies Record<keyof typeof en, string>
