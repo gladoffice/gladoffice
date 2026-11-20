@@ -236,7 +236,8 @@ duplicate of a text layer is a text layer`. E2E (`e2e/web/image-editor-text.spec
   Ctrl/⌘+T (Ctrl/⌘+Alt+Shift+T in a browser tab; Keyboard), start a
   pending free transform: a frame with four corner and four edge handles. The options'
   **Rotate by angle…** icon button (right after Rotate 90° right; owner decision,
-  2026-11-20) opens the Image menu's Rotate by angle… dialog (the same component, loaded on
+  2026-11-20; its icon an angle, ∠ with its arc, rising at 45°: our own drawing in
+  `src/rotate/angle-icon.ts`, owner 2026-11-21) opens the Image menu's Rotate by angle… dialog (the same component, loaded on
   the click); its OK turns the frame's corners by the angle about their centre, one
   adjustment of the pending free transform (started if need be) on the selection or the
   layer, never the whole image, applied with Enter or Apply as Rotate 90° is. Acceptance
