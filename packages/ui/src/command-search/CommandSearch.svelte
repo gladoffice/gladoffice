@@ -2,7 +2,9 @@
 <!-- The command search popover (docs/spec/command-search.md, The popover): a field and the
      results below it, anchored to the quick-access button. It shows a command; it never runs one. -->
 <script lang="ts">
-  import { format, isLang } from '@gladoffice/i18n'
+  import { Play } from 'lucide'
+  import { format, isLang, platformShortcuts } from '@gladoffice/i18n'
+  import Icon from '../svelte/Icon.svelte'
   import { dropdownOf } from '../menu-position'
   import { search, type IndexEntry } from './build'
   import type { SearchStrings } from './strings'
@@ -15,6 +17,7 @@
     strings,
     lang,
     onact,
+    onrun,
   }: {
     /** the quick-access button */
     anchor: HTMLElement
@@ -23,8 +26,10 @@
     recent: readonly string[]
     strings: SearchStrings
     lang: string
-    /** a row was chosen */
+    /** a row was chosen: show the command */
     onact: (command: SearchCommand) => void
+    /** Run (or Shift+Enter) on a direct command: activate its control */
+    onrun: (command: SearchCommand) => void
   } = $props()
 
   const id = $props.id()
@@ -32,6 +37,10 @@
   let active = $state(0)
   let list = $state<HTMLElement>()
   const results = $derived(search(entries, query, recent))
+  const language = $derived(isLang(lang) ? lang : 'en')
+  const runTip = $derived(`${strings.runCommand} (${platformShortcuts('⇧↩', language)})`)
+  /** Run is offered on a command that acts at once and can now */
+  const runs = (command: SearchCommand) => !!command.direct && !command.disabled
 
   // a new query starts at the first result
   $effect(() => {
@@ -45,7 +54,6 @@
   })
 
   function where(command: SearchCommand): string {
-    const language = isLang(lang) ? lang : 'en'
     if (command.place === 'shortcut')
       return format(strings.shortcut, { key: command.shortcut ?? '' }, language)
     if (command.place === 'context') return strings.contextMenu
@@ -67,7 +75,10 @@
       active = (next + count) % count
     } else if (event.key === 'Enter' && results[active]) {
       event.preventDefault()
-      onact(results[active]!)
+      // Shift+Enter runs a command that can run at once; any other is shown
+      const command = results[active]!
+      if (event.shiftKey && runs(command)) onrun(command)
+      else onact(command)
     }
   }
 </script>
@@ -129,6 +140,19 @@
         {#if command.disabled && command.reason}<span class="gladoffice-command-search-reason"
             >{command.reason}</span
           >{/if}
+        {#if runs(command)}
+          <button
+            type="button"
+            class="gladoffice-command-search-run"
+            tabindex="-1"
+            aria-label={runTip}
+            title={runTip}
+            onclick={(event) => {
+              event.stopPropagation()
+              onrun(command)
+            }}><Icon icon={Play} size={14} /></button
+          >
+        {/if}
       </div>
     {:else}
       <div class="gladoffice-command-search-empty">{strings.noResults}</div>
