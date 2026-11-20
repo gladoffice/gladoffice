@@ -2,8 +2,9 @@
 import type { en } from './en'
 
 export default {
-  rotateAngle: 'Rotate by angle',
-  rotateAngleField: 'Angle',
-  rotateAngleHint: 'Positive turns clockwise, negative counter-clockwise.',
-  transform: 'Transform',
+  rotateAngle: 'दिए गए कोण से घुमाएँ',
+  rotateAngleField: 'कोण',
+  rotateAngleHint:
+    'धनात्मक मान पर घड़ी की सुइयों की दिशा में घुमाव होगा, ऋणात्मक मान पर उलटी दिशा में।',
+  transform: 'रूपांतरित करें',
 } satisfies Record<keyof typeof en, string>

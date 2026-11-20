@@ -63,9 +63,9 @@ export default {
   background: 'רקע',
   zoomIn: 'הגדלה',
   zoomOut: 'הקטנה',
-  zoomLevel: 'Zoom level',
-  fitWidth: 'Fit width',
-  fitPage: 'Fit width & height',
+  zoomLevel: 'רמת הזום',
+  fitWidth: 'התאמה לרוחב',
+  fitPage: 'התאמה לרוחב ולגובה',
   pictureSize: '{width} × {height} פיקסלים',
   cannotOpen: 'לא ניתן לפתוח תמונה זו כאן.',
   heicUnsupported:

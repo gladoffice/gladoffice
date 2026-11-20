@@ -63,9 +63,9 @@ export default {
   background: 'พื้นหลัง',
   zoomIn: 'ซูมเข้า',
   zoomOut: 'ซูมออก',
-  zoomLevel: 'Zoom level',
-  fitWidth: 'Fit width',
-  fitPage: 'Fit width & height',
+  zoomLevel: 'ระดับการซูม',
+  fitWidth: 'ปรับให้พอดีกับความกว้าง',
+  fitPage: 'ปรับให้พอดีทั้งความกว้างและความสูง',
   pictureSize: '{width} × {height} px',
   cannotOpen: 'ไม่สามารถเปิดรูปภาพนี้ที่นี่ได้',
   heicUnsupported:

@@ -14,9 +14,9 @@ export default {
   aiSettings: 'KI-Einstellungen',
   aiSettingsTip: 'KI mit Ihrem eigenen API-Schlüssel',
   github: 'GladOffice auf GitHub',
-  info: 'Information',
-  downloadSettings: 'Download & settings',
-  menu: 'Menu',
+  info: 'Informationen',
+  downloadSettings: 'Download und Einstellungen',
+  menu: 'Menü',
   home: 'Startseite',
   pageTitle: 'GladOffice: Kostenloses Office im Browser, optionale KI',
   slogan: 'Kostenloses Office im Browser, ohne Konto, ohne Tracking',
@@ -515,10 +515,11 @@ export default {
   installSwitchLight: 'Zur schlanken Version wechseln',
   installStorage: 'Speicher',
   installStorageUsed: 'Belegt: ca. {size}',
-  installStorageApp: 'App & editors',
-  installStorageContent: 'Templates, pictures & fonts',
-  installStorageTools: 'Tool files (older formats, OCR, background removal, AI fill)',
-  installStoragePart: '{name}: about {size}',
+  installStorageApp: 'App und Editoren',
+  installStorageContent: 'Vorlagen, Bilder und Schriftarten',
+  installStorageTools:
+    'Dateien für Zusatzfunktionen (ältere Formate, OCR, Hintergrundentfernung, KI-Füllung)',
+  installStoragePart: '{name}: ca. {size}',
   installClearOffline: 'Offline-Downloads löschen',
   installClearOfflineWithSize: 'Offline-Downloads löschen (ca. {size})',
   installClearedOffline:
@@ -527,9 +528,9 @@ export default {
     'Ca. {size} freigegeben. Auf Web-App · schlank umgestellt; wähle erneut „vollständig“, um alle Funktionen offline zu behalten.',
   installClearAll: 'Alle Daten löschen…',
   installClearOfflineNote:
-    'Everything downloaded for offline use goes, and downloads again when next used. Your documents, settings and AI keys stay.',
+    'Alle Offline-Downloads werden gelöscht und bei der nächsten Nutzung erneut heruntergeladen. Dokumente, Einstellungen und API-Schlüssel für KI bleiben erhalten.',
   installClearAllNote:
-    'Also clears settings, recent files, AI keys and recovery copies of unsaved documents. Files saved on your computer are not affected.',
+    'Löscht auch Einstellungen, die Liste zuletzt verwendeter Dateien, API-Schlüssel für KI und Wiederherstellungskopien ungespeicherter Dokumente. Lokal gespeicherte Dateien bleiben erhalten.',
   installClearAllTitle: 'Alle GladOffice-Daten auf diesem Gerät löschen?',
   installClearAllSettings:
     'Einstellungen: Design, Sprache, Layout der Startseite und die übrigen Auswahlen',

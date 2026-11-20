@@ -65,9 +65,9 @@ export default {
   background: 'Фон',
   zoomIn: 'Увеличить',
   zoomOut: 'Уменьшить',
-  zoomLevel: 'Zoom level',
-  fitWidth: 'Fit width',
-  fitPage: 'Fit width & height',
+  zoomLevel: 'Уровень масштабирования',
+  fitWidth: 'Вписать по ширине',
+  fitPage: 'Вписать по ширине и высоте',
   pictureSize: '{width} × {height} px',
   cannotOpen: 'Это изображение нельзя открыть здесь.',
   heicUnsupported:

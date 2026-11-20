@@ -2,8 +2,9 @@
 import type { en } from './en'
 
 export default {
-  rotateAngle: 'Rotate by angle',
+  rotateAngle: 'Pivoter d’un angle',
   rotateAngleField: 'Angle',
-  rotateAngleHint: 'Positive turns clockwise, negative counter-clockwise.',
-  transform: 'Transform',
+  rotateAngleHint:
+    'Un angle positif donne une rotation dans le sens horaire, un angle négatif dans le sens inverse.',
+  transform: 'Transformer',
 } satisfies Record<keyof typeof en, string>

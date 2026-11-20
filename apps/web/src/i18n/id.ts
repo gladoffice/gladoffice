@@ -14,8 +14,8 @@ export default {
   aiSettings: 'Pengaturan AI',
   aiSettingsTip: 'AI dengan kunci API Anda sendiri',
   github: 'GladOffice di GitHub',
-  info: 'Information',
-  downloadSettings: 'Download & settings',
+  info: 'Informasi',
+  downloadSettings: 'Unduhan dan pengaturan',
   menu: 'Menu',
   home: 'Beranda',
   pageTitle: 'GladOffice: Office gratis di browser Anda, AI opsional',
@@ -507,10 +507,11 @@ export default {
   installSwitchLight: 'Beralih ke versi ringan',
   installStorage: 'Penyimpanan',
   installStorageUsed: 'Terpakai sekitar {size}',
-  installStorageApp: 'App & editors',
-  installStorageContent: 'Templates, pictures & fonts',
-  installStorageTools: 'Tool files (older formats, OCR, background removal, AI fill)',
-  installStoragePart: '{name}: about {size}',
+  installStorageApp: 'Aplikasi dan editor',
+  installStorageContent: 'Templat, gambar, dan fon',
+  installStorageTools:
+    'Berkas pendukung fitur (format lama, OCR, penghapusan latar belakang, pengisian dengan AI)',
+  installStoragePart: '{name}: sekitar {size}',
   installClearOffline: 'Hapus unduhan offline',
   installClearOfflineWithSize: 'Hapus unduhan offline (sekitar {size})',
   installClearedOffline:
@@ -519,9 +520,9 @@ export default {
     'Sekitar {size} dibebaskan. Beralih ke Aplikasi web · ringan; pilih versi lengkap lagi agar semua fitur tetap tersedia offline.',
   installClearAll: 'Hapus semua data…',
   installClearOfflineNote:
-    'Everything downloaded for offline use goes, and downloads again when next used. Your documents, settings and AI keys stay.',
+    'Semua unduhan untuk penggunaan luring dihapus dan diunduh kembali saat digunakan lagi. Dokumen, pengaturan, dan kunci API untuk AI tetap tersimpan.',
   installClearAllNote:
-    'Also clears settings, recent files, AI keys and recovery copies of unsaved documents. Files saved on your computer are not affected.',
+    'Tindakan ini juga menghapus pengaturan, daftar berkas yang baru dibuka, kunci API untuk AI, dan salinan pemulihan dokumen yang belum disimpan. Berkas yang tersimpan di komputer tidak terpengaruh.',
   installClearAllTitle: 'Hapus semua data GladOffice di perangkat ini?',
   installClearAllSettings: 'Pengaturan: tema, bahasa, tata letak Beranda, dan pilihan lainnya',
   installClearAllRecent: 'Daftar file terbaru',

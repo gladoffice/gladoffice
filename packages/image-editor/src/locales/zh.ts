@@ -63,9 +63,9 @@ export default {
   background: '背景',
   zoomIn: '放大',
   zoomOut: '缩小',
-  zoomLevel: 'Zoom level',
-  fitWidth: 'Fit width',
-  fitPage: 'Fit width & height',
+  zoomLevel: '缩放级别',
+  fitWidth: '适应宽度',
+  fitPage: '适应宽高',
   pictureSize: '{width} × {height}像素',
   cannotOpen: '无法在此处打开此图片。',
   heicUnsupported:

@@ -14,8 +14,8 @@ export default {
   aiSettings: 'Impostazioni AI',
   aiSettingsTip: 'AI con la tua chiave API',
   github: 'GladOffice su GitHub',
-  info: 'Information',
-  downloadSettings: 'Download & settings',
+  info: 'Informazioni',
+  downloadSettings: 'Download e impostazioni',
   menu: 'Menu',
   home: 'Home',
   pageTitle: 'GladOffice: Office gratuito nel browser, AI facoltativa',
@@ -511,10 +511,11 @@ export default {
   installSwitchLight: 'Passa alla versione leggera',
   installStorage: 'Archiviazione',
   installStorageUsed: 'Usati circa {size}',
-  installStorageApp: 'App & editors',
-  installStorageContent: 'Templates, pictures & fonts',
-  installStorageTools: 'Tool files (older formats, OCR, background removal, AI fill)',
-  installStoragePart: '{name}: about {size}',
+  installStorageApp: 'App ed editor',
+  installStorageContent: 'Modelli, immagini e caratteri',
+  installStorageTools:
+    'File delle funzioni aggiuntive (formati meno recenti, OCR, rimozione dello sfondo, riempimento con IA)',
+  installStoragePart: '{name}: circa {size}',
   installClearOffline: 'Cancella i download offline',
   installClearOfflineWithSize: 'Cancella i download offline (circa {size})',
   installClearedOffline:
@@ -523,9 +524,9 @@ export default {
     'Liberati circa {size}. Passaggio a App web · leggera; scegli di nuovo la versione completa per avere tutte le funzioni offline.',
   installClearAll: 'Cancella tutti i dati…',
   installClearOfflineNote:
-    'Everything downloaded for offline use goes, and downloads again when next used. Your documents, settings and AI keys stay.',
+    'Vengono rimossi tutti i file scaricati per l’uso offline. Saranno scaricati di nuovo al prossimo utilizzo. Documenti, impostazioni e chiavi API per l’IA vengono conservati.',
   installClearAllNote:
-    'Also clears settings, recent files, AI keys and recovery copies of unsaved documents. Files saved on your computer are not affected.',
+    'Cancella anche le impostazioni, l’elenco dei file recenti, le chiavi API per l’IA e le copie di ripristino dei documenti non salvati. I file salvati sul computer non vengono toccati.',
   installClearAllTitle: 'Cancellare tutti i dati di GladOffice su questo dispositivo?',
   installClearAllSettings: 'Impostazioni: tema, lingua, layout della Home e altre scelte',
   installClearAllRecent: 'L’elenco dei file recenti',

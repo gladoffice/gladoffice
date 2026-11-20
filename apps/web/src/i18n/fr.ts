@@ -15,7 +15,7 @@ export default {
   aiSettingsTip: 'IA avec votre propre clé d’API',
   github: 'GladOffice sur GitHub',
   info: 'Information',
-  downloadSettings: 'Download & settings',
+  downloadSettings: 'Téléchargement et réglages',
   menu: 'Menu',
   home: 'Accueil',
   pageTitle: 'GladOffice : Suite bureautique gratuite dans votre navigateur, IA en option',
@@ -514,10 +514,11 @@ export default {
   installSwitchLight: 'Passer à la version légère',
   installStorage: 'Stockage',
   installStorageUsed: 'Environ {size} utilisés',
-  installStorageApp: 'App & editors',
-  installStorageContent: 'Templates, pictures & fonts',
-  installStorageTools: 'Tool files (older formats, OCR, background removal, AI fill)',
-  installStoragePart: '{name}: about {size}',
+  installStorageApp: 'Application et éditeurs',
+  installStorageContent: 'Modèles, images et polices',
+  installStorageTools:
+    'Fichiers d’outils (anciens formats, OCR, suppression d’arrière-plan, remplissage par IA)',
+  installStoragePart: '{name} : environ {size}',
   installClearOffline: 'Effacer les téléchargements hors ligne',
   installClearOfflineWithSize: 'Effacer les téléchargements hors ligne (environ {size})',
   installClearedOffline:
@@ -526,9 +527,9 @@ export default {
     'Environ {size} libérés. Passage à « Application web · légère » ; choisissez à nouveau la version complète pour garder toutes les fonctionnalités hors ligne.',
   installClearAll: 'Effacer toutes les données…',
   installClearOfflineNote:
-    'Everything downloaded for offline use goes, and downloads again when next used. Your documents, settings and AI keys stay.',
+    'Supprime les éléments téléchargés pour un usage hors connexion. Ils seront téléchargés de nouveau au prochain usage. Vos documents, réglages et clés API pour l’IA sont conservés.',
   installClearAllNote:
-    'Also clears settings, recent files, AI keys and recovery copies of unsaved documents. Files saved on your computer are not affected.',
+    'Efface aussi les réglages, la liste des fichiers récents, les clés API pour l’IA et les copies de récupération des documents non enregistrés. Les fichiers enregistrés sur votre ordinateur ne sont pas touchés.',
   installClearAllTitle: 'Effacer toutes les données GladOffice de cet appareil ?',
   installClearAllSettings: 'Paramètres : thème, langue, disposition de l’accueil et autres choix',
   installClearAllRecent: 'La liste des fichiers récents',

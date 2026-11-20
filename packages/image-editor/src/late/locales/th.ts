@@ -2,8 +2,8 @@
 import type { en } from './en'
 
 export default {
-  rotateAngle: 'Rotate by angle',
-  rotateAngleField: 'Angle',
-  rotateAngleHint: 'Positive turns clockwise, negative counter-clockwise.',
-  transform: 'Transform',
+  rotateAngle: 'หมุนตามมุมที่ระบุ',
+  rotateAngleField: 'มุม',
+  rotateAngleHint: 'ค่าบวกจะหมุนตามเข็มนาฬิกา ค่าลบจะหมุนทวนเข็มนาฬิกา',
+  transform: 'แปลงภาพ',
 } satisfies Record<keyof typeof en, string>

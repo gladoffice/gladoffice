@@ -2,8 +2,9 @@
 import type { en } from './en'
 
 export default {
-  rotateAngle: 'Rotate by angle',
-  rotateAngleField: 'Angle',
-  rotateAngleHint: 'Positive turns clockwise, negative counter-clockwise.',
-  transform: 'Transform',
+  rotateAngle: 'Otočit o zadaný úhel',
+  rotateAngleField: 'Úhel',
+  rotateAngleHint:
+    'Kladná hodnota znamená otočení ve směru hodinových ručiček, záporná proti směru.',
+  transform: 'Transformovat',
 } satisfies Record<keyof typeof en, string>

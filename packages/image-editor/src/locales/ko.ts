@@ -63,9 +63,9 @@ export default {
   background: '배경',
   zoomIn: '확대',
   zoomOut: '축소',
-  zoomLevel: 'Zoom level',
-  fitWidth: 'Fit width',
-  fitPage: 'Fit width & height',
+  zoomLevel: '확대/축소 비율',
+  fitWidth: '너비에 맞추기',
+  fitPage: '너비와 높이에 맞추기',
   pictureSize: '{width} × {height} px',
   cannotOpen: '이 이미지는 여기서 열 수 없습니다.',
   heicUnsupported:

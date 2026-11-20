@@ -63,9 +63,9 @@ export default {
   background: '背景',
   zoomIn: '拡大',
   zoomOut: '縮小',
-  zoomLevel: 'Zoom level',
-  fitWidth: 'Fit width',
-  fitPage: 'Fit width & height',
+  zoomLevel: 'ズーム倍率',
+  fitWidth: '幅に合わせる',
+  fitPage: '幅・高さに合わせる',
   pictureSize: '{width}×{height}px',
   cannotOpen: 'この画像はここでは開けません。',
   heicUnsupported:

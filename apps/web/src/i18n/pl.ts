@@ -14,8 +14,8 @@ export default {
   aiSettings: 'Ustawienia AI',
   aiSettingsTip: 'AI z własnym kluczem API',
   github: 'GladOffice w serwisie GitHub',
-  info: 'Information',
-  downloadSettings: 'Download & settings',
+  info: 'Informacje',
+  downloadSettings: 'Pobieranie i ustawienia',
   menu: 'Menu',
   home: 'Strona główna',
   pageTitle: 'GladOffice: Darmowy pakiet biurowy w przeglądarce, opcjonalna AI',
@@ -509,10 +509,11 @@ export default {
   installSwitchLight: 'Przełącz na wersję lekką',
   installStorage: 'Pamięć',
   installStorageUsed: 'Użyto około {size}',
-  installStorageApp: 'App & editors',
-  installStorageContent: 'Templates, pictures & fonts',
-  installStorageTools: 'Tool files (older formats, OCR, background removal, AI fill)',
-  installStoragePart: '{name}: about {size}',
+  installStorageApp: 'Aplikacja i edytory',
+  installStorageContent: 'Szablony, obrazy i czcionki',
+  installStorageTools:
+    'Pliki narzędzi (starsze formaty, OCR, usuwanie tła, wypełnianie z użyciem AI)',
+  installStoragePart: '{name}: ok. {size}',
   installClearOffline: 'Wyczyść pobrane pliki offline',
   installClearOfflineWithSize: 'Wyczyść pobrane pliki offline (około {size})',
   installClearedOffline:
@@ -521,9 +522,9 @@ export default {
     'Zwolniono około {size}. Przełączono na Aplikacja internetowa · lekka; wybierz ponownie wersję pełną, aby mieć wszystkie funkcje offline.',
   installClearAll: 'Wyczyść wszystkie dane…',
   installClearOfflineNote:
-    'Everything downloaded for offline use goes, and downloads again when next used. Your documents, settings and AI keys stay.',
+    'Usuwa wszystko, co pobrano do pracy offline. Każdy element zostanie pobrany ponownie, gdy znów go użyjesz. Dokumenty, ustawienia i klucze API usług AI pozostaną bez zmian.',
   installClearAllNote:
-    'Also clears settings, recent files, AI keys and recovery copies of unsaved documents. Files saved on your computer are not affected.',
+    'Usuwa też ustawienia, listę ostatnich plików, klucze API usług AI i kopie służące do odzyskania niezapisanych dokumentów. Pliki zapisane na komputerze pozostają bez zmian.',
   installClearAllTitle: 'Wyczyścić wszystkie dane GladOffice na tym urządzeniu?',
   installClearAllSettings: 'Ustawienia: motyw, język, układ strony głównej i pozostałe wybory',
   installClearAllRecent: 'Lista ostatnich plików',

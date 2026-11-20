@@ -2,8 +2,8 @@
 import type { en } from './en'
 
 export default {
-  rotateAngle: 'Rotate by angle',
-  rotateAngleField: 'Angle',
-  rotateAngleHint: 'Positive turns clockwise, negative counter-clockwise.',
-  transform: 'Transform',
+  rotateAngle: '지정한 각도로 회전',
+  rotateAngleField: '각도',
+  rotateAngleHint: '양수는 시계 방향, 음수는 시계 반대 방향으로 회전합니다.',
+  transform: '변형',
 } satisfies Record<keyof typeof en, string>

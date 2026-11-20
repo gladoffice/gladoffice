@@ -65,9 +65,9 @@ export default {
   background: 'Latar belakang',
   zoomIn: 'Zum masuk',
   zoomOut: 'Zum keluar',
-  zoomLevel: 'Zoom level',
-  fitWidth: 'Fit width',
-  fitPage: 'Fit width & height',
+  zoomLevel: 'Tahap zum',
+  fitWidth: 'Suaikan mengikut lebar',
+  fitPage: 'Suaikan mengikut lebar dan tinggi',
   pictureSize: '{width} × {height} px',
   cannotOpen: 'Imej ini tidak boleh dibuka di sini.',
   heicUnsupported:
