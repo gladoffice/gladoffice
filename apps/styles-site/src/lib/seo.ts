@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // What search engines and link previews read (docs/spec/styles-site.md, Search engines): the
 // sitemaps, the JSON-LD and the sharing data. Pure: the pages and scripts/sitemaps.ts use it.
+import { escapeMarkup } from '@gladoffice/platform/escape'
 import { SITE_LANGS, type SiteLang } from './types'
 import { calendarPath, familyPath, listPath, pageCount, pagePath, subPath } from './urls'
 
@@ -116,8 +117,6 @@ export function collectionJsonLd(o: {
 export const SITEMAP_URLS = 50_000
 export const SITEMAP_BYTES = 50 * 1024 * 1024
 
-const xml = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 /**
  * The sitemap of one language (`sitemap-styles-<lang>.xml`): its home, its list pages, the
@@ -136,12 +135,12 @@ export function styleSitemap(
 ): string {
   const url = (path: string) => new URL(path, site).href
   const entry = (pathIn: (l: SiteLang) => string) =>
-    `<url><loc>${xml(url(pathIn(lang)))}</loc>${[
+    `<url><loc>${escapeMarkup(url(pathIn(lang)))}</loc>${[
       ...SITE_LANGS.map(
         (l) =>
-          `<xhtml:link rel="alternate" hreflang="${hreflangOf(l)}" href="${xml(url(pathIn(l)))}"/>`,
+          `<xhtml:link rel="alternate" hreflang="${hreflangOf(l)}" href="${escapeMarkup(url(pathIn(l)))}"/>`,
       ),
-      `<xhtml:link rel="alternate" hreflang="x-default" href="${xml(url(pathIn('en')))}"/>`,
+      `<xhtml:link rel="alternate" hreflang="x-default" href="${escapeMarkup(url(pathIn('en')))}"/>`,
     ].join('')}</url>\n`
   const pages = Array.from({ length: listPages }, (_, i) => i + 1)
   return `<?xml version="1.0" encoding="UTF-8"?>
