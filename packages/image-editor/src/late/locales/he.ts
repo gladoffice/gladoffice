@@ -6,4 +6,6 @@ export default {
   rotateAngleField: 'זווית',
   rotateAngleHint: 'ערך חיובי: עם כיוון השעון. ערך שלילי: נגד כיוון השעון.',
   transform: 'שינוי צורה',
+  adjustments: 'Adjustments',
+  imageRotation: 'Image rotation',
 } satisfies Record<keyof typeof en, string>

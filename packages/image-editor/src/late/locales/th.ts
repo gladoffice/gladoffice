@@ -6,4 +6,6 @@ export default {
   rotateAngleField: 'มุม',
   rotateAngleHint: 'ค่าบวกจะหมุนตามเข็มนาฬิกา ค่าลบจะหมุนทวนเข็มนาฬิกา',
   transform: 'แปลงภาพ',
+  adjustments: 'Adjustments',
+  imageRotation: 'Image rotation',
 } satisfies Record<keyof typeof en, string>

@@ -6,4 +6,6 @@ export default {
   rotateAngleField: 'Sudut',
   rotateAngleHint: 'Nilai positif: searah jarum jam. Nilai negatif: berlawanan arah jarum jam.',
   transform: 'Transformasi',
+  adjustments: 'Adjustments',
+  imageRotation: 'Image rotation',
 } satisfies Record<keyof typeof en, string>

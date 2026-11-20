@@ -10,7 +10,7 @@ import { warp } from '../src/packs/warp'
 import { blank, type Pixels } from '../src/pixels'
 import { rotateByAngle, rotatedSize } from '../src/rotate/angle'
 import { turnImage } from '../src/size/turn'
-import { at, clickMenu, found, mountEditor, press, solid, stubBrowser } from './harness'
+import { at, clickMenu, found, openSubmenu, mountEditor, press, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -140,10 +140,12 @@ describe('rotate by angle', () => {
     await fireEvent.click(await found($, '[data-pe-flip-h]'))
     expect($('[data-pe-transform-apply]')).not.toBeNull()
     await clickMenu($, 'image')
-    const rows = [...document.querySelectorAll('[data-pe-menu="image"] [role="menuitem"]')].map((r) => r.textContent ?? '')
+    await openSubmenu($, 'image-rotation')
+    const rows = [...document.querySelectorAll('[data-menubar-submenu] [role="menuitem"]')].map((r) => r.textContent?.trim() ?? '')
+    // Image › Image rotation: 180°, 90° right, 90° left, Rotate by angle…, then the flips
     const at180 = rows.findIndex((r) => r.startsWith('Rotate 180°'))
-    expect(rows[at180 + 1]).toMatch(/^Rotate by angle…/)
-    expect(rows[at180 + 2]).toMatch(/^Flip horizontally/)
+    expect(rows[at180 + 3]).toMatch(/^Rotate by angle…/)
+    expect(rows[at180 + 4]).toMatch(/^Flip horizontally/)
     await fireEvent.click(document.querySelector('[data-pe-rotate-angle]')!)
     // the pending transform is applied when the row is chosen
     await waitFor(() => expect(root.querySelector('[data-pe-transform-apply]')).toBeNull())

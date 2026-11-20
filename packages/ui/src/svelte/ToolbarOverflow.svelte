@@ -4,14 +4,14 @@
      commands listed as rows of the More (…) menu at the row's end. -->
 <script lang="ts" module>
   import type { Snippet } from 'svelte'
-  import type { MenuBarEntry } from './MenuBar.svelte'
+  import type { MenuBarRow } from './MenuBar.svelte'
 
   export interface ToolbarGroup {
     id: string
     /** the group's controls in the row */
     content: Snippet
     /** its commands as rows of the More menu while it is folded; read when the menu opens */
-    items: () => MenuBarEntry[]
+    items: () => MenuBarRow[]
   }
 
   /**

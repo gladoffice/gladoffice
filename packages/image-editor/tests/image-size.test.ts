@@ -5,10 +5,12 @@ import { fireEvent, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PictureDoc } from '../src/doc'
 import * as model from '../src/layers/model'
+import { adjust } from '../src/packs/adjust'
+import { library } from '../src/packs/library'
 import { size } from '../src/packs/size'
 import { blank } from '../src/pixels'
 import { resizePixels } from '../src/size/resize'
-import { at, clickMenu, mountEditor, solid, stubBrowser } from './harness'
+import { at, clickMenu, mountEditor, openSubmenu, solid, stubBrowser } from './harness'
 
 beforeEach(stubBrowser)
 afterEach(() => {
@@ -79,19 +81,53 @@ describe('Image size', () => {
     expect([doc.width, doc.height]).toEqual([30, 5])
   })
 
-  it('the Image menu reads Image size…, Canvas size…, Fit canvas to content in one group, then rotate and flip', async () => {
-    const { $ } = mountEditor({ packs: [size] })
+  it('the Image menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and Recognise text…', async () => {
+    const { $ } = mountEditor({ packs: [adjust, size, library] })
     await clickMenu($, 'image')
-    const menu = $('[data-pe-menu="image"]')!
-    // each group's labels, the groups parted by the separators
-    const groups: string[][] = [[]]
-    for (const item of menu.querySelectorAll('[data-command], [role="separator"]'))
-      if (item.getAttribute('role') === 'separator') groups.push([])
-      else groups.at(-1)!.push(item.getAttribute('data-command')!)
-    expect(groups[0]).toEqual(['image.image.imageSize', 'image.image.canvasSize', 'image.image.fit-canvas'])
-    // the rotate and flip rows, a group of their own (other rotate rows may join it)
-    expect(groups[1]).toEqual(expect.arrayContaining(['image.image.rotate-left', 'image.image.flip-vertical']))
-    expect(groups[1]!.at(-1)).toBe('image.image.flip-vertical')
+    // each group's commands, the groups parted by the separators
+    const groups = (menu: Element) => {
+      const out: string[][] = [[]]
+      for (const item of menu.querySelectorAll(':scope > [data-command], :scope > [role="separator"]'))
+        if (item.getAttribute('role') === 'separator') out.push([])
+        else out.at(-1)!.push(item.getAttribute('data-command')!.replace('image.image.', ''))
+      return out
+    }
+    const top = await vi.waitFor(() => {
+      const found = groups($('[data-pe-menu="image"]')!)
+      if (found[0]![0] !== 'adjustments') throw new Error('the submenu rows are not drawn yet')
+      return found
+    })
+    expect(top).toEqual([
+      ['adjustments'],
+      ['imageSize', 'canvasSize', 'fit-canvas'],
+      ['image-rotation'],
+      ['remove-background', 'recognise-text'],
+      ['libraryInsert'],
+    ])
+    for (const id of ['adjustments', 'image-rotation']) {
+      const row = $(`[data-pe-${id}]`)!
+      expect(row.getAttribute('aria-haspopup')).toBe('menu')
+      expect(row.getAttribute('role')).toBe('menuitem')
+    }
+    expect($('[data-pe-adjustments]')!.textContent).toContain('Adjustments')
+    expect($('[data-pe-image-rotation]')!.textContent).toContain('Image rotation')
+    // Adjustments: Photoshop's order and groups, the shortcuts in the rows
+    await openSubmenu($, 'adjustments')
+    expect(groups($('[data-menubar-submenu]')!)).toEqual([
+      ['brightnessContrast', 'levels', 'curves'],
+      ['hueSaturation', 'hslRanges', 'temperatureTint', 'colorBalance', 'blackAndWhite', 'photoFilter', 'channelMixer'],
+      ['invertColors', 'threshold', 'gradientMap', 'selectiveColor'],
+      ['desaturate'],
+    ])
+    expect($('[data-pe-command-levels]')!.textContent!.trim()).toBe('Levels… Ctrl+L')
+    expect($('[data-pe-command-desaturate]')!.textContent!.trim()).toBe('Desaturate Ctrl+Shift+U')
+    // Image rotation: the turns, then the flips
+    await openSubmenu($, 'image-rotation')
+    expect($('[data-pe-command-levels]')).toBeNull()
+    expect(groups($('[data-menubar-submenu]')!)).toEqual([
+      ['rotate-180', 'rotate-right', 'rotate-left', 'rotate-angle'],
+      ['flip-horizontal', 'flip-vertical'],
+    ])
   })
 
   it('canvas size extends and cuts every layer and mask about the anchor in one undo step', async () => {

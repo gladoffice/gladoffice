@@ -1545,7 +1545,7 @@
       "defined": "packages/image-editor/src/editor/menu-rows.ts",
       "tests": [
         "packages/image-editor/tests/turn.test.ts › fitting the canvas trims the transparent edges of every layer in one undo step",
-        "packages/image-editor/tests/image-size.test.ts › the Image menu reads Image size…, Canvas size…, Fit canvas to content in one group, then rotate and flip"
+        "packages/image-editor/tests/image-size.test.ts › the Image menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and Recognise text…"
       ],
       "status": "covered"
     },

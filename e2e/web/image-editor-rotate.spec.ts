@@ -3,29 +3,32 @@
 import { expect, test } from '@playwright/test'
 import { editor } from './helpers'
 
-test('Image › Rotate 90° right makes a landscape image portrait and undo brings it back', async ({ page }) => {
+test('Image › Image rotation › Rotate 90° right makes a landscape image portrait and undo brings it back', async ({ page }) => {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   const status = root.locator('.pe-status')
   // a new image is 1200 × 800
   await expect(status).toContainText('1200 × 800')
   await root.locator('[data-pe-image-menu]').click()
+  await root.locator('[data-pe-image-rotation]').hover()
   await root.getByRole('menuitem', { name: 'Rotate 90° right' }).click()
   await expect(status).toContainText('800 × 1200')
   await root.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(status).toContainText('1200 × 800')
 })
 
-test('Image › Rotate by angle… 30° grows the canvas and undo brings it back', async ({ page }) => {
+test('Image › Image rotation › Rotate by angle… 30° grows the canvas and undo brings it back', async ({ page }) => {
   await page.goto('/#/new/image')
   const root = await editor(page, 'image')
   const status = root.locator('.pe-status')
   await expect(status).toContainText('1200 × 800')
   await root.locator('[data-pe-image-menu]').click()
-  const rows = root.locator('[data-pe-menu="image"] [role="menuitem"]')
+  await root.locator('[data-pe-image-rotation]').hover()
+  const rows = root.locator('[data-menubar-submenu] [role="menuitem"]')
+  await expect(rows.first()).toBeVisible()
   const names = (await rows.allTextContents()).map((t) => t.trim())
   const at180 = names.findIndex((n) => n.startsWith('Rotate 180°'))
-  expect(names[at180 + 1]).toMatch(/^Rotate by angle…/)
+  expect(names[at180 + 3]).toMatch(/^Rotate by angle…/)
   await root.getByRole('menuitem', { name: 'Rotate by angle…' }).click()
   await root.locator('[data-pe-rotate-angle-value]').fill('30')
   await root.locator('[data-pe-rotate-angle-ok]').click()

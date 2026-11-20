@@ -6,4 +6,6 @@ export default {
   rotateAngleField: 'Hoek',
   rotateAngleHint: 'Een positieve waarde draait met de klok mee, een negatieve tegen de klok in.',
   transform: 'Transformeren',
+  adjustments: 'Adjustments',
+  imageRotation: 'Image rotation',
 } satisfies Record<keyof typeof en, string>

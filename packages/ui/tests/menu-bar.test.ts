@@ -3,6 +3,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, unmount } from 'svelte'
 import MenuBar, { type MenuBarMenu } from '../src/svelte/MenuBar.svelte'
+import MenuBarSubmenu from '../src/svelte/MenuBarSubmenu.svelte'
 
 // docs/spec/shell.md, Editor families
 const dispose: (() => void)[] = []
@@ -156,4 +157,89 @@ it("the menu bar's stylesheet goes into the document once, first, when a piece i
   expect(document.head.firstElementChild).toBe(sheets[0])
   expect(other.previousElementSibling).toBe(sheets[0])
   expect(sheets[0]!.textContent).toContain('.gladoffice-menubar-button')
+})
+
+it('a submenu row opens its menu beside it on hover, click or the arrow key, and Escape closes only the submenu', async () => {
+  const levels = vi.fn()
+  const invert = vi.fn()
+  const { target, buttons, panel } = render([
+    {
+      id: 'image',
+      label: 'Image',
+      entries: () => [
+        {
+          label: 'Adjustments',
+          command: 'image.image.adjustments',
+          view: MenuBarSubmenu,
+          entries: [
+            { label: 'Levels…', shortcut: 'Ctrl+L', run: levels, command: 'image.image.levels' },
+            'separator',
+            { label: 'Brightness', disabled: true, run: () => {} },
+            { label: 'Invert', run: invert },
+          ],
+        },
+        { label: 'Image size…', run: () => {} },
+      ],
+    },
+  ])
+  buttons[0]!.click()
+  flushSync()
+  const submenuRow = () =>
+    vi.waitFor(() => {
+      const found = panel()?.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')
+      if (!found) throw new Error('the submenu row is not drawn yet')
+      return found
+    })
+  const row = await submenuRow()
+  expect(row.getAttribute('role')).toBe('menuitem')
+  expect(row.getAttribute('aria-expanded')).toBe('false')
+  expect(row.dataset.command).toBe('image.image.adjustments')
+  const submenu = () => target.querySelector<HTMLElement>('[data-menubar-submenu]')
+  expect(submenu()).toBeNull()
+
+  // hover opens it, with the rows' shortcuts and separators
+  row.dispatchEvent(new PointerEvent('pointerenter'))
+  flushSync()
+  expect(row.getAttribute('aria-expanded')).toBe('true')
+  expect(submenu()!.getAttribute('role')).toBe('menu')
+  expect(submenu()!.getAttribute('aria-label')).toBe('Adjustments')
+  expect(submenu()!.querySelector('kbd')!.textContent).toBe('Ctrl+L')
+  expect(submenu()!.querySelectorAll('[role="separator"]')).toHaveLength(1)
+  // pointing at another row of the menu closes it
+  const other = [...panel()!.querySelectorAll<HTMLButtonElement>(':scope > button')].find((b) => b.textContent?.trim() === 'Image size…')!
+  other.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))
+  flushSync()
+  expect(submenu()).toBeNull()
+
+  // a click opens it; a row runs and closes the whole menu
+  row.click()
+  flushSync()
+  submenu()!.querySelector<HTMLButtonElement>('[data-command="image.image.levels"]')!.click()
+  flushSync()
+  expect(levels).toHaveBeenCalledOnce()
+  expect(panel()).toBeNull()
+
+  // the keyboard: → opens it on its first row, ↓ skips a disabled row, ← closes it
+  buttons[0]!.click()
+  flushSync()
+  const again = await submenuRow()
+  again.focus()
+  key(again, 'ArrowRight')
+  await vi.waitFor(() => expect(document.activeElement?.textContent).toContain('Levels…'))
+  key(document.activeElement!, 'ArrowDown')
+  expect(document.activeElement?.textContent?.trim()).toBe('Invert')
+  key(document.activeElement!, 'ArrowLeft')
+  expect(submenu()).toBeNull()
+  expect(document.activeElement).toBe(again)
+
+  // Escape in the submenu closes it only; the next Escape closes the menu
+  key(again, 'ArrowRight')
+  await vi.waitFor(() => expect(document.activeElement?.textContent).toContain('Levels…'))
+  key(document.activeElement!, 'Escape')
+  expect(submenu()).toBeNull()
+  expect(panel()).not.toBeNull()
+  expect(document.activeElement).toBe(again)
+  key(again, 'Escape')
+  expect(panel()).toBeNull()
+  expect(invert).not.toHaveBeenCalled()
 })

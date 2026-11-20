@@ -2,7 +2,7 @@
 <!-- The menus beside File in the SVG family (docs/spec/shell.md, Editor families), lifted
      from the SVG Vector editor's menu bar. -->
 <script lang="ts" module>
-  import type { Snippet } from 'svelte'
+  import type { Component, Snippet } from 'svelte'
 
   export interface MenuBarAction {
     label: string
@@ -21,7 +21,26 @@
     run(): void
   }
 
-  export type MenuBarEntry = MenuBarAction | 'separator'
+  /**
+   * A row that opens a submenu beside it (docs/spec/shell.md, Editor families › Submenus): on
+   * hover, a click, or → (← in right to left); ← or Escape closes it.
+   */
+  export interface MenuBarSubmenu {
+    label: string
+    entries: MenuBarRow[]
+    /**
+     * `MenuBarSubmenu.svelte`, which draws the row and its submenu: the editor imports it with
+     * its own lazily loaded rows, so the bar, in every editor's first open, never carries it
+     */
+    view: Component<{ entry: MenuBarSubmenu; close: () => void }>
+    disabled?: boolean
+    command?: string
+    attrs?: Record<string, string>
+  }
+
+  export type MenuBarEntry = MenuBarAction | MenuBarSubmenu | 'separator'
+  /** a row of a menu that has no submenus (a submenu's own rows, the toolbar's More menu) */
+  export type MenuBarRow = MenuBarAction | 'separator'
 
   export interface MenuBarMenu {
     id: string
@@ -79,7 +98,8 @@
       window,
       'keydown',
       (event) => {
-        if (event.key !== 'Escape') return
+        // inside a submenu, Escape closes that submenu only (MenuBarSubmenu.svelte)
+        if (event.key !== 'Escape' || (event.target as Element).closest?.('[data-menubar-submenu]')) return
         event.preventDefault()
         event.stopPropagation()
         open = null
@@ -165,6 +185,8 @@
           {#each menu.entries?.() ?? [] as entry, index (entry === 'separator' ? `separator-${index}` : `${index}-${entry.label}`)}
             {#if entry === 'separator'}
               <div role="separator"></div>
+            {:else if 'entries' in entry}
+              <entry.view {entry} {close} />
             {:else}
               <button
                 type="button"

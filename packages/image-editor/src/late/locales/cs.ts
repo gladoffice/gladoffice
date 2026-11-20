@@ -7,4 +7,6 @@ export default {
   rotateAngleHint:
     'Kladná hodnota znamená otočení ve směru hodinových ručiček, záporná proti směru.',
   transform: 'Transformovat',
+  adjustments: 'Adjustments',
+  imageRotation: 'Image rotation',
 } satisfies Record<keyof typeof en, string>

@@ -3,7 +3,7 @@
   import { on } from 'svelte/events'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import LibraryButton from '@gladoffice/ui/svelte/LibraryButton.svelte'
-  import MenuBar, { type MenuBarEntry } from '@gladoffice/ui/svelte/MenuBar.svelte'
+  import MenuBar, { type MenuBarRow } from '@gladoffice/ui/svelte/MenuBar.svelte'
   import QuickAccess from '@gladoffice/ui/QuickAccess.svelte'
   import { getEditor } from '../../store/editor.svelte'
   import {
@@ -83,7 +83,7 @@
 
   // Called from the open popover only; undo, redo and paste read the stores
   // directly and change together with the project it depends on.
-  function actionsFor(menu: MenuName): MenuBarEntry[] {
+  function actionsFor(menu: MenuName): MenuBarRow[] {
     const hasSelection = selectedIds.length > 0
     switch (menu) {
       case 'edit':

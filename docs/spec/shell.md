@@ -3518,6 +3518,23 @@ the editor's own menus and toolbar buttons, all in one row. The pieces are share
   (label, shortcut, disabled, checked, danger, separator) with this behaviour; an editor
   with a row the list cannot express (Image's Feather field) uses the same classes in its
   own markup.
+- **Submenus** (owner decision, 2026-11-21, for Image's Adjustments and Image rotation): an
+  entry with `entries` instead of `run` (`MenuBarSubmenu`) is a row that opens a submenu:
+  `role="menuitem"`, `aria-haspopup="menu"`, `aria-expanded`, a `›` at its end; the submenu
+  is a `role="menu"` panel with the menu's surface and rows (shortcuts and separators as in
+  any menu), placed beside the row on the reading side and on the other side when the window
+  has no room (`submenuOf`, `packages/ui/src/menu-position.ts`, as the right-click menus'
+  submenus), so it opens toward the window's middle. It opens on hover, a click, Enter,
+  Space or → (← right to left, the focus on its first row); ↑ ↓ Home End move in it; ← (→
+  right to left) or Escape closes it only and gives its row the focus back (the menu bar's
+  own Escape leaves a key from inside a submenu to it); pointing at or focusing another row
+  of the menu closes it; a row runs and closes the whole menu. Its code
+  (`packages/ui/src/svelte/MenuBarSubmenu.svelte`) is the entry's `view`, imported by the
+  editor with its own lazily loaded rows, so the bar in every first open carries only the
+  few bytes that draw it (about 80 B Brotli with the Escape rule) and an editor whose menus
+  have none never loads it. Acceptance: `a submenu row opens its menu beside
+it on hover, click or the arrow key, and Escape closes only the submenu`
+  (`packages/ui/tests/menu-bar.test.ts`).
 - **Library button** (owner decision, 2026-11-17): right after Quick access, Music, Image,
   SVG and Audio show one button that opens their library to insert from it, drawn by the
   shared `packages/ui/src/svelte/LibraryButton.svelte`: a 16 px stroked icon of one family

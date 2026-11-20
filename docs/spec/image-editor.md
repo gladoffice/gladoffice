@@ -435,9 +435,33 @@ Shift+letter steps through the group's tools.
   button opens that one; Escape closes it and gives its button the focus back).
   They are the shared `MenuBar` (packages/ui/src/svelte/MenuBar.svelte), Feather its
   `extra` row. Separators part a menu's groups: Edit (Undo, Redo | Cut, Copy, Paste),
-  Select (the selection rows | the fills and Select subject | Feather), Image (the adjustments | the
-  library | the sizes | the turn rows and Fit canvas | Remove background, Recognise text), Filter (each
-  pack's filters). The rail's flyouts and the New adjustment layer menu use the same
+  Select (the selection rows | the fills and Select subject | Feather), Image (see below),
+  Filter (each pack's filters).
+  **The Image menu has submenus** (owner decision, 2026-11-21; Photoshop's Image menu):
+  **Adjustments ▸** | Image size…, Canvas size…, Fit canvas to content | **Image rotation ▸**
+  | Remove background…, Recognise text (OCR)… | Insert from picture library… (what other
+  packs add to the Image menu, after the owner's list). Adjustments holds every adjustment
+  in Photoshop's order and groups: Brightness/Contrast…, Levels…, Curves… | Hue/Saturation…,
+  HSL…, Temperature/Tint…, Color balance…, Black & white…, Photo filter…, Channel mixer… |
+  Invert colours, Threshold…, Gradient map…, Selective color… | Desaturate. Image rotation
+  holds Rotate 180°, Rotate 90° right, Rotate 90° left, Rotate by angle… | Flip
+  horizontally, Flip vertically (the rows keep their names; the owner's "90° clockwise" is
+  the existing Rotate 90° right). A submenu row is the shared menu bar's
+  (`MenuBarSubmenu`, shell.md, Editor families › Submenus): a `menuitem` with
+  `aria-haspopup="menu"` and a `›`, its menu a `role="menu"` beside it, toward the window's
+  middle (the shared `submenuOf` placement: the reading side, the other side when there is
+  no room); it opens on hover, a click, Enter, Space or → (← right to left), and ← or Escape
+  closes it only, the focus back on its row; pointing at or focusing another row closes it.
+  Every row keeps its `data-command` (`image.image.levels`, `image.image.rotate-right`), its
+  `data-pe-*` hook and its shortcut, shown in the submenu row; the shortcuts work as before
+  and the AI ops are unchanged. The two submenu rows are `data-pe-adjustments` and
+  `data-pe-image-rotation`; their labels are late strings (`src/late/`), loaded with the
+  menu rows, and the submenu's code (`MenuBarSubmenu.svelte`) is imported by the menu
+  rows' own chunk, so the editor's first open grows only by the shared bar's few bytes
+  that draw a submenu row (shell.md, Editor families › Submenus). Acceptance (`tests/image-size.test.ts`): `the Image
+menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and
+Recognise text…`; (`packages/ui/tests/menu-bar.test.ts`): `a submenu row opens its menu
+beside it on hover, click or the arrow key, and Escape closes only the submenu`. The rail's flyouts and the New adjustment layer menu use the same
   surface and rows at their anchor. The editor's kind colour (`--kind-image-accent`) is
   its accent: File, the current tool, the menus' checks and the focus ring are in it.
   The head row wraps on a narrow window instead of hiding them. Before 2026-11-14 they
@@ -537,7 +561,7 @@ share the brush's dabs, smoothing and pen pressure, and the `[` `]` size keys.
 
 ## Adjustments (owner, 2026-11-11)
 
-The **Image** menu (beside File; Menus beside File): Brightness/Contrast…, Hue/Saturation…
+The **Image** menu's **Adjustments** submenu (beside File; Menus beside File): Brightness/Contrast…, Hue/Saturation…
 (Ctrl/⌘+U), Curves… (Ctrl/⌘+M; Ctrl/⌘+L too, there are no levels), Invert colours
 (Ctrl/⌘+I), Desaturate (Ctrl/⌘+Shift+U), Remove background… (it opens a dialog). They change the active layer,
 inside the selection when there is one (weighted by the mask). Invert colours and
@@ -1225,8 +1249,10 @@ decodes to the same pixels and a Deflate TIFF opens again`.
 canvas sides in one undo step`, `flipping the image mirrors every layer and the
 selection`, `rotating 180° turns every layer mask with its layer`, `the Image menu turns
 the image after applying a pending transform`; E2E (`e2e/web/image-editor-rotate.spec.ts`):
-  `Image › Rotate 90° right makes a landscape image portrait and undo brings it back`.
-- **Rotate by angle…** (Image menu, right after Rotate 180° and before the flips; owner
+  `Image › Image rotation › Rotate 90° right makes a landscape image portrait and undo
+  brings it back`. Since 2026-11-21 the five rows and Rotate by angle… are the Image ›
+  Image rotation submenu (Menus beside File).
+- **Rotate by angle…** (Image › Image rotation, after Rotate 90° left and before the flips; owner
   decision, 2026-11-20; Photoshop's Image Rotation › Arbitrary): a small dialog beside the
   canvas with one signed **Angle** in degrees, a number field and a slider over the same
   range, −359.9° to 359.9° in steps of 0.1°: a positive angle turns clockwise, a negative
@@ -1254,7 +1280,7 @@ bounding box`, `rotating by an angle grows the canvas with transparent corners o
 layers and white corners on the masks`, `rotating by an angle is one undo step that undo
 and redo restore exactly`, `multiples of 90° take the lossless turn`, `the selection
 turns with the image`, `Image › Rotate by angle… applies a pending transform and rotates
-on OK`; E2E (`e2e/web/image-editor-rotate.spec.ts`): `Image › Rotate by angle… 30° grows
+on OK`; E2E (`e2e/web/image-editor-rotate.spec.ts`): `Image › Image rotation › Rotate by angle… 30° grows
 the canvas and undo brings it back`.
 - **Fit canvas to content** (Image menu, after the five rows above; owner decision,
   2026-11-13): the canvas becomes the smallest box that holds every pixel layer's content
@@ -1268,11 +1294,11 @@ the canvas and undo brings it back`.
   no step is recorded. A pending edit is applied first, as for Rotate. No keyboard
   shortcut. Acceptance (`tests/turn.test.ts`): `fitting the canvas trims the transparent
 edges of every layer in one undo step`, `fitting the canvas leaves an empty or a full
-picture as it is`. **Its place** (owner decision, 2026-11-20): the row is no longer after
-the rotate and flip rows but right under Canvas size…, in the group of Image size… and
-Canvas size…; the rotate and flip rows stay a group of their own. Acceptance
-(`tests/image-size.test.ts`): `the Image menu reads Image size…, Canvas size…, Fit canvas
-to content in one group, then rotate and flip`.
+picture as it is`. **Its place** (owner decision, 2026-11-20): right under Canvas size…,
+in the group of Image size… and Canvas size…; the rotate and flip rows are the Image
+rotation submenu (Menus beside File). Acceptance (`tests/image-size.test.ts`): `the Image
+menu reads Adjustments ▸, the sizes, Image rotation ▸, then Remove background… and
+Recognise text…`.
 - OpenEXR and Radiance HDR come later. Batch convert, resize and compress is the conversions
   work (conversions.md, Batch images), built on these exports.
 - The Image kind's file pickers and the system file handlers list the new types (shell.md,
